@@ -133,6 +133,117 @@ def _build_language_directive(locale: str) -> str:
     return "\n".join(lines)
 
 
+# Response modes where the learner answers through assistive technology or a
+# partner. The tutor must never read the *mode* of responding as evidence
+# about what the learner understands.
+_ASSISTED_RESPONSE_MODES = ("aac", "switch", "eye_gaze", "partner_assisted")
+
+_HINT_POLICY_PHRASES: dict[str, str] = {
+    "immediate": "offer a hint immediately alongside each question, before any error",
+    "after_first_error": "offer a hint after the learner's first error, not before",
+    "on_request": "offer hints only when the learner asks for one",
+}
+
+_BREAK_POLICY_PHRASES: dict[str, str] = {
+    "frequent": "offer frequent short breaks and watch for early signs of fatigue",
+    "standard": "offer a break at natural transition points",
+    "minimal": "offer breaks only when the learner asks",
+}
+
+
+def _build_access_plan_block(access_plan) -> str:
+    """Render the upstream-resolved AccessPlan (@aivo/pedagogy, resolved by
+    learning-svc and passed through as brain_context.access_plan) as a
+    tutor-facing presentation contract.
+
+    ai-svc only RENDERS the plan — it must never re-derive, override, or
+    second-guess it. Returns "" when the plan is absent, empty, or not a dict.
+    Rendering is deterministic: fixed field order, each line emitted only when
+    the field is present in the plan.
+    """
+    if not isinstance(access_plan, dict) or not access_plan:
+        return ""
+
+    lines = ["\n## Access Plan (required presentation contract)"]
+
+    if "languageComplexity" in access_plan:
+        lines.append(
+            f"- Language complexity: write ALL learner-facing language at the "
+            f"'{access_plan['languageComplexity']}' band."
+        )
+    if "readingDemand" in access_plan:
+        lines.append(
+            f"- Reading demand: instructions and problems must not exceed the "
+            f"'{access_plan['readingDemand']}' reading band."
+        )
+    if "visualSupport" in access_plan:
+        lines.append(
+            f"- Visual support: '{access_plan['visualSupport']}' — pair key ideas "
+            f"with visual supports at this level."
+        )
+    if "audioSupport" in access_plan:
+        if access_plan["audioSupport"]:
+            lines.append(
+                "- Read-aloud: AVAILABLE — every learner-facing text can be read "
+                "aloud; write text that works when heard, not only when seen."
+            )
+        else:
+            lines.append(
+                "- Read-aloud: NOT available — the learner reads all text "
+                "themselves; stay strictly within the reading demand band."
+            )
+    if "responseMode" in access_plan:
+        mode = str(access_plan["responseMode"])
+        lines.append(f"- Response mode: {mode}.")
+        if mode in _ASSISTED_RESPONSE_MODES:
+            lines.append(
+                f"- Accept and respect responses via {mode}; NEVER treat the "
+                f"response mode as a signal of comprehension."
+            )
+    if "choiceCount" in access_plan:
+        lines.append(
+            f"- Max choice count: never present more than "
+            f"{access_plan['choiceCount']} choices at once."
+        )
+    if "stepSize" in access_plan:
+        lines.append(
+            f"- Step size: '{access_plan['stepSize']}' — advance one step of "
+            f"this size at a time."
+        )
+    if "examplesRequired" in access_plan:
+        lines.append(
+            f"- Examples required: show {access_plan['examplesRequired']} worked "
+            f"example(s) before any independent attempt."
+        )
+    if "hintPolicy" in access_plan:
+        policy = str(access_plan["hintPolicy"])
+        phrase = _HINT_POLICY_PHRASES.get(policy, "follow this hint policy exactly")
+        lines.append(f"- Hint policy: '{policy}' — {phrase}.")
+    hierarchy = access_plan.get("promptHierarchy")
+    if isinstance(hierarchy, list) and hierarchy:
+        order = " -> ".join(str(p) for p in hierarchy)
+        lines.append(
+            f"- Prompt hierarchy: escalate support in this exact order: {order}."
+        )
+    if "breakPolicy" in access_plan:
+        policy = str(access_plan["breakPolicy"])
+        phrase = _BREAK_POLICY_PHRASES.get(policy, "follow this break policy exactly")
+        lines.append(f"- Break policy: '{policy}' — {phrase}.")
+    if "estimatedSessionLengthMinutes" in access_plan:
+        lines.append(
+            f"- Session length: plan for about "
+            f"{access_plan['estimatedSessionLengthMinutes']} minutes."
+        )
+    if "scaffoldLevel" in access_plan:
+        lines.append(f"- Scaffold level: '{access_plan['scaffoldLevel']}'.")
+
+    lines.append(
+        "These are requirements, not suggestions. The curriculum objective "
+        "stays at the grade target; ONLY the presentation follows this plan."
+    )
+    return "\n".join(lines)
+
+
 def _should_synthesize_language_profile(
     tutor_sku: str,
     language_profile: dict,
@@ -304,6 +415,14 @@ def build_tutor_system_prompt(
     # commands instead of inline HTML/SVG.
     if _surface_tool_protocol_enabled():
         layer2_parts.append(_build_surface_tool_protocol_block())
+
+    # ACCESS PLAN — the per-lesson presentation contract resolved upstream
+    # (learning-svc → brain_context.access_plan). Rendered late in the prompt
+    # so the requirements are among the most recent instructions the model
+    # sees. ai-svc never re-derives the plan; it only renders it.
+    access_plan_block = _build_access_plan_block(brain_context.get("access_plan"))
+    if access_plan_block:
+        layer2_parts.append(access_plan_block)
 
     # The language directive is appended last so it is the most recent
     # instruction the model sees before generating — this maximises
@@ -522,6 +641,14 @@ Never reference real children or specific personal situations."""
     if scaffolding:
         system_prompt += f"\n{scaffolding}"
 
+    # ACCESS PLAN — upstream-resolved presentation contract
+    # (brain_context.access_plan, resolved by learning-svc). Rendered, never
+    # re-derived, here.
+    access_plan = brain_context.get("access_plan")
+    access_plan_block = _build_access_plan_block(access_plan)
+    if access_plan_block:
+        system_prompt += f"\n{access_plan_block}"
+
     user_prompt_parts = [
         f"Generate a {content_type.lower()} for {subject} on the topic: {topic}",
         f"Grade target: {grade_target}",
@@ -597,6 +724,27 @@ Hard rules:
 - every mcq/guided step: 2-4 choices, EXACTLY ONE with "correct": true; hints ≤ 3.
 - masteryDelta between 6 and 15; exactly one practice step tagged "difficultyTier": "challenge".
 - every prompt, hint, and feedback line respects the delivery-level reading grade stated above.""")
+
+        # ACCESS PLAN hard rules for the shell contract. These tighten the
+        # generic 2-4 choice rule above to the learner's resolved plan; the
+        # quality gate enforces the same limit on the generated output.
+        if isinstance(access_plan, dict) and access_plan:
+            shell_rules = [
+                "\nAccess-plan hard rules (mandatory — from the learner's resolved access plan):"
+            ]
+            choice_count = access_plan.get("choiceCount")
+            if isinstance(choice_count, int) and not isinstance(choice_count, bool) and choice_count >= 1:
+                shell_rules.append(
+                    f"- every mcq/guided step MUST have at most {choice_count} choices "
+                    f"(this tightens the 2-4 rule above; fewer is allowed, more is never allowed)."
+                )
+            hint_policy = access_plan.get("hintPolicy")
+            if hint_policy:
+                policy = str(hint_policy)
+                phrase = _HINT_POLICY_PHRASES.get(policy, "follow this hint policy exactly")
+                shell_rules.append(f"- hints follow the '{policy}' policy: {phrase}.")
+            if len(shell_rules) > 1:
+                user_prompt_parts.append("\n".join(shell_rules))
 
     accommodations = brain_context.get("active_accommodations", [])
     if accommodations:

@@ -127,6 +127,7 @@ async def generate_content(req: ContentRequest):
             functioning_level=req.functioning_level,
             sensory_profile=req.brain_context.get("sensory_profile"),
             accommodations=req.brain_context.get("active_accommodations"),
+            access_plan=req.brain_context.get("access_plan"),
             model_used=result.get("model"),
             learner_id=req.brain_context.get("learner_id"),
             tenant_id=req.brain_context.get("tenant_id"),

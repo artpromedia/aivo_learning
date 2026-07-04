@@ -2,6 +2,7 @@
 
 Run with: pytest services/ai-svc/tests/test_quality_gate.py
 """
+import json
 import sys
 from pathlib import Path
 
@@ -292,6 +293,185 @@ def test_integration_fails_compliance_for_low_verbal_long():
     assert result["passed"] is False
     failed_gates = [g["gate"] for g in result["gates"] if not g["passed"]]
     assert "compliance" in failed_gates
+
+
+# ---------------------------------------------------------------------------
+# Accommodation enforcement (the gate must honor its accommodations argument)
+# ---------------------------------------------------------------------------
+LONG_SENTENCE_HEAVY = (
+    "This is a long sentence with far more than ten words inside of it. " * 5
+)
+
+
+class TestAccommodationEnforcement:
+    def test_reduced_text_blocks_many_long_sentences(self):
+        result = _gate_compliance(LONG_SENTENCE_HEAVY, "STANDARD", None, ["reduced_text"])
+        assert result["passed"] is False
+        assert any("reduced_text" in issue for issue in result["details"]["issues"])
+
+    def test_same_content_passes_without_accommodation(self):
+        result = _gate_compliance(LONG_SENTENCE_HEAVY, "STANDARD", None, None)
+        assert result["passed"] is True
+
+    def test_short_instructions_blocks_over_length_content(self):
+        result = _gate_compliance(
+            "Plants grow. " * 200, "STANDARD", None, ["short_instructions"]
+        )
+        assert result["passed"] is False
+        assert any(
+            "short_instructions" in issue and "chars" in issue
+            for issue in result["details"]["issues"]
+        )
+
+    def test_reduced_text_passes_compliant_content(self):
+        result = _gate_compliance(
+            "Tap the cat. See the cat run.", "STANDARD", None, ["reduced_text"]
+        )
+        assert result["passed"] is True
+
+    def test_reduced_text_token_is_case_insensitive(self):
+        result = _gate_compliance(LONG_SENTENCE_HEAVY, "STANDARD", None, ["REDUCED_TEXT"])
+        assert result["passed"] is False
+
+    def test_reduced_text_measures_prose_not_raw_json(self):
+        # Raw payload > 2000 chars, but the learner-facing prose is tiny —
+        # the cap applies to what the child reads, not to JSON scaffolding.
+        content = json.dumps({"prompt": "Tap the cat.", "pad": list(range(1500))})
+        assert len(content) > 2000
+        result = _gate_compliance(content, "STANDARD", None, ["reduced_text"])
+        assert result["passed"] is True
+
+    @pytest.mark.parametrize("token", ["simple_language", "simplified_language"])
+    def test_simple_language_blocks_high_avg_sentence_length(self, token):
+        content = (
+            "The remarkable process by which green plants convert sunlight water "
+            "and air into food happens inside tiny structures called chloroplasts "
+            "every single day of the growing season."
+        )
+        result = _gate_compliance(content, "STANDARD", None, [token])
+        assert result["passed"] is False
+        assert any(token in issue for issue in result["details"]["issues"])
+
+    def test_simple_language_passes_short_sentences(self):
+        content = "The sun is warm. Plants like sun. Water helps too."
+        result = _gate_compliance(content, "STANDARD", None, ["simple_language"])
+        assert result["passed"] is True
+
+    @pytest.mark.parametrize("token", ["visual_supports", "picture_supports"])
+    def test_visual_supports_pass_with_unenforceable_note(self, token):
+        result = _gate_compliance("Look at the cat.", "STANDARD", None, [token])
+        assert result["passed"] is True
+        notes = result["details"]["unenforceable"]
+        assert any(
+            n["accommodation"] == token and "not text-checkable" in n["note"]
+            for n in notes
+        )
+
+    def test_unknown_accommodation_recorded_never_fabricated(self):
+        result = _gate_compliance(
+            "Count the stars.", "STANDARD", None, ["extended_time", "text_to_speech"]
+        )
+        assert result["passed"] is True
+        assert "issues" not in result["details"]
+        recorded = {n["accommodation"] for n in result["details"]["unenforceable"]}
+        assert recorded == {"extended_time", "text_to_speech"}
+
+
+# ---------------------------------------------------------------------------
+# Access-plan choiceCount enforcement on LESSON_SHELL JSON
+# ---------------------------------------------------------------------------
+def _shell_script(choices_per_mcq: int) -> str:
+    return json.dumps({
+        "title": "Big or small",
+        "skillCode": "K.CC.7",
+        "steps": [
+            {"id": "s1", "stage": "ready", "kind": "welcome",
+             "prompt": "Hi there.", "hints": []},
+            {"id": "s2", "stage": "practice", "kind": "mcq",
+             "prompt": "Pick the big one.",
+             "choices": [
+                 {"t": f"option {i}", "correct": i == 0}
+                 for i in range(choices_per_mcq)
+             ],
+             "hints": ["Look first."]},
+        ],
+    })
+
+
+class TestAccessPlanChoiceCount:
+    def test_over_choice_count_fails_gate(self):
+        result = _gate_compliance(
+            _shell_script(4), "STANDARD", None, None,
+            access_plan={"choiceCount": 2},
+        )
+        assert result["passed"] is False
+        issues = result["details"]["issues"]
+        assert any("s2" in issue and "at most 2" in issue for issue in issues)
+        assert result["details"]["choice_count"]["max_choices"] == 2
+        assert result["details"]["choice_count"]["violations"]
+
+    def test_compliant_choice_count_passes(self):
+        result = _gate_compliance(
+            _shell_script(2), "STANDARD", None, None,
+            access_plan={"choiceCount": 3},
+        )
+        assert result["passed"] is True
+        assert result["details"]["choice_count"]["violations"] == []
+
+    def test_exact_choice_count_passes(self):
+        result = _gate_compliance(
+            _shell_script(3), "STANDARD", None, None,
+            access_plan={"choiceCount": 3},
+        )
+        assert result["passed"] is True
+
+    def test_non_json_content_skips_check_honestly(self):
+        result = _gate_compliance(
+            "Great work. Try the next one.", "STANDARD", None, None,
+            access_plan={"choiceCount": 2},
+        )
+        assert result["passed"] is True
+        assert "skipped" in result["details"]["choice_count"]
+
+    def test_malformed_json_skips_check(self):
+        result = _gate_compliance(
+            '{"steps": [broken', "STANDARD", None, None,
+            access_plan={"choiceCount": 2},
+        )
+        assert result["passed"] is True
+        assert "skipped" in result["details"]["choice_count"]
+
+    def test_no_access_plan_leaves_details_untouched(self):
+        result = _gate_compliance(_shell_script(4), "STANDARD", None, None)
+        assert result["passed"] is True
+        assert "choice_count" not in result["details"]
+
+    def test_non_numeric_choice_count_is_ignored(self):
+        result = _gate_compliance(
+            _shell_script(4), "STANDARD", None, None,
+            access_plan={"choiceCount": "two"},
+        )
+        assert result["passed"] is True
+
+    def test_run_quality_gate_threads_access_plan(self):
+        result = run_quality_gate(
+            content=_shell_script(4),
+            delivery_level="2",
+            functioning_level="STANDARD",
+            access_plan={"choiceCount": 2},
+        )
+        assert result["passed"] is False
+        failed = [g["gate"] for g in result["gates"] if not g["passed"]]
+        assert failed == ["compliance"]
+
+    def test_run_quality_gate_passes_compliant_shell(self):
+        result = run_quality_gate(
+            content=_shell_script(2),
+            delivery_level="2",
+            functioning_level="STANDARD",
+            access_plan={"choiceCount": 2},
+        )
+        assert result["passed"] is True
 
 
 def test_categories_cover_required_areas():

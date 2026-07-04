@@ -131,6 +131,7 @@ def run_quality_gate(
     sensory_profile: dict | None = None,
     accommodations: list[str] | None = None,
     *,
+    access_plan: dict | None = None,
     tutor_sku: str | None = None,
     model_used: str | None = None,
     learner_id: str | None = None,
@@ -149,7 +150,10 @@ def run_quality_gate(
     readability_result = _gate_readability(content, delivery_level)
     gates.append(readability_result)
 
-    compliance_result = _gate_compliance(content, functioning_level, sensory_profile, accommodations)
+    compliance_result = _gate_compliance(
+        content, functioning_level, sensory_profile, accommodations,
+        access_plan=access_plan,
+    )
     gates.append(compliance_result)
 
     passed = all(g["passed"] for g in gates)
@@ -406,13 +410,78 @@ def _gate_readability(content: str, delivery_level: str) -> dict:
     }
 
 
+# Accommodation tokens the gate can actually verify from text, and how.
+# Anything else present in `accommodations` is recorded under
+# details.unenforceable — the gate never pretends to verify what it cannot
+# observe in text (e.g. visual supports, extended time, read-aloud delivery).
+_REDUCED_TEXT_ACCOMMODATIONS = frozenset({"reduced_text", "short_instructions"})
+_SIMPLE_LANGUAGE_ACCOMMODATIONS = frozenset({"simple_language", "simplified_language"})
+_VISUAL_ACCOMMODATIONS = frozenset({"visual_supports", "picture_supports"})
+
+# LOW_VERBAL-style caps, reused by the reduced_text/short_instructions checks.
+_MAX_CHARS_REDUCED_TEXT = 2000
+_LONG_SENTENCE_WORDS = 10
+_MAX_LONG_SENTENCES = 3
+_MAX_AVG_SENTENCE_WORDS_SIMPLE = 12
+
+
+def _sentences_of(text: str) -> list[str]:
+    return [s for s in re.split(r"[.!?]+", text) if s.strip()]
+
+
+def _check_choice_count(content: str, max_choices: int) -> tuple[list[str], bool]:
+    """Scan LESSON_SHELL-style JSON for `choices` arrays longer than the
+    access plan's choiceCount.
+
+    Returns (violations, was_json). Non-JSON content returns ([], False) —
+    the check only applies to structured lesson scripts; free-form tutor prose
+    has no machine-checkable choice sets. Parsing is defensive: fenced JSON is
+    tolerated, malformed JSON skips the check rather than failing the gate.
+    """
+    text = (content or "").strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else text[3:]
+        if text.endswith("```"):
+            text = text[:-3]
+        text = text.strip()
+    if not (text.startswith("{") or text.startswith("[")):
+        return [], False
+    try:
+        parsed = json.loads(text)
+    except (ValueError, TypeError):
+        return [], False
+
+    violations: list[str] = []
+
+    def walk(node, path: str = "$") -> None:
+        if isinstance(node, dict):
+            choices = node.get("choices")
+            if isinstance(choices, list) and len(choices) > max_choices:
+                label = node.get("id") or path
+                violations.append(
+                    f"Access plan violation: step '{label}' has {len(choices)} "
+                    f"choices; choiceCount allows at most {max_choices}"
+                )
+            for key, value in node.items():
+                if key != "choices":
+                    walk(value, f"{path}.{key}")
+        elif isinstance(node, list):
+            for i, value in enumerate(node):
+                walk(value, f"{path}[{i}]")
+
+    walk(parsed)
+    return violations, True
+
+
 def _gate_compliance(
     content: str,
     functioning_level: str,
     sensory_profile: dict | None,
     accommodations: list[str] | None,
+    access_plan: dict | None = None,
 ) -> dict:
     issues = []
+    unenforceable: list[dict] = []
 
     if functioning_level in ("LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"):
         if len(content) > 2000:
@@ -429,10 +498,83 @@ def _gate_compliance(
             if exclamation_count > 3:
                 issues.append("Too many exclamation marks for visual hyper-sensitivity")
 
+    # Accommodation enforcement. Text-checkable accommodations get a real
+    # deterministic check (run over the extracted prose so JSON keys/braces
+    # don't count as words); everything else is recorded as unenforceable —
+    # PASS-with-note, never a fabricated verification.
+    for raw_token in accommodations or []:
+        token = str(raw_token).strip().lower()
+        if not token:
+            continue
+        if token in _REDUCED_TEXT_ACCOMMODATIONS:
+            prose = _prose_of(content)
+            if len(prose) > _MAX_CHARS_REDUCED_TEXT:
+                issues.append(
+                    f"Accommodation '{token}' violated: content is {len(prose)} "
+                    f"chars (max {_MAX_CHARS_REDUCED_TEXT})"
+                )
+            long_sentences = [
+                s for s in _sentences_of(prose)
+                if len(s.split()) > _LONG_SENTENCE_WORDS
+            ]
+            if len(long_sentences) > _MAX_LONG_SENTENCES:
+                issues.append(
+                    f"Accommodation '{token}' violated: {len(long_sentences)} "
+                    f"sentences over {_LONG_SENTENCE_WORDS} words "
+                    f"(max {_MAX_LONG_SENTENCES})"
+                )
+        elif token in _SIMPLE_LANGUAGE_ACCOMMODATIONS:
+            prose = _prose_of(content)
+            word_counts = [len(s.split()) for s in _sentences_of(prose)]
+            if word_counts:
+                avg = sum(word_counts) / len(word_counts)
+                if avg > _MAX_AVG_SENTENCE_WORDS_SIMPLE:
+                    issues.append(
+                        f"Accommodation '{token}' violated: average sentence "
+                        f"length {avg:.1f} words "
+                        f"(max {_MAX_AVG_SENTENCE_WORDS_SIMPLE})"
+                    )
+        elif token in _VISUAL_ACCOMMODATIONS:
+            unenforceable.append({
+                "accommodation": token,
+                "note": "visual/picture supports are not text-checkable; "
+                        "verify at render time",
+            })
+        else:
+            unenforceable.append({
+                "accommodation": token,
+                "note": "no deterministic text check available; "
+                        "not verified by this gate",
+            })
+
+    # Access-plan choiceCount enforcement (LESSON_SHELL JSON only). The plan
+    # is resolved upstream — this gate only checks the output against it.
+    choice_details: dict | None = None
+    if isinstance(access_plan, dict):
+        choice_count = access_plan.get("choiceCount")
+        if isinstance(choice_count, int) and not isinstance(choice_count, bool) and choice_count >= 1:
+            violations, was_json = _check_choice_count(content, choice_count)
+            if was_json:
+                choice_details = {"max_choices": choice_count, "violations": violations}
+                issues.extend(violations)
+            else:
+                choice_details = {
+                    "max_choices": choice_count,
+                    "skipped": "content is not JSON; choice-count check not applicable",
+                }
+
+    details: dict = {}
+    if issues:
+        details["issues"] = issues
+    if unenforceable:
+        details["unenforceable"] = unenforceable
+    if choice_details is not None:
+        details["choice_count"] = choice_details
+
     passed = len(issues) == 0
     return {
         "gate": "compliance",
         "passed": passed,
         "score": 1.0 if passed else max(0.3, 1.0 - len(issues) * 0.2),
-        "details": {"issues": issues} if issues else {},
+        "details": details,
     }
