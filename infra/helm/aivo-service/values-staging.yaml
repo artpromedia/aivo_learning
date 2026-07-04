@@ -20,6 +20,12 @@ imagePullSecrets:
 # from the aivo-common-env secret, service URLs from aivo-svc-urls. Without
 # this the chart renders env-less pods that boot with DATABASE_URL unset and
 # crash-loop on their first query (createDb("")).
+#
+# aivo-common-env secret contract (operator-managed): besides DATABASE_URL,
+# it MUST carry the LLM provider keys for ai-svc — ANTHROPIC_API_KEY
+# (primary chain), GEMINI_API_KEY / OPENAI_API_KEY (fallback chain).
+# ai-svc refuses to boot keyless when NODE_ENV/ENV=production (see
+# ai_svc/main.py assert_llm_keys_configured).
 envFrom:
   - secretRef:
       name: aivo-common-env

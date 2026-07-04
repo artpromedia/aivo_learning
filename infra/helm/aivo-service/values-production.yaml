@@ -16,6 +16,13 @@ imagePullSecrets:
 # Runtime config lives in the namespace (mirrors live release values): secrets
 # via aivo-common-env, service discovery via aivo-svc-urls. Without this a
 # from-values deploy ships env-less pods that crash-loop on DATABASE_URL="".
+#
+# aivo-common-env secret contract (operator-managed): besides DATABASE_URL,
+# it MUST carry the LLM provider keys for ai-svc — ANTHROPIC_API_KEY
+# (primary chain), GEMINI_API_KEY / OPENAI_API_KEY (fallback chain).
+# ai-svc refuses to boot keyless in production (see ai_svc/main.py
+# assert_llm_keys_configured), so a missing key fails the rollout loudly
+# instead of 503-ing every lesson generation.
 envFrom:
   - secretRef:
       name: aivo-common-env

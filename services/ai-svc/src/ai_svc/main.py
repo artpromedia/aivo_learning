@@ -52,6 +52,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+def assert_llm_keys_configured(env: dict[str, str] | None = None) -> None:
+    """Fail fast when production boots without any LLM provider key.
+
+    This service exists to call an LLM; a keyless production boot means every
+    generate / tutor-chat / homework call 503s — hours of silent learner-facing
+    failure instead of one loud rollout failure. Mirrors the speech stack's
+    enforce-real-providers-in-production behaviour. Keys arrive via the
+    aivo-common-env secret (see infra/helm/aivo-service/values-*.yaml).
+    AIVO_ALLOW_KEYLESS_AI=1 is the explicit opt-out for keyless demo topologies.
+    """
+    e = env if env is not None else dict(os.environ)
+    is_prod = e.get("NODE_ENV") == "production" or e.get("ENV") == "production"
+    if not is_prod:
+        return
+    if any(e.get(k) for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY")):
+        return
+    if e.get("AIVO_ALLOW_KEYLESS_AI", "").strip().lower() in {"1", "true"}:
+        return
+    raise RuntimeError(
+        "ai-svc booted in production with no LLM provider key set "
+        "(ANTHROPIC_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY). Every generation "
+        "route would 503. Add the key(s) to the aivo-common-env secret, or set "
+        "AIVO_ALLOW_KEYLESS_AI=1 to run keyless intentionally."
+    )
+
+
+assert_llm_keys_configured()
+
 app.include_router(health_router)
 app.include_router(health_root_router)
 app.include_router(generate_router)
