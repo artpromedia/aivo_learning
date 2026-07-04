@@ -53,6 +53,12 @@ env:
   OTEL_ENABLED: "true"
   OTEL_SERVICE_NAME: "{{ .Values.serviceName }}"
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring:4317"
+  # Adaptive-learning P0 canary: the BKT knowledge-tracing model (mastery-svc)
+  # drives live delivery-level resolution and receives item-level lesson
+  # observations. Staging-first; promote to values-production.yaml once the
+  # canary shows stable placements. Only learning-svc reads this flag —
+  # harmless for every other chart consumer.
+  AIVO_MASTERY_MODEL_ENABLED: "true"
 
 # External secrets for staging
 externalSecrets:

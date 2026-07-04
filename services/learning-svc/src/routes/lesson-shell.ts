@@ -930,6 +930,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         learnerId: row.learnerId,
         sessionId,
         movements: movements.map((m) => ({ ...m, subjectKey })),
+        // Item-level correctness from the shell's server-graded steps — the
+        // signal BKT is calibrated for ("support" = needed the answer shown,
+        // so it counts as not-yet-known, not as correct).
+        subject: subjectKey ?? row.subject,
+        steps: graded.map((o) => ({
+          stepId: o.stepId,
+          skillId: o.skillCode || shellData.lesson.skillCode,
+          correct: o.result === "correct",
+        })),
       }).catch(() => {});
 
       // 5. engagement (streaks, milestones, badges).
