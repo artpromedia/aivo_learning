@@ -97,6 +97,7 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           feedbackRight: "Whoa — you spotted an equal pair. Different pieces, same amount!",
           masteryDelta: 12,
           brainWhy: "You were ready for a challenge — this one usually appears in Grade 4.",
+          difficultyTier: "challenge",
         },
         {
           id: "n8", stage: "show", kind: "mcq",

@@ -38,6 +38,7 @@ import {
   endBreak,
   getTutorShell,
   initShellState,
+  isChallengeStep,
   isResumable,
   listTutorShells,
   nextStuckSupport,
@@ -211,7 +212,7 @@ function continueLesson(lesson: Lesson, state: LessonShellState): Step[] | null 
   if (supports < 2) return null;
   const remaining = lesson.steps.slice(state.stepIndex);
   const trimmed = remaining.filter(
-    (s) => !(s.stage === "practice" && (s.brainWhy ?? "").toLowerCase().includes("challenge")),
+    (s) => !(s.stage === "practice" && isChallengeStep(s)),
   );
   return trimmed.length < remaining.length ? trimmed : null;
 }

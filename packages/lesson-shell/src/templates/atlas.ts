@@ -98,6 +98,7 @@ export const ATLAS_TEMPLATES: LessonTemplate[] = [
           feedbackRight: "The Atlantic — giant, salty and ocean-sized. Well spotted!",
           masteryDelta: 12,
           brainWhy: "You were ready for a challenge — river, lake or ocean is a tricky sort.",
+          difficultyTier: "challenge",
         },
         {
           id: "a8", stage: "show", kind: "mcq",

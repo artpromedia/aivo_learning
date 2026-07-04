@@ -94,7 +94,16 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
   };
 }
 
-function isChallengeStep(step: Step): boolean {
+/**
+ * Whether a step is an above-band stretch item. The explicit
+ * `difficultyTier` wins whenever present; the brainWhy substring sniff
+ * survives ONLY for authored templates that predate the field. Shared by
+ * the composer (softens challenges for below-band learners) and both
+ * lesson-shell runtimes (trim challenges after repeated struggle) — one
+ * definition, not three copies of a copy-text heuristic.
+ */
+export function isChallengeStep(step: Step): boolean {
+  if (step.difficultyTier) return step.difficultyTier === "challenge";
   const why = (step.brainWhy ?? "").toLowerCase();
   return why.includes("challenge") || why.includes("grade 4") || why.includes("usually appears");
 }
