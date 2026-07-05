@@ -74,8 +74,21 @@ describe("observationFromShellState", () => {
       outcomes: [outcome("correct", "a"), outcome("incorrect", "b"), outcome("support", "c")],
     });
     const obs = observationFromShellState(state, "explain", NOW);
-    // two trailing misses + the live wrong phase
+    // two trailing misses + the live wrong-#1 (no outcome appended yet)
     expect(obs.recentMissStreak).toBe(3);
+    expect(obs.frustration).toBe(true);
+  });
+
+  it("a support advance is counted once, not twice", () => {
+    // The machine appends the support outcome AND sets phase: "support" —
+    // the realistic state right after a solve-together advance. One support
+    // step must read as a streak of 1.
+    const state = shellState({
+      phase: "support",
+      outcomes: [outcome("correct", "a"), outcome("support", "b")],
+    });
+    const obs = observationFromShellState(state, "explain", NOW);
+    expect(obs.recentMissStreak).toBe(1);
     expect(obs.frustration).toBe(true);
   });
 
@@ -101,7 +114,11 @@ describe("observationFromShellState", () => {
   });
 
   it("the support phase counts as a hint and reads frustrated", () => {
-    const obs = observationFromShellState(shellState({ phase: "support", hintLevel: 0 }), "explain", NOW);
+    const obs = observationFromShellState(
+      shellState({ phase: "support", hintLevel: 0, outcomes: [outcome("support", "a")] }),
+      "explain",
+      NOW,
+    );
     expect(obs.hintsUsed).toBe(1);
     expect(obs.frustration).toBe(true);
   });

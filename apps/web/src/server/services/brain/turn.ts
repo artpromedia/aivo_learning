@@ -63,7 +63,11 @@ export function observationFromShellState(
     if (result === "correct" || result === "accepted") break;
     missStreak++;
   }
-  if (state.phase === "wrong" || state.phase === "support") missStreak++;
+  // Wrong-#1 sets phase without appending an outcome (the learner retries the
+  // step), so the live miss needs counting here. A "support" advance appends
+  // its outcome — the loop above already saw it; counting the phase too would
+  // double-count that step.
+  if (state.phase === "wrong") missStreak++;
 
   const isCorrect = signal === "correct" || (signal !== "incorrect" && signal !== "stuck" && state.phase === "right");
   const sinceClock = Math.round((now.getTime() - Date.parse(state.clockAt)) / 1000);
