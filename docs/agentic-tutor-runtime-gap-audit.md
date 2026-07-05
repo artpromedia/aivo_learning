@@ -28,3 +28,21 @@ Architecture-level audit of the Adaptive Agentic Lesson Runtime against the targ
 | Known limitation | `AIVO_FEATURE_GENERATED_LESSONS` defaults off → out of the box every learner gets the authored on-grade script (leveled AI scripts activate per env) | Deliberate staged rollout of LLM-generated content for a child product | Enable per environment after content review (staging has it on) | `lesson-script-generator.ts:32` | Generator suite covers both flag states | Complete |
 | Known limitation | learning-svc prepare `reserveUsage` failure logs + continues unmetered once | Availability-over-metering tradeoff under DB contention; the sweeper + next heartbeat re-anchor metering | Accepted; revisit if reservation failures alert | `lesson-shell.ts` (`lesson_shell.reserve_failed`) | Ledger suite | Complete |
 | Known limitation | ai-svc pytest suite has 29 pre-existing failures in a plain-`pytest` environment (async-plugin/event-loop ordering: `test_curriculum_grounding*`, `test_tutor_agent_*` interference, etc.) — identical count on clean HEAD; every affected file passes in isolation | Test-harness environment issue, not product code | Track separately; do not conflate with runtime health | `services/ai-svc/tests/*` | — | Complete |
+
+## Verification record (2026-07-05)
+
+| Command | Result | Errors | Fixes Applied | Final Status |
+|---|---|---|---|---|
+| `pnpm typecheck` (turbo, 40 tasks) | 40/40 successful | none | — | PASS |
+| `pnpm lint` (turbo, 3 tasks) | 3/3 successful | none | — | PASS |
+| `pnpm test` (turbo, 94 tasks) | 94/94 successful | one new test helper forgot to spread overrides (caught immediately) | fixed in `observation-bridge.test.ts` | PASS |
+| `pnpm build` (turbo, 63 tasks) | 63/63 successful | none | — | PASS |
+| `pnpm adaptive:no-bypass` | planner wiring, resolver guarantees, canonical scenario intact | none | — | PASS |
+| `pnpm check:no-coming-soon` | total=6 P2 (all in a local `.venv` vendored bundle, gitignored; 0 blocking) | none in repo code | — | PASS |
+| `pytest services/ai-svc/tests/test_chat_safety_gate.py` (new) | 20 passed | pointless-comparison lint in one test | fixed | PASS |
+| `pytest` ai-svc affected files in isolation (`test_tutor_agent_turn`, `test_tutor_agent_redteam`, `test_llm_key_guard`, `test_tutor_chat_multiturn`, `test_quality_gate`, `test_prompt_builder`) | 15+24+5+2+90+114 passed | none | — | PASS |
+| `pytest services/ai-svc/tests/` (full) | 495 passed / 29 failed / 1 skipped | the 29 failures are **identical on clean HEAD** (verified via worktree): async-plugin/event-loop ordering in a plain-`pytest` env; every affected file passes in isolation | none required (pre-existing harness issue, tracked in this audit) | PASS (no regressions) |
+| `pnpm --filter @aivo/lesson-shell test` | 46 passed | none | — | PASS |
+| `pnpm --filter @aivo/tutor-svc test` | 0 fail (2 skipped, DB-gated) | none | — | PASS |
+| `pnpm --filter @aivo/homework-svc test` | 80 passed | none | — | PASS |
+| `ruff check` (modified Python files) | no NEW violations vs HEAD | CJK fullwidth punctuation flagged (intentional), lazy import | per-file noqa + import moved top-level | PASS |
