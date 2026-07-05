@@ -30,6 +30,7 @@ from ai_svc.agent.actions import (
     parse_agent_reply,
 )
 from ai_svc.agent.prompts import build_turn_prompts
+from ai_svc.prompts.versions import prompt_version
 from ai_svc.agent.tiering import (
     ENVELOPE_FLOOR_TOKENS,
     TokenEnvelope,
@@ -166,6 +167,12 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
             validation_feedback=validation_feedback,
             locale=req.locale,
         )
+        logger.info(
+            "agent_generation_started tutor=%s session=%s attempt=%s",
+            req.tutor_key,
+            req.session_id,
+            attempt,
+        )
         try:
             completion = await generate_completion(
                 system_prompt=system,
@@ -177,6 +184,12 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 response_format={"type": "json_object"},
             )
         except Exception as exc:  # budget cap, every-model-failed, …
+            logger.warning(
+                "agent_generation_failed tutor=%s session=%s reason=%s",
+                req.tutor_key,
+                req.session_id,
+                type(exc).__name__,
+            )
             return _fallback(req, f"gateway_error:{type(exc).__name__}", usage)
 
         usage = TurnUsage(
@@ -195,7 +208,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         except ReplyValidationError as exc:
             validation_feedback = exc.detail
             logger.info(
-                "tutor-agent invalid reply tutor=%s attempt=%s detail=%s",
+                "agent_schema_invalid tutor=%s attempt=%s detail=%s",
                 req.tutor_key,
                 attempt,
                 exc.detail[:300],
@@ -254,6 +267,7 @@ def _trace(
                 "observation_digest": _observation_digest(req.observation),
                 "roundtrip": req.roundtrip,
                 "model": usage.model,
+                "prompt_version": prompt_version("agent_turn"),
                 "prompt_tokens": usage.prompt_tokens,
                 "completion_tokens": usage.completion_tokens,
                 "latency_ms": round((time.perf_counter() - started) * 1000, 1),

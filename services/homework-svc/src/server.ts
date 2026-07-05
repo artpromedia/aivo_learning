@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import rateLimit from "@fastify/rate-limit";
 import { createDb } from "@aivo/db";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
@@ -24,6 +25,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "homework-svc");
   await app.register(cors, { origin: true, credentials: true });
+  // Global rate limit, matching tutor-svc: 120 req / minute per IP. The OCR
+  // upload route accepts large base64 payloads, and session endpoints write
+  // rows per call — neither should be an unthrottled amplification surface
+  // just because the caller holds a valid token.
+  await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
   registerEnterpriseHealth(app, "homework-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "homework-svc" });

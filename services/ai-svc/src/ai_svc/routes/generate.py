@@ -8,6 +8,8 @@ from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.budget_caps import BudgetExceeded
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..audit import emit_ai_audit
+from ..prompts.versions import prompt_version
+from ..services.chat_safety import safe_chat_fallback
 from ..services.quality_gate import run_quality_gate
 from ..services.baseline_generator import build_baseline_generation_prompt
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
@@ -84,6 +86,13 @@ class TutorChatResponse(BaseModel):
     model: str
     prompt_tokens: int
     completion_tokens: int
+    # Chat runs the same 4-gate quality gate as /generate. `gated` means the
+    # model's reply was REPLACED by the deterministic safe line (safety/PII
+    # failure); `quality_gate_passed` is False when a soft gate (readability/
+    # compliance) still failed after the corrective retry but the reply was
+    # served anyway. Defaults keep the contract backward compatible.
+    quality_gate_passed: bool = True
+    gated: bool = False
 
 
 @router.post("/generate", response_model=ContentResponse)
@@ -184,6 +193,7 @@ async def generate_content(req: ContentRequest):
         learner_id=req.brain_context.get("learner_id"),
         details={
             "model": result.get("model"),
+            "promptVersion": prompt_version("content_generation"),
             "subject": req.subject,
             "topic": req.topic,
             "promptTokens": result.get("prompt_tokens"),
@@ -226,16 +236,69 @@ async def tutor_chat(req: TutorChatRequest):
     else:
         messages.append({"role": "user", "content": "Hello! What shall we learn today?"})
 
-    try:
-        result, _model = await generate_chat_completion(
-            messages=messages,
-            max_tokens=req.max_tokens,
+    # Chat replies run the SAME quality gate as /generate — this route used to
+    # return raw model output, making legacy chat the one child-facing path
+    # with no safety/PII screen. Chat has no per-cell delivery level unless the
+    # caller's brain context carries one; "12" keeps readability permissive for
+    # conversational replies (safety/PII gates are level-independent) instead
+    # of imposing a mid-band ceiling on every high-schooler's chat.
+    chat_delivery_level = str(
+        req.brain_context.get("delivery_level")
+        or (req.brain_context.get("access_plan") or {}).get("delivery_level")
+        or "12"
+    )
+    result = None
+    quality = None
+    gated = False
+    for attempt in range(2):
+        try:
+            result, _model = await generate_chat_completion(
+                messages=messages,
+                max_tokens=req.max_tokens,
+                tenant_id=req.brain_context.get("tenant_id"),
+            )
+        except BudgetExceeded as e:
+            raise HTTPException(status_code=429, detail=str(e))
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"LLM chat failed: {str(e)}")
+
+        quality = run_quality_gate(
+            content=result["content"],
+            delivery_level=chat_delivery_level,
+            functioning_level=req.functioning_level,
+            sensory_profile=req.brain_context.get("sensory_profile"),
+            accommodations=req.brain_context.get("active_accommodations"),
+            access_plan=req.brain_context.get("access_plan"),
+            tutor_sku=req.tutor_sku,
+            model_used=result.get("model"),
+            learner_id=req.brain_context.get("learner_id") or req.learner_id,
             tenant_id=req.brain_context.get("tenant_id"),
+            content_type="tutor_chat",
         )
-    except BudgetExceeded as e:
-        raise HTTPException(status_code=429, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM chat failed: {str(e)}")
+        if quality["passed"]:
+            break
+        failed_gates = {g["gate"] for g in quality.get("gates", []) if not g["passed"]}
+        if failed_gates & {"safety", "pii_leak"}:
+            # Unsafe output never reaches a child, and safety failures go to
+            # moderation, not to a second roll of the dice (same rule as
+            # /generate). Serve the deterministic safe line instead.
+            logger.warning(
+                "tutor_chat: safety/PII gate replaced reply (gates=%s, tutor=%s)",
+                sorted(failed_gates),
+                req.tutor_sku,
+            )
+            result["content"] = safe_chat_fallback(req.locale)
+            gated = True
+            break
+        if attempt == 0:
+            # Soft failure (readability/compliance): one corrective retry with
+            # the failure fed back, mirroring /generate's targeted retry.
+            messages[0]["content"] = system_prompt + (
+                "\n\n## QUALITY CORRECTION (previous reply rejected)\n"
+                f"Your previous reply failed: {', '.join(sorted(failed_gates))}. "
+                "Rewrite with shorter sentences and everyday words. Keep the "
+                "same meaning — simplify the LANGUAGE, never the ideas."
+            )
 
     # Sprint 10: responsible-AI evaluation in warn mode for tutor chat.
     rai_result = await evaluate_responsible_ai(
@@ -260,6 +323,8 @@ async def tutor_chat(req: TutorChatRequest):
         model=result["model"],
         prompt_tokens=result["prompt_tokens"],
         completion_tokens=result["completion_tokens"],
+        quality_gate_passed=bool(gated or (quality or {}).get("passed", True)),
+        gated=gated,
     )
 
 
@@ -916,9 +981,12 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     # AI_MOCK short-circuit: return a deterministic, schema-valid draft without
     # an outbound LLM call. Used by the local IEP full-loop compose stack and
     # the offline integration smoke gate so they never depend on live model
-    # credentials or spend. Has no effect in any environment where AI_MOCK is
-    # unset (staging / production run the real drafter).
-    if os.environ.get("AI_MOCK") == "1":
+    # credentials or spend. Dev/test ONLY: main.assert_no_mock_provider_in_
+    # production refuses the boot, and this request-time check is the
+    # belt-and-braces for an env var flipped after boot.
+    is_prod = os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
+    keyless_optout = os.environ.get("AIVO_ALLOW_KEYLESS_AI", "").strip().lower() in {"1", "true"}
+    if os.environ.get("AI_MOCK") == "1" and (not is_prod or keyless_optout):
         mock = IepDraftPayload(
             summary=(
                 "Mock IEP draft generated by AI_MOCK for smoke/local use. "

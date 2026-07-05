@@ -79,7 +79,30 @@ def assert_llm_keys_configured(env: dict[str, str] | None = None) -> None:
     )
 
 
+def assert_no_mock_provider_in_production(env: dict[str, str] | None = None) -> None:
+    """Fail fast when production boots with AI_MOCK set.
+
+    AI_MOCK short-circuits the IEP-draft route to a canned payload for the
+    offline smoke gate and local compose stacks. Test providers are a dev/test
+    tool only — a production pod silently serving mock drafts would be a
+    correctness incident nobody sees in dashboards. Same explicit opt-out as
+    the keyless guard for intentionally-degraded demo topologies.
+    """
+    e = env if env is not None else dict(os.environ)
+    is_prod = e.get("NODE_ENV") == "production" or e.get("ENV") == "production"
+    if not is_prod or e.get("AI_MOCK") != "1":
+        return
+    if e.get("AIVO_ALLOW_KEYLESS_AI", "").strip().lower() in {"1", "true"}:
+        return
+    raise RuntimeError(
+        "ai-svc booted in production with AI_MOCK=1. Mock providers are "
+        "dev/test-only; unset AI_MOCK, or set AIVO_ALLOW_KEYLESS_AI=1 for an "
+        "intentionally keyless demo topology."
+    )
+
+
 assert_llm_keys_configured()
+assert_no_mock_provider_in_production()
 
 app.include_router(health_router)
 app.include_router(health_root_router)

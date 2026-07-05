@@ -1,0 +1,31 @@
+"""Prompt-template version registry.
+
+Every prompt family carries an explicit version so a generation, chat turn, or
+agent decision can be traced back to the exact prompt text that produced it
+(model name alone is not enough — prompt drift is invisible in logs without
+this). Bump the family's version whenever its prompt TEXT changes; the values
+flow into `emit_ai_audit` details, the tutor-agent decision trace, and the
+`/health/llm` readiness payload.
+
+Format: "<family>/<date>.<n>" — date of last change plus a same-day counter.
+"""
+
+PROMPT_VERSIONS: dict[str, str] = {
+    # services/prompt_builder.py — content generation + tutor chat system prompts
+    "content_generation": "content-generation/2026-07-04.1",
+    "tutor_chat": "tutor-chat/2026-07-05.1",
+    # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
+    "tutor_personas": "tutor-personas/2026-07-04.1",
+    # agent/prompts.py — strict agent-turn reply protocol
+    "agent_turn": "agent-turn/2026-07-04.1",
+    # services/baseline_generator.py — baseline assessment generation
+    "baseline": "baseline/2026-07-04.1",
+    # services/iep_drafter.py — decision-support IEP draft
+    "iep_draft": "iep-draft/2026-07-04.1",
+}
+
+
+def prompt_version(family: str) -> str:
+    """Version tag for a prompt family; "unversioned" flags a family that was
+    never registered — a loud value that shows up in traces, not a silent ""."""
+    return PROMPT_VERSIONS.get(family, "unversioned")

@@ -17,6 +17,7 @@ import { isTutorKey } from "@aivo/billing-entitlements";
 import { computeTutorXp, computeTutorQuality, type TutorSignals } from "../services/scoring.js";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { safeChatFallback } from "../lib/safe-chat-fallback.js";
 import { fetchBrainContext as fetchBrainState } from "../lib/brain.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
@@ -448,17 +449,32 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
 
         const data = await res.json();
 
-        // Sprint 10: responsible-AI evaluation in warn mode.
+        // Responsible-AI evaluation. A `allowed: false` verdict is ENFORCED:
+        // the flagged reply is replaced with the deterministic safe line
+        // before it is persisted or returned — logging a warning while still
+        // serving the output made the block verdict advisory. (ai-svc's own
+        // quality gate has already screened safety/PII; this is the
+        // independent policy-level verdict on top.)
         const raiResult = await evaluateResponsibleAiChat({
           learnerId: session.learnerId,
           inputSummary: message,
           output: data.response,
           functioningLevel: (session.functioningLevel as string | undefined) ?? "STANDARD",
         });
+        let raiBlocked = false;
         if (raiResult && !raiResult.allowed) {
-          logger.warn("responsible-AI flagged tutor chat", {
+          raiBlocked = true;
+          logger.warn("responsible-AI blocked tutor chat reply", {
             sessionId,
             severity: raiResult.severity,
+            recommendedAction: raiResult.recommendedAction,
+          });
+          data.response = safeChatFallback(typeof locale === "string" ? locale : undefined);
+        }
+        if (data.gated === true || data.quality_gate_passed === false) {
+          logger.warn("ai-svc quality gate intervened on tutor chat reply", {
+            sessionId,
+            gated: data.gated === true,
           });
         }
 
@@ -482,7 +498,12 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           tenantId: session.tenantId,
           learnerId: session.learnerId,
           sessionId,
-          details: { messageCount: existingMessages.length, model: data.model },
+          details: {
+            messageCount: existingMessages.length,
+            model: data.model,
+            ...(raiBlocked ? { raiBlocked: true } : {}),
+            ...(data.gated === true ? { aiSvcGated: true } : {}),
+          },
         });
 
         // Server-side usage heartbeat for metered (Free) sessions: commit

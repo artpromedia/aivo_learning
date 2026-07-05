@@ -16,6 +16,9 @@ from ..services.prompt_builder import (
     _build_language_directive,
     _effective_locale,
 )
+from ..services.chat_safety import injection_redirect, safe_chat_fallback
+from ..services.injection_guard import detect_prompt_injection
+from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
 
 logger = logging.getLogger("ai-svc.homework")
@@ -119,6 +122,27 @@ async def homework_chat(body: HomeworkChatRequest):
         locale=body.locale,
     )
 
+    # Injection guard, always on: homework input is user-controlled text
+    # (typed or OCR'd off a worksheet) that lands inside the system prompt.
+    # A flagged learner message gets a deterministic redirect — no LLM call,
+    # no flag dependency; flagged problem lines are dropped from the prompt.
+    resolved_locale = _effective_locale(body.locale, body.brain_context)
+    learner_message = body.messages[-1]["content"] if body.messages else ""
+    injected = detect_prompt_injection(learner_message)
+    if injected:
+        logger.warning(
+            "homework_chat: prompt-injection guard tripped (markers=%s, learner=%s)",
+            injected,
+            body.learner_id,
+        )
+        return {
+            "response": injection_redirect(resolved_locale),
+            "model": "deterministic",
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "gated": True,
+        }
+
     homework_summary = ""
     if body.homework_context:
         problems = body.homework_context.get("adapted_problems", [])
@@ -127,6 +151,11 @@ async def homework_chat(body: HomeworkChatRequest):
             for p in problems[:10]:
                 num = p.get("problem_number", "?")
                 text = p.get("adapted", p.get("original", ""))
+                if detect_prompt_injection(str(text)):
+                    logger.warning(
+                        "homework_chat: dropped injected problem text (problem=%s)", num
+                    )
+                    continue
                 homework_summary += f"- Problem {num}: {text[:200]}\n"
 
     system_prompt = _HOMEWORK_AGENT_SYSTEM_PROMPT.format(
@@ -139,24 +168,57 @@ async def homework_chat(body: HomeworkChatRequest):
     # wrapper above is hard-coded English and would otherwise pull the
     # response back to English even when the persona block asked for Spanish.
     # An explicit (valid) locale wins; otherwise fall back to the learner's
-    # stored instruction language so the helper matches their enrolled language.
-    resolved_locale = _effective_locale(body.locale, body.brain_context)
+    # stored instruction language so the helper matches their enrolled language
+    # (resolved once, above, where the injection guard needs it too).
     system_prompt += "\n" + _build_language_directive(resolved_locale)
 
     try:
         result = await generate_completion(
             system_prompt=system_prompt,
-            user_prompt=body.messages[-1]["content"] if body.messages else "I need help with my homework!",
+            user_prompt=learner_message or "I need help with my homework!",
             max_tokens=body.max_tokens,
             temperature=0.7,
         )
+
+        # Homework replies are child-facing: run the same quality gate as
+        # /generate and /tutor/chat. Safety/PII failures REPLACE the reply
+        # with the deterministic safe line; soft failures (readability/
+        # compliance) are served but logged for moderation.
+        gated = False
+        quality = run_quality_gate(
+            content=result["content"],
+            delivery_level=str(body.brain_context.get("delivery_level") or "12"),
+            functioning_level=body.functioning_level,
+            sensory_profile=body.brain_context.get("sensory_profile"),
+            accommodations=body.brain_context.get("active_accommodations"),
+            access_plan=body.brain_context.get("access_plan"),
+            tutor_sku=body.tutor_sku,
+            model_used=result.get("model"),
+            learner_id=body.brain_context.get("learner_id") or body.learner_id,
+            tenant_id=body.brain_context.get("tenant_id"),
+            content_type="homework_chat",
+        )
+        if not quality["passed"]:
+            failed_gates = {g["gate"] for g in quality.get("gates", []) if not g["passed"]}
+            if failed_gates & {"safety", "pii_leak"}:
+                logger.warning(
+                    "homework_chat: safety/PII gate replaced reply (gates=%s)",
+                    sorted(failed_gates),
+                )
+                result["content"] = safe_chat_fallback(resolved_locale)
+                gated = True
+            else:
+                logger.warning(
+                    "homework_chat: soft quality-gate failure served (gates=%s)",
+                    sorted(failed_gates),
+                )
 
         # Sprint 10: responsible-AI evaluation for homework output. Catches
         # final_answer_before_attempt and other homework-integrity violations.
         rai_result = await evaluate_responsible_ai(
             learner_id=str(body.brain_context.get("learner_id") or ""),
             context_type="homework",
-            input_summary=body.messages[-1]["content"] if body.messages else "",
+            input_summary=learner_message,
             output=result["content"],
             learner_profile_summary={
                 "functioningLevel": body.functioning_level,
@@ -175,6 +237,7 @@ async def homework_chat(body: HomeworkChatRequest):
             "model": result["model"],
             "prompt_tokens": result["prompt_tokens"],
             "completion_tokens": result["completion_tokens"],
+            "gated": gated,
         }
     except Exception as e:
         logger.error(f"Homework chat failed: {e}")
