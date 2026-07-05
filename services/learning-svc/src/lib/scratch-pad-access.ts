@@ -56,12 +56,17 @@ function readClaims(request: FastifyRequest): Claims {
 
 function relationshipFor(
   claims: Claims,
-  learner: { userId: string; parentId: string },
+  learner: { id: string; userId: string; parentId: string },
 ): ScratchPadRelationship | null {
   const role = String(claims.role || "").toLowerCase();
   if (role === "service") return "service";
   if (role === "platform_admin") return "admin";
-  if (claims.sub === learner.userId) return "learner";
+  // Learner sessions carry the LEARNER PROFILE id as `sub` (web PIN login and
+  // mobile both mint sub = learners.id — see apps/web special-needs service and
+  // apps/mobile/src/auth.ts), while auth-account-backed learners carry
+  // learners.userId. Accept either; matching only userId 403'd every real
+  // learner device session.
+  if (claims.sub === learner.userId || claims.sub === learner.id) return "learner";
   if (claims.sub === learner.parentId) return "parent";
   if (TENANT_SCOPED_ROLES.has(role)) {
     if (role === "teacher") return "teacher";

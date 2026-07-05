@@ -106,11 +106,14 @@ export async function requireLearnerAccess(
 
 function isAllowed(
   claims: Claims,
-  learner: { userId: string; parentId: string; tenantId: string },
+  learner: { id: string; userId: string; parentId: string; tenantId: string },
 ): boolean {
   const role = String(claims.role || "").toLowerCase();
   if (role === "platform_admin" || role === "service") return true;
-  if (claims.sub === learner.userId) return true;
+  // Learner device sessions mint sub = learners.id (profile id); account-backed
+  // learners carry learners.userId. Accept either — see the scratch-pad 403
+  // incident (learning-svc scratch-pad-access.ts) for the failure mode.
+  if (claims.sub === learner.userId || claims.sub === learner.id) return true;
   if (claims.sub === learner.parentId) return true;
   if (
     claims.tenantId &&
