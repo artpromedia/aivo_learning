@@ -44,7 +44,11 @@ function requireServiceToken(req: FastifyRequest, reply: FastifyReply): boolean 
   logger.warn("ops_alert.proxy.auth_rejected", {
     hasToken: typeof presented === "string" && presented.length > 0,
   });
-  reply.code(401).send({ error: "service token required" });
+  // Do NOT send from here: the caller returns reply.code(401).send() itself so
+  // there is exactly ONE send in the handler chain. The previous send-here +
+  // `return;` (undefined payload) pattern made fastify run its onSend pipeline
+  // twice — the second safeWriteHead threw ERR_HTTP_HEADERS_SENT as an
+  // uncaught exception and the fatal pager killed the process on EVERY 401.
   return false;
 }
 
@@ -96,7 +100,15 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
     });
     app.addHook("onSend", async (request) => {
       if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
-        await persistSloStore(db);
+        // Never throw past this point: the response is already committed, so a
+        // rejected persist would surface as ERR_HTTP_HEADERS_SENT and crash.
+        try {
+          await persistSloStore(db);
+        } catch (err) {
+          logger.warn("slo_store.persist_failed", {
+            err: err instanceof Error ? err.message : String(err),
+          });
+        }
       }
     });
   }
@@ -116,7 +128,9 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   });
 
   app.post("/api/alerts/page", async (req, reply) => {
-    if (!requireServiceToken(req, reply)) return;
+    if (!requireServiceToken(req, reply)) {
+      return reply.code(401).send({ error: "service token required" });
+    }
     const body = req.body as Record<string, unknown> | undefined;
     if (!body || typeof body !== "object") {
       return reply.code(400).send({ error: "missing body" });

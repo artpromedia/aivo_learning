@@ -23,15 +23,23 @@ export interface OpsAlertClientOptions {
   onAutoFlush?: (info: { drained: number; error: Error | null }) => void;
   /** Optional pre-instantiated logger (uses default if omitted). */
   logger?: ReturnType<typeof createLogger>;
+  /**
+   * Shared internal token sent as `x-service-token`. The proxy fail-closes
+   * (401) in production when INTERNAL_SERVICE_TOKEN is set and the header is
+   * absent — which it always was before this option existed, so every
+   * delivery 401'd and alerts only ever accumulated in outboxes.
+   */
+  serviceToken?: string;
 }
 
 export class OpsAlertClient {
   private readonly opts: Required<
-    Omit<OpsAlertClientOptions, "onAutoFlush" | "logger" | "fetchImpl">
+    Omit<OpsAlertClientOptions, "onAutoFlush" | "logger" | "fetchImpl" | "serviceToken">
   > & {
     onAutoFlush?: OpsAlertClientOptions["onAutoFlush"];
     fetchImpl: typeof fetch;
     logger: ReturnType<typeof createLogger>;
+    serviceToken?: string;
   };
   private timer: ReturnType<typeof setInterval> | null = null;
   private readonly stats = {
@@ -59,6 +67,7 @@ export class OpsAlertClient {
       attemptTimeoutMs: options.attemptTimeoutMs ?? 5_000,
       onAutoFlush: options.onAutoFlush,
       logger: options.logger ?? logger,
+      serviceToken: options.serviceToken,
     };
   }
 
@@ -136,9 +145,11 @@ export class OpsAlertClient {
   private async deliver(envelope: OpsAlertEnvelope): Promise<boolean> {
     const body = JSON.stringify(envelope);
     try {
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (this.opts.serviceToken) headers["x-service-token"] = this.opts.serviceToken;
       const res = await this.opts.fetchImpl(`${this.opts.proxyUrl}/api/alerts/page`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers,
         body,
         // Cast to satisfy both DOM and undici fetch typings — they
         // disagree on the exact shape of AbortSignal but accept the

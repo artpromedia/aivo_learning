@@ -46,7 +46,9 @@ export interface OpsAlertBootstrap {
 export async function bootstrapOpsAlerts(
   opts: OpsAlertBootstrapOptions,
 ): Promise<OpsAlertBootstrap> {
-  const proxyUrl = process.env.ALERTS_PROXY_URL || "http://alerts-proxy-svc:3016";
+  // Default matches the shared helm chart Service port (3000). The old :3016
+  // default pointed at nothing in-cluster.
+  const proxyUrl = process.env.ALERTS_PROXY_URL || "http://alerts-proxy-svc:3000";
   const { store, pgRequestedButUnwired } = await opsAlertOutboxStoreFromEnv({
     service: opts.service,
     pgOutboxClient: opts.pgOutboxClient,
@@ -57,6 +59,9 @@ export async function bootstrapOpsAlerts(
     proxyUrl,
     outbox: store,
     autoFlushIntervalMs: parseInt(process.env.OPS_ALERTS_AUTOFLUSH_MS || "30000", 10),
+    // The proxy authenticates deliveries with the shared internal token; without
+    // it every page/flush 401s in production.
+    serviceToken: process.env.INTERNAL_SERVICE_TOKEN || undefined,
   });
   client.startAutoFlush();
 
