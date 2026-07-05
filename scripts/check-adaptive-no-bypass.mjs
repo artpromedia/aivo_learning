@@ -14,8 +14,12 @@
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+// fileURLToPath, not URL.pathname: on Windows the latter yields "/C:/…" which
+// path.resolve treats as relative-to-drive-root, so ROOT pointed nowhere and
+// every guarded file was reported MISSING.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
 
 function mustContain(file, needles, why) {

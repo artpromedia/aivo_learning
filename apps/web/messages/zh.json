@@ -2199,6 +2199,32 @@
       "nextStep": "建议的下一步",
       "homeworkTie": "与作业的关联",
       "supportsActive": "已启用的支持"
+    },
+    "adaptationExplainability": {
+      "title": "课程如何调整",
+      "note": "每一次调整都有记录——改了什么、为什么改。学习目标始终保持年级水平，只调整呈现方式。",
+      "subjectLine": "朝着{target}年级目标——以{delivery}年级水平呈现",
+      "onTrackLine": "正在{target}年级水平学习和练习",
+      "countMasteredIndependent": "{count} 项独立掌握",
+      "countMasteredWithSupport": "{count} 项在支持下掌握",
+      "countEmerging": "{count} 项正在进步",
+      "decisionsTitle": "最近的调整记录",
+      "subjectMath": "数学",
+      "subjectReading": "阅读",
+      "subjectWriting": "写作",
+      "subjectScience": "科学",
+      "subjectSocial": "社交情感学习",
+      "subjectSpeech": "口语表达",
+      "subjectExecutiveFunction": "执行功能",
+      "subjectLifeSkills": "生活技能",
+      "subjectSocialStudies": "社会研究",
+      "subjectCoding": "编程",
+      "subjectGeography": "地理",
+      "subjectMusic": "音乐",
+      "subjectArt": "美术",
+      "subjectEngineering": "工程",
+      "subjectPhysicalEducation": "体育与健康",
+      "subjectWorldLanguages": "世界语言"
     }
   },
   "teacher": {
