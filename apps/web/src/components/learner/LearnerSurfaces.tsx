@@ -16,6 +16,7 @@ import { clamp, interiorAngles, polygonArea, polygonPerimeter, snapTo, type Pt }
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { ScratchPadPractice } from "@/components/learner/scratch-pad/ScratchPadPractice";
 
 const SURFACES: WorkSurfaceKind[] = ["ink", "geometry", "math", "scratchpad"];
 
@@ -64,7 +65,7 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
       {tab === "ink" && <InkSurface onDone={(strokes) => capture("ink", { strokes })} />}
       {tab === "geometry" && <GeometrySurface onMeasure={(m) => setLive(m)} onDone={(work) => capture("geometry", work)} />}
       {tab === "math" && <MathSurface ticks={data.ticks} onSelect={(tickLabel) => capture("math", { tickLabel })} onCheck={(expr) => capture("math", { expr })} />}
-      {tab === "scratchpad" && <ScratchpadSurface onKeep={(chars) => capture("scratchpad", { chars })} />}
+      {tab === "scratchpad" && <ScratchPadPractice learnerId={learnerId} />}
 
       {live && <p className="mt-3 rounded-[12px] bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-sm" aria-hidden>{live}</p>}
     </div>
@@ -371,23 +372,6 @@ function MathSurface({ ticks, onSelect, onCheck }: { ticks: string[]; onSelect: 
           className="w-28 rounded-[12px] border border-primary/20 bg-surface px-3 py-2 text-center font-heading text-[16px] font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
         <button type="button" onClick={() => onCheck(expr)} disabled={!expr.trim()} className="rounded-[10px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("math.check")}</button>
       </div>
-    </div>
-  );
-}
-
-function ScratchpadSurface({ onKeep }: { onKeep: (chars: number) => void }) {
-  const t = useTranslations("learner.surfaces");
-  const [text, setText] = React.useState("");
-  return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_240px]">
-      <div className="rounded-[22px] border border-amber-100 bg-amber-50/40 p-6 shadow-sm">
-        <div className="mb-3 text-xs font-extrabold uppercase tracking-wide text-amber-700/80">{t("pad.label")}</div>
-        <label htmlFor="scratch" className="sr-only">{t("pad.label")}</label>
-        <textarea id="scratch" value={text} onChange={(e) => setText(e.target.value)} rows={8}
-          className="w-full resize-y rounded-[12px] border border-amber-200/60 bg-card/60 p-4 font-heading text-[18px] leading-relaxed text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="2/3 = 4/6 …" />
-        <button type="button" onClick={() => onKeep(text.length)} disabled={!text.trim()} className="mt-3 rounded-[10px] bg-card px-4 py-2 text-[13px] font-extrabold text-primary-dark shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("pad.keep")}</button>
-      </div>
-      <ParityNote text={t("pad.parity")} />
     </div>
   );
 }

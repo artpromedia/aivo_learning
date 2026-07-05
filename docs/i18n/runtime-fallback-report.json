@@ -14,7 +14,7 @@
         },
         "fr": {
           "present": true,
-          "fallbackKeys": 303,
+          "fallbackKeys": 305,
           "englishSeeded": false,
           "classification": "partially localized"
         },

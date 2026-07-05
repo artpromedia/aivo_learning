@@ -994,7 +994,8 @@
         "gradebook": "Gradebook",
         "homework": "Homework",
         "brain": "Brain Clone",
-        "team": "Team"
+        "team": "Team",
+        "work": "Work"
       },
       "overview": {
         "overallMastery": "Overall mastery",
@@ -2258,6 +2259,66 @@
         "micButton": "Talk to your tutor",
         "closeChat": "Close the chat",
         "exitLesson": "Exit and save your lesson"
+      }
+    },
+    "scratchPad": {
+      "toolbarLabel": "Drawing tools",
+      "canvasLabel": "Scratch pad canvas",
+      "tools": {
+        "pen": "Pen",
+        "pencil": "Pencil",
+        "marker": "Marker",
+        "highlighter": "Highlighter",
+        "eraser": "Eraser",
+        "undo": "Undo",
+        "redo": "Redo",
+        "clear": "Clear all"
+      },
+      "colorLabel": "Colors",
+      "colorOption": "Use color {color}",
+      "widthLabel": "Line width",
+      "width": {
+        "s": "Thin line",
+        "m": "Medium line",
+        "l": "Thick line"
+      },
+      "typeInstead": "Type instead",
+      "typeInsteadHint": "Type your answer here — it counts the same as drawing.",
+      "saveTyped": "Save text",
+      "typedSaved": "Your text was saved.",
+      "labelBank": "Labels",
+      "tapToPlace": "Now tap the canvas to place the label.",
+      "labelPlaced": "Label {label} placed.",
+      "placedLabels": "Placed labels",
+      "moveHint": "Use arrow keys to move the selected label.",
+      "clearConfirm": {
+        "title": "Clear everything? Your work will be removed.",
+        "keep": "Keep my work",
+        "discard": "Clear it"
+      },
+      "autosave": {
+        "ready": "Autosave is on",
+        "saving": "Saving…",
+        "saved": "Saved",
+        "retrying": "Offline — will retry saving"
+      },
+      "submit": "I'm done",
+      "opening": "Getting your scratch pad ready…",
+      "openError": "The scratch pad could not open. Please try again.",
+      "practice": {
+        "numbers": "Number practice",
+        "letters": "Letter practice",
+        "sentences": "Sentence practice",
+        "drawing": "Free drawing",
+        "mathNotebook": "Math notebook",
+        "scienceNotebook": "Science notebook",
+        "journal": "Journal",
+        "pickerLabel": "Choose a practice activity",
+        "chooseGlyph": "Pick what you want to practice",
+        "tracePrompt": "Trace and write: {glyph}",
+        "saved": "Nice work! Your practice was saved.",
+        "aboutTitle": "About the scratch pad",
+        "aboutBody": "Write with your finger, a stylus, or a pen — or type instead. Your work saves automatically and the grown-ups you choose can celebrate it with you."
       }
     }
   },
@@ -9255,6 +9316,70 @@
         "decide": "Could not record that decision. Try again.",
         "load": "Could not load personalization. Try again."
       }
+    }
+  },
+  "scratchPadReview": {
+    "title": "Scratch pad work",
+    "parentIntro": "Recent writing, drawing, and scratch work — with the tutor's feedback.",
+    "teacherIntro": "Submitted scratch pad work for this student, with prompts, artifacts, and feedback.",
+    "empty": "No scratch pad work yet.",
+    "previewAlt": "Preview of {mode} work",
+    "recognition": "Recognition",
+    "needsReview": "adult review recommended",
+    "supportLevel": "Support level",
+    "feedbackLabel": "Your feedback",
+    "giveFeedback": "Give feedback",
+    "sendFeedback": "Send",
+    "cancel": "Cancel",
+    "status": {
+      "draft": "Draft",
+      "active": "In progress",
+      "submitted": "Submitted",
+      "reviewed": "Reviewed",
+      "abandoned": "Set aside"
+    },
+    "support": {
+      "high": "High support",
+      "moderate": "Moderate support",
+      "light": "Light support",
+      "independent": "Independent"
+    },
+    "confidence": {
+      "recognized": "Recognized",
+      "uncertain": "Uncertain — confirmation requested",
+      "not_recognized": "Not recognized — never marked wrong",
+      "human_review_recommended": "Adult review recommended"
+    },
+    "actors": {
+      "tutor": "Tutor",
+      "teacher": "Teacher",
+      "parent": "Parent",
+      "therapist": "Therapist",
+      "caregiver": "Caregiver",
+      "admin": "Administrator",
+      "staff": "Staff",
+      "service": "AIVO tutor"
+    },
+    "modes": {
+      "free_draw": "Free drawing",
+      "number_writing": "Number writing",
+      "letter_writing": "Letter writing",
+      "word_writing": "Word writing",
+      "sentence_writing": "Sentence writing",
+      "paragraph_writing": "Paragraph writing",
+      "essay_planning": "Essay planning",
+      "math_scratch": "Math scratch work",
+      "math_grid": "Grid math",
+      "geometry": "Geometry drawing",
+      "graphing": "Graphing",
+      "science_diagram": "Science diagram",
+      "labeling": "Labeling",
+      "timeline": "Timeline",
+      "map_annotation": "Map annotation",
+      "music_notation": "Music & rhythm",
+      "coding_pseudocode": "Pseudocode & flowcharts",
+      "life_skills_sequence": "Routines & sequences",
+      "reflection_journal": "Reflection journal"
     }
   }
 }

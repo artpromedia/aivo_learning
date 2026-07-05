@@ -64,3 +64,4 @@ services/*/data/
 migrations-audit/
 release/
 *.rendered.yaml
+.data/

@@ -11,6 +11,7 @@ export type { SyllabusUpload, SyllabusUploadList, SyllabusAlignmentEntry } from 
 export type {
   Result, Role, User, Tutor, TutorId, Kpi, RosterStudent, Invite, ID,
   Learner, Conversation, Message, Report, Session, CalendarEvent, Notification,
+  ScratchPadHistory, ScratchPadHistoryEntry,
   LearnerEngagement, LearnerRewards, LessonRun, EngagementState, EngagementBadge, IEP, IEPGoal, MasteryMap, BrainProfile, TeamMember,
   TeamEntitlements, RoleSeatEntitlement, CollaborationSeatRole,
   HomeworkAssignment, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,

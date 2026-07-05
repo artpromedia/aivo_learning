@@ -52,6 +52,7 @@ import { CaregiverAssignments, CaregiverGoals } from "@mobile/screens/CaregiverE
 import { TeacherAssignments } from "@mobile/screens/TeacherAssignments";
 import { TeacherSyllabus } from "@mobile/screens/TeacherSyllabus";
 import { GuardianProgress } from "@mobile/screens/GuardianProgress";
+import { LearnerWork } from "@mobile/screens/LearnerWork";
 import { Billing } from "@mobile/screens/Billing";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 import { Settings } from "@mobile/screens/Settings";
@@ -210,6 +211,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :
+    screen === "learner-work" ? <LearnerWork /> :
     (role === "parent" || role === "caregiver") && screen === "calendar" ? <ParentCalendar /> :
     role === "caregiver" && screen === "access" ? <CaregiverAccess /> :
     role === "caregiver" && screen === "assignments" ? <CaregiverAssignments /> :

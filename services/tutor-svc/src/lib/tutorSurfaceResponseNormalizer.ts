@@ -121,7 +121,20 @@ function buildSurface(activity: Activity, suffix: string): TutorBeatSurface {
   };
   if (surfaceType === "scratchpad") {
     surface.scratchpad = { enabled: true };
-    surface.capture = { captureInk: true, captureFinalAnswerField: true };
+    // Both ink-capture flag spellings: the stageplan validator checks
+    // capture.inkStrokes while legacy web consumers read capture.captureInk.
+    surface.capture = {
+      captureInk: true,
+      inkStrokes: true,
+      captureFinalAnswerField: true,
+      // Registry-driven scratch pad behavior (@aivo/scratch-pad): "draw"
+      // activities default to free_draw on the blank template; subject
+      // planners can override via activity.adaptations.
+      scratchPadMode:
+        (activity.adaptations as Record<string, unknown> | undefined)?.scratchPadMode ?? "free_draw",
+      scratchPadTemplate:
+        (activity.adaptations as Record<string, unknown> | undefined)?.scratchPadTemplate ?? "blank",
+    };
   }
   return surface;
 }

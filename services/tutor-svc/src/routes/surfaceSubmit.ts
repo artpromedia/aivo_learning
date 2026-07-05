@@ -32,7 +32,51 @@ interface SurfaceSubmitBody {
     geometryActions?: unknown[];
     durationMs?: number;
     rubricScores?: Record<string, number>;
+    /** Durable scratch pad session backing this response (learning-svc). */
+    scratchPadSessionId?: string;
+    /** Recognition confidence band from submit-time recognition. */
+    recognitionBand?: string;
   };
+}
+
+const LEARNING_SVC_URL = process.env.LEARNING_SVC_URL ?? "http://localhost:3005";
+const INTERNAL_SERVICE_TOKEN =
+  process.env.INTERNAL_SERVICE_TOKEN ||
+  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+
+/**
+ * Fire-and-forget: attach the tutor's grading outcome as feedback on the
+ * durable scratch pad session so parents/teachers reviewing the artifact see
+ * what the tutor said. Errors are swallowed — feedback must never break the
+ * grading response.
+ */
+async function postScratchPadFeedback(input: {
+  scratchPadSessionId: string;
+  tutorKey: string | null;
+  feedback: string;
+}): Promise<void> {
+  if (!INTERNAL_SERVICE_TOKEN || !input.feedback) return;
+  try {
+    await fetch(
+      `${LEARNING_SVC_URL}/api/learning/scratch-pad/sessions/${encodeURIComponent(input.scratchPadSessionId)}/feedback`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-service-token": INTERNAL_SERVICE_TOKEN,
+          "x-internal-service": "tutor-svc",
+        },
+        body: JSON.stringify({
+          feedbackText: input.feedback,
+          actorType: "tutor",
+          rubric: input.tutorKey ? { tutorKey: input.tutorKey } : {},
+        }),
+        signal: AbortSignal.timeout(2000),
+      },
+    );
+  } catch {
+    /* best-effort */
+  }
 }
 
 function isValidScoringSpec(spec: unknown): spec is SurfaceScoringSpec {
@@ -78,6 +122,28 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         durationMs: body.response.durationMs,
         rubricScores: body.response.rubricScores,
       });
+
+      // Guardrail: a low-confidence recognition band can never flip a
+      // process-scored scratch pad response to incorrect — visible work
+      // stays credited and the band routes to confirmation instead.
+      if (
+        body.response.recognitionBand &&
+        body.response.recognitionBand !== "recognized" &&
+        body.surface.scoring.mode !== "exact" &&
+        result.correct === false &&
+        (body.response.inkStrokes?.length ?? 0) > 0
+      ) {
+        result.correct = true;
+        result.feedback = `${result.feedback} (Recognition was uncertain — kept as credit; tutor will confirm.)`.trim();
+      }
+
+      if (body.response.scratchPadSessionId && result.feedback) {
+        void postScratchPadFeedback({
+          scratchPadSessionId: body.response.scratchPadSessionId,
+          tutorKey: body.tutorKey ?? null,
+          feedback: result.feedback,
+        });
+      }
 
       return reply.send({
         surfaceId: body.surface.id,

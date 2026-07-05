@@ -221,6 +221,12 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
                 beat={current}
                 disabled={runner.thinking || Boolean(runner.tutorReply)}
                 onCapture={(response) => void runner.capture(response)}
+                context={{
+                  learnerId,
+                  lessonSessionId: runner.session?.sessionId,
+                  tutorKey: tutorId,
+                  subjectId: tutor?.subject,
+                }}
               />
             </div>
 

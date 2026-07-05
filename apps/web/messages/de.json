@@ -1177,6 +1177,66 @@
         "closeChat": "Chat schließen",
         "exitLesson": "Beenden und deine Lektion speichern"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "Zeichenwerkzeuge",
+      "canvasLabel": "Notizblock-Fläche",
+      "tools": {
+        "pen": "Stift",
+        "pencil": "Bleistift",
+        "marker": "Filzstift",
+        "highlighter": "Textmarker",
+        "eraser": "Radierer",
+        "undo": "Rückgängig",
+        "redo": "Wiederholen",
+        "clear": "Alles löschen"
+      },
+      "colorLabel": "Farben",
+      "colorOption": "Farbe {color} verwenden",
+      "widthLabel": "Linienstärke",
+      "width": {
+        "s": "Dünne Linie",
+        "m": "Mittlere Linie",
+        "l": "Dicke Linie"
+      },
+      "typeInstead": "Stattdessen tippen",
+      "typeInsteadHint": "Tippe deine Antwort hier ein – sie zählt genauso wie Zeichnen.",
+      "saveTyped": "Text speichern",
+      "typedSaved": "Dein Text wurde gespeichert.",
+      "labelBank": "Beschriftungen",
+      "tapToPlace": "Tippe jetzt auf die Fläche, um die Beschriftung zu platzieren.",
+      "labelPlaced": "Beschriftung {label} platziert.",
+      "placedLabels": "Platzierte Beschriftungen",
+      "moveHint": "Verschiebe die ausgewählte Beschriftung mit den Pfeiltasten.",
+      "clearConfirm": {
+        "title": "Alles löschen? Deine Arbeit wird entfernt.",
+        "keep": "Arbeit behalten",
+        "discard": "Löschen"
+      },
+      "autosave": {
+        "ready": "Automatisches Speichern ist an",
+        "saving": "Wird gespeichert…",
+        "saved": "Gespeichert",
+        "retrying": "Offline – Speichern wird erneut versucht"
+      },
+      "submit": "Fertig",
+      "opening": "Dein Notizblock wird vorbereitet…",
+      "openError": "Der Notizblock konnte nicht geöffnet werden. Bitte erneut versuchen.",
+      "practice": {
+        "numbers": "Zahlen üben",
+        "letters": "Buchstaben üben",
+        "sentences": "Sätze üben",
+        "drawing": "Freies Zeichnen",
+        "mathNotebook": "Mathe-Heft",
+        "scienceNotebook": "Forscher-Heft",
+        "journal": "Tagebuch",
+        "pickerLabel": "Wähle eine Übungsaktivität",
+        "chooseGlyph": "Such dir aus, was du üben möchtest",
+        "tracePrompt": "Nachspuren und schreiben: {glyph}",
+        "saved": "Gut gemacht! Deine Übung wurde gespeichert.",
+        "aboutTitle": "Über den Notizblock",
+        "aboutBody": "Schreibe mit dem Finger, einem Stift oder Stylus – oder tippe stattdessen. Deine Arbeit wird automatisch gespeichert, und deine Erwachsenen können sie mit dir feiern."
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "Ziele (IEP)",
         "overview": "Übersicht",
         "progress": "Fortschritt",
-        "team": "Team"
+        "team": "Team",
+        "work": "Arbeiten"
       },
       "team": {
         "empty": "Noch keine Teammitglieder",
@@ -9244,5 +9305,69 @@
       "stem": "MINT"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "Notizblock-Arbeiten",
+    "parentIntro": "Aktuelle Schreib-, Zeichen- und Rechenarbeiten – mit dem Feedback des Tutors.",
+    "teacherIntro": "Eingereichte Notizblock-Arbeiten dieses Schülers mit Aufgaben, Artefakten und Feedback.",
+    "empty": "Noch keine Notizblock-Arbeiten.",
+    "previewAlt": "Vorschau der Arbeit „{mode}“",
+    "recognition": "Erkennung",
+    "needsReview": "Prüfung durch Erwachsene empfohlen",
+    "supportLevel": "Unterstützungsniveau",
+    "feedbackLabel": "Dein Feedback",
+    "giveFeedback": "Feedback geben",
+    "sendFeedback": "Senden",
+    "cancel": "Abbrechen",
+    "status": {
+      "draft": "Entwurf",
+      "active": "In Arbeit",
+      "submitted": "Eingereicht",
+      "reviewed": "Durchgesehen",
+      "abandoned": "Zurückgestellt"
+    },
+    "support": {
+      "high": "Hohe Unterstützung",
+      "moderate": "Mittlere Unterstützung",
+      "light": "Leichte Unterstützung",
+      "independent": "Selbstständig"
+    },
+    "confidence": {
+      "recognized": "Erkannt",
+      "uncertain": "Unsicher – Bestätigung angefragt",
+      "not_recognized": "Nicht erkannt – wird nie als falsch gewertet",
+      "human_review_recommended": "Prüfung durch Erwachsene empfohlen"
+    },
+    "actors": {
+      "tutor": "Tutor-KI",
+      "teacher": "Lehrkraft",
+      "parent": "Elternteil",
+      "therapist": "Therapeut·in",
+      "caregiver": "Betreuungsperson",
+      "admin": "Administration",
+      "staff": "Mitarbeitende",
+      "service": "AIVO-Tutor"
+    },
+    "modes": {
+      "free_draw": "Freies Zeichnen",
+      "number_writing": "Zahlen schreiben",
+      "letter_writing": "Buchstaben schreiben",
+      "word_writing": "Wörter schreiben",
+      "sentence_writing": "Sätze schreiben",
+      "paragraph_writing": "Absätze schreiben",
+      "essay_planning": "Aufsatzplanung",
+      "math_scratch": "Mathe-Schmierblatt",
+      "math_grid": "Mathe auf Kästchen",
+      "geometry": "Geometrie zeichnen",
+      "graphing": "Diagramme zeichnen",
+      "science_diagram": "Naturwissenschaftliches Diagramm",
+      "labeling": "Beschriften",
+      "timeline": "Zeitleiste",
+      "map_annotation": "Kartenbeschriftung",
+      "music_notation": "Musik und Rhythmus",
+      "coding_pseudocode": "Pseudocode und Flussdiagramme",
+      "life_skills_sequence": "Routinen und Abläufe",
+      "reflection_journal": "Reflexionstagebuch"
+    }
   }
 }

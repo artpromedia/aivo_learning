@@ -1,5 +1,6 @@
 export * from "./learning-events.js";
 export * from "./problem-session-events.js";
+export * from "./scratch-pad-events.js";
 
 export const EVENTS = {
   ASSESSMENT_COMPLETED: "assessment.completed",

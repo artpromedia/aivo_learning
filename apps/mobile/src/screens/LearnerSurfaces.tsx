@@ -7,7 +7,9 @@ import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { Card, Tag } from "@mobile/components/ui";
-import type { LearnerSurfacesData, WorkSurfaceKind } from "@/lib/contracts/types";
+import type { LearnerSurfacesData, WorkSurfaceKind, ScratchPadCreateResult } from "@/lib/contracts/types";
+import { ScratchPadCanvasNative } from "@mobile/components/ScratchPadCanvasNative";
+import type { ScratchPadAutosavePayload, ScratchPadTemplate } from "@aivo/scratch-pad";
 
 const SURFACES: { id: WorkSurfaceKind; label: string }[] = [
   { id: "ink", label: "Ink" },
@@ -55,7 +57,9 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
             <Card style={tablet ? { flex: 1.3 } : undefined}>
               <Text style={s.cardTitle}>{SURFACES.find((m) => m.id === surface)?.label} capture</Text>
               <Text style={s.cardSub}>Saved through `/api/learn/surfaces/{learnerId}`.</Text>
-              {surface === "math" ? (
+              {surface === "scratchpad" ? (
+                <MobileScratchPad learnerId={learnerId} onBanner={setBanner} />
+              ) : surface === "math" ? (
                 <View>
                   <Text style={s.label}>Number line</Text>
                   <View style={s.tickRow}>
@@ -70,7 +74,7 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
                 </View>
               ) : (
                 <View>
-                  <Text style={s.label}>{surface === "scratchpad" ? "Scratchpad note" : "Describe the work"}</Text>
+                  <Text style={s.label}>Describe the work</Text>
                   <TextInput value={draft} onChangeText={setDraft} style={[s.input, s.multiline]} placeholder="Type what you made or tried." placeholderTextColor={C.slateMutedLight} multiline />
                 </View>
               )}
@@ -98,6 +102,64 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
         )}
       </DataState>
     </View>
+  );
+}
+
+/**
+ * Durable drawing scratch pad (create session -> draw -> autosave -> submit).
+ * Autosave retries with the same seq while offline; the server ledger makes
+ * replays no-ops, so reconnect syncs without duplicating strokes.
+ */
+function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner: (m: string) => void }) {
+  const [open, setOpen] = React.useState<ScratchPadCreateResult | null>(null);
+  const [phase, setPhase] = React.useState<"idle" | "opening" | "drawing" | "submitted" | "error">("idle");
+
+  const start = async () => {
+    setPhase("opening");
+    const res = await api.createScratchPadSession(learnerId, { mode: "free_draw", prompt: "Free drawing" });
+    if (res.status === "success" && res.data) {
+      setOpen(res.data);
+      setPhase("drawing");
+    } else {
+      setPhase("error");
+      onBanner(res.error?.message ?? "Scratch pad could not open.");
+    }
+  };
+
+  const autosave = async (payload: ScratchPadAutosavePayload): Promise<boolean> => {
+    if (!open) return true;
+    const res = await api.autosaveScratchPad(open.session.id, payload as unknown as Record<string, unknown>);
+    return res.status === "success";
+  };
+
+  const submit = async () => {
+    if (!open) return;
+    const res = await api.submitScratchPad(open.session.id);
+    if (res.status === "success" && res.data) {
+      setPhase("submitted");
+      onBanner(res.data.description ?? "Scratch work saved.");
+    }
+  };
+
+  if (phase === "idle" || phase === "error") {
+    return (
+      <Pressable accessibilityRole="button" onPress={() => void start()} style={s.save}>
+        <Text style={s.saveText}>Open scratch pad</Text>
+      </Pressable>
+    );
+  }
+  if (phase === "opening" || !open) {
+    return <Text style={s.note}>Opening scratch pad…</Text>;
+  }
+  return (
+    <ScratchPadCanvasNative
+      sessionId={open.session.id}
+      pageId={open.pageId}
+      template={open.session.template as ScratchPadTemplate}
+      disabled={phase === "submitted"}
+      onAutosave={autosave}
+      onSubmit={() => void submit()}
+    />
   );
 }
 

@@ -18,10 +18,13 @@
 
 export interface StagePlanBeatSurface {
   id: string;
-  type: "voice_response" | "choice_grid";
+  type: "voice_response" | "choice_grid" | "scratchpad";
   prompt: string;
   accessibility: { altText: string; keyboardAlternative: boolean; reduceMotionSafe: boolean };
   choices?: Array<{ id: string; label: string }>;
+  /** Scratchpad surfaces: ink capture is mandatory (validator contract). */
+  scratchpad?: { enabled: boolean };
+  capture?: { inkStrokes: boolean; captureInk: boolean; scratchPadMode?: string; scratchPadTemplate?: string };
 }
 
 export interface StagePlanBeat {
@@ -103,6 +106,17 @@ export function buildStagePlan(
     };
   });
 
+  // Show-your-work scratch pad beat: subjects whose topics require visible
+  // work (the validator's subject-derived surface requirements — math
+  // computation always, science diagrams, ELA sentence work) get a durable
+  // scratch pad interaction before the closing check. Mode/template come
+  // from the shared @aivo/scratch-pad registry so every tutor behaves the
+  // same. Skipped for reduced profiles only when narration was already cut
+  // to the minimum? No — motor access is independent of verbal level; the
+  // pad ships with keyboard/AAC alternatives, so it is always safe to offer.
+  const scratchPad = scratchPadBeatFor(opts.subject, opts.topic ?? "");
+  if (scratchPad) beats.push(scratchPad);
+
   // Dignity-first closing check — captures a self-rating signal, never graded.
   beats.push({
     id: "check-1",
@@ -133,5 +147,51 @@ export function buildStagePlan(
       ? ["shortened_narration", "reduced_beat_count", "voice_and_choice_parity"]
       : ["voice_and_choice_parity"],
     generatedFrom: "lesson_content",
+  };
+}
+
+/** Subject/topic → scratch pad beat (mode + template from the shared registry). */
+function scratchPadBeatFor(subject: string, topic: string): StagePlanBeat | null {
+  const subj = subject.toLowerCase();
+  const t = topic.toLowerCase();
+  let mode: string | null = null;
+  let template = "blank";
+  let prompt = "Show your work here.";
+  if (subj === "math") {
+    mode = "math_grid";
+    template = "math_grid";
+    prompt = `Show your work for ${topic || "this problem"}.`;
+    if (/geometry|shape|angle|polygon|circle/.test(t)) {
+      mode = "geometry";
+      template = "geometry_grid";
+      prompt = `Draw the shapes for ${topic}.`;
+    }
+  } else if (subj === "science") {
+    mode = "science_diagram";
+    template = "science_diagram_blank";
+    prompt = `Draw and label a diagram for ${topic || "what you observed"}.`;
+  } else if (subj === "ela" && /writ|sentence|paragraph|letter|spell/.test(t)) {
+    mode = "sentence_writing";
+    template = "primary_lines";
+    prompt = `Write your ideas about ${topic}.`;
+  }
+  if (!mode) return null;
+  const narration = prompt;
+  return {
+    id: "scratch-pad-1",
+    type: "interaction",
+    narration,
+    surface: {
+      id: "surface-scratch-pad-1",
+      type: "scratchpad",
+      prompt,
+      accessibility: {
+        altText: `Scratch pad: ${prompt} A typed alternative is available.`,
+        keyboardAlternative: true,
+        reduceMotionSafe: true,
+      },
+      scratchpad: { enabled: true },
+      capture: { inkStrokes: true, captureInk: true, scratchPadMode: mode, scratchPadTemplate: template },
+    },
   };
 }

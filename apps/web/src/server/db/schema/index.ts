@@ -13,6 +13,7 @@ export * from "./content";
 export * from "./compliance";
 export * from "./blog";
 export * from "./learn";
+export * from "./scratch_pad";
 export * from "./devices";
 export * from "./monitoring";
 export * from "./billing";

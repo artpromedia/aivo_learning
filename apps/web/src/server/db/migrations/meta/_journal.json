@@ -260,6 +260,13 @@
       "when": 1782265860000,
       "tag": "0036_lesson_shell",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1782265920000,
+      "tag": "0037_scratch_pad",
+      "breakpoints": true
     }
   ]
 }

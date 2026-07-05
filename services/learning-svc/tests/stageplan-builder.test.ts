@@ -27,7 +27,7 @@ test("builds a renderable plan that passes the validator", () => {
   for (const beat of plan.beats) {
     assert.ok(beat.id);
     assert.ok(beat.surface.accessibility.altText, "surface has alt text");
-    assert.ok(["voice_response", "choice_grid"].includes(beat.surface.type));
+    assert.ok(["voice_response", "choice_grid", "scratchpad"].includes(beat.surface.type));
   }
   // Closing check is a non-punitive choice grid (signal, not grade).
   const check = plan.beats[plan.beats.length - 1];
@@ -54,4 +54,34 @@ test("always yields at least one teach beat, even from empty content", () => {
   assert.ok(plan.beats.some((b) => b.type === "teach"));
   const result = validateStagePlan(plan);
   assert.equal(result.valid, true, JSON.stringify(result.issues));
+});
+
+test("math computation topics get a show-your-work scratch pad beat", () => {
+  const plan = buildStagePlan("Add the ones, then the tens.", {
+    subject: "math",
+    topic: "two-digit addition",
+  });
+  const pad = plan.beats.find((b) => b.surface.type === "scratchpad");
+  assert.ok(pad, "math plan carries a scratch pad beat");
+  assert.equal(pad!.surface.scratchpad?.enabled, true);
+  assert.equal(pad!.surface.capture?.inkStrokes, true, "validator ink-capture contract");
+  assert.equal(pad!.surface.capture?.scratchPadMode, "math_grid");
+  assert.equal(pad!.surface.accessibility.keyboardAlternative, true);
+  // The closing check stays last.
+  assert.equal(plan.beats[plan.beats.length - 1].surface.type, "choice_grid");
+  const validated = validateStagePlan(plan, { subject: "math", topic: "two-digit addition" });
+  assert.equal(validated.valid, true, JSON.stringify(validated.issues));
+});
+
+test("science plans get a diagram scratch pad; non-writing ELA does not", () => {
+  const science = buildStagePlan("Observe the plant.", { subject: "science", topic: "plant parts" });
+  const sciencePad = science.beats.find((b) => b.surface.type === "scratchpad");
+  assert.equal(sciencePad!.surface.capture?.scratchPadMode, "science_diagram");
+
+  const ela = buildStagePlan("Read the passage.", { subject: "ela", topic: "main idea" });
+  assert.equal(ela.beats.some((b) => b.surface.type === "scratchpad"), false);
+
+  const elaWriting = buildStagePlan("Write it.", { subject: "ela", topic: "sentence writing" });
+  const elaPad = elaWriting.beats.find((b) => b.surface.type === "scratchpad");
+  assert.equal(elaPad!.surface.capture?.scratchPadMode, "sentence_writing");
 });

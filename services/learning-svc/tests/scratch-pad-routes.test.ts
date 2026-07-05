@@ -1,0 +1,588 @@
+/**
+ * Scratch pad route integration tests: session lifecycle (create → autosave
+ * → submit → feedback → history), idempotent autosave replay, permission
+ * scoping (unauthorized user cannot access another learner's artifacts),
+ * confidence-aware recognition (low confidence never marks wrong), and
+ * adult review ledgering.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import Fastify from "fastify";
+import { registerScratchPadRoutes } from "../src/routes/scratch-pad.js";
+import { InMemoryScratchPadStore } from "../src/services/scratch-pad-store.js";
+
+process.env.SCRATCH_PAD_LOCAL_DIR = ".data/scratch-pad-test";
+
+const LEARNER = {
+  id: "learner-1",
+  userId: "user-learner-1",
+  parentId: "user-parent-1",
+  tenantId: "tenant-1",
+};
+const OTHER_LEARNER = {
+  id: "learner-2",
+  userId: "user-learner-2",
+  parentId: "user-parent-2",
+  tenantId: "tenant-2",
+};
+
+/** Cycle-safe walk of a drizzle SQL clause collecting bound string params. */
+function collectStringParams(node: unknown, seen = new Set<object>(), out = new Set<string>()) {
+  if (typeof node === "string") {
+    out.add(node);
+    return out;
+  }
+  if (!node || typeof node !== "object" || seen.has(node as object)) return out;
+  seen.add(node as object);
+  if (Array.isArray(node)) {
+    for (const item of node) collectStringParams(item, seen, out);
+    return out;
+  }
+  for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+    // Skip table/column back-references (they cycle and carry no params).
+    if (key === "table" || key === "schema") continue;
+    collectStringParams(value, seen, out);
+  }
+  return out;
+}
+
+/**
+ * The access helper selects learners by id/userId via
+ * select().from(learners).where(or(eq..)).limit(1). This drizzle-shaped fake
+ * resolves against a fixed learner table by extracting the bound params from
+ * the where clause.
+ */
+function dbWithLearners() {
+  const rows = [LEARNER, OTHER_LEARNER];
+  return {
+    select: () => ({
+      from: () => ({
+        where: (clause: any) => ({
+          limit: async () => {
+            const params = collectStringParams(clause);
+            const match = rows.find((r) => params.has(r.id) || params.has(r.userId));
+            return match
+              ? [
+                  {
+                    id: match.id,
+                    userId: match.userId,
+                    parentId: match.parentId,
+                    tenantId: match.tenantId,
+                  },
+                ]
+              : [];
+          },
+        }),
+      }),
+    }),
+    insert: () => ({ values: async () => {} }),
+    update: () => ({ set: () => ({ where: async () => {} }) }),
+    transaction: async (fn: any) =>
+      fn({
+        insert: () => ({ values: async () => {} }),
+        select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }),
+        execute: async () => {},
+      }),
+    execute: async () => {},
+  };
+}
+
+function authAs(sub: string, role: string, tenantId: string) {
+  return { sub, role, tenantId };
+}
+
+async function buildApp(store: InMemoryScratchPadStore) {
+  const app = Fastify({ logger: false });
+  const db = dbWithLearners();
+  // Simulated auth hook: tests set x-test-sub / x-test-role / x-test-tenant.
+  app.addHook("onRequest", async (req) => {
+    const sub = req.headers["x-test-sub"];
+    if (typeof sub === "string" && sub) {
+      (req as any).auth = authAs(
+        sub,
+        String(req.headers["x-test-role"] ?? "LEARNER"),
+        String(req.headers["x-test-tenant"] ?? "tenant-1"),
+      );
+    }
+  });
+  registerScratchPadRoutes(app, db, { store });
+  await app.ready();
+  return app;
+}
+
+const learnerHeaders = {
+  "x-test-sub": "user-learner-1",
+  "x-test-role": "LEARNER",
+  "x-test-tenant": "tenant-1",
+  "content-type": "application/json",
+};
+const parentHeaders = {
+  "x-test-sub": "user-parent-1",
+  "x-test-role": "PARENT",
+  "x-test-tenant": "tenant-1",
+  "content-type": "application/json",
+};
+const teacherHeaders = {
+  "x-test-sub": "user-teacher-1",
+  "x-test-role": "TEACHER",
+  "x-test-tenant": "tenant-1",
+  "content-type": "application/json",
+};
+const strangerHeaders = {
+  "x-test-sub": "user-stranger",
+  "x-test-role": "PARENT",
+  "x-test-tenant": "tenant-2",
+  "content-type": "application/json",
+};
+
+function stroke(id: string) {
+  return {
+    id,
+    tool: "pencil",
+    color: "#1f2937",
+    width: 4,
+    points: [
+      { x: 0, y: 0, t: 0, pointerType: "touch" },
+      { x: 20, y: 20, t: 16, pointerType: "touch" },
+    ],
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+}
+
+async function createSession(app: any, overrides: Record<string, unknown> = {}) {
+  const response = await app.inject({
+    method: "POST",
+    url: "/api/learning/scratch-pad/sessions",
+    headers: learnerHeaders,
+    payload: {
+      learnerId: "learner-1",
+      mode: "math_grid",
+      prompt: "Show your work for 47 + 25.",
+      tutorKey: "nova",
+      subjectId: "math",
+      lessonId: "lesson-1",
+      gradeBand: "3",
+      ...overrides,
+    },
+  });
+  return response;
+}
+
+test("create session validates mode/template and returns adaptation", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+
+  const bad = await createSession(app, { mode: "not_a_mode" });
+  assert.equal(bad.statusCode, 400);
+
+  const badTemplate = await createSession(app, { template: "music_staff" });
+  assert.equal(badTemplate.statusCode, 400);
+  assert.equal(JSON.parse(badTemplate.body).error, "template_not_allowed_for_mode");
+
+  const wrongTutor = await createSession(app, { tutorKey: "harmony" });
+  assert.equal(wrongTutor.statusCode, 400);
+
+  const ok = await createSession(app);
+  assert.equal(ok.statusCode, 201);
+  const body = JSON.parse(ok.body);
+  assert.equal(body.session.mode, "math_grid");
+  assert.equal(body.session.template, "math_grid");
+  assert.equal(body.session.status, "active");
+  assert.ok(body.pageId);
+  assert.ok(body.adaptation.visibleTools.length > 0);
+  assert.ok(Array.isArray(body.accessibilityAlternatives));
+  await app.close();
+});
+
+test("unauthenticated and cross-tenant callers are rejected", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+
+  const anon = await app.inject({
+    method: "POST",
+    url: "/api/learning/scratch-pad/sessions",
+    headers: { "content-type": "application/json" },
+    payload: { learnerId: "learner-1", mode: "free_draw", prompt: "draw" },
+  });
+  assert.equal(anon.statusCode, 401);
+
+  const created = await createSession(app);
+  const { session } = JSON.parse(created.body);
+
+  const stranger = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: strangerHeaders,
+  });
+  assert.equal(stranger.statusCode, 403);
+
+  const strangerPreview = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/preview`,
+    headers: strangerHeaders,
+  });
+  assert.equal(strangerPreview.statusCode, 403);
+  await app.close();
+});
+
+test("autosave applies deltas idempotently and enforces payload validity", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  const { session, pageId } = JSON.parse(created.body);
+
+  const payload = {
+    sessionId: session.id,
+    pageId,
+    seq: 1,
+    strokes: [stroke("s1")],
+    objects: [],
+    removedStrokeIds: [],
+    removedObjectIds: [],
+    clientClock: "2026-01-01T00:00:01.000Z",
+    schemaVersion: 1,
+  };
+  const first = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload,
+  });
+  assert.equal(first.statusCode, 200);
+  assert.deepEqual(
+    { applied: true, duplicate: false, strokeCount: 1 },
+    (({ applied, duplicate, strokeCount }) => ({ applied, duplicate, strokeCount }))(
+      JSON.parse(first.body),
+    ),
+  );
+
+  // Replay (offline outbox retry) → duplicate no-op.
+  const replay = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/strokes`,
+    headers: learnerHeaders,
+    payload,
+  });
+  assert.equal(replay.statusCode, 200);
+  const replayBody = JSON.parse(replay.body);
+  assert.equal(replayBody.duplicate, true);
+  assert.equal(replayBody.strokeCount, 1);
+
+  // Invalid stroke color rejected.
+  const invalid = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      ...payload,
+      seq: 2,
+      strokes: [{ ...stroke("s2"), color: "url(evil)" }],
+    },
+  });
+  assert.equal(invalid.statusCode, 422);
+  await app.close();
+});
+
+test("submit is idempotent, stores artifact, and runs confidence-aware recognition", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  const { session, pageId } = JSON.parse(created.body);
+
+  await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [stroke("s1"), stroke("s2")],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+
+  const submit = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/submit`,
+    headers: learnerHeaders,
+    payload: {},
+  });
+  assert.equal(submit.statusCode, 200);
+  const submitBody = JSON.parse(submit.body);
+  assert.equal(submitBody.submitted, true);
+  assert.equal(submitBody.duplicate, false);
+  assert.equal(submitBody.strokeCount, 2);
+  assert.ok(submitBody.artifactId);
+  // math_grid defaults to assistive recognition; ink-only work must land in
+  // a low-confidence band that requires confirmation — never a wrong mark.
+  assert.ok(submitBody.recognition);
+  assert.notEqual(submitBody.recognition.confidenceBand, "recognized");
+  assert.notEqual(submitBody.recognition.nextStep, "accept");
+
+  const again = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/submit`,
+    headers: learnerHeaders,
+    payload: {},
+  });
+  assert.equal(JSON.parse(again.body).duplicate, true);
+
+  // Autosave after submit is refused.
+  const late = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 3,
+      strokes: [],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:09.000Z",
+      schemaVersion: 1,
+    },
+  });
+  assert.equal(late.statusCode, 409);
+  await app.close();
+});
+
+test("typed (keyboard alternative) input recognizes deterministically", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app, {
+    mode: "sentence_writing",
+    tutorKey: "sage",
+    subjectId: "ela",
+    template: "primary_lines",
+  });
+  const { session, pageId } = JSON.parse(created.body);
+
+  await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [],
+      objects: [
+        {
+          id: "o1",
+          kind: "typed_text_block",
+          x: 10,
+          y: 10,
+          value: "The cat sat on the mat.",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+
+  const recognize = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/recognize`,
+    headers: learnerHeaders,
+    payload: { expected: "The cat sat on the mat." },
+  });
+  assert.equal(recognize.statusCode, 200);
+  const body = JSON.parse(recognize.body);
+  assert.equal(body.confidenceBand, "recognized");
+  assert.equal(body.result.match, true);
+  assert.equal(body.requiresHumanReview, false);
+  // assistive policy: even a confident recognition may not auto-mark wrong.
+  assert.equal(body.decision.mayMarkIncorrect, false);
+
+  // Learner confirms the uncertain-or-confident result.
+  const confirm = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/confirm`,
+    headers: learnerHeaders,
+    payload: { recognitionId: body.recognitionId },
+  });
+  assert.equal(JSON.parse(confirm.body).learnerConfirmed, true);
+  await app.close();
+});
+
+test("adult review is ledgered; feedback flows; learners cannot post feedback", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  const { session, pageId } = JSON.parse(created.body);
+  await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [stroke("s1")],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+  await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/submit`,
+    headers: learnerHeaders,
+    payload: {},
+  });
+
+  // Parent views → review event ledgered.
+  const parentView = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: parentHeaders,
+  });
+  assert.equal(parentView.statusCode, 200);
+  assert.equal(store.reviewEvents.filter((e) => e.action === "viewed").length, 1);
+  assert.equal(store.reviewEvents[0].actorType, "parent");
+
+  // Learner self-view is NOT ledgered as review.
+  await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+  });
+  assert.equal(store.reviewEvents.filter((e) => e.action === "viewed").length, 1);
+
+  // Learner cannot post feedback.
+  const learnerFeedback = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/feedback`,
+    headers: learnerHeaders,
+    payload: { feedbackText: "I like my own work" },
+  });
+  assert.equal(learnerFeedback.statusCode, 403);
+
+  // Teacher feedback moves the session to reviewed.
+  const teacherFeedback = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/feedback`,
+    headers: teacherHeaders,
+    payload: { feedbackText: "Nice regrouping — check the ones column." },
+  });
+  assert.equal(teacherFeedback.statusCode, 201);
+  const after = await store.getSession(session.id);
+  assert.equal(after.status, "reviewed");
+
+  // Preview streams for authorized parent.
+  const preview = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/preview`,
+    headers: parentHeaders,
+  });
+  assert.equal(preview.statusCode, 200);
+  assert.match(String(preview.headers["content-type"]), /image\/svg\+xml/);
+  assert.match(preview.body, /<svg/);
+  // Vector preview must not contain script or foreign content.
+  assert.doesNotMatch(preview.body, /<script/i);
+  await app.close();
+});
+
+test("history returns sessions with feedback summaries; export streams", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  const { session, pageId } = JSON.parse(created.body);
+  await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [stroke("s1")],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+
+  const history = await app.inject({
+    method: "GET",
+    url: "/api/learning/scratch-pad/learners/learner-1/history",
+    headers: parentHeaders,
+  });
+  assert.equal(history.statusCode, 200);
+  const historyBody = JSON.parse(history.body);
+  assert.equal(historyBody.history.length, 1);
+  assert.equal(historyBody.history[0].session.mode, "math_grid");
+
+  const exported = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/export`,
+    headers: teacherHeaders,
+    payload: { format: "svg" },
+  });
+  assert.equal(exported.statusCode, 201);
+  const { exportId } = JSON.parse(exported.body);
+  const stream = await app.inject({
+    method: "GET",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/exports/${exportId}`,
+    headers: teacherHeaders,
+  });
+  assert.equal(stream.statusCode, 200);
+  assert.match(stream.body, /<svg/);
+
+  // Lesson listing scoped by learner.
+  const lesson = await app.inject({
+    method: "GET",
+    url: "/api/learning/scratch-pad/lessons/lesson-1?learnerId=learner-1",
+    headers: teacherHeaders,
+  });
+  assert.equal(lesson.statusCode, 200);
+  assert.equal(JSON.parse(lesson.body).sessions.length, 1);
+  await app.close();
+});
+
+test("status transitions are guarded", async () => {
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app);
+  const { session } = JSON.parse(created.body);
+
+  const invalid = await app.inject({
+    method: "PATCH",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+    payload: { status: "reviewed" },
+  });
+  assert.equal(invalid.statusCode, 409);
+
+  const abandon = await app.inject({
+    method: "PATCH",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+    payload: { status: "abandoned" },
+  });
+  assert.equal(abandon.statusCode, 200);
+  assert.equal(JSON.parse(abandon.body).session.status, "abandoned");
+
+  const resume = await app.inject({
+    method: "PATCH",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+    payload: { status: "active" },
+  });
+  assert.equal(JSON.parse(resume.body).session.status, "active");
+  await app.close();
+});

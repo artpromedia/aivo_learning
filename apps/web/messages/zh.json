@@ -1177,6 +1177,66 @@
         "closeChat": "关闭聊天",
         "exitLesson": "退出并保存你的课程"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "绘图工具",
+      "canvasLabel": "草稿板画布",
+      "tools": {
+        "pen": "钢笔",
+        "pencil": "铅笔",
+        "marker": "马克笔",
+        "highlighter": "荧光笔",
+        "eraser": "橡皮擦",
+        "undo": "撤销",
+        "redo": "重做",
+        "clear": "全部清除"
+      },
+      "colorLabel": "颜色",
+      "colorOption": "使用颜色 {color}",
+      "widthLabel": "线条粗细",
+      "width": {
+        "s": "细线",
+        "m": "中等线",
+        "l": "粗线"
+      },
+      "typeInstead": "改用键盘输入",
+      "typeInsteadHint": "在这里输入你的答案——和手写一样有效。",
+      "saveTyped": "保存文字",
+      "typedSaved": "你的文字已保存。",
+      "labelBank": "标签",
+      "tapToPlace": "现在点击画布放置标签。",
+      "labelPlaced": "标签 {label} 已放置。",
+      "placedLabels": "已放置的标签",
+      "moveHint": "使用方向键移动所选标签。",
+      "clearConfirm": {
+        "title": "要清除全部内容吗?你的作品将被删除。",
+        "keep": "保留我的作品",
+        "discard": "清除"
+      },
+      "autosave": {
+        "ready": "自动保存已开启",
+        "saving": "保存中…",
+        "saved": "已保存",
+        "retrying": "离线——稍后将重试保存"
+      },
+      "submit": "我完成了",
+      "opening": "正在准备你的草稿板…",
+      "openError": "无法打开草稿板,请重试。",
+      "practice": {
+        "numbers": "数字练习",
+        "letters": "字母练习",
+        "sentences": "句子练习",
+        "drawing": "自由绘画",
+        "mathNotebook": "数学笔记本",
+        "scienceNotebook": "科学笔记本",
+        "journal": "日记",
+        "pickerLabel": "选择一个练习活动",
+        "chooseGlyph": "选择你想练习的内容",
+        "tracePrompt": "描一描,写一写:{glyph}",
+        "saved": "做得好!你的练习已保存。",
+        "aboutTitle": "关于草稿板",
+        "aboutBody": "用手指、触控笔或钢笔书写,也可以改用键盘输入。你的作品会自动保存,你选择的大人可以和你一起庆祝。"
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "目标（IEP）",
         "overview": "概览",
         "progress": "进度",
-        "team": "团队"
+        "team": "团队",
+        "work": "作品"
       },
       "team": {
         "empty": "暂无团队成员",
@@ -9244,5 +9305,69 @@
       "stem": "STEM"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "草稿板作品",
+    "parentIntro": "最近的书写、绘画和草稿作品,以及导师的反馈。",
+    "teacherIntro": "该学生提交的草稿板作品,包括题目、作品和反馈。",
+    "empty": "还没有草稿板作品。",
+    "previewAlt": "{mode}作品预览",
+    "recognition": "识别",
+    "needsReview": "建议成人复核",
+    "supportLevel": "支持程度",
+    "feedbackLabel": "你的反馈",
+    "giveFeedback": "留下反馈",
+    "sendFeedback": "发送",
+    "cancel": "取消",
+    "status": {
+      "draft": "草稿",
+      "active": "进行中",
+      "submitted": "已提交",
+      "reviewed": "已批阅",
+      "abandoned": "已搁置"
+    },
+    "support": {
+      "high": "高度支持",
+      "moderate": "中度支持",
+      "light": "轻度支持",
+      "independent": "独立完成"
+    },
+    "confidence": {
+      "recognized": "已识别",
+      "uncertain": "不确定——已请求确认",
+      "not_recognized": "未能识别——绝不判错",
+      "human_review_recommended": "建议成人复核"
+    },
+    "actors": {
+      "tutor": "导师",
+      "teacher": "教师",
+      "parent": "家长",
+      "therapist": "治疗师",
+      "caregiver": "照护者",
+      "admin": "管理员",
+      "staff": "工作人员",
+      "service": "AIVO 导师"
+    },
+    "modes": {
+      "free_draw": "自由绘画",
+      "number_writing": "数字书写",
+      "letter_writing": "字母书写",
+      "word_writing": "词语书写",
+      "sentence_writing": "句子书写",
+      "paragraph_writing": "段落写作",
+      "essay_planning": "作文规划",
+      "math_scratch": "数学草稿",
+      "math_grid": "方格数学",
+      "geometry": "几何作图",
+      "graphing": "绘制图表",
+      "science_diagram": "科学示意图",
+      "labeling": "标注",
+      "timeline": "时间线",
+      "map_annotation": "地图标注",
+      "music_notation": "音乐与节奏",
+      "coding_pseudocode": "伪代码与流程图",
+      "life_skills_sequence": "日常与顺序",
+      "reflection_journal": "反思日记"
+    }
   }
 }

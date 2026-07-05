@@ -1177,6 +1177,66 @@
         "closeChat": "إغلاق المحادثة",
         "exitLesson": "الخروج وحفظ درسك"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "أدوات الرسم",
+      "canvasLabel": "لوحة دفتر الخربشة",
+      "tools": {
+        "pen": "قلم حبر",
+        "pencil": "قلم رصاص",
+        "marker": "قلم تحديد",
+        "highlighter": "قلم تمييز",
+        "eraser": "ممحاة",
+        "undo": "تراجع",
+        "redo": "إعادة",
+        "clear": "مسح الكل"
+      },
+      "colorLabel": "الألوان",
+      "colorOption": "استخدام اللون {color}",
+      "widthLabel": "سُمك الخط",
+      "width": {
+        "s": "خط رفيع",
+        "m": "خط متوسط",
+        "l": "خط سميك"
+      },
+      "typeInstead": "الكتابة بدلاً من ذلك",
+      "typeInsteadHint": "اكتب إجابتك هنا — فهي تُحتسب تمامًا مثل الرسم.",
+      "saveTyped": "حفظ النص",
+      "typedSaved": "تم حفظ نصك.",
+      "labelBank": "التسميات",
+      "tapToPlace": "اضغط الآن على اللوحة لوضع التسمية.",
+      "labelPlaced": "تم وضع التسمية {label}.",
+      "placedLabels": "التسميات الموضوعة",
+      "moveHint": "استخدم مفاتيح الأسهم لتحريك التسمية المحددة.",
+      "clearConfirm": {
+        "title": "هل تريد مسح كل شيء؟ سيُحذف عملك.",
+        "keep": "الاحتفاظ بعملي",
+        "discard": "مسحه"
+      },
+      "autosave": {
+        "ready": "الحفظ التلقائي مفعّل",
+        "saving": "جارٍ الحفظ…",
+        "saved": "تم الحفظ",
+        "retrying": "غير متصل — سيُعاد محاولة الحفظ"
+      },
+      "submit": "انتهيت",
+      "opening": "جارٍ تجهيز دفتر الخربشة…",
+      "openError": "تعذّر فتح دفتر الخربشة. حاول مرة أخرى.",
+      "practice": {
+        "numbers": "تدريب على الأرقام",
+        "letters": "تدريب على الحروف",
+        "sentences": "تدريب على الجمل",
+        "drawing": "رسم حر",
+        "mathNotebook": "دفتر الرياضيات",
+        "scienceNotebook": "دفتر العلوم",
+        "journal": "اليوميات",
+        "pickerLabel": "اختر نشاط تدريب",
+        "chooseGlyph": "اختر ما تريد التدرب عليه",
+        "tracePrompt": "تتبّع واكتب: {glyph}",
+        "saved": "أحسنت! تم حفظ تدريبك.",
+        "aboutTitle": "حول دفتر الخربشة",
+        "aboutBody": "اكتب بإصبعك أو بقلم اللمس أو بالقلم — أو اكتب بلوحة المفاتيح. يُحفظ عملك تلقائيًا ويمكن للكبار الذين تختارهم الاحتفال به معك."
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "الأهداف (IEP)",
         "overview": "نظرة عامة",
         "progress": "التقدم",
-        "team": "الفريق"
+        "team": "الفريق",
+        "work": "الأعمال"
       },
       "team": {
         "empty": "لا يوجد أعضاء في الفريق بعد",
@@ -9244,5 +9305,69 @@
       "stem": "العلوم والتقنية والهندسة والرياضيات"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "أعمال دفتر الخربشة",
+    "parentIntro": "أحدث أعمال الكتابة والرسم والمسودات — مع ملاحظات المعلّم الخصوصي.",
+    "teacherIntro": "أعمال دفتر الخربشة المسلَّمة لهذا الطالب، مع التعليمات والمنتجات والملاحظات.",
+    "empty": "لا توجد أعمال في دفتر الخربشة بعد.",
+    "previewAlt": "معاينة عمل {mode}",
+    "recognition": "التعرّف",
+    "needsReview": "يُنصح بمراجعة شخص بالغ",
+    "supportLevel": "مستوى الدعم",
+    "feedbackLabel": "ملاحظاتك",
+    "giveFeedback": "أضف ملاحظة",
+    "sendFeedback": "إرسال",
+    "cancel": "إلغاء",
+    "status": {
+      "draft": "مسودة",
+      "active": "قيد الإنجاز",
+      "submitted": "تم التسليم",
+      "reviewed": "تمت مراجعته",
+      "abandoned": "مؤجَّل"
+    },
+    "support": {
+      "high": "دعم مرتفع",
+      "moderate": "دعم متوسط",
+      "light": "دعم خفيف",
+      "independent": "مستقل"
+    },
+    "confidence": {
+      "recognized": "تم التعرّف عليه",
+      "uncertain": "غير مؤكد — طُلب التأكيد",
+      "not_recognized": "لم يتم التعرّف عليه — لا يُحتسب خطأ أبدًا",
+      "human_review_recommended": "يُنصح بمراجعة شخص بالغ"
+    },
+    "actors": {
+      "tutor": "المعلّم الخصوصي",
+      "teacher": "المعلّم",
+      "parent": "وليّ الأمر",
+      "therapist": "المعالِج",
+      "caregiver": "مقدّم الرعاية",
+      "admin": "المسؤول الإداري",
+      "staff": "طاقم العمل",
+      "service": "معلّم AIVO الخصوصي"
+    },
+    "modes": {
+      "free_draw": "رسم حر",
+      "number_writing": "كتابة الأرقام",
+      "letter_writing": "كتابة الحروف",
+      "word_writing": "كتابة الكلمات",
+      "sentence_writing": "كتابة الجمل",
+      "paragraph_writing": "كتابة الفقرات",
+      "essay_planning": "تخطيط المقال",
+      "math_scratch": "مسودة الرياضيات",
+      "math_grid": "رياضيات على الشبكة",
+      "geometry": "رسم هندسي",
+      "graphing": "رسم بياني",
+      "science_diagram": "مخطط علمي",
+      "labeling": "وضع التسميات",
+      "timeline": "الخط الزمني",
+      "map_annotation": "تعليقات على الخريطة",
+      "music_notation": "الموسيقى والإيقاع",
+      "coding_pseudocode": "الشيفرة الوصفية والمخططات الانسيابية",
+      "life_skills_sequence": "الروتين والتسلسلات",
+      "reflection_journal": "دفتر التأمل"
+    }
   }
 }

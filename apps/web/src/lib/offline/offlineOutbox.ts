@@ -26,7 +26,7 @@
  */
 import { readJson, writeJson, type KeyValueStore } from "./storage";
 
-export type OutboxKind = "session.complete" | "mastery.update";
+export type OutboxKind = "session.complete" | "mastery.update" | "scratchpad.autosave" | "scratchpad.submit";
 export type OutboxMethod = "POST" | "PUT" | "PATCH";
 
 export interface OutboxOperation {
@@ -234,5 +234,44 @@ export function queueMasteryUpdate(
     endpoint: `/api/learning/learners/${payload.learnerId}/mastery`,
     method: "PATCH",
     body: { skill: payload.skill, level: payload.level, observationId: payload.observationId },
+  });
+}
+
+export interface ScratchPadAutosaveOutboxPayload {
+  sessionId: string;
+  pageId: string;
+  seq: number;
+  body: Record<string, unknown>;
+}
+
+/**
+ * Queue a scratch pad autosave delta for later sync. Replays are safe: the
+ * server's (session, page, seq) ledger makes duplicates no-ops, so flushing
+ * after reconnect can never double-apply strokes.
+ */
+export function queueScratchPadAutosave(
+  outbox: OfflineOutbox,
+  payload: ScratchPadAutosaveOutboxPayload,
+): Promise<OutboxOperation> {
+  return outbox.enqueue({
+    id: `scratchpad-autosave:${payload.sessionId}:${payload.pageId}:${payload.seq}`,
+    kind: "scratchpad.autosave",
+    endpoint: `/api/learn/scratch-pad/sessions/${payload.sessionId}/autosave`,
+    method: "POST",
+    body: payload.body,
+  });
+}
+
+/** Queue a scratch pad submit (idempotent server-side) for later sync. */
+export function queueScratchPadSubmit(
+  outbox: OfflineOutbox,
+  sessionId: string,
+): Promise<OutboxOperation> {
+  return outbox.enqueue({
+    id: `scratchpad-submit:${sessionId}`,
+    kind: "scratchpad.submit",
+    endpoint: `/api/learn/scratch-pad/sessions/${sessionId}/submit`,
+    method: "POST",
+    body: {},
   });
 }

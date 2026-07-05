@@ -25,6 +25,7 @@ module.exports = function babelConfig(api) {
             // one constant it needs precisely to avoid pulling it into the RN bundle.)
             "@aivo/billing-entitlements": "../../packages/billing-entitlements/src/index",
             "@aivo/lesson-shell": "../../packages/lesson-shell/src/index",
+            "@aivo/scratch-pad": "../../packages/scratch-pad/src/index",
             "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
             "@aivo/accessibility-contract": "../../packages/accessibility-contract/src/index",
           },

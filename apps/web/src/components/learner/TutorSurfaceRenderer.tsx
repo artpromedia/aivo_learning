@@ -7,14 +7,25 @@ import type {
   RenderableStageBeat,
   StageSurfaceResponse,
 } from "@/lib/tutor-stage/beatAdapter";
+import { ScratchPadSurface } from "@/components/learner/scratch-pad/ScratchPadSurface";
 
 export interface TutorSurfaceRendererProps {
   beat: RenderableStageBeat;
   disabled?: boolean;
   onCapture: (response: StageSurfaceResponse) => void;
+  /**
+   * Lesson context for surfaces that persist durable work (scratch pad).
+   * When absent, the scratch pad renders in local-only mode.
+   */
+  context?: {
+    learnerId: string;
+    lessonSessionId?: string;
+    tutorKey?: string;
+    subjectId?: string;
+  };
 }
 
-export function TutorSurfaceRenderer({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
+export function TutorSurfaceRenderer({ beat, disabled, onCapture, context }: TutorSurfaceRendererProps) {
   switch (beat.renderMode) {
     case "choice_grid":
       return <ChoiceGrid beat={beat} disabled={disabled} onCapture={onCapture} />;
@@ -24,6 +35,21 @@ export function TutorSurfaceRenderer({ beat, disabled, onCapture }: TutorSurface
       return <VoiceResponse beat={beat} disabled={disabled} onCapture={onCapture} />;
     case "number_line":
       return <NumberLine beat={beat} disabled={disabled} onCapture={onCapture} />;
+    case "scratchpad":
+      if (context?.learnerId) {
+        return (
+          <ScratchPadSurface
+            beat={beat}
+            learnerId={context.learnerId}
+            lessonSessionId={context.lessonSessionId}
+            tutorKey={context.tutorKey}
+            subjectId={context.subjectId}
+            disabled={disabled}
+            onCapture={onCapture}
+          />
+        );
+      }
+      return <FreeText beat={beat} disabled={disabled} onCapture={onCapture} />;
     case "free_text":
     default:
       return <FreeText beat={beat} disabled={disabled} onCapture={onCapture} />;

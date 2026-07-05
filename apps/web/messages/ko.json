@@ -1177,6 +1177,66 @@
         "closeChat": "채팅 닫기",
         "exitLesson": "나가고 레슨 저장하기"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "그리기 도구",
+      "canvasLabel": "스케치 패드 캔버스",
+      "tools": {
+        "pen": "펜",
+        "pencil": "연필",
+        "marker": "마커",
+        "highlighter": "형광펜",
+        "eraser": "지우개",
+        "undo": "실행 취소",
+        "redo": "다시 실행",
+        "clear": "모두 지우기"
+      },
+      "colorLabel": "색상",
+      "colorOption": "{color} 색상 사용",
+      "widthLabel": "선 굵기",
+      "width": {
+        "s": "가는 선",
+        "m": "중간 선",
+        "l": "굵은 선"
+      },
+      "typeInstead": "키보드로 입력",
+      "typeInsteadHint": "여기에 답을 입력하세요. 그리기와 똑같이 인정돼요.",
+      "saveTyped": "텍스트 저장",
+      "typedSaved": "텍스트가 저장되었어요.",
+      "labelBank": "라벨",
+      "tapToPlace": "캔버스를 눌러 라벨을 놓으세요.",
+      "labelPlaced": "라벨 {label}을(를) 놓았어요.",
+      "placedLabels": "배치된 라벨",
+      "moveHint": "화살표 키로 선택한 라벨을 이동하세요.",
+      "clearConfirm": {
+        "title": "모두 지울까요? 작업이 삭제됩니다.",
+        "keep": "작업 유지",
+        "discard": "지우기"
+      },
+      "autosave": {
+        "ready": "자동 저장 켜짐",
+        "saving": "저장 중…",
+        "saved": "저장됨",
+        "retrying": "오프라인 — 저장을 다시 시도합니다"
+      },
+      "submit": "다 했어요",
+      "opening": "스케치 패드를 준비하고 있어요…",
+      "openError": "스케치 패드를 열 수 없어요. 다시 시도해 주세요.",
+      "practice": {
+        "numbers": "숫자 연습",
+        "letters": "글자 연습",
+        "sentences": "문장 연습",
+        "drawing": "자유 그리기",
+        "mathNotebook": "수학 공책",
+        "scienceNotebook": "과학 공책",
+        "journal": "일기장",
+        "pickerLabel": "연습 활동을 선택하세요",
+        "chooseGlyph": "연습할 것을 고르세요",
+        "tracePrompt": "따라 쓰고 써 보세요: {glyph}",
+        "saved": "잘했어요! 연습이 저장되었어요.",
+        "aboutTitle": "스케치 패드 소개",
+        "aboutBody": "손가락, 스타일러스, 펜으로 쓰거나 키보드로 입력해 보세요. 작업은 자동으로 저장되고, 선택한 어른들과 함께 볼 수 있어요."
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "목표 (IEP)",
         "overview": "개요",
         "progress": "진행 상황",
-        "team": "팀"
+        "team": "팀",
+        "work": "작업"
       },
       "team": {
         "empty": "아직 팀원이 없습니다",
@@ -9244,5 +9305,69 @@
       "stem": "STEM"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "스케치 패드 작업",
+    "parentIntro": "최근의 쓰기, 그리기, 연습 작업과 튜터의 피드백입니다.",
+    "teacherIntro": "이 학생이 제출한 스케치 패드 작업, 과제 안내와 결과물, 피드백을 함께 봅니다.",
+    "empty": "아직 스케치 패드 작업이 없어요.",
+    "previewAlt": "{mode} 작업 미리보기",
+    "recognition": "인식",
+    "needsReview": "어른의 확인을 권장해요",
+    "supportLevel": "지원 수준",
+    "feedbackLabel": "내 피드백",
+    "giveFeedback": "피드백 남기기",
+    "sendFeedback": "보내기",
+    "cancel": "취소",
+    "status": {
+      "draft": "초안",
+      "active": "진행 중",
+      "submitted": "제출됨",
+      "reviewed": "검토됨",
+      "abandoned": "보류됨"
+    },
+    "support": {
+      "high": "높은 지원",
+      "moderate": "중간 지원",
+      "light": "가벼운 지원",
+      "independent": "독립적"
+    },
+    "confidence": {
+      "recognized": "인식됨",
+      "uncertain": "불확실 — 확인 요청됨",
+      "not_recognized": "인식 안 됨 — 오답 처리되지 않아요",
+      "human_review_recommended": "어른의 확인 권장"
+    },
+    "actors": {
+      "tutor": "튜터",
+      "teacher": "교사",
+      "parent": "학부모",
+      "therapist": "치료사",
+      "caregiver": "돌봄 제공자",
+      "admin": "관리자",
+      "staff": "직원",
+      "service": "AIVO 튜터"
+    },
+    "modes": {
+      "free_draw": "자유 그리기",
+      "number_writing": "숫자 쓰기",
+      "letter_writing": "글자 쓰기",
+      "word_writing": "낱말 쓰기",
+      "sentence_writing": "문장 쓰기",
+      "paragraph_writing": "문단 쓰기",
+      "essay_planning": "글쓰기 계획",
+      "math_scratch": "수학 연습장",
+      "math_grid": "모눈 수학",
+      "geometry": "도형 그리기",
+      "graphing": "그래프 그리기",
+      "science_diagram": "과학 다이어그램",
+      "labeling": "이름 붙이기",
+      "timeline": "타임라인",
+      "map_annotation": "지도 주석",
+      "music_notation": "음악과 리듬",
+      "coding_pseudocode": "의사코드와 순서도",
+      "life_skills_sequence": "루틴과 순서",
+      "reflection_journal": "성찰 일기"
+    }
   }
 }

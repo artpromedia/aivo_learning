@@ -1177,6 +1177,66 @@
         "closeChat": "チャットをとじる",
         "exitLesson": "終わってレッスンを保存する"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "描画ツール",
+      "canvasLabel": "スクラッチパッドのキャンバス",
+      "tools": {
+        "pen": "ペン",
+        "pencil": "えんぴつ",
+        "marker": "マーカー",
+        "highlighter": "蛍光ペン",
+        "eraser": "消しゴム",
+        "undo": "元に戻す",
+        "redo": "やり直す",
+        "clear": "すべて消す"
+      },
+      "colorLabel": "色",
+      "colorOption": "色 {color} を使う",
+      "widthLabel": "線の太さ",
+      "width": {
+        "s": "細い線",
+        "m": "ふつうの線",
+        "l": "太い線"
+      },
+      "typeInstead": "キーボードで入力",
+      "typeInsteadHint": "ここに答えを入力してね。手で書くのと同じように大切だよ。",
+      "saveTyped": "テキストを保存",
+      "typedSaved": "テキストを保存しました。",
+      "labelBank": "ラベル",
+      "tapToPlace": "キャンバスをタップしてラベルを置いてね。",
+      "labelPlaced": "ラベル {label} を置きました。",
+      "placedLabels": "配置済みラベル",
+      "moveHint": "矢印キーで選んだラベルを動かせます。",
+      "clearConfirm": {
+        "title": "すべて消しますか?作品が削除されます。",
+        "keep": "作品を残す",
+        "discard": "消す"
+      },
+      "autosave": {
+        "ready": "自動保存オン",
+        "saving": "保存中…",
+        "saved": "保存しました",
+        "retrying": "オフライン — 保存を再試行します"
+      },
+      "submit": "できた!",
+      "opening": "スクラッチパッドを準備しています…",
+      "openError": "スクラッチパッドを開けませんでした。もう一度試してね。",
+      "practice": {
+        "numbers": "すうじの練習",
+        "letters": "もじの練習",
+        "sentences": "ぶんの練習",
+        "drawing": "自由に描く",
+        "mathNotebook": "さんすうノート",
+        "scienceNotebook": "かがくノート",
+        "journal": "にっき",
+        "pickerLabel": "練習をえらんでね",
+        "chooseGlyph": "練習したいものをえらんでね",
+        "tracePrompt": "なぞって書こう:{glyph}",
+        "saved": "よくできました!練習を保存しました。",
+        "aboutTitle": "スクラッチパッドについて",
+        "aboutBody": "指やスタイラス、ペンで書いてもいいし、キーボードで入力してもOK。作品は自動で保存されて、大人の人といっしょに見られるよ。"
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "目標（IEP）",
         "overview": "概要",
         "progress": "進捗",
-        "team": "チーム"
+        "team": "チーム",
+        "work": "作品"
       },
       "team": {
         "empty": "チームメンバーはまだいません",
@@ -9244,5 +9305,69 @@
       "stem": "STEM"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "スクラッチパッドの作品",
+    "parentIntro": "最近の書き物・絵・下書きと、チューターからのフィードバック。",
+    "teacherIntro": "この生徒が提出したスクラッチパッドの作品(課題・成果物・フィードバック付き)。",
+    "empty": "スクラッチパッドの作品はまだありません。",
+    "previewAlt": "{mode}の作品プレビュー",
+    "recognition": "認識",
+    "needsReview": "大人の確認をおすすめします",
+    "supportLevel": "サポートレベル",
+    "feedbackLabel": "あなたのフィードバック",
+    "giveFeedback": "フィードバックする",
+    "sendFeedback": "送信",
+    "cancel": "キャンセル",
+    "status": {
+      "draft": "下書き",
+      "active": "作業中",
+      "submitted": "提出済み",
+      "reviewed": "確認済み",
+      "abandoned": "保留中"
+    },
+    "support": {
+      "high": "手厚いサポート",
+      "moderate": "ほどよいサポート",
+      "light": "軽いサポート",
+      "independent": "ひとりでできる"
+    },
+    "confidence": {
+      "recognized": "認識できました",
+      "uncertain": "はっきりせず — 確認をお願いしています",
+      "not_recognized": "認識できず — まちがい扱いにはなりません",
+      "human_review_recommended": "大人の確認をおすすめします"
+    },
+    "actors": {
+      "tutor": "チューター",
+      "teacher": "先生",
+      "parent": "保護者",
+      "therapist": "セラピスト",
+      "caregiver": "ケアギバー",
+      "admin": "管理者",
+      "staff": "スタッフ",
+      "service": "AIVOチューター"
+    },
+    "modes": {
+      "free_draw": "自由に描く",
+      "number_writing": "すうじを書く",
+      "letter_writing": "もじを書く",
+      "word_writing": "ことばを書く",
+      "sentence_writing": "文を書く",
+      "paragraph_writing": "段落を書く",
+      "essay_planning": "作文プランニング",
+      "math_scratch": "さんすうの下書き",
+      "math_grid": "マスめで計算",
+      "geometry": "図形を描く",
+      "graphing": "グラフをかく",
+      "science_diagram": "理科の図",
+      "labeling": "ラベルづけ",
+      "timeline": "年表",
+      "map_annotation": "地図への書きこみ",
+      "music_notation": "音楽とリズム",
+      "coding_pseudocode": "疑似コードとフローチャート",
+      "life_skills_sequence": "ルーティンと順番",
+      "reflection_journal": "ふりかえり日記"
+    }
   }
 }

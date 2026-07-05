@@ -16,6 +16,7 @@ import { sweepExpiredUsage } from "@aivo/entitlement-runtime";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerSurfaceRoutes } from "./routes/surfaces.js";
+import { registerScratchPadRoutes } from "./routes/scratch-pad.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
@@ -60,6 +61,7 @@ export async function buildApp() {
   registerUsageRoutes(app, db);
   registerGovernanceRoutes(app, db);
   registerSurfaceRoutes(app, db);
+  registerScratchPadRoutes(app, db);
   registerProgressRoutes(app, db);
   registerLessonShellRoutes(app, db);
   registerAdaptiveRoutes(app, db);

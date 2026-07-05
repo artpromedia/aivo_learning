@@ -50,6 +50,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/[learnerId]/iep": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
     "learners/[learnerId]/team": { mobileScreen: "care-team", component: "CareTeam" },
+    "learners/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     messages: { mobileScreen: "messages", component: "Messages" },
     notifications: { mobileScreen: "notifications", component: "ParentNotifications" },
     privacy: { mobileScreen: "privacy", component: "Privacy" },
@@ -92,6 +93,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     reports: { mobileScreen: "reports", component: "RoleReports" },
     settings: { mobileScreen: "settings", component: "Settings" },
     students: { mobileScreen: "students", component: "TeacherHome" },
+    "students/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     syllabus: { mobileScreen: "syllabus", component: "TeacherSyllabus" },
   },
   therapist: {

@@ -360,6 +360,90 @@ export interface InputMethod { icon: string; label: string }
 export interface LearnerSurfacesData { problem: string; ticks: string[]; answerLabel: string; inputMethods: InputMethod[] }
 export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number } // -1 n/a · 0 no · 1 yes
 
+// ============================================================================
+// Scratch pad — durable learner work sessions (vector strokes + objects,
+// idempotent autosave, confidence-aware recognition, adult review + feedback).
+// Client-side canvas state comes from @aivo/scratch-pad; these are the wire
+// shapes web/mobile exchange with learning-svc (or the BFF fallback).
+// ============================================================================
+export interface ScratchPadSessionWire {
+  id: ID;
+  learnerId: ID;
+  lessonId: string;
+  subjectId: string;
+  tutorKey: string;
+  mode: string;
+  template: string;
+  prompt: string;
+  status: "draft" | "active" | "submitted" | "reviewed" | "abandoned";
+  supportLevel: string;
+  recognitionPolicy: string;
+  pageCount: number;
+  lastSeq: number;
+  adaptationJson?: Record<string, unknown>;
+  createdAt: string | Date;
+  submittedAt?: string | Date | null;
+}
+export interface ScratchPadCreateResult {
+  session: ScratchPadSessionWire;
+  pageId: ID;
+  adaptation: Record<string, unknown>;
+  accessibilityAlternatives: string[];
+}
+export interface ScratchPadSessionDetail {
+  session: ScratchPadSessionWire;
+  pages: Array<{ id: ID; pageIndex: number; strokesJson: unknown[]; objectsJson: unknown[] }>;
+  feedback: Array<{ id: ID; actorType: string; feedbackText: string; createdAt: string | Date }>;
+  recognition: Array<{
+    id: ID;
+    recognitionType: string;
+    confidence: number;
+    confidenceBand: string;
+    requiresHumanReview: boolean;
+    learnerConfirmed: boolean;
+    adultConfirmed: boolean;
+  }>;
+}
+export interface ScratchPadAutosaveResult {
+  applied: boolean;
+  duplicate: boolean;
+  lastSeq: number;
+  strokeCount: number;
+  objectCount: number;
+  savedAt: string;
+}
+export interface ScratchPadSubmitResult {
+  submitted: boolean;
+  duplicate: boolean;
+  artifactId: ID | null;
+  strokeCount?: number;
+  objectCount?: number;
+  durationMs?: number;
+  description?: string;
+  recognition?: {
+    recognitionType: string;
+    confidenceBand: string;
+    requiresHumanReview: boolean;
+    nextStep: string;
+  } | null;
+}
+export interface ScratchPadRecognizeResult {
+  recognitionId: ID;
+  recognitionType: string;
+  confidence: number;
+  confidenceBand: string;
+  requiresHumanReview: boolean;
+  decision: { nextStep: string; mayMarkIncorrect: boolean; usableForScoring: boolean };
+  result: Record<string, unknown>;
+}
+export interface ScratchPadHistoryEntry {
+  session: ScratchPadSessionWire;
+  feedbackCount: number;
+  latestFeedback: { actorType: string; feedbackText: string; createdAt: string | Date } | null;
+  recognitionSummary: { confidenceBand: string; requiresHumanReview: boolean } | null;
+}
+export interface ScratchPadHistory { learnerId: ID; history: ScratchPadHistoryEntry[] }
+
 // StagePlan-driven tutor surfaces. These mirror the learning-svc
 // `stagePlan.beats` envelope while keeping the client tolerant of generator
 // drift: individual beats remain passthrough records until the renderer

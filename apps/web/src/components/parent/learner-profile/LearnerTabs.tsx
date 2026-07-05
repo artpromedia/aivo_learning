@@ -12,6 +12,7 @@ const TABS = [
   { key: "progress", seg: "progress" },
   { key: "gradebook", seg: "gradebook" },
   { key: "homework", seg: "homework" },
+  { key: "work", seg: "work" },
   { key: "brain", seg: "brain-profile" },
   { key: "team", seg: "team" },
 ];

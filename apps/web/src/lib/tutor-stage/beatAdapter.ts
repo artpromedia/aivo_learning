@@ -10,6 +10,7 @@ export type StageSurfaceRenderMode =
   | "math_expression"
   | "voice_response"
   | "number_line"
+  | "scratchpad"
   | "free_text";
 
 export type StageSurfaceResponse =
@@ -17,7 +18,21 @@ export type StageSurfaceResponse =
   | { kind: "math"; value: string; correct?: boolean }
   | { kind: "voice"; transcript: string }
   | { kind: "number_line"; value: string | number; correct?: boolean }
-  | { kind: "free_text"; value: string };
+  | { kind: "free_text"; value: string }
+  | {
+      kind: "scratch_pad";
+      /** Durable scratch pad session id (when the session API was reachable). */
+      sessionId?: string;
+      strokeCount: number;
+      objectCount: number;
+      durationMs: number;
+      /** A11y summary of the work — counts only, never content. */
+      description: string;
+      /** Confidence band from submit-time recognition, when it ran. */
+      recognitionBand?: string;
+      /** Vector strokes for process scoring (tutor-svc surface-submit). */
+      inkStrokes?: unknown[];
+    };
 
 export interface RenderableStageBeat {
   id: string;
@@ -48,6 +63,7 @@ const DIRECT_RENDER_TYPES = new Set<string>([
   "math_expression",
   "voice_response",
   "number_line",
+  "scratchpad",
 ]);
 
 const LEGACY_TO_SURFACE: Record<string, TutorStageSurfaceType> = {
@@ -267,6 +283,8 @@ export function isCorrectResponse(beat: RenderableStageBeat, response: StageSurf
     if (!expected) return undefined;
     return String(response.value).trim().toLowerCase() === String(expected).trim().toLowerCase();
   }
+  // Scratch pad work is process evidence — never auto-marked right/wrong
+  // here. Recognition confidence + tutor review decide downstream.
   return undefined;
 }
 
@@ -275,6 +293,11 @@ export function responseToTurnSignal(response: StageSurfaceResponse, correct?: b
   if (correct === false) return "incorrect";
   if (response.kind === "free_text" && response.value.trim().length === 0) return "unsure";
   if (response.kind === "voice" && response.transcript.trim().length === 0) return "unsure";
+  if (response.kind === "scratch_pad") {
+    // Process engagement (mirrors @aivo/scoring scoreProcess): visible work
+    // advances the turn; an empty pad asks for help instead.
+    return response.strokeCount + response.objectCount > 0 ? "correct" : "unsure";
+  }
   return "retry";
 }
 
@@ -289,5 +312,7 @@ export function describeResponse(response: StageSurfaceResponse): string {
       return String(response.value);
     case "voice":
       return response.transcript;
+    case "scratch_pad":
+      return response.description;
   }
 }

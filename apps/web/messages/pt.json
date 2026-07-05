@@ -1177,6 +1177,66 @@
         "closeChat": "Fechar o chat",
         "exitLesson": "Sair e salvar sua lição"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "Ferramentas de desenho",
+      "canvasLabel": "Tela do bloco de rascunho",
+      "tools": {
+        "pen": "Caneta",
+        "pencil": "Lápis",
+        "marker": "Marcador",
+        "highlighter": "Marca-texto",
+        "eraser": "Borracha",
+        "undo": "Desfazer",
+        "redo": "Refazer",
+        "clear": "Limpar tudo"
+      },
+      "colorLabel": "Cores",
+      "colorOption": "Usar a cor {color}",
+      "widthLabel": "Espessura da linha",
+      "width": {
+        "s": "Linha fina",
+        "m": "Linha média",
+        "l": "Linha grossa"
+      },
+      "typeInstead": "Digitar em vez disso",
+      "typeInsteadHint": "Digite sua resposta aqui — vale o mesmo que desenhar.",
+      "saveTyped": "Salvar texto",
+      "typedSaved": "Seu texto foi salvo.",
+      "labelBank": "Rótulos",
+      "tapToPlace": "Agora toque na tela para colocar o rótulo.",
+      "labelPlaced": "Rótulo {label} colocado.",
+      "placedLabels": "Rótulos colocados",
+      "moveHint": "Use as setas para mover o rótulo selecionado.",
+      "clearConfirm": {
+        "title": "Limpar tudo? Seu trabalho será removido.",
+        "keep": "Manter meu trabalho",
+        "discard": "Limpar"
+      },
+      "autosave": {
+        "ready": "Salvamento automático ativado",
+        "saving": "Salvando…",
+        "saved": "Salvo",
+        "retrying": "Offline — tentaremos salvar novamente"
+      },
+      "submit": "Terminei",
+      "opening": "Preparando seu bloco de rascunho…",
+      "openError": "Não foi possível abrir o bloco de rascunho. Tente novamente.",
+      "practice": {
+        "numbers": "Prática de números",
+        "letters": "Prática de letras",
+        "sentences": "Prática de frases",
+        "drawing": "Desenho livre",
+        "mathNotebook": "Caderno de matemática",
+        "scienceNotebook": "Caderno de ciências",
+        "journal": "Diário",
+        "pickerLabel": "Escolha uma atividade de prática",
+        "chooseGlyph": "Escolha o que você quer praticar",
+        "tracePrompt": "Trace e escreva: {glyph}",
+        "saved": "Bom trabalho! Sua prática foi salva.",
+        "aboutTitle": "Sobre o bloco de rascunho",
+        "aboutBody": "Escreva com o dedo, uma caneta stylus ou uma caneta — ou digite. Seu trabalho é salvo automaticamente e os adultos que você escolher podem comemorar com você."
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "Metas (IEP)",
         "overview": "Visão geral",
         "progress": "Progresso",
-        "team": "Equipe"
+        "team": "Equipe",
+        "work": "Trabalhos"
       },
       "team": {
         "empty": "Ainda não há membros na equipe",
@@ -9244,5 +9305,69 @@
       "stem": "STEM"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "Trabalhos do bloco",
+    "parentIntro": "Escrita, desenhos e rascunhos recentes — com o retorno do tutor.",
+    "teacherIntro": "Trabalhos do bloco enviados por este aluno, com propostas, produções e devolutivas.",
+    "empty": "Ainda não há trabalhos no bloco.",
+    "previewAlt": "Prévia do trabalho de {mode}",
+    "recognition": "Reconhecimento",
+    "needsReview": "recomenda-se revisão por um adulto",
+    "supportLevel": "Nível de apoio",
+    "feedbackLabel": "Seu retorno",
+    "giveFeedback": "Deixar um retorno",
+    "sendFeedback": "Enviar",
+    "cancel": "Cancelar",
+    "status": {
+      "draft": "Rascunho",
+      "active": "Em andamento",
+      "submitted": "Enviado",
+      "reviewed": "Revisado",
+      "abandoned": "Deixado de lado"
+    },
+    "support": {
+      "high": "Apoio alto",
+      "moderate": "Apoio moderado",
+      "light": "Apoio leve",
+      "independent": "Independente"
+    },
+    "confidence": {
+      "recognized": "Reconhecido",
+      "uncertain": "Incerto — confirmação solicitada",
+      "not_recognized": "Não reconhecido — nunca marcado como erro",
+      "human_review_recommended": "Recomenda-se revisão por um adulto"
+    },
+    "actors": {
+      "tutor": "Tutor de IA",
+      "teacher": "Professor(a)",
+      "parent": "Responsável",
+      "therapist": "Terapeuta",
+      "caregiver": "Cuidador(a)",
+      "admin": "Administrador(a)",
+      "staff": "Equipe",
+      "service": "Tutor AIVO"
+    },
+    "modes": {
+      "free_draw": "Desenho livre",
+      "number_writing": "Escrita de números",
+      "letter_writing": "Escrita de letras",
+      "word_writing": "Escrita de palavras",
+      "sentence_writing": "Escrita de frases",
+      "paragraph_writing": "Escrita de parágrafos",
+      "essay_planning": "Planejamento de redação",
+      "math_scratch": "Rascunho de matemática",
+      "math_grid": "Matemática no quadriculado",
+      "geometry": "Desenho de geometria",
+      "graphing": "Gráficos",
+      "science_diagram": "Diagrama de ciências",
+      "labeling": "Rotulagem",
+      "timeline": "Linha do tempo",
+      "map_annotation": "Anotação de mapas",
+      "music_notation": "Música e ritmo",
+      "coding_pseudocode": "Pseudocódigo e fluxogramas",
+      "life_skills_sequence": "Rotinas e sequências",
+      "reflection_journal": "Diário de reflexão"
+    }
   }
 }

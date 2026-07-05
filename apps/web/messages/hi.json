@@ -1177,6 +1177,66 @@
         "closeChat": "चैट बंद करो",
         "exitLesson": "बाहर निकलो और अपना पाठ सहेजो"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "चित्र बनाने के उपकरण",
+      "canvasLabel": "स्क्रैच पैड कैनवास",
+      "tools": {
+        "pen": "पेन",
+        "pencil": "पेंसिल",
+        "marker": "मार्कर",
+        "highlighter": "हाइलाइटर",
+        "eraser": "रबड़",
+        "undo": "पूर्ववत करें",
+        "redo": "फिर से करें",
+        "clear": "सब हटाएँ"
+      },
+      "colorLabel": "रंग",
+      "colorOption": "रंग {color} उपयोग करें",
+      "widthLabel": "रेखा की मोटाई",
+      "width": {
+        "s": "पतली रेखा",
+        "m": "मध्यम रेखा",
+        "l": "मोटी रेखा"
+      },
+      "typeInstead": "टाइप करें",
+      "typeInsteadHint": "अपना उत्तर यहाँ टाइप करें — यह चित्र बनाने जितना ही मान्य है।",
+      "saveTyped": "टेक्स्ट सहेजें",
+      "typedSaved": "आपका टेक्स्ट सहेज लिया गया।",
+      "labelBank": "लेबल",
+      "tapToPlace": "अब लेबल रखने के लिए कैनवास पर टैप करें।",
+      "labelPlaced": "लेबल {label} रख दिया गया।",
+      "placedLabels": "रखे गए लेबल",
+      "moveHint": "चुने गए लेबल को तीर कुंजियों से हिलाएँ।",
+      "clearConfirm": {
+        "title": "सब कुछ हटाएँ? आपका काम मिट जाएगा।",
+        "keep": "मेरा काम रखें",
+        "discard": "हटा दें"
+      },
+      "autosave": {
+        "ready": "स्वतः सहेजना चालू है",
+        "saving": "सहेजा जा रहा है…",
+        "saved": "सहेजा गया",
+        "retrying": "ऑफ़लाइन — सहेजने की फिर कोशिश होगी"
+      },
+      "submit": "हो गया",
+      "opening": "आपका स्क्रैच पैड तैयार हो रहा है…",
+      "openError": "स्क्रैच पैड नहीं खुल सका। कृपया फिर कोशिश करें।",
+      "practice": {
+        "numbers": "संख्या अभ्यास",
+        "letters": "अक्षर अभ्यास",
+        "sentences": "वाक्य अभ्यास",
+        "drawing": "मुक्त चित्रण",
+        "mathNotebook": "गणित की कॉपी",
+        "scienceNotebook": "विज्ञान की कॉपी",
+        "journal": "डायरी",
+        "pickerLabel": "एक अभ्यास गतिविधि चुनें",
+        "chooseGlyph": "चुनें कि आप क्या अभ्यास करना चाहते हैं",
+        "tracePrompt": "अनुरेखण करें और लिखें: {glyph}",
+        "saved": "बहुत बढ़िया! आपका अभ्यास सहेज लिया गया।",
+        "aboutTitle": "स्क्रैच पैड के बारे में",
+        "aboutBody": "अपनी उंगली, स्टाइलस या पेन से लिखें — या टाइप करें। आपका काम अपने आप सहेजा जाता है और आपके चुने हुए बड़े इसे आपके साथ देख सकते हैं।"
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "लक्ष्य (IEP)",
         "overview": "अवलोकन",
         "progress": "प्रगति",
-        "team": "टीम"
+        "team": "टीम",
+        "work": "कार्य"
       },
       "team": {
         "empty": "अभी तक कोई टीम सदस्य नहीं",
@@ -9244,5 +9305,69 @@
       "stem": "STEM"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "स्क्रैच पैड कार्य",
+    "parentIntro": "हाल की लिखाई, चित्र और अभ्यास कार्य — ट्यूटर की प्रतिक्रिया के साथ।",
+    "teacherIntro": "इस विद्यार्थी के जमा किए गए स्क्रैच पैड कार्य — प्रश्न, कृतियाँ और प्रतिक्रिया सहित।",
+    "empty": "अभी कोई स्क्रैच पैड कार्य नहीं है।",
+    "previewAlt": "{mode} कार्य का पूर्वावलोकन",
+    "recognition": "पहचान",
+    "needsReview": "वयस्क समीक्षा की सलाह",
+    "supportLevel": "सहायता स्तर",
+    "feedbackLabel": "आपकी प्रतिक्रिया",
+    "giveFeedback": "प्रतिक्रिया दें",
+    "sendFeedback": "भेजें",
+    "cancel": "रद्द करें",
+    "status": {
+      "draft": "प्रारूप",
+      "active": "प्रगति में",
+      "submitted": "जमा किया गया",
+      "reviewed": "समीक्षित",
+      "abandoned": "अलग रखा गया"
+    },
+    "support": {
+      "high": "उच्च सहायता",
+      "moderate": "मध्यम सहायता",
+      "light": "हल्की सहायता",
+      "independent": "स्वतंत्र"
+    },
+    "confidence": {
+      "recognized": "पहचाना गया",
+      "uncertain": "अनिश्चित — पुष्टि माँगी गई",
+      "not_recognized": "पहचान नहीं हुई — कभी गलत नहीं माना जाता",
+      "human_review_recommended": "वयस्क समीक्षा की सलाह"
+    },
+    "actors": {
+      "tutor": "ट्यूटर",
+      "teacher": "शिक्षक",
+      "parent": "अभिभावक",
+      "therapist": "चिकित्सक",
+      "caregiver": "देखभालकर्ता",
+      "admin": "प्रशासक",
+      "staff": "स्टाफ़",
+      "service": "AIVO ट्यूटर"
+    },
+    "modes": {
+      "free_draw": "मुक्त चित्रण",
+      "number_writing": "संख्या लेखन",
+      "letter_writing": "अक्षर लेखन",
+      "word_writing": "शब्द लेखन",
+      "sentence_writing": "वाक्य लेखन",
+      "paragraph_writing": "अनुच्छेद लेखन",
+      "essay_planning": "निबंध योजना",
+      "math_scratch": "गणित रफ़ कार्य",
+      "math_grid": "ग्रिड गणित",
+      "geometry": "ज्यामिति चित्रण",
+      "graphing": "ग्राफ़ बनाना",
+      "science_diagram": "विज्ञान आरेख",
+      "labeling": "नामांकन",
+      "timeline": "समयरेखा",
+      "map_annotation": "मानचित्र टिप्पणी",
+      "music_notation": "संगीत और लय",
+      "coding_pseudocode": "स्यूडोकोड और फ़्लोचार्ट",
+      "life_skills_sequence": "दिनचर्या और क्रम",
+      "reflection_journal": "चिंतन डायरी"
+    }
   }
 }

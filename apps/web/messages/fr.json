@@ -1177,6 +1177,66 @@
         "closeChat": "Fermer la discussion",
         "exitLesson": "Quitter et enregistrer ta leçon"
       }
+    },
+    "scratchPad": {
+      "toolbarLabel": "Outils de dessin",
+      "canvasLabel": "Zone du bloc-notes",
+      "tools": {
+        "pen": "Stylo",
+        "pencil": "Crayon",
+        "marker": "Feutre",
+        "highlighter": "Surligneur",
+        "eraser": "Gomme",
+        "undo": "Annuler",
+        "redo": "Rétablir",
+        "clear": "Tout effacer"
+      },
+      "colorLabel": "Couleurs",
+      "colorOption": "Utiliser la couleur {color}",
+      "widthLabel": "Épaisseur du trait",
+      "width": {
+        "s": "Trait fin",
+        "m": "Trait moyen",
+        "l": "Trait épais"
+      },
+      "typeInstead": "Taper au clavier",
+      "typeInsteadHint": "Tape ta réponse ici — elle compte autant qu'un dessin.",
+      "saveTyped": "Enregistrer le texte",
+      "typedSaved": "Ton texte a été enregistré.",
+      "labelBank": "Étiquettes",
+      "tapToPlace": "Touche maintenant la zone pour placer l'étiquette.",
+      "labelPlaced": "Étiquette {label} placée.",
+      "placedLabels": "Étiquettes placées",
+      "moveHint": "Utilise les flèches pour déplacer l'étiquette sélectionnée.",
+      "clearConfirm": {
+        "title": "Tout effacer ? Ton travail sera supprimé.",
+        "keep": "Garder mon travail",
+        "discard": "Effacer"
+      },
+      "autosave": {
+        "ready": "Enregistrement automatique activé",
+        "saving": "Enregistrement…",
+        "saved": "Enregistré",
+        "retrying": "Hors ligne — nouvel essai à venir"
+      },
+      "submit": "J'ai fini",
+      "opening": "Préparation de ton bloc-notes…",
+      "openError": "Le bloc-notes n'a pas pu s'ouvrir. Réessaie.",
+      "practice": {
+        "numbers": "Entraînement aux chiffres",
+        "letters": "Entraînement aux lettres",
+        "sentences": "Entraînement aux phrases",
+        "drawing": "Dessin libre",
+        "mathNotebook": "Cahier de maths",
+        "scienceNotebook": "Cahier de sciences",
+        "journal": "Journal",
+        "pickerLabel": "Choisis une activité d'entraînement",
+        "chooseGlyph": "Choisis ce que tu veux travailler",
+        "tracePrompt": "Repasse et écris : {glyph}",
+        "saved": "Bravo ! Ton entraînement a été enregistré.",
+        "aboutTitle": "À propos du bloc-notes",
+        "aboutBody": "Écris avec ton doigt, un stylet ou un stylo — ou tape au clavier. Ton travail s'enregistre tout seul et les adultes de ton choix pourront le fêter avec toi."
+      }
     }
   },
   "parent": {
@@ -1424,7 +1484,8 @@
         "iep": "Objectifs (IEP)",
         "overview": "Aperçu",
         "progress": "Progression",
-        "team": "Équipe"
+        "team": "Équipe",
+        "work": "Travaux"
       },
       "team": {
         "empty": "Aucun membre d’équipe pour le moment",
@@ -9244,5 +9305,69 @@
       "stem": "STEM"
     },
     "vigor": "Vigor"
+  },
+  "scratchPadReview": {
+    "title": "Travaux du bloc-notes",
+    "parentIntro": "Écritures, dessins et brouillons récents — avec les retours du tuteur.",
+    "teacherIntro": "Travaux du bloc-notes remis par cet élève, avec consignes, productions et retours.",
+    "empty": "Pas encore de travaux dans le bloc-notes.",
+    "previewAlt": "Aperçu du travail « {mode} »",
+    "recognition": "Reconnaissance",
+    "needsReview": "relecture par un adulte recommandée",
+    "supportLevel": "Niveau de soutien",
+    "feedbackLabel": "Ton retour",
+    "giveFeedback": "Laisser un retour",
+    "sendFeedback": "Envoyer",
+    "cancel": "Annuler",
+    "status": {
+      "draft": "Brouillon",
+      "active": "En cours",
+      "submitted": "Remis",
+      "reviewed": "Corrigé",
+      "abandoned": "Mis de côté"
+    },
+    "support": {
+      "high": "Soutien élevé",
+      "moderate": "Soutien modéré",
+      "light": "Soutien léger",
+      "independent": "Autonome"
+    },
+    "confidence": {
+      "recognized": "Reconnu",
+      "uncertain": "Incertain — confirmation demandée",
+      "not_recognized": "Non reconnu — jamais compté faux",
+      "human_review_recommended": "Relecture par un adulte recommandée"
+    },
+    "actors": {
+      "tutor": "Tuteur",
+      "teacher": "Enseignant·e",
+      "parent": "Parent",
+      "therapist": "Thérapeute",
+      "caregiver": "Aidant·e",
+      "admin": "Administrateur·rice",
+      "staff": "Personnel",
+      "service": "Tuteur AIVO"
+    },
+    "modes": {
+      "free_draw": "Dessin libre",
+      "number_writing": "Écriture des chiffres",
+      "letter_writing": "Écriture des lettres",
+      "word_writing": "Écriture de mots",
+      "sentence_writing": "Écriture de phrases",
+      "paragraph_writing": "Écriture de paragraphes",
+      "essay_planning": "Plan de rédaction",
+      "math_scratch": "Brouillon de maths",
+      "math_grid": "Maths sur quadrillage",
+      "geometry": "Dessin de géométrie",
+      "graphing": "Graphiques",
+      "science_diagram": "Schéma scientifique",
+      "labeling": "Légendage",
+      "timeline": "Frise chronologique",
+      "map_annotation": "Annotation de carte",
+      "music_notation": "Musique et rythme",
+      "coding_pseudocode": "Pseudo-code et organigrammes",
+      "life_skills_sequence": "Routines et séquences",
+      "reflection_journal": "Journal de réflexion"
+    }
   }
 }

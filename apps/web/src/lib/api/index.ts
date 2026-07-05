@@ -24,6 +24,8 @@ import type {
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  ScratchPadCreateResult, ScratchPadSessionDetail, ScratchPadAutosaveResult, ScratchPadSubmitResult,
+  ScratchPadRecognizeResult, ScratchPadHistory,
   LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage,
   DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
@@ -3424,6 +3426,51 @@ export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload:
     "learning", `/api/learning/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: { surface, payload } },
     (w) => w,
     () => call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) }));
+
+// ---------- Scratch pad (durable learner work sessions) ----------
+// Canonical store is learning-svc /api/learning/scratch-pad/*; the BFF
+// /api/learn/scratch-pad/* fallback serves the identical contract in dev/e2e.
+export const createScratchPadSession = (learnerId: ID, input: Record<string, unknown>) =>
+  viaServiceWrite<ScratchPadCreateResult, ScratchPadCreateResult>(
+    "learning", `/api/learning/scratch-pad/sessions`, { method: "POST", body: { learnerId, ...input } },
+    (w) => w,
+    () => call<ScratchPadCreateResult>(`/api/learn/scratch-pad/sessions`, { method: "POST", body: JSON.stringify({ learnerId, ...input }) }));
+export const getScratchPadSession = (sessionId: ID) =>
+  viaService<ScratchPadSessionDetail, ScratchPadSessionDetail>(
+    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}`,
+    (w) => w,
+    () => call<ScratchPadSessionDetail>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}`));
+export const autosaveScratchPad = (sessionId: ID, payload: Record<string, unknown>) =>
+  viaServiceWrite<ScratchPadAutosaveResult, ScratchPadAutosaveResult>(
+    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/autosave`, { method: "POST", body: payload },
+    (w) => w,
+    () => call<ScratchPadAutosaveResult>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/autosave`, { method: "POST", body: JSON.stringify(payload) }));
+export const submitScratchPad = (sessionId: ID) =>
+  viaServiceWrite<ScratchPadSubmitResult, ScratchPadSubmitResult>(
+    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit`, { method: "POST", body: {} },
+    (w) => w,
+    () => call<ScratchPadSubmitResult>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit`, { method: "POST", body: JSON.stringify({}) }));
+export const recognizeScratchPad = (sessionId: ID, input: { recognitionType?: string; expected?: string | string[] } = {}) =>
+  viaServiceWrite<ScratchPadRecognizeResult, ScratchPadRecognizeResult>(
+    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/recognize`, { method: "POST", body: input },
+    (w) => w,
+    () => call<ScratchPadRecognizeResult>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/recognize`, { method: "POST", body: JSON.stringify(input) }));
+export const confirmScratchPadRecognition = (sessionId: ID, recognitionId: ID) =>
+  viaServiceWrite<{ confirmed: boolean; by: string }, { confirmed: boolean; by: string }>(
+    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: "POST", body: { recognitionId } },
+    (w) => w,
+    () => call<{ confirmed: boolean; by: string }>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: "POST", body: JSON.stringify({ recognitionId }) }));
+export const sendScratchPadFeedback = (sessionId: ID, feedbackText: string, rubric?: Record<string, unknown>) =>
+  viaServiceWrite<{ feedbackId: ID; actorType: string }, { feedbackId: ID; actorType: string }>(
+    "learning", `/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/feedback`, { method: "POST", body: { feedbackText, rubric } },
+    (w) => w,
+    () => call<{ feedbackId: ID; actorType: string }>(`/api/learn/scratch-pad/sessions/${encodeURIComponent(sessionId)}/feedback`, { method: "POST", body: JSON.stringify({ feedbackText, rubric }) }));
+export const getScratchPadHistory = (learnerId: ID, limit = 20) =>
+  viaService<ScratchPadHistory, ScratchPadHistory>(
+    "learning", `/api/learning/scratch-pad/learners/${encodeURIComponent(learnerId)}/history?limit=${limit}`,
+    (w) => w,
+    () => call<ScratchPadHistory>(`/api/learn/scratch-pad/learners/${encodeURIComponent(learnerId)}/history?limit=${limit}`));
+
 
 // ---------- Device fleet + international billing (DeviceBilling.dc.html) — REAL backend ----------
 /** Remote action on a managed device — high-sensitivity, confirmed client-side + audited server-side. */
