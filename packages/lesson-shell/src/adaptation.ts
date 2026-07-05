@@ -9,7 +9,7 @@
  * ever receives its `renderProfile` — boolean flags + support-chip names.
  *
  * HARD RULE (specs/03 §4): no diagnoses, IEP language, internal levels or
- * percentiles may appear in any string produced here. `tests/adaptation.test.ts`
+ * percentiles may appear in any string produced here. `tests/engine.test.ts`
  * runs a leak audit over every derivable output.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";

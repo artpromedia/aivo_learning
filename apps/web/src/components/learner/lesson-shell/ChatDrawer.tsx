@@ -13,6 +13,8 @@ export interface ChatDrawerProps {
   learnerId: string;
   tutorSlug: string;
   mode: "lesson" | "homework";
+  /** Live shell session — lets the turn derive a real observation from durable state. */
+  sessionId: string | null;
   stepId: string | null;
   stepPrompt: string | null;
   /** Message carried over from the talk bar; lands in the input. */
@@ -32,7 +34,7 @@ interface ChatMessage {
  * focus moves in on open and back to the opener on close; Esc closes.
  * Replies come from the real agentic tutor turn (api.tutorTurn).
  */
-export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, stepId, stepPrompt, prefill, onClose, onLog }: ChatDrawerProps) {
+export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepId, stepPrompt, prefill, onClose, onLog }: ChatDrawerProps) {
   const t = useTranslations("learner.lesson");
   const drawerRef = React.useRef<HTMLDivElement | null>(null);
   const logRef = React.useRef<HTMLDivElement | null>(null);
@@ -62,7 +64,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, stepId, stepProm
       const result = await api.tutorTurn(learnerId, {
         tutorId: tutorSlug,
         signal: "explain",
-        context: { stepId, prompt: stepPrompt, message: text },
+        context: { sessionId, stepId, prompt: stepPrompt, message: text },
       });
       const reply = result.status === "success" && result.data?.utterance ? result.data.utterance : t("chatError");
       setMessages((prev) => [...prev, { role: "tutor", text: reply }]);

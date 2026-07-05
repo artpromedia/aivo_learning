@@ -340,15 +340,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const learnerId = body.learnerId;
     const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
 
-    const state = (status: PrepareLessonResponse["status"], extra?: Partial<PrepareLessonResponse>): PrepareLessonResponse => ({
-      status,
-      tutor: {
-        slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
-        color: identity.color, tint: identity.tint, border: identity.border,
-        promise: identity.promise, shell: identity.shell,
-      },
-      ...extra,
-    });
+    request.log.info({ event: "tutor_prepare_started", learnerId, tutorSlug, mode }, "lesson-shell prepare started");
+
+    // Every prepare outcome funnels through here, so this is the one seam
+    // that guarantees the canonical event taxonomy: ready/resume/setup states
+    // → tutor_prepare_completed, entitlement denials → entitlement_blocked
+    // (weekly_limit_reached keeps its own name too), composition failure →
+    // tutor_prepare_failed.
+    const state = (status: PrepareLessonResponse["status"], extra?: Partial<PrepareLessonResponse>): PrepareLessonResponse => {
+      const canonical =
+        status === "weekly_limit_reached" ? "weekly_limit_reached"
+        : status === "subscription_needed" ? "entitlement_blocked"
+        : status === "tutor_unavailable" ? "tutor_prepare_failed"
+        : "tutor_prepare_completed";
+      request.log.info({ event: canonical, status, learnerId, tutorSlug, mode }, "lesson-shell prepare resolved");
+      return {
+        status,
+        tutor: {
+          slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
+          color: identity.color, tint: identity.tint, border: identity.border,
+          promise: identity.promise, shell: identity.shell,
+        },
+        ...extra,
+      };
+    };
 
     // Learner row (also the learner_inactive / grade source).
     const [learnerRow] = await db
@@ -606,6 +621,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           if (generated) {
             template = generated;
             effectiveSkillCode = generated.skillCode;
+          } else {
+            // AI generation was warranted but failed one of its gates — the
+            // authored curriculum-aligned template serves instead (never a
+            // degraded chat). Canonical fallback event for dashboards/alerts.
+            request.log.info(
+              { event: "fallback_lesson_used", learnerId, tutorSlug, skillCode, templateId: template.id },
+              "AI leveled-script unavailable; serving authored template",
+            );
           }
         }
       }
@@ -1057,6 +1080,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" as any },
           });
           subjectAfter = fold?.subjectAfter ?? null;
+          request.log.info({ event: "brain_updated", learnerId: row.learnerId, subject: row.subject, sessionId }, "brain mastery folded from lesson session");
         } catch (err) {
           request.log.warn({ event: "lesson_shell.brain_fold_failed", err: String(err) }, "brain mastery fold failed (non-fatal)");
         }
@@ -1074,6 +1098,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }));
       try {
         await writeMasteryToWebStore(db, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+        request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
       } catch (err) {
         request.log.warn({ event: "lesson_shell.web_mastery_failed", err: String(err) }, "web mastery write failed (non-fatal)");
       }
@@ -1327,6 +1352,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           summary,
         })
         .onConflictDoNothing();
+      request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
 
       await logShellEvent(db, {
         sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,

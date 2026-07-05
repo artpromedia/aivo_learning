@@ -19,6 +19,10 @@ const Body = z.object({
   // encouragement line.
   context: z
     .object({
+      // Live lesson-shell session: lets the turn derive a REAL observation
+      // (attempts, hints, miss streak, time-on-step) from durable state
+      // instead of the per-signal deterministic mapping.
+      sessionId: z.string().max(80).nullish(),
       stepId: z.string().max(80).nullish(),
       prompt: z.string().max(400).nullish(),
       message: z.string().max(600).nullish(),

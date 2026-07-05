@@ -4,7 +4,7 @@
  *
  * Identity stays owned by `@aivo/billing-entitlements` (`TUTOR_CATALOG`);
  * this registry is keyed by the same `TutorKey` and alignment is enforced by
- * `tests/registry.test.ts`. Colors/tints mirror `packages/brand` tutor tokens
+ * `tests/engine.test.ts`. Colors/tints mirror `packages/brand` tutor tokens
  * and the design handoff (`lesson-data.js`).
  *
  * Homework is NOT a 15th tutor: it is a mode ("homework desk" frame) that

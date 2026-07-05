@@ -1,28 +1,35 @@
 /**
  * Stage turn driver — the HTTP-reachable entry to the agentic tutor loop.
  *
- * Bridges a learner-facing signal (a tapped chip / surface answer on the Stage)
- * to ONE orchestrator turn, which is delivered in the learner's stored language.
- * Authorizes scope here (not via a coarse permission) because a learner may act
- * only on themselves, while guardians/staff are learner-scoped.
+ * Bridges a learner-facing signal (a tapped chip / surface answer on the Stage,
+ * or an "Ask my tutor" chat message inside the lesson shell) to ONE
+ * orchestrator turn, delivered in the learner's stored language. Authorizes
+ * scope here (not via a coarse permission) because a learner may act only on
+ * themselves, while guardians/staff are learner-scoped.
  *
- * The goal/observation mapping is a deterministic bridge until the full lesson +
- * telemetry pipeline lands (the Stage page's "PHASE-3 … from the tutoring service").
+ * When the caller is inside a lesson-shell session (`context.sessionId`), the
+ * Observation is derived from the DURABLE shell state — real attempts, real
+ * hint-ladder position, real miss streak, real time-on-step — so the planner
+ * reacts to what actually happened. The per-signal deterministic mapping
+ * remains as the no-session fallback (legacy Stage chips, mobile).
  */
 import { and, eq } from "drizzle-orm";
+import type { LessonShellState } from "@aivo/lesson-shell";
 import type { Db } from "../../db/client";
-import { learners } from "../../db/schema";
+import { learners, webLessonShellSessions } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { runTutorTurn, type TurnDecision } from "../../brain/orchestrator";
 import { TUTORS, type TutorKey } from "../../brain/tutors";
 import type { Observation, SessionGoal } from "../../brain/planner";
+import { shellOf } from "../lesson-shell/store";
 
 export type TurnSignal = "correct" | "incorrect" | "unsure" | "explain" | "retry" | "stuck";
 
 /**
- * Map a learner-facing signal to an Observation the planner understands. Pure and
- * deterministic — the bridge between Stage interactions and the agent loop.
+ * Map a learner-facing signal to an Observation the planner understands. Pure
+ * and deterministic — the no-session fallback between Stage interactions and
+ * the agent loop.
  */
 export function observationFromSignal(signal: TurnSignal): Observation {
   switch (signal) {
@@ -33,6 +40,45 @@ export function observationFromSignal(signal: TurnSignal): Observation {
     case "retry":     return { isCorrect: false, attemptsOnBeat: 1, recentMissStreak: 0, hintsUsed: 0, secondsOnBeat: 16, frustration: false };
     case "stuck":     return { isCorrect: false, attemptsOnBeat: 3, recentMissStreak: 2, hintsUsed: 1, secondsOnBeat: 40, frustration: true };
   }
+}
+
+/** Heartbeat-style clamp: a tab left open overnight is not 8 hours on-step. */
+const MAX_SECONDS_ON_STEP = 300;
+
+/**
+ * Derive a REAL Observation from durable lesson-shell state. Pure — the bridge
+ * the canned per-signal mapping was a placeholder for. Attempts and hint level
+ * are per-current-step (reset on advance); the miss streak walks trailing
+ * graded outcomes; time-on-step is measured from the last persisted clock
+ * advance, clamped like the usage heartbeat.
+ */
+export function observationFromShellState(
+  state: LessonShellState,
+  signal: TurnSignal,
+  now: Date,
+): Observation {
+  let missStreak = 0;
+  for (let i = state.outcomes.length - 1; i >= 0; i--) {
+    const result = state.outcomes[i]!.result;
+    if (result === "correct" || result === "accepted") break;
+    missStreak++;
+  }
+  if (state.phase === "wrong" || state.phase === "support") missStreak++;
+
+  const isCorrect = signal === "correct" || (signal !== "incorrect" && signal !== "stuck" && state.phase === "right");
+  const sinceClock = Math.round((now.getTime() - Date.parse(state.clockAt)) / 1000);
+  const secondsOnBeat = state.paused
+    ? 0
+    : Math.min(MAX_SECONDS_ON_STEP, Math.max(0, Number.isFinite(sinceClock) ? sinceClock : 0));
+
+  return {
+    isCorrect,
+    attemptsOnBeat: Math.max(1, state.attempts),
+    recentMissStreak: missStreak,
+    hintsUsed: Math.max(state.hintLevel, state.phase === "support" ? 1 : 0),
+    secondsOnBeat,
+    frustration: signal === "stuck" || state.phase === "support" || missStreak >= 2,
+  };
 }
 
 const SUBJECTS = new Set(Object.values(TUTORS).map((t) => t.subject));
@@ -50,12 +96,41 @@ export interface TakeTurnInput {
   tutorId?: string;
   /** Explicit in-session UI language override (otherwise the stored language wins). */
   locale?: string;
-  /** Chat context from the lesson shell — the learner's own words plus the step they are on. */
+  /** Chat context from the lesson shell — the learner's own words, the step they are on, and their live session. */
   context?: {
+    sessionId?: string | null;
     stepId?: string | null;
     prompt?: string | null;
     message?: string | null;
   };
+}
+
+/**
+ * Load the caller's own lesson-shell session (tenant + learner scoped — a
+ * session id belonging to another learner resolves to null, never to their
+ * telemetry) and derive the real Observation from its durable state.
+ */
+async function observationFromSession(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  sessionId: string,
+  signal: TurnSignal,
+): Promise<Observation | null> {
+  const [row] = await db
+    .select({ sessionData: webLessonShellSessions.sessionData })
+    .from(webLessonShellSessions)
+    .where(
+      and(
+        eq(webLessonShellSessions.id, sessionId),
+        eq(webLessonShellSessions.tenantId, actor.tenantId),
+        eq(webLessonShellSessions.learnerId, learnerId),
+      ),
+    );
+  if (!row) return null;
+  const shell = shellOf(row);
+  if (!shell) return null;
+  return observationFromShellState(shell.state, signal, new Date());
 }
 
 /**
@@ -78,12 +153,17 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
   const subject = resolveSubject(input);
   const goal: SessionGoal = { skillId: `${subject}.current`, subject, targetMastery: 0.8 };
 
+  const sessionId = input.context?.sessionId ?? null;
+  const observation =
+    (sessionId ? await observationFromSession(db, actor, learnerId, sessionId, input.signal) : null) ??
+    observationFromSignal(input.signal);
+
   return runTutorTurn(db, {
     tenantId: actor.tenantId,
     learnerId,
     learnerName,
     goal,
-    observation: observationFromSignal(input.signal),
+    observation,
     locale: input.locale,
     learnerMessage: input.context?.message ?? undefined,
     stepPrompt: input.context?.prompt ?? undefined,

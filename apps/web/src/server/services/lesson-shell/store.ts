@@ -168,6 +168,9 @@ export interface PlanAccess {
   /** Free is the only usage-metered plan (weekly pooled allowance). */
   usageLimited: boolean;
   unlocked: ReadonlySet<TutorKey>;
+  /** False when a paid plan has lapsed (canceled/expired, past grace) — the
+   * denial then reads "subscription_inactive", not "tutor_locked". */
+  active: boolean;
 }
 
 /**
@@ -192,7 +195,7 @@ export async function resolvePlanAccess(db: Db, tenantId: string, learnerId: str
       }
     }
   }
-  return { planId: plan.planId, usageLimited: plan.planId === "free", unlocked };
+  return { planId: plan.planId, usageLimited: plan.planId === "free", unlocked, active };
 }
 
 // ---------------------------------------------------------------------------
@@ -434,11 +437,14 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
 
   // Gate 2 — entitlement (web-local plan store, deriveUnlockedTutors policy).
+  // A lapsed paid plan reads "subscription_inactive" (renew), a tutor outside
+  // an ACTIVE plan reads "tutor_locked" (upgrade/add) — two different fixes
+  // for the adult, so two different reasons.
   const plan = await resolvePlanAccess(db, tenantId, learnerId);
   if (!plan.unlocked.has(tutorSlug)) {
     return state("subscription_needed", {
       stateContext: {
-        reason: "tutor_locked",
+        reason: !plan.active && plan.planId !== "free" ? "subscription_inactive" : "tutor_locked",
         planId: plan.planId,
         remainingSeconds: null,
         resetsAt: null,

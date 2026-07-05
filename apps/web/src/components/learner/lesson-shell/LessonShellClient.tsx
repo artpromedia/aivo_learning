@@ -372,6 +372,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           learnerId={learnerId}
           tutorSlug={tutorSlug}
           mode={mode}
+          sessionId={view.sessionId}
           stepId={step.id}
           stepPrompt={promptText || null}
           prefill={chatPrefill}
