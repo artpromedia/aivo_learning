@@ -1,0 +1,41 @@
+# Adaptive Lesson Shell
+
+The learner-facing structured lesson surface at `/learner/stage/[tutorId]` — canonical reference. The full architecture narrative lives in [adaptive-tutor-lesson-shell](./adaptive-tutor-lesson-shell.md); this page is the quick map of what renders, from what contract, in which states.
+
+> Date: 2026-07-05 · Branch: `claude/adaptive-agentic-lesson-runtime-76vtm9`
+> Design source of truth: `design_handoff_lesson_shell/specs/00–05` · Umbrella: [agentic-tutor-runtime](./agentic-tutor-runtime.md)
+
+## Contract in, pixels out
+
+The shell renders `PrepareLessonResponse` → `Lesson`/`Step` ([lesson-script-schema](./lesson-script-schema.md)) with a learner-safe `RenderProfile` (boolean accommodation flags + support-chip names, never labels). **The client never invents pedagogy** — scoring, hints, adaptation, and state transitions are server-side.
+
+## UI regions (`apps/web/src/components/learner/lesson-shell/`)
+
+| Region | Component |
+|---|---|
+| Tutor header (identity, lesson title, stage, minutes, Safe-Space exit) | `LessonHeader` |
+| Six-stage progress roadmap | `LessonRoadmap` (rail + chips variants) |
+| Objective / prior knowledge / by-end / why-it-matters / brain line | `WelcomeCard` |
+| Activity renderers (all 10 step kinds) | `StepActivity` → `TeachPanel`, `ChoiceGrid` (mcq/checkin/reflect/exit/guided), `OrderList`, `SpeakPanel` (voice + type-instead), `IntakePanel` (homework), `StepVisualView` (bars/sentence/scene) |
+| Tutor prompt + read-aloud/auto-read | `TutorPromptBubble` |
+| Hint/scaffold panel (💡 hints, 🔄 another way, 💜 encouragement) | `HintPanel` |
+| Support toolbar (I'm stuck · another way · read aloud · break · ask tutor) | `SupportToolbar` |
+| "Ask my tutor" contextual chat (real agent turn, session-aware observation) | `ChatDrawer` + `TalkBar` |
+| Break overlay (timer-free, breathing circle, focus-trap) | `BreakOverlay` |
+| Completion summary (stars, mastery from→to, next up, homework tie) | `CompleteOverlay` |
+| Mastery/confidence meter, made-for-you chips, "Why this?" | `MasteryMeter`, `MadeForYouCard`, `WhyThisChip` |
+| Setup/error states | `LessonStateScreen` |
+
+State + transport: `useLessonSession` (`apps/web/src/lib/lesson-shell/`) owns the per-step feedback machine and calls the dual-transport API layer (`lib/api/lesson-shell.ts`) — learning-svc BFF first, in-process mirror on setup-degrade codes, **same engine on both paths**.
+
+## States (specs/04)
+
+`ready` · `resume` (offer screen — Keep going / Start fresh) · `baseline_required` · `missing_brain` (incl. pending parent approval) · `empty_curriculum` · `subscription_needed` (reasons: `tutor_locked` / `subscription_inactive`; learner copy stays price-free) · `weekly_limit_reached` (shows reset day) · `tutor_unavailable` (retry CTA) · `learner_inactive` — plus loading, saving, break, and complete overlays. Missing context is always a setup state, never a blank chat or 5XX.
+
+## Accessibility & dignity
+
+WCAG focus rings (`identity.ts`), `simplePrompt`/read-aloud per accommodation flags, reduced-choice sets, chunked teach cards, voice-first TalkBar with typed fallback, Esc-to-resume break, no shame copy (specs/04). Accommodation state travels only as booleans.
+
+## Tests
+
+Engine: `packages/lesson-shell/tests/*` (46). Web: shell suites in `apps/web` (+ `observation-bridge.test.ts` for chat context). E2E: `adaptive-tutor-lesson-shell`, `learner-math-tutor`, `homework-tutor-shell`, `tutor-entitlement-usage`, `tutor-learning-brain-adaptation`, `tutor-progress-dashboard-update` under `e2e/tests/`.

@@ -101,3 +101,23 @@ Scored kinds: `mcq, guided, order, speak, exit`. `welcome, checkin, teach, refle
 Speak matching is gentle everywhere: any non-empty transcript sharing a token with `micSeed` (or ≥3 tokens) counts as correct. Feedback strings come from fixed pools (`ENCOURAGE`, `TRY_AGAIN`, `WITH_SUPPORT`) picked deterministically by step id — retried requests produce identical feedback; wrong-answer copy never says "wrong/fail/incorrect".
 
 Tests: `packages/lesson-shell/tests/score.test.ts` (full ladder matrix incl. noHintPenalty, order exactness, gentle speak, Muse, feelings exits, stuck ladder), `tests/machine.test.ts` (transitions, clock, clamp, resume window, confidence capture, mastery band), `services/learning-svc/tests/lesson-shell.test.ts` (server-authoritative ladder over HTTP, replay, pause→resume, completion idempotency).
+
+## Canonical state-name mapping
+
+The runtime's states are split across three layers (durable shell state, DB session status, prepare status) rather than one flat enum. For anyone auditing against the canonical vocabulary:
+
+| Canonical state | Where it lives here |
+|---|---|
+| `not_started` | no session row yet (prepare not called) |
+| `preparing` | inside the prepare gate chain (`tutor_prepare_started` → resolved); DB `CONTENT_GENERATING` on the legacy path |
+| `ready` | `PrepareStatus "ready"` + DB `CONTENT_READY` |
+| `in_progress` | DB `IN_PROGRESS` + shell `phase: "idle"` |
+| `answered` | shell `phase: "right" \| "wrong" \| "support"` (per-answer presentation phase) |
+| `paused` | `state.paused = true` via `pauseForExit` (session stays resumable) |
+| `break` | `state.paused = true` via `startBreak` (+ `breaks` counter; `break_started/ended` events) |
+| `completed` | `state.completedAt` + DB `COMPLETED` |
+| `abandoned` | DB `ABANDONED` (`lesson_abandoned` event) |
+| `blocked` | the denial `PrepareStatus`es: `subscription_needed`, `weekly_limit_reached`, `learner_inactive` (+ setup gates `baseline_required`, `missing_brain`, `empty_curriculum`) |
+| `failed_safe` | `PrepareStatus "tutor_unavailable"` (composition failed loudly — explicit state, never a chat) and, mid-session, the deterministic fallback floor ([tutor-model-provider](./tutor-model-provider.md) §Deterministic fallback) |
+
+The names differ; the semantics are covered. Renaming a shipped durable contract for vocabulary parity would churn every persisted session, so the mapping is documented instead.
