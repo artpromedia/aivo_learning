@@ -38,10 +38,16 @@ export interface StartBaselineResult {
   item: RenderItem | null;
   done: boolean;
 }
+/** Dynamic-assessment phase of the run (server-owned). After a respond flips
+ * this to "supported_retest", every later respond MUST carry supported:true —
+ * the server rejects a mismatched marker with 409 response_rejected/wrong_phase. */
+export type BaselinePhase = "independent" | "supported_retest" | "done";
 export interface RespondBaselineResult {
   item: RenderItem | null;
   done: boolean;
   itemsAnswered: number;
+  /** Phase AFTER this answer — the next item is served under it. */
+  phase?: BaselinePhase;
 }
 export interface FinalizeBaselineResult {
   learnerId: string;
@@ -65,11 +71,16 @@ export const respondAdaptiveBaseline = (
   servedActivityId: string,
   response: unknown,
   responseTimeMs?: number,
+  /** MUST be true when answering an item served in the supported_retest phase. */
+  supported?: boolean,
 ) =>
   viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
-    { method: "POST", body: { sessionId, servedActivityId, response, responseTimeMs } },
+    {
+      method: "POST",
+      body: { sessionId, servedActivityId, response, responseTimeMs, ...(supported ? { supported: true } : {}) },
+    },
     (w) => w,
     () => unavailable<RespondBaselineResult>(),
   );

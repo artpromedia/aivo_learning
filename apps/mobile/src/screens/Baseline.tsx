@@ -35,6 +35,9 @@ export function Baseline({
   const [answered, setAnswered] = React.useState(0);
   const [busy, setBusy] = React.useState(false);
   const shownAt = React.useRef(0);
+  // Server flips the run into supported_retest — answers to items served in
+  // that phase must carry supported:true or the server 409s them.
+  const inRetest = React.useRef(false);
 
   const finish = React.useCallback(
     async (sid: string) => {
@@ -76,12 +79,15 @@ export function Baseline({
       item.servedActivityId,
       choiceId,
       Math.max(0, Date.now() - shownAt.current),
+      inRetest.current,
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
       setPhase("error");
       return;
     }
+    // Phase AFTER this answer governs how the NEXT item must be answered.
+    inRetest.current = r.data.phase === "supported_retest";
     setAnswered(r.data.itemsAnswered);
     if (r.data.done || !r.data.item) {
       await finish(sessionId);

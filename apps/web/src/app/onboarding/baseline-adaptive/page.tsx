@@ -40,6 +40,10 @@ export default function AdaptiveBaselinePage() {
   >("intro");
   const [busy, setBusy] = React.useState(false);
   const shownAt = React.useRef<number>(0);
+  // True once the server flips the run into the supported-retest phase — the
+  // item on screen was served WITH support and its answer must carry
+  // supported:true (the server 409s a mismatched marker).
+  const inRetest = React.useRef(false);
 
   async function start() {
     if (!learnerId) {
@@ -115,12 +119,15 @@ export default function AdaptiveBaselinePage() {
       item.servedActivityId,
       choiceId,
       Math.max(0, Date.now() - shownAt.current),
+      inRetest.current,
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
       setPhase("error");
       return;
     }
+    // The phase AFTER this answer governs how the NEXT item must be answered.
+    inRetest.current = r.data.phase === "supported_retest";
     setAnswered(r.data.itemsAnswered);
     if (r.data.done || !r.data.item) {
       await finish(sessionId);
