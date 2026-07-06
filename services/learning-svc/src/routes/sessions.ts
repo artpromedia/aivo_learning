@@ -758,7 +758,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     );
 
     try {
-      const generated = await generateLessonContent({
+      const generationParams = {
         subject,
         topic: topic || `Introduction to ${subject}`,
         gradeTarget: gradeResolution.gradeTarget,
@@ -769,7 +769,19 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         ...(modelDelivery
           ? { currentMastery: modelDelivery.currentMastery, masteryTrend: modelDelivery.masteryTrend }
           : {}),
-      });
+      };
+      let generated = await generateLessonContent(generationParams);
+      // Generation is stochastic: a marginal quality-gate miss (e.g. readability
+      // a hair over the grade cap) is usually recoverable by regenerating. Retry
+      // once before failing the session so learners aren't dead-ended by one
+      // unlucky sample; a persistent failure still 422s below.
+      if (!generated.qualityGatePassed) {
+        app.log.warn(
+          { sessionId: session.id, subject, qualityScore: generated.qualityScore },
+          "lesson content failed quality gate — retrying generation once",
+        );
+        generated = await generateLessonContent(generationParams);
+      }
 
       // Sprint 10: evaluate the generated content with responsible-AI when
       // the flag is on. We run in `warn` mode so a violation logs and
