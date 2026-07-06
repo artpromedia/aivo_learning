@@ -241,12 +241,17 @@ export interface FreeActivation {
  */
 export async function activateFreePlan(tenantId: string | undefined): Promise<Result<FreeActivation>> {
   const body = JSON.stringify(tenantId ? { tenantId } : {});
-  const paths = ["/api/billing/free/activate", "/api/bff/billing/api/billing/free/activate"];
+  // BFF first: it exists in every topology and exchanges the session cookie for a
+  // service Bearer token. The raw edge path only works where billing routes are
+  // pinned to the web app — behind the real ingress it hits billing-svc directly,
+  // which rejects cookie-only browser requests with 401.
+  const paths = ["/api/bff/billing/api/billing/free/activate", "/api/billing/free/activate"];
   let last: Result<FreeActivation> = {
     status: "error",
     error: { code: "NETWORK", message: "Network error", ref: "AIVO-FREE-NET" },
   };
   for (const path of paths) {
+    const isBff = path.startsWith("/api/bff/");
     let res: Response;
     try {
       res = await fetch(apiUrl(path), {
@@ -260,6 +265,9 @@ export async function activateFreePlan(tenantId: string | undefined): Promise<Re
     }
     // A missing route (404/405) means "try the other topology", not "failed".
     if (res.status === 404 || res.status === 405) continue;
+    // Cookie-only requests reaching billing-svc directly get 401 — that's a
+    // topology mismatch, not the user's answer. The BFF's own 401 is final.
+    if (!isBff && (res.status === 401 || res.status === 403)) continue;
     last = await readResult<FreeActivation>(res, (data) => {
       if (data.status === "activated" || data.activated === true || data.plan === "free") {
         return {
