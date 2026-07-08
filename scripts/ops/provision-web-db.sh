@@ -69,7 +69,12 @@ if [ -n "${EXISTING_WEB_URL}" ] && [ "${EXISTING_WEB_URL}" != "${WEB_URL}" ]; th
   exit 1
 fi
 
-bootstrap_job="aivo-web-db-bootstrap-$(date +%s)-${RANDOM}"
+if command -v uuidgen >/dev/null 2>&1; then
+  bootstrap_suffix="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+else
+  bootstrap_suffix="$(date +%s%N)-${RANDOM}${RANDOM}"
+fi
+bootstrap_job="aivo-web-db-bootstrap-${bootstrap_suffix}"
 bootstrap_secret="${bootstrap_job}-env"
 bootstrap_env="$(mktemp)"
 web_env="$(mktemp)"
@@ -111,18 +116,20 @@ spec:
                 secretKeyRef:
                   name: ${bootstrap_secret}
                   key: ADMIN_URL
+            - name: DBNAME
+              value: ${DBNAME}
           command: ["/bin/sh", "-ceu"]
           args:
             - |
-              if psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_database WHERE datname='${DBNAME}'" | grep -q 1; then
-                echo "database ${DBNAME} already exists"
+              if psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -v dbname="\${DBNAME}" -tAc "SELECT 1 FROM pg_database WHERE datname = :'dbname'" | grep -q 1; then
+                echo "database \${DBNAME} already exists"
               else
-                psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -c "CREATE DATABASE ${DBNAME}"
-                echo "database ${DBNAME} created"
+                psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -v dbname="\${DBNAME}" -c "SELECT format('CREATE DATABASE %I', :'dbname') \\gexec"
+                echo "database \${DBNAME} created"
               fi
 EOF
 
-if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --timeout="${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s" >/dev/null 2>&1; then
+if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --timeout="${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s" >/dev/null; then
   failed_status="$(kubectl -n "${NS}" get "job/${bootstrap_job}" -o jsonpath='{.status.conditions[?(@.type=="Failed")].status}' 2>/dev/null || true)"
   delete_bootstrap_job=0
   kubectl -n "${NS}" logs "job/${bootstrap_job}" || true
