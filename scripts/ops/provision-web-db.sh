@@ -49,6 +49,10 @@ case "${ENV}" in
   production) NS=aivo-prod;    DBNAME=aivo_web ;;
   *) echo "ERROR: unknown environment '${ENV}' (want staging|production)" >&2; exit 1 ;;
 esac
+case "${DBNAME}" in
+  aivo_web_staging|aivo_web) : ;;
+  *) echo "ERROR: unexpected database name '${DBNAME}'" >&2; exit 1 ;;
+esac
 
 command -v kubectl >/dev/null || { echo "ERROR: kubectl not found" >&2; exit 1; }
 
