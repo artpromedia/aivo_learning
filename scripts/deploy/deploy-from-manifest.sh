@@ -209,13 +209,18 @@ deploy_helm() { # name digest
   # The chart's image.repository is the FULL image repo (imagePrefix/<image>,
   # e.g. ghcr.io/artpromedia/aivo-identity-svc) and is pinned via image.digest.
   # Pass the full repo + the digest — never a prefix and never a tag.
+  # NOTE: --wait but NOT --atomic. Atomic rolls back the instant the upgrade
+  # fails, deleting the very pods whose events/logs say WHY it failed — every
+  # "context deadline exceeded" became undiagnosable. Instead: wait, and on
+  # failure capture diagnostics FIRST, then roll back explicitly below (same
+  # end state as --atomic, but the failure explains itself in the CI log).
   local cmd
   cmd=(helm upgrade --install "${name}" "${REPO_ROOT}/infra/helm/aivo-service"
     -f "${values}"
     --set "serviceName=${name}"
     --set "image.repository=${repo}"
     --set "image.digest=${digest}"
-    -n "${NAMESPACE}" --atomic --wait --timeout "${HELM_TIMEOUT}")
+    -n "${NAMESPACE}" --wait --timeout "${HELM_TIMEOUT}")
 
   if [ "${DRY_RUN}" -eq 1 ]; then
     echo "DRY-RUN [helm] ${name} -> ${repo}@${digest}"
@@ -236,7 +241,19 @@ deploy_helm() { # name digest
   # Reconcile pre-existing / out-of-band cluster state so the upgrade isn't
   # blocked by stuck locks, un-adopted objects, or a stale probe handler.
   helm_preflight "${name}" "${k8s}"
-  if ! "${cmd[@]}"; then FAILURES+=("${name}: helm upgrade failed"); return 1; fi
+  if ! "${cmd[@]}"; then
+    FAILURES+=("${name}: helm upgrade failed")
+    diagnose_service "${k8s}" "${name}"
+    # Fast rollback (not HELM_TIMEOUT): the prior ReplicaSet's pods are still
+    # up (maxUnavailable:0 kept them while the new ones never went Ready), so
+    # rollback is near-instant. A short timeout also keeps a fleet of failures
+    # from blowing the job's wall-clock cap before every service is attempted.
+    echo "    rolling back ${name} after failed upgrade..."
+    if ! helm rollback "${name}" -n "${NAMESPACE}" --wait --timeout 90s; then
+      FAILURES+=("${name}: post-failure rollback ALSO failed — release may need manual repair (helm -n ${NAMESPACE} history ${name})")
+    fi
+    return 1
+  fi
   rollout_status "${k8s}" "${name}" || return 1
   return 0
 }
@@ -290,9 +307,32 @@ rollout_status() { # k8sDeployment name
   echo "    rollout status deployment/${k8s} (ns=${NAMESPACE})"
   if ! kubectl -n "${NAMESPACE}" rollout status "deployment/${k8s}" --timeout="${ROLLOUT_TIMEOUT}"; then
     FAILURES+=("${name}: rollout status failed for deployment/${k8s}")
+    diagnose_service "${k8s}" "${name}"
     return 1
   fi
   return 0
+}
+
+# diagnose_service: on a failed upgrade/rollout, print WHY while the broken
+# pods still exist — pod table, describe tail (events), and container logs
+# (current + previous). This is what turned the week-long web-learner failure
+# from "timed out waiting for the condition" into "relation learners already
+# exists". Fail-soft: diagnostics must never abort the deploy loop.
+diagnose_service() { # k8sDeployment name
+  local k8s="$1" name="$2" p
+  echo "    --- diagnostics: ${name} (deployment/${k8s}) ---"
+  kubectl -n "${NAMESPACE}" get pods --no-headers 2>/dev/null \
+    | awk -v d="${k8s}-" 'index($1, d) == 1' || true
+  for p in $(kubectl -n "${NAMESPACE}" get pods --no-headers 2>/dev/null \
+               | awk -v d="${k8s}-" 'index($1, d)==1 && ($3 != "Running" || $2 !~ /^([0-9]+)\/\1$/) {print $1}'); do
+    echo "    --- describe pod/${p} (tail) ---"
+    kubectl -n "${NAMESPACE}" describe pod "${p}" 2>/dev/null | tail -n 25 || true
+    echo "    --- logs pod/${p} (tail) ---"
+    kubectl -n "${NAMESPACE}" logs "${p}" --all-containers --tail=30 --timestamps 2>/dev/null || true
+    echo "    --- logs pod/${p} (previous container, if any) ---"
+    kubectl -n "${NAMESPACE}" logs "${p}" --all-containers --tail=30 --timestamps --previous 2>/dev/null || true
+  done
+  echo "    --- end diagnostics: ${name} ---"
 }
 
 IMAGE_PREFIX="$(jq -r '.imagePrefix' "${COMPONENTS_JSON}")"
