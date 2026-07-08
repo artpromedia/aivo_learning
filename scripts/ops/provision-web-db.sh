@@ -72,7 +72,7 @@ fi
 if command -v uuidgen >/dev/null 2>&1; then
   bootstrap_suffix="$(uuidgen | tr '[:upper:]' '[:lower:]')"
 else
-  bootstrap_suffix="$(date +%s%N)-$$-${RANDOM}${RANDOM}"
+  bootstrap_suffix="$(date +%s%N)-$$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
 fi
 bootstrap_job="aivo-web-db-bootstrap-${bootstrap_suffix}"
 bootstrap_secret="${bootstrap_job}-env"
@@ -131,7 +131,7 @@ spec:
               fi
 EOF
 
-if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --timeout="${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s" >/dev/null; then
+if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --timeout="${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s"; then
   failed_status="$(kubectl -n "${NS}" get "job/${bootstrap_job}" -o jsonpath='{.status.conditions[?(@.type=="Failed")].status}' 2>/dev/null || true)"
   delete_bootstrap_job=0
   if ! kubectl -n "${NS}" logs "job/${bootstrap_job}"; then
@@ -141,9 +141,9 @@ if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --t
     echo "WARN: bootstrap job ${bootstrap_job} could not be described in ${NS}" >&2
   fi
   if [ "${failed_status}" = "True" ]; then
-    echo "ERROR: bootstrap job ${bootstrap_job} failed while ensuring database ${DBNAME} inside ${NS}; the failed job will be kept for up to ${BOOTSTRAP_JOB_TTL_SECONDS}s for inspection" >&2
+    echo "ERROR: bootstrap job ${bootstrap_job} failed while ensuring database ${DBNAME} inside ${NS}; the failed job will be kept for up to ${BOOTSTRAP_JOB_TTL_SECONDS}s for inspection. Run 'kubectl -n ${NS} logs job/${bootstrap_job}' and 'kubectl -n ${NS} describe job/${bootstrap_job}' to investigate." >&2
   else
-    echo "ERROR: timed out after ${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s waiting for bootstrap job ${bootstrap_job} while ensuring database ${DBNAME} inside ${NS}; the incomplete job will be kept for up to ${BOOTSTRAP_JOB_TTL_SECONDS}s for inspection" >&2
+    echo "ERROR: timed out after ${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s waiting for bootstrap job ${bootstrap_job} while ensuring database ${DBNAME} inside ${NS}; the incomplete job will be kept for up to ${BOOTSTRAP_JOB_TTL_SECONDS}s for inspection. Run 'kubectl -n ${NS} logs job/${bootstrap_job}' and 'kubectl -n ${NS} describe job/${bootstrap_job}' to investigate." >&2
   fi
   exit 1
 fi
