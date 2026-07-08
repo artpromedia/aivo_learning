@@ -19,6 +19,10 @@ export async function GET() {
     await db.execute(sql`select 1`);
     return ok({ status: "ok", db: "ok", uptimeMs: Date.now() - startedAt, metrics: getMetrics(), cache: getCacheStats(), time: new Date().toISOString() });
   } catch (err) {
+    // Probes only surface the status code, not the body — without this log a
+    // 503ing pod gives operators zero signal about WHY (e.g. which migration
+    // failed during the on-connect run).
+    console.error("[health] UNHEALTHY:", err instanceof Error ? (err.stack ?? err.message) : err);
     return fail("UNHEALTHY", err instanceof Error ? err.message : "db unreachable", 503);
   }
 }

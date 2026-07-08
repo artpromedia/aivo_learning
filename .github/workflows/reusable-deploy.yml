@@ -164,6 +164,13 @@ jobs:
             kubectl -n "${NS}" logs "${p}" --all-containers --tail=40 --timestamps
             echo "--- logs pod/${p} (previous container, if any) ---"
             kubectl -n "${NS}" logs "${p}" --all-containers --tail=40 --timestamps --previous
+            # The health route returns the failure reason in the 503 BODY, which
+            # probes never show. The web images are node:22-slim (no curl), so
+            # use node's built-in fetch from inside the pod.
+            echo "--- health endpoint body pod/${p} ---"
+            kubectl -n "${NS}" exec "${p}" -- node -e \
+              "fetch('http://localhost:3000/api/health').then(async r=>{console.log('status',r.status);console.log(await r.text());}).catch(e=>console.log('fetch failed:',e.message))" \
+              || echo "(exec failed — container may lack node or be restarting)"
           done
           echo "=== nodes ==="
           kubectl get nodes -o wide
