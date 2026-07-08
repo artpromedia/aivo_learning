@@ -157,6 +157,13 @@ jobs:
           for p in $(kubectl -n "${NS}" get pods --no-headers | awk '$3 != "Running" || $2 !~ /^([0-9]+)\/\1$/ {print $1}'); do
             echo "--- describe pod/${p} (tail) ---"
             kubectl -n "${NS}" describe pod "${p}" | tail -n 40
+            # The app's own words beat probe counters: a 503ing health endpoint
+            # logs WHY (e.g. which backend it cannot reach). Current + previous
+            # container so a crash-restart doesn't hide the first failure.
+            echo "--- logs pod/${p} (tail) ---"
+            kubectl -n "${NS}" logs "${p}" --all-containers --tail=40 --timestamps
+            echo "--- logs pod/${p} (previous container, if any) ---"
+            kubectl -n "${NS}" logs "${p}" --all-containers --tail=40 --timestamps --previous
           done
           echo "=== nodes ==="
           kubectl get nodes -o wide
