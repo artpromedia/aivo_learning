@@ -14,12 +14,34 @@
 # aivo-web-env secret that infra/k8s/web/base/web-learner.yaml consumes,
 # and restarts the deployment.
 #
-# RUN on a host with kubectl + psql access to the cluster (e.g. aivo-app1):
+# RUN on any host with kubectl access to the cluster:
 #   bash provision-web-db.sh staging
 #   bash provision-web-db.sh production
+# Add --no-restart when the caller only needs the DB + secret provisioned
+# before applying a new Deployment revision (for example in CI/CD).
 set -euo pipefail
 
-ENV="${1:?usage: provision-web-db.sh <staging|production>}"
+RESTART_DEPLOYMENT=1
+ENV=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    staging|production)
+      [ -z "${ENV}" ] || { echo "ERROR: environment specified more than once" >&2; exit 1; }
+      ENV="$1"
+      shift
+      ;;
+    --no-restart)
+      RESTART_DEPLOYMENT=0
+      shift
+      ;;
+    *)
+      echo "ERROR: usage: provision-web-db.sh <staging|production> [--no-restart]" >&2
+      exit 1
+      ;;
+  esac
+done
+
+[ -n "${ENV}" ] || { echo "ERROR: usage: provision-web-db.sh <staging|production> [--no-restart]" >&2; exit 1; }
 case "${ENV}" in
   staging)    NS=aivo-staging; DBNAME=aivo_web_staging ;;
   production) NS=aivo-prod;    DBNAME=aivo_web ;;
@@ -27,7 +49,6 @@ case "${ENV}" in
 esac
 
 command -v kubectl >/dev/null || { echo "ERROR: kubectl not found" >&2; exit 1; }
-command -v psql    >/dev/null || { echo "ERROR: psql not found (apt install postgresql-client)" >&2; exit 1; }
 
 # Same Postgres server + credentials as the services, different database.
 ADMIN_URL="$(kubectl -n "${NS}" get secret aivo-common-env -o jsonpath='{.data.DATABASE_URL}' | base64 -d)"
@@ -40,26 +61,81 @@ if [ "${WEB_URL}" = "${ADMIN_URL}" ]; then
   exit 1
 fi
 
-echo "==> Ensuring database ${DBNAME} exists..."
-if psql "${ADMIN_URL}" -v ON_ERROR_STOP=1 -tAc \
-     "SELECT 1 FROM pg_database WHERE datname='${DBNAME}'" | grep -q 1; then
-  echo "    already exists — leaving as-is."
-else
-  # CREATE DATABASE needs CREATEDB on the role; if this fails, run it once as
-  # the postgres superuser:  CREATE DATABASE <name> OWNER <services-role>;
-  psql "${ADMIN_URL}" -v ON_ERROR_STOP=1 -c "CREATE DATABASE ${DBNAME}" \
-    || { echo "ERROR: CREATE DATABASE failed — create it as superuser, then re-run." >&2; exit 1; }
-  echo "    created."
+EXISTING_WEB_URL="$(kubectl -n "${NS}" get secret aivo-web-env -o jsonpath='{.data.DATABASE_URL}' 2>/dev/null | base64 -d || true)"
+if [ -n "${EXISTING_WEB_URL}" ] && [ "${EXISTING_WEB_URL}" != "${WEB_URL}" ]; then
+  echo "ERROR: aivo-web-env in ${NS} already exists with a different DATABASE_URL; refusing to overwrite it." >&2
+  exit 1
 fi
 
+bootstrap_job="aivo-web-db-bootstrap-$$"
+bootstrap_secret="${bootstrap_job}-env"
+bootstrap_env="$(mktemp)"
+web_env="$(mktemp)"
+cleanup() {
+  rm -f "${bootstrap_env}" "${web_env}"
+  kubectl -n "${NS}" delete job "${bootstrap_job}" --ignore-not-found >/dev/null 2>&1 || true
+  kubectl -n "${NS}" delete secret "${bootstrap_secret}" --ignore-not-found >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+printf 'ADMIN_URL=%s\n' "${ADMIN_URL}" > "${bootstrap_env}"
+
+echo "==> Ensuring database ${DBNAME} exists..."
+kubectl -n "${NS}" create secret generic "${bootstrap_secret}" \
+  --from-env-file="${bootstrap_env}" \
+  --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+
+cat <<EOF | kubectl -n "${NS}" apply -f - >/dev/null
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${bootstrap_job}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ensure-db
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ADMIN_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ${bootstrap_secret}
+                  key: ADMIN_URL
+          command: ["/bin/sh", "-ceu"]
+          args:
+            - |
+              if psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_database WHERE datname='${DBNAME}'" | grep -q 1; then
+                echo "database ${DBNAME} already exists"
+              else
+                psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -c "CREATE DATABASE ${DBNAME}"
+                echo "database ${DBNAME} created"
+              fi
+EOF
+
+if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --timeout=180s >/dev/null 2>&1; then
+  kubectl -n "${NS}" logs "job/${bootstrap_job}" || true
+  kubectl -n "${NS}" describe "job/${bootstrap_job}" || true
+  echo "ERROR: failed to ensure database ${DBNAME} inside ${NS}" >&2
+  exit 1
+fi
+kubectl -n "${NS}" logs "job/${bootstrap_job}" || true
+
 echo "==> Writing secret aivo-web-env (DATABASE_URL) in ${NS}..."
+printf 'DATABASE_URL=%s\n' "${WEB_URL}" > "${web_env}"
 kubectl -n "${NS}" create secret generic aivo-web-env \
-  --from-literal=DATABASE_URL="${WEB_URL}" \
+  --from-env-file="${web_env}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
-echo "==> Restarting web-learner and waiting for rollout..."
-kubectl -n "${NS}" rollout restart deployment/web-learner
-kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
+if [ "${RESTART_DEPLOYMENT}" -eq 1 ]; then
+  echo "==> Restarting web-learner and waiting for rollout..."
+  kubectl -n "${NS}" rollout restart deployment/web-learner
+  kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
+fi
 
 echo "OK — web-learner in ${NS} now runs on its own database (${DBNAME})."
 echo "No values were printed; the URL lives only in the aivo-web-env secret."

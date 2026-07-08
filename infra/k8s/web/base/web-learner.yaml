@@ -53,8 +53,9 @@ spec:
             # DB collide ("relation learners already exists") and the pod
             # 503s /api/health forever. This explicit entry overrides the
             # aivo-common-env copy above (explicit env beats envFrom).
-            # Provision the database + secret once per cluster with
-            # scripts/ops/provision-web-db.sh <staging|production>.
+            # The deploy workflow auto-provisions the dedicated DB + secret
+            # when missing; scripts/ops/provision-web-db.sh remains available
+            # for manual recovery / one-off cluster setup.
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

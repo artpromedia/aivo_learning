@@ -107,6 +107,18 @@ jobs:
           echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
           chmod 600 "$HOME/.kube/config"
 
+      - name: Ensure dedicated web database secret
+        if: ${{ inputs.web_learner_image != '' }}
+        env:
+          NS: ${{ inputs.namespace }}
+        run: |
+          set -euo pipefail
+          if kubectl -n "${NS}" get secret aivo-web-env >/dev/null 2>&1; then
+            echo "aivo-web-env already exists in ${NS}; leaving it unchanged."
+          else
+            bash scripts/ops/provision-web-db.sh "${{ inputs.environment }}" --no-restart
+          fi
+
       - name: Pin immutable digests into the overlay
         env:
           WEB: ${{ inputs.web_learner_image }}
