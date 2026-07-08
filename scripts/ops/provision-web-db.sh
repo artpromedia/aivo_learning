@@ -124,7 +124,7 @@ spec:
               if psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -v dbname="\${DBNAME}" -tAc "SELECT 1 FROM pg_database WHERE datname = :'dbname'" | grep -q 1; then
                 echo "database \${DBNAME} already exists"
               else
-                psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -v dbname="\${DBNAME}" -c "SELECT format('CREATE DATABASE %I', :'dbname') \\gexec"
+                psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"\${DBNAME}\""
                 echo "database \${DBNAME} created"
               fi
 EOF
@@ -135,9 +135,9 @@ if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --t
   kubectl -n "${NS}" logs "job/${bootstrap_job}" || true
   kubectl -n "${NS}" describe "job/${bootstrap_job}" || true
   if [ "${failed_status}" = "True" ]; then
-    echo "ERROR: bootstrap job ${bootstrap_job} failed while ensuring database ${DBNAME} inside ${NS}" >&2
+    echo "ERROR: bootstrap job ${bootstrap_job} failed while ensuring database ${DBNAME} inside ${NS}; the failed job is being kept for up to ${BOOTSTRAP_JOB_TTL_SECONDS}s for inspection" >&2
   else
-    echo "ERROR: timed out after ${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s waiting for bootstrap job ${bootstrap_job} while ensuring database ${DBNAME} inside ${NS}" >&2
+    echo "ERROR: timed out after ${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s waiting for bootstrap job ${bootstrap_job} while ensuring database ${DBNAME} inside ${NS}; the incomplete job is being kept for up to ${BOOTSTRAP_JOB_TTL_SECONDS}s for inspection" >&2
   fi
   exit 1
 fi
