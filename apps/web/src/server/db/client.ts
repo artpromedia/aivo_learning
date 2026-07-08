@@ -56,7 +56,18 @@ async function connect(): Promise<Db> {
     const { migrate } = await import("drizzle-orm/postgres-js/migrator");
     const client = postgres(url, { max: 10 });
     const db = drizzle(client, { schema }) as unknown as Db;
-    await migrate(db as never, { migrationsFolder: migrationsDir() });
+    try {
+      await migrate(db as never, { migrationsFolder: migrationsDir() });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(
+        `web-app migration failed: ${msg}. If DATABASE_URL points at the platform ` +
+          "services' database (packages/db), give the web app its OWN database instead " +
+          "(scripts/ops/provision-web-db.sh) — the BFF keeps a separate schema and " +
+          "migration journal, and the two collide on shared tables.",
+        { cause: err },
+      );
+    }
     return db;
   }
   assertPgliteAllowed();
