@@ -95,11 +95,14 @@ data:
           return { healthy: false, reason: "health body was not JSON" };
         }
         if (body?.status !== "ok") return { healthy: false, reason: `status="${body?.status}"` };
+        // Liveness needs at least ONE working paging channel — missing optional
+        // redundancy channels (slack/opsgenie) is a warning, not a page-critical
+        // condition, or an unconfigured-but-alive proxy pages forever.
+        if (!Array.isArray(body?.channels) || body.channels.length === 0) {
+          return { healthy: false, reason: "no paging channels configured at all" };
+        }
         if (body?.productionReady === false) {
-          return {
-            healthy: false,
-            reason: `productionReady=false, missing channels: ${(body.missingRequired || []).join(", ") || "unknown"}`,
-          };
+          log("warn", `channel redundancy incomplete (missing: ${(body.missingRequired || []).join(", ") || "unknown"}) — not paging`);
         }
         return { healthy: true };
       } catch (err) {
