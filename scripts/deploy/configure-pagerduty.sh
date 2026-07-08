@@ -32,11 +32,16 @@ NS_OPS="platform-ops"
 if [ -z "${PD_ROUTING_KEY:-}" ]; then
   read -r -s -p "PagerDuty Events API v2 routing key: " PD_ROUTING_KEY; echo
 fi
+# Strip whitespace/CR (Windows terminals paste \r; keys are never spaced).
+PD_ROUTING_KEY=$(printf '%s' "$PD_ROUTING_KEY" | tr -d '[:space:]\r')
 if [ -z "$PD_ROUTING_KEY" ]; then
   echo "ERROR: no PagerDuty routing key provided" >&2; exit 1
 fi
 if ! printf '%s' "$PD_ROUTING_KEY" | grep -qE '^[A-Za-z0-9]{20,64}$'; then
-  echo "ERROR: value does not look like an Events API v2 routing key (alphanumeric, ~32 chars)" >&2; exit 1
+  echo "ERROR: value does not look like an Events API v2 routing key (alphanumeric, ~32 chars)." >&2
+  echo "       Got length $(printf '%s' "$PD_ROUTING_KEY" | wc -c) with non-alphanumeric characters — is this a REST API key instead?" >&2
+  echo "       Use: PagerDuty -> Services -> <service> -> Integrations -> Events API v2 -> Integration Key." >&2
+  exit 1
 fi
 case "$PD_ROUTING_KEY" in
   REPLACE_ME|changeme|test) echo "ERROR: placeholder value refused" >&2; exit 1;;
