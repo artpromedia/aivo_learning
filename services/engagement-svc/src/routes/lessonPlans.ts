@@ -23,6 +23,15 @@ function requireUrl(name: string, devDefault: string): string {
 const AI_SVC_URL = requireUrl("AI_SVC_URL", "http://localhost:3004");
 const BRAIN_SVC_URL = requireUrl("BRAIN_SVC_URL", "http://localhost:3002");
 
+// Shared secret ai-svc requires on /api/ai/* (generate). Prod fails fast if
+// unset so a missing token surfaces at boot, not as a 401 storm.
+if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
+  throw new Error(
+    "engagement-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc).",
+  );
+}
+const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+
 export function registerLessonPlanRoutes(
   app: FastifyInstance,
   db: ReturnType<typeof import("@aivo/db").createDb>,
@@ -128,6 +137,7 @@ export function registerLessonPlanRoutes(
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "X-Internal-Auth": INTERNAL_AI_TOKEN,
             Authorization: request.headers.authorization || "",
           },
           body: JSON.stringify({

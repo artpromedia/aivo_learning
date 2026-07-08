@@ -148,7 +148,10 @@ function collectServiceRoutes() {
 function collectLocalApiRoutes() {
   const out = new Map(); // path -> Set<METHOD>
   if (!existsSync(WEB_API_DIR)) return out;
-  const files = walk(WEB_API_DIR).filter((f) => /\/route\.ts$/.test(f));
+  // Match both separators: walk() returns OS-native paths (backslashes on
+  // Windows), so a "/route.ts$" filter would silently match nothing there and
+  // flag every Next-handler route as missing.
+  const files = walk(WEB_API_DIR).filter((f) => /[\\/]route\.ts$/.test(f));
   for (const file of files) {
     const rel = path.relative(WEB_API_DIR, file).replace(/\\/g, "/");
     const segments = rel.replace(/\/route\.ts$/, "").split("/");

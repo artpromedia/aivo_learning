@@ -101,7 +101,7 @@ def retry_client(monkeypatch):
 
     app = FastAPI()
     app.include_router(generate_mod.router)
-    return TestClient(app), calls
+    return TestClient(app, headers={"X-Internal-Auth": "dev-tutor-svc-internal"}), calls
 
 
 class TestReadabilityRetry:

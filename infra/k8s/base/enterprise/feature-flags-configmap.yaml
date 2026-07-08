@@ -36,3 +36,7 @@ data:
   # The web routing keys on ASSESSMENT_SVC_URL (aivo-svc-urls); this flag
   # records the platform decision and feeds any flag-gated consumers.
   AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"
+  # learning-svc serves LLM-generated leveled lesson scripts (quality-gated,
+  # generated_lesson_scripts ledger) instead of only authored templates.
+  # Stays OFF until the generated-lesson eval gate passes; matches code default.
+  AIVO_FEATURE_GENERATED_LESSONS: "false"

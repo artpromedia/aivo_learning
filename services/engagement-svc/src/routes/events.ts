@@ -100,17 +100,31 @@ async function publishEvent(topic: string, payload: Record<string, unknown>): Pr
   // Lazy require so engagement-svc doesn't hard-depend on NATS in tests
   // or in development environments without a broker. `nats` is loaded
   // via a runtime require to avoid pulling its types into the build.
+  // Fire-and-forget analytics: never rolls back the write — but in
+  // production a broken/unset broker must be visible in the logs, not
+  // silently swallowed.
+  const production = process.env.NODE_ENV === "production";
   try {
     const url = process.env.NATS_URL;
-    if (!url) return;
+    if (!url) {
+      if (production) console.error(`[engagement-events] dropping "${topic}" event: NATS_URL is not set`);
+      return;
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const nats: any = await import(/* @vite-ignore */ "nats" as string).catch(() => null);
-    if (!nats?.connect) return;
+    if (!nats?.connect) {
+      if (production) console.error(`[engagement-events] dropping "${topic}" event: nats module unavailable`);
+      return;
+    }
     const nc = await nats.connect({ servers: url });
     nc.publish(topic, new TextEncoder().encode(JSON.stringify(payload)));
     await nc.drain();
-  } catch {
-    /* best-effort */
+  } catch (err) {
+    if (production) {
+      console.error(
+        `[engagement-events] dropping "${topic}" event: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
 }
 

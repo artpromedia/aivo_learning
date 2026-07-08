@@ -165,6 +165,23 @@ export async function initKeys() {
     /* ignore — fall through to regenerate keys */
   }
 
+  // Reaching here means no keys were provided via env or key-dir. Generating an
+  // ephemeral in-memory keypair is fine for dev/test, but in production it would
+  // silently mint tokens with a throwaway key that dies on restart (invalidating
+  // every session on each deploy) and differs per replica (tokens rejected by
+  // any service holding the real public key). Fail closed instead.
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "@aivo/security initKeys: JWT signing keys are not configured. Set JWT_PRIVATE_KEY + " +
+        "JWT_PUBLIC_KEY (or provide private.pem/public.pem in JWT_KEY_DIR). Refusing to " +
+        "auto-generate an ephemeral keypair in production.",
+    );
+  }
+  console.warn(
+    "[@aivo/security] No JWT keys configured — generating an ephemeral RS256 keypair for this " +
+      "process (non-production only). Tokens will not survive a restart or work across replicas.",
+  );
+
   const { privateKey: priv, publicKey: pub } = await jose.generateKeyPair("RS256", {
     extractable: true,
   });

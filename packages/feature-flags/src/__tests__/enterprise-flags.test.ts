@@ -46,6 +46,7 @@ describe("resolveEnterpriseFlags", () => {
       selfRegulationHub: false,
       tutorAgenticMode: false,
       adaptiveBaselineV2: false,
+      generatedLessons: false,
     });
   });
 

@@ -9,6 +9,8 @@
  * report is just one file (see docs/dev/adding-a-report.md).
  */
 
+import type { ReportDataSource } from "./data-source.js";
+
 export type ReportScope = "platform" | "district" | "school";
 export type ReportFormat = "csv" | "json" | "parquet" | "pdf";
 
@@ -44,6 +46,12 @@ export interface ReportResolverContext {
   /** Tenants the caller may access (scope-limited). */
   allowedTenantIds: string[];
   callerScope: ReportScope;
+  /**
+   * The data source resolvers read from. Never import the seed fixture
+   * directly — go through this so production fails closed instead of
+   * fabricating data. See registry/data-source.ts.
+   */
+  dataSource: ReportDataSource;
 }
 
 export interface ReportResolverResult {

@@ -10,8 +10,8 @@
     "seed": "tsx src/seed-avatar-items.ts"
   },
   "dependencies": {
-    "@aivo/db": "workspace:*",
     "@aivo/brand": "workspace:*",
+    "@aivo/db": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
@@ -22,7 +22,8 @@
     "@fastify/swagger-ui": "^5.2.2",
     "drizzle-orm": "^0.44.2",
     "fastify": "^5.3.3",
-    "jose": "^6.0.11"
+    "jose": "^6.0.11",
+    "nats": "^2.29.3"
   },
   "devDependencies": {
     "tsx": "^4.19.4",

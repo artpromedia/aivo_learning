@@ -3,13 +3,13 @@
  * sis-sync-health, dsar-status. All honour `ctx.allowedTenantIds`.
  */
 import type { ReportDefinition, ReportResolverContext } from "./types.js";
-import { SEED_TENANTS } from "./seed-data.js";
 
 const OWNER = "District Analytics — district-analytics@aivo.example";
 const REVIEWED = "2026-06-01";
 
-function scopedTenants(ctx: ReportResolverContext) {
-  return SEED_TENANTS.filter((t) => ctx.allowedTenantIds.includes(t.tenantId));
+async function scopedTenants(ctx: ReportResolverContext) {
+  const tenants = await ctx.dataSource.tenants();
+  return tenants.filter((t) => ctx.allowedTenantIds.includes(t.tenantId));
 }
 
 export const enrollmentBySchool: ReportDefinition = {
@@ -28,8 +28,8 @@ export const enrollmentBySchool: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({
       schoolId: t.schoolId,
       name: t.name,
       enrollment: t.enrollment,
@@ -55,8 +55,8 @@ export const seatUtilization: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({
       name: t.name,
       seatsLicensed: t.seatsLicensed,
       seatsActive: t.seatsActive,
@@ -82,8 +82,8 @@ export const sisSyncHealth: ReportDefinition = {
   cacheTtl: 60,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({
       name: t.name,
       sisStatus: t.sisStatus,
       sisLastSyncAt: t.sisLastSyncAt,
@@ -108,8 +108,8 @@ export const dsarStatus: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({
       name: t.name,
       dsarOpen: t.dsarOpen,
       dsarClosed: t.dsarClosed,

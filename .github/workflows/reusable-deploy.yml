@@ -140,6 +140,30 @@ jobs:
           [ -n "${WEB}" ] && kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
           [ -n "${HELP}" ] && kubectl -n "${NS}" rollout status deployment/web-help-center --timeout=300s
 
+      # A bare `rollout status` timeout says nothing about WHY (stuck Terminating
+      # pod, ImagePullBackOff, failing readiness, NotReady node). Dump the state
+      # an operator would ask for first, so the run log is self-diagnosing.
+      - name: Rollout failure diagnostics
+        if: failure()
+        env:
+          NS: ${{ inputs.namespace }}
+        run: |
+          set +e
+          echo "=== deployments ==="
+          kubectl -n "${NS}" get deploy web-learner web-help-center -o wide
+          echo "=== pods ==="
+          kubectl -n "${NS}" get pods -o wide
+          echo "=== non-running / not-ready pod details ==="
+          for p in $(kubectl -n "${NS}" get pods --no-headers | awk '$3 != "Running" || $2 !~ /^([0-9]+)\/\1$/ {print $1}'); do
+            echo "--- describe pod/${p} (tail) ---"
+            kubectl -n "${NS}" describe pod "${p}" | tail -n 40
+          done
+          echo "=== nodes ==="
+          kubectl get nodes -o wide
+          echo "=== recent events ==="
+          kubectl -n "${NS}" get events --sort-by=.lastTimestamp | tail -n 40
+          exit 0
+
       - name: Record deployed digests
         id: record
         env:

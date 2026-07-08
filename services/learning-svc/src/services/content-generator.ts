@@ -10,6 +10,15 @@ function requireUrl(name: string, devDefault: string): string {
 const AI_SVC_URL = requireUrl("AI_SVC_URL", "http://localhost:3004");
 const BRAIN_SVC_URL = requireUrl("BRAIN_SVC_URL", "http://localhost:3002");
 
+// Shared secret ai-svc requires on /api/ai/* (generate, tutor/chat). Prod fails
+// fast if unset so a missing token surfaces at boot, not as a 401 storm.
+if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
+  throw new Error(
+    "learning-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc).",
+  );
+}
+const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+
 export interface PersonalizedTopic {
   topic: string;
   standard_codes?: string[];
@@ -80,7 +89,7 @@ export async function generateLessonContent(params: {
 }> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
     body: JSON.stringify({
       subject: params.subject,
       topic: params.topic,
@@ -124,7 +133,7 @@ export async function chatWithTutor(params: {
 }> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/tutor/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
     body: JSON.stringify({
       tutor_sku: params.tutorSku,
       learner_id: params.learnerId,

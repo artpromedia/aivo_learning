@@ -39,6 +39,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   selfRegulationHub: "AIVO_FEATURE_SELF_REGULATION_HUB",
   tutorAgenticMode: "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
   adaptiveBaselineV2: "AIVO_FEATURE_ADAPTIVE_BASELINE_V2",
+  generatedLessons: "AIVO_FEATURE_GENERATED_LESSONS",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -108,6 +109,11 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2,
       false,
     ),
+    generatedLessons: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.generatedLessons,
+      false,
+    ),
   };
 }
 
@@ -131,6 +137,7 @@ export const enterpriseFeatureFlags: EnterpriseFeatureFlags = {
   selfRegulationHub: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.selfRegulationHub, false),
   tutorAgenticMode: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode, false),
   adaptiveBaselineV2: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2, false),
+  generatedLessons: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.generatedLessons, false),
 };
 
 // ---------------------------------------------------------------------------
@@ -286,6 +293,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Adaptive baseline v2 (server-authoritative)",
     description:
       "Routes the learner baseline through the server-authoritative adaptive session (assessment-svc /api/baseline/*): no client-owned item bank, render-safe items, server-side scoring, immutable bank snapshot, item-by-item selection. Replaces the fixed LLM-batch flow. Requires ASSESSMENT_SVC_URL. Defaults OFF; compare against the legacy flow before removing the fallback.",
+    surface: "ai",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  generatedLessons: {
+    key: "generatedLessons",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.generatedLessons,
+    label: "Generated lesson scripts",
+    description:
+      "learning-svc serves LLM-generated leveled lesson scripts (with quality-gate retry) from the generated_lesson_scripts ledger instead of only authored templates. Off → authored templates only.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,

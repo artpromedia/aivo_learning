@@ -16,6 +16,7 @@ import {
   caregiverObservations,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
 import { eq, desc, and } from "drizzle-orm";
 import {
   scoreInterests,
@@ -721,7 +722,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-discovery-chapter`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: aiSvcHeaders(),
           body: JSON.stringify({
             parent_assessment: parentPayload,
             chapter,
@@ -1208,7 +1209,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-baseline`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: aiSvcHeaders(),
           body: JSON.stringify({
             parent_assessment: {
               communicationMode: parentAssessment.communicationMode,
@@ -1359,7 +1360,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
 
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-baseline`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: aiSvcHeaders(),
           body: JSON.stringify(forwardBody),
         });
         const text = await aiRes.text();

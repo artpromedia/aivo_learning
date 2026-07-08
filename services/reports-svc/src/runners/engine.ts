@@ -7,6 +7,7 @@
  */
 import type { ReportDefinition, ReportFormat, ReportScope } from "../registry/types.js";
 import { scopeAllows } from "../registry/index.js";
+import { getReportDataSource, type ReportDataSource } from "../registry/data-source.js";
 import { captureLineage } from "../lineage.js";
 import {
   cacheKeyOf,
@@ -82,6 +83,9 @@ export interface RunInput {
   store?: ReportsStore;
   branding?: Branding;
   now?: () => number;
+  /** Data source resolvers read from. Defaults to the process source
+   *  (seed in dev/test, fail-closed service source in production). */
+  dataSource?: ReportDataSource;
 }
 
 export type RunOutcome =
@@ -181,6 +185,7 @@ export async function executeRun(
       params: prepared.params,
       allowedTenantIds: input.allowedTenantIds,
       callerScope: input.callerScope,
+      dataSource: input.dataSource ?? getReportDataSource(),
     });
     const encoded = await encode(def, prepared.format, result.rows, input.branding);
     run.rowCount = result.rows.length;

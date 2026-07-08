@@ -17,7 +17,11 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The full cold pipeline (typecheck + lint + test + build across 64 packages)
+    # measures ~25 min; 20 min killed `turbo build` on every push and kept main
+    # red. 35 min covers the cold path; the .turbo cache below makes warm runs
+    # far faster.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +33,17 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
+
+      # Persist turbo's local task cache across runs (keyed to the commit,
+      # restored from the nearest ancestor) so unchanged packages replay their
+      # typecheck/test/build results instead of re-executing.
+      - name: Restore turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
 
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile

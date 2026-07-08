@@ -17,6 +17,17 @@ import {
   type LtiDb,
 } from "../lti/persistence.js";
 
+// Secret used to sign the short-lived aivo_lti_session token handed to the web
+// app after a validated LTI launch. Signing with the public dev fallback in
+// production would let anyone forge a launch session, so fail fast at import.
+const LTI_SESSION_DEV_SECRET = "lti-launch-dev-secret";
+if (process.env.NODE_ENV === "production" && !process.env.LTI_SESSION_SECRET) {
+  throw new Error(
+    "integration-svc: LTI_SESSION_SECRET must be set in production — refusing to sign LTI sessions with the public dev secret.",
+  );
+}
+const LTI_SESSION_SECRET = process.env.LTI_SESSION_SECRET || LTI_SESSION_DEV_SECRET;
+
 const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 const AGS_WRITE_ROLES = new Set([
   "PLATFORM_ADMIN",
@@ -423,7 +434,7 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
       .setExpirationTime("5m")
-      .sign(new TextEncoder().encode(process.env.LTI_SESSION_SECRET ?? "lti-launch-dev-secret"));
+      .sign(new TextEncoder().encode(LTI_SESSION_SECRET));
 
     const sep = linkTarget.includes("?") ? "&" : "?";
     reply.redirect(`${linkTarget}${sep}aivo_lti_session=${encodeURIComponent(session)}`);

@@ -1,7 +1,8 @@
+import hmac
 import json
 import logging
 import os
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 from typing import Optional
 from ..services.llm_gateway import generate_chat_completion, generate_completion
@@ -33,7 +34,35 @@ from ..services.iep_drafter import (
 
 logger = logging.getLogger("ai-svc.generate")
 
-router = APIRouter(prefix="/api/ai", tags=["content-generation"])
+# Same internal-auth contract as the sibling routers (tutor_agent, curriculum,
+# term_syllabus): callers are other AIVO services (learning-svc, tutor-svc,
+# assessment-svc, engagement-svc, admin-svc) presenting the shared
+# INTERNAL_AI_TOKEN via X-Internal-Auth. These routes carry IEP content and
+# burn LLM budget, so they must not be reachable without a credential even
+# from inside the cluster.
+_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
+    "dev-tutor-svc-internal"
+    if os.environ.get("NODE_ENV", "development") != "production"
+    else None
+)
+if _INTERNAL_TOKEN is None:
+    raise RuntimeError(
+        "INTERNAL_AI_TOKEN must be set in production (shared with the calling services)."
+    )
+
+
+async def _require_internal(
+    x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
+) -> None:
+    if x_internal_auth is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
+        raise HTTPException(status_code=401, detail="Invalid internal auth token")
+
+
+router = APIRouter(
+    prefix="/api/ai",
+    tags=["content-generation"],
+    dependencies=[Depends(_require_internal)],
+)
 
 
 class ContentRequest(BaseModel):

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
+import os
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from ..vision.ocr_processor import process_ocr
@@ -23,7 +25,33 @@ from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
 
 logger = logging.getLogger("ai-svc.homework")
 
-router = APIRouter(prefix="/api/ai/homework", tags=["homework"])
+# Same internal-auth contract as the sibling routers (tutor_agent, curriculum,
+# term_syllabus): tutor-svc presents the shared INTERNAL_AI_TOKEN via
+# X-Internal-Auth. These routes accept learner homework content and burn LLM
+# budget, so they must not be reachable without a credential even in-cluster.
+_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
+    "dev-tutor-svc-internal"
+    if os.environ.get("NODE_ENV", "development") != "production"
+    else None
+)
+if _INTERNAL_TOKEN is None:
+    raise RuntimeError(
+        "INTERNAL_AI_TOKEN must be set in production (shared with the calling services)."
+    )
+
+
+async def _require_internal(
+    x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
+) -> None:
+    if x_internal_auth is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
+        raise HTTPException(status_code=401, detail="Invalid internal auth token")
+
+
+router = APIRouter(
+    prefix="/api/ai/homework",
+    tags=["homework"],
+    dependencies=[Depends(_require_internal)],
+)
 
 
 class OCRRequest(BaseModel):

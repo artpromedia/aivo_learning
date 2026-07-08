@@ -9,6 +9,7 @@ import {
   learnerTherapists,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
 import { and, eq } from "drizzle-orm";
 import { scanUploadOrReject } from "../lib/av-scan.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
@@ -297,7 +298,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/parse-iep`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: aiSvcHeaders(),
           body: JSON.stringify({ document_text: body.documentText, learner_name: "" }),
         });
         if (aiRes.ok) {
@@ -679,7 +680,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/parse-iep`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: aiSvcHeaders(),
           body: JSON.stringify({ document_text: documentText, learner_name: "" }),
         });
         if (aiRes.ok) {

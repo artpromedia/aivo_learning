@@ -3,7 +3,6 @@
  * DAU/WAU/MAU, incident-frequency.
  */
 import type { ReportDefinition } from "./types.js";
-import { SEED_TENANTS, SEED_INCIDENTS } from "./seed-data.js";
 
 const OWNER = "Data Platform — data-eng@aivo.example";
 const REVIEWED = "2026-06-01";
@@ -25,10 +24,12 @@ export const tenantGrowth: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => {
+  resolve: async (ctx) => {
     const since = Number(ctx.params.sinceDays ?? 365);
     const cutoff = Date.now() - since * 86_400_000;
-    const rows = SEED_TENANTS.filter((t) => new Date(t.createdAt).getTime() >= cutoff)
+    const tenants = await ctx.dataSource.tenants();
+    const rows = tenants
+      .filter((t) => new Date(t.createdAt).getTime() >= cutoff)
       .map((t) => ({ tenantId: t.tenantId, name: t.name, plan: t.plan, createdAt: t.createdAt }))
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     return {
@@ -54,9 +55,10 @@ export const mrrByPlan: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: () => {
+  resolve: async (ctx) => {
+    const tenants = await ctx.dataSource.tenants();
     const byPlan = new Map<string, { tenants: number; mrrUsd: number }>();
-    for (const t of SEED_TENANTS) {
+    for (const t of tenants) {
       const e = byPlan.get(t.plan) ?? { tenants: 0, mrrUsd: 0 };
       e.tenants += 1;
       e.mrrUsd += t.mrrUsd;
@@ -90,8 +92,8 @@ export const activeUsers: ReportDefinition = {
   cacheTtl: 120,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: () => ({
-    rows: SEED_TENANTS.map((t) => ({
+  resolve: async (ctx) => ({
+    rows: (await ctx.dataSource.tenants()).map((t) => ({
       tenantId: t.tenantId,
       dau: t.dau,
       wau: t.wau,
@@ -119,8 +121,8 @@ export const incidentFrequency: ReportDefinition = {
   cacheTtl: 600,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: () => ({
-    rows: SEED_INCIDENTS.map((i) => ({ ...i })),
+  resolve: async (ctx) => ({
+    rows: (await ctx.dataSource.incidents()).map((i) => ({ ...i })),
     sources: [{ service: "status-page-svc", query: "incident_frequency", queryVersion: "v1" }],
   }),
 };

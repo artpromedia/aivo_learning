@@ -6,6 +6,11 @@ import { reportVersion, captureLineage } from "../src/lineage.js";
 import { createStore } from "../src/store.js";
 import { enrollmentBySchool } from "../src/registry/district.reports.js";
 import { tenantGrowth } from "../src/registry/platform.reports.js";
+import {
+  SeedDataSource,
+  ServiceDataSource,
+  ReportSourceUnavailableError,
+} from "../src/registry/data-source.js";
 
 const ALL_TENANTS = ["tenant-springfield", "tenant-shelbyville", "tenant-riverdale"];
 
@@ -159,6 +164,53 @@ describe("caching", () => {
     expect(first.cached).toBe(false);
     expect(second.cached).toBe(true);
     expect(second.rowCount).toBe(first.rowCount);
+  });
+});
+
+describe("data source — production fails closed instead of fabricating", () => {
+  it("the fixture source still produces rows (dev/test + opt-in staging)", async () => {
+    const store = createStore();
+    const input = {
+      def: tenantGrowth,
+      rawParams: {},
+      tenantId: null,
+      allowedTenantIds: ALL_TENANTS,
+      callerScope: "platform" as const,
+      requestedBy: "p1",
+      store,
+      dataSource: new SeedDataSource(),
+    };
+    const prepared = prepareRun(input);
+    if (!prepared.ok) throw new Error("prepare failed");
+    const run = await executeRun(input, prepared);
+    expect(run.status).toBe("succeeded");
+    expect(run.rowCount).toBeGreaterThan(0);
+  });
+
+  it("the production service source has no query wired yet → run fails, no fabricated rows", async () => {
+    const store = createStore();
+    const input = {
+      def: tenantGrowth,
+      rawParams: {},
+      tenantId: null,
+      allowedTenantIds: ALL_TENANTS,
+      callerScope: "platform" as const,
+      requestedBy: "p1",
+      store,
+      dataSource: new ServiceDataSource(),
+    };
+    const prepared = prepareRun(input);
+    if (!prepared.ok) throw new Error("prepare failed");
+    const run = await executeRun(input, prepared);
+    expect(run.status).toBe("failed");
+    expect(run.rowCount).toBeNull();
+    expect(run.error).toMatch(/not provisioned in production/);
+  });
+
+  it("ServiceDataSource methods throw the typed unavailable error", async () => {
+    const src = new ServiceDataSource();
+    await expect(src.tenants()).rejects.toBeInstanceOf(ReportSourceUnavailableError);
+    await expect(src.incidents()).rejects.toBeInstanceOf(ReportSourceUnavailableError);
   });
 });
 

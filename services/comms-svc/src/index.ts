@@ -10,6 +10,7 @@ import { registerActiveRoleHook } from "@aivo/security";
 import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@aivo/scheduling";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
+import { assertRealtimeBusReady } from "./realtime/bus.js";
 import { registerBillingNotificationRoutes } from "./routes/billing-notifications.js";
 import { registerMessageRoutes } from "./routes/messages.js";
 import { registerInboxStreamRoutes } from "./routes/inbox-stream.js";
@@ -82,6 +83,11 @@ async function start() {
   const app = await buildApp(db);
 
   await bootstrapOpsAlerts({ service: "comms-svc", app, beforeExit: () => app.close() });
+
+  // Routes publish to the bus lazily inside best-effort try/catch, so a broken
+  // broker would otherwise go unnoticed. Resolve it once here: in production
+  // this throws (and the pod crash-loops visibly) when NATS is unreachable.
+  await assertRealtimeBusReady();
 
   // Sprint 7: fleet-wide daily digest cleanup via the shared scheduler.
   const lock = createDrizzleAdvisoryLock(db as any);

@@ -56,13 +56,18 @@ interface NatsLikeModule {
   connect(opts: { servers: string }): Promise<NatsLikeConnection>;
 }
 
+/** Why the last NATS attempt failed — surfaced in the production boot error. */
+let natsUnavailableReason: string | null = null;
+
 async function loadNats(): Promise<NatsLikeModule | null> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mod: any = await import(/* @vite-ignore */ "nats" as string);
     if (mod && typeof mod.connect === "function") return mod as NatsLikeModule;
+    natsUnavailableReason = "nats module loaded but exports no connect()";
     return null;
-  } catch {
+  } catch (err) {
+    natsUnavailableReason = `nats module failed to load: ${err instanceof Error ? err.message : String(err)}`;
     return null;
   }
 }
@@ -73,7 +78,8 @@ async function natsBus(url: string): Promise<RealtimeBus | null> {
   let nc: NatsLikeConnection;
   try {
     nc = await mod.connect({ servers: url });
-  } catch {
+  } catch (err) {
+    natsUnavailableReason = `NATS connect failed: ${err instanceof Error ? err.message : String(err)}`;
     return null;
   }
   const encode = (s: string) => new TextEncoder().encode(s);
@@ -131,9 +137,36 @@ export async function getRealtimeBus(): Promise<RealtimeBus> {
   if (cached && cached.url === url) return cached.bus;
   let bus: RealtimeBus | null = null;
   if (url) bus = await natsBus(url);
-  if (!bus) bus = inProcessBus();
+  if (!bus) {
+    // A pod-local emitter is NOT a substitute for the broker in production:
+    // cross-replica/cross-service events (safety flags, revocations, co-view)
+    // would silently vanish while every health probe stays green. Refuse to
+    // run rather than lose events.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        `[realtime-bus] refusing in-process fallback in production: ${
+          url ? (natsUnavailableReason ?? "unknown NATS failure") : "NATS_URL is not set"
+        }`,
+      );
+    }
+    if (url) {
+      console.warn(
+        `[realtime-bus] ${natsUnavailableReason ?? "NATS unavailable"} — falling back to in-process emitter (non-production only)`,
+      );
+    }
+    bus = inProcessBus();
+  }
   cached = { url, bus };
   return bus;
+}
+
+/**
+ * Boot-time fail-fast: resolves the bus once so a production pod crashes at
+ * startup (not at first publish, where callers wrap publishes in best-effort
+ * try/catch) when NATS_URL is unset or the broker is unreachable.
+ */
+export async function assertRealtimeBusReady(): Promise<RealtimeBus> {
+  return getRealtimeBus();
 }
 
 export async function _resetRealtimeBusForTest(): Promise<void> {

@@ -49,6 +49,15 @@ const AI_SVC_URL = requireUrl("AI_SVC_URL", "http://localhost:3004");
 const BRAIN_SVC_URL = requireUrl("BRAIN_SVC_URL", "http://localhost:3002");
 const LEARNING_SVC_URL = requireUrl("LEARNING_SVC_URL", "http://localhost:3005");
 
+// Shared secret ai-svc requires on /api/ai/homework/* (ocr, adapt, chat). Prod
+// fails fast if unset so a missing token surfaces at boot, not as a 401 storm.
+if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
+  throw new Error(
+    "tutor-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc).",
+  );
+}
+const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
 // Flag-gated, fire-and-forget. Records a homework-source problem session per
 // extracted homework session start. Errors are swallowed.
@@ -326,7 +335,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       try {
         const ocrRes = await fetch(`${AI_SVC_URL}/api/ai/homework/ocr`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
           body: JSON.stringify({
             image_base64: imageBase64 || null,
             text_input: textInput || null,
@@ -367,7 +376,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           try {
             const adaptRes = await fetch(`${AI_SVC_URL}/api/ai/homework/adapt`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
               body: JSON.stringify({
                 extracted_problems: ocrData.problems,
                 brain_context: brainContext,
@@ -755,7 +764,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
           body: JSON.stringify({
             tutor_sku: session.tutorSku || "ADDON_TUTOR_MATH",
             learner_id: session.learnerId,

@@ -45,7 +45,7 @@ def _chat_client(monkeypatch, replies: list[str]):
 
     app = FastAPI()
     app.include_router(generate_mod.router)
-    return TestClient(app), calls
+    return TestClient(app, headers={"X-Internal-Auth": "dev-tutor-svc-internal"}), calls
 
 
 def test_safe_reply_passes_untouched(monkeypatch):
@@ -118,7 +118,7 @@ def _homework_client(monkeypatch):
 
     app = FastAPI()
     app.include_router(homework_mod.router)
-    return TestClient(app), calls
+    return TestClient(app, headers={"X-Internal-Auth": "dev-tutor-svc-internal"}), calls
 
 
 def test_injected_homework_message_gets_deterministic_redirect(monkeypatch):
@@ -176,7 +176,7 @@ def test_injected_problem_text_is_dropped_from_the_prompt(monkeypatch):
     monkeypatch.setattr(homework_mod, "evaluate_responsible_ai", fake_rai)
     app = FastAPI()
     app.include_router(homework_mod.router)
-    tc = TestClient(app)
+    tc = TestClient(app, headers={"X-Internal-Auth": "dev-tutor-svc-internal"})
 
     res = tc.post(
         "/api/ai/homework/chat",

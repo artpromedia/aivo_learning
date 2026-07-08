@@ -77,6 +77,13 @@ else
   FAILURES+=("helm aivo-service: render or kubeconform failed")
 fi
 
+echo "### external-monitor ConfigMap in sync with its source script"
+if node scripts/ci/check-ops-monitor-sync.mjs >/dev/null; then
+  echo "  OK ops-alerts-external-monitor"
+else
+  FAILURES+=("ops-alerts-external-monitor: ConfigMap drifted from scripts/ops-alerts-external-monitor.mjs (run: pnpm ci:ops-monitor-sync)")
+fi
+
 echo
 if [ "${#FAILURES[@]}" -gt 0 ]; then
   echo "K8S VALIDATION FAILED:" >&2

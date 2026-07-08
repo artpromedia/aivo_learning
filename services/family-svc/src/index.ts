@@ -37,6 +37,7 @@ import { registerAccessGrantRoutes } from "./routes/access-grants.js";
 import { registerBrainApprovalRoutes } from "./routes/brain-approval.js";
 import { registerGuardianAndPinHelpRoutes } from "./routes/guardian-and-pin-help.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
+import { assertRealtimeBusReady } from "./realtime/bus.js";
 
 const logger = createLogger("family-svc");
 const PORT = parseInt(process.env.FAMILY_PORT || "3007", 10);
@@ -117,6 +118,11 @@ export async function buildApp() {
 async function start() {
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "family-svc", app, beforeExit: () => app.close() });
+
+  // Routes publish to the bus lazily inside best-effort try/catch, so a broken
+  // broker would otherwise go unnoticed. Resolve it once here: in production
+  // this throws (and the pod crash-loops visibly) when NATS is unreachable.
+  await assertRealtimeBusReady();
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Family service listening on port ${PORT}`);

@@ -39,7 +39,7 @@ def client(monkeypatch):
 
     app = FastAPI()
     app.include_router(generate_mod.router)
-    return TestClient(app), captured
+    return TestClient(app, headers={"X-Internal-Auth": "dev-tutor-svc-internal"}), captured
 
 
 HISTORY = [

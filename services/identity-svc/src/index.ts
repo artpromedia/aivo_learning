@@ -7,6 +7,8 @@ import swaggerUI from "@fastify/swagger-ui";
 import multipart from "@fastify/multipart";
 import fastifyStatic from "@fastify/static";
 import { promises as fsp } from "node:fs";
+import fs from "node:fs";
+import path from "node:path";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
@@ -104,6 +106,25 @@ function assertProductionEnv(): void {
     problems.push(
       "COOKIE_SECRET is missing or still set to the dev placeholder. Session cookies would " +
         "be signed with a known-public value.",
+    );
+  }
+
+  // identity-svc issues the access tokens the whole fleet verifies. Without
+  // JWT keys, @aivo/security.initKeys would (before its own prod guard) mint an
+  // ephemeral throwaway keypair — sessions die on restart and other replicas
+  // reject the tokens. Require an explicit key source here so the failure is a
+  // clear boot error naming the missing secret, caught before initKeys runs.
+  const hasEnvKeys = Boolean(process.env.JWT_PRIVATE_KEY && process.env.JWT_PUBLIC_KEY);
+  const keyDir =
+    process.env.JWT_KEY_DIR || path.resolve(process.cwd(), "..", "..", ".local", "jwt-keys");
+  const hasKeyDirKeys =
+    fs.existsSync(path.join(keyDir, "private.pem")) &&
+    fs.existsSync(path.join(keyDir, "public.pem"));
+  if (!hasEnvKeys && !hasKeyDirKeys) {
+    problems.push(
+      "JWT signing keys are not configured. Set JWT_PRIVATE_KEY + JWT_PUBLIC_KEY (or provide " +
+        "private.pem/public.pem in JWT_KEY_DIR). Without them, tokens would be signed with an " +
+        "ephemeral key that dies on restart and is rejected by other replicas.",
     );
   }
 

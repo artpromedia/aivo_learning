@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, or, desc, isNull } from "drizzle-orm";
 import { iepEvaluations, learners, learnerTeachers, users } from "@aivo/db";
+import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
@@ -356,7 +357,7 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/eligibility-suggest`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: aiSvcHeaders(),
           body: JSON.stringify({
             referral_reason: evalRow.referralReason || "",
             assessment_areas: evalRow.assessmentAreas || [],

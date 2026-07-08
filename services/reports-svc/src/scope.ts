@@ -12,6 +12,7 @@
 import type { FastifyRequest } from "fastify";
 import type { ReportScope } from "./registry/types.js";
 import { SEED_TENANTS } from "./registry/seed-data.js";
+import { seedDataAllowed } from "./registry/data-source.js";
 
 export interface CallerScope {
   scope: ReportScope | null;
@@ -27,24 +28,40 @@ export function resolveCallerScope(request: FastifyRequest): CallerScope {
   const tenantId = ctx?.tenant?.tenantId;
   const actorId = ctx?.actorId;
 
+  // The tenant universe / district hierarchy used to expand a platform or
+  // district admin's reach lives in tenant-svc. Until that lookup is wired
+  // (see registry/data-source.ts), only read the seed mapping in envs where
+  // fixture data is allowed; in production fall back to the caller's own
+  // verified tenant so RBAC never derives an allow-list from fake tenants.
+  const useSeed = seedDataAllowed();
+
   if (role === "platform_admin") {
     return {
       scope: "platform",
-      allowedTenantIds: SEED_TENANTS.map((t) => t.tenantId),
+      allowedTenantIds: useSeed ? SEED_TENANTS.map((t) => t.tenantId) : tenantId ? [tenantId] : [],
       role,
       actorId,
       tenantId,
     };
   }
   if (role === "district_admin") {
-    // The caller's tenant identifies a district via the seed mapping; in
-    // production this comes from the tenant hierarchy in tenant-svc.
-    const home = SEED_TENANTS.find((t) => t.tenantId === tenantId);
-    const districtId = home?.districtId;
-    const allowed = SEED_TENANTS.filter((t) => t.districtId === districtId).map((t) => t.tenantId);
+    if (useSeed) {
+      const home = SEED_TENANTS.find((t) => t.tenantId === tenantId);
+      const districtId = home?.districtId;
+      const allowed = SEED_TENANTS.filter((t) => t.districtId === districtId).map(
+        (t) => t.tenantId,
+      );
+      return {
+        scope: "district",
+        allowedTenantIds: allowed.length ? allowed : tenantId ? [tenantId] : [],
+        role,
+        actorId,
+        tenantId,
+      };
+    }
     return {
       scope: "district",
-      allowedTenantIds: allowed.length ? allowed : tenantId ? [tenantId] : [],
+      allowedTenantIds: tenantId ? [tenantId] : [],
       role,
       actorId,
       tenantId,

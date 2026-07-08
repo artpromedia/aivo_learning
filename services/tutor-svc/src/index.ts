@@ -86,8 +86,11 @@ export async function buildApp() {
 
   // Consumer side of the care-team revocation fan-out: drop a revoked user's
   // live channels (e.g. speech-buddy sockets) the moment family-svc publishes.
+  // getRealtimeBus() stays OUTSIDE the try: in production it throws when the
+  // NATS broker is unavailable, and that must crash boot rather than be
+  // downgraded to the warn below (events would silently stop flowing).
+  const bus = await getRealtimeBus();
   try {
-    const bus = await getRealtimeBus();
     const offRevocations = await subscribeRelationshipRevocations(bus, app.log);
     app.addHook("onClose", async () => {
       await offRevocations();

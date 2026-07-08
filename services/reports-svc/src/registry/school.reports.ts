@@ -3,13 +3,13 @@
  * intervention-summary, attendance-proxy. All honour `ctx.allowedTenantIds`.
  */
 import type { ReportDefinition, ReportResolverContext } from "./types.js";
-import { SEED_TENANTS } from "./seed-data.js";
 
 const OWNER = "School Insights — school-insights@aivo.example";
 const REVIEWED = "2026-06-01";
 
-function scopedTenants(ctx: ReportResolverContext) {
-  return SEED_TENANTS.filter((t) => ctx.allowedTenantIds.includes(t.tenantId));
+async function scopedTenants(ctx: ReportResolverContext) {
+  const tenants = await ctx.dataSource.tenants();
+  return tenants.filter((t) => ctx.allowedTenantIds.includes(t.tenantId));
 }
 
 export const schoolEnrollment: ReportDefinition = {
@@ -27,8 +27,8 @@ export const schoolEnrollment: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({ name: t.name, enrollment: t.enrollment })),
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({ name: t.name, enrollment: t.enrollment })),
     sources: [{ service: "identity-svc", query: "school_enrollment", queryVersion: "v1" }],
   }),
 };
@@ -49,8 +49,8 @@ export const learningTime: ReportDefinition = {
   cacheTtl: 120,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({
       name: t.name,
       learningMinutes: t.learningMinutes,
       avgPerLearner: t.enrollment ? Math.round(t.learningMinutes / t.enrollment) : 0,
@@ -74,8 +74,8 @@ export const interventionSummary: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({ name: t.name, interventions: t.interventions })),
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({ name: t.name, interventions: t.interventions })),
     sources: [{ service: "recommendation-svc", query: "intervention_summary", queryVersion: "v1" }],
   }),
 };
@@ -95,8 +95,8 @@ export const attendanceProxy: ReportDefinition = {
   cacheTtl: 300,
   owner: OWNER,
   lastReviewed: REVIEWED,
-  resolve: (ctx) => ({
-    rows: scopedTenants(ctx).map((t) => ({
+  resolve: async (ctx) => ({
+    rows: (await scopedTenants(ctx)).map((t) => ({
       name: t.name,
       attendanceProxyPct: t.attendanceProxyPct,
     })),

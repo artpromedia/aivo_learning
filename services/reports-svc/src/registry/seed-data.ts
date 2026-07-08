@@ -1,11 +1,14 @@
 /**
  * Deterministic seed dataset for the initial report set (Sprint 10).
  *
- * In production each report's resolver calls the owning service (tenant-svc,
- * billing-svc, identity-svc, …). For local/dev/test runs the resolvers read
- * this fixed dataset so reports are reproducible and snapshot-testable, and so
- * the "all reports run < 30s on seeded data" DoD check is meaningful without a
- * live backend.
+ * This fixture is served ONLY in non-production environments (or a deployed env
+ * that explicitly opts in with REPORTS_ALLOW_SEED_DATA=1). In production the
+ * resolvers go through ServiceDataSource, which fetches from the owning
+ * services and fails closed until each query is wired — reports never serve
+ * this fabricated data in production. The seam is registry/data-source.ts;
+ * resolvers must not import this module directly. Keeping the fixture lets
+ * reports stay reproducible and snapshot-testable, and keeps the "all reports
+ * run < 30s on seeded data" DoD check meaningful without a live backend.
  */
 
 export interface SeedTenant {
