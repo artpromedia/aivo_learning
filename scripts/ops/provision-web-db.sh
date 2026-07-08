@@ -22,6 +22,8 @@
 set -euo pipefail
 
 RESTART_DEPLOYMENT=1
+BOOTSTRAP_JOB_TTL_SECONDS="${BOOTSTRAP_JOB_TTL_SECONDS:-300}"
+BOOTSTRAP_WAIT_TIMEOUT_SECONDS="${BOOTSTRAP_WAIT_TIMEOUT_SECONDS:-180}"
 ENV=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -67,13 +69,16 @@ if [ -n "${EXISTING_WEB_URL}" ] && [ "${EXISTING_WEB_URL}" != "${WEB_URL}" ]; th
   exit 1
 fi
 
-bootstrap_job="aivo-web-db-bootstrap-$$"
+bootstrap_job="aivo-web-db-bootstrap-$(date +%s)-${RANDOM}"
 bootstrap_secret="${bootstrap_job}-env"
 bootstrap_env="$(mktemp)"
 web_env="$(mktemp)"
+delete_bootstrap_job=1
 cleanup() {
   rm -f "${bootstrap_env}" "${web_env}"
-  kubectl -n "${NS}" delete job "${bootstrap_job}" --ignore-not-found >/dev/null 2>&1 || true
+  if [ "${delete_bootstrap_job}" -eq 1 ]; then
+    kubectl -n "${NS}" delete job "${bootstrap_job}" --ignore-not-found >/dev/null 2>&1 || true
+  fi
   kubectl -n "${NS}" delete secret "${bootstrap_secret}" --ignore-not-found >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -92,7 +97,7 @@ metadata:
   name: ${bootstrap_job}
 spec:
   backoffLimit: 0
-  ttlSecondsAfterFinished: 300
+  ttlSecondsAfterFinished: ${BOOTSTRAP_JOB_TTL_SECONDS}
   template:
     spec:
       restartPolicy: Never
@@ -117,10 +122,16 @@ spec:
               fi
 EOF
 
-if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --timeout=180s >/dev/null 2>&1; then
+if ! kubectl -n "${NS}" wait --for=condition=complete "job/${bootstrap_job}" --timeout="${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s" >/dev/null 2>&1; then
+  failed_status="$(kubectl -n "${NS}" get "job/${bootstrap_job}" -o jsonpath='{.status.conditions[?(@.type=="Failed")].status}' 2>/dev/null || true)"
+  delete_bootstrap_job=0
   kubectl -n "${NS}" logs "job/${bootstrap_job}" || true
   kubectl -n "${NS}" describe "job/${bootstrap_job}" || true
-  echo "ERROR: failed to ensure database ${DBNAME} inside ${NS}" >&2
+  if [ "${failed_status}" = "True" ]; then
+    echo "ERROR: bootstrap job ${bootstrap_job} failed while ensuring database ${DBNAME} inside ${NS}" >&2
+  else
+    echo "ERROR: timed out after ${BOOTSTRAP_WAIT_TIMEOUT_SECONDS}s waiting for bootstrap job ${bootstrap_job} while ensuring database ${DBNAME} inside ${NS}" >&2
+  fi
   exit 1
 fi
 kubectl -n "${NS}" logs "job/${bootstrap_job}" || true
