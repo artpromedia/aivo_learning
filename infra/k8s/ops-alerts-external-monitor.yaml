@@ -210,7 +210,7 @@ spec:
               command: ["node", "/scripts/monitor.mjs"]
               env:
                 - name: ALERTS_PROXY_HEALTH_URL
-                  value: "http://alerts-proxy-svc.aivo-prod.svc.cluster.local:3016/api/alerts/health"
+                  value: "http://alerts-proxy-svc.aivo.svc.cluster.local:3000/api/alerts/health"
                 - name: PAGERDUTY_DIRECT_ROUTING_KEY
                   valueFrom:
                     secretKeyRef:
