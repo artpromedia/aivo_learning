@@ -114,8 +114,14 @@ jobs:
           tar -C smoke-ctx -cf smoke-ctx.tar .
           POD="smoke-all-${GITHUB_RUN_ID}"
           kubectl -n "${NAMESPACE}" delete pod "${POD}" --ignore-not-found >/dev/null 2>&1 || true
+          # --override-type=merge is REQUIRED: recent kubectl defaults --overrides
+          # to override-type=json (RFC-6902 JSON Patch, an array of ops), which
+          # rejects this partial Pod spec with "error: Invalid JSON Patch". merge
+          # (RFC-7386) applies the spec onto the generated pod and replaces the
+          # containers array with our single "smoke" container — the intended shape.
           kubectl -n "${NAMESPACE}" run "${POD}" --rm -i --restart=Never \
             --image=alpine:3.20 --pod-running-timeout=3m \
+            --override-type=merge \
             --overrides='{"spec":{"containers":[{"name":"smoke","image":"alpine:3.20","stdin":true,"stdinOnce":true,"command":["sh","-c","apk add -q --no-cache bash curl jq >/dev/null 2>&1 && mkdir -p /w && tar -xf - -C /w && cd /w && bash scripts/smoke/smoke-all.sh --manifest release/release-manifest.json --env \"$SMOKE_ENV\""],"env":[{"name":"SMOKE_ENV","value":"'"${ENVIRONMENT}"'"}]}}}' \
             < smoke-ctx.tar
 
