@@ -64,12 +64,20 @@ function notFound(): NextResponse {
 }
 
 export async function middleware(req: NextRequest): Promise<NextResponse> {
+  const { pathname } = req.nextUrl;
+
+  // 0. Health probes originate INSIDE the cluster (kubelet readiness/liveness,
+  // in-cluster smoke) with a pod-IP / cluster-DNS Host that is deliberately NOT
+  // on the public host allowlist, and carry no Cf-Access assertion. Exempt them
+  // from host + route + CF-Access enforcement so the probe reaches the health
+  // route (which returns only a non-sensitive status marker). Without this the
+  // readiness probe 404s at host validation and the pod never becomes Ready.
+  if (isHealthPath(pathname)) return withSecurityHeaders(NextResponse.next());
+
   const host = req.headers.get("host");
 
   // 1. Host validation — fail closed on forged / unknown hosts.
   if (!isHostAllowed(host, ALLOWED_HOSTS)) return notFound();
-
-  const { pathname } = req.nextUrl;
 
   // 2. Route isolation — only the platform surface is permitted on this host.
   if (!isAllowedPath(pathname)) return notFound();
