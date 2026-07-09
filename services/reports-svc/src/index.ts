@@ -16,7 +16,7 @@ export {
 } from "./store.js";
 export { resolveCallerScope } from "./scope.js";
 
-const PORT = parseInt(process.env.REPORTS_SVC_PORT || "3018", 10);
+const PORT = parseInt(process.env.PORT || process.env.REPORTS_SVC_PORT || "3018", 10);
 
 const isMain = (() => {
   try {

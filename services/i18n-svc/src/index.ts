@@ -9,7 +9,7 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerTranslationRoutes } from "./routes/translations.js";
 
 const logger = createLogger("i18n-svc");
-const PORT = parseInt(process.env.I18N_SVC_PORT || "3011", 10);
+const PORT = parseInt(process.env.PORT || process.env.I18N_SVC_PORT || "3011", 10);
 
 export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");

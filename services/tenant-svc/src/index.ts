@@ -4,7 +4,7 @@ export { buildApp } from "./server.js";
 export * from "./services/tenant-policy.js";
 export * from "./services/roster-importer.js";
 
-const PORT = parseInt(process.env.TENANT_PORT || "3067", 10);
+const PORT = parseInt(process.env.PORT || process.env.TENANT_PORT || "3067", 10);
 
 const isMain = (() => {
   try {

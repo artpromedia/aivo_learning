@@ -25,7 +25,7 @@ import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
 
 const logger = createLogger("tutor-svc");
-const PORT = parseInt(process.env.TUTOR_PORT || "3006", 10);
+const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
 
 export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");

@@ -36,7 +36,7 @@ import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
 import { runUtilizationForScheduler } from "./jobs/utilization.js";
 
 const logger = createLogger("billing-svc");
-const PORT = parseInt(process.env.BILLING_SVC_PORT || "3009", 10);
+const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
 
 /**
  * Shared between buildApp() and start(). The internal-jobs route closes

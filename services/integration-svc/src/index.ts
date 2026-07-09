@@ -6,7 +6,7 @@ export * from "./services/clever-adapter.js";
 export * from "./services/classlink-adapter.js";
 export * from "./services/lti13-launch-validator.js";
 
-const PORT = parseInt(process.env.INTEGRATION_PORT || "3068", 10);
+const PORT = parseInt(process.env.PORT || process.env.INTEGRATION_PORT || "3068", 10);
 
 const isMain = (() => {
   try {

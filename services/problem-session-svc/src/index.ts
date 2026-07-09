@@ -10,7 +10,7 @@ export * from "./services/problem-session-scoring.js";
 export * from "./services/problem-session-client.js";
 export { DrizzleProblemSessionStore } from "./services/drizzle-problem-session-store.js";
 
-const PORT = parseInt(process.env.PROBLEM_SESSION_PORT || "3061", 10);
+const PORT = parseInt(process.env.PORT || process.env.PROBLEM_SESSION_PORT || "3061", 10);
 
 async function start() {
   // Production wiring: when DATABASE_URL is set, persist to Postgres.

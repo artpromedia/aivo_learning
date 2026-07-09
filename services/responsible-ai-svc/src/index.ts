@@ -17,7 +17,7 @@ export { createSeededStore } from "./registry/store.js";
 export { createRaiGateway } from "./lib/rai-gateway.js";
 export type { RaiGateway, RaiGatewayOptions, RaiDecision } from "./lib/rai-gateway.js";
 
-const PORT = parseInt(process.env.RESPONSIBLE_AI_PORT || "3071", 10);
+const PORT = parseInt(process.env.PORT || process.env.RESPONSIBLE_AI_PORT || "3071", 10);
 
 const isMain = (() => {
   try {

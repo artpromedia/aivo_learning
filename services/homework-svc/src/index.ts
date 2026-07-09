@@ -7,7 +7,7 @@ export * from "./services/focus-monitor.js";
 export * from "./services/self-regulation-recommender.js";
 export * from "./services/homework-ocr.js";
 
-const PORT = parseInt(process.env.HOMEWORK_PORT || "3065", 10);
+const PORT = parseInt(process.env.PORT || process.env.HOMEWORK_PORT || "3065", 10);
 
 const isMain = (() => {
   try {

@@ -18,7 +18,7 @@ import { registerPublicSummaryRoutes } from "./routes/public-summary.js";
 import { hydrateStatusStore, persistStatusStore } from "./statuspage/persistence.js";
 
 const logger = createLogger("status-page-svc");
-const PORT = parseInt(process.env.STATUS_PAGE_SVC_PORT || "3014", 10);
+const PORT = parseInt(process.env.PORT || process.env.STATUS_PAGE_SVC_PORT || "3014", 10);
 
 export async function buildApp(options: { db?: any } = {}) {
   const app = Fastify({ logger: false });

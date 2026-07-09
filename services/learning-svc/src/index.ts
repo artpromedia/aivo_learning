@@ -22,7 +22,7 @@ import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
 
 const logger = createLogger("learning-svc");
-const PORT = parseInt(process.env.LEARNING_PORT || "3005", 10);
+const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 10);
 
 /**
  * Build the configured Fastify app without binding to a port. Exposed

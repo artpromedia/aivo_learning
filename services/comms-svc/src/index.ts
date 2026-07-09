@@ -26,7 +26,7 @@ import { recordProviderEvent } from "./lib/email-outbox.js";
 import { startEmailOutboxWorker, type EmailWorkerHandle } from "./lib/email-worker.js";
 
 const logger = createLogger("comms-svc");
-const PORT = parseInt(process.env.COMMS_SVC_PORT || "3010", 10);
+const PORT = parseInt(process.env.PORT || process.env.COMMS_SVC_PORT || "3010", 10);
 
 export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   const app = Fastify({ logger: false });

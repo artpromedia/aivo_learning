@@ -63,6 +63,13 @@ jobs:
       - name: Adaptive no-bypass gate (core promise wiring)
         run: pnpm adaptive:no-bypass
 
+      # Every Node service must bind process.env.PORT (the chart injects
+      # PORT=3000 and probes :3000). A service that reads only its own
+      # <SVC>_PORT var binds the wrong port and crash-loops the whole backend
+      # deploy — invisibly, since typecheck/tests pass. See 2026-07-08 incident.
+      - name: Service PORT contract gate
+        run: pnpm ports:contract
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

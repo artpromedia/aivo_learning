@@ -7,7 +7,7 @@ export * from "./services/expression-parser.js";
 export * from "./services/geometry-work-analyzer.js";
 export * from "./services/stroke-feature-extractor.js";
 
-const PORT = parseInt(process.env.MATH_RECOGNIZER_PORT || "3062", 10);
+const PORT = parseInt(process.env.PORT || process.env.MATH_RECOGNIZER_PORT || "3062", 10);
 
 const isMain = (() => {
   try {

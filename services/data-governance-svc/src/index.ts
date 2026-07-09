@@ -6,7 +6,7 @@ export * from "./services/deletion-workflow.js";
 export * from "./services/dpa-store.js";
 export * from "./services/retention-policy.js";
 
-const PORT = parseInt(process.env.DATA_GOVERNANCE_PORT || "3070", 10);
+const PORT = parseInt(process.env.PORT || process.env.DATA_GOVERNANCE_PORT || "3070", 10);
 
 const isMain = (() => {
   try {

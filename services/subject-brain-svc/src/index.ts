@@ -3,7 +3,7 @@ import { buildApp } from "./server.js";
 export { buildApp } from "./server.js";
 export * from "./services/index.js";
 
-const PORT = parseInt(process.env.SUBJECT_BRAIN_PORT || "3064", 10);
+const PORT = parseInt(process.env.PORT || process.env.SUBJECT_BRAIN_PORT || "3064", 10);
 
 const isMain = (() => {
   try {

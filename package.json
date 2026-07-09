@@ -70,7 +70,8 @@
     "i18n:all": "pnpm i18n:audit && pnpm i18n:contract:test",
     "release:gate": "node scripts/run-all-audits.mjs",
     "setup:hooks": "bash scripts/setup-hooks.sh",
-    "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs"
+    "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
+    "ports:contract": "node scripts/check-service-port-contract.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

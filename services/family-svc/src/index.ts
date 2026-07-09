@@ -40,7 +40,7 @@ import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { assertRealtimeBusReady } from "./realtime/bus.js";
 
 const logger = createLogger("family-svc");
-const PORT = parseInt(process.env.FAMILY_PORT || "3007", 10);
+const PORT = parseInt(process.env.PORT || process.env.FAMILY_PORT || "3007", 10);
 
 export async function buildApp() {
   await initKeys();

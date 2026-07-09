@@ -12,7 +12,7 @@ export {
   clearRecommendationStoreForTest,
 } from "./routes/recommendations.js";
 
-const PORT = parseInt(process.env.RECOMMENDATION_PORT || "3066", 10);
+const PORT = parseInt(process.env.PORT || process.env.RECOMMENDATION_PORT || "3066", 10);
 
 const isMain = (() => {
   try {

@@ -20,7 +20,7 @@ import {
 import { hydrateSloStore, persistSloStore } from "./slo/persistence.js";
 
 const logger = createLogger("alerts-proxy-svc");
-const PORT = parseInt(process.env.ALERTS_PROXY_SVC_PORT || "3016", 10);
+const PORT = parseInt(process.env.PORT || process.env.ALERTS_PROXY_SVC_PORT || "3016", 10);
 const IS_PROD = process.env.NODE_ENV === "production";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";

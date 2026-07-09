@@ -64,7 +64,7 @@ import { runCreatorWeeklyOnce } from "./lib/creator-weekly.js";
 import { runMemoryExpiryOnce } from "./lib/memory-expiry.js";
 
 const logger = createLogger("admin-svc");
-const PORT = parseInt(process.env.ADMIN_SVC_PORT || "3013", 10);
+const PORT = parseInt(process.env.PORT || process.env.ADMIN_SVC_PORT || "3013", 10);
 
 type CronHandles = Record<string, SafeCronHandle>;
 

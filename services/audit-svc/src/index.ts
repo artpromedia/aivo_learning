@@ -15,7 +15,7 @@ export * from "./jobs/anchor.js";
 export * from "./jobs/tamper.js";
 export * from "./jobs/retention.js";
 
-const PORT = parseInt(process.env.AUDIT_PORT || "3069", 10);
+const PORT = parseInt(process.env.PORT || process.env.AUDIT_PORT || "3069", 10);
 
 const isMain = (() => {
   try {

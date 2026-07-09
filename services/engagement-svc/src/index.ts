@@ -18,7 +18,7 @@ import { registerSiblingRoutes } from "./routes/siblings.js";
 import { registerEventRoutes } from "./routes/events.js";
 
 const logger = createLogger("engagement-svc");
-const PORT = parseInt(process.env.ENGAGEMENT_PORT || "3008", 10);
+const PORT = parseInt(process.env.PORT || process.env.ENGAGEMENT_PORT || "3008", 10);
 
 export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   const app = Fastify({ logger: false });

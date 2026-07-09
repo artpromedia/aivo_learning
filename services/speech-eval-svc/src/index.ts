@@ -10,7 +10,7 @@ import { registerEvaluateRoute } from "./routes/evaluate.js";
 import { getAsrProvider } from "./services/asr-provider.js";
 
 const logger = createLogger("speech-eval-svc");
-const PORT = parseInt(process.env.SPEECH_EVAL_PORT || "3080", 10);
+const PORT = parseInt(process.env.PORT || process.env.SPEECH_EVAL_PORT || "3080", 10);
 
 /**
  * Build the configured Fastify app without binding to a port.
