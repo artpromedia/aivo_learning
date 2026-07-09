@@ -37,6 +37,16 @@ on:
         type: string
         required: false
         default: ""
+      platform_admin_image:
+        description: "Immutable web-platform-admin ref (repo@sha256:...). Empty = skip."
+        type: string
+        required: false
+        default: ""
+      platform_admin_overlay_path:
+        description: "Path to the platform-admin kustomize overlay (required if platform_admin_image is set)."
+        type: string
+        required: false
+        default: ""
     secrets:
       KUBE_CONFIG:
         description: "base64-encoded kubeconfig for the target cluster"
@@ -64,6 +74,8 @@ jobs:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
           WEB: ${{ inputs.web_learner_image }}
           HELP: ${{ inputs.help_center_image }}
+          ADMIN: ${{ inputs.platform_admin_image }}
+          ADMIN_OVERLAY: ${{ inputs.platform_admin_overlay_path }}
         run: |
           set -euo pipefail
           fail=0
@@ -71,17 +83,21 @@ jobs:
             echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${{ inputs.environment }}'."
             fail=1
           fi
-          if [ -z "${WEB}" ] && [ -z "${HELP}" ]; then
-            echo "::error title=Nothing to deploy::Provide web_learner_image and/or help_center_image."
+          if [ -z "${WEB}" ] && [ -z "${HELP}" ] && [ -z "${ADMIN}" ]; then
+            echo "::error title=Nothing to deploy::Provide web_learner_image, help_center_image, and/or platform_admin_image."
             fail=1
           fi
-          for ref in "${WEB}" "${HELP}"; do
+          for ref in "${WEB}" "${HELP}" "${ADMIN}"; do
             [ -z "${ref}" ] && continue
             case "${ref}" in
               *@sha256:*) : ;; # immutable digest — OK
               *) echo "::error title=Mutable image rejected::'${ref}' is not pinned by @sha256: digest."; fail=1 ;;
             esac
           done
+          if [ -n "${ADMIN}" ] && [ -z "${ADMIN_OVERLAY}" ]; then
+            echo "::error title=Missing overlay::platform_admin_image is set but platform_admin_overlay_path is empty."
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
 
       - name: Install kubectl + kustomize
@@ -152,6 +168,27 @@ jobs:
           [ -n "${WEB}" ] && kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
           [ -n "${HELP}" ] && kubectl -n "${NS}" rollout status deployment/web-help-center --timeout=300s
 
+      # web-platform-admin lives in its OWN kustomize overlay (separate from the
+      # web-learner/help-center overlay above), so it needs its own pin+apply.
+      # Without this the control-plane app was never deployed to staging, and the
+      # in-cluster smoke (which marks it required) failed on connection-refused.
+      # Its secret-backed env vars are optional, so it comes Ready without the
+      # Cloudflare-Access edge secret in an isolated staging cluster.
+      - name: Deploy platform-admin (pin + apply + rollout — fail closed)
+        if: ${{ inputs.platform_admin_image != '' }}
+        env:
+          NS: ${{ inputs.namespace }}
+          ADMIN: ${{ inputs.platform_admin_image }}
+          ADMIN_OVERLAY: ${{ inputs.platform_admin_overlay_path }}
+        run: |
+          set -euo pipefail
+          ( cd "${ADMIN_OVERLAY}" \
+            && kustomize edit set image "aivo/web-platform-admin=${ADMIN}" \
+            && echo "--- rendered platform-admin images ---" \
+            && kustomize build . | grep -E "image:" \
+            && kustomize build . | kubectl apply --server-side --field-manager=github-cd --force-conflicts -f - )
+          kubectl -n "${NS}" rollout status deployment/web-platform-admin --timeout=300s
+
       # A bare `rollout status` timeout says nothing about WHY (stuck Terminating
       # pod, ImagePullBackOff, failing readiness, NotReady node). Dump the state
       # an operator would ask for first, so the run log is self-diagnosing.
@@ -162,7 +199,7 @@ jobs:
         run: |
           set +e
           echo "=== deployments ==="
-          kubectl -n "${NS}" get deploy web-learner web-help-center -o wide
+          kubectl -n "${NS}" get deploy web-learner web-help-center web-platform-admin -o wide
           echo "=== pods ==="
           kubectl -n "${NS}" get pods -o wide
           echo "=== non-running / not-ready pod details ==="

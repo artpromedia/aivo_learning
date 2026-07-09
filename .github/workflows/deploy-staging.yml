@@ -31,6 +31,7 @@ env:
   REGISTRY: ghcr.io
   WEB_IMAGE: artpromedia/aivo-web-learner
   HELP_IMAGE: artpromedia/aivo-help-center
+  ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
   resolve:
@@ -42,6 +43,7 @@ jobs:
       sha: ${{ steps.pick.outputs.sha }}
       web: ${{ steps.resolve.outputs.web }}
       help: ${{ steps.resolve.outputs.help }}
+      admin: ${{ steps.resolve.outputs.admin }}
     steps:
       - name: Pick SHA
         id: pick
@@ -78,16 +80,19 @@ jobs:
           }
           web="$(digest_of "${REGISTRY}/${WEB_IMAGE}:sha-${SHA}")"
           help="$(digest_of "${REGISTRY}/${HELP_IMAGE}:sha-${SHA}")"
-          web_ref=""; help_ref=""
+          admin="$(digest_of "${REGISTRY}/${ADMIN_IMAGE}:sha-${SHA}")"
+          web_ref=""; help_ref=""; admin_ref=""
           [ -n "${web}" ]  && web_ref="${REGISTRY}/${WEB_IMAGE}@${web}"
           [ -n "${help}" ] && help_ref="${REGISTRY}/${HELP_IMAGE}@${help}"
-          if [ -z "${web_ref}" ] && [ -z "${help_ref}" ]; then
-            echo "::error title=No images for commit::Neither ${WEB_IMAGE}:sha-${SHA} nor ${HELP_IMAGE}:sha-${SHA} exists in GHCR."
+          [ -n "${admin}" ] && admin_ref="${REGISTRY}/${ADMIN_IMAGE}@${admin}"
+          if [ -z "${web_ref}" ] && [ -z "${help_ref}" ] && [ -z "${admin_ref}" ]; then
+            echo "::error title=No images for commit::None of ${WEB_IMAGE}, ${HELP_IMAGE}, ${ADMIN_IMAGE} :sha-${SHA} exist in GHCR."
             exit 1
           fi
           echo "web=${web_ref}" >> "$GITHUB_OUTPUT"
           echo "help=${help_ref}" >> "$GITHUB_OUTPUT"
-          echo "web=${web_ref:-<none>} help=${help_ref:-<none>}"
+          echo "admin=${admin_ref}" >> "$GITHUB_OUTPUT"
+          echo "web=${web_ref:-<none>} help=${help_ref:-<none>} admin=${admin_ref:-<none>}"
 
   deploy:
     needs: resolve
@@ -98,6 +103,8 @@ jobs:
       overlay_path: infra/k8s/web/overlays/staging
       web_learner_image: ${{ needs.resolve.outputs.web }}
       help_center_image: ${{ needs.resolve.outputs.help }}
+      platform_admin_image: ${{ needs.resolve.outputs.admin }}
+      platform_admin_overlay_path: infra/k8s/web/platform-admin/overlays/staging
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
 
