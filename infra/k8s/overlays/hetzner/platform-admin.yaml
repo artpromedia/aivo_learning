@@ -1,177 +1,36 @@
 # =============================================================================
-# AIVO Platform Admin — internal control plane (admin.aivolearning.com)
-# -----------------------------------------------------------------------------
-# Independently deployable, SEPARATE from web-admin (district.aivolearning.com):
-#   - separate image      ghcr.io/artpromedia/aivo-web-platform-admin
-#   - separate Service     web-platform-admin
-#   - separate Deployment  web-platform-admin
-#   - separate ServiceAccount, ConfigMap, Secret, NetworkPolicy, HPA
-# Health: GET /api/health on :3000.
-# Reachable ONLY via the dedicated Cloudflare-restricted ingress
-# (platform-admin-ingress.yaml) + NetworkPolicy (platform-admin-networkpolicy.yaml).
-# See docs/runbooks/platform-admin-deployment.md.
+# TOMBSTONE — platform-admin workload moved to the digest-pinned pipeline
 # =============================================================================
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: web-platform-admin
-  namespace: aivo-prod
-  labels:
-    app.kubernetes.io/name: web-platform-admin
-    app.kubernetes.io/part-of: aivo-platform-control-plane
-    aivo.dev/surface: platform-admin
-# Dedicated runtime identity (§14): the platform plane never runs under the
-# enterprise app's service account and vice-versa.
-automountServiceAccountToken: false
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: web-platform-admin-config
-  namespace: aivo-prod
-  labels:
-    app.kubernetes.io/name: web-platform-admin
-data:
-  NODE_ENV: "production"
-  PORT: "3000"
-  DEPLOYMENT_MARKER: "platform-admin"
-  # Origin-bypass host allowlist (§6). Includes the in-cluster service DNS so
-  # kubelet/health probes pass; the public hostname is the only external entry.
-  PLATFORM_ADMIN_ALLOWED_HOSTS: "admin.aivolearning.com,web-platform-admin.aivo-prod.svc.cluster.local"
-  # Cloudflare Access application (edge identity). AUD is injected from the secret.
-  CF_ACCESS_TEAM_DOMAIN: "aivo.cloudflareaccess.com"
-  CF_ACCESS_ENFORCE: "true"
-  # Session / token audience isolation (§10).
-  PLATFORM_SESSION_AUDIENCE: "aivo:platform-admin"
-  PLATFORM_SESSION_ISSUER: "aivo:identity-svc"
-  # Platform-namespace backend services (no org-only service URLs here).
-  ADMIN_SVC_URL: "http://admin-svc.aivo-prod.svc.cluster.local:3005"
-  AUDIT_SVC_URL: "http://audit-svc.aivo-prod.svc.cluster.local:3069"
-  BILLING_SVC_URL: "http://billing-svc.aivo-prod.svc.cluster.local:3007"
-  IDENTITY_SVC_URL: "http://identity-svc.aivo-prod.svc.cluster.local:3001"
-  SENTRY_ENVIRONMENT: "platform-admin-prod"
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: web-platform-admin-secrets
-  namespace: aivo-prod
-  labels:
-    app.kubernetes.io/name: web-platform-admin
-# Managed out-of-band (sealed-secrets / Vault). The platform plane receives ONLY
-# the secrets it requires; it MUST NOT carry org-only credentials (§14). Keys:
-#   CF_ACCESS_AUD            Cloudflare Access application audience tag
-#   JWT_PUBLIC_KEY           verify identity-svc tokens (RBAC + step-up)
-#   PLATFORM_SESSION_KEY     optional session-payload encryption key
-#   SENTRY_DSN               separate Sentry project for the control plane
-stringData:
-  CF_ACCESS_AUD: "REPLACE_ME_cloudflare_access_aud_tag"
-  PLATFORM_SESSION_KEY: "REPLACE_ME_session_key"
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web-platform-admin
-  namespace: aivo-prod
-  labels:
-    app.kubernetes.io/name: web-platform-admin
-    app.kubernetes.io/part-of: aivo-platform-control-plane
-    aivo.dev/surface: platform-admin
-spec:
-  replicas: 2
-  revisionHistoryLimit: 5
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: web-platform-admin
-  template:
-    metadata:
-      labels:
-        app.kubernetes.io/name: web-platform-admin
-        app.kubernetes.io/part-of: aivo-platform-control-plane
-        aivo.dev/surface: platform-admin
-    spec:
-      serviceAccountName: web-platform-admin
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1001
-        fsGroup: 1001
-      containers:
-        - name: platform-admin
-          image: ghcr.io/artpromedia/aivo-web-platform-admin:latest
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 3000
-              name: http
-          envFrom:
-            - configMapRef: { name: web-platform-admin-config }
-          env:
-            - name: CF_ACCESS_AUD
-              valueFrom: { secretKeyRef: { name: web-platform-admin-secrets, key: CF_ACCESS_AUD } }
-            - name: PLATFORM_SESSION_KEY
-              valueFrom: { secretKeyRef: { name: web-platform-admin-secrets, key: PLATFORM_SESSION_KEY } }
-            - name: JWT_PUBLIC_KEY
-              valueFrom: { secretKeyRef: { name: web-platform-admin-secrets, key: JWT_PUBLIC_KEY, optional: true } }
-            - name: SENTRY_DSN
-              valueFrom: { secretKeyRef: { name: web-platform-admin-secrets, key: SENTRY_DSN, optional: true } }
-          readinessProbe:
-            httpGet: { path: /api/health, port: 3000 }
-            initialDelaySeconds: 5
-            periodSeconds: 10
-          livenessProbe:
-            httpGet: { path: /api/health, port: 3000 }
-            initialDelaySeconds: 15
-            periodSeconds: 20
-          startupProbe:
-            httpGet: { path: /api/health, port: 3000 }
-            failureThreshold: 30
-            periodSeconds: 2
-          resources:
-            requests: { cpu: "100m", memory: "256Mi" }
-            limits: { cpu: "1", memory: "1Gi" }
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities: { drop: ["ALL"] }
-          volumeMounts:
-            - name: tmp
-              mountPath: /tmp
-      volumes:
-        - name: tmp
-          emptyDir: {}
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: web-platform-admin
-  namespace: aivo-prod
-  labels:
-    app.kubernetes.io/name: web-platform-admin
-spec:
-  # ClusterIP only — NEVER NodePort/LoadBalancer. No public path bypasses the
-  # Cloudflare-restricted ingress (§6).
-  type: ClusterIP
-  selector:
-    app.kubernetes.io/name: web-platform-admin
-  ports:
-    - name: http
-      port: 3000
-      targetPort: 3000
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: web-platform-admin
-  namespace: aivo-prod
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: web-platform-admin
-  minReplicas: 2
-  maxReplicas: 4
-  metrics:
-    - type: Resource
-      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
-    - type: Resource
-      resource: { name: memory, target: { type: Utilization, averageUtilization: 80 } }
+# This file used to define the web-platform-admin workload (ServiceAccount,
+# ConfigMap, Secret, Deployment, Service, HPA) with a MUTABLE `:latest` image
+# tag, and was applied by hand (the .localdev/prod-branch rollout scripts).
+#
+# That created two conflicting definitions of the SAME `web-platform-admin`
+# Deployment in aivo-prod — this one and the pipeline's. Whichever was applied
+# last won, so re-applying this file would silently revert admin.aivolearning.com
+# to an untraceable `:latest` build (the exact fabricated-data regression we
+# removed on 2026-07-10).
+#
+# The workload is now owned SOLELY by the digest-pinned pipeline:
+#   - manifests: infra/k8s/web/platform-admin/{base,overlays/production}
+#   - deploy:    .github/workflows/deploy-production.yml (verify-promotion gates
+#                on the staging-certified digest; no `:latest` ever reaches prod)
+# The prod-only config that lived in this file's ConfigMap (host allowlist,
+# CF Access team domain, backend *_SVC_URLs on :3000, Sentry env) now lives in
+# infra/k8s/web/platform-admin/overlays/production/kustomization.yaml.
+#
+# The Cloudflare-Access ingress and NetworkPolicy remain the infra layer's
+# concern and are UNCHANGED:
+#   - infra/k8s/overlays/hetzner/platform-admin-ingress.yaml
+#   - infra/k8s/overlays/hetzner/platform-admin-networkpolicy.yaml
+#
+# The runtime Secret `web-platform-admin-secrets` (aivo-prod) is operator-managed
+# out-of-band (sealed-secrets / Vault). It is NOT defined here anymore — the
+# previous placeholder values (CF_ACCESS_AUD: REPLACE_ME, …) would have clobbered
+# the live secret on apply. Required keys the operator must provision:
+#   CF_ACCESS_AUD          Cloudflare Access application audience tag
+#   PLATFORM_SESSION_KEY   session-payload encryption key
+#   JWT_PUBLIC_KEY         (optional) verify identity-svc tokens
+#   SENTRY_DSN             (optional) control-plane Sentry project
+#
+# Do not add Kubernetes resources back to this file. Applying it must be a no-op.
