@@ -70,6 +70,12 @@ jobs:
       - name: Service PORT contract gate
         run: pnpm ports:contract
 
+      # Platform Admin is an internal control plane: an operator cannot tell an
+      # invented number from a real one. Fixtures must be impossible in a
+      # production build, and nav/shell must never render hardcoded counts.
+      - name: Platform Admin no-fixtures gate
+        run: pnpm platform-admin:no-fixtures
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

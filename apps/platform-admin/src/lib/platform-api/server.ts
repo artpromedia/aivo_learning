@@ -23,7 +23,15 @@ import type { PlatformNotification } from "@/components/shell/NotificationsMenu"
  * typed fixtures only when NEXT_PUBLIC_PLATFORM_FIXTURES=true (never in prod).
  */
 
-const FIXTURES = process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true";
+// "never in prod" is ENFORCED here, not merely documented. NEXT_PUBLIC_* is
+// inlined at BUILD time, so a single production build with the flag set would
+// bake fake tenant / learner / MRR figures into the control plane — an operator
+// cannot tell invented numbers from real ones. A production build therefore
+// refuses fixtures regardless of the flag. When a backend read fails without
+// fixtures the adapters return empty, which reads as "no data" rather than a
+// convincing lie. Guarded by scripts/check-platform-admin-no-fixtures.mjs.
+const FIXTURES =
+  process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" && process.env.NODE_ENV !== "production";
 
 // Adapters receive untyped backend JSON; `any` is intentional at this boundary.
 const A = (w: any, ...keys: string[]): any[] => {

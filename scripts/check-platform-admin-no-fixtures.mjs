@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// =============================================================================
+// check-platform-admin-no-fixtures — the control plane must never invent numbers
+// =============================================================================
+// Platform Admin is an INTERNAL CONTROL PLANE. An operator reading "412 tenants"
+// or "$2.18M MRR" has no way to tell an invented number from a real one, and will
+// make decisions on it. Fake data here is worse than an error state.
+//
+// Two failure modes this guard closes:
+//
+//   1. NEXT_PUBLIC_PLATFORM_FIXTURES is inlined at BUILD time. A production build
+//      with it set would bake the fixture KPIs into the shipped bundle. So
+//      platform-api/server.ts must AND the flag with a NODE_ENV !== "production"
+//      check, and no build/deploy config may enable it.
+//
+//   2. Hardcoded display constants in the nav/shell (a real regression: an older
+//      branch shipped NAV_BADGES = { tenants: "412", learners: "186K",
+//      billing: "$2.18M", ... } — pure literals with no env gate at all).
+//
+// Usage: node scripts/check-platform-admin-no-fixtures.mjs   (exit 1 on finding)
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const APP = join(ROOT, "apps", "platform-admin");
+const findings = [];
+
+// --- 1. The fixture gate must be production-proof -----------------------------
+const SERVER = join(APP, "src", "lib", "platform-api", "server.ts");
+if (!existsSync(SERVER)) {
+  findings.push({ file: "apps/platform-admin/src/lib/platform-api/server.ts", why: "missing — cannot verify the fixture gate" });
+} else {
+  const src = readFileSync(SERVER, "utf8");
+  const decl = src.match(/const\s+FIXTURES\s*=([^;]*);/s);
+  if (!decl) {
+    findings.push({ file: "src/lib/platform-api/server.ts", why: "no `const FIXTURES = ...` declaration found — the fixture gate moved or was removed" });
+  } else if (!/NODE_ENV\s*!==\s*["']production["']/.test(decl[1])) {
+    findings.push({
+      file: "src/lib/platform-api/server.ts",
+      why: "FIXTURES is not gated on NODE_ENV !== 'production'. NEXT_PUBLIC_* is inlined at build time, so a production build could ship fixture KPIs.",
+    });
+  }
+}
+
+// --- 2. No build/deploy config may enable fixtures -----------------------------
+const CONFIGS = [
+  "apps/platform-admin/Dockerfile",
+  "infra/k8s/web/platform-admin/base/web-platform-admin.yaml",
+  "infra/k8s/web/platform-admin/overlays/production/kustomization.yaml",
+  "infra/k8s/web/platform-admin/overlays/staging/kustomization.yaml",
+  ".github/workflows/platform-admin-image.yml",
+];
+for (const rel of CONFIGS) {
+  const p = join(ROOT, rel);
+  if (!existsSync(p)) continue;
+  const txt = readFileSync(p, "utf8");
+  if (/NEXT_PUBLIC_PLATFORM_FIXTURES\s*[:=]\s*["']?true/i.test(txt)) {
+    findings.push({ file: rel, why: "enables NEXT_PUBLIC_PLATFORM_FIXTURES=true — fixture data would ship" });
+  }
+}
+
+// --- 3. No hardcoded display constants in nav/shell ----------------------------
+// Money, big round counts, and compact-notation counts rendered as literals.
+const SUSPECT = [
+  { re: /\$\s?\d[\d,.]*\s?[MKB]\b/, label: "hardcoded currency figure (e.g. $2.18M)" },
+  { re: /\b\d+(?:\.\d+)?[MK]\b/, label: "hardcoded compact count (e.g. 186K)" },
+  { re: /\bNAV_BADGES\b/, label: "NAV_BADGES literal badge table" },
+];
+const SHELL_DIRS = [join(APP, "src", "components", "nav"), join(APP, "src", "components", "shell")];
+const walk = (dir) => {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+};
+for (const file of SHELL_DIRS.flatMap(walk)) {
+  if (!/\.tsx?$/.test(file)) continue;
+  const lines = readFileSync(file, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // comments
+    if (/className|tracking-|max-w-|w-\[|h-\[|text-\[/.test(line)) return; // tailwind sizing
+    for (const { re, label } of SUSPECT) {
+      if (re.test(line)) {
+        findings.push({ file: relative(ROOT, file).replace(/\\/g, "/"), line: i + 1, why: `${label}: ${line.trim().slice(0, 80)}` });
+      }
+    }
+  });
+}
+
+if (findings.length === 0) {
+  console.log("check-platform-admin-no-fixtures: PASS — control plane cannot ship invented numbers");
+  process.exit(0);
+}
+console.error(`check-platform-admin-no-fixtures: FAIL — ${findings.length} finding(s)`);
+for (const f of findings) {
+  console.error(`  [P1] ${f.file}${f.line ? ":" + f.line : ""}`);
+  console.error(`       ${f.why}`);
+}
+console.error(
+  "\nThe Platform Admin console is an internal control plane. An operator cannot tell an\n" +
+    "invented number from a real one. Fixtures must be impossible in a production build,\n" +
+    "and nav/shell must never render hardcoded counts.",
+);
+process.exit(1);

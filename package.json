@@ -71,7 +71,8 @@
     "release:gate": "node scripts/run-all-audits.mjs",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
-    "ports:contract": "node scripts/check-service-port-contract.mjs"
+    "ports:contract": "node scripts/check-service-port-contract.mjs",
+    "platform-admin:no-fixtures": "node scripts/check-platform-admin-no-fixtures.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.0",
