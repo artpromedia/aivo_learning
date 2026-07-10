@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { NAV_BADGES, NAV_ICONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
+import { NAV_ICONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
 
 /**
@@ -47,7 +47,6 @@ export function PlatformSidebar({
             <div className="flex flex-col gap-0.5">
               {group.items.map((item) => {
                 const active = pathname === item.href;
-                const badge = NAV_BADGES[item.navKey];
                 const Icon = NAV_ICONS[item.navKey];
                 return (
                   <Link
@@ -63,20 +62,6 @@ export function PlatformSidebar({
                   >
                     {Icon ? <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-white" : "text-slate-400")} /> : null}
                     <span className="flex-1 whitespace-nowrap">{item.label}</span>
-                    {badge && !active ? (
-                      <span
-                        className={cn(
-                          "rounded-full border px-[7px] text-[10.5px] font-extrabold tabular-nums",
-                          badge.tone === "danger"
-                            ? "border-red-200 bg-red-50 text-red-700"
-                            : badge.tone === "warn"
-                              ? "border-amber-200 bg-amber-50 text-amber-700"
-                              : "border-plane-200 bg-plane-100 text-slate-600",
-                        )}
-                      >
-                        {badge.value}
-                      </span>
-                    ) : null}
                   </Link>
                 );
               })}

@@ -60,6 +60,8 @@ export function PlatformShell({
         <main className="min-w-0 flex-1 overflow-y-auto bg-plane-100">
           <PlatformTopbar
             title={title}
+            env={process.env.PLATFORM_ENV_LABEL === "Staging" || process.env.NODE_ENV !== "production" ? "Staging" : "Production"}
+            region={process.env.PLATFORM_REGION_LABEL}
             stepUpMinutes={stepUpMinutes}
             notifications={notifications}
             navGroups={groups}

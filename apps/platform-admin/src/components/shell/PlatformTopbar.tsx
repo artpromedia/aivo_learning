@@ -15,7 +15,7 @@ import type { SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 export function PlatformTopbar({
   title,
   env = "Production",
-  region = "us-east-1",
+  region,
   stepUpMinutes,
   notifications,
   navGroups,
@@ -23,6 +23,7 @@ export function PlatformTopbar({
 }: {
   title: string;
   env?: "Production" | "Staging" | "Sandbox";
+  /** Deployment region label; hidden when the deployment doesn't set one. */
   region?: string;
   stepUpMinutes?: number;
   notifications: PlatformNotification[];
@@ -85,7 +86,9 @@ export function PlatformTopbar({
           <div className="flex h-9 items-center gap-[7px] rounded-xl border border-plane-200 bg-white px-3">
             <span className={`inline-block h-2 w-2 rounded-full ${envDot}`} />
             <span className="text-[12px] font-extrabold tracking-[0.02em] text-slate-700">{env}</span>
-            <span className="border-l border-plane-100 pl-[7px] text-[11px] font-semibold text-slate-400">{region}</span>
+            {region ? (
+              <span className="border-l border-plane-100 pl-[7px] text-[11px] font-semibold text-slate-400">{region}</span>
+            ) : null}
           </div>
 
           {typeof stepUpMinutes === "number" ? (

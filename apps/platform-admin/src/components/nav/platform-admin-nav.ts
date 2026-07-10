@@ -75,22 +75,6 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
   },
 ];
 
-/** Count/severity chips shown in the sidebar (fetched live by the shell; this is the shape). */
-export const NAV_BADGES: Record<string, { value: string; tone?: "danger" | "warn" }> = {
-  tenants: { value: "412" },
-  learners: { value: "186K" },
-  billing: { value: "$2.18M" },
-  security: { value: "4", tone: "danger" },
-  "ai-governance": { value: "2", tone: "danger" },
-  jobs: { value: "1", tone: "danger" },
-  impersonation: { value: "2", tone: "warn" },
-  compliance: { value: "1", tone: "danger" },
-  "feature-flags": { value: "7" },
-  support: { value: "5" },
-  content: { value: "5" },
-  access: { value: "32" },
-};
-
 /** A serialisable nav item (no icon) for crossing the server→client boundary. */
 export interface SerializableNavItem {
   navKey: string;
