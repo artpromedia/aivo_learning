@@ -69,6 +69,15 @@ autoscaling:
 env:
   NODE_ENV: production
   PORT: "3000"
+  # Realtime event broker (services/*/src/realtime/bus.ts). An in-cluster URL is
+  # NOT a secret, so it lives here — not in the externalSecrets block below, which
+  # renders nothing (the chart has no ExternalSecret template).
+  # REQUIRED: with NODE_ENV=production the bus refuses the in-process fallback and
+  # THROWS, so comms/family/learning/recommendation/tutor-svc crash-loop unless the
+  # broker is reachable. Provision it BEFORE promoting:
+  #   kubectl apply -k infra/k8s/base/nats -n aivo-prod
+  #   kubectl -n aivo-prod rollout status deploy/nats
+  NATS_URL: "nats://nats.aivo-prod.svc.cluster.local:4222"
   LOG_LEVEL: info
   LOG_FORMAT: json
   OTEL_ENABLED: "true"

@@ -1,0 +1,106 @@
+# =============================================================================
+# NATS — the cross-service realtime event broker
+# =============================================================================
+# Every service's src/realtime/bus.ts publishes/subscribes here. In production
+# getRealtimeBus() REFUSES to fall back to a pod-local EventEmitter (it throws),
+# because a silent fallback loses every cross-service domain event while all
+# health probes stay green. So this broker MUST exist in any namespace running
+# NODE_ENV=production, or comms/family/learning/recommendation/tutor-svc will
+# crash-loop on boot. That is deliberate: fail loudly, never lose events.
+#
+# CORE NATS ONLY — no JetStream, no persistence. The bus uses publish/subscribe/
+# drain/close and nothing else (at-most-once, best-effort), so there is no
+# stream, no durable consumer, and no PVC to manage. `-m 8222` enables the
+# monitoring endpoint used by the probes below.
+#
+# Namespace-agnostic: apply once per namespace.
+#   kubectl apply -k infra/k8s/base/nats -n aivo-staging
+#   kubectl apply -k infra/k8s/base/nats -n aivo-prod
+# The services reach it at nats://nats.<namespace>.svc.cluster.local:4222,
+# which is set as NATS_URL in infra/helm/aivo-service/values-<env>.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nats
+  labels:
+    app: nats
+    app.kubernetes.io/name: nats
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  # Single core broker. Subjects fan out to every subscriber connected to this
+  # one server, which is exactly what cross-replica delivery needs. Scaling to
+  # >1 would require NATS cluster routes; do not raise this without them.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nats
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: nats
+        app.kubernetes.io/name: nats
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nats
+          image: nats:2.10-alpine
+          imagePullPolicy: IfNotPresent
+          args: ["--name", "aivo-nats", "-m", "8222"]
+          ports:
+            - name: client
+              containerPort: 4222
+            - name: monitor
+              containerPort: 8222
+          livenessProbe:
+            httpGet: { path: /healthz, port: monitor }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /healthz, port: monitor }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits: { cpu: "250m", memory: "128Mi" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Core NATS writes nothing to disk (no JetStream store).
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nats
+  labels:
+    app: nats
+    app.kubernetes.io/name: nats
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  # ClusterIP only — the broker is never exposed outside the cluster.
+  type: ClusterIP
+  selector:
+    app: nats
+  ports:
+    - name: client
+      port: 4222
+      targetPort: client
+    - name: monitor
+      port: 8222
+      targetPort: monitor

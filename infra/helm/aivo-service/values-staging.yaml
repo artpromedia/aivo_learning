@@ -54,6 +54,13 @@ autoscaling:
 env:
   NODE_ENV: staging
   PORT: "3000"
+  # Realtime event broker (services/*/src/realtime/bus.ts). An in-cluster URL is
+  # NOT a secret, so it lives here — not in the externalSecrets block below, which
+  # renders nothing (the chart has no ExternalSecret template).
+  # Provision the broker: kubectl apply -k infra/k8s/base/nats -n aivo-staging
+  # With NODE_ENV=staging an unreachable broker degrades to the in-process emitter
+  # with a warning; production refuses to boot instead. See values-production.yaml.
+  NATS_URL: "nats://nats.aivo-staging.svc.cluster.local:4222"
   LOG_LEVEL: debug
   LOG_FORMAT: json
   OTEL_ENABLED: "true"

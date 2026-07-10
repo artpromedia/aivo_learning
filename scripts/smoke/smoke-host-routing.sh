@@ -6,10 +6,17 @@
 #
 #   .hostRouting       live host -> component (MUST serve that app, HTTP 200,
 #                      not a default-backend / 404).
-#   .hostRoutingGaps   hosts whose backend has NO deployable app in this repo.
-#                      The gate FAILS if any of these answers as "live" (a real
-#                      200 from a backing app) — that is a deployment-integrity
-#                      finding (a ghost route pointing at nothing we deploy).
+#   .hostRoutingGaps   hosts whose backend has NO deployable app in this repo AND
+#                      are not served externally. The gate FAILS if any answers as
+#                      "live" (a real 200 from a backing app) — that is a
+#                      deployment-integrity finding (a ghost route pointing at
+#                      nothing we deploy).
+#   .hostRoutingExternal
+#                      hosts served by the EXTERNAL *.aivolearning.com marketing
+#                      origin, not by this repo. A 200 is EXPECTED, so the status
+#                      code never fails the gate; but the gate FAILS if one of
+#                      THIS repo's app markers answers there (a repo app wrongly
+#                      claiming a marketing host).
 #
 # Identity check: each live host's health endpoint should return 200 and, where
 # the app exposes one, a deployment "marker" distinct from other hosts. We treat
@@ -148,6 +155,33 @@ if jq -e '.hostRoutingGaps' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
     else
       echo "OK   gap ${host} not live [${code}]"
     fi
+  done
+fi
+
+# --- externally-served hosts: the *.aivolearning.com marketing wildcard --------
+# Served by an EXTERNAL marketing origin, NOT by this repo's ingress, so a 200 is
+# EXPECTED and is not a gap — we do not fail on the status code. We DO fail if one
+# of THIS repo's apps is answering, identified by its /api/health ".marker": that
+# would mean a repo ingress/app wrongly claimed a marketing host. Marketing 404s
+# /api/health, so the marker is empty and no failure is raised.
+if jq -e '.hostRoutingExternal' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
+  mapfile -t EXT_HOSTS < <(jq -r '.hostRoutingExternal | keys[] | select(. != "_comment")' "${COMPONENTS_JSON}")
+  for host in "${EXT_HOSTS[@]}"; do
+    mapfile -t resolve_args < <(curl_for "${host}")
+    root_code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" -o /dev/null -w '%{http_code}' "https://${host}/" || echo 000)"
+    hb="$(mktemp)"
+    curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" -o "${hb}" "https://${host}/api/health" >/dev/null 2>&1 || true
+    ext_marker="$(jq -r '.marker // empty' "${hb}" 2>/dev/null || true)"
+    rm -f "${hb}"
+    if [ -n "${ext_marker}" ]; then
+      for h in "${!MARKERS[@]}"; do
+        if [ "${MARKERS[$h]}" = "${ext_marker}" ]; then
+          FAILURES+=("external host ${host} is serving THIS repo's app (marker '${ext_marker}', also live on ${h}) — a repo ingress/app has wrongly claimed a marketing host")
+          echo "FAIL external ${host} serves repo marker ${ext_marker}" >&2
+        fi
+      done
+    fi
+    echo "OK   external ${host} [root ${root_code}] (marketing wildcard; not deployed by this repo)"
   done
 fi
 

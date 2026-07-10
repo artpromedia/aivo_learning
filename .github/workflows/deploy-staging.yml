@@ -132,6 +132,7 @@ jobs:
           SHA: ${{ needs.resolve.outputs.sha }}
           WEB: ${{ needs.resolve.outputs.web }}
           HELP: ${{ needs.resolve.outputs.help }}
+          ADMIN: ${{ needs.resolve.outputs.admin }}
         run: |
           set -euo pipefail
           # Re-tag the EXACT digest (imagetools create is digest-preserving) with an
@@ -141,6 +142,11 @@ jobs:
           fi
           if [ -n "${HELP}" ]; then
             docker buildx imagetools create --tag "${REGISTRY}/${HELP_IMAGE}:staging-certified-${SHA}" "${HELP}"
+          fi
+          # platform-admin must be certified too: deploy-production.yml gates it on
+          # this marker and refuses to promote a digest staging never proved.
+          if [ -n "${ADMIN}" ]; then
+            docker buildx imagetools create --tag "${REGISTRY}/${ADMIN_IMAGE}:staging-certified-${SHA}" "${ADMIN}"
           fi
           echo "Staging-certified ${SHA}." >> "$GITHUB_STEP_SUMMARY"
 

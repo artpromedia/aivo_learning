@@ -12,3 +12,15 @@ labels:
   - pairs:
       app.kubernetes.io/environment: production
     includeSelectors: false
+
+patches:
+  # The base carries staging's pull secret (ghcr-pull-secret). aivo-prod uses a
+  # different one — `ghcr-canary`, the same name the helm services reference in
+  # infra/helm/aivo-service/values-production.yaml. Without this the pod cannot
+  # pull its private GHCR image and ImagePullBackOffs, because platform-admin
+  # runs under a dedicated ServiceAccount that carries no registry credentials.
+  - target: { kind: Deployment, name: web-platform-admin }
+    patch: |
+      - op: replace
+        path: /spec/template/spec/imagePullSecrets/0/name
+        value: ghcr-canary

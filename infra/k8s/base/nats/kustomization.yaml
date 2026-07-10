@@ -1,0 +1,8 @@
+# NATS broker — apply once per namespace (namespace comes from `kubectl -n`):
+#   kubectl apply -k infra/k8s/base/nats -n aivo-staging
+#   kubectl apply -k infra/k8s/base/nats -n aivo-prod
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - nats.yaml

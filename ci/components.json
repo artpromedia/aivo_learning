@@ -19,13 +19,16 @@
     "help.aivolearning.com": "web-help-center",
     "admin.aivolearning.com": "web-platform-admin"
   },
+  "hostRoutingExternal": {
+    "_comment": "Hosts served by the EXTERNAL *.aivolearning.com marketing site (a separate origin / Cloudflare wildcard), NOT by this repo's ingress or any component here. A 200 is EXPECTED and is NOT a routing gap. The smoke gate logs these informationally, but still FAILS if one of THIS repo's app markers (/api/health .marker) answers for the host — i.e. if a repo app ever wrongly claims a marketing host.",
+    "aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
+    "teacher.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
+    "parent.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
+    "district.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)"
+  },
   "hostRoutingGaps": {
-    "_comment": "Hosts declared in infra/k8s/overlays/hetzner/web-ingress.yaml whose backend Service has NO deployable app in this repo. The host-routing smoke gate FAILS if any of these are advertised as live without a backing deployment. Tracked as a deployment-integrity finding.",
-    "aivolearning.com": "web-marketing (no app in repo)",
-    "www.aivolearning.com": "web-marketing (no app in repo)",
-    "teacher.aivolearning.com": "web-teacher (no app in repo)",
-    "parent.aivolearning.com": "web-parent (no app in repo)",
-    "district.aivolearning.com": "web-admin (no app in repo)",
+    "_comment": "Hosts that MUST stay dark: they have NO deployable app in this repo AND are not served by the external marketing site. The host-routing smoke gate FAILS if any answers 200 — that would mean a real app is answering for a route we do not own. Verified 2026-07-09: these return 404/308, the expected safe state.",
+    "www.aivolearning.com": "web-marketing (no app in repo; 308 redirect today)",
     "author.aivolearning.com": "web-author (no app in repo)",
     "creator.aivolearning.com": "web-creator (no app in repo)",
     "docs.aivolearning.com": "web-dev-portal (no app in repo)"
