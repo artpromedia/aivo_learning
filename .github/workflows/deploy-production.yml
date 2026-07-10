@@ -201,6 +201,10 @@ jobs:
     with:
       environment: production
       namespace: aivo-prod
+      # In-cluster smoke needs the release manifest (same wiring as
+      # deploy-staging.yml) — without it the smoke job fail-closes with
+      # "need base-url OR (manifest-artifact + KUBE_CONFIG)".
+      manifest-artifact: release-manifest
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
 
