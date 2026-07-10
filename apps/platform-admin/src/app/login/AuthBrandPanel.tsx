@@ -7,6 +7,9 @@ import { ShieldCheck, KeyRound, ScrollText } from "lucide-react";
  * security assurances. Hidden below lg to keep the form full-width on mobile.
  */
 export function AuthBrandPanel() {
+  // Server component: same env source the control-plane topbar uses
+  // (PlatformShell -> PlatformTopbar `region`). Unset in most deployments.
+  const region = process.env.PLATFORM_REGION_LABEL;
   const assurances = [
     { icon: ShieldCheck, title: "SSO + MFA enforced", desc: "Every operator authenticates through AIVO SSO with mandatory 2FA." },
     { icon: KeyRound, title: "Step-up for sensitive actions", desc: "Suspensions, refunds, and impersonation require fresh re-authentication." },
@@ -59,7 +62,12 @@ export function AuthBrandPanel() {
           <span>SOC 2</span><span className="h-[3px] w-[3px] rounded-full bg-white/30" />
           <span>FERPA</span><span className="h-[3px] w-[3px] rounded-full bg-white/30" />
           <span>COPPA</span>
-          <span className="ml-auto text-[12px] font-semibold text-white/40">us-east-1 · v3.2</span>
+          {/* Previously "us-east-1 · v3.2" — an invented region AND an invented
+              version. Never state deployment facts the build does not know.
+              Sourced from the deployment; hidden when unset. */}
+          {region ? (
+            <span className="ml-auto text-[12px] font-semibold text-white/40">{region}</span>
+          ) : null}
         </div>
       </div>
     </div>

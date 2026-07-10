@@ -59,14 +59,23 @@ for (const rel of CONFIGS) {
   }
 }
 
-// --- 3. No hardcoded display constants in nav/shell ----------------------------
-// Money, big round counts, and compact-notation counts rendered as literals.
+// --- 3. No hardcoded display constants in the chrome ---------------------------
+// Money, big round counts, compact-notation counts, and invented deployment facts
+// (cloud region / version) rendered as literals. All were real regressions:
+// NAV_BADGES = { tenants: "412", learners: "186K", billing: "$2.18M" } and
+// "us-east-1 · v3.2" both shipped to the production control plane.
 const SUSPECT = [
   { re: /\$\s?\d[\d,.]*\s?[MKB]\b/, label: "hardcoded currency figure (e.g. $2.18M)" },
   { re: /\b\d+(?:\.\d+)?[MK]\b/, label: "hardcoded compact count (e.g. 186K)" },
   { re: /\bNAV_BADGES\b/, label: "NAV_BADGES literal badge table" },
+  { re: /\b(?:us|eu|ap|sa|ca|me|af)-(?:east|west|north|south|central|northeast|southeast)-\d\b/, label: "hardcoded cloud region — state it from the deployment, or not at all" },
+  { re: /["'>\s]v\d+\.\d+(?:\.\d+)?["'<\s·]/, label: "hardcoded version string — the build does not know this" },
 ];
-const SHELL_DIRS = [join(APP, "src", "components", "nav"), join(APP, "src", "components", "shell")];
+const SHELL_DIRS = [
+  join(APP, "src", "components", "nav"),
+  join(APP, "src", "components", "shell"),
+  join(APP, "src", "app", "login"),
+];
 const walk = (dir) => {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((n) => {
@@ -77,8 +86,26 @@ const walk = (dir) => {
 for (const file of SHELL_DIRS.flatMap(walk)) {
   if (!/\.tsx?$/.test(file)) continue;
   const lines = readFileSync(file, "utf8").split("\n");
-  lines.forEach((line, i) => {
-    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // comments
+  // Comments describe regressions (they quote the very literals we ban), so they
+  // must not be scanned. Track block comments — JSX uses {/* ... */} across lines.
+  let inBlock = false;
+  lines.forEach((raw, i) => {
+    let line = raw;
+    if (inBlock) {
+      const end = line.indexOf("*/");
+      if (end === -1) return;
+      inBlock = false;
+      line = line.slice(end + 2);
+    }
+    // Strip complete block comments, then open an unterminated one.
+    line = line.replace(/\{?\/\*[\s\S]*?\*\/\}?/g, "");
+    const open = line.indexOf("/*");
+    if (open !== -1) {
+      inBlock = true;
+      line = line.slice(0, open);
+    }
+    line = line.replace(/\/\/.*$/, ""); // line comments
+    if (!line.trim()) return;
     if (/className|tracking-|max-w-|w-\[|h-\[|text-\[/.test(line)) return; // tailwind sizing
     for (const { re, label } of SUSPECT) {
       if (re.test(line)) {
