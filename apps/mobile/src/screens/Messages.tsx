@@ -78,17 +78,22 @@ function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () =
   const [draft, setDraft] = React.useState("");
   const [sending, setSending] = React.useState(false);
   const [sent, setSent] = React.useState<Message[]>([]); // appended after a successful send
+  const [sendErr, setSendErr] = React.useState<string | null>(null);
 
   const send = async () => {
     const body = draft.trim();
     if (!body || sending) return;
     setSending(true);
+    setSendErr(null);
     const res = await api.sendMessage(cid, body);
     setSending(false);
     if (res.status === "success" && res.data) {
       const msg = res.data;
       setSent((e) => [...e, msg]);
       setDraft("");
+    } else {
+      // Keep the draft so nothing typed is lost, and say why it didn't send.
+      setSendErr(res.status === "error" ? (res.error?.message ?? "Couldn't send — try again.") : "Couldn't send — try again.");
     }
   };
 
@@ -110,6 +115,9 @@ function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () =
           </View>
         )}
       </DataState>
+      {sendErr ? (
+        <View style={s.sendErr} accessibilityLiveRegion="polite"><Text style={s.sendErrText}>{sendErr}</Text></View>
+      ) : null}
       <View style={s.composer}>
         <TextInput value={draft} onChangeText={setDraft} editable={!sending} placeholder="Write a message…" placeholderTextColor={C.muted} style={s.input} multiline />
         <Pressable onPress={send} disabled={sending || !draft.trim()} style={[s.sendBtn, (sending || !draft.trim()) && { opacity: 0.5 }]} accessibilityRole="button">
@@ -134,6 +142,8 @@ const s = StyleSheet.create({
   mine: { alignSelf: "flex-end", backgroundColor: C.primary, borderBottomRightRadius: 4 },
   theirs: { alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderBottomLeftRadius: 4 },
   bubbleText: { fontSize: 14, color: C.ink, lineHeight: 19 },
+  sendErr: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 12 },
+  sendErrText: { color: "#B91C1C", fontWeight: "700", fontSize: 12.5 },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 14 },
   input: { flex: 1, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 14.5, color: C.ink, maxHeight: 120 },
   sendBtn: { backgroundColor: C.primary, borderRadius: RADIUS.lg, paddingHorizontal: 18, height: 44, alignItems: "center", justifyContent: "center" },

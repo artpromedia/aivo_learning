@@ -14,11 +14,12 @@
  * / serviceError) or a REAL local write (a named local()/call() route) — never an
  * inline ok(...).
  *
- * ALLOWLIST below is a RATCHET over the pre-existing parent/teacher/admin-surface
- * offenders: entries may only be removed (fix the fallback, delete the entry).
- * Adding a new name — or a new inline ok(...) fallback anywhere in the file —
- * fails CI. A stale entry (function no longer fabricates, or was renamed) also
- * fails, so the list cannot rot.
+ * ALLOWLIST below is a RATCHET: it started as the 2026-07-11 inventory of 30
+ * pre-existing parent/teacher/admin-surface offenders and has been fixed down
+ * to EMPTY (every write now fails honestly). Entries may only be removed —
+ * adding a name, or a new inline ok(...) fallback anywhere in the file, fails CI.
+ * A stale entry (function no longer fabricates, or was renamed) also fails, so
+ * the list cannot rot.
  *
  * Usage: node scripts/check-api-no-fabricated-success.mjs   (exit 1 on finding)
  */
@@ -30,41 +31,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const TARGET_REL = "src/lib/api/index.ts";
 const TARGET = join(here, "..", TARGET_REL);
 
-// Pre-existing fabricated-success fallbacks on parent/teacher/admin surfaces
-// (inventoried 2026-07-11; every LEARNER-reachable write already fails honestly).
-// Ratchet: remove entries as they are fixed; never add.
-const ALLOWLIST = new Map([
-  ["updateLearner", "parent — learner profile edit"],
-  ["provisionLearner", "org admin — provisioning wizard"],
-  ["sendMessage", "parent/teacher — comms thread"],
-  ["requestReport", "parent — report request"],
-  ["respondToRecommendation", "parent — recommendation approve/decline"],
-  ["sendInvite", "parent — care-team invite"],
-  ["remindTeamMember", "parent — care-team reminder"],
-  ["revokeTeamMember", "parent — care-team revoke"],
-  ["respondToInvite", "invitee — care-team invite response"],
-  ["markNotificationRead", "any role — notification mark-read echo"],
-  ["uploadSyllabus", "teacher — syllabus upload"],
-  ["inviteParent", "teacher — guardian invite"],
-  ["enrollLearner", "teacher — roster enrollment"],
-  ["createQuiz", "teacher — quiz authoring"],
-  ["updateQuiz", "teacher — quiz authoring"],
-  ["deleteQuiz", "teacher — quiz authoring"],
-  ["addQuizQuestion", "teacher — quiz authoring"],
-  ["deleteQuizQuestion", "teacher — quiz authoring"],
-  ["createGradeCategory", "teacher — gradebook"],
-  ["deleteGradeCategory", "teacher — gradebook"],
-  ["createGradeAssignment", "teacher — gradebook"],
-  ["deleteGradeAssignment", "teacher — gradebook"],
-  ["saveAssignmentScores", "teacher — gradebook"],
-  ["acceptInvite", "invitee — collaboration invite"],
-  ["declineInvite", "invitee — collaboration invite"],
-  ["createObservation", "care team — observation log"],
-  ["contributeToIep", "care team — IEP contribution"],
-  ["createCalendarEvent", "parent — family calendar"],
-  ["sendContextToAivo", "parent — onboarding brain review"],
-  ["submitChangeRequest", "parent — onboarding brain review"],
-]);
+// 2026-07-11: the full 30-entry inventory of parent/teacher/admin-surface
+// offenders was fixed (honest unavailable(...) fallbacks) and the ratchet
+// closed. Every viaServiceWrite fallback must now be honest — never re-add.
+const ALLOWLIST = new Map([]);
 
 // Guard self-check: index.ts had ~89 viaServiceWrite call sites when this was
 // written. Far fewer means the transport was renamed/moved and this guard went

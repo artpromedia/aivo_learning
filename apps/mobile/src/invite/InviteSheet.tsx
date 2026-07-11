@@ -22,15 +22,21 @@ export function InviteSheet({ role, open, onClose, tablet }: { role: Role; open:
   const tr = useTranslations(`mobile.invite.roles.${role}`);
   const badge = ROLE_BADGE[role];
   const [done, setDone] = React.useState(false);
+  const [acceptErr, setAcceptErr] = React.useState<string | null>(null);
   const r = useData<Invite | null>(() => api.getInvite("invite-demo"), [open], null);
   const perms = tr.raw<string[]>("perms") || [];
 
-  React.useEffect(() => { if (!open) setDone(false); }, [open]);
+  React.useEffect(() => { if (!open) { setDone(false); setAcceptErr(null); } }, [open]);
 
   // Real Track-2 accept: family-svc matches the signed-in user's PENDING invites by email
-  // (the bearer token carries it) and flips them to ACCEPTED. Falls back to the fixture in
-  // the unauthenticated demo. `getInvite` above only drives the preview card.
-  const accept = async () => { await api.acceptInvite(); setDone(true); };
+  // (the bearer token carries it) and flips them to ACCEPTED. A failed accept (expired
+  // invite, family-svc unreachable) must NOT show the "you're on the team" state.
+  const accept = async () => {
+    setAcceptErr(null);
+    const res = await api.acceptInvite();
+    if (res.status !== "success") { setAcceptErr(res.error?.message ?? t("acceptError")); return; }
+    setDone(true);
+  };
 
   const primaryBtn = (label: string, onPress: () => void) => (
     <Pressable onPress={onPress} style={{ borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 9 }}>
@@ -68,6 +74,9 @@ export function InviteSheet({ role, open, onClose, tablet }: { role: Role; open:
               </View>
             ))}
           </View>
+          {acceptErr ? (
+            <View style={s.errBanner} accessibilityLiveRegion="polite"><Text style={s.errBannerText}>{acceptErr}</Text></View>
+          ) : null}
           {primaryBtn(t("accept"), accept)}
           <Pressable onPress={onClose} style={s.decline}><Text style={{ color: C.muted, fontWeight: "800", fontSize: 14 }}>{t("decline")}</Text></Pressable>
         </View>
@@ -115,4 +124,6 @@ const s = StyleSheet.create({
   primaryText: { color: "#fff", fontFamily: FONT.heading, fontWeight: "600", fontSize: 16 },
   decline: { padding: 12, alignItems: "center" },
   doneCircle: { width: 62, height: 62, borderRadius: 31, backgroundColor: "#ECFDF5", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  errBanner: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 10 },
+  errBannerText: { color: "#B91C1C", fontWeight: "800", fontSize: 13 },
 });

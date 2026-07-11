@@ -136,7 +136,7 @@ export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: strin
     `/api/users/learners/${encodeURIComponent(id)}`,
     { method: "PUT", body: input },
     (w) => ({ success: w?.success ?? true }),
-    () => ok<{ success: boolean }>({ success: true }),
+    () => unavailable<{ success: boolean }>("IDENTITY_SERVICE_UNCONFIGURED", "Profile updates are unavailable right now.", "AIVO-IDENTITY-503"),
   );
 /**
  * Org provisioning (§24/§12): a district/school/NGO admin provisions a learner
@@ -208,11 +208,9 @@ export const provisionLearner = (input: ProvisionLearnerInput) =>
     "/api/users/learners",
     { method: "POST", body: input },
     (w) => w as ProvisionLearnerResult,
-    () =>
-      ok<ProvisionLearnerResult>({
-        learner: { id: "dev-stub", name: input.name },
-        provisioning: { guardian: { status: "invited", email: input.guardianEmail, emailSent: false } },
-      }),
+    // A "dev-stub" learner would let the wizard show invite outcomes for a learner
+    // that was never created (no seat consumed, no guardian invited).
+    () => unavailable<ProvisionLearnerResult>("IDENTITY_SERVICE_UNCONFIGURED", "Learner provisioning is unavailable right now.", "AIVO-IDENTITY-503"),
   );
 
 /** Persist the learner's kid-safe stage PIN (hashed server-side). Parent/guardian only. */
@@ -747,7 +745,8 @@ export const sendMessage = (cid: ID, body: string) =>
   viaServiceWrite<{ message: { id: string; senderUserId: string; body: string; createdAt: string } }, Message>(
     "comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, { method: "POST", body: { body } },
     (w) => ({ id: w.message.id, conversationId: cid, authorId: w.message.senderUserId, mine: true, body: w.message.body, sentAt: w.message.createdAt, readReceipt: false }),
-    () => ok<Message>({ id: "m" + Date.now(), conversationId: cid, authorId: "me", mine: true, body, sentAt: new Date().toISOString(), readReceipt: false }));
+    // A locally-invented bubble looks delivered to the parent/teacher but no one ever receives it.
+    () => unavailable<Message>("COMMS_SERVICE_UNCONFIGURED", "Messaging is unavailable right now.", "AIVO-COMMS-503"));
 
 // ---------- reports ----------
 // Flipped → family-svc (reports derived from the learner's real data domains).
@@ -756,7 +755,8 @@ export const listReports = (id: ID) =>
 export const requestReport = (id: ID, type: string) =>
   viaServiceWrite<{ requested: boolean; runId?: string }, { requested: true }>(
     "reports", "/api/reports/request", { method: "POST", body: { learnerId: id, type } },
-    () => ({ requested: true }), () => ok<{ requested: true }>({ requested: true }));
+    // "Requested" must mean a report run actually exists — never fabricate it.
+    () => ({ requested: true }), () => reportsBackendUnavailable<{ requested: true }>());
 
 // ---------- recommendations ----------
 // Flipped → family-svc (recommendations derived from real mastery signals).
@@ -787,7 +787,9 @@ export const respondToRecommendation = (
     `/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond`,
     { method: "POST", body },
     (w) => ({ id: rid, status: w?.status ?? action }),
-    () => ok<{ id: ID; status: string }>({ id: rid, status: action }),
+    // The parent's decision must actually be recorded (and applied, for APPROVED) —
+    // an echoed status here would silently drop it.
+    () => unavailable<{ id: ID; status: string }>("FAMILY_SERVICE_UNAVAILABLE", "Recommendation responses are unavailable right now.", "AIVO-FAMILY-503"),
   );
 };
 
@@ -843,19 +845,16 @@ export const sendInvite = (i: Partial<Invite>) => {
     { method: "POST", body: { email: i.inviteeEmail } },
     // Preserve the real delivery outcome instead of hardcoding success.
     (w) => ({ sent: true, emailDelivery: w?.emailDelivery ?? { status: "sent" } }),
-    () => ok<SendInviteResult>({ sent: true, emailDelivery: { status: "pending" } }),
+    () => unavailable<SendInviteResult>("FAMILY_SERVICE_UNAVAILABLE", "Care-team invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 };
-// Not flipped — genuine signature/endpoint mismatches (left on working fixtures):
-//  · remindTeamMember/revokeTeamMember: the (id) signature lacks the learnerId+kind the family-svc
-//    resend/member-delete routes need in their path.
-//  · getInvite: family-svc has no public GET-invite-by-token route.
-//  · respondToInvite: family-svc accept-invite matches on the caller's token email, not a token arg.
 // Flipped → family-svc collaboration (widened signatures carry learnerId + kind).
 export const remindTeamMember = (_learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
-  viaServiceWrite<unknown, { reminded: true }>("family", `/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend`, { method: "POST", body: {} }, () => ({ reminded: true }), () => ok<{ reminded: true }>({ reminded: true }));
+  viaServiceWrite<unknown, { reminded: true }>("family", `/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend`, { method: "POST", body: {} }, () => ({ reminded: true }),
+    () => unavailable<{ reminded: true }>("FAMILY_SERVICE_UNAVAILABLE", "Care-team reminders are unavailable right now.", "AIVO-FAMILY-503"));
 export const revokeTeamMember = (learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
-  viaServiceWrite<unknown, { revoked: true }>("family", `/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}`, { method: "DELETE" }, () => ({ revoked: true }), () => ok<{ revoked: true }>({ revoked: true }));
+  viaServiceWrite<unknown, { revoked: true }>("family", `/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}`, { method: "DELETE" }, () => ({ revoked: true }),
+    () => unavailable<{ revoked: true }>("FAMILY_SERVICE_UNAVAILABLE", "Care-team changes are unavailable right now.", "AIVO-FAMILY-503"));
 // Flipped → family-svc invite-by-token.
 export const getInvite = (token: ID) =>
   viaService<Invite, Invite>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}`, (w) => w, () => ok<Invite>({
@@ -867,7 +866,8 @@ export const getInvite = (token: ID) =>
   }));
 // Flipped → family-svc respond-by-token.
 export const respondToInvite = (token: ID, accept: boolean) =>
-  viaServiceWrite<{ accepted: boolean }, { accepted: boolean }>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}/respond`, { method: "POST", body: { accept } }, (w) => w ?? { accepted: accept }, () => ok<{ accepted: boolean }>({ accepted: accept }));
+  viaServiceWrite<{ accepted: boolean }, { accepted: boolean }>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}/respond`, { method: "POST", body: { accept } }, (w) => w ?? { accepted: accept },
+    () => unavailable<{ accepted: boolean }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"));
 
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).
@@ -1241,7 +1241,9 @@ export const markNotificationRead = (ids: ID[] | { all: true }) => {
     "/api/comms/in-app-notifications/mark-read",
     { method: "POST", body },
     (w) => ({ updated: w?.updated ?? 0 }),
-    () => ok<{ updated: number }>({ updated: Array.isArray(ids) ? ids.length : 0 }),
+    // Callers roll back their local "read" state on error; an echoed count here
+    // would leave the dot cleared while the server still has the row unread.
+    () => unavailable<{ updated: number }>("COMMS_SERVICE_UNCONFIGURED", "Notifications are unavailable right now.", "AIVO-COMMS-503"),
   );
 };
 
@@ -1322,7 +1324,8 @@ export const uploadSyllabus = (name: string, contentBase64 = "JVBERi0xLjQK", con
     "/api/family/teacher/syllabus",
     { method: "POST", body: { filename: name, contentBase64, contentType } },
     (w) => w,
-    () => ok<SyllabusUploadResult>({ uploaded: true }),
+    // "Uploaded" must mean a syllabus_uploads row exists — never fabricate it.
+    () => unavailable<SyllabusUploadResult>("FAMILY_SERVICE_UNAVAILABLE", "Syllabus upload is unavailable right now.", "AIVO-FAMILY-503"),
   );
 export const listSyllabusUploads = () =>
   viaService<SyllabusUploadList, SyllabusUploadList>(
@@ -1341,7 +1344,7 @@ export const inviteParent = (input: { learnerId: string; parentEmail: string; no
     "/api/family/collaboration/invite-parent",
     { method: "POST", body: { learnerId: input.learnerId, parentEmail: input.parentEmail, notes: input.notes } },
     (w) => ({ sent: true, emailDelivery: w?.emailDelivery?.status }),
-    () => ok<{ sent: true; emailDelivery?: string }>({ sent: true }),
+    () => unavailable<{ sent: true; emailDelivery?: string }>("FAMILY_SERVICE_UNAVAILABLE", "Parent invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 
 // Unified roster — district classroom enrollments + parent-invited learners, merged and
@@ -1367,23 +1370,29 @@ export const enrollLearner = (input: { learnerName: string; gradeLevel?: string;
     "/api/teacher/enroll",
     { method: "POST", body: input },
     (w) => w,
-    () => ok({ learner: { id: "demo", name: input.learnerName }, invite: { id: "demo", parentEmail: input.parentEmail } }),
+    () => unavailable<{ learner: { id: string; name: string }; invite: { id: string; parentEmail: string } }>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Roster enrollment is unavailable right now.", "AIVO-FAMILY-503"),
   );
 // ---------- teacher quizzes + auto-grading ----------
 export const createQuiz = (input: { title: string; subject?: string; description?: string }) =>
-  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", "/api/family/teacher/quizzes", { method: "POST", body: input }, (w) => w.quiz, () => ok<TeacherQuiz>({ id: "demo", title: input.title, status: "draft" }));
+  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", "/api/family/teacher/quizzes", { method: "POST", body: input }, (w) => w.quiz,
+    () => unavailable<TeacherQuiz>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
 export const listQuizzes = () =>
   viaService<{ quizzes: TeacherQuiz[] }, TeacherQuiz[]>("family", "/api/family/teacher/quizzes", (w) => w?.quizzes ?? [], () => ok<TeacherQuiz[]>([]));
 export const getQuiz = (id: ID) =>
   viaService<{ quiz: TeacherQuiz; questions: QuizQuestion[] }, { quiz: TeacherQuiz; questions: QuizQuestion[] }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok({ quiz: { id, title: "", status: "draft" as const }, questions: [] as QuizQuestion[] }));
 export const updateQuiz = (id: ID, patch: { title?: string; subject?: string; description?: string; status?: string }) =>
-  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.quiz, () => ok<TeacherQuiz>({ id, title: "", status: (patch.status as TeacherQuiz["status"]) ?? "draft" }));
+  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.quiz,
+    () => unavailable<TeacherQuiz>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteQuiz = (id: ID) =>
-  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
+    () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
 export const addQuizQuestion = (quizId: ID, q: { type: string; prompt: string; options?: string[]; correctAnswer: string; points?: number }) =>
-  viaServiceWrite<{ question: QuizQuestion }, QuizQuestion>("family", `/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions`, { method: "POST", body: q }, (w) => w.question, () => ok<QuizQuestion>({ id: "demo", type: q.type as QuizQuestion["type"], prompt: q.prompt, points: q.points ?? 1 }));
+  viaServiceWrite<{ question: QuizQuestion }, QuizQuestion>("family", `/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions`, { method: "POST", body: q }, (w) => w.question,
+    () => unavailable<QuizQuestion>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteQuizQuestion = (quizId: ID, id: ID) =>
-  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
+    () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
 export const getQuizResults = (id: ID) =>
   viaService<{ submissions: QuizResultRow[] }, QuizResultRow[]>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}/results`, (w) => w?.submissions ?? [], () => ok<QuizResultRow[]>([]));
 // learner-facing
@@ -1404,20 +1413,26 @@ export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionI
 export const listGradeCategories = () =>
   viaService<{ categories: GradeCategory[] }, GradeCategory[]>("family", "/api/family/teacher/grade-categories", (w) => w?.categories ?? [], () => ok<GradeCategory[]>([]));
 export const createGradeCategory = (input: { name: string; weight: number }) =>
-  viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", "/api/family/teacher/grade-categories", { method: "POST", body: input }, (w) => w.category, () => ok<GradeCategory>({ id: "demo", name: input.name, weight: input.weight }));
+  viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", "/api/family/teacher/grade-categories", { method: "POST", body: input }, (w) => w.category,
+    () => unavailable<GradeCategory>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeCategory = (id: ID) =>
-  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
+    () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const listGradeAssignments = () =>
   viaService<{ assignments: GradeAssignment[] }, GradeAssignment[]>("family", "/api/family/teacher/grade-assignments", (w) => w?.assignments ?? [], () => ok<GradeAssignment[]>([]));
 export const createGradeAssignment = (input: { title: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
-  viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", "/api/family/teacher/grade-assignments", { method: "POST", body: input }, (w) => w.assignment, () => ok<GradeAssignment>({ id: "demo", title: input.title, maxPoints: input.maxPoints ?? 100, status: "published" }));
+  viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", "/api/family/teacher/grade-assignments", { method: "POST", body: input }, (w) => w.assignment,
+    () => unavailable<GradeAssignment>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeAssignment = (id: ID) =>
-  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }), () => ok<{ deleted: true }>({ deleted: true }));
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
+    () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const getAssignmentScores = (id: ID) =>
   viaService<{ assignment: { id: ID; title: string; maxPoints: number }; scores: GradeScoreRow[] }, { assignment: { id: ID; title: string; maxPoints: number }; scores: GradeScoreRow[] }>(
     "family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, (w) => w, () => ok({ assignment: { id, title: "", maxPoints: 100 }, scores: [] as GradeScoreRow[] }));
 export const saveAssignmentScores = (id: ID, scores: { learnerId: ID; pointsEarned: number | null; notes?: string }[]) =>
-  viaServiceWrite<{ saved: number }, { saved: number }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, { method: "PUT", body: { scores } }, (w) => w, () => ok<{ saved: number }>({ saved: scores.length }));
+  viaServiceWrite<{ saved: number }, { saved: number }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores`, { method: "PUT", body: { scores } }, (w) => w,
+    // A teacher must never see "saved" for scores that never landed in the gradebook.
+    () => unavailable<{ saved: number }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const getPointsGradebook = () =>
   viaService<PointsGradebook, PointsGradebook>("family", "/api/family/teacher/grades", (w) => w, () => ok<PointsGradebook>({ categories: [], learners: [] }));
 
@@ -1463,7 +1478,9 @@ export const acceptInvite = (token?: string) =>
     "/api/family/collaboration/accept-invite",
     { method: "POST", body: token ? { token } : {} },
     (w) => w ?? { accepted: [] },
-    () => ok<{ accepted: { role: string; learnerId: string }[] }>({ accepted: [] }),
+    // An empty accepted[] here would read as "no pending invites" — a lie when
+    // the service is simply unreachable. Fail honestly instead.
+    () => unavailable<{ accepted: { role: string; learnerId: string }[] }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"),
   );
 // Decline pending invite(s) — token-scoped when provided, else all for the address.
 export const declineInvite = (token?: string) =>
@@ -1472,7 +1489,7 @@ export const declineInvite = (token?: string) =>
     "/api/family/collaboration/decline-invite",
     { method: "POST", body: token ? { token } : {} },
     (w) => w ?? { declined: [] },
-    () => ok<{ declined: { role: string; learnerId: string }[] }>({ declined: [] }),
+    () => unavailable<{ declined: { role: string; learnerId: string }[] }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"),
   );
 
 // ---------- therapist (Step 9) ----------
@@ -1515,13 +1532,14 @@ export const createObservation = (input: { learnerId: ID; notes: string; categor
     "/api/family/observations",
     { method: "POST", body: input },
     (w) => w as LearnerObservation,
-    () => ok<LearnerObservation>({ id: "dev-stub", learnerId: input.learnerId, notes: input.notes }),
+    () => unavailable<LearnerObservation>("FAMILY_SERVICE_UNAVAILABLE", "Observation notes are unavailable right now.", "AIVO-FAMILY-503"),
   );
 // Flipped → family-svc write (adds a real IEP goal contribution).
 export const contributeToIep = (clientId: ID) =>
   viaServiceWrite<unknown, { contributed: true }>(
     "family", `/api/family/iep/${encodeURIComponent(clientId)}/contribute`, { method: "POST", body: {} },
-    () => ({ contributed: true }), () => ok<{ contributed: true }>({ contributed: true }));
+    () => ({ contributed: true }),
+    () => unavailable<{ contributed: true }>("FAMILY_SERVICE_UNAVAILABLE", "IEP contributions are unavailable right now.", "AIVO-FAMILY-503"));
 
 /** A therapist's persisted session note (F-37b) — mirrors the BFF route's DTO. */
 export interface TherapySessionNote {
@@ -3651,17 +3669,22 @@ export const createCalendarEvent = (evt: { title: string; date: string; kind?: s
   viaServiceWrite<{ id: ID; title: string; date: string; kind: string }, { id: ID } & typeof evt>(
     "family", "/api/family/calendar", { method: "POST", body: evt },
     (w) => ({ id: w.id, title: w.title, date: w.date, kind: w.kind }),
-    () => ok<{ id: ID } & typeof evt>({ id: `evt-${Date.now()}`, ...evt }));
+    // A locally-invented event id vanishes on reload — the meeting was never saved.
+    () => unavailable<{ id: ID } & typeof evt>("FAMILY_SERVICE_UNAVAILABLE", "Calendar updates are unavailable right now.", "AIVO-FAMILY-503"));
 // onboarding brain review — both writes carry the learner id so the context /
 // change-request is attributable to the learner whose brain is under review.
 export const sendContextToAivo = (learnerId: ID, text: string) =>
   viaServiceWrite<{ sent: true }, { sent: true }>(
     "family", "/api/family/aivo-context", { method: "POST", body: { learnerId, text } },
-    () => ({ sent: true }), () => ok<{ sent: true }>({ sent: true }));
+    () => ({ sent: true }),
+    () => unavailable<{ sent: true }>("FAMILY_SERVICE_UNAVAILABLE", "Sending context is unavailable right now.", "AIVO-FAMILY-503"));
 export const submitChangeRequest = (learnerId: ID, text: string) =>
   viaServiceWrite<{ submitted: true }, { submitted: true }>(
     "family", "/api/family/change-request", { method: "POST", body: { learnerId, text } },
-    () => ({ submitted: true }), () => ok<{ submitted: true }>({ submitted: true }));
+    () => ({ submitted: true }),
+    // "Changes requested" must mean a request row exists — the brain profile is
+    // otherwise applied unrevised while the parent believes it will be corrected.
+    () => unavailable<{ submitted: true }>("FAMILY_SERVICE_UNAVAILABLE", "Change requests are unavailable right now.", "AIVO-FAMILY-503"));
 // Learner stage PIN-gate "Ask a grown-up" → emits a help-requested event so the parent
 // gets a notification (and the rate-limit counter is preserved server-side rather than discarded).
 export const requestPinHelp = (learnerId: ID) =>

@@ -30,9 +30,11 @@ export default function BrainReviewPage() {
   const [ctxOpen, setCtxOpen] = React.useState(false);
   const [ctxSent, setCtxSent] = React.useState(false);
   const [ctxBusy, setCtxBusy] = React.useState(false);
+  const [ctxErr, setCtxErr] = React.useState(false);
   const [denyOpen, setDenyOpen] = React.useState(false);
   const [denySent, setDenySent] = React.useState(false);
   const [denyBusy, setDenyBusy] = React.useState(false);
+  const [denyErr, setDenyErr] = React.useState(false);
   const [consent, setConsent] = React.useState(false);
   const [approveErr, setApproveErr] = React.useState(false);
   const ctxRef = React.useRef<HTMLTextAreaElement>(null);
@@ -40,21 +42,28 @@ export default function BrainReviewPage() {
 
   const sendContext = async () => {
     setCtxBusy(true);
+    setCtxErr(false);
     const r = await api.sendContextToAivo(learnerId, ctxRef.current?.value ?? "");
     setCtxBusy(false);
     if (r.status === "success") {
       setCtxOpen(false);
       setCtxSent(true);
+    } else {
+      // Keep the textarea open (nothing typed is lost) and say it didn't send.
+      setCtxErr(true);
     }
   };
 
   const submitChanges = async () => {
     setDenyBusy(true);
+    setDenyErr(false);
     const r = await api.submitChangeRequest(learnerId, denyRef.current?.value ?? "");
     setDenyBusy(false);
     if (r.status === "success") {
       setDenyOpen(false);
       setDenySent(true);
+    } else {
+      setDenyErr(true);
     }
   };
 
@@ -69,9 +78,15 @@ export default function BrainReviewPage() {
     if (approving) return;
     setApproving(true);
     setApproveErr(false);
-    // Carry any chips the parent removed as a change request so the clone is revised before it teaches.
+    // Carry any chips the parent removed as a change request so the clone is revised before it
+    // teaches. If it can't be recorded, stop — advancing would silently drop the removals.
     if (denied.size > 0) {
-      await api.submitChangeRequest(learnerId, `Remove from profile: ${Array.from(denied).join(", ")}`);
+      const dropRes = await api.submitChangeRequest(learnerId, `Remove from profile: ${Array.from(denied).join(", ")}`);
+      if (dropRes.status !== "success") {
+        setApproving(false);
+        setApproveErr(true);
+        return;
+      }
     }
     // The parent's on-screen check IS the verifiable-consent action (signed_form): persist a real
     // consent row keyed to the signed-in guardian for this learner.
@@ -284,6 +299,11 @@ export default function BrainReviewPage() {
               {ctxOpen && (
                 <div className="mt-3.5">
                   <textarea ref={ctxRef} rows={3} placeholder={t("contextPlaceholder")} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+                  {ctxErr && (
+                    <p role="alert" className="mt-2 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-bold text-red-700">
+                      <AlertTriangle className="size-4" aria-hidden /> {t("contextError")}
+                    </p>
+                  )}
                   <div className="mt-2.5 flex gap-2">
                     <button type="button" onClick={sendContext} disabled={ctxBusy} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{t("sendToAivo")}</button>
                     <button type="button" onClick={() => setCtxOpen(false)} className="px-2 text-sm font-bold text-muted-faint">{t("cancel")}</button>
@@ -298,6 +318,11 @@ export default function BrainReviewPage() {
               {denyOpen && (
                 <div className="mt-3.5">
                   <textarea ref={denyRef} rows={3} placeholder={t("denyPlaceholder", { name })} className="w-full resize-y rounded-[13px] border-[1.5px] border-[#E2D9C9] p-3.5 text-sm text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+                  {denyErr && (
+                    <p role="alert" className="mt-2 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-bold text-red-700">
+                      <AlertTriangle className="size-4" aria-hidden /> {t("changesError")}
+                    </p>
+                  )}
                   <div className="mt-2.5 flex gap-2">
                     <button type="button" onClick={submitChanges} disabled={denyBusy} className="rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{t("submitRequest")}</button>
                     <button type="button" onClick={() => setDenyOpen(false)} className="px-2 text-sm font-bold text-muted-faint">{t("cancel")}</button>
