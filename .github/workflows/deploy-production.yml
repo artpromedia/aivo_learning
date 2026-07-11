@@ -48,13 +48,22 @@ jobs:
           INPUT_SHA: ${{ inputs.git_sha }}
         with:
           script: |
-            const ref = process.env.INPUT_SHA.trim();
-            const { data } = await github.rest.repos.getCommit({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref,
-            });
-            core.setOutput('sha', data.sha);
+            const raw = process.env.INPUT_SHA || '';
+            const ref = raw.trim();
+            if (!ref) {
+              core.setFailed('git_sha input is required and cannot be empty.');
+              return;
+            }
+            try {
+              const { data } = await github.rest.repos.getCommit({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref,
+              });
+              core.setOutput('sha', data.sha);
+            } catch {
+              core.setFailed(`Unable to resolve git_sha "${ref}" to a commit in ${context.repo.owner}/${context.repo.repo}.`);
+            }
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
