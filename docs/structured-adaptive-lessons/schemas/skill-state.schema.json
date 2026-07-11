@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/skill-state/v1",
+  "title": "SkillState",
+  "x-status": "canonical-existing",
+  "description": "Per-skill knowledge-tracing state. Canonical counterpart: one learner_skill_mastery row (packages/db/src/schema/learner-skill-mastery.ts:12-39), owned by mastery-svc's BKT model (services/mastery-svc/src/mastery_svc/services/bkt.py) and unique per (learnerId, skillId) (uq_learner_skill_mastery, learner-skill-mastery.ts:36). The table's own doc comment declares it the system of record replacing the per-subject float dict on brain_states.mastery_levels (learner-skill-mastery.ts:3-10). CAVEATS the reader must know: (1) the BKT store feed/read is behind AIVO_MASTERY_MODEL_ENABLED, default OFF (docs/adaptive-learning/adaptive-learning-audit.md, section 2.3); (2) coarser mirrors still exist and are still read by other paths: lesson_sessions.masteryAfter drives the sequencer's mastered-skill set (services/learning-svc/src/routes/lesson-shell.ts:539-544), brain_states.mastery_levels and gradebook_entries.masteryScore are derived aggregates. Six-state per-lesson outcomes are a SEPARATE entity (EvidenceRecord = adaptive_mastery_evidence). The append-only observation log feeding this state is mastery_observations (learner-skill-mastery.ts:46-63).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0",
+      "description": "Schema version marker. Existing rows do not carry this field; the model version is modelVersion."
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "learner_skill_mastery.id (DB-generated)."
+    },
+    "learnerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "learner_skill_mastery.learner_id (learner-skill-mastery.ts:16)."
+    },
+    "tenantId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Nullable by design: mastery-svc may observe before a tenant is resolved (learner-skill-mastery.ts:17-18)."
+    },
+    "skillId": {
+      "type": "string",
+      "description": "Skill identifier from the skill graph / lesson skillCode (learner-skill-mastery.ts:19)."
+    },
+    "subject": {
+      "type": "string",
+      "description": "learner-skill-mastery.ts:20."
+    },
+    "pMastery": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0,
+      "description": "P(skill mastered) — the BKT posterior (learner-skill-mastery.ts:21-22)."
+    },
+    "theta": {
+      "type": "number",
+      "default": 0,
+      "description": "logit(pMastery) — the ability estimate that feeds @aivo/scoring deliveryLevelFromTheta (learner-skill-mastery.ts:23-24)."
+    },
+    "pInit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0,
+      "description": "Cold-start prior used when the skill was first seen, kept for explainability (learner-skill-mastery.ts:25-26)."
+    },
+    "nObs": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Observation count (learner-skill-mastery.ts:27)."
+    },
+    "lastTrend": {
+      "type": "string",
+      "enum": ["rising", "stable", "declining"],
+      "default": "stable",
+      "description": "Trend over the last-N posteriors (learner-skill-mastery.ts:28-29). Stored as text; vocabulary enforced in application code."
+    },
+    "recentP": {
+      "type": "array",
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "default": [],
+      "description": "Rolling window of recent posteriors (learner-skill-mastery.ts:30)."
+    },
+    "modelVersion": {
+      "type": "string",
+      "default": "bkt-v1",
+      "description": "Model that produced this state (learner-skill-mastery.ts:31). Default 'bkt-v1'; a DKT implementation exists (services/mastery-svc/src/mastery_svc/services/dkt.py) but is not the default."
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["learnerId", "skillId", "subject", "pMastery", "theta", "nObs", "lastTrend", "modelVersion"]
+}

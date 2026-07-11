@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/step/v1",
+  "title": "Step",
+  "x-status": "canonical-existing",
+  "description": "One lesson step. Canonical counterpart: the lesson-shell zod stepSchema (packages/lesson-shell/src/types.ts:76-125), executed unmodified by the durable state machine (packages/lesson-shell/src/machine.ts) in both learning-svc and the web BFF. This JSON Schema is a faithful conversion of that zod contract: field names, enums and numeric bounds match exactly. Steps are authored/generated content — the learner's per-step result is a separate runtime record (StepOutcome, packages/lesson-shell/src/types.ts:238-252, defined in lesson-run.schema.json) plus append-only lesson_shell_events rows (packages/db/src/schema/lesson-shell.ts:19-38). Note: the zod schema strips unknown keys on parse; additionalProperties:false here mirrors the parsed output shape. zod defaults mean parsed steps always carry prompt (default \"\") and hints (default []).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0",
+      "description": "Schema version marker. Persisted steps do not carry this field; lesson-level versioning is LessonTemplate.version (packages/lesson-shell/src/types.ts:452)."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Step id — the step_id used by lesson_shell_events, the answer idempotency ledger (state.applied[stepId] = clientEventId, packages/lesson-shell/src/machine.ts:99-106) and StepOutcome.stepId. Unique within a lesson, not globally."
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["ready", "learn", "guided", "practice", "show", "reflect"],
+      "description": "The six fixed lesson stages, in roadmap order (LESSON_STAGES, packages/lesson-shell/src/types.ts:20). The plan's ORIENT/ACTIVATE/MODEL/GUIDED PRACTICE/CHECK/ADAPT-RETEACH/INDEPENDENT PRACTICE/REFLECT-EXIT vocabulary has no repo counterpart; see 02-canonical-data-model.md for the mapping and the rename decision."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["welcome", "checkin", "teach", "guided", "mcq", "speak", "order", "reflect", "exit", "intake"],
+      "description": "STEP_KINDS (packages/lesson-shell/src/types.ts:23-34). Scored kinds are mcq, guided, order, speak, exit (isScoredKind, types.ts:171-173)."
+    },
+    "prompt": {
+      "type": "string",
+      "default": "",
+      "description": "Main learner-facing prompt. welcome steps compose it from the lesson header (types.ts:80-81)."
+    },
+    "simplePrompt": {
+      "type": "string",
+      "description": "simplifiedCopy variant; the composer promotes it when the render flag is on (types.ts:82-83)."
+    },
+    "title": { "type": "string", "description": "Teach-step card title (types.ts:84-85)." },
+    "visual": {
+      "description": "Discriminated union on type (visualSchema, types.ts:52-73).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "bars" },
+            "bars": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "den": { "type": "integer", "minimum": 1, "maximum": 24 },
+                  "fill": { "type": "integer", "minimum": 0 },
+                  "label": { "type": "string" }
+                },
+                "required": ["den", "fill", "label"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["type", "bars"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "sentence" },
+            "words": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "hot": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0 },
+              "description": "Indexes of the highlighted target word(s)."
+            },
+            "clue": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 0 },
+              "description": "Indexes of clue words revealed on hint/answer."
+            }
+          },
+          "required": ["type", "words"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "scene" },
+            "emoji": { "type": "string", "minLength": 1 },
+            "caption": { "type": "string", "minLength": 1 }
+          },
+          "required": ["type", "emoji", "caption"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "chunks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Teach steps: one idea per chunk; chunked profiles page them one at a time (types.ts:87-88)."
+    },
+    "vocab": { "type": "array", "items": { "type": "string" } },
+    "choices": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Choice" },
+      "description": "mcq/guided steps must include at least one choice with correct=true (lessonSchema superRefine, types.ts:156-162)."
+    },
+    "reduced": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "description": "Index subset rendered when the reducedChoices render flag is on (types.ts:91-92)."
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/OrderItem" },
+      "description": "order steps need items + answer (superRefine, types.ts:163-165)."
+    },
+    "answer": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "description": "Correct ordering as indexes into items (types.ts:94-95)."
+    },
+    "runLine": {
+      "type": "string",
+      "description": "Pixel-style output line shown when an order step runs (types.ts:96-97)."
+    },
+    "micSeed": {
+      "type": "string",
+      "description": "Speak steps: the modelled/expected utterance used for gentle matching (types.ts:98-99)."
+    },
+    "micLabel": { "type": "string" },
+    "subjects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Choice" },
+      "description": "Homework intake: subject chips (types.ts:101-102)."
+    },
+    "hints": {
+      "type": "array",
+      "items": { "type": "string" },
+      "maxItems": 3,
+      "default": [],
+      "description": "Ordered scaffolds (max 3). Wrong answer #1 auto-reveals hints[0] (types.ts:103-104); credit ladder in packages/lesson-shell/src/score.ts."
+    },
+    "anotherWay": {
+      "type": "string",
+      "description": "Alternate representation opened in solve-together / another-way (types.ts:105-106)."
+    },
+    "brainWhy": {
+      "type": "string",
+      "description": "Learner-safe personalization rationale (Why this?). Authored copy only — never model output (types.ts:107-108)."
+    },
+    "difficultyTier": {
+      "type": "string",
+      "enum": ["support", "core", "challenge"],
+      "description": "Explicit difficulty tier; challenge marks above-band stretch steps the composer softens and the runtime trims after repeated struggle (types.ts:109-116; trim logic services/learning-svc/src/routes/lesson-shell.ts:230-238)."
+    },
+    "readAloud": {
+      "type": "string",
+      "description": "TTS script when it should differ from the prompt (types.ts:117-118)."
+    },
+    "feedbackRight": { "type": "string" },
+    "masteryDelta": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 25,
+      "description": "Mastery points granted on success (full credit; the hint ladder scales it down — types.ts:120-121)."
+    },
+    "noHintPenalty": {
+      "type": "boolean",
+      "description": "Show-what-you-know: first hint carries no credit penalty (types.ts:122-123)."
+    },
+    "isCheck": {
+      "type": "boolean",
+      "description": "Marks mastery-evidence check steps; the adaptive plan's masteryEvidencePlan counts isCheck steps against the standard (services/learning-svc/src/services/adaptive-lesson-planner.ts:247-249)."
+    }
+  },
+  "required": ["id", "stage", "kind"],
+  "additionalProperties": false,
+  "$defs": {
+    "Choice": {
+      "type": "object",
+      "description": "choiceSchema (packages/lesson-shell/src/types.ts:37-43). t = learner-facing label; e = decorating emoji (aria-hidden).",
+      "properties": {
+        "t": { "type": "string", "minLength": 1 },
+        "e": { "type": "string" },
+        "correct": { "type": "boolean" }
+      },
+      "required": ["t"],
+      "additionalProperties": false
+    },
+    "OrderItem": {
+      "type": "object",
+      "description": "orderItemSchema (packages/lesson-shell/src/types.ts:46-49).",
+      "properties": {
+        "t": { "type": "string", "minLength": 1 },
+        "e": { "type": "string" }
+      },
+      "required": ["t"],
+      "additionalProperties": false
+    }
+  }
+}

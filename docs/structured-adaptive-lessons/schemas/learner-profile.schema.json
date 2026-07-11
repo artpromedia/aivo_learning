@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/learner-profile/v1",
+  "title": "LearnerProfile",
+  "x-status": "canonical-existing",
+  "description": "Canonical multidimensional learner adaptive profile. This schema is a faithful description of two artifacts that already exist in the repo: the LearnerAdaptiveProfile contract (packages/pedagogy/src/adaptive/types.ts:98-112) and the append-only versioned table learner_adaptive_profiles (packages/db/src/schema/adaptive.ts:20-54, migration 0151). Rows are written at baseline finalize by the adaptive-profile writer (services/assessment-svc/src/services/adaptive-profile-writer.ts:226-235, wired at services/assessment-svc/src/routes/baseline-run.ts:373-385). A revision inserts profileVersion+1; prior rows are never mutated. Field names match the @aivo/pedagogy contract exactly; database column names differ only in casing (snake_case) and one alias noted on cognitiveAndLearningProfile.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0",
+      "description": "Schema version marker for this canonical description. Existing persisted rows do NOT carry this field; the row-level revision counter is profileVersion."
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Row id (learner_adaptive_profiles.id, DB-generated uuid). Not part of the @aivo/pedagogy in-memory contract."
+    },
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "learner_adaptive_profiles.tenant_id (packages/db/src/schema/adaptive.ts:24)."
+    },
+    "learnerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "learner_adaptive_profiles.learner_id; LearnerAdaptiveProfile.learnerId."
+    },
+    "profileVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Append-only revision counter (packages/db/src/schema/adaptive.ts:26). Latest version wins; history is the revision log."
+    },
+    "enrolledGrade": {
+      "type": "string",
+      "description": "Enrolled grade band (packages/db/src/schema/adaptive.ts:27). Distinct column from access_profile by design — objective vs access separation."
+    },
+    "targetCurriculumGrade": {
+      "type": "string",
+      "description": "The curriculum grade the learner's objectives are anchored to — never silently lowered (packages/db/src/schema/adaptive.ts:28; packages/pedagogy/src/adaptive/types.ts:102)."
+    },
+    "curriculumFramework": {
+      "type": "string",
+      "default": "AIVO",
+      "description": "packages/db/src/schema/adaptive.ts:29."
+    },
+    "schoolingMode": {
+      "type": "string",
+      "enum": ["in_school", "homeschool", "hybrid", "not_in_school"],
+      "default": "in_school",
+      "description": "packages/pedagogy/src/adaptive/types.ts:104; column default 'in_school' (adaptive.ts:30)."
+    },
+    "academicPlacements": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/DomainPlacement" },
+      "description": "Record keyed by canonical subject key (@aivo/scoring canonicalSubjectKey). Jsonb column academic_placements (adaptive.ts:32); shape owned by @aivo/pedagogy DomainPlacement (types.ts:30-41)."
+    },
+    "accessProfile": {
+      "$ref": "#/$defs/AccessProfile",
+      "description": "Jsonb column access_profile (adaptive.ts:34); shape is AccessProfile (packages/pedagogy/src/adaptive/types.ts:53-67)."
+    },
+    "cognitiveAndLearningProfile": {
+      "$ref": "#/$defs/CognitiveLearningProfile",
+      "description": "Contract name is cognitiveAndLearningProfile (types.ts:108); the DB column is cognitive_profile (adaptive.ts:36). Same shape; the column name is the only alias in this entity."
+    },
+    "accommodations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/AccommodationEntry" },
+      "description": "Sourced accommodation entries. Entries with required=true are a contract: never auto-faded (packages/pedagogy/src/adaptive/types.ts:80-89; adaptive.ts:38)."
+    },
+    "prerequisiteGaps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/PrerequisiteGap" },
+      "description": "packages/pedagogy/src/adaptive/types.ts:91-96; jsonb column prerequisite_gaps (adaptive.ts:40)."
+    },
+    "evidenceProvenance": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/EvidenceSource" },
+      "description": "Where this version's facts came from (adaptive.ts:42; types.ts:20-24)."
+    },
+    "revisionReason": {
+      "type": "string",
+      "enum": ["baseline", "lesson_evidence", "adult_edit", "rebuild"],
+      "default": "baseline",
+      "description": "What produced this revision (packages/db/src/schema/adaptive.ts:43-44). Stored as text; the four values are the documented vocabulary, enforced in the application layer, not by a DB CHECK."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Row creation timestamp (adaptive.ts:45)."
+    }
+  },
+  "required": [
+    "learnerId",
+    "profileVersion",
+    "enrolledGrade",
+    "targetCurriculumGrade",
+    "curriculumFramework",
+    "schoolingMode",
+    "academicPlacements",
+    "accessProfile",
+    "cognitiveAndLearningProfile",
+    "accommodations",
+    "prerequisiteGaps",
+    "evidenceProvenance"
+  ],
+  "$defs": {
+    "EvidenceSource": {
+      "type": "object",
+      "description": "packages/pedagogy/src/adaptive/types.ts:20-24.",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["baseline", "lesson", "parent", "teacher", "therapist", "iep", "system"]
+        },
+        "detail": { "type": "string" },
+        "at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["source", "detail", "at"]
+    },
+    "DomainPlacement": {
+      "type": "object",
+      "description": "Placement in ONE academic domain (packages/pedagogy/src/adaptive/types.ts:30-41). currentInstructionalLevel sits between independent and supported (the ZPD reading). Composition rules live in services/assessment-svc/src/services/adaptive-profile-writer.ts:102-120 (supported = one band above independent when the dynamic pass showed a supportBoost, clamped to the target band).",
+      "properties": {
+        "targetGrade": { "type": "string" },
+        "currentInstructionalLevel": { "type": "string" },
+        "currentIndependentLevel": {
+          "type": "string",
+          "description": "Band demonstrated WITHOUT support (independent theta)."
+        },
+        "currentSupportedLevel": {
+          "type": "string",
+          "description": "Band reached WITH support in the dynamic (teach-prompt-retest) pass."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Evidence-volume ramp: 0.25 at 4 independent items, linear to 1.0 at 8 (adaptive-profile-writer.ts:88-93)."
+        },
+        "evidenceSources": { "type": "array", "items": { "type": "string" } },
+        "lastUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "targetGrade",
+        "currentInstructionalLevel",
+        "currentIndependentLevel",
+        "currentSupportedLevel",
+        "confidence",
+        "evidenceSources",
+        "lastUpdatedAt"
+      ]
+    },
+    "ResponseMode": {
+      "type": "string",
+      "enum": ["typing", "speech", "touch", "switch", "eye_gaze", "aac", "partner_assisted"],
+      "description": "packages/pedagogy/src/adaptive/types.ts:43-50."
+    },
+    "AccessProfile": {
+      "type": "object",
+      "description": "How material must be presented so this learner can engage with it (packages/pedagogy/src/adaptive/types.ts:53-67). Presentation only — never a synonym for ability.",
+      "properties": {
+        "readingAccessLevel": { "type": "string" },
+        "languageComplexityLevel": { "type": "string" },
+        "visualSupportLevel": { "type": "string", "enum": ["none", "light", "moderate", "high"] },
+        "audioSupportRequired": { "type": "boolean" },
+        "responseMode": { "$ref": "#/$defs/ResponseMode" },
+        "choiceCountMax": { "type": "integer", "minimum": 1 },
+        "instructionChunkSize": { "type": "string", "enum": ["short", "medium", "long"] },
+        "processingTimeMultiplier": { "type": "number", "exclusiveMinimum": 0 },
+        "requiresReadAloud": { "type": "boolean" },
+        "requiresVisualSchedule": { "type": "boolean" },
+        "requiresSensoryBreaks": { "type": "boolean" },
+        "requiresAAC": { "type": "boolean" },
+        "reducedMotion": { "type": "boolean" }
+      },
+      "required": [
+        "readingAccessLevel",
+        "languageComplexityLevel",
+        "visualSupportLevel",
+        "audioSupportRequired",
+        "responseMode",
+        "choiceCountMax",
+        "instructionChunkSize",
+        "processingTimeMultiplier",
+        "requiresReadAloud",
+        "requiresVisualSchedule",
+        "requiresSensoryBreaks",
+        "requiresAAC",
+        "reducedMotion"
+      ]
+    },
+    "CognitiveLearningProfile": {
+      "type": "object",
+      "description": "packages/pedagogy/src/adaptive/types.ts:69-78.",
+      "properties": {
+        "attentionEnduranceMinutes": { "type": "number", "minimum": 0 },
+        "workingMemorySupport": { "type": "string", "enum": ["none", "light", "moderate", "high"] },
+        "taskInitiationSupport": { "type": "string", "enum": ["none", "light", "moderate", "high"] },
+        "cognitiveFlexibilitySupport": { "type": "string", "enum": ["none", "light", "moderate", "high"] },
+        "frustrationTriggers": { "type": "array", "items": { "type": "string" } },
+        "calmingStrategies": { "type": "array", "items": { "type": "string" } },
+        "motivationThemes": { "type": "array", "items": { "type": "string" } },
+        "specialInterests": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": [
+        "attentionEnduranceMinutes",
+        "workingMemorySupport",
+        "taskInitiationSupport",
+        "cognitiveFlexibilitySupport",
+        "frustrationTriggers",
+        "calmingStrategies",
+        "motivationThemes",
+        "specialInterests"
+      ]
+    },
+    "AccommodationEntry": {
+      "type": "object",
+      "description": "packages/pedagogy/src/adaptive/types.ts:80-89. required=true entries (IEP/therapist/parent-sourced) are never faded or removed automatically.",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["parent", "teacher", "therapist", "iep", "baseline", "system"]
+        },
+        "accommodation": { "type": "string" },
+        "required": { "type": "boolean" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["source", "accommodation", "required", "confidence"]
+    },
+    "PrerequisiteGap": {
+      "type": "object",
+      "description": "packages/pedagogy/src/adaptive/types.ts:91-96.",
+      "properties": {
+        "skillId": { "type": "string" },
+        "subjectKey": { "type": "string" },
+        "description": { "type": "string" },
+        "evidence": { "type": "string" }
+      },
+      "required": ["skillId", "subjectKey", "description", "evidence"]
+    }
+  }
+}

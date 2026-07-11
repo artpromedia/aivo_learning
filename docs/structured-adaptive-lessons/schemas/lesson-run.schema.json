@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/lesson-run/v1",
+  "title": "LessonRun",
+  "x-status": "proposed",
+  "description": "PROPOSED unified lesson-run entity — a decision to be signed, not a description of an existing table. No single run entity with an objective FK exists today. What exists instead, and what this schema composes over: (1) lesson_sessions row (packages/db/src/schema/learning.ts:34-67) — the live runtime's session record, with the durable shell state in session_data.lessonShell (services/learning-svc/src/routes/lesson-shell.ts:661-674); (2) adaptive_lesson_plans row per lesson-mode session (packages/db/src/schema/adaptive.ts:61-90) carrying targetStandard/accessPlan/plannerVersion; (3) lesson_shell_events append-only per-step log (packages/db/src/schema/lesson-shell.ts:19-38); (4) a web-BFF in-process mirror (web_lesson_shell_sessions/events). A DEAD table family already named lesson_runs exists (packages/db/src/schema/lesson-runs.ts:23-49) — written only by seed scripts, read by parent/admin dashboards and DSR (services/learning-svc/src/routes/governance.ts:36-40); this schema deliberately does NOT adopt its shape (text ids, ISO-text timestamps). Migration/backfill path from lesson_sessions is specified in 02-canonical-data-model.md section 5. The BindingEnvelope $def below is the plan-mandated per-AI-response binding (plan.md 'Contracts that prevent a smart chat regression'); today NOTHING carries it — ai-svc TurnResult has kind/action/rationale/usage only (services/ai-svc/src/ai_svc/agent/loop.py:84-90) and lessonRunId lives only in tutor-svc session state (services/tutor-svc/src/agent/orchestrator.ts:94).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0",
+      "description": "Schema version marker (required on the proposed entity)."
+    },
+    "lessonRunId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "PROPOSED canonical run id. Backfill: identical to lesson_sessions.id, so every existing session IS a run without rewrite. The dead lesson_runs table's text ids ('lr_...') are not carried forward."
+    },
+    "tenantId": { "type": "string", "format": "uuid", "description": "Maps to lesson_sessions.tenant_id." },
+    "learnerId": { "type": "string", "format": "uuid", "description": "Maps to lesson_sessions.learner_id." },
+    "tutorSlug": {
+      "type": "string",
+      "description": "Canonical tutor key. Maps to lesson_sessions.tutor_sku (learning.ts:42) — note the existing column stores the SKU-ish tutor key string; the shell writes the tutor slug into it (lesson-shell.ts:681)."
+    },
+    "subject": { "type": "string", "description": "Maps to lesson_sessions.subject." },
+    "mode": {
+      "type": "string",
+      "enum": ["lesson", "homework"],
+      "description": "Maps to session_data.lessonShell.mode (LessonShellState.mode, packages/lesson-shell/src/types.ts:256) / lesson_sessions.content_type LESSON|HOMEWORK."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["STARTED", "CONTENT_GENERATING", "CONTENT_READY", "IN_PROGRESS", "COMPLETED", "ABANDONED"],
+      "description": "Maps to lesson_sessions.status (sessionStatusEnum, packages/db/src/schema/learning.ts:17-24). Kept verbatim for backfill compatibility."
+    },
+    "lessonDefinitionId": {
+      "type": "string",
+      "description": "Template id of the definition executed. Maps to session_data.lessonShell.templateId (lesson-shell.ts:669)."
+    },
+    "lessonVersion": {
+      "type": "integer",
+      "description": "Maps to session_data.lessonShell.lessonVersion (lesson-shell.ts:670)."
+    },
+    "objectiveId": {
+      "type": ["string", "null"],
+      "description": "PROPOSED objective FK — no repo counterpart. Interim/backfill source: adaptive_lesson_plans.target_standard jsonb (CurriculumTarget with framework/standardCode/targetSkillId, packages/db/src/schema/adaptive.ts:72-73); use targetSkillId, falling back to the lesson skillCode. Null for homework-mode and pre-initiative sessions with no plan row."
+    },
+    "objectiveSnapshot": {
+      "$ref": "#/$defs/CurriculumTarget",
+      "description": "Denormalized CurriculumTarget at run start — the never-lowered anchor. EXISTS today as adaptive_lesson_plans.target_standard; carried on the run so replay does not depend on a join."
+    },
+    "adaptiveLessonPlanId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "FK to the adaptive_lesson_plans row for this run (packages/db/src/schema/adaptive.ts:61-90; written at prepare, services/learning-svc/src/routes/lesson-shell.ts:704-724). Today the join key is adaptive_lesson_plans.lesson_session_id; this field inverts it onto the run."
+    },
+    "plannerVersion": {
+      "type": ["string", "null"],
+      "description": "EXISTS on the plan row: adaptive_lesson_plans.planner_version, currently 'adaptive-planner/1' (services/learning-svc/src/services/adaptive-lesson-planner.ts:37)."
+    },
+    "policyVersion": {
+      "type": ["string", "null"],
+      "description": "PROPOSED — 'policy_version' does not exist as a concept in the lesson pipeline today. Nearest existing stamps: plannerVersion (above), lesson-shell composer/selector versions ('lesson-composer/1', 'lesson-selector/1'), ai-svc prompt versions (services/ai-svc/src/ai_svc/prompts/versions.py). Definition to sign: a single version string identifying the adaptation-policy bundle in force for the whole run."
+    },
+    "state": {
+      "$ref": "#/$defs/LessonShellState",
+      "description": "The durable runtime state. EXISTS: LessonShellState persisted in lesson_sessions.session_data.lessonShell (packages/lesson-shell/src/types.ts:254-281)."
+    },
+    "masteryBefore": {
+      "type": "object",
+      "additionalProperties": { "type": "number" },
+      "description": "Maps to lesson_sessions.mastery_before (learning.ts:61); written at prepare (lesson-shell.ts:688)."
+    },
+    "masteryAfter": {
+      "type": "object",
+      "additionalProperties": { "type": "number" },
+      "description": "Maps to lesson_sessions.mastery_after (learning.ts:62). Currently also the sequencer's mastered-skill input (>=70 rule, lesson-shell.ts:539-544)."
+    },
+    "startedAt": { "type": "string", "format": "date-time", "description": "Maps to lesson_sessions.started_at." },
+    "completedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Maps to lesson_sessions.completed_at."
+    }
+  },
+  "required": [
+    "version",
+    "lessonRunId",
+    "tenantId",
+    "learnerId",
+    "tutorSlug",
+    "subject",
+    "mode",
+    "status",
+    "lessonDefinitionId",
+    "state",
+    "startedAt"
+  ],
+  "$defs": {
+    "BindingEnvelope": {
+      "type": "object",
+      "title": "BindingEnvelope",
+      "description": "PROPOSED — the plan-mandated binding every AI response must carry (plan.md: 'Every AI response must bind to lesson_run_id, objective_id, step_id, adaptation_reason, evidence_ids, policy_version, model/prompt version, and provenance'). Snake_case keys are kept exactly as the plan mandates them for the wire. VERIFIED ABSENT today: ai-svc TurnResult carries none of these (services/ai-svc/src/ai_svc/agent/loop.py:84-90); tutor-svc holds lessonRunId session-side only (services/tutor-svc/src/agent/orchestrator.ts:94); the shell's chat turn context carries only sessionId/stepId. Fragments that exist and would populate it: adaptive_explainability_events.decision/reason (adaptation_reason source), adaptive_mastery_evidence.id rows (evidence_ids source), PROMPT_VERSIONS (services/ai-svc/src/ai_svc/prompts/versions.py), plannerVersion (adaptive_lesson_plans.planner_version).",
+      "properties": {
+        "lesson_run_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The LessonRun (today: lesson_sessions.id) this response belongs to."
+        },
+        "objective_id": {
+          "type": "string",
+          "description": "The curriculum objective in force — never changed by an agent. Interim value: adaptive_lesson_plans.target_standard.targetSkillId or the lesson skillCode."
+        },
+        "step_id": {
+          "type": ["string", "null"],
+          "description": "The step this response renders into or was triggered by (Step.id / lesson_shell_events.step_id). Null only for run-scoped responses (e.g. session summary)."
+        },
+        "adaptation_reason": {
+          "type": ["string", "null"],
+          "description": "Why this response differs from the default path; null when no adaptation applied. Existing vocabulary source: adaptive_explainability_events.decision strings (packages/db/src/schema/adaptive.ts:142-143)."
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" },
+          "description": "adaptive_mastery_evidence row ids (or other evidence-ledger ids) the decision consumed. Empty array = no evidence consulted (must be explicit, not omitted)."
+        },
+        "policy_version": {
+          "type": "string",
+          "description": "Version of the adaptation-policy bundle in force (see LessonRun.policyVersion — PROPOSED concept)."
+        },
+        "model_version": {
+          "type": ["string", "null"],
+          "description": "Model id that produced any generated content in this response. Existing sources: TurnUsage.model (loop.py:78-81), generated_lesson_scripts.model. Null for fully deterministic responses."
+        },
+        "prompt_version": {
+          "type": ["string", "null"],
+          "description": "Prompt family version (ai-svc PROMPT_VERSIONS, services/ai-svc/src/ai_svc/prompts/versions.py). Null for deterministic responses."
+        },
+        "provenance": {
+          "type": "string",
+          "enum": ["deterministic", "generated", "generated_cached", "deterministic_fallback"],
+          "description": "How the content came to be. deterministic_fallback = an approved deterministic path served because generation/retrieval/scoring failed (the plan's no-blank-chat rule; existing precedent: fallback_lesson_used, services/learning-svc/src/routes/lesson-shell.ts:624-632)."
+        }
+      },
+      "required": ["lesson_run_id", "objective_id", "step_id", "adaptation_reason", "evidence_ids", "policy_version", "provenance"]
+    },
+    "CurriculumTarget": {
+      "type": "object",
+      "description": "EXISTS: @aivo/pedagogy CurriculumTarget (packages/pedagogy/src/adaptive/types.ts:126-138), persisted as adaptive_lesson_plans.target_standard.",
+      "properties": {
+        "subjectId": { "type": "string" },
+        "targetGrade": { "type": "string", "description": "The grade the OBJECTIVE is anchored to — never silently lowered (types.ts:128-129)." },
+        "framework": { "type": "string" },
+        "standardCode": { "type": "string" },
+        "standardDescription": { "type": "string" },
+        "unit": { "type": "string" },
+        "lessonObjective": { "type": "string" },
+        "prerequisiteSkills": { "type": "array", "items": { "type": "string" } },
+        "targetSkillId": { "type": "string" },
+        "curriculumSource": {
+          "type": "string",
+          "enum": ["teacher_plan", "school_curriculum", "district_curriculum", "jurisdictional_curriculum", "homeschool_curriculum", "aivo_default"]
+        }
+      },
+      "required": ["subjectId", "targetGrade", "framework", "standardCode", "standardDescription", "unit", "lessonObjective", "prerequisiteSkills", "targetSkillId", "curriculumSource"]
+    },
+    "StepOutcome": {
+      "type": "object",
+      "description": "EXISTS: per-step runtime result (packages/lesson-shell/src/types.ts:238-252), stored inside LessonShellState.outcomes.",
+      "properties": {
+        "stepId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["welcome", "checkin", "teach", "guided", "mcq", "speak", "order", "reflect", "exit", "intake"] },
+        "stage": { "type": "string", "enum": ["ready", "learn", "guided", "practice", "show", "reflect"] },
+        "result": { "type": "string", "enum": ["correct", "incorrect", "support", "accepted"], "description": "ANSWER_RESULTS (types.ts:335). 'support' = solve-together — the measured support-vs-ability distinction BKT consumes as lesson_step_supported." },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "hintsUsed": { "type": "integer", "minimum": 0 },
+        "masteryDelta": { "type": "number" },
+        "starsDelta": { "type": "number" },
+        "response": { "description": "Learner response snapshot: choice index / order picks / transcript / text (types.ts:247-248)." },
+        "isCheck": { "type": "boolean" },
+        "skillCode": { "type": "string" },
+        "answeredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["stepId", "kind", "stage", "result", "attempts", "hintsUsed", "masteryDelta", "starsDelta", "isCheck", "skillCode", "answeredAt"]
+    },
+    "LessonShellState": {
+      "type": "object",
+      "description": "EXISTS: the durable shell state (packages/lesson-shell/src/types.ts:254-281), persisted in lesson_sessions.session_data.lessonShell and mutated only through the pure machine functions (packages/lesson-shell/src/machine.ts). Idempotency: applied maps stepId -> clientEventId already applied (machine.ts:99-106). 7-day resume window (machine.ts:15,63-69).",
+      "properties": {
+        "version": { "const": 1, "description": "Existing state-format discriminator (types.ts:255) — note: integer 1, distinct from this schema's own version marker." },
+        "mode": { "type": "string", "enum": ["lesson", "homework"] },
+        "stepIndex": { "type": "integer", "minimum": 0 },
+        "phase": { "type": "string", "enum": ["idle", "right", "wrong", "support"], "description": "SHELL_PHASES (types.ts:235). No ADAPT/RETEACH phase exists." },
+        "attempts": { "type": "integer", "minimum": 0 },
+        "hintLevel": { "type": "integer", "minimum": 0 },
+        "hintsUsed": { "type": "integer", "minimum": 0 },
+        "stars": { "type": "number" },
+        "masteryStart": { "type": "number", "minimum": 0, "maximum": 100 },
+        "masteryEst": { "type": "number", "minimum": 0, "maximum": 100, "description": "0-100 running mastery estimate for the lesson skill (types.ts:266)." },
+        "breaks": { "type": "integer", "minimum": 0 },
+        "paused": { "type": "boolean" },
+        "pausedAt": { "type": ["string", "null"], "format": "date-time" },
+        "activeMs": { "type": "integer", "minimum": 0, "description": "Accumulated active milliseconds while not paused; single gaps clamped to 5 minutes anti-idle (machine.ts:53-61)." },
+        "clockAt": { "type": "string", "format": "date-time" },
+        "confidenceStart": { "type": ["string", "null"] },
+        "confidenceEnd": { "type": ["string", "null"] },
+        "outcomes": { "type": "array", "items": { "$ref": "#/$defs/StepOutcome" } },
+        "applied": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Idempotency ledger: stepId -> clientEventId (types.ts:277-278)." },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "required": ["version", "mode", "stepIndex", "phase", "attempts", "hintLevel", "hintsUsed", "stars", "masteryStart", "masteryEst", "breaks", "paused", "pausedAt", "activeMs", "clockAt", "confidenceStart", "confidenceEnd", "outcomes", "applied", "startedAt", "completedAt"]
+    }
+  }
+}

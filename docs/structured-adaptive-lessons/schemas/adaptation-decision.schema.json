@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/adaptation-decision/v1",
+  "title": "AdaptationDecision",
+  "x-status": "canonical-existing",
+  "description": "One adaptation decision, answerable forever, with audience-specific summaries. Canonical counterpart: one adaptive_explainability_events row (packages/db/src/schema/adaptive.ts:135-156), matching the in-memory AdaptationExplanation contract (packages/pedagogy/src/adaptive/types.ts:168-176). Writers today: the deterministic adaptive planner at lesson prepare (target choice, access-plan decisions, prerequisite bridge — services/learning-svc/src/services/adaptive-lesson-planner.ts:158-186,252-267) and the scaffold fade/restore fold at completion (services/learning-svc/src/routes/lesson-shell.ts:1236-1255). SECONDARY decision ledger that is NOT this entity: tutor_decision_traces — one row per agent turn with seq/observationDigest/action/decision/rung/latencyMs (packages/db/src/schema/learning.ts:159-181), scoped to the beats/agent runtime, not the lesson shell. KNOWN LIMITS of the existing shape (documented, not silently fixed here): no step_id column (decisions are session-scoped), no policy_version column (plannerVersion lives one join away on adaptive_lesson_plans.planner_version, adaptive.ts:71), and 'decision'/'reason' are free-text strings, not a closed vocabulary. Extending this row with stepId + policyVersion is a v1.1 decision listed in 02-canonical-data-model.md section 7 — PROPOSED, not present.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0",
+      "description": "Schema version marker. Existing rows do not carry this field."
+    },
+    "id": { "type": "string", "format": "uuid" },
+    "tenantId": { "type": "string", "format": "uuid" },
+    "learnerId": { "type": "string", "format": "uuid" },
+    "lessonSessionId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Nullable: profile-level decisions (e.g. baseline-derived) may not belong to a session (adaptive.ts:141)."
+    },
+    "decision": {
+      "type": "string",
+      "description": "What was decided — free text today, e.g. 'curriculum target: grade 4 standard CCSS...', 'prerequisite bridge added', 'support faded (rung 2 -> 1) on <skill>' (planner:160,176; lesson-shell.ts:1243)."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why — free text, evidence-referencing (adaptive.ts:143)."
+    },
+    "evidenceSources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": { "type": "string", "enum": ["baseline", "lesson", "parent", "teacher", "therapist", "iep", "system"] },
+          "detail": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" }
+        },
+        "required": ["source", "detail", "at"]
+      },
+      "default": [],
+      "description": "EvidenceSource[] (@aivo/pedagogy types.ts:20-24; jsonb column adaptive.ts:144-145). Note: these are provenance descriptors, NOT row ids — the PROPOSED BindingEnvelope.evidence_ids adds id-level linkage."
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+    "learnerFacingSummary": {
+      "type": "string",
+      "default": "",
+      "description": "Learner-safe wording (adaptive.ts:147). No diagnoses/levels — same hard rule as the render profile (packages/lesson-shell/src/adaptation.ts:10-14)."
+    },
+    "parentFacingSummary": { "type": "string", "default": "" },
+    "teacherFacingSummary": { "type": "string", "default": "" },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["learnerId", "decision", "reason", "evidenceSources", "confidence", "learnerFacingSummary", "parentFacingSummary", "teacherFacingSummary"]
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/evidence-record/v1",
+  "title": "EvidenceRecord",
+  "x-status": "canonical-existing",
+  "description": "Honest mastery evidence per (lesson session, skill). Canonical counterpart: one adaptive_mastery_evidence row (packages/db/src/schema/adaptive.ts:98-128), written at lesson completion by persistMasteryEvidence (services/learning-svc/src/services/adaptive-lesson-planner.ts:293-331, call site services/learning-svc/src/routes/lesson-shell.ts:1308). Outcome semantics: a grade-4 skill is never 'mastered' via a grade-2 prerequisite (bridge rows carry standardCode=null, planner:314) and an access barrier is never recorded as low ability (classifyMasteryOutcome, planner:276-291). SECONDARY evidence ledgers that are NOT this entity but feed or parallel it: tutor_session_evidence (agent file_evidence tool, +/-0.05 clamped mastery nudge, packages/db/src/schema/learning.ts:189-205), mastery_observations (append-only graded-answer log feeding BKT, packages/db/src/schema/learner-skill-mastery.ts:46-63), lesson_shell_events (raw per-step events, packages/db/src/schema/lesson-shell.ts:19-38). The plan's EvidenceRecord maps to THIS entity; consolidation of the parallel ledgers is out of scope for v1 (see 02-canonical-data-model.md section 6).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0",
+      "description": "Schema version marker. Existing rows do not carry this field."
+    },
+    "id": { "type": "string", "format": "uuid", "description": "adaptive_mastery_evidence.id — the id the PROPOSED BindingEnvelope.evidence_ids references." },
+    "tenantId": { "type": "string", "format": "uuid" },
+    "learnerId": { "type": "string", "format": "uuid" },
+    "lessonSessionId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "FK to lesson_sessions.id (= the proposed lessonRunId). Column lesson_session_id (adaptive.ts:104)."
+    },
+    "subjectKey": {
+      "type": "string",
+      "description": "Canonical subject key (@aivo/scoring canonicalSubjectKey; write path planner:312)."
+    },
+    "skillId": {
+      "type": "string",
+      "description": "Skill the evidence is about (adaptive.ts:106). Same id space as learner_skill_mastery.skill_id and the skill-graph node ids."
+    },
+    "standardCode": {
+      "type": ["string", "null"],
+      "description": "Standard credited by this evidence. NULL for bridge skills — a bridge never credits the target standard (adaptive.ts:107; planner:314)."
+    },
+    "targetGrade": {
+      "type": ["string", "null"],
+      "description": "Grade the objective was anchored to when the evidence was produced (adaptive.ts:108)."
+    },
+    "supportLevel": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Scaffold rung in force when the evidence was produced, 0..3 (adaptive.ts:109-110). Ladder semantics: fade slow / restore fast (docs/adaptive-learning/scaffold-fade-model.md)."
+    },
+    "modality": {
+      "type": ["string", "null"],
+      "description": "Response modality, when known (adaptive.ts:111). Currently written as null by the shell path — a documented gap, not a populated field."
+    },
+    "attempted": { "type": "integer", "minimum": 0 },
+    "correct": { "type": "integer", "minimum": 0 },
+    "hintsUsed": { "type": "integer", "minimum": 0, "default": 0 },
+    "outcome": {
+      "type": "string",
+      "enum": ["mastered_independent", "mastered_with_support", "emerging", "prerequisite_gap", "access_barrier", "not_assessed"],
+      "description": "MasteryEvidenceOutcome — the six honest mastery states (packages/pedagogy/src/adaptive/types.ts:187-193). Classification rules: >=80% unaided at rung<=1 -> mastered_independent; >=80% otherwise -> mastered_with_support; <40% + accessibility fallback events -> access_barrier; <40% on a bridge skill -> prerequisite_gap; else emerging; 0 attempts -> not_assessed (classifyMasteryOutcome, adaptive-lesson-planner.ts:276-291)."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.5,
+      "description": "Evidence confidence (adaptive.ts:117). Current write formula: min(0.95, 0.4 + 0.1 * attempts) (planner:328)."
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["learnerId", "lessonSessionId", "subjectKey", "skillId", "supportLevel", "attempted", "correct", "outcome"]
+}

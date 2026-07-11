@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/lesson-definition/v1",
+  "title": "LessonDefinition",
+  "x-status": "canonical-composite",
+  "description": "A complete, versioned lesson definition: the envelope + the lesson body. COMPOSITE because every field already exists in the repo but scattered across three artifacts, not one entity: (1) the lesson body is the zod lessonSchema (packages/lesson-shell/src/types.ts:128-167) with structural invariants (opens with welcome/intake, includes a reflect-stage step, at least one scored step — superRefine types.ts:143-167); (2) the authored envelope is LessonTemplate (packages/lesson-shell/src/types.ts:449-458) — exactly one on-grade authored template per tutor lives in packages/lesson-shell/src/templates/; (3) the generated envelope is a generated_lesson_scripts row keyed by (tutorSlug, skillCode, gradeTarget, deliveryLevel) with model, qualityLog, and a human-retirable status (packages/db/src/schema/lesson-shell.ts:50-77). WHAT DOES NOT EXIST: a per-objective lesson library and an objective entity to FK against — objectives live as free text inside the body (lesson.objective) plus a skillCode string; the plan's objective_id has no repo counterpart (see the PROPOSED objectiveId field below and 02-canonical-data-model.md section 3).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0",
+      "description": "Schema version marker. Existing artifacts do not carry it; lesson content versioning is lessonVersion."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Template id (LessonTemplate.id, types.ts:450). Authored ids are static strings; generated scripts get a 'gen-' prefixed id (adaptationsApplied classification at services/learning-svc/src/routes/lesson-shell.ts:714). For generated rows the DB row id is a separate uuid (generated_lesson_scripts.id)."
+    },
+    "tutorSlug": {
+      "type": "string",
+      "description": "TutorKey | 'homework' (types.ts:451). The 14 canonical tutor keys are owned by packages/billing-entitlements/src/tutors.ts; homework is a shell mode, not a 15th tutor."
+    },
+    "lessonVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "LessonTemplate.version (types.ts:452); echoed into the session as lessonVersion (lesson-shell.ts:670)."
+    },
+    "skillCode": {
+      "type": "string",
+      "description": "Skill this definition teaches — adult-facing code, e.g. '3.NF.d' (types.ts:453-454). Today this string is the ONLY machine link between a lesson and the curriculum; it is also the generation cache key component (generated_lesson_scripts.skill_code)."
+    },
+    "difficultyBand": {
+      "type": "string",
+      "enum": ["below_grade", "approaching_grade", "on_grade", "above_grade"],
+      "description": "Band the template targets; selection matches the learner's band (types.ts:455-456; DIFFICULTY_BANDS types.ts:197)."
+    },
+    "source": {
+      "type": "string",
+      "enum": ["authored", "generated"],
+      "description": "Provenance discriminator. 'authored' = packages/lesson-shell/src/templates/ (deterministic fallback content); 'generated' = generated_lesson_scripts row that passed lessonSchema + ai-svc quality gates (services/learning-svc/src/services/lesson-script-generator.ts validation-or-discard path). Derived field: the repo encodes this today only via template-id prefix and storage location, not a column."
+    },
+    "gradeTarget": {
+      "type": "string",
+      "description": "Generated rows only: enrolled-grade band the objectives are anchored to (packages/db/src/schema/lesson-shell.ts:57-58). Authored templates are implicitly on-grade for their band."
+    },
+    "deliveryLevel": {
+      "type": "string",
+      "description": "Generated rows only: ability band the language is written at, <= gradeTarget + stretch (packages/db/src/schema/lesson-shell.ts:59-60)."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "retired"],
+      "default": "active",
+      "description": "Generated rows only — the human-review lever: 'active' serves, 'retired' never serves again, no deploy needed (packages/db/src/schema/lesson-shell.ts:47-48,65). Authored templates have no status column; retiring one is a code change."
+    },
+    "model": {
+      "type": ["string", "null"],
+      "description": "Generated rows only: model that produced the script (packages/db/src/schema/lesson-shell.ts:63)."
+    },
+    "qualityLog": {
+      "type": ["object", "null"],
+      "description": "Generated rows only: quality-gate verdicts recorded at generation time (packages/db/src/schema/lesson-shell.ts:64)."
+    },
+    "objectiveId": {
+      "type": "string",
+      "description": "PROPOSED — no repo counterpart. Stable identifier of the curriculum objective this definition teaches, resolvable against the skill graph (@aivo/skill-graphs skill ids + frameworkRefs) or curriculum-svc. Today the nearest data is skillCode (this schema) plus the CurriculumTarget jsonb persisted per session in adaptive_lesson_plans.target_standard (packages/db/src/schema/adaptive.ts:72-73). Decision to sign: whether objectiveId = skill-graph skillId (already used as adaptive_mastery_evidence.skill_id) or a new objective table. See 02-canonical-data-model.md section 3."
+    },
+    "lesson": {
+      "$ref": "#/$defs/Lesson",
+      "description": "The lesson body (LessonTemplate.lesson, types.ts:457; generated_lesson_scripts.template jsonb, lesson-shell.ts:61-62)."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Generated rows only (packages/db/src/schema/lesson-shell.ts:66)."
+    }
+  },
+  "required": ["id", "tutorSlug", "lessonVersion", "skillCode", "difficultyBand", "source", "lesson"],
+  "$defs": {
+    "Lesson": {
+      "type": "object",
+      "description": "Faithful conversion of the zod lessonSchema (packages/lesson-shell/src/types.ts:128-167). Structural invariants not expressible in plain JSON Schema, enforced by superRefine (types.ts:143-167) and re-checked on every generated script (lesson-script-generator validation): steps[0].kind must be 'welcome' or 'intake'; at least one step with stage 'reflect'; at least one scored step (mcq/guided/order/speak/exit); mcq/guided steps need a choice with correct=true; order steps need items + answer.",
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Learner-facing objective statement. Free text — NOT a machine-resolvable objective id (see LessonDefinition.objectiveId)."
+        },
+        "why": { "type": "string", "minLength": 1 },
+        "already": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Activation of prior knowledge ('You already know…') — the closest existing counterpart to the plan's ACTIVATE phase, as content rather than a runtime state."
+        },
+        "byEnd": { "type": "string", "minLength": 1, "description": "Learner-facing goal ('By the end you'll…')." },
+        "skillCode": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Curriculum/IEP alignment code — adult-facing, never shown to learners raw (types.ts:137-138)."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "https://aivolearning.com/schemas/adaptive-lessons/step/v1" }
+        },
+        "nextUp": { "type": "string", "minLength": 1 },
+        "homeworkTie": { "type": ["string", "null"] }
+      },
+      "required": ["title", "objective", "why", "already", "byEnd", "skillCode", "steps", "nextUp", "homeworkTie"]
+    }
+  }
+}

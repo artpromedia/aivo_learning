@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/adaptive-lessons/safety-event/v1",
+  "title": "SafetyEvent",
+  "x-status": "proposed",
+  "description": "PROPOSED lesson-run-scoped safety event — a decision to be signed, not a description of an existing table. NO queryable safety-event stream bound to a lesson run/step exists today. What exists instead, all of it either differently scoped or non-queryable: (1) ai-svc quality-gate verdicts — gates named safety, pii_leak, readability, compliance, semantic_safety (services/ai-svc/src/ai_svc/services/quality_gate.py:273,291,370,476,231) — recorded only as jsonb blobs (generated_lesson_scripts.quality_log, packages/db/src/schema/lesson-shell.ts:64; lesson_content.quality_gate_log, packages/db/src/schema/learning.ts:81) or discarded with the failed generation; (2) rai_incidents — model-scoped, human-reported, not run-scoped (packages/db/src/schema/responsible-ai.ts:108-125); (3) responsible-ai-svc audit event types RESPONSIBLE_AI_BLOCKED/REVISED/ESCALATED (services/responsible-ai-svc/src/lib/audit.ts:25-27, emitted from routes/evaluate.ts:54-58) — audit-log entries, warn-mode and fail-open at the ai-svc call seam; (4) tutor-svc's deterministic safe-line replacement (services/tutor-svc/src/lib/safe-chat-fallback.ts) which today leaves no dedicated safety row. This schema is the minimal v1 union of those sources with the run/step binding the plan requires. Backfill: none required — the entity starts empty; optional best-effort extraction from quality_log blobs is documented in 02-canonical-data-model.md section 8.",
+  "type": "object",
+  "properties": {
+    "version": { "const": "1.0.0", "description": "Schema version marker (required on the proposed entity)." },
+    "id": { "type": "string", "format": "uuid" },
+    "tenantId": { "type": "string", "format": "uuid" },
+    "learnerId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Null for events with no learner in scope (e.g. a generation-cache script failing gates before any run serves it)."
+    },
+    "lessonRunId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "The LessonRun (today: lesson_sessions.id) in which the event occurred. Null only for pre-run generation-time events; a null here must carry a contentRef instead."
+    },
+    "stepId": {
+      "type": ["string", "null"],
+      "description": "Step.id when the event is step-scoped (matches lesson_shell_events.step_id id space)."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "ai_svc_quality_gate",
+        "responsible_ai_evaluate",
+        "rai_gateway",
+        "moderation_circuit_breaker",
+        "safe_chat_fallback",
+        "human_report"
+      ],
+      "description": "Which safety layer produced the event. Each value maps to an existing mechanism: quality gate (quality_gate.py), responsible-ai-svc /evaluate (audit.ts:25-27), tutor-svc RAI gateway preHandler (services/tutor-svc/src/lib/rai-gateway.ts), ai-svc model circuit breaker, tutor-svc safe-chat fallback, and rai_incidents-style human reports."
+    },
+    "gate": {
+      "type": ["string", "null"],
+      "description": "Gate/check name when source is a gate pipeline. Existing vocabulary: safety | pii_leak | readability | compliance | semantic_safety (quality_gate.py gate fields). Free string to admit future gates; null for non-gate sources."
+    },
+    "action": {
+      "type": "string",
+      "enum": ["blocked", "replaced_with_fallback", "revised", "escalated", "discarded_generation", "logged_only"],
+      "description": "What the platform did. Maps onto existing behaviors: block/revise/escalate (responsible-ai-svc evaluate.ts:56-58), replace-with-safe-line (chat safety fallback), discard-and-serve-authored-template (lesson-script-generator validation-or-discard), warn-mode logging."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["info", "warn", "critical"],
+      "description": "Triage band. rai_incidents carries its own severity text (responsible-ai.ts:116); mapping is part of the sign-off."
+    },
+    "contentDigest": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16-hex sha256 prefix of the offending content — mirrors the existing observationDigest convention (services/ai-svc/src/ai_svc/agent/loop.py:93-96; tutor_decision_traces.observation_digest varchar(32), learning.ts:172). Raw learner content is never stored on this row."
+    },
+    "contentRef": {
+      "type": ["string", "null"],
+      "description": "Pointer to where the gated content lives when not run-scoped (e.g. generated_lesson_scripts.id). Required when lessonRunId is null."
+    },
+    "policyVersion": {
+      "type": ["string", "null"],
+      "description": "PROPOSED policy-bundle version in force (same open definition as LessonRun.policyVersion)."
+    },
+    "promptVersion": {
+      "type": ["string", "null"],
+      "description": "Prompt family version when an LLM was involved (services/ai-svc/src/ai_svc/prompts/versions.py)."
+    },
+    "modelVersion": { "type": ["string", "null"], "description": "Model id when an LLM was involved." },
+    "details": {
+      "type": "object",
+      "description": "Structured gate output (scores, matched rules). Learner-safe: no raw content, no diagnoses."
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["version", "id", "tenantId", "source", "action", "severity", "createdAt"],
+  "if": {
+    "properties": { "lessonRunId": { "const": null } }
+  },
+  "then": {
+    "required": ["contentRef"]
+  }
+}
