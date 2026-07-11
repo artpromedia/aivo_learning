@@ -47,14 +47,19 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const [asking, setAsking] = React.useState<string | null>(null);
 
   // Locked tutor → ask the parent to upgrade. The server resolves the reason
-  // + recommended plan and emails the parent idempotently; the learner only
-  // sees a safe confirmation (no billing detail).
+  // + recommended plan and emails the parent idempotently; the learner sees the
+  // confirmation ONLY when the request actually succeeded (no billing detail
+  // either way) — a failed request must not claim the grown-up was told.
   async function askParent(tutor: Tutor) {
     if (asking) return;
     setAsking(tutor.id);
-    await api.requestParentUpgrade(learnerId, { tutorKey: tutor.id });
+    const res = await api.requestParentUpgrade(learnerId, { tutorKey: tutor.id });
     setAsking(null);
-    Alert.alert("We told your grown-up!", `We sent a note so they can add ${tutor.name} for you. Great job asking!`);
+    if (res.status === "success") {
+      Alert.alert("We told your grown-up!", `We sent a note so they can add ${tutor.name} for you. Great job asking!`);
+    } else {
+      Alert.alert("That didn't go through", "We couldn't send the note this time. Please try again in a little while.");
+    }
   }
 
   return (

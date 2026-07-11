@@ -517,6 +517,9 @@ export const getEngagementState = (id: ID) =>
     (w) => w, () => ok<EngagementState>({ streakDays: 0, xp: 0, level: 1, badges: [], currency: { coins: 0, gems: 0 } }));
 
 // ---------- learner experience (homework=tutor-svc; quests/shop/breaks/xp=engagement-svc) ----------
+// Reads may degrade to empty fixtures in demo mode; WRITES never fabricate success — a
+// learner must not see "purchased/awarded/uploaded" for a write that never happened, even
+// locally (guarded by scripts/check-api-no-fabricated-success.mjs).
 export const listHomework = (learnerId: ID) =>
   viaService<{ assignments: HomeworkAssignment[] }, HomeworkAssignment[]>(
     "tutor", `/api/tutors/homework/learner/${encodeURIComponent(learnerId)}`,
@@ -526,7 +529,8 @@ export const uploadHomework = (learnerId: ID, input: { imageBase64?: string; tex
   viaServiceWrite<{ assignment: HomeworkAssignment }, HomeworkAssignment>(
     "tutor", "/api/tutors/homework/upload", { method: "POST", body: { learnerId, ...input } },
     (w) => w.assignment,
-    () => ok<HomeworkAssignment>({ id: `hw-${Date.now()}`, subject: "general", status: "READY", problemCount: 1, createdAt: new Date().toISOString() }));
+    // No fixture fallback: a fabricated READY assignment dead-ends at session start.
+    () => unavailable<HomeworkAssignment>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
 /**
  * Open a guided tutoring session on an uploaded homework assignment → tutor-svc
  * POST /api/tutors/homework/session/start. Returns the session id plus the
@@ -561,20 +565,23 @@ export const listShopItems = () =>
 export const purchaseShopItem = (learnerId: ID, itemId: ID, currencyType: "coins" | "gems" = "coins") =>
   viaServiceWrite<{ purchased?: boolean }, { purchased: true }>(
     "engagement", "/api/engagement/shop/purchase", { method: "POST", body: { learnerId, itemId, currencyType } },
-    () => ({ purchased: true }), () => ok<{ purchased: true }>({ purchased: true }));
+    () => ({ purchased: true }),
+    () => unavailable<{ purchased: true }>("ENGAGEMENT_SERVICE_UNCONFIGURED", "The rewards shop is unavailable right now.", "AIVO-ENGAGE-503"));
 
 export const listBreakCatalog = () =>
   viaService<BreakActivity[], BreakActivity[]>("engagement", "/api/engagement/breaks/catalog", (w) => (Array.isArray(w) ? w : []), () => ok<BreakActivity[]>([]));
 export const logBreak = (learnerId: ID, activityType: string, durationSeconds?: number) =>
   viaServiceWrite<{ id?: ID }, { logged: true }>(
     "engagement", "/api/engagement/break/log", { method: "POST", body: { learnerId, activityType, durationSeconds } },
-    () => ({ logged: true }), () => ok<{ logged: true }>({ logged: true }));
+    () => ({ logged: true }),
+    () => unavailable<{ logged: true }>("ENGAGEMENT_SERVICE_UNCONFIGURED", "Break logging is unavailable right now.", "AIVO-ENGAGE-503"));
 
 /** Award XP for an event (e.g. "lesson_completed") → totals + any new badges, in one call. */
 export const awardXp = (learnerId: ID, eventType: string, xpAmount: number) =>
   viaServiceWrite<XpAwardResult, XpAwardResult>(
     "engagement", "/api/engagement/xp/award", { method: "POST", body: { learnerId, eventType, xpAmount } },
-    (w) => w, () => ok<XpAwardResult>({ xpAwarded: xpAmount, totalXp: xpAmount, level: 1, newBadges: [] }));
+    (w) => w,
+    () => unavailable<XpAwardResult>("ENGAGEMENT_SERVICE_UNCONFIGURED", "XP awards are unavailable right now.", "AIVO-ENGAGE-503"));
 export const listChallenges = (learnerId: ID) =>
   viaService<Challenge[], Challenge[]>("engagement", `/api/engagement/challenges/learner/${encodeURIComponent(learnerId)}`, (w) => (Array.isArray(w) ? w : []), () => ok<Challenge[]>([]));
 /** Family (siblings) leaderboard — XP per sibling, ranked. */
@@ -1075,7 +1082,9 @@ export const setLearnerSubjects = async (
 export const requestParentUpgrade = (learnerId: ID, req: { subjectId?: string; tutorKey?: string }) =>
   viaServiceWrite<UpgradeRequestResult, UpgradeRequestResult>(
     "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/upgrade-requests`, { method: "POST", body: req },
-    (w) => w, () => ok<UpgradeRequestResult>({ allowed: false, created: true, status: "pending", confirmationRoute: `/learner/upgrade-requested?learnerId=${learnerId}` }));
+    (w) => w,
+    // Learner-facing: "we told your grown-up" must never render for a request that was not created.
+    () => unavailable<UpgradeRequestResult>("BILLING_SERVICE_UNCONFIGURED", "Upgrade requests are unavailable right now.", "AIVO-BILLING-503"));
 
 
 // Per-learner Stripe checkout (Pro/Premium). Returns the Stripe Checkout URL
@@ -1387,7 +1396,9 @@ export const listQuizzesForLearner = () =>
 export const getQuizForTaking = (id: ID) =>
   viaService<QuizForTaking, QuizForTaking>("family", `/api/family/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok<QuizForTaking>({ quiz: { id, title: "" }, questions: [] }));
 export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionId: ID; response: string | null }[] }) =>
-  viaServiceWrite<QuizSubmissionResult, QuizSubmissionResult>("family", `/api/family/quizzes/${encodeURIComponent(id)}/submit`, { method: "POST", body: input }, (w) => w, () => ok<QuizSubmissionResult>({ submissionId: "demo", score: 0, maxScore: 0, pctCorrect: 0, results: [] }));
+  viaServiceWrite<QuizSubmissionResult, QuizSubmissionResult>("family", `/api/family/quizzes/${encodeURIComponent(id)}/submit`, { method: "POST", body: input }, (w) => w,
+    // Learner-facing: never render a fabricated 0-score for a submission that never landed.
+    () => unavailable<QuizSubmissionResult>("FAMILY_SERVICE_UNAVAILABLE", "Quiz submission is unavailable right now.", "AIVO-FAMILY-503"));
 
 // ---------- points/letter-grade gradebook (assignments) ----------
 export const listGradeCategories = () =>
@@ -3657,7 +3668,8 @@ export const requestPinHelp = (learnerId: ID) =>
   viaServiceWrite<{ notified: true }, { notified: true }>(
     "family", "/api/family/pin-gate/help-requested", { method: "POST", body: { learnerId } },
     () => ({ notified: true }),
-    () => ok<{ notified: true }>({ notified: true }));
+    // Learner-facing: "notified" must mean the help-requested event was actually emitted.
+    () => unavailable<{ notified: true }>("FAMILY_SERVICE_UNAVAILABLE", "PIN help is unavailable right now.", "AIVO-FAMILY-503"));
 
 // ---------- marketing (public website lead capture) ----------
 // Both routes are public (no session). The BFF forwards to comms-svc public endpoints which
