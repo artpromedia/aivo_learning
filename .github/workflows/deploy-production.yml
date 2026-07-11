@@ -36,10 +36,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      sha: ${{ steps.resolve-sha.outputs.sha }}
       web: ${{ steps.gate.outputs.web }}
       help: ${{ steps.gate.outputs.help }}
       admin: ${{ steps.gate.outputs.admin }}
     steps:
+      - name: Resolve target commit SHA
+        id: resolve-sha
+        uses: actions/github-script@v7
+        env:
+          INPUT_SHA: ${{ inputs.git_sha }}
+        with:
+          script: |
+            const ref = process.env.INPUT_SHA.trim();
+            const { data } = await github.rest.repos.getCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref,
+            });
+            core.setOutput('sha', data.sha);
+
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
@@ -54,7 +70,7 @@ jobs:
       - name: Verify staging certification (fail closed)
         id: gate
         env:
-          SHA: ${{ inputs.git_sha }}
+          SHA: ${{ steps.resolve-sha.outputs.sha }}
         run: |
           set -euo pipefail
           digest_of() {
@@ -141,7 +157,7 @@ jobs:
       - name: Fetch manifest from the build run if not local (fail closed)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SHA: ${{ inputs.git_sha }}
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
         run: |
           set -euo pipefail
           if [ -f release/release-manifest.json ]; then
@@ -162,7 +178,7 @@ jobs:
 
       - name: Verify the manifest matches this commit (fail closed)
         env:
-          SHA: ${{ inputs.git_sha }}
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
         run: |
           set -euo pipefail
           node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json
@@ -220,7 +236,7 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const sha = context.payload.inputs.git_sha;
+            const sha = '${{ needs.verify-promotion.outputs.sha }}';
             const dep = await github.rest.repos.createDeployment({
               owner: context.repo.owner,
               repo: context.repo.repo,
