@@ -711,7 +711,9 @@
       "suggestedGuide": "推荐向导",
       "superpowers": "超能力",
       "supportAreas": "支持领域",
-      "title": "认识 {name} 的虚拟大脑"
+      "title": "认识 {name} 的虚拟大脑",
+      "changesError": "目前无法提交您的请求，请重试。",
+      "contextError": "目前无法发送您的背景信息，请重试。"
     },
     "createPin": {
       "backToDashboard": "返回家长仪表板",
@@ -6770,7 +6772,8 @@
           "title": "Sarah 邀请你来支持 Liam"
         }
       },
-      "willSee": "你将能够查看"
+      "willSee": "你将能够查看",
+      "acceptError": "目前无法接受此邀请，请重试。"
     },
     "learner": {
       "calm": {

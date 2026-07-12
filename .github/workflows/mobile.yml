@@ -99,6 +99,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Unit + contract tests were previously not part of this workflow, so an
+      # OTA publish could ship with failing route-parity/auth/link contracts.
+      - name: Unit + contract tests
+        run: npm test
+
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist
 

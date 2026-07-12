@@ -711,7 +711,9 @@
       "suggestedGuide": "Empfohlener Guide",
       "superpowers": "Superkräfte",
       "supportAreas": "Förderbereiche",
-      "title": "Lernen Sie {name}s virtuelles Gehirn kennen"
+      "title": "Lernen Sie {name}s virtuelles Gehirn kennen",
+      "changesError": "Deine Anfrage konnte gerade nicht gesendet werden – bitte versuche es erneut.",
+      "contextError": "Dein Kontext konnte gerade nicht gesendet werden – bitte versuche es erneut."
     },
     "createPin": {
       "backToDashboard": "Zurück zum Eltern-Dashboard",
@@ -6770,7 +6772,8 @@
           "title": "Sarah hat dich eingeladen, Liam zu unterstützen"
         }
       },
-      "willSee": "Das wirst du sehen können"
+      "willSee": "Das wirst du sehen können",
+      "acceptError": "Diese Einladung konnte gerade nicht angenommen werden – bitte versuche es erneut."
     },
     "learner": {
       "calm": {

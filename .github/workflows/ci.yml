@@ -180,3 +180,12 @@ jobs:
           pnpm --filter @aivo/learning-svc test
           pnpm --filter @aivo/tutor-svc test
           pnpm --filter @aivo/comms-svc test
+
+      # family-svc and assessment-svc carry the tenant/RBAC negative tests
+      # (cross-role, revoked-grant, wrong-learner). They were previously never
+      # executed in ANY CI job — green CI could certify route names while
+      # runtime RBAC stayed broken. They run against the same Postgres service.
+      - name: Family + assessment RBAC integration tests (DB-backed)
+        run: |
+          pnpm --filter @aivo/family-svc test
+          pnpm --filter @aivo/assessment-svc test

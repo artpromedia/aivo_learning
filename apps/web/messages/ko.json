@@ -711,7 +711,9 @@
       "suggestedGuide": "추천 가이드",
       "superpowers": "강점",
       "supportAreas": "지원 영역",
-      "title": "{name}의 가상 브레인 만나기"
+      "title": "{name}의 가상 브레인 만나기",
+      "changesError": "지금은 요청을 제출할 수 없습니다. 다시 시도해 주세요.",
+      "contextError": "지금은 컨텍스트를 보낼 수 없습니다. 다시 시도해 주세요."
     },
     "createPin": {
       "backToDashboard": "학부모 대시보드로 돌아가기",
@@ -6770,7 +6772,8 @@
           "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
         }
       },
-      "willSee": "회원님이 볼 수 있는 항목"
+      "willSee": "회원님이 볼 수 있는 항목",
+      "acceptError": "지금은 이 초대를 수락할 수 없습니다. 다시 시도해 주세요."
     },
     "learner": {
       "calm": {
