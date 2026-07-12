@@ -1,0 +1,254 @@
+/**
+ * PR3-P1-02 rendered acceptance for the NATIVE IEP vertical slice:
+ *   • TeacherIep: a no-IEP student exposes the real author/import actions and
+ *     tapping "author" navigates to the native wizard (no web-only notice);
+ *     a student WITH an IEP opens the native Living-IEP hub.
+ *   • IepCreate: the wizard renders, blocks on required fields (learner,
+ *     primary eligibility), supports the add-goal flow, and "Save draft"
+ *     fires api.createIepDraft with the exact entered values, then lands on
+ *     the Living-IEP hub.
+ *   • IepLiving: the goal-bank add flow calls api.addIepGoal with the bank
+ *     item's id; a failed getLivingIep renders the shared error state with a
+ *     retry affordance (no silent blank screen).
+ */
+import * as React from "react";
+import { Text } from "react-native";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+
+jest.mock("@mobile/auth", () => ({
+  signIn: jest.fn(async () => ({ ok: false })),
+  verifyMfa: jest.fn(async () => ({ ok: false })),
+  pinLogin: jest.fn(async () => ({ ok: false })),
+  signOut: jest.fn(async () => undefined),
+  acceptInviteWithPassword: jest.fn(async () => ({ ok: false })),
+  setActiveRole: jest.fn(),
+  currentActiveRole: jest.fn(() => "teacher"),
+  ensureFreshToken: jest.fn(async () => "ok"),
+  restoreSession: jest.fn(async () => ({
+    userId: "teacher-1",
+    role: "teacher",
+    tenantId: "tenant-1",
+    firstName: "Alma",
+    availableRoles: ["teacher"],
+  })),
+}));
+
+// The wizard mirrors its draft to the device secure store — swap the native
+// adapter for an in-memory map so resume behavior is inert in the harness.
+const mockMemStore = new Map<string, string>();
+jest.mock("@mobile/lib/secureStorage", () => ({
+  secureKeyValueStore: {
+    getItem: jest.fn(async (k: string) => mockMemStore.get(k) ?? null),
+    setItem: jest.fn(async (k: string, v: string) => { mockMemStore.set(k, v); }),
+    removeItem: jest.fn(async (k: string) => { mockMemStore.delete(k); }),
+  },
+}));
+
+const success = (data: unknown) => Promise.resolve({ status: "success", data });
+
+const ROSTER = [
+  { id: "l-has", name: "Ana Reed", initials: "AR", avatarColor: "#7C3AED", focus: "Reading", hasIep: true, masteryPct: 70, masteryLevel: "on_track", lastActive: "2h ago" },
+  { id: "l-none", name: "Ben Cole", initials: "BC", avatarColor: "#0D9488", focus: "Math", hasIep: false, masteryPct: 55, masteryLevel: "monitor", lastActive: "1d ago" },
+];
+const AUTHORABLE = [
+  { id: "l-none", name: "Ben Cole", grade: "Grade 3", avatarColor: "#0D9488", initials: "BC", hasIep: false, hasActive: false, hasDraft: false },
+  { id: "l-has", name: "Ana Reed", grade: "Grade 3", avatarColor: "#7C3AED", initials: "AR", hasIep: true, hasActive: true, hasDraft: false },
+];
+const PEOPLE = [{ id: "p1", name: "Dana Ortiz", role: "Case manager", avatarColor: "#BE185D" }];
+const BANK = [{ id: "gb-1", domain: "Reading", standard: "CCSS.ELA.R.3", text: "Given grade-level text, the learner will read 90 wcpm." }];
+
+const LIVING_IEP = {
+  learnerId: "l-has", learnerName: "Ana Reed", initials: "AR", avatarColor: "#7C3AED",
+  grade: "Grade 3", caseManager: "Dana Ortiz", schoolYear: "2025–2026", status: "draft",
+  reviewInDays: 30, nextReview: "May 20, 2026",
+  eligibility: { primary: "SLD", secondary: "—", reevalDue: "2027" },
+  completeness: { pct: 60, complete: 3, total: 5 },
+  lastAutoUpdate: { at: "today", source: "AIVO" },
+  proposal: undefined,
+  plaafp: [], goals: [], accommodations: [], modifications: [],
+  serviceSummary: { minutesPerWeek: 120, deliveredPct: 90, providers: 2, medicaid: "$0" },
+  services: [], meetings: [], signers: [], signLangs: "English",
+};
+
+const mockCreateIepDraft = jest.fn(async () => ({ status: "success", data: { profileId: "prof-1", learnerId: "l-none", status: "draft" } }));
+const mockAddIepGoal = jest.fn(async () => ({ status: "success", data: { goal: { id: "g-1" } } }));
+const mockGetLivingIep = jest.fn((_id: string) => success(LIVING_IEP));
+
+jest.mock("@mobile/shared", () => {
+  const actual = jest.requireActual("@mobile/shared");
+  return {
+    ...actual,
+    api: {
+      ...actual.api,
+      listStudentsForTeacher: jest.fn(() => success(ROSTER)),
+      listAuthorableLearners: jest.fn(() => success(AUTHORABLE)),
+      listIepPeople: jest.fn(() => success(PEOPLE)),
+      listGoalBank: jest.fn(() => success(BANK)),
+      getLivingIep: (id: string) => mockGetLivingIep(id),
+      getIepGoalTimeline: jest.fn(() => success([])),
+      createIepDraft: (input: unknown) => mockCreateIepDraft(input as never),
+      addIepGoal: (learnerId: string, input: unknown) => mockAddIepGoal(learnerId as never, input as never),
+      auditLog: jest.fn(() => success({ logged: true })),
+    },
+  };
+});
+
+import { AppProvider, useApp } from "@mobile/AppContext";
+import { TeacherIep } from "@mobile/screens/TeacherIep";
+import { IepCreate } from "@mobile/screens/IepCreate";
+import { IepLiving } from "@mobile/screens/IepLiving";
+
+/** Exposes the shell navigation state so tests can assert setScreen/setDetail. */
+function ScreenProbe() {
+  const { screen: current, detail } = useApp();
+  return <Text>{`probe:${current}:${detail?.id ?? "none"}`}</Text>;
+}
+
+/** Sets the active learner detail (the shell does this before iep-living/import). */
+function WithLearner({ id, name, children }: { id: string; name: string; children: React.ReactNode }) {
+  const { detail, setDetail } = useApp();
+  React.useEffect(() => { setDetail({ kind: "learner", id, title: name }); }, [id, name, setDetail]);
+  return detail ? <>{children}</> : null;
+}
+
+beforeEach(() => {
+  mockMemStore.clear();
+  mockCreateIepDraft.mockClear();
+  mockAddIepGoal.mockClear();
+  mockGetLivingIep.mockClear();
+  mockGetLivingIep.mockImplementation(() => success(LIVING_IEP));
+});
+
+describe("TeacherIep — native IEP entry points", () => {
+  it("no-IEP student exposes native author/import actions; author opens the wizard", async () => {
+    render(
+      <AppProvider>
+        <TeacherIep />
+        <ScreenProbe />
+      </AppProvider>,
+    );
+    await waitFor(() => expect(screen.getByText("Ben Cole")).toBeTruthy());
+
+    // Tap the no-IEP row → the REAL native actions expand (no web notice).
+    fireEvent.press(screen.getByText("Ben Cole"));
+    const author = await screen.findByText("Author an IEP for this learner");
+    expect(screen.getByText("Import existing IEP")).toBeTruthy();
+    expect(screen.queryByText(/aivolearning\.com|on the web/i)).toBeNull();
+
+    // Author → wizard, carrying the learner in the detail ref.
+    fireEvent.press(author);
+    await waitFor(() => expect(screen.getByText("probe:iep-create:l-none")).toBeTruthy());
+  });
+
+  it("a student WITH an IEP opens the native Living-IEP hub", async () => {
+    render(
+      <AppProvider>
+        <TeacherIep />
+        <ScreenProbe />
+      </AppProvider>,
+    );
+    await waitFor(() => expect(screen.getByText("Ana Reed")).toBeTruthy());
+    fireEvent.press(screen.getByText("Ana Reed"));
+    await waitFor(() => expect(screen.getByText("probe:iep-living:l-has")).toBeTruthy());
+  });
+});
+
+describe("IepCreate — wizard validation, goal add, durable draft save", () => {
+  it("renders and blocks Next until a learner is selected", async () => {
+    render(
+      <AppProvider>
+        <IepCreate />
+      </AppProvider>,
+    );
+    await waitFor(() => expect(screen.getByText("Which learner is this IEP for?")).toBeTruthy());
+    fireEvent.press(screen.getByText("Next"));
+    // Required-field validation fires; the wizard stays on the learner step.
+    expect(await screen.findByText("Select a learner first.")).toBeTruthy();
+    expect(screen.getByText("Which learner is this IEP for?")).toBeTruthy();
+    expect(mockCreateIepDraft).not.toHaveBeenCalled();
+  });
+
+  it("goal add flow + Save draft fires api.createIepDraft with the entered values", async () => {
+    render(
+      <AppProvider>
+        <IepCreate />
+        <ScreenProbe />
+      </AppProvider>,
+    );
+    // Select the learner and walk to the goals step.
+    fireEvent.press(await screen.findByText("Ben Cole"));
+    fireEvent.press(screen.getByText("Next")); // → levels
+    fireEvent.press(screen.getByText("Next")); // → goals
+    await waitFor(() => expect(screen.getByText("Add goal")).toBeTruthy());
+
+    // Add-goal flow: a new editable goal row appears; fill it in.
+    fireEvent.press(screen.getByText("Add goal"));
+    const goalText = await screen.findByPlaceholderText("By 2027, the learner will…");
+    fireEvent.changeText(goalText, "By 2027, Ben will read 90 wcpm.");
+    fireEvent.changeText(screen.getByPlaceholderText("Domain"), "Reading");
+
+    // Save draft without the primary eligibility → jumps to dates + validates.
+    fireEvent.press(screen.getByText("Save draft"));
+    expect(await screen.findByText("Enter the primary eligibility.")).toBeTruthy();
+    expect(mockCreateIepDraft).not.toHaveBeenCalled();
+
+    // Fill the required field on the dates step, then save for real.
+    const eligibility = screen.getByLabelText("Primary eligibility");
+    fireEvent.changeText(eligibility, "Specific learning disability");
+    fireEvent.press(screen.getByText("Save draft"));
+
+    await waitFor(() => expect(mockCreateIepDraft).toHaveBeenCalledTimes(1));
+    const input = mockCreateIepDraft.mock.calls[0][0] as {
+      learnerId: string; eligibilityPrimary: string;
+      goals: Array<{ domain: string; text: string }>;
+    };
+    expect(input.learnerId).toBe("l-none");
+    expect(input.eligibilityPrimary).toBe("Specific learning disability");
+    expect(input.goals).toEqual([
+      expect.objectContaining({ domain: "Reading", text: "By 2027, Ben will read 90 wcpm." }),
+    ]);
+    // The durable draft landed → the shell navigates to the Living-IEP hub.
+    await waitFor(() => expect(screen.getByText("probe:iep-living:l-none")).toBeTruthy());
+  });
+});
+
+describe("IepLiving — goal bank add + error state", () => {
+  it("adds a goal from the goal bank via api.addIepGoal (goalBankId carried)", async () => {
+    render(
+      <AppProvider>
+        <WithLearner id="l-has" name="Ana Reed">
+          <IepLiving />
+        </WithLearner>
+      </AppProvider>,
+    );
+    await waitFor(() => expect(screen.getByText("Ana Reed · IEP")).toBeTruthy());
+    fireEvent.press(screen.getByText("Goals & Objectives"));
+    fireEvent.press(await screen.findByText("Add from goal bank"));
+    await waitFor(() => expect(screen.getByText("IEP Goal Bank")).toBeTruthy());
+    fireEvent.press(await screen.findByText("Add to IEP"));
+    await waitFor(() => expect(mockAddIepGoal).toHaveBeenCalledWith(
+      "l-has",
+      expect.objectContaining({ goalBankId: "gb-1", domain: "Reading" }),
+    ));
+  });
+
+  it("renders the shared error state with retry when the IEP read fails", async () => {
+    mockGetLivingIep.mockImplementation(() =>
+      Promise.resolve({ status: "error", error: { code: "SVC_500", message: "boom", ref: "AIVO-500" } }),
+    );
+    render(
+      <AppProvider>
+        <WithLearner id="l-has" name="Ana Reed">
+          <IepLiving />
+        </WithLearner>
+      </AppProvider>,
+    );
+    expect(await screen.findByText("Something went wrong")).toBeTruthy();
+    expect(screen.getByText("Try again")).toBeTruthy();
+
+    // Retry re-issues the read and recovers.
+    mockGetLivingIep.mockImplementation(() => success(LIVING_IEP));
+    fireEvent.press(screen.getByText("Try again"));
+    await waitFor(() => expect(screen.getByText("Ana Reed · IEP")).toBeTruthy());
+  });
+});

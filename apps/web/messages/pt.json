@@ -8977,6 +8977,17 @@
         "created": "Rascunho de IEP criado",
         "saved": "Rascunho salvo"
       }
+    },
+    "mobile": {
+      "noLearner": "Primeiro escolha um aluno da sua lista de casos.",
+      "history": "Histórico de progresso",
+      "historyEmpty": "Nenhum progresso registrado ainda.",
+      "draftFound": "Você tem um rascunho de IEP inacabado salvo neste dispositivo.",
+      "resumeDraft": "Retomar rascunho",
+      "discardDraft": "Descartar",
+      "photoImport": "Adicionar uma foto ou digitalização",
+      "photoHint": "A importação por foto usa OCR no servidor quando configurado — você sempre pode colar o texto do documento.",
+      "dateHint": "Data, p. ex. 2026-05-20"
     }
   },
   "integrations": {

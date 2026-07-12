@@ -63,6 +63,9 @@ import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
+import { IepLiving } from "@mobile/screens/IepLiving";
+import { IepCreate } from "@mobile/screens/IepCreate";
+import { IepImport } from "@mobile/screens/IepImport";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
@@ -234,6 +237,11 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
     role === "teacher" && screen === "quizzes" ? <TeacherQuizzes /> :
     role === "teacher" && screen === "iep" ? <TeacherIep /> :
+    // Native Living-IEP vertical (teacher + therapist hold iep:read/iep:write;
+    // per-learner access is re-verified server-side on every /api/iep/* call).
+    (role === "teacher" || role === "therapist") && screen === "iep-living" ? <IepLiving /> :
+    (role === "teacher" || role === "therapist") && screen === "iep-create" ? <IepCreate /> :
+    (role === "teacher" || role === "therapist") && screen === "iep-import" ? <IepImport /> :
     role === "teacher" && screen === "syllabus" ? <TeacherSyllabus /> :
     role === "teacher" && screen === "calendar" ? <TeacherCalendar /> :
     role === "teacher" && screen === "reports" ? <RoleReports /> :

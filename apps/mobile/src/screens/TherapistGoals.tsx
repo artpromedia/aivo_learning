@@ -3,10 +3,11 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, IEPGoal } from "@mobile/shared";
-import { useSessionTenantId } from "@mobile/AppContext";
+import { useApp, useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { GoalList } from "@mobile/components/RoleBits";
+import { useTranslations } from "@mobile/i18n";
 
 /**
  * Therapist goals — REAL: listTherapyGoals for the ACTIVE caseload client.
@@ -17,8 +18,10 @@ import { GoalList } from "@mobile/components/RoleBits";
  * therapist routes 403 outside the ACCEPTED caseload.
  */
 export function TherapistGoals() {
+  const ti = useTranslations("iep");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
+  const { setDetail, setScreen } = useApp();
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(tid), [tid], []);
   const list = caseload.data ?? [];
   const [activeId, setActiveId] = React.useState<string | null>(null);
@@ -31,6 +34,14 @@ export function TherapistGoals() {
     [client?.id],
     [],
   );
+  // Native Living-IEP vertical: therapists hold iep:write, so the active
+  // client's IEP is openable/authorable/importable right here (same screens
+  // the teacher caseload uses; access re-checked server-side per learner).
+  const goTo = (screen: "iep-living" | "iep-create" | "iep-import") => {
+    if (!client) return;
+    setDetail({ kind: "learner", id: client.id, title: client.name });
+    setScreen(screen);
+  };
   return (
     <View>
       <Text style={s.title}>{client ? `Therapy goals · ${client.name}` : "Therapy goals"}</Text>
@@ -49,6 +60,40 @@ export function TherapistGoals() {
         </View>
       ) : null}
 
+      {client ? (
+        <View style={s.iepRow}>
+          {client.hasIep ? (
+            <Pressable
+              onPress={() => goTo("iep-living")}
+              accessibilityRole="button"
+              accessibilityLabel={`${ti("caseload.openIep")} · ${client.name}`}
+              style={s.iepBtn}
+            >
+              <Text style={s.iepBtnText}>{ti("caseload.openIep")}</Text>
+            </Pressable>
+          ) : (
+            <>
+              <Pressable
+                onPress={() => goTo("iep-create")}
+                accessibilityRole="button"
+                accessibilityLabel={`${ti("create.authorCta")} · ${client.name}`}
+                style={s.iepBtn}
+              >
+                <Text style={s.iepBtnText}>{ti("create.authorCta")}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => goTo("iep-import")}
+                accessibilityRole="button"
+                accessibilityLabel={`${ti("caseload.importIep")} · ${client.name}`}
+                style={s.iepBtn}
+              >
+                <Text style={s.iepBtnText}>{ti("caseload.importIep")}</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+      ) : null}
+
       <DataState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(goals) => <GoalList goals={goals} />}
       </DataState>
@@ -64,4 +109,7 @@ const s = StyleSheet.create({
   chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   chipText: { fontWeight: "800", fontSize: 13, color: C.muted },
   chipTextActive: { color: C.primary },
+  iepRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  iepBtn: { borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
+  iepBtnText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
 });

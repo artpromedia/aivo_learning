@@ -19,8 +19,9 @@ import path from "node:path";
  *      and only appends to the list AFTER server success, with a retry
  *      affordance that preserves the draft on failure.
  *   4. TeacherIep branches on hasIep: no more "Import IEP" tag that
- *      dead-ends on the read-only learner detail; the no-IEP path points at
- *      the web flow.
+ *      dead-ends on the read-only learner detail; the no-IEP path opens the
+ *      REAL native authoring/import flows (PR3-P1-02 — the former "author it
+ *      on the web" notice is gone for good, not swapped for another link).
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../../.."); // apps/mobile/src/__tests__ → repo root
@@ -71,15 +72,50 @@ test("TherapistSessions composer persists via the API and never fakes success", 
   assert.match(src, /setSaveErr\(\{/);
 });
 
-test("TeacherIep is honest about where IEP import/authoring lives", () => {
+test("TeacherIep opens the NATIVE IEP flows (no web-only deferral)", () => {
   const src = screen("TeacherIep.tsx");
   // The tap handler branches on the student actually having an IEP…
   assert.match(src, /student\.hasIep/);
-  // …the RENDERED tag no longer promises an import flow mobile doesn't have
-  // (the doc comment may still name the old label as history — only the JSX
-  // Tag matters)…
-  assert.ok(!/label=\{[^}]*Import IEP/.test(src), "the Import IEP tag promise must be gone");
-  assert.match(src, /No IEP yet/);
-  // …and the no-IEP path points at the real (web) flow.
-  assert.match(src, /aivolearning\.com/);
+  // …an existing IEP opens the native Living-IEP hub…
+  assert.match(src, /setScreen\("iep-living"\)|goTo\(student, "iep-living"\)/);
+  // …and the no-IEP path offers the REAL native authoring + import flows.
+  assert.match(src, /"iep-create"/);
+  assert.match(src, /"iep-import"/);
+  // The web-only notice is gone for good — no pointer back to the website
+  // (PR3-P1-02 forbids replacing the deferral with another link).
+  assert.ok(!src.includes("aivolearning.com"), "the web-only IEP notice must be gone");
+  assert.ok(!/web[- ]only/i.test(src), "no web-only copy may remain");
+});
+
+test("native IEP screens are registered and reachable for teacher + therapist", () => {
+  const app = read("apps/mobile/App.tsx");
+  for (const id of ["iep-living", "iep-create", "iep-import"]) {
+    assert.match(app, new RegExp(`screen === "${id}"`), `App.tsx must route ${id}`);
+  }
+  assert.match(app, /import \{ IepLiving \} from "@mobile\/screens\/IepLiving"/);
+  assert.match(app, /import \{ IepCreate \} from "@mobile\/screens\/IepCreate"/);
+  assert.match(app, /import \{ IepImport \} from "@mobile\/screens\/IepImport"/);
+  // The hub drives the real Living-IEP backend surface end-to-end.
+  const living = screen("IepLiving.tsx");
+  for (const call of [
+    "api.getLivingIep(", "api.editIepPlaafp(", "api.addIepGoal(", "api.logIepGoalProgress(",
+    "api.getIepGoalTimeline(", "api.listGoalBank(", "api.addIepAccommodation(", "api.toggleIepAccommodation(",
+    "api.scheduleIepMeeting(", "api.generatePwn(", "api.captureIepSignature(", "api.agreeProposal(",
+    "api.amendIep(", "api.promoteIepToActive(", "api.exportIep(",
+  ]) {
+    assert.ok(living.includes(call), `IepLiving must call ${call}...)`);
+  }
+  // The wizard persists a durable server draft (save + submit are the same
+  // real write) and mirrors the in-progress form to the device store.
+  const create = screen("IepCreate.tsx");
+  assert.match(create, /api\.createIepDraft\(/);
+  assert.match(create, /api\.listAuthorableLearners\(/);
+  assert.match(create, /api\.listIepPeople\(/);
+  assert.match(create, /secureKeyValueStore/);
+  // Import runs the human-review ingestion pipeline; nothing auto-finalizes.
+  const imp = screen("IepImport.tsx");
+  assert.match(imp, /api\.createIepIngestion\(/);
+  assert.match(imp, /api\.decideIngestionItem\(/);
+  assert.match(imp, /api\.finalizeIepIngestion\(/);
+  assert.match(imp, /counts\.accepted > 0 && ing\.counts\.pending === 0/);
 });

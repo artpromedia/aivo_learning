@@ -8977,6 +8977,17 @@
         "created": "下書き IEP を作成しました",
         "saved": "下書きを保存しました"
       }
+    },
+    "mobile": {
+      "noLearner": "まずケースロードから学習者を選択してください。",
+      "history": "進捗履歴",
+      "historyEmpty": "まだ進捗は記録されていません。",
+      "draftFound": "このデバイスに未完成のIEP下書きが保存されています。",
+      "resumeDraft": "下書きを再開",
+      "discardDraft": "破棄",
+      "photoImport": "写真またはスキャンを追加",
+      "photoHint": "写真の取り込みはサーバー側のOCRが設定されている場合に利用できます。文書のテキストを貼り付けることもできます。",
+      "dateHint": "日付（例: 2026-05-20）"
     }
   },
   "integrations": {

@@ -138,6 +138,11 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "Settings:api.listPlans",
   "Settings:api.listTeamMembers",
   "Settings:api.getNotificationPreferences",
+  // (A) Connected accounts (identity-svc /api/auth/links): the web renders the
+  // link/unlink surface on the parent security tab only; mobile Settings backs
+  // all five roles' settings routes, so the same read is unavoidably
+  // "mobile-only" from the non-parent routes' perspective.
+  "Settings:api.listAccountLinks",
   // (A) RoleReports backs teacher/therapist/caregiver reports. Each branch reads
   // its own role's data (teacher KPIs + reports + per-report data; therapist
   // reports; caregiver mastery/homework/IEP/sessions/reports/prefs). Every read

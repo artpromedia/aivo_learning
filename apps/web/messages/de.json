@@ -8977,6 +8977,17 @@
         "created": "IEP-Entwurf erstellt",
         "saved": "Entwurf gespeichert"
       }
+    },
+    "mobile": {
+      "noLearner": "Wähle zuerst einen Lernenden aus deinem Fallbestand.",
+      "history": "Fortschrittsverlauf",
+      "historyEmpty": "Noch kein Fortschritt erfasst.",
+      "draftFound": "Auf diesem Gerät ist ein unfertiger IEP-Entwurf gespeichert.",
+      "resumeDraft": "Entwurf fortsetzen",
+      "discardDraft": "Verwerfen",
+      "photoImport": "Foto oder Scan hinzufügen",
+      "photoHint": "Der Foto-Import nutzt serverseitige OCR, sofern konfiguriert — alternativ kann der Dokumenttext eingefügt werden.",
+      "dateHint": "Datum, z. B. 2026-05-20"
     }
   },
   "integrations": {

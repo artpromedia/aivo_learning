@@ -8966,6 +8966,17 @@
         "created": "Draft IEP created",
         "saved": "Draft saved"
       }
+    },
+    "mobile": {
+      "noLearner": "Choose a learner from your caseload first.",
+      "history": "Progress history",
+      "historyEmpty": "No progress logged yet.",
+      "draftFound": "You have an unfinished IEP draft saved on this device.",
+      "resumeDraft": "Resume draft",
+      "discardDraft": "Discard",
+      "photoImport": "Add a photo or scan",
+      "photoHint": "Photo import uses server-side OCR when it is configured — you can always paste the document text instead.",
+      "dateHint": "Date, e.g. 2026-05-20"
     }
   },
   "progress": {

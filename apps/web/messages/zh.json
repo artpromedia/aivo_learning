@@ -8977,6 +8977,17 @@
         "created": "已创建 IEP 草稿",
         "saved": "已保存草稿"
       }
+    },
+    "mobile": {
+      "noLearner": "请先从个案清单中选择一名学习者。",
+      "history": "进度历史",
+      "historyEmpty": "尚未记录任何进度。",
+      "draftFound": "此设备上保存有一份未完成的 IEP 草稿。",
+      "resumeDraft": "继续编辑草稿",
+      "discardDraft": "放弃",
+      "photoImport": "添加照片或扫描件",
+      "photoHint": "照片导入在服务器配置 OCR 后可用——你也可以直接粘贴文档文本。",
+      "dateHint": "日期，例如 2026-05-20"
     }
   },
   "integrations": {

@@ -213,3 +213,28 @@ Phase 4). **Effort: M (~4–6 days).** Depends: Phase 4 for gamification.
    **~1.5–2 weeks**, proves the whole pipeline before committing to breadth.
 3. Then Phase 2 (remaining roles) → Phase 3 (writes) → Phase 4/5 (net-new), prioritized
    by which role/experience matters most for launch.
+
+---
+
+## 8. Shipped since this plan: native Living-IEP vertical (Workstream 3, 2026-07)
+
+The teacher/therapist IEP authoring + import slice is now NATIVE (screens
+`IepLiving`, `IepCreate`, `IepImport`, entry via `TeacherIep`/`TherapistGoals`),
+riding the existing `/api/iep/*` BFF surface through the shared `api.*` client.
+Decisions of record:
+
+- **Export / PWN viewing:** `/api/iep/[learnerId]/export` returns an auth-gated
+  HTML artifact, so `Linking.openURL` (no bearer) can't open it. The shipped path
+  fetches the artifact with `authHeaders()` and hands the document text to the OS
+  share sheet (`Share.share`) — a real, server-rendered artifact with no new native
+  deps. Upgrading to pixel-perfect in-app rendering needs `react-native-webview`
+  (feed it `{ uri, headers: { Authorization } }`) or `expo-sharing` + `expo-file-system`
+  for file-based hand-off; both are native-build additions (see DEPLOYMENT.md).
+- **Document import:** paste-text works everywhere; photo/scan import uses the
+  already-bundled `expo-image-picker` (base64 → widened `createIepIngestion`
+  client → same extraction pipeline). Scanned documents need the server-side
+  `OCR_SVC_URL` provider, otherwise the route's honest 422 is surfaced. PDF file
+  import would additionally need `expo-document-picker` + `expo-file-system`.
+- **Draft resume:** the durable draft is always `api.createIepDraft` (server);
+  the in-progress wizard form is additionally mirrored to `secureKeyValueStore`
+  (`aivo.iep.createDraft`) for explicit on-device resume/discard.

@@ -3,6 +3,7 @@ import { View, Text, Pressable, TextInput, Switch, StyleSheet } from "react-nati
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
+import type { AccountLinkProvider } from "@/lib/api";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -33,6 +34,10 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   const [banner, setBanner] = React.useState<string | null>(null);
   const prefs = useData<Prefs>(() => api.getNotificationPreferences(userId), [userId], {});
   const sessions = useData<AccountSession[]>(() => api.listAccountSessions(), [], []);
+  // Web parity (parent SettingsView SecurityTab): real linked-provider state
+  // from identity-svc /api/auth/links. Read-only here — the link/unlink flow
+  // needs the provider's OAuth SDK and lives on the web security surface.
+  const accountLinks = useData<AccountLinkProvider[]>(() => api.listAccountLinks(), [], []);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Web parity (parent SettingsView): the parent settings surface also reads the
@@ -187,6 +192,22 @@ export function Settings({ tablet }: { tablet?: boolean }) {
             <Pressable onPress={() => void signOutOtherDevices()} accessibilityRole="button" style={s.outline}>
               <Text style={s.outlineText}>Sign out other sessions</Text>
             </Pressable>
+            {accountLinks.status === "success" && (accountLinks.data ?? []).length > 0 ? (
+              <View style={{ marginTop: 12 }}>
+                <Text style={s.rowTitle}>Connected accounts</Text>
+                <Text style={s.rowSub}>Sign-in providers linked to this account. Link or unlink from the web security settings.</Text>
+                {(accountLinks.data ?? []).map((link, index, list) => (
+                  <View key={link.provider} style={[s.sessionRow, index < list.length - 1 && s.divider]}>
+                    <Icon name="shield" size={17} color={link.linked ? C.teal : C.slateMuted} />
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.rowTitle}>{link.label}</Text>
+                      <Text style={s.rowSub}>{link.linked ? (link.email ?? "Linked") : "Not linked"}</Text>
+                    </View>
+                    <Tag label={link.linked ? "Linked" : "Not linked"} tone={link.linked ? "ok" : undefined} />
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </Card>
 
           {isParent ? (

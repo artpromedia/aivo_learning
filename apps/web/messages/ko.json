@@ -8977,6 +8977,17 @@
         "created": "IEP 초안이 생성되었습니다",
         "saved": "초안이 저장되었습니다"
       }
+    },
+    "mobile": {
+      "noLearner": "먼저 담당 학생 목록에서 학습자를 선택하세요.",
+      "history": "진행 기록",
+      "historyEmpty": "아직 기록된 진행 상황이 없습니다.",
+      "draftFound": "이 기기에 완료되지 않은 IEP 초안이 저장되어 있습니다.",
+      "resumeDraft": "초안 이어서 작성",
+      "discardDraft": "삭제",
+      "photoImport": "사진 또는 스캔 추가",
+      "photoHint": "사진 가져오기는 서버 측 OCR이 구성된 경우 사용할 수 있으며, 언제든지 문서 텍스트를 붙여넣을 수도 있습니다.",
+      "dateHint": "날짜, 예: 2026-05-20"
     }
   },
   "integrations": {

@@ -8977,6 +8977,17 @@
         "created": "Borrador de IEP creado",
         "saved": "Borrador guardado"
       }
+    },
+    "mobile": {
+      "noLearner": "Primero elige un estudiante de tu lista de casos.",
+      "history": "Historial de progreso",
+      "historyEmpty": "Aún no hay progreso registrado.",
+      "draftFound": "Tienes un borrador de IEP sin terminar guardado en este dispositivo.",
+      "resumeDraft": "Reanudar borrador",
+      "discardDraft": "Descartar",
+      "photoImport": "Añadir una foto o escaneo",
+      "photoHint": "La importación de fotos usa OCR en el servidor cuando está configurado; siempre puedes pegar el texto del documento.",
+      "dateHint": "Fecha, p. ej. 2026-05-20"
     }
   },
   "integrations": {

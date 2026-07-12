@@ -1,0 +1,337 @@
+import * as React from "react";
+import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { C, FONT, RADIUS } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
+import { useApp } from "@mobile/AppContext";
+import { Loading, EmptyState, PermissionDenied, FieldError } from "@mobile/components/StateKit";
+import { Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
+import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
+
+type Phase = "upload" | "extracting" | "review" | "done";
+
+const CONF_KEY: Record<IepIngestionItem["confidence"], string> = { high: "conf.high", medium: "conf.medium", low: "conf.low" };
+const TYPE_KEY: Record<IepIngestionItem["kind"], string> = {
+  goal: "type.goal", service: "type.service", accommodation: "type.accommodation", present_level: "type.present_level",
+};
+const CONF_TONE: Record<IepIngestionItem["confidence"], "ok" | "warn" | undefined> = { high: "ok", medium: "warn", low: "warn" };
+
+/**
+ * Native IEP import — the mobile port of the web IepIngestionFlow against the
+ * SAME ingestion backend: paste the document text (works everywhere) or attach
+ * a photo/scan via expo-image-picker (base64 → server-side extraction; scanned
+ * documents need the server OCR provider and surface its honest 422 otherwise).
+ * Every extracted item is reviewed by a human (accept / edit / reject); only
+ * then does "Create draft IEP" promote the accepted set into a DRAFT profile —
+ * nothing auto-finalizes and nothing goes active from this flow.
+ */
+export function IepImport() {
+  const t = useTranslations("iep.ingestion");
+  const tm = useTranslations("iep.mobile");
+  const { detail, setScreen } = useApp();
+  const learnerId = detail?.kind === "learner" ? detail.id : null;
+
+  const [phase, setPhase] = React.useState<Phase>("upload");
+  const [ing, setIng] = React.useState<IepIngestion | null>(null);
+  const [text, setText] = React.useState("");
+  const [denied, setDenied] = React.useState(false);
+  const [banner, setBanner] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  if (!learnerId) {
+    return (
+      <View>
+        <EmptyState title={t("title")} body={tm("noLearner")} />
+        <OutlineButton label={t("back")} onPress={() => setScreen("iep")} />
+      </View>
+    );
+  }
+
+  const submit = async (fileName: string, body: { text?: string; fileBase64?: string; mimeType?: string }) => {
+    if (!body.text?.trim() && !body.fileBase64) { setBanner(t("errors.empty")); return; }
+    setBanner(null);
+    setPhase("extracting");
+    const r = await api.createIepIngestion(
+      learnerId,
+      fileName,
+      body.text ?? "",
+      body.fileBase64 ? { fileBase64: body.fileBase64, mimeType: body.mimeType } : undefined,
+    );
+    if (r.status === "success" && r.data) { setIng(r.data); setPhase("review"); return; }
+    if (r.error?.code === "FORBIDDEN" || r.error?.code === "UNAUTHENTICATED") { setDenied(true); setPhase("upload"); return; }
+    setBanner(r.error?.message ?? t("errors.extract"));
+    setPhase("upload");
+  };
+
+  // Photo/scan import (existing expo-image-picker dep — same pattern as the
+  // Homework intake). The base64 asset rides the widened createIepIngestion
+  // client into the same extraction pipeline the web upload uses.
+  const pickPhoto = async () => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) return;
+      const res = await ImagePicker.launchImageLibraryAsync({ base64: true, quality: 0.7 });
+      const asset = res.canceled ? undefined : res.assets?.[0];
+      if (!asset?.base64) return;
+      await submit(asset.fileName ?? "IEP-scan.jpg", { fileBase64: asset.base64, mimeType: asset.mimeType ?? "image/jpeg" });
+    } catch {
+      setBanner(t("errors.extract"));
+    }
+  };
+
+  const decide = async (itemId: string, decision: IepIngestionItem["decision"], editedText?: string) => {
+    if (!ing) return;
+    const r = await api.decideIngestionItem(ing.id, itemId, decision, editedText);
+    if (r.status === "success" && r.data) { setBanner(null); setIng(r.data); }
+    else setBanner(r.error?.message ?? t("errors.save"));
+  };
+
+  const finish = async () => {
+    if (!ing || busy) return;
+    setBusy(true);
+    const r = await api.finalizeIepIngestion(ing.id);
+    setBusy(false);
+    if (r.status === "success") { setBanner(null); setPhase("done"); }
+    else setBanner(r.error?.message ?? t("errors.finalize"));
+  };
+
+  if (denied) return <PermissionDenied title={t("denied")} />;
+
+  return (
+    <View>
+      <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
+        <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
+        <Text style={s.backText}>{t("back")}</Text>
+      </Pressable>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("subtitle")}</Text>
+
+      <View style={s.stepRow} accessibilityRole="progressbar" accessibilityLabel={`${phase === "done" ? 3 : phase === "review" ? 2 : 1}/3`}>
+        {[t("step.upload"), t("step.review"), t("step.created")].map((label, i) => {
+          const idx = phase === "done" ? 3 : phase === "review" ? 2 : 1;
+          const n = i + 1;
+          const state = n < idx ? "done" : n === idx ? "active" : "todo";
+          return (
+            <View key={label} style={[s.stepPill, state === "active" && s.stepPillActive, state === "done" && s.stepPillDone]}>
+              <Text style={[s.stepPillText, state === "active" && s.stepPillTextActive, state === "done" && s.stepPillTextDone]}>{n} · {label}</Text>
+            </View>
+          );
+        })}
+      </View>
+
+      {banner ? (
+        <View style={s.errBanner} accessibilityLiveRegion="polite">
+          <Text style={s.errBannerText}>{banner}</Text>
+        </View>
+      ) : null}
+
+      {phase === "upload" ? (
+        <View style={{ gap: 12 }}>
+          <Card>
+            <Text style={s.cardHead}>{t("upload.drop")}</Text>
+            <Text style={s.mutedNote}>{t("upload.pasteToggle")}</Text>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              multiline
+              placeholder={t("upload.pastePlaceholder")}
+              placeholderTextColor={C.muted}
+              accessibilityLabel={t("upload.pastePlaceholder")}
+              style={s.pasteInput}
+            />
+            <View style={{ marginTop: 10 }}>
+              <GradientButton label={t("upload.extract")} onPress={() => void submit("Pasted IEP.txt", { text })} />
+            </View>
+          </Card>
+          <Card>
+            <Text style={s.cardHead}>{tm("photoImport")}</Text>
+            <Text style={s.mutedNote}>{tm("photoHint")}</Text>
+            <View style={s.photoRow}>
+              <OutlineButton label={tm("photoImport")} icon="📷" onPress={() => void pickPhoto()} style={{ flexGrow: 1 }} />
+            </View>
+          </Card>
+          <View style={s.infoCard}>
+            <Icon name="lock" size={16} color={C.blue} />
+            <Text style={s.infoText}>{t("upload.secure")}</Text>
+          </View>
+        </View>
+      ) : null}
+
+      {phase === "extracting" ? (
+        <View accessibilityLiveRegion="polite">
+          <Loading />
+          <Text style={s.extractTitle}>{t("extracting.title")}</Text>
+          <Text style={[s.mutedNote, { textAlign: "center" }]}>{t("extracting.hint")}</Text>
+        </View>
+      ) : null}
+
+      {phase === "review" && ing ? (
+        <ReviewPhase ing={ing} busy={busy} onDecide={decide} onFinish={finish} />
+      ) : null}
+
+      {phase === "done" && ing ? (
+        <Card style={{ alignItems: "center" }}>
+          <View style={s.doneCircle}>
+            <Icon name="check" size={30} color={C.green} strokeWidth={2.6} />
+          </View>
+          <Text style={s.doneTitle}>{t("done.title")}</Text>
+          <Text style={[s.mutedNote, { textAlign: "center", marginBottom: 12 }]}>{t("done.body", { count: ing.counts.accepted })}</Text>
+          <GradientButton label={t("done.open")} onPress={() => setScreen("iep-living")} />
+        </Card>
+      ) : null}
+    </View>
+  );
+}
+
+function ReviewPhase({ ing, busy, onDecide, onFinish }: {
+  ing: IepIngestion;
+  busy: boolean;
+  onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => Promise<void>;
+  onFinish: () => void;
+}) {
+  const t = useTranslations("iep.ingestion");
+  const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0;
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={s.countRow}>
+        <Tag label={t("review.accepted", { count: ing.counts.accepted })} tone="ok" />
+        <Tag label={t("review.pending", { count: ing.counts.pending })} tone="warn" />
+        <Tag label={t("review.rejected", { count: ing.counts.rejected })} />
+      </View>
+      <Card>
+        <View style={s.fileRow}>
+          <Icon name="notes" size={15} color={C.muted} />
+          <Text style={s.fileName} numberOfLines={1}>{ing.fileName}</Text>
+        </View>
+        <Text style={s.sourceText} numberOfLines={10}>{ing.sourceText}</Text>
+      </Card>
+      {ing.items.map((it) => <ReviewItem key={it.id} it={it} onDecide={onDecide} />)}
+      <GradientButton
+        label={busy ? "…" : t("review.create")}
+        onPress={() => { if (canFinish && !busy) onFinish(); }}
+        style={!canFinish ? { opacity: 0.55 } : undefined}
+      />
+      {!canFinish && ing.counts.pending > 0 ? <FieldError>{t("review.pending", { count: ing.counts.pending })}</FieldError> : null}
+    </View>
+  );
+}
+
+function ReviewItem({ it, onDecide }: {
+  it: IepIngestionItem;
+  onDecide: (id: string, d: IepIngestionItem["decision"], edited?: string) => Promise<void>;
+}) {
+  const t = useTranslations("iep.ingestion");
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState(it.text);
+  const decided = it.decision !== "pending";
+  const badge = it.decision === "accepted" ? t("badge.accepted") : it.decision === "amended" ? t("badge.amended") : it.decision === "rejected" ? t("badge.rejected") : "";
+
+  return (
+    <Card style={it.decision === "rejected" ? { opacity: 0.6 } : undefined}>
+      <View style={s.chipWrap}>
+        <Tag label={t(TYPE_KEY[it.kind])} tone="info" />
+        <Tag label={t(CONF_KEY[it.confidence])} tone={CONF_TONE[it.confidence]} />
+        {decided ? <Tag label={badge} tone={it.decision === "rejected" ? undefined : "ok"} /> : null}
+      </View>
+      {editing ? (
+        <View style={{ gap: 8 }}>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            multiline
+            placeholder={t("item.edit")}
+            placeholderTextColor={C.muted}
+            accessibilityLabel={t("item.edit")}
+            style={s.editInput}
+          />
+          <View style={s.decisionRow}>
+            <Pressable
+              onPress={() => { void onDecide(it.id, "amended", draft); setEditing(false); }}
+              accessibilityRole="button"
+              accessibilityLabel={t("item.save")}
+              style={s.miniPrimary}
+            >
+              <Text style={s.miniPrimaryText}>{t("item.save")}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => { setDraft(it.text); setEditing(false); }}
+              accessibilityRole="button"
+              accessibilityLabel={t("item.cancel")}
+              style={s.miniBtn}
+            >
+              <Text style={s.miniBtnText}>{t("item.cancel")}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <View>
+          <Text style={s.itemText}>{it.text}</Text>
+          {it.flag && !decided ? (
+            <View style={s.flagCard}>
+              <Text style={s.flagText}>{it.flag}</Text>
+            </View>
+          ) : null}
+          {!decided ? (
+            <View style={s.decisionRow}>
+              <Pressable onPress={() => void onDecide(it.id, "accepted")} accessibilityRole="button" accessibilityLabel={`${t("item.accept")}: ${it.text}`} style={[s.miniPrimary, { backgroundColor: C.green }]}>
+                <Text style={s.miniPrimaryText}>{t("item.accept")}</Text>
+              </Pressable>
+              <Pressable onPress={() => { setDraft(it.text); setEditing(true); }} accessibilityRole="button" accessibilityLabel={`${t("item.edit")}: ${it.text}`} style={s.miniBtn}>
+                <Text style={s.miniBtnText}>{t("item.edit")}</Text>
+              </Pressable>
+              <Pressable onPress={() => void onDecide(it.id, "rejected")} accessibilityRole="button" accessibilityLabel={`${t("item.reject")}: ${it.text}`} style={s.miniBtn}>
+                <Text style={[s.miniBtnText, { color: "#B91C1C" }]}>{t("item.reject")}</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable onPress={() => void onDecide(it.id, "pending")} accessibilityRole="button" accessibilityLabel={t("item.undo")} style={{ marginTop: 8, alignSelf: "flex-start" }}>
+              <Text style={s.undoText}>{t("item.undo")}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </Card>
+  );
+}
+
+const s = StyleSheet.create({
+  backRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 10, alignSelf: "flex-start" },
+  backText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  stepRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 12 },
+  stepPill: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  stepPillActive: { borderColor: C.primary, backgroundColor: C.primary },
+  stepPillDone: { borderColor: "#C7F0DF", backgroundColor: "#ECFDF5" },
+  stepPillText: { fontWeight: "800", fontSize: 11, color: C.muted },
+  stepPillTextActive: { color: "#fff" },
+  stepPillTextDone: { color: "#047857" },
+  errBanner: { backgroundColor: "#FEECEB", borderWidth: 1, borderColor: "#FCA5A5", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  errBannerText: { color: "#B91C1C", fontWeight: "800", fontSize: 13 },
+  cardHead: { fontWeight: "800", fontSize: 14, color: C.ink2, marginBottom: 4 },
+  mutedNote: { fontSize: 12.5, color: C.muted, lineHeight: 18 },
+  pasteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 140, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top", marginTop: 8 },
+  photoRow: { flexDirection: "row", gap: 8, marginTop: 10 },
+  infoCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#DBEAFE", borderRadius: RADIUS.lg, padding: 14 },
+  infoText: { flex: 1, color: "#1E40AF", fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
+  extractTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 17, color: C.ink, textAlign: "center", marginTop: 4, marginBottom: 4 },
+  countRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  fileRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 },
+  fileName: { fontWeight: "800", fontSize: 12.5, color: C.ink2, flexShrink: 1 },
+  sourceText: { fontSize: 12, color: C.slateInk2, lineHeight: 17, fontWeight: "500" },
+  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
+  itemText: { fontSize: 13.5, color: C.ink, fontWeight: "600", lineHeight: 19 },
+  flagCard: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 8, marginTop: 8 },
+  flagText: { color: "#B45309", fontWeight: "700", fontSize: 11.5, lineHeight: 16 },
+  decisionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+  editInput: { borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 76, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top" },
+  miniBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  miniBtnText: { color: C.ink2, fontWeight: "800", fontSize: 12 },
+  miniPrimary: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
+  miniPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+  undoText: { color: C.muted, fontWeight: "800", fontSize: 12 },
+  doneCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#ECFDF5", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  doneTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.ink, marginBottom: 6, textAlign: "center" },
+});

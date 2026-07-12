@@ -8977,6 +8977,17 @@
         "created": "Brouillon d’IEP créé",
         "saved": "Brouillon enregistré"
       }
+    },
+    "mobile": {
+      "noLearner": "Choisissez d'abord un apprenant dans votre liste de cas.",
+      "history": "Historique des progrès",
+      "historyEmpty": "Aucun progrès consigné pour l'instant.",
+      "draftFound": "Un brouillon d'IEP inachevé est enregistré sur cet appareil.",
+      "resumeDraft": "Reprendre le brouillon",
+      "discardDraft": "Supprimer",
+      "photoImport": "Ajouter une photo ou un scan",
+      "photoHint": "L'import de photos utilise l'OCR côté serveur lorsqu'il est configuré — vous pouvez toujours coller le texte du document.",
+      "dateHint": "Date, p. ex. 2026-05-20"
     }
   },
   "integrations": {
