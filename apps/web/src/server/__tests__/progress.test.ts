@@ -4,7 +4,7 @@ import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
-import { getLearnerProgress, recordProbe, flagDecision, overrideDecision } from "../services/progress/service";
+import { getLearnerProgress, recordProbe, flagDecision, overrideDecision, exportTrace } from "../services/progress/service";
 import { registerIepEngine } from "../services/iep/engine";
 import { _resetSubscribers } from "../events/bus";
 
@@ -48,6 +48,27 @@ describe("getLearnerProgress (real CBM analytics)", () => {
     const rows = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "view_progress")));
     expect(rows.length).toBeGreaterThan(0);
     expect(await getLearnerProgress(db, stranger, "liam")).toBeNull();
+  });
+});
+
+describe("exportTrace (real downloadable artifact + scope)", () => {
+  it("streams a real decision-trace JSON artifact for an authorized reader", async () => {
+    const art = await exportTrace(db, teacher, "liam");
+    // Real artifact: JSON MIME, .json filename, non-empty, no placeholder URL.
+    expect(art.contentType).toContain("application/json");
+    expect(art.filename).toMatch(/^decision-trace-liam-.*\.json$/);
+    expect(art.body).not.toContain("export://");
+    const doc = JSON.parse(art.body) as { schema: string; learnerId: string; tenantId: string; count: number; traces: Array<{ stages: unknown; sourceEventIds?: unknown }> };
+    expect(doc.schema).toBe("aivo.decision-trace.export.v1");
+    expect(doc.learnerId).toBe("liam");
+    expect(doc.tenantId).toBe(T);
+    expect(doc.count).toBeGreaterThan(0);
+    // Redaction: internal source-event correlation ids are NOT in the export.
+    expect(doc.traces[0].sourceEventIds).toBeUndefined();
+    expect(doc.traces[0].stages).toBeTruthy();
+  });
+  it("refuses to export a trace the caller may not read (scope re-check)", async () => {
+    await expect(exportTrace(db, stranger, "liam")).rejects.toThrow(/forbidden/);
   });
 });
 

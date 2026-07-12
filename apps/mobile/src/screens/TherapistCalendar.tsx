@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
@@ -25,8 +25,9 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
  * next" is the first thing on screen; past days follow, most recent first.
  */
 export function TherapistCalendar() {
-  const { currentUser } = useApp();
-  const tid = currentUser?.tenantId ?? "family";
+  // Therapist surfaces are tenant-scoped: a real tenant is required, never a
+  // synthetic "family" tenant. Fail closed via the ErrorBoundary (RS-P1-04).
+  const tid = useSessionTenantId();
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
   return (
     <View>

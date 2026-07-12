@@ -20,7 +20,7 @@ export function LearnerWork() {
   const guardianId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
-  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
+  const { list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
   const r = useData<ScratchPadHistory | undefined>(
     () => (learner ? api.getScratchPadHistory(learner.id) : present<ScratchPadHistory | undefined>(undefined)),
     [learner?.id],

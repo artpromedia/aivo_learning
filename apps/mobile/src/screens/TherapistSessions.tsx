@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
@@ -25,8 +25,8 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
  * save keeps the draft in the input and renders an inline error with retry.
  */
 export function TherapistSessions() {
-  const { currentUser } = useApp();
-  const tid = currentUser?.tenantId ?? "family";
+  // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
+  const tid = useSessionTenantId();
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
   const [openId, setOpenId] = React.useState<string | null>(null);
   const open = (r.data ?? []).find((e) => e.id === openId) ?? null;

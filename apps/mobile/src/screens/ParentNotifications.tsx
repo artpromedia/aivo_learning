@@ -5,7 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
+import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import type { Recommendation } from "@/lib/contracts/types";
@@ -25,20 +25,30 @@ export function ParentNotifications() {
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
-  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
-  const recs = useData<Recommendation[]>(() => (learner ? api.listRecommendations(learner.id) : present<Recommendation[]>([])), [learner?.id], []);
-  const notifications = useData<Notification[]>(() => api.listNotifications(), [], []);
+  const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, can } =
+    useGuardianLearners({ permission: "caregiver.notifications.receive" });
   const learnerId = learner?.id ?? "";
+  // Per-domain caregiver authority (parents ⇒ all true). Recommendation writes
+  // change the learner's plan — a parent-authority action, never a caregiver's.
+  const canRecommendations = can("caregiver.recommendations.view");
+  const canProgress = can("caregiver.progress.view");
+  const canAssignments = can("caregiver.assignments.view");
+  const canGoals = can("caregiver.goals.view");
+  const canSchedule = can("caregiver.schedule.view");
+  const canReports = can("caregiver.reports.view");
+  const canRespond = scope !== "caregiver";
+  const recs = useData<Recommendation[]>(() => (learner && canRecommendations ? api.listRecommendations(learner.id) : present<Recommendation[]>([])), [learner?.id, canRecommendations], []);
+  const notifications = useData<Notification[]>(() => api.listNotifications(), [], []);
   // Web parity (caregiver notifications delegate to the shared caregiver surface,
   // which reads mastery, homework, IEP goals, sessions, reports and notification
-  // preferences for the active learner). Mirror the same reads and surface a
-  // compact learner-context strip so mobile and web load the same data.
-  const mastery = useData<MasteryMap | undefined>(() => (learnerId ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)), [learnerId], undefined as never);
-  const homework = useData<any[]>(() => (learnerId ? (api.listHomework(learnerId) as any) : present<any[]>([])), [learnerId], []);
-  const iep = useData<IEP | undefined>(() => (learnerId ? api.getIEPForLearner(learnerId) : present<IEP | undefined>(undefined)), [learnerId], undefined as never);
-  const sessions = useData<Session[]>(() => (learnerId ? api.listSessions(learnerId) : present<Session[]>([])), [learnerId], []);
-  const reports = useData<Report[]>(() => (learnerId ? api.listReports(learnerId) : present<Report[]>([])), [learnerId], []);
-  const prefs = useData<any>(() => (parentId ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId], undefined as never);
+  // preferences for the active learner) — each gated on the caregiver's real
+  // permission for that domain so a narrowed grant never triggers the call.
+  const mastery = useData<MasteryMap | undefined>(() => (learnerId && canProgress ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)), [learnerId, canProgress], undefined as never);
+  const homework = useData<any[]>(() => (learnerId && canAssignments ? (api.listHomework(learnerId) as any) : present<any[]>([])), [learnerId, canAssignments], []);
+  const iep = useData<IEP | undefined>(() => (learnerId && canGoals ? api.getIEPForLearner(learnerId) : present<IEP | undefined>(undefined)), [learnerId, canGoals], undefined as never);
+  const sessions = useData<Session[]>(() => (learnerId && canSchedule ? api.listSessions(learnerId) : present<Session[]>([])), [learnerId, canSchedule], []);
+  const reports = useData<Report[]>(() => (learnerId && canReports ? api.listReports(learnerId) : present<Report[]>([])), [learnerId, canReports], []);
+  const prefs = useData<any>(() => (parentId && permitted ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId, permitted], undefined as never);
   const [markBusy, setMarkBusy] = React.useState(false);
   const contextBits = [
     (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
@@ -53,12 +63,17 @@ export function ParentNotifications() {
     <View>
       <Text style={s.title}>Notifications</Text>
       <Text style={s.sub}>{learner ? `Recommendations and team updates for ${learner.firstName}.` : "Recommendations and team updates."}</Text>
-      <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
+      <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="notifications">
       {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
-      <Text style={s.section}>Recommendations</Text>
-      <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
-        {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} />)}</View>}
-      </DataState>
+      {canRecommendations ? (
+        <>
+          <Text style={s.section}>Recommendations</Text>
+          <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
+            {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} canRespond={canRespond} />)}</View>}
+          </DataState>
+        </>
+      ) : null}
       <View style={s.sectionRow}>
         <Text style={[s.section, { marginTop: 18 }]}>Other updates</Text>
         {(notifications.data ?? []).some((n) => !n.read) ? (
@@ -111,11 +126,12 @@ export function ParentNotifications() {
           </View>
         )}
       </DataState>
+      </ScopeGate>
     </View>
   );
 }
 
-function RecCard({ rec }: { rec: Recommendation }) {
+function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean }) {
   const [mode, setMode] = React.useState<Mode>("open");
   const [value, setValue] = React.useState(rec.proposedChange.to);
   const [context, setContext] = React.useState("");
@@ -144,7 +160,14 @@ function RecCard({ rec }: { rec: Recommendation }) {
         <Text style={s.changeText}>{`${rec.proposedChange.from} -> ${rec.proposedChange.to}`}</Text>
       </View>
 
-      {mode === "open" ? (
+      {/* Responding to a recommendation edits the learner's plan — a parent /
+          guardian authority action. Caregivers (canRespond=false) get the same
+          recommendation VISIBILITY but no plan-editing controls. */}
+      {!canRespond ? (
+        <Text style={s.readOnly}>Shared with you for visibility — {"the family"} decides whether to apply this.</Text>
+      ) : null}
+
+      {canRespond && mode === "open" ? (
         <View style={s.actions}>
           <Pressable onPress={() => void respond("applied")} style={[s.action, s.primary]}><Text style={s.primaryText}>Accept</Text></Pressable>
           <Pressable onPress={() => setMode("amend")} style={s.action}><Text style={s.actionText}>Amend</Text></Pressable>
@@ -153,21 +176,21 @@ function RecCard({ rec }: { rec: Recommendation }) {
         </View>
       ) : null}
 
-      {mode === "amend" ? (
+      {canRespond && mode === "amend" ? (
         <View style={{ marginTop: 12 }}>
           <TextInput value={value} onChangeText={setValue} style={s.input} />
           <Pressable onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>Save amendment</Text></Pressable>
         </View>
       ) : null}
 
-      {mode === "context" ? (
+      {canRespond && mode === "context" ? (
         <View style={{ marginTop: 12 }}>
           <TextInput value={context} onChangeText={setContext} style={[s.input, s.multiline]} multiline placeholder="Add context for AIVO" placeholderTextColor={C.slateMutedLight} />
           <Pressable onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>Send context</Text></Pressable>
         </View>
       ) : null}
 
-      {mode === "decline" ? (
+      {canRespond && mode === "decline" ? (
         <View style={s.actions}>
           <Pressable onPress={() => void respond("declined")} style={[s.action, s.danger]}><Text style={s.dangerText}>Confirm decline</Text></Pressable>
           <Pressable onPress={() => setMode("open")} style={s.action}><Text style={s.actionText}>Cancel</Text></Pressable>
@@ -208,4 +231,5 @@ const s = StyleSheet.create({
   multiline: { minHeight: 82, paddingTop: 12, textAlignVertical: "top" },
   saved: { color: C.teal, fontWeight: "800", marginTop: 10 },
   error: { color: "#DC2626", fontWeight: "800", marginTop: 10 },
+  readOnly: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 12 },
 });

@@ -15,6 +15,7 @@ import { appendAudit, queryAudit, verifyAuditChain } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { buildVpat, renderVpatMarkdown } from "./vpat";
+import { type ExportArtifact, toCsv, slug, stampDate } from "../../core/export";
 import type { TrustSafetyData, EnterpriseKpi, AuditRow, SafetyReview } from "@/lib/contracts/types";
 
 const compact = (n: number): string =>
@@ -94,11 +95,29 @@ export async function setGuardrail(db: Db, actor: Actor, key: string, enabled: b
   return { saved: true };
 }
 
-/** Export the audit log (admin). Returns a scoped URL; the export itself is audited. */
-export async function exportAuditLog(db: Db, actor: Actor): Promise<{ url: string; count: number }> {
+/**
+ * Export the audit log (admin) as a REAL downloadable CSV — tenant-scoped rows,
+ * stable columns, RFC-4180 escaping — not an `export://` placeholder. The
+ * export is audited AFTER the artifact is built (audit-after-success).
+ */
+export async function exportAuditLog(db: Db, actor: Actor): Promise<ExportArtifact> {
   const rows = await queryAudit(db, actor.tenantId, { limit: 10_000 });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_audit_log", resource: "audit" });
-  return { url: `export://audit/${actor.tenantId}.csv`, count: rows.length };
+  const body = toCsv(
+    ["seq", "occurredAt", "actorId", "actorRole", "action", "resource", "subjectId", "outcome", "ip"],
+    rows.map((r) => [
+      r.seq,
+      r.occurredAt instanceof Date ? r.occurredAt.toISOString() : String(r.occurredAt),
+      r.actorId,
+      r.actorRole,
+      r.action,
+      r.resource,
+      r.subjectId,
+      r.outcome,
+      r.ip,
+    ]),
+  );
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_audit_log", resource: "audit", details: { rows: rows.length } });
+  return { filename: `audit-${slug(actor.tenantId)}-${stampDate()}.csv`, contentType: "text/csv; charset=utf-8", body };
 }
 
 /**
@@ -126,9 +145,14 @@ export async function verifyAudit(db: Db, actor: Actor): Promise<{ ok: boolean; 
   return result;
 }
 
-/** Emit the VPAT artifact (WCAG 2.2 AA conformance) for this release. Audited. */
-export async function downloadVpat(db: Db, actor: Actor): Promise<{ url: string; markdown: string; supports: number; total: number }> {
+/**
+ * Emit the VPAT artifact (WCAG 2.2 AA conformance) for this release as a REAL
+ * downloadable Markdown document generated from the current conformance source —
+ * not an `export://` placeholder. Audited.
+ */
+export async function downloadVpat(db: Db, actor: Actor): Promise<ExportArtifact> {
   const vpat = buildVpat();
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "download_vpat", resource: "accessibility/vpat" });
-  return { url: `export://vpat/aivo-${vpat.date}.md`, markdown: renderVpatMarkdown(vpat), supports: vpat.summary.supports, total: vpat.summary.total };
+  const body = renderVpatMarkdown(vpat);
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "download_vpat", resource: "accessibility/vpat", details: { supports: vpat.summary.supports, total: vpat.summary.total } });
+  return { filename: `vpat-aivo-${slug(vpat.date)}.md`, contentType: "text/markdown; charset=utf-8", body };
 }

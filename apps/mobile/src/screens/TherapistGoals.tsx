@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, IEPGoal } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { GoalList } from "@mobile/components/RoleBits";
@@ -17,8 +17,8 @@ import { GoalList } from "@mobile/components/RoleBits";
  * therapist routes 403 outside the ACCEPTED caseload.
  */
 export function TherapistGoals() {
-  const { currentUser } = useApp();
-  const tid = currentUser?.tenantId ?? "family";
+  // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
+  const tid = useSessionTenantId();
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(tid), [tid], []);
   const list = caseload.data ?? [];
   const [activeId, setActiveId] = React.useState<string | null>(null);

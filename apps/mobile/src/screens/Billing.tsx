@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet, Platform, Linking, AppState } from "
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BillingState, BillingPlan, PlanId, Learner } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
@@ -37,9 +37,12 @@ const EXTERNAL_CHECKOUT_ENABLED = Platform.OS !== "ios";
  * Tenant comes from the signed-in user.
  */
 export function Billing({ tablet }: { tablet?: boolean }) {
-  const { currentUser, setScreen } = useApp();
-  const tid = currentUser?.tenantId ?? "family";
-  const parentId = currentUser?.userId ?? "";
+  const { setScreen } = useApp();
+  // Billing is a tenant-scoped surface: a real tenant and user are REQUIRED.
+  // No synthetic `"family"` tenant or empty-string user — an unauthenticated /
+  // tenant-less session fails closed via the ErrorBoundary (RS-P1-04).
+  const tid = useSessionTenantId();
+  const parentId = useSessionUserId();
   const plansR = useData<BillingPlan[]>(() => api.listPlans(), [], []);
   const subR = useData<BillingState | undefined>(() => api.getBilling(tid), [tid], undefined as never);
   // Checkout maps the subscription to a learner (per-learner plan model, same

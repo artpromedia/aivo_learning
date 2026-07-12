@@ -5,7 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, LessonRun, Session, MasteryMap, IEP, Report } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
+import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import { SessionList } from "@mobile/components/RoleBits";
@@ -15,18 +15,29 @@ export function ParentSessions() {
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
-  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
-  const sessions = useData<Session[]>(() => (learner ? api.listSessions(learner.id) : present<Session[]>([])), [learner?.id], []);
-  const runs = useData<LessonRun[]>(() => (learner ? api.listLessonRuns(learner.id) : present<LessonRun[]>([])), [learner?.id], []);
-  const ready = runs.data?.find((r) => r.status === "ready");
+  const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, can } =
+    useGuardianLearners({ permission: "caregiver.schedule.view" });
   const learnerId = learner?.id ?? "";
+  // Per-domain caregiver authority (parents own the roster ⇒ every `can` is
+  // true). Each read is gated on its OWN key so a suspended/narrowed grant
+  // stops the API call BEFORE it is made — not merely hidden after the fetch.
+  const canSchedule = permitted;
+  const canProgress = can("caregiver.progress.view");
+  const canAssignments = can("caregiver.assignments.view");
+  const canGoals = can("caregiver.goals.view");
+  const canReports = can("caregiver.reports.view");
+  const canNotifications = can("caregiver.notifications.receive");
+  const sessions = useData<Session[]>(() => (learnerId && canSchedule ? api.listSessions(learnerId) : present<Session[]>([])), [learnerId, canSchedule], []);
+  const runs = useData<LessonRun[]>(() => (learnerId && canSchedule ? api.listLessonRuns(learnerId) : present<LessonRun[]>([])), [learnerId, canSchedule], []);
+  const ready = runs.data?.find((r) => r.status === "ready");
   // Web parity (caregiver sessions delegate to the shared caregiver surface which
-  // also reads mastery, homework, IEP goals, reports and notification prefs).
-  const mastery = useData<MasteryMap | undefined>(() => (learnerId ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)), [learnerId], undefined as never);
-  const homework = useData<any[]>(() => (learnerId ? (api.listHomework(learnerId) as any) : present<any[]>([])), [learnerId], []);
-  const iep = useData<IEP | undefined>(() => (learnerId ? api.getIEPForLearner(learnerId) : present<IEP | undefined>(undefined)), [learnerId], undefined as never);
-  const reports = useData<Report[]>(() => (learnerId ? api.listReports(learnerId) : present<Report[]>([])), [learnerId], []);
-  const prefs = useData<any>(() => (parentId ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId], undefined as never);
+  // also reads mastery, homework, IEP goals, reports and notification prefs) —
+  // each gated on the caregiver's real permission for that domain.
+  const mastery = useData<MasteryMap | undefined>(() => (learnerId && canProgress ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)), [learnerId, canProgress], undefined as never);
+  const homework = useData<any[]>(() => (learnerId && canAssignments ? (api.listHomework(learnerId) as any) : present<any[]>([])), [learnerId, canAssignments], []);
+  const iep = useData<IEP | undefined>(() => (learnerId && canGoals ? api.getIEPForLearner(learnerId) : present<IEP | undefined>(undefined)), [learnerId, canGoals], undefined as never);
+  const reports = useData<Report[]>(() => (learnerId && canReports ? api.listReports(learnerId) : present<Report[]>([])), [learnerId, canReports], []);
+  const prefs = useData<any>(() => (parentId && canNotifications ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId, canNotifications], undefined as never);
   const contextBits = [
     (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
     homework.data?.length ? `${homework.data.length} homework` : null,
@@ -44,24 +55,26 @@ export function ParentSessions() {
     <View>
       <Text style={s.title}>Sessions</Text>
       <Text style={s.sub}>{learner ? `Live and upcoming learning sessions for ${learner.firstName}.` : "Live and upcoming learning sessions."}</Text>
-      <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
-      {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
-      {ready ? (
-        <Pressable onPress={openReady} accessibilityRole="button">
-          <Card style={{ marginBottom: 14 }}>
-            <View style={s.readyRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.readyTitle}>{ready.title}</Text>
-                <Text style={s.readySub}>Queued with {ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1)}</Text>
+      <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="sessions">
+        {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
+        {ready ? (
+          <Pressable onPress={openReady} accessibilityRole="button">
+            <Card style={{ marginBottom: 14 }}>
+              <View style={s.readyRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.readyTitle}>{ready.title}</Text>
+                  <Text style={s.readySub}>Queued with {ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1)}</Text>
+                </View>
+                <Tag label="Ready" tone="ok" />
               </View>
-              <Tag label="Ready" tone="ok" />
-            </View>
-          </Card>
-        </Pressable>
-      ) : null}
-      <DataState<Session[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
-        {(list) => <SessionList sessions={[...list].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))} />}
-      </DataState>
+            </Card>
+          </Pressable>
+        ) : null}
+        <DataState<Session[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
+          {(list) => <SessionList sessions={[...list].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))} />}
+        </DataState>
+      </ScopeGate>
     </View>
   );
 }

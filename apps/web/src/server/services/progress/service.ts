@@ -15,6 +15,7 @@ import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
+import { type ExportArtifact, slug, stampDate } from "../../core/export";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { aimLineValue, fourPointRule, leastSquaresSlope, projectGoal } from "../../brain/pedagogy";
@@ -229,8 +230,41 @@ export async function overrideDecision(db: Db, actor: Actor, learnerId: string, 
   return { overridden: true };
 }
 
-export async function exportTrace(db: Db, actor: Actor, learnerId: string): Promise<{ url: string }> {
+/**
+ * Export the learner's decision traces as a REAL downloadable JSON artifact —
+ * only authorized, redacted trace content (the four reasoning stages + outcome),
+ * NOT internal source-event correlation ids — and never an `export://`
+ * placeholder. Access is re-checked (assertCanReadLearner) and the export is
+ * audited after the artifact is built.
+ */
+export async function exportTrace(db: Db, actor: Actor, learnerId: string): Promise<ExportArtifact> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_trace", resource: "progress/trace", subjectId: learnerId });
-  return { url: `export://trace/${learnerId}.json` };
+  const rows = await db
+    .select()
+    .from(s.decisionTraces)
+    .where(and(eq(s.decisionTraces.tenantId, actor.tenantId), eq(s.decisionTraces.learnerId, learnerId)))
+    .orderBy(desc(s.decisionTraces.occurredAt))
+    .limit(500);
+  const doc = {
+    schema: "aivo.decision-trace.export.v1",
+    tenantId: actor.tenantId,
+    learnerId,
+    generatedAt: new Date().toISOString(),
+    count: rows.length,
+    traces: rows.map((r) => ({
+      id: r.id,
+      subject: r.subject,
+      decision: r.decision,
+      confidence: r.confidence,
+      occurredAt: r.occurredAt instanceof Date ? r.occurredAt.toISOString() : String(r.occurredAt),
+      flagged: r.flagged,
+      overridden: r.overridden,
+      // The four authorized reasoning stages + the outcome. `sourceEventIds`
+      // (internal event-spine correlation ids) are intentionally omitted.
+      stages: { signal: r.signal, profile: r.profile, rule: r.rule, action: r.action },
+      outcome: r.outcome,
+    })),
+  };
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_trace", resource: "progress/trace", subjectId: learnerId, details: { traces: rows.length } });
+  return { filename: `decision-trace-${slug(learnerId)}-${stampDate()}.json`, contentType: "application/json; charset=utf-8", body: JSON.stringify(doc, null, 2) };
 }

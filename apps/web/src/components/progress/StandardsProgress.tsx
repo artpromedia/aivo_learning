@@ -256,7 +256,14 @@ function TraceTab({ learnerId, trace, readOnly }: { learnerId: string; trace: De
         <div className="flex flex-wrap gap-2.5">
           <TraceBtn icon={<Flag className="size-[15px]" aria-hidden />} label={t("flag")} onClick={() => { void api.flagDecision(learnerId, "d1"); toast(t("toast.flagged")); }} />
           <TraceBtn icon={<GraduationCap className="size-[15px]" aria-hidden />} label={t("override")} onClick={() => { void api.overrideDecision(learnerId, "d1"); toast(t("toast.overridden"), { tone: "success" }); }} />
-          <TraceBtn icon={<Download className="size-[15px]" aria-hidden />} label={t("exportTrace")} onClick={() => { void api.exportTrace(learnerId); void api.auditLog({ action: "export_trace", subjectId: learnerId, resource: "trace" }); toast(t("toast.exported"), { tone: "success" }); }} />
+          <TraceBtn icon={<Download className="size-[15px]" aria-hidden />} label={t("exportTrace")} onClick={async () => {
+            // Await the real artifact download and gate feedback on the confirmed
+            // result — never fire-and-forget with an unconditional success toast
+            // (RS-P1-01). The server already audits the export.
+            const res = await api.exportTrace(learnerId);
+            if (res.status === "success") toast(t("toast.exported"), { tone: "success" });
+            else toast(res.error?.message ?? t("toast.exported"), { tone: "error" });
+          }} />
         </div>
       )}
     </>

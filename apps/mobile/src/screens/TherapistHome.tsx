@@ -3,15 +3,16 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Kpi, RosterStudent } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { KpiStrip, RosterList } from "@mobile/components/RoleBits";
 
 /** Therapist home / caseload — REAL: getTherapistKpis + listCaseload → LearnerDetail. */
 export function TherapistHome() {
-  const { currentUser, screen, setScreen, setDetail } = useApp();
-  const tid = currentUser?.tenantId ?? "family";
+  const { screen, setScreen, setDetail } = useApp();
+  // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
+  const tid = useSessionTenantId();
   const kpis = useData<Kpi[]>(() => api.getTherapistKpis(tid), [tid], []);
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(tid), [tid], []);
   const rosterView = screen === "students";

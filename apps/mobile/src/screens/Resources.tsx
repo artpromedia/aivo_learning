@@ -2,11 +2,12 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, Result } from "@mobile/shared";
-import { useApp, useSessionUserId } from "@mobile/AppContext";
+import type { Result } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Card, Tag } from "@mobile/components/ui";
+import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 
 type ParentResource = { title: string; desc: string; cat: string };
 type CaregiverCard = { emoji: string; title: string; body: string; cta: string };
@@ -41,13 +42,15 @@ export function Resources({ tablet }: { tablet?: boolean }) {
   const { role, setScreen } = useApp();
   const t = useTranslations(role === "caregiver" ? "caregiver.resources" : "parent.resources");
   const tc = useTranslations("common");
-  const parentId = useSessionUserId();
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
-  const activeLearner = learners.data?.[0];
+  // Role-aware learner resolution: parent → own roster; caregiver → ACCEPTED
+  // access grants (CGV-01), never a parent-roster read keyed on the caregiver's
+  // own id. Recommendations require the caregiver's recommendations grant.
+  const { scope, list: learnerList, active: activeLearner, can } = useGuardianLearners({ permission: "caregiver.resources.view" });
+  const canRecommendations = scope !== "caregiver" || can("caregiver.recommendations.view");
   const name = activeLearner?.firstName ?? tc("aLearner");
   const recs = useData<Recommendation[]>(
-    () => (activeLearner ? (api.listRecommendations(activeLearner.id) as Promise<Result<Recommendation[]>>) : present<Recommendation[]>([])),
-    [activeLearner?.id],
+    () => (activeLearner && canRecommendations ? (api.listRecommendations(activeLearner.id) as Promise<Result<Recommendation[]>>) : present<Recommendation[]>([])),
+    [activeLearner?.id, canRecommendations],
     [],
   );
 
@@ -57,7 +60,7 @@ export function Resources({ tablet }: { tablet?: boolean }) {
       <View>
         <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title")}</Text>
         <Text style={s.sub}>{t("subtitle", { learner: name, inviter: tc("theParent") })}</Text>
-        {learners.data?.map((l) => (
+        {learnerList.map((l) => (
           <Text key={l.id} style={s.learnerLine}>
             {t("recommendedFor", { learner: l.firstName })}
           </Text>

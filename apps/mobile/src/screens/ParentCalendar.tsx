@@ -5,7 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, CalendarEvent, Session } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
+import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
@@ -25,18 +25,19 @@ export function ParentCalendar() {
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
-  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
+  const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted } =
+    useGuardianLearners({ permission: "caregiver.schedule.view" });
   const month = new Date().toISOString().slice(0, 7);
   const r = useData<CalendarEvent[]>(
-    () => (learner ? api.listCalendarEvents(learner.id, month) : present<CalendarEvent[]>([])),
-    [learner?.id],
+    () => (learner && permitted ? api.listCalendarEvents(learner.id, month) : present<CalendarEvent[]>([])),
+    [learner?.id, permitted],
     [],
   );
   // Web parity (CalendarView): alongside calendar events the page also reads the
   // learner's scheduled lesson sessions to surface an upcoming-session count.
   const sessions = useData<Session[]>(
-    () => (learner ? api.listSessions(learner.id) : present<Session[]>([])),
-    [learner?.id],
+    () => (learner && permitted ? api.listSessions(learner.id) : present<Session[]>([])),
+    [learner?.id, permitted],
     [],
   );
   const sessionCount = sessions.data?.length ?? 0;
@@ -49,27 +50,29 @@ export function ParentCalendar() {
           ? `Upcoming for ${learner.firstName}${sessionCount ? ` · ${sessionCount} scheduled session${sessionCount === 1 ? "" : "s"}` : ""}`
           : "Upcoming sessions and meetings."}
       </Text>
-      <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
-      <DataState<CalendarEvent[]> r={r} isEmpty={(d) => !d || d.length === 0}>
-        {(events) => (
-          <View style={{ gap: 10 }}>
-            {events.map((e) => (
-              <Card key={e.id}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
-                  <View style={[s.dot, { backgroundColor: e.color || C.primary }]} />
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={s.evTitle} numberOfLines={1}>{e.title}</Text>
-                    <Text style={s.evMeta} numberOfLines={1}>
-                      {day(e.startsAt)} · {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
-                    </Text>
+      <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="the calendar">
+        <DataState<CalendarEvent[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+          {(events) => (
+            <View style={{ gap: 10 }}>
+              {events.map((e) => (
+                <Card key={e.id}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
+                    <View style={[s.dot, { backgroundColor: e.color || C.primary }]} />
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.evTitle} numberOfLines={1}>{e.title}</Text>
+                      <Text style={s.evMeta} numberOfLines={1}>
+                        {day(e.startsAt)} · {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
+                      </Text>
+                    </View>
+                    <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
                   </View>
-                  <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
-                </View>
-              </Card>
-            ))}
-          </View>
-        )}
-      </DataState>
+                </Card>
+              ))}
+            </View>
+          )}
+        </DataState>
+      </ScopeGate>
     </View>
   );
 }

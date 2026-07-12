@@ -102,6 +102,62 @@ async function call<T>(path: string, init?: RequestInit): Promise<Result<T>> {
   }
 }
 
+/** Parse the download filename from a Content-Disposition header (RFC 5987 first). */
+function filenameFromDisposition(cd: string | null): string | undefined {
+  if (!cd) return undefined;
+  const star = cd.match(/filename\*=UTF-8''([^;]+)/i);
+  if (star) { try { return decodeURIComponent(star[1]); } catch { /* fall through */ } }
+  const plain = cd.match(/filename="?([^";]+)"?/i);
+  return plain ? plain[1].trim() : undefined;
+}
+
+/**
+ * Download a REAL server-streamed artifact (RS-P1-01). Fetches the export
+ * route, and ONLY on a 2xx with non-empty bytes does it trigger the browser
+ * download and resolve success — so a caller can gate its success toast on a
+ * confirmed artifact, never fire-and-forget. A non-2xx or empty body resolves
+ * to a typed error carrying the server's message.
+ */
+export async function downloadArtifact(
+  path: string,
+  init?: RequestInit,
+): Promise<Result<{ filename: string; bytes: number; contentType: string }>> {
+  try {
+    const auth = authHeaders();
+    const res = await fetch(
+      apiUrl(path),
+      init?.body
+        ? { method: "POST", ...init, headers: { "content-type": "application/json", ...auth, ...init?.headers } }
+        : { ...init, headers: { ...auth, ...init?.headers } },
+    );
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+      return { status: "error", error: { code: body?.error?.code ?? `HTTP_${res.status}`, message: body?.error?.message ?? `Export failed (${res.status})`, ref: "AIVO-EXPORT" } };
+    }
+    const blob = await res.blob();
+    if (!blob || blob.size === 0) {
+      return { status: "error", error: { code: "EMPTY_EXPORT", message: "The export returned no data.", ref: "AIVO-EXPORT-EMPTY" } };
+    }
+    const contentType = res.headers.get("content-type") ?? blob.type ?? "application/octet-stream";
+    const filename = filenameFromDisposition(res.headers.get("content-disposition")) ?? "export";
+    // Trigger the browser save (client-only; no-op under SSR / native).
+    if (typeof document !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+    return { status: "success", data: { filename, bytes: blob.size, contentType } };
+  } catch {
+    return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-NET" } };
+  }
+}
+
 // ---------- parent / learner reads ----------
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
 // Flipped → family-svc: the parent's own learners (real names + grade bands). Falls back to
@@ -1451,7 +1507,11 @@ export const getTeacherReportData = (learnerId: ID) =>
     "family",
     `/api/family/teacher/reports/${encodeURIComponent(learnerId)}/data`,
     (w) => w,
-    () => ok<TeacherReportData>({ learnerId, learnerName: "Student", masteryPct: 0, hasIep: false, generatedAt: new Date().toISOString(), goals: [] }),
+    // Never synthesise a plausible-but-false report ("Student", 0% mastery, no
+    // IEP, a fresh timestamp): an unavailable family-svc surfaces a typed
+    // unavailable state so the teacher sees an honest error, not fake data
+    // (RS-P1-03). The report page already fails closed on a non-success result.
+    () => unavailable<TeacherReportData>("REPORT_DATA_UNAVAILABLE", "This learner's report data is temporarily unavailable.", "AIVO-FAMILY-503"),
   );
 // Derived teacher calendar (IEP reviews + invite expiries + recent lessons across the roster).
 export const listTeacherCalendar = () =>
@@ -3533,7 +3593,7 @@ export const flagDecision = (subjectId: ID, decisionId: ID) =>
 export const overrideDecision = (subjectId: ID, decisionId: ID) =>
   call<{ overridden: true }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/${encodeURIComponent(decisionId)}/override`, { method: "POST", body: "{}" });
 export const exportTrace = (subjectId: ID) =>
-  call<{ url: string }>(`/api/progress/${encodeURIComponent(subjectId)}/trace/export`, { method: "POST", body: "{}" });
+  downloadArtifact(`/api/progress/${encodeURIComponent(subjectId)}/trace/export`, { method: "POST", body: "{}" });
 /** Record a CBM probe — drives the 4-point rule and the Living-IEP dynamic-update engine. */
 export const recordProbe = (subjectId: ID, seriesId: ID, score: number, task?: string) =>
   viaServiceWrite<{ week: number; score: number }, { week: number; score: number }>(
@@ -3547,7 +3607,7 @@ export const getIntegrations = () => call<IntegrationsData>(`/api/integrations`)
 export const connectIntegration = (id: ID) =>
   call<{ connected: true }>(`/api/integrations/${encodeURIComponent(id)}/connect`, { method: "POST", body: "{}" });
 export const exportData = (kind: ID) =>
-  call<{ url: string }>(`/api/integrations/export`, { method: "POST", body: JSON.stringify({ kind }) });
+  downloadArtifact(`/api/integrations/export`, { method: "POST", body: JSON.stringify({ kind }) });
 /** Run a roster sync — maps a OneRoster CSV / Clever / OneRoster user payload through the connectors. */
 export const runRosterSync = (id: ID, payload: { csv?: string; cleverUsers?: unknown[]; oneRosterUsers?: unknown[] } = {}) =>
   call<{ added: number; updated: number; errors: number }>(`/api/integrations/${encodeURIComponent(id)}/sync`, { method: "POST", body: JSON.stringify(payload) });
@@ -3560,8 +3620,8 @@ export const postLtiScore = (lineItemId: ID, userId: ID, scoreGiven: number, com
 export const getTrustSafety = () => call<TrustSafetyData>(`/api/trust`);
 export const setGuardrail = (id: ID, enabled: boolean) =>
   call<{ saved: true }>(`/api/trust/guardrail/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify({ enabled }) });
-export const exportAuditLog = () => call<{ url: string; count: number }>(`/api/trust/audit/export`, { method: "POST", body: "{}" });
-export const downloadVpat = () => call<{ url: string; markdown: string; supports: number; total: number }>(`/api/trust/vpat`, { method: "POST", body: "{}" });
+export const exportAuditLog = () => downloadArtifact(`/api/trust/audit/export`, { method: "POST", body: "{}" });
+export const downloadVpat = () => downloadArtifact(`/api/trust/vpat`, { method: "POST", body: "{}" });
 /** Resolve a human-review item — clear (close) or escalate (notify counselor + raise crisis). */
 /** WORM tamper check on the audit chain. */
 export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
@@ -3606,12 +3666,13 @@ export const listAccountSessions = () =>
   viaService<{ sessions: AccountSession[] }, AccountSession[]>(
     "identity", "/api/auth/sessions",
     (w) => w.sessions ?? [],
-    // Reached only in local demo/dev (viaService gates the fallback on NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK);
-    // prod still surfaces a real error when identity-svc is down.
-    () => ok<AccountSession[]>([
-      { id: "sess-this-device", createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), expiresAt: new Date(Date.now() + 22 * 60 * 60 * 1000).toISOString(), current: true },
-      { id: "sess-phone", createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), expiresAt: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString() },
-    ]));
+    // Reached only in local demo/dev (viaService gates the fallback on
+    // NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK); prod surfaces a real error when
+    // identity-svc is down. The account-sessions list is security-sensitive
+    // (used to review/revoke real logins), so we NEVER fabricate sessions —
+    // an unavailable identity-svc shows an honest empty list, not invented
+    // "this device" / "phone" sessions (RS-P1-03).
+    () => ok<AccountSession[]>([]));
 
 export const updateProfile = (patch: { name?: string; email?: string; phone?: string }) =>
   viaServiceWrite<{ user: { id: string; name: string; email: string; role: string } }, { updated: true }>(

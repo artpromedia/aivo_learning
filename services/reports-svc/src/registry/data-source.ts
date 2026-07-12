@@ -69,14 +69,32 @@ export class SeedDataSource implements ReportDataSource {
  */
 export class ServiceDataSource implements ReportDataSource {
   async tenants(): Promise<ReportTenant[]> {
-    // TODO(reports): assemble from tenant-svc (tenant list + hierarchy),
-    // billing-svc (plan + MRR + seats), engagement-svc (DAU/WAU/MAU +
-    // learning minutes + attendance proxy), identity-svc (enrollment),
-    // integration-svc (SIS sync), data-governance-svc (DSAR counts).
-    throw new ReportSourceUnavailableError("tenant-svc", "tenants");
+    // WIRING SPEC — assemble one ReportTenant row per school by fanning out,
+    // with the shared internal client (INTERNAL_SERVICE_TOKEN, per-call
+    // deadline, bounded retries, circuit breaking, response schema-validation),
+    // to these owning-service reporting endpoints, then joining by schoolId:
+    //   tenant-svc         GET /api/internal/reports/tenants
+    //                        → { tenantId, districtId, schoolId, name, createdAt }
+    //   billing-svc        GET /api/internal/reports/subscriptions?tenantId=…
+    //                        → { plan, mrrUsd, seatsLicensed, seatsActive }
+    //   engagement-svc     GET /api/internal/reports/engagement?tenantId=…
+    //                        → { dau, wau, mau, learningMinutes, attendanceProxyPct }
+    //   identity-svc       GET /api/internal/reports/enrollment?tenantId=…  → { enrollment }
+    //   integration-svc    GET /api/internal/reports/sis-health?tenantId=…  → { sisLastSyncAt, sisStatus }
+    //   data-governance-svc GET /api/internal/reports/dsar?tenantId=…       → { dsarOpen, dsarClosed }
+    // Queries MUST be tenant-scoped at the source (never a cross-tenant read
+    // filtered in memory). A transiently unavailable OPTIONAL column becomes a
+    // typed unavailable value carrying lineage; missing data must never become
+    // zero or fixture rows. Until these endpoints exist this fails closed — the
+    // `reports:production-source-wiring` release gate blocks the build while it
+    // does (no report is fabricated to make the gate pass).
+    throw new ReportSourceUnavailableError("tenant-svc+billing-svc+engagement-svc+identity-svc+integration-svc+data-governance-svc", "tenants");
   }
   async incidents(): Promise<ReportIncident[]> {
-    // TODO(reports): fetch from status-page-svc incident history.
+    // WIRING SPEC — GET status-page-svc /api/internal/reports/incident-frequency
+    // (aggregate the incident history by month + severity → { month, count,
+    // sev1, sev2 }) via the shared internal client. Fails closed until the
+    // endpoint exists; the release gate blocks the build meanwhile.
     throw new ReportSourceUnavailableError("status-page-svc", "incident_frequency");
   }
 }

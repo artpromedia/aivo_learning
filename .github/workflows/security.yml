@@ -234,8 +234,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: actionlint — workflow correctness (advisory)
-        continue-on-error: true
+      # BLOCKING gate: actionlint is a fast, deterministic workflow-correctness
+      # linter. It matches the documented policy (header + zizmor note both call
+      # it the blocking workflow gate), so it must actually fail the job on a
+      # finding. raven-actions/actionlint fails the step on findings by default;
+      # dropping the previous `continue-on-error: true` makes it genuinely
+      # blocking (RS-P2-01: policy and implementation agree, not merely claimed).
+      - name: actionlint — workflow correctness (blocking)
         uses: raven-actions/actionlint@v2
 
       - name: zizmor — workflow security audit (ADVISORY)

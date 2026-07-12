@@ -1,31 +1,159 @@
 /**
- * Guardian learner selection — shared by every parent/guardian surface that
- * shows PER-LEARNER data (Sessions, Calendar, Reports, Progress,
- * Notifications, Work). Multi-learner families previously had every one of
- * those screens silently pinned to the FIRST roster entry with no way to see
- * a sibling; the selection now lives in AppContext so it follows the parent
- * across screens, and each surface renders the same switcher chips.
+ * Role-aware learner selection — shared by every guardian/caregiver surface
+ * that shows PER-LEARNER data (Sessions, Calendar, Reports, Progress,
+ * Notifications, Work, Resources).
  *
- * The roster is the parent's real server-scoped list; per-learner reads stay
- * re-authorized server-side, so switching is purely which learner is in view.
+ * The learner set is resolved by RELATIONSHIP, never by a single roster call:
+ *   • parent/guardian → the parent's own roster (`api.listLearnersForParent`).
+ *   • caregiver       → the caregiver's ACCEPTED access grants
+ *                       (`listCaregiverLearners`, the same authority model
+ *                       web's CaregiverScope uses). A caregiver's reach is NEVER
+ *                       inferred from `listLearnersForParent(caregiverUserId)`
+ *                       (CGV-01/CGV-03) — that would leak the family's whole
+ *                       roster and ignore the family's per-grant permissions,
+ *                       suspension, and revocation.
+ *
+ * Selection lives in AppContext so it follows the guardian across screens.
+ * Multi-learner families render the same switcher chips. For caregivers with
+ * more than one granted learner and no explicit choice, we DO NOT silently pin
+ * the first learner — the surface renders a "choose a learner" prompt so a
+ * cross-learner read is always an explicit, permission-checked action.
+ *
+ * Authority is re-checked at read time: grants and effective permissions are
+ * re-fetched on every mount, and per-domain reads are gated on the caregiver's
+ * REAL effective permission for the ACTIVE learner (same keys web's
+ * PermissionGuarded checks). Nothing here caches a permission decision.
  */
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C } from "@mobile/theme";
+import { C, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
+import { useData, present } from "@mobile/useData";
+import {
+  getCaregiverEffective,
+  hasPermission,
+  listCaregiverLearners,
+  type CaregiverLearnerRef,
+} from "@mobile/caregiverScope";
+import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 
-export function useGuardianLearners() {
+export type LearnerScope = "parent" | "caregiver";
+
+export interface ScopedLearners {
+  /** parent → parent roster; caregiver → accepted access grants. */
+  scope: LearnerScope;
+  /** The learners this guardian/caregiver may select. */
+  list: Learner[];
+  /** The learner currently in view (undefined while a caregiver must choose). */
+  active: Learner | undefined;
+  activeId: string | undefined;
+  setActiveLearnerId: (id: string) => void;
+  /** caregiver, >1 granted learner, none chosen yet — force an explicit pick. */
+  mustChoose: boolean;
+  /** caregiver: grants/learners still loading. */
+  loading: boolean;
+  /** caregiver: zero ACCEPTED grants — nothing has been shared with them. */
+  noAccess: boolean;
+  /** Effective permissions for the ACTIVE learner (caregiver only; null for parent). */
+  effective: EffectivePermissionResult | null;
+  /** Permission check for the active learner. Parent → always true (owns the roster). */
+  can: (key: string) => boolean;
+  /** Convenience: the `permission` passed to the hook is granted on the active learner. */
+  permitted: boolean;
+}
+
+/**
+ * Resolve the guardian/caregiver's selectable learners and the active one.
+ *
+ * @param opts.permission canonical permission key for THIS surface's data
+ *        domain (e.g. `caregiver.schedule.view`). For caregivers, `permitted`
+ *        reflects whether that key is granted on the active learner; for
+ *        parents it is always true.
+ */
+export function useGuardianLearners(opts: { permission?: string } = {}): ScopedLearners {
   const parentId = useSessionUserId();
-  const { activeLearnerId, setActiveLearnerId } = useApp();
-  const roster = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
-  const list = roster.data ?? [];
-  // Explicit selection wins; otherwise the first learner. A selection that no
-  // longer exists (learner removed) falls back rather than 404ing every read.
-  const active = list.find((l) => l.id === activeLearnerId) ?? list[0];
-  return { roster, list, active, setActiveLearnerId };
+  const { role, activeLearnerId, setActiveLearnerId } = useApp();
+  const isCaregiver = role === "caregiver";
+
+  // ── parent/guardian: the parent's own roster ──────────────────────────────
+  const roster = useData<Learner[]>(
+    () => (isCaregiver ? present<Learner[]>([]) : api.listLearnersForParent(parentId)),
+    [isCaregiver, parentId],
+    [],
+  );
+
+  // ── caregiver: ACCEPTED caregiver access grants — NEVER the parent roster ──
+  const grantRefs = useData<CaregiverLearnerRef[]>(
+    () => (isCaregiver ? listCaregiverLearners() : present<CaregiverLearnerRef[]>([])),
+    [isCaregiver, parentId],
+    [],
+  );
+  const grantIds = (grantRefs.data ?? []).map((g) => g.learnerId);
+  const grantKey = grantIds.join(",");
+  // Resolve grant learner ids → Learner objects. Each getLearner read is
+  // re-authorized server-side, so a grant that was just revoked resolves to
+  // nothing rather than leaking a name.
+  const cgLearners = useData<Learner[]>(
+    () =>
+      isCaregiver && grantKey
+        ? Promise.all(grantIds.map((id) => api.getLearner(id))).then((rs) => ({
+            status: "success" as const,
+            data: rs.flatMap((r) => (r.status === "success" && r.data ? [r.data] : [])),
+          }))
+        : present<Learner[]>([]),
+    [isCaregiver, grantKey],
+    [],
+  );
+
+  const list = isCaregiver ? cgLearners.data ?? [] : roster.data ?? [];
+  const selected = list.find((l) => l.id === activeLearnerId);
+
+  // Selection policy:
+  //  • parent: explicit choice wins, else the first learner (parents own the roster).
+  //  • caregiver: explicit choice wins; a single grant auto-selects; MULTIPLE
+  //    grants with no explicit choice force an explicit pick — no silent
+  //    first-child, so every cross-learner read is deliberate.
+  const active = isCaregiver
+    ? selected ?? (list.length === 1 ? list[0] : undefined)
+    : selected ?? list[0];
+  const mustChoose = isCaregiver && !active && list.length > 1;
+  const loading = isCaregiver
+    ? grantRefs.status === "loading" || cgLearners.status === "loading"
+    : roster.status === "loading";
+  const noAccess = isCaregiver && grantRefs.status === "success" && (grantRefs.data ?? []).length === 0;
+
+  // Effective permissions for the active learner (caregiver only), re-read on
+  // every learner change so a suspended/revoked grant stops granting sections.
+  const effectiveR = useData<EffectivePermissionResult | null>(
+    () =>
+      isCaregiver && active
+        ? getCaregiverEffective(active.id)
+        : present<EffectivePermissionResult | null>(null),
+    [isCaregiver, active?.id],
+    null,
+  );
+  const effective = effectiveR.data ?? null;
+  const can = React.useCallback(
+    (key: string) => (isCaregiver ? hasPermission(effective ?? undefined, key) : true),
+    [isCaregiver, effective],
+  );
+  const permitted = opts.permission ? can(opts.permission) : true;
+
+  return {
+    scope: isCaregiver ? "caregiver" : "parent",
+    list,
+    active,
+    activeId: active?.id,
+    setActiveLearnerId,
+    mustChoose,
+    loading,
+    noAccess,
+    effective,
+    can,
+    permitted,
+  };
 }
 
 /** The switcher chip row — rendered by each surface when there is a choice. */
@@ -55,10 +183,76 @@ export function LearnerSwitcher({ list, activeId, onPick }: {
   );
 }
 
+/**
+ * Gate a caregiver-routed surface on the caregiver's REAL authority for the
+ * active learner. For parents this is a transparent pass-through (they own
+ * their roster). For caregivers it renders the honest state instead of the
+ * data whenever authority is absent:
+ *   • no ACCEPTED grants        → "nothing shared with you yet"
+ *   • multiple grants, no pick  → "choose a learner"
+ *   • active learner, no key    → "not shared" (per-domain permission denied)
+ * so a caregiver read is impossible without a current, permission-checked grant.
+ */
+export function ScopeGate({
+  scope,
+  noAccess,
+  mustChoose,
+  hasActive,
+  permitted,
+  loading,
+  label,
+  children,
+}: {
+  scope: LearnerScope;
+  noAccess: boolean;
+  mustChoose: boolean;
+  hasActive: boolean;
+  permitted: boolean;
+  loading: boolean;
+  label: string;
+  children: React.ReactNode;
+}) {
+  if (scope === "parent") return <>{children}</>;
+  if (loading && !hasActive) return null;
+  if (noAccess) {
+    return (
+      <Notice
+        title="Nothing shared with you yet"
+        body="A family needs to share a learner with you before this appears. Ask them to send you a caregiver invitation."
+      />
+    );
+  }
+  if (mustChoose) {
+    return <Notice title="Choose a learner" body="Select one of the learners shared with you above to continue." />;
+  }
+  if (hasActive && !permitted) {
+    return (
+      <Notice
+        title="Not shared"
+        body={`The family hasn't shared ${label} for this learner with you. If you need access, ask them to update your caregiver permissions.`}
+      />
+    );
+  }
+  if (!hasActive) return null;
+  return <>{children}</>;
+}
+
+function Notice({ title, body }: { title: string; body: string }) {
+  return (
+    <View style={s.notice} accessibilityRole="summary">
+      <Text style={s.noticeTitle}>{title}</Text>
+      <Text style={s.noticeBody}>{body}</Text>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   chip: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   chipText: { fontWeight: "800", fontSize: 12.5, color: C.muted },
   chipTextActive: { color: C.primary },
+  notice: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16 },
+  noticeTitle: { fontWeight: "800", fontSize: 15, color: C.ink, marginBottom: 4 },
+  noticeBody: { fontSize: 13, color: C.muted, lineHeight: 19 },
 });

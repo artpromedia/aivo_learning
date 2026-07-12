@@ -43,6 +43,11 @@ const GATES = [
   { key: "mobile:audit",           findings: ".sweep/findings-check-mobile-audit.json" },
   { key: "mobile:role-audit",      findings: ".sweep/findings-check-mobile-role-audit.json" },
   { key: "mobile:parity:strict",   findings: ".sweep/findings-check-mobile-parity-strict.json" },
+  { key: "caregiver:scope-runtime", findings: ".sweep/findings-check-caregiver-scope.json" },
+  { key: "mobile:identity-fail-closed", findings: ".sweep/findings-check-mobile-identity.json" },
+  { key: "no-fabricated-read-fallbacks", findings: ".sweep/findings-check-fabricated-reads.json" },
+  { key: "no-placeholder-exports", findings: ".sweep/findings-check-no-placeholder-exports.json" },
+  { key: "reports:production-source-wiring", findings: ".sweep/findings-check-reports-source-wiring.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
   { key: "mobile:i18n-consumption", findings: ".sweep/findings-mobile-i18n-consumption.json" },
 ];

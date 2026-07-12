@@ -23,7 +23,7 @@ export function ParentReports() {
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
-  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
+  const { list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
   const r = useData<Report[]>(
     () => (learner ? api.listReports(learner.id) : present<Report[]>([])),
     [learner?.id],

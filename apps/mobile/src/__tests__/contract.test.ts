@@ -326,8 +326,35 @@ test("no hardcoded persona fallback identities in any screen", () => {
   const ctx = read("apps/mobile/src/AppContext.tsx");
   assert.match(ctx, /export function useSessionUserId\(\): string/);
   assert.match(ctx, /throw new Error\("useSessionUserId used outside an authenticated session"\)/);
+  // RS-P1-04: a fail-closed tenant hook exists and throws outside a tenant session.
+  assert.match(ctx, /export function useSessionTenantId\(\): string/);
+  assert.match(ctx, /throw new Error\("useSessionTenantId used outside an authenticated tenant session"\)/);
   const app = read("apps/mobile/App.tsx");
   assert.match(app, /<ErrorBoundary>/);
+});
+
+/**
+ * RS-P1-04: the screens the re-sweep flagged for synthetic identity/tenant
+ * fallbacks now derive identity from the authenticated session and fail closed —
+ * no `?? "family"`, `?? role`, or empty-string identity feeding backend calls.
+ */
+test("flagged screens use fail-closed session identity (no synthetic tenant/role)", () => {
+  // Tenant-scoped screens require a real tenant via useSessionTenantId().
+  for (const f of ["Billing", "TherapistHome", "TherapistCalendar", "TherapistGoals", "TherapistSessions"]) {
+    const src = read(`apps/mobile/src/screens/${f}.tsx`);
+    assert.match(src, /useSessionTenantId\(\)/, `${f} must require a real tenant`);
+    assert.doesNotMatch(src, /\?\?\s*"family"/, `${f} must not fabricate a "family" tenant`);
+  }
+  // Settings is shared with tenant-less roles: no fabrication, tenant reads gated.
+  const settings = read("apps/mobile/src/screens/Settings.tsx");
+  assert.match(settings, /useSessionUserId\(\)/);
+  assert.doesNotMatch(settings, /\?\?\s*"family"/);
+  assert.doesNotMatch(settings, /\?\?\s*role\b/);
+  assert.match(settings, /canBilling/, "Settings must gate billing reads on a real tenant");
+  // RoleReports: real user id, tenant gated (not fabricated).
+  const roleReports = read("apps/mobile/src/screens/RoleReports.tsx");
+  assert.match(roleReports, /useSessionUserId\(\)/);
+  assert.doesNotMatch(roleReports, /\?\?\s*"family"/);
 });
 
 /**
@@ -394,12 +421,55 @@ test("caregiver extras + access screens are grant-scoped with real invite contro
 test("guardian surfaces share the multi-learner picker (no first-child pinning)", () => {
   for (const f of ["GuardianProgress", "ParentSessions", "ParentCalendar", "ParentReports", "ParentNotifications", "LearnerWork"]) {
     const src = read(`apps/mobile/src/screens/${f}.tsx`);
-    assert.match(src, /useGuardianLearners\(\)/, `${f} must use the shared picker`);
+    // The shared picker is now role-aware and may take a domain-permission arg
+    // (e.g. useGuardianLearners({ permission: "caregiver.schedule.view" })).
+    assert.match(src, /useGuardianLearners\(/, `${f} must use the shared picker`);
     assert.match(src, /<LearnerSwitcher/, `${f} must render the switcher`);
     assert.doesNotMatch(src, /learners\.data\?\.\[0\]/, `${f} must not pin the first learner`);
   }
   const ctx = read("apps/mobile/src/AppContext.tsx");
   assert.match(ctx, /activeLearnerId/);
+});
+
+/**
+ * RS-P0-01: the guardian surfaces that are ALSO routed for caregivers resolve
+ * learners from the caregiver's ACCEPTED access grants (never the parent
+ * roster) and gate each per-domain read on the caregiver's real permission for
+ * the active learner — the same permission keys web's PermissionGuarded checks.
+ */
+test("caregiver-routed guardian surfaces are grant-scoped and permission-gated", () => {
+  // The role-aware resolver: caregivers resolve via grants, and the parent
+  // roster read is only ever reached on the non-caregiver branch.
+  const picker = read("apps/mobile/src/components/LearnerPicker.tsx");
+  assert.match(picker, /listCaregiverLearners/, "resolver must have a caregiver grant branch");
+  assert.match(picker, /getCaregiverEffective/, "resolver must load effective permissions for caregivers");
+  assert.match(picker, /isCaregiver\s*\?[\s\S]{0,80}?:\s*api\.listLearnersForParent/, "parent roster must be gated behind isCaregiver");
+  assert.match(picker, /export function ScopeGate/, "resolver must export the caregiver authority gate");
+  // mustChoose: a caregiver with >1 grant and no explicit pick must NOT silently
+  // fall to the first learner.
+  assert.match(picker, /mustChoose/);
+
+  // Each caregiver-routed surface passes its domain permission and renders the gate.
+  const domain = {
+    ParentSessions: "caregiver.schedule.view",
+    ParentCalendar: "caregiver.schedule.view",
+    ParentNotifications: "caregiver.notifications.receive",
+    GuardianProgress: "caregiver.progress.view",
+  };
+  for (const [f, key] of Object.entries(domain)) {
+    const src = read(`apps/mobile/src/screens/${f}.tsx`);
+    assert.match(src, new RegExp(`useGuardianLearners\\(\\{[^}]*permission:\\s*"${key.replace(/\./g, "\\.")}"`), `${f} must request its domain permission`);
+    assert.match(src, /<ScopeGate/, `${f} must render the caregiver authority gate`);
+  }
+
+  // Resources + RoleReports resolve caregivers via grants, never the parent roster.
+  for (const f of ["Resources", "RoleReports"]) {
+    const src = read(`apps/mobile/src/screens/${f}.tsx`);
+    assert.doesNotMatch(src, /listLearnersForParent/, `${f} must not read the parent roster for caregivers`);
+  }
+  const roleReports = read("apps/mobile/src/screens/RoleReports.tsx");
+  assert.match(roleReports, /listCaregiverLearners/, "RoleReports caregiver branch must use grants");
+  assert.match(roleReports, /caregiver\.reports\.view/, "RoleReports must gate caregiver reads on reports.view");
 });
 
 /**

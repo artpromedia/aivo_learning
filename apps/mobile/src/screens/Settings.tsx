@@ -3,7 +3,7 @@ import { View, Text, Pressable, TextInput, Switch, StyleSheet } from "react-nati
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
@@ -24,7 +24,9 @@ const fmtDate = (iso?: string) => (iso ? new Date(iso).toDateString() : "Unknown
 
 export function Settings({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen } = useApp();
-  const userId = currentUser?.userId ?? role;
+  // Identity is the authenticated user's real id (fail-closed) — never the role
+  // string as a synthetic user id (RS-P1-04).
+  const userId = useSessionUserId();
   const [profile, setProfile] = React.useState({ name: displayName(currentUser?.userId), email: "" });
   const [draft, setDraft] = React.useState(profile);
   const [saving, setSaving] = React.useState(false);
@@ -37,10 +39,16 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   // tenant billing state, invoices, plan catalog and the care-team roster to
   // render the Billing + Team tabs. Mirror those reads for the parent role and
   // surface a compact billing/team summary card.
-  const tenantId = currentUser?.tenantId ?? "family";
+  // No synthetic `"family"` tenant. Settings is shared with roles that may
+  // legitimately have no tenant (e.g. a learner), so we read the real tenant or
+  // null and gate the tenant-scoped billing/invoice reads on its presence —
+  // failing to an honest empty summary rather than querying a fabricated tenant
+  // (RS-P1-04).
+  const tenantId = currentUser?.tenantId ?? null;
   const isParent = role === "parent";
-  const billing = useData<BillingState | undefined>(() => (isParent ? api.getBilling(tenantId) : present<BillingState | undefined>(undefined)), [isParent, tenantId], undefined as never);
-  const invoices = useData<Invoice[]>(() => (isParent ? api.listInvoices(tenantId) : present<Invoice[]>([])), [isParent, tenantId], []);
+  const canBilling = isParent && !!tenantId;
+  const billing = useData<BillingState | undefined>(() => (canBilling ? api.getBilling(tenantId) : present<BillingState | undefined>(undefined)), [canBilling, tenantId], undefined as never);
+  const invoices = useData<Invoice[]>(() => (canBilling ? api.listInvoices(tenantId) : present<Invoice[]>([])), [canBilling, tenantId], []);
   const plans = useData<BillingPlan[]>(() => (isParent ? api.listPlans() : present<BillingPlan[]>([])), [isParent], []);
   const teamMembers = useData<TeamMember[]>(() => (isParent && userId ? api.listTeamMembers(userId) : present<TeamMember[]>([])), [isParent, userId], []);
 

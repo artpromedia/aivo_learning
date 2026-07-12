@@ -1,4 +1,5 @@
-import { authorize, ok, guard } from "@/server/core/http";
+import { authorize, guard } from "@/server/core/http";
+import { fileResponse } from "@/server/core/export";
 import { getDb } from "@/server/db/client";
 import { exportData } from "@/server/services/integrations/service";
 import { NextResponse } from "next/server";
@@ -12,6 +13,7 @@ export async function POST(req: Request) {
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const body = (await req.json().catch(() => ({}))) as { kind?: string };
-    return ok(await exportData(db, auth.actor, body.kind ?? "cohort"));
+    // Stream the real CSV/JSON export bytes as an attachment.
+    return fileResponse(await exportData(db, auth.actor, body.kind ?? "cohort"));
   });
 }

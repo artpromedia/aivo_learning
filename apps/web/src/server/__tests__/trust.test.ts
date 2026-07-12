@@ -56,12 +56,24 @@ describe("guardrail toggle + exports", () => {
     const audits = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "disable_guardrail")));
     expect(audits.length).toBe(1);
   });
-  it("exports the audit log (count) and a real VPAT (WCAG 2.2 criteria)", async () => {
-    const exp = await exportAuditLog(db, admin);
-    expect(exp.count).toBeGreaterThan(0);
+  it("exports the audit log as a real, downloadable, tenant-scoped CSV artifact", async () => {
+    const art = await exportAuditLog(db, admin);
+    // Real artifact: correct MIME, .csv filename, non-empty bytes.
+    expect(art.contentType).toContain("text/csv");
+    expect(art.filename).toMatch(/^audit-.*\.csv$/);
+    expect(art.body.length).toBeGreaterThan(0);
+    expect(art.body).not.toContain("export://");
+    // Stable columns + real rows (header + at least one data row).
+    const lines = art.body.replace(/^﻿/, "").trim().split(/\r\n/);
+    expect(lines[0]).toBe("seq,occurredAt,actorId,actorRole,action,resource,subjectId,outcome,ip");
+    expect(lines.length).toBeGreaterThan(1);
+  });
+  it("emits a real VPAT markdown artifact (WCAG 2.2 criteria)", async () => {
     const vpat = await downloadVpat(db, admin);
-    expect(vpat.markdown).toContain("WCAG 2.2");
-    expect(vpat.markdown).toContain("2.5.8"); // Target Size (a real 2.2 criterion)
-    expect(vpat.supports).toBeGreaterThan(10);
+    expect(vpat.contentType).toContain("text/markdown");
+    expect(vpat.filename).toMatch(/^vpat-aivo-.*\.md$/);
+    expect(vpat.body).toContain("WCAG 2.2");
+    expect(vpat.body).toContain("2.5.8"); // Target Size (a real 2.2 criterion)
+    expect(vpat.body).not.toContain("export://");
   });
 });

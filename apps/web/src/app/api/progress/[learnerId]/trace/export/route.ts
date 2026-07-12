@@ -1,4 +1,5 @@
-import { authorize, ok, guard } from "@/server/core/http";
+import { authorize, guard } from "@/server/core/http";
+import { fileResponse } from "@/server/core/export";
 import { getDb } from "@/server/db/client";
 import { exportTrace } from "@/server/services/progress/service";
 import { NextResponse } from "next/server";
@@ -12,6 +13,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ learne
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
-    return ok(await exportTrace(db, auth.actor, learnerId));
+    // Stream the real decision-trace JSON bytes as an attachment.
+    return fileResponse(await exportTrace(db, auth.actor, learnerId));
   });
 }

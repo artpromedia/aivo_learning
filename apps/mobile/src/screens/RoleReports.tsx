@@ -2,11 +2,13 @@ import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Kpi, Report, Learner, MasteryMap, IEP, Session } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import type { Kpi, Report, MasteryMap, IEP, Session } from "@mobile/shared";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { KpiStrip, ReportList } from "@mobile/components/RoleBits";
+import { getCaregiverEffective, hasPermission, listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
+import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 
 /**
  * Teacher / therapist / caregiver reports — REAL, role-conditional reads that
@@ -20,14 +22,38 @@ import { KpiStrip, ReportList } from "@mobile/components/RoleBits";
  */
 export function RoleReports() {
   const { role, currentUser } = useApp();
-  const tid = currentUser?.tenantId ?? "family";
-  const userId = currentUser?.userId ?? "";
+  // Real authenticated identity — never an empty-string user id or a synthetic
+  // `"family"` tenant (RS-P1-04). Tenant is optional here (only the therapist
+  // branch needs it), so read it or null and gate that read on its presence.
+  const userId = useSessionUserId();
+  const tid = currentUser?.tenantId ?? null;
   const isTeacher = role === "teacher";
   const isCaregiver = role === "caregiver";
+  // CGV-01: a caregiver's learner comes from their ACCEPTED access grants (the
+  // canonical CaregiverScope resolver), never a parent-roster read keyed on the
+  // caregiver's own id. Grants are re-fetched on mount, so a revoked grant
+  // disappears at the next read.
+  const cgGrants = useData<CaregiverLearnerRef[]>(() => (isCaregiver ? listCaregiverLearners() : present<CaregiverLearnerRef[]>([])), [isCaregiver, userId], []);
+  const cgLearnerId = cgGrants.data?.[0]?.learnerId ?? "";
+  // CGV-03: caregiver report reads are gated on the caregiver's REAL effective
+  // permissions for that learner (same keys web's PermissionGuarded checks).
+  const cgEffective = useData<EffectivePermissionResult | null>(
+    () => (isCaregiver && cgLearnerId ? getCaregiverEffective(cgLearnerId) : present<EffectivePermissionResult | null>(null)),
+    [isCaregiver, cgLearnerId],
+    null,
+  );
+  const cgEff = cgEffective.data ?? undefined;
+  const cgCanReports = isCaregiver ? hasPermission(cgEff, "caregiver.reports.view") : true;
+  const cgCanProgress = isCaregiver ? hasPermission(cgEff, "caregiver.progress.view") : true;
+  const cgCanAssignments = isCaregiver ? hasPermission(cgEff, "caregiver.assignments.view") : true;
+  const cgCanGoals = isCaregiver ? hasPermission(cgEff, "caregiver.goals.view") : true;
+  const cgCanSchedule = isCaregiver ? hasPermission(cgEff, "caregiver.schedule.view") : true;
+  const cgCanNotifications = isCaregiver ? hasPermission(cgEff, "caregiver.notifications.receive") : true;
+
   const kpis = useData<Kpi[]>(() => (isTeacher ? api.getTeacherReportKpis() : present<Kpi[]>([])), [isTeacher], []);
   const reports = useData<Report[]>(
-    () => (isTeacher ? api.listTeacherReports() : isCaregiver ? api.listReports(userId) : api.listTherapistReports(tid)),
-    [tid, userId, isTeacher, isCaregiver],
+    () => (isTeacher ? api.listTeacherReports() : isCaregiver ? (cgLearnerId && cgCanReports ? api.listReports(cgLearnerId) : present<Report[]>([])) : (tid ? api.listTherapistReports(tid) : present<Report[]>([]))),
+    [tid, cgLearnerId, cgCanReports, isTeacher, isCaregiver],
     [],
   );
 
@@ -41,14 +67,14 @@ export function RoleReports() {
     undefined as never,
   );
 
-  // Caregiver: resolve the active learner and mirror the caregiver-surface reads.
-  const cgLearners = useData<Learner[]>(() => (isCaregiver ? api.listLearnersForParent(userId) : present<Learner[]>([])), [isCaregiver, userId], []);
-  const cgLearnerId = cgLearners.data?.[0]?.id ?? "";
-  const cgMastery = useData<MasteryMap | undefined>(() => (isCaregiver && cgLearnerId ? api.getMasteryMap(cgLearnerId) : present<MasteryMap | undefined>(undefined)), [isCaregiver, cgLearnerId], undefined as never);
-  const cgHomework = useData<any[]>(() => (isCaregiver && cgLearnerId ? (api.listHomework(cgLearnerId) as any) : present<any[]>([])), [isCaregiver, cgLearnerId], []);
-  const cgIep = useData<IEP | undefined>(() => (isCaregiver && cgLearnerId ? api.getIEPForLearner(cgLearnerId) : present<IEP | undefined>(undefined)), [isCaregiver, cgLearnerId], undefined as never);
-  const cgSessions = useData<Session[]>(() => (isCaregiver && cgLearnerId ? api.listSessions(cgLearnerId) : present<Session[]>([])), [isCaregiver, cgLearnerId], []);
-  const cgPrefs = useData<any>(() => (isCaregiver && userId ? (api.getNotificationPreferences(userId) as any) : present<any>(undefined)), [isCaregiver, userId], undefined as never);
+  // Caregiver: mirror the caregiver-surface reads for the granted learner, each
+  // gated on the caregiver's real permission for that domain so a narrowed or
+  // suspended grant stops the call before it is made.
+  const cgMastery = useData<MasteryMap | undefined>(() => (isCaregiver && cgLearnerId && cgCanProgress ? api.getMasteryMap(cgLearnerId) : present<MasteryMap | undefined>(undefined)), [isCaregiver, cgLearnerId, cgCanProgress], undefined as never);
+  const cgHomework = useData<any[]>(() => (isCaregiver && cgLearnerId && cgCanAssignments ? (api.listHomework(cgLearnerId) as any) : present<any[]>([])), [isCaregiver, cgLearnerId, cgCanAssignments], []);
+  const cgIep = useData<IEP | undefined>(() => (isCaregiver && cgLearnerId && cgCanGoals ? api.getIEPForLearner(cgLearnerId) : present<IEP | undefined>(undefined)), [isCaregiver, cgLearnerId, cgCanGoals], undefined as never);
+  const cgSessions = useData<Session[]>(() => (isCaregiver && cgLearnerId && cgCanSchedule ? api.listSessions(cgLearnerId) : present<Session[]>([])), [isCaregiver, cgLearnerId, cgCanSchedule], []);
+  const cgPrefs = useData<any>(() => (isCaregiver && userId && cgCanNotifications ? (api.getNotificationPreferences(userId) as any) : present<any>(undefined)), [isCaregiver, userId, cgCanNotifications], undefined as never);
 
   const scope = isTeacher ? "class" : isCaregiver ? "learner" : "caseload";
   const caregiverBits = isCaregiver

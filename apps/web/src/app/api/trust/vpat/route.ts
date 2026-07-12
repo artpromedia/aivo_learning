@@ -1,4 +1,5 @@
-import { authorize, ok, guard } from "@/server/core/http";
+import { authorize, guard } from "@/server/core/http";
+import { fileResponse } from "@/server/core/export";
 import { getDb } from "@/server/db/client";
 import { downloadVpat } from "@/server/services/trust/service";
 import { NextResponse } from "next/server";
@@ -11,6 +12,7 @@ export async function POST() {
     const auth = await authorize("trust:manage");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
-    return ok(await downloadVpat(db, auth.actor));
+    // Stream the real VPAT markdown bytes as an attachment (not a JSON { url }).
+    return fileResponse(await downloadVpat(db, auth.actor));
   });
 }

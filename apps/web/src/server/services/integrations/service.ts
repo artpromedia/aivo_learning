@@ -13,6 +13,7 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { type ExportArtifact, toCsv, slug, stampDate } from "../../core/export";
 import { parseOneRosterCsv, mapOneRosterUser, type RosterRecord } from "./connectors/oneroster";
 import { mapCleverUser } from "./connectors/clever";
 import { mapGoogleClassroomMember } from "./connectors/google-classroom";
@@ -28,11 +29,14 @@ function relTime(d: Date | null): string | undefined {
   return `${Math.round(hrs / 24)} day${Math.round(hrs / 24) === 1 ? "" : "s"} ago`;
 }
 
+// Advertised formats are narrowed to what the server actually streams today —
+// real CSV / JSON downloads, not XLSX/PDF/ZIP the backend cannot generate
+// (RS-P1-01: narrow the contract honestly rather than fake the format).
 const STATIC_EXPORTS: DataExport[] = [
-  { id: "idea", name: "IDEA Part B compliance report", detail: "Service minutes, timelines, outcomes", cta: "PDF", icon: "idea" },
+  { id: "idea", name: "IDEA Part B compliance report", detail: "Service minutes, planned vs delivered · CSV", cta: "CSV", icon: "idea" },
   { id: "title1", name: "Title I outcomes export", detail: "Subgroup growth · CSV", cta: "CSV", icon: "title1" },
-  { id: "cohort", name: "Cohort mastery analytics", detail: "By school, grade, standard", cta: "XLSX", icon: "cohort" },
-  { id: "ferpa", name: "Full data export (FERPA)", detail: "Scoped, audit-logged", cta: "Request", icon: "ferpa" },
+  { id: "cohort", name: "Cohort mastery analytics", detail: "Subgroup analytics · CSV", cta: "CSV", icon: "cohort" },
+  { id: "ferpa", name: "Full data export (FERPA)", detail: "Scoped, audit-logged · JSON", cta: "JSON", icon: "ferpa" },
 ];
 
 const SPECS = ["OneRoster 1.2", "LTI 1.3", "SAML 2.0 / OIDC", "Clever Secure Sync", "Caliper 1.2", "QTI 3.0"];
@@ -144,10 +148,62 @@ export async function postLtiScore(db: Db, actor: Actor, lineItemId: string, inp
   return { posted: true, url: agsScoresUrl(line.lineItemUrl), envelope };
 }
 
-/** FERPA-scoped export. Every export is audited; "ferpa" kind is explicitly scope-limited. */
-export async function exportData(db: Db, actor: Actor, kind: string): Promise<{ url: string }> {
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_data", resource: `export/${kind}`, details: { scoped: kind === "ferpa" } });
-  return { url: `export://integrations/${kind}.${kind === "ferpa" ? "zip" : kind === "title1" ? "csv" : kind === "cohort" ? "xlsx" : "pdf"}` };
+/**
+ * District data export — a REAL, tenant-scoped, downloadable artifact (CSV or
+ * JSON), never an `export://` placeholder. Aggregate/redacted analytics only
+ * (no per-student PII in these district reports). Every export is audited after
+ * the artifact is built; the FERPA kind is explicitly scope-limited.
+ */
+export async function exportData(db: Db, actor: Actor, kind: string): Promise<ExportArtifact> {
+  const [tenant] = await db.select().from(s.tenants).where(eq(s.tenants.id, actor.tenantId));
+  const tname = tenant?.name ?? actor.tenantId;
+  const date = stampDate();
+  let artifact: ExportArtifact;
+
+  if (kind === "ferpa") {
+    const conns = await db.select().from(s.rosterConnections).where(eq(s.rosterConnections.tenantId, actor.tenantId));
+    const subgroups = await db.select().from(s.subgroupOutcomes).where(eq(s.subgroupOutcomes.tenantId, actor.tenantId));
+    const doc = {
+      schema: "aivo.ferpa-export.v1",
+      tenant: tname,
+      tenantId: actor.tenantId,
+      generatedAt: new Date().toISOString(),
+      scope: "district-aggregate", // redacted aggregate analytics — no per-student PII
+      rostering: conns.map((c) => ({ id: c.id, name: c.name, connected: c.connected, records: c.records })),
+      subgroupOutcomes: subgroups.map((g) => ({ name: g.name, n: g.n, growth: g.growth, pct: g.pct })),
+    };
+    artifact = { filename: `ferpa-export-${slug(tname)}-${date}.json`, contentType: "application/json; charset=utf-8", body: JSON.stringify(doc, null, 2) };
+  } else if (kind === "idea") {
+    const services = await db.select().from(s.iepServices).where(eq(s.iepServices.tenantId, actor.tenantId));
+    const delivery = await db.select().from(s.iepServiceDelivery).where(eq(s.iepServiceDelivery.tenantId, actor.tenantId));
+    const deliveredByService = new Map<string, number>();
+    const weeksByService = new Map<string, number>();
+    for (const d of delivery) {
+      deliveredByService.set(d.serviceId, (deliveredByService.get(d.serviceId) ?? 0) + d.deliveredMinutes);
+      weeksByService.set(d.serviceId, (weeksByService.get(d.serviceId) ?? 0) + 1);
+    }
+    const body = toCsv(
+      ["serviceId", "minutesPerWeek", "weeksLogged", "plannedMinutes", "deliveredMinutes", "compliancePct"],
+      services.map((svc) => {
+        const weeks = weeksByService.get(svc.id) ?? 0;
+        const planned = svc.minutesPerWeek * Math.max(1, weeks);
+        const delivered = deliveredByService.get(svc.id) ?? 0;
+        return [svc.id, svc.minutesPerWeek, weeks, planned, delivered, planned > 0 ? Math.round((delivered / planned) * 100) : 0];
+      }),
+    );
+    artifact = { filename: `idea-compliance-${slug(tname)}-${date}.csv`, contentType: "text/csv; charset=utf-8", body };
+  } else {
+    // title1 / cohort / other → subgroup outcomes CSV
+    const subgroups = await db.select().from(s.subgroupOutcomes).where(eq(s.subgroupOutcomes.tenantId, actor.tenantId));
+    const body = toCsv(
+      ["subgroup", "n", "growth", "pct"],
+      subgroups.map((g) => [g.name, g.n, g.growth, g.pct]),
+    );
+    artifact = { filename: `${slug(kind)}-outcomes-${slug(tname)}-${date}.csv`, contentType: "text/csv; charset=utf-8", body };
+  }
+
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_data", resource: `export/${kind}`, details: { scoped: kind === "ferpa", contentType: artifact.contentType } });
+  return artifact;
 }
 
 /** Recent sync-run health for a connection (sync-health surface). */

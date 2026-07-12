@@ -184,3 +184,23 @@ export function useSessionUserId(): string {
   if (!currentUser) throw new Error("useSessionUserId used outside an authenticated session");
   return currentUser.userId;
 }
+
+/**
+ * The signed-in user's tenant id, fail-closed.
+ *
+ * For genuinely tenant-scoped surfaces (billing, tenant invoices, tenant team
+ * management) a real tenant is REQUIRED. If the session carries no tenant we
+ * THROW (caught by the app-level ErrorBoundary → reauthenticate) instead of
+ * substituting a synthetic tenant such as `"family"`, which is how the old
+ * `currentUser?.tenantId ?? "family"` fallbacks silently issued billing/invoice
+ * calls against a fabricated tenant (RS-P1-04). Screens shared with roles that
+ * may legitimately have no tenant (e.g. a learner opening Settings) must NOT
+ * call this unconditionally — read `currentUser?.tenantId ?? null` and gate the
+ * tenant-scoped reads on its presence instead.
+ */
+export function useSessionTenantId(): string {
+  const { currentUser } = useApp();
+  if (!currentUser) throw new Error("useSessionTenantId used outside an authenticated session");
+  if (!currentUser.tenantId) throw new Error("useSessionTenantId used outside an authenticated tenant session");
+  return currentUser.tenantId;
+}
