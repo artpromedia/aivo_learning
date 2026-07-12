@@ -3,12 +3,14 @@ import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 
 /** In-app change password (reached from Settings). */
 export function ChangePassword({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
+  const t = useTranslations("mobile.pages.changePassword");
   const [cur, setCur] = React.useState("");
   const [pw, setPw] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
@@ -26,9 +28,9 @@ export function ChangePassword({ tablet }: { tablet?: boolean }) {
     setSaving(false);
     if (res.status === "success") {
       setCur(""); setPw(""); setConfirm("");
-      setMessage({ ok: true, text: "Password updated." });
+      setMessage({ ok: true, text: t("updated") });
     } else {
-      setMessage({ ok: false, text: res.error?.message ?? "Password could not be updated." });
+      setMessage({ ok: false, text: res.error?.message ?? t("failed") });
     }
   };
 
@@ -36,11 +38,11 @@ export function ChangePassword({ tablet }: { tablet?: boolean }) {
     <View>
       <Pressable onPress={() => setScreen("settings")} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
-        <Text style={s.backText}>Settings</Text>
+        <Text style={s.backText}>{t("settings")}</Text>
       </Pressable>
 
-      <Text style={s.title}>Change password</Text>
-      <Text style={s.sub}>Use at least 8 characters. You'll stay signed in on this device.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
 
       {message ? (
         <View style={[s.banner, !message.ok && s.errorBanner]} accessibilityLiveRegion="polite">
@@ -49,18 +51,18 @@ export function ChangePassword({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       <Card>
-        <Text style={s.label}>Current password</Text>
+        <Text style={s.label}>{t("current")}</Text>
         <TextInput value={cur} onChangeText={setCur} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-        <Text style={[s.label, { marginTop: 14 }]}>New password</Text>
+        <Text style={[s.label, { marginTop: 14 }]}>{t("new")}</Text>
         <TextInput value={pw} onChangeText={setPw} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-        <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? "✓ Strong enough" : "At least 8 characters"}</Text>
-        <Text style={[s.label, { marginTop: 6 }]}>Confirm new password</Text>
+        <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? t("strong") : t("minChars")}</Text>
+        <Text style={[s.label, { marginTop: 6 }]}>{t("confirm")}</Text>
         <TextInput value={confirm} onChangeText={setConfirm} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-        {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>Passwords don't match</Text> : null}
+        {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>{t("noMatch")}</Text> : null}
       </Card>
 
       <View style={{ marginTop: 16, opacity: ready && !saving ? 1 : 0.45 }}>
-        <GradientButton label={saving ? "Updating..." : "Update password"} onPress={update} />
+        <GradientButton label={saving ? t("updating") : t("update")} onPress={update} />
       </View>
     </View>
   );

@@ -8056,6 +8056,38 @@
           "sub": "Distrito e particular",
           "title": "Clientes"
         }
+      },
+      "guardianProgress": {
+        "title": "Progresso",
+        "masteryFor": "Domínio de {learner}",
+        "learnerProgress": "Progresso do aluno."
+      },
+      "splash": {
+        "preparing": "Preparando seu espaço de aprendizagem"
+      },
+      "pinGate": {
+        "exitToParent": "Sair para o modo adulto",
+        "kidSafe": "Seguro para crianças",
+        "hi": "Olá, {name}!",
+        "title": "Digite seu PIN",
+        "sub": "Digite seus 4 números para abrir seu espaço de aprendizagem.",
+        "forgot": "Esqueceu seu PIN? ",
+        "askGrownUp": "Peça ajuda a um adulto"
+      },
+      "changePassword": {
+        "settings": "Configurações",
+        "title": "Alterar senha",
+        "sub": "Use pelo menos 8 caracteres. Você continuará conectado neste dispositivo.",
+        "current": "Senha atual",
+        "new": "Nova senha",
+        "confirm": "Confirmar nova senha",
+        "strong": "✓ Forte o suficiente",
+        "minChars": "Pelo menos 8 caracteres",
+        "noMatch": "As senhas não coincidem",
+        "updating": "Atualizando…",
+        "update": "Atualizar senha",
+        "updated": "Senha atualizada.",
+        "failed": "Não foi possível atualizar a senha."
       }
     },
     "roleName": {

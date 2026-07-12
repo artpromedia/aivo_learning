@@ -8626,6 +8626,38 @@
             }
           ]
         }
+      },
+      "guardianProgress": {
+        "title": "Progress",
+        "masteryFor": "Mastery for {learner}",
+        "learnerProgress": "Learner progress."
+      },
+      "splash": {
+        "preparing": "Preparing your learning space"
+      },
+      "pinGate": {
+        "exitToParent": "Exit to parent",
+        "kidSafe": "Kid-safe",
+        "hi": "Hi {name}!",
+        "title": "Enter your PIN",
+        "sub": "Type your 4 numbers to open your learning space.",
+        "forgot": "Forgot your PIN? ",
+        "askGrownUp": "Ask a grown-up"
+      },
+      "changePassword": {
+        "settings": "Settings",
+        "title": "Change password",
+        "sub": "Use at least 8 characters. You'll stay signed in on this device.",
+        "current": "Current password",
+        "new": "New password",
+        "confirm": "Confirm new password",
+        "strong": "✓ Strong enough",
+        "minChars": "At least 8 characters",
+        "noMatch": "Passwords don't match",
+        "updating": "Updating…",
+        "update": "Update password",
+        "updated": "Password updated.",
+        "failed": "Password could not be updated."
       }
     },
     "caregiverExtras": {

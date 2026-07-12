@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, Image, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 import { PinPad } from "@mobile/components/PinPad";
 
 const CLOUD = require("@assets/cloud-coach.png");
@@ -8,24 +9,25 @@ const CLOUD = require("@assets/cloud-coach.png");
 /** Kid-safe PIN entry. The entered code is passed to onUnlock for real verification (identity-svc);
  *  errors (wrong/locked PIN) surface via the `error` prop. */
 export function PinGate({ name, bg, img, onUnlock, error, onExit }: { name: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
+  const t = useTranslations("mobile.pages.pinGate");
   return (
     <View style={s.wrap}>
       <View style={s.top}>
-        <Pressable onPress={onExit} style={s.exit}><Text style={s.exitText}>←  Exit to parent</Text></Pressable>
-        <View style={s.kidsafe}><Text style={s.kidsafeText}>🔒 Kid-safe</Text></View>
+        <Pressable onPress={onExit} style={s.exit}><Text style={s.exitText}>←  {t("exitToParent")}</Text></Pressable>
+        <View style={s.kidsafe}><Text style={s.kidsafeText}>🔒 {t("kidSafe")}</Text></View>
       </View>
       <View style={s.center}>
         <Image source={CLOUD} style={s.cloud} />
         <View style={s.hi}>
           {img ? <Image source={img} style={s.avatarImg} /> : <View style={[s.avatar, { backgroundColor: bg }]}><Text style={s.avatarText}>{name[0]}</Text></View>}
-          <Text style={s.hiText}>Hi {name}!</Text>
+          <Text style={s.hiText}>{t("hi", { name })}</Text>
         </View>
-        <Text style={s.title}>Enter your PIN</Text>
-        <Text style={s.sub}>Type your 4 numbers to open your learning space.</Text>
+        <Text style={s.title}>{t("title")}</Text>
+        <Text style={s.sub}>{t("sub")}</Text>
         <View style={{ height: 18 }} />
         <PinPad onComplete={onUnlock} />
         {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-        <Text style={s.forgot}>Forgot your PIN? <Text style={{ color: C.primary }}>Ask a grown-up</Text></Text>
+        <Text style={s.forgot}>{t("forgot")}<Text style={{ color: C.primary }}>{t("askGrownUp")}</Text></Text>
       </View>
     </View>
   );

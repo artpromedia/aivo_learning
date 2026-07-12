@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, MasteryMap } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { MasteryView } from "@mobile/components/RoleBits";
@@ -12,6 +13,7 @@ import { MasteryView } from "@mobile/components/RoleBits";
 /** Guardian (parent/caregiver) progress — REAL: the first learner's getMasteryMap. */
 export function GuardianProgress() {
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.guardianProgress");
   const guardianId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
@@ -24,8 +26,8 @@ export function GuardianProgress() {
   );
   return (
     <View>
-      <Text style={s.title}>Progress</Text>
-      <Text style={s.sub}>{learner ? `Mastery for ${learner.firstName}` : "Learner progress."}</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{learner ? t("masteryFor", { learner: learner.firstName }) : t("learnerProgress")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="progress">
         <DataState<MasteryMap | undefined> r={r} isEmpty={(d) => !d}>

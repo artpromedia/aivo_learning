@@ -8056,6 +8056,38 @@
           "sub": "学区と個人",
           "title": "クライアント"
         }
+      },
+      "guardianProgress": {
+        "title": "進捗",
+        "masteryFor": "{learner} の習得状況",
+        "learnerProgress": "学習者の進捗。"
+      },
+      "splash": {
+        "preparing": "学習スペースを準備しています"
+      },
+      "pinGate": {
+        "exitToParent": "保護者モードに戻る",
+        "kidSafe": "キッズセーフ",
+        "hi": "こんにちは、{name}さん！",
+        "title": "PINを入力してください",
+        "sub": "4桁の数字を入力して学習スペースを開きましょう。",
+        "forgot": "PINを忘れましたか？ ",
+        "askGrownUp": "大人に聞いてください"
+      },
+      "changePassword": {
+        "settings": "設定",
+        "title": "パスワードの変更",
+        "sub": "8文字以上を使用してください。この端末ではログインしたままになります。",
+        "current": "現在のパスワード",
+        "new": "新しいパスワード",
+        "confirm": "新しいパスワードの確認",
+        "strong": "✓ 十分な強度です",
+        "minChars": "8文字以上",
+        "noMatch": "パスワードが一致しません",
+        "updating": "更新中…",
+        "update": "パスワードを更新",
+        "updated": "パスワードを更新しました。",
+        "failed": "パスワードを更新できませんでした。"
       }
     },
     "roleName": {

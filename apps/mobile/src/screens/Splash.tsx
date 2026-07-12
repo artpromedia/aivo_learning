@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, Image, Animated, Easing, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { FONT } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 
 const LOGO = require("@assets/aivo-logo-white.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -9,6 +10,7 @@ const CLOUD = require("@assets/cloud-coach.png");
 /** Brand splash (A1): dark violet wash, Aivo lockup, Cloud, "Preparing your learning space",
  *  3-dot loader. Auto-advances to sign-in. Respects reduced motion by keeping motion minimal. */
 export function Splash({ onDone }: { onDone: () => void }) {
+  const t = useTranslations("mobile.pages.splash");
   const dots = [React.useRef(new Animated.Value(0.3)).current, React.useRef(new Animated.Value(0.3)).current, React.useRef(new Animated.Value(0.3)).current];
   const bob = React.useRef(new Animated.Value(0)).current;
 
@@ -39,7 +41,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
       <View style={s.center}>
         <Image source={LOGO} style={s.logo} />
         <Animated.Image source={CLOUD} style={[s.cloud, { transform: [{ translateY }] }]} />
-        <Text style={s.title}>Preparing your learning space</Text>
+        <Text style={s.title}>{t("preparing")}</Text>
         <View style={s.dots}>
           {dots.map((d, i) => <Animated.View key={i} style={[s.dot, { opacity: d }]} />)}
         </View>

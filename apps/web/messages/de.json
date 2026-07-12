@@ -8056,6 +8056,38 @@
           "sub": "Bezirk & privat",
           "title": "Klienten"
         }
+      },
+      "guardianProgress": {
+        "title": "Fortschritt",
+        "masteryFor": "Lernstand von {learner}",
+        "learnerProgress": "Lernfortschritt."
+      },
+      "splash": {
+        "preparing": "Dein Lernbereich wird vorbereitet"
+      },
+      "pinGate": {
+        "exitToParent": "Zurück zum Elternmodus",
+        "kidSafe": "Kindersicher",
+        "hi": "Hallo {name}!",
+        "title": "Gib deine PIN ein",
+        "sub": "Tippe deine 4 Zahlen ein, um deinen Lernbereich zu öffnen.",
+        "forgot": "PIN vergessen? ",
+        "askGrownUp": "Frag einen Erwachsenen"
+      },
+      "changePassword": {
+        "settings": "Einstellungen",
+        "title": "Passwort ändern",
+        "sub": "Verwende mindestens 8 Zeichen. Du bleibst auf diesem Gerät angemeldet.",
+        "current": "Aktuelles Passwort",
+        "new": "Neues Passwort",
+        "confirm": "Neues Passwort bestätigen",
+        "strong": "✓ Stark genug",
+        "minChars": "Mindestens 8 Zeichen",
+        "noMatch": "Passwörter stimmen nicht überein",
+        "updating": "Wird aktualisiert…",
+        "update": "Passwort aktualisieren",
+        "updated": "Passwort aktualisiert.",
+        "failed": "Passwort konnte nicht aktualisiert werden."
       }
     },
     "roleName": {

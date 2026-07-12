@@ -8056,6 +8056,38 @@
           "sub": "学区与私人",
           "title": "客户"
         }
+      },
+      "guardianProgress": {
+        "title": "进度",
+        "masteryFor": "{learner} 的掌握情况",
+        "learnerProgress": "学习者进度。"
+      },
+      "splash": {
+        "preparing": "正在准备你的学习空间"
+      },
+      "pinGate": {
+        "exitToParent": "退出到家长模式",
+        "kidSafe": "儿童安全",
+        "hi": "你好，{name}！",
+        "title": "输入你的 PIN 码",
+        "sub": "输入你的 4 位数字，打开你的学习空间。",
+        "forgot": "忘记 PIN 码了？ ",
+        "askGrownUp": "请大人帮忙"
+      },
+      "changePassword": {
+        "settings": "设置",
+        "title": "修改密码",
+        "sub": "请至少使用 8 个字符。你将在此设备上保持登录。",
+        "current": "当前密码",
+        "new": "新密码",
+        "confirm": "确认新密码",
+        "strong": "✓ 强度足够",
+        "minChars": "至少 8 个字符",
+        "noMatch": "两次密码不一致",
+        "updating": "正在更新…",
+        "update": "更新密码",
+        "updated": "密码已更新。",
+        "failed": "无法更新密码。"
       }
     },
     "roleName": {
