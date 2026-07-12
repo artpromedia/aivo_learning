@@ -187,8 +187,11 @@ describe("data source — production fails closed instead of fabricating", () =>
     expect(run.rowCount).toBeGreaterThan(0);
   });
 
-  it("the production service source has no query wired yet → run fails, no fabricated rows", async () => {
+  it("a downed production source → run fails, no fabricated rows", async () => {
     const store = createStore();
+    // Every internal endpoint 503s — the run must fail loudly, never serve
+    // fixture rows. retries: 0 keeps the failure path fast.
+    const downFetch = async () => new Response("upstream down", { status: 503 });
     const input = {
       def: tenantGrowth,
       rawParams: {},
@@ -197,18 +200,19 @@ describe("data source — production fails closed instead of fabricating", () =>
       callerScope: "platform" as const,
       requestedBy: "p1",
       store,
-      dataSource: new ServiceDataSource(),
+      dataSource: new ServiceDataSource({ fetchImpl: downFetch, retries: 0 }),
     };
     const prepared = prepareRun(input);
     if (!prepared.ok) throw new Error("prepare failed");
     const run = await executeRun(input, prepared);
     expect(run.status).toBe("failed");
     expect(run.rowCount).toBeNull();
-    expect(run.error).toMatch(/not provisioned in production/);
+    expect(run.error).toMatch(/unavailable in production/);
   });
 
-  it("ServiceDataSource methods throw the typed unavailable error", async () => {
-    const src = new ServiceDataSource();
+  it("ServiceDataSource surfaces a typed unavailable error when a source is down", async () => {
+    const downFetch = async () => new Response("upstream down", { status: 503 });
+    const src = new ServiceDataSource({ fetchImpl: downFetch, retries: 0 });
     await expect(src.tenants()).rejects.toBeInstanceOf(ReportSourceUnavailableError);
     await expect(src.incidents()).rejects.toBeInstanceOf(ReportSourceUnavailableError);
   });

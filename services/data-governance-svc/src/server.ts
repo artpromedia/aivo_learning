@@ -2,9 +2,10 @@ import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { createDb } from "@aivo/db";
 import { installAuditing } from "@aivo/audit-client";
-import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, registerEnterpriseHealth, DEFAULT_PUBLIC_PATHS } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerExportRoutes } from "./routes/exports.js";
+import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { initDeletionStoreFromDb, registerDeletionRoutes } from "./routes/deletion-requests.js";
 import { initDpaStoreFromDb, registerDpaRoutes } from "./routes/dpa.js";
 import { initDsarStoreFromDb } from "./services/dsar-store.js";
@@ -33,7 +34,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(cors, { origin: true, credentials: true });
   registerEnterpriseHealth(app, "data-governance-svc");
   if (!options.skipAuth) {
-    registerEnterpriseAuthHook(app, { sourceService: "data-governance-svc" });
+    registerEnterpriseAuthHook(app, {
+      sourceService: "data-governance-svc",
+      // The internal reporting read enforces INTERNAL_SERVICE_TOKEN itself
+      // (fail-closed 503 when unset) — service-to-service only.
+      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/api/internal/reports/dsar"],
+    });
   }
 
   // Pick the DPA store implementation. Production uses Postgres (records
@@ -46,6 +52,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   initDeletionStoreFromDb(db);
 
   registerExportRoutes(app, db);
+  registerInternalReportsRoutes(app, db);
   registerDeletionRoutes(app, db);
   registerDpaRoutes(app);
   registerRetentionRoutes(app);

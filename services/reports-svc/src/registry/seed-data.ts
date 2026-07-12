@@ -16,7 +16,9 @@ export interface SeedTenant {
   districtId: string;
   schoolId: string;
   name: string;
-  plan: "free" | "starter" | "growth" | "enterprise";
+  /** Billing plan id (production values come from the billing plan catalog,
+   *  e.g. "free" | "pro" | "premium" | "enterprise"; legacy ids may appear). */
+  plan: string;
   createdAt: string;
   seatsLicensed: number;
   seatsActive: number;
@@ -25,8 +27,11 @@ export interface SeedTenant {
   wau: number;
   mau: number;
   enrollment: number;
-  sisLastSyncAt: string;
-  sisStatus: "healthy" | "degraded" | "failed";
+  /** ISO timestamp of the last completed SIS import; null = never synced.
+   *  (null is real "no sync yet" data, distinct from source-unavailable,
+   *  which fails the run.) */
+  sisLastSyncAt: string | null;
+  sisStatus: "healthy" | "degraded" | "failed" | "not_connected";
   dsarOpen: number;
   dsarClosed: number;
   learningMinutes: number;

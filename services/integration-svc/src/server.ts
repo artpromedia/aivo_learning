@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb, type Database } from "@aivo/db";
 import { registerSisRoutes } from "./routes/sis.js";
@@ -51,7 +52,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     if (!options.skipAuth) {
       registerEnterpriseAuthHook(secured, {
         sourceService: "integration-svc",
-        skipPaths: ["/healthz", "/metrics", "/api/lti/validate", "/api/lti/launch"],
+        skipPaths: ["/healthz", "/metrics", "/api/lti/validate", "/api/lti/launch", "/api/internal/reports/sis-health"],
       });
     }
     registerSisRoutes(secured, { db });
@@ -61,6 +62,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Merged from the former integrations-svc (Sprint 3 consolidation): SIS
   // connector catalogue + connection management. Self-authenticating.
   registerConnectorRoutes(app, db ?? undefined);
+  registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);
 
   // Sprint 5 governance subscribers (DSAR erase/export at /__governance/*).

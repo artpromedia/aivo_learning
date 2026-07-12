@@ -6,6 +6,7 @@ import { createDb } from "@aivo/db";
 import { registerRecommendationRoutes, defaultStore } from "./routes/recommendations.js";
 import { registerCandidateRoutes } from "./routes/candidates.js";
 import { registerProposeRoute } from "./routes/propose.js";
+import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-store.js";
 import { ProfileStore, type RecommendationStore } from "./services/recommendation-store.js";
 import { createObservationConsumer } from "./services/observation-consumer.js";
@@ -85,6 +86,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     registerCandidateRoutes(app);
     registerProposeRoute(app);
   }
+  registerInternalReportsRoutes(app, db ?? null);
 
   // Caregiver feedback loop (Sprint 5, G1/G2): consume
   // `caregiver.observation.created` from the realtime bus, derive

@@ -15,6 +15,7 @@ import { registerUpdateRoutes } from "./routes/updates.js";
 import { registerMaintenanceRoutes } from "./routes/maintenances.js";
 import { registerSubscriberRoutes } from "./routes/subscribers.js";
 import { registerPublicSummaryRoutes } from "./routes/public-summary.js";
+import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { hydrateStatusStore, persistStatusStore } from "./statuspage/persistence.js";
 
 const logger = createLogger("status-page-svc");
@@ -69,6 +70,7 @@ export async function buildApp(options: { db?: any } = {}) {
   registerMaintenanceRoutes(app);
   registerSubscriberRoutes(app);
   registerPublicSummaryRoutes(app);
+  registerInternalReportsRoutes(app);
 
   return app;
 }

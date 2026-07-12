@@ -22,6 +22,7 @@ import { registerCouponRoutes } from "./routes/coupons.js";
 import { registerPilotProvisioningRoutes } from "./routes/pilot-provisioning.js";
 import { registerPilotStatusRoutes } from "./routes/pilot-status.js";
 import { registerInternalJobRoutes } from "./routes/internal-jobs.js";
+import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerBillingTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerSeatRoutes } from "./routes/seats.js";
 import { registerAdminSubscriptionRoutes } from "./routes/admin-subscriptions.js";
@@ -91,6 +92,7 @@ export async function buildApp(
   registerLearnerBillingRoutes(app, db);
   registerSalesLeadRoutes(app, db);
   registerInternalJobRoutes(app, handles);
+  registerInternalReportsRoutes(app, db);
   registerBillingTestHelperRoutes(app, db);
   registerGovernanceRoutes(app, db);
 

@@ -16,6 +16,7 @@ import { registerSelRoutes } from "./routes/sel.js";
 import { registerLessonPlanRoutes } from "./routes/lessonPlans.js";
 import { registerSiblingRoutes } from "./routes/siblings.js";
 import { registerEventRoutes } from "./routes/events.js";
+import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 
 const logger = createLogger("engagement-svc");
 const PORT = parseInt(process.env.PORT || process.env.ENGAGEMENT_PORT || "3008", 10);
@@ -48,6 +49,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerLessonPlanRoutes(app, db);
   registerSiblingRoutes(app, db);
   registerEventRoutes(app, db);
+  registerInternalReportsRoutes(app, db);
 
   return app;
 }

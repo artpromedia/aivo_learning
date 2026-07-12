@@ -47,6 +47,7 @@ import { registerOidcRpRoutes } from "./routes/oidc-rp.js";
 import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { registerInternalRosterRoutes } from "./routes/internal-roster.js";
+import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerOidcProviderRoutes } from "./routes/oidc-provider.js";
 import { registerAvatarRoutes } from "./routes/avatars.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
@@ -374,6 +375,7 @@ export async function buildApp() {
   await registerFeatureFlagRoutes(app);
   await registerScimRoutes(app);
   registerInternalRosterRoutes(app, db);
+  registerInternalReportsRoutes(app, db);
   await registerOidcProviderRoutes(app);
   await registerAvatarRoutes(app);
   registerGovernanceRoutes(app, db);

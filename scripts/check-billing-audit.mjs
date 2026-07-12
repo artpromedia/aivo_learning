@@ -922,6 +922,8 @@ const ENTITLEMENT_CALL_RES = [
   // consulting the entitlement contract — same logic as isPlanId() above.
   // (billing-svc/learner-billing.ts uses these on every per-learner route.)
   /\bgetPlanDefinition\s*\(/,
+  /\bnormalizeStoredPlan\s*\(/,
+  /\bPLAN_CATALOG\b/,
   /\bgetDisplayPrice\s*\(/,
   /\bgetSubjectMeta\s*\(/,
   /\bgetSubjectsForTutor\s*\(/,
