@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import type { SyncQueue } from "./queue/retry.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb, type Database } from "@aivo/db";
@@ -19,6 +20,14 @@ export interface BuildAppOptions {
    * routes detect the absence and switch to mock storage).
    */
   db?: Database | null;
+  /**
+   * Sync-job queue for the connector sync trigger route. In production the
+   * entrypoint passes the Redis-backed BullMQ queue (REQUIRED — index.ts
+   * fails startup without REDIS_URL) so accepted sync requests survive a pod
+   * restart; dev/tests pass InMemorySyncQueue (or omit) for the in-process
+   * fallback.
+   */
+  queue?: SyncQueue | null;
 }
 
 function resolveDb(input?: Database | null): Database | null {
@@ -61,7 +70,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // Merged from the former integrations-svc (Sprint 3 consolidation): SIS
   // connector catalogue + connection management. Self-authenticating.
-  registerConnectorRoutes(app, db ?? undefined);
+  registerConnectorRoutes(app, db ?? undefined, options.queue ?? null);
   registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);
 

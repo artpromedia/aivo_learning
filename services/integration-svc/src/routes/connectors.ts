@@ -1,4 +1,6 @@
 import { FastifyInstance } from "fastify";
+import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/retry.js";
+import { encryptConnectionCredentials, decryptConnectionCredentials } from "../lib/credentials.js";
 import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import { eq, and, desc } from "drizzle-orm";
@@ -190,7 +192,7 @@ export function getWaitlistStore() {
   return waitlistStore;
 }
 
-export function registerConnectorRoutes(app: FastifyInstance, db: any) {
+export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: SyncQueue | null = null) {
   app.get("/api/integrations/connectors", { schema: listConnectorsSchema }, async () => {
     return { connectors: CONNECTORS };
   });
@@ -352,14 +354,15 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any) {
             connectorName: connector?.name || connectorId,
             connectorType: connector?.category || "lms",
             status: "authorized",
-            credentials: {
+            // Encrypted at rest (AES-256-GCM envelope) — never raw tokens.
+            credentials: encryptConnectionCredentials({
               accessToken: tokens.access_token,
               refreshToken: tokens.refresh_token,
               expiresAt: tokens.expires_in
                 ? new Date(Date.now() + tokens.expires_in * 1000).toISOString()
                 : null,
               tokenType: tokens.token_type,
-            },
+            }),
             connectedAt: new Date(),
           })
           .returning();
@@ -426,7 +429,8 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any) {
           connectorName: connector.name,
           connectorType: connector.category,
           status: connector.authType === "api_key" ? "active" : "pending",
-          credentials: credentials || {},
+          // Encrypted at rest (AES-256-GCM envelope) — never raw secrets.
+          credentials: credentials && Object.keys(credentials).length > 0 ? encryptConnectionCredentials(credentials) : {},
           config: connConfig || {},
           connectedBy: user.sub || user.userId,
           connectedAt: new Date(),
@@ -548,12 +552,18 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any) {
           .code(400)
           .send({ error: `Cannot sync connection with status: ${connection.status}` });
       }
+      // Durable-queue path (PR3-P1-01): with a Redis-backed queue the API
+      // tier ENQUEUES the job so accepted work survives a pod restart; the
+      // BullMQ worker (ROLE=worker) executes it via createSyncJobHandler and
+      // writes into the same sync-log row the caller polls. The in-process
+      // run remains only for the in-memory dev/test queue.
+      const durable = queue !== null && !(queue instanceof InMemorySyncQueue);
       const [syncLog] = await db
         .insert(integrationSyncLogs)
         .values({
           connectionId,
           syncType,
-          status: "running",
+          status: durable ? "pending" : "running",
           triggeredBy: user.sub || user.userId,
         })
         .returning();
@@ -562,6 +572,37 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any) {
         .update(integrationConnections)
         .set({ status: "syncing", updatedAt: new Date() })
         .where(eq(integrationConnections.id, connectionId));
+
+      if (durable) {
+        const jobType: SyncJobType = syncType === "delta" ? "sync.delta" : "sync.full";
+        try {
+          await queue!.enqueue({
+            type: jobType,
+            tenantId: connection.tenantId,
+            connectorId: connection.connectorId,
+            syncLogId: syncLog.id,
+            attempt: 1,
+          });
+        } catch (err: any) {
+          // Enqueue failed → the request was NOT accepted. Surface it and
+          // leave a terminal log so nothing pretends to be in flight.
+          await db
+            .update(integrationSyncLogs)
+            .set({ status: "failed", errors: [`enqueue failed: ${err?.message ?? err}`], completedAt: new Date() })
+            .where(eq(integrationSyncLogs.id, syncLog.id));
+          await db
+            .update(integrationConnections)
+            .set({ status: "error", updatedAt: new Date() })
+            .where(eq(integrationConnections.id, connectionId));
+          return reply.code(503).send({ error: "sync queue unavailable — request not accepted" });
+        }
+        return {
+          status: "sync_queued",
+          connectionId,
+          syncId: syncLog.id,
+          startedAt: syncLog.startedAt,
+        };
+      }
 
       runSyncInBackground(db, connection, syncLog.id).catch((err: any) => {
         app.log.error(`Sync failed for ${connectionId}: ${err.message}`);
@@ -657,7 +698,8 @@ export async function runSyncInBackground(db: any, connection: any, syncLogId: s
   const errors: any[] = [];
 
   try {
-    const creds = connection.credentials as any;
+    // Transparent envelope decryption (legacy plaintext rows pass through).
+    const creds = decryptConnectionCredentials(connection.credentials) as any;
 
     switch (connection.connectorId) {
       case "google_classroom":

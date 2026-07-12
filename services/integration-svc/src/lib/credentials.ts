@@ -75,3 +75,43 @@ export function redactCredentials<T extends Record<string, unknown>>(obj: T): T 
   }
   return clone as T;
 }
+
+// ---------------------------------------------------------------------------
+// Connector credential envelope (PR3 consolidation, Step 5).
+//
+// OAuth connector tokens (integration_connections.credentials) were stored as
+// raw jsonb. They now persist as a single AES-256-GCM envelope over the whole
+// credential object. decrypt* transparently passes legacy plaintext rows
+// through so existing connections keep syncing until their next re-auth
+// rotates them into the envelope.
+// ---------------------------------------------------------------------------
+
+export interface EncryptedConnectionCredentials {
+  enc: "v1";
+  envelope: string;
+}
+
+export function encryptConnectionCredentials(
+  creds: Record<string, unknown>,
+): EncryptedConnectionCredentials {
+  return { enc: "v1", envelope: encryptSecret(JSON.stringify(creds ?? {})) };
+}
+
+export function isEncryptedConnectionCredentials(
+  value: unknown,
+): value is EncryptedConnectionCredentials {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    (value as { enc?: unknown }).enc === "v1" &&
+    typeof (value as { envelope?: unknown }).envelope === "string"
+  );
+}
+
+export function decryptConnectionCredentials(stored: unknown): Record<string, unknown> {
+  if (isEncryptedConnectionCredentials(stored)) {
+    return JSON.parse(decryptSecret(stored.envelope)) as Record<string, unknown>;
+  }
+  // Legacy plaintext row — pass through (rotated to an envelope on re-auth).
+  return (stored ?? {}) as Record<string, unknown>;
+}

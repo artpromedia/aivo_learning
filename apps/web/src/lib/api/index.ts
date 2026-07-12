@@ -3627,15 +3627,19 @@ export const recordProbe = (subjectId: ID, seriesId: ID, score: number, task?: s
 // Admin-only. KPIs computed from synced roster + IEP service-compliance + decision-trace growth.
 export const getIntegrations = () => call<IntegrationsData>(`/api/integrations`);
 export const connectIntegration = (id: ID) =>
-  call<{ connected: true }>(`/api/integrations/${encodeURIComponent(id)}/connect`, { method: "POST", body: "{}" });
+  call<{ connected: boolean; status: string; remoteConnectionId?: string }>(`/api/integrations/${encodeURIComponent(id)}/connect`, { method: "POST", body: "{}" });
 export const exportData = (kind: ID) =>
   downloadArtifact(`/api/integrations/export`, { method: "POST", body: JSON.stringify({ kind }) });
-/** Run a roster sync — maps a OneRoster CSV / Clever / OneRoster user payload through the connectors. */
+/** Run a roster sync via the canonical integration-svc: no payload → durable
+ *  provider sync (the SERVICE fetches the provider); CSV/user payload → the
+ *  durable SIS import pipeline (real roster apply, not a row count). */
 export const runRosterSync = (id: ID, payload: { csv?: string; cleverUsers?: unknown[]; oneRosterUsers?: unknown[] } = {}) =>
-  call<{ added: number; updated: number; errors: number }>(`/api/integrations/${encodeURIComponent(id)}/sync`, { method: "POST", body: JSON.stringify(payload) });
+  call<{ accepted: true; mode: "provider_sync" | "roster_import"; syncId?: string; jobId?: string; counts?: Record<string, number> }>(`/api/integrations/${encodeURIComponent(id)}/sync`, { method: "POST", body: JSON.stringify(payload) });
 /** LTI 1.3 AGS grade passback to a platform line item. */
+/** LTI 1.3 AGS grade passback — `posted: true` means the PLATFORM confirmed
+ *  the score (2xx from its /scores endpoint via integration-svc). */
 export const postLtiScore = (lineItemId: ID, userId: ID, scoreGiven: number, comment?: string) =>
-  call<{ posted: true; url: string; envelope: Record<string, unknown> }>(`/api/integrations/lti/${encodeURIComponent(lineItemId)}/score`, { method: "POST", body: JSON.stringify({ userId, scoreGiven, comment }) });
+  call<{ posted: true; url: string; envelope: Record<string, unknown>; deduplicated?: boolean }>(`/api/integrations/lti/${encodeURIComponent(lineItemId)}/score`, { method: "POST", body: JSON.stringify({ userId, scoreGiven, comment }) });
 
 // ---------- Trust, safety & accessibility (TrustSafety.dc.html) — REAL backend ----------
 // Admin-only. KPIs computed from live safety counters + the human-review queue.

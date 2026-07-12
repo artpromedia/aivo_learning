@@ -16,6 +16,9 @@ export interface SyncJob {
   connectorId: string;
   /** For sync.row: the entity kind + sourcedId being (re)applied. */
   row?: { kind: string; sourcedId: string };
+  /** Sync-log row opened by the API tier at enqueue time, so the worker
+   *  writes progress/terminal status into the row the caller is polling. */
+  syncLogId?: string;
   attempt: number;
 }
 

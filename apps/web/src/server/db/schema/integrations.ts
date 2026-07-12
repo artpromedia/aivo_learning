@@ -19,6 +19,9 @@ export const rosterConnections = pgTable(
     brand: text("brand").notNull().default("#7C3AED"),
     detail: text("detail").notNull().default(""),
     connected: boolean("connected").notNull().default(false),
+    /** Canonical integration-svc connection uuid (integration_connections.id)
+     *  this mirror row proxies to — set on connect; null = never linked. */
+    remoteConnectionId: text("remote_connection_id"),
     records: integer("records").notNull().default(0),
     lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
     createdAt: createdAt(),

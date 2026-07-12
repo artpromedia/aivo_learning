@@ -310,6 +310,7 @@ export const triggerSyncSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    503: errorResponse,
   },
 } as const;
 

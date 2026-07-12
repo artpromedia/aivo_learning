@@ -1,9 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import * as jose from "jose";
+import { mintAgsAccessToken, resolvePlatformForResourceLink, resolvePlatformByIssuer } from "../lti/ags-token.js";
 import { validateLtiLaunch, type LtiLaunchPayload } from "../services/lti13-launch-validator.js";
 import { getRemoteJwks } from "../lti/jwks-cache.js";
 import { mapLisRolesToAivoRole, type AivoRole } from "../lti/role-mapping.js";
 import { verifyJWT } from "@aivo/security";
+import { and, eq } from "drizzle-orm";
+import { idempotencyKeys } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
 import {
   persistLaunch,
@@ -484,14 +487,21 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
    * POST /api/lti/ags/score
    *
    * Assignment & Grade Services score write-back. AIVO is acting as a
-   * tool here so we POST the score to the platform's lineitem URL with
-   * a client-credentials access token. The token mint is done by the
-   * caller and passed in `access_token`.
+   * tool here so we POST the score to the platform's lineitem URL with a
+   * client-credentials access token. The mint happens HERE (this service
+   * owns LTI_PRIVATE_KEY and the platform registry): callers pass
+   * `resource_link_db_id` and the platform is resolved from the persisted
+   * launch chain. A caller-supplied `access_token` is still honored for
+   * platforms launched out-of-band. `{ok:true}` is returned ONLY after the
+   * platform answered 2xx; duplicate posts (same lineitem+user+score) are
+   * deduped via idempotency_keys, recorded only after a successful POST.
    */
   app.post<{
     Body: {
       lineitem_url: string;
-      access_token: string;
+      /** Optional — when absent the service mints the client-credentials
+       *  token itself from the resource link's registered platform. */
+      access_token?: string;
       score: number;
       max_score: number;
       user_id: string;
@@ -500,6 +510,14 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       timestamp?: string;
       /** db id of the resource link this score belongs to (from launch). */
       resource_link_db_id?: string;
+      /** Alternative platform resolution: the registered platform's issuer
+       *  (scoped to the caller's tenant, or `tenant_id` for internal-service
+       *  callers) — used by the web BFF whose line items carry issuer, not a
+       *  launch-chain row id. */
+      platform_issuer?: string;
+      /** Tenant scope for platform_issuer — internal-service callers only
+       *  (JWT callers always use their own token tenant). */
+      tenant_id?: string;
       /** human-readable line item label, stored when persisting. */
       lineitem_label?: string;
     };
@@ -524,10 +542,67 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
       grading_progress = "FullyGraded",
       timestamp = new Date().toISOString(),
       resource_link_db_id,
+      platform_issuer,
+      tenant_id,
       lineitem_label,
     } = request.body ?? ({} as any);
-    if (!lineitem_url || !access_token || typeof score !== "number") {
+    if (!lineitem_url || typeof score !== "number" || !user_id) {
       return reply.code(400).send({ error: "missing_parameters" });
+    }
+
+    // Duplicate-score dedupe: an identical (lineitem, user, score) post that
+    // already reached the platform returns the recorded success instead of
+    // re-posting. Keys are recorded ONLY after a platform 2xx (below), so a
+    // rejected/failed post is always retryable.
+    const idemTenant = caller.tenantId || "platform";
+    const idemKey = `${lineitem_url}|${user_id}|${score}|${max_score ?? ""}`;
+    if (db) {
+      try {
+        const dup = await db
+          .select({ responseBody: idempotencyKeys.responseBody, expiresAt: idempotencyKeys.expiresAt })
+          .from(idempotencyKeys)
+          .where(
+            and(
+              eq(idempotencyKeys.tenantId, idemTenant),
+              eq(idempotencyKeys.route, "lti.ags.score"),
+              eq(idempotencyKeys.idempotencyKey, idemKey),
+            ),
+          )
+          .limit(1);
+        if (dup[0] && dup[0].expiresAt > new Date()) {
+          return reply.send({ ...(dup[0].responseBody as object), deduplicated: true });
+        }
+      } catch (err: any) {
+        request.log?.warn({ err: err?.message }, "AGS idempotency read failed — posting anyway");
+      }
+    }
+
+    // Server-side token mint (the tool owns the key + platform registry).
+    let bearer = access_token;
+    if (!bearer) {
+      if (!db || (!resource_link_db_id && !platform_issuer)) {
+        return reply.code(400).send({
+          error: "missing_parameters",
+          detail: "resource_link_db_id or platform_issuer is required when no access_token is supplied",
+        });
+      }
+      // JWT callers are pinned to their token tenant; only the internal
+      // service caller (tenantId "") may name a tenant explicitly.
+      const issuerTenant = caller.tenantId || tenant_id || "";
+      const platform = resource_link_db_id
+        ? await resolvePlatformForResourceLink(db, resource_link_db_id)
+        : issuerTenant
+          ? await resolvePlatformByIssuer(db, issuerTenant, platform_issuer!)
+          : null;
+      if (!platform) {
+        return reply.code(404).send({ error: "platform_not_registered" });
+      }
+      try {
+        bearer = await mintAgsAccessToken(platform);
+      } catch (err: any) {
+        request.log?.error({ err: err?.message }, "AGS token mint failed");
+        return reply.code(502).send({ error: "token_mint_failed", detail: err?.message });
+      }
     }
 
     // Track the line item against its resource link so write-back history is
@@ -550,7 +625,7 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
     const res = await fetch(url, {
       method: "POST",
       headers: {
-        authorization: `Bearer ${access_token}`,
+        authorization: `Bearer ${bearer}`,
         "content-type": "application/vnd.ims.lis.v1.score+json",
       },
       body: JSON.stringify({
@@ -565,7 +640,27 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
     if (!res.ok) {
       return reply.code(res.status).send({ error: "platform_rejected_score", status: res.status });
     }
-    reply.send({ ok: true });
+    const body = { ok: true, postedAt: new Date().toISOString() };
+    // Record the idempotency key ONLY now — after the platform's 2xx — so a
+    // failure above never records a success and stays retryable.
+    if (db) {
+      try {
+        await db
+          .insert(idempotencyKeys)
+          .values({
+            tenantId: idemTenant,
+            route: "lti.ags.score",
+            idempotencyKey: idemKey,
+            responseBody: body,
+            responseStatus: 200,
+            expiresAt: new Date(Date.now() + 24 * 3_600_000),
+          })
+          .onConflictDoNothing();
+      } catch (err: any) {
+        request.log?.warn({ err: err?.message }, "AGS idempotency write failed");
+      }
+    }
+    reply.send(body);
     },
   );
 }

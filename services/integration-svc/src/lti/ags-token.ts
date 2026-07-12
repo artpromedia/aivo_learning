@@ -1,0 +1,115 @@
+/**
+ * LTI 1.3 AGS access-token mint (client-credentials, IMS Security Framework).
+ *
+ * AIVO (the tool) authenticates to the platform's token endpoint with a
+ * private_key_jwt client assertion signed by LTI_PRIVATE_KEY — the same key
+ * the deep-linking response uses — requesting the AGS score scope. Minting
+ * lives HERE (the service that owns the key and the platform registry), not
+ * in callers: the web BFF passes a resource-link reference and this module
+ * resolves platform → token endpoint → assertion → access token.
+ *
+ * Every failure throws; callers must treat "no token" as "score NOT posted".
+ */
+import * as jose from "jose";
+import { and, eq } from "drizzle-orm";
+import { ltiPlatforms, ltiDeployments, ltiContexts, ltiResourceLinks } from "@aivo/db";
+
+export const AGS_SCORE_SCOPE = "https://purl.imsglobal.org/spec/lti-ags/scope/score";
+
+export interface FetchLike {
+  (url: string, init?: RequestInit): Promise<Response>;
+}
+
+export interface PlatformTokenTarget {
+  platformId: string;
+  issuer: string;
+  clientId: string;
+  authTokenUrl: string;
+}
+
+/** Resolve the registered platform for a persisted resource link (launch chain:
+ *  resource link → context → deployment → platform). */
+export async function resolvePlatformForResourceLink(
+  db: any,
+  resourceLinkDbId: string,
+): Promise<PlatformTokenTarget | null> {
+  const rows = await db
+    .select({
+      platformId: ltiPlatforms.id,
+      issuer: ltiPlatforms.issuer,
+      clientId: ltiPlatforms.clientId,
+      authTokenUrl: ltiPlatforms.authTokenUrl,
+    })
+    .from(ltiResourceLinks)
+    .innerJoin(ltiContexts, eq(ltiResourceLinks.contextId, ltiContexts.id))
+    .innerJoin(ltiDeployments, eq(ltiContexts.deploymentId, ltiDeployments.id))
+    .innerJoin(ltiPlatforms, eq(ltiDeployments.platformId, ltiPlatforms.id))
+    .where(eq(ltiResourceLinks.id, resourceLinkDbId))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/** Resolve a registered platform directly by tenant + issuer/clientId. */
+export async function resolvePlatformByIssuer(
+  db: any,
+  tenantId: string,
+  issuer: string,
+): Promise<PlatformTokenTarget | null> {
+  const rows = await db
+    .select({
+      platformId: ltiPlatforms.id,
+      issuer: ltiPlatforms.issuer,
+      clientId: ltiPlatforms.clientId,
+      authTokenUrl: ltiPlatforms.authTokenUrl,
+    })
+    .from(ltiPlatforms)
+    .where(and(eq(ltiPlatforms.tenantId, tenantId), eq(ltiPlatforms.issuer, issuer)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/**
+ * Mint an AGS score access token from the platform's token endpoint.
+ * grant_type=client_credentials with a private_key_jwt client assertion
+ * (RS256, iss=sub=clientId, aud=token endpoint) per the IMS spec.
+ */
+export async function mintAgsAccessToken(
+  target: PlatformTokenTarget,
+  opts: { fetchImpl?: FetchLike; privateKeyPem?: string; kid?: string; deadlineMs?: number } = {},
+): Promise<string> {
+  const pem = opts.privateKeyPem ?? process.env.LTI_PRIVATE_KEY;
+  if (!pem) {
+    throw new Error("LTI_PRIVATE_KEY not configured — cannot mint an AGS access token");
+  }
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const key = await jose.importPKCS8(pem, "RS256");
+  const assertion = await new jose.SignJWT({})
+    .setProtectedHeader({ alg: "RS256", kid: opts.kid ?? process.env.LTI_KID ?? "aivo-lti-key-1" })
+    .setIssuer(target.clientId)
+    .setSubject(target.clientId)
+    .setAudience(target.authTokenUrl)
+    .setIssuedAt()
+    .setJti(`ags-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`)
+    .setExpirationTime("5m")
+    .sign(key);
+
+  const res = await fetchImpl(target.authTokenUrl, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+      client_assertion: assertion,
+      scope: AGS_SCORE_SCOPE,
+    }).toString(),
+    signal: AbortSignal.timeout(opts.deadlineMs ?? 10_000),
+  });
+  if (!res.ok) {
+    throw new Error(`platform token endpoint rejected client-credentials grant (HTTP ${res.status})`);
+  }
+  const payload = (await res.json().catch(() => null)) as { access_token?: string } | null;
+  if (!payload?.access_token) {
+    throw new Error("platform token endpoint returned no access_token");
+  }
+  return payload.access_token;
+}

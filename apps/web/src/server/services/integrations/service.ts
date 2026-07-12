@@ -4,9 +4,11 @@
  * Assembles IntegrationsData: roster connections + sync health, LTI 1.3 write-back targets, and
  * analytics KPIs COMPUTED from real tables (active learners from the synced roster, goals-on-track
  * from iep_goals, IDEA service-compliance from planned-vs-delivered minutes, mastery growth from
- * decision-trace outcomes) + subgroup outcomes. Operations: connect, runSync (maps a provider
- * payload through the OneRoster/Clever connectors and records sync health), LTI AGS grade passback,
- * and FERPA-scoped export. Admin-gated; mutations audited.
+ * decision-trace outcomes) + subgroup outcomes. Reads/analytics are web-owned; the WRITE
+ * operations (connect, runSync, LTI AGS passback) proxy to the CANONICAL
+ * services/integration-svc via ./remote — real provider handshakes, the durable
+ * sync queue, and platform-confirmed grade passback (see PR3-P0-02). Admin-gated;
+ * mutations audited.
  */
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
@@ -18,6 +20,7 @@ import { parseOneRosterCsv, mapOneRosterUser, type RosterRecord } from "./connec
 import { mapCleverUser } from "./connectors/clever";
 import { mapGoogleClassroomMember } from "./connectors/google-classroom";
 import { buildAgsScore, agsScoresUrl } from "./connectors/lti";
+import { PROVIDER_TO_CONNECTOR, integrationSvcConfigured, remoteAgsScore, remoteConnect, remoteSisImport, remoteTriggerSync } from "./remote";
 import type { IntegrationsData, EnterpriseKpi, DataExport } from "@/lib/contracts/types";
 
 function relTime(d: Date | null): string | undefined {
@@ -103,49 +106,168 @@ export async function getIntegrations(db: Db, actor: Actor): Promise<Integration
   };
 }
 
-export async function connectIntegration(db: Db, actor: Actor, id: string): Promise<{ connected: true }> {
-  await db.update(s.rosterConnections).set({ connected: true, lastSyncAt: new Date() }).where(and(eq(s.rosterConnections.tenantId, actor.tenantId), eq(s.rosterConnections.id, id)));
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "connect_integration", resource: `integration/${id}` });
-  return { connected: true };
+/**
+ * Connect an integration via the CANONICAL service (integration-svc): a real
+ * upstream connection is created (api_key connectors activate immediately;
+ * OAuth connectors return pending until the provider grant completes through
+ * the service's authorize/callback flow). The local roster_connections row is
+ * a read-model mirror: `connected` flips ONLY on a real upstream outcome, and
+ * the upstream connection uuid persists on `remoteConnectionId`. No upstream
+ * → honest typed error, never a fabricated success.
+ */
+export async function connectIntegration(
+  db: Db,
+  actor: Actor,
+  id: string,
+): Promise<{ connected: boolean; status: string; remoteConnectionId?: string }> {
+  const [conn] = await db.select().from(s.rosterConnections).where(and(eq(s.rosterConnections.tenantId, actor.tenantId), eq(s.rosterConnections.id, id)));
+  if (!conn) throw new Error("connection_not_found");
+  const connectorId = PROVIDER_TO_CONNECTOR[conn.provider];
+  if (!connectorId) {
+    // No canonical provider connector (e.g. oneroster_csv) — nothing remote
+    // to hand-shake; the surface is the durable CSV import in runSync.
+    throw new Error(`provider ${conn.provider} has no remote connector — use the roster import flow`);
+  }
+  const res = await remoteConnect({ tenantId: actor.tenantId, connectorId });
+  if (!res.ok) {
+    // 409 = already connected upstream: reconcile the mirror instead of failing.
+    if (res.status !== 409) {
+      await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "connect_integration", resource: `integration/${id}`, outcome: "Blocked", details: { error: res.error, status: res.status } });
+      throw new Error(res.error);
+    }
+  }
+  const upstream = res.ok ? res.data.connection : null;
+  const active = upstream ? upstream.status === "active" || upstream.status === "authorized" : true;
+  await db
+    .update(s.rosterConnections)
+    .set({
+      connected: active,
+      ...(active ? { lastSyncAt: new Date() } : {}),
+      ...(upstream ? { remoteConnectionId: upstream.id } : {}),
+    })
+    .where(and(eq(s.rosterConnections.tenantId, actor.tenantId), eq(s.rosterConnections.id, id)));
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "connect_integration", resource: `integration/${id}`, details: { remoteConnectionId: upstream?.id, upstreamStatus: upstream?.status ?? "already_connected" } });
+  return { connected: active, status: upstream?.status ?? "already_connected", ...(upstream ? { remoteConnectionId: upstream.id } : {}) };
 }
 
 export interface SyncPayload { csv?: string; cleverUsers?: Record<string, unknown>[]; oneRosterUsers?: Record<string, unknown>[]; googleClassroomStudents?: Record<string, unknown>[]; googleClassroomTeachers?: Record<string, unknown>[]; }
 
-/** Run a roster sync: map the provider payload through the connectors, record sync health. */
-export async function runSync(db: Db, actor: Actor, connectionId: string, payload: SyncPayload = {}): Promise<{ added: number; updated: number; errors: number }> {
+/** Map web RosterRecords into the canonical NormalizedRosterExport the SIS
+ *  import pipeline applies (teachers/students split by role; org links). */
+function toNormalizedExport(records: RosterRecord[]) {
+  const active = records.filter((r) => r.externalId && r.status === "active");
+  const schoolIds = new Set<string>();
+  for (const r of active) for (const org of r.orgIds) if (org) schoolIds.add(org);
+  return {
+    schools: [...schoolIds].map((sid) => ({ externalId: sid, name: sid })),
+    teachers: active
+      .filter((r) => r.role === "teacher" || r.role === "administrator" || r.role === "aide")
+      .map((r) => ({ externalId: r.externalId, givenName: r.firstName, familyName: r.lastName, email: r.email || undefined, schoolExternalIds: r.orgIds.filter(Boolean) })),
+    students: active
+      .filter((r) => r.role === "student")
+      .map((r) => ({ externalId: r.externalId, givenName: r.firstName, familyName: r.lastName, schoolExternalId: r.orgIds[0] ?? "", grade: r.grade || undefined })),
+    classes: [] as { externalId: string; name: string; schoolExternalId: string; teacherExternalIds: string[] }[],
+    enrollments: [] as { classExternalId: string; studentExternalId: string }[],
+  };
+}
+
+/**
+ * Run a roster sync via the CANONICAL service (PR3-P0-02):
+ *
+ *   - no payload → trigger a provider sync on the upstream connection: the
+ *     SERVICE fetches the provider with its stored credentials and applies
+ *     records through the durable BullMQ queue (survives pod restarts);
+ *   - CSV / normalized-record payload (the file IS the source) → the durable
+ *     SIS import pipeline, which upserts canonical roster records into
+ *     identity-svc/tenant-svc with per-record audits — never a row-count
+ *     with no durable apply.
+ *
+ * The local syncRuns row mirrors the ACCEPTED upstream run (queued) or the
+ * import job outcome; nothing reports success the upstream didn't confirm.
+ */
+export async function runSync(
+  db: Db,
+  actor: Actor,
+  connectionId: string,
+  payload: SyncPayload = {},
+): Promise<{ accepted: true; mode: "provider_sync" | "roster_import"; syncId?: string; jobId?: string; counts?: Record<string, number> }> {
   const [conn] = await db.select().from(s.rosterConnections).where(and(eq(s.rosterConnections.tenantId, actor.tenantId), eq(s.rosterConnections.id, connectionId)));
   if (!conn) throw new Error("connection_not_found");
 
-  let records: RosterRecord[] = [];
-  let errors = 0;
-  try {
-    if (payload.csv) records = parseOneRosterCsv(payload.csv);
-    else if (payload.oneRosterUsers) records = payload.oneRosterUsers.map(mapOneRosterUser);
-    else if (payload.cleverUsers) records = payload.cleverUsers.map(mapCleverUser);
-    else if (payload.googleClassroomStudents || payload.googleClassroomTeachers)
-      records = [
-        ...(payload.googleClassroomTeachers ?? []).map((m) => mapGoogleClassroomMember(m, "teacher")),
-        ...(payload.googleClassroomStudents ?? []).map((m) => mapGoogleClassroomMember(m, "student")),
-      ];
-  } catch { errors = 1; }
-  const valid = records.filter((r) => r.externalId && r.status === "active");
-  const added = valid.length;
-
   const hasPayload = payload.csv || payload.cleverUsers || payload.oneRosterUsers || payload.googleClassroomStudents || payload.googleClassroomTeachers;
-  await db.insert(s.syncRuns).values({ tenantId: actor.tenantId, connectionId, type: hasPayload ? "delta" : "full", status: errors ? "failed" : "success", added, updated: 0, errors, finishedAt: new Date() });
-  await db.update(s.rosterConnections).set({ connected: true, lastSyncAt: new Date(), records: conn.records + added }).where(eq(s.rosterConnections.id, connectionId));
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "run_sync", resource: `integration/${connectionId}`, details: { added, errors } });
-  return { added, updated: 0, errors };
+
+  if (!hasPayload) {
+    // Provider sync — server-side fetch with stored credentials, durable queue.
+    if (!conn.remoteConnectionId) {
+      throw new Error("connection_not_linked: connect this integration first (no canonical connection to sync)");
+    }
+    const res = await remoteTriggerSync(conn.remoteConnectionId, "full");
+    if (!res.ok) {
+      await db.insert(s.syncRuns).values({ tenantId: actor.tenantId, connectionId, type: "full", status: "failed", added: 0, updated: 0, errors: 1, finishedAt: new Date() });
+      await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "run_sync", resource: `integration/${connectionId}`, outcome: "Blocked", details: { error: res.error } });
+      throw new Error(res.error);
+    }
+    await db.insert(s.syncRuns).values({ tenantId: actor.tenantId, connectionId, type: "full", status: "queued", added: 0, updated: 0, errors: 0 });
+    await db.update(s.rosterConnections).set({ lastSyncAt: new Date() }).where(eq(s.rosterConnections.id, connectionId));
+    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "run_sync", resource: `integration/${connectionId}`, details: { mode: "provider_sync", syncId: res.data.syncId } });
+    return { accepted: true, mode: "provider_sync", syncId: res.data.syncId };
+  }
+
+  // Payload import — parse/map locally (validation), then hand the normalized
+  // export to the durable SIS import pipeline for the real roster apply.
+  let records: RosterRecord[] = [];
+  if (payload.csv) records = parseOneRosterCsv(payload.csv);
+  else if (payload.oneRosterUsers) records = payload.oneRosterUsers.map(mapOneRosterUser);
+  else if (payload.cleverUsers) records = payload.cleverUsers.map(mapCleverUser);
+  else if (payload.googleClassroomStudents || payload.googleClassroomTeachers)
+    records = [
+      ...(payload.googleClassroomTeachers ?? []).map((m) => mapGoogleClassroomMember(m, "teacher")),
+      ...(payload.googleClassroomStudents ?? []).map((m) => mapGoogleClassroomMember(m, "student")),
+    ];
+  const normalized = toNormalizedExport(records);
+  const vendor = conn.provider === "classlink" ? "classlink" as const : "clever" as const;
+  const res = await remoteSisImport({ vendor, export: normalized });
+  if (!res.ok) {
+    await db.insert(s.syncRuns).values({ tenantId: actor.tenantId, connectionId, type: "delta", status: "failed", added: 0, updated: 0, errors: 1, finishedAt: new Date() });
+    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "run_sync", resource: `integration/${connectionId}`, outcome: "Blocked", details: { error: res.error } });
+    throw new Error(res.error);
+  }
+  const applied = normalized.students.length + normalized.teachers.length;
+  await db.insert(s.syncRuns).values({ tenantId: actor.tenantId, connectionId, type: "delta", status: "queued", added: applied, updated: 0, errors: 0 });
+  await db.update(s.rosterConnections).set({ connected: true, lastSyncAt: new Date(), records: conn.records + applied }).where(eq(s.rosterConnections.id, connectionId));
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "run_sync", resource: `integration/${connectionId}`, details: { mode: "roster_import", jobId: res.data.jobId, counts: res.data.summary } });
+  return { accepted: true, mode: "roster_import", jobId: res.data.jobId, counts: res.data.summary };
 }
 
-/** LTI 1.3 AGS grade passback — build the spec Score payload and record the last score. */
-export async function postLtiScore(db: Db, actor: Actor, lineItemId: string, input: { userId: string; scoreGiven: number; comment?: string }): Promise<{ posted: true; url: string; envelope: Record<string, unknown> }> {
+/**
+ * LTI 1.3 AGS grade passback — via the CANONICAL service, which mints the
+ * platform's client-credentials token and POSTs the score to the remote
+ * /scores endpoint. `posted: true` is returned ONLY after the platform's
+ * 2xx (PR3-P0-02); the local line-item mirror updates only on that success.
+ */
+export async function postLtiScore(db: Db, actor: Actor, lineItemId: string, input: { userId: string; scoreGiven: number; comment?: string }): Promise<{ posted: true; url: string; envelope: Record<string, unknown>; deduplicated?: boolean }> {
   const [line] = await db.select().from(s.ltiLineItems).where(and(eq(s.ltiLineItems.tenantId, actor.tenantId), eq(s.ltiLineItems.id, lineItemId)));
   if (!line) throw new Error("line_item_not_found");
+  const [platform] = await db.select().from(s.ltiPlatforms).where(and(eq(s.ltiPlatforms.tenantId, actor.tenantId), eq(s.ltiPlatforms.id, line.platformId)));
   const envelope = buildAgsScore({ userId: input.userId, scoreGiven: input.scoreGiven, scoreMaximum: line.scoreMaximum, comment: input.comment });
+
+  const res = await remoteAgsScore({
+    lineItemUrl: line.lineItemUrl,
+    score: input.scoreGiven,
+    maxScore: line.scoreMaximum,
+    userId: input.userId,
+    platformIssuer: platform?.issuer,
+    tenantId: actor.tenantId,
+    comment: input.comment,
+  });
+  if (!res.ok) {
+    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "lti_grade_passback", resource: `lti/lineitem/${lineItemId}`, subjectId: input.userId, outcome: "Blocked", details: { error: res.error, status: res.status } });
+    throw new Error(`AGS passback failed: ${res.error}`);
+  }
+  // Platform confirmed (2xx) → now (and only now) record the local mirror.
   await db.update(s.ltiLineItems).set({ lastScore: input.scoreGiven, lastUserId: input.userId, lastPostedAt: new Date() }).where(eq(s.ltiLineItems.id, lineItemId));
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "lti_grade_passback", resource: `lti/lineitem/${lineItemId}`, subjectId: input.userId });
-  return { posted: true, url: agsScoresUrl(line.lineItemUrl), envelope };
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "lti_grade_passback", resource: `lti/lineitem/${lineItemId}`, subjectId: input.userId, details: { confirmed: true, deduplicated: res.data.deduplicated ?? false } });
+  return { posted: true, url: agsScoresUrl(line.lineItemUrl), envelope, ...(res.data.deduplicated ? { deduplicated: true } : {}) };
 }
 
 /**

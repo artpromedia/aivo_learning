@@ -29,17 +29,19 @@ async function start() {
   const logger = createLogger("integration-svc");
   const db = createDb(process.env.DATABASE_URL ?? "");
 
-  // Sprint 2: opt-in BullMQ queue. When REDIS_URL is set we use the Redis-backed
-  // queue; otherwise fall back to InMemorySyncQueue (dev/tests). Worker is only
-  // spawned when ROLE=worker so the API tier stays request-only.
+  // Durable sync queue (PR3-P1-01). Production REQUIRES the Redis-backed
+  // BullMQ queue so a sync request accepted by the API tier survives a pod
+  // restart — fail startup rather than silently degrade to in-process work.
+  // Dev/tests fall back to InMemorySyncQueue (in-process execution).
   const bullQueue = createBullMqQueueFromEnv();
-  if (!bullQueue) {
-    // Touch InMemorySyncQueue so the import isn't tree-shaken; future commit will
-    // pass the chosen queue into buildApp so routes enqueue sync.row jobs.
-    void new InMemorySyncQueue();
+  if (!bullQueue && process.env.NODE_ENV === "production") {
+    throw new Error(
+      "integration-svc: REDIS_URL is required in production — the sync queue must be durable (accepted sync jobs may not live in-process)",
+    );
   }
+  const queue = bullQueue ?? new InMemorySyncQueue();
   logger.info(
-    `SyncQueue backend: ${bullQueue ? "bullmq (REDIS_URL set)" : "in-memory (REDIS_URL unset)"}`,
+    `SyncQueue backend: ${bullQueue ? "bullmq (REDIS_URL set)" : "in-memory (REDIS_URL unset; dev only)"}`,
   );
 
   const role = (process.env.ROLE ?? "").toLowerCase();
@@ -59,7 +61,7 @@ async function start() {
     logger.info("BullMQ sync worker started (ROLE=worker)");
   }
 
-  const app = await buildApp({ db });
+  const app = await buildApp({ db, queue });
   await bootstrapOpsAlerts({
     service: "integration-svc",
     app,

@@ -57,21 +57,44 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
         );
       }
 
-      // Open a sync log row up front so /api/integrations/sync/:id/status sees it
-      // while the run is in flight. runSyncInBackground writes the terminal status.
-      const [syncLog] = await db
-        .insert(integrationSyncLogs)
-        .values({
-          connectionId: connection.id,
-          syncType: job.type,
-          status: "running",
-          details: {
-            queueJob: true,
-            attempt: job.attempt,
-            ...(job.row ? { row: job.row } : {}),
-          },
-        })
-        .returning();
+      // Use the sync-log row the API tier opened at enqueue time (so the
+      // caller's polled syncId is the row the worker writes into); open one
+      // only when the job carries none (retries of pre-log failures, tests).
+      let syncLog: { id: string } | undefined;
+      if (job.syncLogId) {
+        const updated = await db
+          .update(integrationSyncLogs)
+          .set({
+            status: "running",
+            details: {
+              queueJob: true,
+              attempt: job.attempt,
+              ...(job.row ? { row: job.row } : {}),
+            },
+          })
+          .where(eq(integrationSyncLogs.id, job.syncLogId))
+          .returning();
+        syncLog = updated?.[0];
+      }
+      if (!syncLog) {
+        const inserted = await db
+          .insert(integrationSyncLogs)
+          .values({
+            connectionId: connection.id,
+            syncType: job.type,
+            status: "running",
+            details: {
+              queueJob: true,
+              attempt: job.attempt,
+              ...(job.row ? { row: job.row } : {}),
+            },
+          })
+          .returning();
+        syncLog = inserted[0];
+      }
+      if (!syncLog) {
+        throw new Error(`could not open a sync log row for connection ${connection.id}`);
+      }
 
       logger.info({
         msg: "sync job started",

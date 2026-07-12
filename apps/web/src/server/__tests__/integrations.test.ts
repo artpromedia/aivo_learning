@@ -1,10 +1,45 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import { eq, and } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { getIntegrations, connectIntegration, runSync, postLtiScore, exportData } from "../services/integrations/service";
+import { _setIntegrationFetchForTest } from "../services/integrations/remote";
+
+// The write paths proxy to the canonical integration-svc; give the bridge a
+// session identity (token mint) and a stubbed upstream transport.
+vi.mock("@/lib/auth/session", () => ({
+  getSession: async () => ({ userId: "ppl-okafor", role: "district_admin", tenantId: "tenant-demo", accessToken: "test-service-token" }),
+}));
+
+interface UpstreamCall { path: string; body: any; headers: Record<string, string> }
+const upstreamCalls: UpstreamCall[] = [];
+/** Stub the canonical service: 2xx JSON per route, capturing every call. */
+function stubUpstream(overrides: Partial<Record<string, { status: number; body: unknown }>> = {}) {
+  process.env.INTEGRATION_SVC_URL = "http://integration-svc.test";
+  upstreamCalls.length = 0;
+  _setIntegrationFetchForTest(async (url, init) => {
+    const path = new URL(url as string).pathname;
+    const body = init?.body ? JSON.parse(init.body as string) : undefined;
+    upstreamCalls.push({ path, body, headers: (init?.headers ?? {}) as Record<string, string> });
+    const hit = Object.entries(overrides).find(([prefix]) => path.startsWith(prefix))?.[1];
+    if (hit) return new Response(JSON.stringify(hit.body), { status: hit.status, headers: { "content-type": "application/json" } });
+    if (path === "/api/integrations/connect")
+      return new Response(JSON.stringify({ connection: { id: "rc-uuid-1", status: "active", connectorId: body?.connectorId } }), { status: 200 });
+    if (path.startsWith("/api/integrations/sync/"))
+      return new Response(JSON.stringify({ status: "sync_queued", syncId: "sl-1", connectionId: path.split("/").pop() }), { status: 200 });
+    if (path === "/api/sis/import-export")
+      return new Response(JSON.stringify({ jobId: "job-1", summary: { students: body?.export?.students?.length ?? 0, teachers: body?.export?.teachers?.length ?? 0 } }), { status: 200 });
+    if (path === "/api/lti/ags/score")
+      return new Response(JSON.stringify({ ok: true, postedAt: new Date().toISOString() }), { status: 200 });
+    return new Response(JSON.stringify({ error: "unexpected upstream path " + path }), { status: 404 });
+  });
+}
+afterEach(() => {
+  _setIntegrationFetchForTest(null);
+  delete process.env.INTEGRATION_SVC_URL;
+});
 import { parseOneRosterCsv, mapOneRosterUser } from "../services/integrations/connectors/oneroster";
 import { mapCleverUser, mapScimUser } from "../services/integrations/connectors/clever";
 import { mapGoogleClassroomMember } from "../services/integrations/connectors/google-classroom";
@@ -68,20 +103,50 @@ describe("getIntegrations (computed analytics)", () => {
 });
 
 describe("sync, passback, export (all audited)", () => {
-  it("runs a roster sync mapping a OneRoster CSV and records sync health", async () => {
+  it("a CSV roster payload flows through the durable SIS import pipeline", async () => {
+    stubUpstream();
     const csv = "sourcedId,givenName,familyName,role,grades,status\nu10,A,B,student,3,active\nu11,C,D,student,3,active";
     const r = await runSync(db, admin, "clever", { csv });
-    expect(r.added).toBe(2);
+    expect(r).toMatchObject({ accepted: true, mode: "roster_import", jobId: "job-1" });
+    // The canonical pipeline received the NORMALIZED export (not a row count).
+    const call = upstreamCalls.find((c) => c.path === "/api/sis/import-export")!;
+    expect(call.body.vendor).toBe("clever");
+    expect(call.body.export.students).toHaveLength(2);
     const runs = await db.select().from(s.syncRuns).where(eq(s.syncRuns.connectionId, "clever"));
-    expect(runs.length).toBeGreaterThan(0);
-    expect(runs[runs.length - 1].status).toBe("success");
+    expect(runs[runs.length - 1].status).toBe("queued");
   });
-  it("posts an LTI AGS grade and records the last score", async () => {
+  it("a provider sync (no payload) triggers the canonical durable queue", async () => {
+    stubUpstream();
+    await connectIntegration(db, admin, "clever"); // links remoteConnectionId
+    const r = await runSync(db, admin, "clever");
+    expect(r).toMatchObject({ accepted: true, mode: "provider_sync", syncId: "sl-1" });
+    const call = upstreamCalls.find((c) => c.path.startsWith("/api/integrations/sync/"))!;
+    expect(call.path).toBe("/api/integrations/sync/rc-uuid-1");
+  });
+  it("sync fails honestly when the canonical service is unconfigured", async () => {
+    delete process.env.INTEGRATION_SVC_URL;
+    const csv = "sourcedId,givenName,familyName,role,grades,status\nu10,A,B,student,3,active";
+    await expect(runSync(db, admin, "clever", { csv })).rejects.toThrow(/INTEGRATION_SVC_UNCONFIGURED/);
+  });
+  it("posts an LTI AGS grade — posted:true ONLY after the platform-confirmed 2xx", async () => {
+    stubUpstream();
     const r = await postLtiScore(db, admin, "li-canvas-reading", { userId: "lti-sub-1", scoreGiven: 92 });
     expect(r.posted).toBe(true);
     expect(r.url).toContain("/scores");
+    const call = upstreamCalls.find((c) => c.path === "/api/lti/ags/score")!;
+    expect(call.body).toMatchObject({ lineitem_url: expect.stringContaining("line_items/88"), score: 92, user_id: "lti-sub-1" });
     const [li] = await db.select().from(s.ltiLineItems).where(eq(s.ltiLineItems.id, "li-canvas-reading"));
     expect(li.lastScore).toBe(92);
+  });
+  it("a platform rejection surfaces as failure and leaves the mirror untouched", async () => {
+    stubUpstream({ "/api/lti/ags/score": { status: 502, body: { error: "platform_rejected_score" } } });
+    await expect(postLtiScore(db, admin, "li-ps-math", { userId: "lti-sub-2", scoreGiven: 55 })).rejects.toThrow(/platform_rejected_score|AGS passback failed/);
+    const [li] = await db.select().from(s.ltiLineItems).where(eq(s.ltiLineItems.id, "li-ps-math"));
+    expect(li.lastScore).toBeNull(); // no fabricated local success
+  });
+  it("passback fails honestly when the canonical service is unconfigured", async () => {
+    delete process.env.INTEGRATION_SVC_URL;
+    await expect(postLtiScore(db, admin, "li-ps-math", { userId: "lti-sub-3", scoreGiven: 70 })).rejects.toThrow(/INTEGRATION_SVC_UNCONFIGURED/);
   });
   it("streams a real FERPA JSON artifact (scoped, aggregate) and audits it", async () => {
     const art = await exportData(db, admin, "ferpa");
@@ -104,10 +169,19 @@ describe("sync, passback, export (all audited)", () => {
     const header = art.body.replace(/^﻿/, "").trim().split(/\r\n/)[0];
     expect(header).toBe("subgroup,n,growth,pct");
   });
-  it("connect flips the connection live", async () => {
-    await connectIntegration(db, admin, "google");
+  it("connect creates the canonical upstream connection and links the mirror", async () => {
+    stubUpstream();
+    const r = await connectIntegration(db, admin, "google");
+    expect(r).toMatchObject({ connected: true, remoteConnectionId: "rc-uuid-1" });
+    const call = upstreamCalls.find((c) => c.path === "/api/integrations/connect")!;
+    expect(call.body).toMatchObject({ tenantId: "tenant-demo", connectorId: "google_classroom" });
     const [c] = await db.select().from(s.rosterConnections).where(eq(s.rosterConnections.id, "google"));
     expect(c.connected).toBe(true);
+    expect(c.remoteConnectionId).toBe("rc-uuid-1");
+  });
+  it("connect never fabricates success when the canonical service is unconfigured", async () => {
+    delete process.env.INTEGRATION_SVC_URL;
+    await expect(connectIntegration(db, admin, "saml")).rejects.toThrow(/no remote connector|INTEGRATION_SVC_UNCONFIGURED/);
   });
 });
 
