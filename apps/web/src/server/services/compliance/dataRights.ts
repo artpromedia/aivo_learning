@@ -110,8 +110,21 @@ export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string):
   // per-student personalization (cached profile + LoRA corpus + adapter lifecycle)
   await db.delete(s.learnerInteractions).where(and(eq(s.learnerInteractions.tenantId, tid), eq(s.learnerInteractions.learnerId, learnerId)));
   await db.delete(s.learnerProfiles).where(and(eq(s.learnerProfiles.tenantId, tid), eq(s.learnerProfiles.learnerId, learnerId)));
+  // Delete + VERIFY the remote adapter weights BEFORE dropping the local row,
+  // so the erasure outcome (verified/unverified + detail) is recorded in the
+  // audit trail — an unverified remote purge is surfaced, never silent.
+  const adapterErasure = await purgeAdapter(tid, learnerId, db);
+  await appendAudit(db, {
+    tenantId: tid,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "lora_adapter_erasure",
+    resource: `personalization/lora/${learnerId}`,
+    subjectId: learnerId,
+    outcome: adapterErasure.verified ? "OK" : "Blocked",
+    details: { verified: adapterErasure.verified, detail: adapterErasure.detail },
+  });
   await db.delete(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tid), eq(s.learnerAdapters.learnerId, learnerId)));
-  await purgeAdapter(tid, learnerId); // delete trained adapter weights on the GPU host (best-effort)
   // learn interventions
   await db.delete(s.efPlans).where(and(eq(s.efPlans.tenantId, tid), eq(s.efPlans.learnerId, learnerId)));
   await db.delete(s.slpTrials).where(and(eq(s.slpTrials.tenantId, tid), eq(s.slpTrials.learnerId, learnerId)));

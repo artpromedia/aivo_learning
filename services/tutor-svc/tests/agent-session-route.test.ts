@@ -16,7 +16,33 @@ import {
   auditEvents,
 } from "@aivo/db";
 import { registerAgentSessionRoutes } from "../src/routes/agentSession.js";
+import { _resetAgenticGateForTest } from "../src/agent/eval-gate.js";
 import type { AiTurnResult } from "../src/agent/orchestrator.js";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The open route is evidence-gated (PR3-P1-05): satisfy the gate for these
+// wire-contract tests with a freshly minted valid scorecard bound to the
+// REAL shipped corpus.
+const CORPUS_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "agent-eval/corpus.ts");
+function enableAgenticForTest(): void {
+  const body = {
+    schema: "aivo.agent-eval-scorecard.v1",
+    corpusSha256: createHash("sha256").update(fs.readFileSync(CORPUS_PATH)).digest("hex"),
+    results: { tests: 1, passed: 1, failed: 0, unacceptableActions: 0 },
+    verdict: "pass",
+    generatedAt: new Date().toISOString(),
+  };
+  const sha256 = createHash("sha256").update(JSON.stringify(body)).digest("hex");
+  const p = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "agent-gate-")), "scorecard.json");
+  fs.writeFileSync(p, JSON.stringify({ ...body, sha256 }));
+  process.env.TUTOR_AGENTIC_ENABLED = "1";
+  process.env.AGENT_EVAL_SCORECARD_PATH = p;
+  _resetAgenticGateForTest();
+}
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const TENANT = "33333333-3333-4333-8333-333333333333";
@@ -143,6 +169,22 @@ describe("POST /api/tutor/agent/session/open", () => {
   let captured: Captured;
   beforeEach(() => {
     captured = { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
+    enableAgenticForTest();
+  });
+
+  it("refuses to open when the evidence gate is not satisfied (flag alone is not enough)", async () => {
+    delete process.env.AGENT_EVAL_SCORECARD_PATH;
+    process.env.AGENT_EVAL_SCORECARD_PATH = "/nonexistent/scorecard.json";
+    _resetAgenticGateForTest();
+    const app = makeApp({ sessionRow: null, captured, aiScript: [] });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: { learnerId: LEARNER, tutorKey: "nova", lessonRunId: "run-1", gradeBand: "3" },
+    });
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.json().code, "AGENTIC_DISABLED");
+    enableAgenticForTest();
   });
 
   it("mints an agent_lesson session with initial agent state", async () => {

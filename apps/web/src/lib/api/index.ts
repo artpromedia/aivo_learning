@@ -3447,6 +3447,10 @@ export const addIepGoal = (learnerId: ID, input: AddIepGoalInput) =>
 /** Log a real manual progress observation on a goal; recomputes + persists the blended pct + status. */
 export const logIepGoalProgress = (learnerId: ID, goalId: ID, value: number, note?: string) =>
   call<{ goal: { id: ID; pct: number; statusKind: string; statusLabel: string } }>(`/api/iep/${encodeURIComponent(learnerId)}/goal/${encodeURIComponent(goalId)}/progress`, { method: "POST", body: JSON.stringify({ value, note }) });
+/** Unified manual + probe + AI progress timeline for one goal (most recent first) — version history. */
+export interface IepGoalTimelineEntry { source: string; value: number; note: string; observedAt: string }
+export const getIepGoalTimeline = (learnerId: ID, goalId: ID) =>
+  call<IepGoalTimelineEntry[]>(`/api/iep/${encodeURIComponent(learnerId)}/goal/${encodeURIComponent(goalId)}/timeline`);
 /** Add a real accommodation (or modification) to the IEP. */
 export const addIepAccommodation = (learnerId: ID, input: { name: string; detail?: string; kind?: "accommodation" | "modification" }) =>
   call<{ accommodation: { id: ID; name: string; detail: string; enabled: boolean } }>(`/api/iep/${encodeURIComponent(learnerId)}/accommodation`, { method: "POST", body: JSON.stringify(input) });
@@ -3491,8 +3495,13 @@ export const createIepDraft = (input: CreateIepDraftInput) =>
 
 // ---------- IEP Ingestion (IepIngestion.dc.html) — import an existing IEP → review → DRAFT ----------
 // Staff (iep:write); never auto-finalizes. createIepIngestion runs extraction and returns review-ready.
-export const createIepIngestion = (learnerId: ID, fileName: string, text: string) =>
-  call<IepIngestion>(`/api/iep/ingestion`, { method: "POST", body: JSON.stringify({ learnerId, fileName, text }) });
+// The route accepts pasted `text` OR a base64 document (`fileBase64` + `mimeType`) — the optional
+// `file` arg carries the latter for native clients (photo/scan import); web callers pass text only.
+export const createIepIngestion = (learnerId: ID, fileName: string, text: string, file?: { fileBase64?: string; mimeType?: string }) =>
+  call<IepIngestion>(`/api/iep/ingestion`, {
+    method: "POST",
+    body: JSON.stringify({ learnerId, fileName, text: text || undefined, fileBase64: file?.fileBase64, mimeType: file?.mimeType }),
+  });
 export const getIepIngestion = (id: ID) => call<IepIngestion | null>(`/api/iep/ingestion/${encodeURIComponent(id)}`);
 /** Per-item human decision: accept / amend (edit+accept) / reject / reopen (pending). Returns refreshed state. */
 export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "amended" | "rejected" | "pending", editedText?: string) =>

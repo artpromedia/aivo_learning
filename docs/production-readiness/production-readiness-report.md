@@ -1,7 +1,7 @@
 # Production readiness report — deep-sweep implementation pass
 
-**Branch:** `claude/prompt-implementation-kw09an` (base: `main` @ `9afee236580164436af222b84f69bae2bec9a1a0`)
-**Date:** 2026-07-12
+**Branch:** `claude/fixes-4om3qk` (base: `main` @ `9afee236580164436af222b84f69bae2bec9a1a0`, continuing `claude/prompt-implementation-kw09an` @ `c322ebc`)
+**Date:** 2026-07-12 (July-12 strict re-sweep remediation pass)
 **Companion documents:** [`gap-ledger.md`](./gap-ledger.md) (finding-by-finding evidence),
 ADRs [0004](../adr/0004-canonical-lesson-runtime-on-mobile.md)–[0008](../adr/0008-deterministic-check-adapt-reteach.md).
 
@@ -84,7 +84,7 @@ covered by an executable check named here.
 
 | Command | Result |
 |---|---|
-| `node scripts/run-all-audits.mjs` (release gate, now 24 gates incl. the new mobile:i18n-consumption ratchet) | **24/24 PASS, 0 P0/P1** (was failing i18n:audit with 9 P1s on the base commit) |
+| `node scripts/run-all-audits.mjs` (release gate — now **30 gates**, incl. the July-12 additions: caregiver:scope-runtime, mobile:identity-fail-closed, no-fabricated-read-fallbacks, no-placeholder-exports, reports:production-source-wiring, and the new no-not-wired-exports) | **30/30 PASS, 0 P0/P1.** The July-12 re-sweep found this red (reports:production-source-wiring held 2 intentional P0s while ServiceDataSource was an always-throwing wiring spec); it is green now because the reporting sources were IMPLEMENTED (internal /api/internal/reports/* endpoints on 8 owning services + the real fan-out/join client), not because any gate was weakened. |
 | `pnpm turbo typecheck lint test` (workspace) | see final log `scratchpad` note in PR; packages touched by this pass verified green individually below |
 | `pnpm --filter @aivo/lesson-shell test` | 75/75 (12 new) |
 | `cd apps/mobile && npm test` | 150/150 |
@@ -100,8 +100,8 @@ covered by an executable check named here.
    must obtain the StoreKit External Purchase Link entitlement or fund an IAP
    rail (ADR 0006). Android is complete.
 2. **Localization backlog (ratcheted, not silent)** — 46 of 56 mobile screens
-   still render hardcoded English. A new release gate
-   (`mobile:i18n-consumption`, gate #24) makes this an enforced shrink-only
+   still render hardcoded English. A release gate
+   (`mobile:i18n-consumption`) makes this an enforced shrink-only
    backlog: any NEW screen without `useTranslations()` — or a localized screen
    regressing — fails the release gate as P1, and the backlog is visible as
    P2 findings on every run. First tranche localized (caregiver surfaces,

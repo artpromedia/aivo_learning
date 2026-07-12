@@ -67,6 +67,8 @@
     "no-fabricated-read-fallbacks": "node scripts/check-fabricated-reads.mjs",
     "no-placeholder-exports": "node scripts/check-no-placeholder-exports.mjs",
     "no-not-wired-exports": "node scripts/check-no-not-wired-exports.mjs",
+    "agentic:release": "node scripts/check-agentic-release.mjs",
+    "agent:eval": "node scripts/agent-eval.mjs",
     "reports:production-source-wiring": "node scripts/check-reports-source-wiring.mjs",
     "i18n:inventory": "node scripts/i18n-audit.mjs --quiet",
     "i18n:keys:check": "node scripts/i18n-audit.mjs",

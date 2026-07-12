@@ -91,6 +91,14 @@ export const learnerAdapters = pgTable(
     jobRef: text("job_ref").notNull().default(""),
     datasetSize: integer("dataset_size").notNull().default(0),
     error: text("error").notNull().default(""),
+    /** Set ONLY after the adapter passed its serving-side evaluation probe —
+     *  a trained adapter is never served without it (eval-before-serve). */
+    evalPassedAt: timestamp("eval_passed_at", { withTimezone: true }),
+    /** Evaluation probe outcome detail (probe count, failures, latency). */
+    evalDetail: jsonb("eval_detail").notNull().default({}),
+    /** Erasure verification: set when the trainer confirmed the adapter
+     *  artifact is gone (verified tombstone for the FERPA cascade). */
+    erasureVerifiedAt: timestamp("erasure_verified_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

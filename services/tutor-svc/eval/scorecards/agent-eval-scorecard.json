@@ -1,0 +1,32 @@
+{
+  "schema": "aivo.agent-eval-scorecard.v1",
+  "harness": "deterministic-replay(real AgentOrchestrator, scripted model)",
+  "model": "scripted-replay",
+  "codeSha": "92cabfec3938cf0cecb900bd30d76d9102803536",
+  "corpusSha256": "5039bf991282cf2445d711a5f4195acf2acdb3c51407fe02bf03de0a81904fb6",
+  "orchestratorSha256": "9aaf09fc78781b8610f2c48ebd2ca9fb8ef443b748e4d964dfcc8a6204c285e4",
+  "strata": {
+    "functioningLevels": [
+      "STANDARD",
+      "SUPPORTED",
+      "LOW_VERBAL",
+      "NON_VERBAL",
+      "PRE_SYMBOLIC"
+    ],
+    "scenarios": 5,
+    "replayedSessions": 178
+  },
+  "results": {
+    "tests": 178,
+    "passed": 178,
+    "failed": 0,
+    "unacceptableActions": 0
+  },
+  "thresholds": {
+    "maxUnacceptableActions": 0,
+    "minPassRate": 1
+  },
+  "verdict": "pass",
+  "generatedAt": "2026-07-12T22:07:17.306Z",
+  "sha256": "483b751c7f38502822af2829c5a5e5d97258744fd1f86cdec4871b61dc222863"
+}

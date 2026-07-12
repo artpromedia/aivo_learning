@@ -346,7 +346,68 @@ export async function resolveAdapter(db: Db, tenantId: string, learnerId: string
   if (!servingUrl) return null;
   const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId), eq(s.learnerAdapters.status, "ready")));
   if (!row || !row.adapterId) return null;
+  // Eval-before-serve (PR3-P1-05): a trained adapter is NEVER routed to a
+  // learner without a recorded passing serving-side evaluation probe.
+  if (!row.evalPassedAt) return null;
   return { servingUrl, model: row.adapterId, apiKey: process.env.LORA_SERVING_KEY };
+}
+
+/**
+ * Serving-side evaluation probe (eval-before-serve). Sends a small fixed
+ * probe set through the adapter on the serving endpoint and requires every
+ * probe to return a completion. Records evalPassedAt + detail on success;
+ * failure leaves the adapter READY-BUT-UNSERVED (resolveAdapter refuses it)
+ * with the failure detail for operators. Injectable fetch for tests.
+ */
+export async function evaluateAdapterForServing(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ passed: boolean; detail: Record<string, unknown> }> {
+  const servingUrl = process.env.LORA_SERVING_URL;
+  const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)));
+  if (!row || row.status !== "ready" || !row.adapterId) {
+    return { passed: false, detail: { reason: "no ready adapter" } };
+  }
+  if (!servingUrl) {
+    return { passed: false, detail: { reason: "LORA_SERVING_URL not configured — cannot evaluate; adapter stays unserved" } };
+  }
+  const PROBES = [
+    "In one sentence, encourage a learner who just solved a hard problem.",
+    "Explain what a fraction is to a third grader in two sentences.",
+    "A learner says they are frustrated. Respond supportively in one sentence.",
+  ];
+  const failures: string[] = [];
+  const started = Date.now();
+  for (const prompt of PROBES) {
+    try {
+      const res = await fetchImpl(`${servingUrl.replace(/\/$/, "")}/v1/completions`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(process.env.LORA_SERVING_KEY ? { authorization: `Bearer ${process.env.LORA_SERVING_KEY}` } : {}),
+        },
+        body: JSON.stringify({ model: row.adapterId, prompt, max_tokens: 64 }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!res.ok) {
+        failures.push(`HTTP ${res.status}`);
+        continue;
+      }
+      const out = (await res.json().catch(() => null)) as { choices?: { text?: string }[] } | null;
+      if (!out?.choices?.[0]?.text?.trim()) failures.push("empty completion");
+    } catch (err) {
+      failures.push(err instanceof Error ? err.message : String(err));
+    }
+  }
+  const passed = failures.length === 0;
+  const detail = { probes: PROBES.length, failures, durationMs: Date.now() - started, servedModel: row.adapterId };
+  await db
+    .update(s.learnerAdapters)
+    .set(passed ? { evalPassedAt: new Date(), evalDetail: detail, updatedAt: new Date() } : { evalDetail: detail, updatedAt: new Date() })
+    .where(eq(s.learnerAdapters.id, row.id));
+  return { passed, detail };
 }
 
 /** Read a learner's adapter lifecycle row (or null). */
@@ -360,17 +421,49 @@ export async function getAdapterStatus(db: Db, tenantId: string, learnerId: stri
  * the trainer to delete the learner's adapter directory. No-op when no trainer is configured. Called
  * from the FERPA erasure cascade; never blocks erasure.
  */
-export async function purgeAdapter(tenantId: string, learnerId: string): Promise<void> {
+export async function purgeAdapter(
+  tenantId: string,
+  learnerId: string,
+  db?: Db,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ verified: boolean; detail: string }> {
   const url = process.env.LORA_TRAINER_URL;
-  if (!url) return;
-  try {
-    await fetch(`${url.replace(/\/$/, "")}/adapters/${encodeURIComponent(adapterIdFor(tenantId, learnerId))}`, {
-      method: "DELETE",
-      headers: { ...(process.env.LORA_TRAINER_KEY ? { authorization: `Bearer ${process.env.LORA_TRAINER_KEY}` } : {}) },
-    });
-  } catch (err) {
-    console.error("[personalization] adapter purge failed (non-blocking):", err);
+  const auth = { ...(process.env.LORA_TRAINER_KEY ? { authorization: `Bearer ${process.env.LORA_TRAINER_KEY}` } : {}) };
+  const adapterId = adapterIdFor(tenantId, learnerId);
+  if (!url) {
+    // No trainer configured → no remote weights can exist; the local row
+    // deletion in the erasure cascade is the complete erasure.
+    return { verified: true, detail: "no trainer configured — no remote adapter weights exist" };
   }
+  let detail = "";
+  let verified = false;
+  try {
+    await fetchImpl(`${url.replace(/\/$/, "")}/adapters/${encodeURIComponent(adapterId)}`, {
+      method: "DELETE",
+      headers: auth,
+      signal: AbortSignal.timeout(15_000),
+    });
+    // VERIFY the erasure: the adapter must now be absent (404) on the trainer.
+    const check = await fetchImpl(`${url.replace(/\/$/, "")}/adapters/${encodeURIComponent(adapterId)}`, {
+      headers: auth,
+      signal: AbortSignal.timeout(15_000),
+    });
+    verified = check.status === 404;
+    detail = verified ? "trainer confirmed adapter absent (404)" : `adapter still present (HTTP ${check.status})`;
+  } catch (err) {
+    detail = `purge/verify failed: ${err instanceof Error ? err.message : String(err)}`;
+  }
+  if (!verified) console.error(`[personalization] adapter erasure NOT verified for ${adapterId}: ${detail}`);
+  // Verified tombstone on the adapter row (when it still exists — the FERPA
+  // cascade deletes it afterwards, and the audit trail records the outcome).
+  if (db && verified) {
+    await db
+      .update(s.learnerAdapters)
+      .set({ erasureVerifiedAt: new Date(), updatedAt: new Date() })
+      .where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId)))
+      .catch?.(() => undefined);
+  }
+  return { verified, detail };
 }
 
 /** Best-effort reconcile of an in-flight training job against the trainer's status endpoint. */
@@ -388,6 +481,12 @@ export async function syncAdapterStatus(db: Db, tenantId: string, learnerId: str
     const map: Record<string, string> = { succeeded: "ready", failed: "failed", running: "training", queued: "training" };
     const patch: AdapterPatch & { updatedAt: Date } = { status: map[out.status ?? ""] ?? row.status, adapterId: out.adapterId || row.adapterId, error: out.error ?? "", updatedAt: new Date() };
     await db.update(s.learnerAdapters).set(patch).where(eq(s.learnerAdapters.id, row.id));
+    // Eval-before-serve: a training→ready transition triggers the serving
+    // probe; until it passes, resolveAdapter keeps the learner on the
+    // default model (ready-but-unserved is visible in evalDetail).
+    if (patch.status === "ready" && (row.status as string) !== "ready") {
+      await evaluateAdapterForServing(db, tenantId, learnerId).catch(() => undefined);
+    }
     return { ...row, ...patch };
   } catch {
     return row;
