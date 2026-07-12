@@ -131,6 +131,18 @@ jobs:
       - name: Release gate (all incomplete-implementation auditors — blocks on P0/P1)
         run: pnpm release:gate
 
+      # Evidence: publish the consolidated gate report (and per-gate findings)
+      # for the exact SHA, pass or fail, so release evidence never relies on a
+      # re-run. Mirrors the release-manifest artifact in build-artifacts.yml.
+      - name: Upload release-gate evidence (always, incl. failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gate-report
+          path: .sweep/
+          retention-days: 90
+          if-no-files-found: error
+
   # DB-backed billing/entitlement integration suite. The main verify job stays
   # infra-free by design (every DATABASE_URL-gated test skips there); this job
   # provides a real Postgres so the parent-trial lifecycle, Free-plan weekly

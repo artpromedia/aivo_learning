@@ -195,6 +195,10 @@ const REAL_INDICATORS = [
   new RegExp(`\\bviaService(?:Write)?\\s*${GENERIC}`),
   new RegExp(`\\bcall\\s*${GENERIC}\\s*\\(`),
   /\bfetch\s*\(/,
+  // downloadArtifact(path) is the streaming-export helper (real fetch +
+  // attachment save in apps/web/src/lib/api/index.ts) — a real dispatch, and
+  // its path is route-checked below exactly like call<>() paths.
+  /\bdownloadArtifact\s*\(/,
   new RegExp(`\\bunavailable\\s*${GENERIC}\\s*\\(`),
 ];
 
@@ -255,6 +259,12 @@ for (const [name, def] of apiDefs) {
   // bare fetch(apiUrl(`...`)) for the few hand-rolled call sites in this file
   const fc = /\bfetch\s*\(\s*apiUrl\s*\(\s*([`"'])((?:(?!\1).)+)\1/g;
   while ((m = fc.exec(body)) !== null) {
+    paths.push({ svc: null, path: m[2] });
+  }
+  // downloadArtifact("/api/...") — streaming export downloads; the first
+  // argument is a Next-route path, verified like call<>() paths.
+  const da = /\bdownloadArtifact\s*\(\s*([`"'])((?:(?!\1).)+)\1/g;
+  while ((m = da.exec(body)) !== null) {
     paths.push({ svc: null, path: m[2] });
   }
   realByName.set(name, paths);
