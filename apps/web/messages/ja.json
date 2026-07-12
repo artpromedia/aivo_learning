@@ -2174,7 +2174,16 @@
         "twoFactorOn": "オン",
         "twoFactorTitle": "二要素認証",
         "sessionLabel": "サインイン中のセッション",
-        "noSessions": "表示できるアクティブなセッションはありません。"
+        "noSessions": "表示できるアクティブなセッションはありません。",
+        "linkedAccountsTitle": "連携済みアカウント",
+        "linkedAccountsDesc": "信頼できるアカウントを連携すると、より速くサインインできます。連携によって AIVO のデータがプロバイダーに共有されることはありません。",
+        "linked": "連携済み",
+        "notLinked": "未連携",
+        "linkedNoEmail": "連携済みアカウント",
+        "connect": "連携する",
+        "disconnect": "連携を解除",
+        "noProvidersConfigured": "この環境ではサインインプロバイダーが設定されていません。",
+        "linkStepUpRequired": "先に二要素認証で確認してから、もう一度お試しください。"
       },
       "subtitle": "アカウント、設定、そして{learner}さんの学習体験を管理します。",
       "tabs": {

@@ -1528,7 +1528,16 @@
         "signOutDevice": "Sign out",
         "signOutAll": "Sign out of all other devices",
         "sessionLabel": "Signed-in session",
-        "noSessions": "No active sessions to show."
+        "noSessions": "No active sessions to show.",
+        "linkedAccountsTitle": "Connected accounts",
+        "linkedAccountsDesc": "Sign in faster by linking a trusted account. Linking never shares your AIVO data with the provider.",
+        "linked": "Linked",
+        "notLinked": "Not connected",
+        "linkedNoEmail": "Linked account",
+        "connect": "Connect",
+        "disconnect": "Disconnect",
+        "noProvidersConfigured": "No sign-in providers are configured for this environment.",
+        "linkStepUpRequired": "Please verify with two-factor authentication first, then try again."
       }
     },
     "recommendations": {

@@ -47,6 +47,7 @@ const GATES = [
   { key: "mobile:identity-fail-closed", findings: ".sweep/findings-check-mobile-identity.json" },
   { key: "no-fabricated-read-fallbacks", findings: ".sweep/findings-check-fabricated-reads.json" },
   { key: "no-placeholder-exports", findings: ".sweep/findings-check-no-placeholder-exports.json" },
+{ key: "no-not-wired-exports", findings: ".sweep/findings-check-no-not-wired-exports.json" },
   { key: "reports:production-source-wiring", findings: ".sweep/findings-check-reports-source-wiring.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
   { key: "mobile:i18n-consumption", findings: ".sweep/findings-mobile-i18n-consumption.json" },

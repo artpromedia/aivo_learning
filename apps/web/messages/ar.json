@@ -2174,7 +2174,16 @@
         "twoFactorOn": "مفعّل",
         "twoFactorTitle": "المصادقة الثنائية",
         "sessionLabel": "جلسة مسجّلة الدخول",
-        "noSessions": "لا توجد جلسات نشطة لعرضها."
+        "noSessions": "لا توجد جلسات نشطة لعرضها.",
+        "linkedAccountsTitle": "الحسابات المرتبطة",
+        "linkedAccountsDesc": "سجّل الدخول أسرع بربط حساب موثوق. الربط لا يشارك بياناتك في AIVO مع المزوّد أبدًا.",
+        "linked": "مرتبط",
+        "notLinked": "غير متصل",
+        "linkedNoEmail": "حساب مرتبط",
+        "connect": "ربط",
+        "disconnect": "إلغاء الربط",
+        "noProvidersConfigured": "لا يوجد مزوّدو تسجيل دخول مهيّؤون في هذه البيئة.",
+        "linkStepUpRequired": "يرجى التحقق أولًا عبر المصادقة الثنائية ثم المحاولة مجددًا."
       },
       "subtitle": "أدِر حسابك وتفضيلاتك وتجربة تعلّم {learner}.",
       "tabs": {

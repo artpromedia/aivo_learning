@@ -2174,7 +2174,16 @@
         "twoFactorOn": "Activée",
         "twoFactorTitle": "Authentification à deux facteurs",
         "sessionLabel": "Session connectée",
-        "noSessions": "Aucune session active à afficher."
+        "noSessions": "Aucune session active à afficher.",
+        "linkedAccountsTitle": "Comptes connectés",
+        "linkedAccountsDesc": "Connectez-vous plus vite en liant un compte de confiance. La liaison ne partage jamais vos données AIVO avec le fournisseur.",
+        "linked": "Lié",
+        "notLinked": "Non connecté",
+        "linkedNoEmail": "Compte lié",
+        "connect": "Connecter",
+        "disconnect": "Déconnecter",
+        "noProvidersConfigured": "Aucun fournisseur de connexion n'est configuré dans cet environnement.",
+        "linkStepUpRequired": "Vérifiez d'abord avec l'authentification à deux facteurs, puis réessayez."
       },
       "subtitle": "Gérez votre compte, vos préférences et l’expérience d’apprentissage de {learner}.",
       "tabs": {

@@ -2174,7 +2174,16 @@
         "twoFactorOn": "Activada",
         "twoFactorTitle": "Autenticación de dos factores",
         "sessionLabel": "Sesión iniciada",
-        "noSessions": "No hay sesiones activas que mostrar."
+        "noSessions": "No hay sesiones activas que mostrar.",
+        "linkedAccountsTitle": "Cuentas conectadas",
+        "linkedAccountsDesc": "Inicia sesión más rápido vinculando una cuenta de confianza. Vincular nunca comparte tus datos de AIVO con el proveedor.",
+        "linked": "Vinculada",
+        "notLinked": "No conectada",
+        "linkedNoEmail": "Cuenta vinculada",
+        "connect": "Conectar",
+        "disconnect": "Desconectar",
+        "noProvidersConfigured": "No hay proveedores de inicio de sesión configurados en este entorno.",
+        "linkStepUpRequired": "Verifica primero con la autenticación de dos factores y vuelve a intentarlo."
       },
       "subtitle": "Gestiona tu cuenta, tus preferencias y la experiencia de aprendizaje de {learner}.",
       "tabs": {

@@ -2148,7 +2148,16 @@
         "twoFactorOn": "已开启",
         "twoFactorTitle": "双重身份验证",
         "sessionLabel": "已登录会话",
-        "noSessions": "没有可显示的活动会话。"
+        "noSessions": "没有可显示的活动会话。",
+        "linkedAccountsTitle": "已关联账号",
+        "linkedAccountsDesc": "关联可信账号即可更快登录。关联不会将您的 AIVO 数据分享给提供方。",
+        "linked": "已关联",
+        "notLinked": "未连接",
+        "linkedNoEmail": "已关联账号",
+        "connect": "关联",
+        "disconnect": "取消关联",
+        "noProvidersConfigured": "此环境未配置任何登录提供方。",
+        "linkStepUpRequired": "请先完成两步验证，然后重试。"
       },
       "subtitle": "管理你的账户、偏好设置和 {learner} 的学习体验。",
       "tabs": {

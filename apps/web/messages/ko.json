@@ -2135,7 +2135,16 @@
         "twoFactorOn": "켜짐",
         "twoFactorTitle": "2단계 인증",
         "sessionLabel": "로그인된 세션",
-        "noSessions": "표시할 활성 세션이 없습니다."
+        "noSessions": "표시할 활성 세션이 없습니다.",
+        "linkedAccountsTitle": "연결된 계정",
+        "linkedAccountsDesc": "신뢰할 수 있는 계정을 연결하면 더 빠르게 로그인할 수 있습니다. 연결해도 AIVO 데이터가 제공업체와 공유되지 않습니다.",
+        "linked": "연결됨",
+        "notLinked": "연결 안 됨",
+        "linkedNoEmail": "연결된 계정",
+        "connect": "연결",
+        "disconnect": "연결 해제",
+        "noProvidersConfigured": "이 환경에는 구성된 로그인 제공업체가 없습니다.",
+        "linkStepUpRequired": "먼저 2단계 인증으로 확인한 다음 다시 시도하세요."
       },
       "subtitle": "계정, 환경설정, 그리고 {learner}님의 학습 경험을 관리하세요.",
       "tabs": {

@@ -78,7 +78,8 @@ export type StepUpScope =
   | "config:update"
   | "district:create"
   | "district:admin-mgmt"
-  | "pilot:create";
+  | "pilot:create"
+  | "account:link";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -103,6 +104,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "district:create",
   "district:admin-mgmt",
   "pilot:create",
+  "account:link",
 ] as const;
 
 /**

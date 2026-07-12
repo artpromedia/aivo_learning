@@ -3737,10 +3737,32 @@ export const signOutAllSessions = () =>
     "identity", "/api/auth/sessions/revoke-all", { method: "POST", body: {} },
     () => ({ signedOut: true }),
     () => unavailable<{ signedOut: true }>("IDENTITY_SERVICE_UNCONFIGURED", "Session revocation is unavailable.", "AIVO-IDENTITY-503"));
-export const connectAccount = (provider: string) =>
-  unavailable<{ connected: true; provider: string }>("ACCOUNT_LINK_NOT_WIRED", `No account-link backend is wired for ${provider}.`, "AIVO-ACCOUNT-LINK");
+// Connected accounts (identity-svc /api/auth/links) — real link/unlink with
+// verified provider ID tokens, takeover/lockout protection and audit events.
+export interface AccountLinkProvider {
+  provider: "google" | "microsoft" | "apple";
+  label: string;
+  available: boolean;
+  linked: boolean;
+  email: string | null;
+  linkedAt: string | null;
+}
+export const listAccountLinks = () =>
+  viaService<{ providers: AccountLinkProvider[] }, AccountLinkProvider[]>(
+    "identity", "/api/auth/links",
+    (w) => w.providers ?? [],
+    // Security surface: never fabricate link state — unavailable is honest.
+    () => unavailable<AccountLinkProvider[]>("IDENTITY_SERVICE_UNCONFIGURED", "Connected accounts are unavailable.", "AIVO-IDENTITY-503"));
+export const connectAccount = (provider: string, idToken: string) =>
+  viaServiceWrite<{ connected: true; provider: string }, { connected: true; provider: string }>(
+    "identity", `/api/auth/links/${encodeURIComponent(provider)}`, { method: "POST", body: { idToken } },
+    (w) => w,
+    () => unavailable<{ connected: true; provider: string }>("IDENTITY_SERVICE_UNCONFIGURED", "Account linking is unavailable.", "AIVO-IDENTITY-503"));
 export const disconnectAccount = (provider: string) =>
-  unavailable<{ disconnected: true; provider: string }>("ACCOUNT_LINK_NOT_WIRED", `No account-link backend is wired for ${provider}.`, "AIVO-ACCOUNT-LINK");
+  viaServiceWrite<{ disconnected: true; provider: string }, { disconnected: true; provider: string }>(
+    "identity", `/api/auth/links/${encodeURIComponent(provider)}`, { method: "DELETE" },
+    (w) => w,
+    () => unavailable<{ disconnected: true; provider: string }>("IDENTITY_SERVICE_UNCONFIGURED", "Account unlink is unavailable.", "AIVO-IDENTITY-503"));
 // Guardian/co-parent invite → family-svc invite-guardian (per-parent, not learner-bound). Falls
 // back to a clear unavailable Result so the calling UI can surface a real error instead of
 // silently flipping its "invited" state.

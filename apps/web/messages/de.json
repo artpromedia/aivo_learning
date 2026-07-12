@@ -2174,7 +2174,16 @@
         "twoFactorOn": "Ein",
         "twoFactorTitle": "Zwei-Faktor-Authentifizierung",
         "sessionLabel": "Angemeldete Sitzung",
-        "noSessions": "Keine aktiven Sitzungen vorhanden."
+        "noSessions": "Keine aktiven Sitzungen vorhanden.",
+        "linkedAccountsTitle": "Verknüpfte Konten",
+        "linkedAccountsDesc": "Melde dich schneller an, indem du ein vertrauenswürdiges Konto verknüpfst. Beim Verknüpfen werden deine AIVO-Daten nie mit dem Anbieter geteilt.",
+        "linked": "Verknüpft",
+        "notLinked": "Nicht verbunden",
+        "linkedNoEmail": "Verknüpftes Konto",
+        "connect": "Verbinden",
+        "disconnect": "Trennen",
+        "noProvidersConfigured": "In dieser Umgebung sind keine Anmeldeanbieter konfiguriert.",
+        "linkStepUpRequired": "Bitte bestätige dich zuerst per Zwei-Faktor-Authentifizierung und versuche es erneut."
       },
       "subtitle": "Verwalten Sie Ihr Konto, Ihre Einstellungen und das Lernerlebnis von {learner}.",
       "tabs": {
