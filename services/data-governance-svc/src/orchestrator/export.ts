@@ -23,6 +23,11 @@ export interface ExportRequest {
   tenantId?: string | null;
   subjectEmail?: string | null;
   dsarId?: string;
+  /** Regulation whose legal scope the bundle satisfies (ferpa|gdpr|ccpa). */
+  regulation?: string;
+  /** Legal scope actually included (services, dataClasses, exclusions) —
+   *  forwarded to every subscriber so class filtering happens at the source. */
+  scope?: Record<string, unknown>;
 }
 
 export interface ExportManifest {
@@ -31,11 +36,17 @@ export interface ExportManifest {
   generatedAt: string;
   subjectId: string;
   subjectType: string;
-  /** GDPR Article this export satisfies. */
-  regulation: "GDPR Art. 20";
+  /** Regulation this export satisfies (e.g. "GDPR Art. 20", "FERPA"). */
+  regulation: string;
   services: string[];
   recordCounts: Record<string, number>;
   failedServices: string[];
+  /** Per-service payload digests (set when the bundle is persisted). */
+  files?: { name: string; bytes: number; sha256: string }[];
+  /** Legal scope actually included. */
+  scope?: Record<string, unknown>;
+  dsarId?: string | null;
+  generatedBy?: string;
 }
 
 export interface ExportBundle {
@@ -74,7 +85,8 @@ export function assembleExportBundle(
       generatedAt: now.toISOString(),
       subjectId: req.subjectId,
       subjectType: req.subjectType ?? "learner",
-      regulation: "GDPR Art. 20",
+      regulation:
+        req.regulation === "ferpa" ? "FERPA" : req.regulation === "ccpa" ? "CCPA/CPRA" : "GDPR Art. 20",
       services,
       recordCounts,
       failedServices,
@@ -134,9 +146,51 @@ export async function runExportFanout(
     subjectType: req.subjectType ?? "learner",
     tenantId: req.tenantId ?? null,
     dsarId: req.dsarId ?? null,
+    regulation: req.regulation ?? "gdpr",
+    scope: req.scope ?? {},
   };
   const results = await Promise.all(
     subscribers.map((s) => fetchImpl(s, "/__governance/export", body)),
   );
   return assembleExportBundle(req, results, opts.now);
+}
+
+// ---------------------------------------------------------------------------
+// Durable artifact serialization (PR3-P1-08).
+// ---------------------------------------------------------------------------
+import { createHash } from "node:crypto";
+
+export interface SerializedArtifact {
+  body: Buffer;
+  /** Bundle-level sha256 over the canonical body. */
+  checksum: string;
+  /** Manifest with per-service file digests embedded. */
+  manifest: ExportManifest;
+}
+
+/**
+ * Serialize a bundle into its durable artifact body: canonical JSON with the
+ * manifest carrying a per-service sha256 for every data file plus the
+ * bundle-level checksum, so a recipient can verify integrity per part.
+ */
+export function serializeExportArtifact(
+  bundle: ExportBundle,
+  meta: { generatedBy?: string; scope?: Record<string, unknown>; dsarId?: string | null } = {},
+): SerializedArtifact {
+  const files = Object.entries(bundle.data)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([service, payload]) => {
+      const bytes = Buffer.from(JSON.stringify(payload));
+      return { name: `${service}.json`, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+    });
+  const manifest: ExportManifest = {
+    ...bundle.manifest,
+    files,
+    ...(meta.scope ? { scope: meta.scope } : {}),
+    ...(meta.dsarId !== undefined ? { dsarId: meta.dsarId } : {}),
+    ...(meta.generatedBy ? { generatedBy: meta.generatedBy } : {}),
+  };
+  const body = Buffer.from(JSON.stringify({ manifest, data: bundle.data }, null, 2));
+  const checksum = createHash("sha256").update(body).digest("hex");
+  return { body, checksum, manifest };
 }

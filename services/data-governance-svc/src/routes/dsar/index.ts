@@ -36,7 +36,14 @@ import {
   type DsarType,
 } from "../../services/dsar-store.js";
 import { runErasureFanout } from "../../orchestrator/erasure.js";
-import { runExportFanout, validateArt20Bundle } from "../../orchestrator/export.js";
+import { runExportFanout, serializeExportArtifact, validateArt20Bundle } from "../../orchestrator/export.js";
+import { deleteArtifact, putArtifact, readArtifact } from "../../lib/export-storage.js";
+import {
+  exportArtifactStore,
+  hashToken,
+  mintDownloadToken,
+  tokenMatches,
+} from "../../services/export-artifact-store.js";
 
 const DSAR_TYPES = new Set<DsarType>([
   "access",
@@ -238,6 +245,18 @@ export function registerDsarRoutes(app: FastifyInstance): void {
           checksum: outcome.checksum,
         });
       }
+      // Erasure linkage (PR3-P1-08): no export bundle may outlive the
+      // subject's erasure — purge stored artifacts and mark the rows.
+      const artifacts = await exportArtifactStore.listBySubject(record.subjectId);
+      for (const artifact of artifacts) {
+        if (artifact.storageRef) await deleteArtifact(artifact.storageRef).catch(() => undefined);
+        await exportArtifactStore.update(artifact.id, {
+          status: "erased",
+          storageRef: null,
+          downloadTokenHash: null,
+          downloadExpiresAt: null,
+        });
+      }
       const updated = await fulfillDsar(
         record.id,
         {
@@ -246,6 +265,7 @@ export function registerDsarRoutes(app: FastifyInstance): void {
           totalErased: outcome.totalErased,
           totalAnonymized: outcome.totalAnonymized,
           services: outcome.results.map((r) => r.service),
+          exportArtifactsErased: artifacts.length,
         },
         actor,
       );
@@ -260,20 +280,71 @@ export function registerDsarRoutes(app: FastifyInstance): void {
       return { request: updated, erasure: outcome };
     }
 
-    // access / portability / others → export bundle
-    const bundle = await runExportFanout({
+    // access / portability / others → durable export artifact (PR3-P1-08):
+    // build → checksum → encrypted private storage → persist the job row.
+    // The response returns metadata; bytes leave only through the one-time
+    // download route below.
+    const regulation = (record as { regulation?: string }).regulation ?? "gdpr";
+    const scope = { services: "all-subscribed", subjectId: record.subjectId, subjectType: record.subjectType };
+    const artifact = await exportArtifactStore.create({
+      dsarId: record.id,
+      tenantId: record.tenantId,
       subjectId: record.subjectId,
       subjectType: record.subjectType,
-      tenantId: record.tenantId,
-      subjectEmail: record.subjectEmail,
+      regulation,
+      scope,
+    });
+    await exportArtifactStore.update(artifact.id, { status: "building" });
+    let bundle;
+    try {
+      bundle = await runExportFanout({
+        subjectId: record.subjectId,
+        subjectType: record.subjectType,
+        tenantId: record.tenantId,
+        subjectEmail: record.subjectEmail,
+        dsarId: record.id,
+        regulation,
+        scope,
+      });
+    } catch (err: any) {
+      await exportArtifactStore.update(artifact.id, { status: "failed", error: String(err?.message ?? err), completedAt: new Date() });
+      throw err;
+    }
+    const check = validateArt20Bundle(bundle);
+    const serialized = serializeExportArtifact(bundle, {
+      generatedBy: `${actor.actorRole ?? "system"}:${actor.actorId ?? "system"}`,
+      scope,
       dsarId: record.id,
     });
-    const check = validateArt20Bundle(bundle);
+    let stored;
+    try {
+      stored = await putArtifact(`dsar/${record.id}/${artifact.id}.json`, serialized.body);
+    } catch (err: any) {
+      await exportArtifactStore.update(artifact.id, { status: "failed", error: String(err?.message ?? err), completedAt: new Date() });
+      return reply.code(502).send({ error: "export artifact storage failed", detail: String(err?.message ?? err) });
+    }
+    await exportArtifactStore.update(artifact.id, {
+      status: "ready",
+      manifest: serialized.manifest as unknown as Record<string, unknown>,
+      checksum: serialized.checksum,
+      storageRef: stored.storageRef,
+      sizeBytes: stored.sizeBytes,
+      completedAt: new Date(),
+    });
+    await recordServiceResponse(record.id, {
+      kind: "export_built",
+      jobId: artifact.id,
+      checksum: serialized.checksum,
+      sizeBytes: stored.sizeBytes,
+      failedServices: bundle.manifest.failedServices,
+    });
     const updated = await fulfillDsar(
       record.id,
       {
         kind: "export_bundle",
-        manifest: bundle.manifest,
+        jobId: artifact.id,
+        checksum: serialized.checksum,
+        manifest: serialized.manifest,
         art20Valid: check.valid,
       },
       actor,
@@ -281,32 +352,114 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     void emitAuditEvent({
       actorId: actor.actorId ?? undefined,
       actorRole: actor.actorRole ?? "system",
+      action: "dsar_export_built",
+      resourceType: "dsar_export_artifact",
+      resourceId: artifact.id,
+      metadata: { dsarId: record.id, checksum: serialized.checksum, sizeBytes: stored.sizeBytes, art20Valid: check.valid },
+    });
+    void emitAuditEvent({
+      actorId: actor.actorId ?? undefined,
+      actorRole: actor.actorRole ?? "system",
       action: "dsar_fulfilled",
       resourceType: "dsar_request",
       resourceId: record.id,
-      metadata: { type: record.type, art20Valid: check.valid },
+      metadata: { type: record.type, art20Valid: check.valid, jobId: artifact.id },
     });
-    return { request: updated, bundle };
+    return { request: updated, artifact: { jobId: artifact.id, checksum: serialized.checksum, sizeBytes: stored.sizeBytes, manifest: serialized.manifest } };
   });
 
-  // ── Export download (GDPR Art. 20 zip/JSON) ──────────────────────────────────
+  // ── Export artifact metadata (replaces the old rebuild-on-GET download) ────
   app.get<{ Params: { id: string } }>("/dsar/:id/export", async (request, reply) => {
     const actor = requireDsarProcessor(request, reply);
     if (!actor) return;
     const record = await getDsar(request.params.id);
     if (!record) return reply.code(404).send({ error: "Not found" });
     if (!canAccess(actor, record.tenantId)) return reply.code(403).send({ error: "Out of scope" });
-    const bundle = await runExportFanout({
-      subjectId: record.subjectId,
-      subjectType: record.subjectType,
-      tenantId: record.tenantId,
-      subjectEmail: record.subjectEmail,
-      dsarId: record.id,
-    });
-    reply.header("content-type", "application/json");
-    reply.header("content-disposition", `attachment; filename="dsar-${record.id}-export.json"`);
-    return bundle;
+    const artifact = await exportArtifactStore.latestReadyForDsar(record.id);
+    if (!artifact) {
+      return reply.code(404).send({ error: "No built export artifact — fulfill the request first, then mint a download link via POST /dsar/:id/export-link" });
+    }
+    return {
+      jobId: artifact.id,
+      status: artifact.status,
+      checksum: artifact.checksum,
+      sizeBytes: artifact.sizeBytes,
+      manifest: artifact.manifest,
+      createdAt: artifact.createdAt,
+    };
   });
+
+  // ── Expiring ONE-TIME download authorization (PR3-P1-08) ───────────────────
+  app.post<{ Params: { id: string } }>("/dsar/:id/export-link", async (request, reply) => {
+    const actor = requireDsarProcessor(request, reply);
+    if (!actor) return;
+    const record = await getDsar(request.params.id);
+    if (!record) return reply.code(404).send({ error: "Not found" });
+    if (!canAccess(actor, record.tenantId)) return reply.code(403).send({ error: "Out of scope" });
+    const artifact = await exportArtifactStore.latestReadyForDsar(record.id);
+    if (!artifact) return reply.code(404).send({ error: "No ready export artifact for this request" });
+
+    const token = mintDownloadToken();
+    const expiresAt = new Date(Date.now() + 15 * 60_000);
+    await exportArtifactStore.update(artifact.id, {
+      downloadTokenHash: hashToken(token),
+      downloadExpiresAt: expiresAt,
+      downloadedAt: null,
+    });
+    void emitAuditEvent({
+      actorId: actor.actorId ?? undefined,
+      actorRole: actor.actorRole ?? "system",
+      action: "dsar_export_download_link_issued",
+      resourceType: "dsar_export_artifact",
+      resourceId: artifact.id,
+      metadata: { dsarId: record.id, expiresAt: expiresAt.toISOString() },
+    });
+    return {
+      jobId: artifact.id,
+      downloadUrl: `/exports/download?job=${encodeURIComponent(artifact.id)}&token=${token}`,
+      expiresAt: expiresAt.toISOString(),
+      checksum: artifact.checksum,
+    };
+  });
+
+  // ── Token-authorized single-use download (the "scoped signed URL") ─────────
+  app.get<{ Querystring: { job?: string; token?: string } }>(
+    "/exports/download",
+    async (request, reply) => {
+      const { job, token } = request.query;
+      if (!job || !token) return reply.code(400).send({ error: "job and token are required" });
+      const artifact = await exportArtifactStore.getById(job);
+      if (!artifact || !tokenMatches(token, artifact.downloadTokenHash)) {
+        return reply.code(403).send({ error: "invalid download token" });
+      }
+      if (artifact.status !== "ready" || !artifact.storageRef) {
+        return reply.code(410).send({ error: `artifact is ${artifact.status}` });
+      }
+      if (!artifact.downloadExpiresAt || new Date(artifact.downloadExpiresAt) < new Date()) {
+        return reply.code(403).send({ error: "download link expired — mint a new one" });
+      }
+      if (artifact.downloadedAt) {
+        return reply.code(410).send({ error: "download link already used — mint a new one" });
+      }
+      let body: Buffer;
+      try {
+        body = await readArtifact(artifact.storageRef);
+      } catch {
+        return reply.code(502).send({ error: "artifact storage unavailable" });
+      }
+      await exportArtifactStore.update(artifact.id, { downloadedAt: new Date() });
+      void emitAuditEvent({
+        actorRole: "system",
+        action: "dsar_export_downloaded",
+        resourceType: "dsar_export_artifact",
+        resourceId: artifact.id,
+        metadata: { dsarId: artifact.dsarId, subjectId: artifact.subjectId, checksum: artifact.checksum },
+      });
+      reply.header("content-type", "application/json");
+      reply.header("content-disposition", `attachment; filename="dsar-${artifact.dsarId ?? artifact.subjectId}-export.json"`);
+      return reply.send(body);
+    },
+  );
 }
 
 function canAccess(

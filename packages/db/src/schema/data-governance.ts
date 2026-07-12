@@ -200,3 +200,47 @@ export const dataCatalog = pgTable(
   },
   (table) => [uniqueIndex("idx_data_catalog_class").on(table.dataClass)],
 );
+
+/**
+ * Durable DSAR export artifacts (PR3-P1-08). One row per built export bundle:
+ * encrypted private storage ref, manifest with per-file + bundle checksums,
+ * single-use expiring download authorization (only the token HASH persists),
+ * and erasure linkage (an erased subject's artifacts are purged and the row
+ * flipped to `erased` so no bundle outlives the right-to-erasure).
+ */
+export const dsarExportArtifacts = pgTable(
+  "dsar_export_artifacts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    dsarId: uuid("dsar_id"),
+    tenantId: uuid("tenant_id"),
+    subjectId: uuid("subject_id").notNull(),
+    subjectType: varchar("subject_type", { length: 24 }).default("learner").notNull(),
+    /** ferpa | gdpr | ccpa — the regulation whose scope the bundle satisfies. */
+    regulation: varchar("regulation", { length: 16 }).default("gdpr").notNull(),
+    /** The legal scope actually included: services, dataClasses, exclusions. */
+    scope: jsonb("scope").default({}),
+    /** queued | building | ready | failed | erased | expired */
+    status: varchar("status", { length: 24 }).default("queued").notNull(),
+    /** files[], recordCounts, failedServices, regulation, generatedBy... */
+    manifest: jsonb("manifest").default({}),
+    /** sha256 over the canonical bundle body. */
+    checksum: varchar("checksum", { length: 64 }),
+    /** s3://bucket/key or the private local path. Null after erasure. */
+    storageRef: text("storage_ref"),
+    sizeBytes: integer("size_bytes"),
+    /** sha256(download token); the token itself is never stored. */
+    downloadTokenHash: varchar("download_token_hash", { length: 64 }),
+    downloadExpiresAt: timestamp("download_expires_at"),
+    /** Set on first successful download — tokens are single-use. */
+    downloadedAt: timestamp("downloaded_at"),
+    error: text("error"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    completedAt: timestamp("completed_at"),
+  },
+  (table) => [
+    index("idx_dsar_export_artifacts_dsar").on(table.dsarId),
+    index("idx_dsar_export_artifacts_subject").on(table.subjectId),
+    index("idx_dsar_export_artifacts_status").on(table.status),
+  ],
+);

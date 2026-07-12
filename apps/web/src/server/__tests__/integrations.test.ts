@@ -148,14 +148,14 @@ describe("sync, passback, export (all audited)", () => {
     delete process.env.INTEGRATION_SVC_URL;
     await expect(postLtiScore(db, admin, "li-ps-math", { userId: "lti-sub-3", scoreGiven: 70 })).rejects.toThrow(/INTEGRATION_SVC_UNCONFIGURED/);
   });
-  it("streams a real FERPA JSON artifact (scoped, aggregate) and audits it", async () => {
-    const art = await exportData(db, admin, "ferpa");
+  it("streams the honestly named district-aggregate JSON artifact and audits it", async () => {
+    const art = await exportData(db, admin, "district-aggregate");
     // Real, downloadable, non-placeholder artifact.
     expect(art.contentType).toContain("application/json");
-    expect(art.filename).toMatch(/^ferpa-export-.*\.json$/);
+    expect(art.filename).toMatch(/^district-aggregate-.*\.json$/);
     expect(art.body).not.toContain("export://");
     const doc = JSON.parse(art.body) as { schema: string; tenantId: string; scope: string };
-    expect(doc.schema).toBe("aivo.ferpa-export.v1");
+    expect(doc.schema).toBe("aivo.district-aggregate.v1");
     expect(doc.tenantId).toBe(T); // tenant-scoped
     expect(doc.scope).toBe("district-aggregate"); // no per-student PII
     const audits = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "export_data")));

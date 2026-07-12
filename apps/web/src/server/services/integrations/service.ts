@@ -39,7 +39,11 @@ const STATIC_EXPORTS: DataExport[] = [
   { id: "idea", name: "IDEA Part B compliance report", detail: "Service minutes, planned vs delivered · CSV", cta: "CSV", icon: "idea" },
   { id: "title1", name: "Title I outcomes export", detail: "Subgroup growth · CSV", cta: "CSV", icon: "title1" },
   { id: "cohort", name: "Cohort mastery analytics", detail: "Subgroup analytics · CSV", cta: "CSV", icon: "cohort" },
-  { id: "ferpa", name: "Full data export (FERPA)", detail: "Scoped, audit-logged · JSON", cta: "JSON", icon: "ferpa" },
+  // Honest name (PR3-P1-08): this artifact is REDACTED DISTRICT-AGGREGATE
+  // analytics. The full legally scoped FERPA/DSAR subject export is the
+  // durable data-governance-svc DSAR pipeline (per-subject artifact with
+  // manifest/checksums + one-time expiring download), not this file.
+  { id: "district-aggregate", name: "District aggregate analytics", detail: "Redacted subgroup + roster analytics · JSON", cta: "JSON", icon: "ferpa" },
 ];
 
 const SPECS = ["OneRoster 1.2", "LTI 1.3", "SAML 2.0 / OIDC", "Clever Secure Sync", "Caliper 1.2", "QTI 3.0"];
@@ -282,11 +286,13 @@ export async function exportData(db: Db, actor: Actor, kind: string): Promise<Ex
   const date = stampDate();
   let artifact: ExportArtifact;
 
-  if (kind === "ferpa") {
+  // "ferpa" remains a back-compat alias for older clients; both produce the
+  // honestly named district-aggregate artifact.
+  if (kind === "district-aggregate" || kind === "ferpa") {
     const conns = await db.select().from(s.rosterConnections).where(eq(s.rosterConnections.tenantId, actor.tenantId));
     const subgroups = await db.select().from(s.subgroupOutcomes).where(eq(s.subgroupOutcomes.tenantId, actor.tenantId));
     const doc = {
-      schema: "aivo.ferpa-export.v1",
+      schema: "aivo.district-aggregate.v1",
       tenant: tname,
       tenantId: actor.tenantId,
       generatedAt: new Date().toISOString(),
@@ -294,7 +300,7 @@ export async function exportData(db: Db, actor: Actor, kind: string): Promise<Ex
       rostering: conns.map((c) => ({ id: c.id, name: c.name, connected: c.connected, records: c.records })),
       subgroupOutcomes: subgroups.map((g) => ({ name: g.name, n: g.n, growth: g.growth, pct: g.pct })),
     };
-    artifact = { filename: `ferpa-export-${slug(tname)}-${date}.json`, contentType: "application/json; charset=utf-8", body: JSON.stringify(doc, null, 2) };
+    artifact = { filename: `district-aggregate-${slug(tname)}-${date}.json`, contentType: "application/json; charset=utf-8", body: JSON.stringify(doc, null, 2) };
   } else if (kind === "idea") {
     const services = await db.select().from(s.iepServices).where(eq(s.iepServices.tenantId, actor.tenantId));
     const delivery = await db.select().from(s.iepServiceDelivery).where(eq(s.iepServiceDelivery.tenantId, actor.tenantId));
@@ -324,7 +330,7 @@ export async function exportData(db: Db, actor: Actor, kind: string): Promise<Ex
     artifact = { filename: `${slug(kind)}-outcomes-${slug(tname)}-${date}.csv`, contentType: "text/csv; charset=utf-8", body };
   }
 
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_data", resource: `export/${kind}`, details: { scoped: kind === "ferpa", contentType: artifact.contentType } });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "export_data", resource: `export/${kind}`, details: { scoped: kind === "district-aggregate" || kind === "ferpa", contentType: artifact.contentType } });
   return artifact;
 }
 

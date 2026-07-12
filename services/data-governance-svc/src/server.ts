@@ -9,6 +9,7 @@ import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { initDeletionStoreFromDb, registerDeletionRoutes } from "./routes/deletion-requests.js";
 import { initDpaStoreFromDb, registerDpaRoutes } from "./routes/dpa.js";
 import { initDsarStoreFromDb } from "./services/dsar-store.js";
+import { initExportArtifactStoreFromDb } from "./services/export-artifact-store.js";
 import { initCatalogStoreFromDb } from "./services/catalog-store.js";
 import { registerRetentionRoutes } from "./routes/retention.js";
 import { registerDsarRoutes } from "./routes/dsar/index.js";
@@ -38,7 +39,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       sourceService: "data-governance-svc",
       // The internal reporting read enforces INTERNAL_SERVICE_TOKEN itself
       // (fail-closed 503 when unset) — service-to-service only.
-      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/api/internal/reports/dsar"],
+      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/api/internal/reports/dsar", "/exports/download"],
     });
   }
 
@@ -48,6 +49,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
   initDpaStoreFromDb(db);
   initDsarStoreFromDb(db);
+  initExportArtifactStoreFromDb(db);
   initCatalogStoreFromDb(db);
   initDeletionStoreFromDb(db);
 
