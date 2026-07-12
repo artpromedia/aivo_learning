@@ -84,10 +84,10 @@ covered by an executable check named here.
 
 | Command | Result |
 |---|---|
-| `node scripts/run-all-audits.mjs` (release gate, 23 gates) | **23/23 PASS, 0 P0/P1** (was failing i18n:audit with 9 P1s on the base commit) |
+| `node scripts/run-all-audits.mjs` (release gate, now 24 gates incl. the new mobile:i18n-consumption ratchet) | **24/24 PASS, 0 P0/P1** (was failing i18n:audit with 9 P1s on the base commit) |
 | `pnpm turbo typecheck lint test` (workspace) | see final log `scratchpad` note in PR; packages touched by this pass verified green individually below |
 | `pnpm --filter @aivo/lesson-shell test` | 75/75 (12 new) |
-| `cd apps/mobile && npm test` | 144/144 |
+| `cd apps/mobile && npm test` | 150/150 |
 | `cd apps/mobile && npm run typecheck` | clean |
 | `pnpm --filter @aivo/identity-svc test` (local Postgres) | 282/282 (6 new refresh tests) |
 | `pnpm --filter @aivo/family-svc test` (local Postgres) | 116 pass / 2 pre-existing OCR skips (3 new RBAC tests) |
@@ -99,23 +99,25 @@ covered by an executable check named here.
 1. **iOS purchase rail** — external checkout is entitlement-gated; product
    must obtain the StoreKit External Purchase Link entitlement or fund an IAP
    rail (ADR 0006). Android is complete.
-2. **Open P1 clusters from the 136-finding register** — accessibility-contract
-   integration + native switch access (A11-01/02), localization sweep of
-   remaining hardcoded mobile strings, notification-event completeness, parent
-   multi-learner selection breadth, caregiver access-grant parity (CGV-01/03).
-   None is deceptive-UI class after this pass; each needs closure or a named
-   owner's explicit acceptance.
-3. **Offline outbox/lesson-cache wiring** — modules exist and are unit-tested
-   but unconsumed; lesson-shell's own completion retry covers the top loss
-   path honestly. Payload drift in `queueSessionComplete` documented in the
-   gap ledger.
-4. **Refreshed learner tokens lack the `learnerId` claim** (pre-existing,
-   shared with web) — follow-up before learner sessions depend on refresh
-   beyond the 2h PIN token.
-5. **Agentic mode** stays dark by design until the real-model evaluation gate
+2. **Localization backlog (ratcheted, not silent)** — 46 of 56 mobile screens
+   still render hardcoded English. A new release gate
+   (`mobile:i18n-consumption`, gate #24) makes this an enforced shrink-only
+   backlog: any NEW screen without `useTranslations()` — or a localized screen
+   regressing — fails the release gate as P1, and the backlog is visible as
+   P2 findings on every run. First tranche localized (caregiver surfaces,
+   keys in all 10 locales). Closed on this branch: accessibility-contract
+   sync + contract-driven switch-scan timing (A11-01/02 code portion),
+   notification completeness (push chokepoint for billing events, legacy
+   link-dialect normalization, mark-read controls), parent multi-learner
+   selection, caregiver access-grant parity (CGV-01/03), offline
+   outbox/lesson-cache wiring, learner claims on refresh, and the
+   fail-closed identity sweep + error boundary. Native switch HARDWARE
+   input (external switch devices) still needs a native module + physical
+   devices — external.
+3. **Agentic mode** stays dark by design until the real-model evaluation gate
    required by ADR 0003 exists; deterministic runtime (including reteach) is
    load-bearing.
-6. **External/ops requirements** (unchanged from
+4. **External/ops requirements** (unchanged from
    `docs/devops/production-cutover-checklist.md`): production GitHub
    environment + required reviewers, secret preflight PASS, staging deploy of
    release digests with smoke/rollback/backup rehearsal, physical-device

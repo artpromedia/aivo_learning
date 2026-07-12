@@ -8068,7 +8068,19 @@
       "permTitle": "仅限家长",
       "retry": "重试"
     },
-    "tagline": "一个超级应用 · 功能全面对等 · 手机与平板 · 神经多样性优先"
+    "tagline": "一个超级应用 · 功能全面对等 · 手机与平板 · 神经多样性优先",
+    "caregiverExtras": {
+      "assignmentsTitle": "作业",
+      "assignmentsSub": "学习者的作业与任务。由家庭共享。",
+      "goalsTitle": "目标",
+      "goalsSub": "学习者的 IEP 目标与进度（在共享范围内）。",
+      "assignmentFallback": "作业",
+      "goalFallback": "目标",
+      "due": "截止 {date}",
+      "noneSharedTitle": "还没有家庭与您共享学习者",
+      "noneSharedBody": "当家庭与您共享学习者后，会显示在这里。请他们在“团队与权限”页面向您发送邀请。",
+      "accessNote": "看护者权限：您在此看到的内容完全由家庭的授权决定。账户与账单仍由家长管理。"
+    }
   },
   "homeworkHelper": {
     "locked": {

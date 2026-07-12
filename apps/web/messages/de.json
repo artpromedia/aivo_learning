@@ -8068,7 +8068,19 @@
       "permTitle": "Nur für Eltern",
       "retry": "Erneut versuchen"
     },
-    "tagline": "Eine Super-App · voller Funktionsumfang · Smartphone & Tablet · neurodivers von Anfang an"
+    "tagline": "Eine Super-App · voller Funktionsumfang · Smartphone & Tablet · neurodivers von Anfang an",
+    "caregiverExtras": {
+      "assignmentsTitle": "Aufgaben",
+      "assignmentsSub": "Hausaufgaben und Aufgaben deines Lernenden. Von der Familie geteilt.",
+      "goalsTitle": "Ziele",
+      "goalsSub": "Die IEP-Ziele deines Lernenden und der Fortschritt, sofern geteilt.",
+      "assignmentFallback": "Aufgabe",
+      "goalFallback": "Ziel",
+      "due": "fällig am {date}",
+      "noneSharedTitle": "Noch keine Lernenden mit dir geteilt",
+      "noneSharedBody": "Sobald eine Familie einen Lernenden mit dir teilt, erscheint er hier. Bitte sie, dir über ihren Team-&-Zugriff-Bildschirm eine Einladung zu senden.",
+      "accessNote": "Betreuungszugriff: Du siehst hier genau das, was die Freigaben der Familie erlauben. Konto und Abrechnung bleiben beim Elternteil."
+    }
   },
   "homeworkHelper": {
     "locked": {

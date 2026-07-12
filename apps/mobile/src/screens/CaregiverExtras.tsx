@@ -7,6 +7,7 @@ import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
+import { useTranslations } from "@mobile/i18n";
 import { listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
 
 /**
@@ -76,21 +77,22 @@ function CaregiverContextStrip({ ctx }: { ctx: ReturnType<typeof useCaregiverCon
 /** Caregiver → learner assignments (web parity: CaregiverAssignmentsView → api.listHomework). */
 export function CaregiverAssignments() {
   const { currentUser } = useApp();
+  const t = useTranslations("mobile.caregiverExtras");
   const id = useActiveLearnerId();
   const ctx = useCaregiverContext(id, currentUser?.userId ?? "");
   const hw = useData<any[]>(() => api.listHomework(id) as any, [id], []);
   return (
     <View>
-      <Text style={s.title}>Assignments</Text>
-      <Text style={s.sub}>Homework and tasks for your learner. Shared by the family.</Text>
+      <Text style={s.title}>{t("assignmentsTitle")}</Text>
+      <Text style={s.sub}>{t("assignmentsSub")}</Text>
       <CaregiverContextStrip ctx={ctx} />
       <DataState<any[]> r={hw} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
             {list.map((a) => (
               <Card key={a.id}>
-                <Text style={s.itemTitle}>{a.title ?? "Assignment"}</Text>
-                <Text style={s.itemSub}>{[a.subject, a.dueDate ? `due ${a.dueDate}` : null].filter(Boolean).join(" · ")}</Text>
+                <Text style={s.itemTitle}>{a.title ?? t("assignmentFallback")}</Text>
+                <Text style={s.itemSub}>{[a.subject, a.dueDate ? t("due", { date: a.dueDate }) : null].filter(Boolean).join(" · ")}</Text>
               </Card>
             ))}
           </View>
@@ -103,21 +105,22 @@ export function CaregiverAssignments() {
 /** Caregiver → learner IEP goals (web parity: CaregiverGoalsView → api.getIEPForLearner). */
 export function CaregiverGoals() {
   const { currentUser } = useApp();
+  const t = useTranslations("mobile.caregiverExtras");
   const id = useActiveLearnerId();
   const ctx = useCaregiverContext(id, currentUser?.userId ?? "");
   const iep = useData<IEP | undefined>(() => api.getIEPForLearner(id), [id], undefined as never);
   const goals = ((iep.data as any)?.goals ?? []) as any[];
   return (
     <View>
-      <Text style={s.title}>Goals</Text>
-      <Text style={s.sub}>Your learner&apos;s IEP goals and progress, where shared.</Text>
+      <Text style={s.title}>{t("goalsTitle")}</Text>
+      <Text style={s.sub}>{t("goalsSub")}</Text>
       <CaregiverContextStrip ctx={ctx} />
       <DataState<IEP | undefined> r={iep} isEmpty={() => goals.length === 0}>
         {() => (
           <View style={{ gap: 10 }}>
             {goals.map((g) => (
               <Card key={g.id}>
-                <Text style={s.itemTitle}>{g.title ?? g.area ?? "Goal"}</Text>
+                <Text style={s.itemTitle}>{g.title ?? g.area ?? t("goalFallback")}</Text>
                 <Text style={s.itemSub}>{[g.area, typeof g.progressPct === "number" ? `${g.progressPct}%` : null].filter(Boolean).join(" · ")}</Text>
               </Card>
             ))}

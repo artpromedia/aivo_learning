@@ -61,6 +61,7 @@
     "mobile:role-audit": "node scripts/check-mobile-role-audit.mjs",
     "mobile:parity:strict": "node scripts/check-mobile-parity-strict.mjs",
     "i18n:audit": "node scripts/i18n-audit.mjs",
+    "mobile:i18n-consumption": "node scripts/check-mobile-i18n-consumption.mjs",
     "i18n:inventory": "node scripts/i18n-audit.mjs --quiet",
     "i18n:keys:check": "node scripts/i18n-audit.mjs",
     "i18n:untranslated:strict": "node scripts/i18n-audit.mjs --strict",

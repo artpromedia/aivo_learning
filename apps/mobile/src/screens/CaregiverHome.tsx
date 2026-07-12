@@ -31,6 +31,7 @@ const activityIcon = (kind: ActivityEvent["kind"]) =>
 
 export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const tc = useTranslations("common");
+  const tx = useTranslations("mobile.caregiverExtras");
   const caregiverId = useSessionUserId();
   // CGV-01: a caregiver's learners come from their ACCEPTED access grants —
   // the same resolver web's CaregiverScope uses — never from a parent-style
@@ -124,11 +125,8 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           state tells the caregiver how access actually works. */}
       {grantRefs.status === "success" && list.length === 0 ? (
         <Card style={{ marginTop: 4 }}>
-          <Text style={s.cardHead}>No learners shared with you yet</Text>
-          <Text style={s.cardSub}>
-            When a family shares a learner with you, they'll appear here. Ask them to send you an
-            invitation from their Team &amp; access screen.
-          </Text>
+          <Text style={s.cardHead}>{tx("noneSharedTitle")}</Text>
+          <Text style={s.cardSub}>{tx("noneSharedBody")}</Text>
         </Card>
       ) : null}
 
@@ -268,7 +266,7 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       <View style={s.note}>
-        <Text style={s.noteText}>Caregiver access: what you see here is exactly what the family's access grants allow. Account and billing stay with the parent.</Text>
+        <Text style={s.noteText}>{tx("accessNote")}</Text>
       </View>
     </View>
   );

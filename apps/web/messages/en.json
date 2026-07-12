@@ -8614,6 +8614,18 @@
           ]
         }
       }
+    },
+    "caregiverExtras": {
+      "assignmentsTitle": "Assignments",
+      "assignmentsSub": "Homework and tasks for your learner. Shared by the family.",
+      "goalsTitle": "Goals",
+      "goalsSub": "Your learner's IEP goals and progress, where shared.",
+      "assignmentFallback": "Assignment",
+      "goalFallback": "Goal",
+      "due": "due {date}",
+      "noneSharedTitle": "No learners shared with you yet",
+      "noneSharedBody": "When a family shares a learner with you, they'll appear here. Ask them to send you an invitation from their Team & access screen.",
+      "accessNote": "Caregiver access: what you see here is exactly what the family's access grants allow. Account and billing stay with the parent."
     }
   },
   "iep": {

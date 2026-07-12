@@ -8068,7 +8068,19 @@
       "permTitle": "Solo para padres",
       "retry": "Reintentar"
     },
-    "tagline": "Una súper app · paridad total de funciones · móvil y tablet · pensada para la neurodiversidad"
+    "tagline": "Una súper app · paridad total de funciones · móvil y tablet · pensada para la neurodiversidad",
+    "caregiverExtras": {
+      "assignmentsTitle": "Tareas",
+      "assignmentsSub": "Deberes y tareas de tu estudiante. Compartido por la familia.",
+      "goalsTitle": "Metas",
+      "goalsSub": "Las metas del IEP de tu estudiante y su progreso, cuando se comparten.",
+      "assignmentFallback": "Tarea",
+      "goalFallback": "Meta",
+      "due": "para el {date}",
+      "noneSharedTitle": "Aún no comparten estudiantes contigo",
+      "noneSharedBody": "Cuando una familia comparta un estudiante contigo, aparecerá aquí. Pídeles que te envíen una invitación desde su pantalla de Equipo y acceso.",
+      "accessNote": "Acceso de cuidador: lo que ves aquí es exactamente lo que permiten los permisos de la familia. La cuenta y la facturación quedan con la madre o el padre."
+    }
   },
   "homeworkHelper": {
     "locked": {

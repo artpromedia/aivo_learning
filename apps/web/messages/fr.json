@@ -8068,7 +8068,19 @@
       "permTitle": "Réservé au parent",
       "retry": "Réessayer"
     },
-    "tagline": "Une seule super-application · parité complète des fonctionnalités · téléphone et tablette · pensée d’abord pour la neurodiversité"
+    "tagline": "Une seule super-application · parité complète des fonctionnalités · téléphone et tablette · pensée d’abord pour la neurodiversité",
+    "caregiverExtras": {
+      "assignmentsTitle": "Devoirs",
+      "assignmentsSub": "Devoirs et tâches de votre apprenant. Partagé par la famille.",
+      "goalsTitle": "Objectifs",
+      "goalsSub": "Les objectifs du PEI de votre apprenant et ses progrès, lorsqu'ils sont partagés.",
+      "assignmentFallback": "Devoir",
+      "goalFallback": "Objectif",
+      "due": "pour le {date}",
+      "noneSharedTitle": "Aucun apprenant partagé avec vous pour l'instant",
+      "noneSharedBody": "Quand une famille partage un apprenant avec vous, il apparaît ici. Demandez-leur de vous envoyer une invitation depuis leur écran Équipe et accès.",
+      "accessNote": "Accès aidant : ce que vous voyez ici correspond exactement aux autorisations accordées par la famille. Le compte et la facturation restent chez le parent."
+    }
   },
   "homeworkHelper": {
     "locked": {

@@ -8068,7 +8068,19 @@
       "permTitle": "Somente responsável",
       "retry": "Tentar novamente"
     },
-    "tagline": "Um super-app · paridade total de recursos · celular e tablet · prioridade à neurodiversidade"
+    "tagline": "Um super-app · paridade total de recursos · celular e tablet · prioridade à neurodiversidade",
+    "caregiverExtras": {
+      "assignmentsTitle": "Tarefas",
+      "assignmentsSub": "Deveres e tarefas do seu aluno. Compartilhado pela família.",
+      "goalsTitle": "Metas",
+      "goalsSub": "As metas do PEI do seu aluno e o progresso, quando compartilhados.",
+      "assignmentFallback": "Tarefa",
+      "goalFallback": "Meta",
+      "due": "para {date}",
+      "noneSharedTitle": "Nenhum aluno compartilhado com você ainda",
+      "noneSharedBody": "Quando uma família compartilhar um aluno com você, ele aparecerá aqui. Peça que enviem um convite pela tela Equipe e acesso.",
+      "accessNote": "Acesso de cuidador: o que você vê aqui é exatamente o que as permissões da família autorizam. Conta e cobrança ficam com o responsável."
+    }
   },
   "homeworkHelper": {
     "locked": {

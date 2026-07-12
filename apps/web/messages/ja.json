@@ -8068,7 +8068,19 @@
       "permTitle": "保護者のみ",
       "retry": "もう一度試す"
     },
-    "tagline": "1つのスーパーアプリ · 全機能対応 · スマホ＆タブレット · 神経多様性ファースト"
+    "tagline": "1つのスーパーアプリ · 全機能対応 · スマホ＆タブレット · 神経多様性ファースト",
+    "caregiverExtras": {
+      "assignmentsTitle": "課題",
+      "assignmentsSub": "学習者の宿題と課題。ご家族から共有されています。",
+      "goalsTitle": "目標",
+      "goalsSub": "共有されている範囲での、学習者の IEP 目標と進捗。",
+      "assignmentFallback": "課題",
+      "goalFallback": "目標",
+      "due": "期限 {date}",
+      "noneSharedTitle": "まだ共有されている学習者がいません",
+      "noneSharedBody": "ご家族が学習者を共有すると、ここに表示されます。「チームとアクセス」画面から招待を送ってもらいましょう。",
+      "accessNote": "ケアギバーのアクセス：ここに表示されるのは、ご家族の許可設定で認められた内容だけです。アカウントと請求は保護者が管理します。"
+    }
   },
   "homeworkHelper": {
     "locked": {

@@ -24,7 +24,7 @@ fix. Statuses: `HOLDS` (reproduced, now fixed unless noted), `PARTIAL`, `FIXED-H
 | 10 | Mobile billing | Only pro⇄premium `changePlan`; free tenants dead-ended with a misleading error; no checkout/portal/policy handling | **FIXED-HERE / EXTERNAL** | Free→paid via consent-gated Stripe Checkout with server-confirmed activation, AppState re-read, real consent checkbox, roster-sourced learner, Stripe portal for paid tenants; iOS externally gated pending the External Purchase Link entitlement (ADR 0006) — that entitlement/policy decision is an external release blocker |
 | 11 | Mobile auth durability | No refresh path; 15m adult / 2h learner tokens; `restoreSession` rehydrated dead tokens; refresh token cookie-only server-side | **FIXED-HERE** (see ADR 0005) | identity-svc refresh accepts a native body variant; token-issuing flows return the refresh token to `x-aivo-client: native` callers; mobile persists + single-flight refreshes, fail-closed on terminal expiry, AppState-driven re-check |
 | 12 | Mobile IEP/therapist model | family-svc observations route shadow-authorized parent/caregiver only (403s for legitimate therapists); TherapistGoals pinned `caseload[0]`; TherapistSessions read-only; TeacherIep advertised an unreachable "Import IEP" | **FIXED-HERE** (see ADR 0007) | Canonical `verifyLearnerAccess` resolver in observations routes; client switcher on goals; real session-note writes with server-confirmed optimistic UI; TeacherIep honest about web-only authoring |
-| 13 | Caregiver authorization | Caregiver screens used parent-roster assumptions | **PARTIAL** | Caregiver sessions/reports now route to real permission-scoped components; the full access-grant/PermissionGuarded parity with web (CGV-01/03) remains open — needs the access-grant resolver consumed across caregiver reads (tracked below, B-cluster) |
+| 13 | Caregiver authorization | Caregiver screens used parent-roster assumptions | **FIXED-HERE** | Caregiver surfaces resolve learners from ACCEPTED access grants (web's CaregiverScope model), gate sections on the same `caregiver.*` permission keys web's PermissionGuarded checks, re-fetch authority at read time, and the Access screens carry pending-invitation lists with id-scoped audited accept/decline |
 | 14 | Test-gate blind spots | family-svc and assessment-svc suites never executed in ANY CI job; mobile unit tests absent from the OTA-gating workflow; mobile test glob non-recursive; route parity static-only | **FIXED-HERE** | CI `billing-integration` job now runs family-svc + assessment-svc (same Postgres service); `mobile.yml` validate runs `npm test`; recursive glob; runtime route-parity suite added |
 | 15 | Current-head verification | No combined status for 9afee236 | **EXTERNAL** | CI runs on push of this branch; branch-protection/required-check configuration is a repo-admin action (see readiness report checklist) |
 
@@ -36,10 +36,10 @@ fix. Statuses: `HOLDS` (reproduced, now fixed unless noted), `PARTIAL`, `FIXED-H
 | Hardcoded `maya`/`liam` roster routing | `StandardPage.tsx:55` | **FIXED-HERE** (deleted) |
 | Login learner picker always fetched parent `"sarah"` while signed out | `Login.tsx:68` `currentUser?.userId ?? "sarah"` (currentUser is always null on Login) | **FIXED-HERE** — device-family memory (`familyDevice.ts`): parent sign-in remembers the family on-device; picker renders from it; PIN still server-verified; honest ask-a-grown-up empty state |
 | TutorStage `?? "liam"` fallback identity | `TutorStage.tsx:18` | **FIXED-HERE** — fail-closed sign-in-required state |
-| Remaining `?? "liam"` / `?? "sarah"` fallbacks across ~18 screens (LearnerHome, Tutors, ParentHome, CaregiverHome, …) | grep evidence in Phase 0 log | **PARTIAL** — with `login()`/`loginLearner()` deleted, `currentUser` is guaranteed non-null in every authenticated session, so the fallbacks are unreachable; the textual sweep to a `useSessionUserId()` helper remains open to make the invariant structural (tracked follow-up) |
+| Remaining `?? "liam"` / `?? "sarah"` fallbacks across ~18 screens (LearnerHome, Tutors, ParentHome, CaregiverHome, …) | grep evidence in Phase 0 log | **FIXED-HERE** — all 24 sites swept to the fail-closed `useSessionUserId()` (throws outside an authenticated session, surfaced by the new app-level ErrorBoundary) or an explicit selection with an honest pick-a-learner guard; a contract test pins zero persona fallbacks across every screen |
 | Fixture fallback reachable in production via public env var | `apps/web/src/lib/api/wire/transport.ts` `EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK` | **FIXED-HERE** — `NODE_ENV === "production"` short-circuit compiled into release bundles; a mis-set public flag can no longer activate fixtures |
 | Client/server desync on adaptive continuation | `useLessonSession.ts:293` dropped `replacementSteps[0]` (`.slice(1)`) — every post-adaptation answer would 409 | **FIXED-HERE** + regression test |
-| Offline outbox / lesson cache built but zero consumers; `queueSessionComplete` payload drifted from the live endpoint | `apps/web/src/lib/offline/*` (Phase 0 verified) | **DEFERRED** — wiring the outbox into the lesson-shell transport and the cache into `useData` is designed (Phase 0 report) but not implemented in this pass; the lesson shell's own completion retry (`completeError` + `retryCompletion`) covers the highest-risk loss path honestly today |
+| Offline outbox / lesson cache built but zero consumers; `queueSessionComplete` payload drifted from the live endpoint | `apps/web/src/lib/offline/*` (Phase 0 verified) | **FIXED-HERE** — drifted builder replaced with `queueLessonShellCompletion` (idempotent by sessionId against the lesson-shell complete route); mobile composition module wires both primitives over SecureStore; failed completions queue durably and auto-flush on foreground; prepared lessons get a durable on-device copy; outbox tests 18/18 |
 
 ## C. July 4 parity-audit register (136 findings)
 
@@ -57,8 +57,10 @@ the readiness report until closed or explicitly accepted by a named owner).
 ## D. Verification evidence (this branch)
 
 - `packages/lesson-shell`: 75/75 vitest (12 new reteach tests)
-- `apps/mobile`: 141/141 node tests (incl. 78-case runtime route parity, new
-  contract pins for canonical runtime, checkout, refresh, deep links)
+- `apps/mobile`: 150/150 node tests (incl. 78-case runtime route parity, new
+  contract pins for canonical runtime, checkout, refresh, deep links,
+  fail-closed identity, caregiver grants, offline wiring, multi-learner
+  selection, a11y-contract sync)
 - `pnpm turbo typecheck` (lesson-shell, learning-svc, family-svc, identity-svc + deps): 21/21 clean
 - `apps/web` targeted vitest: honest-write-fallbacks 38/38, replacementSteps 2/2
 - Full command matrix + residual risks: see `production-readiness-report.md`
