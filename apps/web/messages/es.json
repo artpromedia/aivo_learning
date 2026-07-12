@@ -1861,6 +1861,10 @@
         "visualSchedule": "Guía de horarios visuales"
       },
       "savedTitle": "Recursos guardados",
+      "libraryTitle": "Biblioteca",
+      "savedTag": "Guardado",
+      "save": "Guardar recurso",
+      "unsave": "Quitar de guardados",
       "search": "Buscar recursos…",
       "subtitle": "Explora guías, consejos y herramientas de apoyo para el camino de aprendizaje de {learner}.",
       "title": "Recursos"

@@ -1861,6 +1861,10 @@
         "visualSchedule": "Guia de agenda visual"
       },
       "savedTitle": "Recursos salvos",
+      "libraryTitle": "Biblioteca",
+      "savedTag": "Salvo",
+      "save": "Salvar recurso",
+      "unsave": "Remover dos salvos",
       "search": "Pesquisar recursos…",
       "subtitle": "Explore guias, dicas e ferramentas de apoio para a jornada de aprendizagem de {learner}.",
       "title": "Recursos"

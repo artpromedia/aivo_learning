@@ -1861,6 +1861,10 @@
         "visualSchedule": "視覚スケジュールガイド"
       },
       "savedTitle": "保存したリソース",
+      "libraryTitle": "ライブラリ",
+      "savedTag": "保存済み",
+      "save": "リソースを保存",
+      "unsave": "保存から削除",
       "search": "リソースを検索…",
       "subtitle": "{learner}さんの学習の旅を支えるガイド、ヒント、サポートツールを探しましょう。",
       "title": "リソース"

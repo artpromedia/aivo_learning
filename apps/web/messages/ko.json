@@ -1822,6 +1822,10 @@
         "visualSchedule": "시각 일정표 가이드"
       },
       "savedTitle": "저장된 자료",
+      "libraryTitle": "라이브러리",
+      "savedTag": "저장됨",
+      "save": "리소스 저장",
+      "unsave": "저장 목록에서 제거",
       "search": "자료 검색…",
       "subtitle": "{learner}님의 학습 여정을 위한 가이드, 팁, 지원 도구를 살펴보세요.",
       "title": "자료"

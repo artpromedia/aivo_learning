@@ -1835,6 +1835,10 @@
         "visualSchedule": "视觉日程表指南"
       },
       "savedTitle": "已保存的资源",
+      "libraryTitle": "资源库",
+      "savedTag": "已保存",
+      "save": "保存资源",
+      "unsave": "取消保存",
       "search": "搜索资源…",
       "subtitle": "探索助力 {learner} 学习之旅的指南、技巧和支持工具。",
       "title": "资源"

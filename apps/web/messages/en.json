@@ -1639,6 +1639,10 @@
       },
       "search": "Search resources…",
       "savedTitle": "Saved resources",
+      "libraryTitle": "Library",
+      "savedTag": "Saved",
+      "save": "Save resource",
+      "unsave": "Remove from saved",
       "saved": {
         "iepChecklist": "IEP meeting checklist",
         "visualSchedule": "Visual schedule guide",

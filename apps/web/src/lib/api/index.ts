@@ -814,6 +814,28 @@ export const requestReport = (id: ID, type: string) =>
     // "Requested" must mean a report run actually exists — never fabricate it.
     () => ({ requested: true }), () => reportsBackendUnavailable<{ requested: true }>());
 
+// ---------- guardian resource library (server-provided content + real saved state) ----------
+export interface ResourceLibraryItem { key: string; title: string; desc: string; cat: string }
+export interface SavedResourceRef { resourceKey: string; title: string; category: string }
+export interface ResourceLibrary {
+  locale: string;
+  recommended: ResourceLibraryItem[];
+  library: ResourceLibraryItem[];
+  categories: Record<string, string>;
+  cards: { emoji: string; title: string; body: string; cta: string }[];
+  saved: SavedResourceRef[];
+}
+/** Editorial resource content (locale-materialized server-side from the i18n
+ *  catalogs) + the signed-in guardian's durable saved list. */
+export const getResourceLibrary = (locale?: string) =>
+  call<ResourceLibrary>(`/api/parent/resources?locale=${encodeURIComponent(locale ?? "en")}`);
+/** Toggle a saved resource for the signed-in guardian — durable + audited. */
+export const setResourceSaved = (resourceKey: string, saved: boolean, meta?: { title?: string; category?: string }) =>
+  call<{ saved: SavedResourceRef[] }>(`/api/parent/resources/saved`, {
+    method: "POST",
+    body: JSON.stringify({ resourceKey, saved, title: meta?.title, category: meta?.category }),
+  });
+
 // ---------- recommendations ----------
 // Flipped → family-svc (recommendations derived from real mastery signals).
 export const listRecommendations = (id: ID) =>

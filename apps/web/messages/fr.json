@@ -1861,6 +1861,10 @@
         "visualSchedule": "Guide de l’emploi du temps visuel"
       },
       "savedTitle": "Ressources enregistrées",
+      "libraryTitle": "Bibliothèque",
+      "savedTag": "Enregistré",
+      "save": "Enregistrer la ressource",
+      "unsave": "Retirer des enregistrements",
       "search": "Rechercher des ressources…",
       "subtitle": "Découvrez des guides, des astuces et des outils de soutien pour le parcours d’apprentissage de {learner}.",
       "title": "Ressources"

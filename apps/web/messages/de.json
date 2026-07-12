@@ -1861,6 +1861,10 @@
         "visualSchedule": "Leitfaden für visuelle Pläne"
       },
       "savedTitle": "Gespeicherte Ressourcen",
+      "libraryTitle": "Bibliothek",
+      "savedTag": "Gespeichert",
+      "save": "Ressource speichern",
+      "unsave": "Aus Gespeichertem entfernen",
       "search": "Ressourcen durchsuchen …",
       "subtitle": "Entdecken Sie Leitfäden, Tipps und Hilfsmittel für den Lernweg von {learner}.",
       "title": "Ressourcen"
