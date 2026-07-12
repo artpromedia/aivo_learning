@@ -1,0 +1,851 @@
+/**
+ * Apple App Store IAP routes (Workstream 4 / PR3-P1-03) — the iOS StoreKit
+ * purchase rail, converging onto the SAME canonical subscription/entitlement
+ * rows the Stripe machinery maintains.
+ *
+ *   POST /api/billing/apple/verify         authenticated purchase verification
+ *   POST /api/billing/apple/restore        authenticated restore ("Restore purchases")
+ *   POST /api/billing/apple/notifications  App Store Server Notifications V2
+ *
+ * Every JWS is verified SERVER-SIDE with the official
+ * @apple/app-store-server-library SignedDataVerifier (x5c chain up to Apple's
+ * Root CA) before anything is trusted — the client's word is never the grant.
+ * Success is returned ONLY after verification + a durable ledger row + the
+ * entitlement write.
+ *
+ * Idempotency / replay protection:
+ *   - `apple_transactions` is an immutable ledger unique on
+ *     (originalTransactionId, transactionId): a replayed verify returns the
+ *     recorded outcome and never double-applies.
+ *   - `apple_notification_events` dedupes notifications on notificationUUID:
+ *     a redelivery acknowledges 200 without re-processing.
+ *   - `subscriptions.last_apple_signed_date` is the out-of-order guard
+ *     (analog of last_stripe_event_at): older signedDates never regress state.
+ *
+ * The verifier is injected via `opts.verifierFactory` so unit tests exercise
+ * the full route pipeline with a stub verifier while production uses
+ * createAppleVerifier() (env + Apple root CAs, fail-closed).
+ */
+import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import { desc, eq } from "drizzle-orm";
+import {
+  verifyJWT,
+  type JWTPayload,
+  checkActiveRole,
+  ACTIVE_ROLE_HEADER,
+  FORBIDDEN_ROLE_CODE,
+  ACTIVE_ROLE_SPOOFING_EVENT,
+} from "@aivo/security";
+import { subscriptions, appleTransactions, appleNotificationEvents } from "@aivo/db";
+import {
+  isPlanId,
+  isSelfServePlan,
+  normalizeStoredPlan,
+  type PlanId,
+} from "@aivo/billing-entitlements";
+import { createLogger } from "@aivo/observability";
+import {
+  AppleNotConfiguredError,
+  appleMsToDate,
+  createAppleVerifier,
+  getPlanForAppleProductId,
+  type AppleVerifier,
+  type AppleVerifierFactory,
+  type JWSTransactionDecodedPayload,
+  type ResponseBodyV2DecodedPayload,
+} from "../lib/apple.js";
+import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import { emitBillingAudit } from "../lib/audit.js";
+import {
+  appleVerifications,
+  appleNotificationsReceived,
+  subscriptionStateTransitions,
+} from "../lib/metrics.js";
+
+const log = createLogger("billing-svc.apple-iap");
+
+const PRIVILEGED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
+const BILLING_MANAGER_ROLES = new Set([
+  "PARENT",
+  "PLATFORM_ADMIN",
+  "DISTRICT_ADMIN",
+  "SCHOOL_ADMIN",
+]);
+
+/** Same bearer-JWT + active-role guard the other billing routes use (plans.ts). */
+async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ")) {
+    return reply.status(401).send({ error: "Missing authorization header" });
+  }
+  let user: JWTPayload;
+  try {
+    user = await verifyJWT(auth.slice(7));
+  } catch {
+    return reply.status(401).send({ error: "Invalid token" });
+  }
+  // ADR 0020 — x-aivo-active-role is a hint, never a grant.
+  const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER], {
+    availableRoles: user.availableRoles,
+  });
+  if (!activeRole.ok) {
+    req.log?.warn?.(
+      {
+        event: ACTIVE_ROLE_SPOOFING_EVENT,
+        userId: user.sub,
+        tenantId: user.tenantId,
+        requested: activeRole.requested,
+        granted: activeRole.granted,
+      },
+      "rejected x-aivo-active-role header (token does not grant the requested role)",
+    );
+    return reply.status(403).send({ error: "Forbidden role", code: FORBIDDEN_ROLE_CODE });
+  }
+  (req as any).user = user;
+}
+
+function ensureBillingAccess(user: JWTPayload, tenantId: string, reply: FastifyReply): boolean {
+  if (user.tenantId !== tenantId && !PRIVILEGED_ROLES.has(user.role)) {
+    reply.status(403).send({ error: "Access denied" });
+    return false;
+  }
+  if (!BILLING_MANAGER_ROLES.has(user.role)) {
+    reply.status(403).send({ error: "Billing is only visible to the account owner" });
+    return false;
+  }
+  return true;
+}
+
+/** Entitlement statuses the Apple rail writes (same vocabulary Stripe uses). */
+export type AppleEntitlementStatus = "active" | "past_due" | "canceled";
+
+export function mapAppleStatusToEnum(
+  status: AppleEntitlementStatus,
+): "ACTIVE" | "PAST_DUE" | "CANCELLED" {
+  switch (status) {
+    case "past_due":
+      return "PAST_DUE";
+    case "canceled":
+      return "CANCELLED";
+    default:
+      return "ACTIVE";
+  }
+}
+
+/** Money truth for the mirrored payment_status column (see paymentStatusFor). */
+export function applePaymentStatusFor(status: AppleEntitlementStatus): string | null {
+  switch (status) {
+    case "active":
+      return "paid";
+    case "past_due":
+      return "failed";
+    default:
+      return null;
+  }
+}
+
+interface LedgerInsert {
+  tenantId: string;
+  userId: string | null;
+  learnerId: string | null;
+  plan: PlanId;
+  decoded: JWSTransactionDecodedPayload;
+  source: "verify" | "restore" | "notification";
+}
+
+/**
+ * Append the immutable ledger row for a verified signed transaction.
+ * Returns false when the (originalTransactionId, transactionId) pair was
+ * already recorded — the replay/duplicate signal.
+ */
+async function insertLedgerRow(db: any, args: LedgerInsert): Promise<boolean> {
+  const d = args.decoded;
+  const inserted = await db
+    .insert(appleTransactions)
+    .values({
+      tenantId: args.tenantId,
+      userId: args.userId,
+      learnerId: args.learnerId,
+      originalTransactionId: d.originalTransactionId!,
+      transactionId: d.transactionId!,
+      productId: d.productId!,
+      plan: args.plan,
+      environment: String(d.environment ?? "unknown"),
+      purchaseDate: appleMsToDate(d.purchaseDate),
+      expiresDate: appleMsToDate(d.expiresDate),
+      revocationDate: appleMsToDate(d.revocationDate),
+      signedDate: appleMsToDate(d.signedDate),
+      source: args.source,
+      rawPayload: d as Record<string, unknown>,
+    })
+    .onConflictDoNothing({
+      target: [appleTransactions.originalTransactionId, appleTransactions.transactionId],
+    })
+    .returning({ id: appleTransactions.id });
+  return inserted.length > 0;
+}
+
+interface AppleSubscriptionUpsert {
+  tenantId: string;
+  userId: string | null;
+  plan: PlanId;
+  status: AppleEntitlementStatus;
+  cancelAtPeriodEnd: boolean;
+  decoded: JWSTransactionDecodedPayload;
+}
+
+/**
+ * Converge the Apple subscription onto the canonical `subscriptions` row
+ * (provider='apple', keyed by originalTransactionId). Idempotent and
+ * out-of-order safe: an older signedDate never regresses newer state.
+ * Returns whether a write was applied (false = stale skip / unattributable).
+ */
+async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): Promise<boolean> {
+  const d = args.decoded;
+  const originalTransactionId = d.originalTransactionId!;
+  const signedDate = appleMsToDate(d.signedDate) ?? new Date();
+  const existing = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.appleOriginalTransactionId, originalTransactionId))
+    .limit(1);
+
+  const values = {
+    plan: args.plan,
+    // `stripe_status` is the provider-agnostic authoritative status the
+    // entitlement readers consult (plans.ts normalizeStatus, learner
+    // assignment fallback). Writing the same lowercase vocabulary here is
+    // exactly how the two rails converge on one read path.
+    stripeStatus: args.status,
+    status: mapAppleStatusToEnum(args.status),
+    paymentStatus: applePaymentStatusFor(args.status),
+    cancelAtPeriodEnd: args.cancelAtPeriodEnd,
+    currentPeriodStart: appleMsToDate(d.purchaseDate),
+    currentPeriodEnd: appleMsToDate(d.expiresDate),
+    canceledAt: appleMsToDate(d.revocationDate),
+    lastAppleSignedDate: signedDate,
+    updatedAt: new Date(),
+  };
+
+  if (existing.length > 0) {
+    const prevSignedAt = existing[0].lastAppleSignedDate as Date | null;
+    if (prevSignedAt && signedDate.getTime() < prevSignedAt.getTime()) {
+      log.info("apple subscription upsert: ignoring stale signedDate", {
+        originalTransactionId,
+        signedDate: signedDate.toISOString(),
+        prevSignedAt: prevSignedAt.toISOString(),
+      });
+      return false;
+    }
+    const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
+    if (prevStatus !== args.status) {
+      subscriptionStateTransitions.increment(1, { from: prevStatus, to: args.status });
+    }
+    await db.update(subscriptions).set(values).where(eq(subscriptions.id, existing[0].id));
+    return true;
+  }
+
+  if (!args.tenantId || !args.userId) {
+    log.warn("apple subscription upsert: no attribution for new row", { originalTransactionId });
+    return false;
+  }
+  await db.insert(subscriptions).values({
+    tenantId: args.tenantId,
+    userId: args.userId,
+    provider: "apple",
+    appleOriginalTransactionId: originalTransactionId,
+    ...values,
+  });
+  subscriptionStateTransitions.increment(1, { from: "none", to: args.status });
+  return true;
+}
+
+/** Latest canonical subscription row for the tenant (Stripe or Apple). */
+async function loadTenantSubscription(db: any, tenantId: string) {
+  const rows = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.tenantId, tenantId))
+    .orderBy(desc(subscriptions.updatedAt))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/** Earliest ledger row for an Apple subscription — purchase-time attribution. */
+async function loadLedgerAttribution(db: any, originalTransactionId: string) {
+  const rows = await db
+    .select()
+    .from(appleTransactions)
+    .where(eq(appleTransactions.originalTransactionId, originalTransactionId))
+    .orderBy(appleTransactions.createdAt)
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+async function reconcileLearner(
+  db: any,
+  args: {
+    learnerId: string | null;
+    tenantId: string | null;
+    userId: string | null;
+    plan: PlanId;
+    status: AppleEntitlementStatus;
+    cancelAtPeriodEnd: boolean;
+    decoded: JWSTransactionDecodedPayload;
+  },
+) {
+  if (!args.learnerId) return;
+  try {
+    await reconcileLearnerAssignment(db, {
+      learnerId: args.learnerId,
+      tenantId: args.tenantId,
+      accountOwnerId: args.userId,
+      plan: args.plan,
+      // assignmentStatusFromStripe understands this vocabulary verbatim —
+      // the Apple rail feeds the SAME per-learner assignment pipeline.
+      stripeStatus: args.status,
+      subscriptionItemId: args.decoded.originalTransactionId ?? null,
+      currentPeriodStart: appleMsToDate(args.decoded.purchaseDate),
+      currentPeriodEnd: appleMsToDate(args.decoded.expiresDate),
+      cancelAtPeriodEnd: args.cancelAtPeriodEnd,
+      selectedSubjects: null,
+    });
+  } catch (err: any) {
+    log.warn("apple learner assignment reconcile failed", {
+      learnerId: args.learnerId,
+      err: err?.message ?? String(err),
+    });
+  }
+}
+
+export interface AppleIapRouteOptions {
+  /** Injectable verifier factory (tests); defaults to the real Apple verifier. */
+  verifierFactory?: AppleVerifierFactory;
+}
+
+export function registerAppleIapRoutes(
+  app: FastifyInstance,
+  db: any,
+  opts: AppleIapRouteOptions = {},
+) {
+  const verifierFactory: AppleVerifierFactory = opts.verifierFactory ?? createAppleVerifier;
+
+  async function resolveVerifier(reply: FastifyReply): Promise<AppleVerifier | null> {
+    try {
+      return await verifierFactory();
+    } catch (err) {
+      if (err instanceof AppleNotConfiguredError) {
+        reply.code(503).send({ error: err.message });
+        return null;
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * Authenticated purchase verification. The mobile client sends the raw
+   * signed transaction (JWS) it got from StoreKit; we verify it against
+   * Apple's cert chain, map the product onto the canonical plan, append the
+   * immutable ledger row, and apply the entitlement — in that order. Any
+   * verification failure means NO write of any kind.
+   */
+  app.post("/api/billing/apple/verify", { preHandler: requireAuth }, async (request, reply) => {
+    const user = (request as any).user as JWTPayload;
+    const body = (request.body ?? {}) as {
+      tenantId?: string;
+      planId?: string;
+      learnerId?: string;
+      signedTransaction?: string;
+    };
+    if (!body.tenantId || !body.planId || !body.signedTransaction) {
+      return reply
+        .code(400)
+        .send({ error: "tenantId, planId and signedTransaction are required" });
+    }
+    if (!isPlanId(body.planId) || !isSelfServePlan(body.planId)) {
+      return reply
+        .code(400)
+        .send({ error: "planId must be a self-serve plan (pro or premium)" });
+    }
+    if (!ensureBillingAccess(user, body.tenantId, reply)) return;
+
+    const verifier = await resolveVerifier(reply);
+    if (!verifier) return;
+
+    let decoded: JWSTransactionDecodedPayload;
+    try {
+      decoded = await verifier.verifyAndDecodeTransaction(body.signedTransaction);
+    } catch (err: any) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      log.warn("apple verify: signed transaction failed verification", {
+        tenantId: body.tenantId,
+        err: err?.message ?? String(err),
+      });
+      // Fail closed with NO ledger/entitlement write of any kind.
+      return reply
+        .code(401)
+        .send({ error: "Apple signed transaction failed verification" });
+    }
+
+    if (!decoded?.originalTransactionId || !decoded.transactionId || !decoded.productId) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply
+        .code(422)
+        .send({ error: "Verified payload is missing its transaction identity" });
+    }
+    const mappedPlan = getPlanForAppleProductId(decoded.productId);
+    if (!mappedPlan) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply
+        .code(422)
+        .send({ error: `Unknown App Store product "${decoded.productId}"` });
+    }
+    if (mappedPlan !== body.planId) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({
+        error: `Product "${decoded.productId}" maps to the ${mappedPlan} plan, not ${body.planId}`,
+      });
+    }
+    if (decoded.revocationDate) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply
+        .code(422)
+        .send({ error: "This transaction has been refunded or revoked by Apple" });
+    }
+    const expiresDate = appleMsToDate(decoded.expiresDate);
+    if (expiresDate && expiresDate.getTime() < Date.now()) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({ error: "This subscription has already expired" });
+    }
+
+    // Cross-rail guard: a tenant with a live Stripe subscription must not
+    // double-subscribe through the App Store — states would diverge and the
+    // parent would pay twice. Clear 409 instead.
+    const tenantSub = await loadTenantSubscription(db, body.tenantId);
+    if (tenantSub && tenantSub.stripeSubscriptionId && tenantSub.provider !== "apple") {
+      const s = String(tenantSub.stripeStatus ?? "").toLowerCase();
+      if (s === "active" || s === "trialing" || s === "past_due") {
+        appleVerifications.increment(1, { outcome: "conflict" });
+        return reply.code(409).send({
+          error:
+            "This account already has an active subscription billed outside the App Store. Manage it from aivo on the web before purchasing here.",
+          plan: normalizeStoredPlan(String(tenantSub.plan ?? "")).planId,
+          provider: "stripe",
+        });
+      }
+    }
+
+    const learnerId = body.learnerId ?? null;
+    const freshLedgerRow = await insertLedgerRow(db, {
+      tenantId: body.tenantId,
+      userId: user.sub,
+      learnerId,
+      plan: mappedPlan,
+      decoded,
+      source: "verify",
+    });
+    if (!freshLedgerRow) {
+      // Replay of an already-recorded transaction: return the RECORDED
+      // outcome; the entitlement is never applied a second time.
+      appleVerifications.increment(1, { outcome: "duplicate" });
+      const rows = await db
+        .select()
+        .from(subscriptions)
+        .where(eq(subscriptions.appleOriginalTransactionId, decoded.originalTransactionId))
+        .limit(1);
+      const recorded = rows[0] ?? null;
+      return {
+        verified: true,
+        duplicate: true,
+        tenantId: body.tenantId,
+        plan: recorded ? normalizeStoredPlan(String(recorded.plan)).planId : mappedPlan,
+        status: (recorded?.stripeStatus as string | null) ?? "active",
+        transactionId: decoded.transactionId,
+        originalTransactionId: decoded.originalTransactionId,
+        expiresAt: expiresDate?.toISOString() ?? null,
+      };
+    }
+
+    await upsertAppleSubscription(db, {
+      tenantId: body.tenantId,
+      userId: user.sub,
+      plan: mappedPlan,
+      status: "active",
+      cancelAtPeriodEnd: false,
+      decoded,
+    });
+    await reconcileLearner(db, {
+      learnerId,
+      tenantId: body.tenantId,
+      userId: user.sub,
+      plan: mappedPlan,
+      status: "active",
+      cancelAtPeriodEnd: false,
+      decoded,
+    });
+    await emitBillingAudit(db, log, {
+      eventType: "billing.apple.transaction_verified",
+      tenantId: body.tenantId,
+      userId: user.sub,
+      resourceId: decoded.originalTransactionId,
+      details: {
+        plan: mappedPlan,
+        productId: decoded.productId,
+        transactionId: decoded.transactionId,
+        learnerId,
+        environment: String(decoded.environment ?? "unknown"),
+        expiresAt: expiresDate?.toISOString() ?? null,
+      },
+    });
+    appleVerifications.increment(1, { outcome: "verified" });
+
+    // Success ONLY after verification + durable ledger + entitlement write.
+    return {
+      verified: true,
+      duplicate: false,
+      tenantId: body.tenantId,
+      plan: mappedPlan,
+      status: "active",
+      learnerId,
+      transactionId: decoded.transactionId,
+      originalTransactionId: decoded.originalTransactionId,
+      expiresAt: expiresDate?.toISOString() ?? null,
+    };
+  });
+
+  /**
+   * Restore purchases: the client sends the signed transactions StoreKit
+   * reports for the signed-in Apple ID; each is verified and re-applied
+   * idempotently. Expired/revoked/unknown-product entries are skipped
+   * honestly (never granted), invalid JWS are counted as failed.
+   */
+  app.post("/api/billing/apple/restore", { preHandler: requireAuth }, async (request, reply) => {
+    const user = (request as any).user as JWTPayload;
+    const body = (request.body ?? {}) as { tenantId?: string; signedTransactions?: unknown };
+    if (!body.tenantId || !Array.isArray(body.signedTransactions) || body.signedTransactions.length === 0) {
+      return reply
+        .code(400)
+        .send({ error: "tenantId and a non-empty signedTransactions array are required" });
+    }
+    if (body.signedTransactions.length > 25) {
+      return reply.code(400).send({ error: "Too many transactions in one restore (max 25)" });
+    }
+    if (!ensureBillingAccess(user, body.tenantId, reply)) return;
+
+    const verifier = await resolveVerifier(reply);
+    if (!verifier) return;
+
+    // Same cross-rail guard as verify.
+    const tenantSub = await loadTenantSubscription(db, body.tenantId);
+    if (tenantSub && tenantSub.stripeSubscriptionId && tenantSub.provider !== "apple") {
+      const s = String(tenantSub.stripeStatus ?? "").toLowerCase();
+      if (s === "active" || s === "trialing" || s === "past_due") {
+        return reply.code(409).send({
+          error:
+            "This account already has an active subscription billed outside the App Store. Manage it from aivo on the web.",
+          provider: "stripe",
+        });
+      }
+    }
+
+    let restored = 0;
+    let skipped = 0;
+    let failed = 0;
+    let latestPlan: PlanId | null = null;
+
+    for (const jws of body.signedTransactions) {
+      if (typeof jws !== "string" || !jws) {
+        failed++;
+        continue;
+      }
+      let decoded: JWSTransactionDecodedPayload;
+      try {
+        decoded = await verifier.verifyAndDecodeTransaction(jws);
+      } catch {
+        failed++;
+        continue;
+      }
+      if (!decoded?.originalTransactionId || !decoded.transactionId || !decoded.productId) {
+        failed++;
+        continue;
+      }
+      const plan = getPlanForAppleProductId(decoded.productId);
+      const expiresDate = appleMsToDate(decoded.expiresDate);
+      if (
+        !plan ||
+        decoded.revocationDate ||
+        (expiresDate && expiresDate.getTime() < Date.now())
+      ) {
+        skipped++;
+        continue;
+      }
+      // Learner attribution comes from the purchase-time ledger row; a
+      // restore never invents a learner mapping.
+      const prior = await loadLedgerAttribution(db, decoded.originalTransactionId);
+      const learnerId = (prior?.learnerId as string | null) ?? null;
+      await insertLedgerRow(db, {
+        tenantId: body.tenantId,
+        userId: user.sub,
+        learnerId,
+        plan,
+        decoded,
+        source: "restore",
+      });
+      // Re-applying the same state is idempotent (staleness-guarded), so a
+      // restore of an already-active subscription converges without churn.
+      await upsertAppleSubscription(db, {
+        tenantId: body.tenantId,
+        userId: user.sub,
+        plan,
+        status: "active",
+        cancelAtPeriodEnd: false,
+        decoded,
+      });
+      await reconcileLearner(db, {
+        learnerId,
+        tenantId: body.tenantId,
+        userId: user.sub,
+        plan,
+        status: "active",
+        cancelAtPeriodEnd: false,
+        decoded,
+      });
+      await emitBillingAudit(db, log, {
+        eventType: "billing.apple.transaction_restored",
+        tenantId: body.tenantId,
+        userId: user.sub,
+        resourceId: decoded.originalTransactionId,
+        details: { plan, productId: decoded.productId, transactionId: decoded.transactionId },
+      });
+      restored++;
+      latestPlan = plan;
+    }
+
+    return { tenantId: body.tenantId, restored, skipped, failed, plan: latestPlan };
+  });
+
+  /**
+   * App Store Server Notifications V2. Unauthenticated by protocol — the
+   * authenticity check IS the signedPayload JWS verification (Apple cert
+   * chain), the analog of Stripe's constructEvent. Replays dedupe on
+   * notificationUUID; unknown types are recorded and acknowledged.
+   */
+  app.post("/api/billing/apple/notifications", async (request, reply) => {
+    const body = (request.body ?? {}) as { signedPayload?: unknown };
+    if (typeof body.signedPayload !== "string" || !body.signedPayload) {
+      return reply.code(400).send({ error: "signedPayload required" });
+    }
+
+    const verifier = await resolveVerifier(reply);
+    if (!verifier) return; // 503 — Apple retries with backoff
+
+    let payload: ResponseBodyV2DecodedPayload;
+    try {
+      payload = await verifier.verifyAndDecodeNotification(body.signedPayload);
+    } catch (err: any) {
+      log.warn("apple notifications: signedPayload failed verification", {
+        err: err?.message ?? String(err),
+      });
+      return reply.code(401).send({ error: "signedPayload failed verification" });
+    }
+
+    const notificationType = String(payload.notificationType ?? "");
+    const subtype = payload.subtype ? String(payload.subtype) : null;
+    const notificationUUID = payload.notificationUUID;
+    if (!notificationUUID) {
+      return reply.code(422).send({ error: "Verified payload missing notificationUUID" });
+    }
+
+    // Replay protection: the unique insert is the dedup signal (exactly the
+    // stripe_webhook_events pattern). A redelivery is acknowledged with 200
+    // and NEVER re-applied.
+    const inserted = await db
+      .insert(appleNotificationEvents)
+      .values({
+        notificationUUID,
+        notificationType,
+        subtype,
+        signedDate: appleMsToDate(payload.signedDate),
+      })
+      .onConflictDoNothing({ target: appleNotificationEvents.notificationUUID })
+      .returning({ notificationUUID: appleNotificationEvents.notificationUUID });
+    if (inserted.length === 0) {
+      appleNotificationsReceived.increment(1, { type: notificationType, outcome: "duplicate" });
+      return { received: true, type: notificationType, duplicate: true };
+    }
+
+    try {
+      const outcome = await handleAppleNotification(db, verifier, payload);
+      appleNotificationsReceived.increment(1, { type: notificationType, outcome });
+      await db
+        .update(appleNotificationEvents)
+        .set({ processedAt: new Date() })
+        .where(eq(appleNotificationEvents.notificationUUID, notificationUUID));
+      return { received: true, type: notificationType, outcome };
+    } catch (err: any) {
+      appleNotificationsReceived.increment(1, { type: notificationType, outcome: "error" });
+      log.error("apple notification handler failed", {
+        notificationUUID,
+        notificationType,
+        err: err?.message ?? String(err),
+      });
+      await db
+        .update(appleNotificationEvents)
+        .set({ error: err?.message ?? String(err) })
+        .where(eq(appleNotificationEvents.notificationUUID, notificationUUID));
+      // 5xx → Apple redelivers; the dedup row is stamped with the error so
+      // reconciliation can find stuck notifications.
+      return reply.code(500).send({ error: "Notification handler failed" });
+    }
+  });
+
+  /**
+   * Apply one verified notification. Every branch is idempotent (ledger
+   * insert-once + staleness-guarded subscription upsert), so redelivery
+   * after a mid-flight crash converges instead of double-applying.
+   */
+  async function handleAppleNotification(
+    db2: any,
+    verifier: AppleVerifier,
+    payload: ResponseBodyV2DecodedPayload,
+  ): Promise<"applied" | "revoked" | "recorded" | "unknown_type" | "unattributed"> {
+    const notificationType = String(payload.notificationType ?? "");
+    const subtype = payload.subtype ? String(payload.subtype) : null;
+    const data = payload.data;
+
+    // Notifications with no transaction payload (TEST, EXTERNAL_PURCHASE_TOKEN,
+    // ...) carry nothing to apply — record + acknowledge.
+    if (!data?.signedTransactionInfo) return "recorded";
+
+    // The inner transaction/renewal JWS are verified with the same cert-chain
+    // rigor as the envelope. A tampered inner payload throws → 500 → retry.
+    const txn = await verifier.verifyAndDecodeTransaction(data.signedTransactionInfo);
+    const renewal = data.signedRenewalInfo
+      ? await verifier.verifyAndDecodeRenewalInfo(data.signedRenewalInfo).catch(() => null)
+      : null;
+    if (!txn?.originalTransactionId || !txn.transactionId) return "recorded";
+
+    // Attribute to a tenant via the canonical subscription row first, then
+    // the purchase-time ledger. A notification for a subscription we have
+    // never seen is recorded + acknowledged (Apple sends these e.g. for
+    // purchases made before this endpoint existed) — never a fabricated 5xx.
+    const subRows = await db2
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.appleOriginalTransactionId, txn.originalTransactionId))
+      .limit(1);
+    const subRow = subRows[0] ?? null;
+    const ledgerRow = await loadLedgerAttribution(db2, txn.originalTransactionId);
+    const tenantId: string | null = subRow?.tenantId ?? ledgerRow?.tenantId ?? null;
+    const userId: string | null = subRow?.userId ?? ledgerRow?.userId ?? null;
+    const learnerId: string | null = (ledgerRow?.learnerId as string | null) ?? null;
+    if (!tenantId) {
+      log.warn("apple notification: no local attribution for subscription", {
+        originalTransactionId: txn.originalTransactionId,
+        notificationType,
+      });
+      return "unattributed";
+    }
+
+    const mappedPlan: PlanId | null =
+      getPlanForAppleProductId(txn.productId) ??
+      (subRow
+        ? normalizeStoredPlan(String(subRow.plan)).planId
+        : ledgerRow
+          ? normalizeStoredPlan(String(ledgerRow.plan)).planId
+          : null);
+    if (!mappedPlan) return "recorded";
+    const plan: PlanId = mappedPlan;
+
+    // autoRenewStatus: 1 = will renew, 0 = auto-renew off (cancel at period end).
+    const cancelAtPeriodEnd = renewal
+      ? Number(renewal.autoRenewStatus ?? 1) === 0
+      : Boolean(subRow?.cancelAtPeriodEnd);
+
+    let status: AppleEntitlementStatus;
+    let revoked = false;
+    switch (notificationType) {
+      case "SUBSCRIBED":
+      case "DID_RENEW":
+      case "OFFER_REDEEMED":
+        // New/renewed period → extend: currentPeriodEnd = new expiresDate.
+        status = "active";
+        break;
+      case "DID_CHANGE_RENEWAL_STATUS":
+      case "DID_CHANGE_RENEWAL_PREF": {
+        // Renewal preference changes don't end the current period; state
+        // stays whatever the period says, cancelAtPeriodEnd tracks the pref.
+        const expiresAt = appleMsToDate(txn.expiresDate);
+        status = expiresAt && expiresAt.getTime() < Date.now() ? "canceled" : "active";
+        break;
+      }
+      case "DID_FAIL_TO_RENEW":
+        // Billing retry (and Apple's grace period, subtype GRACE_PERIOD):
+        // past_due keeps the learner assignment in its grace vocabulary,
+        // exactly like a failed Stripe invoice does.
+        status = "past_due";
+        break;
+      case "EXPIRED":
+      case "GRACE_PERIOD_EXPIRED":
+        status = "canceled";
+        break;
+      case "REFUND":
+      case "REVOKE":
+        status = "canceled";
+        revoked = true;
+        break;
+      default:
+        // Unknown/unhandled type: the dedup row above already recorded it;
+        // acknowledge without fabricating a failure or touching entitlement.
+        log.info("apple notification: unhandled type acknowledged", {
+          notificationType,
+          subtype,
+        });
+        return "unknown_type";
+    }
+
+    // Immutable ledger append for this transaction (renewals carry a NEW
+    // transactionId; replays of one we saw conflict and are skipped).
+    await insertLedgerRow(db2, {
+      tenantId,
+      userId,
+      learnerId,
+      plan,
+      decoded: txn,
+      source: "notification",
+    });
+    await upsertAppleSubscription(db2, {
+      tenantId,
+      userId,
+      plan,
+      status,
+      cancelAtPeriodEnd,
+      decoded: txn,
+    });
+    await reconcileLearner(db2, {
+      learnerId,
+      tenantId,
+      userId,
+      plan,
+      status,
+      cancelAtPeriodEnd,
+      decoded: txn,
+    });
+    await emitBillingAudit(db2, log, {
+      eventType: revoked ? "billing.apple.entitlement_revoked" : "billing.apple.notification_applied",
+      tenantId,
+      userId,
+      resourceId: txn.originalTransactionId,
+      details: {
+        notificationType,
+        subtype,
+        plan,
+        status,
+        cancelAtPeriodEnd,
+        transactionId: txn.transactionId,
+        expiresAt: appleMsToDate(txn.expiresDate)?.toISOString() ?? null,
+      },
+    });
+    return revoked ? "revoked" : "applied";
+  }
+}

@@ -40,6 +40,16 @@ export const tutorEntitlementChanges = createCounter(
   ["action"], // grant, revoke, grace
 );
 
+// Apple App Store IAP rail. `outcome` is bounded (verified, duplicate,
+// rejected, conflict, error); notification `type` comes from Apple's fixed
+// NotificationTypeV2 enum.
+export const appleVerifications = createCounter("billing_apple_verifications_total", ["outcome"]);
+
+export const appleNotificationsReceived = createCounter(
+  "billing_apple_notifications_received_total",
+  ["type", "outcome"], // outcome: applied, duplicate, unknown_type, unattributed, error
+);
+
 export const reconciliationRuns = createCounter("billing_reconciliation_runs_total", ["outcome"]);
 
 export const reconciliationDrift = createCounter(

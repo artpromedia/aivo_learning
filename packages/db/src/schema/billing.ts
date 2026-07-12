@@ -84,6 +84,27 @@ export const subscriptions = pgTable(
      * out of order under retries.
      */
     lastStripeEventAt: timestamp("last_stripe_event_at"),
+    /**
+     * Payment rail this subscription is billed on: 'stripe' (web/Android
+     * checkout) or 'apple' (iOS StoreKit IAP, drizzle/0155). Both rails
+     * converge onto THIS table so entitlement reads have one source of
+     * truth; the provider column keeps the gateway reference columns
+     * (`stripe_subscription_id` vs `apple_original_transaction_id`)
+     * unambiguous and lets the verify path 409 a cross-rail double-buy.
+     */
+    provider: varchar("provider", { length: 16 }).default("stripe").notNull(),
+    /**
+     * Apple's originalTransactionId — the App Store analog of
+     * `stripe_subscription_id` (stable across renewals). Set only when
+     * provider = 'apple'.
+     */
+    appleOriginalTransactionId: varchar("apple_original_transaction_id", { length: 64 }),
+    /**
+     * Apple's `signedDate` of the most recent verified JWS applied to this
+     * row — the App Store analog of `last_stripe_event_at`. Notification
+     * handlers skip writes older than this (out-of-order redelivery guard).
+     */
+    lastAppleSignedDate: timestamp("last_apple_signed_date"),
     metadata: jsonb("metadata").default({}),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -91,6 +112,9 @@ export const subscriptions = pgTable(
   (table) => [
     index("subscriptions_tenant_idx").on(table.tenantId),
     uniqueIndex("subscriptions_stripe_sub_unique").on(table.stripeSubscriptionId),
+    // One local subscription row per Apple subscription (originalTransactionId
+    // is stable across renewals). NULLs (Stripe rows) don't participate.
+    uniqueIndex("subscriptions_apple_orig_txn_unique").on(table.appleOriginalTransactionId),
   ],
 );
 

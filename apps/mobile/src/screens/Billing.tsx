@@ -8,6 +8,18 @@ import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
+import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapSupported, type IapProduct } from "@mobile/lib/iap";
+
+/**
+ * StoreKit product ids for the self-serve plans (must match the server's
+ * APPLE_PRODUCT_TO_PLAN registry in billing-svc lib/apple.ts and the App
+ * Store Connect configuration). Purchases run through StoreKit on iOS; the
+ * signed transaction is verified server-side before any entitlement.
+ */
+const APPLE_SKU: Record<"pro" | "premium", string> = {
+  pro: "aivo.pro.monthly",
+  premium: "aivo.premium.monthly",
+};
 
 /**
  * Store-policy gate for external purchase links (Stripe Checkout / Billing
@@ -179,6 +191,103 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [awaitingPayment, livePlan]);
 
+  // ---- iOS: the REAL StoreKit in-app purchase rail ----
+  // On iOS the plan starts through StoreKit (App Review guideline 3.1.1: no
+  // external purchase link without the entitlement). The signed transaction is
+  // verified SERVER-SIDE (billing-svc /api/billing/apple/verify) before any
+  // entitlement — "purchased" in this UI always means the server confirmed it.
+  const isIos = Platform.OS === "ios";
+  const iapOk = isIos && iapSupported();
+  const [iapProducts, setIapProducts] = React.useState<IapProduct[]>([]);
+  const [iapBusy, setIapBusy] = React.useState(false);
+  const [restoring, setRestoring] = React.useState(false);
+
+  // Load localized StoreKit prices once the iOS checkout flow is in view.
+  React.useEffect(() => {
+    if (!iapOk || !checkoutFlow) return;
+    let alive = true;
+    (async () => {
+      const res = await getProducts([APPLE_SKU.pro, APPLE_SKU.premium]);
+      if (alive && res.ok) setIapProducts(res.value);
+    })();
+    return () => { alive = false; };
+  }, [iapOk, checkoutFlow]);
+
+  const applePriceFor = (plan: "pro" | "premium"): string | null =>
+    iapProducts.find((p) => p.sku === APPLE_SKU[plan])?.localizedPrice ?? null;
+
+  const purchaseWithStoreKit = async (plan: "pro" | "premium") => {
+    if (iapBusy) return;
+    if (!termsAgreed) { setActionError("Please agree to the Terms & Conditions first."); return; }
+    if (!checkoutLearner) {
+      setActionError(
+        learners.length > 1
+          ? "Choose which learner this plan is for."
+          : "Plans are per learner — add a learner before starting a plan.",
+      );
+      return;
+    }
+    setActionError(null);
+    setIapBusy(true);
+    const purchase = await requestPurchase(APPLE_SKU[plan]);
+    if (!purchase.ok) {
+      setIapBusy(false);
+      // A user-cancelled purchase is not an error to surface loudly.
+      if (purchase.code !== "IAP_CANCELLED") setActionError(purchase.error);
+      return;
+    }
+    // Server verification is authoritative — the entitlement is written only
+    // after billing-svc verifies the JWS against Apple's cert chain.
+    const verify = await api.verifyApplePurchase(tid, plan, purchase.value.signedTransaction, checkoutLearner);
+    setIapBusy(false);
+    if (verify.status !== "success") {
+      // Do NOT finish the transaction on a server rejection — StoreKit will
+      // re-surface it so a transient failure can be retried/verified later.
+      setActionError(
+        (verify.status === "error" && verify.error?.message) ||
+          "We couldn't verify your purchase. It will be retried automatically.",
+      );
+      return;
+    }
+    // Server confirmed: acknowledge to StoreKit, then re-read the real state.
+    await finishTransaction(purchase.value);
+    setSelected(null);
+    setTermsAgreed(false);
+    flash(`Your ${planName(plan)} plan is active.`);
+    subR.reload();
+  };
+
+  const restoreWithStoreKit = async () => {
+    if (restoring) return;
+    setActionError(null);
+    setRestoring(true);
+    const restored = await restorePurchases();
+    if (!restored.ok) {
+      setRestoring(false);
+      setActionError(restored.error);
+      return;
+    }
+    if (restored.value.length === 0) {
+      setRestoring(false);
+      flash("No previous purchases found for this Apple ID.");
+      return;
+    }
+    const res = await api.restoreApplePurchases(tid, restored.value.map((p) => p.signedTransaction));
+    setRestoring(false);
+    if (res.status !== "success") {
+      setActionError(
+        (res.status === "error" && res.error?.message) || "We couldn't restore your purchases — try again.",
+      );
+      return;
+    }
+    if ((res.data?.restored ?? 0) > 0) {
+      flash("Your purchase was restored.");
+      subR.reload();
+    } else {
+      flash("Nothing to restore for this account.");
+    }
+  };
+
   // "Manage billing" → the REAL Stripe Billing Portal (update card / cancel /
   // invoices) for tenants with a live subscription. External link, so the same
   // store-policy gate applies as checkout.
@@ -210,10 +319,15 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       return;
     }
     // FREE (or no-subscription) tenants have nothing to "change": the only
-    // honest path to Pro/Premium is a real Stripe Checkout. changePlan is never
+    // honest path to Pro/Premium is a real purchase. On iOS that's StoreKit
+    // (server-verified); elsewhere it's Stripe Checkout. changePlan is never
     // reached here — billing-svc 404s it, and the parent used to see a
     // misleading "couldn't switch" error.
-    if (needsCheckout) { await startCheckout(chosen); return; }
+    if (needsCheckout) {
+      if (isIos && iapOk) { await purchaseWithStoreKit(chosen); return; }
+      await startCheckout(chosen);
+      return;
+    }
     if (!confirming) { setConfirming(true); return; }
     setSwitching(true);
     // termsAccepted: the parent tapped the explicit price-consent confirm step.
@@ -227,7 +341,12 @@ export function Billing({ tablet }: { tablet?: boolean }) {
 
   // The CTA hides while we wait on payment confirmation, and on iOS the
   // checkout CTA is replaced by the honest web-fallback card (store policy).
-  const showCta = !awaitingPayment && !(checkoutFlow && !EXTERNAL_CHECKOUT_ENABLED);
+  // The CTA shows for: any non-iOS flow (Stripe), an in-app iOS StoreKit
+  // purchase (iapOk), or a live Pro⇄Premium switch. It is hidden only when an
+  // iOS build has NO StoreKit AND no external-checkout entitlement (the honest
+  // web-fallback renders instead), or while awaiting a browser checkout.
+  const iosPurchaseFlow = checkoutFlow && isIos && iapOk;
+  const showCta = !awaitingPayment && (EXTERNAL_CHECKOUT_ENABLED || iosPurchaseFlow || !checkoutFlow);
 
   return (
     <View>
@@ -328,7 +447,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       {/* Free → paid consent block (Android / web preview). The checkbox is a
           REAL affordance — the CTA stays disabled until it's checked, mirroring
           the web's per-plan consent checkbox semantics. */}
-      {checkoutFlow && EXTERNAL_CHECKOUT_ENABLED && !awaitingPayment ? (
+      {checkoutFlow && (EXTERNAL_CHECKOUT_ENABLED || iosPurchaseFlow) && !awaitingPayment ? (
         <View style={s.checkoutBox}>
           {chosenDef && chosenDef.trialDays > 0 ? (
             <Text style={s.trialNote}>
@@ -371,10 +490,23 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      {/* iOS store-policy fallback (see EXTERNAL_CHECKOUT_ENABLED): no external
-          purchase link and no fake purchase UI — just the truth about where the
-          plan starts and how access shows up here. */}
-      {checkoutFlow && !EXTERNAL_CHECKOUT_ENABLED && !awaitingPayment ? (
+      {/* iOS StoreKit price hint — the App Store handles payment; the purchase
+          is verified server-side before access is granted. */}
+      {iosPurchaseFlow && switchable(chosen) ? (
+        <View style={s.webFallback}>
+          <Icon name="lock" size={15} color={C.muted} />
+          <Text style={s.webFallbackText}>
+            {applePriceFor(chosen)
+              ? `Purchase securely through the App Store (${applePriceFor(chosen)}). Your access appears here as soon as Apple confirms the purchase.`
+              : "Purchase securely through the App Store. Your access appears here as soon as Apple confirms the purchase."}
+          </Text>
+        </View>
+      ) : null}
+
+      {/* iOS store-policy fallback: no StoreKit available in this build AND no
+          external-purchase-link entitlement — the honest truth, never a fake
+          purchase UI. */}
+      {checkoutFlow && !EXTERNAL_CHECKOUT_ENABLED && !iapOk && !awaitingPayment ? (
         <View style={s.webFallback}>
           <Icon name="lock" size={15} color={C.muted} />
           <Text style={s.webFallbackText}>
@@ -395,21 +527,37 @@ export function Billing({ tablet }: { tablet?: boolean }) {
             label={
               switching
                 ? "Switching…"
-                : startingCheckout
-                  ? "Opening secure checkout…"
-                  : checkoutFlow
-                    ? `Start ${planName(chosen)} — continue to checkout`
-                    : confirming && chosen && switchable(chosen)
-                      ? `Confirm — I accept the ${planName(chosen)} price`
-                      : chosen && chosen !== activePlan
-                        ? `Switch to ${planName(chosen)}`
-                        : `Keep ${planName(activePlan)} Plan`
+                : iapBusy
+                  ? "Confirming with the App Store…"
+                  : startingCheckout
+                    ? "Opening secure checkout…"
+                    : iosPurchaseFlow
+                      ? `Start ${planName(chosen)}${applePriceFor(chosen as "pro" | "premium") ? ` · ${applePriceFor(chosen as "pro" | "premium")}` : ""}`
+                      : checkoutFlow
+                        ? `Start ${planName(chosen)} — continue to checkout`
+                        : confirming && chosen && switchable(chosen)
+                          ? `Confirm — I accept the ${planName(chosen)} price`
+                          : chosen && chosen !== activePlan
+                            ? `Switch to ${planName(chosen)}`
+                            : `Keep ${planName(activePlan)} Plan`
             }
             onPress={apply}
             // Checkout stays visually disabled until the consent box is checked
             // (and a learner is resolved); apply() re-checks and explains why.
-            style={checkoutFlow && !checkoutReady ? { opacity: 0.55 } : undefined}
+            style={(checkoutFlow && !checkoutReady) || iapBusy ? { opacity: 0.55 } : undefined}
           />
+          {/* Restore previously purchased subscriptions (App Store requirement). */}
+          {iapOk ? (
+            <Pressable
+              onPress={restoreWithStoreKit}
+              accessibilityRole="button"
+              accessibilityLabel="Restore previous purchases"
+              style={s.restoreRow}
+              disabled={restoring}
+            >
+              <Text style={s.restoreText}>{restoring ? "Restoring…" : "Restore purchases"}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
       <View style={s.note}>
@@ -471,6 +619,8 @@ const s = StyleSheet.create({
   // iOS store-policy fallback + web hints
   webFallback: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
   webFallbackText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "700", lineHeight: 18 },
+  restoreRow: { alignItems: "center", paddingVertical: 12, marginTop: 4 },
+  restoreText: { fontSize: 13.5, fontWeight: "800", color: C.primary },
   webHint: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
   // honest action errors (checkout / portal) — retry is the CTA itself
   errBanner: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },

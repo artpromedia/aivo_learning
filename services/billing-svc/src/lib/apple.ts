@@ -1,0 +1,223 @@
+/**
+ * Apple App Store (StoreKit) server-side integration — the App Store analog
+ * of lib/stripe.ts.
+ *
+ * Verification uses the OFFICIAL @apple/app-store-server-library
+ * SignedDataVerifier: every signed transaction / renewal-info / notification
+ * JWS is verified against Apple's x5c certificate chain up to an Apple Root
+ * CA before a single byte of it is trusted (the analog of
+ * `stripe.webhooks.constructEvent`).
+ *
+ * Configuration is env-driven and lazy, mirroring `getStripe()`:
+ *
+ *   APPLE_BUNDLE_ID      com.aivo.mobile — the iOS app's bundle identifier;
+ *                        the verifier rejects JWS payloads for other bundles.
+ *   APPLE_APP_APPLE_ID   Numeric App Store id of the app. REQUIRED in the
+ *                        production environment (Apple omits it in sandbox).
+ *   APPLE_ENVIRONMENT    sandbox | production. Staging MUST be sandbox and
+ *                        production MUST be production (mirrors the
+ *                        sk_test_/sk_live_ convention).
+ *   APPLE_ROOT_CA_DIR    Directory of Apple Root CA certificates (PEM `.pem`
+ *                        or DER `.cer`/`.der`), downloaded from
+ *                        https://www.apple.com/certificateauthority/.
+ *                        FAIL-CLOSED: when unset/empty the verifier cannot be
+ *                        constructed and every Apple route answers 503 —
+ *                        we never accept an unverifiable transaction.
+ *   APPLE_PRODUCT_PRO / APPLE_PRODUCT_PREMIUM
+ *                        Optional extra App Store product ids mapped onto the
+ *                        canonical plans (the in-code registry below carries
+ *                        the default aivo.* ids).
+ *
+ * See services/billing-svc/.env.example and the environment-credential
+ * matrix (BILL-007..BILL-010) for provisioning.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import {
+  Environment,
+  SignedDataVerifier,
+  type JWSTransactionDecodedPayload,
+  type JWSRenewalInfoDecodedPayload,
+  type ResponseBodyV2DecodedPayload,
+} from "@apple/app-store-server-library";
+import { isSelfServePlan, type PlanId } from "@aivo/billing-entitlements";
+
+export class AppleNotConfiguredError extends Error {
+  constructor(missing: string) {
+    super(`Apple App Store verification is not configured: missing ${missing}`);
+    this.name = "AppleNotConfiguredError";
+  }
+}
+
+/** Plans purchasable through the App Store (same set as Stripe self-serve). */
+export type AppleSelfServePlan = Extract<PlanId, "pro" | "premium">;
+
+/**
+ * PRODUCT → PLAN registry. App Store product identifiers (configured in App
+ * Store Connect for com.aivo.mobile) map onto the canonical PlanId union
+ * from @aivo/billing-entitlements — the mobile app and this service share
+ * these ids, and the SERVER mapping is authoritative: a client-supplied
+ * planId that disagrees with the verified transaction's productId is
+ * rejected, never trusted.
+ */
+export const APPLE_PRODUCT_TO_PLAN: Readonly<Record<string, AppleSelfServePlan>> = {
+  "aivo.pro.monthly": "pro",
+  "aivo.premium.monthly": "premium",
+};
+
+const PLAN_PRODUCT_ENV: Record<AppleSelfServePlan, string> = {
+  pro: "APPLE_PRODUCT_PRO",
+  premium: "APPLE_PRODUCT_PREMIUM",
+};
+
+/** Canonical plan for an App Store product id (registry + env overrides). */
+export function getPlanForAppleProductId(
+  productId: string | null | undefined,
+): AppleSelfServePlan | null {
+  if (!productId) return null;
+  const fromRegistry = APPLE_PRODUCT_TO_PLAN[productId];
+  if (fromRegistry && isSelfServePlan(fromRegistry)) return fromRegistry;
+  for (const [plan, envName] of Object.entries(PLAN_PRODUCT_ENV)) {
+    if (process.env[envName] && process.env[envName] === productId) {
+      return plan as AppleSelfServePlan;
+    }
+  }
+  return null;
+}
+
+/** App Store product id for a canonical plan (env override wins). */
+export function getAppleProductIdForPlan(plan: AppleSelfServePlan): string {
+  const fromEnv = process.env[PLAN_PRODUCT_ENV[plan]];
+  if (fromEnv) return fromEnv;
+  const entry = Object.entries(APPLE_PRODUCT_TO_PLAN).find(([, p]) => p === plan);
+  if (!entry) throw new AppleNotConfiguredError(PLAN_PRODUCT_ENV[plan]);
+  return entry[0];
+}
+
+export interface AppleConfig {
+  bundleId: string;
+  /** Numeric app id; required by Apple's verifier in production. */
+  appAppleId: number | undefined;
+  environment: Environment;
+  rootCaDir: string;
+}
+
+/**
+ * Read + validate the Apple env. Throws AppleNotConfiguredError (translated
+ * to 503 by the routes) rather than limping along unverifiable — in
+ * production a missing root-CA dir or app id means the rail is OFF, never
+ * "verify-less".
+ */
+export function getAppleConfig(): AppleConfig {
+  const bundleId = process.env.APPLE_BUNDLE_ID;
+  if (!bundleId) throw new AppleNotConfiguredError("APPLE_BUNDLE_ID");
+
+  const envRaw = (process.env.APPLE_ENVIRONMENT ?? "").toLowerCase();
+  let environment: Environment;
+  if (envRaw === "production") environment = Environment.PRODUCTION;
+  else if (envRaw === "sandbox") environment = Environment.SANDBOX;
+  else throw new AppleNotConfiguredError("APPLE_ENVIRONMENT (sandbox|production)");
+
+  const appAppleIdRaw = process.env.APPLE_APP_APPLE_ID;
+  const appAppleId = appAppleIdRaw ? Number(appAppleIdRaw) : undefined;
+  if (environment === Environment.PRODUCTION && (!appAppleId || Number.isNaN(appAppleId))) {
+    // Apple's verifier requires the numeric app id to check production
+    // payloads; without it verification would fail open. Fail closed here.
+    throw new AppleNotConfiguredError("APPLE_APP_APPLE_ID (required for production)");
+  }
+
+  const rootCaDir = process.env.APPLE_ROOT_CA_DIR;
+  if (!rootCaDir) throw new AppleNotConfiguredError("APPLE_ROOT_CA_DIR");
+
+  return { bundleId, appAppleId, environment, rootCaDir };
+}
+
+/**
+ * Load Apple Root CA certificates from the configured directory as
+ * DER-encoded buffers (what SignedDataVerifier expects). PEM files are
+ * decoded; `.cer`/`.der` files are used verbatim.
+ */
+export function loadAppleRootCertificates(dir: string): Buffer[] {
+  let names: string[];
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    throw new AppleNotConfiguredError(`APPLE_ROOT_CA_DIR (unreadable: ${dir})`);
+  }
+  const out: Buffer[] = [];
+  for (const name of names) {
+    const full = path.join(dir, name);
+    const lower = name.toLowerCase();
+    try {
+      if (lower.endsWith(".pem")) {
+        const pem = fs.readFileSync(full, "utf8");
+        for (const block of pem.split(/-----END CERTIFICATE-----/)) {
+          const m = /-----BEGIN CERTIFICATE-----([\s\S]*)/.exec(block);
+          if (m) out.push(Buffer.from(m[1].replace(/\s+/g, ""), "base64"));
+        }
+      } else if (lower.endsWith(".cer") || lower.endsWith(".der") || lower.endsWith(".crt")) {
+        out.push(fs.readFileSync(full));
+      }
+    } catch {
+      /* skip unreadable file; the count check below fails closed */
+    }
+  }
+  if (out.length === 0) {
+    throw new AppleNotConfiguredError(`APPLE_ROOT_CA_DIR (no certificates found in ${dir})`);
+  }
+  return out;
+}
+
+/**
+ * The verification surface the routes depend on. Matches the official
+ * SignedDataVerifier's methods so the production factory returns the real
+ * library object while tests inject a stub (the route module accepts a
+ * verifier factory for exactly this reason).
+ */
+export interface AppleVerifier {
+  verifyAndDecodeTransaction(signedTransaction: string): Promise<JWSTransactionDecodedPayload>;
+  verifyAndDecodeNotification(signedPayload: string): Promise<ResponseBodyV2DecodedPayload>;
+  verifyAndDecodeRenewalInfo(signedRenewalInfo: string): Promise<JWSRenewalInfoDecodedPayload>;
+}
+
+export type AppleVerifierFactory = () => Promise<AppleVerifier>;
+
+let cachedVerifier: AppleVerifier | null = null;
+
+/**
+ * Production verifier factory: the official SignedDataVerifier over the
+ * bundled Apple Root CAs, with online revocation checks enabled. Lazy +
+ * cached like getStripe(); throws AppleNotConfiguredError when env is
+ * missing so routes answer 503 instead of skipping verification.
+ */
+export async function createAppleVerifier(): Promise<AppleVerifier> {
+  if (cachedVerifier) return cachedVerifier;
+  const config = getAppleConfig();
+  const roots = loadAppleRootCertificates(config.rootCaDir);
+  cachedVerifier = new SignedDataVerifier(
+    roots,
+    true,
+    config.environment,
+    config.bundleId,
+    config.appAppleId,
+  );
+  return cachedVerifier;
+}
+
+/** Test seam: drop the cached verifier (config may change between tests). */
+export function resetAppleVerifierCache(): void {
+  cachedVerifier = null;
+}
+
+/** Apple sends dates as unix MILLISECONDS. */
+export function appleMsToDate(ms: number | null | undefined): Date | null {
+  if (!ms) return null;
+  return new Date(ms);
+}
+
+export type {
+  JWSTransactionDecodedPayload,
+  JWSRenewalInfoDecodedPayload,
+  ResponseBodyV2DecodedPayload,
+};
+export { Environment };

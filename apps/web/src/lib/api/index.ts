@@ -1038,6 +1038,50 @@ export const reactivateSubscription = async (tid: ID): Promise<Result<{ reactiva
   }
   return res;
 };
+// ---------- Apple StoreKit in-app purchases (iOS) — REAL backend ----------
+// The mobile client obtains a StoreKit signed transaction (JWS) and posts it
+// here; billing-svc verifies it server-side against Apple's cert chain, writes
+// the immutable ledger row and the canonical subscription/entitlement, and
+// returns ONLY on that verified durable success. `verified:true` never means a
+// local-only optimistic state.
+export interface AppleVerifyResult {
+  verified: true;
+  duplicate: boolean;
+  tenantId: string;
+  plan: "pro" | "premium";
+  status: string;
+  learnerId?: string | null;
+  transactionId: string;
+  originalTransactionId: string;
+  expiresAt: string | null;
+}
+export interface AppleRestoreResult {
+  tenantId: string;
+  restored: number;
+  skipped: number;
+  failed: number;
+  plan: "pro" | "premium" | null;
+}
+/** Verify a StoreKit purchase and apply the entitlement (server-authoritative). */
+export const verifyApplePurchase = (
+  tid: ID,
+  planId: "pro" | "premium",
+  signedTransaction: string,
+  learnerId?: ID,
+) =>
+  viaServiceWrite<AppleVerifyResult, AppleVerifyResult>(
+    "billing", "/api/billing/apple/verify",
+    { method: "POST", body: { tenantId: tid, planId, signedTransaction, ...(learnerId ? { learnerId } : {}) } },
+    (w) => w,
+    () => unavailable<AppleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "App Store verification is unavailable right now.", "AIVO-BILLING-503"));
+/** Restore previously purchased StoreKit transactions (each verified + re-applied). */
+export const restoreApplePurchases = (tid: ID, signedTransactions: string[]) =>
+  viaServiceWrite<AppleRestoreResult, AppleRestoreResult>(
+    "billing", "/api/billing/apple/restore",
+    { method: "POST", body: { tenantId: tid, signedTransactions } },
+    (w) => w,
+    () => unavailable<AppleRestoreResult>("BILLING_SERVICE_UNCONFIGURED", "Restoring purchases is unavailable right now.", "AIVO-BILLING-503"));
+
 export interface FreeActivationResult {
   activated: true;
   plan: "free";

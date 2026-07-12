@@ -132,6 +132,7 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/sso/saml/",                       // SAML IdP-initiated POSTs verify signatures
   "/scim/v2/",                            // SCIM uses bearer token (set in app-level hook)
   "/api/billing/webhook",                 // Stripe webhook receiver verifies signature
+  "/api/billing/apple/notifications",     // App Store Server Notifications V2 — the handler verifies the signedPayload JWS (Apple cert chain), same class as the Stripe webhook receiver
   "/api/comms/webhook",                   // postmark / twilio receivers verify signatures
   "/.well-known/",                        // OIDC well-known endpoints
   "/oidc/",                               // OIDC RP/OP callbacks (state nonce validated)

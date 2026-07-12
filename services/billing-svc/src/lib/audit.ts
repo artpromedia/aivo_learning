@@ -48,6 +48,11 @@ export type BillingAuditEventType =
   | "billing.subscription.plan_changed"
   | "billing.subscription.plan_change_requested"
   | "billing.free.activated"
+  // Apple App Store IAP rail (Workstream 4 / PR3-P1-03).
+  | "billing.apple.transaction_verified"
+  | "billing.apple.transaction_restored"
+  | "billing.apple.notification_applied"
+  | "billing.apple.entitlement_revoked"
   // Per-learner subscription model (canonical 4-plan).
   | "learner.plan_assigned"
   | "learner.plan_upgraded"

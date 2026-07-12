@@ -17,6 +17,7 @@ import {
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlanRoutes } from "./routes/plans.js";
 import { registerWebhookRoutes } from "./routes/webhooks.js";
+import { registerAppleIapRoutes } from "./routes/apple-iap.js";
 import { registerDailyJobsRoutes } from "./routes/daily-jobs.js";
 import { registerCouponRoutes } from "./routes/coupons.js";
 import { registerPilotProvisioningRoutes } from "./routes/pilot-provisioning.js";
@@ -83,6 +84,9 @@ export async function buildApp(
   registerHealthRoutes(app);
   registerPlanRoutes(app, db);
   registerWebhookRoutes(app, db);
+  // iOS StoreKit IAP rail: purchase verify/restore + App Store Server
+  // Notifications V2 (converges onto the same subscriptions rows as Stripe).
+  registerAppleIapRoutes(app, db);
   registerDailyJobsRoutes(app, db);
   registerCouponRoutes(app, db);
   registerPilotProvisioningRoutes(app, db);
