@@ -65,7 +65,10 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   <Text style={s.meta}>Age {learner!.age} · {learner!.gradeBand} · {learner!.streakDays}-day streak</Text>
                 </View>
               </View>
-              <GradientButton label="Open learning  →" onPress={() => setScreen("stages")} />
+              {/* LearnerWork is routed for every adult role in App.tsx; "stages"
+                  is a learner-app-only screen and must never be a guardian/staff
+                  destination (it previously dead-ended on an empty fallback). */}
+              <GradientButton label="View work  →" onPress={() => setScreen("learner-work")} />
 
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
                 {TABS.map((tb) => (

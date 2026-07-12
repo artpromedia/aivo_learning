@@ -61,7 +61,6 @@ for (const role of roles) {
 const parityText = readFileSync(parityPath, "utf8");
 const components = new Set([...parityText.matchAll(/component:\s*"([^"]+)"/g)].map((m) => m[1]));
 for (const component of components) {
-  if (component === "StandardPage") continue;
   if (!appTsx.includes(`<${component}`) && !appTsx.includes(`import { ${component} }`)) {
     failures.push(`Mobile parity component ${component} is not routed/imported in apps/mobile/App.tsx`);
   }

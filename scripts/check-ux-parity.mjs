@@ -9,8 +9,7 @@
  *      Missing key → P1 mobile_route_missing.
  *
  *   2. The mobile screen referenced by the parity entry actually exists at
- *      apps/mobile/src/screens/<Component>.tsx AND is imported in apps/mobile/App.tsx
- *      (or routed via <StandardPage>).
+ *      apps/mobile/src/screens/<Component>.tsx AND is imported in apps/mobile/App.tsx.
  *      Missing screen / not imported → P1 mobile_screen_missing /
  *      mobile_screen_not_routed.
  *
@@ -73,9 +72,11 @@ const ALLOW_WEB_ONLY = new Set([
   "therapist/caseload",
   "therapist/notes",
 ]);
-// Mobile screens that are intentionally placeholder/StandardPage routes (web
-// page exists, mobile uses the generic StandardPage shell — pass copy parity).
-const ALLOW_GENERIC_MOBILE_SCREENS = new Set(["StandardPage"]);
+// Mobile screens allowed to be generic placeholder shells (skip the
+// file-exists + copy checks). Empty on purpose: the generic StandardPage
+// catalog shell was deleted — every parity entry must now name a real,
+// data-backed screen. Never repopulate this to silence a failure.
+const ALLOW_GENERIC_MOBILE_SCREENS = new Set([]);
 
 const EXCLUDED_DIR_NAMES = new Set([
   "node_modules", ".next", ".turbo", "dist", "build", ".git", "coverage",

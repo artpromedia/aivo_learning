@@ -11,8 +11,11 @@
  *   2. obtains the Expo push token,
  *   3. registers it with the backend so the comms layer can target the device.
  *
- * Notification taps deep-link through the same handler as email links
- * (App.tsx → parseDeepLink), so no separate tap-routing lives here.
+ * Notification taps route through the same typed deep-link handler as email
+ * links: attachNotificationTapHandler() below extracts the payload's `link`
+ * (set by comms-svc pushToUser) and hands it to App.tsx → parseDeepLink →
+ * resolveDeepRoute, covering foreground taps, background taps, and taps that
+ * cold-start the app (getLastNotificationResponseAsync).
  */
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 
@@ -61,6 +64,61 @@ export async function registerForPush(): Promise<void> {
     if (res.ok) { registered = true; lastToken = token; }
   } catch {
     /* permission/token/network failure → push stays off; not fatal */
+  }
+}
+
+/** The deep-linkable target carried in a push payload (comms-svc pushToUser
+ *  sends web-app paths under `link`; `url` is tolerated for future senders). */
+function linkFromResponse(response: unknown): string | null {
+  const data =
+    (response as { notification?: { request?: { content?: { data?: Record<string, unknown> } } } })
+      ?.notification?.request?.content?.data ?? {};
+  const link = (data as { link?: unknown; url?: unknown }).link ?? (data as { url?: unknown }).url;
+  return typeof link === "string" && link.length > 0 ? link : null;
+}
+
+/**
+ * Route notification taps into the app's deep-link handler. Covers:
+ *   - taps while the app is foregrounded or backgrounded (response listener),
+ *   - taps that cold-start the app (last-response query on attach).
+ * Also installs the foreground presentation handler so a push arriving while
+ * the app is open still shows a banner instead of vanishing.
+ *
+ * Degrades to a no-op (returned cleanup included) when expo-notifications
+ * isn't in the build — exactly like registerForPush.
+ */
+export function attachNotificationTapHandler(onLink: (link: string) => void): () => void {
+  let Notifications: any;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    Notifications = require("expo-notifications");
+  } catch {
+    return () => {};
+  }
+  try {
+    Notifications.setNotificationHandler?.({
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: false,
+        shouldSetBadge: false,
+      }),
+    });
+    // Cold start: the tap that launched this process.
+    Notifications.getLastNotificationResponseAsync?.()
+      .then((resp: unknown) => {
+        const link = linkFromResponse(resp);
+        if (link) onLink(link);
+      })
+      .catch(() => {});
+    const sub = Notifications.addNotificationResponseReceivedListener?.((resp: unknown) => {
+      const link = linkFromResponse(resp);
+      if (link) onLink(link);
+    });
+    return () => sub?.remove?.();
+  } catch {
+    return () => {};
   }
 }
 

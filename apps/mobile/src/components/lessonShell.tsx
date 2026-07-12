@@ -1,0 +1,638 @@
+/**
+ * React Native renderers for the canonical Adaptive Lesson Shell.
+ *
+ * These are the mobile equivalents of apps/web/src/components/learner/
+ * lesson-shell/* — pure renderers over the SAME `useLessonSession` client
+ * machine and the same server runtime (prepare/answer/event/pause/complete).
+ * No pedagogy lives here: scoring, hints, adaptation, reteach, mastery and
+ * completion all come back from the server, exactly as on web. Copy comes
+ * from the shared `learner.lesson.*` catalog (already localized in all ten
+ * languages), so web and mobile speak with one voice.
+ */
+import * as React from "react";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
+
+// ---------------------------------------------------------------------------
+// Roadmap + mastery
+// ---------------------------------------------------------------------------
+
+const STAGE_KEYS = ["ready", "learn", "guided", "practice", "show", "reflect"] as const;
+
+export function LessonRoadmap({ stageIndex }: { stageIndex: number }) {
+  const t = useTranslations("learner.lesson");
+  return (
+    <View style={s.roadmap} accessibilityLabel={t("a11y.roadmap")}>
+      {STAGE_KEYS.map((key, i) => {
+        const state = i < stageIndex ? "done" : i === stageIndex ? "current" : "todo";
+        return (
+          <View key={key} style={s.roadmapItem}>
+            <View
+              style={[
+                s.roadmapDot,
+                state === "done" && { backgroundColor: C.tealDot },
+                state === "current" && { backgroundColor: C.primary },
+                state === "todo" && { backgroundColor: "#E0DAEE" },
+              ]}
+              accessibilityLabel={t(state === "done" ? "a11y.stageDone" : state === "current" ? "a11y.stageCurrent" : "a11y.stageUpcoming", { stage: t(`stages.${key}`) })}
+            />
+            {i < STAGE_KEYS.length - 1 ? <View style={[s.roadmapConn, { backgroundColor: i < stageIndex ? C.tealDot : "#E0DAEE" }]} /> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+export function MasteryBar({ masteryStart, masteryEst, stars }: { masteryStart: number; masteryEst: number; stars: number }) {
+  const t = useTranslations("learner.lesson");
+  const up = Math.max(0, masteryEst - masteryStart);
+  return (
+    <View style={s.masteryRow}>
+      <View style={{ flex: 1 }}>
+        <Text style={s.masteryLabel}>{t("mastery")}</Text>
+        <View style={s.masteryTrack} accessibilityRole="progressbar" accessibilityLabel={t("a11y.progressMeter")} accessibilityValue={{ min: 0, max: 100, now: masteryEst }}>
+          <View style={[s.masteryFill, { width: `${Math.max(2, Math.min(100, masteryEst))}%` }]} />
+        </View>
+      </View>
+      {up > 0 ? <Text style={s.masteryUp}>{t("masteryUpToday", { points: up })}</Text> : null}
+      <Text style={s.stars} accessibilityLabel={t("starsLabel", { count: stars })}>⭐ {stars}</Text>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step activities (per kind) — mount with key={step.id} so local state resets
+// ---------------------------------------------------------------------------
+
+export interface StepActivityProps {
+  step: Step;
+  lesson: Lesson;
+  renderProfile: RenderProfile | null;
+  tutor: TutorShellIdentity;
+  phase: StepPhase;
+  awaitingNext: boolean;
+  onAnswer: (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => Promise<void>;
+  onNext: () => void;
+  onExit: () => void;
+  onVoiceUnsupported: () => void;
+}
+
+export function StepActivity(props: StepActivityProps) {
+  const { step } = props;
+  switch (step.kind) {
+    case "welcome":
+      return <WelcomeCard {...props} />;
+    case "teach":
+      return <TeachCard {...props} />;
+    case "checkin":
+    case "reflect":
+      return <ChoiceList {...props} unscored />;
+    case "mcq":
+    case "guided":
+    case "exit":
+      return <ChoiceList {...props} />;
+    case "order":
+      return <OrderPicker {...props} />;
+    case "speak":
+      return <SpeakCard {...props} />;
+    case "intake":
+      return <IntakeCard {...props} />;
+    default:
+      return null;
+  }
+}
+
+function promptFor(step: Step, renderProfile: RenderProfile | null): string {
+  return (renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt;
+}
+
+function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit }: StepActivityProps) {
+  const t = useTranslations("learner.lesson");
+  return (
+    <View style={s.card}>
+      <Text style={s.cardTitle}>{t("todayWeLearn", { title: lesson.title })}</Text>
+      {renderProfile?.brainLine ? <Text style={s.brainLine}>{renderProfile.brainLine}</Text> : null}
+      <Text style={s.sectionHead}>{t("alreadyKnow")}</Text>
+      {lesson.already.map((line) => (
+        <Text key={line} style={s.bodyLine}>• {line}</Text>
+      ))}
+      <Text style={s.sectionHead}>{t("byEnd")}</Text>
+      <Text style={s.bodyLine}>{lesson.byEnd}</Text>
+      <Text style={s.sectionHead}>{t("whyItMatters")}</Text>
+      <Text style={s.bodyLine}>{lesson.why}</Text>
+      <Pressable
+        onPress={() => { void onAnswer({ acknowledged: true }, "tap").then(onNext); }}
+        disabled={awaitingNext}
+        accessibilityRole="button"
+        style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+      >
+        <Text style={s.primaryBtnText}>{t("startLesson")}</Text>
+      </Pressable>
+      <Pressable onPress={onExit} accessibilityRole="button" style={s.ghostBtn}>
+        <Text style={s.ghostBtnText}>{t("notToday")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function TeachCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityProps) {
+  const t = useTranslations("learner.lesson");
+  const chunks = step.chunks ?? [];
+  const paged = Boolean(renderProfile?.chunking) && chunks.length > 1;
+  const [page, setPage] = React.useState(0);
+  const isLast = !paged || page >= chunks.length - 1;
+  const large = Boolean(renderProfile?.largeText);
+  return (
+    <View style={s.card}>
+      {step.title ? <Text style={s.cardTitle}>{step.title}</Text> : null}
+      <Text style={[s.bodyLine, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      {paged ? (
+        <>
+          <Text style={s.smallStep}>{t("smallStep", { current: page + 1, total: chunks.length })}</Text>
+          <Text style={[s.bodyLine, large && s.largeText]}>{chunks[page]}</Text>
+        </>
+      ) : (
+        chunks.map((chunk) => <Text key={chunk} style={[s.bodyLine, large && s.largeText]}>{chunk}</Text>)
+      )}
+      {step.vocab?.length ? (
+        <View style={s.vocabRow}>
+          <Text style={s.sectionHead}>{t("wordsOfDay")}</Text>
+          <View style={s.chipRow}>{step.vocab.map((w) => <View key={w} style={s.vocabChip}><Text style={s.vocabChipText}>{w}</Text></View>)}</View>
+        </View>
+      ) : null}
+      <Pressable
+        onPress={() => {
+          if (!isLast) { setPage((p) => p + 1); return; }
+          void onAnswer({ acknowledged: true }, "tap");
+        }}
+        disabled={awaitingNext}
+        accessibilityRole="button"
+        style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+      >
+        <Text style={s.primaryBtnText}>{isLast ? t("gotItNext") : t("next")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function ChoiceList({ step, renderProfile, phase, awaitingNext, onAnswer, unscored }: StepActivityProps & { unscored?: boolean }) {
+  const t = useTranslations("learner.lesson");
+  const all = step.choices ?? [];
+  const reducedOn = !unscored && Boolean(renderProfile?.reducedChoices);
+  const indexes = reducedOn && step.reduced?.length ? step.reduced.filter((i) => i >= 0 && i < all.length) : all.map((_, i) => i);
+  const [picked, setPicked] = React.useState<number | null>(null);
+  const large = Boolean(renderProfile?.largeText);
+  const showVerdict = awaitingNext || phase === "wrong";
+  return (
+    <View style={s.card}>
+      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      <StepVisualView step={step} />
+      <View style={s.choiceWrap}>
+        {indexes.map((i) => {
+          const choice = all[i];
+          const isPicked = picked === i;
+          const correct = showVerdict && isPicked && (unscored || choice.correct);
+          const wrong = showVerdict && isPicked && !unscored && !choice.correct;
+          // Solve-together (support) highlights the right answer after wrong #2.
+          const revealed = phase === "support" && !unscored && choice.correct;
+          return (
+            <Pressable
+              key={`${step.id}-${i}`}
+              onPress={() => {
+                if (awaitingNext || phase === "support") return;
+                setPicked(i);
+                void onAnswer({ choiceIndex: i }, "tap");
+              }}
+              disabled={awaitingNext}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
+              accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
+              style={[
+                s.choice,
+                isPicked && s.choicePicked,
+                (correct || revealed) && s.choiceCorrect,
+                wrong && s.choiceWrong,
+              ]}
+            >
+              <Text style={[s.choiceText, large && s.largeText]}>
+                {choice.e ? `${choice.e} ` : ""}{choice.t}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: StepActivityProps) {
+  const t = useTranslations("learner.lesson");
+  const items = step.items ?? [];
+  const [picks, setPicks] = React.useState<number[]>([]);
+  const large = Boolean(renderProfile?.largeText);
+  const done = picks.length === items.length && items.length > 0;
+  return (
+    <View style={s.card}>
+      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      <Text style={s.smallStep}>{t("tapToPlace")}</Text>
+      <View style={s.choiceWrap}>
+        {items.map((item, i) => {
+          const pos = picks.indexOf(i);
+          return (
+            <Pressable
+              key={`${step.id}-${i}`}
+              onPress={() => {
+                if (awaitingNext || phase === "support") return;
+                setPicks((prev) => (prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i]));
+              }}
+              disabled={awaitingNext}
+              accessibilityRole="button"
+              accessibilityState={{ selected: pos >= 0 }}
+              style={[s.choice, pos >= 0 && s.choicePicked]}
+            >
+              <Text style={[s.choiceText, large && s.largeText]}>
+                {pos >= 0 ? `${pos + 1}. ` : ""}{item.e ? `${item.e} ` : ""}{item.t}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {phase === "support" && step.answer ? (
+        <Text style={s.smallStep}>{t("orderReveal")}: {step.answer.map((i) => items[i]?.t).join(" → ")}</Text>
+      ) : null}
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <Pressable onPress={() => setPicks([])} disabled={awaitingNext || picks.length === 0} accessibilityRole="button" style={[s.ghostBtn, { flex: 1 }]}>
+          <Text style={s.ghostBtnText}>{t("resetOrder")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => { if (done) void onAnswer({ order: picks }, "tap"); }}
+          disabled={!done || awaitingNext}
+          accessibilityRole="button"
+          style={[s.primaryBtn, { flex: 1, marginTop: 0 }, (!done || awaitingNext) && s.btnDisabled]}
+        >
+          <Text style={s.primaryBtnText}>{t("next")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Speak steps on mobile: native speech capture isn't wired in this build, so
+ * the honest path is the type-instead fallback the contract already defines
+ * ("Say it or type it — both count the same"). The voice_fallback_used event
+ * is logged once so educators see the modality substitution.
+ */
+function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsupported }: StepActivityProps) {
+  const t = useTranslations("learner.lesson");
+  const [text, setText] = React.useState("");
+  const large = Boolean(renderProfile?.largeText);
+  const flagged = React.useRef(false);
+  React.useEffect(() => {
+    if (!flagged.current) { flagged.current = true; onVoiceUnsupported(); }
+  }, [onVoiceUnsupported]);
+  return (
+    <View style={s.card}>
+      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      <Text style={s.smallStep}>{t("speakOrType")}</Text>
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        editable={!awaitingNext}
+        placeholder={t("typeInstead")}
+        placeholderTextColor={C.muted}
+        style={s.input}
+        multiline
+      />
+      <Pressable
+        onPress={() => { const v = text.trim(); if (v) void onAnswer({ text: v }, "type"); }}
+        disabled={awaitingNext || !text.trim()}
+        accessibilityRole="button"
+        style={[s.primaryBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
+      >
+        <Text style={s.primaryBtnText}>{t("send")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function IntakeCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityProps) {
+  const t = useTranslations("learner.lesson");
+  const [text, setText] = React.useState("");
+  const subjects = step.subjects ?? [];
+  return (
+    <View style={s.card}>
+      <Text style={s.cardPrompt}>{promptFor(step, renderProfile)}</Text>
+      <View style={s.chipRow}>
+        {subjects.map((subject, i) => (
+          <Pressable
+            key={subject.t}
+            onPress={() => { if (!awaitingNext) void onAnswer({ choiceIndex: i, subject: subject.t }, "tap"); }}
+            disabled={awaitingNext}
+            accessibilityRole="button"
+            style={s.subjectChip}
+          >
+            <Text style={s.subjectChipText}>{subject.e ? `${subject.e} ` : ""}{subject.t}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        editable={!awaitingNext}
+        placeholder={t("homework.describePlaceholder")}
+        placeholderTextColor={C.muted}
+        style={s.input}
+        multiline
+      />
+      <Pressable
+        onPress={() => { const v = text.trim(); if (v) void onAnswer({ text: v }, "type"); }}
+        disabled={awaitingNext || !text.trim()}
+        accessibilityRole="button"
+        style={[s.primaryBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
+      >
+        <Text style={s.primaryBtnText}>{t("send")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Learner-safe step visuals (bars / highlighted sentence / emoji scene). */
+export function StepVisualView({ step }: { step: Step }) {
+  const t = useTranslations("learner.lesson");
+  const visual = step.visual;
+  if (!visual) return null;
+  if (visual.type === "scene") {
+    return (
+      <View style={s.scene}>
+        <Text style={s.sceneEmoji} accessibilityElementsHidden>{visual.emoji}</Text>
+        <Text style={s.sceneCaption}>{visual.caption}</Text>
+      </View>
+    );
+  }
+  if (visual.type === "sentence") {
+    return (
+      <Text style={s.sentence}>
+        {visual.words.map((word, i) => (
+          <Text key={`${word}-${i}`} style={visual.hot?.includes(i) ? s.hotWord : undefined}>
+            {word}{i < visual.words.length - 1 ? " " : ""}
+          </Text>
+        ))}
+      </Text>
+    );
+  }
+  // bars
+  return (
+    <View style={{ gap: 8, marginBottom: 10 }}>
+      {visual.bars.map((bar) => (
+        <View key={bar.label} accessibilityLabel={t("a11y.visualBars", { label: bar.label, fill: bar.fill, den: bar.den })}>
+          <Text style={s.smallStep}>{bar.label}</Text>
+          <View style={s.barRow}>
+            {Array.from({ length: bar.den }, (_, i) => (
+              <View key={i} style={[s.barCell, i < bar.fill && s.barCellFill]} />
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Feedback + supports
+// ---------------------------------------------------------------------------
+
+export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement }: {
+  phase: StepPhase;
+  feedback: string | null;
+  revealedHints: string[];
+  anotherWayText: string | null;
+  encouragement: string | null;
+}) {
+  const t = useTranslations("learner.lesson");
+  if (!feedback && revealedHints.length === 0 && !anotherWayText && !encouragement) return null;
+  const tone = phase === "right" ? s.bannerRight : phase === "wrong" ? s.bannerWrong : phase === "support" ? s.bannerSupport : s.bannerNeutral;
+  return (
+    <View style={[s.banner, tone]} accessibilityLiveRegion="polite">
+      {feedback ? <Text style={s.bannerText}>{feedback}</Text> : null}
+      {revealedHints.map((hint) => (
+        <Text key={hint} style={s.bannerHint}>💡 {t("hint")}: {hint}</Text>
+      ))}
+      {anotherWayText ? <Text style={s.bannerHint}>🔀 {t("anotherWay")}: {anotherWayText}</Text> : null}
+      {encouragement ? <Text style={s.bannerHint}>{encouragement}</Text> : null}
+    </View>
+  );
+}
+
+export function SupportToolbar({ onStuck, onAnotherWay, onReadAloud, onBreak, disabled }: {
+  onStuck: () => void;
+  onAnotherWay: () => void;
+  onReadAloud: () => void;
+  onBreak: () => void;
+  disabled?: boolean;
+}) {
+  const t = useTranslations("learner.lesson");
+  const chip = (label: string, onPress: () => void, bg: string, color: string) => (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.supportChip, { backgroundColor: bg }, disabled && s.btnDisabled]}>
+      <Text style={[s.supportChipText, { color }]}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={s.chipRow}>
+      {chip(t("imStuck"), onStuck, "#FEF7E6", "#9A6A1F")}
+      {chip(t("supportAnotherWay"), onAnotherWay, "#EAF4FE", "#2563EB")}
+      {chip(t("supportReadAloud"), onReadAloud, "#EAF7EF", "#0D9488")}
+      {chip(t("takeBreak"), onBreak, "#F4F1FB", "#7C3AED")}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// System states, resume, break, completion
+// ---------------------------------------------------------------------------
+
+type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume">;
+
+const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: boolean }> = {
+  missing_brain: { title: "states.missingBrainTitle", sub: "states.missingBrainSub" },
+  baseline_required: { title: "states.baselineTitle", sub: "states.baselineSub" },
+  subscription_needed: { title: "states.entitlementTitle", sub: "states.entitlementSub" },
+  weekly_limit_reached: { title: "states.weeklyLimitTitle", sub: "states.weeklyLimitSub" },
+  empty_curriculum: { title: "states.emptyCurriculumTitle", sub: "states.emptyCurriculumSub" },
+  tutor_unavailable: { title: "states.unavailableTitle", sub: "states.unavailableSub", retry: true },
+  learner_inactive: { title: "states.inactiveTitle", sub: "states.inactiveSub" },
+};
+
+/** specs/04 system states — never blame the learner, always a way forward.
+ *  The gate REASON is always surfaced (entitlement, quota, baseline, …),
+ *  never a generic retry loop. */
+export function SystemStateCard({ state, tutorName, context, onRetry, onBack }: {
+  state: SystemState;
+  tutorName: string;
+  context: Record<string, string | number | null> | null;
+  onRetry: () => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("learner.lesson");
+  const copy = STATE_COPY[state];
+  const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
+  return (
+    <View style={s.card}>
+      <Text style={s.cardTitle}>{t(copy.title, { tutor: tutorName })}</Text>
+      <Text style={s.bodyLine}>{t(copy.sub, { tutor: tutorName })}</Text>
+      {state === "weekly_limit_reached" && resetsAt && !Number.isNaN(resetsAt.getTime()) ? (
+        <Text style={s.masteryUp}>{t("states.weeklyLimitResets", { day: resetsAt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) })}</Text>
+      ) : null}
+      {copy.retry ? (
+        <Pressable onPress={onRetry} accessibilityRole="button" style={s.primaryBtn}>
+          <Text style={s.primaryBtnText}>{t("states.unavailableCta")}</Text>
+        </Pressable>
+      ) : null}
+      <Pressable onPress={onBack} accessibilityRole="button" style={s.ghostBtn}>
+        <Text style={s.ghostBtnText}>{t("states.inactiveCta")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
+  resume: { stepIndex: number; lessonTitle: string };
+  onKeepGoing: () => void;
+  onStartFresh: () => void;
+}) {
+  const t = useTranslations("learner.lesson");
+  return (
+    <View style={s.card}>
+      <Text style={s.cardTitle}>{t("resumeTitle")}</Text>
+      <Text style={s.bodyLine}>{t("resumeBody", { step: resume.stepIndex + 1, lesson: resume.lessonTitle })}</Text>
+      <Pressable onPress={onKeepGoing} accessibilityRole="button" style={s.primaryBtn}>
+        <Text style={s.primaryBtnText}>{t("resumeKeepGoing")}</Text>
+      </Pressable>
+      <Pressable onPress={onStartFresh} accessibilityRole="button" style={s.ghostBtn}>
+        <Text style={s.ghostBtnText}>{t("resumeStartFresh")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; onExit: () => void }) {
+  const t = useTranslations("learner.lesson");
+  return (
+    <View style={[s.card, { alignItems: "center" }]}>
+      <Text style={s.cardTitle}>{t("breakTitle")}</Text>
+      <Text style={[s.bodyLine, { textAlign: "center" }]}>{t("breakBody")}</Text>
+      <Pressable onPress={onResume} accessibilityRole="button" style={s.primaryBtn}>
+        <Text style={s.primaryBtnText}>{t("breakResume")}</Text>
+      </Pressable>
+      <Pressable onPress={onExit} accessibilityRole="button" style={s.ghostBtn}>
+        <Text style={s.ghostBtnText}>{t("breakEndSave")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Completion — rendered ONLY after the server confirmed the completion write
+ *  (useLessonSession status "complete" carries the durable SessionSummary). */
+export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onDone: () => void }) {
+  const t = useTranslations("learner.lesson");
+  return (
+    <View style={s.card}>
+      <Text style={s.cardTitle}>{t("completeTitle")}</Text>
+      <View style={s.statRow}>
+        <Stat label={t("completeStars")} value={`⭐ ${summary.stars}`} />
+        <Stat label={t("completeMinutes")} value={String(summary.mins)} />
+        <Stat label={t("completeHints")} value={String(summary.hintsUsed)} />
+        <Stat label={t("completeMastery")} value={`${summary.masteryFrom}→${summary.masteryTo}`} />
+      </View>
+      {summary.flagsUsed.map((flag) => (
+        <Text key={flag} style={s.bodyLine}>• {flag}</Text>
+      ))}
+      <Text style={s.sectionHead}>{t("completeNextUp")}</Text>
+      <Text style={s.bodyLine}>{summary.nextUp}</Text>
+      {summary.homeworkTie ? (
+        <>
+          <Text style={s.sectionHead}>{t("completeHomeworkTie")}</Text>
+          <Text style={s.bodyLine}>{summary.homeworkTie}</Text>
+        </>
+      ) : null}
+      <Pressable onPress={onDone} accessibilityRole="button" style={s.primaryBtn}>
+        <Text style={s.primaryBtnText}>{t("completeBack")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={s.stat}>
+      <Text style={s.statValue}>{value}</Text>
+      <Text style={s.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
+const s = StyleSheet.create({
+  roadmap: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
+  roadmapItem: { flexDirection: "row", alignItems: "center", flex: 1 },
+  roadmapDot: { width: 14, height: 14, borderRadius: 7 },
+  roadmapConn: { flex: 1, height: 3, marginHorizontal: 2 },
+  masteryRow: { flexDirection: "row", alignItems: "flex-end", gap: 10, marginBottom: 14 },
+  masteryLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 4 },
+  masteryTrack: { height: 8, borderRadius: 4, backgroundColor: "#EDE9F8", overflow: "hidden" },
+  masteryFill: { height: 8, borderRadius: 4, backgroundColor: C.primary },
+  masteryUp: { fontSize: 12, fontWeight: "800", color: C.teal },
+  stars: { fontSize: 13, fontWeight: "800", color: C.ink },
+  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14, ...shadow(2) },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 8, lineHeight: 26 },
+  cardPrompt: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, lineHeight: 24, marginBottom: 10 },
+  brainLine: { fontSize: 13.5, color: C.primary, fontWeight: "700", marginBottom: 8 },
+  sectionHead: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.4, textTransform: "uppercase", color: C.muted, marginTop: 10, marginBottom: 4 },
+  bodyLine: { fontSize: 15, color: C.ink2, fontFamily: FONT.body, lineHeight: 21, marginBottom: 3 },
+  largeText: { fontSize: 19, lineHeight: 27 },
+  smallStep: { fontSize: 12, color: C.muted, fontWeight: "700", marginBottom: 8 },
+  vocabRow: { marginTop: 6 },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
+  vocabChip: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  vocabChipText: { fontSize: 12.5, fontWeight: "700", color: C.primary },
+  subjectChip: { backgroundColor: "#EAF4FE", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
+  subjectChipText: { fontSize: 14, fontWeight: "800", color: "#2563EB" },
+  choiceWrap: { gap: 9, marginBottom: 12 },
+  choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: "#fff" },
+  choicePicked: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
+  choiceCorrect: { borderColor: "#10B981", backgroundColor: "#ECFDF5" },
+  choiceWrong: { borderColor: "#F59E0B", backgroundColor: "#FEF7E6" },
+  choiceText: { fontSize: 15, fontWeight: "700", color: C.ink },
+  input: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, minHeight: 64, fontSize: 15, color: C.ink, fontFamily: FONT.body, marginBottom: 10, textAlignVertical: "top" },
+  primaryBtn: { marginTop: 12, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 13, alignItems: "center" },
+  primaryBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  ghostBtn: { marginTop: 8, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center" },
+  ghostBtnText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
+  btnDisabled: { opacity: 0.5 },
+  banner: { borderRadius: RADIUS.md, borderWidth: 1, padding: 12, marginBottom: 12 },
+  bannerRight: { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" },
+  bannerWrong: { backgroundColor: "#FEF7E6", borderColor: "#F6E3B8" },
+  bannerSupport: { backgroundColor: "#EAF4FE", borderColor: "#CBE4FB" },
+  bannerNeutral: { backgroundColor: "#F4F1FB", borderColor: "#E6DFF6" },
+  bannerText: { fontWeight: "800", fontSize: 14, color: C.ink },
+  bannerHint: { marginTop: 6, fontSize: 13.5, color: C.ink2, fontFamily: FONT.body, lineHeight: 19 },
+  supportChip: { borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
+  supportChipText: { fontWeight: "700", fontSize: 13 },
+  scene: { alignItems: "center", marginBottom: 10 },
+  sceneEmoji: { fontSize: 44 },
+  sceneCaption: { fontSize: 13.5, color: C.muted, fontWeight: "700", marginTop: 4 },
+  sentence: { fontSize: 17, lineHeight: 26, color: C.ink, fontFamily: FONT.body, marginBottom: 10 },
+  hotWord: { backgroundColor: "#FEF3C7", fontWeight: "800" },
+  barRow: { flexDirection: "row", gap: 3 },
+  barCell: { flex: 1, height: 22, borderRadius: 4, backgroundColor: "#EDE9F8", borderWidth: 1, borderColor: "#E0DAEE" },
+  barCellFill: { backgroundColor: C.primary, borderColor: C.primary },
+  statRow: { flexDirection: "row", gap: 8, marginVertical: 10 },
+  stat: { flex: 1, backgroundColor: "#FAF8FE", borderRadius: RADIUS.md, padding: 10, alignItems: "center" },
+  statValue: { fontWeight: "800", fontSize: 15, color: C.ink },
+  statLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
+});

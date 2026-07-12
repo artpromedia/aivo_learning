@@ -196,16 +196,16 @@ function gatherRegisteredScreens() {
   for (const m of text.matchAll(/case\s+["']([\w-]+)["']\s*:/g)) out.add(m[1]);
   // React Navigation `<Stack.Screen name="x"`, `<Tab.Screen name="x"`.
   for (const m of text.matchAll(/\bScreen\b[^>]*\bname\s*=\s*["']([\w-]+)["']/g)) out.add(m[1]);
-  // Default branches catch-all — StandardPage is the fallback, so any setScreen
-  // target that StandardPage handles is also valid; we collect those targets
-  // from the route parity table.
+  // Route-parity targets — every mobileScreen in the parity table is a screen
+  // the shell navigates (the deep-link router resolves against this table), so
+  // setScreen() to any of them is valid even without a literal App.tsx branch.
   const parityPath = path.join(ROOT, "apps", "mobile", "src", "routeParity.ts");
   if (fs.existsSync(parityPath)) {
     const ptext = readFile(parityPath);
     for (const m of ptext.matchAll(/mobileScreen:\s*["']([\w-]+)["']/g)) out.add(m[1]);
   }
-  // nav.ts also names tab ids that App.tsx delegates to StandardPage as
-  // legitimate fallback destinations.
+  // nav.ts tab ids are also legitimate destinations — the bottom tabs / nav
+  // rail setScreen() to them directly.
   const navPath = path.join(ROOT, "apps", "mobile", "src", "nav.ts");
   if (fs.existsSync(navPath)) {
     const ntext = readFile(navPath);

@@ -1,233 +1,254 @@
 import * as React from "react";
-import { View, Text, Image, Pressable, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Tutor } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
-import { TutorSurfaceRenderer } from "@mobile/components/TutorSurfaceRenderer";
 import { speak, stopSpeaking } from "@mobile/speak";
-import { useBeatRunner } from "@/lib/tutor-stage/useBeatRunner";
+import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import {
+  BreakOverlayCard,
+  CompleteCard,
+  FeedbackBanner,
+  LessonRoadmap,
+  MasteryBar,
+  ResumeCard,
+  StepActivity,
+  SupportToolbar,
+  SystemStateCard,
+} from "@mobile/components/lessonShell";
 
-const CLOUD = require("@assets/cloud-coach.png");
-
+/**
+ * TutorStage — the mobile lesson surface, now driven by the CANONICAL
+ * Adaptive Lesson Shell (the same `useLessonSession` client machine, the same
+ * prepare/answer/event/pause/complete server runtime, and the same durable
+ * `lesson_sessions` evidence the web stage uses). The legacy beat runner is
+ * retired from this route: scoring, hint ladder, adaptation, CHECK →
+ * ADAPT/RETEACH, resume (7 days), entitlement/quota gates and completion are
+ * all owned by the server — this screen only renders and transports.
+ *
+ * Truthfulness invariants:
+ *  - no learner id fallback: an authenticated learner session is REQUIRED
+ *    (the old hardcoded demo identity is gone — fail closed to sign-in);
+ *  - the completion celebration renders ONLY after the server confirms the
+ *    completion write (status "complete" carries the durable SessionSummary);
+ *    a failed save shows an honest retry state, never a fake celebration;
+ *  - system states (subscription, baseline, weekly limit, …) surface their
+ *    real gate reason with a real way forward — no generic retry loops.
+ */
 export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen, currentUser, stageTutor } = useApp();
-  const learnerId = currentUser?.userId ?? "liam";
-  // Web parity (/learner/stage/[tutorId]): the stage resolves the learner's tutor
-  // entitlements so the active tutor is shown by its real name/subject (and could
-  // gate a locked tutor). Fall back to the capitalized id until it resolves.
-  const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
-  const activeTutor = (tutors.data ?? []).find((t) => t.id === stageTutor);
-  const tutorLabel = activeTutor?.name ?? stageTutor.charAt(0).toUpperCase() + stageTutor.slice(1);
-  const runner = useBeatRunner({ learnerId, tutorId: stageTutor });
-  const [draft, setDraft] = React.useState("");
-  const [playing, setPlaying] = React.useState<"read" | "again" | null>(null);
-  const playTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const t = useTranslations("learner.lesson");
+  const learnerId = currentUser?.userId ?? null;
 
-  React.useEffect(() => () => {
-    if (playTimer.current) clearTimeout(playTimer.current);
-    stopSpeaking();
-  }, []);
-
-  const current = runner.currentBeat;
-  const promptText = current
-    ? [current.narration, current.surface.prompt, current.surface.instructions].filter(Boolean).join(" ")
-    : "";
-
-  const play = (which: "read" | "again") => {
-    if (!promptText) return;
-    if (playTimer.current) clearTimeout(playTimer.current);
-    setPlaying(which);
-    speak(promptText, { onDone: () => setPlaying(null) });
-    playTimer.current = setTimeout(() => setPlaying(null), 10000);
-  };
-
-  const onSend = () => {
-    const text = draft.trim();
-    if (text && current && !runner.thinking && !runner.tutorReply) {
-      void runner.capture({ kind: "free_text", value: text });
-      setDraft("");
-      return;
-    }
-    if (runner.status === "complete") setScreen("complete");
-  };
-
-  const sprint = (
-    <View style={s.sprint}>
-      <View style={{ flex: 1 }}>
-        <Text style={[s.sprintTutor, { color: C.green }]}>{tutorLabel}</Text>
-        <Text style={s.sprintStep}>
-          {runner.status === "complete"
-            ? "Session complete"
-            : `Beat ${Math.min(runner.beatIndex + 1, Math.max(1, runner.beats.length))} of ${Math.max(1, runner.beats.length)}`}
-        </Text>
-      </View>
-      <View style={s.steps}>
-        <Dot kind={runner.beatIndex > 0 ? "done" : "current"} /><View style={[s.conn, { backgroundColor: runner.beatIndex > 0 ? C.tealDot : "#C9C2DC" }]} />
-        <Dot kind={runner.beatIndex > 1 ? "done" : runner.beatIndex === 1 ? "current" : "todo"} /><View style={[s.conn, { backgroundColor: runner.beatIndex > 1 ? C.tealDot : "#C9C2DC" }]} />
-        <Dot kind={runner.status === "complete" ? "done" : runner.beatIndex >= 2 ? "current" : "todo"} />
-      </View>
-    </View>
+  // Tutor identity for the header (real entitlement-scoped list, as on web).
+  const tutors = useData<Tutor[]>(
+    () => (learnerId ? api.listTutorsForLearner(learnerId) : Promise.resolve({ status: "success" as const, data: [] })),
+    [learnerId],
+    [],
   );
+  const activeTutor = (tutors.data ?? []).find((tu) => tu.id === stageTutor);
 
-  const coach = current ? (
-    <View style={s.coachRow}>
-      <Image source={CLOUD} style={s.coachImg} />
-      <View style={s.bubble}>
-        <Text style={s.prompt}>{current.narration || current.surface.prompt}</Text>
-        {current.narration ? <Text style={s.subPrompt}>{current.surface.prompt}</Text> : null}
-        <View style={s.miniChips}>
-          <Pressable onPress={() => play("read")} disabled={playing !== null} accessibilityRole="button"
-            accessibilityLabel="Read aloud" accessibilityState={{ busy: playing === "read" }}
-            style={[s.miniChip, playing === "read" && s.miniChipOn]}>
-            <Text style={[s.miniChipText, playing === "read" && s.miniChipTextOn]}>{playing === "read" ? "Playing..." : "Read aloud"}</Text>
-          </Pressable>
-          <Pressable onPress={() => play("again")} disabled={playing !== null} accessibilityRole="button"
-            accessibilityLabel="Hear again" accessibilityState={{ busy: playing === "again" }}
-            style={[s.miniChip, playing === "again" && s.miniChipOn]}>
-            <Text style={[s.miniChipText, playing === "again" && s.miniChipTextOn]}>{playing === "again" ? "Playing..." : "Hear again"}</Text>
+  const session = useLessonSession({
+    learnerId: learnerId ?? "",
+    tutorSlug: stageTutor,
+    enabled: Boolean(learnerId),
+    speak,
+  });
+
+  React.useEffect(() => () => stopSpeaking(), []);
+
+  const exitAndSave = React.useCallback(() => {
+    void session.exitAndSave().finally(() => setScreen("home"));
+  }, [session, setScreen]);
+
+  // Fail closed: no authenticated learner → no lesson, no demo identity.
+  if (!learnerId) {
+    return (
+      <View>
+        <BackToHome />
+        <View style={s.gate}>
+          <Text style={s.gateTitle}>{t("states.inactiveTitle")}</Text>
+          <Text style={s.gateBody}>{t("states.inactiveSub")}</Text>
+          <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={s.gateBtn}>
+            <Text style={s.gateBtnText}>{t("states.inactiveCta")}</Text>
           </Pressable>
         </View>
       </View>
-    </View>
-  ) : null;
+    );
+  }
 
-  const surface = current ? (
-    <TutorSurfaceRenderer
-      beat={current}
-      disabled={runner.thinking || Boolean(runner.tutorReply)}
-      onCapture={(response) => void runner.capture(response)}
-    />
-  ) : null;
+  const tutorName = session.tutor?.name ?? activeTutor?.name ?? stageTutor.charAt(0).toUpperCase() + stageTutor.slice(1);
 
-  const chips = current ? (
-    <View style={s.chipWrap}>
-      <Pressable onPress={() => void runner.requestHelp("unsure")} accessibilityRole="button" style={[s.chip, { backgroundColor: "#FEF7E6" }]}>
-        <Text style={[s.chipText, { color: "#9A6A1F" }]}>I'm not sure</Text>
-      </Pressable>
-      <Pressable onPress={() => void runner.requestHelp("explain")} accessibilityRole="button" style={[s.chip, { backgroundColor: "#EAF4FE" }]}>
-        <Text style={[s.chipText, { color: "#2563EB" }]}>Explain</Text>
-      </Pressable>
-      <Pressable onPress={runner.next} accessibilityRole="button" style={[s.chip, { backgroundColor: "#EAF7EF" }]}>
-        <Text style={[s.chipText, { color: "#0D9488" }]}>Next</Text>
-      </Pressable>
-      <Pressable onPress={() => setScreen("calm")} accessibilityRole="button" style={[s.chip, { backgroundColor: "#F4F1FB" }]}>
-        <Text style={[s.chipText, { color: "#7C3AED" }]}>Break</Text>
-      </Pressable>
-    </View>
-  ) : null;
-
-  const replyBubble = (runner.thinking || runner.tutorReply) ? (
-    <View style={s.coachRow}>
-      <Image source={CLOUD} style={[s.coachImg, { width: 34, height: 34 }]} />
-      <View style={[s.bubble, { backgroundColor: "#F6F1FE", borderColor: "#E6DFF6" }]}>
-        <Text style={s.replyText}>{runner.thinking ? "..." : runner.tutorReply}</Text>
-        {runner.tutorReply ? (
-          <Pressable onPress={runner.next} accessibilityRole="button" style={s.nextBtn}>
-            <Text style={s.nextBtnText}>Next</Text>
-          </Pressable>
+  const header = (
+    <View style={s.header}>
+      <View style={{ flex: 1 }}>
+        <Text style={s.headerTutor}>{session.tutor?.emoji ? `${session.tutor.emoji} ` : ""}{tutorName}</Text>
+        {session.lesson ? (
+          <Text style={s.headerStep}>
+            {t("stepOf", { current: Math.min(session.stepIndex + 1, session.lesson.steps.length), total: session.lesson.steps.length })}
+          </Text>
         ) : null}
       </View>
-    </View>
-  ) : null;
-
-  const body = runner.status === "fetching" ? (
-    <View style={s.loading}><Text style={s.loadingText}>Starting lesson...</Text></View>
-  ) : runner.status === "error" ? (
-    <View style={s.loading}>
-      <Text style={s.loadingText}>{runner.error ?? "Lesson unavailable."}</Text>
-      <Pressable onPress={runner.reload} style={s.nextBtn}><Text style={s.nextBtnText}>Try again</Text></Pressable>
-    </View>
-  ) : runner.status === "complete" ? (
-    <View style={s.complete}>
-      <Text style={s.completeTitle}>Lesson complete</Text>
-      <Text style={s.completeBody}>Your work was saved for this session.</Text>
-      <Pressable onPress={() => setScreen("complete")} style={s.completeBtn}>
-        <Text style={s.completeBtnText}>Continue</Text>
+      <Pressable onPress={exitAndSave} accessibilityRole="button" accessibilityLabel={t("a11y.exitLesson")} style={s.exitBtn}>
+        <Text style={s.exitBtnText}>{t("breakEndSave")}</Text>
       </Pressable>
     </View>
-  ) : tablet ? (
-    <View style={s.twoCol}>
-      <View style={{ flex: 1.1 }}>{coach}{replyBubble}</View>
-      <View style={{ flex: 1 }}>{surface}{chips}</View>
-    </View>
-  ) : (
-    <>{coach}{surface}{chips}{replyBubble}</>
   );
 
-  const composer = runner.status !== "complete" ? (
-    <View style={s.composer}>
-      {/* Voice input is not wired in this build — a mic-shaped circle that does
-          nothing reads as a real button. Removed until speech capture is real
-          (tracked in docs/platform-completion/p2-p3-backlog.md). */}
-      <TextInput
-        value={draft}
-        onChangeText={setDraft}
-        editable={!runner.thinking && !runner.tutorReply}
-        placeholder="Type your answer or ask anything..."
-        placeholderTextColor={C.muted}
-        style={s.input}
-        onSubmitEditing={onSend}
-        returnKeyType="send"
+  let body: React.ReactNode;
+  if (session.status === "loading") {
+    body = (
+      <View style={s.gate}>
+        <ActivityIndicator color={C.primary} />
+        <Text style={[s.gateBody, { marginTop: 10 }]}>{t("states.loadingTitle", { tutor: tutorName })}</Text>
+      </View>
+    );
+  } else if (session.status === "error") {
+    body = (
+      <View style={s.gate}>
+        <Text style={s.gateTitle}>{t("states.unavailableTitle", { tutor: tutorName })}</Text>
+        <Text style={s.gateBody}>{session.error ?? t("states.unavailableSub", { tutor: tutorName })}</Text>
+        <Pressable onPress={() => session.start()} accessibilityRole="button" style={s.gateBtn}>
+          <Text style={s.gateBtnText}>{t("states.unavailableCta")}</Text>
+        </Pressable>
+      </View>
+    );
+  } else if (session.status === "systemState" && session.systemState) {
+    body = (
+      <SystemStateCard
+        state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume">}
+        tutorName={tutorName}
+        context={session.stateContext}
+        onRetry={() => session.start()}
+        onBack={() => setScreen("home")}
       />
-      <Pressable onPress={onSend} accessibilityRole="button" accessibilityLabel="Send" style={s.circleBtn}>
-        <Icon name="send" size={17} color="#fff" />
-      </Pressable>
-    </View>
-  ) : null;
+    );
+  } else if (session.status === "resumeOffer" && session.resume) {
+    body = (
+      <ResumeCard
+        resume={session.resume}
+        onKeepGoing={() => session.start({ resumeSessionId: session.resume!.sessionId })}
+        onStartFresh={() => session.start({ startFresh: true })}
+      />
+    );
+  } else if (session.status === "saving") {
+    body = (
+      <View style={s.gate}>
+        <ActivityIndicator color={C.primary} />
+        <Text style={[s.gateBody, { marginTop: 10 }]}>{t("completeSaving")}</Text>
+      </View>
+    );
+  } else if (session.status === "completeError") {
+    // The lesson is done but the durable completion write failed — an honest
+    // error with retry; never a celebration until the server confirms.
+    body = (
+      <View style={s.gate}>
+        <Text style={s.gateTitle}>{t("completeErrorTitle")}</Text>
+        <Text style={s.gateBody}>{t("completeErrorBody")}</Text>
+        <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn}>
+          <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
+        </Pressable>
+      </View>
+    );
+  } else if (session.status === "complete" && session.summary) {
+    body = <CompleteCard summary={session.summary} onDone={() => setScreen("complete")} />;
+  } else if (session.onBreak) {
+    body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />;
+  } else if (session.step && session.lesson && session.tutor) {
+    const activity = (
+      <StepActivity
+        key={session.step.id}
+        step={session.step}
+        lesson={session.lesson}
+        renderProfile={session.renderProfile}
+        tutor={session.tutor}
+        phase={session.phase}
+        awaitingNext={session.awaitingNext}
+        onAnswer={session.answer}
+        onNext={session.next}
+        onExit={exitAndSave}
+        onVoiceUnsupported={session.voiceFallback}
+      />
+    );
+    const feedback = (
+      <>
+        <FeedbackBanner
+          phase={session.phase}
+          feedback={session.feedback}
+          revealedHints={session.revealedHints}
+          anotherWayText={session.anotherWayText}
+          encouragement={session.encouragement}
+        />
+        {session.awaitingNext ? (
+          <Pressable onPress={session.next} accessibilityRole="button" style={s.nextBtn}>
+            <Text style={s.nextBtnText}>{t("next")}</Text>
+          </Pressable>
+        ) : null}
+      </>
+    );
+    const supports = session.step.kind !== "welcome" ? (
+      <SupportToolbar
+        onStuck={() => void session.stuck()}
+        onAnotherWay={() => void session.anotherWay()}
+        onReadAloud={() => {
+          const step = session.step!;
+          session.readAloud(step.readAloud ?? (session.renderProfile?.simplifiedCopy ? step.simplePrompt ?? step.prompt : step.prompt));
+        }}
+        onBreak={() => void session.startBreak()}
+        disabled={session.awaitingNext}
+      />
+    ) : null;
+    body = tablet ? (
+      <View style={s.twoCol}>
+        <View style={{ flex: 1.2 }}>{activity}{feedback}</View>
+        <View style={{ flex: 1 }}>{supports}</View>
+      </View>
+    ) : (
+      <>
+        {activity}
+        {feedback}
+        {supports}
+      </>
+    );
+  } else {
+    body = null;
+  }
 
+  const inLesson = session.status === "inStep";
   return (
     <View>
       <BackToHome />
-      {sprint}
+      {header}
+      {inLesson ? <LessonRoadmap stageIndex={session.stageIndex} /> : null}
+      {inLesson ? <MasteryBar masteryStart={session.masteryStart} masteryEst={session.masteryEst} stars={session.stars} /> : null}
+      {session.usage?.exhausted ? (
+        <View style={s.usageBanner}>
+          <Text style={s.usageBannerText}>{t("states.weeklyLimitTitle", { tutor: tutorName })}</Text>
+        </View>
+      ) : null}
       {body}
-      {composer}
     </View>
   );
 }
 
-function Dot({ kind }: { kind: "done" | "current" | "todo" }) {
-  if (kind === "done") return <View style={[s.dot, { backgroundColor: C.tealDot }]}><Icon name="check" size={11} color="#fff" /></View>;
-  if (kind === "current") return <View style={s.dotCur}><Text style={{ color: "#fff", fontSize: 11 }}>*</Text></View>;
-  return <View style={[s.dot, { backgroundColor: "#fff", borderWidth: 2, borderColor: "#E0DAEE" }]} />;
-}
-
 const s = StyleSheet.create({
-  sprint: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, marginBottom: 16, ...shadow(3) },
-  sprintTutor: { fontWeight: "800", fontSize: 13.5 },
-  sprintStep: { fontSize: 12, color: C.muted, fontFamily: FONT.body },
-  steps: { flexDirection: "row", alignItems: "center" },
-  dot: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  dotCur: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", ...shadowPurple(5) },
-  conn: { width: 14, height: 3 },
+  header: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, marginBottom: 12, ...shadow(3) },
+  headerTutor: { fontWeight: "800", fontSize: 15, color: C.ink },
+  headerStep: { fontSize: 12, color: C.muted, fontFamily: FONT.body, marginTop: 2 },
+  exitBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 11, paddingVertical: 8 },
+  exitBtnText: { fontWeight: "800", fontSize: 12, color: C.muted },
+  gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
+  gateTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 6 },
+  gateBody: { fontFamily: FONT.body, color: C.muted, fontWeight: "600", lineHeight: 20 },
+  gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtnText: { color: "#fff", fontWeight: "800" },
+  nextBtn: { borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 13, alignItems: "center", marginBottom: 12 },
+  nextBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
   twoCol: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
-  coachRow: { flexDirection: "row", gap: 10, marginBottom: 14, alignItems: "flex-start" },
-  coachImg: { width: 40, height: 40, resizeMode: "contain" },
-  bubble: { flex: 1, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, borderTopLeftRadius: 4, padding: 15, ...shadow(2) },
-  prompt: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 19, color: C.ink, lineHeight: 25 },
-  subPrompt: { fontSize: 15.5, color: C.ink2, marginTop: 6, fontFamily: FONT.body },
-  miniChips: { flexDirection: "row", gap: 7, marginTop: 12 },
-  miniChip: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 6 },
-  miniChipOn: { backgroundColor: C.primary },
-  miniChipText: { fontSize: 12, fontWeight: "700", color: C.primary },
-  miniChipTextOn: { color: "#fff" },
-  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginBottom: 16 },
-  chip: { borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
-  chipText: { fontWeight: "700", fontSize: 13 },
-  replyText: { fontSize: 14, color: "#3A2E5E", fontWeight: "600", lineHeight: 20, fontFamily: FONT.body },
-  nextBtn: { marginTop: 10, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: "#fff", paddingHorizontal: 14, paddingVertical: 9 },
-  nextBtnText: { color: C.primary, fontSize: 13, fontWeight: "800" },
-  loading: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
-  loadingText: { color: C.ink, fontFamily: FONT.body, fontWeight: "700" },
-  complete: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
-  completeTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 22, color: C.ink },
-  completeBody: { marginTop: 6, fontFamily: FONT.body, color: C.muted, fontWeight: "600" },
-  completeBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
-  completeBtnText: { color: "#fff", fontWeight: "800" },
-  composer: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: "#E6DFF6", borderRadius: RADIUS.pill, paddingLeft: 14, paddingRight: 6, paddingVertical: 6 },
-  circleBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
-  input: { flex: 1, fontSize: 14, color: C.ink, height: 38, fontFamily: FONT.body },
+  usageBanner: { backgroundColor: "#FEF7E6", borderWidth: 1, borderColor: "#F6E3B8", borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
+  usageBannerText: { fontWeight: "800", fontSize: 13, color: "#9A6A1F" },
 });

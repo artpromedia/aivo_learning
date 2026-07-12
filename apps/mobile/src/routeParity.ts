@@ -45,8 +45,13 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/[learnerId]/brain-clone-watch": { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
     "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/edit": { mobileScreen: "learner-detail", component: "LearnerDetail" },
-    "learners/[learnerId]/gradebook": { mobileScreen: "gradebook", component: "Gradebook" },
-    "learners/[learnerId]/homework": { mobileScreen: "homework", component: "Homework" },
+    // Web renders gradebook/homework as tabs of the learner profile; the
+    // learner-only Gradebook/Homework screens are never routed for adult
+    // roles in App.tsx, so mapping to them was a dead link. Adults land on
+    // the same LearnerDetail surface (its Progress tab carries the lesson-run
+    // rows both web tabs read via listLessonRuns).
+    "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/iep": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
     "learners/[learnerId]/team": { mobileScreen: "care-team", component: "CareTeam" },
@@ -111,3 +116,68 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
 };
 
 export const MOBILE_PARITY_ROLE_ORDER: AppRole[] = ["learner", "parent", "caregiver", "teacher", "therapist"];
+
+// ---------------------------------------------------------------------------
+// Typed deep-link routing (general paths → real screens)
+// ---------------------------------------------------------------------------
+
+/** What a resolved general deep link asks the shell to do. */
+export interface ResolvedDeepRoute {
+  screen: string;
+  /** learnerId captured from a [learnerId] segment, if any. */
+  learnerId: string | null;
+  /** tutor slug captured from stage/[tutorId], if any. */
+  stageTutor: string | null;
+}
+
+/**
+ * Resolve a web-shaped path against the declared route-parity table for the
+ * signed-in role — the SAME table the parity audit checks, so every declared
+ * route is a real runtime navigation, not just a static mapping.
+ *
+ * The first segment may name the app role (web URLs are role-prefixed, e.g.
+ * /parent/learners/123). A link addressed to a DIFFERENT role than the one
+ * signed in resolves to null: navigating a learner session onto an adult
+ * surface (or vice versa) from an external link is never allowed — the link
+ * is dropped rather than mis-scoped (wrong-account handling).
+ */
+export function resolveDeepRoute(role: string, segments: string[]): ResolvedDeepRoute | null {
+  const table = WEB_TO_MOBILE_ROUTE_PARITY[role as AppRole];
+  if (!table) return null;
+  let rest = segments;
+  const maybeRole = segments[0]?.toLowerCase();
+  if (maybeRole && maybeRole in WEB_TO_MOBILE_ROUTE_PARITY) {
+    if (maybeRole !== role) return null; // link addressed to a different role
+    rest = segments.slice(1);
+  }
+
+  // Most-specific first: more literal segments win over parameter captures.
+  const patterns = Object.keys(table).sort((a, b) => literalCount(b) - literalCount(a) || b.length - a.length);
+  for (const pattern of patterns) {
+    const parts = pattern === "" ? [] : pattern.split("/");
+    if (parts.length !== rest.length) continue;
+    const params: Record<string, string> = {};
+    let matched = true;
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (part.startsWith("[") && part.endsWith("]")) {
+        params[part.slice(1, -1)] = decodeURIComponent(rest[i]);
+      } else if (part !== rest[i]) {
+        matched = false;
+        break;
+      }
+    }
+    if (!matched) continue;
+    return {
+      screen: table[pattern].mobileScreen,
+      learnerId: params.learnerId ?? null,
+      stageTutor: params.tutorId ?? null,
+    };
+  }
+  return null;
+}
+
+function literalCount(pattern: string): number {
+  if (pattern === "") return 0;
+  return pattern.split("/").filter((p) => !p.startsWith("[")).length;
+}

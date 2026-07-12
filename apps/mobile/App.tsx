@@ -30,7 +30,6 @@ import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { Complete } from "@mobile/screens/Complete";
-import { StandardPage } from "@mobile/screens/StandardPage";
 import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
@@ -45,6 +44,7 @@ import { TeacherQuizzes } from "@mobile/screens/TeacherQuizzes";
 import { TherapistHome } from "@mobile/screens/TherapistHome";
 import { RoleReports } from "@mobile/screens/RoleReports";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
+import { TherapistCalendar } from "@mobile/screens/TherapistCalendar";
 import { TherapistGoals } from "@mobile/screens/TherapistGoals";
 import { TherapistNotes } from "@mobile/screens/TherapistNotes";
 import { CaregiverAccess, TherapistAccess } from "@mobile/screens/AccessScope";
@@ -67,7 +67,8 @@ import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { parseDeepLink } from "@mobile/linking";
-import { registerForPush } from "@mobile/push";
+import { resolveDeepRoute } from "@mobile/routeParity";
+import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 
@@ -176,6 +177,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   if (pendingInviteToken) {
     return (
       <AcceptInvite
+        token={pendingInviteToken}
         onAccept={(_r, learner) => {
           setPendingInviteToken(null);
           setDetail({ kind: "learner", id: learner.id, title: learner.name });
@@ -207,7 +209,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :
     screen === "resources" ? <Resources tablet={tablet} /> :
-    role === "parent" && screen === "sessions" ? <ParentSessions /> :
+    // ParentSessions is guardian-generic (it resolves learners from the signed-in
+    // user's id), and routeParity declares caregiver/sessions → ParentSessions,
+    // so both guardian roles share the gate.
+    (role === "parent" || role === "caregiver") && screen === "sessions" ? <ParentSessions /> :
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :
@@ -216,6 +221,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "caregiver" && screen === "access" ? <CaregiverAccess /> :
     role === "caregiver" && screen === "assignments" ? <CaregiverAssignments /> :
     role === "caregiver" && screen === "goals" ? <CaregiverGoals /> :
+    // RoleReports carries a caregiver branch (caregiver-surface reads) alongside
+    // teacher/therapist — routeParity declares caregiver/reports → RoleReports.
+    role === "caregiver" && screen === "reports" ? <RoleReports /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
@@ -234,7 +242,16 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "therapist" && screen === "notes" ? <TherapistNotes /> :
     role === "therapist" && screen === "access" ? <TherapistAccess /> :
     role === "therapist" && screen === "reports" ? <RoleReports /> :
-    <StandardPage tablet={tablet} />;
+    // Web has no /therapist/calendar route; the mobile calendar tab renders the
+    // therapist's REAL session schedule (listTherapySessions) as an agenda.
+    role === "therapist" && screen === "calendar" ? <TherapistCalendar /> :
+    // No generic fallback: an unmatched screen id lands on the signed-in role's
+    // real home dashboard, so a stale deep link or unrouted setScreen can never
+    // surface a static catalog page dressed up as data.
+    role === "caregiver" ? <CaregiverHome tablet={tablet} /> :
+    role === "teacher" ? <TeacherHome /> :
+    role === "therapist" ? <TherapistHome /> :
+    <ParentHome tablet={tablet} />;
   const header = (
     <View style={s.adultBar}>
       <Text style={s.brand}>AIVO Learning</Text>
@@ -270,28 +287,73 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, setScreen, setDetail, setStageTutor } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
 
-  // Deep links: an `accept-invite` link (email or push) surfaces the invitation
-  // for acceptance; a `reset-password` link (from the forgot-password email)
-  // carries its single-use token to the reset surface. Handles both the
-  // cold-start URL and links received while the app is foregrounded. A
-  // malformed link degrades to no-op.
-  React.useEffect(() => {
-    const handle = (url: string | null) => {
+  // A general (non-invite, non-reset) link that arrives while signed out is
+  // held here and applied right after sign-in, so tapping a push from the
+  // lock screen still lands on the right surface once the user authenticates.
+  const heldPathRef = React.useRef<string[] | null>(null);
+
+  // One typed router for EVERY link source — cold-start URL, foregrounded URL
+  // events, and push-notification taps. Invite/reset links carry their tokens
+  // to the dedicated surfaces; every other path resolves against the same
+  // route-parity table the audits check (resolveDeepRoute), which navigates
+  // real screens (learner detail, stage, calendar, …) and drops links that
+  // address a different role than the signed-in one. Malformed links no-op.
+  const routePath = React.useCallback(
+    (segments: string[], role: string | null): boolean => {
+      if (!role) return false;
+      const target = resolveDeepRoute(role, segments);
+      if (!target) return false;
+      if (target.learnerId) setDetail({ kind: "learner", id: target.learnerId, title: "" });
+      if (target.stageTutor) setStageTutor(target.stageTutor);
+      setScreen(target.screen);
+      return true;
+    },
+    [setDetail, setScreen, setStageTutor],
+  );
+  const authRoleRef = React.useRef(authRole);
+  authRoleRef.current = authRole;
+  const handleLink = React.useCallback(
+    (url: string | null) => {
       const link = parseDeepLink(url);
-      if (link?.kind === "accept-invite") setPendingInviteToken(link.token);
-      else if (link?.kind === "path" && link.segments[0] === "reset-password" && link.query.token) {
-        setPendingResetToken(link.query.token);
+      if (!link) return;
+      if (link.kind === "accept-invite") {
+        setPendingInviteToken(link.token);
+        return;
       }
-    };
-    Linking.getInitialURL().then(handle).catch(() => {});
-    const sub = Linking.addEventListener("url", (e) => handle(e.url));
-    return () => sub.remove();
-  }, [setPendingInviteToken, setPendingResetToken]);
+      if (link.segments[0] === "reset-password" && link.query.token) {
+        setPendingResetToken(link.query.token);
+        return;
+      }
+      if (!routePath(link.segments, authRoleRef.current)) {
+        // Signed out (or not yet booted): hold the destination for after sign-in.
+        if (!authRoleRef.current) heldPathRef.current = link.segments;
+      }
+    },
+    [routePath, setPendingInviteToken, setPendingResetToken],
+  );
+
+  React.useEffect(() => {
+    Linking.getInitialURL().then(handleLink).catch(() => {});
+    const sub = Linking.addEventListener("url", (e) => handleLink(e.url));
+    // Notification taps (foreground, background, cold start) flow through the
+    // exact same handler — the payload's `link` is a web-app path.
+    const detach = attachNotificationTapHandler(handleLink);
+    return () => { sub.remove(); detach(); };
+  }, [handleLink]);
+
+  // Apply a link that arrived pre-auth once the user is signed in.
+  React.useEffect(() => {
+    if (authRole && heldPathRef.current) {
+      const held = heldPathRef.current;
+      heldPathRef.current = null;
+      routePath(held, authRole);
+    }
+  }, [authRole, routePath]);
 
   // Register for push once signed in (best-effort, degrades if the native module
   // or permission is unavailable). Notification taps deep-link via the handler above.

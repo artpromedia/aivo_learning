@@ -50,8 +50,13 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
     { id: "progress", labelKey: "progress", icon: "progress" },
     { id: "assignments", labelKey: "assignments", icon: "notes" },
     { id: "goals", labelKey: "goals", icon: "iep" },
+    // Sessions/reports mirror the parent nav — both routes are real for
+    // caregivers (routeParity: sessions→ParentSessions, reports→RoleReports)
+    // and are gated in App.tsx for the caregiver role.
+    { id: "sessions", labelKey: "sessions", icon: "sessions" },
     { id: "calendar", labelKey: "calendar", icon: "calendar" },
     { id: "messages", labelKey: "messages", icon: "messages" },
+    { id: "reports", labelKey: "reports", icon: "reports" },
     { id: "access", labelKey: "access", icon: "shield" },
     { id: "resources", labelKey: "tips", icon: "resources" },
     { id: "settings", labelKey: "settings", icon: "settings" },

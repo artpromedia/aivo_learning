@@ -20,12 +20,8 @@
  *                            symbol exists but the shell doesn't render it.
  *   P2 nav_only_route      — the role's nav.ts NavItem id has no parity entry
  *                            AND no AdultApp/LearnerApp case for that id —
- *                            tapping the tab falls through to the StandardPage
- *                            fallback / missing_destination. (See WIRING_PLAN.)
- *   P2 component_only_route — parity entry whose component is `StandardPage`
- *                            (intentional fallback) — flagged when there's a
- *                            real bespoke screen wired in App.tsx for the
- *                            same screen id (the parity table is stale).
+ *                            tapping the tab falls through to the role-home
+ *                            default (a silent bounce back to the dashboard).
  *
  * Output / flags / exit semantics match the rest of the audit harness:
  *   --json, --quiet, exit 1 on P0/P1, writes .sweep/findings-check-mobile-role-audit.json
@@ -67,12 +63,11 @@ const ALLOW_MISSING_PARITY = new Set([
 
 // Components that are intentionally rendered by NAME-MATCH switches rather
 // than as a JSX element (e.g. when App.tsx dispatches by `screen` string).
-// We accept these as long as the component file exists.
-const ALLOW_UNROUTED_COMPONENTS = new Set([
-  // StandardPage is the universal fallback — it's rendered as the default
-  // branch of the screen switch (`<StandardPage tablet={tablet} />`).
-  "StandardPage",
-]);
+// We accept these as long as the component file exists. Empty on purpose:
+// the generic StandardPage fallback was deleted (App.tsx now defaults to the
+// signed-in role's home dashboard), so every parity component must be
+// mounted directly.
+const ALLOW_UNROUTED_COMPONENTS = new Set([]);
 
 // Components that are exported under one name but rendered via a TAB switch
 // inside another component (parity allowed even if not directly in App.tsx).
@@ -336,8 +331,7 @@ function run() {
       );
     }
 
-    // 2. missing_component / unrouted_component / component_only_route checks
-    //    against each parity entry.
+    // 2. missing_component / unrouted_component checks against each parity entry.
     for (const entry of entries) {
       // missing_component — symbol isn't exported by any mobile screen/component.
       if (!screenExports.has(entry.component)) {
@@ -359,24 +353,6 @@ function run() {
           `parity entry ${role}/"${entry.route}" maps to component "${entry.component}" but App.tsx neither imports nor instantiates it — unrouted`,
           `component: "${entry.component}"`,
         );
-      }
-      // component_only_route — wired to StandardPage but App.tsx has a
-      // dedicated branch (role + screen) that uses a real component.
-      if (entry.component === "StandardPage") {
-        const screen = entry.mobileScreen;
-        const dedicatedRe = new RegExp(
-          `role\\s*===\\s*["']${role}["'][^?]*screen\\s*===\\s*["']${screen}["'][\\s\\S]{0,80}?<\\s*([A-Z][\\w$]*)`,
-        );
-        const md = appText.match(dedicatedRe);
-        if (md && md[1] !== "StandardPage") {
-          pushFinding(
-            "P2",
-            PARITY_PATH,
-            entry.line,
-            `parity entry ${role}/"${entry.route}" wires component:"StandardPage" but App.tsx routes ${role}/${screen} to <${md[1]}> — parity table is stale`,
-            `component: "${entry.component}" — actual: <${md[1]}>`,
-          );
-        }
       }
     }
 
@@ -405,7 +381,7 @@ function run() {
         "P2",
         NAV_PATH,
         1,
-        `nav.ts ${role} tab id="${id}" has no parity entry and no AdultApp/LearnerApp branch — tapping it falls into the StandardPage fallback (likely empty)`,
+        `nav.ts ${role} tab id="${id}" has no parity entry and no AdultApp/LearnerApp branch — tapping it falls into the role-home default (silent bounce, no destination)`,
         `nav.${role}: { id: "${id}" }`,
       );
     }

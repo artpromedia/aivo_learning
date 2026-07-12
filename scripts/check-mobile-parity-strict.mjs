@@ -200,7 +200,6 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   //   parent brain-clone     → BrainCloneWatchClient-style component
   //   teacher/therapist home → TeacherHome/TherapistHome dashboard components
   //   parent learner detail  → LearnerProfile* components
-  //   parent/{gradebook}     → GradebookClient
   "SpecialNeeds:api.getSpecialNeeds",
   "LearnerSurfaces:api.getLearnerSurfaces",
   "BrainCloneWatch:api.getBrainProfile",
@@ -209,7 +208,6 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "TherapistHome:api.getTherapistKpis",
   "LearnerDetail:api.getLearnerEngagement",
   "LearnerDetail:api.getLearnerProgress",
-  "Gradebook:api.getMasteryMap",
   // (B) These screens deep-read for the active/first learner what the web renders
   // via a route param or an untracked component:
   //   Billing (parent/billing/upgrade)  → UpgradeClient reads plans + billing

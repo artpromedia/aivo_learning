@@ -1,0 +1,93 @@
+import * as React from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { C, FONT } from "@mobile/theme";
+import { api } from "@mobile/shared";
+import type { Session } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { Card, Tag } from "@mobile/components/ui";
+
+const time = (iso: string) => {
+  const d = new Date(iso);
+  return `${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")}${d.getHours() >= 12 ? "pm" : "am"}`;
+};
+/** Local-day bucket key + header label ("Tue Jul 14 2026"). */
+const day = (iso: string) => new Date(iso).toDateString();
+const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", therapy: "ok", meeting: "warn", assessment: "warn" };
+
+/**
+ * Therapist calendar — REAL: the same listTherapySessions feed the Sessions
+ * tab consumes (family-svc GET /api/family/therapist/sessions), regrouped as
+ * a day-by-day agenda. Web has no /therapist/calendar route, so this is a
+ * mobile-native view over the therapist's real schedule — never a static
+ * catalog. Upcoming days render first (today/soonest at the top) so "what's
+ * next" is the first thing on screen; past days follow, most recent first.
+ */
+export function TherapistCalendar() {
+  const { currentUser } = useApp();
+  const tid = currentUser?.tenantId ?? "family";
+  const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
+  return (
+    <View>
+      <Text style={s.title}>Calendar</Text>
+      <Text style={s.sub}>Your session schedule, grouped by day.</Text>
+      <DataState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+        {(list) => {
+          // A session is "upcoming" until it has fully ended — an in-progress
+          // session still belongs at the top of the agenda, not in history.
+          const now = Date.now();
+          const isUpcoming = (e: Session) => new Date(e.endsAt).getTime() >= now;
+          const byStart = (a: Session, b: Session) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
+          const upcoming = list.filter(isUpcoming).sort(byStart);
+          const past = list.filter((e) => !isUpcoming(e)).sort((a, b) => byStart(b, a));
+          // Bucket by local day. Map preserves insertion order, so inserting
+          // in [upcoming…, past…] order IS the final render order — no second
+          // sort pass needed. A day that spans the boundary (one session done,
+          // one later today) buckets under its first-inserted group, which is
+          // always the upcoming group because upcoming is inserted first.
+          const days = new Map<string, { label: string; past: boolean; rows: Session[] }>();
+          for (const e of [...upcoming, ...past]) {
+            const key = day(e.startsAt);
+            const bucket = days.get(key) ?? { label: key, past: !isUpcoming(e), rows: [] };
+            bucket.rows.push(e);
+            days.set(key, bucket);
+          }
+          return (
+            <View style={{ gap: 16 }}>
+              {[...days.values()].map((d) => (
+                <View key={d.label}>
+                  <Text style={s.dayHead}>{d.label}{d.past ? " · past" : ""}</Text>
+                  <View style={{ gap: 10 }}>
+                    {d.rows.map((e) => (
+                      <Card key={e.id}>
+                        <View style={s.row}>
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text style={s.name} numberOfLines={1}>{e.title}</Text>
+                            <Text style={s.meta} numberOfLines={1}>
+                              {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
+                            </Text>
+                          </View>
+                          <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
+                        </View>
+                      </Card>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </View>
+          );
+        }}
+      </DataState>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
+  dayHead: { fontSize: 12, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
+  meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
+});

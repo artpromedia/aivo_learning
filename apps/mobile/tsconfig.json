@@ -10,7 +10,9 @@
       "@assets/*": ["../../apps/web/public/assets/*"],
       "@mobile/*": ["./src/*"],
       "@aivo/i18n-contract": ["../../packages/i18n-contract/src/index"],
-      "@aivo/scratch-pad": ["../../packages/scratch-pad/src/index"]
+      "@aivo/scratch-pad": ["../../packages/scratch-pad/src/index"],
+      "@aivo/lesson-shell": ["../../packages/lesson-shell/src/index"],
+      "@aivo/billing-entitlements": ["../../packages/billing-entitlements/src/index"]
     }
   },
   "include": ["index.js", "App.tsx", "src/**/*.ts", "src/**/*.tsx", "../../packages/i18n-contract/src/index.ts"],
