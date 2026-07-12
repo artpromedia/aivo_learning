@@ -157,6 +157,27 @@ function run() {
         );
       }
     }
+    // PR3-P1-07: no silent first-item learner selection on caregiver-routed
+    // surfaces. A grant/learner collection indexed at [0] to derive the active
+    // learner is an implicit cross-learner read — the canonical policy
+    // (useGuardianLearners) requires an EXPLICIT pick when multiple grants
+    // exist. A single-grant auto-select (guarded by `length === 1` on the
+    // same statement) is the one allowed shape.
+    if (!RESOLVER_ALLOWLIST.has(file)) {
+      for (const pin of src.matchAll(/\b(\w*[gG]rant\w*|list)\s*(?:\.data)?\??\.?\[0\][^;\n]*learnerId/g)) {
+        const lineStart = src.lastIndexOf("\n", pin.index) + 1;
+        const lineEnd = src.indexOf("\n", pin.index);
+        const line = src.slice(lineStart, lineEnd < 0 ? undefined : lineEnd);
+        if (/length\s*===\s*1/.test(line)) continue; // explicit single-grant auto-select
+        push(
+          "P1",
+          file,
+          lineOf(src, pin.index),
+          `caregiver-routed screen (${[...comps].join(", ")}) silently pins the first granted learner (\`${pin[0].slice(0, 60)}\`) — multiple grants require an explicit selection via the canonical resolver/switcher`,
+          pin[0].slice(0, 80),
+        );
+      }
+    }
     // Per-learner caregiver surfaces must show a canonical resolver.
     for (const c of comps) {
       if (!PER_LEARNER_SURFACES.has(c)) continue;

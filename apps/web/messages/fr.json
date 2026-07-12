@@ -8079,6 +8079,8 @@
       "due": "pour le {date}",
       "noneSharedTitle": "Aucun apprenant partagé avec vous pour l'instant",
       "noneSharedBody": "Quand une famille partage un apprenant avec vous, il apparaît ici. Demandez-leur de vous envoyer une invitation depuis leur écran Équipe et accès.",
+      "chooseLearnerTitle": "Choisissez un apprenant",
+      "chooseLearnerBody": "Plusieurs apprenants sont partagés avec vous. Choisissez-en un ci-dessus pour suivre ses progrès.",
       "accessNote": "Accès aidant : ce que vous voyez ici correspond exactement aux autorisations accordées par la famille. Le compte et la facturation restent chez le parent."
     }
   },

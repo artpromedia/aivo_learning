@@ -8079,6 +8079,8 @@
       "due": "para {date}",
       "noneSharedTitle": "Nenhum aluno compartilhado com você ainda",
       "noneSharedBody": "Quando uma família compartilhar um aluno com você, ele aparecerá aqui. Peça que enviem um convite pela tela Equipe e acesso.",
+      "chooseLearnerTitle": "Escolha um aluno",
+      "chooseLearnerBody": "Vários alunos foram compartilhados com você. Escolha um acima para ver como ele está indo.",
       "accessNote": "Acesso de cuidador: o que você vê aqui é exatamente o que as permissões da família autorizam. Conta e cobrança ficam com o responsável."
     }
   },

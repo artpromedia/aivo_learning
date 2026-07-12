@@ -8625,6 +8625,8 @@
       "due": "due {date}",
       "noneSharedTitle": "No learners shared with you yet",
       "noneSharedBody": "When a family shares a learner with you, they'll appear here. Ask them to send you an invitation from their Team & access screen.",
+      "chooseLearnerTitle": "Choose a learner",
+      "chooseLearnerBody": "Several learners are shared with you. Pick one above to see how they're doing.",
       "accessNote": "Caregiver access: what you see here is exactly what the family's access grants allow. Account and billing stay with the parent."
     }
   },

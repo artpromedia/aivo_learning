@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { IEP, MasteryMap, Session, Report } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
@@ -8,45 +8,42 @@ import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
-import { listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
-
-/**
- * Resolve the caregiver's first granted learner — from the caregiver's
- * ACCEPTED access grants (CGV-01), never a parent-roster read. Empty when
- * nothing is shared; the screens' DataState renders an honest empty state.
- */
-function useActiveLearnerId(): string {
-  const { currentUser } = useApp();
-  const grants = useData<CaregiverLearnerRef[]>(() => listCaregiverLearners(), [currentUser?.userId], []);
-  return grants.data?.[0]?.learnerId ?? "";
-}
+import { LearnerSwitcher, ScopeGate, useGuardianLearners, type ScopedLearners } from "@mobile/components/LearnerPicker";
 
 /**
  * Shared caregiver-scope reads. The web caregiver surface (CaregiverViews.tsx)
  * loads the learner's mastery map, scheduled sessions, shared reports and the
  * caregiver's notification preferences to drive the various caregiver views;
  * we mirror the same reads here so the phone shows a consistent context strip
- * (mastery %, session/report counts) above the per-screen list.
+ * (mastery %, session/report counts) above the per-screen list. Every read is
+ * keyed on the EXPLICITLY selected learner (canonical resolver — no silent
+ * first-grant pin, PR3-P1-07) and gated on the caregiver's live effective
+ * permission for that domain.
  */
-function useCaregiverContext(learnerId: string, userId: string) {
+function useCaregiverContext(scoped: ScopedLearners, userId: string) {
+  const learnerId = scoped.active?.id ?? "";
+  const canProgress = scoped.can("caregiver.progress.view");
+  const canSchedule = scoped.can("caregiver.schedule.view");
+  const canReports = scoped.can("caregiver.reports.view");
+  const canNotifications = scoped.can("caregiver.notifications.receive");
   const mastery = useData<MasteryMap | undefined>(
-    () => (learnerId ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)),
-    [learnerId],
+    () => (learnerId && canProgress ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)),
+    [learnerId, canProgress],
     undefined as never,
   );
   const sessions = useData<Session[]>(
-    () => (learnerId ? api.listSessions(learnerId) : present<Session[]>([])),
-    [learnerId],
+    () => (learnerId && canSchedule ? api.listSessions(learnerId) : present<Session[]>([])),
+    [learnerId, canSchedule],
     [],
   );
   const reports = useData<Report[]>(
-    () => (learnerId ? api.listReports(learnerId) : present<Report[]>([])),
-    [learnerId],
+    () => (learnerId && canReports ? api.listReports(learnerId) : present<Report[]>([])),
+    [learnerId, canReports],
     [],
   );
   const prefs = useData<any>(
-    () => (userId ? (api.getNotificationPreferences(userId) as any) : present<any>(undefined)),
-    [userId],
+    () => (userId && canNotifications ? (api.getNotificationPreferences(userId) as any) : present<any>(undefined)),
+    [userId, canNotifications],
     undefined as never,
   );
   const skills = ((mastery.data as any)?.skills ?? (mastery.data as any)?.subjects ?? []) as any[];
@@ -78,26 +75,36 @@ function CaregiverContextStrip({ ctx }: { ctx: ReturnType<typeof useCaregiverCon
 export function CaregiverAssignments() {
   const { currentUser } = useApp();
   const t = useTranslations("mobile.caregiverExtras");
-  const id = useActiveLearnerId();
-  const ctx = useCaregiverContext(id, currentUser?.userId ?? "");
-  const hw = useData<any[]>(() => api.listHomework(id) as any, [id], []);
+  const scoped = useGuardianLearners({ permission: "caregiver.assignments.view" });
+  const { list, active, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, scope, can } = scoped;
+  const id = active?.id ?? "";
+  const canAssignments = can("caregiver.assignments.view");
+  const ctx = useCaregiverContext(scoped, currentUser?.userId ?? "");
+  const hw = useData<any[]>(
+    () => (id && canAssignments ? (api.listHomework(id) as any) : present<any[]>([])),
+    [id, canAssignments],
+    [],
+  );
   return (
     <View>
       <Text style={s.title}>{t("assignmentsTitle")}</Text>
       <Text style={s.sub}>{t("assignmentsSub")}</Text>
-      <CaregiverContextStrip ctx={ctx} />
-      <DataState<any[]> r={hw} isEmpty={(d) => !d || d.length === 0}>
-        {(list) => (
-          <View style={{ gap: 10 }}>
-            {list.map((a) => (
-              <Card key={a.id}>
-                <Text style={s.itemTitle}>{a.title ?? t("assignmentFallback")}</Text>
-                <Text style={s.itemSub}>{[a.subject, a.dueDate ? t("due", { date: a.dueDate }) : null].filter(Boolean).join(" · ")}</Text>
-              </Card>
-            ))}
-          </View>
-        )}
-      </DataState>
+      <LearnerSwitcher list={list} activeId={activeId} onPick={setActiveLearnerId} />
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} label="assignments">
+        <CaregiverContextStrip ctx={ctx} />
+        <DataState<any[]> r={hw} isEmpty={(d) => !d || d.length === 0}>
+          {(items) => (
+            <View style={{ gap: 10 }}>
+              {items.map((a) => (
+                <Card key={a.id}>
+                  <Text style={s.itemTitle}>{a.title ?? t("assignmentFallback")}</Text>
+                  <Text style={s.itemSub}>{[a.subject, a.dueDate ? t("due", { date: a.dueDate }) : null].filter(Boolean).join(" · ")}</Text>
+                </Card>
+              ))}
+            </View>
+          )}
+        </DataState>
+      </ScopeGate>
     </View>
   );
 }
@@ -106,27 +113,37 @@ export function CaregiverAssignments() {
 export function CaregiverGoals() {
   const { currentUser } = useApp();
   const t = useTranslations("mobile.caregiverExtras");
-  const id = useActiveLearnerId();
-  const ctx = useCaregiverContext(id, currentUser?.userId ?? "");
-  const iep = useData<IEP | undefined>(() => api.getIEPForLearner(id), [id], undefined as never);
+  const scoped = useGuardianLearners({ permission: "caregiver.goals.view" });
+  const { list, active, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, scope, can } = scoped;
+  const id = active?.id ?? "";
+  const canGoals = can("caregiver.goals.view");
+  const ctx = useCaregiverContext(scoped, currentUser?.userId ?? "");
+  const iep = useData<IEP | undefined>(
+    () => (id && canGoals ? api.getIEPForLearner(id) : present<IEP | undefined>(undefined)),
+    [id, canGoals],
+    undefined as never,
+  );
   const goals = ((iep.data as any)?.goals ?? []) as any[];
   return (
     <View>
       <Text style={s.title}>{t("goalsTitle")}</Text>
       <Text style={s.sub}>{t("goalsSub")}</Text>
-      <CaregiverContextStrip ctx={ctx} />
-      <DataState<IEP | undefined> r={iep} isEmpty={() => goals.length === 0}>
-        {() => (
-          <View style={{ gap: 10 }}>
-            {goals.map((g) => (
-              <Card key={g.id}>
-                <Text style={s.itemTitle}>{g.title ?? g.area ?? t("goalFallback")}</Text>
-                <Text style={s.itemSub}>{[g.area, typeof g.progressPct === "number" ? `${g.progressPct}%` : null].filter(Boolean).join(" · ")}</Text>
-              </Card>
-            ))}
-          </View>
-        )}
-      </DataState>
+      <LearnerSwitcher list={list} activeId={activeId} onPick={setActiveLearnerId} />
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} label="goals">
+        <CaregiverContextStrip ctx={ctx} />
+        <DataState<IEP | undefined> r={iep} isEmpty={() => goals.length === 0}>
+          {() => (
+            <View style={{ gap: 10 }}>
+              {goals.map((g) => (
+                <Card key={g.id}>
+                  <Text style={s.itemTitle}>{g.title ?? g.area ?? t("goalFallback")}</Text>
+                  <Text style={s.itemSub}>{[g.area, typeof g.progressPct === "number" ? `${g.progressPct}%` : null].filter(Boolean).join(" · ")}</Text>
+                </Card>
+              ))}
+            </View>
+          )}
+        </DataState>
+      </ScopeGate>
     </View>
   );
 }

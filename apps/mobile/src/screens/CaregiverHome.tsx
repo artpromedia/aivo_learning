@@ -40,10 +40,13 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const grantRefs = useData<CaregiverLearnerRef[]>(() => listCaregiverLearners(), [caregiverId], []);
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const list = grantRefs.data ?? [];
-  // Explicit selection first, else the first granted learner, else NOTHING —
-  // there is no fallback identity; an empty grant list renders the honest
-  // ask-the-family empty state below.
-  const learnerId = activeId ?? list[0]?.learnerId ?? null;
+  // Canonical selection policy (same as useGuardianLearners): an explicit
+  // choice wins; a SINGLE grant auto-selects; MULTIPLE grants with no explicit
+  // choice select NOTHING — the switcher above the fold forces a deliberate
+  // pick, so no cross-learner read is ever implicit (PR3-P1-07). An empty
+  // grant list renders the honest ask-the-family empty state below.
+  const learnerId = activeId ?? (list.length === 1 ? list[0].learnerId : null);
+  const mustChoose = !activeId && list.length > 1;
   // CGV-03: per-learner sections render only what this caregiver's grants
   // allow — the same permission keys web's PermissionGuarded checks.
   const effective = useData<EffectivePermissionResult | null>(
@@ -127,6 +130,15 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
         <Card style={{ marginTop: 4 }}>
           <Text style={s.cardHead}>{tx("noneSharedTitle")}</Text>
           <Text style={s.cardSub}>{tx("noneSharedBody")}</Text>
+        </Card>
+      ) : null}
+
+      {/* Multiple grants, none chosen: force the explicit pick — the per-
+          learner sections below stay empty until the caregiver selects. */}
+      {mustChoose ? (
+        <Card style={{ marginTop: 4 }}>
+          <Text style={s.cardHead}>{tx("chooseLearnerTitle")}</Text>
+          <Text style={s.cardSub}>{tx("chooseLearnerBody")}</Text>
         </Card>
       ) : null}
 

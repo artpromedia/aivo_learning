@@ -8079,6 +8079,8 @@
       "due": "截止 {date}",
       "noneSharedTitle": "还没有家庭与您共享学习者",
       "noneSharedBody": "当家庭与您共享学习者后，会显示在这里。请他们在“团队与权限”页面向您发送邀请。",
+      "chooseLearnerTitle": "选择一位学习者",
+      "chooseLearnerBody": "有多位学习者与您共享。请在上方选择一位，查看其学习情况。",
       "accessNote": "看护者权限：您在此看到的内容完全由家庭的授权决定。账户与账单仍由家长管理。"
     }
   },

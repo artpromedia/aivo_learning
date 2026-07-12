@@ -18,6 +18,20 @@
 module.exports = {
   preset: "jest-expo",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+  // Babel injects @babel/runtime helper imports resolved relative to the
+  // SOURCE file. Shared sources under ../web live in the pnpm workspace where
+  // that package isn't hoisted — map the helpers to this app's copy.
+  moduleNameMapper: {
+    "^@babel/runtime/(.*)$": "<rootDir>/node_modules/@babel/runtime/$1",
+    // Shared ../web sources must not resolve the web app's React 19 copy —
+    // a second React makes every hook read null. Pin to this app's React.
+    "^react$": "<rootDir>/node_modules/react",
+    "^react/(.*)$": "<rootDir>/node_modules/react/$1",
+    // Workspace packages use ESM-style `./x.js` relative imports in TS
+    // sources; strip the extension so jest resolves the .ts files (Metro
+    // does the same via its resolver).
+    "^(\\.{1,2}/.*)\\.js$": "$1",
+  },
   testMatch: ["<rootDir>/src/__tests__/components/**/*.test.tsx"],
   transformIgnorePatterns: [
     "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg))",

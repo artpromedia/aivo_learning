@@ -404,7 +404,10 @@ test("offline outbox + lesson cache are wired into the lesson stage", () => {
 /** CGV-01/03 continued: the shared caregiver screens + access surfaces. */
 test("caregiver extras + access screens are grant-scoped with real invite controls", () => {
   const extras = read("apps/mobile/src/screens/CaregiverExtras.tsx");
-  assert.match(extras, /listCaregiverLearners/);
+  // Grant scoping now flows through the canonical resolver (which itself
+  // resolves caregivers via listCaregiverLearners) with an explicit switcher.
+  assert.match(extras, /useGuardianLearners\(/);
+  assert.match(extras, /<LearnerSwitcher/);
   assert.doesNotMatch(extras, /listLearnersForParent/);
   const access = read("apps/mobile/src/screens/AccessScope.tsx");
   assert.match(access, /listMyInvitations/);
@@ -455,6 +458,7 @@ test("caregiver-routed guardian surfaces are grant-scoped and permission-gated",
     ParentCalendar: "caregiver.schedule.view",
     ParentNotifications: "caregiver.notifications.receive",
     GuardianProgress: "caregiver.progress.view",
+    CaregiverExtras: "caregiver.assignments.view",
   };
   for (const [f, key] of Object.entries(domain)) {
     const src = read(`apps/mobile/src/screens/${f}.tsx`);
@@ -468,8 +472,13 @@ test("caregiver-routed guardian surfaces are grant-scoped and permission-gated",
     assert.doesNotMatch(src, /listLearnersForParent/, `${f} must not read the parent roster for caregivers`);
   }
   const roleReports = read("apps/mobile/src/screens/RoleReports.tsx");
-  assert.match(roleReports, /listCaregiverLearners/, "RoleReports caregiver branch must use grants");
+  assert.match(roleReports, /useGuardianLearners/, "RoleReports caregiver branch must use the canonical grants resolver");
   assert.match(roleReports, /caregiver\.reports\.view/, "RoleReports must gate caregiver reads on reports.view");
+  assert.match(roleReports, /<LearnerSwitcher/, "RoleReports must render the explicit multi-grant learner switcher");
+  assert.match(roleReports, /<ScopeGate/, "RoleReports must render the caregiver authority gate");
+  // PR3-P1-07: no silent first-grant pin — caregiver selection comes from the
+  // resolver. (The teacher branch's first-REPORT read is unrelated and fine.)
+  assert.doesNotMatch(roleReports, /[gG]rants[^\n]*\[0\]/, "RoleReports must not silently pin the first accepted grant");
 });
 
 /**
