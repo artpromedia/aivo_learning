@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, IEPGoal } from "@mobile/shared";
@@ -8,12 +8,24 @@ import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { GoalList } from "@mobile/components/RoleBits";
 
-/** Therapist goals — REAL: the first caseload client's listTherapyGoals. */
+/**
+ * Therapist goals — REAL: listTherapyGoals for the ACTIVE caseload client.
+ * The screen used to hard-pin `caseload[0]`, silently hiding every other
+ * client's goals behind an unswitchable header; it now mirrors the
+ * TherapistNotes client-switcher chip row so the therapist can move between
+ * everyone on their caseload. Access stays server-enforced — family-svc
+ * therapist routes 403 outside the ACCEPTED caseload.
+ */
 export function TherapistGoals() {
   const { currentUser } = useApp();
   const tid = currentUser?.tenantId ?? "family";
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(tid), [tid], []);
-  const client = caseload.data?.[0];
+  const list = caseload.data ?? [];
+  const [activeId, setActiveId] = React.useState<string | null>(null);
+  // Fall back to the first client until a chip is tapped (and if a previously
+  // selected client drops off the caseload after a reload, fall back again
+  // rather than pinning a stale id that would fetch nothing).
+  const client = list.find((l) => l.id === activeId) ?? list[0];
   const r = useData<IEPGoal[]>(
     () => (client ? api.listTherapyGoals(client.id) : present<IEPGoal[]>([])),
     [client?.id],
@@ -23,8 +35,22 @@ export function TherapistGoals() {
     <View>
       <Text style={s.title}>{client ? `Therapy goals · ${client.name}` : "Therapy goals"}</Text>
       <Text style={s.sub}>Track articulation and language goals; contribute to the IEP.</Text>
+
+      {list.length > 1 ? (
+        <View style={s.switchRow}>
+          {list.map((l) => {
+            const active = l.id === client?.id;
+            return (
+              <Pressable key={l.id} onPress={() => setActiveId(l.id)} style={[s.chip, active && s.chipActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}>
+                <Text style={[s.chipText, active && s.chipTextActive]}>{l.name}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
       <DataState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>
-        {(list) => <GoalList goals={list} />}
+        {(goals) => <GoalList goals={goals} />}
       </DataState>
     </View>
   );
@@ -33,4 +59,9 @@ export function TherapistGoals() {
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
+  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
+  chipText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  chipTextActive: { color: C.primary },
 });

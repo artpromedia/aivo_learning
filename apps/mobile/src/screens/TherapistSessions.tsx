@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT } from "@mobile/theme";
+import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
@@ -19,6 +19,10 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
  * Therapist sessions — REAL: listTherapySessions, and (web parity with
  * /therapist/sessions) tapping a session loads its persisted notes via
  * listTherapySessionNotes so the mobile view shows the same saved history.
+ * The expanded row also carries a composer wired to
+ * api.createTherapySessionNote (F-37b): the note appears in the list ONLY
+ * after the server confirms the persisted row — no fake success. A failed
+ * save keeps the draft in the input and renders an inline error with retry.
  */
 export function TherapistSessions() {
   const { currentUser } = useApp();
@@ -31,6 +35,44 @@ export function TherapistSessions() {
     [open?.id],
     [],
   );
+
+  // Composer state. Drafts are keyed by session id so switching between
+  // sessions never leaks half-written text into the wrong session (and an
+  // unsent draft survives collapsing/re-opening a row). `saved` holds rows the
+  // SERVER returned from createTherapySessionNote — appending only those keeps
+  // the list honest: nothing renders as saved unless it is persisted.
+  const [drafts, setDrafts] = React.useState<Record<string, string>>({});
+  const [saved, setSaved] = React.useState<api.TherapySessionNote[]>([]);
+  const [saving, setSaving] = React.useState(false);
+  const [saveErr, setSaveErr] = React.useState<{ sessionId: string; message: string } | null>(null);
+
+  const saveNote = async (session: Session) => {
+    const body = (drafts[session.id] ?? "").trim();
+    if (saving || !body) return;
+    setSaving(true);
+    setSaveErr(null);
+    const res = await api.createTherapySessionNote({
+      learnerId: session.learnerId,
+      sessionId: session.id,
+      body,
+      kind: "note",
+    });
+    setSaving(false);
+    if (res.status === "success" && res.data) {
+      // Server-confirmed: append the PERSISTED row and clear the draft.
+      const row = res.data;
+      setSaved((cur) => [...cur, row]);
+      setDrafts((cur) => ({ ...cur, [session.id]: "" }));
+    } else {
+      // Fail LOUD, lose nothing: the draft stays in the input and the inline
+      // error offers retry (which re-submits the same preserved draft).
+      setSaveErr({
+        sessionId: session.id,
+        message: res.error?.message ?? "The note could not be saved.",
+      });
+    }
+  };
+
   return (
     <View>
       <Text style={s.title}>Sessions</Text>
@@ -38,42 +80,86 @@ export function TherapistSessions() {
       <DataState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
-            {list.map((e) => (
-              <Card key={e.id}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open notes for ${e.title}`}
-                  onPress={() => setOpenId((cur) => (cur === e.id ? null : e.id))}
-                >
-                  <View style={s.row}>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={s.name} numberOfLines={1}>{e.title}</Text>
-                      <Text style={s.meta} numberOfLines={1}>
-                        {day(e.startsAt)} · {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
-                      </Text>
+            {list.map((e) => {
+              // Notes saved this visit for THIS session (already persisted).
+              const savedHere = saved.filter((n) => n.sessionId === e.id);
+              const draft = drafts[e.id] ?? "";
+              const canSave = !saving && !!draft.trim();
+              return (
+                <Card key={e.id}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open notes for ${e.title}`}
+                    onPress={() => setOpenId((cur) => (cur === e.id ? null : e.id))}
+                  >
+                    <View style={s.row}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.name} numberOfLines={1}>{e.title}</Text>
+                        <Text style={s.meta} numberOfLines={1}>
+                          {day(e.startsAt)} · {time(e.startsAt)}–{time(e.endsAt)}{e.focus ? ` · ${e.focus}` : ""}
+                        </Text>
+                      </View>
+                      <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
                     </View>
-                    <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
-                  </View>
-                </Pressable>
-                {openId === e.id && (
-                  <View style={s.notes}>
-                    <Text style={s.notesHead}>Session notes</Text>
-                    <DataState<api.TherapySessionNote[]> r={notes} isEmpty={(d) => !d || d.length === 0}>
-                      {(rows) => (
-                        <View style={{ gap: 8 }}>
-                          {rows.map((n) => (
-                            <View key={n.id}>
-                              <Text style={s.noteMeta}>{day(n.createdAt)} · {n.kind}</Text>
-                              <Text style={s.noteBody}>{n.body}</Text>
+                  </Pressable>
+                  {openId === e.id && (
+                    <View style={s.notes}>
+                      <Text style={s.notesHead}>Session notes</Text>
+                      <DataState<api.TherapySessionNote[]>
+                        r={notes}
+                        // A session with no history but a just-saved note is
+                        // NOT empty — the merged view below must render.
+                        isEmpty={(d) => (!d || d.length === 0) && savedHere.length === 0}
+                      >
+                        {(rows) => {
+                          // Merge server history with rows saved this visit,
+                          // de-duped by id (a reload may return them too).
+                          const history = rows ?? [];
+                          const merged = [...history, ...savedHere.filter((n) => !history.some((h) => h.id === n.id))];
+                          return (
+                            <View style={{ gap: 8 }}>
+                              {merged.map((n) => (
+                                <View key={n.id}>
+                                  <Text style={s.noteMeta}>{day(n.createdAt)} · {n.kind}</Text>
+                                  <Text style={s.noteBody}>{n.body}</Text>
+                                </View>
+                              ))}
                             </View>
-                          ))}
+                          );
+                        }}
+                      </DataState>
+                      <TextInput
+                        value={draft}
+                        onChangeText={(t) => setDrafts((cur) => ({ ...cur, [e.id]: t }))}
+                        editable={!saving}
+                        placeholder="Add a session note…"
+                        placeholderTextColor={C.muted}
+                        accessibilityLabel={`New note for ${e.title}`}
+                        multiline
+                        style={s.input}
+                      />
+                      {saveErr?.sessionId === e.id ? (
+                        <View style={s.errRow} accessibilityLiveRegion="polite">
+                          <Text style={s.errText}>{saveErr.message}</Text>
+                          <Pressable onPress={() => saveNote(e)} accessibilityRole="button" style={s.retryBtn}>
+                            <Text style={s.retryText}>Retry</Text>
+                          </Pressable>
                         </View>
-                      )}
-                    </DataState>
-                  </View>
-                )}
-              </Card>
-            ))}
+                      ) : null}
+                      <Pressable
+                        onPress={() => saveNote(e)}
+                        disabled={!canSave}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Save note for ${e.title}`}
+                        style={({ pressed }) => [s.saveBtn, !canSave && s.saveBtnDisabled, pressed && { opacity: 0.9 }]}
+                      >
+                        <Text style={s.saveText}>{saving ? "Saving…" : "Save note"}</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </Card>
+              );
+            })}
           </View>
         )}
       </DataState>
@@ -91,4 +177,12 @@ const s = StyleSheet.create({
   notesHead: { fontSize: 12.5, fontWeight: "700", color: C.ink, marginBottom: 6 },
   noteMeta: { fontSize: 11.5, color: C.muted },
   noteBody: { fontSize: 13.5, color: C.ink, marginTop: 1 },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 64, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top", marginTop: 10 },
+  errRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 8 },
+  errText: { flex: 1, color: "#DC2626", fontWeight: "700", fontSize: 12.5 },
+  retryBtn: { backgroundColor: "#DC2626", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  retryText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+  saveBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, alignItems: "center", paddingVertical: 11, marginTop: 8 },
+  saveBtnDisabled: { opacity: 0.45 },
+  saveText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
 });

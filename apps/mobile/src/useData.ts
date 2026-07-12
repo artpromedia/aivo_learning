@@ -14,18 +14,26 @@ export function present<T>(data: T): Promise<Result<T>> {
  * Scenario-aware read: every data surface gets loading → empty | error | success
  * for free, driven by the in-app scenario toggle (mirrors NEXT_PUBLIC_MOCK_SCENARIO
  * on web). `empty` is the value returned for the empty scenario.
+ *
+ * The scenario simulation (and its loading-state delay) is a DEV-ONLY harness:
+ * release builds always run the real fetcher immediately. Gating here — not
+ * only in the toggle UI — means a mis-set scenario value can never fabricate
+ * errors or blank states for a signed-in user in production, and no production
+ * read pays an artificial latency tax.
  */
 export function useData<T>(fetcher: () => Promise<Result<T>>, deps: unknown[], empty: T) {
   const { scenario } = useApp();
   const wrapped = React.useCallback(
-    () =>
-      new Promise<Result<T>>((resolve) => {
+    () => {
+      if (!__DEV__ || scenario === "populated") return fetcher();
+      // Dev simulation: brief delay so loading states are visible, then the mock state.
+      return new Promise<Result<T>>((resolve) => {
         setTimeout(() => {
           if (scenario === "error") resolve(ERR as Result<T>);
-          else if (scenario === "empty") resolve({ status: "success", data: empty });
-          else fetcher().then(resolve);
+          else resolve({ status: "success", data: empty });
         }, 260);
-      }),
+      });
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scenario, ...deps],
   );

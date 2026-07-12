@@ -8,6 +8,12 @@ import { apiUrl, authHeaders } from "./base";
 
 export function fixtureFallbackEnabled(): boolean {
   try {
+    // HARD GATE: fixtures must be IMPOSSIBLE to activate in a production
+    // build, even through a mis-set public env var (they are NEXT_PUBLIC_/
+    // EXPO_PUBLIC_ and therefore user-controllable at build config time).
+    // NODE_ENV is compiled into the bundle by both Next and Metro, so a
+    // release build short-circuits here no matter what the flag says.
+    if (typeof process !== "undefined" && process.env.NODE_ENV === "production") return false;
     const next = typeof process !== "undefined" && process.env.NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK;
     const expo = typeof process !== "undefined" && process.env.EXPO_PUBLIC_ALLOW_FIXTURE_FALLBACK;
     return ["1", "true", "yes"].includes(String(next || expo || "").toLowerCase());

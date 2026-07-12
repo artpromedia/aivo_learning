@@ -1,9 +1,9 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, desc } from "drizzle-orm";
-import { caregiverObservations, learnerCaregivers } from "@aivo/db";
+import { eq, desc } from "drizzle-orm";
+import { caregiverObservations } from "@aivo/db";
 import type { CaregiverObservationCreatedPayload, ContributorRole } from "@aivo/events";
 import { EVENTS } from "@aivo/events";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
 import { getObservationsSchema, observationsSchema, updateObservationSchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getRealtimeBus } from "../realtime/bus.js";
@@ -25,30 +25,22 @@ function contributorRoleFromClaims(role: string | undefined): ContributorRole {
   }
 }
 
-async function verifyLearnerAccess(
-  db: ReturnType<typeof import("@aivo/db").createDb>,
-  tenantId: string,
-  userId: string,
-  learnerId: string,
-  role?: string,
-): Promise<boolean> {
-  if (role === "PLATFORM_ADMIN") return true;
-
-  const isParent = await verifyParentOwnership(db, tenantId, userId, learnerId);
-  if (isParent) return true;
-
-  const caregiver = await db
-    .select()
-    .from(learnerCaregivers)
-    .where(
-      and(
-        eq(learnerCaregivers.learnerId, learnerId),
-        eq(learnerCaregivers.caregiverUserId, userId),
-        eq(learnerCaregivers.status, "ACCEPTED"),
-      ),
-    );
-  return caregiver.length > 0;
-}
+/*
+ * RBAC (therapist/teacher observation access): authorization for these routes
+ * is the CANONICAL `verifyLearnerAccess` in ../auth.js — the union of parent
+ * ownership, PLATFORM_ADMIN, the learner themself, ACCEPTED
+ * teacher/caregiver/therapist care-team links, ACCEPTED access grants, and
+ * active district caseload assignments.
+ *
+ * A route-local copy of that helper used to live here and only knew about
+ * parents + ACCEPTED caregivers — a shadow of the real resolver. The result:
+ * therapists (and teachers) with a perfectly valid ACCEPTED relationship were
+ * 403'd out of the notes surface their apps are built on (mobile
+ * TherapistNotes → api.listObservations/createObservation → these routes),
+ * while the role even ships a `contributorRole` tag of "therapist"/"teacher"
+ * on the very rows they could never write. Never re-introduce a route-local
+ * authorization helper here — narrower-than-canonical shadows drift silently.
+ */
 
 export async function registerObservationRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
@@ -62,7 +54,7 @@ export async function registerObservationRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "learnerId required" });
     }
 
-    const hasAccess = await verifyLearnerAccess(db, claims.tenantId, claims.sub, learnerId, claims.role);
+    const hasAccess = await verifyLearnerAccess(db, claims, learnerId);
     if (!hasAccess) {
       return reply.status(403).send({ error: "Access denied" });
     }
@@ -93,7 +85,13 @@ export async function registerObservationRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "learnerId and notes required" });
     }
 
-    const hasAccess = await verifyLearnerAccess(db, claims.tenantId, claims.sub, body.learnerId, claims.role);
+    // Observations are the one write surface whose contributor set IS the
+    // canonical read union — any accepted care-team member (parent, teacher,
+    // caregiver, therapist, granted user, district caseload) may submit an
+    // observation, and the row is tagged with their contributorRole below.
+    // Stricter role-specific writes (goals, IEP contributions) keep their own
+    // checks in their own route files.
+    const hasAccess = await verifyLearnerAccess(db, claims, body.learnerId);
     if (!hasAccess) {
       return reply.status(403).send({ error: "Access denied" });
     }
