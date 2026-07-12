@@ -47,6 +47,12 @@ interface AppState {
   /** Tutor key for the next TutorStage open (set when a learner taps a tutor). */
   stageTutor: string;
   setStageTutor: (t: string) => void;
+  /** Multi-learner families: the learner currently in view on guardian
+   *  surfaces (Sessions/Calendar/Reports/Progress/…). Null → first learner.
+   *  Selection follows the guardian across screens; reads stay re-authorized
+   *  server-side per learner. */
+  activeLearnerId: string | null;
+  setActiveLearnerId: (id: string | null) => void;
   scenario: Scenario;
   setScenario: (s: Scenario) => void;
 }
@@ -59,6 +65,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [screen, setScreen] = React.useState("home");
   const [detail, setDetail] = React.useState<DetailRef | null>(null);
   const [stageTutor, setStageTutor] = React.useState("sage");
+  const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
   const [scenario, setScenario] = React.useState<Scenario>("populated");
   const [pendingInviteToken, setPendingInviteToken] = React.useState<string | null>(null);
   const [pendingResetToken, setPendingResetToken] = React.useState<string | null>(null);
@@ -118,7 +125,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // surfaced to the screen so PIN verification is never bypassed.
     return res;
   }, []);
-  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); }, []);
+  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); setActiveLearnerId(null); }, []);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
     const r = await authAcceptInvite(token, password);
@@ -145,12 +152,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const switchRole = React.useCallback(async (r: Role) => {
     if (r === authRole) return;
     const ok = await authSetActiveRole(r, availableRoles);
-    if (ok) { setDetail(null); setAuthRole(r); setScreen("home"); }
+    if (ok) { setDetail(null); setActiveLearnerId(null); setAuthRole(r); setScreen("home"); }
   }, [authRole, availableRoles]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, activeLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -159,4 +166,21 @@ export function useApp(): AppState {
   const v = React.useContext(Ctx);
   if (!v) throw new Error("useApp must be used within AppProvider");
   return v;
+}
+
+/**
+ * The signed-in user's id, fail-closed.
+ *
+ * Every sign-in path (password, MFA, PIN, invite accept, session restore)
+ * sets `currentUser` together with `authRole`, and the tokenless demo
+ * entries were removed — so inside the authenticated shell this can never
+ * be null. If it ever is, something upstream fabricated a session: we THROW
+ * (caught by the app-level ErrorBoundary) instead of silently querying the
+ * backend as a hardcoded demo persona, which is how the old
+ * `currentUser?.userId ?? "liam"` fallbacks failed.
+ */
+export function useSessionUserId(): string {
+  const { currentUser } = useApp();
+  if (!currentUser) throw new Error("useSessionUserId used outside an authenticated session");
+  return currentUser.userId;
 }

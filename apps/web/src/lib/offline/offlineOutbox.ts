@@ -26,7 +26,11 @@
  */
 import { readJson, writeJson, type KeyValueStore } from "./storage";
 
-export type OutboxKind = "session.complete" | "mastery.update" | "scratchpad.autosave" | "scratchpad.submit";
+export type OutboxKind =
+  | "lessonshell.complete"
+  | "mastery.update"
+  | "scratchpad.autosave"
+  | "scratchpad.submit";
 export type OutboxMethod = "POST" | "PUT" | "PATCH";
 
 export interface OutboxOperation {
@@ -193,25 +197,28 @@ export class OfflineOutbox {
   }
 }
 
-// ── Convenience builders for the two learner write chains ────────────────────
+// ── Convenience builders for the learner write chains ────────────────────────
 
-export interface SessionCompletePayload {
-  sessionId: string;
-  masteryUpdates: Record<string, number>;
-  xpEarned: number;
-}
-
-/** Queue a "lesson finished" write (mastery write-back + XP) for later sync. */
-export function queueSessionComplete(
+/**
+ * Queue a lesson-shell completion for later sync.
+ *
+ * (Replaces the old session-complete builder, whose payload had drifted
+ * from the legacy lesson-player endpoint it targeted — an endpoint the mobile
+ * app no longer uses at all.) The lesson-shell complete route derives the
+ * summary entirely from the DURABLE session state, takes an empty body, and is
+ * idempotent: completing an already-completed session replays its summary, so
+ * a background retry racing a foreground "Try again" tap is harmless.
+ */
+export function queueLessonShellCompletion(
   outbox: OfflineOutbox,
-  payload: SessionCompletePayload,
+  sessionId: string,
 ): Promise<OutboxOperation> {
   return outbox.enqueue({
-    id: `session-complete:${payload.sessionId}`,
-    kind: "session.complete",
-    endpoint: `/api/learning/sessions/${payload.sessionId}/complete`,
+    id: `lessonshell-complete:${sessionId}`,
+    kind: "lessonshell.complete",
+    endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`,
     method: "POST",
-    body: { masteryUpdates: payload.masteryUpdates, xpEarned: payload.xpEarned },
+    body: {},
   });
 }
 

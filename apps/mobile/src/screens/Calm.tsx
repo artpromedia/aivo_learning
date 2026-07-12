@@ -3,7 +3,7 @@ import { View, Text, Pressable, Animated, Easing, StyleSheet } from "react-nativ
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { Bob } from "@mobile/components/Bob";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -27,8 +27,8 @@ const PHASES = [
 
 export function Calm({ tablet }: { tablet?: boolean }) {
   const { theme, a11y } = useLearnerProfile();
-  const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "liam";
+  const {  } = useApp();
+  const learnerId = useSessionUserId();
   const startRef = React.useRef<number>(0);
   const [profile, setProfile] = React.useState<Record<string, number>>({ mood: 0, spacing: 0, font: 0, sound: 0 });
   const cycle = (key: string, len: number) => setProfile((p) => ({ ...p, [key]: ((p[key] ?? 0) + 1) % len }));

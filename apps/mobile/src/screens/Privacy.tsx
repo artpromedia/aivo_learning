@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Card, Tag } from "@mobile/components/ui";
@@ -20,10 +20,10 @@ type AccountSession = { id: string; createdAt: string; expiresAt: string; curren
  * stay editorial (i18n) because they are static legal text, not learner data.
  */
 export function Privacy({ tablet }: { tablet?: boolean }) {
-  const { currentUser } = useApp();
+  const {  } = useApp();
   const t = useTranslations("parent.privacy");
   const tc = useTranslations("common");
-  const parentId = currentUser?.userId ?? "sarah";
+  const parentId = useSessionUserId();
   const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   // Active sessions for the signed-in account drive the "where you're signed in"
   // panel — part of the privacy/security hub (mirrors apps/web account/sessions UI).

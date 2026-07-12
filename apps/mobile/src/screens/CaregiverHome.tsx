@@ -6,10 +6,13 @@ import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, MasteryMap } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session, Report, IEP } from "@/lib/contracts/types";
 import type { NotificationPreferences } from "@/lib/api";
-import { useApp } from "@mobile/AppContext";
+import { useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
+import { getCaregiverEffective, hasPermission, listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
+import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
+import type { Result } from "@/lib/contracts/types";
 
 const CHEERS = [
   { label: "Great job!", bg: "#FEF3C7" },
@@ -27,27 +30,40 @@ const activityIcon = (kind: ActivityEvent["kind"]) =>
   "AI";
 
 export function CaregiverHome({ tablet }: { tablet?: boolean }) {
-  const { currentUser } = useApp();
   const tc = useTranslations("common");
-  const caregiverId = currentUser?.userId ?? "sarah";
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(caregiverId), [caregiverId], []);
-  // Active-learner (tenant) selection for caregivers who support more than one
-  // learner. The list is already access-scoped server-side; per-learner reads are
-  // re-authorized by the backend, so switching is purely which learner is in view.
+  const caregiverId = useSessionUserId();
+  // CGV-01: a caregiver's learners come from their ACCEPTED access grants —
+  // the same resolver web's CaregiverScope uses — never from a parent-style
+  // roster read. The grant list is re-fetched on every mount, so a revoked or
+  // suspended grant disappears at the next read (no client-cached authority).
+  const grantRefs = useData<CaregiverLearnerRef[]>(() => listCaregiverLearners(), [caregiverId], []);
   const [activeId, setActiveId] = React.useState<string | null>(null);
-  const list = learners.data ?? [];
-  const learnerId = activeId ?? list[0]?.id ?? "liam";
-  const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined);
-  const engagement = useData<LearnerEngagement>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
-  const mastery = useData<MasteryMap>(() => api.getMasteryMap(learnerId), [learnerId], undefined as never);
-  const activity = useData<ActivityEvent[]>(() => api.getActivityFeed(learnerId), [learnerId], []);
+  const list = grantRefs.data ?? [];
+  // Explicit selection first, else the first granted learner, else NOTHING —
+  // there is no fallback identity; an empty grant list renders the honest
+  // ask-the-family empty state below.
+  const learnerId = activeId ?? list[0]?.learnerId ?? null;
+  // CGV-03: per-learner sections render only what this caregiver's grants
+  // allow — the same permission keys web's PermissionGuarded checks.
+  const effective = useData<EffectivePermissionResult | null>(
+    () => (learnerId ? getCaregiverEffective(learnerId) : Promise.resolve({ status: "success" as const, data: null })),
+    [learnerId],
+    null,
+  );
+  const can = (key: string) => hasPermission(effective.data ?? undefined, key);
+  const withLearner = <T,>(fetcher: (id: string) => Promise<Result<T>>, empty: T) =>
+    learnerId ? fetcher(learnerId) : Promise.resolve({ status: "success" as const, data: empty });
+  const learner = useData<Learner | undefined>(() => withLearner((id) => api.getLearner(id), undefined), [learnerId], undefined);
+  const engagement = useData<LearnerEngagement>(() => withLearner((id) => api.getLearnerEngagement(id), undefined as never), [learnerId], undefined as never);
+  const mastery = useData<MasteryMap>(() => withLearner((id) => api.getMasteryMap(id), undefined as never), [learnerId], undefined as never);
+  const activity = useData<ActivityEvent[]>(() => withLearner((id) => api.getActivityFeed(id), []), [learnerId], []);
   const conversations = useData<Conversation[]>(() => api.listConversations(), [], []);
   // Care-team parity with web /caregiver: the same homework / sessions / reports
   // / IEP reads the web learner page shows, surfaced as compact summaries here.
-  const homework = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
-  const sessions = useData<Session[]>(() => api.listSessions(learnerId), [learnerId], []);
-  const reports = useData<Report[]>(() => api.listReports(learnerId), [learnerId], []);
-  const iep = useData<IEP>(() => api.getIEPForLearner(learnerId), [learnerId], undefined as never);
+  const homework = useData<HomeworkAssignment[]>(() => withLearner((id) => api.listHomework(id), []), [learnerId], []);
+  const sessions = useData<Session[]>(() => withLearner((id) => api.listSessions(id), []), [learnerId], []);
+  const reports = useData<Report[]>(() => withLearner((id) => api.listReports(id), []), [learnerId], []);
+  const iep = useData<IEP>(() => withLearner((id) => api.getIEPForLearner(id), undefined as never), [learnerId], undefined as never);
   const notifPrefs = useData<NotificationPreferences>(() => api.getNotificationPreferences(caregiverId), [caregiverId], undefined as never);
   const [sent, setSent] = React.useState<Set<string>>(new Set());
   const [banner, setBanner] = React.useState<string | null>(null);
@@ -91,52 +107,66 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
 
       {list.length > 1 ? (
         <View style={s.switchRow} accessibilityRole="tablist">
-          {list.map((l) => {
-            const active = l.id === learnerId;
-            return (
-              <Pressable
-                key={l.id}
-                onPress={() => setActiveId(l.id)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                style={[s.switchChip, active && s.switchChipActive]}
-              >
-                <Text style={[s.switchChipText, active && s.switchChipTextActive]}>{l.firstName ?? "Learner"}</Text>
-              </Pressable>
-            );
-          })}
+          {list.map((l) => (
+            <LearnerChip
+              key={l.learnerId}
+              learnerId={l.learnerId}
+              active={l.learnerId === learnerId}
+              onPress={() => setActiveId(l.learnerId)}
+            />
+          ))}
         </View>
       ) : null}
 
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
 
-      <Text style={s.section}>{name.toUpperCase()} AT A GLANCE</Text>
-      <View style={s.kpiRow}>
-        {kpis.map((k) => (
-          <View key={k.label} style={[s.kpi, tablet && { flexBasis: "22%" }]}>
-            <Text style={s.kpiLabel}>{k.label}</Text>
-            <Text style={[s.kpiValue, { color: k.color }]}>{k.value}</Text>
-          </View>
-        ))}
-      </View>
+      {/* No ACCEPTED grants → no learner and no fabricated one: the honest
+          state tells the caregiver how access actually works. */}
+      {grantRefs.status === "success" && list.length === 0 ? (
+        <Card style={{ marginTop: 4 }}>
+          <Text style={s.cardHead}>No learners shared with you yet</Text>
+          <Text style={s.cardSub}>
+            When a family shares a learner with you, they'll appear here. Ask them to send you an
+            invitation from their Team &amp; access screen.
+          </Text>
+        </Card>
+      ) : null}
 
-      <Card style={{ marginTop: 14 }}>
-        <View style={s.liveHead}>
-          <Text style={s.cardHead}>Live updates</Text>
-          <View style={s.liveDot}><View style={s.dot} /><Text style={s.liveText}>Live</Text></View>
-        </View>
-        {(activity.data ?? []).slice(0, 5).map((u, i, list) => (
-          <View key={u.id} style={[s.update, i < list.length - 1 && s.divider]}>
-            <View style={s.activityIcon}><Text style={s.activityIconText}>{activityIcon(u.kind)}</Text></View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.updateText}>{u.text}</Text>
-              <Text style={s.updateWhen}>{new Date(u.occurredAt).toLocaleString()}</Text>
+      {/* CGV-03: every per-learner section is gated on the caregiver's REAL
+          effective permissions for the ACTIVE learner — same keys as web's
+          PermissionGuarded. An un-granted section is absent, not greyed. */}
+      {learnerId && can("caregiver.progress.view") ? (
+        <>
+          <Text style={s.section}>{name.toUpperCase()} AT A GLANCE</Text>
+          <View style={s.kpiRow}>
+            {kpis.map((k) => (
+              <View key={k.label} style={[s.kpi, tablet && { flexBasis: "22%" }]}>
+                <Text style={s.kpiLabel}>{k.label}</Text>
+                <Text style={[s.kpiValue, { color: k.color }]}>{k.value}</Text>
+              </View>
+            ))}
+          </View>
+
+          <Card style={{ marginTop: 14 }}>
+            <View style={s.liveHead}>
+              <Text style={s.cardHead}>Live updates</Text>
+              <View style={s.liveDot}><View style={s.dot} /><Text style={s.liveText}>Live</Text></View>
             </View>
-          </View>
-        ))}
-        {activity.status === "success" && !(activity.data ?? []).length ? <Text style={s.updateWhen}>No recent activity yet.</Text> : null}
-      </Card>
+            {(activity.data ?? []).slice(0, 5).map((u, i, rows) => (
+              <View key={u.id} style={[s.update, i < rows.length - 1 && s.divider]}>
+                <View style={s.activityIcon}><Text style={s.activityIconText}>{activityIcon(u.kind)}</Text></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.updateText}>{u.text}</Text>
+                  <Text style={s.updateWhen}>{new Date(u.occurredAt).toLocaleString()}</Text>
+                </View>
+              </View>
+            ))}
+            {activity.status === "success" && !(activity.data ?? []).length ? <Text style={s.updateWhen}>No recent activity yet.</Text> : null}
+          </Card>
+        </>
+      ) : null}
 
+      {learnerId && can("caregiver.assignments.view") ? (
       <Card style={{ marginTop: 14 }}>
         <Text style={s.cardHead}>Homework</Text>
         {(homework.data ?? []).length === 0 ? (
@@ -150,7 +180,9 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           </View>
         ))}
       </Card>
+      ) : null}
 
+      {learnerId && can("caregiver.schedule.view") ? (
       <Card style={{ marginTop: 14 }}>
         <Text style={s.cardHead}>Upcoming sessions</Text>
         {(sessions.data ?? []).length === 0 ? (
@@ -164,7 +196,9 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           </View>
         ))}
       </Card>
+      ) : null}
 
+      {learnerId && can("caregiver.goals.view") ? (
       <Card style={{ marginTop: 14 }}>
         <Text style={s.cardHead}>IEP goals</Text>
         {iep.data && iep.data.goals.length ? (
@@ -185,7 +219,9 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           <Text style={s.updateWhen}>No IEP on file.</Text>
         )}
       </Card>
+      ) : null}
 
+      {learnerId && can("caregiver.reports.view") ? (
       <Card style={{ marginTop: 14 }}>
         <Text style={s.cardHead}>Reports</Text>
         {(reports.data ?? []).length === 0 ? (
@@ -204,7 +240,9 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           </Text>
         ) : null}
       </Card>
+      ) : null}
 
+      {learnerId && (can("caregiver.message.teacher") || can("caregiver.message.therapist")) ? (
       <Card style={{ marginTop: 14 }}>
         <Text style={s.cardHead}>Send encouragement</Text>
         <Text style={s.cardSub}>A little cheer goes a long way.</Text>
@@ -227,11 +265,31 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           })}
         </View>
       </Card>
+      ) : null}
 
       <View style={s.note}>
-        <Text style={s.noteText}>Caregiver access: progress and messages are shared by the parent. Account and billing stay with the parent.</Text>
+        <Text style={s.noteText}>Caregiver access: what you see here is exactly what the family's access grants allow. Account and billing stay with the parent.</Text>
       </View>
     </View>
+  );
+}
+
+/** Learner-switch chip that resolves its own display name (grants carry only
+ *  ids; the name read is re-authorized server-side like every learner read). */
+function LearnerChip({ learnerId, active, onPress }: { learnerId: string; active: boolean; onPress: () => void }) {
+  const tc = useTranslations("common");
+  const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      style={[s.switchChip, active && s.switchChipActive]}
+    >
+      <Text style={[s.switchChipText, active && s.switchChipTextActive]}>
+        {learner.data?.firstName ?? tc("aLearner")}
+      </Text>
+    </Pressable>
   );
 }
 

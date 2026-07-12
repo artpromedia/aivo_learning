@@ -1696,7 +1696,31 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // load the change-password page itself.
       const rotationDue = isPasswordRotationDue(toDate(user.passwordChangedAt), user.role);
 
-      const accessToken = await mintAccessToken(db, user);
+      // Learner sessions: minting from the users row alone would DROP the
+      // `learnerId` claim (and the 2h TTL) that pin-login's original token
+      // carried — learner-scoped endpoints key on that claim, so a refreshed
+      // learner session would silently lose access mid-lesson. Recover the
+      // learner row through the 1:1 users↔learners link and re-mint with the
+      // same claims/TTL semantics as pin-login. A LEARNER user with no
+      // learner row is a broken account — fail closed, never a claimless token.
+      let accessToken: string;
+      if (user.role === "LEARNER") {
+        const [learnerRow] = await db
+          .select({ id: learners.id, tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.userId, user.id))
+          .limit(1);
+        if (!learnerRow) {
+          return reply.status(401).send({ error: "Learner record not found for this session" });
+        }
+        accessToken = await mintAccessToken(
+          db,
+          { ...user, tenantId: user.tenantId ?? learnerRow.tenantId, learnerId: learnerRow.id },
+          "2h",
+        );
+      } else {
+        accessToken = await mintAccessToken(db, user);
+      }
 
       // NOTE: this handler re-uses the sessions row (no refresh-token
       // rotation), so there is no new refresh token to hand back — native

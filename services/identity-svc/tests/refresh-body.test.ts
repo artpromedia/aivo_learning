@@ -237,3 +237,81 @@ test(
     }
   },
 );
+
+test(
+  "refresh: a LEARNER session re-mints WITH the learnerId claim (and fails closed without a learner row)",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenants, users, learners, sessions } = await import("@aivo/db");
+    const crypto2 = crypto;
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `Learner Refresh ${Date.now()}-${crypto2.randomBytes(3).toString("hex")}`, type: "B2C_FAMILY" } as any)
+      .returning();
+    const [parent] = await db
+      .insert(users)
+      .values({
+        email: `p-${crypto2.randomBytes(4).toString("hex")}@test.aivo.local`,
+        name: "Parent",
+        role: "PARENT",
+        tenantId: tenant.id,
+        passwordHash: await argon2.hash("x"),
+        emailVerifiedAt: new Date(),
+      } as any)
+      .returning();
+    const [learnerUser] = await db
+      .insert(users)
+      .values({
+        email: `l-${crypto2.randomBytes(4).toString("hex")}@test.aivo.local`,
+        name: "Kid",
+        role: "LEARNER",
+        tenantId: tenant.id,
+        passwordHash: await argon2.hash("x"),
+      } as any)
+      .returning();
+    const [learner] = await db
+      .insert(learners)
+      .values({ tenantId: tenant.id, parentId: parent.id, userId: learnerUser.id, name: "Kid T" } as any)
+      .returning();
+    const raw = crypto2.randomUUID();
+    await db.insert(sessions).values({
+      userId: learnerUser.id,
+      refreshToken: hashRefreshToken(raw),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    } as any);
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/refresh",
+        payload: { refreshToken: raw },
+      });
+      assert.equal(res.statusCode, 200);
+      const accessToken = (res.json() as any).accessToken as string;
+      // The claim pin-login's original token carried must survive refresh —
+      // learner-scoped endpoints key on it.
+      const claims = JSON.parse(Buffer.from(accessToken.split(".")[1], "base64url").toString());
+      assert.equal(claims.learnerId, learner.id);
+      assert.equal(claims.role, "LEARNER");
+
+      // Fail closed: a LEARNER user whose learner row is gone must NOT get a
+      // claimless token that half-works.
+      const { eq } = await import("drizzle-orm");
+      await db.delete(learners).where(eq(learners.id, learner.id));
+      const res2 = await app.inject({
+        method: "POST",
+        url: "/api/auth/refresh",
+        payload: { refreshToken: raw },
+      });
+      assert.equal(res2.statusCode, 401);
+    } finally {
+      const { eq } = await import("drizzle-orm");
+      await db.delete(sessions).where(eq(sessions.userId, learnerUser.id));
+      await db.delete(learners).where(eq(learners.userId, learnerUser.id)).catch?.(() => {});
+      await db.delete(users).where(eq(users.id, learnerUser.id));
+      await db.delete(users).where(eq(users.id, parent.id));
+      await db.delete(tenants).where(eq(tenants.id, tenant.id));
+      await teardown(app, db);
+    }
+  },
+);

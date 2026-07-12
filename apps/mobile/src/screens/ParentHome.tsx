@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerUsageInfo, LearnerEntitlementSnapshot } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
@@ -16,7 +16,7 @@ import { Icon } from "@mobile/icons";
  */
 export function ParentHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, screen, setScreen, setDetail } = useApp();
-  const parentId = currentUser?.userId ?? "sarah";
+  const parentId = useSessionUserId();
   const r = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const rosterView = screen === "learners";
   const firstLearnerId = r.data?.[0]?.id ?? "";

@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, TUTOR_COLOR, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Tutor, LearnerUsageInfo } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
@@ -30,10 +30,10 @@ const PRESENT: Record<string, { subject: string; surface: string }> = {
 };
 
 export function Tutors({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor, currentUser } = useApp();
+  const { setScreen, setStageTutor } = useApp();
   // Roster + lock state come from the shared backend (@/lib/api) for the signed-in learner.
   const { theme } = useLearnerProfile();
-  const learnerId = currentUser?.userId ?? "liam";
+  const learnerId = useSessionUserId();
   const r = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   // Web parity (StagesClient): the stages page also reads the learner's weekly
   // usage/limits to show remaining learning time. Mirror the read and surface it.

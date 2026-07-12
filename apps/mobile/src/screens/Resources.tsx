@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Result } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Card, Tag } from "@mobile/components/ui";
@@ -38,10 +38,10 @@ const RECO_CAT: Record<Recommendation["category"], string> = {
  * matching the web /parent/resources and /caregiver/resources surfaces.
  */
 export function Resources({ tablet }: { tablet?: boolean }) {
-  const { role, currentUser, setScreen } = useApp();
+  const { role, setScreen } = useApp();
   const t = useTranslations(role === "caregiver" ? "caregiver.resources" : "parent.resources");
   const tc = useTranslations("common");
-  const parentId = currentUser?.userId ?? "sarah";
+  const parentId = useSessionUserId();
   const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const activeLearner = learners.data?.[0];
   const name = activeLearner?.firstName ?? tc("aLearner");

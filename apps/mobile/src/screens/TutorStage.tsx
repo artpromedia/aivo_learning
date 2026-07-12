@@ -9,6 +9,8 @@ import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
+import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import {
   BreakOverlayCard,
   CompleteCard,
@@ -60,6 +62,24 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   });
 
   React.useEffect(() => () => stopSpeaking(), []);
+
+  // Offline durability: arm the foreground auto-flush once, keep a durable
+  // local copy of each prepared lesson, and queue a failed completion write so
+  // it retries in the background (and across app restarts) — the copy on the
+  // completeError card promises exactly this, no more.
+  React.useEffect(() => { startOutboxAutoFlush(); }, []);
+  React.useEffect(() => {
+    if (session.status === "inStep" && session.sessionId && session.lesson && learnerId) {
+      void lessonCache
+        .put({ id: session.sessionId, learnerId, payload: session.lesson })
+        .catch(() => {});
+    }
+  }, [session.status, session.sessionId, session.lesson, learnerId]);
+  React.useEffect(() => {
+    if (session.status === "completeError" && session.sessionId) {
+      void queueLessonShellCompletion(outbox, session.sessionId).then(() => flushOutbox()).catch(() => {});
+    }
+  }, [session.status, session.sessionId]);
 
   const exitAndSave = React.useCallback(() => {
     void session.exitAndSave().finally(() => setScreen("home"));
@@ -152,6 +172,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn}>
           <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
         </Pressable>
+        {/* True by construction: the effect above queued this completion in the
+            durable outbox and armed the foreground auto-flush. */}
+        <Text style={[s.gateBody, { marginTop: 10, fontSize: 12.5 }]}>
+          {t("states.offlineSub")}
+        </Text>
       </View>
     );
   } else if (session.status === "complete" && session.summary) {

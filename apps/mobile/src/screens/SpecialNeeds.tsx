@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -19,8 +19,8 @@ const MODES: { id: Mode; label: string }[] = [
 ];
 
 export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
-  const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "liam";
+  const {  } = useApp();
+  const learnerId = useSessionUserId();
   const result = useData<SpecialNeedsData | null>(() => api.getSpecialNeeds(learnerId), [learnerId], null);
   const [data, setData] = React.useState<SpecialNeedsData | null>(null);
   const [mode, setMode] = React.useState<Mode>("dyslexia");

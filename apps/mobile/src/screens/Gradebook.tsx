@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { MasteryMap, LessonRun } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -30,8 +30,8 @@ const whenLabel = (iso?: string) => {
 /** Learner gradebook — REAL: mastery (getMasteryMap) + recent lessons (listLessonRuns). */
 export function Gradebook({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
-  const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "liam";
+  const {  } = useApp();
+  const learnerId = useSessionUserId();
   const mastery = useData<MasteryMap | undefined>(() => api.getMasteryMap(learnerId), [learnerId], undefined as never);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const card = { backgroundColor: theme.card, borderColor: theme.cardBorder };

@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -19,8 +19,8 @@ const SURFACES: { id: WorkSurfaceKind; label: string }[] = [
 ];
 
 export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
-  const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "liam";
+  const {  } = useApp();
+  const learnerId = useSessionUserId();
   const r = useData<LearnerSurfacesData | null>(() => api.getLearnerSurfaces(learnerId), [learnerId], null);
   const [surface, setSurface] = React.useState<WorkSurfaceKind>("ink");
   const [draft, setDraft] = React.useState("");

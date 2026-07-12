@@ -1,8 +1,14 @@
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import { listAccessibleLearners, getEffectivePermissions } from "@/lib/api/wire/access";
-import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
+import {
+  listAccessibleLearners,
+  getEffectivePermissions,
+  listMyInvitations,
+  acceptInvitation,
+  declineInvitation,
+} from "@/lib/api/wire/access";
+import type { AccessInvitationSummary, EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
@@ -73,7 +79,100 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
           ))}
         </>
       ) : null}
+
+      <PendingInvitations match={match} onResponded={() => acc.reload()} />
     </View>
+  );
+}
+
+/**
+ * Pending access invitations addressed to the signed-in user, with REAL
+ * accept/decline controls scoped to the exact invitation id (family-svc
+ * verifies the session email server-side; no token needed when signed in).
+ * Mirrors the web /caregiver/access page. A failed load renders as an error,
+ * never as "no pending invitations".
+ */
+function PendingInvitations({ match, onResponded }: { match: (rel: string) => boolean; onResponded: () => void }) {
+  const [invitations, setInvitations] = React.useState<AccessInvitationSummary[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
+
+  React.useEffect(() => {
+    let alive = true;
+    setFailed(false);
+    listMyInvitations()
+      .then((res) => { if (alive) setInvitations(res.invitations.filter((i) => i.status === "PENDING" && match(i.relationship))); })
+      .catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  const respond = async (inv: AccessInvitationSummary, kind: "accept" | "decline") => {
+    if (busy) return;
+    setBusy(`${kind}:${inv.id}`);
+    setError(null);
+    try {
+      if (kind === "accept") await acceptInvitation(inv.id);
+      else await declineInvitation(inv.id);
+      setReloadKey((k) => k + 1);
+      onResponded();
+    } catch (e) {
+      setError((e as Error)?.message || `Couldn't ${kind} this invitation — try again.`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (failed) {
+    return (
+      <>
+        <Text style={s.section}>PENDING INVITATIONS</Text>
+        <Card>
+          <Text style={s.empty}>We couldn't load your invitations — check your connection.</Text>
+          <Pressable onPress={() => setReloadKey((k) => k + 1)} accessibilityRole="button" style={s.btnGhost}>
+            <Text style={s.btnGhostText}>Try again</Text>
+          </Pressable>
+        </Card>
+      </>
+    );
+  }
+  if (!invitations || invitations.length === 0) return null;
+  return (
+    <>
+      <Text style={s.section}>PENDING INVITATIONS</Text>
+      {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+      {invitations.map((inv) => (
+        <Card key={inv.id}>
+          <View style={s.row}>
+            <Text style={s.learner}>Learner {inv.learnerId.slice(0, 8)}…</Text>
+            <Text style={[s.status, s.pending]}>PENDING</Text>
+          </View>
+          <Text style={s.rel}>{inv.relationship.replace(/_/g, " ")}</Text>
+          <View style={s.inviteBtns}>
+            <Pressable
+              onPress={() => void respond(inv, "accept")}
+              disabled={busy !== null}
+              accessibilityRole="button"
+              accessibilityState={{ busy: busy === `accept:${inv.id}` }}
+              style={[s.btnPrimary, busy ? s.btnDim : null]}
+            >
+              <Text style={s.btnPrimaryText}>{busy === `accept:${inv.id}` ? "Accepting…" : "Accept"}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => void respond(inv, "decline")}
+              disabled={busy !== null}
+              accessibilityRole="button"
+              accessibilityState={{ busy: busy === `decline:${inv.id}` }}
+              style={[s.btnGhost, busy ? s.btnDim : null]}
+            >
+              <Text style={s.btnGhostText}>{busy === `decline:${inv.id}` ? "Declining…" : "Decline"}</Text>
+            </Pressable>
+          </View>
+        </Card>
+      ))}
+    </>
   );
 }
 
@@ -98,4 +197,11 @@ const s = StyleSheet.create({
   perms: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 8 },
   perm: { backgroundColor: C.primaryWash2, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5 },
   permText: { fontSize: 11.5, fontWeight: "700", color: C.primary },
+  inviteBtns: { flexDirection: "row", gap: 10, marginTop: 12 },
+  btnPrimary: { flex: 1, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 11, alignItems: "center" },
+  btnPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
+  btnGhost: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center", marginTop: 0 },
+  btnGhostText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
+  btnDim: { opacity: 0.6 },
+  error: { color: "#DC2626", fontWeight: "700", fontSize: 13, marginBottom: 8 },
 });

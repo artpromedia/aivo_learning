@@ -5,7 +5,7 @@ import Svg, { Circle } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { XpAwardResult } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
 import { Bob } from "@mobile/components/Bob";
@@ -41,11 +41,11 @@ function GrowthRing({ pct }: { pct: number }) {
  * totals — a per-lessonRun idempotency key is a follow-up.)
  */
 export function Complete({ tablet }: { tablet?: boolean }) {
-  const { setScreen, currentUser, stageTutor } = useApp();
+  const { setScreen, stageTutor } = useApp();
   const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");
   const recap = t.raw<string[]>("recap") || [];
-  const learnerId = currentUser?.userId ?? "liam";
+  const learnerId = useSessionUserId();
   // Award XP once per lesson completion; guarded so returning to this screen doesn't re-award.
   const [xp, setXp] = React.useState<XpAwardResult | null>(() => awardedResults.get(`${learnerId}:${stageTutor}`) ?? null);
   React.useEffect(() => {

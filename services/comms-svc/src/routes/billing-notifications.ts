@@ -19,6 +19,7 @@ import { sendEmail, isConfigured } from "../lib/postmark.js";
 import { emitCommsAudit } from "../lib/audit.js";
 import { renderTemplate, formatDateLong } from "../lib/templates.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
+import { pushToUser } from "../lib/device-tokens.js";
 
 const logger = createLogger("comms-svc:billing-notifications");
 
@@ -133,6 +134,18 @@ async function handleParentUpgrade(db: any, p: Record<string, any>): Promise<voi
         title: title.slice(0, 255),
         body: body.slice(0, 4000),
         link: link ? link.slice(0, 1024) : null,
+      });
+      // Device mirror (same chokepoint payload shape as pushToUser callers
+      // everywhere else): upgrade requests previously reached the dashboard
+      // but never the parent's phone.
+      void pushToUser(db, parentId, {
+        title: title.slice(0, 255),
+        body: body.slice(0, 4000),
+        data: {
+          category: "reminders",
+          template: "parent_upgrade_request",
+          ...(link ? { link: link.slice(0, 1024) } : {}),
+        },
       });
     } catch (err: any) {
       logger.warn({ err: err?.message ?? String(err), parentId }, "in-app upgrade notification failed");

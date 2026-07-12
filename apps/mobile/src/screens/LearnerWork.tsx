@@ -3,8 +3,9 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, ScratchPadHistory } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { useTranslations } from "@mobile/i18n";
 
@@ -15,10 +16,11 @@ import { useTranslations } from "@mobile/i18n";
  */
 export function LearnerWork() {
   const t = useTranslations("scratchPadReview");
-  const { currentUser } = useApp();
-  const guardianId = currentUser?.userId ?? "sarah";
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(guardianId), [guardianId], []);
-  const learner = learners.data?.[0];
+  const {  } = useApp();
+  const guardianId = useSessionUserId();
+  // Multi-learner selection: shared guardian picker (AppContext-backed), no
+  // first-child pinning — see components/LearnerPicker.tsx.
+  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
   const r = useData<ScratchPadHistory | undefined>(
     () => (learner ? api.getScratchPadHistory(learner.id) : present<ScratchPadHistory | undefined>(undefined)),
     [learner?.id],
@@ -28,6 +30,7 @@ export function LearnerWork() {
     <View>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("parentIntro")}</Text>
+      <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       <DataState<ScratchPadHistory | undefined> r={r} isEmpty={(d) => !d || d.history.length === 0}>
         {(data) => (
           <View accessibilityRole="list">

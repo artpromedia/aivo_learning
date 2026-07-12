@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { QuestWorld, QuestProgress, ShopItem, EngagementState, Challenge, LeaderboardEntry } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -35,9 +35,9 @@ const shopEmoji = (it: ShopItem) => SHOP_EMOJI[(it.category ?? "").toLowerCase()
 /** Games hub - REAL: quests, shop, challenges, leaderboard, currency, and personal stats
  *  are all read through engagement-svc endpoints from the shared API layer. */
 export function Play({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor, currentUser } = useApp();
+  const { setScreen, setStageTutor } = useApp();
   const { theme } = useLearnerProfile();
-  const learnerId = currentUser?.userId ?? "liam";
+  const learnerId = useSessionUserId();
   const [tab, setTab] = React.useState<TabId>("quests");
   const state = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
   const worlds = useData<QuestWorld[]>(() => api.listQuestWorlds(), [], []);

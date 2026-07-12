@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { EngagementState, LearnerRewards } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -18,9 +18,9 @@ const RARITY: Record<string, { emoji: string; bg: string }> = {
 
 /** Learner rewards — REAL: getEngagementState (xp / streak / badges / coins). */
 export function Rewards({ tablet }: { tablet?: boolean }) {
-  const { setScreen, currentUser } = useApp();
+  const { setScreen } = useApp();
   const { theme } = useLearnerProfile();
-  const learnerId = currentUser?.userId ?? "liam";
+  const learnerId = useSessionUserId();
   const r = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
   // Web parity (RewardsClient): the web rewards page reads the canonical
   // family-svc rewards summary (real earned stars/streak, never fabricated).

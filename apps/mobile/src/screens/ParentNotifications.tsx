@@ -3,8 +3,9 @@ import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import type { Recommendation } from "@/lib/contracts/types";
@@ -20,10 +21,11 @@ const relative = (iso: string) => {
 };
 
 export function ParentNotifications() {
-  const { currentUser } = useApp();
-  const parentId = currentUser?.userId ?? "sarah";
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
-  const learner = learners.data?.[0];
+  const {  } = useApp();
+  const parentId = useSessionUserId();
+  // Multi-learner selection: shared guardian picker (AppContext-backed), no
+  // first-child pinning — see components/LearnerPicker.tsx.
+  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
   const recs = useData<Recommendation[]>(() => (learner ? api.listRecommendations(learner.id) : present<Recommendation[]>([])), [learner?.id], []);
   const notifications = useData<Notification[]>(() => api.listNotifications(), [], []);
   const learnerId = learner?.id ?? "";
@@ -37,6 +39,7 @@ export function ParentNotifications() {
   const sessions = useData<Session[]>(() => (learnerId ? api.listSessions(learnerId) : present<Session[]>([])), [learnerId], []);
   const reports = useData<Report[]>(() => (learnerId ? api.listReports(learnerId) : present<Report[]>([])), [learnerId], []);
   const prefs = useData<any>(() => (parentId ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId], undefined as never);
+  const [markBusy, setMarkBusy] = React.useState(false);
   const contextBits = [
     (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
     homework.data?.length ? `${homework.data.length} homework` : null,
@@ -50,25 +53,60 @@ export function ParentNotifications() {
     <View>
       <Text style={s.title}>Notifications</Text>
       <Text style={s.sub}>{learner ? `Recommendations and team updates for ${learner.firstName}.` : "Recommendations and team updates."}</Text>
+      <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
       <Text style={s.section}>Recommendations</Text>
       <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} />)}</View>}
       </DataState>
-      <Text style={[s.section, { marginTop: 18 }]}>Other updates</Text>
+      <View style={s.sectionRow}>
+        <Text style={[s.section, { marginTop: 18 }]}>Other updates</Text>
+        {(notifications.data ?? []).some((n) => !n.read) ? (
+          <Pressable
+            onPress={async () => {
+              // Real server write: readAt is flipped in comms-svc, then the
+              // list re-reads — the dot never clears on a failed write.
+              if (markBusy) return;
+              setMarkBusy(true);
+              const res = await api.markNotificationRead({ all: true });
+              setMarkBusy(false);
+              if (res.status === "success") notifications.reload();
+            }}
+            disabled={markBusy}
+            accessibilityRole="button"
+            accessibilityState={{ busy: markBusy }}
+            style={s.markAll}
+          >
+            <Text style={s.markAllText}>{markBusy ? "Marking…" : "Mark all read"}</Text>
+          </Pressable>
+        ) : null}
+      </View>
       <DataState<Notification[]> r={notifications} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
             {list.map((n) => (
-              <Card key={n.id}>
-                <View style={s.notifRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.rowTitle}>{n.text}</Text>
-                    <Text style={s.rowSub}>{relative(n.at)}</Text>
+              <Pressable
+                key={n.id}
+                onPress={() => {
+                  if (n.read) return;
+                  // Per-row mark-read: server write first, then reload.
+                  void api.markNotificationRead([n.id]).then((res) => {
+                    if (res.status === "success") notifications.reload();
+                  });
+                }}
+                accessibilityRole={n.read ? "text" : "button"}
+                accessibilityLabel={n.read ? n.text : `${n.text}. Unread — tap to mark read`}
+              >
+                <Card>
+                  <View style={s.notifRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.rowTitle}>{n.text}</Text>
+                      <Text style={s.rowSub}>{relative(n.at)}</Text>
+                    </View>
+                    {!n.read ? <Tag label="Unread" tone="warn" /> : null}
                   </View>
-                  {!n.read ? <Tag label="Unread" tone="warn" /> : null}
-                </View>
-              </Card>
+                </Card>
+              </Pressable>
             ))}
           </View>
         )}
@@ -142,6 +180,9 @@ function RecCard({ rec }: { rec: Recommendation }) {
 }
 
 const s = StyleSheet.create({
+  sectionRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  markAll: { marginTop: 18, borderWidth: 1, borderColor: C.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  markAllText: { fontWeight: "800", fontSize: 12, color: C.primary },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
   strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 14 },

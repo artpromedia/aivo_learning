@@ -141,9 +141,33 @@ export interface ResolvedDeepRoute {
  * surface (or vice versa) from an external link is never allowed — the link
  * is dropped rather than mis-scoped (wrong-account handling).
  */
-export function resolveDeepRoute(role: string, segments: string[]): ResolvedDeepRoute | null {
+/**
+ * Normalize legacy link dialects still present in OLD notification rows /
+ * emails so they land on today's canonical routes instead of dropping:
+ *   - "/dashboard/parent/..." — the pre-superapp URL prefix;
+ *   - ".../learner/<id>/..." — the singular form of today's "learners/<id>".
+ * New emitters write canonical links; this keeps years of stored links live.
+ * (Foreign-host absolute URLs — e.g. Stripe invoices — never reach here: the
+ * shell opens them with the OS browser, not the in-app router.)
+ */
+function normalizeSegments(segments: string[]): string[] {
+  const out = segments[0]?.toLowerCase() === "dashboard" ? segments.slice(1) : segments;
+  return out.map((seg, i) => {
+    if (seg !== "learner") return seg;
+    // ".../<adult-role>/learner/<id>/..." is always the legacy singular form.
+    // A LEADING "learner" is left alone: it is the learner role's own URL
+    // prefix (web /learner/...), and rewriting it would let a learner-role
+    // link mis-resolve against an adult's roster routes.
+    const afterAdultRolePrefix =
+      i === 1 && out[0]?.toLowerCase() in WEB_TO_MOBILE_ROUTE_PARITY && out[0]?.toLowerCase() !== "learner";
+    return afterAdultRolePrefix ? "learners" : seg;
+  });
+}
+
+export function resolveDeepRoute(role: string, rawSegments: string[]): ResolvedDeepRoute | null {
   const table = WEB_TO_MOBILE_ROUTE_PARITY[role as AppRole];
   if (!table) return null;
+  const segments = normalizeSegments(rawSegments);
   let rest = segments;
   const maybeRole = segments[0]?.toLowerCase();
   if (maybeRole && maybeRole in WEB_TO_MOBILE_ROUTE_PARITY) {

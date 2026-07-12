@@ -2,17 +2,22 @@ import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, IEP, MasteryMap, Session, Report } from "@mobile/shared";
+import type { IEP, MasteryMap, Session, Report } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
+import { listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
 
-/** Resolve the caregiver's first accessible learner (server-scoped list). */
+/**
+ * Resolve the caregiver's first granted learner — from the caregiver's
+ * ACCEPTED access grants (CGV-01), never a parent-roster read. Empty when
+ * nothing is shared; the screens' DataState renders an honest empty state.
+ */
 function useActiveLearnerId(): string {
   const { currentUser } = useApp();
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(currentUser?.userId ?? ""), [currentUser?.userId], []);
-  return learners.data?.[0]?.id ?? "";
+  const grants = useData<CaregiverLearnerRef[]>(() => listCaregiverLearners(), [currentUser?.userId], []);
+  return grants.data?.[0]?.learnerId ?? "";
 }
 
 /**

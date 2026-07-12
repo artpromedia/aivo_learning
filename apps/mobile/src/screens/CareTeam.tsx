@@ -23,10 +23,13 @@ const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
 export function CareTeam({ tablet }: { tablet?: boolean }) {
   const { detail, setScreen } = useApp();
   const tc = useTranslations("common");
-  const id = detail?.id ?? "liam";
+  // No learner in context → no team to manage. There is NO fallback identity:
+  // the guard after the hooks renders an honest pick-a-learner state instead
+  // of quietly loading a demo persona's care team.
+  const id = detail?.id ?? "";
   // Web parity (team view): resolve the learner record so the header uses the
   // canonical first name rather than only the nav-passed detail title.
-  const learner = useData<Learner | undefined>(() => api.getLearner(id), [id], undefined);
+  const learner = useData<Learner | undefined>(() => (id ? api.getLearner(id) : Promise.resolve({ status: "success" as const, data: undefined })), [id], undefined);
   const name = learner.data?.firstName ?? detail?.title?.split(" ")[0] ?? tc("aLearner");
   const [role, setRole] = React.useState<TeamMember["teamRole"]>("teacher");
   const [email, setEmail] = React.useState("");
@@ -76,6 +79,20 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     setRemoved((s) => new Set(s).add(m.id));
     flash(`Removed ${m.name} from the team.`);
   };
+
+  // Honest guard: reached without a learner in context (e.g. a bare "team"
+  // deep link) — ask for a selection rather than showing anyone's data.
+  if (!id) {
+    return (
+      <View>
+        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>Pick a learner first</Text>
+        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.body }}>Open a learner from your home screen to manage their care team.</Text>
+        <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
+          <Text style={{ color: "#fff", fontWeight: "800" }}>Back to home</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View>

@@ -3,8 +3,9 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, CalendarEvent, Session } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
@@ -20,10 +21,11 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
 
 /** Parent calendar — REAL: the first learner's upcoming events (listCalendarEvents). */
 export function ParentCalendar() {
-  const { currentUser } = useApp();
-  const parentId = currentUser?.userId ?? "sarah";
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
-  const learner = learners.data?.[0];
+  const {  } = useApp();
+  const parentId = useSessionUserId();
+  // Multi-learner selection: shared guardian picker (AppContext-backed), no
+  // first-child pinning — see components/LearnerPicker.tsx.
+  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
   const month = new Date().toISOString().slice(0, 7);
   const r = useData<CalendarEvent[]>(
     () => (learner ? api.listCalendarEvents(learner.id, month) : present<CalendarEvent[]>([])),
@@ -47,6 +49,7 @@ export function ParentCalendar() {
           ? `Upcoming for ${learner.firstName}${sessionCount ? ` · ${sessionCount} scheduled session${sessionCount === 1 ? "" : "s"}` : ""}`
           : "Upcoming sessions and meetings."}
       </Text>
+      <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       <DataState<CalendarEvent[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(events) => (
           <View style={{ gap: 10 }}>

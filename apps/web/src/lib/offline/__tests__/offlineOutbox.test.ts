@@ -8,7 +8,7 @@ import { createMemoryStore, type KeyValueStore } from "../storage";
 import {
   OfflineOutbox,
   queueMasteryUpdate,
-  queueSessionComplete,
+  queueLessonShellCompletion,
 } from "../offlineOutbox";
 
 /** Build a fake fetch that returns the queued statuses in order, then 200. */
@@ -35,27 +35,23 @@ describe("OfflineOutbox", () => {
     outbox = new OfflineOutbox(store);
   });
 
-  it("queues a session-complete write and persists it", async () => {
-    await queueSessionComplete(outbox, {
-      sessionId: "s1",
-      masteryUpdates: { fractions: 80 },
-      xpEarned: 50,
-    });
+  it("queues a lesson-shell completion and persists it", async () => {
+    await queueLessonShellCompletion(outbox, "s1");
     const ops = await outbox.list();
     expect(ops).toHaveLength(1);
-    expect(ops[0].id).toBe("session-complete:s1");
-    expect(ops[0].endpoint).toBe("/api/learning/sessions/s1/complete");
+    expect(ops[0].id).toBe("lessonshell-complete:s1");
+    expect(ops[0].endpoint).toBe("/api/bff/learning/api/learning/lesson-shell/s1/complete");
     expect(ops[0].attempts).toBe(0);
   });
 
   it("de-dupes enqueue by id (idempotent queue)", async () => {
-    await queueSessionComplete(outbox, { sessionId: "s1", masteryUpdates: { a: 1 }, xpEarned: 1 });
-    await queueSessionComplete(outbox, { sessionId: "s1", masteryUpdates: { a: 2 }, xpEarned: 9 });
+    await queueLessonShellCompletion(outbox, "s1");
+    await queueLessonShellCompletion(outbox, "s1");
     expect(await outbox.size()).toBe(1);
   });
 
   it("flushes all ops on success and clears the queue, sending an idempotency key", async () => {
-    await queueSessionComplete(outbox, { sessionId: "s1", masteryUpdates: { a: 1 }, xpEarned: 1 });
+    await queueLessonShellCompletion(outbox, "s1");
     await queueMasteryUpdate(outbox, { learnerId: "L1", skill: "phonics", level: 3, observationId: "o1" });
     const { fn, calls } = fakeFetch([200, 200]);
 
@@ -63,14 +59,14 @@ describe("OfflineOutbox", () => {
 
     expect(res).toEqual({ sent: 2, kept: 0, deadLettered: 0 });
     expect(await outbox.size()).toBe(0);
-    expect(calls[0].url).toBe(`${API}/api/learning/sessions/s1/complete`);
-    expect((calls[0].init.headers as Record<string, string>)["Idempotency-Key"]).toBe("session-complete:s1");
+    expect(calls[0].url).toBe(`${API}/api/bff/learning/api/learning/lesson-shell/s1/complete`);
+    expect((calls[0].init.headers as Record<string, string>)["Idempotency-Key"]).toBe("lessonshell-complete:s1");
     expect((calls[0].init.headers as Record<string, string>).Authorization).toBe("Bearer t");
   });
 
   it("keeps ops queued and preserves order when offline (stops at first transient failure)", async () => {
-    await queueSessionComplete(outbox, { sessionId: "s1", masteryUpdates: { a: 1 }, xpEarned: 1 });
-    await queueSessionComplete(outbox, { sessionId: "s2", masteryUpdates: { a: 1 }, xpEarned: 1 });
+    await queueLessonShellCompletion(outbox, "s1");
+    await queueLessonShellCompletion(outbox, "s2");
     const { fn } = fakeFetch(["network-error"]);
 
     const res = await outbox.flush({ fetchFn: fn, apiBase: API });
@@ -78,13 +74,13 @@ describe("OfflineOutbox", () => {
     expect(res.sent).toBe(0);
     expect(res.kept).toBe(2);
     const ops = await outbox.list();
-    expect(ops.map((o) => o.id)).toEqual(["session-complete:s1", "session-complete:s2"]); // order preserved
+    expect(ops.map((o) => o.id)).toEqual(["lessonshell-complete:s1", "lessonshell-complete:s2"]); // order preserved
     expect(ops[0].attempts).toBe(1); // first op was attempted
     expect(ops[1].attempts).toBe(0); // drain stopped before the second
   });
 
   it("retries a transient 5xx on the next flush, then succeeds", async () => {
-    await queueSessionComplete(outbox, { sessionId: "s1", masteryUpdates: { a: 1 }, xpEarned: 1 });
+    await queueLessonShellCompletion(outbox, "s1");
     const first = fakeFetch([500]);
     await outbox.flush({ fetchFn: first.fn, apiBase: API });
     expect(await outbox.size()).toBe(1);
@@ -97,7 +93,7 @@ describe("OfflineOutbox", () => {
 
   it("does NOT block later ops on a permanent 4xx, and dead-letters it after maxAttempts", async () => {
     await queueMasteryUpdate(outbox, { learnerId: "L1", skill: "x", level: 1, observationId: "bad" });
-    await queueSessionComplete(outbox, { sessionId: "s2", masteryUpdates: { a: 1 }, xpEarned: 1 });
+    await queueLessonShellCompletion(outbox, "s2");
 
     // 4xx for the poison op, 200 for the good one. maxAttempts=1 → dead-letter immediately.
     const { fn } = fakeFetch([400, 200]);
@@ -122,7 +118,7 @@ describe("OfflineOutbox", () => {
   });
 
   it("treats 429 as transient (retry), not a dead-letter", async () => {
-    await queueSessionComplete(outbox, { sessionId: "s1", masteryUpdates: { a: 1 }, xpEarned: 1 });
+    await queueLessonShellCompletion(outbox, "s1");
     const { fn } = fakeFetch([429]);
     const res = await outbox.flush({ fetchFn: fn, apiBase: API, maxAttempts: 1 });
     expect(res.deadLettered).toBe(0);

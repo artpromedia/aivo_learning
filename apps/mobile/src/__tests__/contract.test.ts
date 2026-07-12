@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -308,4 +308,112 @@ test("mobile billing: iOS never silently deep-links an external purchase", () =>
   assert.match(billing, /EXTERNAL_CHECKOUT_ENABLED = Platform\.OS !== "ios"/);
   assert.match(billing, /if \(!EXTERNAL_CHECKOUT_ENABLED\) return/);
   assert.match(billing, /Start your plan from aivo on the web/);
+});
+
+/**
+ * Fail-closed identity: no mobile screen may fall back to a hardcoded persona
+ * id. Identity comes from useSessionUserId() (throws outside an authenticated
+ * session — surfaced by the app-level ErrorBoundary) or an explicit
+ * detail/grant selection with an honest empty state.
+ */
+test("no hardcoded persona fallback identities in any screen", () => {
+  const dir = path.join(repo, "apps/mobile/src/screens");
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith(".tsx")) continue;
+    const src = read(path.join("apps/mobile/src/screens", f));
+    assert.doesNotMatch(src, /\?\? "(liam|sarah|maya)"/, `${f} must not fall back to a persona id`);
+  }
+  const ctx = read("apps/mobile/src/AppContext.tsx");
+  assert.match(ctx, /export function useSessionUserId\(\): string/);
+  assert.match(ctx, /throw new Error\("useSessionUserId used outside an authenticated session"\)/);
+  const app = read("apps/mobile/App.tsx");
+  assert.match(app, /<ErrorBoundary>/);
+});
+
+/**
+ * CGV-01/03: caregiver surfaces resolve learners through the ACCEPTED
+ * access-grant list (web's CaregiverScope model) and gate sections on the
+ * same permission keys web's PermissionGuarded checks — never through a
+ * parent-roster read.
+ */
+test("caregiver home uses the access-grant model, not the parent roster", () => {
+  const home = read("apps/mobile/src/screens/CaregiverHome.tsx");
+  assert.match(home, /listCaregiverLearners/);
+  assert.match(home, /getCaregiverEffective/);
+  assert.match(home, /caregiver\.progress\.view/);
+  assert.match(home, /caregiver\.assignments\.view/);
+  assert.match(home, /caregiver\.schedule\.view/);
+  assert.match(home, /caregiver\.goals\.view/);
+  assert.match(home, /caregiver\.reports\.view/);
+  assert.doesNotMatch(home, /listLearnersForParent/);
+  const scope = read("apps/mobile/src/caregiverScope.ts");
+  assert.match(scope, /listAccessibleLearners/);
+  assert.match(scope, /getEffectivePermissions/);
+  assert.match(scope, /status === "ACCEPTED"/);
+});
+
+/**
+ * Offline durability wiring: the previously consumer-less outbox/lesson-cache
+ * modules now have real consumers — a failed lesson-shell completion is
+ * queued durably (idempotent by sessionId) and auto-flushed on foreground,
+ * and every prepared lesson is copied into the on-device cache.
+ */
+test("offline outbox + lesson cache are wired into the lesson stage", () => {
+  const offline = read("apps/mobile/src/lib/offline.ts");
+  assert.match(offline, /new OfflineOutbox\(secureKeyValueStore\)/);
+  assert.match(offline, /new LessonCache\(secureKeyValueStore\)/);
+  assert.match(offline, /AppState\.addEventListener\("change"/);
+  const stage = read("apps/mobile/src/screens/TutorStage.tsx");
+  assert.match(stage, /queueLessonShellCompletion\(outbox, session\.sessionId\)/);
+  assert.match(stage, /lessonCache\s*[\r\n]*\s*\.put\(/);
+  assert.match(stage, /startOutboxAutoFlush\(\)/);
+  const builders = read("apps/web/src/lib/offline/offlineOutbox.ts");
+  assert.match(builders, /lessonshell-complete:/);
+  // The drifted legacy builder (payload no longer matching any live endpoint)
+  // must stay gone.
+  assert.doesNotMatch(builders, /queueSessionComplete/);
+});
+
+/** CGV-01/03 continued: the shared caregiver screens + access surfaces. */
+test("caregiver extras + access screens are grant-scoped with real invite controls", () => {
+  const extras = read("apps/mobile/src/screens/CaregiverExtras.tsx");
+  assert.match(extras, /listCaregiverLearners/);
+  assert.doesNotMatch(extras, /listLearnersForParent/);
+  const access = read("apps/mobile/src/screens/AccessScope.tsx");
+  assert.match(access, /listMyInvitations/);
+  assert.match(access, /acceptInvitation\(inv\.id\)/);
+  assert.match(access, /declineInvitation\(inv\.id\)/);
+  // A failed invitation load must not render as "no pending invitations".
+  assert.match(access, /setFailed\(true\)/);
+});
+
+/**
+ * Parent multi-learner selection: every guardian per-learner surface uses the
+ * shared AppContext-backed picker — no screen pins the first roster entry.
+ */
+test("guardian surfaces share the multi-learner picker (no first-child pinning)", () => {
+  for (const f of ["GuardianProgress", "ParentSessions", "ParentCalendar", "ParentReports", "ParentNotifications", "LearnerWork"]) {
+    const src = read(`apps/mobile/src/screens/${f}.tsx`);
+    assert.match(src, /useGuardianLearners\(\)/, `${f} must use the shared picker`);
+    assert.match(src, /<LearnerSwitcher/, `${f} must render the switcher`);
+    assert.doesNotMatch(src, /learners\.data\?\.\[0\]/, `${f} must not pin the first learner`);
+  }
+  const ctx = read("apps/mobile/src/AppContext.tsx");
+  assert.match(ctx, /activeLearnerId/);
+});
+
+/**
+ * A11-02: mobile accessibility settings ride the CANONICAL contract + backend
+ * (assessment-svc accessibility-preferences), so a setting made on any device
+ * follows the learner; the switch-scan interval is the contract's clamped,
+ * learner-tunable value — not a hardcoded constant.
+ */
+test("accessibility preferences sync through the canonical contract", () => {
+  const profile = read("apps/mobile/src/learnerProfile.tsx");
+  assert.match(profile, /@aivo\/accessibility-contract/);
+  assert.match(profile, /accessibility-preferences/);
+  assert.match(profile, /clampScanDelayMs/);
+  const scan = read("apps/mobile/src/components/SwitchScan.tsx");
+  assert.match(scan, /scanDelayMs/);
+  assert.doesNotMatch(scan, /SCAN_INTERVAL = 1700/);
 });

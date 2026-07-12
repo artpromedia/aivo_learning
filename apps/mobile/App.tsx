@@ -69,6 +69,7 @@ import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { parseDeepLink } from "@mobile/linking";
 import { resolveDeepRoute } from "@mobile/routeParity";
 import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
+import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
 import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 
@@ -402,7 +403,9 @@ export default function App() {
       <LocaleProvider getStoredLocale={getStoredLocale} setStoredLocale={setStoredLocale}>
         <AppProvider>
           <StatusBar style="dark" />
-          <Shell />
+          <ErrorBoundary>
+            <Shell />
+          </ErrorBoundary>
         </AppProvider>
       </LocaleProvider>
     </SafeAreaProvider>

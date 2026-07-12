@@ -26,11 +26,13 @@ const masteryLabel: Record<string, string> = { new: "Emerging", building: "Build
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const { detail, role, setScreen } = useApp();
-  const id = detail?.id ?? "liam";
+  // No learner in context → honest pick-a-learner guard below; never a
+  // hardcoded fallback identity.
+  const id = detail?.id ?? "";
   const [tab, setTab] = React.useState<TabId>("overview");
   const roster = role === "teacher" || role === "therapist" ? "students" : "learners";
 
-  const lr = useData<Learner | undefined>(() => api.getLearner(id), [id], undefined);
+  const lr = useData<Learner | undefined>(() => (id ? api.getLearner(id) : Promise.resolve({ status: "success" as const, data: undefined })), [id], undefined);
   const eng = useData<LearnerEngagement>(() => api.getLearnerEngagement(id), [id], undefined as never);
   const iep = useData<IEP>(() => api.getIEPForLearner(id), [id], undefined as never);
   const mas = useData<MasteryMap>(() => api.getMasteryMap(id), [id], undefined as never);
@@ -42,6 +44,20 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   // Web parity (/parent/learners/[learnerId]): the learner profile also reads the
   // recent lesson history to show what the learner has been working on.
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(id), [id], []);
+
+  // Honest guard: reached without a learner in context (bare deep link or a
+  // stale detail ref) — ask for a selection instead of showing anyone's data.
+  if (!id) {
+    return (
+      <View>
+        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>Pick a learner first</Text>
+        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.body }}>Open a learner from your {roster} list to see their profile.</Text>
+        <Pressable onPress={() => setScreen(roster)} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
+          <Text style={{ color: "#fff", fontWeight: "800" }}>Choose a learner</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View>

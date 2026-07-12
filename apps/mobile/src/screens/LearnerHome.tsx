@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, HERO_WASH, HOMEWORK_WASH, JOURNEY_WASH, shadow, shadowPurple } from "@mobile/theme";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api } from "@mobile/shared";
 import type { Learner, LessonRun } from "@mobile/shared";
 import { useData } from "@mobile/useData";
@@ -22,12 +22,12 @@ const TRIO = [
 ];
 
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor, currentUser } = useApp();
+  const { setScreen, setStageTutor } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
   // Web learner home quick-card parity: the 📝 Quizzes tile uses the same
   // learner.quizzes.homeTitle/homeBody catalog keys as apps/web/src/app/learner/page.tsx.
   const tq = useTranslations("learner.quizzes");
-  const learnerId = currentUser?.userId ?? "liam";
+  const learnerId = useSessionUserId();
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const name = learner.data?.firstName ?? "friend";

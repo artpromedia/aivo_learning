@@ -3,8 +3,9 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Report, MasteryMap, IEP, LessonRun } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
@@ -18,10 +19,11 @@ const fmtDate = (iso: string) => new Date(iso).toDateString();
 
 /** Parent reports — REAL: the first learner's generated reports (listReports). */
 export function ParentReports() {
-  const { currentUser } = useApp();
-  const parentId = currentUser?.userId ?? "sarah";
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
-  const learner = learners.data?.[0];
+  const {  } = useApp();
+  const parentId = useSessionUserId();
+  // Multi-learner selection: shared guardian picker (AppContext-backed), no
+  // first-child pinning — see components/LearnerPicker.tsx.
+  const { roster: learners, list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
   const r = useData<Report[]>(
     () => (learner ? api.listReports(learner.id) : present<Report[]>([])),
     [learner?.id],
@@ -54,6 +56,7 @@ export function ParentReports() {
     <View>
       <Text style={s.title}>Reports</Text>
       <Text style={s.sub}>{learner ? `Reports for ${learner.firstName}` : "Generated reports."}</Text>
+      <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       {summaryBits.length ? <Text style={s.strip}>{summaryBits.join(" · ")}</Text> : null}
       <DataState<Report[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(reports) => (

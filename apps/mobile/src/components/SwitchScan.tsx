@@ -12,13 +12,13 @@ interface ScanCtx {
 }
 const Ctx = React.createContext<ScanCtx | null>(null);
 
-const SCAN_INTERVAL = 1700;
-
 /** Single-switch scanning: a highlight auto-advances through registered targets; one action
  *  ("Select" bar, or Space/Enter on web) activates the highlighted target. Mounts a control bar
- *  when the learner's scanning mode is on. */
+ *  when the learner's scanning mode is on. The scan interval comes from the
+ *  CANONICAL accessibility contract (learner-tunable, clamped, synced across
+ *  devices via learnerProfile) — not a hardcoded constant. */
 export function SwitchScanProvider({ children }: { children: React.ReactNode }) {
-  const { scanning, audioFirst } = useLearnerProfile();
+  const { scanning, audioFirst, scanDelayMs } = useLearnerProfile();
   const targets = React.useRef<Target[]>([]);
   const [order, setOrder] = React.useState<string[]>([]);
   const [idx, setIdx] = React.useState(0);
@@ -36,9 +36,9 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
 
   React.useEffect(() => {
     if (!scanning || order.length === 0) return;
-    const iv = setInterval(() => setIdx((i) => (i + 1) % order.length), SCAN_INTERVAL);
+    const iv = setInterval(() => setIdx((i) => (i + 1) % order.length), scanDelayMs);
     return () => clearInterval(iv);
-  }, [scanning, order.length]);
+  }, [scanning, order.length, scanDelayMs]);
 
   const activeId = scanning && order.length ? order[idx % order.length] : null;
 

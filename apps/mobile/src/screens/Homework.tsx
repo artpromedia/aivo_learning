@@ -5,7 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { Bob } from "@mobile/components/Bob";
@@ -43,9 +43,9 @@ function tutorForSubject(subject?: string): string {
  * to the TutorStage screen). Recent assignments come from api.listHomework.
  */
 export function Homework({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor, currentUser } = useApp();
+  const { setScreen, setStageTutor } = useApp();
   const { theme, a11y } = useLearnerProfile();
-  const learnerId = currentUser?.userId ?? "liam";
+  const learnerId = useSessionUserId();
   const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
   // Web parity (/parent/learners/[learnerId]/homework): the homework page also
   // reads recent lesson runs so guardians see the lessons tied to homework.

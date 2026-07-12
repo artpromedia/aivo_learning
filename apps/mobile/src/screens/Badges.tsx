@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { EngagementState } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -19,8 +19,8 @@ const RARITY: Record<string, { emoji: string; bg: string }> = {
 /** Learner badges — REAL: getEngagementState (earned badges). */
 export function Badges({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
-  const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "liam";
+  const {  } = useApp();
+  const learnerId = useSessionUserId();
   const r = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
   const cols = tablet ? 4 : 2;
 

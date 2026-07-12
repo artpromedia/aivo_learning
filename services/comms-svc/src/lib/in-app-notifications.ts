@@ -16,6 +16,7 @@
  * redeliveries.
  */
 import { sql } from "drizzle-orm";
+import { pushToUser } from "./device-tokens.js";
 
 interface ExecuteCapableDb {
   execute: (q: ReturnType<typeof sql>) => Promise<unknown>;
@@ -72,5 +73,26 @@ export async function insertParentInAppNotificationOnce(
   const rows = Array.isArray(result)
     ? result
     : (((result as { rows?: unknown[] })?.rows ?? []) as unknown[]);
-  return { inserted: rows.length > 0 };
+  const inserted = rows.length > 0;
+
+  // Device mirror: every in-app notification written through this helper also
+  // reaches the user's registered devices as push — the SAME chokepoint
+  // pattern as routes/notifications.ts's create endpoint, so billing/outbox
+  // events no longer bypass push. Mirrored ONLY when the row was actually
+  // inserted: the idempotent insert above already collapses at-least-once
+  // redeliveries, so a redelivered event can never double-push. Best-effort —
+  // push failures must never fail the durable in-app write.
+  if (inserted) {
+    void pushToUser(db as unknown as Parameters<typeof pushToUser>[0], input.parentId, {
+      title,
+      body,
+      data: {
+        category: input.category,
+        template: input.template,
+        ...(link ? { link } : {}),
+        ...(learnerId ? { learnerId } : {}),
+      },
+    });
+  }
+  return { inserted };
 }
