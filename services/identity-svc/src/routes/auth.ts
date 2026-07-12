@@ -151,6 +151,26 @@ function hashRefreshToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
+/**
+ * True when the request self-identifies as the cookieless native app via
+ * `x-aivo-client: native`.
+ *
+ * React Native has no usable cookie jar (and the web BFF passthrough never
+ * forwards Set-Cookie back to the device), so the httpOnly `refreshToken`
+ * cookie the web relies on can never round-trip from mobile. Token-issuing
+ * flows therefore ALSO return the raw refresh token in the JSON body — but
+ * ONLY when this header is present — for on-device storage in
+ * expo-secure-store; the app later presents it back in the body of
+ * POST /api/auth/refresh. Browsers never send this header, so every web
+ * response stays byte-identical (cookie-only) and the raw token is never
+ * exposed to page JavaScript.
+ */
+function isNativeClient(req: { headers: Record<string, string | string[] | undefined> }): boolean {
+  const raw = req.headers["x-aivo-client"];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === "string" && value.trim().toLowerCase() === "native";
+}
+
 async function deleteLearnerCascade(db: any, learnerId: string) {
   const dependentTables = [
     "assessment_attempts",
@@ -787,6 +807,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         },
         accessToken,
         mustChangePassword: computeMustChangePassword(user),
+        // Native (cookieless) callers also receive the raw refresh token in
+        // the body — see isNativeClient. Absent for web, whose responses
+        // (and httpOnly cookie behavior above) are unchanged.
+        ...(isNativeClient(req) ? { refreshToken: rawRefreshToken } : {}),
       };
     },
   );
@@ -1453,6 +1477,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           tenantId: verified.learnerUser.tenantId,
         },
         accessToken,
+        // Native (cookieless) callers also receive the raw refresh token in
+        // the body — see isNativeClient — so a kid's PIN session can silently
+        // outlive the 2h access token on device too. Absent for web.
+        ...(isNativeClient(req) ? { refreshToken: rawRefreshToken } : {}),
       };
     },
   );
@@ -1605,7 +1633,17 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       schema: { tags: ["Auth"] },
     },
     async (req, reply) => {
-      const token = req.cookies.refreshToken;
+      // Web presents the httpOnly cookie; the native app (no cookie jar — see
+      // isNativeClient) presents the SAME raw token as `{ refreshToken }` in
+      // the JSON body instead. The cookie always wins when both are present,
+      // so a crafted request body can never override a browser's own session;
+      // the body is only consulted when no cookie reached us at all. Both
+      // transports then funnel into the identical hash → sessions lookup →
+      // gating logic below — there is exactly one refresh code path.
+      const cookieToken = req.cookies.refreshToken;
+      const bodyToken = (req.body as { refreshToken?: unknown } | null | undefined)?.refreshToken;
+      const token =
+        cookieToken || (typeof bodyToken === "string" && bodyToken ? bodyToken : undefined);
       if (!token) return reply.status(401).send({ error: "No refresh token" });
 
       const db = (app as any).db;
@@ -1660,6 +1698,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const accessToken = await mintAccessToken(db, user);
 
+      // NOTE: this handler re-uses the sessions row (no refresh-token
+      // rotation), so there is no new refresh token to hand back — native
+      // body-callers keep presenting the one they already hold, exactly like
+      // the browser keeps re-sending the same cookie. If rotation is ever
+      // introduced here, the replacement token must ALSO be returned in the
+      // body for native callers (the mobile client already persists a
+      // `refreshToken` field from this response when present).
       return {
         accessToken,
         mustChangePassword: !!user.mustChangePassword || rotationDue,
@@ -2322,6 +2367,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           schoolId: user.schoolId ?? null,
         },
         ...(onboarding ? { onboarding } : {}),
+        // Native (cookieless) callers also receive the raw refresh token in
+        // the body — see isNativeClient. Absent for web.
+        ...(isNativeClient(req) ? { refreshToken: rawRefreshToken } : {}),
       };
     },
   );
@@ -3193,6 +3241,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         accessToken,
         usedRecoveryCode: usedRecovery,
         mustChangePassword: computeMustChangePassword(user),
+        // Native (cookieless) callers also receive the raw refresh token in
+        // the body — see isNativeClient. Absent for web.
+        ...(isNativeClient(req) ? { refreshToken: rawRefreshToken } : {}),
       };
     },
   );

@@ -49,6 +49,15 @@ export interface IdentityLoginOk {
    * every request handler to decode the JWT (ADMIN-RBAC-002).
    */
   permissions?: readonly string[];
+  /**
+   * Raw refresh token — ONLY present when the login was forwarded with
+   * `x-aivo-client: native` (see the mobile token route). identity-svc keeps
+   * web sessions cookie-only, but a cookieless native app needs the token in
+   * the body to drive silent refresh (POST /api/auth/refresh with a
+   * `{ refreshToken }` body). Web login paths never pass the header, never
+   * see this field, and never expose the token to browser JS.
+   */
+  refreshToken?: string;
 }
 export interface IdentityLoginErr {
   ok: false;
@@ -105,13 +114,18 @@ export async function loginWithIdentity(
   password: string,
   fetchImpl: typeof fetch = fetch,
   surface: LoginSurface = "public",
+  // Extra headers forwarded verbatim to identity-svc (same pattern as
+  // webauthnLoginOptions). The mobile token route passes
+  // `x-aivo-client: native` here so identity-svc includes the refresh token
+  // in the JSON body; web login routes omit it and behave exactly as before.
+  forwardHeaders: Record<string, string> = {},
 ): Promise<IdentityLoginResult> {
   const path = LOGIN_PATH_BY_SURFACE[surface] ?? LOGIN_PATH_BY_SURFACE.public;
   let res: Response;
   try {
     res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...forwardHeaders },
       body: JSON.stringify({ email, password }),
     });
   } catch {
@@ -121,6 +135,7 @@ export async function loginWithIdentity(
     | {
         user?: { id: string; name?: string | null; role: string; tenantId: string };
         accessToken?: string;
+        refreshToken?: string;
         error?: string;
         mfaPending?: boolean;
         mfaToken?: string;
@@ -156,6 +171,11 @@ export async function loginWithIdentity(
     accessToken: body.accessToken,
     ...(body.user.name ? { name: body.user.name } : {}),
     ...(permissions && permissions.length > 0 ? { permissions } : {}),
+    // Only ever present for native-flagged logins (see forwardHeaders above);
+    // identity-svc omits it entirely for cookie-based web logins.
+    ...(typeof body.refreshToken === "string" && body.refreshToken
+      ? { refreshToken: body.refreshToken }
+      : {}),
   };
 }
 

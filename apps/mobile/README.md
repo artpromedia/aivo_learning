@@ -45,7 +45,8 @@ animation honors the OS "reduce motion" setting (WCAG 2.2).
 Wired to real `lib/api`: learner **Stages** (`listTutorsForLearner`, locked
 entitlements), **TutorStage** (`startLessonSession`, `advanceBeat`,
 `completeLessonStageSession`, `tutorTurn`), and the **invitation** accept flow
-(`getInvite` / `respondToInvite`). Adult role pages are driven by the shared
+(`screens/AcceptInvite` → token/(role, learner)-scoped `acceptInvite` / `declineInvite`).
+Adult role pages are driven by the shared
 `mobile.pages.*` catalog through the same stateful pipeline.
 
 ## Run

@@ -2,14 +2,12 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
-import type { Role, Learner } from "@mobile/shared";
-import { api } from "@mobile/shared";
+import type { Role } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
 import { previewInvite, resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
+import { loadDeviceFamily, type DeviceFamily } from "@mobile/familyDevice";
 import { PinGate } from "@mobile/screens/PinGate";
-import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 import { startSsoForEmail } from "@mobile/sso";
@@ -32,11 +30,12 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login() {
-  const { login, signInLearner, signIn, verifyMfa, currentUser, setDetail, setScreen, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken } = useApp();
+  const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken } = useApp();
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "pin" | "invite" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
+  const [view, setView] = React.useState<"signin" | "pin" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
+  const [inviteNotice, setInviteNotice] = React.useState<string | null>(null);
 
   // A `reset-password` deep link (from the forgot-password email) opens the
   // choose-a-new-password surface with its single-use token.
@@ -44,17 +43,23 @@ export function Login() {
     if (pendingResetToken) setView("reset");
   }, [pendingResetToken]);
 
-  // An `accept-invite` deep link (email/push) lands an unauthenticated visitor on
-  // the invitation surface. Probe identity first: a recognised token (new
-  // staff/guardian account) → the set-password Welcome screen; otherwise fall back
-  // to the signed-in collaboration accept (matches the caller's verified email).
+  // An `accept-invite` deep link (email/push) lands an unauthenticated visitor
+  // here. Probe identity first: a recognised token (new staff/guardian account)
+  // → the set-password Welcome screen. Otherwise it's a collaboration invite
+  // for an EXISTING account: acceptance requires the invitee's real session
+  // (family-svc matches the verified email), so we keep the token pending,
+  // ask them to sign in, and the authenticated shell opens the invitation
+  // immediately after sign-in. Never a tokenless role entry.
   React.useEffect(() => {
     if (!pendingInviteToken) return;
     let alive = true;
     previewInvite(pendingInviteToken).then((r) => {
       if (!alive) return;
       if (r.ok) { setInvitePreview(r.invite); setView("welcome"); }
-      else setView("invite");
+      else {
+        setView("signin");
+        setInviteNotice("You have a care-team invitation. Sign in with the email address it was sent to and we'll open it right away.");
+      }
     });
     return () => { alive = false; };
   }, [pendingInviteToken]);
@@ -64,17 +69,26 @@ export function Login() {
   const [error, setError] = React.useState<string | null>(null);
   const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
 
-  // Learner picker — the family's real learners (fetched), then a real PIN sign-in per kid.
-  const parentId = currentUser?.userId ?? "sarah";
-  const learners = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
-  const [selectedLearner, setSelectedLearner] = React.useState<Learner | null>(null);
+  // Learner picker — rendered while signed OUT, so it cannot query the server.
+  // It offers the family remembered on this device from the last parent
+  // sign-in (see familyDevice.ts); each profile still requires the real
+  // server-side PIN check. No remembered family → ask a grown-up to sign in.
+  const [family, setFamily] = React.useState<DeviceFamily | null>(null);
+  const [familyLoaded, setFamilyLoaded] = React.useState(false);
+  React.useEffect(() => {
+    let alive = true;
+    loadDeviceFamily().then((f) => { if (alive) { setFamily(f); setFamilyLoaded(true); } });
+    return () => { alive = false; };
+  }, [mode]);
+  const learners = family?.learners ?? [];
+  const [selectedLearner, setSelectedLearner] = React.useState<{ id: string; firstName: string } | null>(null);
   const [pinError, setPinError] = React.useState<string | null>(null);
   const onPin = React.useCallback(async (pin: string) => {
-    if (!selectedLearner) return;
+    if (!selectedLearner || !family) return;
     setPinError(null);
-    const r = await signInLearner(parentId, selectedLearner.id, pin);
+    const r = await signInLearner(family.parentId, selectedLearner.id, pin);
     if (!r.ok) setPinError(r.message);
-  }, [selectedLearner, parentId, signInLearner]);
+  }, [selectedLearner, family, signInLearner]);
 
   // Pending MFA challenge from a correct-password sign-in: identity-svc holds
   // back the access token until the code below is verified (fail closed).
@@ -125,7 +139,6 @@ export function Login() {
 
   if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
   if (view === "welcome" && pendingInviteToken) return <WelcomeAccept token={pendingInviteToken} invite={invitePreview} onBack={() => { setPendingInviteToken(null); setView("signin"); }} />;
-  if (view === "invite") return <AcceptInvite onAccept={(r, learner) => { login(r); setDetail({ kind: "learner", id: learner.id, title: learner.name }); setScreen("assessment"); }} onCancel={() => setView("signin")} />;
   if (view === "mfa" && mfa) {
     return (
       <MfaVerify
@@ -178,6 +191,11 @@ export function Login() {
           <>
             <Text style={s.title}>Welcome back</Text>
             <Text style={s.subtitle}>Sign in to continue supporting your learner.</Text>
+            {inviteNotice ? (
+              <View style={s.inviteNotice} accessibilityLiveRegion="polite">
+                <Text style={s.inviteNoticeText}>{inviteNotice}</Text>
+              </View>
+            ) : null}
 
             <Text style={s.fieldLabel}>I'm signing in as a…</Text>
             <View style={s.roleGrid}>
@@ -221,8 +239,14 @@ export function Login() {
             <Pressable onPress={() => setView("signup")} style={s.newAcct}>
               <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
             </Pressable>
-            <Pressable onPress={() => setView("invite")} style={s.inviteLink}>
-              <Text style={s.newAcctText}>Have a care-team invite? <Text style={{ color: C.primary, fontWeight: "800" }}>Accept it</Text></Text>
+            {/* Care-team invites are accepted from the emailed link AFTER signing
+                in as the invited account — a signed-out accept would have no
+                verified email to match, so no tokenless entry is offered here. */}
+            <Pressable
+              onPress={() => setInviteNotice("Open the invitation link from your email, then sign in with that email address — we'll take you straight to it.")}
+              style={s.inviteLink}
+            >
+              <Text style={s.newAcctText}>Have a care-team invite? <Text style={{ color: C.primary, fontWeight: "800" }}>How to accept</Text></Text>
             </Pressable>
           </>
         ) : (
@@ -231,7 +255,7 @@ export function Login() {
             <Text style={s.subtitle}>Tap your face to start learning!</Text>
             <Image source={CLOUD} style={s.cloud} />
             <View style={s.profileGrid}>
-              {(learners.data ?? []).map((l) => (
+              {learners.map((l) => (
                 <Pressable key={l.id} onPress={() => { setSelectedLearner(l); setPinError(null); setView("pin"); }} accessibilityRole="button" style={s.profile}>
                   <View style={[s.profileAvatar, { backgroundColor: kidColor(l.firstName), alignItems: "center", justifyContent: "center" }]}>
                     <Text style={{ color: "#fff", fontWeight: "800", fontSize: 26 }}>{l.firstName[0]}</Text>
@@ -239,7 +263,9 @@ export function Login() {
                   <Text style={s.profileName}>{l.firstName}</Text>
                 </Pressable>
               ))}
-              {!learners.data?.length ? <Text style={s.subtitle}>Ask a grown-up to add a learner.</Text> : null}
+              {familyLoaded && learners.length === 0 ? (
+                <Text style={s.subtitle}>Ask a grown-up to sign in on this device first — then your profile will show up here.</Text>
+              ) : null}
             </View>
           </>
         )}
@@ -291,6 +317,8 @@ const s = StyleSheet.create({
   profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
   newAcct: { alignItems: "center", paddingTop: 14, paddingBottom: 4 },
   inviteLink: { alignItems: "center", paddingBottom: 10 },
+  inviteNotice: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: "#DDD6FE", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  inviteNoticeText: { color: C.primary, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   newAcctText: { fontSize: 14, color: C.slateMuted, fontWeight: "700" },
   secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   secureText: { flex: 1, fontSize: 12, color: C.slateMutedLight, lineHeight: 17 },

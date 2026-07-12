@@ -29,7 +29,20 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  const result = await loginWithIdentity(baseUrl, email, password);
+  // Native callers flag themselves with `x-aivo-client: native` so identity-svc
+  // returns the refresh token in the JSON body (the device has no cookie jar to
+  // receive the httpOnly cookie the web uses). We forward the header verbatim
+  // and pass the resulting refreshToken through below. Browsers never send the
+  // header, so cookie behavior for everyone else is untouched.
+  const isNative = req.headers.get("x-aivo-client")?.trim().toLowerCase() === "native";
+  const result = await loginWithIdentity(
+    baseUrl,
+    email,
+    password,
+    fetch,
+    "public",
+    isNative ? { "x-aivo-client": "native" } : {},
+  );
   if (!result.ok) {
     if (result.mfaPending) {
       // Correct password, second factor outstanding. No access token is
@@ -51,6 +64,14 @@ export async function POST(req: Request) {
   }
   return NextResponse.json({
     status: "success",
-    data: { userId: result.userId, role: result.role, tenantId: result.tenantId, accessToken: result.accessToken },
+    data: {
+      userId: result.userId,
+      role: result.role,
+      tenantId: result.tenantId,
+      accessToken: result.accessToken,
+      // Refresh token for secure on-device storage — native callers only (it
+      // is only ever present when the native header was forwarded above).
+      ...(isNative && result.refreshToken ? { refreshToken: result.refreshToken } : {}),
+    },
   });
 }

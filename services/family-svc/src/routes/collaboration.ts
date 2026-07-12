@@ -1478,8 +1478,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // Optional single-use token from the emailed accept link. When present we
       // accept ONLY the invite that token addresses; absent, we fall back to
       // claiming every still-valid PENDING invite for this verified address.
-      const rawToken = ((request.body as { token?: string } | null)?.token || "").trim();
+      const acceptBody = (request.body ?? {}) as { token?: string; role?: string; learnerId?: string };
+      const rawToken = (acceptBody.token || "").trim();
       const tokenHash = rawToken ? hashInviteToken(rawToken) : null;
+      // Optional explicit scope from an in-app pending-invites list: accept
+      // only the invitation for this (role, learner). A token link is already
+      // exact; this narrows the email-wide fallback so a client presenting ONE
+      // invitation never silently claims the caller's other pending invites.
+      const scopeRole = (acceptBody.role || "").trim().toLowerCase();
+      const scopeLearnerId = (acceptBody.learnerId || "").trim();
+      const inScope = (role: string, learnerId: string) =>
+        (!scopeRole || scopeRole === role) && (!scopeLearnerId || scopeLearnerId === learnerId);
 
       const accepted: { role: string; learnerId: string }[] = [];
       const now = new Date();
@@ -1497,6 +1506,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingTeacher) {
+        if (!inScope("teacher", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
           await db
             .update(learnerTeachers)
@@ -1532,6 +1542,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingCaregiver) {
+        if (!inScope("caregiver", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
           await db
             .update(learnerCaregivers)
@@ -1567,6 +1578,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingTherapist) {
+        if (!inScope("therapist", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
           await db
             .update(learnerTherapists)
@@ -1609,6 +1621,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingTeacherParent) {
+        if (!inScope("teacher_parent", row.learnerId)) continue;
         if (row.expiresAt && row.expiresAt < now) {
           await db
             .update(teacherParentInvites)
@@ -1734,6 +1747,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingAccess) {
+        if (!inScope(row.relationship, row.learnerId)) continue;
         // Pre-bound to a different account → not this caller's invitation.
         if (row.recipientUserId && row.recipientUserId !== claims.sub) continue;
         if (!notExpired(row.expiresAt)) {
@@ -1796,8 +1810,15 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .send({ error: "Verify your email address before responding to invitations." });
       }
 
-      const rawToken = ((request.body as { token?: string } | null)?.token || "").trim();
+      const declineBody = (request.body ?? {}) as { token?: string; role?: string; learnerId?: string };
+      const rawToken = (declineBody.token || "").trim();
       const tokenHash = rawToken ? hashInviteToken(rawToken) : null;
+      // Optional (role, learner) scope — symmetric to accept-invite: declining
+      // one presented invitation must never decline the caller's others.
+      const scopeRole = (declineBody.role || "").trim().toLowerCase();
+      const scopeLearnerId = (declineBody.learnerId || "").trim();
+      const inScope = (role: string, learnerId: string) =>
+        (!scopeRole || scopeRole === role) && (!scopeLearnerId || scopeLearnerId === learnerId);
       const declined: { role: string; learnerId: string }[] = [];
       const now = new Date();
 
@@ -1812,6 +1833,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingTeacher) {
+        if (!inScope("teacher", row.learnerId)) continue;
         await db
           .update(learnerTeachers)
           .set({ status: "DECLINED", updatedAt: now })
@@ -1836,6 +1858,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingCaregiver) {
+        if (!inScope("caregiver", row.learnerId)) continue;
         await db
           .update(learnerCaregivers)
           .set({ status: "DECLINED", updatedAt: now })
@@ -1860,6 +1883,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingTherapist) {
+        if (!inScope("therapist", row.learnerId)) continue;
         await db
           .update(learnerTherapists)
           .set({ status: "DECLINED", updatedAt: now })
@@ -1885,6 +1909,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingTeacherParent) {
+        if (!inScope("teacher_parent", row.learnerId)) continue;
         await db
           .update(teacherParentInvites)
           .set({ status: "DECLINED" })
@@ -1907,6 +1932,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           ),
         );
       for (const row of pendingAccess) {
+        if (!inScope(row.relationship, row.learnerId)) continue;
         // Pre-bound to a different account → not this caller's invitation.
         if (row.recipientUserId && row.recipientUserId !== claims.sub) continue;
         await db

@@ -37,7 +37,7 @@ end-to-end, real login → real data) is **~1.5–2 weeks**.
 |---|---|
 | Screen source files (`screens/` + `components/` + `invite/`) | 31 |
 | Reachable views (role × screen) | ~53 |
-| Screens that already call shared API paths | **6** (`Tutors`, `TutorStage`, `LearnerDetail`, `CareTeam`, `CaregiverHome`, `invite/InviteSheet`) |
+| Screens that already call shared API paths | **5** (`Tutors`, `TutorStage`, `LearnerDetail`, `CareTeam`, `CaregiverHome`) — `invite/InviteSheet` was dead code (never mounted, hardcoded `invite-demo`) and has been deleted; the routed invite surface is `screens/AcceptInvite` |
 | Adult role-screens that are **static i18n catalog** (`StandardPage`) | **31** |
 | Learner screens that are **fully local** (no api, no catalog) | **8** (`LearnerHome`, `Play`, `Calm`, `Homework`, `Complete`, `Rewards`, `Badges`, `Gradebook`) |
 | Interactive mutations | **26** — only **2** issue a real write (`sendInvite`, in-app `respondToInvite`), and both ignore the response / use demo ids |
@@ -120,7 +120,6 @@ hard-coded ids + re-fetching after writes):
 | `CaregiverHome` | `getLearner`, `getLearnerEngagement`, `getMasteryMap` (SVC) | cheer → needs `sendMessage` (Phase 3) |
 | `Tutors` | `listTutorsForLearner` (**MOCK** — needs backend, Phase 4) | — |
 | `CareTeam` | `listTeamMembers` (SVC) | `sendInvite` (SVC, wired) ✓; remind/revoke need fixing (Phase 3) |
-| `invite/InviteSheet` | `getInvite`, `respondToInvite` (SVC family) | accept ✓ |
 - **Effort: S (~2–3 days).** Depends: Phase 0. (Tutors stays mock until Phase 4.)
 
 ### Phase 2 — Repoint the 31 static-catalog adult screens to real reads

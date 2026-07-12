@@ -1469,25 +1469,27 @@ export const listPendingInvites = () =>
     (w) => w?.invites ?? [],
     () => ok<PendingInvite[]>([]),
   );
-// Accept pending invite(s) for the signed-in user's verified email. With a
+// Accept a pending invite for the signed-in user's verified email. With a
 // `token` (from the emailed deep link) family-svc accepts ONLY that invite;
-// without one it claims every still-valid pending invite for the address.
-export const acceptInvite = (token?: string) =>
+// a `scope` (from an in-app pending-invites list) accepts only the invite
+// for that (role, learner). Callers should always pass one of the two — an
+// unscoped call claims every still-valid pending invite for the address.
+export const acceptInvite = (token?: string, scope?: { role?: string; learnerId?: string }) =>
   viaServiceWrite<{ accepted: { role: string; learnerId: string }[] }, { accepted: { role: string; learnerId: string }[] }>(
     "family",
     "/api/family/collaboration/accept-invite",
-    { method: "POST", body: token ? { token } : {} },
+    { method: "POST", body: { ...(token ? { token } : {}), ...(scope ?? {}) } },
     (w) => w ?? { accepted: [] },
     // An empty accepted[] here would read as "no pending invites" — a lie when
     // the service is simply unreachable. Fail honestly instead.
     () => unavailable<{ accepted: { role: string; learnerId: string }[] }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"),
   );
-// Decline pending invite(s) — token-scoped when provided, else all for the address.
-export const declineInvite = (token?: string) =>
+// Decline pending invite(s) — token- or (role, learner)-scoped when provided.
+export const declineInvite = (token?: string, scope?: { role?: string; learnerId?: string }) =>
   viaServiceWrite<{ declined: { role: string; learnerId: string }[] }, { declined: { role: string; learnerId: string }[] }>(
     "family",
     "/api/family/collaboration/decline-invite",
-    { method: "POST", body: token ? { token } : {} },
+    { method: "POST", body: { ...(token ? { token } : {}), ...(scope ?? {}) } },
     (w) => w ?? { declined: [] },
     () => unavailable<{ declined: { role: string; learnerId: string }[] }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"),
   );

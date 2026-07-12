@@ -28,10 +28,11 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
  *
  * Real Track-2 flow: family-svc returns the PENDING invitations addressed to the
  * signed-in user's verified email via /api/family/collaboration/pending-invites.
- * Accepting flips those rows to ACCEPTED by the same email-match — no token
- * argument is required because the bearer token already identifies the invitee.
+ * Accept and Decline are both real, audited server mutations, scoped to exactly
+ * one invitation: the deep link's single-use `token` when present, otherwise the
+ * (role, learner) of the invitation shown on screen — never "all pending".
  */
-export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role, learner: { id: string; name: string }) => void; onCancel: () => void }) {
+export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; onAccept: (role: Role, learner: { id: string; name: string }) => void; onCancel: () => void }) {
   const r = useData<PendingInvite[]>(() => api.listPendingInvites(), [], []);
   const invites = r.data ?? [];
   const [idx, setIdx] = React.useState(0);
@@ -39,21 +40,36 @@ export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role, le
 
   React.useEffect(() => { if (idx >= invites.length) setIdx(0); }, [invites.length, idx]);
 
-  const accepting = React.useRef(false);
+  const [busy, setBusy] = React.useState<"accept" | "decline" | null>(null);
   const [acceptErr, setAcceptErr] = React.useState<string | null>(null);
   const onAcceptPress = async () => {
-    if (!v || accepting.current) return;
-    accepting.current = true;
+    if (!v || busy) return;
+    setBusy("accept");
     setAcceptErr(null);
     // Inspect the Result — a failed accept (expired invite, family-svc error)
     // must NOT hand the user into the learner flow as if they joined the team.
-    const res = await api.acceptInvite();
-    accepting.current = false;
-    if (res.status !== "success") {
+    const res = await api.acceptInvite(token, { role: v.role, learnerId: v.learnerId });
+    setBusy(null);
+    if (res.status !== "success" || (res.data?.accepted.length ?? 0) === 0) {
       setAcceptErr("We couldn't accept this invitation. It may have expired — please ask for a new one.");
       return;
     }
     onAccept(v.role, { id: v.learnerId, name: `Learner ${v.learnerId.slice(0, 6)}` });
+  };
+
+  // Decline is a real server mutation (family-svc flips the row to DECLINED and
+  // notifies the inviting parent) — never a silent local dismissal.
+  const onDeclinePress = async () => {
+    if (!v || busy) return;
+    setBusy("decline");
+    setAcceptErr(null);
+    const res = await api.declineInvite(token, { role: v.role, learnerId: v.learnerId });
+    setBusy(null);
+    if (res.status !== "success") {
+      setAcceptErr("We couldn't decline this invitation right now — check your connection and try again.");
+      return;
+    }
+    onCancel();
   };
 
   return (
@@ -106,13 +122,15 @@ export function AcceptInvite({ onAccept, onCancel }: { onAccept: (role: Role, le
               </View>
             </View>
 
-            {acceptErr && <Text style={s.acceptErr}>{acceptErr}</Text>}
-            <Pressable onPress={onAcceptPress} accessibilityRole="button" style={[s.cta, shadowPurple(10)]}>
+            {acceptErr && <Text style={s.acceptErr} accessibilityLiveRegion="polite">{acceptErr}</Text>}
+            <Pressable onPress={onAcceptPress} disabled={busy !== null} accessibilityRole="button" accessibilityState={{ busy: busy === "accept" }} style={[s.cta, shadowPurple(10), busy && { opacity: 0.7 }]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>Accept &amp; provide assessment</Text>
+                <Text style={s.ctaText}>{busy === "accept" ? "Accepting…" : "Accept & provide assessment"}</Text>
               </LinearGradient>
             </Pressable>
-            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>Decline invitation</Text></Pressable>
+            <Pressable onPress={onDeclinePress} disabled={busy !== null} accessibilityRole="button" accessibilityState={{ busy: busy === "decline" }} style={s.decline}>
+              <Text style={s.declineText}>{busy === "decline" ? "Declining…" : "Decline invitation"}</Text>
+            </Pressable>
 
             <View style={s.note}>
               <Icon name="shield" size={13} color={C.slateMuted} />

@@ -5,11 +5,18 @@
  * POST /api/auth/token (returns the identity-svc access token), persist it in expo-secure-store,
  * and attach it as `Authorization: Bearer <token>` to every shared-data-layer call through
  * `setAuthHeaderProvider`. The BFF verifies that token for cookieless clients.
+ *
+ * Access tokens are short-lived (15m adult / 2h learner), so every sign-in path also sends
+ * `x-aivo-client: native` — identity-svc then returns its refresh token in the JSON body
+ * (the cookie it sets never reaches the device) for storage alongside the access token.
+ * `ensureFreshToken()` / `refreshAccessToken()` silently swap a (nearly) expired access token
+ * for a fresh one via POST /api/auth/refresh; a terminally rejected refresh clears the whole
+ * session (fail closed), while a network blip keeps it for retry.
  */
 import * as SecureStore from "expo-secure-store";
 import { apiUrl, setAuthHeaderProvider, type AuthHeaders } from "@/lib/api/wire/base";
 import type { Role } from "@mobile/shared";
-import { availableRolesFromToken } from "@mobile/jwt";
+import { availableRolesFromToken, decodeJwtPayload } from "@mobile/jwt";
 
 /**
  * identity-svc roles are UPPERCASE; the app's Role union is lowercase (same
@@ -23,6 +30,7 @@ function roleFromIdentity(raw: string): Role {
 }
 
 const TOKEN_KEY = "aivo.accessToken";
+const REFRESH_TOKEN_KEY = "aivo.refreshToken";
 const USER_KEY = "aivo.user";
 const ACTIVE_ROLE_KEY = "aivo.activeRole";
 
@@ -30,6 +38,13 @@ const ACTIVE_ROLE_KEY = "aivo.activeRole";
 // role they're currently acting as (ADR 0020). Mirrors @aivo/security
 // ACTIVE_ROLE_HEADER — hardcoded here because that package is server-side.
 const ACTIVE_ROLE_HEADER = "x-aivo-active-role";
+
+// Sent on every auth exchange (sign-in, MFA, PIN, invite accept, refresh) so
+// identity-svc — and the web BFF's /api/auth/token route — know the caller is
+// the cookieless native app and return the refresh token in the JSON body
+// instead of relying on the httpOnly cookie a device can never round-trip.
+// Browsers never send this header, so web cookie behavior is untouched.
+const NATIVE_CLIENT_HEADER = { "x-aivo-client": "native" } as const;
 
 export interface AuthUser {
   userId: string;
@@ -44,6 +59,11 @@ export interface AuthUser {
 }
 
 let accessToken: string | null = null;
+// The long-lived refresh token (identity-svc `sessions` table; 30d family /
+// 12h staff). Mirrored in memory beside the SecureStore copy so the refresh
+// hot path doesn't need an async read. null when signed out — or for a legacy
+// session persisted before refresh support shipped, which simply can't refresh.
+let refreshToken: string | null = null;
 // The role the user is currently acting as (one of availableRoles). Sent as the
 // active-role header so the server validates + scopes per request — no re-auth.
 let activeRole: Role | null = null;
@@ -82,15 +102,181 @@ export async function setActiveRole(role: Role, available: readonly Role[]): Pro
   return true;
 }
 
-/** Rehydrate a persisted session on cold start. Returns the stored user, or null. */
+// ── Silent access-token refresh ──────────────────────────────────────────────
+
+/** Refresh when the access token is within this window of its `exp` (or past
+ *  it). 60s absorbs clock skew and request latency so a call fired "just
+ *  before expiry" doesn't 401 mid-flight with a token that dies en route. */
+const REFRESH_SKEW_MS = 60_000;
+
+/** True when the token's `exp` is within `windowMs` of now. A token whose
+ *  payload can't be decoded is treated as expired — never trusted (fail closed). */
+function expiresWithin(token: string, windowMs: number): boolean {
+  const exp = decodeJwtPayload(token)?.exp;
+  if (typeof exp !== "number") return true;
+  return exp * 1000 <= Date.now() + windowMs;
+}
+
+/**
+ * How a refresh attempt ended — this drives fail-closed vs. keep-and-retry:
+ *  - "refreshed": a new access token is installed (memory + SecureStore).
+ *  - "terminal":  identity-svc REJECTED the refresh token (401/403 — expired,
+ *                 revoked, or account deactivated). The session can never
+ *                 recover, so every credential was cleared (full signOut
+ *                 semantics) before this was returned.
+ *  - "transient": network error / 5xx / malformed response. NOT a verdict on
+ *                 the session — tokens are kept so a later retry can succeed.
+ *  - "no-token":  we hold no refresh token at all (signed out, or a session
+ *                 persisted before refresh support shipped). Nothing cleared.
+ */
+type RefreshOutcome = "refreshed" | "terminal" | "transient" | "no-token";
+
+// SINGLE-FLIGHT guard: concurrent callers (a screen's fetch hitting 401, the
+// AppState 'active' hook, and restoreSession can all fire together) share ONE
+// in-flight request instead of racing identity-svc with the same token.
+// Cleared in .finally so the next expiry can refresh again.
+let refreshInFlight: Promise<RefreshOutcome> | null = null;
+
+function runRefresh(): Promise<RefreshOutcome> {
+  if (!refreshInFlight) {
+    refreshInFlight = doRefresh().finally(() => { refreshInFlight = null; });
+  }
+  return refreshInFlight;
+}
+
+/** The actual exchange. Never call directly — go through runRefresh() so the
+ *  single-flight guard holds. */
+async function doRefresh(): Promise<RefreshOutcome> {
+  // Prefer the in-memory copy; fall back to SecureStore for callers that race
+  // ahead of restoreSession on a cold start.
+  let token = refreshToken;
+  if (!token) {
+    try { token = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY); } catch { token = null; }
+    if (token) refreshToken = token;
+  }
+  if (!token) return "no-token";
+
+  let res: Response;
+  try {
+    // identity-svc POST /api/auth/refresh via the BFF passthrough (same
+    // unauthenticated transport as pin-login/verify-mfa). The `{ refreshToken }`
+    // body is the native variant of the web's cookie — the server funnels both
+    // into the identical sessions-table lookup.
+    res = await fetch(apiUrl("/api/bff/identity/api/auth/refresh"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json", ...NATIVE_CLIENT_HEADER },
+      body: JSON.stringify({ refreshToken: token }),
+    });
+  } catch {
+    // Offline / DNS / timeout: transient by definition. Keep the session so
+    // the next foreground or API call can retry — clearing here would sign
+    // people out for riding through a tunnel.
+    return "transient";
+  }
+  if (res.status === 401 || res.status === 403) {
+    // The server refused the refresh token itself. Fail closed: this session
+    // is dead and can never recover, so clear EVERYTHING (exactly signOut
+    // semantics) rather than leave revoked credentials on the device.
+    await signOut();
+    return "terminal";
+  }
+  const body = (await res.json().catch(() => null)) as
+    | { accessToken?: string; refreshToken?: string }
+    | null;
+  if (!res.ok || typeof body?.accessToken !== "string" || !body.accessToken) {
+    // 5xx from identity-svc, 502/503 from the BFF, or a malformed 200: server
+    // trouble, not a session verdict — keep tokens for retry.
+    return "transient";
+  }
+  accessToken = body.accessToken;
+  try { await SecureStore.setItemAsync(TOKEN_KEY, body.accessToken); } catch { /* keep in memory */ }
+  // Rotation-ready: today identity-svc re-uses the session row (no new refresh
+  // token in the response), but if it ever starts rotating we persist the
+  // replacement here and the old one simply stops being presented.
+  await storeRefreshToken(body.refreshToken);
+  return "refreshed";
+}
+
+/**
+ * Swap a (nearly) expired access token for a fresh one. Concurrent calls share
+ * one in-flight request (single-flight). Returns true only when a new access
+ * token was installed. Fail closed: a 401/403 from the server clears the whole
+ * session before returning false; a network error returns false WITHOUT
+ * clearing anything (transient — the session must survive for retry).
+ */
+export async function refreshAccessToken(): Promise<boolean> {
+  return (await runRefresh()) === "refreshed";
+}
+
+/** Outcome of `ensureFreshToken` — what the app shell needs to react to.
+ *  "fresh"/"refreshed": a usable token is in place. "stale": couldn't refresh
+ *  but the session survives (transient failure, or a not-yet-expired token
+ *  with nothing to refresh with). "signed-out": no session remains — every
+ *  credential has been cleared and the app must return to Login. */
+export type FreshTokenStatus = "fresh" | "refreshed" | "stale" | "signed-out";
+
+/**
+ * Make sure the in-memory access token is usable, refreshing when it is within
+ * 60s of expiry (or already past it). Safe to call from anywhere at any time —
+ * concurrent calls collapse into the single-flight refresh — and designed for
+ * the AppState 'active' hook: a phone that slept through the token's 15m/2h
+ * lifetime recovers silently here instead of 401-ing its first writes.
+ *
+ * Fail closed: when the access token is dead AND the refresh path is
+ * terminally rejected (or there is nothing to refresh with), the session is
+ * fully cleared and reported "signed-out" — never left half-alive.
+ */
+export async function ensureFreshToken(): Promise<FreshTokenStatus> {
+  if (!accessToken) return "signed-out"; // no session at all
+  if (!expiresWithin(accessToken, REFRESH_SKEW_MS)) return "fresh";
+  const hardExpired = expiresWithin(accessToken, 0);
+  const outcome = await runRefresh();
+  if (outcome === "refreshed") return "refreshed";
+  if (outcome === "terminal") return "signed-out"; // doRefresh already cleared everything
+  if (outcome === "no-token" && hardExpired) {
+    // Dead access token and nothing to refresh with: the session can never
+    // recover. Clear it rather than let a zombie session fail every write.
+    await signOut();
+    return "signed-out";
+  }
+  // Transient failure (offline / 5xx) — or a still-valid token inside the
+  // 60s window with no refresh token (legacy session): keep the session; the
+  // next ensureFreshToken/refreshAccessToken call retries.
+  return "stale";
+}
+
+/** Persist a refresh token to memory + SecureStore. Ignores anything that
+ *  isn't a non-empty string, so callers can pass `body.refreshToken`
+ *  unchecked (web-shaped responses simply don't carry the field). */
+async function storeRefreshToken(token: unknown): Promise<void> {
+  if (typeof token !== "string" || !token) return;
+  refreshToken = token;
+  try { await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token); } catch { /* keep in memory */ }
+}
+
+/**
+ * Rehydrate a persisted session on cold start. The access token's expiry is
+ * checked (decoded `exp`) BEFORE the user is handed back: an expired or
+ * nearly-expired token is refreshed through identity-svc first, and a session
+ * whose refresh is terminally rejected is cleared and yields null — the app
+ * never boots into a dead session that would silently fail every write.
+ * Returns the stored user, or null.
+ */
 export async function restoreSession(): Promise<AuthUser | null> {
   try {
-    const [tok, userJson] = await Promise.all([
+    const [tok, refreshTok, userJson] = await Promise.all([
       SecureStore.getItemAsync(TOKEN_KEY),
+      SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
       SecureStore.getItemAsync(USER_KEY),
     ]);
     if (!tok || !userJson) return null;
     accessToken = tok;
+    refreshToken = refreshTok;
+    // "signed-out" here means the refresh was terminally rejected (or the
+    // token is dead with nothing to refresh with) and every credential has
+    // already been cleared — report no session, fail closed. A transient
+    // "stale" keeps the session: the app comes up and retries on first use.
+    if ((await ensureFreshToken()) === "signed-out") return null;
     const user = JSON.parse(userJson) as AuthUser;
     const available = user.availableRoles ?? [user.role];
     const storedActive = (await SecureStore.getItemAsync(ACTIVE_ROLE_KEY)) as Role | null;
@@ -120,7 +306,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   try {
     res = await fetch(apiUrl("/api/auth/token"), {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
+      headers: { "content-type": "application/json", accept: "application/json", ...NATIVE_CLIENT_HEADER },
       body: JSON.stringify({ email, password }),
     });
   } catch {
@@ -129,7 +315,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   const body = (await res.json().catch(() => null)) as
     | {
         status?: string;
-        data?: { userId: string; role: Role; tenantId?: string; accessToken: string };
+        data?: { userId: string; role: Role; tenantId?: string; accessToken: string; refreshToken?: string };
         mfa?: { mfaToken?: string; mfaMethod?: string };
         error?: { message?: string };
       }
@@ -155,6 +341,9 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     return { ok: false, status: res.status, message };
   }
   accessToken = body.data.accessToken;
+  // The BFF only includes refreshToken for native-flagged logins; persist it
+  // so silent refresh can outlive the 15m access token.
+  await storeRefreshToken(body.data.refreshToken);
   const available = decodeAvailableRoles(body.data.accessToken);
   activeRole = body.data.role; // start acting as the base role
   const profile = await fetchProfileName();
@@ -210,7 +399,7 @@ export async function verifyMfa(mfaToken: string, code: string): Promise<SignInR
   try {
     res = await fetch(apiUrl("/api/bff/identity/api/auth/verify-mfa"), {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
+      headers: { "content-type": "application/json", accept: "application/json", ...NATIVE_CLIENT_HEADER },
       body: JSON.stringify({ mfaToken, code }),
     });
   } catch {
@@ -220,6 +409,7 @@ export async function verifyMfa(mfaToken: string, code: string): Promise<SignInR
     | {
         user?: { id: string; email?: string; name?: string; role: string; tenantId?: string };
         accessToken?: string;
+        refreshToken?: string;
         error?: string;
         retryAfterSeconds?: number;
         attemptsRemaining?: number;
@@ -241,6 +431,7 @@ export async function verifyMfa(mfaToken: string, code: string): Promise<SignInR
     return { ok: false, status: res.status, message };
   }
   accessToken = body.accessToken;
+  await storeRefreshToken(body.refreshToken); // native-only field, see NATIVE_CLIENT_HEADER
   const available = decodeAvailableRoles(body.accessToken);
   const role = roleFromIdentity(body.user.role);
   activeRole = role;
@@ -301,14 +492,14 @@ export async function pinLogin(parentId: string, learnerId: string, pin: string)
   try {
     res = await fetch(apiUrl("/api/bff/identity/api/auth/pin-login"), {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
+      headers: { "content-type": "application/json", accept: "application/json", ...NATIVE_CLIENT_HEADER },
       body: JSON.stringify({ parentId, learnerId, pin }),
     });
   } catch {
     return { ok: false, status: 0, message: "Network error — check your connection." };
   }
   const body = (await res.json().catch(() => null)) as
-    | { user?: { id: string; learnerId?: string; name?: string; tenantId?: string }; accessToken?: string; error?: string }
+    | { user?: { id: string; learnerId?: string; name?: string; tenantId?: string }; accessToken?: string; refreshToken?: string; error?: string }
     | null;
   if (!res.ok || !body?.accessToken || !body.user) {
     const message =
@@ -319,6 +510,9 @@ export async function pinLogin(parentId: string, learnerId: string, pin: string)
     return { ok: false, status: res.status, message };
   }
   accessToken = body.accessToken;
+  // Learner tokens live 2h; the refresh token lets the kid's session survive
+  // past that without re-entering the PIN (native-only field).
+  await storeRefreshToken(body.refreshToken);
   const user: AuthUser = { userId: body.user.learnerId ?? body.user.id, role: "learner", tenantId: body.user.tenantId };
   try {
     await Promise.all([
@@ -370,14 +564,14 @@ export async function acceptInviteWithPassword(token: string, password: string):
   try {
     res = await fetch(apiUrl("/api/bff/identity/api/auth/accept-invite"), {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
+      headers: { "content-type": "application/json", accept: "application/json", ...NATIVE_CLIENT_HEADER },
       body: JSON.stringify({ token, password }),
     });
   } catch {
     return { ok: false, status: 0, message: "Network error — check your connection." };
   }
   const body = (await res.json().catch(() => null)) as
-    | { ok?: boolean; accessToken?: string; user?: { id: string; email: string; name?: string; role: string; tenantId: string }; onboarding?: { learnerId: string; next: string; learnerName?: string }; error?: string }
+    | { ok?: boolean; accessToken?: string; refreshToken?: string; user?: { id: string; email: string; name?: string; role: string; tenantId: string }; onboarding?: { learnerId: string; next: string; learnerName?: string }; error?: string }
     | null;
   if (!res.ok || !body?.accessToken || !body.user) {
     const message =
@@ -387,6 +581,7 @@ export async function acceptInviteWithPassword(token: string, password: string):
     return { ok: false, status: res.status, message };
   }
   accessToken = body.accessToken;
+  await storeRefreshToken(body.refreshToken); // native-only field, see NATIVE_CLIENT_HEADER
   const available = decodeAvailableRoles(body.accessToken);
   const role = body.user.role.toLowerCase() as Role;
   activeRole = role;
@@ -410,13 +605,17 @@ export async function acceptInviteWithPassword(token: string, password: string):
   return { ok: true, user, onboarding: body.onboarding };
 }
 
-/** Clear the session token from memory + secure storage. */
+/** Clear the session tokens (access + refresh) from memory + secure storage.
+ *  Also the fail-closed teardown for a terminally rejected refresh — nothing
+ *  may survive that could rehydrate a dead session. */
 export async function signOut(): Promise<void> {
   accessToken = null;
+  refreshToken = null;
   activeRole = null;
   try {
     await Promise.all([
       SecureStore.deleteItemAsync(TOKEN_KEY),
+      SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
       SecureStore.deleteItemAsync(USER_KEY),
       SecureStore.deleteItemAsync(ACTIVE_ROLE_KEY),
     ]);

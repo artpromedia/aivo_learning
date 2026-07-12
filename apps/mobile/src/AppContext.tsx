@@ -1,6 +1,9 @@
 import * as React from "react";
+// Aliased: this file's context-state interface is already named AppState.
+import { AppState as RNAppState } from "react-native";
 import type { Role } from "@mobile/shared";
-import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 
 export type Scenario = "populated" | "empty" | "error";
@@ -11,7 +14,8 @@ export interface DetailRef { kind: "learner"; id: string; title: string }
 interface AppState {
   /** The signed-in role, or null when on the login screen. The app is gated to this one role. */
   authRole: Role | null;
-  /** Real authenticated user (id / role / tenant) after a password sign-in; null for demo logins. */
+  /** Real authenticated user (id / role / tenant). Set by every sign-in path;
+   *  null only while signed out — there is no tokenless session. */
   currentUser: AuthUser | null;
   /** Real sign-in (adult email/password). Resolves the Result so the screen can surface errors
    *  — including `mfaPending`, which the Login screen turns into the code-entry step. */
@@ -19,11 +23,7 @@ interface AppState {
   /** Step 2 of an MFA sign-in: verify the code for the pending challenge. Establishes the
    *  session (identical to signIn success) ONLY when identity-svc accepts the code. */
   verifyMfa: (mfaToken: string, code: string) => Promise<SignInResult>;
-  /** Demo/dev role entry (SSO, invite preview) — no real session or token. */
-  login: (r: Role) => void;
-  /** Learner entry (demo fallback): sets the chosen learner's id as currentUser (role=learner). */
-  loginLearner: (learnerId: string) => void;
-  /** Real learner PIN sign-in (identity-svc via BFF); falls back to demo entry when unconfigured. */
+  /** Real learner PIN sign-in (identity-svc via BFF). Fails closed — no demo entry. */
   signInLearner: (parentId: string, learnerId: string, pin: string) => Promise<SignInResult>;
   logout: () => void;
   /** All roles the signed-in user may act as (ADR 0020 multi-role). One entry when single-role. */
@@ -72,9 +72,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => { alive = false; };
   }, []);
 
+  // Keep the access token alive across foreground transitions: tokens expire
+  // in 15m (2h for learners) and a phone routinely sleeps longer than that.
+  // Each return to 'active' lets the auth layer refresh if the token is at or
+  // near expiry. "signed-out" is terminal — the refresh token was rejected and
+  // auth already cleared all credentials — so drop the app back to Login
+  // instead of letting a dead session silently fail every write with 401s.
+  React.useEffect(() => {
+    const sub = RNAppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      void ensureFreshToken().then((status) => {
+        if (status === "signed-out") { setCurrentUser(null); setAuthRole(null); }
+      });
+    });
+    return () => sub.remove();
+  }, []);
+
   const signIn = React.useCallback(async (email: string, password: string) => {
     const res = await authSignIn(email, password);
-    if (res.ok) { setCurrentUser(res.user); setAuthRole(res.user.role); setScreen("home"); }
+    if (res.ok) {
+      setCurrentUser(res.user);
+      setAuthRole(res.user.role);
+      setScreen("home");
+      // Remember the family on this device so the signed-out learner picker
+      // can offer this parent's kids (each still PIN-verified server-side).
+      if (res.user.role === "parent") void rememberDeviceFamily(res.user.userId);
+    }
     return res;
   }, []);
 
@@ -86,12 +109,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return res;
   }, []);
 
-  const login = React.useCallback((r: Role) => { setCurrentUser(null); setAuthRole(r); setScreen("home"); }, []);
-  const loginLearner = React.useCallback((learnerId: string) => {
-    setCurrentUser({ userId: learnerId, role: "learner" });
-    setAuthRole("learner");
-    setScreen("home");
-  }, []);
   const signInLearner = React.useCallback(async (parentId: string, learnerId: string, pin: string) => {
     const res = await authPinLogin(parentId, learnerId, pin);
     if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); setScreen("home"); return res; }
@@ -132,8 +149,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, login, loginLearner, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
