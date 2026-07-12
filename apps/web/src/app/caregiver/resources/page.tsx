@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 
 const CARD_BG = ["bg-primary/5", "bg-amber-50", "bg-teal-50", "bg-sky-50"];
@@ -14,10 +16,17 @@ function slugify(title: string): string {
 export default function CaregiverResourcesPage() {
   const t = useTranslations("caregiver.resources");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const { activeLearner, invitingParentName } = useCaregiverScope();
   const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
   const inviterName = invitingParentName ?? tc("aLearner");
-  const cards = (t.raw("cards") as { emoji: string; title: string; body: string; cta: string }[]).map((c) => ({
+  // Server-provided cards (same read as mobile); bundled catalog copy is the
+  // instant loading state — it is the same source the API serves.
+  const content = useResult(() => api.getResourceLibrary(locale), [locale]);
+  const rawCards =
+    (content.status === "success" ? content.data?.cards : undefined) ??
+    (t.raw("cards") as { emoji: string; title: string; body: string; cta: string }[]);
+  const cards = rawCards.map((c) => ({
     ...c,
     body: c.body.replace(/\{learner\}/g, learnerName),
   }));

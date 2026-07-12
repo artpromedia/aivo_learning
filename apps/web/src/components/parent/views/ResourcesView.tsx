@@ -3,14 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Sparkles, Search, ChevronRight, BookOpen } from "lucide-react";
+import { useLocale } from "next-intl";
+import { Sparkles, Search, ChevronRight, BookOpen, Star } from "lucide-react";
 import { cn } from "@/lib/cn";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
 import { useParentLearners } from "../ParentLearnerContext";
 
 // PHASE-3: resource cards are editorial content (a CMS / content service in
 // production). They carry no learner data, so they live in i18n rather than
 // lib/api — every visible string is still translated.
-type Item = { title: string; desc: string; cat: string };
+type Item = { key: string; title: string; desc: string; cat: string };
 
 function slugify(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -29,13 +32,29 @@ const RECO_BG = ["bg-primary/5", "bg-emerald-50/60", "bg-sky-50/60", "bg-orange-
 export function ResourcesView() {
   const t = useTranslations("parent.resources");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const { activeLearner } = useParentLearners();
   const name = activeLearner?.firstName ?? tc("aLearner");
 
-  const recommended = t.raw("recommended") as Item[];
-  const list = t.raw("list") as Item[];
+  // Server-provided content + the user's REAL saved list (same read the
+  // mobile Resources screen makes). The bundled catalog copy renders
+  // instantly as the loading state — it is the same source the API serves.
+  const content = useResult(() => api.getResourceLibrary(locale), [locale]);
+  const lib = content.status === "success" ? content.data : undefined;
+  const [savedOverride, setSavedOverride] = React.useState<api.SavedResourceRef[] | null>(null);
+  const savedList = savedOverride ?? lib?.saved ?? [];
+  const savedKeys = new Set(savedList.map((r) => r.resourceKey));
+
+  const recommended: Item[] = lib?.recommended ?? (t.raw("recommended") as Omit<Item, "key">[]).map((r) => ({ ...r, key: slugify(r.title) }));
+  const list: Item[] = lib?.library ?? (t.raw("list") as Omit<Item, "key">[]).map((r) => ({ ...r, key: slugify(r.title) }));
   const [cat, setCat] = React.useState<string>("all");
   const [query, setQuery] = React.useState("");
+
+  const toggleSave = async (item: Item) => {
+    const next = !savedKeys.has(item.key);
+    const res = await api.setResourceSaved(item.key, next, { title: item.title, category: item.cat });
+    if (res.status === "success" && res.data) setSavedOverride(res.data.saved);
+  };
 
   const q = query.trim().toLowerCase();
   const filtered = (cat === "all" ? list : list.filter((r) => r.cat === cat)).filter(
@@ -56,7 +75,7 @@ export function ResourcesView() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {recommended.map((r, i) => (
-                <div key={r.title} className={cn("rounded-[14px] border border-subtle p-4", RECO_BG[i % RECO_BG.length])}>
+                <div key={r.key} className={cn("rounded-[14px] border border-subtle p-4", RECO_BG[i % RECO_BG.length])}>
                   <span className={cn("inline-block rounded-pill px-2.5 py-1 text-[10px] font-extrabold", CAT_TINT[r.cat])}>
                     {t(`categories.${r.cat}`)}
                   </span>
@@ -91,12 +110,23 @@ export function ResourcesView() {
           {/* list */}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {filtered.map((r) => (
-              <div key={r.title} className="flex gap-3.5 rounded-[14px] border border-default bg-card p-4 shadow-card">
+              <div key={r.key} className="flex gap-3.5 rounded-[14px] border border-default bg-card p-4 shadow-card">
                 <span className={cn("grid size-10 shrink-0 place-items-center rounded-[11px]", CAT_TINT[r.cat])}>
                   <BookOpen className="size-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[13.5px] font-extrabold leading-snug text-ink">{r.title}</div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-[13.5px] font-extrabold leading-snug text-ink">{r.title}</div>
+                    <button
+                      type="button"
+                      onClick={() => void toggleSave(r)}
+                      aria-pressed={savedKeys.has(r.key)}
+                      aria-label={`${savedKeys.has(r.key) ? t("unsave") : t("save")}: ${r.title}`}
+                      className="shrink-0 rounded-full p-1 text-muted transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <Star className={cn("size-4", savedKeys.has(r.key) && "fill-primary text-primary")} aria-hidden />
+                    </button>
+                  </div>
                   <p className="mt-1 text-xs leading-relaxed text-muted">{r.desc}</p>
                   <span className={cn("mt-2 inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold", CAT_TINT[r.cat])}>
                     {t(`categories.${r.cat}`)}
@@ -110,8 +140,28 @@ export function ResourcesView() {
         {/* right rail */}
         <div className="flex flex-col gap-4">
           {/* real search over the library (was a static, non-functional box);
-              the fabricated "Saved resources" rail is gone — no save feature
-              exists, so nothing may claim the user saved anything */}
+              the "Saved" rail below is the user's DURABLE saved list
+              (saved_resources) — rendered only when non-empty, never a fixture */}
+          {savedList.length > 0 ? (
+            <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+              <div className="mb-2 font-heading text-[15px] font-bold text-ink">{t("savedTitle")}</div>
+              <ul className="flex flex-col gap-1.5">
+                {savedList.map((r) => (
+                  <li key={r.resourceKey} className="flex items-center justify-between gap-2 text-[13px] font-bold text-ink">
+                    <span className="min-w-0 truncate">{r.title || r.resourceKey}</span>
+                    <button
+                      type="button"
+                      onClick={() => void toggleSave({ key: r.resourceKey, title: r.title, desc: "", cat: r.category })}
+                      aria-label={`${t("unsave")}: ${r.title || r.resourceKey}`}
+                      className="shrink-0 rounded-full p-1 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <Star className="size-4 fill-primary" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <label className="flex items-center gap-2 rounded-[13px] border border-default bg-card px-3.5 py-3 text-[13px] text-muted-faint focus-within:border-primary">
             <Search className="size-[15px] shrink-0" aria-hidden />
             <input
