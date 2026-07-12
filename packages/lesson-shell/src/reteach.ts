@@ -1,0 +1,266 @@
+/**
+ * Deterministic CHECK → ADAPT/RETEACH branch.
+ *
+ * The learning contract requires the runtime to keep the grade-level
+ * objective intact while changing HOW the material is presented: when a
+ * learner fails to demonstrate a checked skill independently, the lesson
+ * must diagnose why, reteach through another modality or scaffold, and
+ * reassess the SAME objective — never silently march past a failed check
+ * and never lower the objective.
+ *
+ * This module is that branch, shared by both lesson-shell runtimes
+ * (learning-svc and the web in-process store) through the existing
+ * `replacementSteps` continuation protocol. It is fully deterministic —
+ * no model call is required for the lesson to adapt — and composes reteach
+ * steps ONLY from authored content already in the lesson script (teach
+ * chunks, anotherWay representations, hints, simplified prompts). It never
+ * invents pedagogy.
+ *
+ * Trigger: an `isCheck` step resolved as "support" — the solve-together
+ * ladder had to carry the learner, so the check was NOT passed
+ * independently. (A first wrong answer is a retry, not a failed check.)
+ *
+ * Fading: at most one reteach branch per skill per session. The branch and
+ * its re-check outcome are recorded in the durable state's `reteach` ledger,
+ * so adults see "retaught, then passed independently" (or didn't) instead of
+ * a silently repeated loop.
+ */
+import type { AnswerResult, Lesson, LessonShellState, Step } from "./types.js";
+import { isChallengeStep } from "./compose.js";
+
+/** Why the check failed, derived from evidence already in the session state. */
+export const CHECK_FAILURE_TYPES = [
+  /** Needed the hint ladder throughout — the model/guided phase didn't stick. */
+  "hint_dependent",
+  /** Struggled across earlier stages too — the core concept hasn't landed. */
+  "concept_gap",
+  /** Cruised earlier but missed the check — the representation didn't click. */
+  "modality_mismatch",
+] as const;
+export type CheckFailureType = (typeof CHECK_FAILURE_TYPES)[number];
+
+export interface CheckFailureDiagnosis {
+  type: CheckFailureType;
+  /** Adult-facing evidence line (logs / educator surfaces; never learner UI). */
+  evidence: string;
+}
+
+/** One reteach branch taken this session (durable, in LessonShellState). */
+export interface ReteachEntry {
+  /** The failed check step. */
+  stepId: string;
+  skillCode: string;
+  diagnosis: CheckFailureType;
+  at: string;
+  /** The reassessment step inserted by the branch. */
+  recheckStepId: string;
+  /** Set when the re-check lands: independent pass (correct) or not. */
+  passed: boolean | null;
+}
+
+export interface ContinuationPlan {
+  kind: "reteach" | "trim";
+  /** The new remaining steps, replacing lesson.steps[state.stepIndex..]. */
+  steps: Step[];
+  /** Reteach only: what the branch diagnosed. */
+  diagnosis: CheckFailureDiagnosis | null;
+  /** State with the reteach ledger recorded (unchanged for `trim`). */
+  state: LessonShellState;
+}
+
+/**
+ * Diagnose a failed check from the outcomes ledger. Deterministic and
+ * evidence-based — each type maps to a different reteach emphasis.
+ */
+export function diagnoseCheckFailure(state: LessonShellState, failedStep: Step): CheckFailureDiagnosis {
+  const stepHints = Math.max(state.hintLevel, 0);
+  const priorSupports = state.outcomes.filter((o) => o.result === "support" && o.stepId !== failedStep.id).length;
+  if (priorSupports >= 2) {
+    return {
+      type: "concept_gap",
+      evidence: `Needed solve-together on ${priorSupports} earlier steps before the check.`,
+    };
+  }
+  if (stepHints >= 2 || state.hintsUsed >= 3) {
+    return {
+      type: "hint_dependent",
+      evidence: `Used ${Math.max(stepHints, state.hintsUsed)} hints; couldn't complete the check without the ladder.`,
+    };
+  }
+  return {
+    type: "modality_mismatch",
+    evidence: "Worked earlier steps independently but missed the check — trying another representation.",
+  };
+}
+
+/** Whether this session already retaught this skill (fade rule: once). */
+export function hasReteachFor(state: LessonShellState, skillCode: string): boolean {
+  return Boolean(state.reteach?.entries.some((e) => e.skillCode === skillCode));
+}
+
+/** Record a taken reteach branch on the durable state (pure). */
+export function recordReteach(
+  state: LessonShellState,
+  entry: Omit<ReteachEntry, "passed">,
+): LessonShellState {
+  const entries = [...(state.reteach?.entries ?? []), { ...entry, passed: null }];
+  return { ...state, reteach: { entries } };
+}
+
+/** Close a reteach entry with the re-check verdict (pure; no-op when the
+ *  answered step is not a pending re-check). */
+export function settleRecheck(
+  state: LessonShellState,
+  stepId: string,
+  result: AnswerResult,
+): LessonShellState {
+  if (!state.reteach?.entries.some((e) => e.recheckStepId === stepId && e.passed === null)) return state;
+  return {
+    ...state,
+    reteach: {
+      entries: state.reteach.entries.map((e) =>
+        e.recheckStepId === stepId && e.passed === null ? { ...e, passed: result === "correct" } : e,
+      ),
+    },
+  };
+}
+
+/** The lesson's first teach-stage step other than `exclude` (modality source). */
+function findTeachStep(lesson: Lesson, excludeId: string): Step | null {
+  return lesson.steps.find((s) => s.kind === "teach" && s.id !== excludeId) ?? null;
+}
+
+/**
+ * Compose the reteach sequence for a failed check: re-model through another
+ * modality → one guided rep → re-check the SAME objective. Authored content
+ * only; returns null when the lesson carries no alternate material to reteach
+ * with (rare: authored templates all carry hints/anotherWay).
+ */
+export function composeReteachSteps(input: {
+  lesson: Lesson;
+  failedStep: Step;
+  diagnosis: CheckFailureDiagnosis;
+}): Step[] | null {
+  const { lesson, failedStep, diagnosis } = input;
+  const teachSource = findTeachStep(lesson, failedStep.id);
+  const anotherWay = failedStep.anotherWay ?? teachSource?.anotherWay ?? null;
+  const deepestHint = failedStep.hints.length > 0 ? failedStep.hints[failedStep.hints.length - 1] : null;
+
+  // The re-model card: lead with the representation the learner has NOT
+  // already burned through. modality_mismatch leads with anotherWay;
+  // concept_gap / hint_dependent re-present the teach chunks.
+  const reteachBody =
+    diagnosis.type === "modality_mismatch"
+      ? anotherWay ?? deepestHint ?? teachSource?.prompt ?? null
+      : teachSource?.prompt ?? anotherWay ?? deepestHint;
+  if (!reteachBody) return null;
+
+  const reteachTeach: Step = {
+    id: `${failedStep.id}~reteach-teach`,
+    stage: "learn",
+    kind: "teach",
+    title: "Let's look at it another way",
+    prompt: reteachBody,
+    ...(teachSource?.chunks?.length ? { chunks: teachSource.chunks } : {}),
+    ...(teachSource?.visual && diagnosis.type !== "hint_dependent" ? { visual: teachSource.visual } : {}),
+    hints: [],
+    brainWhy: "We're trying this a new way before you show it again.",
+  };
+
+  // One guided rep of the same question with support available, so the
+  // learner practices the retaught representation before being reassessed.
+  const guidedRep: Step | null = failedStep.choices?.length
+    ? {
+        id: `${failedStep.id}~reteach-guided`,
+        stage: "guided",
+        kind: "guided",
+        prompt: `Let's try it together: ${failedStep.simplePrompt ?? failedStep.prompt}`,
+        ...(failedStep.visual ? { visual: failedStep.visual } : {}),
+        choices: failedStep.choices,
+        ...(failedStep.reduced ? { reduced: failedStep.reduced } : {}),
+        hints: failedStep.hints,
+        ...(anotherWay ? { anotherWay } : {}),
+        masteryDelta: 0, // practice rep — mastery evidence comes from the re-check
+        brainWhy: "One together first — then you'll show it on your own.",
+      }
+    : null;
+
+  // Reassess the SAME objective: same content, same mastery weight, fresh id.
+  // The first hint is penalty-free — a fair second look, not a lowered bar.
+  const recheck: Step = {
+    ...failedStep,
+    id: `${failedStep.id}~recheck`,
+    prompt: failedStep.simplePrompt ?? failedStep.prompt,
+    noHintPenalty: true,
+    isCheck: true,
+    brainWhy: "Same skill, fresh try — you've got a new way to see it now.",
+  };
+
+  return [reteachTeach, ...(guidedRep ? [guidedRep] : []), recheck];
+}
+
+/**
+ * Adaptive continuation v1: after two solve-together results, remaining
+ * unanswered challenge practice items are removed so a struggling learner
+ * lands on the check having practiced the core path. Deterministic; callers
+ * log the removal as a difficulty_adjusted event. (Moved here from the two
+ * runtime copies — one definition, both backends.)
+ */
+export function trimChallengeSteps(lesson: Lesson, state: LessonShellState): Step[] | null {
+  const supports = state.outcomes.filter((o) => o.result === "support").length;
+  if (supports < 2) return null;
+  const remaining = lesson.steps.slice(state.stepIndex);
+  const trimmed = remaining.filter((step) => !(step.stage === "practice" && isChallengeStep(step)));
+  return trimmed.length < remaining.length ? trimmed : null;
+}
+
+/**
+ * The single continuation decision both runtimes call after an advancing
+ * answer: a failed check branches to ADAPT/RETEACH (recorded in the durable
+ * ledger); otherwise repeated struggle trims challenge steps. Returns null
+ * when the lesson proceeds as authored.
+ *
+ * `state` must be the POST-applyAnswer state (stepIndex already advanced).
+ */
+export function planContinuation(input: {
+  lesson: Lesson;
+  state: LessonShellState;
+  step: Step;
+  result: AnswerResult;
+  now: Date;
+}): ContinuationPlan | null {
+  const { lesson, state, step, result, now } = input;
+
+  // ADAPT/RETEACH: failed check (needed solve-together on an isCheck step),
+  // not yet retaught for this skill, and not at the end of the lesson.
+  if (
+    step.isCheck &&
+    result === "support" &&
+    !state.completedAt &&
+    !hasReteachFor(state, lesson.skillCode) &&
+    // Never re-branch off a re-check: its ledger entry already carries the evidence.
+    !step.id.endsWith("~recheck")
+  ) {
+    const diagnosis = diagnoseCheckFailure(state, step);
+    const reteachSteps = composeReteachSteps({ lesson, failedStep: step, diagnosis });
+    if (reteachSteps) {
+      const remaining = lesson.steps.slice(state.stepIndex);
+      return {
+        kind: "reteach",
+        steps: [...reteachSteps, ...remaining],
+        diagnosis,
+        state: recordReteach(state, {
+          stepId: step.id,
+          skillCode: lesson.skillCode,
+          diagnosis: diagnosis.type,
+          at: now.toISOString(),
+          recheckStepId: `${step.id}~recheck`,
+        }),
+      };
+    }
+  }
+
+  const trimmed = trimChallengeSteps(lesson, state);
+  if (trimmed) return { kind: "trim", steps: trimmed, diagnosis: null, state };
+  return null;
+}

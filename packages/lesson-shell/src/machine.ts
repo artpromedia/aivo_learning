@@ -11,6 +11,7 @@
  */
 import type { AnswerResult, Lesson, LessonShellState, Step, StepOutcome } from "./types.js";
 import { isScoredKind } from "./types.js";
+import { settleRecheck } from "./reteach.js";
 
 export const RESUME_WINDOW_DAYS = 7;
 
@@ -152,6 +153,10 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
 
   const atLast = next.stepIndex >= lesson.steps.length - 1;
   const completedAt = atLast ? now.toISOString() : null;
+
+  // ADAPT/RETEACH: an advancing answer on a pending re-check closes its
+  // ledger entry with the independent-pass verdict (see reteach.ts).
+  next = settleRecheck(next, step.id, outcome.result);
 
   return {
     state: {

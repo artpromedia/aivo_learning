@@ -26,7 +26,6 @@ import {
   deriveAdaptationProfile,
   getTutorShell,
   initShellState,
-  isChallengeStep,
   isResumable,
   resumeShell,
   selectLesson,
@@ -338,24 +337,11 @@ export async function getShellSession(db: Db, sessionId: string): Promise<s.WebL
 }
 
 // ---------------------------------------------------------------------------
-// Adaptive continuation + shared response shapes (mirrors learning-svc)
+// Shared response shapes (mirrors learning-svc)
 // ---------------------------------------------------------------------------
-
-/**
- * Adaptive continuation v1: after two solve-together results, remaining
- * unanswered challenge practice items are removed so a struggling learner
- * lands on the check having practiced the core path. Deterministic; the
- * caller logs the removal as a difficulty_adjusted event.
- */
-export function continueLesson(lesson: Lesson, state: LessonShellState): Step[] | null {
-  const supports = state.outcomes.filter((o) => o.result === "support").length;
-  if (supports < 2) return null;
-  const remaining = lesson.steps.slice(state.stepIndex);
-  const trimmed = remaining.filter(
-    (step) => !(step.stage === "practice" && isChallengeStep(step)),
-  );
-  return trimmed.length < remaining.length ? trimmed : null;
-}
+// Adaptive continuation (challenge trim + the CHECK → ADAPT/RETEACH branch)
+// lives in @aivo/lesson-shell `planContinuation` — one definition, both
+// backends; the answer route calls it directly.
 
 export function pickShellState(state: LessonShellState) {
   return {

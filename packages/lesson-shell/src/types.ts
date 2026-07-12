@@ -278,6 +278,22 @@ export interface LessonShellState {
   applied: Record<string, string>;
   startedAt: string;
   completedAt: string | null;
+  /**
+   * ADAPT/RETEACH ledger (see reteach.ts): one entry per reteach branch taken
+   * this session — failed check, diagnosis, and whether the re-check was then
+   * passed independently. Optional for compatibility with sessions persisted
+   * before the branch existed.
+   */
+  reteach?: {
+    entries: Array<{
+      stepId: string;
+      skillCode: string;
+      diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch";
+      at: string;
+      recheckStepId: string;
+      passed: boolean | null;
+    }>;
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -101,6 +101,21 @@ export interface LessonSessionActions {
 
 const LESSON_STAGE_ORDER = ["ready", "learn", "guided", "practice", "show", "reflect"] as const;
 
+/**
+ * Apply the server's adaptive continuation to the client lesson copy.
+ * Server semantics (learning-svc and the in-process store are identical):
+ * `replacementSteps` is the FULL new remainder after the just-answered step —
+ * the durable session becomes `[0..stepIndex] + replacementSteps`. The client
+ * must mirror that exactly; dropping or duplicating any step desyncs the
+ * cursor from the durable session and every later answer 409s out of order.
+ */
+export function applyReplacementSteps(lesson: Lesson, stepIndex: number, replacementSteps: Step[]): Lesson {
+  return {
+    ...lesson,
+    steps: [...lesson.steps.slice(0, stepIndex + 1), ...replacementSteps],
+  };
+}
+
 function eid(): string {
   try {
     return crypto.randomUUID();
@@ -288,10 +303,7 @@ export function useLessonSession(options: {
           }));
         }
         if (verdict.replacementSteps && lesson) {
-          setLesson({
-            ...lesson,
-            steps: [...lesson.steps.slice(0, stepIndex + 1), ...verdict.replacementSteps.slice(1)],
-          });
+          setLesson(applyReplacementSteps(lesson, stepIndex, verdict.replacementSteps));
         }
         setFeedback(verdict.feedback);
         if (verdict.revealHint) setRevealedHints((prev) => (prev.includes(verdict.revealHint!) ? prev : [...prev, verdict.revealHint!]));

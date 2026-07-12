@@ -38,11 +38,11 @@ import {
   endBreak,
   getTutorShell,
   initShellState,
-  isChallengeStep,
   isResumable,
   listTutorShells,
   nextStuckSupport,
   pauseForExit,
+  planContinuation,
   recordHint,
   resumeShell,
   scoreAnswer,
@@ -219,22 +219,6 @@ async function saveShell(db: any, sessionId: string, row: { sessionData: unknown
       ...(extra ?? {}),
     })
     .where(eq(lessonSessions.id, sessionId));
-}
-
-/**
- * Adaptive continuation v1: after two solve-together results, remaining
- * unanswered challenge practice items are removed so a struggling learner
- * lands on the check having practiced the core path. Deterministic, and the
- * removal is logged as a difficulty_adjusted event by the caller.
- */
-function continueLesson(lesson: Lesson, state: LessonShellState): Step[] | null {
-  const supports = state.outcomes.filter((o) => o.result === "support").length;
-  if (supports < 2) return null;
-  const remaining = lesson.steps.slice(state.stepIndex);
-  const trimmed = remaining.filter(
-    (s) => !(s.stage === "practice" && isChallengeStep(s)),
-  );
-  return trimmed.length < remaining.length ? trimmed : null;
 }
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -825,18 +809,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     });
     if (applied.duplicate) return duplicateAnswerResponse(shellData);
 
-    // Adaptive continuation after the answer lands.
+    // Adaptive continuation after the answer lands: a failed check branches
+    // to the deterministic ADAPT/RETEACH sequence (reteach through another
+    // modality, then reassess the same objective); repeated struggle trims
+    // challenge steps. One decision, shared with the web runtime.
     let replacementSteps: Step[] | null = null;
     let nextLesson = lesson;
+    let finalState = applied.state;
+    let contPlan: ReturnType<typeof planContinuation> = null;
     if (!applied.completedLesson && outcome.advance) {
-      replacementSteps = continueLesson(lesson, applied.state);
-      if (replacementSteps) {
-        nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...replacementSteps] };
+      contPlan = planContinuation({ lesson, state: applied.state, step, result: outcome.result, now: new Date() });
+      if (contPlan) {
+        replacementSteps = contPlan.steps;
+        finalState = contPlan.state;
+        nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...contPlan.steps] };
         // stepIndex points at the first replacement step.
       }
     }
 
-    const updatedShell = { ...shellData, lesson: nextLesson, state: applied.state };
+    const updatedShell = { ...shellData, lesson: nextLesson, state: finalState };
     await saveShell(db, sessionId, row, updatedShell, { status: "IN_PROGRESS" });
 
     await logShellEvent(db, {
@@ -850,11 +841,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       stepId: step.id, clientEventId: `${body.clientEventId}:verdict`,
       payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta },
     });
-    if (replacementSteps) {
+    if (contPlan) {
       await logShellEvent(db, {
         sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
         eventType: "difficulty_adjusted", stepId: step.id, clientEventId: `${body.clientEventId}:adjust`,
-        payload: { droppedChallengeSteps: true },
+        payload: contPlan.kind === "reteach"
+          ? { reteach: true, diagnosis: contPlan.diagnosis?.type ?? null, evidence: contPlan.diagnosis?.evidence ?? null }
+          : { droppedChallengeSteps: true },
       });
     }
 

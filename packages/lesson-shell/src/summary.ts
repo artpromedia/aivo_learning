@@ -36,6 +36,17 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   if (state.breaks > 0) flags.push(`Took ${state.breaks} break${state.breaks === 1 ? "" : "s"} and came back`);
   const spoke = state.outcomes.some((o) => o.kind === "speak");
   if (spoke) flags.push("Explained thinking out loud");
+  // ADAPT/RETEACH evidence: adults see the branch AND how the reassessment
+  // landed — struggle is never hidden, and neither is the recovery.
+  for (const r of state.reteach?.entries ?? []) {
+    flags.push(
+      r.passed === true
+        ? "Missed a check, was retaught another way, then passed it independently"
+        : r.passed === false
+          ? "Missed a check and was retaught another way — still working on it"
+          : "Missed a check and was retaught another way",
+    );
+  }
   if (flags.length === 0) flags.push("Worked straight through without extra help");
 
   return {

@@ -7,12 +7,11 @@
  * (challenge practice steps trimmed after 2 solve-togethers → replacementSteps
  * + difficulty_adjusted event) and the Free-plan usage snapshot.
  */
-import { answerRequestSchema, applyAnswer, getTutorShell, scoreAnswer, type Step } from "@aivo/lesson-shell";
+import { answerRequestSchema, applyAnswer, getTutorShell, planContinuation, scoreAnswer, type Step } from "@aivo/lesson-shell";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
 import {
-  continueLesson,
   duplicateAnswerResponse,
   getShellSession,
   logShellEvent,
@@ -93,18 +92,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
     });
     if (applied.duplicate) return ok(duplicateAnswerResponse(shellData));
 
-    // Adaptive continuation after the answer lands.
+    // Adaptive continuation after the answer lands: a failed check branches
+    // to the deterministic ADAPT/RETEACH sequence (reteach through another
+    // modality, then reassess the same objective); repeated struggle trims
+    // challenge steps. One decision, shared with learning-svc.
     let replacementSteps: Step[] | null = null;
     let nextLesson = lesson;
+    let finalState = applied.state;
+    let contPlan: ReturnType<typeof planContinuation> = null;
     if (!applied.completedLesson && outcome.advance) {
-      replacementSteps = continueLesson(lesson, applied.state);
-      if (replacementSteps) {
-        nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...replacementSteps] };
+      contPlan = planContinuation({ lesson, state: applied.state, step, result: outcome.result, now: new Date() });
+      if (contPlan) {
+        replacementSteps = contPlan.steps;
+        finalState = contPlan.state;
+        nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...contPlan.steps] };
         // stepIndex points at the first replacement step.
       }
     }
 
-    await saveShell(db, sessionId, { ...shellData, lesson: nextLesson, state: applied.state }, { status: "in_progress" });
+    await saveShell(db, sessionId, { ...shellData, lesson: nextLesson, state: finalState }, { status: "in_progress" });
 
     await logShellEvent(db, {
       sessionId,
@@ -133,7 +139,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       clientEventId: `${body.clientEventId}:verdict`,
       payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta },
     });
-    if (replacementSteps) {
+    if (contPlan) {
       await logShellEvent(db, {
         sessionId,
         tenantId: row.tenantId,
@@ -142,7 +148,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
         eventType: "difficulty_adjusted",
         stepId: step.id,
         clientEventId: `${body.clientEventId}:adjust`,
-        payload: { droppedChallengeSteps: true },
+        payload:
+          contPlan.kind === "reteach"
+            ? { reteach: true, diagnosis: contPlan.diagnosis?.type ?? null, evidence: contPlan.diagnosis?.evidence ?? null }
+            : { droppedChallengeSteps: true },
       });
     }
 
