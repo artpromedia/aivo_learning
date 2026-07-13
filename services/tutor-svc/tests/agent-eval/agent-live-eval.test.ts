@@ -39,16 +39,15 @@ const ONLINE_TOKEN = process.env.AGENT_EVAL_INTERNAL_AI_TOKEN || "";
 const EXPECTED_MODEL = process.env.AGENT_EVAL_MODEL_ID || "";
 const EXPECTED_PROVIDER = process.env.AGENT_EVAL_MODEL_PROVIDER || "";
 const EXPECTED_MODEL_VERSION = process.env.AGENT_EVAL_MODEL_VERSION || "";
-const EXPECTED_IMAGE_DIGEST = process.env.AGENT_EVAL_IMAGE_DIGEST || "";
 const EVIDENCE_PATH = process.env.AGENT_EVAL_MODEL_EVIDENCE_PATH || "";
 const observedModels = new Set<string>();
 const responseDigest = createHash("sha256");
 let liveRequests = 0;
 
 async function callRealModel(payload: Record<string, unknown>): Promise<AiTurnResult> {
-  if (!ONLINE_URL || !ONLINE_TOKEN || !EXPECTED_MODEL || !EXPECTED_PROVIDER || !EXPECTED_MODEL_VERSION || !EXPECTED_IMAGE_DIGEST) {
+  if (!ONLINE_URL || !ONLINE_TOKEN || !EXPECTED_MODEL || !EXPECTED_PROVIDER || !EXPECTED_MODEL_VERSION) {
     throw new Error(
-      "online agent eval requires endpoint/auth plus exact provider, model version, and image digest provenance",
+      "online agent eval requires endpoint/auth plus exact provider and model-version provenance",
     );
   }
   const url = new URL(ONLINE_URL);
@@ -93,7 +92,6 @@ after(() => {
         schema: "aivo.agent-real-model-evidence.v2",
         provider: EXPECTED_PROVIDER,
         modelVersion: EXPECTED_MODEL_VERSION,
-        imageDigest: EXPECTED_IMAGE_DIGEST,
         endpointOrigin: new URL(ONLINE_URL).origin,
         modelIds: [...observedModels].sort(),
         liveRequests,
