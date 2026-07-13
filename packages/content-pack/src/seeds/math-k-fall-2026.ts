@@ -28,6 +28,13 @@ export const mathKFall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-13T00:00:00Z",
+    standards: ["ccss-math.K.CC.B.5","ccss-math.K.G.A.2","ccss-math.K.CC.A.1","ccss-math.K.CC.C.6","ccss-math.K.G.B.4"],
+    releaseNotes: "Curriculum, accessibility, assessment, and standards alignment approved for this exact version.",
+  },
   assets: [
     {
       id: "img-three-apples",
