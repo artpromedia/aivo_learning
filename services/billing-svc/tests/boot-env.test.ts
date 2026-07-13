@@ -1,0 +1,109 @@
+/**
+ * Boot-guard exemplar test — billing-svc's production env preflight.
+ *
+ * Verifies the fail-closed contract of assertServiceProductionEnv against the
+ * service's real spec list (PRODUCTION_ENV_SPECS, exported by src/index.ts):
+ * production refuses to boot on missing, placeholder, or localhost
+ * configuration, while development only reports. No database needed.
+ */
+import { test } from "node:test";
+import assert from "node:assert";
+
+const GOOD_ENV = {
+  DATABASE_URL: "postgres://billing:s3cr3t-pass@db.internal:5432/aivo?sslmode=require",
+  INTERNAL_SERVICE_KEY: "f3a9c2e14b7d86a05e91c47d2b38f6a1",
+  STRIPE_SECRET_KEY: "sk_live_4eC39HqLyjWDarjtT1zdp7dc",
+  STRIPE_WEBHOOK_SECRET: "whsec_8f2b1c9d4e7a605b3f1d2c8a9e4b7d61",
+} as NodeJS.ProcessEnv;
+
+async function bootstrap() {
+  const { assertServiceProductionEnv } = await import("@aivo/security");
+  const { PRODUCTION_ENV_SPECS } = await import("../src/index.js");
+  return { assertServiceProductionEnv, PRODUCTION_ENV_SPECS };
+}
+
+/** Run fn with NODE_ENV forced to a value, restoring the original after. */
+async function withNodeEnv(nodeEnv: string, fn: () => void | Promise<void>) {
+  const prev = process.env.NODE_ENV;
+  process.env.NODE_ENV = nodeEnv;
+  try {
+    await fn();
+  } finally {
+    if (prev === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prev;
+  }
+}
+
+test("production boot passes with complete, well-formed env", async () => {
+  const { assertServiceProductionEnv, PRODUCTION_ENV_SPECS } = await bootstrap();
+  await withNodeEnv("production", () => {
+    const report = assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS, {
+      ...GOOD_ENV,
+    });
+    assert.strictEqual(report.ok, true);
+    assert.deepStrictEqual(report.problems, []);
+  });
+});
+
+test("production refuses to boot when DATABASE_URL is missing", async () => {
+  const { assertServiceProductionEnv, PRODUCTION_ENV_SPECS } = await bootstrap();
+  await withNodeEnv("production", () => {
+    const env = { ...GOOD_ENV };
+    delete env.DATABASE_URL;
+    assert.throws(
+      () => assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS, env),
+      /DATABASE_URL is not set/,
+    );
+  });
+});
+
+test("production refuses a known dev-placeholder Stripe key", async () => {
+  const { assertServiceProductionEnv, PRODUCTION_ENV_SPECS } = await bootstrap();
+  await withNodeEnv("production", () => {
+    assert.throws(
+      () =>
+        assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS, {
+          ...GOOD_ENV,
+          STRIPE_SECRET_KEY: "dev-secret-stripe-key-not-real",
+        }),
+      /STRIPE_SECRET_KEY carries a known development placeholder/,
+    );
+  });
+});
+
+test("production refuses a localhost DATABASE_URL", async () => {
+  const { assertServiceProductionEnv, PRODUCTION_ENV_SPECS } = await bootstrap();
+  await withNodeEnv("production", () => {
+    assert.throws(
+      () =>
+        assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS, {
+          ...GOOD_ENV,
+          DATABASE_URL: "postgres://postgres:postgres@localhost:5432/aivo",
+        }),
+      /DATABASE_URL points at a local development address/,
+    );
+  });
+});
+
+test("staging is prod-like: short internal key refuses to boot", async () => {
+  const { assertServiceProductionEnv, PRODUCTION_ENV_SPECS } = await bootstrap();
+  await withNodeEnv("staging", () => {
+    assert.throws(
+      () =>
+        assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS, {
+          ...GOOD_ENV,
+          INTERNAL_SERVICE_KEY: "short",
+        }),
+      /INTERNAL_SERVICE_KEY is shorter than/,
+    );
+  });
+});
+
+test("development never throws — it reports and lets the service boot", async () => {
+  const { assertServiceProductionEnv, PRODUCTION_ENV_SPECS } = await bootstrap();
+  await withNodeEnv("development", () => {
+    const report = assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS, {});
+    assert.strictEqual(report.ok, false);
+    assert.ok(report.problems.some((p: string) => p.includes("DATABASE_URL is not set")));
+  });
+});

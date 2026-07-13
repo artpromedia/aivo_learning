@@ -1,6 +1,10 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
-import { resolveCorsOrigins } from "@aivo/security";
+import {
+  assertServiceProductionEnv,
+  resolveCorsOrigins,
+  type EnvVarSpec,
+} from "@aivo/security";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import rawBody from "fastify-raw-body";
@@ -40,6 +44,21 @@ import { runUtilizationForScheduler } from "./jobs/utilization.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
+
+/**
+ * Boot-guard spec (exported for tests). assertServiceProductionEnv refuses to
+ * boot in production/staging when any of these is missing, shorter than its
+ * minimum length, a known dev placeholder, or pointing at localhost; in
+ * dev/test it only returns a report. Derived from what this service actually
+ * reads: Postgres persistence, the internal S2S key enforced by the enterprise
+ * auth hook, and the Stripe rail (payments + webhook signature verification).
+ */
+export const PRODUCTION_ENV_SPECS: EnvVarSpec[] = [
+  { name: "DATABASE_URL", format: "postgres" },
+  { name: "INTERNAL_SERVICE_KEY" },
+  { name: "STRIPE_SECRET_KEY", minLength: 20 },
+  { name: "STRIPE_WEBHOOK_SECRET", minLength: 20 },
+];
 
 /**
  * Shared between buildApp() and start(). The internal-jobs route closes
@@ -110,6 +129,16 @@ export async function buildApp(
 }
 
 async function start() {
+  // Fail-closed env preflight: throws (and the pod crash-loops visibly) in
+  // production/staging on bad configuration; in dev it only logs the report.
+  const envReport = assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS);
+  if (!envReport.ok) {
+    logger.warn(
+      { problems: envReport.problems },
+      "boot env preflight found problems (fatal in production/staging)",
+    );
+  }
+
   const db = createDb(process.env.DATABASE_URL ?? "");
 
   // Mutable handles map — wired into the internal-jobs route via

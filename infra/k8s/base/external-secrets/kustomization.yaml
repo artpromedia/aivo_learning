@@ -1,0 +1,9 @@
+# External Secrets Operator wiring — cluster-scoped, apply once per cluster
+# AFTER the ESO operator + Vault are installed (see the prerequisites in
+# cluster-secret-store.yaml):
+#   kubectl apply -k infra/k8s/base/external-secrets
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - cluster-secret-store.yaml

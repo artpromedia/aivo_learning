@@ -70,8 +70,9 @@ env:
   NODE_ENV: production
   PORT: "3000"
   # Realtime event broker (services/*/src/realtime/bus.ts). An in-cluster URL is
-  # NOT a secret, so it lives here — not in the externalSecrets block below, which
-  # renders nothing (the chart has no ExternalSecret template).
+  # NOT a secret, so it lives here — not in the externalSecrets block below
+  # (which templates/externalsecret.yaml renders into an ExternalSecret; keep
+  # only true secrets there).
   # REQUIRED: with NODE_ENV=production the bus refuses the in-process fallback and
   # THROWS, so comms/family/learning/recommendation/tutor-svc crash-loop unless the
   # broker is reachable. Provision it BEFORE promoting:

@@ -25,7 +25,7 @@
     "env:inventory": "node scripts/env/check-env.mjs --inventory",
     "env:check:dev": "node scripts/env/check-env.mjs --env development",
     "env:check:staging": "node scripts/env/check-env.mjs --env staging",
-    "env:check:production": "node scripts/env/check-env.mjs --env production",
+    "env:check:production": "node scripts/env/check-env.mjs --env production --strict",
     "secrets:check:github": "ENVIRONMENT=staging bash scripts/ci/secret-preflight.sh",
     "secrets:check:k8s": "bash scripts/env/check-k8s-secrets.sh",
     "infra:server-inventory": "node -e \"process.stdout.write(require('fs').readFileSync('docs/devops/server-inventory.json','utf8'))\"",

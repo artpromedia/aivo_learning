@@ -1,4 +1,5 @@
 import { createDb } from "@aivo/db";
+import { assertServiceProductionEnv } from "@aivo/security";
 import { buildApp } from "./server.js";
 import { InMemoryAuditStore } from "./services/audit-store.js";
 import { DrizzleAuditStore } from "./services/drizzle-audit-store.js";
@@ -26,6 +27,20 @@ const isMain = (() => {
 })();
 
 if (isMain) {
+  // Fail-closed env preflight: throws (and the pod crash-loops visibly) in
+  // production/staging on missing/placeholder/localhost configuration; in dev
+  // it only returns a report. The audit trail must persist (Postgres), event
+  // producers authenticate with INTERNAL_SERVICE_TOKEN, and the enterprise
+  // auth hook enforces INTERNAL_SERVICE_KEY.
+  const envReport = assertServiceProductionEnv("audit-svc", [
+    { name: "DATABASE_URL", format: "postgres" },
+    { name: "INTERNAL_SERVICE_TOKEN" },
+    { name: "INTERNAL_SERVICE_KEY" },
+  ]);
+  if (!envReport.ok) {
+    console.warn(`audit-svc env preflight: ${envReport.problems.join("; ")}`);
+  }
+
   const databaseUrl = process.env.DATABASE_URL;
   // The in-memory store is a dev affordance only — audit events would be lost
   // on restart and not shared across replicas. An audit trail that silently
