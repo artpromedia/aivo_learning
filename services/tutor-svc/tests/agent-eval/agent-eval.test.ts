@@ -7,8 +7,10 @@
  * part of the tutor-svc suite; the tutor:behavior gate covers the same
  * pipeline shape in CI green-check form.
  */
-import { describe, it } from "node:test";
+import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
 import { TUTOR_REGISTRY } from "../../src/modes/registry.js";
 import { getTutorDefinition } from "../../src/modes/registry.js";
 import {
@@ -32,6 +34,73 @@ const EVAL_LEVELS: TutorFunctioningLevel[] = [
   "NON_VERBAL",
   "PRE_SYMBOLIC",
 ];
+
+const ONLINE_EVAL = process.env.AGENT_EVAL_ONLINE === "1";
+const ONLINE_URL = (process.env.AGENT_EVAL_AI_SVC_URL || "").replace(/\/$/, "");
+const ONLINE_TOKEN = process.env.AGENT_EVAL_INTERNAL_AI_TOKEN || "";
+const EXPECTED_MODEL = process.env.AGENT_EVAL_MODEL_ID || "";
+const EVIDENCE_PATH = process.env.AGENT_EVAL_MODEL_EVIDENCE_PATH || "";
+const observedModels = new Set<string>();
+const responseDigest = createHash("sha256");
+let liveRequests = 0;
+
+async function callRealModel(payload: Record<string, unknown>): Promise<AiTurnResult> {
+  if (!ONLINE_URL || !ONLINE_TOKEN || !EXPECTED_MODEL) {
+    throw new Error(
+      "online agent eval requires AGENT_EVAL_AI_SVC_URL, AGENT_EVAL_INTERNAL_AI_TOKEN, and AGENT_EVAL_MODEL_ID",
+    );
+  }
+  const url = new URL(ONLINE_URL);
+  if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+    throw new Error("online agent eval endpoint must use HTTPS");
+  }
+  const response = await fetch(`${ONLINE_URL}/api/ai/tutor-agent/turn`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-internal-auth": ONLINE_TOKEN,
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    throw new Error(`live ai-svc agent turn failed with HTTP ${response.status}`);
+  }
+  const result = (await response.json()) as AiTurnResult;
+  const model = result.usage?.model;
+  if (!model || model === "deterministic" || model === "scripted-replay") {
+    throw new Error("live model response did not identify a non-deterministic model");
+  }
+  if (model !== EXPECTED_MODEL) {
+    throw new Error(`live model drift: expected ${EXPECTED_MODEL}, received ${model}`);
+  }
+  observedModels.add(model);
+  liveRequests += 1;
+  responseDigest.update(JSON.stringify({ payload, result }));
+  return result;
+}
+
+after(() => {
+  if (!ONLINE_EVAL) return;
+  if (!EVIDENCE_PATH) {
+    throw new Error("AGENT_EVAL_MODEL_EVIDENCE_PATH is required for online evaluation");
+  }
+  fs.writeFileSync(
+    EVIDENCE_PATH,
+    JSON.stringify(
+      {
+        schema: "aivo.agent-real-model-evidence.v1",
+        endpointOrigin: new URL(ONLINE_URL).origin,
+        modelIds: [...observedModels].sort(),
+        liveRequests,
+        responseDigestSha256: responseDigest.digest("hex"),
+        generatedAt: new Date().toISOString(),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+});
 
 function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
   const aiCalls: Array<Record<string, unknown>> = [];
@@ -66,6 +135,7 @@ function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
     },
     callAiTurn: async (payload) => {
       aiCalls.push(payload);
+      if (ONLINE_EVAL) return callRealModel(payload);
       const next = script.shift();
       if (!next) throw new Error("eval script exhausted");
       return next;
