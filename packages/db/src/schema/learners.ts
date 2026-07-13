@@ -12,7 +12,7 @@ import {
 import { functioningLevelEnum } from "./enums.js";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
-import { schools } from "./district.js";
+import { schools } from "./schools.js";
 
 export const learners = pgTable("learners", {
   id: uuid("id").defaultRandom().primaryKey(),
