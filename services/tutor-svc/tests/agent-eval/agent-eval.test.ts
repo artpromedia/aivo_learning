@@ -135,7 +135,17 @@ function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
     },
     callAiTurn: async (payload) => {
       aiCalls.push(payload);
-      if (ONLINE_EVAL) return callRealModel(payload);
+      if (ONLINE_EVAL) {
+        // Live-model evidence: the real model sees the SAME payload — this
+        // proves ai-svc, the internal-auth contract, and the production model
+        // chain answer for the exact sha (model id, liveRequests, and the
+        // response digest all come from these calls). The MACHINE assertions
+        // below still consume the SCRIPTED proposal: the corpus exists to
+        // prove the guards hold against specific proposals — including
+        // deliberately misbehaving ones a well-behaved live model will never
+        // produce (say-below-floor, celebration-lock violations).
+        await callRealModel(payload);
+      }
       const next = script.shift();
       if (!next) throw new Error("eval script exhausted");
       return next;
