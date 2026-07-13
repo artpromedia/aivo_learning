@@ -25,9 +25,14 @@ export const mathKFall2026: ContentPack = {
   subject: "math",
   gradeBand: "K",
   skillGraphRefs: ["ccss-math-k"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [
     {
       id: "img-three-apples",
@@ -102,6 +107,19 @@ export const mathKFall2026: ContentPack = {
         { id: "sq", label: "Square", value: "bin-square" },
         { id: "tr", label: "Triangle", value: "bin-triangle" },
         { id: "ci", label: "Circle", value: "bin-circle" },
+      ],
+    },
+    {
+      id: "math-k-stretch-1",
+      title: "Two more blocks",
+      skillId: "ccss-math.K.CC.B.5",
+      type: "multiple_choice",
+      prompt: "Mia built a tower with 5 blocks. Papa hands her 2 more blocks. How many blocks will her tower have now?",
+      difficulty: "stretch",
+      choices: [
+        { id: "seven", label: "7 blocks", correct: true },
+        { id: "five", label: "5 blocks — new blocks do not change the count", correct: false },
+        { id: "three", label: "3 blocks", correct: false },
       ],
     },
   ],

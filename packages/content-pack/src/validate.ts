@@ -11,7 +11,16 @@
  *   - voice activities have an expectedAnswer
  *   - required string fields are non-empty
  */
-import type { Activity, Asset, ContentPack, ContentPackIssue } from "./types.js";
+import type {
+  Activity,
+  Asset,
+  ContentPack,
+  ContentPackIssue,
+  ContentPackReviewStatus,
+  DifficultyLevel,
+} from "./types.js";
+
+const REVIEW_STATUSES: ContentPackReviewStatus[] = ["draft", "in_review", "approved"];
 
 const REQUIRED_PACK_STRING_FIELDS: (keyof ContentPack)[] = [
   "id",
@@ -138,6 +147,15 @@ export function validateContentPack(pack: ContentPack): ContentPackIssue[] {
     }
   }
 
+  if (pack.review !== undefined && !REVIEW_STATUSES.includes(pack.review.status)) {
+    issues.push({
+      code: "invalid_review_status",
+      detail: `Pack "${pack.id}" has review.status="${String(
+        pack.review.status,
+      )}"; expected one of ${REVIEW_STATUSES.join(", ")}.`,
+    });
+  }
+
   if (!Array.isArray(pack.activities) || pack.activities.length === 0) {
     issues.push({
       code: "empty_pack",
@@ -180,4 +198,129 @@ export function validateContentPack(pack: ContentPack): ContentPackIssue[] {
 /** Convenience: returns true iff the pack has no validation issues. */
 export function isContentPackValid(pack: ContentPack): boolean {
   return validateContentPack(pack).length === 0;
+}
+
+// ---------------------------------------------------------------------------
+// Authoring floor — the production authoring contract.
+// ---------------------------------------------------------------------------
+
+/** Minimum activity count for a production-authored pack. */
+export const AUTHORED_PACK_MIN_ACTIVITIES = 5;
+/** Minimum number of distinct activity types for a production-authored pack. */
+export const AUTHORED_PACK_MIN_ACTIVITY_TYPES = 2;
+
+/**
+ * The distractor set the retired `authoredPack()` template factory stamped on
+ * every subject. Its presence is definitive proof of unauthored template
+ * content, so the floor rejects it outright.
+ */
+const TEMPLATE_DISTRACTOR_LABELS = [
+  "Observe, explain, then choose",
+  "Guess without checking",
+  "Skip every step",
+];
+
+const REQUIRED_DIFFICULTIES: DifficultyLevel[] = ["intro", "core", "stretch"];
+
+function choiceLabelKey(activity: Activity): string {
+  return (activity.choices ?? [])
+    .map((c) => c.label.trim().toLowerCase())
+    .sort()
+    .join("");
+}
+
+/**
+ * Production authoring contract for seeded / published packs — the floor that
+ * makes template stubs impossible to ship:
+ *
+ *   (a) at least {@link AUTHORED_PACK_MIN_ACTIVITIES} activities spanning at
+ *       least {@link AUTHORED_PACK_MIN_ACTIVITY_TYPES} distinct activity types;
+ *   (b) the difficulty spread covers intro, core AND stretch;
+ *   (c) every voice activity has a non-empty `expectedAnswer`;
+ *   (d) no two multiple_choice activities share an identical choice-label
+ *       set, and the generic template distractor set is rejected;
+ *   (e) the publisher email is a real production identity (not @aivo.local).
+ *
+ * This is deliberately a separate pass from `validateContentPack`: the base
+ * validator checks *integrity* (safe to load), while this checks *authoring
+ * quality* (fit to publish). Scaffolds like tutor-svc starter packs and
+ * admin-svc draft generations are integrity-valid but do not meet the floor.
+ */
+export function validateAuthoredPackFloor(pack: ContentPack): ContentPackIssue[] {
+  const issues: ContentPackIssue[] = [];
+  const activities = pack.activities ?? [];
+
+  // (a) volume + variety
+  if (activities.length < AUTHORED_PACK_MIN_ACTIVITIES) {
+    issues.push({
+      code: "too_few_activities",
+      detail: `Pack "${pack.id}" has ${activities.length} activities; authored packs need at least ${AUTHORED_PACK_MIN_ACTIVITIES}.`,
+    });
+  }
+  const types = new Set(activities.map((a) => a.type));
+  if (types.size < AUTHORED_PACK_MIN_ACTIVITY_TYPES) {
+    issues.push({
+      code: "insufficient_activity_variety",
+      detail: `Pack "${pack.id}" uses ${types.size} activity type(s); authored packs need at least ${AUTHORED_PACK_MIN_ACTIVITY_TYPES} distinct types.`,
+    });
+  }
+
+  // (b) difficulty spread
+  const difficulties = new Set(activities.map((a) => a.difficulty));
+  const missing = REQUIRED_DIFFICULTIES.filter((d) => !difficulties.has(d));
+  if (missing.length > 0) {
+    issues.push({
+      code: "missing_difficulty_spread",
+      detail: `Pack "${pack.id}" is missing difficulty level(s): ${missing.join(", ")}. Authored packs must span intro, core and stretch.`,
+    });
+  }
+
+  // (c) voice activities carry a real expected answer
+  for (const activity of activities) {
+    if (activity.type === "voice" && !(activity.expectedAnswer ?? "").trim()) {
+      issues.push({
+        code: "empty_voice_expected",
+        refId: activity.id,
+        detail: `voice activity "${activity.id}" has an empty expectedAnswer; authored packs must list accepted variants ("|"-separated).`,
+      });
+    }
+  }
+
+  // (d) multiple_choice: unique per-pack choice sets, no template distractors
+  const seenChoiceSets = new Map<string, string>();
+  for (const activity of activities) {
+    if (activity.type !== "multiple_choice") continue;
+    const key = choiceLabelKey(activity);
+    const labels = (activity.choices ?? []).map((c) => c.label.trim().toLowerCase());
+    if (
+      TEMPLATE_DISTRACTOR_LABELS.every((generic) => labels.includes(generic.toLowerCase()))
+    ) {
+      issues.push({
+        code: "placeholder_distractors",
+        refId: activity.id,
+        detail: `multiple_choice activity "${activity.id}" uses the generic template distractor set (${TEMPLATE_DISTRACTOR_LABELS.map((l) => `"${l}"`).join(", ")}); write subject-specific, misconception-based distractors.`,
+      });
+    }
+    const firstWithSet = seenChoiceSets.get(key);
+    if (firstWithSet !== undefined) {
+      issues.push({
+        code: "duplicate_choice_set",
+        refId: activity.id,
+        detail: `multiple_choice activities "${firstWithSet}" and "${activity.id}" share an identical choice-label set; each item needs its own distractors.`,
+      });
+    } else {
+      seenChoiceSets.set(key, activity.id);
+    }
+  }
+
+  // (e) production publisher identity
+  const email = pack.publisher?.email ?? "";
+  if (email.trim().toLowerCase().endsWith("@aivo.local")) {
+    issues.push({
+      code: "placeholder_publisher_email",
+      detail: `Pack "${pack.id}" publisher email "${email}" is a placeholder (@aivo.local); use the production curriculum identity.`,
+    });
+  }
+
+  return issues;
 }

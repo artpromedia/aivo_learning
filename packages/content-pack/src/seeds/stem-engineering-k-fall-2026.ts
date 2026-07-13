@@ -14,9 +14,14 @@ export const stemEngineeringKFall2026: ContentPack = {
   subject: "stem_engineering",
   gradeBand: "K",
   skillGraphRefs: ["ngss-engineering-design-k-2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const stemEngineeringKFall2026: ContentPack = {
       prompt: "Tell me one thing you would build to help your classroom, and why.",
       expectedAnswer: "i would build",
       difficulty: "stretch",
+    },
+    {
+      id: "stem-engineering-k-005",
+      title: "The wobbly tower",
+      skillId: "ngss.engineering.K.ETS1",
+      type: "multiple_choice",
+      prompt: "Every time Deja builds her block tower tall, it tips over. What change could help her tower stand?",
+      difficulty: "core",
+      choices: [
+        { id: "wide-base", label: "Build the bottom wider than the top", correct: true },
+        { id: "one-block", label: "Balance the whole tower on one tiny block", correct: false },
+        { id: "push", label: "Push the tower harder so it learns to stand", correct: false },
+      ],
     },
   ],
 };

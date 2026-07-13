@@ -36,14 +36,23 @@ import { stemEngineeringKFall2026 } from "./stem-engineering-k-fall-2026.js";
 import { elaKFall2026 } from "./ela-k-fall-2026.js";
 import { scienceKFall2026 } from "./science-k-fall-2026.js";
 import { codingK2Fall2026 } from "./coding-k2-fall-2026.js";
-import { AUTHORED_SUBJECT_PACKS } from "./authored-subject-catalog-2026.js";
+import { scienceK2Fall2026 } from "./science-k2-fall-2026.js";
+import { geographyK2Fall2026 } from "./geography-k2-fall-2026.js";
+import { history35Fall2026 } from "./history-3-5-fall-2026.js";
+import { lifeSkills6PlusFall2026 } from "./life-skills-6-plus-fall-2026.js";
+import { creativeArtsK2Fall2026 } from "./creative-arts-k2-fall-2026.js";
+import { selK2Fall2026 } from "./sel-k2-fall-2026.js";
+import { musicK2Fall2026 } from "./music-k2-fall-2026.js";
+import { peHealthK2Fall2026 } from "./pe-health-k2-fall-2026.js";
+import { speechEarlyFall2026 } from "./speech-early-fall-2026.js";
+import { stemEngineering35Fall2026 } from "./stem-engineering-3-5-fall-2026.js";
+import { worldLanguagesNoviceLowFall2026 } from "./world-languages-novice-low-fall-2026.js";
 
 export {
   mathKFall2026,
   elaKFall2026,
   scienceKFall2026,
   codingK2Fall2026,
-  AUTHORED_SUBJECT_PACKS,
 };
 
 /** Every seeded pack, keyed by pack id. Used by the validator script
@@ -74,50 +83,18 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [peHealthKFall2026.id]: peHealthKFall2026,
   [worldLanguagesKFall2026.id]: worldLanguagesKFall2026,
   [stemEngineeringKFall2026.id]: stemEngineeringKFall2026,
-  ...Object.fromEntries(AUTHORED_SUBJECT_PACKS.map((pack) => [pack.id, pack])),
+  [scienceK2Fall2026.id]: scienceK2Fall2026,
+  [geographyK2Fall2026.id]: geographyK2Fall2026,
+  [history35Fall2026.id]: history35Fall2026,
+  [lifeSkills6PlusFall2026.id]: lifeSkills6PlusFall2026,
+  [creativeArtsK2Fall2026.id]: creativeArtsK2Fall2026,
+  [selK2Fall2026.id]: selK2Fall2026,
+  [musicK2Fall2026.id]: musicK2Fall2026,
+  [peHealthK2Fall2026.id]: peHealthK2Fall2026,
+  [speechEarlyFall2026.id]: speechEarlyFall2026,
+  [stemEngineering35Fall2026.id]: stemEngineering35Fall2026,
+  [worldLanguagesNoviceLowFall2026.id]: worldLanguagesNoviceLowFall2026,
 };
-
-/**
- * Remediation Sprint 05 — the packs whose activities are REAL authored
- * content (verified by hand). The `authoredPack()` template packs in
- * authored-subject-catalog-2026.ts are deliberately excluded: they are the
- * recognised 3-activity stubs (identical "Observe, explain, then choose"
- * choices for every subject) the production-readiness audit flagged.
- * Consumers (web-v2 lesson generation, tutor-svc planSession) must only
- * serve packs from this list as authored content; Sprints 08-09 extend it
- * as real packs land.
- */
-export const REAL_AUTHORED_PACK_IDS: readonly string[] = [
-  "math-k-fall-2026",
-  "math-1-fall-2026",
-  "math-2-fall-2026",
-  "ela-k-fall-2026",
-  "ela-1-fall-2026",
-  "ela-2-fall-2026",
-  "science-k-fall-2026",
-  "coding-k2-fall-2026",
-  "coding-1-fall-2026",
-  "coding-2-fall-2026",
-  "writing-k-fall-2026",
-  "sel-k-fall-2026",
-  "speech-k-fall-2026",
-  "speech-3-fall-2026",
-  "speech-6-fall-2026",
-  "speech-9-fall-2026",
-  "geography-k-fall-2026",
-  "social-studies-k-fall-2026",
-  "life-skills-k-fall-2026",
-  "executive-function-k-fall-2026",
-  "creative-arts-k-fall-2026",
-  "music-k-fall-2026",
-  "pe-health-k-fall-2026",
-  "world-languages-k-fall-2026",
-  "stem-engineering-k-fall-2026",
-];
-
-export function isRealAuthoredPack(packId: string): boolean {
-  return REAL_AUTHORED_PACK_IDS.includes(packId);
-}
 
 export function getSeededPack(id: string): ContentPack | undefined {
   return SEEDED_PACKS[id];

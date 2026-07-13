@@ -14,9 +14,14 @@ export const executiveFunctionKFall2026: ContentPack = {
   subject: "executive_function",
   gradeBand: "K",
   skillGraphRefs: ["cec-executive-function-k-12"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const executiveFunctionKFall2026: ContentPack = {
       prompt: "Tell me the steps you follow to wash your hands, in order.",
       expectedAnswer: "turn on the water",
       difficulty: "stretch",
+    },
+    {
+      id: "executive-function-k-005",
+      title: "The big mess, one step",
+      skillId: "executive-function.K.sequence",
+      type: "multiple_choice",
+      prompt: "Toys cover the whole floor and it feels like TOO MUCH. What is a smart FIRST step?",
+      difficulty: "core",
+      choices: [
+        { id: "one-kind", label: "Pick ONE kind of toy — like the blocks — and put those away first", correct: true },
+        { id: "all-once", label: "Try to grab every toy at the same time", correct: false },
+        { id: "hide", label: "Push everything under the bed so it looks clean", correct: false },
+      ],
     },
   ],
 };

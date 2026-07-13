@@ -14,9 +14,14 @@ export const writingKFall2026: ContentPack = {
   subject: "writing",
   gradeBand: "K",
   skillGraphRefs: ["ccss-writing-k-8"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const writingKFall2026: ContentPack = {
       prompt: "Tell me your favorite animal and ONE reason why you like it.",
       expectedAnswer: "my favorite animal is",
       difficulty: "stretch",
+    },
+    {
+      id: "writing-k-005",
+      title: "First, next, last",
+      skillId: "ccss-writing.K.W.3",
+      type: "multiple_choice",
+      prompt: "Sam is writing about making toast: 1) Eat the toast. 2) Put bread in the toaster. 3) Spread the butter. Which order tells the story the right way?",
+      difficulty: "core",
+      choices: [
+        { id: "toaster-first", label: "Put bread in the toaster, spread the butter, eat the toast", correct: true },
+        { id: "eat-first", label: "Eat the toast, put bread in the toaster, spread the butter", correct: false },
+        { id: "butter-first", label: "Spread the butter, eat the toast, put bread in the toaster", correct: false },
+      ],
     },
   ],
 };

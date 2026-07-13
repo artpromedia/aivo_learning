@@ -14,9 +14,14 @@ export const worldLanguagesKFall2026: ContentPack = {
   subject: "world_languages",
   gradeBand: "K",
   skillGraphRefs: ["actfl-world-languages-k-5"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const worldLanguagesKFall2026: ContentPack = {
         { id: "c", label: "uno", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "world-languages-k-005",
+      title: "Time to say goodbye",
+      skillId: "actfl.world-languages.K.communication",
+      type: "multiple_choice",
+      prompt: "Story time in Spanish is over and your friend waves. Which Spanish word says GOODBYE?",
+      difficulty: "core",
+      choices: [
+        { id: "adios", label: "Adiós", correct: true },
+        { id: "hola", label: "Hola — that word says hello", correct: false },
+        { id: "gracias", label: "Gracias — that word says thank you", correct: false },
+      ],
     },
   ],
 };

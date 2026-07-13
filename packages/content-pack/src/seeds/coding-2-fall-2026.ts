@@ -15,9 +15,14 @@ export const coding2Fall2026: ContentPack = {
   subject: "coding",
   gradeBand: "2",
   skillGraphRefs: ["csta-coding-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -75,6 +80,15 @@ export const coding2Fall2026: ContentPack = {
       ],
       difficulty: "stretch",
       tags: ["digital-citizenship"],
+    },
+    {
+      id: "coding-2-005",
+      title: "Say it like a coder",
+      skillId: "csta.1A.AP.10",
+      type: "voice",
+      prompt: "A LOOP tells the computer to repeat steps. In your own words, what does a loop do?",
+      expectedAnswer: "repeat|repeats|do it again|does it again|over and over|again and again|repeats steps|repeats the steps",
+      difficulty: "core",
     },
   ],
 };

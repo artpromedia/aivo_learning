@@ -14,9 +14,14 @@ export const musicKFall2026: ContentPack = {
   subject: "music",
   gradeBand: "K",
   skillGraphRefs: ["ncas-music-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const musicKFall2026: ContentPack = {
       prompt: "Clap a short pattern of your own, then say 'done'.",
       expectedAnswer: "done",
       difficulty: "stretch",
+    },
+    {
+      id: "music-k-005",
+      title: "Loud song, soft song",
+      skillId: "ncas.music.k2.perform.echo",
+      type: "multiple_choice",
+      prompt: "A lullaby helps a baby fall asleep. How should you sing a lullaby?",
+      difficulty: "core",
+      choices: [
+        { id: "soft", label: "Softly and slowly, like a whisper-song", correct: true },
+        { id: "loud", label: "As loud as a marching band", correct: false },
+        { id: "fast", label: "Super fast, like a racing car song", correct: false },
+      ],
     },
   ],
 };

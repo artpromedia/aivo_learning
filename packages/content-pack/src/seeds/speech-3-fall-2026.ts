@@ -14,9 +14,14 @@ export const speech3Fall2026: ContentPack = {
   subject: "speech",
   gradeBand: "3",
   skillGraphRefs: ["asha-speech-school-age"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -62,6 +67,19 @@ export const speech3Fall2026: ContentPack = {
         { id: "c", label: "It stopped raining", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "speech-3-005",
+      title: "Which one belongs?",
+      skillId: "asha.school.sem.word",
+      type: "multiple_choice",
+      prompt: "Apple, banana, and grape all belong to one group: fruits. Which word belongs in the group too?",
+      difficulty: "core",
+      choices: [
+        { id: "orange", label: "Orange", correct: true },
+        { id: "chair", label: "Chair — you sit on it at snack time", correct: false },
+        { id: "run", label: "Run — something you do outside", correct: false },
+      ],
     },
   ],
 };

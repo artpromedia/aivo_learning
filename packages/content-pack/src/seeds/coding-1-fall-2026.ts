@@ -15,9 +15,14 @@ export const coding1Fall2026: ContentPack = {
   subject: "coding",
   gradeBand: "1",
   skillGraphRefs: ["csta-coding-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -72,6 +77,19 @@ export const coding1Fall2026: ContentPack = {
       expectedAnswer: "get toothbrush|put on toothpaste|brush|rinse",
       difficulty: "stretch",
       tags: ["algorithms", "voice"],
+    },
+    {
+      id: "coding-1-005",
+      title: "Find the bug",
+      skillId: "csta.1A.AP.10",
+      type: "multiple_choice",
+      prompt: "The robot should reach the star: FORWARD, FORWARD, TURN RIGHT, FORWARD. But someone typed: FORWARD, TURN RIGHT, FORWARD, FORWARD. What went wrong?",
+      difficulty: "core",
+      choices: [
+        { id: "early-turn", label: "The robot turns too early — the second step should be FORWARD", correct: true },
+        { id: "too-many", label: "There are too many instructions for a robot to follow", correct: false },
+        { id: "robot-broken", label: "Nothing is wrong with the steps — the robot must be broken", correct: false },
+      ],
     },
   ],
 };

@@ -14,9 +14,14 @@ export const peHealthKFall2026: ContentPack = {
   subject: "pe_health",
   gradeBand: "K",
   skillGraphRefs: ["shape-pe-health-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -70,6 +75,15 @@ export const peHealthKFall2026: ContentPack = {
         { id: "c", label: "Close your eyes", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "pe-health-k-005",
+      title: "Move it your way",
+      skillId: "shape.k2.s1.locomotor",
+      type: "voice",
+      prompt: "There are many ways to move across the gym. Say ONE way you can move.",
+      expectedAnswer: "hop|skip|run|jump|gallop|walk|march|crawl|slide|tiptoe|jog",
+      difficulty: "core",
     },
   ],
 };

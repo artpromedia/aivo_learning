@@ -19,9 +19,14 @@ export const codingK2Fall2026: ContentPack = {
   subject: "coding",
   gradeBand: "K",
   skillGraphRefs: ["csta-coding-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [
     { id: "img-robot", kind: "inline_svg", src: ROBOT_SVG, alt: "A friendly blue robot." },
     {

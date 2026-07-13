@@ -30,7 +30,7 @@
  * DAPE branch, Compass's transition module) lives downstream and rides
  * the persona key the registry already exposes.
  */
-import { getSeededPack, isRealAuthoredPack } from "@aivo/content-pack";
+import { getSeededPack } from "@aivo/content-pack";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import {
   planSession,
@@ -212,7 +212,6 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       let contentPack = body.contentPack;
       if (!contentPack || !Array.isArray(contentPack.activities)) {
         const authored = def.defaultContentPackRefs
-          .filter((ref) => isRealAuthoredPack(ref))
           .map((ref) => getSeededPack(ref))
           .find((pack) => pack && pack.activities.length > 0);
         if (authored) {

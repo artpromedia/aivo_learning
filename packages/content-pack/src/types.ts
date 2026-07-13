@@ -113,6 +113,25 @@ export interface Activity {
   tags?: string[];
 }
 
+/** Curriculum-review workflow states for a pack. */
+export type ContentPackReviewStatus = "draft" | "in_review" | "approved";
+
+/**
+ * Optional curriculum-review metadata. Additive within schemaVersion 1 —
+ * consumers that predate this field ignore it, so adding it is not a
+ * breaking schema change. Publish pipelines can require
+ * `review.status === "approved"` without a schemaVersion bump.
+ */
+export interface ContentPackReview {
+  status: ContentPackReviewStatus;
+  /** Person or team that performed the curriculum review. */
+  reviewedBy?: string;
+  /** ISO-8601 timestamp of the review decision. */
+  reviewedAt?: string;
+  /** Free-form reviewer notes. */
+  notes?: string;
+}
+
 /** A bundled, signed content pack. */
 export interface ContentPack {
   /** Stable id, e.g. "k-math-fall-2026". */
@@ -139,6 +158,8 @@ export interface ContentPack {
   /** Default adaptation profile applied to every activity unless the
    * activity overrides it. */
   defaultAdaptations?: AdaptationProfile;
+  /** Optional curriculum-review metadata (see {@link ContentPackReview}). */
+  review?: ContentPackReview;
 }
 
 /** Issue codes surfaced by the validator. */
@@ -153,7 +174,17 @@ export type ContentPackIssueCode =
   | "voice_missing_expected"
   | "missing_captions_asset"
   | "empty_pack"
-  | "unsupported_schema_version";
+  | "unsupported_schema_version"
+  | "invalid_review_status"
+  // Authoring-floor codes (validateAuthoredPackFloor) — the production
+  // authoring contract every seeded/published pack must satisfy.
+  | "too_few_activities"
+  | "insufficient_activity_variety"
+  | "missing_difficulty_spread"
+  | "empty_voice_expected"
+  | "duplicate_choice_set"
+  | "placeholder_distractors"
+  | "placeholder_publisher_email";
 
 export interface ContentPackIssue {
   code: ContentPackIssueCode;
