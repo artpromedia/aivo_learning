@@ -49,13 +49,22 @@ export function parseIntFlag(raw: string | undefined, defaultValue: number): num
 export function loadAdminEnterpriseFlags(
   env: NodeJS.ProcessEnv = process.env,
 ): AdminEnterpriseFlags {
+  const production = env.NODE_ENV === "production";
   return {
-    STRONG_MFA: parseBoolFlag(env[`${PREFIX}STRONG_MFA`], false),
-    STEP_UP_AUTH: parseBoolFlag(env[`${PREFIX}STEP_UP_AUTH`], false),
-    DELEGATED_ADMIN_RBAC_V2: parseBoolFlag(env[`${PREFIX}DELEGATED_ADMIN_RBAC_V2`], false),
+    // Security controls default ON in production. An explicit false for the
+    // load-bearing step-up/RBAC controls is rejected by the boot guard below.
+    STRONG_MFA: parseBoolFlag(env[`${PREFIX}STRONG_MFA`], production),
+    STEP_UP_AUTH: parseBoolFlag(env[`${PREFIX}STEP_UP_AUTH`], production),
+    DELEGATED_ADMIN_RBAC_V2: parseBoolFlag(
+      env[`${PREFIX}DELEGATED_ADMIN_RBAC_V2`],
+      production,
+    ),
     DISTRICT_SSO: parseBoolFlag(env[`${PREFIX}DISTRICT_SSO`], false),
-    AUDIT_IMMUTABLE: parseBoolFlag(env[`${PREFIX}AUDIT_IMMUTABLE`], false),
-    ADMIN_SESSION_IDLE: parseIntFlag(env[`${PREFIX}ADMIN_SESSION_IDLE`], 0),
+    AUDIT_IMMUTABLE: parseBoolFlag(env[`${PREFIX}AUDIT_IMMUTABLE`], production),
+    ADMIN_SESSION_IDLE: parseIntFlag(
+      env[`${PREFIX}ADMIN_SESSION_IDLE`],
+      production ? 900 : 0,
+    ),
   };
 }
 
@@ -162,20 +171,9 @@ export function logAdminEnterpriseFlags(
 }
 
 /**
- * Production safety guard. The admin-hardening flags default OFF, which means
- * `requireStepUp(...)` and delegated-admin RBAC v2 are inert no-ops until
- * enabled — so destructive admin operations are NOT MFA/step-up gated. In
- * production that is almost never intended. Call once during service bootstrap
- * (right after `logAdminEnterpriseFlags`).
- *
- * Severity is opt-in to avoid surprise boot failures on existing deploys:
- *   - default: logs a CRITICAL line when a guard flag is off in production.
- *   - `ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS=1`: throws instead (fail-closed
- *     boot), so a misconfigured deploy is rejected rather than silently
- *     insecure. Recommended rollout: set the guard flags on, verify, then turn
- *     enforcement on.
- *
- * No-op outside production.
+ * Production safety guard. Step-up and delegated RBAC are load-bearing
+ * authorization controls, not rollout conveniences: production refuses to
+ * boot if either is explicitly disabled.
  */
 export function assertAdminEnterpriseProdGuards(
   logger: BootstrapLogger,
@@ -190,19 +188,14 @@ export function assertAdminEnterpriseProdGuards(
   if (!flags.DELEGATED_ADMIN_RBAC_V2) missing.push(`${PREFIX}DELEGATED_ADMIN_RBAC_V2`);
   if (missing.length === 0) return;
 
-  const enforce = parseBoolFlag(env[`${PREFIX}ENFORCE_PROD_GUARDS`], false);
-  logger.info("ADMIN ENTERPRISE PROD GUARD: insecure flag configuration", {
+  logger.info("ADMIN ENTERPRISE PROD GUARD: refusing insecure configuration", {
     severity: "critical",
     missingFlags: missing,
     impact:
-      "step-up / delegated-admin authorization is inert; destructive admin ops are not MFA-gated",
+      "step-up / delegated-admin authorization would be inert for destructive admin operations",
     remediation: `set ${missing.join(", ")} to 'true' in production`,
-    enforce,
   });
-  if (enforce) {
-    throw new Error(
-      `admin enterprise prod guards: required security flags are off (${missing.join(", ")}); ` +
-        `enable them or unset ${PREFIX}ENFORCE_PROD_GUARDS`,
-    );
-  }
+  throw new Error(
+    `admin enterprise prod guards: required security flags are off (${missing.join(", ")})`,
+  );
 }
