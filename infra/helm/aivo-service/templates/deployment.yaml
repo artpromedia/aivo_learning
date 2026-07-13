@@ -67,6 +67,14 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
             {{- end }}
+            {{- if .Values.agentEval.enabled }}
+            - name: AGENT_BUILD_SHA
+              value: {{ required "agentEval.buildSha is required" .Values.agentEval.buildSha | quote }}
+            - name: AGENT_IMAGE_DIGEST
+              value: {{ required "agentEval.imageDigest is required" .Values.agentEval.imageDigest | quote }}
+            - name: AGENT_EVAL_SCORECARD_PATH
+              value: {{ .Values.agentEval.mountPath | quote }}
+            {{- end }}
           {{- if .Values.envFrom }}
           envFrom:
             {{- toYaml .Values.envFrom | nindent 12 }}
@@ -120,16 +128,34 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.volumeMounts }}
+          {{- if or .Values.volumeMounts .Values.agentEval.enabled }}
           volumeMounts:
-            {{- toYaml .Values.volumeMounts | nindent 12 }}
+            {{- with .Values.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.agentEval.enabled }}
+            - name: agent-eval-scorecard
+              mountPath: {{ .Values.agentEval.mountPath | quote }}
+              subPath: {{ .Values.agentEval.key | quote }}
+              readOnly: true
+            {{- end }}
           {{- end }}
         {{- if .Values.sidecars }}
         {{- toYaml .Values.sidecars | nindent 8 }}
         {{- end }}
-      {{- if .Values.volumes }}
+      {{- if or .Values.volumes .Values.agentEval.enabled }}
       volumes:
-        {{- toYaml .Values.volumes | nindent 8 }}
+        {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.agentEval.enabled }}
+        - name: agent-eval-scorecard
+          configMap:
+            name: {{ .Values.agentEval.configMapName | quote }}
+            items:
+              - key: {{ .Values.agentEval.key | quote }}
+                path: {{ .Values.agentEval.key | quote }}
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
