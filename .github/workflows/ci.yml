@@ -131,6 +131,9 @@ jobs:
       - name: Release gate fail-closed meta-tests
         run: pnpm release:gate:test
 
+      - name: Agent scorecard image-binding tests
+        run: pnpm agent:scorecard:test
+
       - name: Release gate (all incomplete-implementation auditors — zero-gap contract)
         run: pnpm release:gate
 
