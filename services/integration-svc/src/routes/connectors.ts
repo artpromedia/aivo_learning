@@ -97,7 +97,7 @@ export const CONNECTORS = [
     description: "Direct PowerSchool SIS integration for student demographics and rosters.",
     icon: "powerschool",
     features: ["roster_sync", "demographics", "teacher_sync", "section_sync"],
-    authType: "oauth2",
+    authType: "api_key",
     docsUrl: "https://support.powerschool.com",
   },
 ];
@@ -538,6 +538,21 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
         }
       }
+      if (connectorId === "powerschool") {
+        const token = credentials?.accessToken;
+        const powerschoolUrl = connConfig?.powerschoolUrl;
+        if (typeof token !== "string" || token.trim().length < 8) {
+          return reply.code(400).send({ error: "PowerSchool access token is required" });
+        }
+        try {
+          const url = new URL(String(powerschoolUrl));
+          if (url.protocol !== "https:") throw new Error("not https");
+        } catch {
+          return reply
+            .code(400)
+            .send({ error: "A valid HTTPS PowerSchool server URL is required" });
+        }
+      }
 
       const [existing] = await db
         .select()
@@ -585,7 +600,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     async (request, reply) => {
       const { tenantId } = request.params as any;
       const user = (request as any).user;
-      if (user.tenantId !== tenantId && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)) {
+      if (!assertTenantAccess(user, tenantId)) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
@@ -619,10 +634,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       if (!connection) return reply.code(404).send({ error: "Connection not found" });
 
       const user = (request as any).user;
-      if (
-        user.tenantId !== connection.tenantId &&
-        !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)
-      ) {
+      if (!assertTenantAccess(user, connection.tenantId)) {
         return reply.status(403).send({ error: "Access denied" });
       }
 
