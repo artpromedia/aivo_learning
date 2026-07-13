@@ -120,6 +120,7 @@ jobs:
           # Patch". Provide a real JSON Patch that replaces the whole containers
           # array with our single stdin-fed "smoke" container (stdinOnce so the
           # container's `tar -xf -` receives EOF once the piped tar ends).
+          # shellcheck disable=SC2016 -- the single-quoted JSON intentionally defers $SMOKE_ENV expansion to the pod shell.
           kubectl -n "${NAMESPACE}" run "${POD}" --rm -i --restart=Never \
             --image=alpine:3.20 --pod-running-timeout=3m \
             --override-type=json \
