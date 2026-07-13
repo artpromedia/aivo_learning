@@ -1061,6 +1061,8 @@ export interface AppleRestoreResult {
   skipped: number;
   failed: number;
   plan: "pro" | "premium" | null;
+  /** StoreKit transaction ids that passed verification and are safe to finish. */
+  verifiedTransactionIds: string[];
 }
 /** Verify a StoreKit purchase and apply the entitlement (server-authoritative). */
 export const verifyApplePurchase = (
