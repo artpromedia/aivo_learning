@@ -72,10 +72,16 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode,
       false,
     ),
+    // Enforcement owner: packages/security/src/flags.ts
+    // (ADMIN_ENTERPRISE.DELEGATED_ADMIN_RBAC_V2 → identity-svc / admin guards).
+    // This manifest key is a read-model of the SAME env var with the SAME
+    // default semantics (ON in production, OFF elsewhere — see
+    // loadAdminEnterpriseFlags) so the admin flag console reports the
+    // enforced value instead of a stale duplicate.
     delegatedAdminRbacV2: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.delegatedAdminRbacV2,
-      false,
+      source.NODE_ENV === "production",
     ),
     sisSync: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.sisSync, false),
     lti13: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.lti13, false),
@@ -117,28 +123,40 @@ export function resolveEnterpriseFlags(
   };
 }
 
-export const enterpriseFeatureFlags: EnterpriseFeatureFlags = {
-  problemSessionLedger: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.problemSessionLedger, false),
-  tutorSurfaceProtocol: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.tutorSurfaceProtocol, false),
-  profileRecommendationsV2: booleanFromEnv(
-    ENTERPRISE_FLAG_ENV_VARS.profileRecommendationsV2,
-    false,
-  ),
-  districtEnterpriseMode: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode, false),
-  delegatedAdminRbacV2: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.delegatedAdminRbacV2, false),
-  sisSync: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.sisSync, false),
-  lti13: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.lti13, false),
-  dataGovernanceCenter: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.dataGovernanceCenter, false),
-  responsibleAiGuardrails: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.responsibleAiGuardrails, false),
-  advancedContentGenerators: booleanFromEnv(
-    ENTERPRISE_FLAG_ENV_VARS.advancedContentGenerators,
-    false,
-  ),
-  selfRegulationHub: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.selfRegulationHub, false),
-  tutorAgenticMode: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode, false),
-  adaptiveBaselineV2: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2, false),
-  generatedLessons: booleanFromEnv(ENTERPRISE_FLAG_ENV_VARS.generatedLessons, false),
-};
+/**
+ * Process-wide snapshot resolved once at import time. Kept as a plain
+ * delegation to {@link resolveEnterpriseFlags} so the snapshot and the
+ * per-request resolver can never drift (the delegatedAdminRbacV2 default,
+ * for example, is env-dependent).
+ */
+export const enterpriseFeatureFlags: EnterpriseFeatureFlags = resolveEnterpriseFlags();
+
+/**
+ * districtEnterpriseMode gate for route registration (tenant-svc district /
+ * school / class / roster routes, admin-svc district- and school-overview +
+ * reports, and the web `/admin/district` console).
+ *
+ * Semantics:
+ *   - When AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE is set, the parsed value
+ *     wins (same parsing as {@link resolveEnterpriseFlags}).
+ *   - When it is UNSET, the gate is ON outside production (dev/test parity
+ *     with the historically ungated district surfaces) and OFF in
+ *     production, where the enterprise configmap must opt a deployment in
+ *     (infra/k8s/base/enterprise/feature-flags-configmap.yaml — a staged
+ *     rollout flag, `false` until a district deployment enables it).
+ */
+export function districtEnterpriseModeEnabled(
+  source: Record<string, string | undefined> = typeof process !== "undefined" && process?.env
+    ? (process.env as Record<string, string | undefined>)
+    : {},
+): boolean {
+  const raw = source[ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode];
+  if (raw === undefined || raw === null) {
+    return source.NODE_ENV !== "production";
+  }
+  const flags = resolveEnterpriseFlags(source);
+  return flags.districtEnterpriseMode;
+}
 
 // ---------------------------------------------------------------------------
 // Sprint 12 — admin surface metadata. Pairs every flag with a human-
@@ -206,9 +224,12 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.delegatedAdminRbacV2,
     label: "Delegated admin RBAC v2",
     description:
-      "Turns on capability-based delegated-admin enforcement across identity-svc, BFF guards, and the unified admin shell.",
+      "Turns on capability-based delegated-admin enforcement across identity-svc, BFF guards, and the unified admin shell. Enforcement owner: packages/security/src/flags.ts; this key mirrors that resolution (same env var).",
     surface: "enterprise",
     riskBand: "high",
+    // Documents the non-production default. packages/security (and the
+    // resolver above) default this ON when NODE_ENV=production; the
+    // production configmap may still pin it explicitly.
     defaultValue: false,
   },
   sisSync: {

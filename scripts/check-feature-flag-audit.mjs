@@ -124,18 +124,13 @@ const ENV_NOT_A_FLAG = new Set([
 // the full snapshot, so individual key consumers may live in dynamically
 // loaded modules. Skip "dead flag" reporting for these.
 const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([
-  // Surfaced via the resolver endpoint — every flag is read holistically.
-  // Reserved enterprise rollout flags: the env var + manifest entry are
-  // intentionally defined ahead of their consumer so operators can pre-stage the
-  // toggle and the admin flag console lists it. Each gates a roadmap integration
-  // that is not yet built; a direct consumer lands with that feature. Wiring a
-  // placeholder gate now would be a fake consumer. Reviewed 2026-06-30.
-  "sisSync",               // SIS rostering sync (OneRoster) — integration pending
-  "lti13",                 // LTI 1.3 Advantage launch — integration pending
-  "tutorAgenticMode",      // agentic tutor orchestration — behind active build
-  "adaptiveBaselineV2",    // next-gen adaptive baseline — behind active build
-  "districtEnterpriseMode", // district-wide enterprise console mode — staged rollout
-  "delegatedAdminRbacV2",  // delegated-admin RBAC v2 — staged rollout
+  // tutorAgenticMode: backend + eval gate exist (tutor-svc agent loop and the
+  // live-model scorecard gate in agent/eval-gate.ts, switched by
+  // TUTOR_AGENTIC_ENABLED); the lesson-surface consumer of THIS manifest key
+  // is still pending, so the key has no direct in-repo reader yet. Remove
+  // this entry when the lesson surface consults the manifest flag.
+  // Reviewed 2026-07-13.
+  "tutorAgenticMode",
 ]);
 
 // Files whose `process.env.<X>` lookups are config helpers, NOT call sites
@@ -478,6 +473,26 @@ function scanConsumers(file, text) {
         evidence: lineText.trim(),
       });
     }
+    // ADMIN_ENTERPRISE.<KEY> member access is how services consume the
+    // security-package flag manifest (packages/security/src/flags.ts resolves
+    // ADMIN_ENTERPRISE_* env vars; identity-svc/admin-svc read the resolved
+    // object). Crediting those accesses as env consumption keeps flags like
+    // delegatedAdminRbacV2 — enforced through @aivo/security rather than a
+    // literal process.env read — visible to the dead-flag rule.
+    const adminEnterpriseRe = /ADMIN_ENTERPRISE\.([A-Z][A-Z0-9_]+)/g;
+    while ((m = adminEnterpriseRe.exec(text)) !== null) {
+      const name = `ADMIN_ENTERPRISE_${m[1]}`;
+      if (ENV_NOT_A_FLAG.has(name)) continue;
+      const lineNo = lineOf(text, m.index);
+      const lineText = text.split("\n")[lineNo - 1] || "";
+      out.push({
+        kind: "env",
+        envVar: name,
+        file,
+        line: lineNo,
+        evidence: lineText.trim(),
+      });
+    }
     const envRe3 = /os\.environ\[\s*["']([A-Z][A-Z0-9_]+)["']\s*\]/g;
     while ((m = envRe3.exec(text)) !== null) {
       const name = m[1];
@@ -733,6 +748,26 @@ function run() {
   for (const v of enterpriseFlags.values()) allDefinedEnvVars.add(v);
   for (const v of roleFlags.values()) allDefinedEnvVars.add(v);
   for (const v of sprintFlags.values()) allDefinedEnvVars.add(v.envVar);
+  // packages/security/src/flags.ts is a fourth manifest: it resolves
+  // ADMIN_ENTERPRISE_* env vars (via `${PREFIX}NAME` template reads) into the
+  // ADMIN_ENTERPRISE object that identity-svc/admin-svc consume, with
+  // production-safe defaults and its own boot guard. Parse those computed
+  // reads so security-owned flags count as manifest-defined.
+  {
+    const securityFlagsPath = path.join(ROOT, "packages/security/src/flags.ts");
+    if (fs.existsSync(securityFlagsPath)) {
+      const text = fs.readFileSync(securityFlagsPath, "utf8");
+      const prefixes = new Map();
+      let m;
+      const prefixRe = /const\s+([A-Z][A-Z0-9_]*)\s*=\s*["'`]([A-Z][A-Z0-9_]*)["'`]/g;
+      while ((m = prefixRe.exec(text)) !== null) prefixes.set(m[1], m[2]);
+      const readRe = /env\[\s*`\$\{([A-Z][A-Z0-9_]*)\}([A-Z][A-Z0-9_]+)`\s*\]/g;
+      while ((m = readRe.exec(text)) !== null) {
+        const prefix = prefixes.get(m[1]);
+        if (prefix) allDefinedEnvVars.add(`${prefix}${m[2]}`);
+      }
+    }
+  }
   // Kill-switch env vars are implicitly defined for every enterprise flag.
   for (const v of enterpriseFlags.values()) {
     allDefinedEnvVars.add(`AIVO_KILL_${v.replace(/^AIVO_FEATURE_/, "")}`);
@@ -752,7 +787,7 @@ function run() {
     if (!text) continue;
     // fast-path early exit: skip files with no obvious flag-related markers.
     if (
-      !/(process\.env\.[A-Z_]|os\.environ|useFlag|isFlagEnabled|isRoleEnabled|@aivo\/feature-flags|enterpriseFeatureFlags|resolveEnterpriseFlags|createTenantFlagResolver|flags\.[a-z]|ctx\.flags|req\.flags|featureFlags\.)/.test(
+      !/(process\.env\.[A-Z_]|os\.environ|useFlag|isFlagEnabled|isRoleEnabled|@aivo\/feature-flags|enterpriseFeatureFlags|resolveEnterpriseFlags|createTenantFlagResolver|flags\.[a-z]|ctx\.flags|req\.flags|featureFlags\.|ADMIN_ENTERPRISE\.)/.test(
         text,
       )
     ) {

@@ -1,13 +1,39 @@
+import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { and, eq } from "drizzle-orm";
 import { createCleverAdapterFromExport } from "../services/clever-adapter.js";
 import { createClassLinkAdapterFromExport } from "../services/classlink-adapter.js";
 import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { enqueueSisImportJob as enqueue } from "../services/sis-import-job.js";
 import { audited } from "@aivo/audit-client";
-import type { Database } from "@aivo/db";
+import { idempotencyKeys, type Database } from "@aivo/db";
 
 export interface SisRoutesOptions {
   db?: Database | null;
+}
+
+/** idempotency_keys.route discriminator for the SIS import POST. */
+const SIS_IMPORT_IDEMPOTENCY_ROUTE = "sis.import-export";
+/** A duplicate of the same export within this window replays the original job. */
+const SIS_IMPORT_IDEMPOTENCY_WINDOW_MS = 24 * 3_600_000;
+
+/**
+ * Deterministic digest of (vendor, normalized export payload). The same
+ * export re-POSTed by a retrying admin console / connector produces the same
+ * digest, so within the idempotency window it replays the original jobId
+ * instead of enqueueing a second import of identical rows. Tenant scoping
+ * comes from the idempotency_keys (tenant_id, route, key) unique index —
+ * same mechanics as the AGS score dedupe in routes/lti.ts.
+ */
+export function sisImportIdempotencyKey(
+  vendor: string,
+  exportPayload: NormalizedRosterExport,
+): string {
+  return createHash("sha256")
+    .update(vendor)
+    .update("\n")
+    .update(JSON.stringify(exportPayload))
+    .digest("hex");
 }
 
 export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOptions = {}): void {
@@ -35,6 +61,42 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
     if (!tenantId) {
       return reply.code(400).send({ error: "tenantId is required (auth context)" });
     }
+
+    // Idempotency (same mechanics as the AGS score dedupe): a duplicate POST
+    // of the identical (tenant, vendor, export digest) within the window
+    // returns the ORIGINAL enqueue response — same jobId, no second job row.
+    // Keys are recorded only AFTER a successful enqueue (below), so a failed
+    // enqueue stays retryable. Best-effort read: an idempotency-store hiccup
+    // must not block a legitimate import.
+    const db = options.db;
+    const idemKey = sisImportIdempotencyKey(request.body.vendor, request.body.export);
+    if (db) {
+      try {
+        const dup = await db
+          .select({
+            responseBody: idempotencyKeys.responseBody,
+            responseStatus: idempotencyKeys.responseStatus,
+            expiresAt: idempotencyKeys.expiresAt,
+          })
+          .from(idempotencyKeys)
+          .where(
+            and(
+              eq(idempotencyKeys.tenantId, tenantId),
+              eq(idempotencyKeys.route, SIS_IMPORT_IDEMPOTENCY_ROUTE),
+              eq(idempotencyKeys.idempotencyKey, idemKey),
+            ),
+          )
+          .limit(1);
+        if (dup[0] && dup[0].expiresAt > new Date()) {
+          return reply
+            .code(dup[0].responseStatus ?? 202)
+            .send({ ...(dup[0].responseBody as object), deduplicated: true });
+        }
+      } catch (err: any) {
+        request.log?.warn({ err: err?.message }, "SIS import idempotency read failed — importing anyway");
+      }
+    }
+
     const provider =
       request.body.vendor === "clever"
         ? createCleverAdapterFromExport(request.body.export)
@@ -61,7 +123,6 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
     // caller can poll `enterprise_sis_import_jobs.status`. Without a `db`
     // handle we keep the legacy summary-only response so unit/dev callers
     // that omit DATABASE_URL still get a meaningful 200.
-    const db = options.db;
     if (!db) {
       return {
         vendor: provider.name,
@@ -88,14 +149,36 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       { db },
     );
 
-    return reply.code(202).send({
+    const responseBody = {
       vendor: provider.name,
       tenantId,
       jobId: handle.jobId,
       status: handle.status,
       enqueuedAt: handle.enqueuedAt,
       summary,
-    });
+    };
+
+    // Record the idempotency key ONLY now — after the job row exists — so a
+    // failed enqueue never pins a dead jobId. Best-effort: a write failure
+    // costs dedupe, never the import. onConflictDoNothing keeps the FIRST
+    // jobId authoritative if two identical POSTs race.
+    try {
+      await db
+        .insert(idempotencyKeys)
+        .values({
+          tenantId,
+          route: SIS_IMPORT_IDEMPOTENCY_ROUTE,
+          idempotencyKey: idemKey,
+          responseBody,
+          responseStatus: 202,
+          expiresAt: new Date(Date.now() + SIS_IMPORT_IDEMPOTENCY_WINDOW_MS),
+        })
+        .onConflictDoNothing();
+    } catch (err: any) {
+      request.log?.warn({ err: err?.message }, "SIS import idempotency write failed");
+    }
+
+    return reply.code(202).send(responseBody);
     },
   );
 }

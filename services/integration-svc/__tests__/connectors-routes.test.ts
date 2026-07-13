@@ -9,13 +9,20 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/index.js";
 
 let app: FastifyInstance;
+const savedLtiFlag = process.env.AIVO_FEATURE_LTI_13;
 
 beforeAll(async () => {
+  // The public-launch assertion below needs the LTI surface registered —
+  // buildApp gates it on AIVO_FEATURE_LTI_13 (default off; the production
+  // configmap sets it true).
+  process.env.AIVO_FEATURE_LTI_13 = "true";
   // Pass a stub db: the catalogue routes under test never touch it.
   app = await buildApp({} as any);
   await app.ready();
 });
 afterAll(async () => {
+  if (savedLtiFlag === undefined) delete process.env.AIVO_FEATURE_LTI_13;
+  else process.env.AIVO_FEATURE_LTI_13 = savedLtiFlag;
   await app.close();
 });
 

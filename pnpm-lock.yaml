@@ -165,6 +165,9 @@ importers:
       '@aivo/billing-entitlements':
         specifier: workspace:*
         version: link:../../packages/billing-entitlements
+      '@aivo/feature-flags':
+        specifier: workspace:*
+        version: link:../../packages/feature-flags
       '@aivo/i18n-contract':
         specifier: workspace:*
         version: link:../../packages/i18n-contract
@@ -1549,6 +1552,9 @@ importers:
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
+      '@aivo/feature-flags':
+        specifier: workspace:*
+        version: link:../../packages/feature-flags
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
@@ -2074,6 +2080,9 @@ importers:
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
+      '@aivo/feature-flags':
+        specifier: workspace:*
+        version: link:../../packages/feature-flags
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

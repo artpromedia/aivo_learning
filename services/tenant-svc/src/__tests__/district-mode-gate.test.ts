@@ -1,0 +1,75 @@
+/**
+ * districtEnterpriseMode gating for the tenant-svc org-hierarchy surface.
+ *
+ * AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE=false → the district / school /
+ * class / roster routes are never registered (plain 404), while governance
+ * and health stay up for family-only deployments. Unset keeps the historical
+ * dev/test behavior (routes registered); production requires the enterprise
+ * configmap to opt in (see districtEnterpriseModeEnabled).
+ */
+import { afterEach, describe, expect, it } from "vitest";
+import type { FastifyInstance } from "fastify";
+import { buildApp } from "../server.js";
+
+const FLAG = "AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE";
+const savedFlag = process.env[FLAG];
+let app: FastifyInstance | null = null;
+
+afterEach(async () => {
+  if (savedFlag === undefined) delete process.env[FLAG];
+  else process.env[FLAG] = savedFlag;
+  if (app) await app.close();
+  app = null;
+});
+
+async function boot(flagValue: string | undefined): Promise<FastifyInstance> {
+  if (flagValue === undefined) delete process.env[FLAG];
+  else process.env[FLAG] = flagValue;
+  app = await buildApp({ skipAuth: true, db: null });
+  // Platform-admin context so a registered route always answers with real
+  // data (not a role refusal) — keeps the 404-vs-registered signal clean.
+  app.addHook("onRequest", async (req) => {
+    (req as { enterpriseContext?: unknown }).enterpriseContext = {
+      actorId: "admin-1",
+      actorRole: "platform_admin",
+      requestId: "rq",
+    };
+  });
+  return app;
+}
+
+const DISTRICT_SURFACE = [
+  { method: "GET" as const, url: "/api/districts" },
+  { method: "POST" as const, url: "/api/districts", payload: { name: "D" } },
+  { method: "GET" as const, url: "/api/districts/d1/schools" },
+  { method: "GET" as const, url: "/api/schools/s1/classes" },
+  { method: "POST" as const, url: "/api/rosters/import", payload: {} },
+];
+
+describe("districtEnterpriseMode gating", () => {
+  it("flag off → every district/school/class/roster route is unregistered (404)", async () => {
+    const a = await boot("false");
+    for (const probe of DISTRICT_SURFACE) {
+      const res = await a.inject(probe);
+      expect(res.statusCode, `${probe.method} ${probe.url}`).toBe(404);
+    }
+  });
+
+  it("flag off → family-facing surfaces are unaffected (health stays green)", async () => {
+    const a = await boot("false");
+    const health = await a.inject({ method: "GET", url: "/healthz" });
+    expect(health.statusCode).toBe(200);
+  });
+
+  it("flag on → the district surface is registered and answers", async () => {
+    const a = await boot("true");
+    const res = await a.inject({ method: "GET", url: "/api/districts" });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("flag unset → registered in non-production (historical dev/test behavior)", async () => {
+    const a = await boot(undefined);
+    const res = await a.inject({ method: "GET", url: "/api/districts" });
+    expect(res.statusCode).toBe(200);
+  });
+});

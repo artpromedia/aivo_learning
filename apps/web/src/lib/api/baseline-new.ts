@@ -3,7 +3,14 @@
  * (assessment-svc `/api/baseline/:learnerId/{start,respond,finalize}`), reached
  * through the BFF proxy `/api/bff/assessment/...` which mints the learner/parent
  * JWT. The client sends ONLY a raw choice — never the item bank, item
- * parameters, or a correctness flag. Gated by `adaptiveBaselineV2`.
+ * parameters, or a correctness flag.
+ *
+ * Gating (server-resolved, surfaced by GET /api/onboarding/baseline-config):
+ * this flow is offered only when the `adaptiveBaselineV2` enterprise flag
+ * (AIVO_FEATURE_ADAPTIVE_BASELINE_V2, resolved via @aivo/feature-flags on the
+ * server) is ON **and** ASSESSMENT_SVC_URL is configured
+ * (lib/services/registry.ts). Otherwise onboarding routes to the legacy
+ * local baseline and these calls answer with the unavailable() envelope.
  */
 import type { ID, Result } from "../contracts/types";
 import { viaServiceWrite } from "./wire/transport";

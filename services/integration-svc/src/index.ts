@@ -73,13 +73,21 @@ async function start() {
   });
 
   // Merged from integrations-svc: flag connectors whose last sync is stale.
-  startSafeCron({
-    jobName: "integration.connector-sync-watchdog",
-    lock: createDrizzleAdvisoryLock(db as never),
-    ledger: createDrizzleLedger(db as never),
-    log: logger,
-    run: () => runConnectorSyncWatchdogOnce(db),
-  });
+  // Scheduled only when SIS sync is enabled — with AIVO_FEATURE_SIS_SYNC off
+  // the roster-sync surface is unregistered (see server.ts), so a stale-sync
+  // watchdog would only page operators about a feature that is switched off.
+  const { resolveEnterpriseFlags } = await import("@aivo/feature-flags");
+  if (resolveEnterpriseFlags(process.env as Record<string, string | undefined>).sisSync) {
+    startSafeCron({
+      jobName: "integration.connector-sync-watchdog",
+      lock: createDrizzleAdvisoryLock(db as never),
+      ledger: createDrizzleLedger(db as never),
+      log: logger,
+      run: () => runConnectorSyncWatchdogOnce(db),
+    });
+  } else {
+    logger.info("connector-sync-watchdog disabled (AIVO_FEATURE_SIS_SYNC off)");
+  }
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Integration service listening on port ${PORT}`);

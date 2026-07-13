@@ -5,6 +5,7 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
+import { districtEnterpriseModeEnabled } from "@aivo/feature-flags";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
@@ -136,14 +137,24 @@ export async function buildApp(
     registerSupportRoutes(platform, db);
   });
 
+  // districtEnterpriseMode gates the district/school reporting consoles at
+  // REGISTRATION time (off → plain 404). Default is ON outside production
+  // (historical dev/test behavior); production deployments opt in through
+  // the enterprise configmap (AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE).
+  const districtMode = districtEnterpriseModeEnabled(
+    process.env as Record<string, string | undefined>,
+  );
+
   // ── ENTERPRISE namespace (tenant-scoped org administration) ──────────────
   // District/school dashboards. `requireEnterpriseActor` admits org-admin roles
   // (and PLATFORM_ADMIN as superuser); per-route logic still enforces tenant
   // scoping + granular permissions.
   await app.register(async (ent) => {
     ent.addHook("preHandler", requireEnterpriseActor);
-    registerDistrictOverviewRoutes(ent, db);
-    registerSchoolOverviewRoutes(ent, db);
+    if (districtMode) {
+      registerDistrictOverviewRoutes(ent, db);
+      registerSchoolOverviewRoutes(ent, db);
+    }
     registerClassroomRoutes(ent, db);
     registerLearnerImportRoutes(ent, db);
     registerStaffSchoolImportRoutes(ent, db);
@@ -161,7 +172,11 @@ export async function buildApp(
   registerScimTokenRoutes(app, db);
   registerContentCmsRoutes(app, db);
   registerContentPlatformRoutes(app, db);
-  registerReportRoutes(app, db);
+  // School-report registry/runs are part of the district reporting suite —
+  // gated with the overview consoles above.
+  if (districtMode) {
+    registerReportRoutes(app, db);
+  }
   registerPronunciationRoutes(app, db);
   registerBaselineRoutes(app, db);
   registerIepRoutes(app, db);
