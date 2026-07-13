@@ -52,7 +52,7 @@ jobs:
         run: |
           docker compose -f docker-compose.e2e.yml up -d nats
           # Wait for the monitoring /healthz to report ok.
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:18222/healthz >/dev/null 2>&1; then
               echo "nats healthy"; break
             fi
@@ -82,7 +82,7 @@ jobs:
         run: |
           nohup pnpm --filter @aivo/web dev > /tmp/web.log 2>&1 &
           echo "WEB_PID=$!" >> "$GITHUB_ENV"
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:3000/api/health >/dev/null 2>&1; then
               echo "web healthy"; break
             fi
