@@ -8,7 +8,7 @@ import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { Card, Tag } from "@mobile/components/ui";
-import type { SpecialNeedsData } from "@/lib/contracts/types";
+import type { SlpDetail, SpecialNeedsData } from "@/lib/contracts/types";
 
 type Mode = "dyslexia" | "slp" | "ef" | "sel";
 
@@ -59,7 +59,7 @@ export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
         {(d) => (
           <View style={tablet ? s.twoCol : undefined}>
             {mode === "dyslexia" ? <Dyslexia data={d!.dyslexia} onRecord={(correct) => void record({ mode: "dyslexia", correct }, correct ? t("readingAttemptSaved") : t("practiceAttemptSaved"))} /> : null}
-            {mode === "slp" ? <Slp data={d!.slp} onRecord={() => void record({ mode: "slp" }, t("speechTrialSaved"))} /> : null}
+            {mode === "slp" ? <Slp learnerId={learnerId} data={d!.slp} onRecord={() => void record({ mode: "slp" }, t("speechTrialSaved"))} /> : null}
             {mode === "ef" ? <Ef data={d!.ef} onRecord={(step) => void record({ mode: "ef", step }, t("focusStepUpdated"))} /> : null}
             {mode === "sel" ? <Sel data={d!.sel} onRecord={(emotion) => void record({ mode: "sel", emotion }, t("emotionCheckInSaved", { emotion }))} /> : null}
           </View>
@@ -90,14 +90,31 @@ function Dyslexia({ data, onRecord }: { data: SpecialNeedsData["dyslexia"]; onRe
   );
 }
 
-function Slp({ data, onRecord }: { data: SpecialNeedsData["slp"]; onRecord: () => void }) {
+function Slp({ learnerId, data, onRecord }: { learnerId: string; data: SpecialNeedsData["slp"]; onRecord: () => void }) {
   const t = useTranslations("mobile.pages.specialNeeds");
+  // Web parity (learner/special-needs SlpPanel): the richer ASHA articulation
+  // detail — placement cue + inventory progress for the current target — via
+  // the same api.getSlpDetail read. Best-effort exactly like the web: the core
+  // practice card renders even while the detail is loading or unavailable.
+  // Copy comes from the SAME catalog keys the web panel uses
+  // (learner.specialNeeds.slp.*), so the two platforms can never drift apart.
+  const tw = useTranslations("learner.specialNeeds");
+  const detail = useData<SlpDetail | null>(() => api.getSlpDetail(learnerId), [learnerId, data.target], null);
   return (
     <Card>
       <Tag label={t("target", { target: data.target })} tone="warn" />
       <Text style={s.cardTitle}>{data.word}</Text>
       <Text style={s.meta}>{t("trialsRecorded", { trials: data.trials })}</Text>
       {data.feedback ? <Text style={s.feedback}>{data.feedback}</Text> : null}
+      {detail.status === "success" && detail.data ? (
+        <View style={s.slpDetail}>
+          <Text style={s.slpDetailTitle}>{tw("slp.howToTitle")}</Text>
+          <Text style={s.slpDetailCue}>{detail.data.placementCue}</Text>
+          <Text style={s.slpDetailProgress}>
+            {tw("slp.progress", { mastered: detail.data.masteredCount, total: detail.data.inventorySize })}
+          </Text>
+        </View>
+      ) : null}
       <Pressable onPress={onRecord} style={[s.action, s.primary, { marginTop: 14 }]}><Text style={s.primaryText}>{t("recordTrial")}</Text></Pressable>
     </Card>
   );
@@ -164,6 +181,11 @@ const s = StyleSheet.create({
   actionText: { color: C.ink, fontWeight: "800" },
   primaryText: { color: "#fff", fontWeight: "800" },
   feedback: { marginTop: 12, color: C.teal, fontWeight: "700", lineHeight: 19 },
+  // SLP articulation detail (web SlpPanel parity: placement cue + progress)
+  slpDetail: { marginTop: 12, backgroundColor: "#FDF2F8", borderWidth: 1, borderColor: "#FBCFE8", borderRadius: RADIUS.md, padding: 12 },
+  slpDetailTitle: { fontSize: 11, fontWeight: "800", color: "#BE185D", textTransform: "uppercase", letterSpacing: 0.6 },
+  slpDetailCue: { marginTop: 4, fontSize: 13.5, color: C.ink, fontWeight: "600", lineHeight: 19 },
+  slpDetailProgress: { marginTop: 6, fontSize: 12, color: C.muted, fontWeight: "700" },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.divider },
   check: { width: 28, height: 28, borderRadius: 9, borderWidth: 1.5, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   checkOn: { backgroundColor: C.teal, borderColor: C.teal },

@@ -47,16 +47,16 @@ against its gate plus typecheck/tests:
 | i18n:audit | 26 → **11** (0 missing) | Full localization: 8 backend server maps un-seeded + all help-center catalogs, then the apps/web long-tail — **36,730 strings, 0 missing across all 9 locales**. The 11 residual P2 are accepted identical-cognate reports, not untranslated backlog. |
 | feature-flag P3 | 6 → **0** | 6 reserved roadmap flags recorded as justified gate exceptions |
 | prod:gaps | 8 → **0** | 2 orphan learner surfaces wired into the home + `learn/slp` consumed in the SLP panel; then the residency / transition-compliance / trust-review services (which had NO routes — the earlier "orphan API route" classification was wrong) got real routes + admin consoles (`/admin/safety`, `/admin/compliance/{transition,residency}`) + route tests, and the one live orphan route `/api/lesson-shell/tutors` is now consumed by the lesson-shell client |
-| mobile:parity:strict | 132 → **95** | Fixed a gate union-modeling bug + real CaregiverHome rendered parity + 2 justified structural divergence exceptions; rest documented as structural IA |
+| mobile:parity:strict | 132 → **0 open** | Per-finding triage (2026-07-13): gate web-read discovery fixed (all first-hop imports, not just the first `*View` — 17 false positives dissolved, 9 hidden web-only reads surfaced); 2 real gaps implemented in apps/mobile (SpecialNeeds SLP detail via getSlpDetail; TherapistHome today's-sessions via listTodaySessions); the ~70 inline allowlist entries deleted and replaced by `scripts/mobile-parity-baseline.json` — 60 reviewed divergences with per-entry evidence (file:line) + review date, RATCHETED (fails on unbaselined findings, missing/stale evidence, or stale entries); 1 real gap backlogged (mobile Pro subject picker, ticket B2a) |
 | prod:no-demo | 7 → **0** | `@example.com` placeholders replaced with instructional hints |
 | forms:audit | 3 → **0** | `catch` + error-state added to 3 forms that silently swallowed transport failures |
 | persistence:stubs | 3 → **0** | write-through cache + 2 live-SSE registries documented as process-local |
 | onboarding:audit | 1 → **0** | reusable accessible `<RoleSelect>` extracted and adopted |
 | no-coming-soon / mobile:audit | 2 → **0** | dead "Coming soon" SPED block removed; inert mic affordance removed |
 
-Remaining P2 (106): `mobile:parity:strict` 95, `i18n:audit` 11 (0 missing — accepted cognates), `prod:gaps` 0 —
-see "Remaining backlog" below for why each needs product/UX or pipeline work
-rather than a mechanical fix.
+Remaining P2 (11): `mobile:parity:strict` 0 open (60 reviewed-baseline
+divergences with evidence; 1 backlogged real gap — ticket B2a), `i18n:audit` 11
+(0 missing — accepted cognates), `prod:gaps` 0 — see "Remaining backlog" below.
 
 ## Gate-by-gate result (post-sweep)
 
@@ -83,17 +83,22 @@ rather than a mechanical fix.
 | feature-flag:audit | PASS _(was 13 P2 / 6 P3)_ | 0 | 0 | 0 | 0 |
 | mobile:audit | PASS | 0 | 0 | 0 | 0 |
 | mobile:role-audit | PASS | 0 | 0 | 0 | 0 |
-| mobile:parity:strict | PASS _(was 132 P2)_ | 0 | 0 | 95 | 0 |
+| mobile:parity:strict | PASS _(was 132 P2; now ratcheted — any unbaselined P2 FAILS)_ | 0 | 0 | 0 | 0 |
 | i18n:audit | **PASS** _(was FAIL: 9 P1; 26→11 P2)_ | 0 | 0 | 11 | 0 |
 
-## Remaining backlog (109 P2 + 0 P3) — why each needs more than a mechanical fix
+## Remaining backlog (11 P2 + 0 P3) — why each needs more than a mechanical fix
 
-- **`mobile:parity:strict` (95 P2, was 132)** — fixed a real gate union-modeling
-  bug + brought CaregiverHome to real rendered parity + exempted 2 structural
-  platform patterns. The remaining 95 are predominantly structural IA divergences
-  (web shared-layout context reads on focused mobile screens; roster→detail
-  split), resolved per-screen — not by mass-adding fetches (gate-gaming). See
-  `p2-p3-backlog.md` ticket B2.
+- **`mobile:parity:strict` (0 open P2, was 132)** — ✅ resolved by per-finding
+  triage (2026-07-13). The gate's inline allowlists (~70 entries, which had
+  silently taken the reported count from the documented 95 to 0) were deleted;
+  its web-read discovery was fixed (17 false positives dissolved, 9 hidden
+  web-only reads surfaced); 2 real gaps were implemented in apps/mobile
+  (SpecialNeeds SLP articulation detail; TherapistHome today's-sessions card);
+  and the 60 remaining structural divergences (55 IA-equivalent, 4 intentional,
+  1 backlogged) live in `scripts/mobile-parity-baseline.json` with per-entry
+  evidence + review date. The baseline is ratcheted: new drift, missing/stale
+  evidence, or stale entries FAIL the gate. One real gap remains open as ticket
+  **B2a** (mobile Pro subject picker) in `p2-p3-backlog.md`.
 - **`i18n:audit` (11 P2)** — ✅ resolved: **0 missing across all 9 locales** (36,730 strings translated). The 11 residual P2 are accepted English-identical cognates/acronyms/proper-nouns recorded in the ratcheted baseline, not untranslated backlog.
 - **`prod:gaps` (0 P2, was 8)** — ✅ resolved. The 2 orphan learner pages were
   wired and `learn/slp` consumed; the "3 remaining admin compliance/trust
@@ -144,13 +149,14 @@ What this report does **not** claim:
   click-through contract is enforced statically by `clicks:audit`, `route:audit`,
   and `forms:audit` (which trace each control to its handler, endpoint, and
   persistence). Live runtime crawl remains valuable and is tracked as a follow-up.
-- Of the original 292 P2 / 6 P3, **183 P2 and all 6 P3 were resolved** with real
-  implementation this sweep (audit-trail, the full i18n localization to 0-missing,
-  feature-flags, forms, demo/stub cleanups, learner-surface wiring). The remaining
-  **106 P2 / 0 P3** are itemized in `p2-p3-backlog.md`: mobile↔web parity (95,
-  predominantly structural IA divergence) and the accepted i18n identical-cognate
-  reports (11, 0 missing); the admin compliance/trust consoles are now built and
-  `prod:gaps` reports **0 findings**. None block ship under the P0/P1 bar.
+- Of the original 292 P2 / 6 P3, all but **11 P2** are resolved (audit-trail,
+  the full i18n localization to 0-missing, feature-flags, forms, demo/stub
+  cleanups, learner-surface wiring, and the mobile↔web parity triage — 2 real
+  gaps implemented, 60 structural divergences reviewed into the ratcheted
+  evidence-carrying baseline, 1 backlogged as ticket B2a). The remaining
+  **11 P2 / 0 P3** are the accepted i18n identical-cognate reports (0 missing),
+  itemized in `p2-p3-backlog.md`; the admin compliance/trust consoles are built
+  and `prod:gaps` reports **0 findings**. None block ship under the P0/P1 bar.
 
 ## Reproduce
 

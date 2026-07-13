@@ -3,12 +3,12 @@
 _Regenerated from the live release-gate output (`.sweep/findings-*.json`).
 Machine-readable list: [`p2-p3-backlog.json`](./p2-p3-backlog.json)._
 
-**Current totals: 106 P2 · 0 P3** (down from 292 P2 / 6 P3 at sweep start; i18n
-long-tail merge in progress further reduces this). Regenerate with `pnpm release:gate`.
+**Current totals: 11 P2 · 0 P3** (down from 292 P2 / 6 P3 at sweep start).
+Regenerate with `pnpm release:gate`.
 
 | Theme (gate) | Count | Sev | Status |
 |---|---|---|---|
-| Mobile↔web read parity (`mobile:parity:strict`) | 95 | P2 | partially fixed (132→95); rest is structural IA — see B2 |
+| Mobile↔web read parity (`mobile:parity:strict`) | 0 | P2 | ✅ **0 open** — every finding individually triaged (2026-07-13): 2 real gaps implemented, 55 IA-equivalences + 4 intentional divergences moved to the reviewed ratcheted baseline with evidence, 1 real gap backlogged — see B2 |
 | i18n (`i18n:audit`) | 11 | P2 | ✅ **0 missing** all locales; the 11 are accepted identical-cognate reports |
 | Built-but-unwired surfaces (`prod:gaps`) | 0 | P2 | ✅ **0 findings** — routes + admin consoles + tests shipped; see B6 |
 | Reserved feature flags (`feature-flag:audit`) | 0 | P3 | ✅ recorded as justified exceptions |
@@ -28,28 +28,74 @@ long-tail merge in progress further reduces this). Regenerate with `pnpm release
 
 ---
 
-## B2 — Web↔mobile read divergence (`mobile:parity:strict`, 132 → 95 P2) — PARTIAL
+## B2 — Web↔mobile read divergence (`mobile:parity:strict`) — ✅ 0 OPEN (per-finding triage, 2026-07-13)
 
-**Done this sweep (real, not gate-gaming):**
-- Fixed a gate modeling bug: a mobile screen that consolidates several web routes
-  (e.g. CaregiverHome ↔ /caregiver + /caregiver/learners) was compared against
-  each route in isolation, so it could never satisfy both. Now compared against
-  the UNION of all its routes' reads (132 → 116).
-- Brought **CaregiverHome** to real rendered parity — homework / sessions / IEP
-  goals / reports summary cards + notification status, all fetched and displayed.
-- Exempted two structural platform patterns in `ALLOW_API_DIVERGENCE`:
-  `listLearnersForParent` (mobile's active-learner PICKER; web uses URL routing)
-  and `listAccountSessions` (mobile security screen) (116 → 95).
+**Count reconciliation (this ticket previously said 95 open — that was stale
+twice over):** after the 95 was written, ~58 per-component entries were added to
+the script's inline `ALLOW_API_DIVERGENCE_BY_COMPONENT` allowlist, so the gate
+silently reported **PASS 0** while this doc still claimed 95. Measured truth at
+triage start (all ~70 inline allowlist entries disabled): **102 findings**. The
+gate's web-read discovery also under-counted: it followed only the FIRST
+`*View/*Client/*Page`-named import from each page, missing reads performed by
+components like `RoleMessages`, the web `CaregiverHome`, `LearnerPlanManager`.
 
-**Remaining 95 — predominantly structural IA divergence, not data gaps:**
-The bulk are cross-cutting context reads (mastery / IEP / homework) that web's
-shared page layout fetches on every page, but mobile's focused screens
-legitimately don't replicate (e.g. a mobile Notifications or Sessions screen
-shouldn't re-fetch mastery/IEP), plus the roster→detail split (ParentHome is a
-roster; per-learner reads live on LearnerDetail). **Fix:** per-screen IA review —
-for each finding decide render (real gap, e.g. notification-prefs on the
-Notifications screen) vs. exempt (structural). Do NOT mass-add fetches; that
-gate-games without delivering parity.
+**Done this triage (real, not gate-gaming):**
+- **Discovery fixed** — the gate now follows ALL first-hop imports under
+  `apps/web/src` (excluding `lib/`, which defines every api method). 17
+  false-positive "mobile-only" findings dissolved because the web page really
+  performs the read; **9 previously hidden web-only reads surfaced** (reads the
+  web renders that mobile had never been checked against). A garbage-guard in
+  the `<h1>` extractor removed 1 false title-drift (therapist/goals — an i18n
+  ternary the extractor reduced to code fragments). Post-fix truth: **93
+  findings**.
+- **2 real gaps implemented in apps/mobile** (both were checker-invisible before
+  the discovery fix):
+  - `SpecialNeeds.tsx` — the Speech card now performs the web SlpPanel's
+    `api.getSlpDetail` read and renders the ASHA articulation detail (placement
+    cue + inventory progress), best-effort exactly like the web, using the SAME
+    catalog keys (`learner.specialNeeds.slp.*`).
+  - `TherapistHome.tsx` — the home dashboard now performs the web dashboard's
+    `api.listTodaySessions` read and renders the today's-sessions card (linking
+    to Sessions), using the SAME catalog keys (`therapist.home.*`).
+  - Locked in by `apps/mobile/src/__tests__/read-parity.test.ts`
+    (REQUIRED_READS + rendered-UI assertions); full mobile suite green (158).
+- **Inline allowlists deleted** (`ALLOW_API_DIVERGENCE_BY_COMPONENT` ~58,
+  `ALLOW_API_DIVERGENCE` 4, `ALLOW_TITLE_DRIFT` 8). Obsolete entries were
+  dropped outright: `api.listAssignments` (no web caller exists anymore),
+  `TherapistGoals:api.listCaseload` (both platforms read it — no divergence),
+  and 6 home-screen title-drift entries that no longer matched any finding.
+- **Reviewed, ratcheted baseline** — the remaining **91 findings (60 distinct
+  divergences)** were individually classified into
+  `scripts/mobile-parity-baseline.json`, each entry carrying the finding id,
+  classification, **evidence (file:line on the platform that provides the
+  equivalent capability)** and review date:
+  - `ia-equivalent` × 55 — capability exists on a differently-structured screen
+    (multi-role shared screens like Settings/RoleReports; picker-vs-router;
+    in-screen take/stage flows; caregiver-surface fan-in).
+  - `intentional-divergence` × 4 — reviewed product decisions (mobile-only
+    gamification engagement read; mobile-first observations timeline;
+    district-admin-only school picker; Stripe success-landing → Billing title).
+  - `backlogged-gap` × 1 — see **B2a** below.
+  The gate consumes the baseline INSTEAD of allowlists and is **ratcheted**
+  (mirrors `scripts/i18n-audit-baseline.json`): it FAILS on any unbaselined
+  finding, on a baseline entry whose evidence file no longer exists, on an
+  api-drift entry whose evidence no longer mentions the method, and on an entry
+  that matches no live finding (the baseline may only shrink or carry updated
+  evidence).
+
+**B2a — OPEN: mobile Pro subject picker (the one real remaining gap)**
+- Screen: `apps/mobile/src/screens/Billing.tsx` (parent role).
+- Missing capability: view/change the learner's included Pro subjects —
+  `api.getLearnerSubjects` read (selectedSubjects / eligibleSubjects /
+  remainingSelections) + the server-authoritative two-subject selection write.
+- Web reference: `apps/web/src/components/parent/LearnerPlanManager.tsx:33` and
+  the subject-picker UI below it (reachable at `/parent/billing/upgrade`).
+- Suggested approach: once a checkout learner is selected on Billing, render
+  selected/eligible subject chips with `remainingSelections` enforcement,
+  mirroring the web picker; needs new `mobile.pages.billing` catalog keys in all
+  10 locales (i18n change — out of scope for the parity triage).
+- Tracked as baseline entry `api_drift:web-only:Billing:api.getLearnerSubjects`
+  (classification `backlogged-gap`); delete it when this ships.
 
 ## B5 — i18n long-tail (`i18n:audit`) — ✅ DONE (0 missing all locales)
 

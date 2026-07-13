@@ -75,6 +75,12 @@ const REQUIRED_READS: Record<string, string[]> = {
   ],
   "Settings.tsx": ["api.getNotificationPreferences", "api.getBilling", "api.listInvoices", "api.listPlans", "api.listTeamMembers"],
   "TeacherHome.tsx": ["api.getTeacherKpis", "api.listStudentsForTeacher", "api.listTeacherRoster"],
+  // Web TherapistHome dashboard reads today's schedule (listTodaySessions);
+  // the mobile home mirrors it with a today card linking to Sessions.
+  "TherapistHome.tsx": ["api.getTherapistKpis", "api.listCaseload", "api.listTodaySessions"],
+  // Web SpecialNeedsExperience SlpPanel reads the richer ASHA articulation
+  // detail (getSlpDetail) alongside the core special-needs read.
+  "SpecialNeeds.tsx": ["api.getSpecialNeeds", "api.getSlpDetail"],
   "TeacherAssignments.tsx": ["api.listGradeAssignments", "api.getPointsGradebook", "api.getAssignmentScores"],
   "TeacherQuizzes.tsx": ["api.listQuizzes", "api.getQuizResults", "api.getQuiz"],
   "Tutors.tsx": ["api.listTutorsForLearner", "api.getLearnerUsage"],
@@ -109,15 +115,36 @@ test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
   const settingsCopy = JSON.parse(read("apps/web/messages/en.json")).mobile.pages.settings;
   assert.equal(settingsCopy.billingTeam, "Billing & team");
   assert.match(screen("RoleReports.tsx"), /caregiverBits|teacherDetail/);
+  // TherapistHome's today card renders the listTodaySessions read via the SAME
+  // catalog keys the web dashboard uses (therapist.home.todayTitle/emptyToday).
+  assert.match(screen("TherapistHome.tsx"), /t?h\("todayTitle"\)/);
+  assert.match(screen("TherapistHome.tsx"), /t?h\("emptyToday"\)/);
+  // SpecialNeeds' SLP card renders the getSlpDetail read (placement cue +
+  // inventory progress) via the web panel's keys (learner.specialNeeds.slp.*).
+  assert.match(screen("SpecialNeeds.tsx"), /tw\("slp\.howToTitle"\)/);
+  assert.match(screen("SpecialNeeds.tsx"), /tw\("slp\.progress"/);
 });
 
-test("strict mobile↔web read-parity audit reports zero P0/P1/P2 findings", () => {
+test("strict mobile↔web read-parity audit reports zero open findings", () => {
+  // The audit consumes the reviewed, ratcheted baseline
+  // (scripts/mobile-parity-baseline.json): every structural divergence must be
+  // covered there WITH evidence, and P1 fires when a baseline entry goes stale
+  // (evidence file gone / method gone / finding gone). Anything not baselined
+  // is an OPEN finding and must be zero — new drift re-breaks the build.
   const out = execFileSync("node", ["scripts/check-mobile-parity-strict.mjs", "--json"], {
     cwd: repo,
     encoding: "utf8",
   });
-  const report = JSON.parse(out) as { summary: { p0: number; p1: number; p2: number; p3: number; total: number } };
+  const report = JSON.parse(out) as {
+    summary: { p0: number; p1: number; p2: number; p3: number; total: number; baselined: number };
+    baselined: { id?: string; classification?: string }[];
+  };
   assert.equal(report.summary.p0, 0, "expected no P0 read-parity findings");
-  assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings");
-  assert.equal(report.summary.p2, 0, `expected no P2 read-parity findings, got ${report.summary.p2}`);
+  assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings (incl. baseline-ratchet violations)");
+  assert.equal(report.summary.p2, 0, `expected no OPEN P2 read-parity findings, got ${report.summary.p2}`);
+  // Every baselined divergence carries its reviewed classification.
+  for (const b of report.baselined) {
+    assert.ok(b.id, "baselined finding must carry its baseline id");
+    assert.ok(b.classification, `baselined finding ${b.id} must carry a classification`);
+  }
 });
