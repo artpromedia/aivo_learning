@@ -72,7 +72,8 @@ jobs:
         env:
           SHA: ${{ steps.pick.outputs.sha }}
         run: |
-          # shellcheck disable=SC2129 -- grouped GitHub output writes are intentionally separated by conditional branches.
+          # Grouped GitHub output writes are intentionally separated by conditional branches.
+          # shellcheck disable=SC2129
           set -euo pipefail
           # Resolve the digest of a tag if it exists; print empty if it does not.
           digest_of() {
