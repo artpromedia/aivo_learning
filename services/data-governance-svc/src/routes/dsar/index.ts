@@ -248,13 +248,42 @@ export function registerDsarRoutes(app: FastifyInstance): void {
       // Erasure linkage (PR3-P1-08): no export bundle may outlive the
       // subject's erasure — purge stored artifacts and mark the rows.
       const artifacts = await exportArtifactStore.listBySubject(record.subjectId);
+      const failedArtifactDeletes: string[] = [];
+      let exportArtifactsErased = 0;
       for (const artifact of artifacts) {
-        if (artifact.storageRef) await deleteArtifact(artifact.storageRef).catch(() => undefined);
-        await exportArtifactStore.update(artifact.id, {
-          status: "erased",
-          storageRef: null,
-          downloadTokenHash: null,
-          downloadExpiresAt: null,
+        try {
+          if (artifact.storageRef) await deleteArtifact(artifact.storageRef);
+          await exportArtifactStore.update(artifact.id, {
+            status: "erased",
+            storageRef: null,
+            downloadTokenHash: null,
+            downloadExpiresAt: null,
+          });
+          exportArtifactsErased += 1;
+        } catch {
+          // Preserve the storage reference and download metadata for a safe
+          // retry. Never issue an erasure receipt for bytes we cannot prove
+          // were deleted.
+          failedArtifactDeletes.push(artifact.id);
+        }
+      }
+      if (failedArtifactDeletes.length > 0) {
+        void emitAuditEvent({
+          actorId: actor.actorId ?? undefined,
+          actorRole: actor.actorRole ?? "system",
+          action: "dsar_export_erasure_failed",
+          resourceType: "dsar_request",
+          resourceId: record.id,
+          metadata: {
+            checksum: outcome.checksum,
+            failedArtifactIds: failedArtifactDeletes,
+            erasedArtifactCount: exportArtifactsErased,
+          },
+        });
+        return reply.code(502).send({
+          error: "export artifact deletion could not be verified",
+          failedArtifactIds: failedArtifactDeletes,
+          checksum: outcome.checksum,
         });
       }
       const updated = await fulfillDsar(
@@ -265,7 +294,7 @@ export function registerDsarRoutes(app: FastifyInstance): void {
           totalErased: outcome.totalErased,
           totalAnonymized: outcome.totalAnonymized,
           services: outcome.results.map((r) => r.service),
-          exportArtifactsErased: artifacts.length,
+          exportArtifactsErased,
         },
         actor,
       );
