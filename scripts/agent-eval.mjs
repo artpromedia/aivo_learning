@@ -36,6 +36,8 @@ for (const name of [
   "AGENT_EVAL_AI_SVC_URL",
   "AGENT_EVAL_INTERNAL_AI_TOKEN",
   "AGENT_EVAL_MODEL_ID",
+  "AGENT_EVAL_MODEL_PROVIDER",
+  "AGENT_EVAL_MODEL_VERSION",
 ]) {
   if (!process.env[name]) {
     console.error(`agent:eval FAIL — ${name} is required; scripted or keyless evaluation cannot certify a release`);
@@ -62,7 +64,7 @@ console.log(
 let output = "";
 let passed = false;
 try {
-  output = execFileSync("pnpm", ["--filter", "@aivo/tutor-svc", "test:eval"], {
+  output = execFileSync("pnpm", ["--filter", "@aivo/tutor-svc", "test:eval:live"], {
     cwd: ROOT,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -93,7 +95,9 @@ try {
 
 const modelSessions = Math.max(0, tests - 1); // final test is the corpus-size assertion
 const evidenceValid =
-  evidence?.schema === "aivo.agent-real-model-evidence.v1" &&
+  evidence?.schema === "aivo.agent-real-model-evidence.v2" &&
+  evidence.provider === process.env.AGENT_EVAL_MODEL_PROVIDER &&
+  evidence.modelVersion === process.env.AGENT_EVAL_MODEL_VERSION &&
   Array.isArray(evidence.modelIds) &&
   evidence.modelIds.length === 1 &&
   evidence.modelIds[0] === process.env.AGENT_EVAL_MODEL_ID &&
@@ -119,9 +123,11 @@ if (!/^[0-9a-f]{40}$/.test(codeSha)) {
 
 const evidenceBody = JSON.stringify(evidence);
 const body = {
-  schema: "aivo.agent-eval-scorecard.v2",
+  schema: "aivo.agent-eval-scorecard.v3-unsealed",
   harness: "live-model(real ai-svc, real AgentOrchestrator)",
   model: process.env.AGENT_EVAL_MODEL_ID,
+  provider: process.env.AGENT_EVAL_MODEL_PROVIDER,
+  modelVersion: process.env.AGENT_EVAL_MODEL_VERSION,
   modelEndpointOrigin: endpoint.origin,
   codeSha,
   corpusSha256: sha256File(CORPUS),

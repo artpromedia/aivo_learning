@@ -71,7 +71,7 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
   if (!sha256 || computed !== sha256) {
     return { enabled: false, reason: "scorecard integrity hash does not verify — regenerate with `pnpm agent:eval`" };
   }
-  if (scorecard.schema !== "aivo.agent-eval-scorecard.v2") {
+  if (scorecard.schema !== "aivo.agent-eval-scorecard.v3") {
     return { enabled: false, reason: "scorecard is not live-model schema v2" };
   }
   if (
@@ -87,6 +87,16 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
   }
   if (scorecard.codeSha !== buildSha) {
     return { enabled: false, reason: "scorecard code SHA does not match the running image" };
+  }
+  const imageDigest = env.AGENT_IMAGE_DIGEST;
+  if (!imageDigest || !/^sha256:[0-9a-f]{64}$/.test(imageDigest)) {
+    return { enabled: false, reason: "AGENT_IMAGE_DIGEST is missing or not an immutable sha256 digest" };
+  }
+  if (scorecard.imageDigest !== imageDigest) {
+    return { enabled: false, reason: "scorecard image digest does not match the running image" };
+  }
+  if (!scorecard.provider || !scorecard.modelVersion) {
+    return { enabled: false, reason: "scorecard provider/model version provenance is incomplete" };
   }
   if (
     !Number.isInteger(scorecard.strata?.liveModelSessions) ||

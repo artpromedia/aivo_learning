@@ -78,45 +78,16 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
 };
 
 /**
- * Remediation Sprint 05 — the packs whose activities are REAL authored
- * content (verified by hand). The `authoredPack()` template packs in
- * authored-subject-catalog-2026.ts are deliberately excluded: they are the
- * recognised 3-activity stubs (identical "Observe, explain, then choose"
- * choices for every subject) the production-readiness audit flagged.
- * Consumers (web-v2 lesson generation, tutor-svc planSession) must only
- * serve packs from this list as authored content; Sprints 08-09 extend it
- * as real packs land.
+ * Backward-compatible catalog view. Production no longer uses this as an
+ * exclusion list: every seeded pack must satisfy the authored production
+ * contract and is therefore present here.
  */
-export const REAL_AUTHORED_PACK_IDS: readonly string[] = [
-  "math-k-fall-2026",
-  "math-1-fall-2026",
-  "math-2-fall-2026",
-  "ela-k-fall-2026",
-  "ela-1-fall-2026",
-  "ela-2-fall-2026",
-  "science-k-fall-2026",
-  "coding-k2-fall-2026",
-  "coding-1-fall-2026",
-  "coding-2-fall-2026",
-  "writing-k-fall-2026",
-  "sel-k-fall-2026",
-  "speech-k-fall-2026",
-  "speech-3-fall-2026",
-  "speech-6-fall-2026",
-  "speech-9-fall-2026",
-  "geography-k-fall-2026",
-  "social-studies-k-fall-2026",
-  "life-skills-k-fall-2026",
-  "executive-function-k-fall-2026",
-  "creative-arts-k-fall-2026",
-  "music-k-fall-2026",
-  "pe-health-k-fall-2026",
-  "world-languages-k-fall-2026",
-  "stem-engineering-k-fall-2026",
-];
+export const REAL_AUTHORED_PACK_IDS: readonly string[] = Object.freeze(
+  Object.keys(SEEDED_PACKS),
+);
 
 export function isRealAuthoredPack(packId: string): boolean {
-  return REAL_AUTHORED_PACK_IDS.includes(packId);
+  return Object.prototype.hasOwnProperty.call(SEEDED_PACKS, packId);
 }
 
 export function getSeededPack(id: string): ContentPack | undefined {

@@ -63,6 +63,7 @@ const read = (rel) => {
       ["corpusSha256", "corpus provenance check"],
       ["orchestratorSha256", "orchestrator provenance check"],
       ["AGENT_BUILD_SHA", "running-image code SHA binding"],
+      ["AGENT_IMAGE_DIGEST", "running-image immutable digest binding"],
       ["live-model", "real-model harness requirement"],
       ['verdict !== "pass"', "verdict check"],
       ["TUTOR_AGENTIC_ENABLED", "operator flag check"],
@@ -105,7 +106,9 @@ const read = (rel) => {
       ["AGENT_EVAL_AI_SVC_URL", "live ai-svc endpoint requirement"],
       ["AGENT_EVAL_INTERNAL_AI_TOKEN", "authenticated model call requirement"],
       ["AGENT_EVAL_MODEL_ID", "exact model identity requirement"],
-      ["aivo.agent-eval-scorecard.v2", "live-model scorecard schema"],
+      ["aivo.agent-eval-scorecard.v3-unsealed", "pre-image live-model scorecard schema"],
+      ["AGENT_EVAL_MODEL_PROVIDER", "provider identity requirement"],
+      ["AGENT_EVAL_MODEL_VERSION", "exact model version requirement"],
     ]) {
       if (!runner.includes(needle)) {
         push("P1", "scripts/agent-eval.mjs", 1, `agent eval lost its ${what}`);
@@ -113,6 +116,17 @@ const read = (rel) => {
     }
     if (runner.includes('model: "scripted-replay"')) {
       push("P1", "scripts/agent-eval.mjs", 1, "agent eval reverted to scripted model certification");
+    }
+    const sealer = read("scripts/ci/seal-agent-scorecard.mjs");
+    for (const [needle, what] of [
+      ["aivo.agent-eval-scorecard.v3", "sealed scorecard schema"],
+      ["tutor-svc", "tutor image selection"],
+      ["imageDigest", "immutable image digest binding"],
+      ["releaseManifestSha256", "release manifest binding"],
+    ]) {
+      if (!sealer?.includes(needle)) {
+        push("P1", "scripts/ci/seal-agent-scorecard.mjs", 1, `scorecard sealer lost its ${what}`);
+      }
     }
   }
 }

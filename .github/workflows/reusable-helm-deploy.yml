@@ -106,15 +106,20 @@ jobs:
           if [ -n "${MPATH}" ]; then
             path="${MPATH}"
           else
-            # Single JSON manifest is expected inside the downloaded artifact dir.
-            path=$(find release-manifest -maxdepth 2 -name '*.json' | head -1 || true)
+            path="release-manifest/release-manifest.json"
           fi
           if [ -z "${path}" ] || [ ! -f "${path}" ]; then
-            echo "::error title=Manifest not found::Could not resolve a release manifest file."
+            echo "::error title=Manifest not found::Could not resolve release-manifest.json."
+            exit 1
+          fi
+          scorecard="$(dirname "${path}")/agent-eval-scorecard.json"
+          if [ ! -f "${scorecard}" ]; then
+            echo "::error title=Agent scorecard missing::The release artifact has no sealed agent-eval-scorecard.json."
             exit 1
           fi
           echo "Resolved manifest: ${path}"
           echo "path=${path}" >> "$GITHUB_OUTPUT"
+          echo "scorecard=${scorecard}" >> "$GITHUB_OUTPUT"
 
       - name: Refuse mutable (non-@sha256) refs in manifest
         env:
@@ -161,6 +166,19 @@ jobs:
           mkdir -p "$HOME/.kube"
           echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
           chmod 600 "$HOME/.kube/config"
+
+      - name: Verify and install sealed agent evaluation evidence
+        env:
+          MANIFEST: ${{ steps.manifest.outputs.path }}
+          SCORECARD: ${{ steps.manifest.outputs.scorecard }}
+          NAMESPACE: ${{ inputs.namespace }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-agent-scorecard.mjs --manifest "${MANIFEST}" --scorecard "${SCORECARD}"
+          kubectl -n "${NAMESPACE}" create configmap tutor-agent-eval-scorecard \
+            --from-file="agent-eval-scorecard.json=${SCORECARD}" \
+            --dry-run=client -o yaml \
+            | kubectl apply --server-side --field-manager=aivo-cd -f -
 
       - name: Deploy from manifest (digest-pinned, fail-closed rollout)
         env:

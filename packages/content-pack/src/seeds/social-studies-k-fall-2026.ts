@@ -14,7 +14,7 @@ export const socialStudiesKFall2026: ContentPack = {
   subject: "social_studies",
   gradeBand: "K",
   skillGraphRefs: ["c3-social-studies-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
   assets: [],

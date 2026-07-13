@@ -15,7 +15,7 @@ export const coding1Fall2026: ContentPack = {
   subject: "coding",
   gradeBand: "1",
   skillGraphRefs: ["csta-coding-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
   assets: [],

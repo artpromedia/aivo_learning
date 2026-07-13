@@ -8,19 +8,21 @@
 // or if any gate failed to execute at all.
 
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
-const REPO_ROOT = dirname(dirname(__filename));
+const REPO_ROOT = process.env.NODE_ENV === "test" && process.env.RELEASE_GATE_TEST_ROOT
+  ? resolve(process.env.RELEASE_GATE_TEST_ROOT)
+  : dirname(dirname(__filename));
 const SWEEP_DIR = join(REPO_ROOT, ".sweep");
 const REPORT_PATH = join(SWEEP_DIR, "release-gate-report.json");
 
 // Every gate key wired into package.json scripts (the ones added in this phase
 // plus the pre-existing audit-shaped gates). Each entry knows where its
 // per-script findings JSON lives so we can tally severities.
-const GATES = [
+const DEFAULT_GATES = [
   { key: "check:no-coming-soon",   findings: ".sweep/findings-check-no-coming-soon.json" },
   { key: "prod:no-demo",           findings: ".sweep/findings-check-prod-no-demo.json" },
   { key: "prod:gaps",              findings: ".sweep/findings-prod-gaps.json" },
@@ -48,11 +50,15 @@ const GATES = [
   { key: "no-fabricated-read-fallbacks", findings: ".sweep/findings-check-fabricated-reads.json" },
   { key: "no-placeholder-exports", findings: ".sweep/findings-check-no-placeholder-exports.json" },
 { key: "no-not-wired-exports", findings: ".sweep/findings-check-no-not-wired-exports.json" },
-{ key: "agentic:release", findings: ".sweep/findings-check-agentic:release.json" },
+  { key: "agentic:release", findings: ".sweep/findings-check-agentic-release.json" },
   { key: "reports:production-source-wiring", findings: ".sweep/findings-check-reports-source-wiring.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
   { key: "mobile:i18n-consumption", findings: ".sweep/findings-mobile-i18n-consumption.json" },
 ];
+
+const GATES = process.env.NODE_ENV === "test" && process.env.RELEASE_GATE_TEST_GATES
+  ? JSON.parse(process.env.RELEASE_GATE_TEST_GATES)
+  : DEFAULT_GATES;
 
 function ensureSweepDir() {
   if (!existsSync(SWEEP_DIR)) mkdirSync(SWEEP_DIR, { recursive: true });
@@ -65,7 +71,10 @@ function tallyFindings(findingsPath) {
   try {
     const raw = readFileSync(abs, "utf8");
     const parsed = JSON.parse(raw);
-    const list = Array.isArray(parsed?.findings) ? parsed.findings : [];
+    if (!parsed || !Array.isArray(parsed.findings) || !parsed.summary || typeof parsed.summary !== "object") {
+      throw new Error("findings payload must contain a findings array and summary object");
+    }
+    const list = parsed.findings;
     for (const f of list) {
       const sev = String(f?.severity || "").toUpperCase();
       if (sev in counts) counts[sev]++;
@@ -78,6 +87,10 @@ function tallyFindings(findingsPath) {
 
 function runGate(gate) {
   const start = Date.now();
+  const findingsAbs = join(REPO_ROOT, gate.findings);
+  // A previous run must never satisfy the current release. Every gate has to
+  // create fresh, schema-valid evidence during this invocation.
+  rmSync(findingsAbs, { force: true });
   let exitCode = 0;
   let stdout = "";
   let stderr = "";
@@ -107,7 +120,17 @@ function runGate(gate) {
 
   const durationMs = Date.now() - start;
   const tally = tallyFindings(gate.findings);
-  const blocking = tally.counts.P0 + tally.counts.P1;
+  let freshnessError = null;
+  if (tally.present) {
+    try {
+      if (statSync(findingsAbs).mtimeMs + 1 < start) freshnessError = "findings file is stale";
+    } catch (error) {
+      freshnessError = String(error?.message || error);
+    }
+  }
+  // Production certification is a zero-gap contract. Genuine P2/P3 findings
+  // are unfinished work, not a green release with a backlog label.
+  const blocking = tally.total;
 
   return {
     key: gate.key,
@@ -122,9 +145,16 @@ function runGate(gate) {
     totalFindings: tally.total,
     findingsPresent: tally.present,
     parseError: tally.parseError || null,
+    freshnessError,
     blocking,
-    // A gate is "passed" if it ran AND emitted no P0/P1.
-    passed: ranOk && blocking === 0,
+    // Fail closed on every execution/evidence failure and on every finding.
+    passed:
+      ranOk &&
+      exitCode === 0 &&
+      tally.present &&
+      !tally.parseError &&
+      !freshnessError &&
+      blocking === 0,
   };
 }
 
@@ -134,9 +164,8 @@ function fmtDuration(ms) {
 }
 
 function statusLabel(result) {
-  if (!result.ranOk) return "ERROR";
-  if (result.blocking > 0) return "FAIL";
-  return "PASS";
+  if (!result.ranOk || result.exitCode !== 0 || !result.findingsPresent || result.parseError || result.freshnessError) return "ERROR";
+  return result.passed ? "PASS" : "FAIL";
 }
 
 function printMarkdownSummary(results) {
@@ -155,12 +184,12 @@ function printMarkdownSummary(results) {
 
   const passed = results.filter((r) => r.passed).length;
   const failed = results.filter((r) => !r.passed).length;
-  const errors = results.filter((r) => !r.ranOk);
+  const errors = results.filter((r) => !r.ranOk || r.exitCode !== 0 || !r.findingsPresent || r.parseError || r.freshnessError);
   const totalMs = results.reduce((acc, r) => acc + r.durationMs, 0);
 
   lines.push(`Total gates: ${results.length}`);
   lines.push(`Passed: ${passed}`);
-  lines.push(`Failed (P0/P1): ${failed}`);
+  lines.push(`Failed (execution, evidence, or findings): ${failed}`);
   lines.push(`Execution errors: ${errors.length}`);
   lines.push(`Total wall time: ${fmtDuration(totalMs)}`);
 
@@ -168,14 +197,14 @@ function printMarkdownSummary(results) {
     lines.push("");
     lines.push("## Execution errors");
     for (const r of errors) {
-      lines.push(`- **${r.key}**: ${r.runError || "non-zero exit without findings file"}`);
+      lines.push(`- **${r.key}**: ${r.runError || r.parseError || r.freshnessError || (!r.findingsPresent ? "missing findings file" : `exit ${r.exitCode}`)}`);
     }
   }
 
-  const blockingGates = results.filter((r) => r.ranOk && r.blocking > 0);
+  const blockingGates = results.filter((r) => r.blocking > 0);
   if (blockingGates.length > 0) {
     lines.push("");
-    lines.push("## Blocking gates (P0/P1)");
+    lines.push("## Blocking gates (all unresolved findings)");
     for (const r of blockingGates) {
       lines.push(`- **${r.key}**: ${r.counts.P0} P0, ${r.counts.P1} P1 — see \`${r.findingsPath}\``);
     }
@@ -210,6 +239,7 @@ function writeReport(results) {
       blocking: r.blocking,
       run_error: r.runError,
       parse_error: r.parseError,
+      freshness_error: r.freshnessError,
     })),
   };
   writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2) + "\n", "utf8");
@@ -225,7 +255,7 @@ function main() {
   writeReport(results);
   printMarkdownSummary(results);
 
-  const blocking = results.some((r) => !r.ranOk || r.blocking > 0);
+  const blocking = results.some((r) => !r.passed);
   process.exit(blocking ? 1 : 0);
 }
 

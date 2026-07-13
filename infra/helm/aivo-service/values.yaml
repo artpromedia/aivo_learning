@@ -173,6 +173,16 @@ startupProbe:
   timeoutSeconds: 3
   failureThreshold: 30  # 30 * 5 = 150s max startup time
 
+# External live-agent certification mounted by the release workflow. This is
+# enabled only for tutor-svc and binds the scorecard to the exact image digest.
+agentEval:
+  enabled: false
+  configMapName: tutor-agent-eval-scorecard
+  key: agent-eval-scorecard.json
+  mountPath: /var/run/aivo/agent-eval/agent-eval-scorecard.json
+  buildSha: ""
+  imageDigest: ""
+
 # Environment variables
 env:
   NODE_ENV: production

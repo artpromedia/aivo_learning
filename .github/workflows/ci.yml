@@ -128,7 +128,13 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      - name: Release gate (all incomplete-implementation auditors — blocks on P0/P1)
+      - name: Release gate fail-closed meta-tests
+        run: pnpm release:gate:test
+
+      - name: Agent scorecard image-binding tests
+        run: pnpm agent:scorecard:test
+
+      - name: Release gate (all incomplete-implementation auditors — zero-gap contract)
         run: pnpm release:gate
 
       # Evidence: publish the consolidated gate report (and per-gate findings)
@@ -171,13 +177,15 @@ jobs:
           AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
           AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
           AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
+          AGENT_EVAL_MODEL_PROVIDER: ${{ secrets.AGENT_EVAL_MODEL_PROVIDER }}
+          AGENT_EVAL_MODEL_VERSION: ${{ secrets.AGENT_EVAL_MODEL_VERSION }}
         run: pnpm agent:eval
 
       - name: Upload exact-SHA live-model scorecard
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: agent-eval-scorecard
+          name: agent-eval-scorecard-unsealed
           path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
           retention-days: 90
           if-no-files-found: error

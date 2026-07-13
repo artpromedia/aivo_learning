@@ -113,6 +113,16 @@ export interface Activity {
   tags?: string[];
 }
 
+export interface CurriculumReview {
+  status: "approved" | "changes_requested";
+  reviewedBy: string;
+  reviewedAt: string;
+  /** Standards/competencies checked during curriculum review. */
+  standards: string[];
+  /** Human-readable release note tied to this exact pack version. */
+  releaseNotes: string;
+}
+
 /** A bundled, signed content pack. */
 export interface ContentPack {
   /** Stable id, e.g. "k-math-fall-2026". */
@@ -134,6 +144,8 @@ export interface ContentPack {
   license: string;
   /** ISO-8601 publish timestamp. */
   publishedAt: string;
+  /** Required for production publication; legacy packs remain readable during migration. */
+  review?: CurriculumReview;
   assets: Asset[];
   activities: Activity[];
   /** Default adaptation profile applied to every activity unless the
