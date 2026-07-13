@@ -292,15 +292,16 @@ function ConnectSisModal({ open, onClose, onConnected }: { open: boolean; onClos
         : {};
     const result = await api.connectIntegration(provider.id, input);
     setBusy(false);
-    if (result.status !== "success") {
-      toast(result.error.message || "Could not connect SIS", { tone: "error" });
+    if (result.status !== "success" || !result.data) {
+      toast(result.error?.message || "Could not connect SIS", { tone: "error" });
       return;
     }
-    if (result.data.authorizationUrl) {
-      window.location.assign(result.data.authorizationUrl);
+    const connection = result.data;
+    if (connection.authorizationUrl) {
+      window.location.assign(connection.authorizationUrl);
       return;
     }
-    if (!result.data.connected) {
+    if (!connection.connected) {
       toast("The provider did not confirm the connection", { tone: "error" });
       return;
     }
