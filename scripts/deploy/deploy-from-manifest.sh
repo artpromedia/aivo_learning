@@ -206,6 +206,21 @@ deploy_helm() { # name digest
   values="${REPO_ROOT}/infra/helm/aivo-service/values-${ENVIRONMENT}.yaml"
   [ -f "${values}" ] || { FAILURES+=("${name}: missing helm values file ${values}"); return 1; }
 
+  local -a agent_eval_args=()
+  if [ "${name}" = "tutor-svc" ]; then
+    local release_commit
+    release_commit="$(jq -r '.commit // empty' "${MANIFEST}")"
+    [[ "${release_commit}" =~ ^[0-9a-f]{40}$ ]] || {
+      FAILURES+=("tutor-svc: release manifest has no full git commit for agent evidence")
+      return 1
+    }
+    agent_eval_args=(
+      --set "agentEval.enabled=true"
+      --set-string "agentEval.buildSha=${release_commit}"
+      --set-string "agentEval.imageDigest=${digest}"
+    )
+  fi
+
   # The chart's image.repository is the FULL image repo (imagePrefix/<image>,
   # e.g. ghcr.io/artpromedia/aivo-identity-svc) and is pinned via image.digest.
   # Pass the full repo + the digest — never a prefix and never a tag.
@@ -220,6 +235,7 @@ deploy_helm() { # name digest
     --set "serviceName=${name}"
     --set "image.repository=${repo}"
     --set "image.digest=${digest}"
+    "${agent_eval_args[@]}"
     -n "${NAMESPACE}" --wait --timeout "${HELM_TIMEOUT}")
 
   if [ "${DRY_RUN}" -eq 1 ]; then
@@ -231,6 +247,7 @@ deploy_helm() { # name digest
       --set "serviceName=${name}" \
       --set "image.repository=${repo}" \
       --set "image.digest=${digest}" \
+      "${agent_eval_args[@]}" \
       -n "${NAMESPACE}" >/dev/null; then
       FAILURES+=("${name}: helm dry-run render failed")
       return 1
