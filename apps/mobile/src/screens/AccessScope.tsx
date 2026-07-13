@@ -10,6 +10,7 @@ import {
 } from "@/lib/api/wire/access";
 import type { AccessInvitationSummary, EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 
@@ -22,6 +23,7 @@ type AccessLearner = { learnerId: string; relationship: string; status: string }
  * listAccessibleLearners). Access is resolved + enforced server-side.
  */
 function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean; roleNoun: string }) {
+  const t = useTranslations("mobile.pages.accessScope");
   const acc = useData<AccessLearner[]>(
     () => listAccessibleLearners().then((d) => ({ status: "success" as const, data: (d.learners ?? []) as AccessLearner[] })),
     [],
@@ -41,19 +43,19 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
 
   return (
     <View>
-      <Text style={s.title}>Your access</Text>
-      <Text style={s.sub}>How you came to see each learner, and which permissions apply. Access is granted by the family and enforced server-side.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
 
       <DataState<AccessLearner[]> r={acc} isEmpty={() => learners.length === 0}>
         {() =>
           learners.length === 0 ? (
-            <Card><Text style={s.empty}>You don&apos;t have {roleNoun} access to any learners yet.</Text></Card>
+            <Card><Text style={s.empty}>{t("emptyAccess", { roleNoun })}</Text></Card>
           ) : (
             <View style={{ gap: 10 }}>
               {learners.map((l) => (
                 <Card key={l.learnerId}>
                   <View style={s.row}>
-                    <Text style={s.learner}>Learner {l.learnerId.slice(0, 8)}…</Text>
+                    <Text style={s.learner}>{t("learnerShort", { id: l.learnerId.slice(0, 8) })}</Text>
                     <Text style={[s.status, l.status === "ACCEPTED" ? s.ok : s.pending]}>{l.status}</Text>
                   </View>
                   <Text style={s.rel}>{l.relationship.replace(/_/g, " ")}</Text>
@@ -66,7 +68,7 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
 
       {grants.length > 0 ? (
         <>
-          <Text style={s.section}>PERMISSIONS · LEARNER {activeId.slice(0, 8)}…</Text>
+          <Text style={s.section}>{t("permissionsForLearner", { id: activeId.slice(0, 8) })}</Text>
           {grants.map((g, i) => (
             <Card key={i}>
               <Text style={s.rel}>{g.relationship.replace(/_/g, " ")} · {g.status}</Text>
@@ -93,6 +95,7 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
  * never as "no pending invitations".
  */
 function PendingInvitations({ match, onResponded }: { match: (rel: string) => boolean; onResponded: () => void }) {
+  const t = useTranslations("mobile.pages.accessScope");
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[] | null>(null);
   const [failed, setFailed] = React.useState(false);
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -119,7 +122,7 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
       setReloadKey((k) => k + 1);
       onResponded();
     } catch (e) {
-      setError((e as Error)?.message || `Couldn't ${kind} this invitation — try again.`);
+      setError((e as Error)?.message || t("respondError", { kind }));
     } finally {
       setBusy(null);
     }
@@ -128,11 +131,11 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
   if (failed) {
     return (
       <>
-        <Text style={s.section}>PENDING INVITATIONS</Text>
+        <Text style={s.section}>{t("pendingInvitations")}</Text>
         <Card>
-          <Text style={s.empty}>We couldn't load your invitations — check your connection.</Text>
+          <Text style={s.empty}>{t("loadFailed")}</Text>
           <Pressable onPress={() => setReloadKey((k) => k + 1)} accessibilityRole="button" style={s.btnGhost}>
-            <Text style={s.btnGhostText}>Try again</Text>
+            <Text style={s.btnGhostText}>{t("tryAgain")}</Text>
           </Pressable>
         </Card>
       </>
@@ -141,12 +144,12 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
   if (!invitations || invitations.length === 0) return null;
   return (
     <>
-      <Text style={s.section}>PENDING INVITATIONS</Text>
+      <Text style={s.section}>{t("pendingInvitations")}</Text>
       {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
       {invitations.map((inv) => (
         <Card key={inv.id}>
           <View style={s.row}>
-            <Text style={s.learner}>Learner {inv.learnerId.slice(0, 8)}…</Text>
+            <Text style={s.learner}>{t("learnerShort", { id: inv.learnerId.slice(0, 8) })}</Text>
             <Text style={[s.status, s.pending]}>PENDING</Text>
           </View>
           <Text style={s.rel}>{inv.relationship.replace(/_/g, " ")}</Text>
@@ -158,7 +161,7 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
               accessibilityState={{ busy: busy === `accept:${inv.id}` }}
               style={[s.btnPrimary, busy ? s.btnDim : null]}
             >
-              <Text style={s.btnPrimaryText}>{busy === `accept:${inv.id}` ? "Accepting…" : "Accept"}</Text>
+              <Text style={s.btnPrimaryText}>{busy === `accept:${inv.id}` ? t("accepting") : t("accept")}</Text>
             </Pressable>
             <Pressable
               onPress={() => void respond(inv, "decline")}
@@ -167,7 +170,7 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
               accessibilityState={{ busy: busy === `decline:${inv.id}` }}
               style={[s.btnGhost, busy ? s.btnDim : null]}
             >
-              <Text style={s.btnGhostText}>{busy === `decline:${inv.id}` ? "Declining…" : "Decline"}</Text>
+              <Text style={s.btnGhostText}>{busy === `decline:${inv.id}` ? t("declining") : t("decline")}</Text>
             </Pressable>
           </View>
         </Card>
@@ -177,10 +180,12 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
 }
 
 export function CaregiverAccess() {
-  return <AccessScopeView match={(r) => r === "caregiver"} roleNoun="caregiver" />;
+  const t = useTranslations("mobile.pages.accessScope");
+  return <AccessScopeView match={(r) => r === "caregiver"} roleNoun={t("caregiverNoun")} />;
 }
 export function TherapistAccess() {
-  return <AccessScopeView match={(r) => /therapist/i.test(r)} roleNoun="therapist" />;
+  const t = useTranslations("mobile.pages.accessScope");
+  return <AccessScopeView match={(r) => /therapist/i.test(r)} roleNoun={t("therapistNoun")} />;
 }
 
 const s = StyleSheet.create({

@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Conversation, Message } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -14,6 +15,7 @@ import { Icon } from "@mobile/icons";
  * serves parent / teacher / caregiver / therapist. Thread → listMessages + sendMessage (compose).
  */
 export function Messages() {
+  const t = useTranslations("mobile.pages.messages");
   const { role } = useApp();
   const threads = useData<Conversation[]>(() => api.listConversations(), [], []);
   const [open, setOpen] = React.useState<{ id: string; name: string } | null>(null);
@@ -22,8 +24,8 @@ export function Messages() {
 
   return (
     <View>
-      <Text style={s.title}>Messages</Text>
-      <Text style={s.sub}>Your conversations with the care team.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {role === "parent" ? <HighlightsCard /> : null}
       <DataState<Conversation[]> r={threads} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
@@ -52,14 +54,15 @@ export function Messages() {
  * apps/web/messages/en.json so the parity audit recognizes the heading.
  */
 function HighlightsCard() {
+  const t = useTranslations("mobile.pages.messages");
   const rows: { label: string; val: string; valColor: string; iconName: string; iconColor: string }[] = [
-    { label: "Reading fluency improving", val: "↑ 18%", valColor: C.teal, iconName: "check", iconColor: C.teal },
-    { label: "Time on task increased", val: "↑ 15 min", valColor: C.teal, iconName: "check", iconColor: C.teal },
-    { label: "2 new sight words mastered", val: "Great job!", valColor: "#D97706", iconName: "rewards", iconColor: "#D97706" },
+    { label: t("hlReading"), val: "↑ 18%", valColor: C.teal, iconName: "check", iconColor: C.teal },
+    { label: t("hlTimeOnTask"), val: "↑ 15 min", valColor: C.teal, iconName: "check", iconColor: C.teal },
+    { label: t("hlSightWords"), val: t("hlGreatJob"), valColor: "#D97706", iconName: "rewards", iconColor: "#D97706" },
   ];
   return (
     <View style={s.highlights}>
-      <Text style={s.highlightsTitle}>This week’s highlights</Text>
+      <Text style={s.highlightsTitle}>{t("highlightsTitle")}</Text>
       <View style={{ gap: 6 }}>
         {rows.map((r) => (
           <View key={r.label} style={s.highlightsRow}>
@@ -74,6 +77,7 @@ function HighlightsCard() {
 }
 
 function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () => void }) {
+  const t = useTranslations("mobile.pages.messages");
   const r = useData<Message[]>(() => api.listMessages(cid), [cid], []);
   const [draft, setDraft] = React.useState("");
   const [sending, setSending] = React.useState(false);
@@ -93,7 +97,7 @@ function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () =
       setDraft("");
     } else {
       // Keep the draft so nothing typed is lost, and say why it didn't send.
-      setSendErr(res.status === "error" ? (res.error?.message ?? "Couldn't send — try again.") : "Couldn't send — try again.");
+      setSendErr(res.status === "error" ? (res.error?.message ?? t("sendFailed")) : t("sendFailed"));
     }
   };
 
@@ -101,7 +105,7 @@ function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () =
     <View>
       <Pressable onPress={onBack} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
-        <Text style={s.backText}>Messages</Text>
+        <Text style={s.backText}>{t("title")}</Text>
       </Pressable>
       <Text style={s.title} numberOfLines={1}>{name}</Text>
       <DataState<Message[]> r={r} isEmpty={() => false}>
@@ -119,9 +123,9 @@ function Thread({ cid, name, onBack }: { cid: string; name: string; onBack: () =
         <View style={s.sendErr} accessibilityLiveRegion="polite"><Text style={s.sendErrText}>{sendErr}</Text></View>
       ) : null}
       <View style={s.composer}>
-        <TextInput value={draft} onChangeText={setDraft} editable={!sending} placeholder="Write a message…" placeholderTextColor={C.muted} style={s.input} multiline />
+        <TextInput value={draft} onChangeText={setDraft} editable={!sending} placeholder={t("composerPlaceholder")} placeholderTextColor={C.muted} style={s.input} multiline />
         <Pressable onPress={send} disabled={sending || !draft.trim()} style={[s.sendBtn, (sending || !draft.trim()) && { opacity: 0.5 }]} accessibilityRole="button">
-          <Text style={s.sendText}>{sending ? "…" : "Send"}</Text>
+          <Text style={s.sendText}>{sending ? "…" : t("send")}</Text>
         </Pressable>
       </View>
     </View>

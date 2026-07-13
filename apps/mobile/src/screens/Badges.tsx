@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { EngagementState } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -20,6 +21,7 @@ const RARITY: Record<string, { emoji: string; bg: string }> = {
 export function Badges({ tablet }: { tablet?: boolean }) {
   const { theme } = useLearnerProfile();
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.badges");
   const learnerId = useSessionUserId();
   const r = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
   const cols = tablet ? 4 : 2;
@@ -27,13 +29,13 @@ export function Badges({ tablet }: { tablet?: boolean }) {
   return (
     <View>
       <BackToHome />
-      <Text style={[s.title, { color: theme.text }]}>My badges 🏅</Text>
+      <Text style={[s.title, { color: theme.text }]}>{t("title")} 🏅</Text>
       <DataState<EngagementState | undefined> r={r} isEmpty={(d) => !d}>
         {(st) => (
           <>
-            <Text style={[s.sub, { color: theme.textMuted }]}>{st!.badges.length} earned — keep going!</Text>
+            <Text style={[s.sub, { color: theme.textMuted }]}>{t("earnedCount", { count: st!.badges.length })}</Text>
             {st!.badges.length === 0 ? (
-              <Text style={[s.empty, { color: theme.textMuted }]}>No badges yet. Finish lessons to earn your first! 🌟</Text>
+              <Text style={[s.empty, { color: theme.textMuted }]}>{t("empty")} 🌟</Text>
             ) : (
               <View style={s.grid}>
                 {st!.badges.map((b) => {
@@ -43,7 +45,7 @@ export function Badges({ tablet }: { tablet?: boolean }) {
                       <View style={[s.chip, { backgroundColor: rar.bg }]}><Text style={{ fontSize: 26 }}>{rar.emoji}</Text></View>
                       <Text style={[s.bTitle, { color: theme.text }]} numberOfLines={1}>{b.name}</Text>
                       <Text style={[s.bSub, { color: theme.textMuted }]} numberOfLines={1}>{b.rarity}</Text>
-                      <View style={[s.earnedPill, { backgroundColor: theme.surface }]}><Text style={[s.earnedText, { color: C.teal }]}>✓ Earned</Text></View>
+                      <View style={[s.earnedPill, { backgroundColor: theme.surface }]}><Text style={[s.earnedText, { color: C.teal }]}>✓ {t("earned")}</Text></View>
                     </View>
                   );
                 })}

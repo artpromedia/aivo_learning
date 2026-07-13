@@ -8,6 +8,7 @@ import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { useTranslations } from "@mobile/i18n";
 
 const RARITY: Record<string, { emoji: string; bg: string }> = {
   common: { emoji: "🥉", bg: "#EFF6FF" },
@@ -18,6 +19,7 @@ const RARITY: Record<string, { emoji: string; bg: string }> = {
 
 /** Learner rewards — REAL: getEngagementState (xp / streak / badges / coins). */
 export function Rewards({ tablet }: { tablet?: boolean }) {
+  const t = useTranslations("mobile.pages.rewards");
   const { setScreen } = useApp();
   const { theme } = useLearnerProfile();
   const learnerId = useSessionUserId();
@@ -36,15 +38,15 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
       <BackToHome />
       <View style={s.coach}>
         <Text style={{ fontSize: 26 }}>☁️</Text>
-        <Text style={s.coachText}>Look how much you've earned! 🎉</Text>
+        <Text style={s.coachText}>{t("earnedHeading")} 🎉</Text>
       </View>
 
       <View style={s.quickRow}>
         <Pressable onPress={() => setScreen("badges")} accessibilityRole="button" style={[s.quick, cardStyle]}>
-          <Text style={{ fontSize: 18 }}>🏅</Text><Text style={[s.quickText, { color: theme.text }]}>All badges</Text>
+          <Text style={{ fontSize: 18 }}>🏅</Text><Text style={[s.quickText, { color: theme.text }]}>{t("allBadges")}</Text>
         </Pressable>
         <Pressable onPress={() => setScreen("gradebook")} accessibilityRole="button" style={[s.quick, cardStyle]}>
-          <Text style={{ fontSize: 18 }}>📊</Text><Text style={[s.quickText, { color: theme.text }]}>My grades</Text>
+          <Text style={{ fontSize: 18 }}>📊</Text><Text style={[s.quickText, { color: theme.text }]}>{t("myGrades")}</Text>
         </Pressable>
       </View>
 
@@ -54,11 +56,11 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
           const stars = rew.data?.stars;
           const STATS = [
             typeof stars === "number"
-              ? { emoji: "⭐", value: String(stars), label: "Stars", color: "#F59E0B" }
-              : { emoji: "⭐", value: String(st!.xp), label: "XP", color: "#F59E0B" },
-            { emoji: "🔥", value: String(streakDays), label: "Day streak", color: "#0D9488" },
-            { emoji: "🏅", value: String(st!.badges.length), label: "Badges", color: "#7C3AED" },
-            { emoji: "🪙", value: String(st!.currency.coins), label: "Coins", color: "#0EA5E9" },
+              ? { emoji: "⭐", value: String(stars), label: t("stars"), color: "#F59E0B" }
+              : { emoji: "⭐", value: String(st!.xp), label: t("xp"), color: "#F59E0B" },
+            { emoji: "🔥", value: String(streakDays), label: t("dayStreak"), color: "#0D9488" },
+            { emoji: "🏅", value: String(st!.badges.length), label: t("badges"), color: "#7C3AED" },
+            { emoji: "🪙", value: String(st!.currency.coins), label: t("coins"), color: "#0EA5E9" },
           ];
           return (
             <>
@@ -72,9 +74,9 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
                 ))}
               </View>
 
-              <Text style={[s.section, { color: theme.text }]}>My badges</Text>
+              <Text style={[s.section, { color: theme.text }]}>{t("myBadges")}</Text>
               {st!.badges.length === 0 ? (
-                <Text style={[s.empty, { color: theme.textMuted }]}>No badges yet — keep learning to earn your first! 🌟</Text>
+                <Text style={[s.empty, { color: theme.textMuted }]}>{t("noBadges")} 🌟</Text>
               ) : (
                 <View style={s.grid}>
                   {st!.badges.map((b) => {

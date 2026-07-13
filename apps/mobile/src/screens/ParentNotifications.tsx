@@ -4,6 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { useData, present } from "@mobile/useData";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
@@ -22,6 +23,7 @@ const relative = (iso: string) => {
 
 export function ParentNotifications() {
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.parentNotifications");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
@@ -51,31 +53,31 @@ export function ParentNotifications() {
   const prefs = useData<any>(() => (parentId && permitted ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId, permitted], undefined as never);
   const [markBusy, setMarkBusy] = React.useState(false);
   const contextBits = [
-    (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
-    homework.data?.length ? `${homework.data.length} homework` : null,
-    (iep.data as any)?.goals?.length ? `${(iep.data as any).goals.length} goals` : null,
-    sessions.data?.length ? `${sessions.data.length} sessions` : null,
-    reports.data?.length ? `${reports.data.length} reports` : null,
-    ((prefs.data as any)?.channels?.push ?? (prefs.data as any)?.push) ? "push on" : null,
+    (mastery.data as any)?.overallPct != null ? t("masteryPct", { pct: (mastery.data as any).overallPct }) : null,
+    homework.data?.length ? t("homeworkCount", { count: homework.data.length }) : null,
+    (iep.data as any)?.goals?.length ? t("goalsCount", { count: (iep.data as any).goals.length }) : null,
+    sessions.data?.length ? t("sessionsCount", { count: sessions.data.length }) : null,
+    reports.data?.length ? t("reportsCount", { count: reports.data.length }) : null,
+    ((prefs.data as any)?.channels?.push ?? (prefs.data as any)?.push) ? t("pushOn") : null,
   ].filter(Boolean);
 
   return (
     <View>
-      <Text style={s.title}>Notifications</Text>
-      <Text style={s.sub}>{learner ? `Recommendations and team updates for ${learner.firstName}.` : "Recommendations and team updates."}</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{learner ? t("subWithLearner", { name: learner.firstName }) : t("sub")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="notifications">
       {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
       {canRecommendations ? (
         <>
-          <Text style={s.section}>Recommendations</Text>
+          <Text style={s.section}>{t("recommendations")}</Text>
           <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
             {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} canRespond={canRespond} />)}</View>}
           </DataState>
         </>
       ) : null}
       <View style={s.sectionRow}>
-        <Text style={[s.section, { marginTop: 18 }]}>Other updates</Text>
+        <Text style={[s.section, { marginTop: 18 }]}>{t("otherUpdates")}</Text>
         {(notifications.data ?? []).some((n) => !n.read) ? (
           <Pressable
             onPress={async () => {
@@ -92,7 +94,7 @@ export function ParentNotifications() {
             accessibilityState={{ busy: markBusy }}
             style={s.markAll}
           >
-            <Text style={s.markAllText}>{markBusy ? "Marking…" : "Mark all read"}</Text>
+            <Text style={s.markAllText}>{markBusy ? t("marking") : t("markAllRead")}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -110,7 +112,7 @@ export function ParentNotifications() {
                   });
                 }}
                 accessibilityRole={n.read ? "text" : "button"}
-                accessibilityLabel={n.read ? n.text : `${n.text}. Unread — tap to mark read`}
+                accessibilityLabel={n.read ? n.text : t("unreadLabel", { text: n.text })}
               >
                 <Card>
                   <View style={s.notifRow}>
@@ -118,7 +120,7 @@ export function ParentNotifications() {
                       <Text style={s.rowTitle}>{n.text}</Text>
                       <Text style={s.rowSub}>{relative(n.at)}</Text>
                     </View>
-                    {!n.read ? <Tag label="Unread" tone="warn" /> : null}
+                    {!n.read ? <Tag label={t("unread")} tone="warn" /> : null}
                   </View>
                 </Card>
               </Pressable>
@@ -132,6 +134,7 @@ export function ParentNotifications() {
 }
 
 function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean }) {
+  const t = useTranslations("mobile.pages.parentNotifications");
   const [mode, setMode] = React.useState<Mode>("open");
   const [value, setValue] = React.useState(rec.proposedChange.to);
   const [context, setContext] = React.useState("");
@@ -143,7 +146,7 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
       setStatus(decision.replace("_", " "));
       setMode("done");
     } else {
-      setStatus(res.error?.message ?? "Could not save recommendation response.");
+      setStatus(res.error?.message ?? t("saveRespFailed"));
     }
   };
 
@@ -156,7 +159,7 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
       <Text style={s.cardTitle}>{rec.title}</Text>
       <Text style={s.body}>{rec.summary}</Text>
       <View style={s.change}>
-        <Text style={s.changeLabel}>Change</Text>
+        <Text style={s.changeLabel}>{t("change")}</Text>
         <Text style={s.changeText}>{`${rec.proposedChange.from} -> ${rec.proposedChange.to}`}</Text>
       </View>
 
@@ -164,40 +167,40 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
           guardian authority action. Caregivers (canRespond=false) get the same
           recommendation VISIBILITY but no plan-editing controls. */}
       {!canRespond ? (
-        <Text style={s.readOnly}>Shared with you for visibility — {"the family"} decides whether to apply this.</Text>
+        <Text style={s.readOnly}>{t("readOnlyNotice")}</Text>
       ) : null}
 
       {canRespond && mode === "open" ? (
         <View style={s.actions}>
-          <Pressable onPress={() => void respond("applied")} style={[s.action, s.primary]}><Text style={s.primaryText}>Accept</Text></Pressable>
-          <Pressable onPress={() => setMode("amend")} style={s.action}><Text style={s.actionText}>Amend</Text></Pressable>
-          <Pressable onPress={() => setMode("context")} style={s.action}><Text style={s.actionText}>Context</Text></Pressable>
-          <Pressable onPress={() => setMode("decline")} style={s.action}><Text style={s.actionText}>Decline</Text></Pressable>
+          <Pressable onPress={() => void respond("applied")} style={[s.action, s.primary]}><Text style={s.primaryText}>{t("accept")}</Text></Pressable>
+          <Pressable onPress={() => setMode("amend")} style={s.action}><Text style={s.actionText}>{t("amend")}</Text></Pressable>
+          <Pressable onPress={() => setMode("context")} style={s.action}><Text style={s.actionText}>{t("context")}</Text></Pressable>
+          <Pressable onPress={() => setMode("decline")} style={s.action}><Text style={s.actionText}>{t("decline")}</Text></Pressable>
         </View>
       ) : null}
 
       {canRespond && mode === "amend" ? (
         <View style={{ marginTop: 12 }}>
           <TextInput value={value} onChangeText={setValue} style={s.input} />
-          <Pressable onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>Save amendment</Text></Pressable>
+          <Pressable onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>{t("saveAmendment")}</Text></Pressable>
         </View>
       ) : null}
 
       {canRespond && mode === "context" ? (
         <View style={{ marginTop: 12 }}>
-          <TextInput value={context} onChangeText={setContext} style={[s.input, s.multiline]} multiline placeholder="Add context for AIVO" placeholderTextColor={C.slateMutedLight} />
-          <Pressable onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>Send context</Text></Pressable>
+          <TextInput value={context} onChangeText={setContext} style={[s.input, s.multiline]} multiline placeholder={t("addContext")} placeholderTextColor={C.slateMutedLight} />
+          <Pressable onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>{t("sendContext")}</Text></Pressable>
         </View>
       ) : null}
 
       {canRespond && mode === "decline" ? (
         <View style={s.actions}>
-          <Pressable onPress={() => void respond("declined")} style={[s.action, s.danger]}><Text style={s.dangerText}>Confirm decline</Text></Pressable>
-          <Pressable onPress={() => setMode("open")} style={s.action}><Text style={s.actionText}>Cancel</Text></Pressable>
+          <Pressable onPress={() => void respond("declined")} style={[s.action, s.danger]}><Text style={s.dangerText}>{t("confirmDecline")}</Text></Pressable>
+          <Pressable onPress={() => setMode("open")} style={s.action}><Text style={s.actionText}>{t("cancel")}</Text></Pressable>
         </View>
       ) : null}
 
-      {status ? <Text style={mode === "done" ? s.saved : s.error}>{mode === "done" ? `Saved: ${status}` : status}</Text> : null}
+      {status ? <Text style={mode === "done" ? s.saved : s.error}>{mode === "done" ? t("savedStatus", { status }) : status}</Text> : null}
     </Card>
   );
 }

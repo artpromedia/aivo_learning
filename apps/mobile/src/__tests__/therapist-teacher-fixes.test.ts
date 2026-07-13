@@ -68,7 +68,12 @@ test("TherapistSessions composer persists via the API and never fakes success", 
   assert.ok(successIdx > -1, "must gate on the Result envelope's success status");
   assert.ok(appendIdx > successIdx, "the note may only be appended after server success");
   // Failure path: inline error with a retry that re-submits the preserved draft.
-  assert.match(src, /Retry/);
+  // Retry copy is localized — assert the t() wiring and the honest English.
+  assert.match(src, /t\("retry"\)/);
+  assert.equal(
+    JSON.parse(read("apps/web/messages/en.json")).mobile.pages.therapistSessions.retry,
+    "Retry",
+  );
   assert.match(src, /setSaveErr\(\{/);
 });
 

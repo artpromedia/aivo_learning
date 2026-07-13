@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, LessonRun, Session, MasteryMap, IEP, Report } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
@@ -12,6 +13,7 @@ import { SessionList } from "@mobile/components/RoleBits";
 
 export function ParentSessions() {
   const { setScreen } = useApp();
+  const t = useTranslations("mobile.pages.parentSessions");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
@@ -39,11 +41,11 @@ export function ParentSessions() {
   const reports = useData<Report[]>(() => (learnerId && canReports ? api.listReports(learnerId) : present<Report[]>([])), [learnerId, canReports], []);
   const prefs = useData<any>(() => (parentId && canNotifications ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId, canNotifications], undefined as never);
   const contextBits = [
-    (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
-    homework.data?.length ? `${homework.data.length} homework` : null,
-    (iep.data as any)?.goals?.length ? `${(iep.data as any).goals.length} goals` : null,
-    reports.data?.length ? `${reports.data.length} reports` : null,
-    ((prefs.data as any)?.channels?.push ?? (prefs.data as any)?.push) ? "push on" : null,
+    (mastery.data as any)?.overallPct != null ? t("masterySummary", { pct: (mastery.data as any).overallPct }) : null,
+    homework.data?.length ? t("homeworkSummary", { count: homework.data.length }) : null,
+    (iep.data as any)?.goals?.length ? t("goalsSummary", { count: (iep.data as any).goals.length }) : null,
+    reports.data?.length ? t("reportsSummary", { count: reports.data.length }) : null,
+    ((prefs.data as any)?.channels?.push ?? (prefs.data as any)?.push) ? t("pushOn") : null,
   ].filter(Boolean);
 
   const openReady = () => {
@@ -53,8 +55,8 @@ export function ParentSessions() {
 
   return (
     <View>
-      <Text style={s.title}>Sessions</Text>
-      <Text style={s.sub}>{learner ? `Live and upcoming learning sessions for ${learner.firstName}.` : "Live and upcoming learning sessions."}</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{learner ? t("subForLearner", { name: learner.firstName }) : t("sub")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="sessions">
         {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
@@ -64,9 +66,9 @@ export function ParentSessions() {
               <View style={s.readyRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.readyTitle}>{ready.title}</Text>
-                  <Text style={s.readySub}>Queued with {ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1)}</Text>
+                  <Text style={s.readySub}>{t("queuedWith", { tutor: ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1) })}</Text>
                 </View>
-                <Tag label="Ready" tone="ok" />
+                <Tag label={t("ready")} tone="ok" />
               </View>
             </Card>
           </Pressable>

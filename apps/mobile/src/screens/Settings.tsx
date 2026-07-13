@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
 import type { AccountLinkProvider } from "@/lib/api";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
@@ -25,6 +26,7 @@ const fmtDate = (iso?: string) => (iso ? new Date(iso).toDateString() : "Unknown
 
 export function Settings({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen } = useApp();
+  const t = useTranslations("mobile.pages.settings");
   // Identity is the authenticated user's real id (fail-closed) — never the role
   // string as a synthetic user id (RS-P1-04).
   const userId = useSessionUserId();
@@ -71,9 +73,9 @@ export function Settings({ tablet }: { tablet?: boolean }) {
     setSaving(false);
     if (res.status === "success") {
       setProfile({ name: draft.name.trim(), email: draft.email.trim() });
-      flash("Profile saved.");
+      flash(t("profileSaved"));
     } else {
-      flash(res.error?.message ?? "Profile could not be saved.");
+      flash(res.error?.message ?? t("profileSaveFailed"));
     }
   };
 
@@ -82,9 +84,9 @@ export function Settings({ tablet }: { tablet?: boolean }) {
     const res = await api.updateNotificationPreferences(userId, next);
     if (res.status === "success") {
       prefs.reload();
-      flash("Notification preference saved.");
+      flash(t("prefSaved"));
     } else {
-      flash(res.error?.message ?? "Notification preference could not be saved.");
+      flash(res.error?.message ?? t("prefSaveFailed"));
     }
   };
 
@@ -92,9 +94,9 @@ export function Settings({ tablet }: { tablet?: boolean }) {
     const res = await api.signOutSession(sessionId);
     if (res.status === "success") {
       sessions.reload();
-      flash("Device session signed out.");
+      flash(t("deviceSignedOut"));
     } else {
-      flash(res.error?.message ?? "Device session could not be signed out.");
+      flash(res.error?.message ?? t("deviceSignOutFailed"));
     }
   };
 
@@ -102,9 +104,9 @@ export function Settings({ tablet }: { tablet?: boolean }) {
     const res = await api.signOutAllSessions();
     if (res.status === "success") {
       sessions.reload();
-      flash("Other sessions signed out.");
+      flash(t("otherSignedOut"));
     } else {
-      flash(res.error?.message ?? "Sessions could not be signed out.");
+      flash(res.error?.message ?? t("sessionsSignOutFailed"));
     }
   };
 
@@ -112,8 +114,8 @@ export function Settings({ tablet }: { tablet?: boolean }) {
 
   return (
     <View>
-      <Text style={[s.title, tablet && { fontSize: 27 }]}>{titleFor(role)} settings</Text>
-      <Text style={s.sub}>Account details, preferences, security, and role access.</Text>
+      <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title", { role: titleFor(role) })}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
 
       <View style={[tablet && s.twoCol]}>
@@ -123,33 +125,33 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               <View style={s.avatar}><Text style={s.avatarText}>{initials(profile.name)}</Text></View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.cardTitle}>{profile.name}</Text>
-                <Text style={s.cardSub}>{profile.email || "Email not configured"}</Text>
+                <Text style={s.cardSub}>{profile.email || t("emailNotConfigured")}</Text>
                 <Tag label={role} tone="info" />
               </View>
             </View>
-            <Text style={s.label}>Name</Text>
-            <TextInput value={draft.name} onChangeText={setDraftName} style={s.input} placeholder="Full name" placeholderTextColor={C.slateMutedLight} />
-            <Text style={[s.label, { marginTop: 12 }]}>Email</Text>
+            <Text style={s.label}>{t("nameLabel")}</Text>
+            <TextInput value={draft.name} onChangeText={setDraftName} style={s.input} placeholder={t("fullNamePlaceholder")} placeholderTextColor={C.slateMutedLight} />
+            <Text style={[s.label, { marginTop: 12 }]}>{t("emailLabel")}</Text>
             <TextInput value={draft.email} onChangeText={setDraftEmail} style={s.input} placeholder="name@email.com" placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" />
             <View style={{ marginTop: 14 }}>
-              <GradientButton label={saving ? "Saving..." : "Save profile"} onPress={saveProfile} />
+              <GradientButton label={saving ? t("saving") : t("saveProfile")} onPress={saveProfile} />
             </View>
           </Card>
 
           <Card style={{ marginTop: 14 }}>
-            <Text style={s.cardTitle}>Notifications</Text>
-            <Text style={s.cardSub}>Saved through the comms preference service.</Text>
+            <Text style={s.cardTitle}>{t("notifications")}</Text>
+            <Text style={s.cardSub}>{t("notificationsSub")}</Text>
             <ToggleRow
-              title="Progress updates"
-              desc="Milestones, recommendations, and mastery changes."
+              title={t("progressUpdatesTitle")}
+              desc={t("progressUpdatesDesc")}
               value={push.progressUpdates !== false}
               disabled={prefs.status === "loading"}
               onValueChange={(v) => void persistPush({ progressUpdates: v })}
             />
             <Divider />
             <ToggleRow
-              title="Session reminders"
-              desc="Upcoming lesson, meeting, and therapy reminders."
+              title={t("sessionRemindersTitle")}
+              desc={t("sessionRemindersDesc")}
               value={push.sessionReminders !== false}
               disabled={prefs.status === "loading"}
               onValueChange={(v) => void persistPush({ sessionReminders: v })}
@@ -159,13 +161,13 @@ export function Settings({ tablet }: { tablet?: boolean }) {
 
         <View style={[tablet && { flex: 1, minWidth: 0 }]}>
           <Card style={!tablet ? { marginTop: 14 } : undefined}>
-            <Text style={s.cardTitle}>Security</Text>
-            <Text style={s.cardSub}>Password and active sessions are backed by identity service.</Text>
+            <Text style={s.cardTitle}>{t("security")}</Text>
+            <Text style={s.cardSub}>{t("securitySub")}</Text>
             <Pressable onPress={() => setScreen("change-password")} accessibilityRole="button" style={s.linkRow}>
               <Icon name="lock" size={18} color={C.primary} />
               <View style={{ flex: 1 }}>
-                <Text style={s.rowTitle}>Change password</Text>
-                <Text style={s.rowSub}>Use your current password to set a new one.</Text>
+                <Text style={s.rowTitle}>{t("changePassword")}</Text>
+                <Text style={s.rowSub}>{t("changePasswordSub")}</Text>
               </View>
               <Icon name="chevron" size={15} color={C.slateMutedLight} />
             </Pressable>
@@ -176,12 +178,12 @@ export function Settings({ tablet }: { tablet?: boolean }) {
                     <View key={session.id} style={[s.sessionRow, index < list.length - 1 && s.divider]}>
                       <Icon name={session.current ? "home" : "sessions"} size={17} color={session.current ? C.teal : C.slateMuted} />
                       <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={s.rowTitle}>{session.current ? "This device" : "Signed-in device"}</Text>
-                        <Text style={s.rowSub}>Created {fmtDate(session.createdAt)} - expires {fmtDate(session.expiresAt)}</Text>
+                        <Text style={s.rowTitle}>{session.current ? t("thisDevice") : t("signedInDevice")}</Text>
+                        <Text style={s.rowSub}>{t("sessionDates", { created: fmtDate(session.createdAt), expires: fmtDate(session.expiresAt) })}</Text>
                       </View>
                       {!session.current ? (
                         <Pressable onPress={() => void signOutDevice(session.id)} accessibilityRole="button">
-                          <Text style={s.dangerText}>Sign out</Text>
+                          <Text style={s.dangerText}>{t("signOut")}</Text>
                         </Pressable>
                       ) : null}
                     </View>
@@ -190,20 +192,20 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               )}
             </DataState>
             <Pressable onPress={() => void signOutOtherDevices()} accessibilityRole="button" style={s.outline}>
-              <Text style={s.outlineText}>Sign out other sessions</Text>
+              <Text style={s.outlineText}>{t("signOutOthers")}</Text>
             </Pressable>
             {accountLinks.status === "success" && (accountLinks.data ?? []).length > 0 ? (
               <View style={{ marginTop: 12 }}>
-                <Text style={s.rowTitle}>Connected accounts</Text>
-                <Text style={s.rowSub}>Sign-in providers linked to this account. Link or unlink from the web security settings.</Text>
+                <Text style={s.rowTitle}>{t("connectedAccounts")}</Text>
+                <Text style={s.rowSub}>{t("connectedAccountsSub")}</Text>
                 {(accountLinks.data ?? []).map((link, index, list) => (
                   <View key={link.provider} style={[s.sessionRow, index < list.length - 1 && s.divider]}>
                     <Icon name="shield" size={17} color={link.linked ? C.teal : C.slateMuted} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.rowTitle}>{link.label}</Text>
-                      <Text style={s.rowSub}>{link.linked ? (link.email ?? "Linked") : "Not linked"}</Text>
+                      <Text style={s.rowSub}>{link.linked ? (link.email ?? t("linked")) : t("notLinked")}</Text>
                     </View>
-                    <Tag label={link.linked ? "Linked" : "Not linked"} tone={link.linked ? "ok" : undefined} />
+                    <Tag label={link.linked ? t("linked") : t("notLinked")} tone={link.linked ? "ok" : undefined} />
                   </View>
                 ))}
               </View>
@@ -212,28 +214,28 @@ export function Settings({ tablet }: { tablet?: boolean }) {
 
           {isParent ? (
             <Card style={{ marginTop: 14 }}>
-              <Text style={s.cardTitle}>Billing & team</Text>
-              <Text style={s.cardSub}>Plan, invoices, and care-team seats — managed through billing service.</Text>
+              <Text style={s.cardTitle}>{t("billingTeam")}</Text>
+              <Text style={s.cardSub}>{t("billingTeamSub")}</Text>
               <View style={s.billRow}>
-                <Text style={s.rowTitle}>Plan</Text>
+                <Text style={s.rowTitle}>{t("planLabel")}</Text>
                 <Text style={s.billVal}>
                   {billing.data?.plan ? `${billing.data.plan} · ${billing.data.status.replace(/_/g, " ")}` : "—"}
                 </Text>
               </View>
               <View style={[s.billRow, s.divider]}>
-                <Text style={s.rowTitle}>Invoices</Text>
+                <Text style={s.rowTitle}>{t("invoicesLabel")}</Text>
                 <Text style={s.billVal}>{invoices.data?.length ?? 0}</Text>
               </View>
               <View style={[s.billRow, s.divider]}>
-                <Text style={s.rowTitle}>Plans available</Text>
+                <Text style={s.rowTitle}>{t("plansAvailable")}</Text>
                 <Text style={s.billVal}>{plans.data?.length ?? 0}</Text>
               </View>
               <View style={[s.billRow, s.divider]}>
-                <Text style={s.rowTitle}>Care team</Text>
-                <Text style={s.billVal}>{teamMembers.data?.length ?? 0} member{(teamMembers.data?.length ?? 0) === 1 ? "" : "s"}</Text>
+                <Text style={s.rowTitle}>{t("careTeam")}</Text>
+                <Text style={s.billVal}>{teamMembers.data?.length ?? 0} {(teamMembers.data?.length ?? 0) === 1 ? t("member") : t("members")}</Text>
               </View>
               <Pressable onPress={() => setScreen("billing")} accessibilityRole="button" style={s.outline}>
-                <Text style={s.outlineText}>Manage billing</Text>
+                <Text style={s.outlineText}>{t("manageBilling")}</Text>
               </Pressable>
             </Card>
           ) : null}
@@ -253,36 +255,37 @@ export function Settings({ tablet }: { tablet?: boolean }) {
 }
 
 function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: string) => void }) {
+  const t = useTranslations("mobile.pages.settings");
   const rows =
     role === "learner"
       ? [
-          { title: "Accessibility surfaces", sub: "Ink, math, geometry, and scratchpad work.", screen: "surfaces", icon: "resources" },
-          { title: "Special needs supports", sub: "Dyslexia, speech, focus, and SEL tools.", screen: "special-needs", icon: "calm" },
+          { title: t("accessibilitySurfacesTitle"), sub: t("accessibilitySurfacesSub"), screen: "surfaces", icon: "resources" },
+          { title: t("specialNeedsTitle"), sub: t("specialNeedsSub"), screen: "special-needs", icon: "calm" },
         ]
       : role === "parent"
       ? [
-          { title: "Billing and plan", sub: "Manage subscription through billing service.", screen: "billing", icon: "reports" },
-          { title: "Privacy center", sub: "Consent, exports, deletion, and policies.", screen: "privacy", icon: "shield" },
-          { title: "Recommendations", sub: "Review AIVO suggestions and updates.", screen: "notifications", icon: "messages" },
+          { title: t("billingPlanTitle"), sub: t("billingPlanSub"), screen: "billing", icon: "reports" },
+          { title: t("privacyCenterTitle"), sub: t("privacyCenterSub"), screen: "privacy", icon: "shield" },
+          { title: t("recommendationsTitle"), sub: t("recommendationsSub"), screen: "notifications", icon: "messages" },
         ]
       : role === "caregiver"
       ? [
-          { title: "Caregiver access", sub: "Progress, calendar, resources, and messages only.", screen: "resources", icon: "shield" },
+          { title: t("caregiverAccessTitle"), sub: t("caregiverAccessSub"), screen: "resources", icon: "shield" },
         ]
       : role === "teacher"
       ? [
-          { title: "Student IEPs", sub: "Open enrolled learner IEP records.", screen: "iep", icon: "iep" },
-          { title: "Syllabus alignment", sub: "Upload class scope and sequence.", screen: "syllabus", icon: "syllabus" },
+          { title: t("studentIepsTitle"), sub: t("studentIepsSub"), screen: "iep", icon: "iep" },
+          { title: t("syllabusAlignmentTitle"), sub: t("syllabusAlignmentSub"), screen: "syllabus", icon: "syllabus" },
         ]
       : [
-          { title: "Caseload", sub: "Assigned learners and therapy goals.", screen: "clients", icon: "students" },
-          { title: "Therapy sessions", sub: "Scheduled and past sessions.", screen: "sessions", icon: "sessions" },
+          { title: t("caseloadTitle"), sub: t("caseloadSub"), screen: "clients", icon: "students" },
+          { title: t("therapySessionsTitle"), sub: t("therapySessionsSub"), screen: "sessions", icon: "sessions" },
         ];
 
   return (
     <Card style={{ marginTop: 14 }}>
-      <Text style={s.cardTitle}>Role access</Text>
-      <Text style={s.cardSub}>Matches the web app surface available for this role.</Text>
+      <Text style={s.cardTitle}>{t("roleAccess")}</Text>
+      <Text style={s.cardSub}>{t("roleAccessSub")}</Text>
       {rows.map((row, index) => (
         <Pressable key={row.title} onPress={() => setScreen(row.screen)} accessibilityRole="button" style={[s.linkRow, index < rows.length - 1 && s.divider]}>
           <Icon name={row.icon} size={18} color={C.primary} />

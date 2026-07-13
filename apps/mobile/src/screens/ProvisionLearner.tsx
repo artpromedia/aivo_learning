@@ -3,6 +3,7 @@ import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { Card, GradientButton, OutlineButton } from "@mobile/components/ui";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -20,6 +21,7 @@ type Preview = Awaited<ReturnType<typeof api.previewCurriculum>>;
  */
 export function ProvisionLearner() {
   const { setScreen } = useApp();
+  const t = useTranslations("mobile.pages.provisionLearner");
   const [name, setName] = React.useState("");
   const [grade, setGrade] = React.useState("");
   const [guardianEmail, setGuardianEmail] = React.useState("");
@@ -50,7 +52,7 @@ export function ProvisionLearner() {
 
   const submit = async () => {
     if (!canSubmit) {
-      setError(!name.trim() ? "Enter the learner's name." : "Enter a valid guardian email.");
+      setError(!name.trim() ? t("enterName") : t("enterGuardianEmail"));
       return;
     }
     setBusy(true);
@@ -66,7 +68,7 @@ export function ProvisionLearner() {
     });
     setBusy(false);
     if (res.status === "success" && res.data) setResult(res.data);
-    else setError(res.status === "error" ? res.error?.message ?? "Couldn't provision the learner." : "Couldn't provision the learner.");
+    else setError(res.status === "error" ? res.error?.message ?? t("provisionFailed") : t("provisionFailed"));
   };
 
   if (result) {
@@ -74,25 +76,25 @@ export function ProvisionLearner() {
     return (
       <View>
         <BackLink onPress={() => setScreen("students")} />
-        <Text style={s.title}>{result.learner.name} is added</Text>
-        <Text style={s.sub}>Here's what happened next.</Text>
+        <Text style={s.title}>{t("addedTitle", { name: result.learner.name })}</Text>
+        <Text style={s.sub}>{t("addedSub")}</Text>
         <Card>
-          <Row k="Curriculum" v={result.learner.curriculumFramework || result.learner.districtName || "Resolved from location"} />
+          <Row k={t("curriculum")} v={result.learner.curriculumFramework || result.learner.districtName || t("resolvedFromLocation")} />
           {g ? (
             <Row
-              k="Guardian"
+              k={t("guardian")}
               v={
-                g.status === "invited" ? `Invited ${g.email}${g.emailSent ? " (email sent)" : " (email pending)"}`
-                : g.status === "linked" ? `Linked to existing account ${g.email}`
-                : `Invite could not be sent to ${g.email}`
+                g.status === "invited" ? (g.emailSent ? t("guardianInvitedSent", { email: g.email ?? "" }) : t("guardianInvitedPending", { email: g.email ?? "" }))
+                : g.status === "linked" ? t("guardianLinked", { email: g.email ?? "" })
+                : t("guardianFailed", { email: g.email ?? "" })
               }
             />
           ) : null}
-          <Row k="Caseload" v="Joined your caseload & class" />
+          <Row k={t("caseload")} v={t("joinedCaseload")} />
         </Card>
         <View style={{ marginTop: 16, gap: 10 }}>
-          <GradientButton label="Add another" icon="students" onPress={() => { setResult(null); setName(""); setGrade(""); setGuardianEmail(""); setGuardianName(""); setZipCode(""); setRegion(""); }} />
-          <OutlineButton label="Back to students" onPress={() => setScreen("students")} />
+          <GradientButton label={t("addAnother")} icon="students" onPress={() => { setResult(null); setName(""); setGrade(""); setGuardianEmail(""); setGuardianName(""); setZipCode(""); setRegion(""); }} />
+          <OutlineButton label={t("backToStudents")} onPress={() => setScreen("students")} />
         </View>
       </View>
     );
@@ -101,49 +103,50 @@ export function ProvisionLearner() {
   return (
     <View>
       <BackLink onPress={() => setScreen("students")} />
-      <Text style={s.title}>Add a learner</Text>
-      <Text style={s.sub}>Provision a learner and invite their guardian to complete onboarding. The learner joins your caseload automatically.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
 
       <Card>
-        <Field label="Learner name" required value={name} onChangeText={setName} placeholder="Jordan Rivera" editable={!busy} />
-        <Field label="Grade (optional)" value={grade} onChangeText={setGrade} placeholder="Grade 3" editable={!busy} />
+        <Field label={t("learnerName")} required value={name} onChangeText={setName} placeholder={t("learnerNamePlaceholder")} editable={!busy} />
+        <Field label={t("gradeOptional")} value={grade} onChangeText={setGrade} placeholder={t("gradePlaceholder")} editable={!busy} />
       </Card>
 
-      <Text style={s.section}>Guardian</Text>
+      <Text style={s.section}>{t("guardian")}</Text>
       <Card>
-        <Field label="Guardian email" required value={guardianEmail} onChangeText={setGuardianEmail} placeholder="guardian@email.com" editable={!busy} email />
-        {guardianEmail.length > 0 && !guardianValid ? <Text style={s.fieldErr}>Enter a valid email address.</Text> : null}
-        <Field label="Guardian name (optional)" value={guardianName} onChangeText={setGuardianName} placeholder="Optional" editable={!busy} />
-        <Text style={s.hint}>They'll get an invite to complete the parent assessment and help their child get started.</Text>
+        <Field label={t("guardianEmail")} required value={guardianEmail} onChangeText={setGuardianEmail} placeholder={t("guardianEmailPlaceholder")} editable={!busy} email />
+        {guardianEmail.length > 0 && !guardianValid ? <Text style={s.fieldErr}>{t("invalidEmail")}</Text> : null}
+        <Field label={t("guardianNameOptional")} value={guardianName} onChangeText={setGuardianName} placeholder={t("optionalPlaceholder")} editable={!busy} />
+        <Text style={s.hint}>{t("guardianHint")}</Text>
       </Card>
 
-      <Text style={s.section}>Location</Text>
+      <Text style={s.section}>{t("locationSection")}</Text>
       <Card>
-        <Field label="ZIP / postal code" value={zipCode} onChangeText={setZipCode} placeholder="e.g. 94016" editable={!busy} />
-        <Field label="Country" value={country} onChangeText={setCountry} placeholder="US" editable={!busy} />
-        <Field label="State / region (optional)" value={region} onChangeText={setRegion} placeholder="Optional" editable={!busy} />
+        <Field label={t("zipLabel")} value={zipCode} onChangeText={setZipCode} placeholder={t("zipPlaceholder")} editable={!busy} />
+        <Field label={t("countryLabel")} value={country} onChangeText={setCountry} placeholder="US" editable={!busy} />
+        <Field label={t("regionLabel")} value={region} onChangeText={setRegion} placeholder={t("optionalPlaceholder")} editable={!busy} />
         {preview ? (
           <View style={s.preview}>
-            <Text style={s.previewLabel}>Curriculum preview</Text>
-            <Text style={s.previewValue}>{preview.curriculumFramework || preview.districtName || "Country default"}</Text>
+            <Text style={s.previewLabel}>{t("curriculumPreview")}</Text>
+            <Text style={s.previewValue}>{preview.curriculumFramework || preview.districtName || t("countryDefault")}</Text>
           </View>
         ) : null}
-        <Text style={s.hint}>We'll match a curriculum from this location when the learner is created.</Text>
+        <Text style={s.hint}>{t("locationHint")}</Text>
       </Card>
 
       {error ? <View style={s.errBox}><Text style={s.errText}>{error}</Text></View> : null}
 
       <View style={{ marginTop: 16 }}>
-        <GradientButton label={busy ? "Provisioning…" : "Provision learner"} icon="students" onPress={submit} />
+        <GradientButton label={busy ? t("provisioning") : t("provisionLearner")} icon="students" onPress={submit} />
       </View>
     </View>
   );
 }
 
 function BackLink({ onPress }: { onPress: () => void }) {
+  const t = useTranslations("mobile.pages.provisionLearner");
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={{ alignSelf: "flex-start", marginBottom: 6 }}>
-      <Text style={s.back}>‹ Students</Text>
+      <Text style={s.back}>‹ {t("students")}</Text>
     </Pressable>
   );
 }

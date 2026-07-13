@@ -5,27 +5,29 @@ import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card, EmojiTile, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 
 type TabId = "overview" | "goals" | "progress" | "brain" | "team";
 const TABS: { id: TabId; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "goals", label: "Goals (IEP)" },
-  { id: "progress", label: "Progress" },
-  { id: "brain", label: "Brain" },
-  { id: "team", label: "Team" },
+  { id: "overview", label: "tabOverview" },
+  { id: "goals", label: "tabGoals" },
+  { id: "progress", label: "tabProgress" },
+  { id: "brain", label: "tabBrain" },
+  { id: "team", label: "tabTeam" },
 ];
 const barColor = (v: number) => (v >= 75 ? C.teal : v >= 60 ? C.blue : v >= 40 ? C.amber : C.pink);
 const Bar = ({ v }: { v: number }) => (
   <View style={s.track}><View style={[s.fill, { width: `${v}%`, backgroundColor: barColor(v) }]} /></View>
 );
-const masteryLabel: Record<string, string> = { new: "Emerging", building: "Building", on_grade: "On grade", advanced: "Advanced" };
+const masteryLabel: Record<string, string> = { new: "masteryNew", building: "masteryBuilding", on_grade: "masteryOnGrade", advanced: "masteryAdvanced" };
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const { detail, role, setScreen } = useApp();
+  const t = useTranslations("mobile.pages.learnerDetail");
   // No learner in context → honest pick-a-learner guard below; never a
   // hardcoded fallback identity.
   const id = detail?.id ?? "";
@@ -50,10 +52,10 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   if (!id) {
     return (
       <View>
-        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>Pick a learner first</Text>
-        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.body }}>Open a learner from your {roster} list to see their profile.</Text>
+        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
+        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.body }}>{t("pickLearnerSub", { roster })}</Text>
         <Pressable onPress={() => setScreen(roster)} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Text style={{ color: "#fff", fontWeight: "800" }}>Choose a learner</Text>
+          <Text style={{ color: "#fff", fontWeight: "800" }}>{t("chooseLearner")}</Text>
         </Pressable>
       </View>
     );
@@ -63,7 +65,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
     <View>
       <Pressable onPress={() => setScreen(roster)} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
-        <Text style={s.backText}>Back</Text>
+        <Text style={s.backText}>{t("back")}</Text>
       </Pressable>
 
       <DataState<Learner | undefined> r={lr} isEmpty={(d) => !d}>
@@ -76,20 +78,20 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Text style={s.name} numberOfLines={1}>{name}</Text>
-                    {learner!.status === "active" ? <Tag label="Active" tone="ok" /> : null}
+                    {learner!.status === "active" ? <Tag label={t("active")} tone="ok" /> : null}
                   </View>
-                  <Text style={s.meta}>Age {learner!.age} · {learner!.gradeBand} · {learner!.streakDays}-day streak</Text>
+                  <Text style={s.meta}>{t("metaLine", { age: learner!.age, gradeBand: learner!.gradeBand, streak: learner!.streakDays })}</Text>
                 </View>
               </View>
               {/* LearnerWork is routed for every adult role in App.tsx; "stages"
                   is a learner-app-only screen and must never be a guardian/staff
                   destination (it previously dead-ended on an empty fallback). */}
-              <GradientButton label="View work  →" onPress={() => setScreen("learner-work")} />
+              <GradientButton label={`${t("viewWork")}  →`} onPress={() => setScreen("learner-work")} />
 
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
                 {TABS.map((tb) => (
                   <Pressable key={tb.id} onPress={() => setTab(tb.id)} style={[s.tab, tab === tb.id && s.tabActive]}>
-                    <Text style={[s.tabText, tab === tb.id && s.tabTextActive]}>{tb.label}</Text>
+                    <Text style={[s.tabText, tab === tb.id && s.tabTextActive]}>{t(tb.label)}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -133,6 +135,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
 /** Teacher → parent invitation (learner-scoped) — parity with web teacher's
  *  "Invite parent" quick action; calls the shared api.inviteParent (family-svc). */
 function InviteParentCard({ learnerId, name }: { learnerId: string; name: string }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   const [open, setOpen] = React.useState(false);
   const [parentName, setParentName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -142,7 +145,7 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
   const submit = async () => {
     const value = email.trim();
     if (busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setBanner("Enter a valid parent email.");
+      setBanner(t("invalidEmail"));
       return;
     }
     setBusy(true);
@@ -153,32 +156,32 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
     });
     setBusy(false);
     if (r.status === "success") {
-      setBanner(`Invitation sent to ${value}.`);
+      setBanner(t("inviteSent", { email: value }));
       setParentName(""); setEmail(""); setOpen(false);
     } else {
-      setBanner(r.error?.message ?? "Couldn't send the invitation — try again.");
+      setBanner(r.error?.message ?? t("inviteFailed"));
     }
   };
 
   return (
     <Card>
-      <Text style={s.inviteTitle}>Invite {name}&apos;s parent</Text>
-      <Text style={s.inviteSub}>Send a guardian an invite to follow {name}&apos;s progress.</Text>
+      <Text style={s.inviteTitle}>{t("inviteParentTitle", { name })}</Text>
+      <Text style={s.inviteSub}>{t("inviteParentSub", { name })}</Text>
       {banner ? <View style={s.inviteBanner} accessibilityLiveRegion="polite"><Text style={s.inviteBannerText}>{banner}</Text></View> : null}
       {!open ? (
         <View style={{ marginTop: 12 }}>
-          <GradientButton label="Invite parent" icon="care-team" onPress={() => { setBanner(null); setOpen(true); }} />
+          <GradientButton label={t("inviteParent")} icon="care-team" onPress={() => { setBanner(null); setOpen(true); }} />
         </View>
       ) : (
         <View style={{ marginTop: 12 }}>
-          <Text style={s.inviteLabel}>Parent name (optional)</Text>
-          <TextInput value={parentName} onChangeText={setParentName} editable={!busy} placeholder="Parent's full name" placeholderTextColor={C.muted} style={s.inviteInput} />
-          <Text style={[s.inviteLabel, { marginTop: 12 }]}>Parent email</Text>
+          <Text style={s.inviteLabel}>{t("parentNameLabel")}</Text>
+          <TextInput value={parentName} onChangeText={setParentName} editable={!busy} placeholder={t("parentNamePlaceholder")} placeholderTextColor={C.muted} style={s.inviteInput} />
+          <Text style={[s.inviteLabel, { marginTop: 12 }]}>{t("parentEmailLabel")}</Text>
           <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder="parent@email.com" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
           <View style={{ marginTop: 14 }}>
-            <GradientButton label={busy ? "Sending…" : "Send invitation"} icon="care-team" onPress={submit} />
+            <GradientButton label={busy ? t("sending") : t("sendInvitation")} icon="care-team" onPress={submit} />
           </View>
-          <Text onPress={() => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>Cancel</Text>
+          <Text onPress={() => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>{t("cancel")}</Text>
         </View>
       )}
     </Card>
@@ -186,11 +189,12 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
 }
 
 function OverviewKpis({ eng }: { eng?: LearnerEngagement }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   const kpis = [
-    { label: "Day streak", value: String(eng?.currentStreakDays ?? 0), sub: "🔥 keep going" },
-    { label: "Lessons today", value: String(eng?.lessonsToday ?? 0), sub: "in progress" },
-    { label: "Time today", value: `${eng?.minutesToday ?? 0}m`, sub: "focused" },
-    { label: "Stars", value: String(eng?.stars ?? 0), sub: "earned" },
+    { label: t("kpiDayStreak"), value: String(eng?.currentStreakDays ?? 0), sub: `🔥 ${t("kpiKeepGoing")}` },
+    { label: t("kpiLessonsToday"), value: String(eng?.lessonsToday ?? 0), sub: t("kpiInProgress") },
+    { label: t("kpiTimeToday"), value: `${eng?.minutesToday ?? 0}m`, sub: t("kpiFocused") },
+    { label: t("kpiStars"), value: String(eng?.stars ?? 0), sub: t("kpiEarned") },
   ];
   return (
     <View style={s.kpiRow}>
@@ -207,22 +211,23 @@ function OverviewKpis({ eng }: { eng?: LearnerEngagement }) {
 
 /** Focus areas / what's working / accommodations — inline on phone, a right rail on tablet. */
 function RailCards({ iep, brain }: { iep?: IEP; brain?: BrainProfile }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   return (
     <View style={{ gap: 14 }}>
       <Card>
-        <Text style={s.cardHead}>Our focus areas</Text>
+        <Text style={s.cardHead}>{t("focusAreas")}</Text>
         {(brain?.supportAreas ?? []).map((a) => (
           <View key={a} style={s.focusRow}><Text style={{ fontSize: 16 }}>🎯</Text><Text style={s.focusText}>{a}</Text></View>
         ))}
       </Card>
       <Card>
-        <Text style={s.cardHead}>What's working well</Text>
+        <Text style={s.cardHead}>{t("workingWell")}</Text>
         {(brain?.superpowers ?? []).map((g) => (
           <View key={g} style={s.checkRow}><Icon name="check" size={14} color={C.teal} strokeWidth={2.6} /><Text style={s.focusText}>{g}</Text></View>
         ))}
       </Card>
       <Card>
-        <Text style={s.cardHead}>Active accommodations</Text>
+        <Text style={s.cardHead}>{t("activeAccommodations")}</Text>
         <View style={s.chips}>
           {(iep?.acceptedAccommodations ?? iep?.accommodations ?? []).map((a) => (
             <View key={a} style={s.chip}><Text style={s.chipText}>{a}</Text></View>
@@ -243,6 +248,7 @@ function Overview({ eng, iep, brain }: { eng?: LearnerEngagement; iep?: IEP; bra
 }
 
 function Goals({ iep }: { iep?: IEP }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   const goals = iep?.goals ?? [];
   const active = goals.filter((g) => g.status !== "completed").length;
   const completed = goals.filter((g) => g.status === "completed").length;
@@ -250,10 +256,10 @@ function Goals({ iep }: { iep?: IEP }) {
   return (
     <View style={{ gap: 14 }}>
       <Card>
-        <Text style={s.cardHead}>IEP at a glance</Text>
-        <Text style={s.cardSub}>Review goals, track progress, and see evidence of growth.</Text>
+        <Text style={s.cardHead}>{t("iepGlance")}</Text>
+        <Text style={s.cardSub}>{t("iepGlanceSub")}</Text>
         <View style={s.glanceRow}>
-          {[["6", "Active"], ["2", "Completed"], ["4", "Goal areas"]].map(([, l], i) => (
+          {[["6", t("active")], ["2", t("glanceCompleted")], ["4", t("glanceGoalAreas")]].map(([, l], i) => (
             <View key={l} style={s.glance}>
               <Text style={s.glanceNum}>{[active, completed, areas][i]}</Text>
               <Text style={s.glanceLabel}>{l}</Text>
@@ -270,7 +276,7 @@ function Goals({ iep }: { iep?: IEP }) {
             <Text style={s.evid}>▦ {g.evidenceCount.sessions} · 📄 {g.evidenceCount.docs} · ▶ {g.evidenceCount.media}</Text>
           </View>
           <Bar v={g.progressPct} />
-          <Text style={s.next}>{g.sessionsDone} of {g.sessionsTotal} sessions · next review {g.nextReview}</Text>
+          <Text style={s.next}>{t("sessionsNext", { done: g.sessionsDone, total: g.sessionsTotal, review: g.nextReview })}</Text>
         </Card>
       ))}
     </View>
@@ -278,23 +284,24 @@ function Goals({ iep }: { iep?: IEP }) {
 }
 
 function Progress({ mas }: { mas?: MasteryMap }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   if (!mas) return null;
   return (
     <View style={{ gap: 14 }}>
       <Card>
-        <Text style={s.cardHead}>Overall mastery</Text>
+        <Text style={s.cardHead}>{t("overallMastery")}</Text>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginVertical: 6 }}>
           <Text style={s.bigPct}>{mas.overallPct}%</Text>
-          <Text style={s.delta}>▲ {mas.deltaPct}% vs last period</Text>
+          <Text style={s.delta}>▲ {t("vsLastPeriod", { delta: mas.deltaPct })}</Text>
         </View>
         <Bar v={mas.overallPct} />
       </Card>
       <Card>
-        <Text style={s.cardHead}>Mastery by subject</Text>
+        <Text style={s.cardHead}>{t("masteryBySubject")}</Text>
         {mas.bySubject.map((b, i) => (
           <View key={b.subject} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 7 }}>
-              <Text style={s.subjName}>{b.subject.toUpperCase()} · {masteryLabel[b.level]}</Text>
+              <Text style={s.subjName}>{b.subject.toUpperCase()} · {t(masteryLabel[b.level])}</Text>
               <Text style={[s.pct, { color: barColor(b.pct) }]}>{b.pct}%</Text>
             </View>
             <Bar v={b.pct} />
@@ -307,11 +314,12 @@ function Progress({ mas }: { mas?: MasteryMap }) {
 
 /** Standards & progress monitoring from the real /api/progress/[id] endpoint (LearnerProgress). */
 function ProgressStandards({ prog }: { prog: LearnerProgress }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   const m = prog.monitoring;
   return (
     <View style={{ gap: 14 }}>
       <Card>
-        <Text style={s.cardHead}>Progress monitoring</Text>
+        <Text style={s.cardHead}>{t("progressMonitoring")}</Text>
         <Text style={s.cardSub}>{prog.subject} · {prog.framework} · {prog.grade}</Text>
         <View style={s.monRow}>
           <View style={s.monCell}><Text style={s.monValue}>{m.trendSlope}</Text><Text style={s.monLabel}>{m.trendNote}</Text></View>
@@ -320,7 +328,7 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
         </View>
       </Card>
       <Card>
-        <Text style={s.cardHead}>Standards mastery</Text>
+        <Text style={s.cardHead}>{t("standardsMastery")}</Text>
         {prog.standards.map((st: StandardAlignmentRow, i: number) => (
           <View key={st.id} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 4 }}>
@@ -330,7 +338,7 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
               </View>
               <Text style={[s.pct, { color: barColor(st.pct) }]}>{st.pct}%</Text>
             </View>
-            <Text style={s.stdDesc} numberOfLines={1}>{st.desc} · {st.lessons} lessons</Text>
+            <Text style={s.stdDesc} numberOfLines={1}>{t("standardDesc", { desc: st.desc, lessons: st.lessons })}</Text>
             <View style={{ marginTop: 7 }}><Bar v={st.pct} /></View>
           </View>
         ))}
@@ -341,18 +349,19 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
 
 /** Recent lesson history (listLessonRuns) — web parity for the progress view. */
 function RecentLessons({ runs }: { runs?: LessonRun[] }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   const list = runs ?? [];
   if (list.length === 0) return null;
   return (
     <Card>
-      <Text style={s.cardHead}>Recent lessons</Text>
+      <Text style={s.cardHead}>{t("recentLessons")}</Text>
       {list.slice(0, 6).map((run, i) => (
         <View key={run.id} style={[s.teamRow, i < Math.min(list.length, 6) - 1 && s.kvDivider]}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.teamName} numberOfLines={1}>{run.title}</Text>
             <Text style={s.teamEmail} numberOfLines={1}>{run.subject.toUpperCase()} · {run.status.replace("_", " ")}</Text>
           </View>
-          <Tag label={run.status === "completed" ? "Done" : run.status === "in_progress" ? "Active" : "Ready"} tone={run.status === "completed" ? "ok" : run.status === "in_progress" ? "info" : "warn"} />
+          <Tag label={run.status === "completed" ? t("done") : run.status === "in_progress" ? t("active") : t("ready")} tone={run.status === "completed" ? "ok" : run.status === "in_progress" ? "info" : "warn"} />
         </View>
       ))}
     </Card>
@@ -361,27 +370,28 @@ function RecentLessons({ runs }: { runs?: LessonRun[] }) {
 
 function Brain({ brain, name }: { brain?: BrainProfile; name: string }) {
   const { setScreen } = useApp();
+  const t = useTranslations("mobile.pages.learnerDetail");
   if (!brain) return null;
   return (
     <View style={{ gap: 14 }}>
-      <GradientButton label={`Watch how AIVO built ${name}'s brain`} onPress={() => setScreen("brain-clone-watch")} />
+      <GradientButton label={t("watchBrain", { name })} onPress={() => setScreen("brain-clone-watch")} />
       <View style={s.brainGrid}>
         <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
-          <Text style={[s.brainHead, { color: C.teal }]}>✦ Superpowers</Text>
+          <Text style={[s.brainHead, { color: C.teal }]}>✦ {t("superpowers")}</Text>
           {brain.superpowers.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
         </View>
         <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
-          <Text style={[s.brainHead, { color: "#B45309" }]}>◇ Support areas</Text>
+          <Text style={[s.brainHead, { color: "#B45309" }]}>◇ {t("supportAreas")}</Text>
           {brain.supportAreas.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
         </View>
       </View>
       <Card>
-        <Text style={s.cardHead}>How {name} learns</Text>
-        <Row k="Tutor persona" v={brain.tutorPersona} />
-        <Row k="Sensory" v={`${brain.sensory.pattern} · ${brain.sensory.sensitivities.join(", ")}`} />
-        <Row k="Focus window" v={`${brain.attention.focusWindowMin} min · ${brain.attention.breakStyle}`} />
-        <Row k="Best modalities" v={brain.modalities.join(", ")} />
-        <Row k="Motivators" v={brain.motivators.join(", ")} last />
+        <Text style={s.cardHead}>{t("howLearns", { name })}</Text>
+        <Row k={t("tutorPersona")} v={brain.tutorPersona} />
+        <Row k={t("sensory")} v={`${brain.sensory.pattern} · ${brain.sensory.sensitivities.join(", ")}`} />
+        <Row k={t("focusWindow")} v={`${brain.attention.focusWindowMin} min · ${brain.attention.breakStyle}`} />
+        <Row k={t("bestModalities")} v={brain.modalities.join(", ")} />
+        <Row k={t("motivators")} v={brain.motivators.join(", ")} last />
       </Card>
     </View>
   );
@@ -394,12 +404,13 @@ const Row = ({ k, v, last }: { k: string; v: string; last?: boolean }) => (
 );
 
 function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onManage: () => void }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
   const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accepted: "info", invited: "warn" };
   return (
     <View style={{ gap: 14 }}>
       <Card>
-        <Text style={s.cardHead}>{name}'s care team</Text>
-        <Text style={s.cardSub}>Everyone sees only what you allow.</Text>
+        <Text style={s.cardHead}>{t("careTeam", { name })}</Text>
+        <Text style={s.cardSub}>{t("careTeamSub")}</Text>
         {(team ?? []).map((m, i) => (
           <View key={m.id} style={[s.teamRow, i < (team!.length - 1) && s.kvDivider]}>
             <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={38} />
@@ -411,7 +422,7 @@ function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onM
           </View>
         ))}
       </Card>
-      <GradientButton label="Manage care team" onPress={onManage} />
+      <GradientButton label={t("manageCareTeam")} onPress={onManage} />
     </View>
   );
 }

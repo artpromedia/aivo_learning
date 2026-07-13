@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, CalendarEvent, Session } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
@@ -22,6 +23,7 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
 /** Parent calendar — REAL: the first learner's upcoming events (listCalendarEvents). */
 export function ParentCalendar() {
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.parentCalendar");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
@@ -44,11 +46,11 @@ export function ParentCalendar() {
 
   return (
     <View>
-      <Text style={s.title}>Calendar</Text>
+      <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>
         {learner
-          ? `Upcoming for ${learner.firstName}${sessionCount ? ` · ${sessionCount} scheduled session${sessionCount === 1 ? "" : "s"}` : ""}`
-          : "Upcoming sessions and meetings."}
+          ? `${t("upcomingFor", { name: learner.firstName })}${sessionCount ? ` · ${t("scheduledSessions", { count: sessionCount })}` : ""}`
+          : t("upcomingGeneric")}
       </Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="the calendar">

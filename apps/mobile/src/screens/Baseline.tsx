@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 import { Card, GradientButton } from "@mobile/components/ui";
 import {
   startAdaptiveBaseline,
@@ -29,6 +30,7 @@ export function Baseline({
   name: string;
   onComplete: () => void;
 }) {
+  const t = useTranslations("mobile.pages.baseline");
   const [phase, setPhase] = React.useState<Phase>("intro");
   const [item, setItem] = React.useState<RenderItem | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
@@ -101,16 +103,14 @@ export function Baseline({
     return (
       <View style={s.center}>
         <Card style={s.card}>
-          <Text style={s.eyebrow}>PARENT PART COMPLETE</Text>
-          <Text style={s.title}>Now it&apos;s {name}&apos;s turn</Text>
-          <Text style={s.sub}>
-            A gentle discovery — one friendly activity at a time. AIVO adapts each next question; there&apos;s no worksheet and no pass/fail.
-          </Text>
+          <Text style={s.eyebrow}>{t("eyebrow")}</Text>
+          <Text style={s.title}>{t("introTitle", { name })}</Text>
+          <Text style={s.sub}>{t("introSub")}</Text>
           <View style={{ marginTop: 18 }}>
-            <GradientButton label={`Start ${name}'s discovery`} onPress={start} />
+            <GradientButton label={t("startCta", { name })} onPress={start} />
           </View>
           <Pressable onPress={onComplete} accessibilityRole="button" style={s.skip}>
-            <Text style={s.skipText}>Save and come back later</Text>
+            <Text style={s.skipText}>{t("saveLater")}</Text>
           </Pressable>
         </Card>
       </View>
@@ -121,7 +121,7 @@ export function Baseline({
     return (
       <View style={s.center}>
         <ActivityIndicator color={C.primary} />
-        <Text style={s.loadingText}>{phase === "finalizing" ? "Building the picture…" : "Getting ready…"}</Text>
+        <Text style={s.loadingText}>{phase === "finalizing" ? t("building") : t("gettingReady")}</Text>
       </View>
     );
   }
@@ -130,13 +130,13 @@ export function Baseline({
     return (
       <View style={s.center}>
         <Card style={s.card}>
-          <Text style={s.title}>We couldn&apos;t start the discovery</Text>
-          <Text style={s.sub}>You can try again, or continue and {name} can do this later.</Text>
+          <Text style={s.title}>{t("errorTitle")}</Text>
+          <Text style={s.sub}>{t("errorSub", { name })}</Text>
           <View style={{ marginTop: 16 }}>
-            <GradientButton label="Try again" onPress={start} />
+            <GradientButton label={t("tryAgain")} onPress={start} />
           </View>
           <Pressable onPress={onComplete} accessibilityRole="button" style={s.skip}>
-            <Text style={s.skipText}>Continue for now</Text>
+            <Text style={s.skipText}>{t("continueForNow")}</Text>
           </Pressable>
         </Card>
       </View>
@@ -146,7 +146,7 @@ export function Baseline({
   // phase === "item"
   return (
     <View style={s.itemWrap}>
-      {answered > 0 ? <Text style={s.progress}>{answered} done</Text> : null}
+      {answered > 0 ? <Text style={s.progress}>{t("answeredDone", { answered })}</Text> : null}
       <Card style={s.card}>
         <Text style={s.prompt}>{item?.prompt}</Text>
         <View style={{ gap: 10, marginTop: 16 }}>

@@ -7,6 +7,7 @@ import type { LearnerObservation as Observation } from "@/lib/api";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
+import { useTranslations } from "@mobile/i18n";
 
 /**
  * Therapist session/support notes (§5.5). Wired to the shared
@@ -16,11 +17,12 @@ import { Card, GradientButton } from "@mobile/components/ui";
  * learner from the therapist's caseload.
  */
 export function TherapistNotes() {
+  const t = useTranslations("mobile.pages.therapistNotes");
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(""), [], []);
   const list = caseload.data ?? [];
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const learnerId = activeId ?? list[0]?.id ?? "";
-  const learnerName = list.find((l) => l.id === learnerId)?.name ?? "this learner";
+  const learnerName = list.find((l) => l.id === learnerId)?.name ?? t("thisLearner");
 
   const notes = useData<Observation[]>(() => api.listObservations(learnerId), [learnerId], []);
   const [text, setText] = React.useState("");
@@ -30,7 +32,7 @@ export function TherapistNotes() {
   const save = async () => {
     const body = text.trim();
     if (busy || !body || !learnerId) {
-      if (!body) setBanner("Write a note before saving.");
+      if (!body) setBanner(t("writeNoteFirst"));
       return;
     }
     setBusy(true);
@@ -38,17 +40,17 @@ export function TherapistNotes() {
     setBusy(false);
     if (r.status === "success") {
       setText("");
-      setBanner("Note saved.");
+      setBanner(t("noteSaved"));
       notes.reload();
     } else {
-      setBanner(r.error?.message ?? "Couldn't save the note — try again.");
+      setBanner(r.error?.message ?? t("saveFailed"));
     }
   };
 
   return (
     <View>
-      <Text style={s.title}>Session notes</Text>
-      <Text style={s.sub}>Therapy and support notes for your caseload. Only assigned learners are shown.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
 
       {list.length > 1 ? (
         <View style={s.switchRow}>
@@ -66,23 +68,23 @@ export function TherapistNotes() {
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
 
       <Card>
-        <Text style={s.cardHead}>New note for {learnerName}</Text>
+        <Text style={s.cardHead}>{t("newNoteFor", { name: learnerName })}</Text>
         <TextInput
           value={text}
           onChangeText={setText}
           editable={!busy && !!learnerId}
-          placeholder="Session observations, progress, recommendations…"
+          placeholder={t("placeholder")}
           placeholderTextColor={C.muted}
-          accessibilityLabel={`New session note for ${learnerName}`}
+          accessibilityLabel={t("newSessionNoteFor", { name: learnerName })}
           multiline
           style={s.input}
         />
         <View style={{ marginTop: 12 }}>
-          <GradientButton label={busy ? "Saving…" : "Save note"} icon="notes" onPress={save} />
+          <GradientButton label={busy ? t("saving") : t("saveNote")} icon="notes" onPress={save} />
         </View>
       </Card>
 
-      <Text style={s.section}>RECENT NOTES</Text>
+      <Text style={s.section}>{t("recentNotes")}</Text>
       <DataState<Observation[]> r={notes} isEmpty={(d) => !d || d.length === 0}>
         {(items) => (
           <View style={{ gap: 10 }}>
@@ -93,7 +95,7 @@ export function TherapistNotes() {
                   {o.date ? <Text style={s.noteDate}>{new Date(o.date).toLocaleDateString()}</Text> : null}
                 </View>
                 <Text style={s.noteBody}>{o.notes}</Text>
-                {o.contributorRole ? <Text style={s.noteBy}>by {String(o.contributorRole).toLowerCase()}</Text> : null}
+                {o.contributorRole ? <Text style={s.noteBy}>{t("by", { role: String(o.contributorRole).toLowerCase() })}</Text> : null}
               </Card>
             ))}
           </View>

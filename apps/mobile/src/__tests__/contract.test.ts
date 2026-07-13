@@ -15,6 +15,9 @@ import path from "node:path";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../../.."); // apps/mobile/src/__tests__ → repo root
 const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
+// Screen copy is localized through the shared catalog; billing tests assert the
+// t() wiring in source AND the honest English the keys resolve to.
+const billingCopy = JSON.parse(read("apps/web/messages/en.json")).mobile.pages.billing;
 
 test("super-app consumes web's API layer verbatim (one source of truth)", () => {
   const shared = read("apps/mobile/src/shared.ts");
@@ -289,7 +292,10 @@ test("mobile billing: free→paid goes through real Stripe checkout, not plan-ch
   // Consent is a REAL checkbox affordance whose state is passed through —
   // checkout must never hardcode termsAccepted.
   assert.match(billing, /accessibilityRole="checkbox"/);
-  assert.match(billing, /Terms & Conditions/);
+  // Consent copy is localized; the row references the catalog consent keys whose
+  // English mentions the Terms & Conditions the parent explicitly agrees to.
+  assert.match(billing, /t\("consent(Trial|NoTrial|Default)"/);
+  assert.match(billingCopy.consentDefault, /Terms & Conditions/);
   assert.match(billing, /termsAccepted: termsAgreed/);
   // Paid tenants get the real Stripe Billing Portal ("Manage billing").
   assert.match(billing, /api\.openBillingPortal\(/);
@@ -307,7 +313,9 @@ test("mobile billing: iOS never silently deep-links an external purchase", () =>
   const billing = read("apps/mobile/src/screens/Billing.tsx");
   assert.match(billing, /EXTERNAL_CHECKOUT_ENABLED = Platform\.OS !== "ios"/);
   assert.match(billing, /if \(!EXTERNAL_CHECKOUT_ENABLED\) return/);
-  assert.match(billing, /Start your plan from aivo on the web/);
+  // Honest iOS "start on the web" state, localized via the catalog.
+  assert.match(billing, /t\("startPlanWeb"\)/);
+  assert.match(billingCopy.startPlanWeb, /Start your plan from aivo on the web/);
 });
 
 /**

@@ -479,15 +479,65 @@ function resolveImport(fromFile, importPath) {
 //   3. <Text style={s.brand}>...</Text>
 //   4. First static-string <Text>…</Text>
 // ---------------------------------------------------------------------------
+// Localized screens render their heading as `{t("key")}` rather than a static
+// literal; resolve those against the English catalog (via the screen's
+// `useTranslations("ns")` namespace) so heading-drift compares real copy, not a
+// stray downstream literal like a status badge.
+let _enCatalogCache;
+function enCatalog() {
+  if (_enCatalogCache === undefined) {
+    try { _enCatalogCache = JSON.parse(readFile(path.join(ROOT, "apps/web/messages/en.json"))); }
+    catch { _enCatalogCache = null; }
+  }
+  return _enCatalogCache;
+}
+function catalogLookup(dotted) {
+  let node = enCatalog();
+  for (const part of dotted.split(".")) {
+    if (node && typeof node === "object") node = node[part];
+    else return null;
+  }
+  return typeof node === "string" ? node : null;
+}
+function resolveT(text, key) {
+  const ns = text.match(/useTranslations\(\s*["']([^"']+)["']/);
+  return ns ? catalogLookup(`${ns[1]}.${key}`) : null;
+}
+
 function readMobileTitleSignal(file) {
   const text = readFile(file);
+  // Title-styled <Text> whose child is a localized {t("key")} → resolve via catalog.
+  const t1 = text.match(/<Text[^>]*style\s*=\s*\{[^}]*\b(?:title|h1|heading|brand)\b[^}]*\}[^>]*>\s*\{\s*t\(\s*["']([^"']+)["']/i);
+  if (t1) { const r = resolveT(text, t1[1]); if (r) return r; }
   // <Text style={... title-shaped ...}>STATIC</Text>
   const m1 = text.match(/<Text[^>]*style\s*=\s*\{[^}]*\b(?:title|h1|heading|brand)\b[^}]*\}[^>]*>([^<{]+)<\/Text>/i);
   if (m1) return m1[1].trim();
+  // First localized <Text>{t("key")}</Text>
+  const t2 = text.match(/<Text[^>]*>\s*\{\s*t\(\s*["']([^"']+)["']/);
+  if (t2) { const r = resolveT(text, t2[1]); if (r) return r; }
   // First static <Text>…</Text>
   const m2 = text.match(/<Text[^>]*>([A-Za-z][^<{]{2,60})<\/Text>/);
   if (m2) return m2[1].trim();
   return null;
+}
+
+// A screen may render more than one title-styled heading across its states
+// (e.g. a "add a learner" form and a "{name} is added" success confirmation).
+// Collect ALL of them (localized keys resolved via catalog) so heading-drift
+// only fires when NONE of a screen's headings matches the web page's title.
+function readMobileTitleCandidates(file) {
+  const text = readFile(file);
+  const out = [];
+  for (const m of text.matchAll(/<Text[^>]*style\s*=\s*\{[^}]*\b(?:title|h1|heading|brand)\b[^}]*\}[^>]*>\s*\{\s*t\(\s*["']([^"']+)["']/gi)) {
+    const r = resolveT(text, m[1]);
+    if (r) out.push(r);
+  }
+  for (const m of text.matchAll(/<Text[^>]*style\s*=\s*\{[^}]*\b(?:title|h1|heading|brand)\b[^}]*\}[^>]*>([^<{]+)<\/Text>/gi)) {
+    out.push(m[1].trim());
+  }
+  if (out.length) return out;
+  const single = readMobileTitleSignal(file);
+  return single ? [single] : [];
 }
 
 // Tokenize a heading into 4+ letter words for overlap comparison.
@@ -667,20 +717,23 @@ function run() {
       const compFile = componentToFile.get(entry.component);
       if (!webPage || !compFile) continue;
       const webTitle = readTitleSignal(webPage);
-      const mobileTitle = readMobileTitleSignal(compFile);
-      if (!ALLOW_TITLE_DRIFT.has(driftKey) && webTitle && mobileTitle) {
+      const mobileTitles = readMobileTitleCandidates(compFile);
+      if (!ALLOW_TITLE_DRIFT.has(driftKey) && webTitle && mobileTitles.length) {
         const wt = tokens(webTitle);
-        const mt = tokens(mobileTitle);
-        if (wt.size && mt.size && !overlaps(wt, mt)) {
+        const tokenized = mobileTitles.map((m) => tokens(m)).filter((s) => s.size);
+        // Drift only when the web title has tokens, the mobile screen has at least
+        // one tokenizable heading, and NONE of the mobile headings overlaps.
+        if (wt.size && tokenized.length && !tokenized.some((mt) => overlaps(wt, mt))) {
           const k = `title:${entry.component}:${driftKey}`;
           if (!seenDrift.has(k)) {
             seenDrift.add(k);
+            const mobileTitle = mobileTitles[0];
             pushFinding(
               "P2",
               compFile,
               1,
               `mobile heading "${mobileTitle.slice(0, 60)}" doesn't share any content tokens with web title "${webTitle.slice(0, 60)}" at /${role}/${entry.route} — visual heading drift`,
-              `web: ${webTitle.slice(0, 80)} | mobile: ${mobileTitle.slice(0, 80)}`,
+              `web: ${webTitle.slice(0, 80)} | mobile: ${mobileTitles.join(" / ").slice(0, 80)}`,
             );
           }
         }

@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, BrainProfile } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState } from "@mobile/components/StateKit";
 import { Card, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { BrainCloneVisual, CATEGORY_COLOR } from "@mobile/components/BrainCloneVisual";
@@ -32,10 +33,10 @@ import {
  */
 
 const CONF_LABEL: Record<ConfidenceLevel, string> = {
-  high: "High confidence",
-  medium: "Medium confidence",
-  low: "Early signal",
-  needs_more_evidence: "Needs more evidence",
+  high: "confHigh",
+  medium: "confMedium",
+  low: "confLow",
+  needs_more_evidence: "confNeedsMore",
 };
 
 function signatureFor(learnerId: string) {
@@ -59,6 +60,7 @@ function useReducedMotion(): boolean {
 }
 
 function Chips({ decision }: { decision: Decision }) {
+  const t = useTranslations("mobile.pages.brainCloneWatch");
   return (
     <View style={st.chips}>
       {decision.provenance.sources.map((src, i) => (
@@ -71,7 +73,7 @@ function Chips({ decision }: { decision: Decision }) {
       ))}
       <View style={[st.chip, decision.provenance.needsMoreEvidence ? st.chipWarn : st.chipConf]}>
         <Text style={[st.chipText, decision.provenance.needsMoreEvidence ? st.chipTextWarn : st.chipTextConf]}>
-          {CONF_LABEL[decision.provenance.confidence]}
+          {t(CONF_LABEL[decision.provenance.confidence])}
         </Text>
       </View>
     </View>
@@ -79,6 +81,7 @@ function Chips({ decision }: { decision: Decision }) {
 }
 
 function StageCard({ stage }: { stage: StoryboardStage }) {
+  const t = useTranslations("mobile.pages.brainCloneWatch");
   return (
     <Card style={st.stageCard}>
       <View style={st.stageHead}>
@@ -88,7 +91,7 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
         <Text style={st.stageTitle}>{stage.title}</Text>
         {stage.indeterminate ? (
           <View style={st.inprogress}>
-            <Text style={st.inprogressText}>In progress…</Text>
+            <Text style={st.inprogressText}>{t("inProgress")}</Text>
           </View>
         ) : null}
       </View>
@@ -118,12 +121,13 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
 }
 
 function SourcePanel({ ready }: { ready: ReadinessReport }) {
+  const t = useTranslations("mobile.pages.brainCloneWatch");
   const complete = ready.sources.filter((s) => s.status === "complete");
   const pending = ready.sources.filter((s) => s.status === "pending");
   const excluded = ready.sources.filter((s) => s.status === "excluded");
   return (
     <Card style={st.sourceCard}>
-      <Text style={st.sourceTitle}>Built from {complete.length} sources</Text>
+      <Text style={st.sourceTitle}>{t("builtFromSources", { count: complete.length })}</Text>
       {complete.map((s) => (
         <Text key={s.type} style={st.sourceOk}>
           ✓ {s.label}
@@ -131,12 +135,12 @@ function SourcePanel({ ready }: { ready: ReadinessReport }) {
       ))}
       {pending.map((s) => (
         <Text key={s.type} style={st.sourcePending}>
-          ○ {s.label} (not submitted yet)
+          ○ {s.label} {t("notSubmitted")}
         </Text>
       ))}
       {excluded.map((s) => (
         <Text key={s.type} style={st.sourceExcluded}>
-          ⚠ {s.label} (excluded: {s.excludedReason})
+          ⚠ {s.label} {t("excluded", { reason: s.excludedReason ?? "" })}
         </Text>
       ))}
     </Card>
@@ -145,6 +149,7 @@ function SourcePanel({ ready }: { ready: ReadinessReport }) {
 
 export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   void tablet;
+  const t = useTranslations("mobile.pages.brainCloneWatch");
   const { detail, setScreen } = useApp();
   const id = detail?.id ?? "";
   const reducedMotion = useReducedMotion();
@@ -158,7 +163,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const [soundOn, setSoundOn] = React.useState(false);
   const [approving, setApproving] = React.useState(false);
 
-  const firstName = learner.data?.firstName ?? "Your learner";
+  const firstName = learner.data?.firstName ?? t("yourLearner");
   const profile = brain.data;
   const ready = readiness.data;
   const status = ready?.status ?? "awaiting_required_inputs";
@@ -224,7 +229,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
 
   const Back = (
     <Pressable onPress={() => setScreen("learner-detail")} accessibilityRole="button" style={st.back}>
-      <Text style={st.backText}>‹ Back</Text>
+      <Text style={st.backText}>‹ {t("back")}</Text>
     </Pressable>
   );
 
@@ -233,20 +238,17 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
     return (
       <ScrollView contentContainerStyle={st.screen}>
         {Back}
-        <Text style={st.h1}>Building {firstName}&apos;s AIVO learning brain</Text>
+        <Text style={st.h1}>{t("buildingBrain", { name: firstName })}</Text>
         <Text style={st.disclosure}>{DISCLOSURE}</Text>
         <Card style={st.pad}>
           {ready.eligible ? (
             <>
-              <Text style={st.cardTitle}>Everything needed is ready</Text>
-              <Text style={st.body}>
-                AIVO will create {firstName}&apos;s learning brain from the evidence you authorized. You&apos;ll be
-                able to review and approve it before it changes any lessons.
-              </Text>
+              <Text style={st.cardTitle}>{t("everythingReady")}</Text>
+              <Text style={st.body}>{t("willCreateBody", { name: firstName })}</Text>
             </>
           ) : (
             <>
-              <Text style={st.cardTitle}>A few things are needed first</Text>
+              <Text style={st.cardTitle}>{t("thingsNeeded")}</Text>
               {ready.blockers.map((b, i) => (
                 <Text key={i} style={st.bullet}>
                   • {b}
@@ -265,20 +267,17 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
     return (
       <ScrollView contentContainerStyle={st.screen}>
         {Back}
-        <Text style={st.h1}>We hit a snag building the profile</Text>
-        <Text style={st.body}>
-          Nothing you completed was lost. AIVO can try again from the assessments and support information
-          you authorized.
-        </Text>
+        <Text style={st.h1}>{t("snagTitle")}</Text>
+        <Text style={st.body}>{t("snagBody")}</Text>
         <View style={st.row}>
           <GradientButton
-            label="Try again"
+            label={t("tryAgain")}
             onPress={async () => {
               const r = await api.regenerateBrainClone(id);
               if (r.status === "success") readiness.reload();
             }}
           />
-          <OutlineButton label="Back to learner" onPress={() => setScreen("learner-detail")} />
+          <OutlineButton label={t("backToLearner")} onPress={() => setScreen("learner-detail")} />
         </View>
       </ScrollView>
     );
@@ -301,7 +300,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
       <Text style={st.h1}>{opening.title}</Text>
       <Text style={st.body}>{opening.body}</Text>
       <Text style={st.disclosure}>{DISCLOSURE}</Text>
-      {mode === "replay" ? <Text style={st.replayTag}>REPLAY — how this profile was built</Text> : null}
+      {mode === "replay" ? <Text style={st.replayTag}>{t("replayTag")}</Text> : null}
 
       <Card style={st.pad}>
         <BrainCloneVisual
@@ -319,7 +318,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
             <View style={{ flex: remainingStages }} />
           </View>
           <Text style={st.stepText}>
-            Step {Math.min(revealedCount, storyboard.totalStages)} of {storyboard.totalStages}
+            {t("stepOf", { current: Math.min(revealedCount, storyboard.totalStages), total: storyboard.totalStages })}
           </Text>
         </View>
 
@@ -328,10 +327,10 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
           {mode === "replay" && !reducedMotion ? (
             <>
               <Pressable onPress={() => setPlaying((p) => !p)} style={st.ctrl} accessibilityRole="button">
-                <Text style={st.ctrlText}>{playing ? "Pause" : "Play"}</Text>
+                <Text style={st.ctrlText}>{playing ? t("pause") : t("play")}</Text>
               </Pressable>
               <Pressable onPress={() => setVisibleCount(storyboard.totalStages)} style={st.ctrl} accessibilityRole="button">
-                <Text style={st.ctrlText}>Skip</Text>
+                <Text style={st.ctrlText}>{t("skip")}</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -341,12 +340,12 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
                 style={st.ctrl}
                 accessibilityRole="button"
               >
-                <Text style={st.ctrlText}>Replay</Text>
+                <Text style={st.ctrlText}>{t("replay")}</Text>
               </Pressable>
             </>
           ) : null}
           <Pressable onPress={() => setSoundOn((s) => !s)} style={st.ctrl} accessibilityRole="button" accessibilityState={{ selected: soundOn }}>
-            <Text style={st.ctrlText}>{soundOn ? "🔊 Mute" : "🔈 Read aloud"}</Text>
+            <Text style={st.ctrlText}>{soundOn ? `🔊 ${t("mute")}` : `🔈 ${t("readAloud")}`}</Text>
           </Pressable>
         </View>
       </Card>
@@ -368,15 +367,15 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
         <Card style={st.pad}>
           <Text style={st.cardTitle}>
             {profile?.status === "approved"
-              ? `${firstName}'s learning brain is approved`
-              : `${firstName}'s learning brain is ready for review`}
+              ? t("brainApproved", { name: firstName })
+              : t("brainReadyReview", { name: firstName })}
           </Text>
           <Text style={st.body}>{PROFILE_CAN_CHANGE}</Text>
           <Text style={st.privacy}>{PRIVACY_NOTE}</Text>
           <View style={st.row}>
             {canApprove ? (
               <GradientButton
-                label={approving ? "Approving…" : "Approve profile"}
+                label={approving ? t("approving") : t("approveProfile")}
                 onPress={async () => {
                   setApproving(true);
                   const r = await api.approveBrainClone(id);
@@ -388,7 +387,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
                 }}
               />
             ) : null}
-            <OutlineButton label="Review & correct" onPress={() => setScreen("learner-detail")} />
+            <OutlineButton label={t("reviewCorrect")} onPress={() => setScreen("learner-detail")} />
           </View>
         </Card>
       ) : null}

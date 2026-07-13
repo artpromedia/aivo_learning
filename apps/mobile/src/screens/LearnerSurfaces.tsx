@@ -4,6 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { Card, Tag } from "@mobile/components/ui";
@@ -12,14 +13,15 @@ import { ScratchPadCanvasNative } from "@mobile/components/ScratchPadCanvasNativ
 import type { ScratchPadAutosavePayload, ScratchPadTemplate } from "@aivo/scratch-pad";
 
 const SURFACES: { id: WorkSurfaceKind; label: string }[] = [
-  { id: "ink", label: "Ink" },
-  { id: "geometry", label: "Geometry" },
-  { id: "math", label: "Math" },
-  { id: "scratchpad", label: "Scratchpad" },
+  { id: "ink", label: "ink" },
+  { id: "geometry", label: "geometry" },
+  { id: "math", label: "math" },
+  { id: "scratchpad", label: "scratchpad" },
 ];
 
 export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.learnerSurfaces");
   const learnerId = useSessionUserId();
   const r = useData<LearnerSurfacesData | null>(() => api.getLearnerSurfaces(learnerId), [learnerId], null);
   const [surface, setSurface] = React.useState<WorkSurfaceKind>("ink");
@@ -30,24 +32,24 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
   const capture = async (payload: Record<string, unknown>) => {
     const res = await api.captureSurface(learnerId, surface, payload);
     if (res.status === "success" && res.data) {
-      const outcome = res.data.correct === 1 ? " Correct." : res.data.correct === 0 ? " Try again." : "";
+      const outcome = res.data.correct === 1 ? t("correct") : res.data.correct === 0 ? t("tryAgain") : "";
       setBanner(`${res.data.description}${outcome}`);
       setDraft("");
     } else {
-      setBanner(res.error?.message ?? "Work could not be saved.");
+      setBanner(res.error?.message ?? t("saveFailed"));
     }
   };
 
   return (
     <View>
       <BackToHome />
-      <Text style={[s.title, tablet && { fontSize: 28 }]}>Work surfaces</Text>
-      <Text style={s.sub}>Input parity for touch, keyboard, switch, eye-gaze, and voice capture.</Text>
+      <Text style={[s.title, tablet && { fontSize: 28 }]}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
       <View style={s.tabs}>
         {SURFACES.map((m) => (
           <Pressable key={m.id} onPress={() => setSurface(m.id)} accessibilityRole="button" style={[s.tab, surface === m.id && s.tabOn]}>
-            <Text style={[s.tabText, surface === m.id && s.tabTextOn]}>{m.label}</Text>
+            <Text style={[s.tabText, surface === m.id && s.tabTextOn]}>{t(m.label)}</Text>
           </Pressable>
         ))}
       </View>
@@ -55,13 +57,13 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
         {(data) => (
           <View style={tablet ? s.twoCol : undefined}>
             <Card style={tablet ? { flex: 1.3 } : undefined}>
-              <Text style={s.cardTitle}>{SURFACES.find((m) => m.id === surface)?.label} capture</Text>
-              <Text style={s.cardSub}>Saved through `/api/learn/surfaces/{learnerId}`.</Text>
+              <Text style={s.cardTitle}>{t("captureTitle", { surface: t(SURFACES.find((m) => m.id === surface)?.label ?? "ink") })}</Text>
+              <Text style={s.cardSub}>{t("savedThrough", { learnerId })}</Text>
               {surface === "scratchpad" ? (
                 <MobileScratchPad learnerId={learnerId} onBanner={setBanner} />
               ) : surface === "math" ? (
                 <View>
-                  <Text style={s.label}>Number line</Text>
+                  <Text style={s.label}>{t("numberLine")}</Text>
                   <View style={s.tickRow}>
                     {(data!.ticks ?? []).map((tick) => (
                       <Pressable key={tick} onPress={() => { setSelectedTick(tick); void capture({ tickLabel: tick }); }} style={[s.tick, selectedTick === tick && s.tickOn]}>
@@ -69,13 +71,13 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
                       </Pressable>
                     ))}
                   </View>
-                  <Text style={[s.label, { marginTop: 14 }]}>Expression</Text>
+                  <Text style={[s.label, { marginTop: 14 }]}>{t("expression")}</Text>
                   <TextInput value={draft} onChangeText={setDraft} style={s.input} placeholder="1/2 + 1/4" placeholderTextColor={C.slateMutedLight} />
                 </View>
               ) : (
                 <View>
-                  <Text style={s.label}>Describe the work</Text>
-                  <TextInput value={draft} onChangeText={setDraft} style={[s.input, s.multiline]} placeholder="Type what you made or tried." placeholderTextColor={C.slateMutedLight} multiline />
+                  <Text style={s.label}>{t("describeWork")}</Text>
+                  <TextInput value={draft} onChangeText={setDraft} style={[s.input, s.multiline]} placeholder={t("describePlaceholder")} placeholderTextColor={C.slateMutedLight} multiline />
                 </View>
               )}
               <Pressable
@@ -84,19 +86,19 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
                 accessibilityRole="button"
                 style={[s.save, (!draft.trim() && surface !== "math") && { opacity: 0.45 }]}
               >
-                <Text style={s.saveText}>Save work</Text>
+                <Text style={s.saveText}>{t("saveWork")}</Text>
               </Pressable>
             </Card>
 
             <Card style={tablet ? { flex: 1 } : { marginTop: 14 }}>
-              <Text style={s.cardTitle}>Input methods</Text>
-              <Text style={s.cardSub}>Methods enabled for this learner.</Text>
+              <Text style={s.cardTitle}>{t("inputMethods")}</Text>
+              <Text style={s.cardSub}>{t("methodsEnabled")}</Text>
               <View style={s.methodWrap}>
                 {data!.inputMethods.map((method) => (
                   <Tag key={method.label} label={`${method.icon} ${method.label}`} tone="info" />
                 ))}
               </View>
-              <Text style={s.note}>Each save returns an accessibility description and scoring signal when the backend can evaluate it.</Text>
+              <Text style={s.note}>{t("note")}</Text>
             </Card>
           </View>
         )}
@@ -111,6 +113,7 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
  * replays no-ops, so reconnect syncs without duplicating strokes.
  */
 function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner: (m: string) => void }) {
+  const t = useTranslations("mobile.pages.learnerSurfaces");
   const [open, setOpen] = React.useState<ScratchPadCreateResult | null>(null);
   const [phase, setPhase] = React.useState<"idle" | "opening" | "drawing" | "submitted" | "error">("idle");
 
@@ -122,7 +125,7 @@ function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner
       setPhase("drawing");
     } else {
       setPhase("error");
-      onBanner(res.error?.message ?? "Scratch pad could not open.");
+      onBanner(res.error?.message ?? t("scratchOpenFailed"));
     }
   };
 
@@ -137,19 +140,19 @@ function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner
     const res = await api.submitScratchPad(open.session.id);
     if (res.status === "success" && res.data) {
       setPhase("submitted");
-      onBanner(res.data.description ?? "Scratch work saved.");
+      onBanner(res.data.description ?? t("scratchSaved"));
     }
   };
 
   if (phase === "idle" || phase === "error") {
     return (
       <Pressable accessibilityRole="button" onPress={() => void start()} style={s.save}>
-        <Text style={s.saveText}>Open scratch pad</Text>
+        <Text style={s.saveText}>{t("openScratchPad")}</Text>
       </Pressable>
     );
   }
   if (phase === "opening" || !open) {
-    return <Text style={s.note}>Opening scratch pad…</Text>;
+    return <Text style={s.note}>{t("openingScratchPad")}</Text>;
   }
   return (
     <ScratchPadCanvasNative

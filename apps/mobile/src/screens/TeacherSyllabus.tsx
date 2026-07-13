@@ -4,9 +4,11 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { SyllabusUploadList } from "@mobile/shared";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { Card, GradientButton } from "@mobile/components/ui";
 
 export function TeacherSyllabus() {
+  const t = useTranslations("mobile.pages.teacherSyllabus");
   const [name, setName] = React.useState("");
   const [content, setContent] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -26,44 +28,44 @@ export function TeacherSyllabus() {
       const matched = (res.data?.alignment ?? []).map((a) => a.subject);
       setBanner(
         matched.length
-          ? `Uploaded ${fileName} — matched to ${matched.join(", ")}.`
-          : `Uploaded ${fileName} — stored, no tutor subjects matched yet.`,
+          ? t("uploadedMatched", { fileName, subjects: matched.join(", ") })
+          : t("uploadedStored", { fileName }),
       );
       setName("");
       setContent("");
       uploads.reload();
     } else {
-      setBanner(res.error?.message ?? "Upload failed - try again.");
+      setBanner(res.error?.message ?? t("uploadFailed"));
     }
   };
 
   return (
     <View>
-      <Text style={s.title}>Syllabus</Text>
-      <Text style={s.sub}>Upload your class syllabus — AIVO matches it to the tutor subjects it covers.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
       <Card>
-        <Text style={s.label}>File name</Text>
-        <TextInput value={name} onChangeText={setName} editable={!busy} placeholder="e.g. Grade-5-Math.txt" placeholderTextColor={C.muted} autoCapitalize="none" style={s.input} />
-        <Text style={[s.label, { marginTop: 14 }]}>Syllabus content</Text>
+        <Text style={s.label}>{t("fileNameLabel")}</Text>
+        <TextInput value={name} onChangeText={setName} editable={!busy} placeholder={t("fileNamePlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" style={s.input} />
+        <Text style={[s.label, { marginTop: 14 }]}>{t("contentLabel")}</Text>
         <TextInput
           value={content}
           onChangeText={setContent}
           editable={!busy}
           multiline
-          placeholder="Paste units, standards, pacing notes, or scope and sequence."
+          placeholder={t("contentPlaceholder")}
           placeholderTextColor={C.muted}
           style={[s.input, s.multiline]}
         />
         <View style={{ marginTop: 12, opacity: content.trim() ? 1 : 0.45 }}>
-          <GradientButton label={busy ? "Uploading..." : "Upload syllabus"} icon="reports" onPress={upload} />
+          <GradientButton label={busy ? t("uploading") : t("uploadSyllabus")} icon="reports" onPress={upload} />
         </View>
-        <Text style={s.note}>The uploaded text is sent to the same family-service syllabus endpoint used by web.</Text>
+        <Text style={s.note}>{t("note")}</Text>
       </Card>
 
       {uploads.data && uploads.data.uploads.length > 0 ? (
         <View style={{ marginTop: 16 }}>
-          <Text style={s.listHead}>Your uploads</Text>
+          <Text style={s.listHead}>{t("uploadsHead")}</Text>
           <View style={{ gap: 10 }}>
             {uploads.data.uploads.map((u) => (
               <Card key={u.id}>
@@ -75,7 +77,7 @@ export function TeacherSyllabus() {
                   </View>
                   <View style={[s.statusChip, u.status === "aligned" ? s.statusAligned : s.statusStored]}>
                     <Text style={[s.statusChipText, { color: u.status === "aligned" ? "#047857" : "#B45309" }]}>
-                      {u.status === "aligned" ? "Aligned" : "No subject match"}
+                      {u.status === "aligned" ? t("aligned") : t("noSubjectMatch")}
                     </Text>
                   </View>
                 </View>

@@ -7,10 +7,12 @@ import { useApp, useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { KpiStrip, RosterList } from "@mobile/components/RoleBits";
+import { useTranslations } from "@mobile/i18n";
 
 /** Therapist home / caseload — REAL: getTherapistKpis + listCaseload → LearnerDetail. */
 export function TherapistHome() {
   const { screen, setScreen, setDetail } = useApp();
+  const t = useTranslations("mobile.pages.therapistHome");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const kpis = useData<Kpi[]>(() => api.getTherapistKpis(tid), [tid], []);
@@ -20,8 +22,8 @@ export function TherapistHome() {
 
   return (
     <View>
-      <Text style={s.title}>{rosterView ? "My caseload" : "Welcome back"}</Text>
-      <Text style={s.sub}>Your caseload clients and their goals at a glance.</Text>
+      <Text style={s.title}>{rosterView ? t("caseloadTitle") : t("welcomeTitle")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {!rosterView ? <DataState<Kpi[]> r={kpis} isEmpty={(d) => !d || d.length === 0}>{(k) => <KpiStrip kpis={k} />}</DataState> : null}
       <DataState<RosterStudent[]> r={caseload} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <RosterList students={list} onOpen={open} />}

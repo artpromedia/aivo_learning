@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
 import { useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
@@ -25,6 +26,7 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
  * save keeps the draft in the input and renders an inline error with retry.
  */
 export function TherapistSessions() {
+  const t = useTranslations("mobile.pages.therapistSessions");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
@@ -68,15 +70,15 @@ export function TherapistSessions() {
       // error offers retry (which re-submits the same preserved draft).
       setSaveErr({
         sessionId: session.id,
-        message: res.error?.message ?? "The note could not be saved.",
+        message: res.error?.message ?? t("saveError"),
       });
     }
   };
 
   return (
     <View>
-      <Text style={s.title}>Sessions</Text>
-      <Text style={s.sub}>Scheduled and past therapy sessions with session notes.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       <DataState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
@@ -89,7 +91,7 @@ export function TherapistSessions() {
                 <Card key={e.id}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Open notes for ${e.title}`}
+                    accessibilityLabel={t("openNotesA11y", { title: e.title })}
                     onPress={() => setOpenId((cur) => (cur === e.id ? null : e.id))}
                   >
                     <View style={s.row}>
@@ -104,7 +106,7 @@ export function TherapistSessions() {
                   </Pressable>
                   {openId === e.id && (
                     <View style={s.notes}>
-                      <Text style={s.notesHead}>Session notes</Text>
+                      <Text style={s.notesHead}>{t("notesHead")}</Text>
                       <DataState<api.TherapySessionNote[]>
                         r={notes}
                         // A session with no history but a just-saved note is
@@ -132,9 +134,9 @@ export function TherapistSessions() {
                         value={draft}
                         onChangeText={(t) => setDrafts((cur) => ({ ...cur, [e.id]: t }))}
                         editable={!saving}
-                        placeholder="Add a session note…"
+                        placeholder={t("notePlaceholder")}
                         placeholderTextColor={C.muted}
-                        accessibilityLabel={`New note for ${e.title}`}
+                        accessibilityLabel={t("newNoteA11y", { title: e.title })}
                         multiline
                         style={s.input}
                       />
@@ -142,7 +144,7 @@ export function TherapistSessions() {
                         <View style={s.errRow} accessibilityLiveRegion="polite">
                           <Text style={s.errText}>{saveErr.message}</Text>
                           <Pressable onPress={() => saveNote(e)} accessibilityRole="button" style={s.retryBtn}>
-                            <Text style={s.retryText}>Retry</Text>
+                            <Text style={s.retryText}>{t("retry")}</Text>
                           </Pressable>
                         </View>
                       ) : null}
@@ -150,10 +152,10 @@ export function TherapistSessions() {
                         onPress={() => saveNote(e)}
                         disabled={!canSave}
                         accessibilityRole="button"
-                        accessibilityLabel={`Save note for ${e.title}`}
+                        accessibilityLabel={t("saveNoteA11y", { title: e.title })}
                         style={({ pressed }) => [s.saveBtn, !canSave && s.saveBtnDisabled, pressed && { opacity: 0.9 }]}
                       >
-                        <Text style={s.saveText}>{saving ? "Saving…" : "Save note"}</Text>
+                        <Text style={s.saveText}>{saving ? t("saving") : t("saveNote")}</Text>
                       </Pressable>
                     </View>
                   )}

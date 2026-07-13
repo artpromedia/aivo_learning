@@ -5,20 +5,21 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { api } from "@mobile/shared";
 import type { PendingInvite, Role } from "@mobile/shared";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
 const ROLE_LABEL: Record<PendingInvite["role"], string> = {
-  teacher: "Teacher",
-  caregiver: "Caregiver",
-  therapist: "Therapist",
+  teacher: "roleTeacher",
+  caregiver: "roleCaregiver",
+  therapist: "roleTherapist",
 };
 
 const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
-  teacher: ["Progress & mastery for this learner", "IEP goals and reviews", "Messages with the family"],
-  therapist: ["Therapy goals & sessions", "Progress evidence", "Messages with the family"],
-  caregiver: ["Learner progress to cheer on", "Calendar & reminders", "Messages with the family"],
+  teacher: ["permTeacherProgress", "permTeacherIep", "permMessages"],
+  therapist: ["permTherapistGoals", "permTherapistEvidence", "permMessages"],
+  caregiver: ["permCaregiverProgress", "permCaregiverCalendar", "permMessages"],
 };
 
 /**
@@ -33,6 +34,7 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
  * (role, learner) of the invitation shown on screen — never "all pending".
  */
 export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; onAccept: (role: Role, learner: { id: string; name: string }) => void; onCancel: () => void }) {
+  const t = useTranslations("mobile.pages.acceptInvite");
   const r = useData<PendingInvite[]>(() => api.listPendingInvites(), [], []);
   const invites = r.data ?? [];
   const [idx, setIdx] = React.useState(0);
@@ -51,7 +53,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     const res = await api.acceptInvite(token, { role: v.role, learnerId: v.learnerId });
     setBusy(null);
     if (res.status !== "success" || (res.data?.accepted.length ?? 0) === 0) {
-      setAcceptErr("We couldn't accept this invitation. It may have expired — please ask for a new one.");
+      setAcceptErr(t("acceptFailed"));
       return;
     }
     onAccept(v.role, { id: v.learnerId, name: `Learner ${v.learnerId.slice(0, 6)}` });
@@ -66,7 +68,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     const res = await api.declineInvite(token, { role: v.role, learnerId: v.learnerId });
     setBusy(null);
     if (res.status !== "success") {
-      setAcceptErr("We couldn't decline this invitation right now — check your connection and try again.");
+      setAcceptErr(t("declineFailed"));
       return;
     }
     onCancel();
@@ -76,7 +78,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={s.top}>
         <Text style={s.brand}>AIVO Learning</Text>
-        <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>Secure invitation</Text></View>
+        <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>{t("secure")}</Text></View>
       </View>
 
       <View style={s.card}>
@@ -84,32 +86,32 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
         {r.status === "loading" ? (
           <View style={{ paddingVertical: 24 }}>
             <ActivityIndicator color={C.primary} />
-            <Text style={[s.sub, { marginTop: 10 }]}>Looking up your invitation…</Text>
+            <Text style={[s.sub, { marginTop: 10 }]}>{t("loading")}</Text>
           </View>
         ) : r.status === "error" ? (
           <>
-            <Text style={s.title}>We couldn't load your invitation</Text>
-            <Text style={s.sub}>Please check your connection and try again.</Text>
-            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>Back to sign-in</Text></Pressable>
+            <Text style={s.title}>{t("errorTitle")}</Text>
+            <Text style={s.sub}>{t("errorSub")}</Text>
+            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
           </>
         ) : !v ? (
           <>
-            <Text style={s.title}>No pending invitations</Text>
-            <Text style={s.sub}>Once a parent or teacher invites you, it'll show up here. Make sure you're signed in with the email address they used.</Text>
-            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>Back to sign-in</Text></Pressable>
+            <Text style={s.title}>{t("emptyTitle")}</Text>
+            <Text style={s.sub}>{t("emptySub")}</Text>
+            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
           </>
         ) : (
           <>
-            <View style={s.pill}><Icon name="students" size={13} color={C.teal} /><Text style={s.pillText}>You're invited as {ROLE_LABEL[v.role]}</Text></View>
-            <Text style={s.title}>Join the care team</Text>
-            <Text style={s.sub}>You've been invited to support a learner. Accept to provide a quick baseline so the team has a shared starting point.</Text>
+            <View style={s.pill}><Icon name="students" size={13} color={C.teal} /><Text style={s.pillText}>{t("invitedAs", { role: t(ROLE_LABEL[v.role]) })}</Text></View>
+            <Text style={s.title}>{t("joinTitle")}</Text>
+            <Text style={s.sub}>{t("joinSub")}</Text>
 
             <View style={s.seeBox}>
-              <Text style={s.seeHead}>WHAT YOU'LL BE ABLE TO SEE</Text>
+              <Text style={s.seeHead}>{t("seeHead")}</Text>
               {ROLE_PERMS[v.role].map((line) => (
                 <View key={line} style={s.seeRow}>
                   <Icon name="check" size={15} color={C.teal} strokeWidth={2.6} />
-                  <Text style={s.seeText}>{line}</Text>
+                  <Text style={s.seeText}>{t(line)}</Text>
                 </View>
               ))}
             </View>
@@ -117,24 +119,24 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
             <View style={s.emailBox}>
               <View style={s.emailIcon}><Icon name="mail" size={15} color={C.primary} /></View>
               <View style={{ flex: 1 }}>
-                <Text style={s.email}>Invited as {ROLE_LABEL[v.role]}</Text>
-                <Text style={s.expiry}>{v.invitedAt ? `Invitation sent ${new Date(v.invitedAt).toLocaleDateString()}` : "Pending invitation"}</Text>
+                <Text style={s.email}>{t("invitedAsShort", { role: t(ROLE_LABEL[v.role]) })}</Text>
+                <Text style={s.expiry}>{v.invitedAt ? t("invitationSent", { date: new Date(v.invitedAt).toLocaleDateString() }) : t("pendingInvitation")}</Text>
               </View>
             </View>
 
             {acceptErr && <Text style={s.acceptErr} accessibilityLiveRegion="polite">{acceptErr}</Text>}
             <Pressable onPress={onAcceptPress} disabled={busy !== null} accessibilityRole="button" accessibilityState={{ busy: busy === "accept" }} style={[s.cta, shadowPurple(10), busy && { opacity: 0.7 }]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>{busy === "accept" ? "Accepting…" : "Accept & provide assessment"}</Text>
+                <Text style={s.ctaText}>{busy === "accept" ? t("accepting") : t("acceptCta")}</Text>
               </LinearGradient>
             </Pressable>
             <Pressable onPress={onDeclinePress} disabled={busy !== null} accessibilityRole="button" accessibilityState={{ busy: busy === "decline" }} style={s.decline}>
-              <Text style={s.declineText}>{busy === "decline" ? "Declining…" : "Decline invitation"}</Text>
+              <Text style={s.declineText}>{busy === "decline" ? t("declining") : t("declineCta")}</Text>
             </Pressable>
 
             <View style={s.note}>
               <Icon name="shield" size={13} color={C.slateMuted} />
-              <Text style={s.noteText}>The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share.</Text>
+              <Text style={s.noteText}>{t("note")}</Text>
             </View>
           </>
         )}
@@ -144,7 +146,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
           {invites.map((iv, i) => (
             <Pressable key={`${iv.role}-${iv.learnerId}`} onPress={() => setIdx(i)} style={[s.tab, idx === i && s.tabActive]}>
-              <Text style={[s.tabText, idx === i && s.tabTextActive]}>{ROLE_LABEL[iv.role]}</Text>
+              <Text style={[s.tabText, idx === i && s.tabTextActive]}>{t(ROLE_LABEL[iv.role])}</Text>
             </Pressable>
           ))}
         </ScrollView>

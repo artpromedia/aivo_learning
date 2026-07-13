@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Kpi, Report, MasteryMap, IEP, Session } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { KpiStrip, ReportList } from "@mobile/components/RoleBits";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
@@ -22,6 +23,7 @@ import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/compone
  *                 first-grant pin (PR3-P1-07).
  */
 export function RoleReports() {
+  const t = useTranslations("mobile.pages.roleReports");
   const { role, currentUser } = useApp();
   const isTeacher = role === "teacher";
   const isCaregiver = role === "caregiver";
@@ -49,15 +51,15 @@ export function RoleReports() {
 
   if (isCaregiver) return <CaregiverReportsView />;
 
-  const scope = isTeacher ? "class" : "caseload";
+  const scope = isTeacher ? t("scopeClass") : t("scopeCaseload");
   const teacherDetail = isTeacher && (reportData.data as any)?.masteryPct != null
-    ? `Top report: ${(reportData.data as any).learnerName} · ${(reportData.data as any).masteryPct}% mastery`
+    ? t("topReport", { name: (reportData.data as any).learnerName, pct: (reportData.data as any).masteryPct })
     : null;
 
   return (
     <View>
-      <Text style={s.title}>Reports</Text>
-      <Text style={s.sub}>Generated reports across your {scope}.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub", { scope })}</Text>
       {teacherDetail ? <Text style={s.strip}>{teacherDetail}</Text> : null}
       {isTeacher ? <DataState<Kpi[]> r={kpis} isEmpty={(d) => !d || d.length === 0}>{(k) => <KpiStrip kpis={k} />}</DataState> : null}
       <DataState<Report[]> r={reports} isEmpty={(d) => !d || d.length === 0}>
@@ -78,6 +80,7 @@ export function RoleReports() {
  * revoked/suspended grant stops resolving server-side.
  */
 function CaregiverReportsView() {
+  const t = useTranslations("mobile.pages.roleReports");
   const userId = useSessionUserId();
   const { scope, list, active, activeId, setActiveLearnerId, can, mustChoose, noAccess, loading, permitted } =
     useGuardianLearners({ permission: "caregiver.reports.view" });
@@ -124,17 +127,17 @@ function CaregiverReportsView() {
   );
 
   const bits = [
-    (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
-    homework.data?.length ? `${homework.data.length} homework` : null,
-    (iep.data as any)?.goals?.length ? `${(iep.data as any).goals.length} goals` : null,
-    sessions.data?.length ? `${sessions.data.length} sessions` : null,
-    ((prefs.data as any)?.channels?.email ?? (prefs.data as any)?.email) ? "email digest on" : null,
+    (mastery.data as any)?.overallPct != null ? t("bitMastery", { pct: (mastery.data as any).overallPct }) : null,
+    homework.data?.length ? t("bitHomework", { count: homework.data.length }) : null,
+    (iep.data as any)?.goals?.length ? t("bitGoals", { count: (iep.data as any).goals.length }) : null,
+    sessions.data?.length ? t("bitSessions", { count: sessions.data.length }) : null,
+    ((prefs.data as any)?.channels?.email ?? (prefs.data as any)?.email) ? t("bitEmailDigest") : null,
   ].filter(Boolean);
 
   return (
     <View>
-      <Text style={s.title}>Reports</Text>
-      <Text style={s.sub}>Generated reports for {active ? active.firstName : "your learner"}.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("caregiverSub", { name: active ? active.firstName : t("yourLearner") })}</Text>
       <LearnerSwitcher list={list} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate
         scope={scope}

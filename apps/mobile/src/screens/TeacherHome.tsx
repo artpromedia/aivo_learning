@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Kpi, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { KpiStrip, RosterList } from "@mobile/components/RoleBits";
 import { GradientButton } from "@mobile/components/ui";
@@ -14,6 +15,7 @@ import { GradientButton } from "@mobile/components/ui";
  *  (api.provisionLearner) — single entry point, mirroring the web Students page. */
 export function TeacherHome() {
   const { screen, setScreen, setDetail } = useApp();
+  const t = useTranslations("mobile.pages.teacherHome");
   // The signed-in teacher is resolved from the Bearer token server-side; no id is passed.
   const kpis = useData<Kpi[]>(() => api.getTeacherKpis(), [], []);
   const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(), [], []);
@@ -26,18 +28,18 @@ export function TeacherHome() {
     acc[e.source] = (acc[e.source] ?? 0) + 1;
     return acc;
   }, {});
-  const sourceLabel: Record<string, string> = { classroom: "District", parent_invite: "Parent invite", both: "District + Parent" };
+  const sourceLabel: Record<string, string> = { classroom: t("sourceDistrict"), parent_invite: t("sourceParentInvite"), both: t("sourceDistrictParent") };
   const rosterSummary = Object.entries(sourceCounts).map(([src, n]) => `${n} ${sourceLabel[src] ?? src}`).join(" · ");
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
 
   return (
     <View>
-      <Text style={s.title}>{rosterView ? "My class" : "Welcome back"}</Text>
-      <Text style={s.sub}>Your students' progress at a glance.</Text>
+      <Text style={s.title}>{rosterView ? t("myClass") : t("welcomeBack")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {rosterView && rosterSummary ? <Text style={s.strip}>{rosterSummary}</Text> : null}
       {rosterView ? (
         <View style={{ marginBottom: 14 }}>
-          <GradientButton label="Add learner" icon="students" onPress={() => setScreen("provision")} />
+          <GradientButton label={t("addLearner")} icon="students" onPress={() => setScreen("provision")} />
         </View>
       ) : null}
       {!rosterView ? <DataState<Kpi[]> r={kpis} isEmpty={(d) => !d || d.length === 0}>{(k) => <KpiStrip kpis={k} />}</DataState> : null}

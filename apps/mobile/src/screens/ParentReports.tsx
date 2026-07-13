@@ -5,12 +5,13 @@ import { api } from "@mobile/shared";
 import type { Learner, Report, MasteryMap, IEP, LessonRun } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
 const typeLabel: Record<Report["type"], string> = {
-  progress: "Progress", iep: "IEP", subject: "Subject", therapy: "Therapy", assessment: "Assessment",
+  progress: "typeProgress", iep: "typeIep", subject: "typeSubject", therapy: "typeTherapy", assessment: "typeAssessment",
 };
 const typeTone: Record<Report["type"], "ok" | "warn" | "info"> = {
   progress: "ok", iep: "info", subject: "info", therapy: "ok", assessment: "warn",
@@ -20,6 +21,7 @@ const fmtDate = (iso: string) => new Date(iso).toDateString();
 /** Parent reports — REAL: the first learner's generated reports (listReports). */
 export function ParentReports() {
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.parentReports");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
@@ -47,15 +49,15 @@ export function ParentReports() {
     [],
   );
   const summaryBits = [
-    (mastery.data as any)?.overallPct != null ? `${(mastery.data as any).overallPct}% mastery` : null,
-    (iep.data as any)?.goals?.length ? `${(iep.data as any).goals.length} IEP goals` : null,
-    runs.data?.length ? `${runs.data.length} recent lessons` : null,
+    (mastery.data as any)?.overallPct != null ? t("masterySummary", { pct: (mastery.data as any).overallPct }) : null,
+    (iep.data as any)?.goals?.length ? t("iepGoalsSummary", { count: (iep.data as any).goals.length }) : null,
+    runs.data?.length ? t("recentLessonsSummary", { count: runs.data.length }) : null,
   ].filter(Boolean);
 
   return (
     <View>
-      <Text style={s.title}>Reports</Text>
-      <Text style={s.sub}>{learner ? `Reports for ${learner.firstName}` : "Generated reports."}</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{learner ? t("reportsFor", { name: learner.firstName }) : t("generatedReports")}</Text>
       <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       {summaryBits.length ? <Text style={s.strip}>{summaryBits.join(" · ")}</Text> : null}
       <DataState<Report[]> r={r} isEmpty={(d) => !d || d.length === 0}>
@@ -66,9 +68,9 @@ export function ParentReports() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.repTitle} numberOfLines={2}>{rep.title}</Text>
-                    <Text style={s.repMeta}>Generated {fmtDate(rep.generatedAt)}</Text>
+                    <Text style={s.repMeta}>{t("generated", { date: fmtDate(rep.generatedAt) })}</Text>
                   </View>
-                  <Tag label={typeLabel[rep.type]} tone={typeTone[rep.type]} />
+                  <Tag label={t(typeLabel[rep.type])} tone={typeTone[rep.type]} />
                 </View>
               </Card>
             ))}

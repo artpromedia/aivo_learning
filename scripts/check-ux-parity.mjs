@@ -265,8 +265,26 @@ function findHeadingForPage(pagePath) {
 //      with leading/trailing whitespace trimmed). → match.
 //   3. Mobile source includes a "close" variant — the SAME first word and same
 //      length tier (within ±5 chars). → match (treat as parity).
+// Localized mobile screens render copy via `t("key")` rather than literals; the
+// visible English lives in the catalog under the screen's own namespace(s).
+// Append those resolved strings so heading parity still matches after a screen
+// is localized (the literal simply moved into apps/web/messages).
+function augmentWithResolvedCopy(mobileSrc) {
+  const nss = [...mobileSrc.matchAll(/useTranslations\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
+  if (!nss.length) return mobileSrc;
+  const extra = [];
+  for (const m of mobileSrc.matchAll(/\bt\s*\(\s*["'`]([^"'`]+)["'`]/g)) {
+    for (const ns of nss) {
+      const v = lookupMsg(ns, m[1]);
+      if (typeof v === "string") { extra.push(v); break; }
+    }
+  }
+  return extra.length ? `${mobileSrc}\n${extra.join("\n")}` : mobileSrc;
+}
+
 function mobileMentionsCopy(mobileSrc, heading) {
   if (!heading) return true; // nothing to compare → don't penalize
+  mobileSrc = augmentWithResolvedCopy(mobileSrc);
   // (1) exact key
   const keyRe = new RegExp(`\\bt\\s*\\(\\s*["'\`]${escapeRe(heading.key)}["'\`]`);
   if (keyRe.test(mobileSrc)) return true;

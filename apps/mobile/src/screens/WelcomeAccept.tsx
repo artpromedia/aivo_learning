@@ -5,13 +5,7 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { useApp } from "@mobile/AppContext";
 import type { InvitePreview } from "@mobile/auth";
 import { Icon } from "@mobile/icons";
-
-const ROLE_LABEL: Record<string, string> = {
-  PARENT: "parent / guardian", DISTRICT_ADMIN: "district administrator",
-  SCHOOL_ADMIN: "school administrator", SPED_LEAD: "SPED lead", TEACHER: "teacher",
-  THERAPIST: "therapist", CAREGIVER: "caregiver",
-  NONPROFIT_ADMIN: "nonprofit administrator", FOUNDATION_ADMIN: "foundation administrator",
-};
+import { useTranslations } from "@mobile/i18n";
 
 /**
  * Password-based invite acceptance for NEW accounts (district/school/sponsor staff
@@ -21,11 +15,19 @@ const ROLE_LABEL: Record<string, string> = {
  * their child, staff to their role home (handled in AppContext.acceptPasswordInvite).
  */
 export function WelcomeAccept({ token, invite, onBack }: { token: string; invite: InvitePreview | null; onBack: () => void }) {
+  const t = useTranslations("mobile.pages.welcomeAccept");
   const { acceptPasswordInvite } = useApp();
   const [password, setPassword] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  const ROLE_LABEL: Record<string, string> = {
+    PARENT: t("roleParent"), DISTRICT_ADMIN: t("roleDistrictAdmin"),
+    SCHOOL_ADMIN: t("roleSchoolAdmin"), SPED_LEAD: t("roleSpedLead"), TEACHER: t("roleTeacher"),
+    THERAPIST: t("roleTherapist"), CAREGIVER: t("roleCaregiver"),
+    NONPROFIT_ADMIN: t("roleNonprofitAdmin"), FOUNDATION_ADMIN: t("roleFoundationAdmin"),
+  };
 
   const isGuardian = (invite?.role ?? "").toUpperCase() === "PARENT";
   const where = invite?.schoolName || invite?.districtName;
@@ -33,8 +35,8 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
 
   const submit = async () => {
     if (busy) return;
-    if (password.length < 8) { setError("Choose a password with at least 8 characters."); return; }
-    if (password !== confirm) { setError("The two passwords don't match."); return; }
+    if (password.length < 8) { setError(t("pwTooShort")); return; }
+    if (password !== confirm) { setError(t("pwMismatch")); return; }
     setBusy(true);
     setError(null);
     const r = await acceptPasswordInvite(token, password);
@@ -46,30 +48,30 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
   return (
     <View style={s.wrap}>
       <View style={s.card}>
-        <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>Secure invitation</Text></View>
-        <Text style={s.title}>{isGuardian ? "Welcome to AIVO Learning" : "Set up your account"}</Text>
+        <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>{t("secure")}</Text></View>
+        <Text style={s.title}>{isGuardian ? t("titleGuardian") : t("titleStaff")}</Text>
         <Text style={s.sub}>
           {isGuardian
-            ? `You've been invited to set up your child's learning${where ? ` by ${where}` : ""}. Create a password, then we'll walk you through a short assessment.`
-            : `You're joining${where ? ` ${where}` : ""} as a ${roleLabel}. Choose a password to finish setting up your account.`}
+            ? (where ? t("guardianSubWhere", { where }) : t("guardianSub"))
+            : (where ? t("staffSubWhere", { where, role: roleLabel }) : t("staffSub", { role: roleLabel }))}
         </Text>
         {invite?.email ? (
-          <View style={s.emailBox}><Text style={s.emailText}>Signing in as <Text style={{ fontWeight: "800", color: C.slateInk }}>{invite.email}</Text></Text></View>
+          <View style={s.emailBox}><Text style={s.emailText}>{t("signingInAs")} <Text style={{ fontWeight: "800", color: C.slateInk }}>{invite.email}</Text></Text></View>
         ) : null}
 
-        <Text style={s.label}>Create a password</Text>
-        <TextInput value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" placeholderTextColor={C.slateMuted} accessibilityLabel="Create a password" style={s.input} />
-        <Text style={[s.label, { marginTop: 12 }]}>Confirm password</Text>
-        <TextInput value={confirm} onChangeText={setConfirm} editable={!busy} secureTextEntry autoCapitalize="none" placeholder="Re-enter password" placeholderTextColor={C.slateMuted} accessibilityLabel="Confirm password" style={s.input} />
+        <Text style={s.label}>{t("createPassword")}</Text>
+        <TextInput value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("min8")} placeholderTextColor={C.slateMuted} accessibilityLabel={t("createPassword")} style={s.input} />
+        <Text style={[s.label, { marginTop: 12 }]}>{t("confirmPassword")}</Text>
+        <TextInput value={confirm} onChangeText={setConfirm} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("reenter")} placeholderTextColor={C.slateMuted} accessibilityLabel={t("confirmPassword")} style={s.input} />
 
         {error ? <View style={s.errBox} accessibilityLiveRegion="polite"><Text style={s.errText}>{error}</Text></View> : null}
 
         <Pressable onPress={submit} disabled={busy} accessibilityRole="button" style={[s.cta, shadowPurple(10), busy && { opacity: 0.7 }]}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-            <Text style={s.ctaText}>{busy ? "Setting up…" : isGuardian ? "Create account & start" : "Create account"}</Text>
+            <Text style={s.ctaText}>{busy ? t("settingUp") : isGuardian ? t("createAndStart") : t("createAccount")}</Text>
           </LinearGradient>
         </Pressable>
-        <Pressable onPress={onBack} accessibilityRole="button" style={s.back}><Text style={s.backText}>Back to sign-in</Text></Pressable>
+        <Pressable onPress={onBack} accessibilityRole="button" style={s.back}><Text style={s.backText}>{t("backToSignIn")}</Text></Pressable>
       </View>
     </View>
   );

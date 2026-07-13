@@ -6,6 +6,7 @@ import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 import { Baseline } from "@mobile/screens/Baseline";
+import { useTranslations } from "@mobile/i18n";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 
@@ -28,6 +29,7 @@ type Phase = "addLearner" | "assessment" | "baseline" | "review" | "pin";
  * fallback — a 401/echo surfaces as an error rather than fake success.
  */
 export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: { onDone: () => void; onCancel: () => void; initialLearnerId?: string; initialName?: string }) {
+  const t = useTranslations("mobile.pages.onboarding");
   // When a guardian arrives from an accepted invite, the learner is already
   // provisioned — skip "add learner" and start at the shared assessment.
   const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
@@ -37,7 +39,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
-  const who = name.trim() || "your learner";
+  const who = name.trim() || t("yourLearner");
 
   const createLearner = async () => {
     if (!name.trim() || busy) return;
@@ -53,7 +55,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <AssessmentForm learnerId={learnerId} finalLabel="Start discovery" onComplete={() => setPhase("baseline")} />
+        <AssessmentForm learnerId={learnerId} finalLabel={t("startDiscovery")} onComplete={() => setPhase("baseline")} />
       </View>
     );
   }
@@ -77,29 +79,29 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.top}>
         <Text style={s.brand}>AIVO Learning</Text>
-        <Pressable onPress={onCancel}><Text style={s.later}>Maybe later</Text></Pressable>
+        <Pressable onPress={onCancel}><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
       <View style={s.card}>
         <View style={s.iconChip}><Icon name="learners" size={18} color={C.primary} /></View>
-        <Text style={s.eyebrow}>ADD A LEARNER</Text>
-        <Text style={s.title}>Who are we supporting?</Text>
-        <Text style={s.sub}>Just the basics to start. You’ll shape the details together in the next step.</Text>
+        <Text style={s.eyebrow}>{t("addLearnerEyebrow")}</Text>
+        <Text style={s.title}>{t("whoSupporting")}</Text>
+        <Text style={s.sub}>{t("basicsSub")}</Text>
 
-        <Text style={s.label}>Learner’s first name</Text>
-        <TextInput value={name} onChangeText={setName} placeholder="e.g. Liam" placeholderTextColor={C.slateMutedLight} style={s.input} />
+        <Text style={s.label}>{t("firstNameLabel")}</Text>
+        <TextInput value={name} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
 
-        <Text style={s.label}>Grade band</Text>
-        <View style={s.wrap}>{GRADES.map((g) => <Chip key={g.key} label={g.label} active={grade === g.key} onPress={() => setGrade(g.key)} />)}</View>
+        <Text style={s.label}>{t("gradeBandLabel")}</Text>
+        <View style={s.wrap}>{GRADES.map((g) => <Chip key={g.key} label={t(g.key)} active={grade === g.key} onPress={() => setGrade(g.key)} />)}</View>
 
-        <Text style={s.label}>Does your learner have an IEP or 504 plan?</Text>
-        <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={o.label} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
+        <Text style={s.label}>{t("iepLabel")}</Text>
+        <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={t(o.key)} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
 
         <View style={s.privacy}>
           <Icon name="lock" size={14} color={C.teal} />
-          <Text style={s.privacyText}>Your learner’s information is private to your family and the team you invite.</Text>
+          <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
-        {err ? <Text style={s.error}>Couldn’t add the learner — please try again.</Text> : null}
-        <Cta label={busy ? "Adding…" : "Continue to assessment  →"} disabled={!name.trim() || busy} onPress={createLearner} />
+        {err ? <Text style={s.error}>{t("addError")}</Text> : null}
+        <Cta label={busy ? t("adding") : `${t("continueToAssessment")}  →`} disabled={!name.trim() || busy} onPress={createLearner} />
       </View>
     </ScrollView>
   );
@@ -108,6 +110,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
 /** Brain review — loads the REAL derived profile, records verifiable COPPA
  *  consent, then flips the Brain-Clone teach gate (web brain-review parity). */
 function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string; who: string; onBack: () => void; onApproved: () => void }) {
+  const t = useTranslations("mobile.pages.onboarding");
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const [consent, setConsent] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -140,32 +143,32 @@ function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string;
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={s.card}>
         <Image source={CLOUD} style={s.brain} />
-        <Text style={[s.title, { textAlign: "center" }]}>Meet {who}’s Virtual Brain</Text>
-        <Text style={[s.sub, { textAlign: "center" }]}>Built from your answers — AIVO keeps learning and adjusts as you go.</Text>
+        <Text style={[s.title, { textAlign: "center" }]}>{t("meetBrain", { who })}</Text>
+        <Text style={[s.sub, { textAlign: "center" }]}>{t("brainSub")}</Text>
 
         {brain.status === "loading" ? (
           <View style={{ padding: 24 }}><ActivityIndicator color={C.primary} /></View>
         ) : brain.status === "error" ? (
-          <Text style={s.error}>We couldn’t build the profile yet. Please try again.</Text>
+          <Text style={s.error}>{t("profileError")}</Text>
         ) : (
           <View style={s.brainGrid}>
             <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
-              <Text style={[s.brainHead, { color: C.teal }]}>✦ Superpowers</Text>
-              {(superpowers.length ? superpowers : ["We’ll discover these together"]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
+              <Text style={[s.brainHead, { color: C.teal }]}>✦ {t("superpowers")}</Text>
+              {(superpowers.length ? superpowers : [t("discoverTogether")]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
             </View>
             <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
-              <Text style={[s.brainHead, { color: "#B45309" }]}>◇ Support areas</Text>
-              {(supportAreas.length ? supportAreas : ["Set during the first lessons"]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
+              <Text style={[s.brainHead, { color: "#B45309" }]}>◇ {t("supportAreas")}</Text>
+              {(supportAreas.length ? supportAreas : [t("setDuringLessons")]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
             </View>
           </View>
         )}
 
         <Pressable onPress={() => setConsent((c) => !c)} style={s.consent}>
           <View style={[s.check, consent && { backgroundColor: C.primary, borderColor: C.primary }]}>{consent ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}</View>
-          <Text style={s.consentText}>I am {who}’s parent or legal guardian and I consent.</Text>
+          <Text style={s.consentText}>{t("consentText", { who })}</Text>
         </Pressable>
-        {err ? <Text style={s.error}>Couldn’t record approval — please try again.</Text> : null}
-        <Cta label={busy ? "Creating…" : "Approve & Create Virtual Brain"} disabled={!consent || busy} onPress={approve} />
+        {err ? <Text style={s.error}>{t("approvalError")}</Text> : null}
+        <Cta label={busy ? t("creating") : t("approveCreate")} disabled={!consent || busy} onPress={approve} />
         <Back onPress={onBack} />
       </View>
     </ScrollView>
@@ -174,6 +177,7 @@ function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string;
 
 /** Create PIN — persists the learner's stage PIN, then completes onboarding. */
 function PinStep({ learnerId, who, onDone, onBack }: { learnerId: string; who: string; onDone: () => void; onBack: () => void }) {
+  const t = useTranslations("mobile.pages.onboarding");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
 
@@ -191,11 +195,11 @@ function PinStep({ learnerId, who, onDone, onBack }: { learnerId: string; who: s
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={s.card}>
         <Image source={CLOUD} style={[s.brain, { width: 86, height: 86 }]} />
-        <Text style={[s.title, { textAlign: "center" }]}>Create a PIN for {who}</Text>
-        <Text style={[s.sub, { textAlign: "center", marginBottom: 18 }]}>A 4-digit PIN keeps {who}’s learning space safe. They’ll use it to start each session.</Text>
+        <Text style={[s.title, { textAlign: "center" }]}>{t("createPin", { who })}</Text>
+        <Text style={[s.sub, { textAlign: "center", marginBottom: 18 }]}>{t("pinSub", { who })}</Text>
         <PinPad onComplete={savePin} />
         {busy ? <View style={{ marginTop: 12 }}><ActivityIndicator color={C.primary} /></View> : null}
-        {err ? <Text style={s.error}>Couldn’t save the PIN — please try again.</Text> : null}
+        {err ? <Text style={s.error}>{t("pinError")}</Text> : null}
         <Back onPress={onBack} />
       </View>
     </ScrollView>
@@ -203,10 +207,11 @@ function PinStep({ learnerId, who, onDone, onBack }: { learnerId: string; who: s
 }
 
 function Header({ onCancel }: { onCancel: () => void }) {
+  const t = useTranslations("mobile.pages.onboarding");
   return (
     <View style={[s.top, { paddingHorizontal: 18, paddingTop: 14 }]}>
       <Text style={s.brand}>AIVO Learning</Text>
-      <Pressable onPress={onCancel}><Text style={s.later}>Save & exit</Text></Pressable>
+      <Pressable onPress={onCancel}><Text style={s.later}>{t("saveExit")}</Text></Pressable>
     </View>
   );
 }
@@ -225,7 +230,8 @@ function Cta({ label, onPress, disabled }: { label: string; onPress: () => void;
   );
 }
 function Back({ onPress }: { onPress: () => void }) {
-  return <Pressable onPress={onPress} style={s.backWrap}><Text style={s.backText}>Back</Text></Pressable>;
+  const t = useTranslations("mobile.pages.onboarding");
+  return <Pressable onPress={onPress} style={s.backWrap}><Text style={s.backText}>{t("back")}</Text></Pressable>;
 }
 
 const s = StyleSheet.create({

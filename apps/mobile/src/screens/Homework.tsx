@@ -8,6 +8,7 @@ import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/s
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { useTranslations } from "@mobile/i18n";
 import { Bob } from "@mobile/components/Bob";
 import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -44,6 +45,7 @@ function tutorForSubject(subject?: string): string {
  */
 export function Homework({ tablet }: { tablet?: boolean }) {
   const { setScreen, setStageTutor } = useApp();
+  const t = useTranslations("mobile.pages.homework");
   const { theme, a11y } = useLearnerProfile();
   const learnerId = useSessionUserId();
   const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
@@ -70,7 +72,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       contentType: "homework",
     });
     if (session.status !== "success") {
-      setError("Hmm, that didn't work — let's try again.");
+      setError(t("genericError"));
       setBusy(false);
       return;
     }
@@ -84,20 +86,20 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     const r = await api.uploadHomework(learnerId, { imageBase64: base64, mimeType: mimeType ?? "image/jpeg" });
     if (r.status !== "success") {
       setBusy(false);
-      setError("Hmm, that didn't work — let's try again.");
+      setError(t("genericError"));
       return;
     }
     await handoff(r.data);
   };
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) { setError("I need camera access to see your homework."); return; }
+    if (!perm.granted) { setError(t("cameraAccess")); return; }
     const res = await ImagePicker.launchCameraAsync({ base64: true, quality: 0.6 });
     if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
   };
   const pickPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) { setError("I need photo access to upload your homework."); return; }
+    if (!perm.granted) { setError(t("photoAccess")); return; }
     const res = await ImagePicker.launchImageLibraryAsync({ base64: true, quality: 0.6 });
     if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
   };
@@ -107,7 +109,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     const r = await api.uploadHomework(learnerId, { textInput: text.trim() });
     if (r.status !== "success") {
       setBusy(false);
-      setError("Hmm, that didn't work — let's try again.");
+      setError(t("genericError"));
       return;
     }
     await handoff(r.data);
@@ -119,43 +121,43 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       <View style={s.center}>
         <Bob source={CLOUD} size={tablet ? 130 : 104} />
         {eng.data ? (
-          <View style={[s.starPill, { backgroundColor: theme.card, borderColor: theme.cardBorder }]} accessibilityLabel={`${eng.data.stars} stars`}>
+          <View style={[s.starPill, { backgroundColor: theme.card, borderColor: theme.cardBorder }]} accessibilityLabel={t("starsLabel", { stars: eng.data.stars })}>
             <Text style={{ fontSize: 15 }}>⭐</Text>
             <Text style={[s.starPillText, { color: theme.text }]}>{eng.data.stars}</Text>
           </View>
         ) : null}
-        <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>Got homework? Let's do it together!</Text>
-        <Text style={[s.body, { color: theme.textMuted }]}>Show me your worksheet and I'll help you understand it — one step at a time. I never just give answers. 💜</Text>
+        <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>{t("title")}</Text>
+        <Text style={[s.body, { color: theme.textMuted }]}>{t("body")} 💜</Text>
 
         {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
 
         {busy ? (
-          <View style={[s.primary, s.busy, shadowPurple(12)]}><ActivityIndicator color="#fff" /><Text style={s.primaryText}>  Working on it…</Text></View>
+          <View style={[s.primary, s.busy, shadowPurple(12)]}><ActivityIndicator color="#fff" /><Text style={s.primaryText}>  {t("working")}</Text></View>
         ) : (
           <Pressable onPress={takePhoto} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
             <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
               <Icon name="calendar" size={18} color="#fff" />
-              <Text style={s.primaryText}>Take a photo</Text>
+              <Text style={s.primaryText}>{t("takePhoto")}</Text>
             </LinearGradient>
           </Pressable>
         )}
 
         <Pressable onPress={pickPhoto} disabled={busy} accessibilityRole="button" style={secStyle}>
           <Icon name="resources" size={17} color={theme.accent} />
-          <Text style={[s.secondaryText, { color: theme.accent }]}>Upload from device</Text>
+          <Text style={[s.secondaryText, { color: theme.accent }]}>{t("uploadDevice")}</Text>
         </Pressable>
         <Pressable onPress={() => setTyping((v) => !v)} disabled={busy} accessibilityRole="button" style={secStyle}>
           <Icon name="notes" size={17} color={theme.accent} />
-          <Text style={[s.secondaryText, { color: theme.accent }]}>Type it instead</Text>
+          <Text style={[s.secondaryText, { color: theme.accent }]}>{t("typeInstead")}</Text>
         </Pressable>
 
         {typing ? (
           <View style={{ width: "100%", marginTop: 4 }}>
-            <TextInput value={text} onChangeText={setText} editable={!busy} multiline placeholder="Type your homework question here…"
+            <TextInput value={text} onChangeText={setText} editable={!busy} multiline placeholder={t("inputPlaceholder")}
               placeholderTextColor={theme.textMuted} style={[s.input, { backgroundColor: theme.card, borderColor: theme.cardBorder, color: theme.text }]} />
             <Pressable onPress={sendText} disabled={busy || !text.trim()} accessibilityRole="button" style={[s.primary, shadowPurple(12), (busy || !text.trim()) && { opacity: 0.6 }]}>
               <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
-                <Text style={s.primaryText}>Let's work on it  →</Text>
+                <Text style={s.primaryText}>{t("workOnIt")}  →</Text>
               </LinearGradient>
             </Pressable>
           </View>
@@ -174,13 +176,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       <View style={{ width: "100%", marginTop: 22 }}>
         {list.length ? (
           <>
-            <Text style={[s.recentHead, { color: theme.text }]}>Recent homework</Text>
+            <Text style={[s.recentHead, { color: theme.text }]}>{t("recentHomework")}</Text>
             <View style={{ gap: 10 }}>
               {list.slice(0, 5).map((a) => (
                 <View key={a.id} style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
                   <Text style={{ fontSize: 20 }}>📄</Text>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{a.detectedSubject || a.subject} · {a.problemCount} problem{a.problemCount === 1 ? "" : "s"}</Text>
+                    <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{a.detectedSubject || a.subject} · {t("problems", { count: a.problemCount })}</Text>
                     <Text style={[s.recentMeta, { color: theme.textMuted }]}>{new Date(a.createdAt).toDateString()}</Text>
                   </View>
                   <Text style={[s.recentStatus, { color: a.status === "READY" ? C.teal : theme.textMuted }]}>{a.status}</Text>
@@ -191,7 +193,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         ) : null}
         {lessons.length ? (
           <>
-            <Text style={[s.recentHead, { color: theme.text, marginTop: list.length ? 18 : 0 }]}>Recent lessons</Text>
+            <Text style={[s.recentHead, { color: theme.text, marginTop: list.length ? 18 : 0 }]}>{t("recentLessons")}</Text>
             <View style={{ gap: 10 }}>
               {lessons.slice(0, 5).map((run) => (
                 <View key={run.id} style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>

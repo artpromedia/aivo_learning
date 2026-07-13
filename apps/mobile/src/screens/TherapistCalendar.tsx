@@ -7,6 +7,7 @@ import { useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
+import { useTranslations } from "@mobile/i18n";
 
 const time = (iso: string) => {
   const d = new Date(iso);
@@ -28,11 +29,12 @@ export function TherapistCalendar() {
   // Therapist surfaces are tenant-scoped: a real tenant is required, never a
   // synthetic "family" tenant. Fail closed via the ErrorBoundary (RS-P1-04).
   const tid = useSessionTenantId();
+  const t = useTranslations("mobile.pages.therapistCalendar");
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
   return (
     <View>
-      <Text style={s.title}>Calendar</Text>
-      <Text style={s.sub}>Your session schedule, grouped by day.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       <DataState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(list) => {
           // A session is "upcoming" until it has fully ended — an in-progress
@@ -58,7 +60,7 @@ export function TherapistCalendar() {
             <View style={{ gap: 16 }}>
               {[...days.values()].map((d) => (
                 <View key={d.label}>
-                  <Text style={s.dayHead}>{d.label}{d.past ? " · past" : ""}</Text>
+                  <Text style={s.dayHead}>{d.label}{d.past ? t("pastSuffix") : ""}</Text>
                   <View style={{ gap: 10 }}>
                     {d.rows.map((e) => (
                       <Card key={e.id}>

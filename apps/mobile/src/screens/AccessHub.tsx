@@ -7,6 +7,7 @@
 import * as React from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, Alert, TextInput } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 import {
   listMyInvitations,
   acceptInvitation,
@@ -18,6 +19,7 @@ import {
 import type { AccessGrantSummary } from "@mobile/access";
 
 export function AccessHub() {
+  const t = useTranslations("mobile.pages.accessHub");
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
   const [grants, setGrants] = React.useState<AccessGrantSummary[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -44,23 +46,23 @@ export function AccessHub() {
 
   return (
     <ScrollView contentContainerStyle={s.scroll}>
-      <Text style={s.h1}>Your access</Text>
-      <Text style={s.sub}>Invitations and active relationships shared with you.</Text>
+      <Text style={s.h1}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
 
-      <Text style={s.section}>PENDING INVITATIONS</Text>
+      <Text style={s.section}>{t("pendingSection")}</Text>
       {loading ? (
-        <Text style={s.muted}>Loading…</Text>
+        <Text style={s.muted}>{t("loading")}</Text>
       ) : invitations.length === 0 ? (
-        <Text style={s.muted}>None.</Text>
+        <Text style={s.muted}>{t("none")}</Text>
       ) : (
         invitations.map((inv) => (
           <View key={inv.id} style={s.card}>
             <Text style={s.cardTitle}>{inv.relationship.replace(/_/g, " ")}</Text>
             <Text style={s.cardMeta}>
-              Learner {inv.learnerId.slice(0, 8)}… · expires {inv.expiresAt?.slice(0, 10) ?? "—"}
+              {t("invMeta", { id: inv.learnerId.slice(0, 8), date: inv.expiresAt?.slice(0, 10) ?? "—" })}
             </Text>
             <TextInput
-              placeholder="Paste invitation token from email"
+              placeholder={t("tokenPlaceholder")}
               value={tokenDraft[inv.id] ?? ""}
               onChangeText={(t) => setTokenDraft((d) => ({ ...d, [inv.id]: t }))}
               style={s.input}
@@ -77,13 +79,13 @@ export function AccessHub() {
                     await acceptInvitation(inv.id, tokenDraft[inv.id]);
                     await reload();
                   } catch (err) {
-                    Alert.alert("Could not accept", (err as Error).message);
+                    Alert.alert(t("couldNotAccept"), (err as Error).message);
                   } finally {
                     setBusy(null);
                   }
                 }}
               >
-                <Text style={s.primaryText}>Accept</Text>
+                <Text style={s.primaryText}>{t("accept")}</Text>
               </Pressable>
               <Pressable
                 disabled={busy === inv.id}
@@ -98,22 +100,22 @@ export function AccessHub() {
                   }
                 }}
               >
-                <Text style={s.secondaryText}>Decline</Text>
+                <Text style={s.secondaryText}>{t("decline")}</Text>
               </Pressable>
             </View>
           </View>
         ))
       )}
 
-      <Text style={s.section}>ACTIVE RELATIONSHIPS</Text>
+      <Text style={s.section}>{t("activeSection")}</Text>
       {grants.length === 0 ? (
-        <Text style={s.muted}>You don't have any active grants yet.</Text>
+        <Text style={s.muted}>{t("noGrants")}</Text>
       ) : (
         grants.map((g) => (
           <View key={g.id} style={s.card}>
             <Text style={s.cardTitle}>{g.relationship.replace(/_/g, " ")}</Text>
             <Text style={s.cardMeta}>
-              Learner {g.learnerId.slice(0, 8)}… · {g.status}
+              {t("grantMeta", { id: g.learnerId.slice(0, 8), status: g.status })}
             </Text>
             {g.permissions.slice(0, 6).map((p) => (
               <Text key={p} style={s.perm}>
@@ -121,7 +123,7 @@ export function AccessHub() {
               </Text>
             ))}
             {g.permissions.length > 6 && (
-              <Text style={s.perm}>+ {g.permissions.length - 6} more</Text>
+              <Text style={s.perm}>{t("morePerms", { count: g.permissions.length - 6 })}</Text>
             )}
           </View>
         ))

@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { BillingState, BillingPlan, PlanId, Learner } from "@mobile/shared";
 import { useApp, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -50,6 +51,7 @@ const EXTERNAL_CHECKOUT_ENABLED = Platform.OS !== "ios";
  */
 export function Billing({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
+  const t = useTranslations("mobile.pages.billing");
   // Billing is a tenant-scoped surface: a real tenant and user are REQUIRED.
   // No synthetic `"family"` tenant or empty-string user — an unauthenticated /
   // tenant-less session fails closed via the ErrorBoundary (RS-P1-04).
@@ -118,9 +120,9 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   // from the plan catalog (priceLabel / trialDays) — never a re-derived amount.
   const consentCopy = chosenDef
     ? chosenDef.trialDays > 0
-      ? `I agree to the Terms & Conditions — my card will be charged ${chosenDef.priceLabel} when my ${chosenDef.trialDays}-day free trial ends unless I cancel.`
-      : `I agree to the Terms & Conditions — my card will be charged ${chosenDef.priceLabel}.`
-    : "I agree to the Terms & Conditions.";
+      ? t("consentTrial", { price: chosenDef.priceLabel, days: chosenDef.trialDays })
+      : t("consentNoTrial", { price: chosenDef.priceLabel })
+    : t("consentDefault");
   const checkoutReady = termsAgreed && !!checkoutLearner;
 
   const startCheckout = async (plan: "pro" | "premium") => {
@@ -128,12 +130,12 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     // iOS builds render the web-fallback card instead of this CTA; the guard is
     // defense in depth — an un-entitled build must never deep-link Stripe.
     if (!EXTERNAL_CHECKOUT_ENABLED) return;
-    if (!termsAgreed) { setActionError("Please agree to the Terms & Conditions first."); return; }
+    if (!termsAgreed) { setActionError(t("agreeTermsFirst")); return; }
     if (!checkoutLearner) {
       setActionError(
         learners.length > 1
-          ? "Choose which learner this plan is for."
-          : "Plans are per learner — add a learner before starting a plan.",
+          ? t("chooseLearner")
+          : t("addLearnerFirst"),
       );
       return;
     }
@@ -152,7 +154,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       // Fail LOUD with the server's reason; the CTA stays live as the retry.
       setActionError(
         (res.status === "error" && res.error?.message) ||
-          "Checkout is unavailable right now — try again in a moment.",
+          t("checkoutUnavailable"),
       );
       return;
     }
@@ -162,7 +164,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       await Linking.openURL(res.data.checkoutUrl);
       setAwaitingPayment(true);
     } catch {
-      setActionError("Couldn't open the secure checkout page on this device.");
+      setActionError(t("checkoutOpenFailed"));
     }
   };
 
@@ -185,7 +187,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     setAwaitingPayment(false);
     setSelected(null);
     setTermsAgreed(false);
-    flash(`Your ${planName(livePlan)} plan is active.`);
+    flash(t("planActive", { plan: planName(livePlan) }));
     // flash/planName are recreated per render but only read on this one-shot
     // transition; re-running on their identity would loop the effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -218,12 +220,12 @@ export function Billing({ tablet }: { tablet?: boolean }) {
 
   const purchaseWithStoreKit = async (plan: "pro" | "premium") => {
     if (iapBusy) return;
-    if (!termsAgreed) { setActionError("Please agree to the Terms & Conditions first."); return; }
+    if (!termsAgreed) { setActionError(t("agreeTermsFirst")); return; }
     if (!checkoutLearner) {
       setActionError(
         learners.length > 1
-          ? "Choose which learner this plan is for."
-          : "Plans are per learner — add a learner before starting a plan.",
+          ? t("chooseLearner")
+          : t("addLearnerFirst"),
       );
       return;
     }
@@ -245,7 +247,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       // re-surface it so a transient failure can be retried/verified later.
       setActionError(
         (verify.status === "error" && verify.error?.message) ||
-          "We couldn't verify your purchase. It will be retried automatically.",
+          t("verifyFailed"),
       );
       return;
     }
@@ -253,7 +255,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     await finishTransaction(purchase.value);
     setSelected(null);
     setTermsAgreed(false);
-    flash(`Your ${planName(plan)} plan is active.`);
+    flash(t("planActive", { plan: planName(plan) }));
     subR.reload();
   };
 
@@ -269,22 +271,22 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     }
     if (restored.value.length === 0) {
       setRestoring(false);
-      flash("No previous purchases found for this Apple ID.");
+      flash(t("noPreviousPurchases"));
       return;
     }
     const res = await api.restoreApplePurchases(tid, restored.value.map((p) => p.signedTransaction));
     setRestoring(false);
     if (res.status !== "success") {
       setActionError(
-        (res.status === "error" && res.error?.message) || "We couldn't restore your purchases — try again.",
+        (res.status === "error" && res.error?.message) || t("restoreFailed"),
       );
       return;
     }
     if ((res.data?.restored ?? 0) > 0) {
-      flash("Your purchase was restored.");
+      flash(t("restoreSuccess"));
       subR.reload();
     } else {
-      flash("Nothing to restore for this account.");
+      flash(t("nothingToRestore"));
     }
   };
 
@@ -300,22 +302,22 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     if (res.status !== "success" || !res.data?.portalUrl) {
       setActionError(
         (res.status === "error" && res.error?.message) ||
-          "The billing portal is unavailable right now — try again.",
+          t("portalUnavailable"),
       );
       return;
     }
     try {
       await Linking.openURL(res.data.portalUrl);
     } catch {
-      setActionError("Couldn't open the billing portal on this device.");
+      setActionError(t("portalOpenFailed"));
     }
   };
 
   const apply = async () => {
     if (!chosen || switching || startingCheckout) return;
-    if (chosen === activePlan) { flash(`You're already on the ${planName(chosen)} plan.`); return; }
+    if (chosen === activePlan) { flash(t("alreadyOnPlan", { plan: planName(chosen) })); return; }
     if (!switchable(chosen)) {
-      flash("Manage Free or Enterprise moves from your plan settings on the web.");
+      flash(t("manageFreeEnterprise"));
       return;
     }
     // FREE (or no-subscription) tenants have nothing to "change": the only
@@ -334,8 +336,8 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     const res = await api.changePlan(tid, chosen, true);
     setSwitching(false);
     setConfirming(false);
-    if (res.status === "error") { flash(`Couldn't switch plans — try again.`); return; }
-    flash(`Switched to the ${planName(chosen)} plan.`);
+    if (res.status === "error") { flash(t("switchFailed")); return; }
+    flash(t("switchedToPlan", { plan: planName(chosen) }));
     subR.reload();
   };
 
@@ -352,11 +354,11 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     <View>
       <Pressable onPress={() => setScreen("settings")} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
-        <Text style={s.backText}>Settings</Text>
+        <Text style={s.backText}>{t("settings")}</Text>
       </Pressable>
 
-      <Text style={s.title}>Billing & Plan</Text>
-      <Text style={s.sub}>Manage your family's subscription.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
 
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>✓ {banner}</Text></View> : null}
 
@@ -365,11 +367,11 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           <View style={s.current}>
             <View style={{ flex: 1 }}>
               <View style={s.curRow}>
-                <Text style={s.curName}>{planName(state!.plan)} Plan</Text>
-                <View style={s.activePill}><Text style={s.activeText}>{state!.status === "active" ? "Active" : state!.status.replace(/_/g, " ")}</Text></View>
+                <Text style={s.curName}>{t("planLabel", { plan: planName(state!.plan) })}</Text>
+                <View style={s.activePill}><Text style={s.activeText}>{state!.status === "active" ? t("active") : state!.status.replace(/_/g, " ")}</Text></View>
               </View>
               <Text style={s.curMeta}>
-                Renews {new Date(state!.renewsAt).toDateString()}
+                {t("renews", { date: new Date(state!.renewsAt).toDateString() })}
                 {state!.paymentMethod ? ` · ${state!.paymentMethod.brand} ····${state!.paymentMethod.last4}` : ""}
               </Text>
             </View>
@@ -383,14 +385,14 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       {switchable(activePlan) ? (
         EXTERNAL_CHECKOUT_ENABLED ? (
           <View style={{ marginTop: 10 }}>
-            <OutlineButton label={portalBusy ? "Opening billing portal…" : "Manage billing"} onPress={openPortal} />
+            <OutlineButton label={portalBusy ? t("openingPortal") : t("manageBilling")} onPress={openPortal} />
           </View>
         ) : (
-          <Text style={s.webHint}>Manage billing (card, invoices, cancel) from aivo on the web.</Text>
+          <Text style={s.webHint}>{t("manageBillingWeb")}</Text>
         )
       ) : null}
 
-      <Text style={s.section}>Choose a plan</Text>
+      <Text style={s.section}>{t("choosePlan")}</Text>
       <DataState<BillingPlan[]> r={plansR} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={[s.plans, tablet && { flexDirection: "row" }]}>
@@ -412,9 +414,9 @@ export function Billing({ tablet }: { tablet?: boolean }) {
                   </View>
                   <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2, marginTop: 4 }}>
                     <Text style={s.price}>${p.pricePerMonth}</Text>
-                    <Text style={s.cadence}>{p.pricePerMonth > 0 ? "/mo" : ""}</Text>
+                    <Text style={s.cadence}>{p.pricePerMonth > 0 ? t("perMonth") : ""}</Text>
                   </View>
-                  {p.current ? <Text style={s.currentTag}>Current plan</Text> : null}
+                  {p.current ? <Text style={s.currentTag}>{t("currentPlan")}</Text> : null}
                   <View style={{ marginTop: 10, gap: 6 }}>
                     {p.features.map((f) => (
                       <View key={f} style={s.featRow}><Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={s.featText}>{f}</Text></View>
@@ -433,13 +435,13 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           cancelled/abandoned checkout — the CTA returns, nothing is claimed. */}
       {awaitingPayment ? (
         <View style={s.waitCard} accessibilityLiveRegion="polite">
-          <Text style={s.waitTitle}>Waiting for payment confirmation…</Text>
+          <Text style={s.waitTitle}>{t("waitingPayment")}</Text>
           <Text style={s.waitBody}>
-            Finish checkout in your browser, then come back here. Payment not confirmed yet — it can take a minute after you pay; your plan updates the moment it's active.
+            {t("waitingBody")}
           </Text>
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <OutlineButton label="Check again" onPress={() => { subR.reload(); plansR.reload(); }} />
-            <OutlineButton label="Back to plans" tint={C.muted} onPress={() => setAwaitingPayment(false)} />
+            <OutlineButton label={t("checkAgain")} onPress={() => { subR.reload(); plansR.reload(); }} />
+            <OutlineButton label={t("backToPlans")} tint={C.muted} onPress={() => setAwaitingPayment(false)} />
           </View>
         </View>
       ) : null}
@@ -451,19 +453,19 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         <View style={s.checkoutBox}>
           {chosenDef && chosenDef.trialDays > 0 ? (
             <Text style={s.trialNote}>
-              {chosenDef.trialDays}-day free trial — card required, you won't be charged until the trial ends.
+              {t("trialNote", { days: chosenDef.trialDays })}
             </Text>
           ) : null}
           {learnersR.status === "error" ? (
             <Pressable onPress={learnersR.reload} style={s.learnerRetry} accessibilityRole="button">
               <Icon name="refresh" size={13} color="#DC2626" />
-              <Text style={s.learnerRetryText}>Couldn't load your learners — tap to retry.</Text>
+              <Text style={s.learnerRetryText}>{t("learnersLoadFailed")}</Text>
             </Pressable>
           ) : learnersR.status === "success" && learners.length === 0 ? (
-            <Text style={s.learnerHint}>Plans are per learner — add a learner before starting a plan.</Text>
+            <Text style={s.learnerHint}>{t("addLearnerFirst")}</Text>
           ) : learners.length > 1 ? (
             <View>
-              <Text style={s.learnerLabel}>This plan is for</Text>
+              <Text style={s.learnerLabel}>{t("planFor")}</Text>
               <View style={s.learnerChips}>
                 {learners.map((l) => {
                   const on = checkoutLearner === l.id;
@@ -497,8 +499,8 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           <Icon name="lock" size={15} color={C.muted} />
           <Text style={s.webFallbackText}>
             {applePriceFor(chosen)
-              ? `Purchase securely through the App Store (${applePriceFor(chosen)}). Your access appears here as soon as Apple confirms the purchase.`
-              : "Purchase securely through the App Store. Your access appears here as soon as Apple confirms the purchase."}
+              ? t("appStorePurchaseWithPrice", { price: applePriceFor(chosen)! })
+              : t("appStorePurchase")}
           </Text>
         </View>
       ) : null}
@@ -510,7 +512,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         <View style={s.webFallback}>
           <Icon name="lock" size={15} color={C.muted} />
           <Text style={s.webFallbackText}>
-            Start your plan from aivo on the web — your access appears here as soon as it's active.
+            {t("startPlanWeb")}
           </Text>
         </View>
       ) : null}
@@ -526,20 +528,20 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           <GradientButton
             label={
               switching
-                ? "Switching…"
+                ? t("switching")
                 : iapBusy
-                  ? "Confirming with the App Store…"
+                  ? t("confirmingAppStore")
                   : startingCheckout
-                    ? "Opening secure checkout…"
+                    ? t("openingCheckout")
                     : iosPurchaseFlow
-                      ? `Start ${planName(chosen)}${applePriceFor(chosen as "pro" | "premium") ? ` · ${applePriceFor(chosen as "pro" | "premium")}` : ""}`
+                      ? `${t("startPlan", { plan: planName(chosen) })}${applePriceFor(chosen as "pro" | "premium") ? ` · ${applePriceFor(chosen as "pro" | "premium")}` : ""}`
                       : checkoutFlow
-                        ? `Start ${planName(chosen)} — continue to checkout`
+                        ? t("startPlanCheckout", { plan: planName(chosen) })
                         : confirming && chosen && switchable(chosen)
-                          ? `Confirm — I accept the ${planName(chosen)} price`
+                          ? t("confirmPrice", { plan: planName(chosen) })
                           : chosen && chosen !== activePlan
-                            ? `Switch to ${planName(chosen)}`
-                            : `Keep ${planName(activePlan)} Plan`
+                            ? t("switchTo", { plan: planName(chosen) })
+                            : t("keepPlan", { plan: planName(activePlan) })
             }
             onPress={apply}
             // Checkout stays visually disabled until the consent box is checked
@@ -551,18 +553,18 @@ export function Billing({ tablet }: { tablet?: boolean }) {
             <Pressable
               onPress={restoreWithStoreKit}
               accessibilityRole="button"
-              accessibilityLabel="Restore previous purchases"
+              accessibilityLabel={t("restorePreviousA11y")}
               style={s.restoreRow}
               disabled={restoring}
             >
-              <Text style={s.restoreText}>{restoring ? "Restoring…" : "Restore purchases"}</Text>
+              <Text style={s.restoreText}>{restoring ? t("restoring") : t("restorePurchases")}</Text>
             </Pressable>
           ) : null}
         </View>
       ) : null}
       <View style={s.note}>
         <Icon name="lock" size={13} color={C.muted} />
-        <Text style={s.noteText}>Secure billing · cancel anytime · account & billing stay with the parent.</Text>
+        <Text style={s.noteText}>{t("secureNote")}</Text>
       </View>
     </View>
   );

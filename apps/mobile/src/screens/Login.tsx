@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { previewInvite, resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
 import { loadDeviceFamily, type DeviceFamily } from "@mobile/familyDevice";
@@ -31,6 +32,7 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  */
 export function Login() {
   const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken } = useApp();
+  const t = useTranslations("mobile.pages.login");
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "pin" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
@@ -58,7 +60,7 @@ export function Login() {
       if (r.ok) { setInvitePreview(r.invite); setView("welcome"); }
       else {
         setView("signin");
-        setInviteNotice("You have a care-team invitation. Sign in with the email address it was sent to and we'll open it right away.");
+        setInviteNotice(t("inviteNoticePreview"));
       }
     });
     return () => { alive = false; };
@@ -67,7 +69,7 @@ export function Login() {
   const [password, setPassword] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const label = ADULT_ROLES.find((r) => r.role === role)?.label ?? "Parent";
+  const label = t(role);
 
   // Learner picker — rendered while signed OUT, so it cannot query the server.
   // It offers the family remembered on this device from the last parent
@@ -116,12 +118,12 @@ export function Login() {
   // Step 2: verify the code for the pending challenge. Success flips the app
   // context (this screen unmounts); any failure surfaces its honest message.
   const onVerifyMfa = React.useCallback(async (code: string): Promise<string | null> => {
-    if (!mfa) return "This sign-in attempt expired. Please sign in again.";
+    if (!mfa) return t("mfaExpired");
     const res = await verifyMfa(mfa.token, code);
     return res.ok ? null : res.message;
   }, [mfa, verifyMfa]);
   const onResendMfa = React.useCallback(async (): Promise<string | null> => {
-    if (!mfa) return "This sign-in attempt expired. Please sign in again.";
+    if (!mfa) return t("mfaExpired");
     const res = await resendMfa(mfa.token);
     return res.ok ? null : res.message;
   }, [mfa]);
@@ -177,10 +179,10 @@ export function Login() {
               <Pressable key={m} onPress={() => setMode(m)} style={{ flex: 1 }}>
                 {active ? (
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.segActive}>
-                    <Text style={s.segActiveText}>{m === "adult" ? "Adult" : "Learner"}</Text>
+                    <Text style={s.segActiveText}>{m === "adult" ? t("adult") : t("learner")}</Text>
                   </LinearGradient>
                 ) : (
-                  <View style={s.seg}><Text style={s.segText}>{m === "adult" ? "Adult" : "Learner"}</Text></View>
+                  <View style={s.seg}><Text style={s.segText}>{m === "adult" ? t("adult") : t("learner")}</Text></View>
                 )}
               </Pressable>
             );
@@ -189,15 +191,15 @@ export function Login() {
 
         {mode === "adult" ? (
           <>
-            <Text style={s.title}>Welcome back</Text>
-            <Text style={s.subtitle}>Sign in to continue supporting your learner.</Text>
+            <Text style={s.title}>{t("welcomeBack")}</Text>
+            <Text style={s.subtitle}>{t("adultSubtitle")}</Text>
             {inviteNotice ? (
               <View style={s.inviteNotice} accessibilityLiveRegion="polite">
                 <Text style={s.inviteNoticeText}>{inviteNotice}</Text>
               </View>
             ) : null}
 
-            <Text style={s.fieldLabel}>I'm signing in as a…</Text>
+            <Text style={s.fieldLabel}>{t("signingInAs")}</Text>
             <View style={s.roleGrid}>
               {ADULT_ROLES.map((r) => {
                 const active = role === r.role;
@@ -206,12 +208,12 @@ export function Login() {
                     {active ? (
                       <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.roleActive}>
                         <View style={s.roleChipActive}><Icon name={r.icon} size={16} color="#fff" /></View>
-                        <Text style={s.roleLabelActive}>{r.label}</Text>
+                        <Text style={s.roleLabelActive}>{t(r.role)}</Text>
                       </LinearGradient>
                     ) : (
                       <View style={s.role}>
                         <View style={s.roleChip}><Icon name={r.icon} size={16} color={C.primary} /></View>
-                        <Text style={s.roleLabel}>{r.label}</Text>
+                        <Text style={s.roleLabel}>{t(r.role)}</Text>
                       </View>
                     )}
                   </Pressable>
@@ -219,40 +221,40 @@ export function Login() {
               })}
             </View>
 
-            <Text style={s.fieldLabel}>Email</Text>
-            <TextInput value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight} style={s.input} />
-            <Text style={s.helper}>Use the email address associated with your AIVO Learning account.</Text>
+            <Text style={s.fieldLabel}>{t("email")}</Text>
+            <TextInput value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <Text style={s.helper}>{t("emailHelper")}</Text>
 
-            <Text style={[s.fieldLabel, { marginTop: 12 }]}>Password</Text>
-            <TextInput value={password} onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" placeholder="Your password" placeholderTextColor={C.slateMutedLight} style={s.input} />
-            <Pressable hitSlop={8} onPress={() => setView("forgot")}><Text style={s.forgot}>Forgot password?</Text></Pressable>
+            <Text style={[s.fieldLabel, { marginTop: 12 }]}>{t("password")}</Text>
+            <TextInput value={password} onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" placeholder={t("passwordPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <Pressable hitSlop={8} onPress={() => setView("forgot")}><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
 
             {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
             <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" style={[s.cta, shadowPurple(12), submitting && { opacity: 0.7 }]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>{submitting ? "Signing in…" : `Sign in as ${label}`}</Text>
+                <Text style={s.ctaText}>{submitting ? t("signingIn") : t("signInAs", { role: label })}</Text>
               </LinearGradient>
             </Pressable>
 
-            <View style={s.divider}><View style={s.line} /><Text style={s.or}>or</Text><View style={s.line} /></View>
-            <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>Continue with your school or district SSO</Text></Pressable>
+            <View style={s.divider}><View style={s.line} /><Text style={s.or}>{t("or")}</Text><View style={s.line} /></View>
+            <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>{t("ssoButton")}</Text></Pressable>
             <Pressable onPress={() => setView("signup")} style={s.newAcct}>
-              <Text style={s.newAcctText}>New to AIVO? <Text style={{ color: C.primary, fontWeight: "800" }}>Create an account</Text></Text>
+              <Text style={s.newAcctText}>{t("newToAivo")}<Text style={{ color: C.primary, fontWeight: "800" }}>{t("createAccount")}</Text></Text>
             </Pressable>
             {/* Care-team invites are accepted from the emailed link AFTER signing
                 in as the invited account — a signed-out accept would have no
                 verified email to match, so no tokenless entry is offered here. */}
             <Pressable
-              onPress={() => setInviteNotice("Open the invitation link from your email, then sign in with that email address — we'll take you straight to it.")}
+              onPress={() => setInviteNotice(t("inviteNoticeHowTo"))}
               style={s.inviteLink}
             >
-              <Text style={s.newAcctText}>Have a care-team invite? <Text style={{ color: C.primary, fontWeight: "800" }}>How to accept</Text></Text>
+              <Text style={s.newAcctText}>{t("haveInvite")}<Text style={{ color: C.primary, fontWeight: "800" }}>{t("howToAccept")}</Text></Text>
             </Pressable>
           </>
         ) : (
           <>
-            <Text style={s.title}>Choose your profile</Text>
-            <Text style={s.subtitle}>Tap your face to start learning!</Text>
+            <Text style={s.title}>{t("chooseProfile")}</Text>
+            <Text style={s.subtitle}>{t("tapToStart")}</Text>
             <Image source={CLOUD} style={s.cloud} />
             <View style={s.profileGrid}>
               {learners.map((l) => (
@@ -264,7 +266,7 @@ export function Login() {
                 </Pressable>
               ))}
               {familyLoaded && learners.length === 0 ? (
-                <Text style={s.subtitle}>Ask a grown-up to sign in on this device first — then your profile will show up here.</Text>
+                <Text style={s.subtitle}>{t("noProfiles")}</Text>
               ) : null}
             </View>
           </>
@@ -272,7 +274,7 @@ export function Login() {
 
         <View style={s.secure}>
           <Icon name="lock" size={13} color={C.slateMuted} />
-          <Text style={s.secureText}><Text style={{ fontWeight: "800" }}>Secure sign-in powered by AIVO.</Text> Your information is encrypted and always protected.</Text>
+          <Text style={s.secureText}><Text style={{ fontWeight: "800" }}>{t("secureBold")}</Text>{t("secureRest")}</Text>
         </View>
       </View>
     </ScrollView>

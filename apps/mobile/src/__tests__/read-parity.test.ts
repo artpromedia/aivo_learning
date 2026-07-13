@@ -103,7 +103,11 @@ test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
   assert.match(screen("ParentHome.tsx"), /summaryBits/);
   assert.match(screen("TeacherHome.tsx"), /rosterSummary/);
   assert.match(screen("Tutors.tsx"), /remainingLabel/);
-  assert.match(screen("Settings.tsx"), /Billing & team/);
+  // Settings' billing/team card (fed by getBilling/listPlans/listTeamMembers) is
+  // localized: assert the t() wiring plus the honest English it resolves to.
+  assert.match(screen("Settings.tsx"), /t\("billingTeam"\)/);
+  const settingsCopy = JSON.parse(read("apps/web/messages/en.json")).mobile.pages.settings;
+  assert.equal(settingsCopy.billingTeam, "Billing & team");
   assert.match(screen("RoleReports.tsx"), /caregiverBits|teacherDetail/);
 });
 

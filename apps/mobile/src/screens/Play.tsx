@@ -5,6 +5,7 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { QuestWorld, QuestProgress, ShopItem, EngagementState, Challenge, LeaderboardEntry } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -36,6 +37,7 @@ const shopEmoji = (it: ShopItem) => SHOP_EMOJI[(it.category ?? "").toLowerCase()
  *  are all read through engagement-svc endpoints from the shared API layer. */
 export function Play({ tablet }: { tablet?: boolean }) {
   const { setScreen, setStageTutor } = useApp();
+  const t = useTranslations("mobile.pages.play");
   const { theme } = useLearnerProfile();
   const learnerId = useSessionUserId();
   const [tab, setTab] = React.useState<TabId>("quests");
@@ -62,10 +64,10 @@ export function Play({ tablet }: { tablet?: boolean }) {
 
   const buy = async (it: ShopItem) => {
     if (it.isFree || owned.has(it.id)) return;
-    if (coins < it.coinPrice) { flash(`Not enough coins for ${it.name} — keep earning!`, "warn"); return; }
+    if (coins < it.coinPrice) { flash(t("notEnoughCoins", { name: it.name }), "warn"); return; }
     const r = await api.purchaseShopItem(learnerId, it.id, "coins");
-    if (r.status === "success") { setOwned((sx) => new Set(sx).add(it.id)); flash(`You got ${it.name}! 🎉`, "ok"); state.reload(); }
-    else flash(`Couldn't buy ${it.name} — try again.`, "warn");
+    if (r.status === "success") { setOwned((sx) => new Set(sx).add(it.id)); flash(`${t("gotItem", { name: it.name })} 🎉`, "ok"); state.reload(); }
+    else flash(t("couldntBuy", { name: it.name }), "warn");
   };
   const playWorld = (w: QuestWorld) => { setStageTutor(w.tutorKey); setScreen("stage"); };
 
@@ -75,7 +77,7 @@ export function Play({ tablet }: { tablet?: boolean }) {
         <BackToHome />
         <View style={[s.starPill, card]}><Text style={{ fontSize: 15 }}>🪙</Text><Text style={[s.starText, { color: theme.text }]}>{coins}</Text></View>
       </View>
-      <Text style={[s.title, { color: theme.text }]}>Play & earn</Text>
+      <Text style={[s.title, { color: theme.text }]}>{t("title")}</Text>
 
       {banner ? (
         <View style={[s.banner, banner.tone === "ok" ? s.bannerOk : s.bannerWarn]} accessibilityLiveRegion="polite">
@@ -86,7 +88,7 @@ export function Play({ tablet }: { tablet?: boolean }) {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
         {TABS.map((tb) => (
           <Pressable key={tb.id} onPress={() => setTab(tb.id)} style={[s.tab, card, tab === tb.id && { backgroundColor: theme.accent, borderColor: theme.accent }]}>
-            <Text style={[s.tabText, { color: tab === tb.id ? "#fff" : theme.textMuted }]}>{tb.emoji} {tb.label}</Text>
+            <Text style={[s.tabText, { color: tab === tb.id ? "#fff" : theme.textMuted }]}>{tb.emoji} {t(tb.id)}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -102,7 +104,7 @@ export function Play({ tablet }: { tablet?: boolean }) {
                   </LinearGradient>
                   <View style={{ flex: 1, justifyContent: "center" }}>
                     <Text style={[s.worldName, { color: theme.text }]}>{w.name}</Text>
-                    <Text style={[s.worldSub, { color: theme.textMuted }]} numberOfLines={2}>{w.description || `${w.chapters} chapters`}</Text>
+                    <Text style={[s.worldSub, { color: theme.textMuted }]} numberOfLines={2}>{w.description || t("chapters", { count: w.chapters })}</Text>
                   </View>
                   <Icon name="chevron" size={18} color={theme.textMuted} />
                 </Pressable>
@@ -124,9 +126,9 @@ export function Play({ tablet }: { tablet?: boolean }) {
                     <View style={[s.shopEmoji, { backgroundColor: theme.surface }]}><Text style={{ fontSize: 30 }}>{shopEmoji(it)}</Text></View>
                     <Text style={[s.shopName, { color: theme.text }]} numberOfLines={1}>{it.name}</Text>
                     <Pressable onPress={() => buy(it)} disabled={isOwned || it.isFree}
-                      accessibilityRole="button" accessibilityLabel={isOwned ? `${it.name}, owned` : `Buy ${it.name}`}
+                      accessibilityRole="button" accessibilityLabel={isOwned ? t("ownedLabel", { name: it.name }) : t("buyLabel", { name: it.name })}
                       style={[s.buyBtn, { backgroundColor: isOwned ? theme.surface : afford ? theme.accent : theme.surface }]}>
-                      <Text style={[s.buyText, { color: isOwned || !afford ? theme.textMuted : "#fff" }]}>{isOwned ? "Owned" : it.isFree ? "Free" : `${it.coinPrice} 🪙`}</Text>
+                      <Text style={[s.buyText, { color: isOwned || !afford ? theme.textMuted : "#fff" }]}>{isOwned ? t("owned") : it.isFree ? t("free") : `${it.coinPrice} 🪙`}</Text>
                     </Pressable>
                   </View>
                 );
@@ -157,8 +159,8 @@ export function Play({ tablet }: { tablet?: boolean }) {
           ) : (
             <View style={[s.emptyCard, card]}>
               <Text style={{ fontSize: 34 }}>⚡</Text>
-              <Text style={[s.emptyTitle, { color: theme.text }]}>No challenges yet</Text>
-              <Text style={[s.emptyBody, { color: theme.textMuted }]}>Ask a grown-up to start a challenge with a friend or sibling! 💜</Text>
+              <Text style={[s.emptyTitle, { color: theme.text }]}>{t("noChallengesTitle")}</Text>
+              <Text style={[s.emptyBody, { color: theme.textMuted }]}>{t("noChallengesBody")} 💜</Text>
             </View>
           )}
         </DataState>
@@ -171,30 +173,30 @@ export function Play({ tablet }: { tablet?: boolean }) {
               {list.map((e, i) => (
                 <View key={e.learnerId} style={[s.statRow, card, e.learnerId === learnerId && { borderColor: theme.accent, borderWidth: 2 }]}>
                   <Text style={s.statRank}>{["🥇", "🥈", "🥉"][i] ?? `${i + 1}`}</Text>
-                  <Text style={[s.statName, { color: theme.text }]} numberOfLines={1}>{e.name || (e.learnerId === learnerId ? "You" : "Learner")}</Text>
+                  <Text style={[s.statName, { color: theme.text }]} numberOfLines={1}>{e.name || (e.learnerId === learnerId ? t("you") : t("learner"))}</Text>
                   <Text style={[s.statVal, { color: theme.accent }]}>{e.totalXp} XP</Text>
                 </View>
               ))}
-              <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — cheer each other on! 💜</Text>
+              <Text style={[s.lbNote, { color: theme.textMuted }]}>{t("lbNoteCheer")} 💜</Text>
             </View>
           ) : (
             <View style={{ gap: 12 }}>
               <View style={[s.statRow, card]}>
                 <Text style={s.statRank}>⭐</Text>
-                <Text style={[s.statName, { color: theme.text }]}>Your stars</Text>
+                <Text style={[s.statName, { color: theme.text }]}>{t("yourStars")}</Text>
                 <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.xp ?? 0} XP</Text>
               </View>
               <View style={[s.statRow, card]}>
                 <Text style={s.statRank}>🗺️</Text>
-                <Text style={[s.statName, { color: theme.text }]}>Quests completed</Text>
+                <Text style={[s.statName, { color: theme.text }]}>{t("questsCompleted")}</Text>
                 <Text style={[s.statVal, { color: theme.accent }]}>{questsDone}</Text>
               </View>
               <View style={[s.statRow, card]}>
                 <Text style={s.statRank}>🔥</Text>
-                <Text style={[s.statName, { color: theme.text }]}>Day streak</Text>
+                <Text style={[s.statName, { color: theme.text }]}>{t("dayStreak")}</Text>
                 <Text style={[s.statVal, { color: theme.accent }]}>{state.data?.streakDays ?? 0}</Text>
               </View>
-              <Text style={[s.lbNote, { color: theme.textMuted }]}>It's not about winning — keep growing at your own pace! 💜</Text>
+              <Text style={[s.lbNote, { color: theme.textMuted }]}>{t("lbNoteGrow")} 💜</Text>
             </View>
           )}
         </DataState>

@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { TeacherGradebook as Gradebook, TeacherGradebookLearner, PointsGradebook } from "@mobile/shared";
 import { masteryColor, masteryBand, trendArrow } from "@/lib/grade";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -15,6 +16,7 @@ const EMPTY_POINTS: PointsGradebook = { categories: [], learners: [] };
 /** Teacher gradebook — Mastery (skill mastery) and Grades (points/letter) tabs, both read-only
  *  on mobile (authoring is web). Shares lib/grade helpers with the web. */
 export function TeacherGradebook() {
+  const t = useTranslations("mobile.pages.teacherGradebook");
   const [tab, setTab] = React.useState<"mastery" | "grades">("mastery");
   const mastery = useData<Gradebook>(() => api.getTeacherGradebook(), [], EMPTY);
   const points = useData<PointsGradebook>(() => api.getPointsGradebook(), [], EMPTY_POINTS);
@@ -22,13 +24,13 @@ export function TeacherGradebook() {
 
   return (
     <View>
-      <Text style={s.title}>Gradebook</Text>
-      <Text style={s.sub}>Skill mastery and points grades across your class.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
 
       <View style={s.segment}>
         {(["mastery", "grades"] as const).map((k) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[s.segBtn, tab === k && s.segBtnActive]}>
-            <Text style={[s.segText, tab === k && s.segTextActive]}>{k === "mastery" ? "Mastery" : "Grades"}</Text>
+            <Text style={[s.segText, tab === k && s.segTextActive]}>{k === "mastery" ? t("tabMastery") : t("tabGrades")}</Text>
           </Pressable>
         ))}
       </View>
@@ -43,7 +45,7 @@ export function TeacherGradebook() {
                     <View style={s.row}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.name} numberOfLines={1}>{l.name}</Text>
-                        <Text style={s.meta}>{masteryBand(l.avgMastery)} · {l.entries.length} skills</Text>
+                        <Text style={s.meta}>{masteryBand(l.avgMastery)} · {t("skillsCount", { count: l.entries.length })}</Text>
                       </View>
                       <Text style={[s.pct, { color: masteryColor(l.avgMastery) }]}>{l.avgMastery}%</Text>
                       <Icon name="chevron" size={16} color={C.slateMutedLight} />
@@ -79,10 +81,10 @@ export function TeacherGradebook() {
         <View style={s.backdrop}>
           <View style={s.sheet}>
             <Text style={s.sheetTitle}>{sel?.name}</Text>
-            <Text style={s.sheetSub}>{sel ? `${masteryBand(sel.avgMastery)} · ${sel.avgMastery}% overall` : ""}</Text>
+            <Text style={s.sheetSub}>{sel ? t("overallSummary", { band: masteryBand(sel.avgMastery), pct: sel.avgMastery }) : ""}</Text>
             <ScrollView style={{ maxHeight: 360 }}>
               {(sel?.entries ?? []).length === 0 ? (
-                <Text style={s.empty}>No skills assessed yet for this student.</Text>
+                <Text style={s.empty}>{t("noSkills")}</Text>
               ) : (
                 (sel?.entries ?? []).map((e, i) => (
                   <View key={`${e.skill}-${i}`} style={s.skillRow}>
@@ -96,7 +98,7 @@ export function TeacherGradebook() {
                 ))
               )}
             </ScrollView>
-            <Pressable onPress={() => setSel(null)} style={s.close}><Text style={s.closeText}>Close</Text></Pressable>
+            <Pressable onPress={() => setSel(null)} style={s.close}><Text style={s.closeText}>{t("close")}</Text></Pressable>
           </View>
         </View>
       </Modal>

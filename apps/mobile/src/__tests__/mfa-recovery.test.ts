@@ -32,13 +32,21 @@ const end = authScreens.indexOf("export function", start + 1);
 assert.ok(start >= 0 && end > start, "AuthScreens.tsx must export MfaVerify");
 const mfaSrc = authScreens.slice(start, end);
 
+// User-visible copy is localized through the shared catalog; these tests assert
+// BOTH the wiring (the t() key in source) and the honest English it resolves to.
+const auth = JSON.parse(
+  readFileSync(path.join(repo, "apps/web/messages/en.json"), "utf8"),
+).mobile.pages.authScreens;
+
 test("MfaVerify offers a recovery-code toggle wired to the same onVerify path", () => {
-  // Both directions of the toggle are present…
-  assert.match(mfaSrc, /Use a recovery code instead/);
-  assert.match(mfaSrc, /Use a verification code instead/);
+  // Both directions of the toggle are present (localized) and ship the honest copy…
+  assert.match(mfaSrc, /t\("useRecoveryCodeInstead"\)/);
+  assert.match(mfaSrc, /t\("useVerificationCodeInstead"\)/);
+  assert.equal(auth.useRecoveryCodeInstead, "Use a recovery code instead");
+  assert.equal(auth.useVerificationCodeInstead, "Use a verification code instead");
 
   // …and the toggle is an accessible, easy-to-hit Pressable.
-  const toggleAt = mfaSrc.indexOf("Use a recovery code instead");
+  const toggleAt = mfaSrc.indexOf('t("useRecoveryCodeInstead")');
   const around = mfaSrc.slice(Math.max(0, toggleAt - 400), toggleAt);
   assert.match(around, /accessibilityRole="button"/, "toggle must be an accessible button");
   assert.match(around, /hitSlop/, "toggle must have hitSlop");
@@ -79,11 +87,16 @@ test("recovery input accepts the server's recovery-code format, no numeric filte
 });
 
 test("webauthn challenges get honest copy and start in recovery mode", () => {
-  // The old lie — recovery codes are not 6-digit — must be gone everywhere.
+  // The old lie — recovery codes are not 6-digit — must be gone from source AND catalog.
   assert.doesNotMatch(authScreens, /6-digit backup code/i);
+  assert.ok(
+    !Object.values(auth).some((v) => /6-digit backup code/i.test(String(v))),
+    "the '6-digit backup code' lie must be gone from the catalog too",
+  );
 
   // Honest replacement: passkeys aren't supported on mobile; use a recovery code.
-  assert.match(mfaSrc, /Passkeys aren't supported/);
+  assert.match(mfaSrc, /t\("subRecoveryWebauthn"\)/);
+  assert.match(auth.subRecoveryWebauthn, /Passkeys aren't supported/);
 
   // webauthn defaults straight into recovery entry (no fake passkey button).
   assert.match(mfaSrc, /method === "webauthn" \? "recovery" : "otp"/);

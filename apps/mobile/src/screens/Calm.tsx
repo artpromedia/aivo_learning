@@ -5,6 +5,7 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { useTranslations } from "@mobile/i18n";
 import { Bob } from "@mobile/components/Bob";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
@@ -12,22 +13,23 @@ const CLOUD = require("@assets/cloud-coach.png");
 
 /** Sensory Workspace controls — tap a tile to cycle; choices persist to the session's sensory profile. */
 const CONTROLS = [
-  { key: "mood", icon: "🎨", label: "Mood", options: ["Calm", "Cozy", "Bright", "Focus"] },
-  { key: "spacing", icon: "↔️", label: "Spacing", options: ["Cozy", "Roomy", "Airy"] },
-  { key: "font", icon: "🔤", label: "Font", options: ["Standard", "Large", "Easy-read"] },
-  { key: "sound", icon: "🔊", label: "Sound", options: ["Off", "Soft rain", "Ocean"] },
+  { key: "mood", icon: "🎨", label: "moodLabel", options: ["optCalm", "optCozy", "optBright", "optFocus"] },
+  { key: "spacing", icon: "↔️", label: "spacingLabel", options: ["optCozy", "optRoomy", "optAiry"] },
+  { key: "font", icon: "🔤", label: "fontLabel", options: ["optStandard", "optLarge", "optEasyRead"] },
+  { key: "sound", icon: "🔊", label: "soundLabel", options: ["optOff", "optSoftRain", "optOcean"] },
 ] as const;
 
 /** Inhale → hold → exhale, looped. Drives the breathing circle's scale. */
 const PHASES = [
-  { key: "in", label: "Breathe in…", color: "accent", to: 1, ms: 4000 },
-  { key: "hold", label: "Hold…", color: "tealDot", to: 1, ms: 4000 },
-  { key: "out", label: "Breathe out…", color: "accent", to: 0, ms: 4000 },
+  { key: "in", label: "phaseIn", color: "accent", to: 1, ms: 4000 },
+  { key: "hold", label: "phaseHold", color: "tealDot", to: 1, ms: 4000 },
+  { key: "out", label: "phaseOut", color: "accent", to: 0, ms: 4000 },
 ] as const;
 
 export function Calm({ tablet }: { tablet?: boolean }) {
   const { theme, a11y } = useLearnerProfile();
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.calm");
   const learnerId = useSessionUserId();
   const startRef = React.useRef<number>(0);
   const [profile, setProfile] = React.useState<Record<string, number>>({ mood: 0, spacing: 0, font: 0, sound: 0 });
@@ -66,28 +68,28 @@ export function Calm({ tablet }: { tablet?: boolean }) {
 
   const breathing = (
     <View style={[s.center, tablet && { flex: 1 }]}>
-      <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 38 }]}>Take a calm moment</Text>
-      <Text style={[s.sub, { color: theme.textMuted }]}>You can pause here any time.</Text>
+      <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 38 }]}>{t("calmMoment")}</Text>
+      <Text style={[s.sub, { color: theme.textMuted }]}>{t("pauseAnytime")}</Text>
       {breathingOn ? (
         <>
-          <View style={s.ring} accessibilityRole="image" accessibilityLabel={`Breathing exercise: ${PHASES[phase].label}`}>
+          <View style={s.ring} accessibilityRole="image" accessibilityLabel={t("breathingExerciseA11y", { phase: t(PHASES[phase].label) })}>
             <Animated.View style={[s.breathCircle, { backgroundColor: theme.accent, transform: [{ scale }] }]} />
             <Bob source={CLOUD} size={tablet ? 96 : 84} />
           </View>
-          <Text style={[s.breath, { color: phaseColor(PHASES[phase].color) }]}>{PHASES[phase].label}</Text>
+          <Text style={[s.breath, { color: phaseColor(PHASES[phase].color) }]}>{t(PHASES[phase].label)}</Text>
           <Pressable onPress={stop} accessibilityRole="button" style={[s.btn, s.stopBtn]}>
-            <Text style={[s.btnText, { color: theme.accent }]}>◼  Stop</Text>
+            <Text style={[s.btnText, { color: theme.accent }]}>◼  {t("stop")}</Text>
           </Pressable>
         </>
       ) : (
         <>
           <Bob source={CLOUD} size={tablet ? 180 : 150} />
           <Text style={[s.breath, { color: theme.text }]}>
-            Breathe <Text style={{ color: theme.accent }}>in…</Text> <Text style={{ color: C.tealDot }}>hold…</Text> breathe <Text style={{ color: theme.accent }}>out…</Text>
+            {t("breathePrefix")} <Text style={{ color: theme.accent }}>{t("inLower")}</Text> <Text style={{ color: C.tealDot }}>{t("holdLower")}</Text> {t("breatheMid")} <Text style={{ color: theme.accent }}>{t("outLower")}</Text>
           </Text>
           <Pressable onPress={() => { startRef.current = Date.now(); setBreathingOn(true); }} accessibilityRole="button" style={[s.btn, shadowPurple(12)]}>
             <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.btnGrad}>
-              <Text style={s.btnText}>≋  Start breathing</Text>
+              <Text style={s.btnText}>≋  {t("startBreathing")}</Text>
             </LinearGradient>
           </Pressable>
         </>
@@ -98,19 +100,19 @@ export function Calm({ tablet }: { tablet?: boolean }) {
   const workspace = (
     <View style={[s.workspace, { backgroundColor: theme.card, borderColor: theme.cardBorder, maxWidth: tablet ? undefined : 420, flex: tablet ? 1 : undefined, marginTop: tablet ? 0 : 24 }]}>
       <View style={s.wsHead}>
-        <Text style={[s.wsTitle, { color: theme.text }]}>🍃 My Workspace</Text>
-        <Text style={[s.wsSub, { color: theme.textMuted }]}>Make it feel right for you</Text>
+        <Text style={[s.wsTitle, { color: theme.text }]}>🍃 {t("myWorkspace")}</Text>
+        <Text style={[s.wsSub, { color: theme.textMuted }]}>{t("makeItRight")}</Text>
       </View>
       <View style={s.grid}>
         {CONTROLS.map((c) => {
           const val = c.options[profile[c.key] ?? 0];
           return (
             <Pressable key={c.key} onPress={() => cycle(c.key, c.options.length)} accessibilityRole="button"
-              accessibilityLabel={`${c.label}: ${val}. Tap to change.`}
+              accessibilityLabel={t("controlA11y", { label: t(c.label), value: t(val) })}
               style={[s.tile, { backgroundColor: theme.surface, borderColor: theme.cardBorder, minHeight: Math.max(96, a11y.hitTarget + 30) }]}>
               <Text style={s.tileIcon}>{c.icon}</Text>
-              <Text style={[s.tileLabel, { color: theme.textMuted }]}>{c.label}</Text>
-              <View style={s.tileValue}><Text style={s.tileValueText}>{val}</Text></View>
+              <Text style={[s.tileLabel, { color: theme.textMuted }]}>{t(c.label)}</Text>
+              <View style={s.tileValue}><Text style={s.tileValueText}>{t(val)}</Text></View>
             </Pressable>
           );
         })}

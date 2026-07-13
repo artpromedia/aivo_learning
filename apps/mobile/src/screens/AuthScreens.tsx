@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { apiUrl } from "@/lib/api/wire/base";
 
@@ -26,9 +27,10 @@ async function postAuth(path: string, body: unknown): Promise<{ ok: boolean; mes
 const LOGO = require("@assets/aivo-logo-purple.png");
 
 /** Shared auth scaffold: logo, titled card, and a "Secure" footer — matches the sign-in card. */
-function AuthCard({ title, sub, onBack, backLabel = "Back to sign in", children }: {
+function AuthCard({ title, sub, onBack, backLabel, children }: {
   title: string; sub: string; onBack: () => void; backLabel?: string; children: React.ReactNode;
 }) {
+  const t = useTranslations("mobile.pages.authScreens");
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.card}>
@@ -36,10 +38,10 @@ function AuthCard({ title, sub, onBack, backLabel = "Back to sign in", children 
         <Text style={s.title}>{title}</Text>
         <Text style={s.sub}>{sub}</Text>
         {children}
-        <Pressable onPress={onBack} style={s.back}><Text style={s.backText}>{backLabel}</Text></Pressable>
+        <Pressable onPress={onBack} style={s.back}><Text style={s.backText}>{backLabel ?? t("backToSignIn")}</Text></Pressable>
         <View style={s.secure}>
           <Icon name="shield" size={14} color={C.primary} />
-          <Text style={s.secureText}>Secure sign-in powered by AIVO. Your information is encrypted.</Text>
+          <Text style={s.secureText}>{t("secureFooter")}</Text>
         </View>
       </View>
     </ScrollView>
@@ -94,6 +96,7 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const inputRef = React.useRef<TextInput>(null);
+  const t = useTranslations("mobile.pages.authScreens");
 
   const recoveryReady = canonicalRecoveryCode(recovery).length === RECOVERY_CANONICAL_LENGTH;
   const ready = mode === "recovery" ? recoveryReady : code.length === 6;
@@ -130,7 +133,7 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
     setError(null);
     setNotice(null);
     const message = await onResend();
-    if (message === null) setNotice("We sent you a new code.");
+    if (message === null) setNotice(t("newCodeSent"));
     else setError(message);
   };
 
@@ -146,14 +149,14 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
   const sub =
     mode === "recovery"
       ? method === "webauthn"
-        ? "Passkeys aren't supported in the mobile app yet — enter one of your recovery codes instead. Each code works once."
-        : "Enter one of your 12-character recovery codes (like ABCD-EFGH-JKLM). Each code works once."
+        ? t("subRecoveryWebauthn")
+        : t("subRecoveryDefault")
       : method === "email"
-        ? "Enter the 6-digit code we emailed to you."
-        : "Enter the 6-digit code from your authenticator app.";
+        ? t("subOtpEmail")
+        : t("subOtpTotp");
 
   return (
-    <AuthCard title="Verify it's you" sub={sub} onBack={onBack}>
+    <AuthCard title={t("verifyTitle")} sub={sub} onBack={onBack}>
       {mode === "recovery" ? (
         <TextInput
           ref={inputRef}
@@ -169,11 +172,11 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
           maxLength={RECOVERY_INPUT_MAX_LENGTH}
           onSubmitEditing={() => void submit(recovery.trim())}
           style={s.recoveryInput}
-          accessibilityLabel="Recovery code"
+          accessibilityLabel={t("recoveryCodeA11y")}
         />
       ) : (
         <>
-          <Pressable onPress={() => inputRef.current?.focus()} style={s.codeRow} accessibilityLabel="Enter 6-digit code">
+          <Pressable onPress={() => inputRef.current?.focus()} style={s.codeRow} accessibilityLabel={t("enter6DigitCode")}>
             {Array.from({ length: 6 }).map((_, i) => (
               <View key={i} style={[s.codeCell, (code.length === i) && s.codeCellActive]}>
                 <Text style={s.codeText}>{code[i] ?? ""}</Text>
@@ -182,22 +185,22 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
           </Pressable>
           <TextInput ref={inputRef} value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
             autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
-            style={s.hiddenInput} accessibilityLabel="Verification code" />
+            style={s.hiddenInput} accessibilityLabel={t("verificationCodeA11y")} />
         </>
       )}
       {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
       {notice ? <Text style={s.mfaNotice} accessibilityLiveRegion="polite">{notice}</Text> : null}
-      <Cta label={busy ? "Verifying…" : "Verify"}
+      <Cta label={busy ? t("verifying") : t("verify")}
         onPress={() => void submit(mode === "recovery" ? recovery.trim() : code)}
         disabled={busy || !ready} />
       <Pressable style={s.linkRow} hitSlop={8} onPress={toggleMode} disabled={busy} accessibilityRole="button">
         <Text style={s.linkText}>
-          <Text style={s.linkAccent}>{mode === "recovery" ? "Use a verification code instead" : "Use a recovery code instead"}</Text>
+          <Text style={s.linkAccent}>{mode === "recovery" ? t("useVerificationCodeInstead") : t("useRecoveryCodeInstead")}</Text>
         </Text>
       </Pressable>
       {onResend && mode === "otp" ? (
         <Pressable style={s.linkRow} hitSlop={8} onPress={() => void resend()} disabled={busy}>
-          <Text style={s.linkText}>Didn't get a code? <Text style={s.linkAccent}>Resend</Text></Text>
+          <Text style={s.linkText}>{t("didntGetCode")}<Text style={s.linkAccent}>{t("resend")}</Text></Text>
         </Pressable>
       ) : null}
     </AuthCard>
@@ -208,6 +211,7 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
  *  Registration sends a verification email and does NOT auto-sign-in (web parity:
  *  SignupForm → /verify-email), so success here shows the check-your-email state. */
 export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+  const t = useTranslations("mobile.pages.authScreens");
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [pw, setPw] = React.useState("");
@@ -223,26 +227,26 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
     const r = await postAuth("/api/auth/register", { name: name.trim(), email: email.trim(), password: pw, role: "PARENT" });
     setBusy(false);
     if (r.ok) setSent(true);
-    else setError(r.message ?? "We couldn't create your account. Please try again.");
+    else setError(r.message ?? t("signupError"));
   };
 
   if (sent) {
     return (
-      <AuthCard title="Check your email" sub={`We sent a verification link to ${email.trim()}. Verify your email, then sign in here to set up your learner.`} onBack={onDone}>
-        <Cta label="Back to sign in" onPress={onDone} />
+      <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: email.trim() })} onBack={onDone}>
+        <Cta label={t("backToSignIn")} onPress={onDone} />
       </AuthCard>
     );
   }
   return (
-    <AuthCard title="Create your account" sub="One account for your whole family — you'll add your learner next." onBack={onBack}>
-      <Text style={s.label}>Your name</Text>
-      <TextInput value={name} onChangeText={setName} placeholder="e.g. Sarah Hamilton" placeholderTextColor={C.slateMutedLight} style={s.input} />
-      <Text style={[s.label, { marginTop: 12 }]}>Email</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
-      <Text style={[s.label, { marginTop: 12 }]}>Password</Text>
-      <TextInput value={pw} onChangeText={setPw} placeholder="At least 8 characters" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
+    <AuthCard title={t("createAccountTitle")} sub={t("createAccountSub")} onBack={onBack}>
+      <Text style={s.label}>{t("nameLabel")}</Text>
+      <TextInput value={name} onChangeText={setName} placeholder={t("namePlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+      <Text style={[s.label, { marginTop: 12 }]}>{t("emailLabel")}</Text>
+      <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
+      <Text style={[s.label, { marginTop: 12 }]}>{t("passwordLabel")}</Text>
+      <TextInput value={pw} onChangeText={setPw} placeholder={t("atLeast8Chars")} placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
       {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Cta label={busy ? "Creating account…" : "Create account"} onPress={() => void submit()} disabled={!ready || busy} />
+      <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} />
     </AuthCard>
   );
 }
@@ -251,6 +255,7 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
  *  /api/auth/forgot-password). The response is deliberately generic (no account
  *  enumeration), so success shows the same neutral "link sent" state web does. */
 export function ForgotPassword({ onBack }: { onBack: () => void }) {
+  const t = useTranslations("mobile.pages.authScreens");
   const [email, setEmail] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [sent, setSent] = React.useState(false);
@@ -263,23 +268,23 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
     const r = await postAuth("/api/auth/forgot-password", { email: email.trim() });
     setBusy(false);
     if (r.ok) setSent(true);
-    else setError(r.message ?? "We couldn't send the reset link. Please try again.");
+    else setError(r.message ?? t("forgotError"));
   };
 
   if (sent) {
     return (
-      <AuthCard title="Check your email" sub="If that email is registered, we've sent a link to set a new password. The link opens a secure reset page; once you've reset, come back here and sign in." onBack={onBack}>
-        <Cta label="Back to sign in" onPress={onBack} />
+      <AuthCard title={t("checkEmailTitle")} sub={t("forgotSentSub")} onBack={onBack}>
+        <Cta label={t("backToSignIn")} onPress={onBack} />
       </AuthCard>
     );
   }
   return (
-    <AuthCard title="Reset your password" sub="Enter your account email and we'll send a link to set a new password." onBack={onBack}>
-      <Text style={s.label}>Email</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder="Enter your email address" placeholderTextColor={C.slateMutedLight}
+    <AuthCard title={t("forgotTitle")} sub={t("forgotSub")} onBack={onBack}>
+      <Text style={s.label}>{t("emailLabel")}</Text>
+      <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
         autoCapitalize="none" keyboardType="email-address" style={s.input} />
       {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Cta label={busy ? "Sending…" : "Send reset link"} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} />
+      <Cta label={busy ? t("sending") : t("sendResetLink")} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} />
     </AuthCard>
   );
 }
@@ -288,6 +293,7 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
  *  deep link) against /api/auth/reset-password. identity-svc validates the
  *  token, applies password policy, and revokes live sessions. */
 export function ResetPassword({ token, onDone, onBack }: { token: string; onDone: () => void; onBack: () => void }) {
+  const t = useTranslations("mobile.pages.authScreens");
   const [pw, setPw] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -302,19 +308,19 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
     const r = await postAuth("/api/auth/reset-password", { token, newPassword: pw });
     setBusy(false);
     if (r.ok) onDone();
-    else setError(r.message ?? "That reset link is invalid or expired. Request a new one and try again.");
+    else setError(r.message ?? t("resetError"));
   };
 
   return (
-    <AuthCard title="Choose a new password" sub="Make it at least 8 characters. You'll use this to sign in." onBack={onBack} backLabel="Cancel">
-      <Text style={s.label}>New password</Text>
+    <AuthCard title={t("resetTitle")} sub={t("resetSub")} onBack={onBack} backLabel={t("cancel")}>
+      <Text style={s.label}>{t("newPasswordLabel")}</Text>
       <TextInput value={pw} onChangeText={setPw} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? "✓ Strong enough" : "At least 8 characters"}</Text>
-      <Text style={s.label}>Confirm password</Text>
+      <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? `✓ ${t("strongEnough")}` : t("atLeast8Chars")}</Text>
+      <Text style={s.label}>{t("confirmPasswordLabel")}</Text>
       <TextInput value={confirm} onChangeText={setConfirm} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>Passwords don't match</Text> : null}
+      {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>{t("passwordsDontMatch")}</Text> : null}
       {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Cta label={busy ? "Resetting…" : "Reset password"} onPress={() => void submit()} disabled={busy || !(strong && match)} />
+      <Cta label={busy ? t("resetting") : t("resetPassword")} onPress={() => void submit()} disabled={busy || !(strong && match)} />
     </AuthCard>
   );
 }

@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, LearnerUsageInfo, LearnerEntitlementSnapshot } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -16,6 +17,7 @@ import { Icon } from "@mobile/icons";
  */
 export function ParentHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, screen, setScreen, setDetail } = useApp();
+  const t = useTranslations("mobile.pages.parentHome");
   const parentId = useSessionUserId();
   const r = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const rosterView = screen === "learners";
@@ -74,15 +76,15 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   );
 
   const summaryBits = [
-    (dash.data as any)?.lessonRuns?.length ? `${(dash.data as any).lessonRuns.length} recent lessons` : null,
-    ((iep.data as any)?.goals?.length) ? `${(iep.data as any).goals.length} IEP goals` : null,
-    homework.data?.length ? `${homework.data.length} homework` : null,
-    activity.data?.length ? `${activity.data.length} updates` : null,
+    (dash.data as any)?.lessonRuns?.length ? t("recentLessonsCount", { count: (dash.data as any).lessonRuns.length }) : null,
+    ((iep.data as any)?.goals?.length) ? t("iepGoalsCount", { count: (iep.data as any).goals.length }) : null,
+    homework.data?.length ? t("homeworkCount", { count: homework.data.length }) : null,
+    activity.data?.length ? t("updatesCount", { count: activity.data.length }) : null,
     ((mastery.data as any)?.skills?.length ?? (mastery.data as any)?.subjects?.length)
-      ? `${(mastery.data as any).skills?.length ?? (mastery.data as any).subjects?.length} skills tracked`
+      ? t("skillsTrackedCount", { count: (mastery.data as any).skills?.length ?? (mastery.data as any).subjects?.length })
       : null,
-    team.data?.length ? `${team.data.length} on care team` : null,
-    recs.data?.length ? `${recs.data.length} tips` : null,
+    team.data?.length ? t("careTeamCount", { count: team.data.length }) : null,
+    recs.data?.length ? t("tipsCount", { count: recs.data.length }) : null,
   ].filter(Boolean);
 
   const open = (l: Learner) => {
@@ -119,11 +121,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
 
   return (
     <View>
-      <Text style={s.title}>{rosterView ? "Your learners" : `Hi, ${currentUser?.firstName ?? "there"}.`}</Text>
-      <Text style={s.sub}>Tap a learner to see progress, goals, and their care team.</Text>
+      <Text style={s.title}>{rosterView ? t("yourLearners") : t("greeting", { name: currentUser?.firstName ?? t("there") })}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {!rosterView && summaryBits.length > 0 ? (
         <Card>
-          <Text style={s.summaryHeading}>{r.data?.[0]?.firstName ?? "Your learner"} at a glance</Text>
+          <Text style={s.summaryHeading}>{t("atAGlance", { name: r.data?.[0]?.firstName ?? t("yourLearner") })}</Text>
           <Text style={s.summaryBits}>{summaryBits.join(" · ")}</Text>
         </Card>
       ) : null}
@@ -131,39 +133,39 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       {!rosterView && showTutorTime ? (
         <Card>
           <View style={s.tutorTimeHead}>
-            <Text style={s.summaryHeading}>Weekly tutor time</Text>
+            <Text style={s.summaryHeading}>{t("weeklyTutorTime")}</Text>
             <Pressable
               onPress={() => setScreen("billing")}
               accessibilityRole="button"
-              accessibilityLabel="Upgrade for unlimited tutor time"
+              accessibilityLabel={t("upgradeA11y")}
               style={s.upgradeBtn}
             >
-              <Text style={s.upgradeText}>Upgrade</Text>
+              <Text style={s.upgradeText}>{t("upgrade")}</Text>
             </Pressable>
           </View>
           {metered ? (
             <>
               <Text style={s.tutorTimeUsed}>
-                {usedMins} of {limitMins} min used this week
-                {remainingMins != null ? ` · ${remainingMins} min left` : ""}
-                {resetDate ? ` · resets ${resetDate}` : ""}
+                {t("usedThisWeek", { used: usedMins ?? 0, limit: limitMins ?? 0 })}
+                {remainingMins != null ? ` · ${t("minLeft", { mins: remainingMins })}` : ""}
+                {resetDate ? ` · ${t("resets", { date: resetDate })}` : ""}
               </Text>
               <View style={s.meterTrack} accessibilityRole="progressbar">
                 <View style={[s.meterFill, { width: `${usedPct}%` }]} />
               </View>
             </>
           ) : (
-            <Text style={s.tutorTimeUsed}>Weekly usage is unavailable right now — your Free plan minutes still apply.</Text>
+            <Text style={s.tutorTimeUsed}>{t("usageUnavailable")}</Text>
           )}
           {includedTutors.length > 0 ? (
-            <Text style={s.summaryBits}>Included tutors: {includedTutors.join(" · ")}</Text>
+            <Text style={s.summaryBits}>{t("includedTutors", { list: includedTutors.join(" · ") })}</Text>
           ) : null}
         </Card>
       ) : null}
 
       <Pressable onPress={() => setScreen("onboarding")} accessibilityRole="button" style={s.addBtn}>
         <Text style={s.addPlus}>＋</Text>
-        <Text style={s.addText}>Add a learner</Text>
+        <Text style={s.addText}>{t("addLearner")}</Text>
       </Pressable>
 
       <DataState<Learner[]> r={r} isEmpty={(d) => !d || d.length === 0}>
@@ -174,7 +176,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 key={l.id}
                 onPress={() => open(l)}
                 accessibilityRole="button"
-                accessibilityLabel={`Open ${l.firstName} ${l.lastName}`}
+                accessibilityLabel={t("openLearner", { name: `${l.firstName} ${l.lastName}` })}
                 style={tablet ? { flexBasis: "48%", flexGrow: 1 } : undefined}
               >
                 <Card>
@@ -183,11 +185,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                         <Text style={s.name} numberOfLines={1}>{l.firstName} {l.lastName}</Text>
-                        {l.hasIep ? <Tag label="IEP" tone="info" /> : null}
+                        {l.hasIep ? <Tag label={t("iepTag")} tone="info" /> : null}
                       </View>
-                      <Text style={s.meta} numberOfLines={1}>Age {l.age} · {l.gradeBand} · {l.streakDays}-day streak</Text>
+                      <Text style={s.meta} numberOfLines={1}>{t("learnerMeta", { age: l.age, grade: l.gradeBand, streak: l.streakDays })}</Text>
                     </View>
-                    {l.status === "active" ? <Tag label="Active" tone="ok" /> : l.status === "setup_needed" ? <Tag label="Setup" tone="warn" /> : null}
+                    {l.status === "active" ? <Tag label={t("active")} tone="ok" /> : l.status === "setup_needed" ? <Tag label={t("setup")} tone="warn" /> : null}
                     <Icon name="chevron" size={16} color={C.muted} />
                   </View>
                 </Card>

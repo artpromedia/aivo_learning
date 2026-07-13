@@ -4,6 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { Card, Tag } from "@mobile/components/ui";
@@ -20,6 +21,7 @@ const MODES: { id: Mode; label: string }[] = [
 
 export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
   const {  } = useApp();
+  const t = useTranslations("mobile.pages.specialNeeds");
   const learnerId = useSessionUserId();
   const result = useData<SpecialNeedsData | null>(() => api.getSpecialNeeds(learnerId), [learnerId], null);
   const [data, setData] = React.useState<SpecialNeedsData | null>(null);
@@ -36,30 +38,30 @@ export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
       setData((prev) => (prev ? { ...prev, ...res.data } : prev));
       setBanner(message);
     } else {
-      setBanner(res.error?.message ?? "Could not save that support attempt.");
+      setBanner(res.error?.message ?? t("saveError"));
     }
   };
 
   return (
     <View>
       <BackToHome />
-      <Text style={[s.title, tablet && { fontSize: 28 }]}>Learning supports</Text>
-      <Text style={s.sub}>Dyslexia, speech, focus, and SEL supports sync with the learning backend.</Text>
+      <Text style={[s.title, tablet && { fontSize: 28 }]}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
       <View style={s.tabs}>
         {MODES.map((m) => (
           <Pressable key={m.id} onPress={() => setMode(m.id)} accessibilityRole="button" style={[s.tab, mode === m.id && s.tabOn]}>
-            <Text style={[s.tabText, mode === m.id && s.tabTextOn]}>{m.label}</Text>
+            <Text style={[s.tabText, mode === m.id && s.tabTextOn]}>{t(m.id)}</Text>
           </Pressable>
         ))}
       </View>
       <DataState<SpecialNeedsData | null> r={{ ...result, data }} isEmpty={(d) => !d}>
         {(d) => (
           <View style={tablet ? s.twoCol : undefined}>
-            {mode === "dyslexia" ? <Dyslexia data={d!.dyslexia} onRecord={(correct) => void record({ mode: "dyslexia", correct }, correct ? "Reading attempt saved." : "Practice attempt saved.")} /> : null}
-            {mode === "slp" ? <Slp data={d!.slp} onRecord={() => void record({ mode: "slp" }, "Speech trial saved.")} /> : null}
-            {mode === "ef" ? <Ef data={d!.ef} onRecord={(step) => void record({ mode: "ef", step }, "Focus step updated.")} /> : null}
-            {mode === "sel" ? <Sel data={d!.sel} onRecord={(emotion) => void record({ mode: "sel", emotion }, `${emotion} check-in saved.`)} /> : null}
+            {mode === "dyslexia" ? <Dyslexia data={d!.dyslexia} onRecord={(correct) => void record({ mode: "dyslexia", correct }, correct ? t("readingAttemptSaved") : t("practiceAttemptSaved"))} /> : null}
+            {mode === "slp" ? <Slp data={d!.slp} onRecord={() => void record({ mode: "slp" }, t("speechTrialSaved"))} /> : null}
+            {mode === "ef" ? <Ef data={d!.ef} onRecord={(step) => void record({ mode: "ef", step }, t("focusStepUpdated"))} /> : null}
+            {mode === "sel" ? <Sel data={d!.sel} onRecord={(emotion) => void record({ mode: "sel", emotion }, t("emotionCheckInSaved", { emotion }))} /> : null}
           </View>
         )}
       </DataState>
@@ -68,45 +70,48 @@ export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
 }
 
 function Dyslexia({ data, onRecord }: { data: SpecialNeedsData["dyslexia"]; onRecord: (correct: boolean) => void }) {
+  const t = useTranslations("mobile.pages.specialNeeds");
   return (
     <Card>
       <View style={s.rowBetween}>
         <Tag label={data.skillLabel} tone="info" />
-        <Text style={s.meta}>{data.masteryPct}% to gate {data.gate}</Text>
+        <Text style={s.meta}>{t("masteryToGate", { pct: data.masteryPct, gate: data.gate })}</Text>
       </View>
-      <Text style={s.cardTitle}>Blend {data.sound}</Text>
+      <Text style={s.cardTitle}>{t("blend", { sound: data.sound })}</Text>
       <View style={s.soundRow}>
         {data.letters.map((letter, index) => <View key={`${letter}-${index}`} style={s.soundBox}><Text style={s.soundText}>{letter}</Text></View>)}
       </View>
       <Text style={s.word}>{data.word}</Text>
       <View style={s.actions}>
-        <Pressable onPress={() => onRecord(true)} style={[s.action, s.primary]}><Text style={s.primaryText}>Got it</Text></Pressable>
-        <Pressable onPress={() => onRecord(false)} style={s.action}><Text style={s.actionText}>Practice again</Text></Pressable>
+        <Pressable onPress={() => onRecord(true)} style={[s.action, s.primary]}><Text style={s.primaryText}>{t("gotIt")}</Text></Pressable>
+        <Pressable onPress={() => onRecord(false)} style={s.action}><Text style={s.actionText}>{t("practiceAgain")}</Text></Pressable>
       </View>
     </Card>
   );
 }
 
 function Slp({ data, onRecord }: { data: SpecialNeedsData["slp"]; onRecord: () => void }) {
+  const t = useTranslations("mobile.pages.specialNeeds");
   return (
     <Card>
-      <Tag label={`Target ${data.target}`} tone="warn" />
+      <Tag label={t("target", { target: data.target })} tone="warn" />
       <Text style={s.cardTitle}>{data.word}</Text>
-      <Text style={s.meta}>{data.trials} trials recorded</Text>
+      <Text style={s.meta}>{t("trialsRecorded", { trials: data.trials })}</Text>
       {data.feedback ? <Text style={s.feedback}>{data.feedback}</Text> : null}
-      <Pressable onPress={onRecord} style={[s.action, s.primary, { marginTop: 14 }]}><Text style={s.primaryText}>Record trial</Text></Pressable>
+      <Pressable onPress={onRecord} style={[s.action, s.primary, { marginTop: 14 }]}><Text style={s.primaryText}>{t("recordTrial")}</Text></Pressable>
     </Card>
   );
 }
 
 function Ef({ data, onRecord }: { data: SpecialNeedsData["ef"]; onRecord: (step: number) => void }) {
+  const t = useTranslations("mobile.pages.specialNeeds");
   return (
     <Card>
       <Text style={s.cardTitle}>{data.title}</Text>
       <Text style={s.meta}>{data.dueLabel}</Text>
       {data.steps.map((step) => (
         <Pressable key={step.n} onPress={() => onRecord(step.n)} style={s.stepRow} accessibilityRole="button">
-          <View style={[s.check, step.done && s.checkOn]}><Text style={s.checkText}>{step.done ? "OK" : step.n}</Text></View>
+          <View style={[s.check, step.done && s.checkOn]}><Text style={s.checkText}>{step.done ? t("ok") : step.n}</Text></View>
           <View style={{ flex: 1 }}>
             <Text style={s.stepTitle}>{step.title}</Text>
             <Text style={s.meta}>{step.time} - {step.energy}</Text>
@@ -118,9 +123,10 @@ function Ef({ data, onRecord }: { data: SpecialNeedsData["ef"]; onRecord: (step:
 }
 
 function Sel({ data, onRecord }: { data: SpecialNeedsData["sel"]; onRecord: (emotion: string) => void }) {
+  const t = useTranslations("mobile.pages.specialNeeds");
   return (
     <Card>
-      <Text style={s.cardTitle}>How are you feeling?</Text>
+      <Text style={s.cardTitle}>{t("howAreYouFeeling")}</Text>
       <View style={s.feelings}>
         {data.options.map((o) => (
           <Pressable key={o.label} onPress={() => onRecord(o.label)} style={[s.feeling, data.picked === o.label && s.feelingOn]} accessibilityRole="button">

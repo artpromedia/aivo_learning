@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useApp } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 
 /**
@@ -13,16 +14,17 @@ import { AssessmentForm } from "@mobile/components/AssessmentForm";
  */
 export function Assessment() {
   const { detail, setScreen } = useApp();
+  const t = useTranslations("mobile.pages.assessment");
   const [done, setDone] = React.useState(false);
   const learnerId = detail?.id ?? "";
-  const name = detail?.title ?? "your learner";
+  const name = detail?.title ?? t("yourLearner");
 
   if (!learnerId) {
     return (
       <View style={s.center}>
-        <Text style={s.title}>No learner selected</Text>
-        <Text style={s.sub}>Open an invite to provide an assessment.</Text>
-        <Pressable onPress={() => setScreen("home")} style={s.linkBtn}><Text style={s.linkText}>Go to dashboard</Text></Pressable>
+        <Text style={s.title}>{t("noLearnerTitle")}</Text>
+        <Text style={s.sub}>{t("noLearnerSub")}</Text>
+        <Pressable onPress={() => setScreen("home")} style={s.linkBtn}><Text style={s.linkText}>{t("goToDashboard")}</Text></Pressable>
       </View>
     );
   }
@@ -31,11 +33,11 @@ export function Assessment() {
     return (
       <View style={s.center}>
         <View style={s.tick}><Icon name="check" size={34} color={C.green} strokeWidth={2.4} /></View>
-        <Text style={s.title}>Thank you! 🎉</Text>
-        <Text style={s.sub}>Your assessment for {name} has been shared with their AIVO team. It helps tailor their learning.</Text>
+        <Text style={s.title}>{t("thankYou")} 🎉</Text>
+        <Text style={s.sub}>{t("sharedMsg", { name })}</Text>
         <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={[s.cta, shadowPurple(10)]}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-            <Text style={s.ctaText}>Go to my dashboard</Text>
+            <Text style={s.ctaText}>{t("goToMyDashboard")}</Text>
           </LinearGradient>
         </Pressable>
       </View>
@@ -45,10 +47,10 @@ export function Assessment() {
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>
       <View style={s.top}>
-        <Text style={s.brand}>Assessing {name}</Text>
-        <Pressable onPress={() => setScreen("home")}><Text style={s.later}>Save & exit</Text></Pressable>
+        <Text style={s.brand}>{t("assessing", { name })}</Text>
+        <Pressable onPress={() => setScreen("home")}><Text style={s.later}>{t("saveExit")}</Text></Pressable>
       </View>
-      <AssessmentForm learnerId={learnerId} finalLabel="Submit assessment" onComplete={() => setDone(true)} />
+      <AssessmentForm learnerId={learnerId} finalLabel={t("submitAssessment")} onComplete={() => setDone(true)} />
     </View>
   );
 }

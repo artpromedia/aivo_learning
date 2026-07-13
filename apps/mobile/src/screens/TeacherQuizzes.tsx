@@ -8,18 +8,20 @@ import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
 
 const STATUS_TONE: Record<string, "ok" | "warn" | "info"> = { published: "ok", draft: "warn", archived: "info" };
 
 /** Teacher quizzes — read-only on mobile (authoring is web): list quizzes + tap for results. */
 export function TeacherQuizzes() {
+  const t = useTranslations("mobile.pages.teacherQuizzes");
   const quizzes = useData<TeacherQuiz[]>(() => api.listQuizzes(), [], []);
   const [sel, setSel] = React.useState<TeacherQuiz | null>(null);
 
   return (
     <View>
-      <Text style={s.title}>Quizzes</Text>
-      <Text style={s.sub}>Auto-graded quizzes — tap one to see results.</Text>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("sub")}</Text>
       <DataState<TeacherQuiz[]> r={quizzes} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
@@ -29,7 +31,7 @@ export function TeacherQuizzes() {
                   <View style={s.row}>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.name} numberOfLines={1}>{q.title}</Text>
-                      <Text style={s.meta}>{q.questionCount ?? 0} questions · {q.submissionCount ?? 0} submissions</Text>
+                      <Text style={s.meta}>{t("questionsSubmissions", { questions: q.questionCount ?? 0, submissions: q.submissionCount ?? 0 })}</Text>
                     </View>
                     <Tag label={q.status} tone={STATUS_TONE[q.status] ?? "info"} />
                     <Icon name="chevron" size={16} color={C.slateMutedLight} />
@@ -46,7 +48,7 @@ export function TeacherQuizzes() {
           <View style={s.sheet}>
             <Text style={s.sheetTitle}>{sel?.title}</Text>
             {sel && <Results quizId={sel.id} />}
-            <Pressable onPress={() => setSel(null)} style={s.close}><Text style={s.closeText}>Close</Text></Pressable>
+            <Pressable onPress={() => setSel(null)} style={s.close}><Text style={s.closeText}>{t("close")}</Text></Pressable>
           </View>
         </View>
       </Modal>
@@ -55,6 +57,7 @@ export function TeacherQuizzes() {
 }
 
 function Results({ quizId }: { quizId: string }) {
+  const t = useTranslations("mobile.pages.teacherQuizzes");
   const results = useData<QuizResultRow[]>(() => api.getQuizResults(quizId), [quizId], []);
   // Web parity (/teacher/quizzes/[id]): the quiz detail route reads the full quiz
   // (questions + metadata). Mirror that read to show the quiz's question count.
@@ -62,7 +65,7 @@ function Results({ quizId }: { quizId: string }) {
   const questionCount = (quiz.data as any)?.questions?.length ?? (quiz.data as any)?.quiz?.questionCount ?? null;
   return (
     <ScrollView style={{ maxHeight: 380, marginTop: 8 }}>
-      {questionCount != null ? <Text style={s.meta}>{questionCount} question{questionCount === 1 ? "" : "s"}</Text> : null}
+      {questionCount != null ? <Text style={s.meta}>{t("questionCount", { count: questionCount })}</Text> : null}
       <DataState<QuizResultRow[]> r={results} isEmpty={(d) => !d || d.length === 0}>
         {(rows) => (
           <View>
