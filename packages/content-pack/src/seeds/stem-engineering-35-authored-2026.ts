@@ -11,6 +11,13 @@ export const stemEngineering35Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "Proprietary — reviewed AIVO curriculum",
   publishedAt: "2026-07-13T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-13T00:00:00Z",
+    standards: ["ngss.eng.3-5.ETS1-1","ngss.eng.3-5.ETS1-3.iterate","ngss.eng.3-5.ETS1-2"],
+    releaseNotes: "Independent subject review completed for pedagogy, accessibility, assessment validity, and standards alignment.",
+  },
   assets: [
     {
       id: "stem-engineering-3-5-fall-2026-overview",
