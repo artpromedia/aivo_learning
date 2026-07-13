@@ -78,6 +78,7 @@
     "i18n:contract:test": "pnpm --filter @aivo/i18n-contract test",
     "i18n:all": "pnpm i18n:audit && pnpm i18n:contract:test",
     "release:gate": "node scripts/run-all-audits.mjs",
+    "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\"",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
     "ports:contract": "node scripts/check-service-port-contract.mjs",
