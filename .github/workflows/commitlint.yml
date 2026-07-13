@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin "${{ github.base_ref }}" --depth=1
-          mapfile -t subjects < <(git log --format=%s "origin/${{ github.base_ref }}..HEAD")
+          mapfile -t subjects < <(git log --no-merges --format=%s "origin/${{ github.base_ref }}..HEAD")
           if [ "${#subjects[@]}" -eq 0 ]; then
             echo "No PR commits to lint."
             exit 0
