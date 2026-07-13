@@ -3718,8 +3718,43 @@ export const setGuardrail = (id: ID, enabled: boolean) =>
 export const exportAuditLog = () => downloadArtifact(`/api/trust/audit/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => downloadArtifact(`/api/trust/vpat`, { method: "POST", body: "{}" });
 /** Resolve a human-review item — clear (close) or escalate (notify counselor + raise crisis). */
+export const resolveSafetyReview = (id: ID, decision: "clear" | "escalate") =>
+  call<{ resolved: true }>(`/api/trust/review/${encodeURIComponent(id)}/resolve`, { method: "POST", body: JSON.stringify({ decision }) });
 /** WORM tamper check on the audit chain. */
 export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
+
+// ---------- Compliance — data residency + IDEA transition rollup (REAL backend) ----------
+// Admin-only (trust:manage / district oversight). Tenant-scoped + audited server-side.
+export type ResidencyRegion = "us" | "eu" | "in" | "africa";
+export interface ResidencyPolicy {
+  id: ID;
+  tenantId: ID;
+  homeRegion: ResidencyRegion;
+  allowedRegions: ResidencyRegion[];
+  enforce: boolean;
+  updatedAt: ISODate;
+}
+export interface ResidencyEvaluation {
+  ip: string;
+  country: string;
+  region: ResidencyRegion;
+  allowed: boolean;
+  reason: string;
+}
+/** The tenant's data-residency policy (home region, allowed regions, enforcement). */
+export const getResidencyPolicy = () => call<ResidencyPolicy>(`/api/residency`);
+export const setResidencyPolicy = (input: { homeRegion?: ResidencyRegion; allowedRegions?: ResidencyRegion[]; enforce?: boolean }) =>
+  call<ResidencyPolicy>(`/api/residency`, { method: "PUT", body: JSON.stringify(input) });
+/** Data-localization check: geolocate an origin IP and evaluate it against the policy. */
+export const evaluateResidencyAccess = (ip: string) =>
+  call<ResidencyEvaluation>(`/api/residency/evaluate`, { method: "POST", body: JSON.stringify({ ip }) });
+
+/** IDEA Indicator 13/14 district rollup for SPP/APR reporting. */
+export interface TransitionComplianceRollup {
+  indicator13: { eligible: number; compliant: number; pct: number };
+  indicator14: { surveyed: number; engaged: number; engagementPct: number; higherEdPct: number; employedPct: number };
+}
+export const getTransitionCompliance = () => call<TransitionComplianceRollup>(`/api/transition/compliance`);
 
 // ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
 /**

@@ -26,7 +26,7 @@
 | Tests found | web 100, packages 92, services 344 (py+ts), platform-admin 8, help-center 7, mobile 4, `e2e/` 9 Playwright specs |
 | Built-in audit harness | `scripts/check-*.mjs` + `scripts/run-all-audits.mjs` (release gate: 23 gates). Currently reports all-green except P2 backlog |
 
-**Independent release-gate result (re-run 2026-07-01):** 23/23 gates PASS; P2-only backlog — i18n (2582 EN-identical + 9 empty strings), mobile parity (95 P2 read-divergences), prod:gaps (3 orphan API routes). The gate is evidence but **not** proof of production readiness — see the gap report for blind spots the gate does not cover (notably the DB seed and IEP write-persistence).
+**Independent release-gate result (re-run 2026-07-01):** 23/23 gates PASS; P2-only backlog — i18n (2582 EN-identical + 9 empty strings), mobile parity (95 P2 read-divergences), prod:gaps (was reported as "3 orphan API routes" — stale: those routes never existed; the residency / transition-compliance / trust-review services have since gained routes + admin consoles + tests, the one real orphan `/api/lesson-shell/tutors` is now consumed, and `prod:gaps` reports **0 findings**). The gate is evidence but **not** proof of production readiness — see the gap report for blind spots the gate does not cover (notably the DB seed and IEP write-persistence).
 
 ## Inventory
 

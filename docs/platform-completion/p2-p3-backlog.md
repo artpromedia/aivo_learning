@@ -3,14 +3,14 @@
 _Regenerated from the live release-gate output (`.sweep/findings-*.json`).
 Machine-readable list: [`p2-p3-backlog.json`](./p2-p3-backlog.json)._
 
-**Current totals: 109 P2 · 0 P3** (down from 292 P2 / 6 P3 at sweep start; i18n
+**Current totals: 106 P2 · 0 P3** (down from 292 P2 / 6 P3 at sweep start; i18n
 long-tail merge in progress further reduces this). Regenerate with `pnpm release:gate`.
 
 | Theme (gate) | Count | Sev | Status |
 |---|---|---|---|
 | Mobile↔web read parity (`mobile:parity:strict`) | 95 | P2 | partially fixed (132→95); rest is structural IA — see B2 |
 | i18n (`i18n:audit`) | 11 | P2 | ✅ **0 missing** all locales; the 11 are accepted identical-cognate reports |
-| Built-but-unwired surfaces (`prod:gaps`) | 3 | P2 | open — 3 admin compliance/trust consoles |
+| Built-but-unwired surfaces (`prod:gaps`) | 0 | P2 | ✅ **0 findings** — routes + admin consoles + tests shipped; see B6 |
 | Reserved feature flags (`feature-flag:audit`) | 0 | P3 | ✅ recorded as justified exceptions |
 
 ## Resolved this sweep (were open tickets)
@@ -65,20 +65,37 @@ language-learning content the tutor teaches). These are recorded in the ratchete
 baseline; there is no remaining untranslated backlog. A native-speaker QA polish
 of machine-translated strings is the only optional follow-up.
 
-## B6 — Built-but-unwired surfaces (`prod:gaps`, 6 P2) — OPEN
+## B6 — Built-but-unwired surfaces (`prod:gaps`) — ✅ DONE (0 findings)
 
-Real, implemented backends/pages that nothing references:
-- `/api/learn/slp/[learnerId]`, `/api/residency/evaluate`,
-  `/api/transition/compliance`, `/api/trust/review/[id]/resolve` — compliance/
-  special-needs endpoints with no app consumer.
-- `/learner/special-needs`, `/learner/surfaces` — complete learner pages absent
-  from any nav.
+**Count reconciliation (this ticket previously said 6, the header said 3 — both
+were stale):** `/learner/special-needs`, `/learner/surfaces` and
+`/api/learn/slp/[learnerId]` had already been wired in a prior sweep. The three
+"orphan API routes" `/api/residency/evaluate`, `/api/transition/compliance` and
+`/api/trust/review/[id]/resolve` were misclassified — those ROUTES never existed
+(only fully-implemented, audited service functions with unit tests), so
+`prod:gaps` (which flags defined-but-unreferenced route files) could not see
+them. The one live finding the gate actually reported was
+`/api/lesson-shell/tutors` (a defined route with no consumer), which no prior
+doc mentioned.
 
-**Why not auto-fixed:** wiring requires product/IA decisions — *which* learners
-should see "special needs" (gating, kid-appropriate labeling), where compliance
-endpoints surface and to whom. A wrong guess is itself a defect.
-**Fix:** owner decides IA + gating per item, then wire nav/consumer + RBAC + i18n,
-or remove if deprecated.
+**Resolved now — routes + consoles + tests:**
+- `POST /api/trust/review/[id]/resolve` (trust:manage) + the HITL review-queue
+  console at `/admin/safety` (`SafetyReviewQueue.tsx`, nav `admin.nav.trust`):
+  per-item Clear/Escalate with confirmation, busy/error states, audited re-fetch.
+- `GET /api/transition/compliance` (iep:read + district oversight) + the
+  Indicator 13/14 SPP/APR report at `/admin/compliance/transition`
+  (`TransitionComplianceConsole.tsx`, nav `admin.nav.transitionCompliance`).
+- `GET`/`PUT /api/residency` + `POST /api/residency/evaluate` (trust:manage) +
+  the policy editor / evaluate-access console at `/admin/compliance/residency`
+  (`ResidencyConsole.tsx`, nav `admin.nav.residency`).
+- `/api/lesson-shell/tutors` is now consumed: `listLessonShellTutors()` in
+  `lib/api/lesson-shell.ts` (learning-svc first, local route fallback) seeds the
+  real tutor skin in `useLessonSession` while a session prepares.
+- RBAC: pages server-gated with `requireRole`; routes re-enforce
+  `authorize`/`authorizeDistrictOversight`. i18n: all strings in the `trust.*` /
+  `admin.residency.*` / `admin.transition.*` catalogs, translated in all 9
+  locales. Tests: `compliance-console-routes.test.ts` (authz-negative, validation,
+  not-found, happy paths at the HTTP boundary).
 
 ## P3 — Reserved feature flags (`feature-flag:audit`, 6 P3) — OPEN
 

@@ -6304,7 +6304,9 @@
       "users": "Utilisateurs",
       "curriculum": "Programme scolaire",
       "invitations": "Invitations",
-      "provisioning": "Approvisionnement"
+      "provisioning": "Approvisionnement",
+      "transitionCompliance": "Conformité de transition",
+      "residency": "Résidence des données"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -6690,7 +6692,59 @@
       "teamTitle": "Équipe de la plateforme",
       "title": "Utilisateurs et rôles"
     },
-    "view": "Voir"
+    "view": "Voir",
+    "residency": {
+      "title": "Résidence des données",
+      "sub": "Déclarez où les données de cette organisation peuvent résider et être traitées, et testez le contrôle de localisation des données. Les changements de politique sont audités.",
+      "policyTitle": "Politique de résidence",
+      "policySub": "La région d'origine est celle où les données sont stockées ; les régions autorisées sont celles où elles peuvent être traitées. La région d'origine est toujours autorisée.",
+      "homeRegion": "Région d'origine",
+      "allowedRegions": "Régions de traitement autorisées",
+      "allowedRegionsHint": "Les transferts transfrontaliers hors de ces régions sont bloqués tant que l'application est activée.",
+      "enforce": "Appliquer la résidence",
+      "enforceHint": "Si désactivé, les accès hors région sont consignés mais non bloqués.",
+      "save": "Enregistrer la politique",
+      "saving": "Enregistrement…",
+      "saved": "Politique de résidence enregistrée",
+      "saveFailed": "Impossible d'enregistrer la politique — réessayez.",
+      "regions": {
+        "us": "États-Unis",
+        "eu": "Union européenne",
+        "in": "Inde",
+        "africa": "Afrique"
+      },
+      "evaluateTitle": "Évaluer l'accès",
+      "evaluateSub": "Vérifiez comment le contrôle de localisation des données traite une requête depuis une IP d'origine donnée selon la politique actuelle. Les origines bloquées sont auditées.",
+      "ipLabel": "Adresse IP d'origine",
+      "ipPlaceholder": "p. ex. 81.10.10.10",
+      "check": "Vérifier",
+      "checking": "Vérification…",
+      "checkFailed": "Impossible d'évaluer cette adresse — réessayez.",
+      "allowed": "Accès autorisé",
+      "blocked": "Accès bloqué",
+      "resultCountry": "Pays",
+      "resultRegion": "Région",
+      "resultReason": "Raison"
+    },
+    "transition": {
+      "title": "Conformité de transition",
+      "sub": "Synthèse de la transition secondaire IDEA pour les rapports SPP/APR — Indicateur 13 (PEI de transition conformes) et Indicateur 14 (résultats post-scolaires) à l'échelle de l'organisation.",
+      "i13Title": "Indicateur 13 — PEI de transition conformes",
+      "i13Sub": "Part des élèves en âge de transition (16+) dont le PEI satisfait la liste complète de 8 points : objectifs mesurables, évaluation au dossier, activités coordonnées, élève invité et consentement de l'organisme.",
+      "i13Empty": "Aucun élève en âge de transition avec un plan pour l'instant.",
+      "i13Eligible": "Éligibles (16+)",
+      "i13Compliant": "Pleinement conformes",
+      "i14Title": "Indicateur 14 — résultats post-scolaires",
+      "i14Sub": "Engagement des sortants interrogés dans l'année suivant leur sortie : inscrits dans l'enseignement supérieur, en emploi compétitif ou autrement engagés.",
+      "i14Empty": "Aucun résultat de sortie enregistré pour l'instant.",
+      "i14Measure": "Mesure",
+      "i14Count": "Nombre",
+      "i14Pct": "Taux",
+      "i14Surveyed": "Sortants interrogés",
+      "i14Engaged": "Engagés (études supérieures, emploi ou autre)",
+      "i14HigherEd": "Dans l'enseignement supérieur",
+      "i14Employed": "En emploi compétitif"
+    }
   },
   "mobile": {
     "nav": {
@@ -10227,7 +10281,16 @@
       "empty": "Aucun élément en attente d'examen — la file est vide.",
       "escalate": "Escalader",
       "escalation": "Escalade",
-      "notifiedCounselor": "Conseiller informé"
+      "notifiedCounselor": "Conseiller informé",
+      "notifiedGuardian": "Responsable légal informé",
+      "queueTitle": "File de révision confiance et sécurité",
+      "queueSub": "Escalades des garde-fous IA et alertes de crise ouvertes en attente d'une décision humaine. Lever l'alerte clôt l'élément ; escalader informe le conseiller et déclenche un signal de crise. Chaque décision est auditée.",
+      "confirmClearTitle": "Lever cette révision ?",
+      "confirmClearBody": "Ceci clôt la révision concernant {learner}. La décision est consignée dans le journal d'audit.",
+      "confirmEscalateTitle": "Escalader au conseiller ?",
+      "confirmEscalateBody": "Ceci informe le conseiller au sujet de {learner}, garde la révision ouverte et déclenche un signal de crise. La décision est consignée dans le journal d'audit.",
+      "working": "Traitement…",
+      "actionFailed": "Échec de l'enregistrement — réessayez."
     },
     "search": "Rechercher par acteur, apprenant, action…",
     "states": {
