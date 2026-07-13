@@ -21,7 +21,14 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SCORECARD = path.resolve(HERE, "../../eval/scorecards/agent-eval-scorecard.json");
 const DEFAULT_CORPUS = path.resolve(HERE, "../../tests/agent-eval/corpus.ts");
-const DEFAULT_ORCHESTRATOR = path.resolve(HERE, "../../eval/provenance/orchestrator.ts");
+const PROVENANCE_ORCHESTRATOR = path.resolve(HERE, "../../eval/provenance/orchestrator.ts");
+const SOURCE_ORCHESTRATOR = path.resolve(HERE, "orchestrator.ts");
+// Runtime images carry the exact evaluated source under eval/provenance. Source-tree
+// test runs do not, so verify the actual orchestrator source instead of failing only
+// because the Docker staging copy has not been created yet.
+const DEFAULT_ORCHESTRATOR = fs.existsSync(PROVENANCE_ORCHESTRATOR)
+  ? PROVENANCE_ORCHESTRATOR
+  : SOURCE_ORCHESTRATOR;
 
 export interface AgenticGateDecision {
   enabled: boolean;
