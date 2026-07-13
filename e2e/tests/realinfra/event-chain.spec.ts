@@ -21,6 +21,15 @@ import { authHeaders, LEARNER_ID } from "../../utils/session";
  */
 const REAL_INFRA = process.env.E2E_REALINFRA === "1";
 
+/**
+ * NATS server monitoring endpoint (`-m 8222`; host port 18222 in
+ * docker-compose.e2e.yml). Used to verify OUT-OF-BAND that the app's publishes
+ * really landed in the JetStream stream — without this, the spec would stay
+ * green even if the transport silently degraded to in-process fan-out.
+ */
+const MONITOR_URL = process.env.E2E_NATS_MONITOR_URL ?? "http://127.0.0.1:18222";
+const STREAM_NAME = process.env.NATS_JETSTREAM_STREAM ?? "AIVO_EVENTS";
+
 test.describe("real-infra: assessment.baseline.completed chain", () => {
   test.skip(!REAL_INFRA, "real-infra only — set E2E_REALINFRA=1 with NATS up");
 
@@ -71,5 +80,30 @@ test.describe("real-infra: assessment.baseline.completed chain", () => {
       data: { score: 1, total: 1, responses: [] },
     });
     expect(res.status()).toBe(401);
+  });
+
+  // Runs AFTER the POSTs above (single worker, in-file order): proves the
+  // completion events were genuinely persisted by the broker. The transport
+  // downgrades to in-process silently on failure (by design, never crashes
+  // boot), so asserting the HTTP envelope alone could certify a run where NATS
+  // was never touched. The server's own monitoring API is the ground truth.
+  test("the baseline completion events are persisted in the JetStream stream (broker-side proof)", async ({
+    request,
+  }) => {
+    const res = await request.get(`${MONITOR_URL}/jsz?streams=true`);
+    expect(res.status(), "NATS monitoring endpoint must be reachable").toBe(200);
+    const jsz = (await res.json()) as {
+      account_details?: Array<{ stream_detail?: Array<{ name: string; state?: { messages?: number } }> }>;
+    };
+    const streams = (jsz.account_details ?? []).flatMap((a) => a.stream_detail ?? []);
+    const stream = streams.find((s) => s.name === STREAM_NAME);
+    expect(
+      stream,
+      `stream ${STREAM_NAME} must exist — the web app's JetStream transport did not connect`,
+    ).toBeTruthy();
+    expect(
+      stream?.state?.messages ?? 0,
+      "the baseline POSTs above must have published persisted events",
+    ).toBeGreaterThan(0);
   });
 });

@@ -72,6 +72,37 @@ export function authHeaders(role: Role, userId?: string): Record<string, string>
   return { Cookie: mintCookie(role, userId) };
 }
 
+/**
+ * Second tenant for cross-tenant isolation specs (tests/cross-tenant.spec.ts).
+ * The BFF resolves the actor's tenant from the SIGNED session claim (getActor →
+ * resolveTenant), so a cookie carrying `tenantId: "tenant-b"` is a real
+ * tenant-b actor — every tenant-scoped query then runs against tenant-b.
+ * tenant-b data is seeded through the app's own write path (see
+ * utils/tenant-b.ts), not by fixture injection.
+ */
+export const TENANT_B = "tenant-b";
+
+/** tenant-b actor ids (arbitrary but stable — sessions are minted, not seeded). */
+export const TENANT_B_ACTORS = {
+  parent: "tb-parent-rivera",
+  teacher: "tb-teacher-nguyen",
+  district_admin: "tb-admin-osei",
+} as const;
+
+/**
+ * Cookie header for an actor of `role` in an EXPLICIT tenant. Mirrors
+ * `authHeaders`, but the session carries the `tenantId` claim (same shape the
+ * production session has — see teamParentHeaders above), instead of falling
+ * back to the default demo tenant.
+ */
+export function tenantAuthHeaders(
+  role: Role,
+  userId: string,
+  tenantId: string,
+): Record<string, string> {
+  return { Cookie: `aivo_session=${sealSession({ userId, role, tenantId })}` };
+}
+
 /** A real, seeded learner id in the demo tenant. */
 export const LEARNER_ID = "liam";
 
