@@ -28,9 +28,9 @@ const STATUS_MAP: Record<string, { key: string | null; cls: string }> = {
 };
 
 const SIS_PROVIDERS = [
-  { id: "clever", name: "Clever" },
-  { id: "classlink", name: "ClassLink" },
-  { id: "powerschool", name: "PowerSchool" },
+  { id: "clever", name: "Clever", authType: "oauth2" },
+  { id: "classlink", name: "ClassLink", authType: "oauth2" },
+  { id: "powerschool", name: "PowerSchool", authType: "credentials" },
 ] as const;
 
 const IMPORT_SOURCES = [
@@ -274,13 +274,34 @@ function ConnectSisModal({ open, onClose, onConnected }: { open: boolean; onClos
   const { toast } = useToast();
   const [provider, setProvider] = React.useState<(typeof SIS_PROVIDERS)[number]>(SIS_PROVIDERS[0]);
   const [busy, setBusy] = React.useState(false);
+  const [serverUrl, setServerUrl] = React.useState("");
+  const [accessToken, setAccessToken] = React.useState("");
 
   const connect = async () => {
+    if (provider.authType === "credentials" && (!serverUrl.trim() || !accessToken.trim())) {
+      toast("PowerSchool server URL and access token are required", { tone: "error" });
+      return;
+    }
     setBusy(true);
-    const result = await api.connectIntegration(provider.id);
+    const input =
+      provider.authType === "credentials"
+        ? {
+            credentials: { accessToken: accessToken.trim() },
+            config: { powerschoolUrl: serverUrl.trim() },
+          }
+        : {};
+    const result = await api.connectIntegration(provider.id, input);
     setBusy(false);
     if (result.status !== "success") {
-      toast("Could not connect SIS", { tone: "error" });
+      toast(result.error.message || "Could not connect SIS", { tone: "error" });
+      return;
+    }
+    if (result.data.authorizationUrl) {
+      window.location.assign(result.data.authorizationUrl);
+      return;
+    }
+    if (!result.data.connected) {
+      toast("The provider did not confirm the connection", { tone: "error" });
       return;
     }
     toast(`Connected to ${provider.name}`, { tone: "success" });
@@ -319,6 +340,36 @@ function ConnectSisModal({ open, onClose, onConnected }: { open: boolean; onClos
           );
         })}
       </div>
+      {provider.authType === "credentials" && (
+        <div className="mt-4 grid gap-3">
+          <label className="grid gap-1 text-[12px] font-bold text-muted-strong">
+            PowerSchool server URL
+            <input
+              type="url"
+              required
+              autoComplete="url"
+              placeholder="https://district.powerschool.com"
+              value={serverUrl}
+              onChange={(event) => setServerUrl(event.target.value)}
+              className="rounded-[10px] border border-default bg-card px-3 py-2 text-[13px] text-ink"
+            />
+          </label>
+          <label className="grid gap-1 text-[12px] font-bold text-muted-strong">
+            Access token
+            <input
+              type="password"
+              required
+              autoComplete="off"
+              value={accessToken}
+              onChange={(event) => setAccessToken(event.target.value)}
+              className="rounded-[10px] border border-default bg-card px-3 py-2 text-[13px] text-ink"
+            />
+          </label>
+          <p className="text-[11px] text-muted-faint">
+            The token is sent directly to the integration service and stored encrypted.
+          </p>
+        </div>
+      )}
     </Modal>
   );
 }
