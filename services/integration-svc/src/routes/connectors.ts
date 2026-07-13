@@ -180,19 +180,6 @@ function getOAuthConfig(connectorId: string) {
   return configs[connectorId] || null;
 }
 
-interface WaitlistEntry {
-  id: string;
-  connectorId: string;
-  districtId: string;
-  contactEmail: string;
-  createdAt: string;
-}
-const waitlistStore: WaitlistEntry[] = [];
-
-export function getWaitlistStore() {
-  return waitlistStore;
-}
-
 export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: SyncQueue | null = null) {
   app.get("/api/integrations/connectors", { schema: listConnectorsSchema }, async () => {
     return { connectors: CONNECTORS };
@@ -210,52 +197,90 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       }),
     },
     async (request, reply) => {
+      if (!db) return reply.code(503).send({ error: "Waitlist persistence is unavailable" });
       const user = (request as any).user;
-      const { connectorId, districtId: bodyDistrictId, contactEmail } = (request.body as any) || {};
+      const { connectorId, districtId: bodyDistrictId, contactEmail } =
+        (request.body as any) || {};
       const districtId =
         user.role === "PLATFORM_ADMIN" ? bodyDistrictId || user.tenantId : user.tenantId;
-      if (!connectorId || !districtId || !contactEmail) {
-        return reply.code(400).send({ error: "connectorId, contactEmail required" });
+      const normalizedEmail =
+        typeof contactEmail === "string" ? contactEmail.trim().toLowerCase() : "";
+      if (!connectorId || !districtId || !normalizedEmail) {
+        return reply.code(400).send({ error: "connectorId and contactEmail required" });
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
         return reply.code(400).send({ error: "Invalid contactEmail" });
       }
-      const connector = CONNECTORS.find((c) => c.id === connectorId);
+      const connector = CONNECTORS.find((item) => item.id === connectorId);
       if (!connector) return reply.code(404).send({ error: "Connector not found" });
       if (connector.status !== "coming_soon") {
         return reply.code(400).send({ error: "This connector is already available" });
       }
 
-      const existing = waitlistStore.find(
-        (e) =>
-          e.connectorId === connectorId &&
-          e.districtId === districtId &&
-          e.contactEmail.toLowerCase() === contactEmail.toLowerCase(),
-      );
+      const [existing] = await db
+        .select()
+        .from(integrationWaitlistEntries)
+        .where(
+          and(
+            eq(integrationWaitlistEntries.connectorId, connectorId),
+            eq(integrationWaitlistEntries.districtId, districtId),
+            eq(integrationWaitlistEntries.contactEmail, normalizedEmail),
+          ),
+        )
+        .limit(1);
       if (existing) return { entry: existing, deduped: true };
 
-      const entry: WaitlistEntry = {
-        id: crypto.randomUUID(),
-        connectorId,
-        districtId,
-        contactEmail,
-        createdAt: new Date().toISOString(),
-      };
-      waitlistStore.push(entry);
-      app.log.info({ connectorId, districtId }, "waitlist_signup");
-      return { entry };
+      try {
+        const [entry] = await db
+          .insert(integrationWaitlistEntries)
+          .values({
+            connectorId,
+            districtId,
+            contactEmail: normalizedEmail,
+            source: "admin_console",
+          })
+          .returning();
+        app.log.info({ connectorId, districtId, waitlistEntryId: entry.id }, "waitlist_signup");
+        return { entry };
+      } catch (error: any) {
+        // A concurrent identical signup can win the unique constraint. Read
+        // the durable winner and return the idempotent result.
+        if (error?.code === "23505") {
+          const [winner] = await db
+            .select()
+            .from(integrationWaitlistEntries)
+            .where(
+              and(
+                eq(integrationWaitlistEntries.connectorId, connectorId),
+                eq(integrationWaitlistEntries.districtId, districtId),
+                eq(integrationWaitlistEntries.contactEmail, normalizedEmail),
+              ),
+            )
+            .limit(1);
+          if (winner) return { entry: winner, deduped: true };
+        }
+        throw error;
+      }
     },
   );
 
   app.get(
     "/api/integrations/waitlist",
     { schema: listWaitlistSchema, preHandler: requireAdmin },
-    async (request) => {
+    async (request, reply) => {
+      if (!db) return reply.code(503).send({ error: "Waitlist persistence is unavailable" });
       const user = (request as any).user;
       const entries =
         user.role === "PLATFORM_ADMIN"
-          ? waitlistStore
-          : waitlistStore.filter((e) => e.districtId === user.tenantId);
+          ? await db
+              .select()
+              .from(integrationWaitlistEntries)
+              .orderBy(desc(integrationWaitlistEntries.createdAt))
+          : await db
+              .select()
+              .from(integrationWaitlistEntries)
+              .where(eq(integrationWaitlistEntries.districtId, user.tenantId))
+              .orderBy(desc(integrationWaitlistEntries.createdAt));
       return { entries, total: entries.length };
     },
   );
