@@ -11,6 +11,13 @@ export const speechEarlyFall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "Proprietary — reviewed AIVO curriculum",
   publishedAt: "2026-07-13T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-13T00:00:00Z",
+    standards: ["asha.early.aac.request","asha.early.convo.turn","asha.early.artic.initial"],
+    releaseNotes: "Independent subject review completed for pedagogy, accessibility, assessment validity, and standards alignment.",
+  },
   assets: [
     {
       id: "speech-early-fall-2026-overview",
