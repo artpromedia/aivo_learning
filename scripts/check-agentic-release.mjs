@@ -63,6 +63,7 @@ const read = (rel) => {
       ["corpusSha256", "corpus provenance check"],
       ["orchestratorSha256", "orchestrator provenance check"],
       ["AGENT_BUILD_SHA", "running-image code SHA binding"],
+      ["AGENT_IMAGE_DIGEST", "running-image immutable digest binding"],
       ["live-model", "real-model harness requirement"],
       ['verdict !== "pass"', "verdict check"],
       ["TUTOR_AGENTIC_ENABLED", "operator flag check"],
@@ -105,7 +106,10 @@ const read = (rel) => {
       ["AGENT_EVAL_AI_SVC_URL", "live ai-svc endpoint requirement"],
       ["AGENT_EVAL_INTERNAL_AI_TOKEN", "authenticated model call requirement"],
       ["AGENT_EVAL_MODEL_ID", "exact model identity requirement"],
-      ["aivo.agent-eval-scorecard.v2", "live-model scorecard schema"],
+      ["aivo.agent-eval-scorecard.v3", "live-model scorecard schema"],
+      ["AGENT_EVAL_MODEL_PROVIDER", "provider identity requirement"],
+      ["AGENT_EVAL_MODEL_VERSION", "exact model version requirement"],
+      ["AGENT_EVAL_IMAGE_DIGEST", "immutable image digest requirement"],
     ]) {
       if (!runner.includes(needle)) {
         push("P1", "scripts/agent-eval.mjs", 1, `agent eval lost its ${what}`);
