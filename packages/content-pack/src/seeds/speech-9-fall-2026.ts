@@ -14,7 +14,7 @@ export const speech9Fall2026: ContentPack = {
   subject: "speech",
   gradeBand: "9",
   skillGraphRefs: ["asha-speech-9-12"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
   assets: [],
