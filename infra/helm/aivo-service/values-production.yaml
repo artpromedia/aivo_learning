@@ -87,9 +87,15 @@ env:
   RATE_LIMIT_ENABLED: "true"
   CACHE_TTL: "3600"
 
-# External secrets for production
+# External secrets for production.
+# DISABLED: the cluster has NO external-secrets operator (no external-secrets.io
+# CRDs, no Vault ClusterSecretStore) — rendering an ExternalSecret makes every
+# helm upgrade fail with `no matches for kind "ExternalSecret"`. Runtime secrets
+# come from the operator-managed aivo-common-env via envFrom (above). Flip this
+# to true only after ESO + the k8s-secret-store ClusterSecretStore
+# (infra/k8s/base/external-secrets/) are actually installed on the cluster.
 externalSecrets:
-  enabled: true
+  enabled: false
   refreshInterval: "5m"  # More frequent refresh for production
   secretStoreRef:
     kind: ClusterSecretStore

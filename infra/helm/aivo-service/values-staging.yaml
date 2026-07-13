@@ -80,9 +80,15 @@ env:
   # falls back to the authored static template. Only learning-svc reads this.
   AIVO_FEATURE_GENERATED_LESSONS: "true"
 
-# External secrets for staging
+# External secrets for staging.
+# DISABLED: the cluster has NO external-secrets operator (no external-secrets.io
+# CRDs, no Vault ClusterSecretStore) — rendering an ExternalSecret makes every
+# helm upgrade fail with `no matches for kind "ExternalSecret"`. Runtime secrets
+# come from the operator-managed aivo-common-env via envFrom (above). Flip this
+# to true only after ESO + the k8s-secret-store ClusterSecretStore
+# (infra/k8s/base/external-secrets/) are actually installed on the cluster.
 externalSecrets:
-  enabled: true
+  enabled: false
   refreshInterval: "1h"
   secretStoreRef:
     kind: ClusterSecretStore
