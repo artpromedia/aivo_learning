@@ -14,7 +14,7 @@ export const executiveFunctionKFall2026: ContentPack = {
   subject: "executive_function",
   gradeBand: "K",
   skillGraphRefs: ["cec-executive-function-k-12"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
   assets: [],
