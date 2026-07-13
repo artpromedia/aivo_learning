@@ -9,9 +9,14 @@
  *
  * Creating an incident records an opening update; PATCHing the lifecycle
  * appends an update so the feed always mirrors state transitions.
+ *
+ * Rows live in Postgres via the StatusPageRepository. Incident writes use
+ * optimistic locking (concurrent writer on another replica → 409); the
+ * component status flips that accompany lifecycle transitions are single
+ * conditional UPDATEs.
  */
 import type { FastifyInstance } from "fastify";
-import { getStatusStore, spId } from "../statuspage/store.js";
+import { getStatusRepo, OptimisticLockError, spId } from "../statuspage/repository.js";
 import type {
   IncidentImpact,
   IncidentLifecycle,
@@ -24,13 +29,12 @@ import { emitStatusAudit } from "../statuspage/audit.js";
 const LIFECYCLE: IncidentLifecycle[] = ["investigating", "identified", "monitoring", "resolved"];
 const IMPACT_LADDER: IncidentImpact[] = ["none", "minor", "major", "critical"];
 
-export function appendUpdate(
+export async function appendUpdate(
   incidentId: string,
   lifecycle: IncidentLifecycle,
   body: string,
   author: string,
-): IncidentUpdate {
-  const store = getStatusStore();
+): Promise<IncidentUpdate> {
   const update: IncidentUpdate = {
     id: spId("upd"),
     incidentId,
@@ -39,7 +43,7 @@ export function appendUpdate(
     author,
     createdAt: new Date().toISOString(),
   };
-  store.updates.set(update.id, update);
+  await getStatusRepo().addUpdate(update);
   return update;
 }
 
@@ -47,8 +51,7 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
   const base = "/api/statuspage/incidents";
 
   app.get<{ Querystring: { active?: string } }>(base, async (request) => {
-    const store = getStatusStore();
-    let incidents = [...store.incidents.values()];
+    let incidents = await getStatusRepo().listIncidents();
     if (request.query.active === "true") {
       incidents = incidents.filter((i) => i.lifecycle !== "resolved");
     }
@@ -57,12 +60,12 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
   });
 
   app.get<{ Params: { id: string } }>(`${base}/:id`, async (request, reply) => {
-    const store = getStatusStore();
-    const incident = store.incidents.get(request.params.id);
+    const repo = getStatusRepo();
+    const incident = await repo.getIncident(request.params.id);
     if (!incident) return reply.code(404).send({ error: "Incident not found" });
-    const updates = [...store.updates.values()]
-      .filter((u) => u.incidentId === incident.id)
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const updates = (await repo.listUpdates(incident.id)).sort((a, b) =>
+      a.createdAt.localeCompare(b.createdAt),
+    );
     return { incident, updates };
   });
 
@@ -72,7 +75,7 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
     async (request, reply) => {
       const b = request.body ?? {};
       if (!b.title) return reply.code(400).send({ error: "title is required" });
-      const store = getStatusStore();
+      const repo = getStatusRepo();
       const now = new Date().toISOString();
       const incident: StatusIncident = {
         id: spId("inc"),
@@ -88,20 +91,18 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
         updatedAt: now,
         resolvedAt: null,
       };
-      store.incidents.set(incident.id, incident);
-      appendUpdate(
+      await repo.createIncident(incident);
+      await appendUpdate(
         incident.id,
         "investigating",
         b.message ?? `Investigating: ${incident.title}`,
         incident.createdBy,
       );
-      // Flip affected components to a degraded state for the public page.
+      // Flip affected components to a degraded state for the public page
+      // (only those currently operational — a conditional row update).
+      const degraded = incident.impact === "critical" ? "major_outage" : "degraded_performance";
       for (const cid of incident.affectedComponentIds) {
-        const c = store.components.get(cid);
-        if (c && c.status === "operational") {
-          c.status = incident.impact === "critical" ? "major_outage" : "degraded_performance";
-          c.updatedAt = now;
-        }
+        await repo.setComponentStatus(cid, degraded, now, { onlyIfStatus: "operational" });
       }
       await emitStatusAudit(request, "STATUS_INCIDENT_DECLARED", incident.id, {
         impact: incident.impact,
@@ -115,31 +116,41 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
     Params: { id: string };
     Body: { lifecycle?: IncidentLifecycle; message?: string; postmortemUrl?: string };
   }>(`${base}/:id`, { preHandler: requirePlatformAdmin() }, async (request, reply) => {
-    const store = getStatusStore();
-    const incident = store.incidents.get(request.params.id);
-    if (!incident) return reply.code(404).send({ error: "Incident not found" });
+    const repo = getStatusRepo();
+    const current = await repo.getIncidentWithVersion(request.params.id);
+    if (!current) return reply.code(404).send({ error: "Incident not found" });
+    const incident = current.record;
     const b = request.body ?? {};
     const now = new Date().toISOString();
 
+    let restoreComponents = false;
     if (b.lifecycle && LIFECYCLE.includes(b.lifecycle)) {
       incident.lifecycle = b.lifecycle;
       if (b.lifecycle === "resolved") {
         incident.resolvedAt = now;
-        // Restore affected components.
-        for (const cid of incident.affectedComponentIds) {
-          const c = store.components.get(cid);
-          if (c) {
-            c.status = "operational";
-            c.updatedAt = now;
-          }
-        }
+        restoreComponents = true;
       }
     }
     if (b.postmortemUrl !== undefined) incident.postmortemUrl = b.postmortemUrl;
     incident.updatedAt = now;
-    store.incidents.set(incident.id, incident);
 
-    const update = appendUpdate(
+    try {
+      await repo.updateIncident(incident.id, current.version, incident);
+    } catch (err) {
+      if (err instanceof OptimisticLockError) {
+        return reply.code(409).send({ error: "CONFLICT", message: err.message });
+      }
+      throw err;
+    }
+
+    // Restore affected components once the incident resolves.
+    if (restoreComponents) {
+      for (const cid of incident.affectedComponentIds) {
+        await repo.setComponentStatus(cid, "operational", now);
+      }
+    }
+
+    const update = await appendUpdate(
       incident.id,
       incident.lifecycle,
       b.message ?? `Status → ${incident.lifecycle}`,
@@ -158,33 +169,40 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
     `${base}/:id/escalate`,
     { preHandler: requirePlatformAdmin() },
     async (request, reply) => {
-      const store = getStatusStore();
-      const incident = store.incidents.get(request.params.id);
-      if (!incident) return reply.code(404).send({ error: "Incident not found" });
+      const repo = getStatusRepo();
+      const current = await repo.getIncidentWithVersion(request.params.id);
+      if (!current) return reply.code(404).send({ error: "Incident not found" });
+      const incident = current.record;
       const now = new Date().toISOString();
 
       const prevImpact = incident.impact;
       const idx = IMPACT_LADDER.indexOf(incident.impact);
-      const nextImpact = IMPACT_LADDER[Math.min(idx + 1, IMPACT_LADDER.length - 1)] ?? incident.impact;
+      const nextImpact =
+        IMPACT_LADDER[Math.min(idx + 1, IMPACT_LADDER.length - 1)] ?? incident.impact;
       incident.impact = nextImpact;
 
       // Advance an open incident one lifecycle step toward identified, but
       // never regress monitoring/resolved incidents.
       if (incident.lifecycle === "investigating") incident.lifecycle = "identified";
 
-      // Reflect the heightened impact on affected components for the public page.
-      for (const cid of incident.affectedComponentIds) {
-        const c = store.components.get(cid);
-        if (c && c.status !== "major_outage") {
-          c.status = incident.impact === "critical" ? "major_outage" : "degraded_performance";
-          c.updatedAt = now;
+      incident.updatedAt = now;
+      try {
+        await repo.updateIncident(incident.id, current.version, incident);
+      } catch (err) {
+        if (err instanceof OptimisticLockError) {
+          return reply.code(409).send({ error: "CONFLICT", message: err.message });
         }
+        throw err;
       }
 
-      incident.updatedAt = now;
-      store.incidents.set(incident.id, incident);
+      // Reflect the heightened impact on affected components for the public
+      // page (skip components already at major_outage).
+      const escalated = incident.impact === "critical" ? "major_outage" : "degraded_performance";
+      for (const cid of incident.affectedComponentIds) {
+        await repo.setComponentStatus(cid, escalated, now, { notIfStatus: "major_outage" });
+      }
 
-      appendUpdate(
+      await appendUpdate(
         incident.id,
         incident.lifecycle,
         request.body?.message ?? `Escalated: impact ${prevImpact} → ${incident.impact}`,

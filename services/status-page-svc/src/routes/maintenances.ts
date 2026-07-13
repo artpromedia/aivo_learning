@@ -3,9 +3,12 @@
  *   GET   /api/statuspage/maintenances
  *   POST  /api/statuspage/maintenances           (platform only)
  *   PATCH /api/statuspage/maintenances/:id        (platform only)
+ *
+ * Rows live in Postgres via the StatusPageRepository; PATCH uses optimistic
+ * locking (a concurrent writer on another replica → 409).
  */
 import type { FastifyInstance } from "fastify";
-import { getStatusStore, spId } from "../statuspage/store.js";
+import { getStatusRepo, OptimisticLockError, spId } from "../statuspage/repository.js";
 import type { Maintenance, MaintenanceState } from "../statuspage/types.js";
 import { requirePlatformAdmin } from "../statuspage/rbac.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
@@ -16,8 +19,7 @@ export function registerMaintenanceRoutes(app: FastifyInstance): void {
   const base = "/api/statuspage/maintenances";
 
   app.get(base, async () => {
-    const store = getStatusStore();
-    const maintenances = [...store.maintenances.values()].sort((a, b) =>
+    const maintenances = (await getStatusRepo().listMaintenances()).sort((a, b) =>
       a.scheduledStart.localeCompare(b.scheduledStart),
     );
     return { maintenances };
@@ -31,7 +33,7 @@ export function registerMaintenanceRoutes(app: FastifyInstance): void {
       if (!b.title || !b.scheduledStart || !b.scheduledEnd) {
         return reply.code(400).send({ error: "title, scheduledStart, scheduledEnd are required" });
       }
-      const store = getStatusStore();
+      const repo = getStatusRepo();
       const maintenance: Maintenance = {
         id: spId("mnt"),
         title: b.title,
@@ -44,7 +46,7 @@ export function registerMaintenanceRoutes(app: FastifyInstance): void {
         createdBy: (request as any).actorRole ?? "platform_admin",
         createdAt: new Date().toISOString(),
       };
-      store.maintenances.set(maintenance.id, maintenance);
+      await repo.createMaintenance(maintenance);
       await emitStatusAudit(request, "STATUS_MAINTENANCE_SCHEDULED", maintenance.id, {
         start: maintenance.scheduledStart,
       });
@@ -56,9 +58,10 @@ export function registerMaintenanceRoutes(app: FastifyInstance): void {
     `${base}/:id`,
     { preHandler: requirePlatformAdmin() },
     async (request, reply) => {
-      const store = getStatusStore();
-      const existing = store.maintenances.get(request.params.id);
-      if (!existing) return reply.code(404).send({ error: "Maintenance not found" });
+      const repo = getStatusRepo();
+      const current = await repo.getMaintenanceWithVersion(request.params.id);
+      if (!current) return reply.code(404).send({ error: "Maintenance not found" });
+      const existing = current.record;
       const b = request.body ?? {};
       const nextState = b.state && STATES.includes(b.state) ? b.state : existing.state;
       const updated: Maintenance = {
@@ -71,25 +74,28 @@ export function registerMaintenanceRoutes(app: FastifyInstance): void {
         scheduledEnd: b.scheduledEnd ?? existing.scheduledEnd,
         notifyLeadMinutes: b.notifyLeadMinutes ?? existing.notifyLeadMinutes,
       };
-      // Reflect in-progress maintenance on its components.
+      try {
+        await repo.updateMaintenance(updated.id, current.version, updated);
+      } catch (err) {
+        if (err instanceof OptimisticLockError) {
+          return reply.code(409).send({ error: "CONFLICT", message: err.message });
+        }
+        throw err;
+      }
+      // Reflect in-progress maintenance on its components (conditional row
+      // updates — restore only components still under maintenance).
+      const now = new Date().toISOString();
       if (nextState === "in_progress") {
         for (const cid of updated.componentIds) {
-          const c = store.components.get(cid);
-          if (c) {
-            c.status = "under_maintenance";
-            c.updatedAt = new Date().toISOString();
-          }
+          await repo.setComponentStatus(cid, "under_maintenance", now);
         }
       } else if (nextState === "completed" || nextState === "cancelled") {
         for (const cid of updated.componentIds) {
-          const c = store.components.get(cid);
-          if (c && c.status === "under_maintenance") {
-            c.status = "operational";
-            c.updatedAt = new Date().toISOString();
-          }
+          await repo.setComponentStatus(cid, "operational", now, {
+            onlyIfStatus: "under_maintenance",
+          });
         }
       }
-      store.maintenances.set(updated.id, updated);
       await emitStatusAudit(request, "STATUS_MAINTENANCE_UPDATED", updated.id, {
         state: nextState,
       });

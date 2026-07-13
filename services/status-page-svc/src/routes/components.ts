@@ -4,9 +4,18 @@
  *   POST   /api/statuspage/components
  *   PATCH  /api/statuspage/components/:id
  *   DELETE /api/statuspage/components/:id
+ *
+ * Rows live in Postgres via the StatusPageRepository; PATCH uses optimistic
+ * locking (a concurrent writer on another replica → 409).
  */
 import type { FastifyInstance } from "fastify";
-import { getStatusStore, spId, effectiveComponentStatus } from "../statuspage/store.js";
+import {
+  componentsById,
+  effectiveComponentStatus,
+  getStatusRepo,
+  OptimisticLockError,
+  spId,
+} from "../statuspage/repository.js";
 import type { StatusComponent } from "../statuspage/types.js";
 import { requirePlatformAdmin } from "../statuspage/rbac.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
@@ -15,10 +24,12 @@ export function registerComponentRoutes(app: FastifyInstance): void {
   const base = "/api/statuspage/components";
 
   app.get(base, async () => {
-    const store = getStatusStore();
-    const components = [...store.components.values()]
+    const repo = getStatusRepo();
+    const all = await repo.listComponents();
+    const byId = componentsById(all);
+    const components = [...all]
       .sort((a, b) => a.order - b.order)
-      .map((c) => ({ ...c, effectiveStatus: effectiveComponentStatus(store, c.id) }));
+      .map((c) => ({ ...c, effectiveStatus: effectiveComponentStatus(byId, c.id) }));
     return { components };
   });
 
@@ -28,7 +39,7 @@ export function registerComponentRoutes(app: FastifyInstance): void {
     async (request, reply) => {
       const b = request.body ?? {};
       if (!b.name) return reply.code(400).send({ error: "name is required" });
-      const store = getStatusStore();
+      const repo = getStatusRepo();
       const component: StatusComponent = {
         id: spId("comp"),
         name: b.name,
@@ -37,10 +48,10 @@ export function registerComponentRoutes(app: FastifyInstance): void {
         status: b.status ?? "operational",
         dependsOn: b.dependsOn ?? [],
         affectedTenants: b.affectedTenants ?? [],
-        order: b.order ?? store.components.size + 1,
+        order: b.order ?? (await repo.countComponents()) + 1,
         updatedAt: new Date().toISOString(),
       };
-      store.components.set(component.id, component);
+      await repo.createComponent(component);
       await emitStatusAudit(request, "STATUS_COMPONENT_CHANGED", component.id, { op: "create" });
       return reply.code(201).send({ component });
     },
@@ -50,9 +61,10 @@ export function registerComponentRoutes(app: FastifyInstance): void {
     `${base}/:id`,
     { preHandler: requirePlatformAdmin() },
     async (request, reply) => {
-      const store = getStatusStore();
-      const existing = store.components.get(request.params.id);
-      if (!existing) return reply.code(404).send({ error: "Component not found" });
+      const repo = getStatusRepo();
+      const current = await repo.getComponentWithVersion(request.params.id);
+      if (!current) return reply.code(404).send({ error: "Component not found" });
+      const existing = current.record;
       const b = request.body ?? {};
       const updated: StatusComponent = {
         ...existing,
@@ -65,7 +77,14 @@ export function registerComponentRoutes(app: FastifyInstance): void {
         order: b.order ?? existing.order,
         updatedAt: new Date().toISOString(),
       };
-      store.components.set(updated.id, updated);
+      try {
+        await repo.updateComponent(updated.id, current.version, updated);
+      } catch (err) {
+        if (err instanceof OptimisticLockError) {
+          return reply.code(409).send({ error: "CONFLICT", message: err.message });
+        }
+        throw err;
+      }
       await emitStatusAudit(request, "STATUS_COMPONENT_CHANGED", updated.id, {
         op: "update",
         status: updated.status,
@@ -78,8 +97,8 @@ export function registerComponentRoutes(app: FastifyInstance): void {
     `${base}/:id`,
     { preHandler: requirePlatformAdmin() },
     async (request, reply) => {
-      const store = getStatusStore();
-      if (!store.components.delete(request.params.id)) {
+      const repo = getStatusRepo();
+      if (!(await repo.deleteComponent(request.params.id))) {
         return reply.code(404).send({ error: "Component not found" });
       }
       await emitStatusAudit(request, "STATUS_COMPONENT_CHANGED", request.params.id, {

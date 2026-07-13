@@ -1093,6 +1093,20 @@
       "when": 1786152008000,
       "tag": "0157_invite_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1786152068000,
+      "tag": "0158_reports_persistence",
+      "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1786152128000,
+      "tag": "0159_status_page_persistence",
+      "breakpoints": true
     }
   ]
 }

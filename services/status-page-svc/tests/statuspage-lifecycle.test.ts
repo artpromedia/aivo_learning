@@ -1,13 +1,13 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { buildApp } from "../src/index.js";
-import { resetStatusStore } from "../src/statuspage/store.js";
+import { resetStatusRepo } from "../src/statuspage/repository.js";
 import type { FastifyInstance } from "fastify";
 
 const ADMIN = { "x-actor-role": "platform_admin" };
 
 async function makeApp(): Promise<FastifyInstance> {
-  resetStatusStore();
-  return buildApp();
+  // A fresh seeded in-memory repository per test keeps them isolated.
+  return buildApp({ repository: resetStatusRepo({ seeded: true }) });
 }
 
 describe("status-page incident lifecycle + public summary", () => {

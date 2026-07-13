@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { executeRun, prepareRun } from "../src/runners/engine.js";
-import { createStore } from "../src/store.js";
+import { InMemoryReportsRepository } from "../src/repository.js";
 import { tenantGrowth, incidentFrequency } from "../src/registry/platform.reports.js";
 import { ServiceDataSource, ReportSourceUnavailableError } from "../src/registry/data-source.js";
 import type { FetchLike } from "../src/registry/internal-client.js";
@@ -160,7 +160,7 @@ describe("ServiceDataSource.incidents", () => {
 
 describe("engine end-to-end over the injected mesh", () => {
   it("runs a registered tenant report against ServiceDataSource", async () => {
-    const store = createStore();
+    const repo = new InMemoryReportsRepository();
     const input = {
       def: tenantGrowth,
       rawParams: { sinceDays: 10_000 },
@@ -168,7 +168,7 @@ describe("engine end-to-end over the injected mesh", () => {
       allowedTenantIds: [T1, T2],
       callerScope: "platform" as const,
       requestedBy: "p1",
-      store,
+      repo,
       dataSource: source(meshFetch()),
     };
     const prepared = prepareRun(input);
@@ -179,7 +179,7 @@ describe("engine end-to-end over the injected mesh", () => {
   });
 
   it("runs the incident report against ServiceDataSource", async () => {
-    const store = createStore();
+    const repo = new InMemoryReportsRepository();
     const input = {
       def: incidentFrequency,
       rawParams: {},
@@ -187,7 +187,7 @@ describe("engine end-to-end over the injected mesh", () => {
       allowedTenantIds: [T1, T2],
       callerScope: "platform" as const,
       requestedBy: "p1",
-      store,
+      repo,
       dataSource: source(meshFetch()),
     };
     const prepared = prepareRun(input);

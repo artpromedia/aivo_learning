@@ -16,12 +16,19 @@ import { registerMaintenanceRoutes } from "./routes/maintenances.js";
 import { registerSubscriberRoutes } from "./routes/subscribers.js";
 import { registerPublicSummaryRoutes } from "./routes/public-summary.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
-import { hydrateStatusStore, persistStatusStore } from "./statuspage/persistence.js";
+import {
+  InMemoryStatusPageRepository,
+  setStatusRepo,
+  type StatusPageRepository,
+} from "./statuspage/repository.js";
+import { DrizzleStatusPageRepository } from "./statuspage/db-repository.js";
 
 const logger = createLogger("status-page-svc");
 const PORT = parseInt(process.env.PORT || process.env.STATUS_PAGE_SVC_PORT || "3014", 10);
 
-export async function buildApp(options: { db?: any } = {}) {
+export async function buildApp(
+  options: { db?: any; repository?: StatusPageRepository } = {},
+) {
   const app = Fastify({ logger: false });
 
   // W3C trace context + tenant_id baggage + structured logs (Sprint 8).
@@ -43,22 +50,22 @@ export async function buildApp(options: { db?: any } = {}) {
   });
   await app.register(swaggerUI, { routePrefix: "/docs" });
 
+  // Persistence: components/incidents/updates/maintenances/subscribers live
+  // in Postgres (one row per entity, optimistic locking) so state survives
+  // restarts and holds across replicas. The in-memory repository backs only
+  // the db-less dev/test seam and is seeded with deterministic fixtures.
   const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
-  if (!db && process.env.NODE_ENV === "production") {
+  if (!db && !options.repository && process.env.NODE_ENV === "production") {
     throw new Error(
       "status-page-svc: DATABASE_URL is required in production; process-local status is forbidden",
     );
   }
-  if (db) {
-    app.addHook("onRequest", async () => {
-      await hydrateStatusStore(db);
-    });
-    app.addHook("onSend", async (request) => {
-      if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
-        await persistStatusStore(db);
-      }
-    });
-  }
+  setStatusRepo(
+    options.repository ??
+      (db
+        ? new DrizzleStatusPageRepository(db)
+        : new InMemoryStatusPageRepository({ seeded: process.env.NODE_ENV !== "production" })),
+  );
 
   registerHealthRoutes(app);
   registerStatusRoutes(app);

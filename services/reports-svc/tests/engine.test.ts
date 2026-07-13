@@ -3,7 +3,7 @@ import { validateParams, prepareRun, executeRun } from "../src/runners/engine.js
 import { encodeCsv, encodeJson, encodeParquet } from "../src/runners/formats.js";
 import { catalogForScope, getReport, scopeAllows } from "../src/registry/index.js";
 import { reportVersion, captureLineage } from "../src/lineage.js";
-import { createStore } from "../src/store.js";
+import { InMemoryReportsRepository } from "../src/repository.js";
 import { enrollmentBySchool } from "../src/registry/district.reports.js";
 import { tenantGrowth } from "../src/registry/platform.reports.js";
 import {
@@ -80,7 +80,7 @@ describe("prepareRun authorization", () => {
 
 describe("lineage capture", () => {
   it("records sources + a stable report version", async () => {
-    const store = createStore();
+    const repo = new InMemoryReportsRepository();
     const prepared = prepareRun({
       def: tenantGrowth,
       rawParams: {},
@@ -88,7 +88,7 @@ describe("lineage capture", () => {
       allowedTenantIds: ALL_TENANTS,
       callerScope: "platform",
       requestedBy: "p1",
-      store,
+      repo,
     });
     if (!prepared.ok) throw new Error("prepare failed");
     const run = await executeRun(
@@ -99,7 +99,7 @@ describe("lineage capture", () => {
         allowedTenantIds: ALL_TENANTS,
         callerScope: "platform",
         requestedBy: "p1",
-        store,
+        repo,
       },
       prepared,
     );
@@ -147,7 +147,7 @@ describe("format encoders — deterministic snapshots", () => {
 
 describe("caching", () => {
   it("a second identical run is served from cache", async () => {
-    const store = createStore();
+    const repo = new InMemoryReportsRepository();
     const input = {
       def: tenantGrowth,
       rawParams: {},
@@ -155,7 +155,7 @@ describe("caching", () => {
       allowedTenantIds: ALL_TENANTS,
       callerScope: "platform" as const,
       requestedBy: "p1",
-      store,
+      repo,
     };
     const prepared = prepareRun(input);
     if (!prepared.ok) throw new Error("prepare failed");
@@ -169,7 +169,7 @@ describe("caching", () => {
 
 describe("data source — production fails closed instead of fabricating", () => {
   it("the fixture source still produces rows (dev/test + opt-in staging)", async () => {
-    const store = createStore();
+    const repo = new InMemoryReportsRepository();
     const input = {
       def: tenantGrowth,
       rawParams: {},
@@ -177,7 +177,7 @@ describe("data source — production fails closed instead of fabricating", () =>
       allowedTenantIds: ALL_TENANTS,
       callerScope: "platform" as const,
       requestedBy: "p1",
-      store,
+      repo,
       dataSource: new SeedDataSource(),
     };
     const prepared = prepareRun(input);
@@ -188,7 +188,7 @@ describe("data source — production fails closed instead of fabricating", () =>
   });
 
   it("a downed production source → run fails, no fabricated rows", async () => {
-    const store = createStore();
+    const repo = new InMemoryReportsRepository();
     // Every internal endpoint 503s — the run must fail loudly, never serve
     // fixture rows. retries: 0 keeps the failure path fast.
     const downFetch = async () => new Response("upstream down", { status: 503 });
@@ -199,7 +199,7 @@ describe("data source — production fails closed instead of fabricating", () =>
       allowedTenantIds: ALL_TENANTS,
       callerScope: "platform" as const,
       requestedBy: "p1",
-      store,
+      repo,
       dataSource: new ServiceDataSource({ fetchImpl: downFetch, retries: 0 }),
     };
     const prepared = prepareRun(input);
@@ -220,7 +220,7 @@ describe("data source — production fails closed instead of fabricating", () =>
 
 describe("performance — all reports run well under 30s on seeded data", () => {
   it("runs the full catalog quickly", async () => {
-    const store = createStore();
+    const repo = new InMemoryReportsRepository();
     const start = Date.now();
     for (const def of catalogForScope("platform")) {
       const input = {
@@ -230,7 +230,7 @@ describe("performance — all reports run well under 30s on seeded data", () => 
         allowedTenantIds: ALL_TENANTS,
         callerScope: "platform" as const,
         requestedBy: "p1",
-        store,
+        repo,
       };
       const prepared = prepareRun(input);
       if (prepared.ok) {

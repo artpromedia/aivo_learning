@@ -11,6 +11,13 @@
  *
  * Reads are scope-filtered; runs enforce scope + tenant-access + per-tenant
  * daily quota (429 on exceedance) and are audited.
+ *
+ * Persistence: every handler reads/writes rows through the injected
+ * ReportsRepository (Postgres in production). Downloads read artifact bytes
+ * back from object storage and verify the stored sha256 checksum before
+ * streaming them through this authenticated handler (no public URL path;
+ * @aws-sdk/s3-request-presigner is not a repo dependency — see
+ * lib/report-artifact-store.ts).
  */
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
@@ -19,12 +26,13 @@ import { catalogForScope, getReport, scopeAllows } from "../registry/index.js";
 import { resolveCallerScope } from "../scope.js";
 import { prepareRun, executeRun } from "../runners/engine.js";
 import {
-  getStore,
-  incrementQuota,
-  quotaUsage,
+  DAILY_QUOTA,
+  quotaDay,
   scheduleId as newScheduleId,
   type ReportSchedule,
-} from "../store.js";
+} from "../domain.js";
+import type { ReportsRepository } from "../repository.js";
+import { readReportArtifact, sha256Hex } from "../lib/report-artifact-store.js";
 import { FORMAT_META } from "../runners/formats.js";
 import { emitReportAudit } from "../audit.js";
 import type { ReportFormat } from "../registry/types.js";
@@ -37,12 +45,14 @@ function isVerifiedRecipient(email: string, allowedDomainsKnown: Set<string>): b
 }
 
 export interface ReportRouteDeps {
+  /** Persistence for runs/schedules/cache/quota. */
+  repo: ReportsRepository;
   /** Drizzle handle for learner-tenant ownership lookup on /api/reports/request. */
   db?: { select: (...args: never[]) => unknown };
 }
 
-export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps = {}): void {
-  const store = getStore();
+export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps): void {
+  const { repo } = deps;
 
   // ── Catalog ───────────────────────────────────────────────────────────
   app.get("/api/reports", async (request, reply) => {
@@ -58,7 +68,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       owner: r.owner,
       lastReviewed: r.lastReviewed,
     }));
-    const usage = quotaUsage(store, caller.tenantId ?? null);
+    const usage = await repo.quotaUsage(caller.tenantId ?? null, quotaDay(), DAILY_QUOTA);
     return { reports, quota: usage, scope: caller.scope };
   });
 
@@ -102,6 +112,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       allowedTenantIds: caller.allowedTenantIds,
       callerScope: caller.scope,
       requestedBy: caller.actorId ?? "unknown",
+      repo,
     };
 
     const prepared = prepareRun(input);
@@ -110,7 +121,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
     }
 
     // Charge quota only for a request that will actually run.
-    const quota = incrementQuota(store, caller.tenantId ?? null);
+    const quota = await repo.incrementQuota(caller.tenantId ?? null, quotaDay(), DAILY_QUOTA);
     if (!quota.ok) {
       return reply
         .code(429)
@@ -177,6 +188,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       allowedTenantIds: caller.allowedTenantIds,
       callerScope: caller.scope,
       requestedBy: caller.actorId ?? "unknown",
+      repo,
     };
 
     const prepared = prepareRun(input);
@@ -185,7 +197,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
     }
 
     // Charge quota only for a request that will actually run.
-    const quota = incrementQuota(store, caller.tenantId ?? null);
+    const quota = await repo.incrementQuota(caller.tenantId ?? null, quotaDay(), DAILY_QUOTA);
     if (!quota.ok) {
       return reply
         .code(429)
@@ -238,11 +250,12 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
         allowedTenantIds: caller.allowedTenantIds,
         callerScope: caller.scope,
         requestedBy: caller.actorId ?? "unknown",
+        repo,
       };
       const prepared = prepareRun(input);
       if (!prepared.ok) continue;
 
-      const quota = incrementQuota(store, tenantId);
+      const quota = await repo.incrementQuota(tenantId, quotaDay(), DAILY_QUOTA);
       if (!quota.ok) break; // tenant daily quota exhausted — stop the batch.
 
       const run = await executeRun(input, prepared);
@@ -263,7 +276,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
   // ── Run status ──────────────────────────────────────────────────────────
   app.get<{ Params: { runId: string } }>("/api/reports/runs/:runId", async (request, reply) => {
     const caller = resolveCallerScope(request);
-    const run = store.runs.get(request.params.runId);
+    const run = await repo.getRun(request.params.runId);
     if (!run) return reply.code(404).send({ error: "Run not found" });
     if (!canAccessRun(caller, run)) return reply.code(403).send({ error: "Forbidden" });
     return {
@@ -282,15 +295,27 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
   });
 
   // ── Download ──────────────────────────────────────────────────────────
+  // Bytes are read back from object storage (or the local-fs dev/test
+  // fallback), integrity-checked against the sha256 recorded at write time,
+  // and streamed through this authenticated handler.
   app.get<{ Params: { runId: string } }>(
     "/api/reports/runs/:runId/download",
     async (request, reply) => {
       const caller = resolveCallerScope(request);
-      const run = store.runs.get(request.params.runId);
+      const run = await repo.getRun(request.params.runId);
       if (!run) return reply.code(404).send({ error: "Run not found" });
       if (!canAccessRun(caller, run)) return reply.code(403).send({ error: "Forbidden" });
-      if (run.status !== "succeeded" || !run.result) {
+      if (run.status !== "succeeded" || !run.artifactRef) {
         return reply.code(409).send({ error: "Run not ready" });
+      }
+      let buffer: Buffer;
+      try {
+        buffer = await readReportArtifact(run.artifactRef);
+      } catch {
+        return reply.code(500).send({ error: "ARTIFACT_UNAVAILABLE" });
+      }
+      if (run.artifactChecksum && sha256Hex(buffer) !== run.artifactChecksum) {
+        return reply.code(500).send({ error: "ARTIFACT_CHECKSUM_MISMATCH" });
       }
       emitReportAudit({
         action: "report.download",
@@ -301,12 +326,12 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
         details: { format: run.format },
       });
       reply
-        .header("content-type", run.result.contentType)
+        .header("content-type", run.artifactContentType ?? "application/octet-stream")
         .header(
           "content-disposition",
-          `attachment; filename="${run.reportId}-${run.id}.${run.result.extension}"`,
+          `attachment; filename="${run.reportId}-${run.id}.${run.artifactExtension ?? "bin"}"`,
         );
-      return reply.send(run.result.buffer);
+      return reply.send(buffer);
     },
   );
 
@@ -314,7 +339,8 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
   app.get("/api/reports/schedules", async (request, reply) => {
     const caller = resolveCallerScope(request);
     if (!caller.scope) return reply.code(403).send({ error: "No reporting scope" });
-    const schedules = [...store.schedules.values()].filter(
+    const all = await repo.listSchedules();
+    const schedules = all.filter(
       (s) => caller.scope === "platform" || s.tenantId === caller.tenantId,
     );
     return { schedules };
@@ -376,7 +402,7 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       createdAt: new Date().toISOString(),
       lastRunAt: null,
     };
-    store.schedules.set(schedule.id, schedule);
+    await repo.upsertSchedule(schedule);
     emitReportAudit({
       action: "report.schedule.created",
       actorId: caller.actorId,
@@ -390,12 +416,12 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
 
   app.delete<{ Params: { id: string } }>("/api/reports/schedules/:id", async (request, reply) => {
     const caller = resolveCallerScope(request);
-    const schedule = store.schedules.get(request.params.id);
+    const schedule = await repo.getSchedule(request.params.id);
     if (!schedule) return reply.code(404).send({ error: "Schedule not found" });
     if (caller.scope !== "platform" && schedule.tenantId !== caller.tenantId) {
       return reply.code(403).send({ error: "Forbidden" });
     }
-    store.schedules.delete(schedule.id);
+    await repo.deleteSchedule(schedule.id);
     emitReportAudit({
       action: "report.schedule.deleted",
       actorId: caller.actorId,
