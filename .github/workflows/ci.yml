@@ -128,7 +128,10 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      - name: Release gate (all incomplete-implementation auditors — blocks on P0/P1)
+      - name: Release gate fail-closed meta-tests
+        run: pnpm release:gate:test
+
+      - name: Release gate (all incomplete-implementation auditors — zero-gap contract)
         run: pnpm release:gate
 
       # Evidence: publish the consolidated gate report (and per-gate findings)
