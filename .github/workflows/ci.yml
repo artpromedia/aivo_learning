@@ -372,6 +372,14 @@ jobs:
         working-directory: e2e
         run: npm install --no-audit --no-fund
 
+      # Install the optional NATS client into the web app so the JetStream
+      # transport actually connects (createTransportFromEnv →
+      # createNatsJetStreamTransport). Ephemeral (not committed): mirrors
+      # e2e-realinfra.yml; the transport degrades to in-process without it —
+      # which the jsz stream assertion in the event-chain spec would catch.
+      - name: Enable NATS client for the web app
+        run: pnpm --filter @aivo/web add nats@^2 --save-dev
+
       # Real-broker adapter/bus/transport specs (e2e/tests/infra): BullMQ jobs
       # round-trip through the Redis service container; the family-svc bus
       # publishes through NATS to a comms-svc subscriber on a separate
@@ -384,14 +392,6 @@ jobs:
           CI: "1"
           E2E_INFRA: "1"
         run: npx playwright test --config playwright.infra.config.ts
-
-      # Install the optional NATS client into the web app so the JetStream
-      # transport actually connects (createTransportFromEnv →
-      # createNatsJetStreamTransport). Ephemeral (not committed): mirrors
-      # e2e-realinfra.yml; the transport degrades to in-process without it —
-      # which the jsz stream assertion in the event-chain spec would catch.
-      - name: Enable NATS client for the web app
-        run: pnpm --filter @aivo/web add nats@^2 --save-dev
 
       # The durable event-chain over real HTTP: Playwright boots apps/web
       # (in-process PGlite) with NATS_URL + NATS_JETSTREAM=on from the job env,
