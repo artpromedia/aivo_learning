@@ -277,3 +277,11 @@ export {
   registerActiveRoleHook,
   type ActiveRoleResult,
 } from "./active-role.js";
+
+export {
+  resolveCorsOrigins,
+  assertServiceProductionEnv,
+  type CorsResolution,
+  type EnvVarSpec,
+  type ProductionEnvReport,
+} from "./http-hardening.js";
