@@ -489,9 +489,11 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       }),
     },
     async (request, reply) => {
+      if (!db) return reply.code(503).send({ error: "Integration persistence is unavailable" });
       const { tenantId, connectorId, credentials, config: connConfig } = request.body as any;
-      if (!tenantId || !connectorId)
+      if (!tenantId || !connectorId) {
         return reply.code(400).send({ error: "tenantId and connectorId required" });
+      }
 
       const user = (request as any).user;
       if (!assertTenantAccess(user, tenantId)) {
@@ -500,27 +502,61 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           .send({ error: "You can only manage integrations for your own tenant" });
       }
 
-      const connector = CONNECTORS.find((c) => c.id === connectorId);
+      const connector = CONNECTORS.find((item) => item.id === connectorId);
       if (!connector) return reply.code(404).send({ error: "Connector not found" });
-      if (connector.status === "coming_soon")
+      if (connector.status === "coming_soon") {
         return reply.code(400).send({ error: "This connector is not yet available" });
+      }
+      if (connector.authType === "oauth2") {
+        return reply.code(409).send({
+          error: "OAuth authorization is required for this connector",
+          code: "OAUTH_AUTHORIZATION_REQUIRED",
+          authorizePath: `/api/integrations/oauth/${encodeURIComponent(connectorId)}/authorize`,
+        });
+      }
 
-      const existing = await db
+      const credentialValues =
+        credentials && typeof credentials === "object" ? Object.values(credentials) : [];
+      if (
+        credentialValues.length === 0 ||
+        credentialValues.every((value) => typeof value !== "string" || value.trim() === "")
+      ) {
+        return reply.code(400).send({
+          error: "Non-empty provider credentials are required before activation",
+        });
+      }
+      if (connectorId === "canvas_lms") {
+        const token = credentials?.apiToken || credentials?.accessToken;
+        const canvasUrl = connConfig?.canvasUrl;
+        if (typeof token !== "string" || token.trim().length < 8) {
+          return reply.code(400).send({ error: "Canvas API token is required" });
+        }
+        try {
+          const url = new URL(String(canvasUrl));
+          if (url.protocol !== "https:") throw new Error("not https");
+        } catch {
+          return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
+        }
+      }
+
+      const [existing] = await db
         .select()
         .from(integrationConnections)
         .where(
           and(
             eq(integrationConnections.tenantId, tenantId),
             eq(integrationConnections.connectorId, connectorId),
-            eq(integrationConnections.status, "active"),
           ),
         )
+        .orderBy(desc(integrationConnections.createdAt))
         .limit(1);
 
-      if (existing.length > 0) {
-        return reply
-          .code(409)
-          .send({ error: "This integration is already connected for this tenant" });
+      if (existing && existing.status !== "disconnected") {
+        const { credentials: _credentials, ...safeExisting } = existing;
+        return reply.code(409).send({
+          error: "This integration is already connected for this tenant",
+          connection: safeExisting,
+        });
       }
 
       const [connection] = await db
@@ -530,16 +566,16 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           connectorId,
           connectorName: connector.name,
           connectorType: connector.category,
-          status: connector.authType === "api_key" ? "active" : "pending",
-          // Encrypted at rest (AES-256-GCM envelope) — never raw secrets.
-          credentials: credentials && Object.keys(credentials).length > 0 ? encryptConnectionCredentials(credentials) : {},
+          status: "active",
+          credentials: encryptConnectionCredentials(credentials),
           config: connConfig || {},
           connectedBy: user.sub || user.userId,
           connectedAt: new Date(),
         })
         .returning();
 
-      return { connection };
+      const { credentials: _credentials, ...safeConnection } = connection;
+      return { connection: safeConnection };
     },
   );
 
