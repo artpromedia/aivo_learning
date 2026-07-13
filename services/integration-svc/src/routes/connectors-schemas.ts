@@ -108,6 +108,7 @@ export const joinWaitlistSchema = {
     400: errorResponse,
     401: errorResponse,
     404: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -127,6 +128,7 @@ export const listWaitlistSchema = {
     },
     401: errorResponse,
     403: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -163,6 +165,7 @@ export const oauthAuthorizeSchema = {
     401: errorResponse,
     403: errorResponse,
     500: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -211,6 +214,7 @@ export const connectIntegrationSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
