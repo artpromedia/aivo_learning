@@ -103,6 +103,9 @@ const SCAN_GLOBS = new Set([".ts", ".tsx", ".js", ".jsx"]);
 // Paths inside SCAN_ROOTS that are excluded regardless of file extension.
 const EXCLUDE_SUBPATHS = [
   "/node_modules/",
+  // Python virtualenvs (gitignored; vendored site-packages ship their own UIs).
+  "/.venv/",
+  "/site-packages/",
   "/.next/",
   "/.turbo/",
   "/dist/",

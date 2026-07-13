@@ -23,6 +23,7 @@ import {
   ListChecks,
   UserCog,
   Gauge,
+  Globe2,
   HeartHandshake,
   Mail,
   Send,
@@ -113,6 +114,9 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
+    { key: "admin.nav.transitionCompliance", href: "/admin/compliance/transition", icon: ClipboardCheck, roles: ["district_admin"] },
+    { key: "admin.nav.trust", href: "/admin/safety", icon: ShieldCheck, roles: ["district_admin"] },
+    { key: "admin.nav.residency", href: "/admin/compliance/residency", icon: Globe2, roles: ["district_admin"] },
     { key: "admin.nav.interventions", href: "/admin/district/interventions", icon: LifeBuoy, roles: ["district_admin"] },
     { key: "admin.nav.classrooms", href: "/admin/district/classrooms", icon: NotebookPen, roles: ["district_admin"] },
     { key: "admin.nav.families", href: "/admin/district/families", icon: HeartHandshake, roles: ["district_admin"] },
@@ -131,6 +135,11 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
     { key: "admin.nav.learnerImport", href: "/admin/school/import", icon: Upload, roles: ["school_admin"] },
+    // Shared account/settings surface (/admin/settings) — profile plus the
+    // admin-svc-backed security-policy / system-health / tenant-record cards.
+    // Visible to every admin role in this app; the backend enforces which of
+    // those cards the caller may actually read (403s render honestly).
+    { key: "admin.nav.settings", href: "/admin/settings", icon: Settings },
   ],
 };
 

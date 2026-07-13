@@ -18,11 +18,13 @@
 //      billing: "$2.18M", ... } — pure literals with no env gate at all).
 //
 // Usage: node scripts/check-platform-admin-no-fixtures.mjs   (exit 1 on finding)
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const APP = join(ROOT, "apps", "platform-admin");
+const SCRIPT_NAME = "check-platform-admin-no-fixtures";
+const FINDINGS_FILE = join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
 const findings = [];
 
 // --- 1. The fixture gate must be production-proof -----------------------------
@@ -114,6 +116,17 @@ for (const file of SHELL_DIRS.flatMap(walk)) {
     }
   });
 }
+
+const reportFindings = findings.map((f) => ({
+  severity: "P1",
+  file: f.file,
+  line: f.line ?? 1,
+  message: f.why,
+}));
+const summary = { total: reportFindings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+for (const f of reportFindings) summary[f.severity.toLowerCase()]++;
+mkdirSync(join(ROOT, ".sweep"), { recursive: true });
+writeFileSync(FINDINGS_FILE, JSON.stringify({ script: SCRIPT_NAME, ran_at: null, findings: reportFindings, summary }, null, 2) + "\n");
 
 if (findings.length === 0) {
   console.log("check-platform-admin-no-fixtures: PASS — control plane cannot ship invented numbers");

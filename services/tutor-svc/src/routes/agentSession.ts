@@ -37,6 +37,10 @@ import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
 import { getTutorDefinition } from "../modes/registry.js";
 import { agenticGate } from "../agent/eval-gate.js";
+import {
+  tutorAgenticModeFlagOn,
+  TUTOR_AGENTIC_FLAG_OFF_REASON,
+} from "../agent/agentic-availability.js";
 import { negotiateFunctioningLevel } from "../lib/learnerContext.js";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
@@ -370,6 +374,17 @@ export function registerAgentSessionRoutes(
 
   // ── POST /api/tutor/agent/session/open ────────────────────────────────
   app.post("/api/tutor/agent/session/open", { schema: agentSessionOpenSchema }, async (request, reply) => {
+    // Operator rollout layer: the canonical manifest flag `tutorAgenticMode`
+    // (env AIVO_FEATURE_TUTOR_AGENTIC_MODE) sits ON TOP of the evidence gate
+    // below. Flag off → the same fail-closed refusal, with a distinct
+    // operator-readable reason. The flag can only WITHHOLD the surface —
+    // turning it on never bypasses the gate, which is always consulted next.
+    if (!tutorAgenticModeFlagOn()) {
+      return reply.code(403).send({
+        error: `agentic mode is not enabled: ${TUTOR_AGENTIC_FLAG_OFF_REASON}`,
+        code: "AGENTIC_DISABLED",
+      });
+    }
     // PR3-P1-05: agentic mode is evidence-gated. An operator flag alone can
     // never enable it — a current, integrity-verified PASS scorecard from
     // `pnpm agent:eval` is required, else the session is refused with the

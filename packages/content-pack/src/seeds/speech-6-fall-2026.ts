@@ -14,9 +14,14 @@ export const speech6Fall2026: ContentPack = {
   subject: "speech",
   gradeBand: "6",
   skillGraphRefs: ["asha-speech-school-age"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const speech6Fall2026: ContentPack = {
         { id: "c", label: "Give up", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "speech-6-005",
+      title: "Raining cats and dogs",
+      skillId: "asha.school.sem.figurative",
+      type: "multiple_choice",
+      prompt: "Grandpa looks out the window and says, \"It's raining cats and dogs!\" What does he mean?",
+      difficulty: "core",
+      choices: [
+        { id: "hard-rain", label: "It is raining very hard", correct: true },
+        { id: "animals", label: "Animals are falling from the sky", correct: false },
+        { id: "pets-wet", label: "The pets need to come inside to dry off", correct: false },
+      ],
     },
   ],
 };

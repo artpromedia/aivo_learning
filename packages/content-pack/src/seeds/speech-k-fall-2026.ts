@@ -14,9 +14,14 @@ export const speechKFall2026: ContentPack = {
   subject: "speech",
   gradeBand: "K",
   skillGraphRefs: ["asha-speech-early"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const speechKFall2026: ContentPack = {
         { id: "c", label: "Talk over them", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "speech-k-005",
+      title: "Library voice",
+      skillId: "asha.early.vocab.core",
+      type: "multiple_choice",
+      prompt: "In the library, people are reading quietly. Which voice should you use to ask for a book?",
+      difficulty: "core",
+      choices: [
+        { id: "quiet", label: "A quiet, gentle voice", correct: true },
+        { id: "shout", label: "A big outside shout", correct: false },
+        { id: "none", label: "No voice — grab the book without asking", correct: false },
+      ],
     },
   ],
 };

@@ -229,20 +229,28 @@ export async function createNatsJetStreamTransport(
     },
     async subscribe(subject, handler) {
       const durable = jetStreamDurableName(config.durablePrefix, subject);
-      // Ensure a durable consumer bound to this subject, then bind a push subscription to it.
+      // The deliver subject must be STABLE (derived from the durable name,
+      // not an ephemeral inbox): the server-side consumer is created once
+      // with it, and every process that binds afterwards must listen on the
+      // same subject. An ephemeral inbox here left the durable consumer
+      // created WITHOUT deliver_subject (a pull consumer) — the push
+      // subscription bound to it and never received a message.
+      const deliverSubject = `_deliver.${config.streamName}.${durable}`;
       const opts = nats.consumerOpts();
       opts.durable(durable);
       opts.ackExplicit();
       opts.manualAck();
-      opts.deliverTo(nats.createInbox());
+      opts.deliverTo(deliverSubject);
       opts.bind(config.streamName, durable);
-      // Ensure the consumer exists server-side (so bind() has something to attach to).
+      // Ensure the PUSH consumer exists server-side (so bind() has something
+      // to attach to — deliver_subject is what makes it push, not pull).
       try {
         await jsm.consumers.add(config.streamName, {
           durable_name: durable,
           ack_policy: nats.AckPolicy?.Explicit ?? "explicit",
           filter_subject: subject,
           deliver_policy: nats.DeliverPolicy?.All ?? "all",
+          deliver_subject: deliverSubject,
         });
       } catch {
         /* already exists — fine */

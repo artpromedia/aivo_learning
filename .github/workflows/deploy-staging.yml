@@ -96,8 +96,20 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "web=${web_ref:-<none>} help=${help_ref:-<none>} admin=${admin_ref:-<none>}"
 
+  # Fail-closed credential gate: verify the staging Environment's secrets exist
+  # and are well-shaped (existence + format only — never values) BEFORE any
+  # cluster or DB mutation. `secrets: inherit` is required so the reusable
+  # workflow can resolve the environment-scoped secrets it validates.
+  preflight:
+    # Same fail-closed guard as resolve: never act on a failed upstream build.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    uses: ./.github/workflows/secret-preflight.yml
+    with:
+      environment: staging
+    secrets: inherit
+
   deploy:
-    needs: resolve
+    needs: [resolve, preflight]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: staging

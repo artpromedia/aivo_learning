@@ -20,7 +20,7 @@ import type {
   GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook,
   TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, ID,
   AdminPilot, AdminLearnerRow, AdminBillingRow, AdminBillingKpis, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
-  AdminPlatformHealth,
+  AdminPlatformHealth, AdminSettings,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
@@ -2318,13 +2318,9 @@ export const listDistrictInvitations = (
       pageSize: Number(w?.pageSize ?? 25),
       counts: w?.counts ?? { pending: 0, accepted: 0, revoked: 0, expired: 0, total: 0 },
     }),
-    () => ok<DistrictInvitationsPage>({
-      invitations: [],
-      total: 0,
-      page: 1,
-      pageSize: 25,
-      counts: { pending: 0, accepted: 0, revoked: 0, expired: 0, total: 0 },
-    }),
+    // Honest fallback: an unreachable backend is an ERROR, never a fabricated
+    // empty page a district admin could mistake for "no invitations exist".
+    identityBackendUnavailable,
   );
 
 export const resendDistrictInvitation = (id: string) =>
@@ -2403,7 +2399,8 @@ export const listDistrictCurriculumUnmapped = (
       page: Number(w?.page ?? 1),
       pageSize: Number(w?.pageSize ?? 25),
     }),
-    () => ok<Paged<CurriculumUnmappedLearner>>({ items: [], total: 0, page: 1, pageSize: 25 }),
+    // Honest fallback: never fabricate an empty "all learners mapped" page.
+    identityBackendUnavailable,
   );
 
 export const previewCurriculumLocation = (zipCode?: string, country?: string) =>
@@ -2493,7 +2490,8 @@ export const listProvisioningBatches = (
       page: Number(w?.page ?? 1),
       pageSize: Number(w?.pageSize ?? 25),
     }),
-    () => ok<Paged<ProvisioningBatchSummary>>({ items: [], total: 0, page: 1, pageSize: 25 }),
+    // Honest fallback: never fabricate an empty "no batches ever ran" history.
+    identityBackendUnavailable,
   );
 
 export const getProvisioningBatch = (id: string) =>
@@ -3458,12 +3456,82 @@ export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | 
     (w) => ({ success: Boolean(w.success) }),
     identityBackendUnavailable,
   );
-// NOTE: platform-wide security policy (`/api/admin-svc/settings/platform`,
-// `admin-mfa-required`, `audit-logging`) is a PLATFORM control-plane concern and
-// is intentionally NOT exposed from this customer API client. The platform
-// namespace 403s non-platform roles, so a district/school admin could never set
-// these. Org-scoped settings live under `/api/district/settings`
-// (`getDistrictSettings`).
+// ---------- platform security policy / system health / tenant record (admin-svc) ----------
+// The /admin/settings surface is wired STRAIGHT through the BFF to admin-svc —
+// no local success is ever fabricated here. Authorization is owned by the
+// backend: the platform namespace admits platform operators (and any
+// identity-granted `platform:read` / `tenant:read` holders) and 403s everyone
+// else, which AdminSettingsClient renders as an explicit "managed by platform
+// operators" state instead of pretending a policy loaded or saved. Org-scoped
+// settings remain under `/api/district/settings` (`getDistrictSettings`).
+
+/** Platform-wide admin policy toggles, read from the durable admin-svc settings store. */
+export const getAdminSettings = () =>
+  viaService<Partial<AdminSettings> | null, AdminSettings>(
+    "admin",
+    "/api/admin-svc/settings/platform",
+    (w) => ({
+      adminMfaRequired: w?.adminMfaRequired !== false,
+      auditLogging: w?.auditLogging !== false,
+      scheduledExports: w?.scheduledExports === true,
+    }),
+    adminBackendUnavailable,
+  );
+
+/**
+ * Persist the platform-wide "admins must use MFA" policy. The write is
+ * hash-chain audited server-side; success reflects the SERVER-confirmed value,
+ * so the toggle can never show a state the backend did not store.
+ */
+export const setAdminMfaRequired = (enabled: boolean) =>
+  viaServiceWrite<{ enabled?: boolean } | null, { enabled: boolean }>(
+    "admin",
+    "/api/admin-svc/settings/admin-mfa-required",
+    { method: "POST", body: { enabled } },
+    (w) => ({ enabled: Boolean(w?.enabled) }),
+    adminBackendUnavailable,
+  );
+
+/**
+ * Live platform system health — admin-svc aggregates real tenant/user/learner/
+ * lesson-run/AI-usage reads and names any degraded source, adapted here into
+ * per-domain status rows for the settings console.
+ */
+export const getAdminSystemHealth = () =>
+  viaService<AdminPlatformHealth, AdminService[]>(
+    "admin",
+    "/api/admin-svc/platform/system-health",
+    adaptAdminSystemHealth,
+    adminBackendUnavailable,
+  );
+
+/** Compact tenant record for the settings console's organization card. */
+export interface AdminTenantRecord {
+  id: string;
+  name: string;
+  type: string;
+  status: string;
+  createdAt: string | null;
+  userCount: number;
+  learnerCount: number;
+}
+
+/** One tenant's record from the admin-svc tenant route (proxied to identity-svc). */
+export const getAdminTenant = (id: string) =>
+  viaService<Record<string, unknown> | null, AdminTenantRecord>(
+    "admin",
+    `/api/admin-svc/tenants/${encodeURIComponent(id)}`,
+    (w) => ({
+      id: String(w?.id ?? id),
+      name: String(w?.name ?? ""),
+      type: String(w?.type ?? ""),
+      status: String(w?.status ?? ""),
+      createdAt: typeof w?.createdAt === "string" ? w.createdAt : null,
+      userCount: Number(w?.userCount ?? 0),
+      learnerCount: Number(w?.learnerCount ?? 0),
+    }),
+    adminBackendUnavailable,
+  );
 
 // ---------- Living IEP (IEPLifecycle.dc.html) — REAL backend ----------
 // Staff + read-scoped parent. null = no access / no IEP on file → PermissionDenied.
@@ -3718,8 +3786,43 @@ export const setGuardrail = (id: ID, enabled: boolean) =>
 export const exportAuditLog = () => downloadArtifact(`/api/trust/audit/export`, { method: "POST", body: "{}" });
 export const downloadVpat = () => downloadArtifact(`/api/trust/vpat`, { method: "POST", body: "{}" });
 /** Resolve a human-review item — clear (close) or escalate (notify counselor + raise crisis). */
+export const resolveSafetyReview = (id: ID, decision: "clear" | "escalate") =>
+  call<{ resolved: true }>(`/api/trust/review/${encodeURIComponent(id)}/resolve`, { method: "POST", body: JSON.stringify({ decision }) });
 /** WORM tamper check on the audit chain. */
 export const verifyAuditChain = () => call<{ ok: boolean; brokenAtSeq?: number }>(`/api/trust/audit/verify`);
+
+// ---------- Compliance — data residency + IDEA transition rollup (REAL backend) ----------
+// Admin-only (trust:manage / district oversight). Tenant-scoped + audited server-side.
+export type ResidencyRegion = "us" | "eu" | "in" | "africa";
+export interface ResidencyPolicy {
+  id: ID;
+  tenantId: ID;
+  homeRegion: ResidencyRegion;
+  allowedRegions: ResidencyRegion[];
+  enforce: boolean;
+  updatedAt: ISODate;
+}
+export interface ResidencyEvaluation {
+  ip: string;
+  country: string;
+  region: ResidencyRegion;
+  allowed: boolean;
+  reason: string;
+}
+/** The tenant's data-residency policy (home region, allowed regions, enforcement). */
+export const getResidencyPolicy = () => call<ResidencyPolicy>(`/api/residency`);
+export const setResidencyPolicy = (input: { homeRegion?: ResidencyRegion; allowedRegions?: ResidencyRegion[]; enforce?: boolean }) =>
+  call<ResidencyPolicy>(`/api/residency`, { method: "PUT", body: JSON.stringify(input) });
+/** Data-localization check: geolocate an origin IP and evaluate it against the policy. */
+export const evaluateResidencyAccess = (ip: string) =>
+  call<ResidencyEvaluation>(`/api/residency/evaluate`, { method: "POST", body: JSON.stringify({ ip }) });
+
+/** IDEA Indicator 13/14 district rollup for SPP/APR reporting. */
+export interface TransitionComplianceRollup {
+  indicator13: { eligible: number; compliant: number; pct: number };
+  indicator14: { surveyed: number; engaged: number; engagementPct: number; higherEdPct: number; employedPct: number };
+}
+export const getTransitionCompliance = () => call<TransitionComplianceRollup>(`/api/transition/compliance`);
 
 // ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
 /**

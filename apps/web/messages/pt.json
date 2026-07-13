@@ -6062,7 +6062,20 @@
       "profileTitle": "Seu perfil",
       "role": "Função",
       "sub": "Sua conta e organização.",
-      "title": "Configurações"
+      "title": "Configurações",
+      "securityTitle": "Política de segurança",
+      "securitySub": "Controles de segurança de toda a plataforma, lidos e salvos no serviço de administração.",
+      "mfaLabel": "Exigir MFA para contas de administrador",
+      "mfaDesc": "Todo administrador deve confirmar o login com um segundo fator.",
+      "mfaSavedToast": "Política de MFA de administradores atualizada.",
+      "auditLoggingLabel": "Registro de auditoria",
+      "scheduledExportsLabel": "Exportações agendadas",
+      "statusOn": "Ativado",
+      "statusOff": "Desativado",
+      "platformManaged": "Esses controles de toda a plataforma são gerenciados pelos operadores da plataforma. Seu papel não pode vê-los nem alterá-los.",
+      "healthTitle": "Saúde da plataforma",
+      "healthSub": "Status dos serviços em tempo real a partir do feed de saúde da plataforma.",
+      "orgRecordUsers": "Usuários"
     },
     "billing": {
       "errorTitle": "Não foi possível carregar o faturamento",
@@ -6304,7 +6317,9 @@
       "users": "Usuários",
       "curriculum": "Currículo",
       "invitations": "Convites",
-      "provisioning": "Provisionamento"
+      "provisioning": "Provisionamento",
+      "transitionCompliance": "Conformidade de transição",
+      "residency": "Residência de dados"
     },
     "overview": {
       "activeLearners": "Alunos ativos",
@@ -6690,7 +6705,59 @@
       "teamTitle": "Equipe da plataforma",
       "title": "Usuários e funções"
     },
-    "view": "Visualizar"
+    "view": "Visualizar",
+    "residency": {
+      "title": "Residência de dados",
+      "sub": "Declare onde os dados desta organização podem residir e ser processados e teste o gate de localização de dados. Mudanças de política são auditadas.",
+      "policyTitle": "Política de residência",
+      "policySub": "A região de origem é onde os dados são armazenados; as regiões permitidas são onde podem ser processados. A região de origem está sempre permitida.",
+      "homeRegion": "Região de origem",
+      "allowedRegions": "Regiões de processamento permitidas",
+      "allowedRegionsHint": "Transferências transfronteiriças fora dessas regiões são bloqueadas enquanto a aplicação estiver ativada.",
+      "enforce": "Aplicar residência",
+      "enforceHint": "Quando desativado, o acesso fora da região é registrado, mas não bloqueado.",
+      "save": "Salvar política",
+      "saving": "Salvando…",
+      "saved": "Política de residência salva",
+      "saveFailed": "Não foi possível salvar a política — tente novamente.",
+      "regions": {
+        "us": "Estados Unidos",
+        "eu": "União Europeia",
+        "in": "Índia",
+        "africa": "África"
+      },
+      "evaluateTitle": "Avaliar acesso",
+      "evaluateSub": "Verifique como o gate de localização de dados trata uma solicitação de um IP de origem sob a política atual. Origens bloqueadas são auditadas.",
+      "ipLabel": "Endereço IP de origem",
+      "ipPlaceholder": "ex.: 81.10.10.10",
+      "check": "Verificar",
+      "checking": "Verificando…",
+      "checkFailed": "Não foi possível avaliar esse endereço — tente novamente.",
+      "allowed": "Acesso permitido",
+      "blocked": "Acesso bloqueado",
+      "resultCountry": "País",
+      "resultRegion": "Região",
+      "resultReason": "Motivo"
+    },
+    "transition": {
+      "title": "Conformidade de transição",
+      "sub": "Consolidado de transição secundária IDEA para relatórios SPP/APR — Indicador 13 (IEPs de transição conformes) e Indicador 14 (resultados pós-escolares) em toda a organização.",
+      "i13Title": "Indicador 13 — IEPs de transição conformes",
+      "i13Sub": "Parcela dos estudantes em idade de transição (16+) cujo IEP atende à lista completa de 8 pontos: metas mensuráveis, avaliação arquivada, atividades coordenadas, estudante convidado e consentimento da agência.",
+      "i13Empty": "Ainda não há estudantes em idade de transição com planos.",
+      "i13Eligible": "Elegíveis (16+)",
+      "i13Compliant": "Totalmente conformes",
+      "i14Title": "Indicador 14 — resultados pós-escolares",
+      "i14Sub": "Engajamento dos egressos pesquisados no ano seguinte à saída: matriculados no ensino superior, empregados competitivamente ou engajados de outra forma.",
+      "i14Empty": "Ainda não há resultados de saída registrados.",
+      "i14Measure": "Medida",
+      "i14Count": "Quantidade",
+      "i14Pct": "Taxa",
+      "i14Surveyed": "Egressos pesquisados",
+      "i14Engaged": "Engajados (ensino superior, emprego ou outro)",
+      "i14HigherEd": "No ensino superior",
+      "i14Employed": "Empregados competitivamente"
+    }
   },
   "mobile": {
     "nav": {
@@ -10227,7 +10294,16 @@
       "empty": "Nenhum item aguardando revisão — a fila está vazia.",
       "escalate": "Escalonar",
       "escalation": "Escalonamento",
-      "notifiedCounselor": "Conselheiro notificado"
+      "notifiedCounselor": "Conselheiro notificado",
+      "notifiedGuardian": "Responsável notificado",
+      "queueTitle": "Fila de revisão de confiança e segurança",
+      "queueSub": "Escalonamentos das barreiras de IA e alertas de crise abertos aguardando uma decisão humana. Liberar fecha o item; escalonar notifica o conselheiro e emite um sinal de crise. Toda decisão é auditada.",
+      "confirmClearTitle": "Liberar esta revisão?",
+      "confirmClearBody": "Isto encerra a revisão de {learner}. A decisão é registrada no log de auditoria.",
+      "confirmEscalateTitle": "Escalonar para o conselheiro?",
+      "confirmEscalateBody": "Isto notifica o conselheiro sobre {learner}, mantém a revisão aberta e emite um sinal de crise. A decisão é registrada no log de auditoria.",
+      "working": "Processando…",
+      "actionFailed": "Não foi salvo — tente novamente."
     },
     "search": "Pesquisar por ator, aluno, ação…",
     "states": {

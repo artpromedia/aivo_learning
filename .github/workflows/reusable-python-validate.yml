@@ -1,13 +1,21 @@
 name: reusable-python-validate
 
 # Reusable green-gate for an AIVO python-service component: lint (ruff or
-# flake8) + typecheck (mypy) + tests (pytest), on the canonical Python 3.12
-# toolchain (composite action ./.github/actions/setup-python-service).
+# flake8) + typecheck (mypy) + tests (pytest), on the canonical Python 3.11
+# toolchain (composite action ./.github/actions/setup-python-service, which
+# also installs the service's requirements.txt + requirements-dev.txt).
 #
 # Contract:
-#   - "If present" detection is DETERMINISTIC (test -f / test -d), never an
-#     error-swallowing `|| true`. A tool that IS configured and FAILS fails the
-#     job (blocking). A tool that is NOT configured is a clean, logged skip.
+#   - pytest is MANDATORY and BLOCKING: a service wired into this gate must
+#     ship a tests/ suite (plus a requirements-dev.txt providing pytest); a
+#     missing suite, missing pytest, or failing suite fails the job.
+#   - Lint/typecheck "if present" detection is DETERMINISTIC (test -f /
+#     grep -q on config files), never an error-swallowing `|| true`. A tool
+#     that IS configured and FAILS fails the job (blocking). A tool that is
+#     NOT configured is a clean, logged skip. (The root pyproject.toml ships a
+#     shared [tool.ruff] config, but per its own header ruff is intentionally
+#     NOT a blocking gate yet — a large pre-existing findings backlog is
+#     tracked separately — so detection here stays per-service.)
 #   - No continue-on-error on any gate.
 
 on:
@@ -103,19 +111,26 @@ jobs:
             echo "No mypy config under ${SRC} — skipping typecheck (clean skip)."
           fi
 
-      # Tests: run pytest only if a tests dir / test files are present. A
-      # configured-but-failing pytest is BLOCKING.
-      - name: Unit test (pytest if tests present)
+      # Tests: pytest is MANDATORY. Previously this step clean-skipped when no
+      # tests were present, which made the gate vacuously green for an
+      # untested service. Now a missing tests/ tree or a missing pytest
+      # install is a hard failure, and pytest itself comes from the service's
+      # requirements-dev.txt (installed by setup-python-service) so plugins
+      # like pytest-asyncio/anyio are present at their pinned floors instead
+      # of an ad-hoc bare `pip install pytest`.
+      - name: Unit test (pytest — mandatory, blocking)
         shell: bash
         env:
           SRC: ${{ inputs.source-path }}
           SVC: ${{ inputs.service }}
         run: |
           set -euo pipefail
-          if [ -d "${SRC}/tests" ] || ls "${SRC}"/test_*.py >/dev/null 2>&1 || ls "${SRC}"/tests_*.py >/dev/null 2>&1; then
-            echo "Tests detected for ${SVC} — running pytest (blocking)."
-            python -m pip install pytest
-            ( cd "${SRC}" && python -m pytest -q )
-          else
-            echo "No tests under ${SRC} — skipping pytest (clean skip)."
+          if [ ! -d "${SRC}/tests" ] && ! ls "${SRC}"/test_*.py >/dev/null 2>&1; then
+            echo "::error title=No tests::${SVC} has no tests under ${SRC} — pytest is mandatory for services wired into python-validate."
+            exit 1
           fi
+          if ! python -c "import pytest" 2>/dev/null; then
+            echo "::error title=pytest not installed::${SRC}/requirements-dev.txt must provide pytest (plus pytest-asyncio/anyio); see services/ai-svc/requirements-dev.txt for the template."
+            exit 1
+          fi
+          ( cd "${SRC}" && python -m pytest -q )

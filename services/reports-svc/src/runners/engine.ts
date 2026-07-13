@@ -1,21 +1,23 @@
 /**
  * Run engine (Sprint 10): validate params → check scope/tenant access → cache
  * lookup → resolve rows → capture lineage → encode the requested format →
- * persist the run. Runs inline by default (fast on the seeded dataset, well
- * under the 30s DoD budget); the same `executeRun` is what a BullMQ worker
- * calls per format when REDIS_URL is configured (see ./queue.ts).
+ * store the artifact in object storage → persist the run row. Runs inline by
+ * default (fast on the seeded dataset, well under the 30s DoD budget); the
+ * same `executeRun` is what a BullMQ worker calls per format when REDIS_URL
+ * is configured (see ./queue.ts).
+ *
+ * Persistence goes through the injected ReportsRepository (Postgres in
+ * production) — run rows are written per-transition, never as a whole-store
+ * snapshot. Artifact bytes go to lib/report-artifact-store; the run row keeps
+ * only artifactRef + artifactChecksum.
  */
 import type { ReportDefinition, ReportFormat, ReportScope } from "../registry/types.js";
 import { scopeAllows } from "../registry/index.js";
 import { getReportDataSource, type ReportDataSource } from "../registry/data-source.js";
 import { captureLineage } from "../lineage.js";
-import {
-  cacheKeyOf,
-  getStore,
-  runId as newRunId,
-  type ReportRun,
-  type ReportsStore,
-} from "../store.js";
+import { cacheKeyOf, runId as newRunId, type ReportRun } from "../domain.js";
+import type { ReportsRepository } from "../repository.js";
+import { putReportArtifact } from "../lib/report-artifact-store.js";
 import { encodeCsv, encodeJson, encodeParquet, FORMAT_META } from "./formats.js";
 import { renderReportPdf, type Branding } from "./pdf.js";
 
@@ -80,7 +82,8 @@ export interface RunInput {
   allowedTenantIds: string[];
   callerScope: ReportScope;
   requestedBy: string;
-  store?: ReportsStore;
+  /** Persistence seam — Postgres-backed in production. */
+  repo: ReportsRepository;
   branding?: Branding;
   now?: () => number;
   /** Data source resolvers read from. Defaults to the process source
@@ -95,9 +98,10 @@ export type RunOutcome =
 /**
  * Validate + authorize a run request without executing it. Returns the prepared
  * params + format + cacheKey, or an error outcome. Used by the route so quota
- * is only charged for a request that will actually run.
+ * is only charged for a request that will actually run. Pure — needs no
+ * repository, so `repo` is optional here.
  */
-export function prepareRun(input: RunInput):
+export function prepareRun(input: Omit<RunInput, "repo"> & Partial<Pick<RunInput, "repo">>):
   | { ok: false; status: number; code: string; errors?: string[] }
   | {
       ok: true;
@@ -135,19 +139,18 @@ export function prepareRun(input: RunInput):
   return { ok: true, format, params: validation.params, cacheKey };
 }
 
-/** Execute a fully-prepared run (resolve + encode + persist). */
+/** Execute a fully-prepared run (resolve + encode + store artifact + persist). */
 export async function executeRun(
   input: RunInput,
   prepared: { format: ReportFormat; params: Record<string, unknown>; cacheKey: string },
 ): Promise<ReportRun> {
-  const store = input.store ?? getStore();
+  const { repo, def } = input;
   const now = input.now ?? Date.now;
-  const { def } = input;
 
-  // Cache hit → return a cached run pointing at the prior result.
-  const hit = store.cache.get(prepared.cacheKey);
+  // Cache hit → record a new (cached) run pointing at the prior artifact.
+  const hit = await repo.getCache(prepared.cacheKey);
   if (hit && hit.expiresAt > now()) {
-    const prior = store.runs.get(hit.runId);
+    const prior = await repo.getRun(hit.runId);
     if (prior && prior.status === "succeeded") {
       const cachedRun: ReportRun = {
         ...prior,
@@ -156,8 +159,9 @@ export async function executeRun(
         requestedBy: input.requestedBy,
         createdAt: new Date(now()).toISOString(),
         completedAt: new Date(now()).toISOString(),
+        version: 1,
       };
-      store.runs.set(cachedRun.id, cachedRun);
+      await repo.createRun(cachedRun);
       return cachedRun;
     }
   }
@@ -177,8 +181,13 @@ export async function executeRun(
     requestedBy: input.requestedBy,
     createdAt: new Date(now()).toISOString(),
     completedAt: null,
+    artifactRef: null,
+    artifactChecksum: null,
+    artifactContentType: null,
+    artifactExtension: null,
+    version: 1,
   };
-  store.runs.set(run.id, run);
+  await repo.createRun(run);
 
   try {
     const result = await def.resolve({
@@ -188,22 +197,30 @@ export async function executeRun(
       dataSource: input.dataSource ?? getReportDataSource(),
     });
     const encoded = await encode(def, prepared.format, result.rows, input.branding);
-    run.rowCount = result.rows.length;
-    run.lineage = captureLineage(def, prepared.params, result.sources);
-    run.result = encoded;
-    run.status = "succeeded";
-    run.completedAt = new Date(now()).toISOString();
-    store.cache.set(prepared.cacheKey, {
-      runId: run.id,
-      expiresAt: now() + def.cacheTtl * 1000,
+    const stored = await putReportArtifact(
+      `${def.id}/${run.id}.${encoded.extension}`,
+      encoded.buffer,
+      encoded.contentType,
+    );
+    const updated = await repo.updateRun(run.id, run.version, {
+      status: "succeeded",
+      rowCount: result.rows.length,
+      lineage: captureLineage(def, prepared.params, result.sources),
+      completedAt: new Date(now()).toISOString(),
+      artifactRef: stored.storageRef,
+      artifactChecksum: stored.checksum,
+      artifactContentType: encoded.contentType,
+      artifactExtension: encoded.extension,
     });
+    await repo.putCache(prepared.cacheKey, run.id, now() + def.cacheTtl * 1000);
+    return updated;
   } catch (err) {
-    run.status = "failed";
-    run.error = (err as Error).message;
-    run.completedAt = new Date(now()).toISOString();
+    return repo.updateRun(run.id, run.version, {
+      status: "failed",
+      error: (err as Error).message,
+      completedAt: new Date(now()).toISOString(),
+    });
   }
-  store.runs.set(run.id, run);
-  return run;
 }
 
 async function encode(

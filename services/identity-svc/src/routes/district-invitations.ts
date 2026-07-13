@@ -39,6 +39,7 @@ import { eq, and, or, ilike, isNull, isNotNull, desc, count, inArray, gte, lt } 
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
 import {
   getDistrictInvitationsSchema,
   districtInvitationsResendSchema,
@@ -353,6 +354,11 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "This invitation was already accepted." });
       if (invite.revokedAt)
         return reply.status(400).send({ error: "This invitation was revoked. Issue a new one instead." });
+
+      // Durable per-inviter throttle (create + resend share the buckets) —
+      // checked BEFORE any side effect so a limited request neither rotates
+      // the token nor sends an email. See ../lib/invite-rate-limit.ts.
+      if (!(await enforceInviteRateLimit(db, reply, req.user.sub, tid))) return;
 
       // Rotate the token so the previous email link is dead, and extend the TTL.
       const rawToken = crypto.randomBytes(32).toString("base64url");

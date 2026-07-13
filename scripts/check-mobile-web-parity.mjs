@@ -1,9 +1,11 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
+const SCRIPT_NAME = "check-mobile-web-parity";
+const FINDINGS_FILE = path.join(root, ".sweep", `findings-${SCRIPT_NAME}.json`);
 const appDir = path.join(root, "apps", "web", "src", "app");
 const parityPath = path.join(root, "apps", "mobile", "src", "routeParity.ts");
 const appTsxPath = path.join(root, "apps", "mobile", "App.tsx");
@@ -65,6 +67,12 @@ for (const component of components) {
     failures.push(`Mobile parity component ${component} is not routed/imported in apps/mobile/App.tsx`);
   }
 }
+
+const findings = failures.map((message) => ({ severity: "P1", message }));
+const summary = { total: findings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+for (const f of findings) summary[f.severity.toLowerCase()]++;
+mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true });
+writeFileSync(FINDINGS_FILE, JSON.stringify({ script: SCRIPT_NAME, ran_at: null, findings, summary }, null, 2) + "\n");
 
 if (failures.length) {
   console.error("Mobile/web parity check failed:");

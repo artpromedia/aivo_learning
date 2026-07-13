@@ -14,9 +14,14 @@ export const selKFall2026: ContentPack = {
   subject: "sel",
   gradeBand: "K",
   skillGraphRefs: ["casel-sel-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -70,6 +75,15 @@ export const selKFall2026: ContentPack = {
         { id: "c", label: "Hide them", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "sel-k-005",
+      title: "Your calm-down move",
+      skillId: "casel.k2.self_management.calm",
+      type: "voice",
+      prompt: "Everyone has a favorite way to calm a big feeling. Say ONE thing you can do to calm your body down.",
+      expectedAnswer: "breathe|take a breath|deep breath|count|count to ten|hug|ask for help|drink water|take a break|squeeze|walk away|tell a grown up",
+      difficulty: "core",
     },
   ],
 };

@@ -15,6 +15,15 @@
 # The workflow is responsible for mapping GitHub secrets -> env vars (so this
 # script sees only opaque strings). See .github/workflows/secret-preflight.yml.
 #
+# Checks come from two sources:
+#   1. The credential matrix (docs/devops/environment-credential-matrix.json):
+#      every GitHub-provisioned credential marked required for the target
+#      environment is checked for existence against the key inventories the
+#      workflow passes in (GITHUB_SECRETS_JSON / GITHUB_VARS_JSON — only key
+#      NAMES are inspected, values are never read beyond emptiness).
+#   2. The semantic shape rules below (kubeconfig base64, Stripe key mode
+#      prefix, …), which need the mapped values themselves.
+#
 # Usage:
 #   ENVIRONMENT=staging|production scripts/ci/secret-preflight.sh
 #
@@ -23,6 +32,7 @@
 set -uo pipefail
 
 ENVIRONMENT="${ENVIRONMENT:-staging}"
+MATRIX_PATH="${MATRIX_PATH:-docs/devops/environment-credential-matrix.json}"
 FAIL=0
 
 say() { printf '%-15s %s\n' "$1" "$2"; }
@@ -66,10 +76,66 @@ check_prefix() {
   esac
 }
 
+# is_provisioned NAME — true when the key exists in the workflow-supplied
+# secrets/vars inventories (toJSON(secrets)/toJSON(vars)) or a non-empty
+# same-named env var is set (local/manual runs). Never prints a value.
+is_provisioned() {
+  local name="$1"
+  if [ -n "${GITHUB_SECRETS_JSON-}" ] &&
+    printf '%s' "${GITHUB_SECRETS_JSON}" | jq -e --arg k "${name}" 'has($k)' >/dev/null 2>&1; then
+    return 0
+  fi
+  if [ -n "${GITHUB_VARS_JSON-}" ] &&
+    printf '%s' "${GITHUB_VARS_JSON}" | jq -e --arg k "${name}" 'has($k)' >/dev/null 2>&1; then
+    return 0
+  fi
+  [ -n "${!name-}" ]
+}
+
 echo "== AIVO secret preflight :: environment=${ENVIRONMENT} =="
 echo "(existence + format only — no secret values are printed)"
 echo
 
+echo "-- Matrix-declared GitHub credentials (${MATRIX_PATH}) --"
+# Enumerate every credential the matrix marks as provisioned via GitHub
+# (githubSecretName set), required for this environment, and not optional.
+# Bundled names ("A / B (note)") expand the same way check-env.mjs expands
+# them. Mobile-release credentials (EXPO_TOKEN et al) bind their own mobile-*
+# Environments and are not deploy prerequisites, so they are skipped here (the
+# hardcoded section below still reports them as optional).
+if [ -f "${MATRIX_PATH}" ] && command -v jq >/dev/null 2>&1; then
+  matrix_names="$(jq -r --arg env "${ENVIRONMENT}" '
+    .credentials[]
+    | select(.githubSecretName != null)
+    | select(.status != "optional")
+    | select((.requiredEnvironments // []) | index($env))
+    | select(((.githubEnvironment // "") | test("mobile")) | not)
+    | .githubSecretName
+  ' "${MATRIX_PATH}" |
+    sed 's/([^)]*)/ /g' | tr '/,' '\n' | tr -d ' \t' |
+    grep -E '^[A-Z][A-Z0-9_]*$' | sort -u)"
+  while IFS= read -r name; do
+    [ -n "${name}" ] || continue
+    case "${name}" in
+      GITHUB_TOKEN) continue ;; # provided automatically by Actions
+      STAGING_*) [ "${ENVIRONMENT}" = "staging" ] || continue ;;
+      PRODUCTION_*) [ "${ENVIRONMENT}" = "production" ] || continue ;;
+    esac
+    if is_provisioned "${name}"; then
+      say "FOUND" "${name}"
+    else
+      say "MISSING" "${name} (matrix-required for ${ENVIRONMENT})"
+      FAIL=1
+    fi
+  done <<<"${matrix_names}"
+else
+  # Fail closed: without the matrix (or jq) we cannot enumerate what is
+  # required, and "couldn't check" must never read as "checked and passed".
+  say "MISSING" "credential matrix (${MATRIX_PATH}) or jq unavailable"
+  FAIL=1
+fi
+
+echo
 echo "-- Cluster & registry --"
 if [ "${ENVIRONMENT}" = "production" ]; then
   check_base64 PRODUCTION_KUBE_CONFIG

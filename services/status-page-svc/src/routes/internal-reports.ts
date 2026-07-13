@@ -7,13 +7,13 @@
  * Aggregates the status-page incident history by month. Severity mapping from
  * the impact enum (there is no sev column): critical → sev1, major → sev2;
  * minor/none incidents count toward `count` only. Reads the service's own
- * durable store (hydrated from Postgres via statuspage/persistence) so the
- * numbers match what the status page itself serves.
+ * durable rows (Postgres via the StatusPageRepository) so the numbers match
+ * what the status page itself serves.
  *
  * Auth: INTERNAL_SERVICE_TOKEN bearer only; 503 fail-closed when unset.
  */
 import type { FastifyInstance } from "fastify";
-import { getStatusStore } from "../statuspage/store.js";
+import { getStatusRepo } from "../statuspage/repository.js";
 
 async function requireServiceToken(req: any, reply: any) {
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
@@ -31,9 +31,9 @@ export function registerInternalReportsRoutes(app: FastifyInstance): void {
     "/api/internal/reports/incident-frequency",
     { preHandler: requireServiceToken },
     async (_req: any, reply: any) => {
-      const store = getStatusStore();
+      const incidents = await getStatusRepo().listIncidents();
       const byMonth = new Map<string, { count: number; sev1: number; sev2: number }>();
-      for (const incident of store.incidents.values()) {
+      for (const incident of incidents) {
         const month = incident.createdAt.slice(0, 7); // YYYY-MM
         let bucket = byMonth.get(month);
         if (!bucket) {

@@ -5,29 +5,37 @@
  *   GET /api/statuspage/public/summary
  */
 import type { FastifyInstance } from "fastify";
-import { getStatusStore, effectiveComponentStatus, overallStatus } from "../statuspage/store.js";
+import {
+  componentsById,
+  effectiveComponentStatus,
+  getStatusRepo,
+  overallStatus,
+} from "../statuspage/repository.js";
 
 export function registerPublicSummaryRoutes(app: FastifyInstance): void {
   app.get<{ Querystring: { tenantId?: string } }>(
     "/api/statuspage/public/summary",
     async (request, reply) => {
-      const store = getStatusStore();
+      const repo = getStatusRepo();
       const tenantId = request.query.tenantId;
 
       const isVisible = (affectedTenants: string[]) =>
         !tenantId || affectedTenants.length === 0 || affectedTenants.includes(tenantId);
 
-      const components = [...store.components.values()]
+      const allComponents = await repo.listComponents();
+      const byId = componentsById(allComponents);
+      const components = allComponents
         .filter((c) => isVisible(c.affectedTenants))
         .sort((a, b) => a.order - b.order)
         .map((c) => ({
           id: c.id,
           name: c.name,
           group: c.group,
-          status: effectiveComponentStatus(store, c.id),
+          status: effectiveComponentStatus(byId, c.id),
         }));
 
-      const activeIncidents = [...store.incidents.values()]
+      const allIncidents = await repo.listIncidents();
+      const activeIncidents = allIncidents
         .filter((i) => i.lifecycle !== "resolved" && isVisible(i.affectedTenants))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map((i) => ({
@@ -39,13 +47,13 @@ export function registerPublicSummaryRoutes(app: FastifyInstance): void {
           updatedAt: i.updatedAt,
         }));
 
-      const recentIncidents = [...store.incidents.values()]
+      const recentIncidents = allIncidents
         .filter((i) => i.lifecycle === "resolved" && isVisible(i.affectedTenants))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, 10)
         .map((i) => ({ id: i.id, title: i.title, resolvedAt: i.resolvedAt, impact: i.impact }));
 
-      const upcomingMaintenances = [...store.maintenances.values()]
+      const upcomingMaintenances = (await repo.listMaintenances())
         .filter((m) => m.state === "scheduled" || m.state === "in_progress")
         .sort((a, b) => a.scheduledStart.localeCompare(b.scheduledStart))
         .map((m) => ({
@@ -58,7 +66,7 @@ export function registerPublicSummaryRoutes(app: FastifyInstance): void {
 
       reply.header("cache-control", "public, max-age=30");
       return {
-        overall: tenantId ? overallForComponents(components) : overallStatus(store),
+        overall: tenantId ? overallForComponents(components) : overallStatus(allComponents),
         components,
         activeIncidents,
         recentIncidents,

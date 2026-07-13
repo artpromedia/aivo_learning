@@ -6062,7 +6062,20 @@
       "profileTitle": "Ihr Profil",
       "role": "Rolle",
       "sub": "Ihr Konto und Ihre Organisation.",
-      "title": "Einstellungen"
+      "title": "Einstellungen",
+      "securityTitle": "Sicherheitsrichtlinie",
+      "securitySub": "Plattformweite Sicherheitseinstellungen, die über den Admin-Dienst gelesen und gespeichert werden.",
+      "mfaLabel": "MFA für Admin-Konten verlangen",
+      "mfaDesc": "Alle Administrator:innen müssen sich bei der Anmeldung mit einem zweiten Faktor verifizieren.",
+      "mfaSavedToast": "Admin-MFA-Richtlinie aktualisiert.",
+      "auditLoggingLabel": "Audit-Protokollierung",
+      "scheduledExportsLabel": "Geplante Exporte",
+      "statusOn": "Aktiviert",
+      "statusOff": "Deaktiviert",
+      "platformManaged": "Diese plattformweiten Einstellungen werden vom Plattform-Betriebsteam verwaltet. Ihre Rolle kann sie weder einsehen noch ändern.",
+      "healthTitle": "Plattformstatus",
+      "healthSub": "Live-Dienststatus aus dem Health-Feed der Plattform.",
+      "orgRecordUsers": "Benutzer:innen"
     },
     "billing": {
       "errorTitle": "Abrechnung konnte nicht geladen werden",
@@ -6304,7 +6317,9 @@
       "users": "Benutzer:innen",
       "curriculum": "Lehrplan",
       "invitations": "Einladungen",
-      "provisioning": "Bereitstellung"
+      "provisioning": "Bereitstellung",
+      "transitionCompliance": "Übergangs-Compliance",
+      "residency": "Datenresidenz"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -6690,7 +6705,59 @@
       "teamTitle": "Plattform-Team",
       "title": "Benutzer & Rollen"
     },
-    "view": "Anzeigen"
+    "view": "Anzeigen",
+    "residency": {
+      "title": "Datenresidenz",
+      "sub": "Legen Sie fest, wo die Daten dieser Organisation gespeichert und verarbeitet werden dürfen, und testen Sie das Daten-Lokalisierungs-Gate. Richtlinienänderungen werden auditiert.",
+      "policyTitle": "Residenzrichtlinie",
+      "policySub": "In der Heimatregion werden die Daten gespeichert; in den zugelassenen Regionen dürfen sie verarbeitet werden. Die Heimatregion ist immer zugelassen.",
+      "homeRegion": "Heimatregion",
+      "allowedRegions": "Zugelassene Verarbeitungsregionen",
+      "allowedRegionsHint": "Grenzüberschreitende Übertragungen außerhalb dieser Regionen werden blockiert, solange die Durchsetzung aktiv ist.",
+      "enforce": "Residenz durchsetzen",
+      "enforceHint": "Wenn deaktiviert, wird Zugriff außerhalb der Region protokolliert, aber nicht blockiert.",
+      "save": "Richtlinie speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Residenzrichtlinie gespeichert",
+      "saveFailed": "Richtlinie konnte nicht gespeichert werden — bitte erneut versuchen.",
+      "regions": {
+        "us": "Vereinigte Staaten",
+        "eu": "Europäische Union",
+        "in": "Indien",
+        "africa": "Afrika"
+      },
+      "evaluateTitle": "Zugriff prüfen",
+      "evaluateSub": "Prüfen Sie, wie das Daten-Lokalisierungs-Gate eine Anfrage von einer bestimmten Ursprungs-IP unter der aktuellen Richtlinie behandelt. Blockierte Ursprünge werden auditiert.",
+      "ipLabel": "Ursprungs-IP-Adresse",
+      "ipPlaceholder": "z. B. 81.10.10.10",
+      "check": "Prüfen",
+      "checking": "Wird geprüft…",
+      "checkFailed": "Diese Adresse konnte nicht geprüft werden — bitte erneut versuchen.",
+      "allowed": "Zugriff erlaubt",
+      "blocked": "Zugriff blockiert",
+      "resultCountry": "Land",
+      "resultRegion": "Region",
+      "resultReason": "Grund"
+    },
+    "transition": {
+      "title": "Übergangs-Compliance",
+      "sub": "IDEA-Sekundarübergangs-Auswertung für SPP/APR-Berichte — Indikator 13 (konforme Übergangs-IEPs) und Indikator 14 (nachschulische Ergebnisse) in der gesamten Organisation.",
+      "i13Title": "Indikator 13 — konforme Übergangs-IEPs",
+      "i13Sub": "Anteil der Lernenden im Übergangsalter (16+), deren IEP die vollständige 8-Punkte-Checkliste erfüllt: messbare Ziele, dokumentierte Diagnostik, koordinierte Aktivitäten, eingeladene Lernende und Einwilligung der Stelle.",
+      "i13Empty": "Noch keine Lernenden im Übergangsalter mit Plänen.",
+      "i13Eligible": "Berechtigt (16+)",
+      "i13Compliant": "Vollständig konform",
+      "i14Title": "Indikator 14 — nachschulische Ergebnisse",
+      "i14Sub": "Beteiligung der befragten Abgänger im Jahr nach dem Abgang: in Hochschulbildung eingeschrieben, wettbewerbsfähig beschäftigt oder anderweitig beteiligt.",
+      "i14Empty": "Noch keine Abgangsergebnisse erfasst.",
+      "i14Measure": "Kennzahl",
+      "i14Count": "Anzahl",
+      "i14Pct": "Quote",
+      "i14Surveyed": "Befragte Abgänger",
+      "i14Engaged": "Beteiligt (Hochschule, Beschäftigung oder Sonstiges)",
+      "i14HigherEd": "In Hochschulbildung",
+      "i14Employed": "Wettbewerbsfähig beschäftigt"
+    }
   },
   "mobile": {
     "nav": {
@@ -10227,7 +10294,16 @@
       "empty": "Keine Elemente zur Überprüfung – die Warteschlange ist leer.",
       "escalate": "Eskalieren",
       "escalation": "Eskalation",
-      "notifiedCounselor": "Berater benachrichtigt"
+      "notifiedCounselor": "Berater benachrichtigt",
+      "notifiedGuardian": "Erziehungsberechtigte benachrichtigt",
+      "queueTitle": "Prüfwarteschlange für Vertrauen & Sicherheit",
+      "queueSub": "Offene KI-Leitplanken-Eskalationen und Krisenmeldungen, die auf eine menschliche Entscheidung warten. Freigeben schließt den Eintrag; Eskalieren benachrichtigt die Beratungskraft und löst ein Krisensignal aus. Jede Entscheidung wird auditiert.",
+      "confirmClearTitle": "Diese Prüfung freigeben?",
+      "confirmClearBody": "Dies schließt die Prüfung zu {learner}. Die Entscheidung wird im Audit-Protokoll festgehalten.",
+      "confirmEscalateTitle": "An Beratungskraft eskalieren?",
+      "confirmEscalateBody": "Dies benachrichtigt die Beratungskraft zu {learner}, hält die Prüfung offen und löst ein Krisensignal aus. Die Entscheidung wird im Audit-Protokoll festgehalten.",
+      "working": "Wird verarbeitet…",
+      "actionFailed": "Nicht gespeichert — bitte erneut versuchen."
     },
     "search": "Suche nach Akteur, Lernendem, Aktion…",
     "states": {

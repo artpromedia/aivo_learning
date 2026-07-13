@@ -114,6 +114,15 @@ const ALLOW_PATH_SUBSTRINGS = [
   // per-request status gate in family-svc remains the durable backstop.
   "services/learning-svc/src/realtime/relationship-consumer.ts",
   "services/tutor-svc/src/realtime/relationship-consumer.ts",
+  // alerts-proxy-svc SLO store: NOT an ack-without-write stub — the sibling
+  // slo/persistence.ts hydrates/persists this store through the
+  // serviceRuntimeState table on every request (index.ts onRequest/onSend),
+  // so SLO definitions and observed windows DO survive restarts. It is,
+  // however, the legacy whole-store JSONB snapshot pattern (last-writer-wins
+  // across replicas) that reports-svc and status-page-svc have already been
+  // migrated off; alerts-proxy-svc should get the same per-row treatment,
+  // at which point this entry must be deleted. Do NOT copy this pattern.
+  "services/alerts-proxy-svc/src/slo/store.ts",
 ];
 
 // Specific line evidence substrings to ignore when matched in scope.
@@ -521,6 +530,48 @@ const SINGLETON_DECL_RE =
 const FACTORY_FN_RE =
   /^(?:export\s+)?function\s+(create\w*|build\w*|initialize\w*|init\w*|empty\w*)\s*\([^)]*\)\s*(?::\s*[A-Za-z0-9_$<>,\s\[\]]+)?\s*\{/m;
 
+// A DB-ish module specifier: the workspace drizzle package, drizzle-orm
+// itself, or a service-local db module/directory.
+const DB_SPECIFIER_RE = /^@aivo\/db$|drizzle-orm|\/db\/|(?:^|\/)\.\.?\/db(?:\.js|\.ts)?$/;
+
+/**
+ * Does the file import a DB module AT RUNTIME?
+ *
+ * Type-only imports (`import type … from "@aivo/db"`), empty import clauses
+ * (`import type {} from "@aivo/db"`), and all-inline-type clauses
+ * (`import { type x } from "@aivo/db"`) are erased by the compiler — they
+ * prove nothing about runtime persistence and do NOT satisfy the DB-backed
+ * check. (reports-svc and status-page-svc previously used exactly such bare
+ * type-only imports to slip past this scan while keeping all entity state in
+ * process-local Maps.) A runtime binding import, a side-effect import, or a
+ * dynamic import()/require of a DB module qualifies.
+ */
+function hasRuntimeDbImport(text) {
+  const importRe = /import\s+(type\s+)?([^'";]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+  let m;
+  while ((m = importRe.exec(text)) !== null) {
+    const typeOnly = Boolean(m[1]);
+    const clause = m[2];
+    const spec = m[3];
+    if (!DB_SPECIFIER_RE.test(spec)) continue;
+    if (typeOnly) continue; // `import type … from` — erased at compile time
+    if (clause === undefined) return true; // side-effect import runs the module
+    const trimmed = clause.replace(/\s+from\s+$/, "").trim();
+    if (trimmed.startsWith("{")) {
+      const inner = trimmed.replace(/^\{/, "").replace(/\}$/, "").trim();
+      if (inner === "") continue; // `import {} from` — no runtime binding
+      const specifiers = inner.split(",").map((s) => s.trim()).filter(Boolean);
+      if (specifiers.every((s) => /^type\s/.test(s))) continue; // all inline-type
+    }
+    return true;
+  }
+  const dynamicRe = /(?:\bimport\s*\(|\brequire\s*\()\s*['"]([^'"]+)['"]\s*\)/g;
+  while ((m = dynamicRe.exec(text)) !== null) {
+    if (DB_SPECIFIER_RE.test(m[1])) return true;
+  }
+  return false;
+}
+
 function scanStoreModules(file, text, findings) {
   if (!/let\s+(singleton|store|state|registry|memory|sessions|records)\b/.test(text)) return;
   if (!SINGLETON_DECL_RE.test(text)) return;
@@ -532,9 +583,11 @@ function scanStoreModules(file, text, findings) {
   if (!/new\s+Map\s*\(\s*\)|new\s+Set\s*\(\s*\)/.test(text)) return;
   // Skip files where the factory returns a thing that's clearly a cache.
   if (/\/cache\.|\bdeduper?\b|\bnonce\b/i.test(relativize(file))) return;
-  // Allow store modules that import a service-level adapter (i.e. when DB-backed
-  // impl exists side-by-side and the in-memory factory is for tests only).
-  if (/['"]@aivo\/db['"]|['"][^'"]*\/db\/['"]|['"]drizzle-orm['"]|['"]\.\.\/db\b/.test(text)) return;
+  // Allow store modules that import a service-level adapter at RUNTIME (i.e.
+  // when a DB-backed impl exists side-by-side and the in-memory factory is
+  // for tests only). Type-only / empty imports deliberately do not count —
+  // see hasRuntimeDbImport.
+  if (hasRuntimeDbImport(text)) return;
   const lines = text.split("\n");
   // Find the singleton decl line for the finding location.
   const m = text.match(SINGLETON_DECL_RE);

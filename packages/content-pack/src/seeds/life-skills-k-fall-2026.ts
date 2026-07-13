@@ -14,9 +14,14 @@ export const lifeSkillsKFall2026: ContentPack = {
   subject: "life_skills",
   gradeBand: "K",
   skillGraphRefs: ["cec-life-skills-k-5"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const lifeSkillsKFall2026: ContentPack = {
       prompt: "Tell me two things you do to get ready for school.",
       expectedAnswer: "i",
       difficulty: "stretch",
+    },
+    {
+      id: "life-skills-k-005",
+      title: "Dressed for the rain",
+      skillId: "life-skills.K.independence",
+      type: "multiple_choice",
+      prompt: "Drip, drip! It is raining outside and it is time to walk to school. What should you put on?",
+      difficulty: "core",
+      choices: [
+        { id: "raincoat", label: "A raincoat and rain boots", correct: true },
+        { id: "sandals", label: "Sandals and sunglasses", correct: false },
+        { id: "pajamas", label: "Your favorite pajamas", correct: false },
+      ],
     },
   ],
 };

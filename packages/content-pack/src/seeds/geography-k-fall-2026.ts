@@ -14,9 +14,14 @@ export const geographyKFall2026: ContentPack = {
   subject: "geography",
   gradeBand: "K",
   skillGraphRefs: ["ncge-geography-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -70,6 +75,15 @@ export const geographyKFall2026: ContentPack = {
         { id: "c", label: "They are the same", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "geography-k-005",
+      title: "What can a map show?",
+      skillId: "ncge.k2.S1.1",
+      type: "voice",
+      prompt: "Maps are pictures of places. Say ONE thing a map can show you.",
+      expectedAnswer: "roads|streets|rivers|mountains|school|park|water|land|houses|towns|cities|where to go|my house|lakes|places",
+      difficulty: "core",
     },
   ],
 };

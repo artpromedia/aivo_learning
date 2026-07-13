@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import type { SyncQueue } from "./queue/retry.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerObservabilityPlugin } from "@aivo/observability";
@@ -55,8 +56,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     throw new Error("integration-svc: DATABASE_URL is required in production for durable OAuth, connection, and waitlist state");
   }
 
+  // Enterprise integration surfaces are flag-gated at REGISTRATION time
+  // (AIVO_FEATURE_SIS_SYNC / AIVO_FEATURE_LTI_13, both set "true" by the
+  // production enterprise configmap). With a flag off the routes are never
+  // registered, so callers get a plain 404 — rostering stays CSV-only and no
+  // LTI entrypoint (including the public launch/login ones) is reachable.
+  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+
   // SIS + most LTI routes live behind the enterprise service-auth hook. LTI
-  // launch entrypoints stay public by protocol and verify their own id_token.
+  // launch entrypoints stay public by protocol and verify their own id_token
+  // (login-initiation and the tool JWKS are likewise public per LTI 1.3).
   // The hook is encapsulated in this child scope so it does NOT apply to the
   // merged connector routes, which authenticate per-route (and expose a public
   // waitlist) — preserving the behavior they had as a standalone service.
@@ -64,11 +73,23 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     if (!options.skipAuth) {
       registerEnterpriseAuthHook(secured, {
         sourceService: "integration-svc",
-        skipPaths: ["/healthz", "/metrics", "/api/lti/validate", "/api/lti/launch", "/api/internal/reports/sis-health"],
+        skipPaths: [
+          "/healthz",
+          "/metrics",
+          "/api/lti/validate",
+          "/api/lti/launch",
+          "/api/lti/login",
+          "/api/lti/jwks",
+          "/api/internal/reports/sis-health",
+        ],
       });
     }
-    registerSisRoutes(secured, { db });
-    registerLtiRoutes(secured, db ?? undefined);
+    if (flags.sisSync) {
+      registerSisRoutes(secured, { db });
+    }
+    if (flags.lti13) {
+      registerLtiRoutes(secured, db ?? undefined);
+    }
   });
 
   // Merged from the former integrations-svc (Sprint 3 consolidation): SIS

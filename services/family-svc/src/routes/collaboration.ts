@@ -76,91 +76,18 @@ function hashInviteToken(raw: string): string {
 }
 
 // Sprint 5 (invite-flows): per-user invite rate limiting. Protects against
-// invite spam (e.g. a compromised account blasting addresses). Tracks two
-// rolling windows per inviter: 10 invites/hour and 50 invites/day. Counts
-// every successful create across all 4 invite kinds (teacher, caregiver,
-// therapist, teacher_parent). In-memory is sufficient for our single-pod
-// dev/staging setup; a future iteration can promote to Postgres if we run
-// multi-replica.
-const INVITE_RATE_HOUR_LIMIT = 10;
-const INVITE_RATE_DAY_LIMIT = 50;
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
-interface RateBucket {
-  hourStart: number;
-  hourCount: number;
-  dayStart: number;
-  dayCount: number;
-}
-const inviteRateBuckets = new Map<string, RateBucket>();
-// Phase 3 (per-tenant quota): a second set of buckets keyed by tenant. The
-// ceilings sit above the per-user limits, so a single account still trips the
-// per-user guard first — but a tenant with many accounts (or a compromised
-// org blasting from several users) can't collectively exceed these.
-const TENANT_INVITE_RATE_HOUR_LIMIT = 30;
-const TENANT_INVITE_RATE_DAY_LIMIT = 200;
-const tenantInviteRateBuckets = new Map<string, RateBucket>();
-
-function rollRateWindows(b: RateBucket, now: number) {
-  if (now - b.hourStart >= HOUR_MS) {
-    b.hourStart = now;
-    b.hourCount = 0;
-  }
-  if (now - b.dayStart >= DAY_MS) {
-    b.dayStart = now;
-    b.dayCount = 0;
-  }
-}
-function getRateBucket(map: Map<string, RateBucket>, key: string, now: number): RateBucket {
-  let b = map.get(key);
-  if (!b) {
-    b = { hourStart: now, hourCount: 0, dayStart: now, dayCount: 0 };
-    map.set(key, b);
-  }
-  rollRateWindows(b, now);
-  return b;
-}
-
-export function checkInviteRateLimit(
-  inviterId: string,
-  tenantId?: string | null,
-  now = Date.now(),
-):
-  | { ok: true }
-  | { ok: false; window: "hour" | "day"; scope: "user" | "tenant"; retryAfterMs: number } {
-  // Per-user guard first.
-  const user = getRateBucket(inviteRateBuckets, inviterId, now);
-  if (user.hourCount >= INVITE_RATE_HOUR_LIMIT) {
-    return { ok: false, window: "hour", scope: "user", retryAfterMs: HOUR_MS - (now - user.hourStart) };
-  }
-  if (user.dayCount >= INVITE_RATE_DAY_LIMIT) {
-    return { ok: false, window: "day", scope: "user", retryAfterMs: DAY_MS - (now - user.dayStart) };
-  }
-  // Then the tenant-wide ceiling (when we know the tenant).
-  const tenant = tenantId ? getRateBucket(tenantInviteRateBuckets, tenantId, now) : null;
-  if (tenant) {
-    if (tenant.hourCount >= TENANT_INVITE_RATE_HOUR_LIMIT) {
-      return { ok: false, window: "hour", scope: "tenant", retryAfterMs: HOUR_MS - (now - tenant.hourStart) };
-    }
-    if (tenant.dayCount >= TENANT_INVITE_RATE_DAY_LIMIT) {
-      return { ok: false, window: "day", scope: "tenant", retryAfterMs: DAY_MS - (now - tenant.dayStart) };
-    }
-  }
-  // Both passed → count against both.
-  user.hourCount += 1;
-  user.dayCount += 1;
-  if (tenant) {
-    tenant.hourCount += 1;
-    tenant.dayCount += 1;
-  }
-  return { ok: true };
-}
-
-// Exposed for tests.
-export function resetInviteRateLimitsForTest() {
-  inviteRateBuckets.clear();
-  tenantInviteRateBuckets.clear();
-}
+// invite spam (e.g. a compromised account blasting addresses). Two fixed
+// windows per inviter (10/hour, 50/day) plus per-tenant ceilings (30/hour,
+// 200/day) across all 4 invite kinds (teacher, caregiver, therapist,
+// teacher_parent). The buckets are DURABLE — they live in Postgres
+// (`invite_rate_limits`) and are mutated by a single atomic upsert, so the
+// limits hold across replicas and restarts. See ../lib/invite-rate-limit.ts;
+// re-exported here so existing tests/imports keep working.
+export {
+  checkInviteRateLimit,
+  resetInviteRateLimitsForTest,
+} from "../lib/invite-rate-limit.js";
+import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -690,7 +617,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .send({ error: "An active AIVO subscription is required to invite team members." });
       }
 
-      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
+      const rl = await checkInviteRateLimit(db, claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -815,7 +742,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .send({ error: "An active AIVO subscription is required to invite team members." });
       }
 
-      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
+      const rl = await checkInviteRateLimit(db, claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -935,7 +862,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .send({ error: "An active AIVO subscription is required to invite team members." });
       }
 
-      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
+      const rl = await checkInviteRateLimit(db, claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -2056,7 +1983,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!claims) return;
       const { kind, id } = request.params as { kind: string; id: string };
 
-      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
+      const rl = await checkInviteRateLimit(db, claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -2278,7 +2205,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "teacherUserId required" });
       }
 
-      const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
+      const rl = await checkInviteRateLimit(db, claims.sub, claims.tenantId);
       if (!rl.ok) {
         return reply
           .code(429)
@@ -2771,7 +2698,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: "learnerName and parentEmail are required" });
     }
 
-    const rl = checkInviteRateLimit(claims.sub, claims.tenantId);
+    const rl = await checkInviteRateLimit(db, claims.sub, claims.tenantId);
     if (!rl.ok) {
       return reply
         .code(429)

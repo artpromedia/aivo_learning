@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  districtEnterpriseModeEnabled,
   ENTERPRISE_FLAG_ENV_VARS,
   readBooleanFromSource,
   resolveEnterpriseFlags,
@@ -69,5 +70,68 @@ describe("resolveEnterpriseFlags", () => {
     expect(flags.tutorSurfaceProtocol).toBe(false);
     expect(flags.districtEnterpriseMode).toBe(false);
     expect(flags.delegatedAdminRbacV2).toBe(false);
+  });
+
+  // delegatedAdminRbacV2 mirrors packages/security/src/flags.ts
+  // (loadAdminEnterpriseFlags): the SAME env var and the SAME
+  // production-ON default, so the manifest reports the enforced value.
+  describe("delegatedAdminRbacV2 (security-canonical resolution)", () => {
+    it("defaults ON when NODE_ENV=production and the env var is unset", () => {
+      expect(resolveEnterpriseFlags({ NODE_ENV: "production" }).delegatedAdminRbacV2).toBe(true);
+    });
+
+    it("defaults OFF outside production", () => {
+      expect(resolveEnterpriseFlags({ NODE_ENV: "test" }).delegatedAdminRbacV2).toBe(false);
+      expect(resolveEnterpriseFlags({}).delegatedAdminRbacV2).toBe(false);
+    });
+
+    it("an explicit env value always wins over the production default", () => {
+      expect(
+        resolveEnterpriseFlags({
+          NODE_ENV: "production",
+          [ENTERPRISE_FLAG_ENV_VARS.delegatedAdminRbacV2]: "false",
+        }).delegatedAdminRbacV2,
+      ).toBe(false);
+      expect(
+        resolveEnterpriseFlags({
+          NODE_ENV: "development",
+          [ENTERPRISE_FLAG_ENV_VARS.delegatedAdminRbacV2]: "true",
+        }).delegatedAdminRbacV2,
+      ).toBe(true);
+    });
+  });
+});
+
+describe("districtEnterpriseModeEnabled", () => {
+  it("is ON outside production when the env var is unset (dev/test parity)", () => {
+    expect(districtEnterpriseModeEnabled({})).toBe(true);
+    expect(districtEnterpriseModeEnabled({ NODE_ENV: "test" })).toBe(true);
+    expect(districtEnterpriseModeEnabled({ NODE_ENV: "development" })).toBe(true);
+  });
+
+  it("is OFF in production when the env var is unset (configmap must opt in)", () => {
+    expect(districtEnterpriseModeEnabled({ NODE_ENV: "production" })).toBe(false);
+  });
+
+  it("an explicit env value always wins", () => {
+    expect(
+      districtEnterpriseModeEnabled({
+        NODE_ENV: "production",
+        [ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode]: "true",
+      }),
+    ).toBe(true);
+    expect(
+      districtEnterpriseModeEnabled({
+        NODE_ENV: "test",
+        [ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode]: "false",
+      }),
+    ).toBe(false);
+    // Empty string is an explicit FALSY value, not "unset".
+    expect(
+      districtEnterpriseModeEnabled({
+        NODE_ENV: "test",
+        [ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode]: "",
+      }),
+    ).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { installAuditing } from "@aivo/audit-client";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth, DEFAULT_PUBLIC_PATHS } from "@aivo/enterprise-core";
+import { districtEnterpriseModeEnabled } from "@aivo/feature-flags";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { registerDistrictRoutes } from "./routes/districts.js";
@@ -47,10 +48,20 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   if (!db && process.env.NODE_ENV === "production") {
     throw new Error("tenant-svc: DATABASE_URL is required in production; process-local authority stores are forbidden");
   }
-  registerDistrictRoutes(app, db);
-  registerSchoolRoutes(app, db);
-  registerClassRoutes(app, db);
-  registerRosterRoutes(app, db);
+  // District enterprise mode gates the org-hierarchy surface (districts /
+  // schools / classes / roster imports) at REGISTRATION time: when the mode
+  // is off these routes 404 like any unknown path, so a family-only
+  // deployment exposes no district rostering API at all. The gate is ON by
+  // default outside production (dev/test parity with the historical
+  // behavior); production requires the enterprise configmap to set
+  // AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE=true. Governance + internal
+  // reports stay registered — they serve DSAR/reporting for every topology.
+  if (districtEnterpriseModeEnabled(process.env as Record<string, string | undefined>)) {
+    registerDistrictRoutes(app, db);
+    registerSchoolRoutes(app, db);
+    registerClassRoutes(app, db);
+    registerRosterRoutes(app, db);
+  }
   registerGovernanceRoutes(app, db);
   registerInternalReportsRoutes(app, db);
   return app;

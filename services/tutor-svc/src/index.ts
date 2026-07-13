@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import { resolveCorsOrigins } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
@@ -36,7 +37,12 @@ export async function buildApp() {
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "tutor-svc");
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
+  // dev reflects for local tooling; production/staging falls back to APP_URL
+  // or serves no cross-origin access at all. Never `origin: true` in prod.
+  const corsPolicy = resolveCorsOrigins();
+  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
+  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
 
   // Global rate limit: 120 req / minute per IP. Defends every route
   // (including the new EF partner endpoints) against amplification by

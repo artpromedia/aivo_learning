@@ -22,24 +22,40 @@
  *
  *   P2 title_drift             — Web page's <h1>/<title>/page-title constant
  *                                doesn't textually overlap the mobile
- *                                screen's first <Text style={...title…}>...
+ *                                screen's title-styled <Text> headings.
  *                                Best-effort token compare; flagged when
  *                                neither side shares a content token of 4+
  *                                letters with the other.
  *
- *   P2 api_drift               — Web page uses api.<method>(...) that the
- *                                mobile screen does NOT call, and vice versa.
- *                                Flagged only for the SUBSET of api.* methods
- *                                that look read-shaped (list*, get*, fetch*) —
- *                                divergence on a primary fetch is a defect.
- *                                Mutating api.* methods may legitimately
- *                                differ (web uses server actions; mobile
- *                                uses the same wrapper — but the divergence
- *                                allow-list below documents the exceptions).
+ *   P2 api_drift               — Web page (plus every component it imports,
+ *                                one hop, under apps/web/src, excluding lib/)
+ *                                uses a read-shaped api.<method>(...) that the
+ *                                mobile screen does NOT call, or vice versa.
+ *                                Read-shaped = list-, get-, fetch-, load-,
+ *                                search-, count-, read-, find-prefixed methods
+ *                                — divergence on a primary
+ *                                fetch is a defect. Mutating api.* methods may
+ *                                legitimately differ (web uses server actions).
+ *
+ * REVIEWED BASELINE (scripts/mobile-parity-baseline.json) — the ONLY accepted
+ * divergence mechanism. There are NO inline allowlists. Every P2 finding is
+ * either fixed or carried in the baseline with a classification, evidence
+ * (file:line on the platform that provides the equivalent capability), and a
+ * review date. The baseline is RATCHETED, mirroring scripts/i18n-audit-baseline.json:
+ *
+ *   • a live P2 finding NOT covered by a baseline entry FAILS the gate
+ *     (exit 1) — new divergence must be fixed or explicitly reviewed in;
+ *   • a baseline entry whose evidence file no longer exists → P1
+ *     baseline_evidence_missing (FAILS);
+ *   • an api_drift baseline entry none of whose evidence files still mention
+ *     the method → P1 baseline_evidence_stale (FAILS);
+ *   • a baseline entry that no longer matches any live finding → P1
+ *     baseline_entry_stale (FAILS) — the baseline may only shrink (delete the
+ *     entry) or carry updated evidence, never accumulate dead weight.
  *
  * Flags / output / exit semantics match the rest of the audit harness:
- *   --json, --quiet, exit 1 on P0/P1, writes
- *   .sweep/findings-check-mobile-parity-strict.json.
+ *   --json, --quiet, writes .sweep/findings-check-mobile-parity-strict.json.
+ *   Exit 1 on any P0/P1 OR any unbaselined P2 (the ratchet).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -55,217 +71,14 @@ const QUIET = args.has("--quiet");
 
 const SCRIPT_NAME = "check-mobile-parity-strict";
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
+const BASELINE_FILE = path.join(ROOT, "scripts", "mobile-parity-baseline.json");
 
 const ROLES = ["learner", "parent", "caregiver", "teacher", "therapist"];
-
-// ---------------------------------------------------------------------------
-// Allowlist — keep tight. Each entry needs a comment justifying why.
-// ---------------------------------------------------------------------------
-
-// Title-drift exceptions: web/mobile pages whose visible heading differs
-// intentionally. Document the rationale per entry.
-const ALLOW_TITLE_DRIFT = new Set([
-  // Mobile home screens use first-name greetings ("Hi Liam!"), web uses
-  // generic "Dashboard" / "Welcome back" — that's an intentional voice
-  // difference between the portrait phone UX and the desktop layout.
-  "learner/",
-  "parent/",
-  "parent/home",
-  "caregiver/",
-  "teacher/",
-  "therapist/",
-  // NOT a real drift: both platforms render "Therapy goals · {client}" (web:
-  // therapist.goals title/titleGeneric messages; mobile: the same template
-  // literal). The extractor just can't resolve the web h1 — it's an
-  // i18n-parameterized ternary, which stripJsx reduces to garbage — so the
-  // token comparison has nothing real to compare against.
-  "therapist/goals",
-  // Transient post-Stripe-redirect confirmation page ("Payment received…")
-  // intentionally maps to the persistent mobile Billing screen ("Billing & Plan")
-  // — the success landing has no standalone mobile screen; the user returns to
-  // billing, which reflects the newly-activated plan.
-  "parent/billing/success",
-]);
-
-// API divergence: a method that lives on web only or mobile only is OK
-// when the other platform doesn't need it. Each entry MUST cite the reason.
-const ALLOW_API_DIVERGENCE = new Set([
-  // The mobile shell has a tier-aware learner header which fetches the
-  // learner profile through useApp() context, not directly — so the
-  // learner/home web page's api.getLearner is mirrored via context.
-  "api.getLearner",
-  // listAssignments is a teacher-only web table not yet ported to mobile;
-  // see WIRING_PLAN.md for the mobile teacher assignments roadmap.
-  "api.listAssignments",
-  // Mobile navigation pattern, not a content read: every mobile parent/caregiver
-  // screen fetches the learner list to drive the in-screen active-learner PICKER
-  // (the phone UX has no URL routing). The web equivalents receive the active
-  // learner from the route (/parent/learners/[learnerId]) and so never call this
-  // directly. The divergence is structural (router vs. picker), not data parity.
-  "api.listLearnersForParent",
-  // Mobile-only account security surface: the phone Settings screen lists active
-  // sessions/devices so a user can sign out remotely. The web settings page
-  // manages this through a separate security route, not this read.
-  "api.listAccountSessions",
-]);
-
-// Per-COMPONENT api-divergence exceptions. Unlike ALLOW_API_DIVERGENCE (which
-// exempts a method everywhere), these exempt a single mobile component ↔ method
-// pair, so the drift check stays sharp for every other screen. Two structural
-// realities require these, and each entry documents which one applies:
-//
-//   (A) SHARED-COMPONENT / MULTI-ROLE. One mobile screen backs several web
-//       routes across DIFFERENT roles (Settings → 5 roles; RoleReports →
-//       teacher/therapist/caregiver; Messages → teacher/therapist/caregiver;
-//       ParentCalendar/Resources → parent+caregiver). The api_drift check
-//       compares the screen against EACH role-route's web reads independently,
-//       so a read that is correct parity for one role's route is unavoidably
-//       "mobile-only" for the other roles' routes. The reads are real and
-//       role-gated in the screen — the divergence is per-route, not per-screen.
-//
-//   (B) WEB-READS-VIA-UNTRACKED-COMPONENT. The web page DOES perform the read,
-//       but through an imported component whose name is not *View/*Client/*Page,
-//       so the checker's single-hop import follow can't see it. Mobile calls the
-//       exact same api.* method; the "divergence" is a checker blind spot.
-const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
-  // (A) Settings backs /{learner,parent,caregiver,teacher,therapist}/settings.
-  // The parent settings surface (web SettingsView) reads billing/plans/invoices/
-  // team; mobile Settings mirrors those under role === "parent". Notification
-  // preferences are read for every role, but each non-parent web settings page
-  // reads them via an untracked component (case B), so they surface here too.
-  "Settings:api.getBilling",
-  "Settings:api.listInvoices",
-  "Settings:api.listPlans",
-  "Settings:api.listTeamMembers",
-  "Settings:api.getNotificationPreferences",
-  // (A) Connected accounts (identity-svc /api/auth/links): the web renders the
-  // link/unlink surface on the parent security tab only; mobile Settings backs
-  // all five roles' settings routes, so the same read is unavoidably
-  // "mobile-only" from the non-parent routes' perspective.
-  "Settings:api.listAccountLinks",
-  // (A) RoleReports backs teacher/therapist/caregiver reports. Each branch reads
-  // its own role's data (teacher KPIs + reports + per-report data; therapist
-  // reports; caregiver mastery/homework/IEP/sessions/reports/prefs). Every read
-  // is genuine parity for ONE role's route and therefore mobile-only for the
-  // other two roles' routes.
-  "RoleReports:api.getTeacherReportKpis",
-  "RoleReports:api.listTeacherReports",
-  "RoleReports:api.getTeacherReportData",
-  "RoleReports:api.listTherapistReports",
-  "RoleReports:api.getMasteryMap",
-  "RoleReports:api.listHomework",
-  "RoleReports:api.getIEPForLearner",
-  "RoleReports:api.listSessions",
-  "RoleReports:api.listReports",
-  "RoleReports:api.getNotificationPreferences",
-  // (B) Messages backs teacher/therapist/caregiver messages; each web page reads
-  // the same conversations/messages through a MessagesClient-style component that
-  // is imported but not name-matched by the single-hop follow.
-  "Messages:api.listConversations",
-  "Messages:api.listMessages",
-  // (A) ParentCalendar backs parent+caregiver calendar. The caregiver calendar
-  // web route reads calendar events via the shared caregiver surface; mobile
-  // reads listCalendarEvents for the active learner (parent parity) which is
-  // mobile-only from the caregiver route's perspective.
-  "ParentCalendar:api.listCalendarEvents",
-  // (A) Resources backs parent+caregiver resources. Recommendations are read for
-  // the active learner (family recommendation feed); the caregiver web route
-  // reaches them through the shared caregiver surface, not this exact call.
-  "Resources:api.listRecommendations",
-  // (A) ParentNotifications backs parent+caregiver notifications. The caregiver
-  // route delegates to the shared caregiver surface (mastery/homework/IEP/
-  // sessions/reports/prefs); the parent route reads recommendations +
-  // notifications. Each set is parity for one route, mobile-only for the other.
-  "ParentNotifications:api.listRecommendations",
-  "ParentNotifications:api.listNotifications",
-  "ParentNotifications:api.getMasteryMap",
-  "ParentNotifications:api.listHomework",
-  "ParentNotifications:api.getIEPForLearner",
-  "ParentNotifications:api.listSessions",
-  "ParentNotifications:api.listReports",
-  "ParentNotifications:api.getNotificationPreferences",
-  // (A) ParentSessions backs parent+caregiver sessions. listLessonRuns is parent
-  // parity; the caregiver-surface reads (mastery/homework/IEP/reports/prefs) are
-  // caregiver parity. Each is mobile-only from the other route's perspective.
-  "ParentSessions:api.listLessonRuns",
-  "ParentSessions:api.getMasteryMap",
-  "ParentSessions:api.listHomework",
-  "ParentSessions:api.getIEPForLearner",
-  "ParentSessions:api.listReports",
-  "ParentSessions:api.getNotificationPreferences",
-  // (B) CaregiverHome ↔ /caregiver: the web caregiver home reads engagement,
-  // activity and conversations through the caregiver dashboard component (not a
-  // *View/*Client/*Page name), so the follow misses them; mobile calls the same.
-  "CaregiverHome:api.getLearnerEngagement",
-  "CaregiverHome:api.getActivityFeed",
-  "CaregiverHome:api.listConversations",
-  // (B) These web pages read the same method via an untracked component name:
-  //   learner/special-needs  → SpecialNeedsExperience
-  //   learner/surfaces       → SpecialNeedsSurfaces/WorkSurfaces client
-  //   parent brain-clone     → BrainCloneWatchClient-style component
-  //   teacher/therapist home → TeacherHome/TherapistHome dashboard components
-  //   parent learner detail  → LearnerProfile* components
-  "SpecialNeeds:api.getSpecialNeeds",
-  "LearnerSurfaces:api.getLearnerSurfaces",
-  "BrainCloneWatch:api.getBrainProfile",
-  "BrainCloneWatch:api.getBrainCloneReadiness",
-  "TeacherHome:api.getTeacherKpis",
-  "TherapistHome:api.getTherapistKpis",
-  "LearnerDetail:api.getLearnerEngagement",
-  "LearnerDetail:api.getLearnerProgress",
-  // (B) These screens deep-read for the active/first learner what the web renders
-  // via a route param or an untracked component:
-  //   Billing (parent/billing/upgrade)  → UpgradeClient reads plans + billing
-  //   Homework (parent + learner)       → homework/lesson-run reads live in the
-  //                                        learner HomeworkHelperClient / route
-  //   LearnerHome (learner/)            → lesson runs read via LearnerHome client
-  //   Rewards (learner/rewards)         → engagement state powers the mobile
-  //                                        gamification (XP/badges/coins); web
-  //                                        uses getLearnerEngagement (mirrored).
-  //   TeacherGradebook (teacher/gradebook) → GradebookClient reads points
-  //   TherapistGoals/TherapistNotes     → caseload/observations via therapist
-  //                                        clients (not name-matched)
-  "Billing:api.getBilling",
-  "Billing:api.listPlans",
-  "Homework:api.listHomework",
-  "Homework:api.listLessonRuns",
-  // Homework backs both the learner helper (web reads engagement for the real
-  // star balance — mobile mirrors that read) and the guardian homework page
-  // (which doesn't read engagement). The one-screen-two-pages fan-in makes the
-  // read legitimately asymmetric on the guardian side.
-  "Homework:api.getLearnerEngagement",
-  // (B) Quizzes backs learner/quizzes; the list read (listQuizzesForLearner) is
-  // true two-sided parity. The TAKE surface on web is the non-role route
-  // /quiz/[id] (apps/web/src/app/quiz/[id]/page.tsx), which performs the same
-  // api.getQuizForTaking read; mobile hosts the take flow in-screen, so the
-  // read looks mobile-only to this role-scoped audit. Structural, not drift.
-  "Quizzes:api.getQuizForTaking",
-  "LearnerHome:api.listLessonRuns",
-  "Rewards:api.getEngagementState",
-  "TeacherGradebook:api.getPointsGradebook",
-  "TherapistGoals:api.listCaseload",
-  "TherapistNotes:api.listCaseload",
-  "TherapistNotes:api.listObservations",
-  // (A) TutorStage ↔ /learner/stage/[tutorId]: web resolves the active tutor
-  // from the URL param and defers name/entitlement resolution to the
-  // lesson-shell runtime (LessonShellClient receives tutorSlug directly).
-  // Mobile has no route params — the stage screen resolves the tapped tutor's
-  // real name/subject from the learner's entitled-tutor roster, the same read
-  // the web /learner/stages picker performs one hop earlier. Structural to the
-  // in-screen navigation model, not drift.
-  "TutorStage:api.listTutorsForLearner",
-]);
-
-/** True when a component ↔ method divergence is documented as intentional. */
-function allowsDivergence(component, method) {
-  return ALLOW_API_DIVERGENCE.has(method) || ALLOW_API_DIVERGENCE_BY_COMPONENT.has(`${component}:${method}`);
-}
 
 // ---------------------------------------------------------------------------
 // Paths.
 // ---------------------------------------------------------------------------
 const PARITY_PATH = path.join(ROOT, "apps", "mobile", "src", "routeParity.ts");
-const APP_TSX_PATH = path.join(ROOT, "apps", "mobile", "App.tsx");
 const SCREENS_DIR = path.join(ROOT, "apps", "mobile", "src", "screens");
 const COMPONENTS_DIR = path.join(ROOT, "apps", "mobile", "src", "components");
 const WEB_APP_DIR = path.join(ROOT, "apps", "web", "src", "app");
@@ -312,6 +125,26 @@ function walkPages(dir) {
 function webRouteKey(file, roleDir) {
   const rel = path.relative(roleDir, path.dirname(file)).split(path.sep).join("/");
   return rel === "" ? "" : rel;
+}
+
+// ---------------------------------------------------------------------------
+// Reviewed baseline — load + validate (see header for ratchet semantics).
+// ---------------------------------------------------------------------------
+function loadBaseline() {
+  if (!existsSafe(BASELINE_FILE)) return { entries: [] };
+  try {
+    const doc = JSON.parse(readFile(BASELINE_FILE));
+    if (!Array.isArray(doc.entries)) return { entries: [], parseError: "entries is not an array" };
+    return doc;
+  } catch (err) {
+    return { entries: [], parseError: err.message };
+  }
+}
+
+/** Evidence ref = "path/relative/to/root.tsx:123" (line optional). */
+function evidenceFileOf(ref) {
+  const m = /^(.*?)(?::(\d+))?$/.exec(ref);
+  return m ? m[1] : ref;
 }
 
 // ---------------------------------------------------------------------------
@@ -400,7 +233,7 @@ function webRoutesForRole(role) {
 //                       inside a same-file view component)
 //   2. export const PAGE_TITLE = "…"
 //   3. <title>…</title>
-//   4. The component name (PascalCase split → lower) as a last resort.
+//   4. metadata title.
 // We also follow a `<RoleView ... />` JSX call back to its source file once,
 // since most role pages are thin shells that delegate to a View.
 // ---------------------------------------------------------------------------
@@ -423,12 +256,22 @@ function readTitleSignal(file) {
   return null;
 }
 
+/**
+ * A stripped <h1> that still contains code punctuation is an extraction
+ * artifact (e.g. a multi-line i18n ternary that stripJsx couldn't reduce —
+ * `") : t("titleGeneric")}"`). Comparing garbage against a real mobile heading
+ * produces false title_drift, so treat it as "no signal" instead.
+ */
+function looksLikeCodeArtifact(s) {
+  return /[(){}<>;`]|["']/.test(s) || !/^[A-Za-z0-9]/.test(s);
+}
+
 function extractTitleSignal(text) {
   // <h1 ...> CHILD </h1>
   const h1 = text.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/);
   if (h1) {
     const inner = stripJsx(h1[1]).trim();
-    if (inner) return inner;
+    if (inner && !looksLikeCodeArtifact(inner)) return inner;
   }
   // const PAGE_TITLE = "..." or const title = "..."
   const c1 = text.match(/\bconst\s+(?:PAGE_TITLE|pageTitle|title)\s*=\s*["']([^"']+)["']/);
@@ -578,17 +421,41 @@ function isReadShaped(method) {
   return /^(list|get|fetch|load|search|count|read|find)/i.test(m);
 }
 
+/**
+ * Reads a web page performs = the page file itself PLUS every component it
+ * imports (ONE hop, resolved under apps/web/src, excluding lib/). Role pages
+ * are thin shells that delegate to one or more surface components, and those
+ * components' names follow no single convention (SettingsView, RoleMessages,
+ * LearnerPlanManager, CaregiverHome, …) — following ALL first-hop imports sees
+ * the real read set instead of guessing by suffix. lib/ is excluded because
+ * lib/api defines every method: including it would union the entire API
+ * surface into every page. One hop (not a full closure) keeps the comparison
+ * anchored to components the page actually renders, not barrel-file siblings.
+ */
+function webReadsForPage(webPage) {
+  const webText = readFile(webPage);
+  let combined = webText;
+  for (const im of webText.matchAll(/\bimport\s[^;]*?from\s+["']([^"']+)["']/g)) {
+    const resolved = resolveImport(webPage, im[1]);
+    if (resolved && relativize(resolved).startsWith("apps/web/src/") && !relativize(resolved).includes("/lib/")) {
+      combined += "\n" + readFile(resolved);
+    }
+  }
+  return new Set([...apiCalls(combined)].filter(isReadShaped));
+}
+
 // ---------------------------------------------------------------------------
 // Findings collector.
 // ---------------------------------------------------------------------------
 const findings = [];
-function pushFinding(severity, file, line, message, evidence) {
+function pushFinding(severity, file, line, message, evidence, id) {
   findings.push({
     severity,
     file: relativize(file),
     line: line || 1,
     message,
     evidence: (evidence || "").replace(/\s+/g, " ").trim().slice(0, 220),
+    ...(id ? { id } : {}),
   });
 }
 
@@ -718,7 +585,7 @@ function run() {
       if (!webPage || !compFile) continue;
       const webTitle = readTitleSignal(webPage);
       const mobileTitles = readMobileTitleCandidates(compFile);
-      if (!ALLOW_TITLE_DRIFT.has(driftKey) && webTitle && mobileTitles.length) {
+      if (webTitle && mobileTitles.length) {
         const wt = tokens(webTitle);
         const tokenized = mobileTitles.map((m) => tokens(m)).filter((s) => s.size);
         // Drift only when the web title has tokens, the mobile screen has at least
@@ -734,6 +601,7 @@ function run() {
               1,
               `mobile heading "${mobileTitle.slice(0, 60)}" doesn't share any content tokens with web title "${webTitle.slice(0, 60)}" at /${role}/${entry.route} — visual heading drift`,
               `web: ${webTitle.slice(0, 80)} | mobile: ${mobileTitles.join(" / ").slice(0, 80)}`,
+              `title_drift:${driftKey}:${entry.component}`,
             );
           }
         }
@@ -755,20 +623,12 @@ function run() {
       if (!webPage || !compFile) continue;
       let g = compRoutes.get(entry.component);
       if (!g) { g = { compFile, webReads: new Set(), firstRoute: entry.route, firstWebPage: webPage }; compRoutes.set(entry.component, g); }
-      const webText = readFile(webPage);
-      const importedView = webText.match(/\bimport\s+\{\s*([A-Z][\w$]*(?:View|Client|Page))\s*\}\s+from\s+["']([^"']+)["']/);
-      let webCombinedText = webText;
-      if (importedView) {
-        const resolved = resolveImport(webPage, importedView[2]);
-        if (resolved) webCombinedText += "\n" + readFile(resolved);
-      }
-      for (const m of new Set([...apiCalls(webCombinedText)].filter(isReadShaped))) g.webReads.add(m);
+      for (const m of webReadsForPage(webPage)) g.webReads.add(m);
     }
     for (const [component, g] of compRoutes) {
       const mobileReadOnly = new Set([...apiCalls(readFile(g.compFile))].filter(isReadShaped));
       for (const m of g.webReads) {
         if (mobileReadOnly.has(m)) continue;
-        if (allowsDivergence(component, m)) continue;
         const k = `web-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);
@@ -778,11 +638,11 @@ function run() {
           1,
           `web /${role}/${g.firstRoute} calls ${m}(...) for its read but the mobile screen "${component}" never does — read divergence`,
           `web: ${m}(); mobile: (none)`,
+          `api_drift:web-only:${component}:${m}`,
         );
       }
       for (const m of mobileReadOnly) {
         if (g.webReads.has(m)) continue;
-        if (allowsDivergence(component, m)) continue;
         const k = `mobile-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);
@@ -792,6 +652,7 @@ function run() {
           1,
           `mobile "${component}" calls ${m}(...) but the web /${role}/${g.firstRoute} page never does — read divergence`,
           `mobile: ${m}(); web: (none)`,
+          `api_drift:mobile-only:${component}:${m}`,
         );
       }
     }
@@ -807,40 +668,118 @@ function run() {
     deduped.push(f);
   }
 
-  const summary = { total: deduped.length, p0: 0, p1: 0, p2: 0, p3: 0 };
-  for (const f of deduped) summary[f.severity.toLowerCase()]++;
+  // ---------------------------------------------------------------------------
+  // Reviewed-baseline partition + ratchet enforcement.
+  // ---------------------------------------------------------------------------
+  const baselineDoc = loadBaseline();
+  const open = [];
+  const baselined = [];
+  const matchedIds = new Set();
+  const entryById = new Map((baselineDoc.entries ?? []).map((e) => [e.id, e]));
+
+  if (baselineDoc.parseError) {
+    open.push({
+      severity: "P1",
+      file: relativize(BASELINE_FILE),
+      line: 1,
+      message: `baseline_unreadable: ${baselineDoc.parseError}`,
+      evidence: "",
+    });
+  }
+
+  for (const f of deduped) {
+    const entry = f.id ? entryById.get(f.id) : undefined;
+    if (entry) {
+      matchedIds.add(entry.id);
+      baselined.push({ ...f, classification: entry.classification, reviewed: entry.reviewed });
+    } else {
+      open.push(f);
+    }
+  }
+
+  // Ratchet 1+2: every baseline entry's evidence must still hold.
+  for (const entry of baselineDoc.entries ?? []) {
+    const refs = Array.isArray(entry.evidence) ? entry.evidence : [];
+    const files = refs.map(evidenceFileOf);
+    const missing = files.filter((f) => !existsSafe(path.join(ROOT, f)));
+    if (refs.length === 0 || missing.length > 0) {
+      open.push({
+        severity: "P1",
+        file: relativize(BASELINE_FILE),
+        line: 1,
+        message: `baseline_evidence_missing: entry "${entry.id}" ${refs.length === 0 ? "carries no evidence" : `cites missing file(s): ${missing.join(", ")}`} — update the evidence or remove the entry`,
+        evidence: refs.join(" | "),
+      });
+      continue;
+    }
+    const apiMatch = /^api_drift:(?:mobile-only|web-only):[^:]+:api\.(\w+)$/.exec(entry.id);
+    if (apiMatch) {
+      const method = apiMatch[1];
+      const stillCited = files.some((f) => readFile(path.join(ROOT, f)).includes(method));
+      if (!stillCited) {
+        open.push({
+          severity: "P1",
+          file: relativize(BASELINE_FILE),
+          line: 1,
+          message: `baseline_evidence_stale: entry "${entry.id}" — none of its evidence files still mention ${method} — update the evidence or remove the entry`,
+          evidence: refs.join(" | "),
+        });
+      }
+    }
+  }
+
+  // Ratchet 3: the baseline may only shrink — an entry matching no live
+  // finding is dead weight and must be deleted.
+  for (const entry of baselineDoc.entries ?? []) {
+    if (!matchedIds.has(entry.id)) {
+      open.push({
+        severity: "P1",
+        file: relativize(BASELINE_FILE),
+        line: 1,
+        message: `baseline_entry_stale: entry "${entry.id}" no longer matches any live finding — the baseline may only shrink; delete the entry`,
+        evidence: (entry.evidence ?? []).join(" | "),
+      });
+    }
+  }
+
+  const summary = { total: open.length, p0: 0, p1: 0, p2: 0, p3: 0, baselined: baselined.length };
+  for (const f of open) summary[f.severity.toLowerCase()]++;
 
   const report = {
     script: SCRIPT_NAME,
     ran_at: null,
-    findings: deduped.sort((a, b) => {
+    findings: open.sort((a, b) => {
       if (a.severity !== b.severity) return a.severity.localeCompare(b.severity);
       if (a.file !== b.file) return a.file.localeCompare(b.file);
       return a.line - b.line;
     }),
+    baselined: baselined.sort((a, b) => (a.id ?? "").localeCompare(b.id ?? "")),
     summary,
   };
 
   try { fs.mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true }); } catch {}
   fs.writeFileSync(FINDINGS_FILE, JSON.stringify(report, null, 2) + "\n", "utf8");
 
+  // The ratchet: any open P2 (unbaselined divergence) blocks, exactly like
+  // P0/P1 — new drift must be fixed or explicitly reviewed into the baseline.
+  const fail = summary.p0 + summary.p1 + summary.p2 > 0;
+
   if (JSON_OUT) {
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   } else {
     if (!QUIET) {
       const total = Object.values(parity).reduce((n, e) => n + (e?.length ?? 0), 0);
-      console.log(`check-mobile-parity-strict — ${ROLES.length} roles × ${total} parity entries`);
+      console.log(`check-mobile-parity-strict — ${ROLES.length} roles × ${total} parity entries · ${baselined.length} reviewed-baseline divergences (scripts/mobile-parity-baseline.json)`);
     }
     for (const f of report.findings) {
       console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);
       if (f.evidence) console.log(`    > ${f.evidence}`);
     }
-    const fail = summary.p0 + summary.p1 > 0;
     const verdict = fail ? "FAIL" : "PASS";
-    console.log(`${verdict}: total=${summary.total} P0=${summary.p0} P1=${summary.p1} P2=${summary.p2} P3=${summary.p3}`);
+    console.log(`${verdict}: total=${summary.total} P0=${summary.p0} P1=${summary.p1} P2=${summary.p2} P3=${summary.p3} baselined=${summary.baselined}`);
   }
 
-  process.exit(summary.p0 + summary.p1 > 0 ? 1 : 0);
+  process.exit(fail ? 1 : 0);
 }
 
 run();

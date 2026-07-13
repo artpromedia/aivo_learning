@@ -18,9 +18,14 @@ export const elaKFall2026: ContentPack = {
   subject: "ela",
   gradeBand: "K",
   skillGraphRefs: ["ccss-ela-k"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [
     { id: "img-letter-a", kind: "inline_svg", src: LETTER_A_SVG, alt: "The letter A." },
     { id: "img-letter-s", kind: "inline_svg", src: LETTER_S_SVG, alt: "The letter S." },
@@ -78,6 +83,19 @@ export const elaKFall2026: ContentPack = {
       type: "draw",
       prompt: "Draw a picture about your favorite animal.",
       difficulty: "core",
+    },
+    {
+      id: "ela-k-stretch-1",
+      title: "The rhyme detective",
+      skillId: "ccss-ela.K.RF.2",
+      type: "multiple_choice",
+      prompt: "Rhyming words end with the same sound, like CAT and BAT. Which word rhymes with SUN?",
+      difficulty: "stretch",
+      choices: [
+        { id: "fun", label: "Fun", correct: true },
+        { id: "moon", label: "Moon — it shines at night like the sun", correct: false },
+        { id: "sock", label: "Sock — it starts with the same sound", correct: false },
+      ],
     },
   ],
   defaultAdaptations: {

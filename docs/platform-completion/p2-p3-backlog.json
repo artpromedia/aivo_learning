@@ -1,8 +1,8 @@
 {
   "sweep_date": "2026-06-30",
-  "updated": "i18n-longtail-complete",
+  "updated": "prod-gaps-consoles-shipped",
   "counts": {
-    "P2": 109,
+    "P2": 106,
     "P3": 0
   },
   "byGate": {
@@ -15,7 +15,7 @@
       "P3": 0
     },
     "check-prod-gaps": {
-      "P2": 3,
+      "P2": 0,
       "P3": 0
     }
   },
@@ -655,24 +655,6 @@
       "gate": "i18n-audit",
       "file": "",
       "message": "apps/help-center/fr: untranslated backlog — 0 missing, 0 empty, 2 English-identical"
-    },
-    {
-      "severity": "P2",
-      "gate": "check-prod-gaps",
-      "file": "apps/web/src/app/api/residency/evaluate/route.ts",
-      "message": "API route /api/residency/evaluate is defined but no source file references \"/api/residency/evaluate\""
-    },
-    {
-      "severity": "P2",
-      "gate": "check-prod-gaps",
-      "file": "apps/web/src/app/api/transition/compliance/route.ts",
-      "message": "API route /api/transition/compliance is defined but no source file references \"/api/transition/compliance\""
-    },
-    {
-      "severity": "P2",
-      "gate": "check-prod-gaps",
-      "file": "apps/web/src/app/api/trust/review/[id]/resolve/route.ts",
-      "message": "API route /api/trust/review/[id]/resolve is defined but no source file references \"/api/trust/review\""
     }
   ]
 }

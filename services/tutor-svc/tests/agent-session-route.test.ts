@@ -40,16 +40,20 @@ function enableAgenticForTest(): void {
     .update(fs.readFileSync(ORCHESTRATOR_PATH))
     .digest("hex");
   const body = {
-    schema: "aivo.agent-eval-scorecard.v2",
+    schema: "aivo.agent-eval-scorecard.v3",
     harness: "live-model(real ai-svc, real AgentOrchestrator)",
     model: "test-live-model",
+    provider: "ai-svc",
+    modelVersion: "test-live-model-v1",
+    imageDigest: null,
     modelEndpointOrigin: "https://ai.example.test",
     codeSha: TEST_BUILD_SHA,
     corpusSha256,
     orchestratorSha256,
-    modelEvidenceSha256: createHash("sha256")
+    rawEvidenceSha256: createHash("sha256")
       .update("route-contract-live-model-evidence")
       .digest("hex"),
+    rawEvidencePath: "services/tutor-svc/eval/evidence/" + TEST_BUILD_SHA + ".json",
     strata: {
       functioningLevels: ["STANDARD"],
       scenarios: 1,
@@ -64,6 +68,9 @@ function enableAgenticForTest(): void {
   const sha256 = createHash("sha256").update(JSON.stringify(body)).digest("hex");
   const p = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "agent-gate-")), "scorecard.json");
   fs.writeFileSync(p, JSON.stringify({ ...body, sha256 }));
+  // Operator rollout layer (manifest flag) — the open route requires it in
+  // ADDITION to the evidence gate below.
+  process.env.AIVO_FEATURE_TUTOR_AGENTIC_MODE = "1";
   process.env.TUTOR_AGENTIC_ENABLED = "1";
   process.env.AGENT_BUILD_SHA = TEST_BUILD_SHA;
   process.env.AGENT_EVAL_SCORECARD_PATH = p;

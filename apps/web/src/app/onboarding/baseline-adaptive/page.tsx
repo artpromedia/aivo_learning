@@ -10,8 +10,11 @@
  * parameters, item selection, scoring, and the stopping rule. Reached via the
  * BFF proxy with the learner/parent JWT.
  *
- * The onboarding flow should route here instead of `/onboarding/baseline` when
- * `adaptiveBaselineV2` is enabled (a server-resolved flag).
+ * The onboarding flow routes here instead of `/onboarding/baseline` when
+ * GET /api/onboarding/baseline-config reports `adaptive: true` — i.e. when the
+ * server resolves the `adaptiveBaselineV2` enterprise flag
+ * (AIVO_FEATURE_ADAPTIVE_BASELINE_V2, via @aivo/feature-flags) as ON **and**
+ * ASSESSMENT_SVC_URL is configured. Either signal missing → legacy baseline.
  */
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";

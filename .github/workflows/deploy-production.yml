@@ -32,6 +32,16 @@ env:
   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
+  # Fail-closed credential gate: verify the production Environment's secrets
+  # exist and are well-shaped (existence + format only — never values) BEFORE
+  # any cluster or DB mutation. `secrets: inherit` is required so the reusable
+  # workflow can resolve the environment-scoped secrets it validates.
+  preflight:
+    uses: ./.github/workflows/secret-preflight.yml
+    with:
+      environment: production
+    secrets: inherit
+
   verify-promotion:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -117,7 +127,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: verify-promotion
+    needs: [verify-promotion, preflight]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production

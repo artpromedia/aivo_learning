@@ -30,7 +30,7 @@
  * DAPE branch, Compass's transition module) lives downstream and rides
  * the persona key the registry already exposes.
  */
-import { getSeededPack, isRealAuthoredPack } from "@aivo/content-pack";
+import { getSeededPack } from "@aivo/content-pack";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import {
   planSession,
@@ -44,6 +44,10 @@ import type { MasteryRecord, AnswerOutcome } from "@aivo/pedagogy";
 import type { LearnerInterestProfile } from "@aivo/special-interest-engine";
 import type { DapeProfileSummary } from "@aivo/scoring";
 import { getTutorDefinition, listTutorDefinitions } from "../modes/registry.js";
+import {
+  AGENT_SESSION_ROUTE,
+  resolveAgenticAvailability,
+} from "../agent/agentic-availability.js";
 import {
   buildLearnerContext,
   isScaffoldAllowedByEnv,
@@ -111,6 +115,16 @@ interface PlanResponse extends SessionPlan {
   /** Delegation marker — present only when the tutor partially defers
    *  its session loop to a specialised endpoint. */
   delegate?: TutorDelegate;
+  /** Server-side agentic capability discovery (ADR 0003 §Coach — the
+   *  agentic path enters behind lesson-shell routes, never from a client).
+   *  Present ONLY when the operator rollout flag `tutorAgenticMode`
+   *  (AIVO_FEATURE_TUTOR_AGENTIC_MODE) is on AND the evidence gate
+   *  (agent/eval-gate.ts: TUTOR_AGENTIC_ENABLED + verified live-model v3
+   *  scorecard) passes AND this tutor ships an agent toolset/action policy.
+   *  Lesson shells that see this block may drive the agent session
+   *  endpoints under `sessionRoute`; when it is absent the deterministic
+   *  plan above is the whole session. */
+  agentic?: { available: true; sessionRoute: string };
   /** Source of the content pack that drove the plan. `request` means the
    *  caller supplied it; `starter` means tutor-svc fell back to the
    *  registered starter pack. */
@@ -212,7 +226,6 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       let contentPack = body.contentPack;
       if (!contentPack || !Array.isArray(contentPack.activities)) {
         const authored = def.defaultContentPackRefs
-          .filter((ref) => isRealAuthoredPack(ref))
           .map((ref) => getSeededPack(ref))
           .find((pack) => pack && pack.activities.length > 0);
         if (authored) {
@@ -317,6 +330,18 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         // `brain_context.dape_profile`.
         if (tutorKey === "vigor" && body.dapeProfile) {
           response.dapeProfile = body.dapeProfile;
+        }
+
+        // ADR 0003 §Coach: server-side agentic capability discovery. The
+        // deterministic plan is ALWAYS the response above; when the operator
+        // rollout flag `tutorAgenticMode` AND the evidence gate both pass
+        // (and this tutor ships an agent policy), the plan additionally
+        // advertises the agent session endpoint so lesson shells discover
+        // the agentic path from the server instead of hardcoding it. When
+        // either layer fails the block is absent and nothing else changes.
+        const agentic = resolveAgenticAvailability();
+        if (agentic.available && def.toolset && def.actionPolicy) {
+          response.agentic = { available: true, sessionRoute: AGENT_SESSION_ROUTE };
         }
 
         return response;

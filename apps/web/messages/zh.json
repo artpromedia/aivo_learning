@@ -6062,7 +6062,20 @@
       "profileTitle": "您的资料",
       "role": "角色",
       "sub": "您的账户和组织。",
-      "title": "设置"
+      "title": "设置",
+      "securityTitle": "安全策略",
+      "securitySub": "平台级安全控制，直接从管理服务读取并保存。",
+      "mfaLabel": "要求管理员账户启用多重验证 (MFA)",
+      "mfaDesc": "每位管理员登录时都必须完成第二因素验证。",
+      "mfaSavedToast": "管理员 MFA 策略已更新。",
+      "auditLoggingLabel": "审计日志",
+      "scheduledExportsLabel": "定时导出",
+      "statusOn": "已启用",
+      "statusOff": "已停用",
+      "platformManaged": "这些平台级控制由平台运营人员管理，您的角色无法查看或更改。",
+      "healthTitle": "平台健康状况",
+      "healthSub": "来自平台健康数据源的实时服务状态。",
+      "orgRecordUsers": "用户"
     },
     "billing": {
       "errorTitle": "无法加载账单",
@@ -6304,7 +6317,9 @@
       "users": "用户",
       "curriculum": "课程体系",
       "invitations": "邀请",
-      "provisioning": "开通配置"
+      "provisioning": "开通配置",
+      "transitionCompliance": "过渡合规",
+      "residency": "数据驻留"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -6690,7 +6705,59 @@
       "teamTitle": "平台团队",
       "title": "用户与角色"
     },
-    "view": "查看"
+    "view": "查看",
+    "residency": {
+      "title": "数据驻留",
+      "sub": "声明本组织数据可以存放和处理的位置，并测试数据本地化关卡。政策变更会被审计。",
+      "policyTitle": "驻留政策",
+      "policySub": "主区域是数据的存储位置；允许区域是数据可被处理的位置。主区域始终被允许。",
+      "homeRegion": "主区域",
+      "allowedRegions": "允许的处理区域",
+      "allowedRegionsHint": "在启用强制执行期间，超出这些区域的跨境传输将被拦截。",
+      "enforce": "强制执行驻留",
+      "enforceHint": "关闭时，区域外访问会被记录但不会被拦截。",
+      "save": "保存政策",
+      "saving": "保存中…",
+      "saved": "驻留政策已保存",
+      "saveFailed": "无法保存政策 — 请重试。",
+      "regions": {
+        "us": "美国",
+        "eu": "欧盟",
+        "in": "印度",
+        "africa": "非洲"
+      },
+      "evaluateTitle": "评估访问",
+      "evaluateSub": "检查在当前政策下，数据本地化关卡如何处理来自指定源 IP 的请求。被拦截的来源会被审计。",
+      "ipLabel": "源 IP 地址",
+      "ipPlaceholder": "例如 81.10.10.10",
+      "check": "检查",
+      "checking": "检查中…",
+      "checkFailed": "无法评估该地址 — 请重试。",
+      "allowed": "允许访问",
+      "blocked": "拒绝访问",
+      "resultCountry": "国家/地区",
+      "resultRegion": "区域",
+      "resultReason": "原因"
+    },
+    "transition": {
+      "title": "过渡合规",
+      "sub": "用于 SPP/APR 报告的 IDEA 中学过渡汇总 — 指标 13（合规的过渡 IEP）与指标 14（离校后成果），覆盖整个组织。",
+      "i13Title": "指标 13 — 合规的过渡 IEP",
+      "i13Sub": "达到过渡年龄（16 岁以上）且其 IEP 满足全部 8 项清单的学生比例：可衡量的目标、存档的评估、协调的活动、受邀的学生以及机构同意。",
+      "i13Empty": "尚无制定了计划的过渡年龄学生。",
+      "i13Eligible": "符合条件（16+）",
+      "i13Compliant": "完全合规",
+      "i14Title": "指标 14 — 离校后成果",
+      "i14Sub": "受访离校生在离校后一年内的参与情况：就读高等教育、竞争性就业或以其他方式参与。",
+      "i14Empty": "尚未记录离校成果。",
+      "i14Measure": "指标",
+      "i14Count": "数量",
+      "i14Pct": "比率",
+      "i14Surveyed": "受访离校生",
+      "i14Engaged": "有参与（高等教育、就业或其他）",
+      "i14HigherEd": "就读高等教育",
+      "i14Employed": "竞争性就业"
+    }
   },
   "mobile": {
     "nav": {
@@ -10227,7 +10294,16 @@
       "empty": "无待审查项目——队列已清空。",
       "escalate": "升级",
       "escalation": "升级",
-      "notifiedCounselor": "已通知辅导员"
+      "notifiedCounselor": "已通知辅导员",
+      "notifiedGuardian": "已通知监护人",
+      "queueTitle": "信任与安全审核队列",
+      "queueSub": "等待人工决定的未处理 AI 护栏升级和危机警报。清除将关闭该条目；升级会通知辅导员并发出危机信号。每项决定都会被审计。",
+      "confirmClearTitle": "清除此审核？",
+      "confirmClearBody": "这将关闭关于 {learner} 的审核。该决定会记录在审计日志中。",
+      "confirmEscalateTitle": "升级给辅导员？",
+      "confirmEscalateBody": "这将就 {learner} 通知辅导员，保持审核处于打开状态，并发出危机信号。该决定会记录在审计日志中。",
+      "working": "处理中…",
+      "actionFailed": "未能保存 — 请重试。"
     },
     "search": "按操作者、学习者、操作搜索…",
     "states": {

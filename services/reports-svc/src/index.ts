@@ -6,14 +6,32 @@ export { validateParams, prepareRun, executeRun } from "./runners/engine.js";
 export { encodeCsv, encodeJson, encodeParquet } from "./runners/formats.js";
 export { captureLineage, reportVersion } from "./lineage.js";
 export {
-  getStore,
-  resetStore,
-  createStore,
   cacheKeyOf,
-  incrementQuota,
-  quotaUsage,
+  quotaDay,
+  runId,
+  scheduleId,
   DAILY_QUOTA,
-} from "./store.js";
+  PLATFORM_TENANT_KEY,
+  type ReportRun,
+  type ReportSchedule,
+  type RunStatus,
+} from "./domain.js";
+export {
+  InMemoryReportsRepository,
+  OptimisticLockError,
+  type ReportsRepository,
+  type ReportRunPatch,
+  type QuotaResult,
+} from "./repository.js";
+export { DrizzleReportsRepository } from "./db-repository.js";
+export {
+  putReportArtifact,
+  readReportArtifact,
+  deleteReportArtifact,
+  reportArtifactExists,
+  assertReportArtifactStorageConfigured,
+  sha256Hex,
+} from "./lib/report-artifact-store.js";
 export { resolveCallerScope } from "./scope.js";
 
 const PORT = parseInt(process.env.PORT || process.env.REPORTS_SVC_PORT || "3018", 10);

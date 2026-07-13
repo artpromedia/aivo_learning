@@ -189,6 +189,9 @@ const SCAN_EXTS = new Set([".ts", ".tsx", ".jsx", ".js", ".mjs", ".py"]);
 
 const EXCLUDE_SUBPATHS = [
   "/node_modules/",
+  // Python virtualenvs (gitignored; vendored site-packages are not project code).
+  "/.venv/",
+  "/site-packages/",
   "/.next/",
   "/.turbo/",
   "/dist/",

@@ -6,6 +6,7 @@
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
+    "test:infra": "playwright test --config playwright.infra.config.ts",
     "report": "playwright show-report"
   },
   "devDependencies": {

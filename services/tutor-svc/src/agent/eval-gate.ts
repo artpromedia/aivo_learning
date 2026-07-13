@@ -6,12 +6,16 @@
  *   2. a current, integrity-verified PASS scorecard produced by the release
  *      evaluation (`pnpm agent:eval` → eval/scorecards/agent-eval-scorecard.json).
  *
- * The scorecard must: verify its own sha256, carry verdict "pass" with zero
- * unacceptable actions, match the SHIPPED corpus hash (an eval of a
- * different corpus proves nothing about this build), and be younger than
- * AGENT_EVAL_MAX_AGE_DAYS (default 30). Anything else → agentic stays OFF
- * with an operator-readable reason. An environment flag alone can NEVER
- * enable agentic mode.
+ * The scorecard must: verify its own sha256, be the LIVE-MODEL schema
+ * (aivo.agent-eval-scorecard.v3 — the offline guard suite's scorecard is
+ * guard-labeled and can never pass here), carry the live provider/
+ * modelVersion identity and the raw-evidence hash, match AGENT_BUILD_SHA
+ * and (when the runtime knows it) AGENT_IMAGE_DIGEST, carry verdict
+ * "pass" with zero unacceptable actions, match the SHIPPED corpus hash
+ * (an eval of a different corpus proves nothing about this build), and be
+ * younger than AGENT_EVAL_MAX_AGE_DAYS (default 30). Anything else →
+ * agentic stays OFF with an operator-readable reason. An environment flag
+ * alone can NEVER enable agentic mode.
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -71,8 +75,12 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
   if (!sha256 || computed !== sha256) {
     return { enabled: false, reason: "scorecard integrity hash does not verify — regenerate with `pnpm agent:eval`" };
   }
-  if (scorecard.schema !== "aivo.agent-eval-scorecard.v2") {
-    return { enabled: false, reason: "scorecard is not live-model schema v2" };
+  if (scorecard.schema !== "aivo.agent-eval-scorecard.v3") {
+    return {
+      enabled: false,
+      reason:
+        "scorecard is not live-model schema v3 — guard-labeled or legacy scorecards can never enable agentic mode",
+    };
   }
   if (
     scorecard.harness !== "live-model(real ai-svc, real AgentOrchestrator)" ||
@@ -81,6 +89,18 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
   ) {
     return { enabled: false, reason: "scorecard does not contain real-model evaluation evidence" };
   }
+  if (
+    typeof scorecard.provider !== "string" ||
+    !scorecard.provider ||
+    typeof scorecard.modelVersion !== "string" ||
+    !scorecard.modelVersion ||
+    ["scripted-replay", "deterministic", "mock"].includes(scorecard.modelVersion)
+  ) {
+    return {
+      enabled: false,
+      reason: "scorecard is missing its live provider/modelVersion identity",
+    };
+  }
   const buildSha = env.AGENT_BUILD_SHA;
   if (!buildSha || !/^[0-9a-f]{40}$/.test(buildSha)) {
     return { enabled: false, reason: "AGENT_BUILD_SHA is missing — scorecard cannot be bound to the running image" };
@@ -88,11 +108,23 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
   if (scorecard.codeSha !== buildSha) {
     return { enabled: false, reason: "scorecard code SHA does not match the running image" };
   }
+  // imageDigest: the binding field must exist (explicit null is allowed when
+  // the eval ran outside an image build); when the runtime knows its own
+  // digest (AGENT_IMAGE_DIGEST), the scorecard must match it exactly.
+  if (!("imageDigest" in scorecard)) {
+    return { enabled: false, reason: "scorecard has no imageDigest binding field" };
+  }
+  if (env.AGENT_IMAGE_DIGEST && scorecard.imageDigest !== env.AGENT_IMAGE_DIGEST) {
+    return {
+      enabled: false,
+      reason: "scorecard image digest does not match the running image (AGENT_IMAGE_DIGEST)",
+    };
+  }
   if (
     !Number.isInteger(scorecard.strata?.liveModelSessions) ||
     scorecard.strata.liveModelSessions <= 0 ||
     scorecard.strata.liveModelRequests < scorecard.strata.liveModelSessions ||
-    !/^[0-9a-f]{64}$/.test(scorecard.modelEvidenceSha256 ?? "")
+    !/^[0-9a-f]{64}$/.test(scorecard.rawEvidenceSha256 ?? "")
   ) {
     return { enabled: false, reason: "scorecard live-model coverage evidence is incomplete" };
   }

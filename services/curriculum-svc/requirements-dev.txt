@@ -1,0 +1,12 @@
+# Test-only dependencies for curriculum-svc. Runtime deps live in
+# requirements.txt. Installed by CI via .github/actions/setup-python-service
+# (called from .github/workflows/reusable-python-validate.yml) alongside
+# requirements.txt. Floors mirror the locally verified toolchain (2026-07-13):
+# 98 passed, 1 skipped.
+pytest>=9.1.1
+pytest-asyncio>=1.4.0
+anyio>=4.14.2
+# starlette's TestClient at this service's pinned starlette version requires
+# httpx2 (the service itself pins no httpx variant), so the test-client
+# dependency lives here, not in requirements.txt.
+httpx2>=2.5.0

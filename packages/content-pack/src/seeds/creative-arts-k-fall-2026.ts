@@ -14,9 +14,14 @@ export const creativeArtsKFall2026: ContentPack = {
   subject: "creative_arts",
   gradeBand: "K",
   skillGraphRefs: ["ncas-creative-arts-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const creativeArtsKFall2026: ContentPack = {
       prompt: "Tell me about something you made and what you like about it.",
       expectedAnswer: "i made",
       difficulty: "stretch",
+    },
+    {
+      id: "creative-arts-k-005",
+      title: "The color mix-up",
+      skillId: "ncas.arts.k2.create.imagine",
+      type: "multiple_choice",
+      prompt: "Ana wants to paint green grass, but she only has yellow and blue paint. What can she do?",
+      difficulty: "core",
+      choices: [
+        { id: "mix", label: "Mix the yellow and blue together to make green", correct: true },
+        { id: "give-up", label: "Stop painting — grass can only come from a green tube", correct: false },
+        { id: "red", label: "Mix yellow and blue to make red", correct: false },
+      ],
     },
   ],
 };

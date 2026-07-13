@@ -1,10 +1,16 @@
 name: setup-python-service
 description: >
   Canonical Python toolchain bootstrap for AIVO python-service components.
-  Pins Python 3.12 (matching docker/Dockerfile.python-service), enables pip
-  caching, and installs the service's requirements.txt if present. Detection of
-  requirements.txt is deterministic (test -f) — a missing file is a clean skip,
-  never an error swallow.
+  Pins Python 3.11 — the interpreter the four service suites (ai/brain/
+  curriculum/mastery) are pinned to and verified against (requirements floors
+  + local green baselines, 2026-07-13). NOTE: docker/Dockerfile.python-service
+  currently builds the runtime image on 3.12; re-aligning image and CI gate on
+  one version is tracked separately — until then this gate certifies the
+  version the suites are actually verified on. Enables pip caching and
+  installs the service's requirements.txt and requirements-dev.txt when
+  present. Detection is deterministic (test -f) — a missing file is a clean,
+  logged skip, never an error swallow (the pytest gate in
+  reusable-python-validate.yml fails closed if pytest ends up missing).
 
 inputs:
   source-path:
@@ -14,23 +20,31 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Set up Python 3.12 (pinned)
+    - name: Set up Python 3.11 (pinned)
       uses: actions/setup-python@v5
       with:
-        python-version: "3.12"
+        python-version: "3.11"
         cache: pip
-        cache-dependency-path: ${{ inputs.source-path }}/requirements.txt
+        cache-dependency-path: |
+          ${{ inputs.source-path }}/requirements.txt
+          ${{ inputs.source-path }}/requirements-dev.txt
 
-    - name: Install requirements (if present)
+    - name: Install requirements (runtime + dev, if present)
       shell: bash
       env:
         SRC: ${{ inputs.source-path }}
       run: |
         set -euo pipefail
+        python -m pip install --upgrade pip
         if [ -f "${SRC}/requirements.txt" ]; then
           echo "Installing ${SRC}/requirements.txt"
-          python -m pip install --upgrade pip
           pip install -r "${SRC}/requirements.txt"
         else
-          echo "No ${SRC}/requirements.txt — skipping dependency install (clean skip)."
+          echo "No ${SRC}/requirements.txt — skipping runtime dependency install (clean skip)."
+        fi
+        if [ -f "${SRC}/requirements-dev.txt" ]; then
+          echo "Installing ${SRC}/requirements-dev.txt"
+          pip install -r "${SRC}/requirements-dev.txt"
+        else
+          echo "No ${SRC}/requirements-dev.txt — skipping dev dependency install (clean skip; the mandatory pytest gate fails closed if pytest is absent)."
         fi

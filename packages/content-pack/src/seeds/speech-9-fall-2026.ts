@@ -14,9 +14,14 @@ export const speech9Fall2026: ContentPack = {
   subject: "speech",
   gradeBand: "9",
   skillGraphRefs: ["asha-speech-9-12"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -66,6 +71,19 @@ export const speech9Fall2026: ContentPack = {
         { id: "c", label: "Skip the class", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "speech-9-005",
+      title: "Same message, different audience",
+      skillId: "asha.speech.9.audience",
+      type: "multiple_choice",
+      prompt: "You need to cancel plans. To your friend you text: \"cant make it, sry!! next week?\" Which version fits an email to your teacher about missing a review session?",
+      difficulty: "core",
+      choices: [
+        { id: "formal", label: "\"I'm sorry, but I can't attend today's review session. Could I come next week instead?\"", correct: true },
+        { id: "same-text", label: "\"cant make it, sry!! next week?\"", correct: false },
+        { id: "no-message", label: "Skip the message — teachers notice absences without being told", correct: false },
+      ],
     },
   ],
 };

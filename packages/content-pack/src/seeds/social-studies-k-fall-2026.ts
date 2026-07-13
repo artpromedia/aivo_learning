@@ -14,9 +14,14 @@ export const socialStudiesKFall2026: ContentPack = {
   subject: "social_studies",
   gradeBand: "K",
   skillGraphRefs: ["c3-social-studies-k2"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [],
   activities: [
     {
@@ -70,6 +75,15 @@ export const socialStudiesKFall2026: ContentPack = {
         { id: "c", label: "A cartoon about space", correct: false },
       ],
       difficulty: "stretch",
+    },
+    {
+      id: "social-studies-k-005",
+      title: "Rules helpers",
+      skillId: "c3.k2.D1.Q1",
+      type: "voice",
+      prompt: "Classrooms have rules that keep everyone safe and happy. Say ONE classroom rule you know.",
+      expectedAnswer: "take turns|raise your hand|listen|share|be kind|walk|use walking feet|clean up|quiet voice|keep hands to yourself|line up",
+      difficulty: "core",
     },
   ],
 };

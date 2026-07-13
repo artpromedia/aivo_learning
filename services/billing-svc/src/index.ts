@@ -1,5 +1,10 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import {
+  assertServiceProductionEnv,
+  resolveCorsOrigins,
+  type EnvVarSpec,
+} from "@aivo/security";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import rawBody from "fastify-raw-body";
@@ -41,6 +46,21 @@ const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
 
 /**
+ * Boot-guard spec (exported for tests). assertServiceProductionEnv refuses to
+ * boot in production/staging when any of these is missing, shorter than its
+ * minimum length, a known dev placeholder, or pointing at localhost; in
+ * dev/test it only returns a report. Derived from what this service actually
+ * reads: Postgres persistence, the internal S2S key enforced by the enterprise
+ * auth hook, and the Stripe rail (payments + webhook signature verification).
+ */
+export const PRODUCTION_ENV_SPECS: EnvVarSpec[] = [
+  { name: "DATABASE_URL", format: "postgres" },
+  { name: "INTERNAL_SERVICE_KEY" },
+  { name: "STRIPE_SECRET_KEY", minLength: 20 },
+  { name: "STRIPE_WEBHOOK_SECRET", minLength: 20 },
+];
+
+/**
  * Shared between buildApp() and start(). The internal-jobs route closes
  * over this map by reference, so start() can populate the handles after
  * the schedulers actually launch in start() — buildApp() just needs the
@@ -55,7 +75,12 @@ export async function buildApp(
 ) {
   const app = Fastify({ logger: false });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
+  // dev reflects for local tooling; production/staging falls back to APP_URL
+  // or serves no cross-origin access at all. Never `origin: true` in prod.
+  const corsPolicy = resolveCorsOrigins();
+  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
+  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
   installAuditing(app, { defaultAllowlist: ["plan", "tenantId"] });
   // Stripe signature verification requires the byte-for-byte body the
   // signer hashed. fastify-raw-body opts in per-route via
@@ -104,6 +129,16 @@ export async function buildApp(
 }
 
 async function start() {
+  // Fail-closed env preflight: throws (and the pod crash-loops visibly) in
+  // production/staging on bad configuration; in dev it only logs the report.
+  const envReport = assertServiceProductionEnv("billing-svc", PRODUCTION_ENV_SPECS);
+  if (!envReport.ok) {
+    logger.warn(
+      { problems: envReport.problems },
+      "boot env preflight found problems (fatal in production/staging)",
+    );
+  }
+
   const db = createDb(process.env.DATABASE_URL ?? "");
 
   // Mutable handles map — wired into the internal-jobs route via

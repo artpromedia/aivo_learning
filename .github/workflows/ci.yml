@@ -107,6 +107,25 @@ jobs:
       - name: OpenAPI coverage gate (family-svc)
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
 
+  # Python service green-gate. The four FastAPI services below ship no Node
+  # test harness, so `pnpm turbo test` in `verify` never executes their pytest
+  # suites — until now they were green-by-omission. This matrix calls the
+  # reusable python validator (pytest MANDATORY + blocking; ruff/mypy run only
+  # where a per-service config exists — none do yet, see the root
+  # pyproject.toml's "ruff is not a blocking gate" note) on the same push/PR
+  # triggers as `verify`, so a red python suite blocks the PR the same way.
+  # No secrets on purpose: the suites are deterministic and infra-free
+  # (ai-svc's agent_quality_eval test self-skips without ANTHROPIC_API_KEY).
+  python-validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc]
+    uses: ./.github/workflows/reusable-python-validate.yml
+    with:
+      service: ${{ matrix.service }}
+      source-path: services/${{ matrix.service }}
+
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
   # route/rbac/forms/clicks/backend-parity/billing/comms/mobile-parity/i18n …).
@@ -225,6 +244,45 @@ jobs:
       - name: Migrate schema
         run: pnpm --filter @aivo/db run db:migrate
 
+      # Migration rebuild round-trip. Drizzle in this repo ships forward-only
+      # SQL (packages/db/drizzle + src/migrate.ts apply-only; no down
+      # migrations exist), so a literal "roll back the last migration and
+      # re-apply it" cannot be tested honestly. This is the strongest evidence
+      # available instead: dump the just-migrated schema, DROP the whole
+      # database (recreating it from the template restores initdb-default
+      # public-schema metadata, unlike DROP SCHEMA public — verified: schema
+      # recreation makes pg_dump emit an extra owner/comment block), re-run
+      # the FULL migration chain from zero, dump again, and fail on any diff.
+      # The `\restrict <token>` lines are filtered: pg_dump >= 16.10 emits a
+      # fresh random token per dump run, unrelated to schema content.
+      #   PROVES: the committed chain rebuilds an identical schema from zero
+      #   on every PR (disaster-recovery / re-provision / new-environment
+      #   path), and — because the DB-backed tests below run against the
+      #   rebuilt schema — that the rebuilt schema is functionally sound.
+      #   Does NOT prove: that any individual migration is reversible in
+      #   place, or that data survives a rollback. If down migrations are ever
+      #   added, replace this with a real down/up round-trip.
+      - name: Migration rebuild round-trip (schema reproducible from zero — not a down-migration test)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          pg_dump --schema-only --no-owner --no-privileges \
+            -h localhost -U postgres -d aivo_ci \
+            | grep -vE '^\\(un)?restrict ' > /tmp/schema-first-pass.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -c 'DROP DATABASE aivo_ci WITH (FORCE);' \
+            -c 'CREATE DATABASE aivo_ci;'
+          pnpm --filter @aivo/db run db:migrate
+          pg_dump --schema-only --no-owner --no-privileges \
+            -h localhost -U postgres -d aivo_ci \
+            | grep -vE '^\\(un)?restrict ' > /tmp/schema-second-pass.sql
+          if ! diff -u /tmp/schema-first-pass.sql /tmp/schema-second-pass.sql; then
+            echo "::error title=Migration round-trip drift::Schema rebuilt from zero differs from the first migration pass — the migration chain is not reproducible."
+            exit 1
+          fi
+          echo "Round-trip OK: schema after drop + full re-migrate is byte-identical ($(grep -c 'CREATE TABLE' /tmp/schema-second-pass.sql) tables)."
+
       - name: Billing + entitlement + comms integration tests (DB-backed)
         run: |
           pnpm --filter @aivo/billing-svc test
@@ -240,3 +298,123 @@ jobs:
         run: |
           pnpm --filter @aivo/family-svc test
           pnpm --filter @aivo/assessment-svc test
+
+  # Real-broker integration gate. Mirrors billing-integration's role for the
+  # message/queue spine: the main verify job is infra-free by design, so every
+  # committed Redis/NATS test either mocks the client (integration-svc's
+  # bullmq-adapter unit test) or pins the in-process fallback (the per-service
+  # realtime-bus tests) — meaning NO blocking CI ever pushed a byte through a
+  # real broker; only the workflow_dispatch/label-gated e2e-realinfra workflow
+  # did. This job provides a real Redis (service container) and a real
+  # JetStream-enabled NATS (the committed compose harness) and runs, blocking
+  # on every push/PR:
+  #   1. the integration-svc suite with REDIS_URL live (the queue owner);
+  #   2. e2e/tests/infra — the ACTUAL adapter/bus/transport sources
+  #      (integration-svc BullMQ queue, family-svc + comms-svc realtime bus,
+  #      apps/web event transport) exercised against the live brokers;
+  #   3. the realinfra event-chain E2E (apps/web on PGlite + JetStream NATS),
+  #      including the broker-side jsz proof that events were persisted.
+  # The k6 load-smoke stays in e2e-realinfra.yml (dispatch/label-only): load
+  # thresholds on shared CI runners are too noisy for a merge gate.
+  # No postgres on purpose: the web app runs on in-process PGlite and the
+  # broker specs need no database.
+  infra-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      REDIS_URL: redis://127.0.0.1:6379
+      # Compose host ports (docker-compose.e2e.yml `nats` service): client
+      # 14222, monitoring 18222 — same endpoints e2e-realinfra.yml uses.
+      NATS_URL: nats://127.0.0.1:14222
+      E2E_NATS_MONITOR_URL: http://127.0.0.1:18222
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      # JetStream NATS. A `services:` block cannot pass container arguments and
+      # the stock nats image does NOT enable JetStream by default, so reuse the
+      # committed compose harness instead — its `command: ["-js", "-m", "8222"]`
+      # plus /healthz healthcheck are exactly what the durable transport needs.
+      - name: Start JetStream NATS (docker-compose.e2e.yml)
+        run: |
+          docker compose -f docker-compose.e2e.yml up -d --wait nats
+          curl -fsS http://127.0.0.1:18222/healthz
+
+      # The queue owner's full suite with a LIVE Redis in the environment. The
+      # adapter unit tests stay hermetic by design; this run proves the suite
+      # is env-safe with REDIS_URL set (the createBullMqQueueFromEnv seam) and
+      # keeps the service green next to the real-broker specs below.
+      - name: integration-svc suite (REDIS_URL live)
+        run: pnpm --filter @aivo/integration-svc test
+
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      # Install the optional NATS client into the web app so the JetStream
+      # transport actually connects (createTransportFromEnv →
+      # createNatsJetStreamTransport). Ephemeral (not committed): mirrors
+      # e2e-realinfra.yml; the transport degrades to in-process without it —
+      # which the jsz stream assertion in the event-chain spec would catch.
+      - name: Enable NATS client for the web app
+        run: pnpm --filter @aivo/web add nats@^2 --save-dev
+
+      # Real-broker adapter/bus/transport specs (e2e/tests/infra): BullMQ jobs
+      # round-trip through the Redis service container; the family-svc bus
+      # publishes through NATS to a comms-svc subscriber on a separate
+      # connection; the apps/web transport persists server-acked events into a
+      # JetStream stream (verified via the monitoring API). E2E_INFRA=1 opens
+      # the gate these specs skip behind in broker-less runs.
+      - name: Real-broker integration specs (Redis + NATS/JetStream)
+        working-directory: e2e
+        env:
+          CI: "1"
+          E2E_INFRA: "1"
+        run: npx playwright test --config playwright.infra.config.ts
+
+      # The durable event-chain over real HTTP: Playwright boots apps/web
+      # (in-process PGlite) with NATS_URL + NATS_JETSTREAM=on from the job env,
+      # POSTs the baseline, and proves the completion events were PERSISTED by
+      # the broker via the NATS monitoring endpoint — the same spec the
+      # dispatch-only realinfra workflow runs, now blocking.
+      - name: Real-infra event-chain E2E (web + JetStream, blocking)
+        working-directory: e2e
+        env:
+          CI: "1"
+          E2E_REALINFRA: "1"
+          NATS_JETSTREAM: "on"
+        run: npx playwright test tests/realinfra --reporter=list
+
+      - name: Tear down NATS
+        if: always()
+        run: docker compose -f docker-compose.e2e.yml down -v
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: infra-integration-playwright-report
+          path: e2e/playwright-report
+          retention-days: 14
+          if-no-files-found: ignore

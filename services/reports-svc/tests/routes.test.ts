@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { buildApp } from "../src/index.js";
-import { resetStore, DAILY_QUOTA } from "../src/store.js";
+import { DAILY_QUOTA, quotaDay } from "../src/domain.js";
+import { InMemoryReportsRepository } from "../src/repository.js";
 import type { FastifyInstance } from "fastify";
 
 // The enterprise auth hook (non-prod) accepts x-actor-* headers.
@@ -9,11 +10,12 @@ function hdr(role: string, tenantId = "tenant-springfield", actorId = "admin-1")
 }
 
 let app: FastifyInstance;
+let repo: InMemoryReportsRepository;
 beforeEach(async () => {
-  resetStore();
-  // db: null — these tests stage state directly on the in-memory singleton
-  // (e.g. the quota counter below); Postgres-backed hydration would clobber it.
-  app = await buildApp({ db: null });
+  // db: null + injected in-memory repository — these tests stage state
+  // directly on the repository instance (e.g. the quota counter below).
+  repo = new InMemoryReportsRepository();
+  app = await buildApp({ db: null, repository: repo });
 });
 
 describe("catalog scope filtering", () => {
@@ -151,9 +153,10 @@ describe("tenant access", () => {
 
 describe("quota", () => {
   it("returns 429 when the daily quota is exceeded", async () => {
-    // Pre-fill the quota counter to the limit via the store.
-    const { getStore, quotaKey } = await import("../src/store.js");
-    getStore().quota.set(quotaKey("tenant-springfield"), DAILY_QUOTA);
+    // Pre-fill the quota counter to the limit via the repository.
+    for (let i = 0; i < DAILY_QUOTA; i++) {
+      await repo.incrementQuota("tenant-springfield", quotaDay(), DAILY_QUOTA);
+    }
     const res = await app.inject({
       method: "POST",
       url: "/api/reports/seat-utilization/run",

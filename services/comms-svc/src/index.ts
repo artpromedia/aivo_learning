@@ -6,7 +6,12 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
-import { registerActiveRoleHook } from "@aivo/security";
+import {
+  assertServiceProductionEnv,
+  registerActiveRoleHook,
+  resolveCorsOrigins,
+  type EnvVarSpec,
+} from "@aivo/security";
 import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@aivo/scheduling";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
@@ -28,10 +33,40 @@ import { startEmailOutboxWorker, type EmailWorkerHandle } from "./lib/email-work
 const logger = createLogger("comms-svc");
 const PORT = parseInt(process.env.PORT || process.env.COMMS_SVC_PORT || "3010", 10);
 
+/**
+ * Boot-guard spec (exported for tests). assertServiceProductionEnv refuses to
+ * boot in production/staging on missing/placeholder/localhost values; in
+ * dev/test it only returns a report. Derived from what this service actually
+ * reads: Postgres (email outbox + digests), the internal S2S key, the Postmark
+ * server token (email is this service's core rail), and — only when the
+ * Twilio SMS provider is enabled via SMS_PROVIDER — the Twilio credentials.
+ */
+export function productionEnvSpecs(env: NodeJS.ProcessEnv = process.env): EnvVarSpec[] {
+  const specs: EnvVarSpec[] = [
+    { name: "DATABASE_URL", format: "postgres" },
+    { name: "INTERNAL_SERVICE_KEY" },
+    { name: "POSTMARK_API_TOKEN" },
+  ];
+  if (env.SMS_PROVIDER === "twilio") {
+    specs.push(
+      { name: "TWILIO_ACCOUNT_SID" },
+      { name: "TWILIO_AUTH_TOKEN" },
+      // E.164 sender number (e.g. +15551234567) — length, not secrecy.
+      { name: "TWILIO_FROM_NUMBER", minLength: 8 },
+    );
+  }
+  return specs;
+}
+
 export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   const app = Fastify({ logger: false });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
+  // dev reflects for local tooling; production/staging falls back to APP_URL
+  // or serves no cross-origin access at all. Never `origin: true` in prod.
+  const corsPolicy = resolveCorsOrigins();
+  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
+  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
   await app.register(swagger, {
     openapi: {
       info: { title: "AIVO Communications Service", version: "1.0.0" },
@@ -79,6 +114,16 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 }
 
 async function start() {
+  // Fail-closed env preflight: throws (and the pod crash-loops visibly) in
+  // production/staging on bad configuration; in dev it only logs the report.
+  const envReport = assertServiceProductionEnv("comms-svc", productionEnvSpecs());
+  if (!envReport.ok) {
+    logger.warn(
+      { problems: envReport.problems },
+      "boot env preflight found problems (fatal in production/staging)",
+    );
+  }
+
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
 

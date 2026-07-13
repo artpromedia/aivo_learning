@@ -1,3 +1,4 @@
+import { assertServiceProductionEnv } from "@aivo/security";
 import { buildApp } from "./server.js";
 
 export { buildApp } from "./server.js";
@@ -18,6 +19,19 @@ const isMain = (() => {
 })();
 
 if (isMain) {
+  // Fail-closed env preflight: throws (and the pod crash-loops visibly) in
+  // production/staging on missing/placeholder/localhost configuration; in dev
+  // it only returns a report. Sessions persist to Postgres, the audit client
+  // signs with INTERNAL_SERVICE_TOKEN, and the enterprise auth hook enforces
+  // INTERNAL_SERVICE_KEY.
+  const envReport = assertServiceProductionEnv("homework-svc", [
+    { name: "DATABASE_URL", format: "postgres" },
+    { name: "INTERNAL_SERVICE_TOKEN" },
+    { name: "INTERNAL_SERVICE_KEY" },
+  ]);
+  if (!envReport.ok) {
+    console.warn(`homework-svc env preflight: ${envReport.problems.join("; ")}`);
+  }
   buildApp()
     .then((app) => app.listen({ port: PORT, host: "0.0.0.0" }))
     .then(() => {

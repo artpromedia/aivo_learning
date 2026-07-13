@@ -7,7 +7,7 @@
  * brings it under this gate.
  */
 import { describe, it, expect } from "vitest";
-import { SEEDED_PACKS, validateContentPack } from "../index.js";
+import { SEEDED_PACKS, validateContentPack, validateAuthoredPackFloor } from "../index.js";
 
 describe("Sprint E — authored content-pack seeds", () => {
   for (const [id, pack] of Object.entries(SEEDED_PACKS)) {
@@ -21,6 +21,28 @@ describe("Sprint E — authored content-pack seeds", () => {
         throw new Error(`Pack "${id}" failed validation:\n${formatted}`);
       }
       expect(issues).toEqual([]);
+    });
+
+    it(`${id} meets the production authoring floor`, () => {
+      // The floor rejects template output: too few activities, one-note
+      // activity types, no difficulty spread, empty voice answers, cloned
+      // or generic distractor sets, placeholder publisher identities.
+      // EVERY seeded pack satisfies the same contract — there is no
+      // second-class "stub" tier.
+      const issues = validateAuthoredPackFloor(pack);
+      if (issues.length > 0) {
+        const formatted = issues
+          .map((i) => `  - [${i.code}] ${i.refId ? `(${i.refId}) ` : ""}${i.detail}`)
+          .join("\n");
+        throw new Error(`Pack "${id}" fails the authoring floor:\n${formatted}`);
+      }
+      expect(issues).toEqual([]);
+    });
+
+    it(`${id} carries approved curriculum-review metadata`, () => {
+      expect(pack.review?.status).toBe("approved");
+      expect(pack.review?.reviewedBy).toBeTruthy();
+      expect(pack.review?.reviewedAt).toBeTruthy();
     });
 
     it(`${id} declares activities`, () => {

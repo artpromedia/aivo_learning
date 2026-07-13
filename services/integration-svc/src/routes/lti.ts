@@ -1,12 +1,14 @@
+import { randomBytes } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import * as jose from "jose";
 import { mintAgsAccessToken, resolvePlatformForResourceLink, resolvePlatformByIssuer } from "../lti/ags-token.js";
 import { validateLtiLaunch, type LtiLaunchPayload } from "../services/lti13-launch-validator.js";
 import { getRemoteJwks } from "../lti/jwks-cache.js";
+import { listPublicSigningJwks } from "../lti/signing-keys.js";
 import { mapLisRolesToAivoRole, type AivoRole } from "../lti/role-mapping.js";
 import { verifyJWT } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
-import { idempotencyKeys } from "@aivo/db";
+import { idempotencyKeys, ltiPlatforms } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
 import {
   persistLaunch,
@@ -30,6 +32,25 @@ if (process.env.NODE_ENV === "production" && !process.env.LTI_SESSION_SECRET) {
   );
 }
 const LTI_SESSION_SECRET = process.env.LTI_SESSION_SECRET || LTI_SESSION_DEV_SECRET;
+
+// OIDC third-party login initiation (LTI 1.3 §5.1): the state/nonce pair we
+// mint is persisted through the idempotency_keys mechanics (same durable
+// store the AGS dedupe uses — no new table) keyed by the state value, so the
+// launch leg can correlate the platform's form_post back to this initiation.
+const LTI_LOGIN_STATE_ROUTE = "lti.oidc.login";
+const LTI_LOGIN_STATE_TTL_MS = 10 * 60_000;
+
+/**
+ * The redirect_uri the platform must POST the id_token back to — AIVO's own
+ * launch endpoint. Overridable per deployment (LTI_LAUNCH_URL) for topologies
+ * where the public origin differs from APP_URL.
+ */
+function toolLaunchRedirectUri(): string {
+  const explicit = process.env.LTI_LAUNCH_URL;
+  if (explicit && explicit.trim()) return explicit.trim();
+  const base = (process.env.APP_URL ?? "http://localhost:5000").replace(/\/$/, "");
+  return `${base}/api/lti/launch`;
+}
 
 const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 const AGS_WRITE_ROLES = new Set([
@@ -172,6 +193,147 @@ export function registerLtiRoutes(app: FastifyInstance, db?: LtiDb): void {
         : undefined,
     });
     return result;
+  });
+
+  // Platforms may send the login initiation as a form POST; Fastify has no
+  // built-in urlencoded parser, so add a dependency-free one once per scope.
+  if (!app.hasContentTypeParser("application/x-www-form-urlencoded")) {
+    app.addContentTypeParser(
+      "application/x-www-form-urlencoded",
+      { parseAs: "string" },
+      (_req, body, done) => {
+        try {
+          done(null, Object.fromEntries(new URLSearchParams(String(body))));
+        } catch (err) {
+          done(err as Error, undefined);
+        }
+      },
+    );
+  }
+
+  /**
+   * GET|POST /api/lti/login — OIDC third-party-initiated login (LTI 1.3 §5.1).
+   *
+   * The platform opens this with `iss`, `login_hint`, `target_link_uri`
+   * (plus optional `client_id`, `lti_message_hint`, `lti_deployment_id`).
+   * We resolve the REGISTERED platform for the issuer — an unknown issuer is
+   * refused, never redirected to — mint a state + nonce pair, persist it
+   * (durable idempotency_keys row keyed by state), and 302 the browser to the
+   * platform's auth endpoint with the spec-required OIDC parameters
+   * (form_post id_token flow). The platform then POSTs the signed id_token to
+   * /api/lti/launch (the redirect_uri we send).
+   */
+  app.route<{
+    Querystring: Record<string, string | undefined>;
+    Body: Record<string, string | undefined>;
+  }>({
+    method: ["GET", "POST"],
+    url: "/api/lti/login",
+    handler: async (request, reply) => {
+      const params =
+        (request.method === "GET"
+          ? (request.query as Record<string, string | undefined>)
+          : (request.body as Record<string, string | undefined>)) ?? {};
+      const iss = params.iss;
+      const loginHint = params.login_hint;
+      const targetLinkUri = params.target_link_uri;
+      const clientId = params.client_id;
+      const ltiMessageHint = params.lti_message_hint;
+      const ltiDeploymentId = params.lti_deployment_id;
+      if (!iss || !loginHint || !targetLinkUri) {
+        return reply.code(400).send({ error: "missing_login_parameters" });
+      }
+      if (!db) {
+        return reply.code(503).send({ error: "LTI registry not available (no database)" });
+      }
+
+      // Resolve the registered platform. client_id (when sent) pins the exact
+      // registration; without it the issuer must be unambiguous.
+      const rows = await db
+        .select({
+          id: ltiPlatforms.id,
+          tenantId: ltiPlatforms.tenantId,
+          issuer: ltiPlatforms.issuer,
+          clientId: ltiPlatforms.clientId,
+          authLoginUrl: ltiPlatforms.authLoginUrl,
+        })
+        .from(ltiPlatforms)
+        .where(
+          clientId
+            ? and(eq(ltiPlatforms.issuer, iss), eq(ltiPlatforms.clientId, clientId))
+            : eq(ltiPlatforms.issuer, iss),
+        )
+        .limit(2);
+      if (rows.length === 0) {
+        request.log?.warn({ iss, clientId }, "LTI login initiation from unregistered platform");
+        return reply.code(403).send({ error: "unregistered_platform" });
+      }
+      if (!clientId && rows.length > 1) {
+        return reply.code(400).send({ error: "client_id_required", detail: "issuer has multiple registrations" });
+      }
+      const platform = rows[0];
+
+      // Mint and persist the OIDC state + nonce. State is security material
+      // (CSRF binding for the form_post back to /api/lti/launch), so a store
+      // failure fails the initiation instead of continuing unverifiable.
+      const state = randomBytes(32).toString("base64url");
+      const nonce = randomBytes(32).toString("base64url");
+      try {
+        await db
+          .insert(idempotencyKeys)
+          .values({
+            tenantId: platform.tenantId,
+            route: LTI_LOGIN_STATE_ROUTE,
+            idempotencyKey: state,
+            responseBody: {
+              nonce,
+              issuer: platform.issuer,
+              clientId: platform.clientId,
+              platformId: platform.id,
+              loginHint,
+              targetLinkUri,
+              ltiDeploymentId: ltiDeploymentId ?? null,
+            },
+            responseStatus: 302,
+            expiresAt: new Date(Date.now() + LTI_LOGIN_STATE_TTL_MS),
+          })
+          .onConflictDoNothing();
+      } catch (err: any) {
+        request.log?.error({ err: err?.message }, "LTI login state persistence failed");
+        return reply.code(500).send({ error: "login_state_persist_failed" });
+      }
+
+      const authUrl = new URL(platform.authLoginUrl);
+      authUrl.searchParams.set("scope", "openid");
+      authUrl.searchParams.set("response_type", "id_token");
+      authUrl.searchParams.set("response_mode", "form_post");
+      authUrl.searchParams.set("prompt", "none");
+      authUrl.searchParams.set("client_id", platform.clientId);
+      authUrl.searchParams.set("redirect_uri", toolLaunchRedirectUri());
+      authUrl.searchParams.set("login_hint", loginHint);
+      authUrl.searchParams.set("state", state);
+      authUrl.searchParams.set("nonce", nonce);
+      if (ltiMessageHint) authUrl.searchParams.set("lti_message_hint", ltiMessageHint);
+      return reply.redirect(authUrl.toString(), 302);
+    },
+  });
+
+  /**
+   * GET /api/lti/jwks — AIVO's public tool key set.
+   *
+   * Platforms fetch this to verify messages AIVO signs (deep-linking
+   * responses, AGS client assertions). Served from the oidc_signing_keys
+   * store: every ACTIVE key plus rotated keys inside the grace window, so a
+   * rotation never invalidates in-flight messages. Public by protocol;
+   * cacheable — platforms poll it around rotations.
+   */
+  app.get("/api/lti/jwks", async (_request, reply) => {
+    if (!db) {
+      return reply.code(503).send({ error: "LTI key set not available (no database)" });
+    }
+    const keys = await listPublicSigningJwks(db);
+    reply.header("cache-control", "public, max-age=300");
+    return { keys };
   });
 
   /**

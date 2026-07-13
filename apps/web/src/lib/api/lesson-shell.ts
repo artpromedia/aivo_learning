@@ -13,6 +13,7 @@ import type {
   PrepareLessonResponse,
   SessionSummary,
   ShellEventType,
+  TutorShellDefinition,
 } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./wire/base";
@@ -65,6 +66,18 @@ async function dual<T>(svcPath: string, localPath: string, body?: unknown, metho
     return jsonCall<T>(localPath, body, method);
   }
   return viaSvc;
+}
+
+/**
+ * The backend-authoritative tutor shell registry (14 tutors + the homework
+ * mode shell). Used to paint the real tutor skin while a session prepares
+ * (and on prepare system-states that carry no identity) instead of the
+ * neutral fallback.
+ */
+export function listLessonShellTutors(): Promise<
+  Result<{ tutors: TutorShellDefinition[]; homework: TutorShellDefinition }>
+> {
+  return dual("/api/learning/lesson-shell/tutors", "/api/lesson-shell/tutors");
 }
 
 export interface HomeworkIntakeResult {

@@ -6062,7 +6062,20 @@
       "profileTitle": "Tu perfil",
       "role": "Rol",
       "sub": "Tu cuenta y tu organización.",
-      "title": "Configuración"
+      "title": "Configuración",
+      "securityTitle": "Política de seguridad",
+      "securitySub": "Controles de seguridad de toda la plataforma, leídos y guardados en el servicio de administración.",
+      "mfaLabel": "Exigir MFA a las cuentas de administrador",
+      "mfaDesc": "Cada administrador debe verificarse con un segundo factor al iniciar sesión.",
+      "mfaSavedToast": "Política de MFA de administradores actualizada.",
+      "auditLoggingLabel": "Registro de auditoría",
+      "scheduledExportsLabel": "Exportaciones programadas",
+      "statusOn": "Activado",
+      "statusOff": "Desactivado",
+      "platformManaged": "Estos controles de toda la plataforma los gestionan los operadores de la plataforma. Tu rol no puede verlos ni modificarlos.",
+      "healthTitle": "Estado de la plataforma",
+      "healthSub": "Estado en vivo de los servicios desde la fuente de salud de la plataforma.",
+      "orgRecordUsers": "Usuarios"
     },
     "billing": {
       "errorTitle": "No pudimos cargar la facturación",
@@ -6304,7 +6317,9 @@
       "users": "Usuarios",
       "curriculum": "Plan de estudios",
       "invitations": "Invitaciones",
-      "provisioning": "Aprovisionamiento"
+      "provisioning": "Aprovisionamiento",
+      "transitionCompliance": "Cumplimiento de transición",
+      "residency": "Residencia de datos"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -6690,7 +6705,59 @@
       "teamTitle": "Equipo de la plataforma",
       "title": "Usuarios y roles"
     },
-    "view": "Ver"
+    "view": "Ver",
+    "residency": {
+      "title": "Residencia de datos",
+      "sub": "Declara dónde pueden residir y procesarse los datos de esta organización y prueba la puerta de localización de datos. Los cambios de política quedan auditados.",
+      "policyTitle": "Política de residencia",
+      "policySub": "La región de origen es donde se almacenan los datos; las regiones permitidas son donde pueden procesarse. La región de origen siempre está permitida.",
+      "homeRegion": "Región de origen",
+      "allowedRegions": "Regiones de procesamiento permitidas",
+      "allowedRegionsHint": "Las transferencias transfronterizas fuera de estas regiones se bloquean mientras la aplicación está activada.",
+      "enforce": "Aplicar residencia",
+      "enforceHint": "Si está desactivado, el acceso fuera de región se registra pero no se bloquea.",
+      "save": "Guardar política",
+      "saving": "Guardando…",
+      "saved": "Política de residencia guardada",
+      "saveFailed": "No se pudo guardar la política — inténtalo de nuevo.",
+      "regions": {
+        "us": "Estados Unidos",
+        "eu": "Unión Europea",
+        "in": "India",
+        "africa": "África"
+      },
+      "evaluateTitle": "Evaluar acceso",
+      "evaluateSub": "Comprueba cómo trata la puerta de localización de datos una solicitud desde una IP de origen dada según la política actual. Los orígenes bloqueados quedan auditados.",
+      "ipLabel": "Dirección IP de origen",
+      "ipPlaceholder": "p. ej. 81.10.10.10",
+      "check": "Comprobar",
+      "checking": "Comprobando…",
+      "checkFailed": "No se pudo evaluar esa dirección — inténtalo de nuevo.",
+      "allowed": "Acceso permitido",
+      "blocked": "Acceso bloqueado",
+      "resultCountry": "País",
+      "resultRegion": "Región",
+      "resultReason": "Motivo"
+    },
+    "transition": {
+      "title": "Cumplimiento de transición",
+      "sub": "Resumen de transición secundaria IDEA para informes SPP/APR — Indicador 13 (IEP de transición conformes) e Indicador 14 (resultados postescolares) en toda la organización.",
+      "i13Title": "Indicador 13 — IEP de transición conformes",
+      "i13Sub": "Proporción de estudiantes en edad de transición (16+) cuyo IEP cumple la lista completa de 8 puntos: metas medibles, evaluación archivada, actividades coordinadas, estudiante invitado y consentimiento de la agencia.",
+      "i13Empty": "Aún no hay estudiantes en edad de transición con planes.",
+      "i13Eligible": "Elegibles (16+)",
+      "i13Compliant": "Totalmente conformes",
+      "i14Title": "Indicador 14 — resultados postescolares",
+      "i14Sub": "Participación de los egresados encuestados durante el año posterior a su salida: matriculados en educación superior, con empleo competitivo o con otra participación.",
+      "i14Empty": "Aún no se han registrado resultados de salida.",
+      "i14Measure": "Medida",
+      "i14Count": "Cantidad",
+      "i14Pct": "Tasa",
+      "i14Surveyed": "Egresados encuestados",
+      "i14Engaged": "Con participación (educación superior, empleo u otra)",
+      "i14HigherEd": "En educación superior",
+      "i14Employed": "Con empleo competitivo"
+    }
   },
   "mobile": {
     "nav": {
@@ -10227,7 +10294,16 @@
       "empty": "No hay elementos en espera de revisión: la cola está vacía.",
       "escalate": "Escalar",
       "escalation": "Escalamiento",
-      "notifiedCounselor": "Consejero notificado"
+      "notifiedCounselor": "Consejero notificado",
+      "notifiedGuardian": "Tutor legal notificado",
+      "queueTitle": "Cola de revisión de confianza y seguridad",
+      "queueSub": "Escaladas de barreras de IA y alertas de crisis abiertas a la espera de una decisión humana. Al despejar se cierra el elemento; al escalar se notifica al consejero y se emite una señal de crisis. Cada decisión queda auditada.",
+      "confirmClearTitle": "¿Despejar esta revisión?",
+      "confirmClearBody": "Esto cierra la revisión de {learner}. La decisión se registra en el historial de auditoría.",
+      "confirmEscalateTitle": "¿Escalar al consejero?",
+      "confirmEscalateBody": "Esto notifica al consejero sobre {learner}, mantiene la revisión abierta y emite una señal de crisis. La decisión se registra en el historial de auditoría.",
+      "working": "Procesando…",
+      "actionFailed": "No se guardó — inténtalo de nuevo."
     },
     "search": "Buscar por actor, estudiante, acción…",
     "states": {

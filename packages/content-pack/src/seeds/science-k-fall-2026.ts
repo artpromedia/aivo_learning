@@ -20,9 +20,14 @@ export const scienceKFall2026: ContentPack = {
   subject: "science",
   gradeBand: "K",
   skillGraphRefs: ["ngss-k2-physical-science"],
-  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Team",
+    reviewedAt: "2026-09-01T00:00:00Z",
+  },
   assets: [
     {
       id: "img-push",
@@ -99,6 +104,19 @@ export const scienceKFall2026: ContentPack = {
       type: "draw",
       prompt: "Draw something that could keep you cool from the sun.",
       difficulty: "core",
+    },
+    {
+      id: "science-k-stretch-1",
+      title: "The steeper ramp",
+      skillId: "ngss.K-PS2-1",
+      type: "multiple_choice",
+      prompt: "Kai rolls the same ball down two ramps. Ramp A is low and gentle. Ramp B is tall and steep. Which prediction makes sense?",
+      difficulty: "stretch",
+      choices: [
+        { id: "faster", label: "The ball rolls faster down the steep ramp", correct: true },
+        { id: "same", label: "The ball rolls the same speed on both ramps", correct: false },
+        { id: "uphill", label: "The ball rolls up the steep ramp by itself", correct: false },
+      ],
     },
   ],
   defaultAdaptations: {

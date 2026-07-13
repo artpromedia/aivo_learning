@@ -24,6 +24,7 @@ import type {
 import {
   answerLessonShellStep,
   completeLessonShellSession,
+  listLessonShellTutors,
   pauseLessonShellSession,
   prepareLessonShell,
   sendLessonShellEvent,
@@ -167,6 +168,26 @@ export function useLessonSession(options: {
   const step = lesson?.steps[stepIndex] ?? null;
   const stageIndex = step ? Math.max(0, LESSON_STAGE_ORDER.indexOf(step.stage)) : 0;
 
+  // Seed the tutor identity from the backend shell registry
+  // (GET /api/lesson-shell/tutors, mirrored by learning-svc) so the loading
+  // screen and prepare system-states paint the REAL tutor skin instead of the
+  // neutral fallback. A prepare response that carries its own identity wins.
+  React.useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    void listLessonShellTutors().then((result) => {
+      if (cancelled || result.status !== "success" || !result.data) return;
+      const shell =
+        tutorSlug === "homework"
+          ? result.data.homework
+          : result.data.tutors.find((t) => t.slug === tutorSlug) ?? null;
+      if (shell) setTutor((prev) => prev ?? shell);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, tutorSlug]);
+
   React.useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
@@ -195,7 +216,8 @@ export function useLessonSession(options: {
         return;
       }
       const data = result.data;
-      setTutor(data.tutor ?? null);
+      // Keep the registry-seeded skin when prepare carries no identity.
+      setTutor((prev) => data.tutor ?? prev);
       setStateContext(data.stateContext ?? null);
       if (data.status === "resume") {
         setResume(data.resume ?? null);
