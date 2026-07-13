@@ -81,8 +81,6 @@ jobs:
         env:
           SHA: ${{ steps.resolve-sha.outputs.sha }}
         run: |
-          # Grouped GitHub output writes are intentionally separated by conditional branches.
-          # shellcheck disable=SC2129
           set -euo pipefail
           digest_of() {
             docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true
@@ -112,9 +110,11 @@ jobs:
             echo "::error title=Nothing certified::No staging-certified image found for ${SHA}." >&2
             exit 1
           fi
-          echo "web=${web}" >> "$GITHUB_OUTPUT"
-          echo "help=${help}" >> "$GITHUB_OUTPUT"
-          echo "admin=${admin}" >> "$GITHUB_OUTPUT"
+          {
+            echo "web=${web}"
+            echo "help=${help}"
+            echo "admin=${admin}"
+          } >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: verify-promotion
