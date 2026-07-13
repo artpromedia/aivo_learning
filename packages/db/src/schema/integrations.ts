@@ -10,6 +10,7 @@ import {
   uniqueIndex,
   index,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { tenants } from "./tenants.js";
 import { learners } from "./learners.js";
 import { users } from "./users.js";
@@ -59,6 +60,57 @@ export const integrationConnections = pgTable(
     index("idx_ic_tenant").on(table.tenantId),
     index("idx_ic_connector").on(table.connectorId),
     index("idx_ic_status").on(table.status),
+  ],
+);
+
+export const integrationOauthTransactions = pgTable(
+  "integration_oauth_transactions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    stateHash: varchar("state_hash", { length: 64 }).notNull(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    connectorId: varchar("connector_id", { length: 64 }).notNull(),
+    initiatedBy: varchar("initiated_by", { length: 255 }).notNull(),
+    sessionBindingHash: varchar("session_binding_hash", { length: 64 }).notNull(),
+    redirectUri: text("redirect_uri").notNull(),
+    clientConnectionId: varchar("client_connection_id", { length: 255 }),
+    pkceVerifierEncrypted: jsonb("pkce_verifier_encrypted").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    consumedAt: timestamp("consumed_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_integration_oauth_state_hash").on(table.stateHash),
+    index("idx_integration_oauth_expiry").on(table.expiresAt),
+    index("idx_integration_oauth_tenant_connector").on(table.tenantId, table.connectorId),
+  ],
+);
+
+export const integrationWaitlistEntries = pgTable(
+  "integration_waitlist_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    connectorId: varchar("connector_id", { length: 64 }).notNull(),
+    districtId: uuid("district_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    contactEmail: varchar("contact_email", { length: 320 }).notNull(),
+    status: varchar("status", { length: 32 }).notNull().default("waiting"),
+    source: varchar("source", { length: 64 }).notNull().default("admin_console"),
+    notifiedAt: timestamp("notified_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_integration_waitlist_identity").on(
+      table.connectorId,
+      table.districtId,
+      sql`lower(${table.contactEmail})`,
+    ),
+    index("idx_integration_waitlist_district").on(table.districtId),
+    index("idx_integration_waitlist_status").on(table.status),
   ],
 );
 
