@@ -31,6 +31,7 @@ import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { requireStepUp } from "./step-up.js";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
 import {
   recordDistrictInviteCreated,
   recordDistrictInviteRevoked,
@@ -257,6 +258,10 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "role must be DISTRICT_ADMIN or SCHOOL_ADMIN" });
       }
 
+      // Durable per-inviter throttle — counted BEFORE any database side
+      // effect so a limited request creates nothing and emails nothing.
+      if (!(await enforceInviteRateLimit(db, reply, req.user.sub, tid))) return;
+
       let resolvedSchoolId: string | null = null;
       let schoolName: string | undefined;
       if (role === "SCHOOL_ADMIN") {
@@ -374,6 +379,10 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
       if (!invite) return reply.status(404).send({ error: "Invite not found" });
       if (invite.acceptedAt) return reply.status(400).send({ error: "Invite already accepted" });
       if (invite.revokedAt) return reply.status(400).send({ error: "Invite was revoked" });
+
+      // Durable per-inviter throttle (shared with invite creation) — checked
+      // BEFORE the token rotation + email side effects.
+      if (!(await enforceInviteRateLimit(db, reply, req.user.sub, tid))) return;
 
       // Rotate the token on resend so the previous email link is dead.
       const rawToken = crypto.randomBytes(32).toString("base64url");

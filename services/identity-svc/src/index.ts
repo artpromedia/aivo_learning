@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
+import IORedis from "ioredis";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import multipart from "@fastify/multipart";
@@ -232,6 +233,26 @@ export async function buildApp() {
     secret: process.env.COOKIE_SECRET || "aivo-dev-cookie-secret-change-me",
   });
 
+  // When REDIS_URL is set, back the limiter with Redis so the buckets are
+  // shared across replicas — the default in-memory store multiplies the
+  // effective ceiling by the replica count and forgets everything on a
+  // rollout. Without REDIS_URL (dev, tests, single-pod) behavior is
+  // identical to before: the plugin's in-memory store. connectTimeout +
+  // maxRetriesPerRequest=1 follow the plugin's ioredis guidance so a Redis
+  // outage fails fast (the plugin skips the limiter rather than 500ing).
+  const rateLimitRedis = process.env.REDIS_URL
+    ? new IORedis(process.env.REDIS_URL, { connectTimeout: 500, maxRetriesPerRequest: 1 })
+    : undefined;
+  if (rateLimitRedis) {
+    app.addHook("onClose", async () => {
+      try {
+        await rateLimitRedis.quit();
+      } catch {
+        rateLimitRedis.disconnect();
+      }
+    });
+  }
+
   await app.register(rateLimit, {
     // Parent dashboard fans out many independent /api/users/learners
     // fetches across nested layouts; 100/min was too tight even for a
@@ -246,6 +267,7 @@ export async function buildApp() {
     // for direct-to-cluster calls (smoke tests, in-cluster traffic).
     max: 300,
     timeWindow: "1 minute",
+    ...(rateLimitRedis ? { redis: rateLimitRedis } : {}),
     keyGenerator: (req: any) => {
       const cf = req.headers?.["cf-connecting-ip"];
       if (typeof cf === "string" && cf.length > 0) return cf;

@@ -34,6 +34,7 @@ import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
 import { buildDistrictSettings } from "../lib/district-settings.js";
@@ -902,6 +903,11 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         return reply
           .status(400)
           .send({ error: `Invalid role. Allowed: ${allowedRoles.join(", ")}` });
+
+      // Durable per-inviter throttle (shared with the other district-invite
+      // create/resend endpoints) — counted BEFORE any side effect so a
+      // limited request writes no invite row and sends no email.
+      if (!(await enforceInviteRateLimit(db, reply, req.user.sub, tid))) return;
 
       // Reject if a user already exists in this tenant for the email —
       // the invite flow MUST NOT silently overwrite an existing identity.
