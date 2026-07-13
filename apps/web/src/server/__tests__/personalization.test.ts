@@ -183,7 +183,21 @@ describe("per-student adapter routing (Phase B)", () => {
     expect(await resolveAdapter(db, T, "liam")).toBeNull(); // no LORA_SERVING_URL
     vi.stubEnv("LORA_SERVING_URL", "http://serve");
     expect(await resolveAdapter(db, T, "liam")).toBeNull(); // configured, but no ready adapter
-    await db.insert(s.learnerAdapters).values({ tenantId: T, learnerId: "liam", status: "ready", adapterId: "lora-tenant-demo-liam" });
+    const [adapter] = await db
+      .insert(s.learnerAdapters)
+      .values({
+        tenantId: T,
+        learnerId: "liam",
+        status: "ready",
+        adapterId: "lora-tenant-demo-liam",
+      })
+      .returning();
+    // A trained adapter is not served until the fixed serving probe passes.
+    expect(await resolveAdapter(db, T, "liam")).toBeNull();
+    await db
+      .update(s.learnerAdapters)
+      .set({ evalPassedAt: new Date() })
+      .where(eq(s.learnerAdapters.id, adapter.id));
     const r = await resolveAdapter(db, T, "liam");
     expect(r).toEqual({ servingUrl: "http://serve", model: "lora-tenant-demo-liam", apiKey: undefined });
   });
