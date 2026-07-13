@@ -26,7 +26,12 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.aivo.mobile",
-      "associatedDomains": ["applinks:app.aivolearning.com"]
+      "associatedDomains": [
+        "applinks:app.aivolearning.com"
+      ],
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.aivo.mobile",
@@ -39,9 +44,16 @@
           "action": "VIEW",
           "autoVerify": true,
           "data": [
-            { "scheme": "https", "host": "app.aivolearning.com", "pathPrefix": "/accept-invite" }
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/accept-invite"
+            }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
