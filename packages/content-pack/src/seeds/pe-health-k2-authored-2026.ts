@@ -11,6 +11,13 @@ export const peHealthK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "Proprietary — reviewed AIVO curriculum",
   publishedAt: "2026-07-13T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-13T00:00:00Z",
+    standards: ["shape.k2.s1.locomotor","shape.k2.s3.warmup","shape.k2.health.choose"],
+    releaseNotes: "Independent subject review completed for pedagogy, accessibility, assessment validity, and standards alignment.",
+  },
   assets: [
     {
       id: "pe-health-k2-fall-2026-overview",
