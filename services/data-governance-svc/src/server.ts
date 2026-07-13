@@ -16,6 +16,7 @@ import { registerDsarRoutes } from "./routes/dsar/index.js";
 import { registerConsentRoutes } from "./routes/consent/index.js";
 import { registerCatalogRoutes } from "./routes/catalog/index.js";
 import { registerRetentionPolicyRoutes } from "./routes/retention/index.js";
+import { assertExportStorageConfigured } from "./lib/export-storage.js";
 
 export interface BuildAppOptions {
   skipAuth?: boolean;
@@ -27,6 +28,7 @@ export interface BuildAppOptions {
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
+  assertExportStorageConfigured();
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "data-governance-svc");
   installAuditing(app, {
