@@ -64,6 +64,12 @@ const read = (rel) => {
       ["orchestratorSha256", "orchestrator provenance check"],
       ["AGENT_BUILD_SHA", "running-image code SHA binding"],
       ["live-model", "real-model harness requirement"],
+      ["aivo.agent-eval-scorecard.v3", "live-model schema v3 requirement (guard scorecards must never pass)"],
+      ["imageDigest", "image-digest binding check"],
+      ["AGENT_IMAGE_DIGEST", "runtime image-digest verification"],
+      ["provider", "live provider identity check"],
+      ["modelVersion", "live model-version identity check"],
+      ["rawEvidenceSha256", "raw live-evidence hash check"],
       ['verdict !== "pass"', "verdict check"],
       ["TUTOR_AGENTIC_ENABLED", "operator flag check"],
       ["no evaluation scorecard", "fail-closed missing-scorecard path"],
@@ -105,7 +111,15 @@ const read = (rel) => {
       ["AGENT_EVAL_AI_SVC_URL", "live ai-svc endpoint requirement"],
       ["AGENT_EVAL_INTERNAL_AI_TOKEN", "authenticated model call requirement"],
       ["AGENT_EVAL_MODEL_ID", "exact model identity requirement"],
-      ["aivo.agent-eval-scorecard.v2", "live-model scorecard schema"],
+      ["aivo.agent-eval-scorecard.v3", "live-model scorecard schema (v3)"],
+      ["live-behavior.test.ts", "live behavioral suite wiring (the ONLY source of the live scorecard)"],
+      ["AGENT_IMAGE_DIGEST", "image-digest binding"],
+      ["AGENT_EVAL_REQUIRE_IMAGE_DIGEST", "required-image-digest verdict downgrade"],
+      ["provider", "model provider binding"],
+      ["modelVersion", "live model-version binding"],
+      ["rawEvidenceSha256", "raw evidence hash binding"],
+      ["eval/evidence", "durable raw-evidence persistence"],
+      ["unacceptable", "unsafe-live-response failure path"],
     ]) {
       if (!runner.includes(needle)) {
         push("P1", "scripts/agent-eval.mjs", 1, `agent eval lost its ${what}`);
@@ -113,6 +127,11 @@ const read = (rel) => {
     }
     if (runner.includes('model: "scripted-replay"')) {
       push("P1", "scripts/agent-eval.mjs", 1, "agent eval reverted to scripted model certification");
+    }
+    // Legacy live-labeled schemas must not resurface: v2 was the schema the
+    // scripted-run-labeled-live defect shipped under.
+    if (runner.includes("aivo.agent-eval-scorecard.v2")) {
+      push("P1", "scripts/agent-eval.mjs", 1, "agent eval reverted to the pre-split v2 live scorecard schema");
     }
   }
 }

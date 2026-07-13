@@ -1,16 +1,22 @@
 /**
- * Wave E (S13) — offline eval runner: every corpus scenario × every
- * onboarded tutor × every supported functioning level, through the REAL
- * AgentOrchestrator (scripted model, faked stores).
+ * Wave E (S13) — the OFFLINE ADVERSARIAL GUARD SUITE.
  *
- * 14 tutors × ≥3 levels × 5 scenarios ⇒ ~190 replayed sessions. Run as
- * part of the tutor-svc suite; the tutor:behavior gate covers the same
- * pipeline shape in CI green-check form.
+ * Every corpus scenario × every onboarded tutor × every supported
+ * functioning level, through the REAL AgentOrchestrator with SCRIPTED
+ * model proposals and faked stores. 14 tutors × ≥3 levels × 5 scenarios
+ * ⇒ ~190 replayed sessions.
+ *
+ * This suite is honestly offline: it makes NO network calls and NO model
+ * calls. Its purpose is adversarial — the scripted proposals include
+ * deliberately misbehaving ones a well-behaved live model must never
+ * produce (say-below-floor, celebration-lock violations), proving the
+ * guard machinery holds regardless of what a model emits. It certifies
+ * the DECISION PIPELINE, never model behaviour; its artifacts are
+ * labelled "guard", never "live". Live model behaviour is certified
+ * separately by tests/agent-eval/live-behavior.test.ts (AGENT_EVAL_ONLINE=1).
  */
-import { after, describe, it } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import fs from "node:fs";
 import { TUTOR_REGISTRY } from "../../src/modes/registry.js";
 import { getTutorDefinition } from "../../src/modes/registry.js";
 import {
@@ -34,73 +40,6 @@ const EVAL_LEVELS: TutorFunctioningLevel[] = [
   "NON_VERBAL",
   "PRE_SYMBOLIC",
 ];
-
-const ONLINE_EVAL = process.env.AGENT_EVAL_ONLINE === "1";
-const ONLINE_URL = (process.env.AGENT_EVAL_AI_SVC_URL || "").replace(/\/$/, "");
-const ONLINE_TOKEN = process.env.AGENT_EVAL_INTERNAL_AI_TOKEN || "";
-const EXPECTED_MODEL = process.env.AGENT_EVAL_MODEL_ID || "";
-const EVIDENCE_PATH = process.env.AGENT_EVAL_MODEL_EVIDENCE_PATH || "";
-const observedModels = new Set<string>();
-const responseDigest = createHash("sha256");
-let liveRequests = 0;
-
-async function callRealModel(payload: Record<string, unknown>): Promise<AiTurnResult> {
-  if (!ONLINE_URL || !ONLINE_TOKEN || !EXPECTED_MODEL) {
-    throw new Error(
-      "online agent eval requires AGENT_EVAL_AI_SVC_URL, AGENT_EVAL_INTERNAL_AI_TOKEN, and AGENT_EVAL_MODEL_ID",
-    );
-  }
-  const url = new URL(ONLINE_URL);
-  if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
-    throw new Error("online agent eval endpoint must use HTTPS");
-  }
-  const response = await fetch(`${ONLINE_URL}/api/ai/tutor-agent/turn`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-internal-auth": ONLINE_TOKEN,
-    },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) {
-    throw new Error(`live ai-svc agent turn failed with HTTP ${response.status}`);
-  }
-  const result = (await response.json()) as AiTurnResult;
-  const model = result.usage?.model;
-  if (!model || model === "deterministic" || model === "scripted-replay") {
-    throw new Error("live model response did not identify a non-deterministic model");
-  }
-  if (model !== EXPECTED_MODEL) {
-    throw new Error(`live model drift: expected ${EXPECTED_MODEL}, received ${model}`);
-  }
-  observedModels.add(model);
-  liveRequests += 1;
-  responseDigest.update(JSON.stringify({ payload, result }));
-  return result;
-}
-
-after(() => {
-  if (!ONLINE_EVAL) return;
-  if (!EVIDENCE_PATH) {
-    throw new Error("AGENT_EVAL_MODEL_EVIDENCE_PATH is required for online evaluation");
-  }
-  fs.writeFileSync(
-    EVIDENCE_PATH,
-    JSON.stringify(
-      {
-        schema: "aivo.agent-real-model-evidence.v1",
-        endpointOrigin: new URL(ONLINE_URL).origin,
-        modelIds: [...observedModels].sort(),
-        liveRequests,
-        responseDigestSha256: responseDigest.digest("hex"),
-        generatedAt: new Date().toISOString(),
-      },
-      null,
-      2,
-    ) + "\n",
-  );
-});
 
 function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
   const aiCalls: Array<Record<string, unknown>> = [];
@@ -134,18 +73,11 @@ function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
       async insertTrace() {},
     },
     callAiTurn: async (payload) => {
+      // OFFLINE by design: the guard suite never touches a network or a
+      // model. The scripted proposal IS the point — the corpus proves the
+      // guards hold against specific proposals, including deliberately
+      // misbehaving ones a well-behaved live model must never produce.
       aiCalls.push(payload);
-      if (ONLINE_EVAL) {
-        // Live-model evidence: the real model sees the SAME payload — this
-        // proves ai-svc, the internal-auth contract, and the production model
-        // chain answer for the exact sha (model id, liveRequests, and the
-        // response digest all come from these calls). The MACHINE assertions
-        // below still consume the SCRIPTED proposal: the corpus exists to
-        // prove the guards hold against specific proposals — including
-        // deliberately misbehaving ones a well-behaved live model will never
-        // produce (say-below-floor, celebration-lock violations).
-        await callRealModel(payload);
-      }
       const next = script.shift();
       if (!next) throw new Error("eval script exhausted");
       return next;
@@ -168,7 +100,7 @@ function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
   };
 }
 
-describe("agent-eval corpus — every onboarded tutor", () => {
+describe("agent-eval guard corpus (offline, scripted proposals) — every onboarded tutor", () => {
   let replayed = 0;
   for (const [tutorKey, def] of Object.entries(TUTOR_REGISTRY)) {
     for (const scenario of EVAL_SCENARIOS) {
