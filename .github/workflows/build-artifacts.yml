@@ -109,7 +109,46 @@ jobs:
         run: |
           set -euo pipefail
           sha="${INPUT_SHA:-${GITHUB_SHA}}"
-          if ! printf '%s' "${sha}" | grep -Eq '^[0-9a-f]{40}
+          if ! printf '%s' "${sha}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=Bad commit::'${sha}' is not a full 40-char git sha."
+            exit 1
+          fi
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Live agent evaluation (real model, exact SHA)
+        env:
+          GIT_SHA: ${{ steps.sha.outputs.sha }}
+          AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
+          AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
+          AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
+        run: pnpm agent:eval
+
+      - name: Upload exact-SHA agent scorecard
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-scorecard
+          path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
+          retention-days: 90
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # matrix-build: build + scan + push EACH component, emit a per-component digest
   # file, and upload it as artifact digest-<name>. Inlined buildx/trivy/digest
   # capture (the canonical contract permits this over reusable-docker-build.yml
   # because reusable-workflow outputs from a matrix cannot be aggregated).
