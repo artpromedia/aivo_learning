@@ -13,6 +13,7 @@ export type {
   ContentPack,
   ContentPackIssue,
   ContentPackIssueCode,
+  CurriculumReview,
   DifficultyLevel,
   GradeBand,
   Subject,
