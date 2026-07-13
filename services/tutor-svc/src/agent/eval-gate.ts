@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SCORECARD = path.resolve(HERE, "../../eval/scorecards/agent-eval-scorecard.json");
 const DEFAULT_CORPUS = path.resolve(HERE, "../../tests/agent-eval/corpus.ts");
-const DEFAULT_ORCHESTRATOR = path.resolve(HERE, "./orchestrator.js");
+const DEFAULT_ORCHESTRATOR = path.resolve(HERE, "../../eval/provenance/orchestrator.ts");
 
 export interface AgenticGateDecision {
   enabled: boolean;
