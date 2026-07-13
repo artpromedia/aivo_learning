@@ -81,6 +81,7 @@ jobs:
         env:
           SHA: ${{ steps.resolve-sha.outputs.sha }}
         run: |
+          # shellcheck disable=SC2129 -- grouped GitHub output writes are intentionally separated by conditional branches.
           set -euo pipefail
           digest_of() {
             docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true
