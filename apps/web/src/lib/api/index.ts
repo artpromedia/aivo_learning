@@ -3679,8 +3679,22 @@ export const recordProbe = (subjectId: ID, seriesId: ID, score: number, task?: s
 // ---------- Integrations & data (Integrations.dc.html) — REAL backend ----------
 // Admin-only. KPIs computed from synced roster + IEP service-compliance + decision-trace growth.
 export const getIntegrations = () => call<IntegrationsData>(`/api/integrations`);
-export const connectIntegration = (id: ID) =>
-  call<{ connected: boolean; status: string; remoteConnectionId?: string }>(`/api/integrations/${encodeURIComponent(id)}/connect`, { method: "POST", body: "{}" });
+export interface ConnectIntegrationInput {
+  credentials?: Record<string, unknown>;
+  config?: Record<string, unknown>;
+}
+export interface ConnectIntegrationResult {
+  connected: boolean;
+  status: string;
+  remoteConnectionId?: string;
+  authorizationUrl?: string;
+  expiresAt?: string;
+}
+export const connectIntegration = (id: ID, input: ConnectIntegrationInput = {}) =>
+  call<ConnectIntegrationResult>(`/api/integrations/${encodeURIComponent(id)}/connect`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 export const exportData = (kind: ID) =>
   downloadArtifact(`/api/integrations/export`, { method: "POST", body: JSON.stringify({ kind }) });
 /** Run a roster sync via the canonical integration-svc: no payload → durable
