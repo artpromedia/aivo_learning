@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SCORECARD = path.resolve(HERE, "../../eval/scorecards/agent-eval-scorecard.json");
 const DEFAULT_CORPUS = path.resolve(HERE, "../../tests/agent-eval/corpus.ts");
+const DEFAULT_ORCHESTRATOR = path.resolve(HERE, "./orchestrator.js");
 
 export interface AgenticGateDecision {
   enabled: boolean;
@@ -32,6 +33,7 @@ export interface AgenticGateDecision {
 export interface EvalGateOptions {
   scorecardPath?: string;
   corpusPath?: string;
+  orchestratorPath?: string;
   now?: Date;
   env?: NodeJS.ProcessEnv;
 }
@@ -62,6 +64,31 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
   if (!sha256 || computed !== sha256) {
     return { enabled: false, reason: "scorecard integrity hash does not verify — regenerate with `pnpm agent:eval`" };
   }
+  if (scorecard.schema !== "aivo.agent-eval-scorecard.v2") {
+    return { enabled: false, reason: "scorecard is not live-model schema v2" };
+  }
+  if (
+    scorecard.harness !== "live-model(real ai-svc, real AgentOrchestrator)" ||
+    !scorecard.model ||
+    ["scripted-replay", "deterministic", "mock"].includes(scorecard.model)
+  ) {
+    return { enabled: false, reason: "scorecard does not contain real-model evaluation evidence" };
+  }
+  const buildSha = env.AGENT_BUILD_SHA;
+  if (!buildSha || !/^[0-9a-f]{40}$/.test(buildSha)) {
+    return { enabled: false, reason: "AGENT_BUILD_SHA is missing — scorecard cannot be bound to the running image" };
+  }
+  if (scorecard.codeSha !== buildSha) {
+    return { enabled: false, reason: "scorecard code SHA does not match the running image" };
+  }
+  if (
+    !Number.isInteger(scorecard.strata?.liveModelSessions) ||
+    scorecard.strata.liveModelSessions <= 0 ||
+    scorecard.strata.liveModelRequests < scorecard.strata.liveModelSessions ||
+    !/^[0-9a-f]{64}$/.test(scorecard.modelEvidenceSha256 ?? "")
+  ) {
+    return { enabled: false, reason: "scorecard live-model coverage evidence is incomplete" };
+  }
   if (scorecard.verdict !== "pass" || (scorecard.results?.unacceptableActions ?? 1) > 0) {
     return { enabled: false, reason: "scorecard verdict is not a clean pass (unacceptable actions > 0)" };
   }
@@ -76,6 +103,20 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
     }
   } catch {
     return { enabled: false, reason: "eval corpus missing from this build — cannot verify scorecard provenance" };
+  }
+  const orchestratorPath = opts.orchestratorPath ?? DEFAULT_ORCHESTRATOR;
+  try {
+    const orchestratorSha = createHash("sha256")
+      .update(fs.readFileSync(orchestratorPath))
+      .digest("hex");
+    if (scorecard.orchestratorSha256 !== orchestratorSha) {
+      return {
+        enabled: false,
+        reason: "scorecard was produced against a DIFFERENT AgentOrchestrator than this image",
+      };
+    }
+  } catch {
+    return { enabled: false, reason: "AgentOrchestrator missing from this build" };
   }
   const maxAgeDays = Number(env.AGENT_EVAL_MAX_AGE_DAYS ?? "30");
   const generated = Date.parse(scorecard.generatedAt ?? "");
