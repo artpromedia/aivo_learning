@@ -21,6 +21,14 @@ COPY packages/ ./packages/
 # Copy service files
 ARG SERVICE_NAME
 COPY services/${SERVICE_NAME}/ ./services/${SERVICE_NAME}/
+# Preserve evaluator provenance in the runtime image. tutor-svc validates this
+# source hash against the live-model scorecard; other services carry an empty
+# eval directory.
+RUN mkdir -p /app/services/${SERVICE_NAME}/eval/scorecards /app/services/${SERVICE_NAME}/eval/provenance && \
+    if [ -f "/app/services/${SERVICE_NAME}/src/agent/orchestrator.ts" ]; then \
+      cp "/app/services/${SERVICE_NAME}/src/agent/orchestrator.ts" \
+         "/app/services/${SERVICE_NAME}/eval/provenance/orchestrator.ts"; \
+    fi
 # Also copy audit-svc since several services import @aivo/audit-svc as a workspace dependency.
 # This is a tiny TS-only package; pnpm deploy in the prod stage will prune unused code.
 COPY services/audit-svc/ ./services/audit-svc/
@@ -95,6 +103,7 @@ RUN apk add --no-cache dumb-init openssl
 ARG SERVICE_NAME
 COPY --from=builder --chown=nodejs:nodejs /deploy/node_modules ./node_modules
 COPY --from=builder --chown=nodejs:nodejs /app/services/${SERVICE_NAME}/dist ./dist
+COPY --from=builder --chown=nodejs:nodejs /app/services/${SERVICE_NAME}/eval ./eval
 COPY --from=builder --chown=nodejs:nodejs /app/services/${SERVICE_NAME}/generated/prisma-client ./generated/prisma-client
 # Copy default Prisma client for services using default output path (into node_modules/.prisma/client)
 COPY --from=builder --chown=nodejs:nodejs /app/prisma-default-client ./node_modules/.prisma/client/
@@ -115,9 +124,12 @@ COPY --from=builder --chown=nodejs:nodejs /app/docker-entrypoint.sh /usr/local/b
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Set environment variables
+# Set environment variables. GIT_COMMIT is supplied by the immutable image
+# build workflow and binds runtime evaluation evidence to this image.
+ARG GIT_COMMIT=unknown
 ENV NODE_ENV=production \
-    PORT=3000
+    PORT=3000 \
+    AGENT_BUILD_SHA=${GIT_COMMIT}
 
 # Expose port
 EXPOSE 3000
