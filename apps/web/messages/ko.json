@@ -8479,7 +8479,7 @@
         "practiceAttemptSaved": "연습 시도가 저장되었습니다.",
         "speechTrialSaved": "언어 시도가 저장되었습니다.",
         "focusStepUpdated": "집중 단계가 업데이트되었습니다.",
-        "emotionCheckInSaved": "'{emotion}' 체크인이 저장되었습니다.",
+        "emotionCheckInSaved": "{emotion} 체크인이 저장되었습니다.",
         "masteryToGate": "{gate} 관문까지 {pct}%",
         "blend": "{sound} 소리 합치기",
         "gotIt": "알겠어요",
