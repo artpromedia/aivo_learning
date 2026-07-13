@@ -146,6 +146,7 @@ export const oauthAuthorizeSchema = {
     properties: {
       tenantId: { type: "string" },
       redirectUri: { type: "string" },
+      clientConnectionId: { type: "string" },
     },
   },
   response: {
@@ -153,7 +154,10 @@ export const oauthAuthorizeSchema = {
       type: "object",
       required: ["authorizationUrl"],
       additionalProperties: true,
-      properties: { authorizationUrl: { type: "string" } },
+      properties: {
+        authorizationUrl: { type: "string" },
+        expiresAt: { type: "string", format: "date-time" },
+      },
     },
     400: errorResponse,
     401: errorResponse,
