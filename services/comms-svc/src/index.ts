@@ -6,7 +6,7 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
-import { registerActiveRoleHook } from "@aivo/security";
+import { registerActiveRoleHook, resolveCorsOrigins } from "@aivo/security";
 import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@aivo/scheduling";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
@@ -31,7 +31,12 @@ const PORT = parseInt(process.env.PORT || process.env.COMMS_SVC_PORT || "3010", 
 export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   const app = Fastify({ logger: false });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
+  // dev reflects for local tooling; production/staging falls back to APP_URL
+  // or serves no cross-origin access at all. Never `origin: true` in prod.
+  const corsPolicy = resolveCorsOrigins();
+  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
+  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
   await app.register(swagger, {
     openapi: {
       info: { title: "AIVO Communications Service", version: "1.0.0" },

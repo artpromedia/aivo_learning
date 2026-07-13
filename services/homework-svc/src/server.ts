@@ -1,14 +1,17 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import { resolveCorsOrigins } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
 import { createDb } from "@aivo/db";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
-import { registerObservabilityPlugin } from "@aivo/observability";
+import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { registerHomeworkSessionRoutes } from "./routes/homework-sessions.js";
 import { registerUploadRoutes } from "./routes/uploads.js";
 import { type HomeworkOcrProvider } from "./services/homework-ocr.js";
 import { defaultOcrOrchestrator } from "./services/ocr/orchestrator.js";
 import { registerConfiguredEngines } from "./services/ocr/engines/index.js";
+
+const logger = createLogger("homework-svc");
 
 export interface BuildAppOptions {
   ocrProvider?: HomeworkOcrProvider;
@@ -24,7 +27,12 @@ export interface BuildAppOptions {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "homework-svc");
-  await app.register(cors, { origin: true, credentials: true });
+  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
+  // dev reflects for local tooling; production/staging falls back to APP_URL
+  // or serves no cross-origin access at all. Never `origin: true` in prod.
+  const corsPolicy = resolveCorsOrigins();
+  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
+  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
   // Global rate limit, matching tutor-svc: 120 req / minute per IP. The OCR
   // upload route accepts large base64 payloads, and session endpoints write
   // rows per call — neither should be an unthrottled amplification surface

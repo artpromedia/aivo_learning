@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import { resolveCorsOrigins } from "@aivo/security";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import rawBody from "fastify-raw-body";
@@ -55,7 +56,12 @@ export async function buildApp(
 ) {
   const app = Fastify({ logger: false });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
+  // dev reflects for local tooling; production/staging falls back to APP_URL
+  // or serves no cross-origin access at all. Never `origin: true` in prod.
+  const corsPolicy = resolveCorsOrigins();
+  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
+  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
   installAuditing(app, { defaultAllowlist: ["plan", "tenantId"] });
   // Stripe signature verification requires the byte-for-byte body the
   // signer hashed. fastify-raw-body opts in per-route via

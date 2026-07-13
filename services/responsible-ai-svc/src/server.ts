@@ -1,8 +1,9 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import { resolveCorsOrigins } from "@aivo/security";
 import { createDb } from "@aivo/db";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
-import { registerObservabilityPlugin } from "@aivo/observability";
+import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { initRegistryRepository } from "./registry/repository.js";
 import { registerEvaluateRoutes } from "./routes/evaluate.js";
 import { registerPolicyRoutes } from "./routes/policy.js";
@@ -15,6 +16,8 @@ import { registerOptOutRoutes } from "./routes/optouts.js";
 import { impWriteAllowlist } from "./auth/imp-write-allowlist.js";
 import { emitImpersonationRequestAudit } from "./lib/impersonation-audit.js";
 
+const logger = createLogger("responsible-ai-svc");
+
 export interface BuildAppOptions {
   skipAuth?: boolean;
   /** Inject a drizzle client; defaults to DATABASE_URL-backed Postgres. */
@@ -24,7 +27,12 @@ export interface BuildAppOptions {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "responsible-ai-svc");
-  await app.register(cors, { origin: true, credentials: true });
+  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
+  // dev reflects for local tooling; production/staging falls back to APP_URL
+  // or serves no cross-origin access at all. Never `origin: true` in prod.
+  const corsPolicy = resolveCorsOrigins();
+  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
+  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
 
   // Registry persistence: Postgres in production (DATABASE_URL), seeded
   // in-memory for tests/local dev. selectRegistryRepository() throws if a
