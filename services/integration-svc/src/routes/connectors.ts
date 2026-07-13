@@ -4,8 +4,9 @@ import { encryptConnectionCredentials, decryptConnectionCredentials } from "../l
 import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import { eq, and, desc } from "drizzle-orm";
-import { integrationConnections, integrationSyncLogs, integrationRosterMappings } from "@aivo/db";
+import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries } from "@aivo/db";
 import { extractGoogleClassroom } from "../connectors/google_classroom/index.js";
+import { createOAuthTransaction, consumeOAuthTransaction, oauthCallbackUrl } from "../lib/oauth-transactions.js";
 import {
   listConnectorsSchema,
   getConnectorSchema,
@@ -275,11 +276,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     { schema: oauthAuthorizeSchema, preHandler: requireAdmin },
     async (request, reply) => {
       const { connectorId } = request.params as any;
-      const { tenantId: queryTenantId, redirectUri } = request.query as any;
+      const {
+        tenantId: queryTenantId,
+        redirectUri: requestedRedirectUri,
+        clientConnectionId,
+      } = request.query as any;
       const user = (request as any).user;
-      // Only PLATFORM_ADMIN may authorize a connector for a tenant other than
-      // their own. District/school admins are pinned to their own tenant so a
-      // cross-tenant OAuth grant cannot be smuggled in via the query string.
       const tenantId =
         user.role === "PLATFORM_ADMIN" ? queryTenantId || user.tenantId : user.tenantId;
       if (user.role !== "PLATFORM_ADMIN" && queryTenantId && queryTenantId !== user.tenantId) {
@@ -287,28 +289,50 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           .code(403)
           .send({ error: "Cannot authorize OAuth flow for another tenant" });
       }
-      if (!tenantId) {
-        return reply.code(400).send({ error: "tenantId is required" });
-      }
+      if (!tenantId) return reply.code(400).send({ error: "tenantId is required" });
+
       const config = getOAuthConfig(connectorId);
       if (!config) return reply.code(400).send({ error: "OAuth not supported for this connector" });
-      if (!config.clientId)
-        return reply.code(500).send({
-          error: `OAuth client not configured for ${connectorId}. Set environment variables.`,
+      if (!config.clientId || !config.clientSecret) {
+        return reply.code(503).send({
+          error: `OAuth client credentials are not configured for ${connectorId}`,
         });
+      }
 
-      const state = Buffer.from(JSON.stringify({ tenantId, connectorId })).toString("base64url");
+      const redirectUri = requestedRedirectUri || oauthCallbackUrl();
+      let transaction;
+      try {
+        transaction = await createOAuthTransaction(db, {
+          tenantId,
+          connectorId,
+          initiatedBy: String(user.sub || user.userId || ""),
+          authorization: String(request.headers.authorization || ""),
+          redirectUri,
+          clientConnectionId:
+            typeof clientConnectionId === "string" && clientConnectionId.length > 0
+              ? clientConnectionId
+              : undefined,
+        });
+      } catch (error: any) {
+        return reply.code(400).send({ error: error?.message || "OAuth transaction could not be created" });
+      }
+
       const params = new URLSearchParams({
         client_id: config.clientId,
-        redirect_uri: redirectUri || `${APP_URL}/api/integrations/oauth/callback`,
+        redirect_uri: redirectUri,
         response_type: "code",
         scope: config.scopes.join(" "),
-        state,
+        state: transaction.state,
+        code_challenge: transaction.codeChallenge,
+        code_challenge_method: "S256",
         access_type: "offline",
         prompt: "consent",
       });
 
-      return { authorizationUrl: `${config.authUrl}?${params.toString()}` };
+      return {
+        authorizationUrl: `${config.authUrl}?${params.toString()}`,
+        expiresAt: transaction.expiresAt.toISOString(),
+      };
     },
   );
 
@@ -317,13 +341,21 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     { schema: oauthCallbackSchema },
     async (request, reply) => {
       const { code, state, error: oauthError } = request.query as any;
-      if (oauthError) return reply.redirect(`/dashboard/district/integrations?error=${oauthError}`);
+      const safeFailure = (reason: string) =>
+        reply.redirect(
+          `${APP_URL}/dashboard/district/integrations?error=${encodeURIComponent(reason)}`,
+        );
+
+      if (typeof state !== "string" || state.length < 32) return safeFailure("invalid_state");
 
       try {
-        const { tenantId, connectorId } = JSON.parse(Buffer.from(state, "base64url").toString());
-        const config = getOAuthConfig(connectorId);
-        if (!config)
-          return reply.redirect("/dashboard/district/integrations?error=invalid_connector");
+        const transaction = await consumeOAuthTransaction(db, state);
+        if (!transaction) return safeFailure("invalid_or_expired_state");
+        if (oauthError) return safeFailure(String(oauthError));
+        if (typeof code !== "string" || !code) return safeFailure("missing_authorization_code");
+
+        const config = getOAuthConfig(transaction.connectorId);
+        if (!config) return safeFailure("invalid_connector");
 
         const tokenRes = await fetch(config.tokenUrl, {
           method: "POST",
@@ -332,45 +364,90 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
             code,
             client_id: config.clientId,
             client_secret: config.clientSecret,
-            redirect_uri: `${APP_URL}/api/integrations/oauth/callback`,
+            redirect_uri: transaction.redirectUri,
             grant_type: "authorization_code",
+            code_verifier: transaction.verifier,
           }),
+          signal: AbortSignal.timeout(15_000),
         });
 
         if (!tokenRes.ok) {
-          const err = await tokenRes.text();
-          app.log.error(`OAuth token exchange failed for ${connectorId}: ${err}`);
-          return reply.redirect(`/dashboard/district/integrations?error=token_exchange_failed`);
+          app.log.error(
+            { connectorId: transaction.connectorId, status: tokenRes.status },
+            "OAuth token exchange failed",
+          );
+          return safeFailure("token_exchange_failed");
         }
 
         const tokens = (await tokenRes.json()) as any;
-        const connector = CONNECTORS.find((c) => c.id === connectorId);
+        if (typeof tokens.access_token !== "string" || !tokens.access_token) {
+          return safeFailure("provider_returned_no_access_token");
+        }
+        const connector = CONNECTORS.find((item) => item.id === transaction.connectorId);
+        const encryptedCredentials = encryptConnectionCredentials({
+          accessToken: tokens.access_token,
+          refreshToken: tokens.refresh_token,
+          expiresAt: tokens.expires_in
+            ? new Date(Date.now() + Number(tokens.expires_in) * 1000).toISOString()
+            : null,
+          tokenType: tokens.token_type,
+          scope: tokens.scope,
+        });
 
-        const [connection] = await db
-          .insert(integrationConnections)
-          .values({
-            tenantId,
-            connectorId,
-            connectorName: connector?.name || connectorId,
-            connectorType: connector?.category || "lms",
-            status: "authorized",
-            // Encrypted at rest (AES-256-GCM envelope) — never raw tokens.
-            credentials: encryptConnectionCredentials({
-              accessToken: tokens.access_token,
-              refreshToken: tokens.refresh_token,
-              expiresAt: tokens.expires_in
-                ? new Date(Date.now() + tokens.expires_in * 1000).toISOString()
-                : null,
-              tokenType: tokens.token_type,
-            }),
-            connectedAt: new Date(),
-          })
-          .returning();
+        const [existing] = await db
+          .select()
+          .from(integrationConnections)
+          .where(
+            and(
+              eq(integrationConnections.tenantId, transaction.tenantId),
+              eq(integrationConnections.connectorId, transaction.connectorId),
+            ),
+          )
+          .orderBy(desc(integrationConnections.createdAt))
+          .limit(1);
 
-        return reply.redirect(`/dashboard/district/integrations?connected=${connection.id}`);
-      } catch (err: any) {
-        app.log.error(`OAuth callback error: ${err.message}`);
-        return reply.redirect(`/dashboard/district/integrations?error=callback_failed`);
+        let connection;
+        if (existing && existing.status !== "disconnected") {
+          [connection] = await db
+            .update(integrationConnections)
+            .set({
+              status: "authorized",
+              credentials: encryptedCredentials,
+              connectedAt: new Date(),
+              updatedAt: new Date(),
+              disconnectedAt: null,
+            })
+            .where(eq(integrationConnections.id, existing.id))
+            .returning();
+        } else {
+          [connection] = await db
+            .insert(integrationConnections)
+            .values({
+              tenantId: transaction.tenantId,
+              connectorId: transaction.connectorId,
+              connectorName: connector?.name || transaction.connectorId,
+              connectorType: connector?.category || "lms",
+              status: "authorized",
+              credentials: encryptedCredentials,
+              connectedBy: transaction.initiatedBy,
+              connectedAt: new Date(),
+            })
+            .returning();
+        }
+
+        const completeUrl =
+          process.env.INTEGRATION_OAUTH_COMPLETE_URL ||
+          `${APP_URL.replace(/\/$/, "")}/api/integrations/oauth/complete`;
+        const complete = new URL(completeUrl);
+        complete.searchParams.set("remoteConnectionId", connection.id);
+        complete.searchParams.set("connectorId", transaction.connectorId);
+        if (transaction.clientConnectionId) {
+          complete.searchParams.set("localConnectionId", transaction.clientConnectionId);
+        }
+        return reply.redirect(complete.toString());
+      } catch (error: any) {
+        app.log.error({ err: error }, "OAuth callback failed");
+        return safeFailure("callback_failed");
       }
     },
   );
