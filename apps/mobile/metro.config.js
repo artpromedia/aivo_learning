@@ -13,7 +13,6 @@ config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, "node_modules"),
   path.resolve(workspaceRoot, "node_modules"),
 ];
-config.resolver.disableHierarchicalLookup = true;
 
 // The shared packages (billing-entitlements, lesson-shell, …) are NodeNext TS:
 // their sources import siblings as "./x.js". Metro resolves specifiers verbatim,
