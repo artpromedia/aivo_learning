@@ -132,13 +132,55 @@ test.describe("real NATS: apps/web event transport", () => {
     }
   });
 
-  // Durable-subscribe delivery is intentionally NOT asserted: it is broken at
-  // the source (pull consumer + push bind — see the header comment). This
-  // fixme keeps the gap visible in every report without faking a green gate.
-  test.fixme(
-    "JetStream durable subscribe replays persisted events (blocked: transport.subscribe creates a pull consumer, binds a push subscription, and never receives)",
-    async () => {
-      /* unblock by fixing apps/web/src/server/events/transport.ts subscribe() */
-    },
-  );
+  test("JetStream durable subscribe replays persisted events (deliver_subject push consumer)", async () => {
+    const { createNatsJetStreamTransport, jetStreamConfigFromEnv, encodeEvent, decodeEvent } =
+      await import("../../../apps/web/src/server/events/transport");
+    const url = process.env.NATS_URL;
+    expect(url, "NATS_URL must be set for this suite").toBeTruthy();
+
+    const runId = `${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+    const streamName = `E2E_INFRA_SUB_${runId}`;
+    const subject = `e2e.infrasub.${runId}.baseline.completed`;
+    const config = jetStreamConfigFromEnv({
+      NATS_JETSTREAM_STREAM: streamName,
+      NATS_JETSTREAM_SUBJECTS: `e2e.infrasub.${runId}.>`,
+      NATS_JETSTREAM_DURABLE_PREFIX: "e2e-infra-sub",
+      NATS_JETSTREAM_MAX_AGE_DAYS: "1",
+    });
+
+    // Publish FIRST, subscribe AFTER — deliver_policy "all" on the durable
+    // consumer must replay what was persisted before the subscriber existed.
+    // This is exactly the property the pull-consumer/push-bind bug broke.
+    const publisher = await createNatsJetStreamTransport(url!, config);
+    try {
+      await publisher.publish(subject, encodeEvent(sampleEvent(runId) as never));
+    } finally {
+      await publisher.close();
+    }
+
+    const subscriber = await createNatsJetStreamTransport(url!, config);
+    const frames: Uint8Array[] = [];
+    let resolveDelivery!: () => void;
+    const delivered = new Promise<void>((r) => (resolveDelivery = r));
+    try {
+      await subscriber.subscribe(subject, async (data) => {
+        frames.push(data);
+        resolveDelivery();
+      });
+      await Promise.race([
+        delivered,
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error("durable consumer delivered nothing within 10s")),
+            10_000,
+          ),
+        ),
+      ]);
+      const decoded = decodeEvent(frames[0]);
+      expect(decoded.id).toBe(`evt-${runId}`);
+      expect(decoded.payload).toEqual({ score: 18, total: 20 });
+    } finally {
+      await subscriber.close();
+    }
+  });
 });
