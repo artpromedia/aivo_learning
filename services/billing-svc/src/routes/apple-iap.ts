@@ -552,6 +552,10 @@ export function registerAppleIapRoutes(
     let skipped = 0;
     let failed = 0;
     let latestPlan: PlanId | null = null;
+    // The client may acknowledge only transactions that completed this
+    // server-verification pipeline. Returning transaction identities avoids
+    // finishing revoked, expired, unknown-product, or invalid purchases.
+    const verifiedTransactionIds: string[] = [];
 
     for (const jws of body.signedTransactions) {
       if (typeof jws !== "string" || !jws) {
@@ -618,10 +622,18 @@ export function registerAppleIapRoutes(
         details: { plan, productId: decoded.productId, transactionId: decoded.transactionId },
       });
       restored++;
+      verifiedTransactionIds.push(decoded.transactionId);
       latestPlan = plan;
     }
 
-    return { tenantId: body.tenantId, restored, skipped, failed, plan: latestPlan };
+    return {
+      tenantId: body.tenantId,
+      restored,
+      skipped,
+      failed,
+      plan: latestPlan,
+      verifiedTransactionIds,
+    };
   });
 
   /**
