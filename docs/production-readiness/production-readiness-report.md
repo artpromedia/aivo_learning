@@ -33,7 +33,7 @@ flag). The aggregate release gate is **31/31 PASS** — and it grew from 29 to
 | **PR3-P1-01** queue not wired to ingestion | `buildApp` takes the queue; production fails startup without `REDIS_URL`; the API tier enqueues durable BullMQ jobs (restart-safe) with enqueue-failure surfaced; worker writes the caller's sync-log row. | sync-enqueue tests (durable enqueue, 503-on-failure, dev inline) |
 | **PR3-P1-02** mobile IEP web-only | Native IEP hub + create wizard + import screens (PLAAFP/goals/goal-bank/accommodations/services/meetings/PWN/signatures/amend/promote/progress/export) against the existing Living-IEP backend; web-only notice removed. | mobile 153 unit + iep-vertical component tests |
 | **PR3-P1-03** iOS billing web-only | Real StoreKit rail: server-verified signed transactions (official Apple library, fail-closed), immutable ledger, App Store Server Notifications V2 (dedupe/renew/refund/revoke), entitlement convergence with Stripe; mobile purchase + restore UI, success only on server confirmation. | billing-svc apple-iap 11 tests; mobile billing-storekit 4 tests |
-| **PR3-P1-04** mobile localization backlog | In progress — the ratcheted `mobile:i18n-consumption` baseline shrinks toward zero (46 → 44 this pass as IEP screens localized). Remaining screens are the last open code item. | `mobile:i18n-consumption` PASS (shrink-only) |
+| **PR3-P1-04** mobile localization backlog | Closed — every routed mobile screen now consumes `useTranslations()`; the ratcheted `mobile:i18n-consumption` baseline reached **0** (46 → 0). 846 keys added across all 10 locales with real per-locale translations; the parity/ux-parity audits were made `t()`-aware so heading/copy checks compare resolved localized copy. No baseline weakened. | `mobile:i18n-consumption` PASS (0 backlog); `i18n:audit` PASS; 153 unit + 14 component tests |
 | **PR3-P1-05** agentic/LoRA incomplete | `pnpm agent:eval` runs the real 178-session eval → hashed scorecard; agent sessions refuse without a current verified PASS scorecard (flag alone can't enable); LoRA eval-before-serve + verified remote erasure; new `agentic:release` gate; `deferred` is the honest unadvertised-experiment state only. | tutor-svc 189 tests (eval-gate + route refusal); web lora-lifecycle 8 tests |
 | **PR3-P1-06** account linking permanently NOT_WIRED | Real `/api/auth/links` (verified Google/Microsoft/Apple ID tokens, takeover/lockout protection, step-up scope, audit chain), `identity_links` table, web Connected-accounts panel; new `no-not-wired-exports` gate. | identity-svc account-links 7 tests |
 | **PR3-P1-07** caregiver first-grant pin | RoleReports / CaregiverHome / CaregiverExtras all on the canonical `useGuardianLearners` + `LearnerSwitcher` with per-domain permission rechecks; the caregiver-scope gate now flags any `[0]` learner pin (which caught a third offender). | `caregiver:scope-runtime` PASS; role-reports-caregiver component tests |
@@ -41,9 +41,11 @@ flag). The aggregate release gate is **31/31 PASS** — and it grew from 29 to
 | **PR3-P1-09** stale evidence / not current-head certifiable | Report corrected to the 31-gate reality; the `release-gate` CI job uploads the consolidated `.sweep/` report as a 90-day artifact per SHA. | this document; `.github/workflows/ci.yml` |
 | **PR3-P1-10** device / store / cutover certification | Out of code scope — requires the external Apple/store, physical-device, secret-preflight, staging-promotion and backup/rollback rehearsals. The code paths they certify are complete. | external evidence pending |
 
-**Remaining before a production GO:** (1) drive the mobile i18n backlog to an
-empty baseline (PR3-P1-04); (2) the external cutover evidence in PR3-P1-10.
-Every other implementation finding is closed with real, tested code.
+**Remaining before a production GO:** only the external cutover evidence in
+PR3-P1-10 (Apple/store review, physical-device, secret-preflight,
+staging-promotion and backup/rollback rehearsals). Every implementation finding
+— including the mobile i18n backlog (PR3-P1-04) — is now closed with real,
+tested code, and the release gate is green at 31/31.
 
 ## What changed (implementation summary)
 
@@ -122,16 +124,18 @@ Every other implementation finding is closed with real, tested code.
 
 ## Residual risks / open items (the NO-GO list)
 
-1. **iOS purchase rail** — external checkout is entitlement-gated; product
-   must obtain the StoreKit External Purchase Link entitlement or fund an IAP
-   rail (ADR 0006). Android is complete.
-2. **Localization backlog (ratcheted, not silent)** — 46 of 56 mobile screens
-   still render hardcoded English. A release gate
-   (`mobile:i18n-consumption`) makes this an enforced shrink-only
-   backlog: any NEW screen without `useTranslations()` — or a localized screen
-   regressing — fails the release gate as P1, and the backlog is visible as
-   P2 findings on every run. First tranche localized (caregiver surfaces,
-   keys in all 10 locales). Closed on this branch: accessibility-contract
+1. **iOS purchase rail** — a real StoreKit in-app-purchase rail now ships
+   (PR3-P1-03): server-verified signed transactions, immutable ledger, App
+   Store Server Notifications V2, entitlement convergence with Stripe. The
+   *external* checkout link stays entitlement-gated by store policy, so iOS
+   funds subscriptions through IAP; the residual is external App Store review
+   of the IAP products (ADR 0006). Android is complete.
+2. **Localization backlog (ratcheted, not silent)** — CLOSED. All 56 routed
+   mobile screens now consume `useTranslations()`; the enforced shrink-only
+   `mobile:i18n-consumption` gate reached a **0** backlog (846 keys added
+   across all 10 locales with real per-locale translations). The gate still
+   fails any NEW screen without `useTranslations()` — or a localized screen
+   regressing — as P1. Also closed on this branch: accessibility-contract
    sync + contract-driven switch-scan timing (A11-01/02 code portion),
    notification completeness (push chokepoint for billing events, legacy
    link-dialect normalization, mark-read controls), parent multi-learner
@@ -140,9 +144,12 @@ Every other implementation finding is closed with real, tested code.
    fail-closed identity sweep + error boundary. Native switch HARDWARE
    input (external switch devices) still needs a native module + physical
    devices — external.
-3. **Agentic mode** stays dark by design until the real-model evaluation gate
-   required by ADR 0003 exists; deterministic runtime (including reteach) is
-   load-bearing.
+3. **Agentic mode** is now gated behind the real evaluation gate required by
+   ADR 0003 (PR3-P1-05): the `agentic:release` gate exists and agent sessions
+   refuse to run without a current verified PASS scorecard from `pnpm
+   agent:eval` — the feature flag alone can never enable it. It stays off until
+   a real-model eval passes; the deterministic runtime (including reteach)
+   remains load-bearing.
 4. **External/ops requirements** (unchanged from
    `docs/devops/production-cutover-checklist.md`): production GitHub
    environment + required reviewers, secret preflight PASS, staging deploy of
