@@ -4,7 +4,7 @@ import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
-import { getIntegrations, connectIntegration, runSync, postLtiScore, exportData } from "../services/integrations/service";
+import { getIntegrations, connectIntegration, reconcileIntegrationConnection, runSync, postLtiScore, exportData } from "../services/integrations/service";
 import { _setIntegrationFetchForTest } from "../services/integrations/remote";
 
 // The write paths proxy to the canonical integration-svc; give the bridge a
@@ -25,8 +25,27 @@ function stubUpstream(overrides: Partial<Record<string, { status: number; body: 
     upstreamCalls.push({ path, body, headers: (init?.headers ?? {}) as Record<string, string> });
     const hit = Object.entries(overrides).find(([prefix]) => path.startsWith(prefix))?.[1];
     if (hit) return new Response(JSON.stringify(hit.body), { status: hit.status, headers: { "content-type": "application/json" } });
+    if (path.includes("/api/integrations/oauth/") && path.endsWith("/authorize"))
+      return new Response(
+        JSON.stringify({
+          authorizationUrl: "https://provider.test/oauth/authorize?state=opaque",
+          expiresAt: new Date(Date.now() + 600_000).toISOString(),
+        }),
+        { status: 200 },
+      );
+    if (path === "/api/integrations/connection/rc-uuid-1")
+      return new Response(
+        JSON.stringify({
+          id: "rc-uuid-1",
+          tenantId: T,
+          connectorId: "clever",
+          status: "authorized",
+          connectedBy: admin.id,
+        }),
+        { status: 200 },
+      );
     if (path === "/api/integrations/connect")
-      return new Response(JSON.stringify({ connection: { id: "rc-uuid-1", status: "active", connectorId: body?.connectorId } }), { status: 200 });
+      return new Response(JSON.stringify({ connection: { id: "rc-uuid-1", status: "active", connectorId: body?.connectorId, tenantId: T } }), { status: 200 });
     if (path.startsWith("/api/integrations/sync/"))
       return new Response(JSON.stringify({ status: "sync_queued", syncId: "sl-1", connectionId: path.split("/").pop() }), { status: 200 });
     if (path === "/api/sis/import-export")
@@ -115,12 +134,30 @@ describe("sync, passback, export (all audited)", () => {
     const runs = await db.select().from(s.syncRuns).where(eq(s.syncRuns.connectionId, "clever"));
     expect(runs[runs.length - 1].status).toBe("queued");
   });
-  it("a provider sync (no payload) triggers the canonical durable queue", async () => {
+  it("an OAuth provider sync starts only after callback reconciliation", async () => {
     stubUpstream();
-    await connectIntegration(db, admin, "clever"); // links remoteConnectionId
+    const authorization = await connectIntegration(db, admin, "clever");
+    expect(authorization).toMatchObject({
+      connected: false,
+      status: "authorization_required",
+      authorizationUrl: expect.stringContaining("provider.test"),
+    });
+    let [mirror] = await db
+      .select()
+      .from(s.rosterConnections)
+      .where(eq(s.rosterConnections.id, "clever"));
+    expect(mirror.remoteConnectionId).toBeNull();
+
+    await reconcileIntegrationConnection(db, admin, "clever", "rc-uuid-1");
+    [mirror] = await db
+      .select()
+      .from(s.rosterConnections)
+      .where(eq(s.rosterConnections.id, "clever"));
+    expect(mirror.remoteConnectionId).toBe("rc-uuid-1");
+
     const r = await runSync(db, admin, "clever");
     expect(r).toMatchObject({ accepted: true, mode: "provider_sync", syncId: "sl-1" });
-    const call = upstreamCalls.find((c) => c.path.startsWith("/api/integrations/sync/"))!;
+    const call = upstreamCalls.find((item) => item.path.startsWith("/api/integrations/sync/"))!;
     expect(call.path).toBe("/api/integrations/sync/rc-uuid-1");
   });
   it("sync fails honestly when the canonical service is unconfigured", async () => {
@@ -169,15 +206,24 @@ describe("sync, passback, export (all audited)", () => {
     const header = art.body.replace(/^﻿/, "").trim().split(/\r\n/)[0];
     expect(header).toBe("subgroup,n,growth,pct");
   });
-  it("connect creates the canonical upstream connection and links the mirror", async () => {
+  it("connect starts OAuth and does not fabricate a connected mirror", async () => {
     stubUpstream();
-    const r = await connectIntegration(db, admin, "google");
-    expect(r).toMatchObject({ connected: true, remoteConnectionId: "rc-uuid-1" });
-    const call = upstreamCalls.find((c) => c.path === "/api/integrations/connect")!;
-    expect(call.body).toMatchObject({ tenantId: "tenant-demo", connectorId: "google_classroom" });
-    const [c] = await db.select().from(s.rosterConnections).where(eq(s.rosterConnections.id, "google"));
-    expect(c.connected).toBe(true);
-    expect(c.remoteConnectionId).toBe("rc-uuid-1");
+    const result = await connectIntegration(db, admin, "google");
+    expect(result).toMatchObject({
+      connected: false,
+      status: "authorization_required",
+      authorizationUrl: expect.stringContaining("state=opaque"),
+    });
+    const call = upstreamCalls.find((item) =>
+      item.path.includes("/api/integrations/oauth/google_classroom/authorize"),
+    );
+    expect(call).toBeTruthy();
+    const [mirror] = await db
+      .select()
+      .from(s.rosterConnections)
+      .where(eq(s.rosterConnections.id, "google"));
+    expect(mirror.connected).toBe(false);
+    expect(mirror.remoteConnectionId).toBeNull();
   });
   it("connect never fabricates success when the canonical service is unconfigured", async () => {
     delete process.env.INTEGRATION_SVC_URL;
