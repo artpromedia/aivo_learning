@@ -18,6 +18,13 @@ export const math2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-13T00:00:00Z",
+    standards: ["ccss-math.2.OA.B.2","ccss-math.2.NBT.A.1","ccss-math.2.NBT.B.5","ccss-math.2.MD.A.1","ccss-math.2.G.A.1"],
+    releaseNotes: "Curriculum, accessibility, assessment, and standards alignment approved for this exact version.",
+  },
   assets: [],
   activities: [
     {
