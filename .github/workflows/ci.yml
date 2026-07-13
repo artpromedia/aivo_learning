@@ -143,6 +143,44 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  # Release-grade behavioral evidence. This is intentionally separate from
+  # ordinary unit tests: it requires the configured non-mock ai-svc endpoint
+  # and fails closed when credentials or exact model identity are absent.
+  agent-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Live agent evaluation
+        env:
+          GIT_SHA: ${{ github.sha }}
+          AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
+          AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
+          AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
+        run: pnpm agent:eval
+
+      - name: Upload exact-SHA live-model scorecard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-scorecard
+          path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
+          retention-days: 90
+          if-no-files-found: error
+
   # DB-backed billing/entitlement integration suite. The main verify job stays
   # infra-free by design (every DATABASE_URL-gated test skips there); this job
   # provides a real Postgres so the parent-trial lifecycle, Free-plan weekly
