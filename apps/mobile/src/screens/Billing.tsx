@@ -251,8 +251,15 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       );
       return;
     }
-    // Server confirmed: acknowledge to StoreKit, then re-read the real state.
-    await finishTransaction(purchase.value);
+    // Server confirmed: acknowledge exactly this native transaction. A failed
+    // acknowledgement is surfaced and remains restorable; entitlement is
+    // already durable server-side and is re-read below.
+    const acknowledgement = await finishTransaction(purchase.value);
+    if (!acknowledgement.ok) {
+      setActionError(acknowledgement.error);
+      subR.reload();
+      return;
+    }
     setSelected(null);
     setTermsAgreed(false);
     flash(t("planActive", { plan: planName(plan) }));
@@ -280,6 +287,18 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       setActionError(
         (res.status === "error" && res.error?.message) || t("restoreFailed"),
       );
+      return;
+    }
+    const verifiedIds = new Set(res.data?.verifiedTransactionIds ?? []);
+    const acknowledgements = await Promise.all(
+      restored.value
+        .filter((purchase) => verifiedIds.has(purchase.transactionId))
+        .map((purchase) => finishTransaction(purchase)),
+    );
+    const acknowledgementFailure = acknowledgements.find((result) => !result.ok);
+    if (acknowledgementFailure && !acknowledgementFailure.ok) {
+      setActionError(acknowledgementFailure.error);
+      subR.reload();
       return;
     }
     if ((res.data?.restored ?? 0) > 0) {
