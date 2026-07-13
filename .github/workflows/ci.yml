@@ -107,6 +107,25 @@ jobs:
       - name: OpenAPI coverage gate (family-svc)
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
 
+  # Python service green-gate. The four FastAPI services below ship no Node
+  # test harness, so `pnpm turbo test` in `verify` never executes their pytest
+  # suites — until now they were green-by-omission. This matrix calls the
+  # reusable python validator (pytest MANDATORY + blocking; ruff/mypy run only
+  # where a per-service config exists — none do yet, see the root
+  # pyproject.toml's "ruff is not a blocking gate" note) on the same push/PR
+  # triggers as `verify`, so a red python suite blocks the PR the same way.
+  # No secrets on purpose: the suites are deterministic and infra-free
+  # (ai-svc's agent_quality_eval test self-skips without ANTHROPIC_API_KEY).
+  python-validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc]
+    uses: ./.github/workflows/reusable-python-validate.yml
+    with:
+      service: ${{ matrix.service }}
+      source-path: services/${{ matrix.service }}
+
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
   # route/rbac/forms/clicks/backend-parity/billing/comms/mobile-parity/i18n …).
@@ -224,6 +243,45 @@ jobs:
 
       - name: Migrate schema
         run: pnpm --filter @aivo/db run db:migrate
+
+      # Migration rebuild round-trip. Drizzle in this repo ships forward-only
+      # SQL (packages/db/drizzle + src/migrate.ts apply-only; no down
+      # migrations exist), so a literal "roll back the last migration and
+      # re-apply it" cannot be tested honestly. This is the strongest evidence
+      # available instead: dump the just-migrated schema, DROP the whole
+      # database (recreating it from the template restores initdb-default
+      # public-schema metadata, unlike DROP SCHEMA public — verified: schema
+      # recreation makes pg_dump emit an extra owner/comment block), re-run
+      # the FULL migration chain from zero, dump again, and fail on any diff.
+      # The `\restrict <token>` lines are filtered: pg_dump >= 16.10 emits a
+      # fresh random token per dump run, unrelated to schema content.
+      #   PROVES: the committed chain rebuilds an identical schema from zero
+      #   on every PR (disaster-recovery / re-provision / new-environment
+      #   path), and — because the DB-backed tests below run against the
+      #   rebuilt schema — that the rebuilt schema is functionally sound.
+      #   Does NOT prove: that any individual migration is reversible in
+      #   place, or that data survives a rollback. If down migrations are ever
+      #   added, replace this with a real down/up round-trip.
+      - name: Migration rebuild round-trip (schema reproducible from zero — not a down-migration test)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          pg_dump --schema-only --no-owner --no-privileges \
+            -h localhost -U postgres -d aivo_ci \
+            | grep -vE '^\\(un)?restrict ' > /tmp/schema-first-pass.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -c 'DROP DATABASE aivo_ci WITH (FORCE);' \
+            -c 'CREATE DATABASE aivo_ci;'
+          pnpm --filter @aivo/db run db:migrate
+          pg_dump --schema-only --no-owner --no-privileges \
+            -h localhost -U postgres -d aivo_ci \
+            | grep -vE '^\\(un)?restrict ' > /tmp/schema-second-pass.sql
+          if ! diff -u /tmp/schema-first-pass.sql /tmp/schema-second-pass.sql; then
+            echo "::error title=Migration round-trip drift::Schema rebuilt from zero differs from the first migration pass — the migration chain is not reproducible."
+            exit 1
+          fi
+          echo "Round-trip OK: schema after drop + full re-migrate is byte-identical ($(grep -c 'CREATE TABLE' /tmp/schema-second-pass.sql) tables)."
 
       - name: Billing + entitlement + comms integration tests (DB-backed)
         run: |

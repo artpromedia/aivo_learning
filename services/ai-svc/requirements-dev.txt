@@ -1,0 +1,8 @@
+# Test-only dependencies for ai-svc. Runtime deps live in requirements.txt.
+# Installed by CI via .github/actions/setup-python-service (called from
+# .github/workflows/reusable-python-validate.yml) alongside requirements.txt.
+# Floors mirror the locally verified toolchain (2026-07-13): 548 passed,
+# 1 skipped (agent_quality_eval self-skips without ANTHROPIC_API_KEY).
+pytest>=9.1.1
+pytest-asyncio>=1.4.0
+anyio>=4.14.2

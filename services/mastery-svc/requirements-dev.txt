@@ -1,0 +1,9 @@
+# Test-only dependencies for mastery-svc. Runtime deps live in
+# requirements.txt (and requirements-dkt.txt for the optional DKT extras).
+# Installed by CI via .github/actions/setup-python-service (called from
+# .github/workflows/reusable-python-validate.yml) alongside requirements.txt.
+# Floors mirror the locally verified toolchain (2026-07-13): 27 passed,
+# 1 skipped.
+pytest>=9.1.1
+pytest-asyncio>=1.4.0
+anyio>=4.14.2
