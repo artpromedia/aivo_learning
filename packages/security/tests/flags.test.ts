@@ -87,6 +87,18 @@ describe("loadAdminEnterpriseFlags", () => {
     });
   });
 
+  it("defaults security controls ON in production", () => {
+    const flags = loadAdminEnterpriseFlags({ NODE_ENV: "production" });
+    assert.deepEqual(flags, {
+      STRONG_MFA: true,
+      STEP_UP_AUTH: true,
+      DELEGATED_ADMIN_RBAC_V2: true,
+      DISTRICT_SSO: false,
+      AUDIT_IMMUTABLE: true,
+      ADMIN_SESSION_IDLE: 900,
+    });
+  });
+
   it("parses each flag from env", () => {
     const flags = loadAdminEnterpriseFlags({
       ADMIN_ENTERPRISE_STRONG_MFA: "true",
@@ -154,10 +166,15 @@ describe("assertAdminEnterpriseProdGuards", () => {
     assert.equal(calls.length, 0);
   });
 
-  it("logs a critical warning (no throw) in production when guard flags are off", () => {
+  it("always throws in production when guard flags are explicitly off", () => {
     const { logger, calls } = captureLogger();
-    assert.doesNotThrow(() =>
-      assertAdminEnterpriseProdGuards(logger, { flags: flagsOff, env: { NODE_ENV: "production" } }),
+    assert.throws(
+      () =>
+        assertAdminEnterpriseProdGuards(logger, {
+          flags: flagsOff,
+          env: { NODE_ENV: "production" },
+        }),
+      /required security flags are off/,
     );
     assert.equal(calls.length, 1);
     assert.equal(calls[0].obj.severity, "critical");
@@ -165,18 +182,6 @@ describe("assertAdminEnterpriseProdGuards", () => {
       "ADMIN_ENTERPRISE_STEP_UP_AUTH",
       "ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2",
     ]);
-  });
-
-  it("throws in production when enforcement is on and guard flags are off", () => {
-    const { logger } = captureLogger();
-    assert.throws(
-      () =>
-        assertAdminEnterpriseProdGuards(logger, {
-          flags: flagsOff,
-          env: { NODE_ENV: "production", ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS: "1" },
-        }),
-      /required security flags are off/,
-    );
   });
 
   it("passes silently in production when the guard flags are on", () => {
