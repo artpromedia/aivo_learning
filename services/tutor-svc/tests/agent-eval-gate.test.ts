@@ -20,12 +20,18 @@ const orchestratorPath = path.join(tmp, "orchestrator.js");
 fs.writeFileSync(orchestratorPath, "export class AgentOrchestrator {}\n");
 const orchestratorSha = createHash("sha256").update(fs.readFileSync(orchestratorPath)).digest("hex");
 const BUILD_SHA = "a".repeat(40);
+const IMAGE_DIGEST = `sha256:${"b".repeat(64)}`;
 
 function writeScorecard(overrides: Record<string, unknown> = {}, tamper = false): string {
   const body = {
-    schema: "aivo.agent-eval-scorecard.v2",
+    schema: "aivo.agent-eval-scorecard.v3",
     harness: "live-model(real ai-svc, real AgentOrchestrator)",
     model: "production-model-v1",
+    provider: "production-provider",
+    modelVersion: "2026-07-13",
+    imageDigest: IMAGE_DIGEST,
+    releaseManifestSha256: "f".repeat(64),
+    unsealedScorecardSha256: "d".repeat(64),
     modelEndpointOrigin: "https://ai.example.test",
     codeSha: BUILD_SHA,
     corpusSha256: corpusSha,
@@ -44,7 +50,11 @@ function writeScorecard(overrides: Record<string, unknown> = {}, tamper = false)
   return p;
 }
 
-const baseEnv = { TUTOR_AGENTIC_ENABLED: "1", AGENT_BUILD_SHA: BUILD_SHA } as NodeJS.ProcessEnv;
+const baseEnv = {
+  TUTOR_AGENTIC_ENABLED: "1",
+  AGENT_BUILD_SHA: BUILD_SHA,
+  AGENT_IMAGE_DIGEST: IMAGE_DIGEST,
+} as NodeJS.ProcessEnv;
 const evaluate = (scorecardPath: string, env = baseEnv) =>
   evaluateAgenticGate({ scorecardPath, corpusPath, orchestratorPath, env });
 
@@ -111,4 +121,10 @@ test("scorecard for another orchestrator → disabled", () => {
   const decision = evaluate(writeScorecard({ orchestratorSha256: "c".repeat(64) }));
   assert.equal(decision.enabled, false);
   assert.match(decision.reason, /DIFFERENT AgentOrchestrator/);
+});
+
+test("scorecard for another immutable image digest → disabled", () => {
+  const decision = evaluate(writeScorecard({ imageDigest: `sha256:${"c".repeat(64)}` }));
+  assert.equal(decision.enabled, false);
+  assert.match(decision.reason, /image digest/);
 });
