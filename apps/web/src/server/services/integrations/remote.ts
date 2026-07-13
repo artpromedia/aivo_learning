@@ -92,6 +92,50 @@ async function callIntegrationSvc<T>(
   return { ok: true, data: payload as T };
 }
 
+export interface RemoteConnection {
+  id: string;
+  tenantId: string;
+  connectorId: string;
+  status: string;
+  connectedBy?: string | null;
+}
+
+/** Start the canonical OAuth flow. The returned URL contains opaque state. */
+export function remoteAuthorize(args: {
+  tenantId: string;
+  connectorId: string;
+  clientConnectionId: string;
+}): Promise<RemoteResult<{ authorizationUrl: string; expiresAt: string }>> {
+  const query = new URLSearchParams({
+    tenantId: args.tenantId,
+    clientConnectionId: args.clientConnectionId,
+  });
+  return callIntegrationSvc(
+    `/api/integrations/oauth/${encodeURIComponent(args.connectorId)}/authorize?${query.toString()}`,
+    { method: "GET" },
+  );
+}
+
+/** Fetch a canonical connection for authenticated reconciliation. */
+export function remoteGetConnection(
+  remoteConnectionId: string,
+): Promise<RemoteResult<RemoteConnection>> {
+  return callIntegrationSvc(
+    `/api/integrations/connection/${encodeURIComponent(remoteConnectionId)}`,
+    { method: "GET" },
+  );
+}
+
+/** List canonical tenant connections to reconcile an idempotent 409. */
+export function remoteListConnections(
+  tenantId: string,
+): Promise<RemoteResult<{ tenantId: string; connections: RemoteConnection[] }>> {
+  return callIntegrationSvc(
+    `/api/integrations/connections/${encodeURIComponent(tenantId)}`,
+    { method: "GET" },
+  );
+}
+
 /** Create/activate the canonical connection for a connector. */
 export function remoteConnect(args: {
   tenantId: string;
