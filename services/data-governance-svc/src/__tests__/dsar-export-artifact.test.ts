@@ -158,4 +158,48 @@ describe("durable DSAR export artifacts", () => {
     const dl = await app.inject({ method: "GET", url: `/exports/download?job=${jobId}&token=${"0".repeat(64)}` });
     expect([403, 410]).toContain(dl.statusCode);
   });
+  it("keeps the DSAR unfulfilled when an artifact deletion cannot be verified", async () => {
+    const { jobId } = await fulfilledAccessDsar();
+    const undeletableDir = fs.mkdtempSync(path.join(tmpDir, "undeletable-"));
+    await exportArtifactStore.update(jobId, { storageRef: undeletableDir });
+
+    const intake = await app.inject({
+      method: "POST",
+      url: "/dsar",
+      headers: hdr,
+      payload: { type: "erasure", subjectId: SUBJECT, subjectType: "learner", tenantId: TENANT },
+    });
+    const erasureId = (intake.json() as { id: string }).id;
+    for (const step of ["verify-identity", "assign", "approve"]) {
+      const response = await app.inject({
+        method: "POST",
+        url: `/dsar/${erasureId}/${step}`,
+        headers: hdr,
+        payload: {},
+      });
+      expect(response.statusCode).toBeLessThan(300);
+    }
+
+    const fulfill = await app.inject({
+      method: "POST",
+      url: `/dsar/${erasureId}/fulfill`,
+      headers: hdr,
+      payload: {},
+    });
+    expect(fulfill.statusCode).toBe(502);
+    expect(fulfill.json().failedArtifactIds).toContain(jobId);
+
+    const artifact = await exportArtifactStore.getById(jobId);
+    expect(artifact?.status).toBe("ready");
+    expect(artifact?.storageRef).toBe(undeletableDir);
+
+    const request = await app.inject({
+      method: "GET",
+      url: `/dsar/${erasureId}`,
+      headers: hdr,
+    });
+    expect(request.json().request.status).toBe("fulfilling");
+    fs.rmSync(undeletableDir, { recursive: true, force: true });
+  });
+
 });
