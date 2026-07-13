@@ -28,11 +28,36 @@ import { fileURLToPath } from "node:url";
 // wire-contract tests with a freshly minted valid scorecard bound to the
 // REAL shipped corpus.
 const CORPUS_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "agent-eval/corpus.ts");
+const ORCHESTRATOR_PATH = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../src/agent/orchestrator.ts",
+);
+const TEST_BUILD_SHA = "a".repeat(40);
+
 function enableAgenticForTest(): void {
+  const corpusSha256 = createHash("sha256").update(fs.readFileSync(CORPUS_PATH)).digest("hex");
+  const orchestratorSha256 = createHash("sha256")
+    .update(fs.readFileSync(ORCHESTRATOR_PATH))
+    .digest("hex");
   const body = {
-    schema: "aivo.agent-eval-scorecard.v1",
-    corpusSha256: createHash("sha256").update(fs.readFileSync(CORPUS_PATH)).digest("hex"),
+    schema: "aivo.agent-eval-scorecard.v2",
+    harness: "live-model(real ai-svc, real AgentOrchestrator)",
+    model: "test-live-model",
+    modelEndpointOrigin: "https://ai.example.test",
+    codeSha: TEST_BUILD_SHA,
+    corpusSha256,
+    orchestratorSha256,
+    modelEvidenceSha256: createHash("sha256")
+      .update("route-contract-live-model-evidence")
+      .digest("hex"),
+    strata: {
+      functioningLevels: ["STANDARD"],
+      scenarios: 1,
+      liveModelSessions: 1,
+      liveModelRequests: 1,
+    },
     results: { tests: 1, passed: 1, failed: 0, unacceptableActions: 0 },
+    thresholds: { maxUnacceptableActions: 0, minPassRate: 1 },
     verdict: "pass",
     generatedAt: new Date().toISOString(),
   };
@@ -40,6 +65,7 @@ function enableAgenticForTest(): void {
   const p = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "agent-gate-")), "scorecard.json");
   fs.writeFileSync(p, JSON.stringify({ ...body, sha256 }));
   process.env.TUTOR_AGENTIC_ENABLED = "1";
+  process.env.AGENT_BUILD_SHA = TEST_BUILD_SHA;
   process.env.AGENT_EVAL_SCORECARD_PATH = p;
   _resetAgenticGateForTest();
 }
