@@ -18,6 +18,13 @@ export const ela2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-13T00:00:00Z",
+    standards: ["ccss-ela.2.RI.2","ccss-ela.2.L.4","ccss-ela.2.RF.4"],
+    releaseNotes: "Curriculum, accessibility, assessment, and standards alignment approved for this exact version.",
+  },
   assets: [],
   activities: [
     {
