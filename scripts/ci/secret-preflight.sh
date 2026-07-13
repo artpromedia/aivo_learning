@@ -35,7 +35,22 @@ ENVIRONMENT="${ENVIRONMENT:-staging}"
 MATRIX_PATH="${MATRIX_PATH:-docs/devops/environment-credential-matrix.json}"
 FAIL=0
 
+# What THIS pipeline (deploy-staging.yml / deploy-production.yml + reusable-*)
+# actually consumes from GitHub. Everything else in the credential matrix is
+# owned elsewhere and must not fail a cluster deploy:
+#   - CLOUDFLARE_* / TF_API_TOKEN  -> infra-plan.yml / infra-deploy.yml (own preflight)
+#   - *_DATABASE_URL               -> migrations.yml (CI migrate only; cluster
+#                                     deploys never touch the DB directly)
+#   - STRIPE/ANTHROPIC/POSTMARK    -> runtime keys in the cluster's aivo-common-env,
+#                                     validated fail-closed by the in-cluster
+#                                     preflight (provision-prod-secrets.sh --check)
+#   - EXPO_TOKEN                   -> mobile-* workflows
+# Reporting below stays exhaustive; only these fail the deploy:
+DEPLOY_PREREQS=" STAGING_KUBE_CONFIG PRODUCTION_KUBE_CONFIG GHCR_PAT "
+
 say() { printf '%-15s %s\n' "$1" "$2"; }
+
+is_deploy_prereq() { case " ${DEPLOY_PREREQS} " in *" $1 "*) return 0;; *) return 1;; esac; }
 
 # present_nonempty NAME REQUIRED
 # Reads the value from the environment by NAME without ever echoing it.
@@ -123,9 +138,13 @@ if [ -f "${MATRIX_PATH}" ] && command -v jq >/dev/null 2>&1; then
     esac
     if is_provisioned "${name}"; then
       say "FOUND" "${name}"
-    else
-      say "MISSING" "${name} (matrix-required for ${ENVIRONMENT})"
+    elif is_deploy_prereq "${name}"; then
+      say "MISSING" "${name} (deploy prerequisite for ${ENVIRONMENT})"
       FAIL=1
+    else
+      # Real credential, wrong gate: its consuming workflow (infra/migrations/
+      # mobile) or the in-cluster preflight owns the fail-closed check.
+      say "absent" "${name} (owned by its consuming workflow / cluster secret — not a deploy prerequisite)"
     fi
   done <<<"${matrix_names}"
 else
@@ -139,25 +158,33 @@ echo
 echo "-- Cluster & registry --"
 if [ "${ENVIRONMENT}" = "production" ]; then
   check_base64 PRODUCTION_KUBE_CONFIG
-  check_present PRODUCTION_DATABASE_URL required
+  # CI migrations are a separate, consciously-unwired path (migrations.yml);
+  # the cluster deploy itself never dials the DB. Report, don't fail.
+  check_present PRODUCTION_DATABASE_URL optional
 else
   check_base64 STAGING_KUBE_CONFIG
-  check_present STAGING_DATABASE_URL required
+  check_present STAGING_DATABASE_URL optional
 fi
 check_present GHCR_PULL_TOKEN optional   # only if rotating ghcr-pull-secret via CI
 
 echo
-echo "-- Cloudflare / Terraform (infra apply) --"
-check_present CLOUDFLARE_API_TOKEN required
-check_present CLOUDFLARE_ACCOUNT_ID required
+echo "-- Cloudflare / Terraform (owned by infra-plan/infra-deploy, which preflight themselves) --"
+check_present CLOUDFLARE_API_TOKEN optional
+check_present CLOUDFLARE_ACCOUNT_ID optional
 check_present TF_API_TOKEN optional
 
 echo
-echo "-- Provider keys (staging must be TEST mode) --"
-if [ "${ENVIRONMENT}" = "production" ]; then
-  check_prefix STRIPE_SECRET_KEY "sk_live_"
+echo "-- Provider keys (runtime copies live in the cluster's aivo-common-env; --"
+echo "--  the in-cluster preflight owns their fail-closed check. Shape-checked --"
+echo "--  here ONLY when a GitHub copy is provisioned: staging must be TEST mode) --"
+if [ -n "${STRIPE_SECRET_KEY-}" ]; then
+  if [ "${ENVIRONMENT}" = "production" ]; then
+    check_prefix STRIPE_SECRET_KEY "sk_live_"
+  else
+    check_prefix STRIPE_SECRET_KEY "sk_test_"
+  fi
 else
-  check_prefix STRIPE_SECRET_KEY "sk_test_"
+  say "opt-absent" "STRIPE_SECRET_KEY (cluster-side runtime secret)"
 fi
 check_present ANTHROPIC_API_KEY optional
 check_present POSTMARK_API_TOKEN optional
