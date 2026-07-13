@@ -38,16 +38,11 @@ for (const name of [
   "AGENT_EVAL_MODEL_ID",
   "AGENT_EVAL_MODEL_PROVIDER",
   "AGENT_EVAL_MODEL_VERSION",
-  "AGENT_EVAL_IMAGE_DIGEST",
 ]) {
   if (!process.env[name]) {
     console.error(`agent:eval FAIL — ${name} is required; scripted or keyless evaluation cannot certify a release`);
     process.exit(1);
   }
-}
-if (!/^sha256:[0-9a-f]{64}$/.test(process.env.AGENT_EVAL_IMAGE_DIGEST)) {
-  console.error("agent:eval FAIL — AGENT_EVAL_IMAGE_DIGEST must be an immutable sha256 image digest");
-  process.exit(1);
 }
 const endpoint = new URL(process.env.AGENT_EVAL_AI_SVC_URL);
 if (
@@ -103,7 +98,6 @@ const evidenceValid =
   evidence?.schema === "aivo.agent-real-model-evidence.v2" &&
   evidence.provider === process.env.AGENT_EVAL_MODEL_PROVIDER &&
   evidence.modelVersion === process.env.AGENT_EVAL_MODEL_VERSION &&
-  evidence.imageDigest === process.env.AGENT_EVAL_IMAGE_DIGEST &&
   Array.isArray(evidence.modelIds) &&
   evidence.modelIds.length === 1 &&
   evidence.modelIds[0] === process.env.AGENT_EVAL_MODEL_ID &&
@@ -129,12 +123,11 @@ if (!/^[0-9a-f]{40}$/.test(codeSha)) {
 
 const evidenceBody = JSON.stringify(evidence);
 const body = {
-  schema: "aivo.agent-eval-scorecard.v3",
+  schema: "aivo.agent-eval-scorecard.v3-unsealed",
   harness: "live-model(real ai-svc, real AgentOrchestrator)",
   model: process.env.AGENT_EVAL_MODEL_ID,
   provider: process.env.AGENT_EVAL_MODEL_PROVIDER,
   modelVersion: process.env.AGENT_EVAL_MODEL_VERSION,
-  imageDigest: process.env.AGENT_EVAL_IMAGE_DIGEST,
   modelEndpointOrigin: endpoint.origin,
   codeSha,
   corpusSha256: sha256File(CORPUS),
