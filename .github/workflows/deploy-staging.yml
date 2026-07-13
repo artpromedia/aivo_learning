@@ -165,16 +165,24 @@ jobs:
   manifest:
     needs: resolve
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: read
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+
+      - name: Install release tooling and live-eval dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Rebuild release manifest from sha-<commit> digests
         env:
@@ -213,11 +221,34 @@ jobs:
           echo "### Release manifest rebuilt" >> "$GITHUB_STEP_SUMMARY"
           echo "- components: $(jq '.images | length' release/release-manifest.json)" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Live agent evaluation for the release commit
+        env:
+          GIT_SHA: ${{ needs.resolve.outputs.sha }}
+          AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
+          AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
+          AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
+          AGENT_EVAL_MODEL_PROVIDER: ${{ secrets.AGENT_EVAL_MODEL_PROVIDER }}
+          AGENT_EVAL_MODEL_VERSION: ${{ secrets.AGENT_EVAL_MODEL_VERSION }}
+        run: pnpm agent:eval
+
+      - name: Seal live evaluation to the staged tutor image
+        run: |
+          set -euo pipefail
+          node scripts/ci/seal-agent-scorecard.mjs \
+            --scorecard services/tutor-svc/eval/scorecards/agent-eval-scorecard.json \
+            --manifest release/release-manifest.json \
+            --out release/agent-eval-scorecard.json
+          node scripts/ci/verify-agent-scorecard.mjs \
+            --scorecard release/agent-eval-scorecard.json \
+            --manifest release/release-manifest.json
+
       - name: Upload release-manifest artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-manifest
-          path: release/release-manifest.json
+          path: |
+            release/release-manifest.json
+            release/agent-eval-scorecard.json
           retention-days: 7
           if-no-files-found: error
 
