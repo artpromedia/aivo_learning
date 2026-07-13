@@ -20,7 +20,7 @@ import { parseOneRosterCsv, mapOneRosterUser, type RosterRecord } from "./connec
 import { mapCleverUser } from "./connectors/clever";
 import { mapGoogleClassroomMember } from "./connectors/google-classroom";
 import { buildAgsScore, agsScoresUrl } from "./connectors/lti";
-import { PROVIDER_TO_CONNECTOR, integrationSvcConfigured, remoteAgsScore, remoteConnect, remoteSisImport, remoteTriggerSync } from "./remote";
+import { PROVIDER_TO_CONNECTOR, integrationSvcConfigured, remoteAgsScore, remoteAuthorize, remoteConnect, remoteGetConnection, remoteListConnections, remoteSisImport, remoteTriggerSync } from "./remote";
 import type { IntegrationsData, EnterpriseKpi, DataExport } from "@/lib/contracts/types";
 
 function relTime(d: Date | null): string | undefined {
@@ -119,39 +119,209 @@ export async function getIntegrations(db: Db, actor: Actor): Promise<Integration
  * the upstream connection uuid persists on `remoteConnectionId`. No upstream
  * → honest typed error, never a fabricated success.
  */
+export interface IntegrationConnectionInput {
+  credentials?: Record<string, unknown>;
+  config?: Record<string, unknown>;
+}
+
+export interface IntegrationConnectionResult {
+  connected: boolean;
+  status: string;
+  remoteConnectionId?: string;
+  authorizationUrl?: string;
+  expiresAt?: string;
+}
+
+const OAUTH_CONNECTORS = new Set(["google_classroom", "clever", "classlink"]);
+
 export async function connectIntegration(
   db: Db,
   actor: Actor,
   id: string,
-): Promise<{ connected: boolean; status: string; remoteConnectionId?: string }> {
-  const [conn] = await db.select().from(s.rosterConnections).where(and(eq(s.rosterConnections.tenantId, actor.tenantId), eq(s.rosterConnections.id, id)));
+  input: IntegrationConnectionInput = {},
+): Promise<IntegrationConnectionResult> {
+  const [conn] = await db
+    .select()
+    .from(s.rosterConnections)
+    .where(
+      and(
+        eq(s.rosterConnections.tenantId, actor.tenantId),
+        eq(s.rosterConnections.id, id),
+      ),
+    );
   if (!conn) throw new Error("connection_not_found");
   const connectorId = PROVIDER_TO_CONNECTOR[conn.provider];
   if (!connectorId) {
-    // No canonical provider connector (e.g. oneroster_csv) — nothing remote
-    // to hand-shake; the surface is the durable CSV import in runSync.
-    throw new Error(`provider ${conn.provider} has no remote connector — use the roster import flow`);
+    throw new Error(
+      `provider ${conn.provider} has no remote connector — use the roster import flow`,
+    );
   }
-  const res = await remoteConnect({ tenantId: actor.tenantId, connectorId });
-  if (!res.ok) {
-    // 409 = already connected upstream: reconcile the mirror instead of failing.
-    if (res.status !== 409) {
-      await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "connect_integration", resource: `integration/${id}`, outcome: "Blocked", details: { error: res.error, status: res.status } });
-      throw new Error(res.error);
+
+  if (OAUTH_CONNECTORS.has(connectorId)) {
+    const authorization = await remoteAuthorize({
+      tenantId: actor.tenantId,
+      connectorId,
+      clientConnectionId: id,
+    });
+    if (!authorization.ok) {
+      await appendAudit(db, {
+        tenantId: actor.tenantId,
+        actorId: actor.id,
+        actorRole: actor.role,
+        action: "connect_integration",
+        resource: `integration/${id}`,
+        outcome: "Blocked",
+        details: { error: authorization.error, status: authorization.status },
+      });
+      throw new Error(authorization.error);
     }
+    await appendAudit(db, {
+      tenantId: actor.tenantId,
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "authorize_integration",
+      resource: `integration/${id}`,
+      details: { connectorId, expiresAt: authorization.data.expiresAt },
+    });
+    return {
+      connected: false,
+      status: "authorization_required",
+      authorizationUrl: authorization.data.authorizationUrl,
+      expiresAt: authorization.data.expiresAt,
+    };
   }
-  const upstream = res.ok ? res.data.connection : null;
-  const active = upstream ? upstream.status === "active" || upstream.status === "authorized" : true;
+
+  const res = await remoteConnect({
+    tenantId: actor.tenantId,
+    connectorId,
+    credentials: input.credentials,
+    config: input.config,
+  });
+
+  let upstream:
+    | { id: string; status: string; connectorId: string; tenantId?: string }
+    | undefined;
+  if (res.ok) {
+    upstream = res.data.connection;
+  } else if (res.status === 409) {
+    const list = await remoteListConnections(actor.tenantId);
+    if (list.ok) {
+      upstream = list.data.connections.find(
+        (item) =>
+          item.connectorId === connectorId &&
+          ["active", "authorized", "syncing", "pending"].includes(item.status),
+      );
+    }
+    if (!upstream) {
+      await appendAudit(db, {
+        tenantId: actor.tenantId,
+        actorId: actor.id,
+        actorRole: actor.role,
+        action: "connect_integration",
+        resource: `integration/${id}`,
+        outcome: "Blocked",
+        details: { error: res.error, status: res.status, reconciliation: "not_found" },
+      });
+      throw new Error("upstream conflict could not be reconciled to a canonical connection");
+    }
+  } else {
+    await appendAudit(db, {
+      tenantId: actor.tenantId,
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "connect_integration",
+      resource: `integration/${id}`,
+      outcome: "Blocked",
+      details: { error: res.error, status: res.status },
+    });
+    throw new Error(res.error);
+  }
+
+  const active = upstream.status === "active" || upstream.status === "authorized";
   await db
     .update(s.rosterConnections)
     .set({
       connected: active,
+      remoteConnectionId: upstream.id,
       ...(active ? { lastSyncAt: new Date() } : {}),
-      ...(upstream ? { remoteConnectionId: upstream.id } : {}),
     })
-    .where(and(eq(s.rosterConnections.tenantId, actor.tenantId), eq(s.rosterConnections.id, id)));
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "connect_integration", resource: `integration/${id}`, details: { remoteConnectionId: upstream?.id, upstreamStatus: upstream?.status ?? "already_connected" } });
-  return { connected: active, status: upstream?.status ?? "already_connected", ...(upstream ? { remoteConnectionId: upstream.id } : {}) };
+    .where(
+      and(
+        eq(s.rosterConnections.tenantId, actor.tenantId),
+        eq(s.rosterConnections.id, id),
+      ),
+    );
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "connect_integration",
+    resource: `integration/${id}`,
+    details: { remoteConnectionId: upstream.id, upstreamStatus: upstream.status },
+  });
+  return {
+    connected: active,
+    status: upstream.status,
+    remoteConnectionId: upstream.id,
+  };
+}
+
+/** Complete the visible OAuth journey using an authenticated actor session. */
+export async function reconcileIntegrationConnection(
+  db: Db,
+  actor: Actor,
+  localConnectionId: string,
+  remoteConnectionId: string,
+): Promise<{ connected: true; remoteConnectionId: string }> {
+  const [local] = await db
+    .select()
+    .from(s.rosterConnections)
+    .where(
+      and(
+        eq(s.rosterConnections.tenantId, actor.tenantId),
+        eq(s.rosterConnections.id, localConnectionId),
+      ),
+    );
+  if (!local) throw new Error("connection_not_found");
+  const expectedConnectorId = PROVIDER_TO_CONNECTOR[local.provider];
+  if (!expectedConnectorId) throw new Error("provider_not_supported");
+
+  const result = await remoteGetConnection(remoteConnectionId);
+  if (!result.ok) throw new Error(result.error);
+  const remote = result.data;
+  if (
+    remote.tenantId !== actor.tenantId ||
+    remote.connectorId !== expectedConnectorId ||
+    !["active", "authorized"].includes(remote.status)
+  ) {
+    throw new Error("canonical_connection_does_not_match_initiating_tenant_or_provider");
+  }
+  if (remote.connectedBy && remote.connectedBy !== actor.id) {
+    throw new Error("canonical_connection_was_initiated_by_another_actor");
+  }
+
+  await db
+    .update(s.rosterConnections)
+    .set({
+      connected: true,
+      remoteConnectionId: remote.id,
+      lastSyncAt: new Date(),
+    })
+    .where(
+      and(
+        eq(s.rosterConnections.tenantId, actor.tenantId),
+        eq(s.rosterConnections.id, localConnectionId),
+      ),
+    );
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "complete_integration_oauth",
+    resource: `integration/${localConnectionId}`,
+    details: { remoteConnectionId: remote.id, connectorId: remote.connectorId },
+  });
+  return { connected: true, remoteConnectionId: remote.id };
 }
 
 export interface SyncPayload { csv?: string; cleverUsers?: Record<string, unknown>[]; oneRosterUsers?: Record<string, unknown>[]; googleClassroomStudents?: Record<string, unknown>[]; googleClassroomTeachers?: Record<string, unknown>[]; }
