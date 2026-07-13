@@ -1,5 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT_NAME = "check-admin-e2e-wiring";
+const FINDINGS_FILE = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  ".sweep",
+  `findings-${SCRIPT_NAME}.json`,
+);
 
 const root = process.cwd();
 const rel = (...parts) => path.join(root, ...parts);
@@ -114,6 +123,12 @@ if (settingsClient.includes("api.setTwoFactor")) fail("Admin settings client sti
 const adminSvcRoutes = read("services/admin-svc/src/routes/content-platform.ts");
 if (!adminSvcRoutes.includes("/api/admin-svc/settings/platform")) fail("admin-svc is missing platform settings route.");
 if (!adminSvcRoutes.includes("/api/admin-svc/settings/admin-mfa-required")) fail("admin-svc is missing admin MFA policy route.");
+
+const findings = errors.map((message) => ({ severity: "P1", message }));
+const summary = { total: findings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+for (const f of findings) summary[f.severity.toLowerCase()]++;
+fs.mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true });
+fs.writeFileSync(FINDINGS_FILE, JSON.stringify({ script: SCRIPT_NAME, ran_at: null, findings, summary }, null, 2) + "\n");
 
 if (errors.length) {
   console.error("Admin E2E wiring check failed:");

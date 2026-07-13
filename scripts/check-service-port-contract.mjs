@@ -10,11 +10,13 @@
 // service computes its listen port without reading process.env.PORT first.
 //
 // Usage: node scripts/check-service-port-contract.mjs   (exit 1 on any finding)
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const SERVICES_DIR = join(ROOT, "services");
+const SCRIPT_NAME = "check-service-port-contract";
+const FINDINGS_FILE = join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
 
 // Python services (FastAPI/uvicorn) honor PORT via their Dockerfile CMD, not TS.
 const PY_MARKERS = ["pyproject.toml", "src/*/main.py"];
@@ -49,6 +51,17 @@ for (const name of readdirSync(SERVICES_DIR)) {
     findings.push({ svc: name, entry, why: `listen port ignores process.env.PORT: ${expr.trim()}` });
   }
 }
+
+const reportFindings = findings.map((f) => ({
+  severity: "P1",
+  file: f.entry.replace(ROOT, "").replace(/^[/\\]/, ""),
+  line: 1,
+  message: `${f.svc}: ${f.why}`,
+}));
+const summary = { total: reportFindings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+for (const f of reportFindings) summary[f.severity.toLowerCase()]++;
+mkdirSync(join(ROOT, ".sweep"), { recursive: true });
+writeFileSync(FINDINGS_FILE, JSON.stringify({ script: SCRIPT_NAME, ran_at: null, findings: reportFindings, summary }, null, 2) + "\n");
 
 if (findings.length === 0) {
   console.log("check-service-port-contract: PASS — every Node service honors process.env.PORT");

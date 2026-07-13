@@ -11,7 +11,7 @@
  * behaviour is covered by the golden-path suite; this catches the wiring
  * being deleted.
  */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -20,18 +20,23 @@ import { fileURLToPath } from "node:url";
 // path.resolve treats as relative-to-drive-root, so ROOT pointed nowhere and
 // every guarded file was reported MISSING.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPT_NAME = "check-adaptive-no-bypass";
+const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
 const failures = [];
+const findings = [];
 
 function mustContain(file, needles, why) {
   const p = path.join(ROOT, file);
   if (!existsSync(p)) {
     failures.push(`${file}: MISSING FILE — ${why}`);
+    findings.push({ severity: "P1", file, line: 1, message: `MISSING FILE — ${why}` });
     return;
   }
   const src = readFileSync(p, "utf8");
   for (const needle of needles) {
     if (!src.includes(needle)) {
       failures.push(`${file}: missing \`${needle}\` — ${why}`);
+      findings.push({ severity: "P1", file, line: 1, message: `missing \`${needle}\` — ${why}` });
     }
   }
 }
@@ -88,6 +93,11 @@ mustContain(
   ["no input by which access evidence can lower the target", "AAC response mode never reduces"],
   "the never-lower and AAC-is-not-comprehension guarantees must stay pinned",
 );
+
+const summary = { total: findings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+for (const f of findings) summary[f.severity.toLowerCase()]++;
+mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true });
+writeFileSync(FINDINGS_FILE, JSON.stringify({ script: SCRIPT_NAME, ran_at: null, findings, summary }, null, 2) + "\n");
 
 if (failures.length > 0) {
   console.error("✗ adaptive no-bypass gate FAILED:\n");

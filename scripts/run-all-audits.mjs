@@ -104,6 +104,11 @@ export const GATES = [
   { key: "reports:production-source-wiring", findings: ".sweep/findings-check-reports-source-wiring.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
   { key: "mobile:i18n-consumption", findings: ".sweep/findings-mobile-i18n-consumption.json" },
+  { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
+  { key: "ports:contract",         findings: ".sweep/findings-check-service-port-contract.json" },
+  { key: "platform-admin:no-fixtures", findings: ".sweep/findings-check-platform-admin-no-fixtures.json" },
+  { key: "check:admin-e2e-wiring", findings: ".sweep/findings-check-admin-e2e-wiring.json" },
+  { key: "check:mobile-web-parity", findings: ".sweep/findings-check-mobile-web-parity.json" },
 ];
 
 function ensureSweepDir(sweepDir) {
