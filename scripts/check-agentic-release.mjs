@@ -61,6 +61,9 @@ const read = (rel) => {
     for (const [needle, what] of [
       ["sha256", "scorecard integrity hash check"],
       ["corpusSha256", "corpus provenance check"],
+      ["orchestratorSha256", "orchestrator provenance check"],
+      ["AGENT_BUILD_SHA", "running-image code SHA binding"],
+      ["live-model", "real-model harness requirement"],
       ['verdict !== "pass"', "verdict check"],
       ["TUTOR_AGENTIC_ENABLED", "operator flag check"],
       ["no evaluation scorecard", "fail-closed missing-scorecard path"],
@@ -94,8 +97,23 @@ const read = (rel) => {
   if (!pkg.scripts?.["agent:eval"]) {
     push("P1", "package.json", 1, 'root package.json has no "agent:eval" script — the release evaluation is unwired');
   }
-  if (!read("scripts/agent-eval.mjs")) {
+  const runner = read("scripts/agent-eval.mjs");
+  if (!runner) {
     push("P1", "scripts/agent-eval.mjs", 1, "the agent:eval runner is missing");
+  } else {
+    for (const [needle, what] of [
+      ["AGENT_EVAL_AI_SVC_URL", "live ai-svc endpoint requirement"],
+      ["AGENT_EVAL_INTERNAL_AI_TOKEN", "authenticated model call requirement"],
+      ["AGENT_EVAL_MODEL_ID", "exact model identity requirement"],
+      ["aivo.agent-eval-scorecard.v2", "live-model scorecard schema"],
+    ]) {
+      if (!runner.includes(needle)) {
+        push("P1", "scripts/agent-eval.mjs", 1, `agent eval lost its ${what}`);
+      }
+    }
+    if (runner.includes('model: "scripted-replay"')) {
+      push("P1", "scripts/agent-eval.mjs", 1, "agent eval reverted to scripted model certification");
+    }
   }
 }
 
