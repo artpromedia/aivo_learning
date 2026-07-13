@@ -124,13 +124,10 @@ const ENV_NOT_A_FLAG = new Set([
 // the full snapshot, so individual key consumers may live in dynamically
 // loaded modules. Skip "dead flag" reporting for these.
 const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([
-  // tutorAgenticMode: backend + eval gate exist (tutor-svc agent loop and the
-  // live-model scorecard gate in agent/eval-gate.ts, switched by
-  // TUTOR_AGENTIC_ENABLED); the lesson-surface consumer of THIS manifest key
-  // is still pending, so the key has no direct in-repo reader yet. Remove
-  // this entry when the lesson surface consults the manifest flag.
-  // Reviewed 2026-07-13.
-  "tutorAgenticMode",
+  // (empty) tutorAgenticMode graduated 2026-07-13: the manifest key is now
+  // consumed by tutor-svc (src/agent/agentic-availability.ts →
+  // routes/tutorSession.ts capability block + routes/agentSession.ts open
+  // gate), so it no longer needs an unconsumed-key exemption.
 ]);
 
 // Files whose `process.env.<X>` lookups are config helpers, NOT call sites

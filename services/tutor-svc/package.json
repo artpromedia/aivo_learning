@@ -18,6 +18,7 @@
     "@aivo/entitlement-runtime": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/executive-function": "workspace:*",
+    "@aivo/feature-flags": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/pedagogy": "workspace:*",

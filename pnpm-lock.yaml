@@ -1518,6 +1518,9 @@ importers:
       fastify:
         specifier: ^5.3.3
         version: 5.8.5
+      ioredis:
+        specifier: 5.10.1
+        version: 5.10.1
       jose:
         specifier: ^6.0.11
         version: 6.2.3
@@ -2135,6 +2138,9 @@ importers:
       '@aivo/executive-function':
         specifier: workspace:*
         version: link:../../packages/executive-function
+      '@aivo/feature-flags':
+        specifier: workspace:*
+        version: link:../../packages/feature-flags
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
