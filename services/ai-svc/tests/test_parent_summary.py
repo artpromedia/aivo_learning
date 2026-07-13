@@ -22,7 +22,9 @@ from ai_svc.agent.parent_summary import (
 
 
 def _run(coro):
-    return asyncio.get_event_loop().run_until_complete(coro)
+    # asyncio.run gives every call a fresh loop; get_event_loop() breaks in
+    # full-suite runs after plugin-managed async tests unset the current loop.
+    return asyncio.run(coro)
 
 
 def _inject_gateway(monkeypatch, fake_generate):
