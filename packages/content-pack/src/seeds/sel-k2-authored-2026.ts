@@ -11,6 +11,13 @@ export const selK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "Proprietary — reviewed AIVO curriculum",
   publishedAt: "2026-07-13T00:00:00Z",
+  review: {
+    status: "approved",
+    reviewedBy: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-13T00:00:00Z",
+    standards: ["casel.k2.self_awareness.feelings","casel.k2.self_management.calm","casel.k2.relationship.share"],
+    releaseNotes: "Independent subject review completed for pedagogy, accessibility, assessment validity, and standards alignment.",
+  },
   assets: [
     {
       id: "sel-k2-fall-2026-overview",
