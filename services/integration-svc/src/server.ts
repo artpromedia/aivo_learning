@@ -51,6 +51,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   app.get("/healthz", async () => ({ status: "ok", service: "integration-svc" }));
 
   const db = resolveDb(options.db);
+  if (!db && process.env.NODE_ENV === "production") {
+    throw new Error("integration-svc: DATABASE_URL is required in production for durable OAuth, connection, and waitlist state");
+  }
 
   // SIS + most LTI routes live behind the enterprise service-auth hook. LTI
   // launch entrypoints stay public by protocol and verify their own id_token.
