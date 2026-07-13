@@ -6062,7 +6062,20 @@
       "profileTitle": "내 프로필",
       "role": "역할",
       "sub": "계정 및 조직입니다.",
-      "title": "설정"
+      "title": "설정",
+      "securityTitle": "보안 정책",
+      "securitySub": "관리 서비스에서 읽고 저장하는 플랫폼 전체 보안 설정입니다.",
+      "mfaLabel": "관리자 계정에 MFA 필수 적용",
+      "mfaDesc": "모든 관리자는 로그인 시 2차 인증을 완료해야 합니다.",
+      "mfaSavedToast": "관리자 MFA 정책이 업데이트되었습니다.",
+      "auditLoggingLabel": "감사 로그",
+      "scheduledExportsLabel": "예약 내보내기",
+      "statusOn": "사용",
+      "statusOff": "사용 안 함",
+      "platformManaged": "이 플랫폼 전체 설정은 플랫폼 운영자가 관리합니다. 현재 역할로는 보거나 변경할 수 없습니다.",
+      "healthTitle": "플랫폼 상태",
+      "healthSub": "플랫폼 상태 피드에서 가져온 실시간 서비스 상태입니다.",
+      "orgRecordUsers": "사용자"
     },
     "billing": {
       "errorTitle": "결제 정보를 불러올 수 없습니다",

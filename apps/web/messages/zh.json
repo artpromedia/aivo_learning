@@ -6062,7 +6062,20 @@
       "profileTitle": "您的资料",
       "role": "角色",
       "sub": "您的账户和组织。",
-      "title": "设置"
+      "title": "设置",
+      "securityTitle": "安全策略",
+      "securitySub": "平台级安全控制，直接从管理服务读取并保存。",
+      "mfaLabel": "要求管理员账户启用多重验证 (MFA)",
+      "mfaDesc": "每位管理员登录时都必须完成第二因素验证。",
+      "mfaSavedToast": "管理员 MFA 策略已更新。",
+      "auditLoggingLabel": "审计日志",
+      "scheduledExportsLabel": "定时导出",
+      "statusOn": "已启用",
+      "statusOff": "已停用",
+      "platformManaged": "这些平台级控制由平台运营人员管理，您的角色无法查看或更改。",
+      "healthTitle": "平台健康状况",
+      "healthSub": "来自平台健康数据源的实时服务状态。",
+      "orgRecordUsers": "用户"
     },
     "billing": {
       "errorTitle": "无法加载账单",

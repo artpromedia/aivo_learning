@@ -3639,7 +3639,20 @@
       "orgLinkDistrict": "Open district settings",
       "orgManagedBySchool": "Organization and security policies are managed by your district administrator.",
       "edit": "Edit",
-      "editToast": "Edit mode — update your details"
+      "editToast": "Edit mode — update your details",
+      "securityTitle": "Security policy",
+      "securitySub": "Platform-wide security controls, read from and saved to the admin service.",
+      "mfaLabel": "Require MFA for admin accounts",
+      "mfaDesc": "Every administrator must verify with a second factor at sign-in.",
+      "mfaSavedToast": "Admin MFA policy updated.",
+      "auditLoggingLabel": "Audit logging",
+      "scheduledExportsLabel": "Scheduled exports",
+      "statusOn": "Enabled",
+      "statusOff": "Disabled",
+      "platformManaged": "These platform-wide controls are managed by platform operators. Your role can't view or change them.",
+      "healthTitle": "Platform health",
+      "healthSub": "Live service status from the platform health feed.",
+      "orgRecordUsers": "Users"
     },
     "modals": {
       "provisionTitle": "Provision a pilot",

@@ -36,7 +36,7 @@ afterEach(() => {
 function findByType(node: unknown, type: unknown): React.ReactElement | null {
   if (!React.isValidElement(node)) return null;
   if (node.type === type) return node;
-  const children = (node.props as { children?: unknown }).children;
+  const children = (node.props as { children?: React.ReactNode }).children;
   for (const child of React.Children.toArray(children ?? [])) {
     const hit = findByType(child, type);
     if (hit) return hit;
@@ -52,8 +52,9 @@ describe("DistrictAdminLayout deployment gate", () => {
     const tree = await DistrictAdminLayout({ children: CHILD });
     const empty = findByType(tree, EmptyState);
     expect(empty).not.toBeNull();
-    expect(empty!.props.title).toMatch(/aren't enabled/i);
-    expect(empty!.props.body).toMatch(/not enabled for this deployment/i);
+    const props = empty!.props as { title?: string; body?: string };
+    expect(props.title).toMatch(/aren't enabled/i);
+    expect(props.body).toMatch(/not enabled for this deployment/i);
     expect(findByType(tree, PermissionDenied)).toBeNull();
     expect(findByType(tree, "main")).toBeNull();
   });

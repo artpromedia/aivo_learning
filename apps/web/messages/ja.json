@@ -6062,7 +6062,20 @@
       "profileTitle": "あなたのプロフィール",
       "role": "役割",
       "sub": "あなたのアカウントと組織。",
-      "title": "設定"
+      "title": "設定",
+      "securityTitle": "セキュリティポリシー",
+      "securitySub": "プラットフォーム全体のセキュリティ設定。管理サービスから読み込み、保存されます。",
+      "mfaLabel": "管理者アカウントに MFA を必須にする",
+      "mfaDesc": "すべての管理者はサインイン時に第二要素での確認が必要になります。",
+      "mfaSavedToast": "管理者 MFA ポリシーを更新しました。",
+      "auditLoggingLabel": "監査ログ",
+      "scheduledExportsLabel": "定期エクスポート",
+      "statusOn": "有効",
+      "statusOff": "無効",
+      "platformManaged": "これらのプラットフォーム全体の設定は、プラットフォーム運用チームが管理しています。あなたのロールでは表示・変更できません。",
+      "healthTitle": "プラットフォームの稼働状況",
+      "healthSub": "プラットフォームのヘルスフィードからのリアルタイムなサービス状態。",
+      "orgRecordUsers": "ユーザー"
     },
     "billing": {
       "errorTitle": "請求情報を読み込めませんでした",

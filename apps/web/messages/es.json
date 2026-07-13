@@ -6062,7 +6062,20 @@
       "profileTitle": "Tu perfil",
       "role": "Rol",
       "sub": "Tu cuenta y tu organización.",
-      "title": "Configuración"
+      "title": "Configuración",
+      "securityTitle": "Política de seguridad",
+      "securitySub": "Controles de seguridad de toda la plataforma, leídos y guardados en el servicio de administración.",
+      "mfaLabel": "Exigir MFA a las cuentas de administrador",
+      "mfaDesc": "Cada administrador debe verificarse con un segundo factor al iniciar sesión.",
+      "mfaSavedToast": "Política de MFA de administradores actualizada.",
+      "auditLoggingLabel": "Registro de auditoría",
+      "scheduledExportsLabel": "Exportaciones programadas",
+      "statusOn": "Activado",
+      "statusOff": "Desactivado",
+      "platformManaged": "Estos controles de toda la plataforma los gestionan los operadores de la plataforma. Tu rol no puede verlos ni modificarlos.",
+      "healthTitle": "Estado de la plataforma",
+      "healthSub": "Estado en vivo de los servicios desde la fuente de salud de la plataforma.",
+      "orgRecordUsers": "Usuarios"
     },
     "billing": {
       "errorTitle": "No pudimos cargar la facturación",

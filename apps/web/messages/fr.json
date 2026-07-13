@@ -6062,7 +6062,20 @@
       "profileTitle": "Votre profil",
       "role": "Rôle",
       "sub": "Votre compte et votre organisation.",
-      "title": "Paramètres"
+      "title": "Paramètres",
+      "securityTitle": "Politique de sécurité",
+      "securitySub": "Contrôles de sécurité à l’échelle de la plateforme, lus et enregistrés via le service d’administration.",
+      "mfaLabel": "Exiger la MFA pour les comptes administrateur",
+      "mfaDesc": "Chaque administrateur doit confirmer sa connexion avec un second facteur.",
+      "mfaSavedToast": "Politique MFA des administrateurs mise à jour.",
+      "auditLoggingLabel": "Journalisation d’audit",
+      "scheduledExportsLabel": "Exports planifiés",
+      "statusOn": "Activé",
+      "statusOff": "Désactivé",
+      "platformManaged": "Ces contrôles à l’échelle de la plateforme sont gérés par les opérateurs de la plateforme. Votre rôle ne permet ni de les consulter ni de les modifier.",
+      "healthTitle": "État de la plateforme",
+      "healthSub": "Statut des services en direct depuis le flux de santé de la plateforme.",
+      "orgRecordUsers": "Utilisateurs"
     },
     "billing": {
       "errorTitle": "Impossible de charger la facturation",

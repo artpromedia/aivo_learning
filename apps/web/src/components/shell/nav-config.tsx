@@ -135,6 +135,11 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
     { key: "admin.nav.learnerImport", href: "/admin/school/import", icon: Upload, roles: ["school_admin"] },
+    // Shared account/settings surface (/admin/settings) — profile plus the
+    // admin-svc-backed security-policy / system-health / tenant-record cards.
+    // Visible to every admin role in this app; the backend enforces which of
+    // those cards the caller may actually read (403s render honestly).
+    { key: "admin.nav.settings", href: "/admin/settings", icon: Settings },
   ],
 };
 

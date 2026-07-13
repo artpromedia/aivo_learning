@@ -6062,7 +6062,20 @@
       "profileTitle": "Ihr Profil",
       "role": "Rolle",
       "sub": "Ihr Konto und Ihre Organisation.",
-      "title": "Einstellungen"
+      "title": "Einstellungen",
+      "securityTitle": "Sicherheitsrichtlinie",
+      "securitySub": "Plattformweite Sicherheitseinstellungen, die über den Admin-Dienst gelesen und gespeichert werden.",
+      "mfaLabel": "MFA für Admin-Konten verlangen",
+      "mfaDesc": "Alle Administrator:innen müssen sich bei der Anmeldung mit einem zweiten Faktor verifizieren.",
+      "mfaSavedToast": "Admin-MFA-Richtlinie aktualisiert.",
+      "auditLoggingLabel": "Audit-Protokollierung",
+      "scheduledExportsLabel": "Geplante Exporte",
+      "statusOn": "Aktiviert",
+      "statusOff": "Deaktiviert",
+      "platformManaged": "Diese plattformweiten Einstellungen werden vom Plattform-Betriebsteam verwaltet. Ihre Rolle kann sie weder einsehen noch ändern.",
+      "healthTitle": "Plattformstatus",
+      "healthSub": "Live-Dienststatus aus dem Health-Feed der Plattform.",
+      "orgRecordUsers": "Benutzer:innen"
     },
     "billing": {
       "errorTitle": "Abrechnung konnte nicht geladen werden",

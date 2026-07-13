@@ -9,14 +9,22 @@ import { fileURLToPath } from "node:url";
  *   - GET /api/admin/overview/tenants → 403  (platform endpoint called from the
  *     district console's account menu)
  *   - "Oakland Unified" demo stub shown for unrelated districts
- *   - /admin/settings rendering platform-only policy toggles that 403
  *
  * These are static source/contract assertions so they run without a live
- * backend. They pin the invariant: the CUSTOMER (district/school) admin surface
- * never calls PLATFORM control-plane endpoints, and never hardcodes a demo
- * organization name. If anyone re-introduces `listTenants()` into a customer
- * header, or re-points a customer card at `/api/admin/overview/*` or
- * `/api/admin-svc/settings/platform`, this fails loudly.
+ * backend. They pin the invariant: the CUSTOMER (district/school) admin
+ * consoles never call PLATFORM control-plane endpoints, and no admin surface
+ * hardcodes a demo organization name. If anyone re-introduces `listTenants()`
+ * into a customer header or re-points a customer card at
+ * `/api/admin/overview/*`, this fails loudly.
+ *
+ * EXCEPTION (check-admin-e2e-wiring gate): the /admin/settings surface
+ * (AdminSettingsClient) is the ONE surface sanctioned to call the admin-svc
+ * platform routes (`/api/admin-svc/settings/platform`, `admin-mfa-required`,
+ * `platform/system-health`, `tenants/:id`) — wired end-to-end with NO local
+ * success. Authorization stays with the backend (the platform namespace 403s
+ * org-scoped roles), and the client must render that refusal honestly as a
+ * "managed by platform operators" state. The dedicated describe block below
+ * pins exactly that contract.
  */
 
 // apps/web/src/
@@ -40,12 +48,14 @@ const stripComments = (src: string) =>
 
 const readCode = (rel: string) => stripComments(read(rel));
 
-// The customer (org-admin) surfaces rendered for a district / school admin.
+// The customer (org-admin) consoles rendered for a district / school admin.
+// AdminSettingsClient is deliberately NOT in this list: per the
+// check-admin-e2e-wiring gate it is the one surface wired to the admin-svc
+// platform settings/health/tenant routes (see the dedicated block below).
 const CUSTOMER_ADMIN_SOURCES = [
   "components/admin/AdminAccountMenu.tsx",
   "components/admin/DistrictOverview.tsx",
   "components/admin/SchoolOverview.tsx",
-  "components/admin/AdminSettingsClient.tsx",
   // New district-admin consoles (DoD §15/§16/§17) — held to the same invariant.
   "components/admin/DistrictInvitations.tsx",
   "components/admin/DistrictCurriculumConsole.tsx",
@@ -53,7 +63,11 @@ const CUSTOMER_ADMIN_SOURCES = [
   "components/admin/DistrictProvisioningBatch.tsx",
 ];
 
-// Platform control-plane signals that must never appear in a customer surface.
+// Every admin surface, including the sanctioned settings client — used for the
+// demo-org-name scan, which has no exceptions.
+const ALL_ADMIN_SOURCES = [...CUSTOMER_ADMIN_SOURCES, "components/admin/AdminSettingsClient.tsx"];
+
+// Platform control-plane signals that must never appear in a customer console.
 const PLATFORM_ENDPOINT_SIGNALS = [
   "listTenants",
   "/api/admin/overview", // tenants/kpis/users/districts/... — all platform-only
@@ -76,21 +90,55 @@ describe("district/school console never calls platform-admin endpoints (§7 regr
     });
   }
 
-  it("customer API client does not export the platform tenant directory or platform settings mutators", () => {
+  it("customer API client does not export the platform tenant directory or unsanctioned platform mutators", () => {
     const api = read("lib/api/index.ts");
-    for (const exported of [
-      "export const listTenants",
-      "export const getAdminSettings",
-      "export const setAdminMfaRequired",
-      "export const setAuditLogging",
-    ]) {
+    // getAdminSettings / setAdminMfaRequired are sanctioned (admin-e2e-wiring
+    // gate) and asserted positively below; the directory + audit-logging
+    // mutator remain platform-app-only.
+    for (const exported of ["export const listTenants", "export const setAuditLogging"]) {
       expect(api, `customer client must not define "${exported}"`).not.toContain(exported);
     }
   });
 });
 
+describe("/admin/settings is wired end-to-end to admin-svc, honestly (check-admin-e2e-wiring)", () => {
+  it("the API client backs settings/MFA/health/tenant reads with the real admin-svc routes", () => {
+    const api = read("lib/api/index.ts");
+    for (const signal of [
+      "export const getAdminSettings",
+      "export const setAdminMfaRequired",
+      "export const getAdminSystemHealth",
+      "export const getAdminTenant",
+      "/api/admin-svc/settings/platform",
+      "/api/admin-svc/settings/admin-mfa-required",
+      "/api/admin-svc/platform/system-health",
+      "/api/admin-svc/tenants/",
+    ]) {
+      expect(api, `api client must wire "${signal}"`).toContain(signal);
+    }
+  });
+
+  it("AdminSettingsClient loads backend state and renders a backend refusal honestly", () => {
+    const src = readCode("components/admin/AdminSettingsClient.tsx");
+    expect(src).toContain("api.getAdminSettings");
+    expect(src).toContain("api.setAdminMfaRequired");
+    expect(src).toContain("api.getAdminSystemHealth");
+    expect(src).toContain("api.getAdminTenant");
+    // The backend owns authorization — a 403 must surface as an explicit
+    // "managed by platform operators" state, never a fake toggle.
+    expect(src).toContain("SVC_403");
+    expect(src).toContain("platformManaged");
+    // The personal-MFA setter must never stand in for the platform policy.
+    expect(src).not.toContain("setTwoFactor");
+    // The platform tenant DIRECTORY stays out; only the caller's own tenant
+    // record (getAdminTenant) is read.
+    expect(src).not.toContain("listTenants");
+    expect(src).not.toContain("/api/admin/overview");
+  });
+});
+
 describe("no demo organization name leaks into the customer console (§5 regression)", () => {
-  for (const rel of CUSTOMER_ADMIN_SOURCES) {
+  for (const rel of ALL_ADMIN_SOURCES) {
     it(`${rel} hardcodes no demo organization name`, () => {
       const src = readCode(rel);
       for (const name of DEMO_ORG_NAMES) {
