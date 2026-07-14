@@ -9,11 +9,13 @@ const LIB = path.resolve(HERE, "../lib");
 const IOS = fs.readFileSync(path.join(LIB, "iap.ios.ts"), "utf8");
 const FALLBACK = fs.readFileSync(path.join(LIB, "iap.ts"), "utf8");
 const BILLING = fs.readFileSync(path.resolve(HERE, "../screens/Billing.tsx"), "utf8");
+const NATIVE_CONFIG = fs.readFileSync(path.resolve(HERE, "../../react-native.config.js"), "utf8");
 
 test("web and Android bundles never import the native StoreKit module", () => {
   assert.doesNotMatch(FALLBACK, /react-native-iap/);
   assert.match(FALLBACK, /code: "IAP_UNSUPPORTED"/);
   assert.match(FALLBACK, /iapSupported\(\): boolean \{\s*return false;/);
+  assert.match(NATIVE_CONFIG, /["']react-native-iap["']:[\s\S]*?android:\s*null/);
 });
 
 test("iOS adapter uses the installed react-native-iap v15 contract", () => {
