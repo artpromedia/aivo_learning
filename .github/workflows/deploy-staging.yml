@@ -1,11 +1,20 @@
 name: Deploy — Staging
 
-# Canonical staging gate for the two CI-built frontends. Resolves the IMMUTABLE
-# digest of the sha-<commit> tag that web-image.yml / help-center-image.yml
-# published, deploys it to the aivo-staging namespace, and — only after the
+# Canonical staging gate for the whole release. Resolves the IMMUTABLE
+# sha-<commit> digest of EVERY deployable component (frontends + all backend
+# services), deploys them to the aivo-staging namespace, and — only after the
 # rollout health gate passes — stamps a `staging-certified-<sha>` marker tag on
 # that exact digest. deploy-production.yml refuses to promote any digest that
 # does not carry this marker, so production can never run a build staging hasn't.
+#
+# Triggered ONLY by "Build & Publish Artifacts" completing. That workflow is
+# the single source that builds and pushes the sha-<commit> image for every
+# component in ci/components.json (webapps + node/python services), so its
+# completion is the point at which the manifest job can resolve all digests.
+# The per-frontend image workflows (Web image / Help Center image) finish much
+# sooner and MUST NOT trigger this deploy — doing so raced the manifest job
+# ahead of the backend image builds and it correctly refused an incomplete
+# release. workflow_dispatch remains for manual promotion of a specific SHA.
 
 on:
   workflow_dispatch:
@@ -15,8 +24,7 @@ on:
         required: false
         type: string
   workflow_run:
-    workflows:
-      ["Web image (GHCR)", "Help Center image (GHCR)", "Build & Publish Artifacts"]
+    workflows: ["Build & Publish Artifacts"]
     types: [completed]
 
 concurrency:
