@@ -104,6 +104,7 @@ export const getSubscriptionSchema = {
         currentPeriodEnd: { type: ["string", "null"], format: "date-time" },
         cancelAtPeriodEnd: { type: "boolean" },
         hasStripeCustomer: { type: "boolean" },
+        stripeManaged: { type: "boolean" },
         trialEndsAt: { type: ["string", "null"], format: "date-time" },
         trialStartedAt: { type: ["string", "null"], format: "date-time" },
         trialConsentedAt: { type: ["string", "null"], format: "date-time" },

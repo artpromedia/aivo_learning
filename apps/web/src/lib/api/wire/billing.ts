@@ -40,6 +40,8 @@ export interface SubscriptionWire {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   hasStripeCustomer?: boolean;
+  /** True when a Stripe subscription backs the row (self-serve manageable). */
+  stripeManaged?: boolean;
   trialEndsAt?: string | null;
   trialStartedAt?: string | null;
   trialConsentedAt?: string | null;
@@ -108,6 +110,9 @@ export function adaptSubscription(wire: SubscriptionWire): BillingState {
     status,
     renewsAt: wire.currentPeriodEnd ?? "",
     paymentStatus: wire.paymentStatus ?? null,
+    // Older backends don't send stripeManaged — treat hasStripeCustomer as the
+    // best available signal, defaulting closed (checkout, never a dead switch).
+    stripeManaged: wire.stripeManaged ?? wire.hasStripeCustomer ?? false,
     trialEndsAt: wire.trialEndsAt ?? null,
     trialStartedAt: wire.trialStartedAt ?? null,
     paymentMethod:

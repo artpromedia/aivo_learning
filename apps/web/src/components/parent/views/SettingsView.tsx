@@ -845,13 +845,15 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
   const [switchError, setSwitchError] = React.useState<string | null>(null);
 
   // Honest plan actions only:
-  //   - a tenant with a LIVE subscription switches Pro⇄Premium via the real
-  //     plan-change endpoint (with explicit price consent);
-  //   - a tenant with NO live subscription purchases through the REAL
-  //     per-learner Stripe checkout (/parent/billing/upgrade);
+  //   - a tenant with a LIVE, STRIPE-MANAGED subscription switches Pro⇄Premium
+  //     via the real plan-change endpoint (with explicit price consent);
+  //   - a tenant with NO live subscription — or a legacy/manual grant with no
+  //     Stripe subscription behind it (plan-change 404s for those by design) —
+  //     purchases through the REAL per-learner Stripe checkout;
   //   - moving to Free means cancelling — route to the real cancel flow;
   //   - Enterprise is a contract sale — contact us.
   const hasLiveSubscription = b.plan !== "free" && b.status !== "cancelled";
+  const canSwitchInPlace = hasLiveSubscription && b.stripeManaged === true;
   const upgradeHref = (planId: string) =>
     `/parent/billing/upgrade?${learnerId ? `learnerId=${encodeURIComponent(learnerId)}&` : ""}plan=${encodeURIComponent(planId)}`;
 
@@ -908,7 +910,7 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
               </ul>
               <PlanAction
                 plan={p}
-                hasLiveSubscription={hasLiveSubscription}
+                hasLiveSubscription={canSwitchInPlace}
                 onSwitch={startSwitch}
                 upgradeHref={upgradeHref}
                 goCancel={goCancel}

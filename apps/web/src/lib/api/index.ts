@@ -966,7 +966,7 @@ export const getBilling = (tid: ID) =>
     // never a fabricated premium/active subscription.
     () => ok<BillingState>({
       tenantId: tid, plan: "free", status: "active", renewsAt: "",
-      paymentStatus: null, trialEndsAt: null, trialStartedAt: null, paymentMethod: null,
+      paymentStatus: null, stripeManaged: false, trialEndsAt: null, trialStartedAt: null, paymentMethod: null,
     }));
 /** Plan catalog; pass the subscription's plan to mark the current one. */
 export const listPlans = (currentPlan?: string) =>

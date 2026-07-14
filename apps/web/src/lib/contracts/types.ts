@@ -602,6 +602,12 @@ export interface BillingState {
   renewsAt: ISODate;
   /** Raw gateway payment state (e.g. "failed") — drives the update-card banner. */
   paymentStatus?: string | null;
+  /**
+   * True when a Stripe subscription backs the plan. Legacy/manual grants are
+   * NOT stripeManaged — the in-place plan-change/cancel endpoints 404 for them
+   * by design, so the UI must route those tenants through checkout.
+   */
+  stripeManaged?: boolean;
   /** When the free trial converts to the first charge (ISO), if trialing. */
   trialEndsAt?: string | null;
   trialStartedAt?: string | null;

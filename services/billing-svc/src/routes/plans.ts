@@ -296,6 +296,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           currentPeriodEnd: null,
           cancelAtPeriodEnd: false,
           hasStripeCustomer: false,
+          stripeManaged: false,
           trialEndsAt: null,
           paymentMethod: null,
         };
@@ -309,6 +310,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         currentPeriodEnd: row.currentPeriodEnd?.toISOString?.() ?? null,
         cancelAtPeriodEnd: Boolean(row.cancelAtPeriodEnd),
         hasStripeCustomer: Boolean(row.stripeCustomerId),
+        // A subscription without a Stripe subscription id is a legacy/manual
+        // grant — self-serve plan-change/cancel/resume can't act on it (they
+        // 404 by design). The client must route those to checkout instead.
+        stripeManaged: Boolean(row.stripeSubscriptionId),
         trialEndsAt: row.trialEndsAt?.toISOString?.() ?? null,
         trialStartedAt: row.trialStartedAt?.toISOString?.() ?? null,
         trialConsentedAt: row.trialConsentedAt?.toISOString?.() ?? null,
