@@ -8,7 +8,8 @@ import { PageHero } from "./PageHero";
 import { parseLegalMarkdown } from "@/lib/legal-markdown";
 
 export type LegalKey =
-  | "privacy" | "terms" | "cookie" | "coppa" | "ferpa" | "accessibility" | "security" | "trust";
+  | "privacy" | "terms" | "cookie" | "coppa" | "ferpa" | "accessibility" | "security" | "trust"
+  | "delete-account";
 
 /** Eyebrow category for each legal page. */
 const EYEBROW: Record<LegalKey, string> = {
@@ -20,6 +21,7 @@ const EYEBROW: Record<LegalKey, string> = {
   accessibility: "Accessibility",
   security: "Security",
   trust: "Trust Center",
+  "delete-account": "Privacy",
 };
 const RELATED: { key: LegalKey; href: string; label: string }[] = [
   { key: "privacy", href: "/privacy", label: "Privacy Policy" },
