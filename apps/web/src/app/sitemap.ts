@@ -38,6 +38,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/cookie", priority: 0.3, changeFrequency: "yearly" },
   { path: "/coppa", priority: 0.4, changeFrequency: "monthly" },
   { path: "/ferpa", priority: 0.4, changeFrequency: "monthly" },
+  { path: "/delete-account", priority: 0.4, changeFrequency: "monthly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

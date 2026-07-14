@@ -31,6 +31,7 @@ const FOOTER: Record<string, { key: string; href: string }[]> = {
     { key: "cookie", href: "/cookie" },
     { key: "coppa", href: "/coppa" },
     { key: "ferpa", href: "/ferpa" },
+    { key: "deleteAccount", href: "/delete-account" },
     { key: "accessibility", href: "/accessibility" },
     { key: "security", href: "/security" },
     { key: "trust", href: "/trust" },
