@@ -161,6 +161,7 @@ class DefaultOrchestrator:
             self.transcript_store.put(
                 session_id=self._state_storage_id(rec.session.id),
                 transcript=encrypted,
+                learner_id=rec.session.learner_id,
             )
         except Exception:
             if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
@@ -477,6 +478,7 @@ class DefaultOrchestrator:
                 rec.transcript_storage_uri = self.transcript_store.put(
                     session_id=rec.session.id,
                     transcript=rec.encrypted_transcript,
+                    learner_id=rec.session.learner_id,
                 )
             except Exception:
                 logger.exception("speech_buddy.transcript_persist_failed")

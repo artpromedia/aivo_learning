@@ -9,10 +9,12 @@ from .routes.transcribe import router as transcribe_router
 from .routes.curriculum import router as curriculum_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.speech_buddy import router as speech_buddy_router
+from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
 from .routes.budget_admin import router as budget_admin_router
 from .routes.baseline_images import router as baseline_images_router
 from .routes.tutor_agent import router as tutor_agent_router
 from ._observability import add_observability
+from .certification.verify import verify_agentic_boot
 
 app = FastAPI(
     title="AIVO AI Service",
@@ -103,6 +105,13 @@ def assert_no_mock_provider_in_production(env: dict[str, str] | None = None) -> 
 
 assert_llm_keys_configured()
 assert_no_mock_provider_in_production()
+# Agentic-mode certification gate: when AIVO_FEATURE_TUTOR_AGENTIC_MODE is
+# enabled, the deploy must mount a sealed agent-eval scorecard whose
+# aiSvcImageDigest matches THIS image (AGENT_IMAGE_DIGEST) and whose per-tutor
+# status is "passed" for every tutor in AGENT_ENABLED_TUTORS. Production/
+# staging refuses to boot on any mismatch; dev logs and disables the flag.
+# No-op while the flag is off. See docs/quality/agent-certification.md.
+verify_agentic_boot()
 
 app.include_router(health_router)
 app.include_router(health_root_router)
@@ -113,5 +122,6 @@ app.include_router(transcribe_router)
 app.include_router(curriculum_router)
 app.include_router(term_syllabus_router)
 app.include_router(speech_buddy_router)
+app.include_router(speech_buddy_dsar_router)
 app.include_router(budget_admin_router)
 app.include_router(baseline_images_router)

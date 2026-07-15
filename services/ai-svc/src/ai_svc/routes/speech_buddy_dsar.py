@@ -1,0 +1,164 @@
+"""Internal DSAR endpoints for Speech Buddy transcript storage.
+
+data-governance-svc's DSAR fan-out (see
+services/data-governance-svc/src/orchestrator/subscribers.ts) drives these
+during subject export / erasure:
+
+  POST /internal/speech-buddy/transcripts/export → integrity-verified export manifest
+  POST /internal/speech-buddy/transcripts/delete → verified-delete results
+
+Internal-key guarded (``x-internal-key``), same convention as
+``routes/speech_buddy.py``. Responses carry ``counts`` (+ ``bundle`` on
+export) so they double as governance ``SubscriberResult`` payloads; the
+fan-out sends its standard body, hence ``subjectId`` is accepted as an
+alias for ``learnerId``.
+"""
+from __future__ import annotations
+
+import os
+from typing import Any, Optional
+
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from ..speech_buddy.s3_transcript_store import TranscriptIntegrityError, utc_now_iso
+from ..speech_buddy.transcript_store import get_default_store
+
+router = APIRouter(prefix="/internal/speech-buddy/transcripts", tags=["speech_buddy_dsar"])
+
+# The orchestrator persists two objects per session: the final transcript
+# under <session_id> and the encrypted session snapshot under
+# <session_id>-state (orchestrator_impl._state_storage_id). Explicit
+# session-id deletes must cover both.
+_STATE_SUFFIX = "-state"
+
+
+def _internal_key() -> Optional[str]:
+    """Resolve the shared internal-service key.
+
+    Fail-closed in production: if ``INTERNAL_SERVICE_KEY`` is not set
+    when ``NODE_ENV=production`` we return ``None`` — every request
+    is then rejected with 401 instead of accepting the predictable dev
+    key. Same convention as ``routes/speech_buddy.py``."""
+    explicit = os.environ.get("INTERNAL_SERVICE_KEY")
+    if explicit:
+        return explicit
+    if os.environ.get("NODE_ENV") == "production":
+        return None
+    return "aivo-internal-dev-key"
+
+
+def _check_internal(x_internal_key: Optional[str]) -> None:
+    expected = _internal_key()
+    if not expected or not x_internal_key or x_internal_key != expected:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+
+def _dsar_store() -> Any:
+    store = get_default_store()
+    # Every shipped backend implements the DSAR surface; a custom
+    # TranscriptStore injected without it gets a clear 501, not an
+    # AttributeError mid-erasure.
+    if not all(hasattr(store, m) for m in ("dsar_export", "verified_delete", "list_session_ids")):
+        raise HTTPException(
+            status_code=501,
+            detail=f"{type(store).__name__} does not implement the DSAR transcript surface",
+        )
+    return store
+
+
+class ExportBody(BaseModel):
+    tenantId: str = Field(..., min_length=1, max_length=128)
+    learnerId: Optional[str] = Field(None, min_length=1, max_length=128)
+    # Governance fan-out alias: data-governance-svc posts its standard
+    # {subjectId, tenantId, ...} body.
+    subjectId: Optional[str] = Field(None, min_length=1, max_length=128)
+    sessionPrefix: Optional[str] = Field(None, min_length=1, max_length=128)
+
+
+class DeleteBody(BaseModel):
+    tenantId: str = Field(..., min_length=1, max_length=128)
+    sessionIds: Optional[list[str]] = None
+    learnerId: Optional[str] = Field(None, min_length=1, max_length=128)
+    subjectId: Optional[str] = Field(None, min_length=1, max_length=128)
+
+
+@router.post("/export")
+async def export_transcripts(
+    body: ExportBody,
+    x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key"),
+) -> dict:
+    _check_internal(x_internal_key)
+    store = _dsar_store()
+    learner_id = body.learnerId or body.subjectId
+    try:
+        items = store.dsar_export(
+            tenant_id=body.tenantId,
+            learner_id=learner_id,
+            session_prefix=body.sessionPrefix,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except TranscriptIntegrityError as exc:
+        # A DSAR export must not silently omit tampered records — fail the
+        # fan-out loudly so the request shows up as unfulfilled.
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    return {
+        "service": "ai-svc",
+        "dataClass": "speech_transcripts",
+        "counts": {"speech_transcripts": len(items)},
+        "bundle": {
+            "tenantId": body.tenantId,
+            "learnerId": learner_id,
+            "generatedAt": utc_now_iso(),
+            "transcripts": [
+                {
+                    "key": item["key"],
+                    "sessionId": item["session_id"],
+                    "sha256": item["sha256"],
+                    "transcript": item["transcript"],
+                }
+                for item in items
+            ],
+        },
+    }
+
+
+@router.post("/delete")
+async def delete_transcripts(
+    body: DeleteBody,
+    x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key"),
+) -> dict:
+    _check_internal(x_internal_key)
+    store = _dsar_store()
+    learner_id = body.learnerId or body.subjectId
+    if not body.sessionIds and not learner_id:
+        raise HTTPException(status_code=400, detail="sessionIds or learnerId required")
+    try:
+        if body.sessionIds:
+            session_ids: list[str] = []
+            for sid in body.sessionIds:
+                session_ids.extend((sid, f"{sid}{_STATE_SUFFIX}"))
+        else:
+            session_ids = store.list_session_ids(tenant_id=body.tenantId, learner_id=learner_id)
+        results = [
+            store.verified_delete(tenant_id=body.tenantId, session_id=sid)
+            for sid in session_ids
+        ]
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    unverified = [r["key"] for r in results if not r["verified"]]
+    if unverified:
+        # Erasure MUST be attestable; a delete we cannot verify is a failed
+        # fan-out, not a success with a footnote.
+        raise HTTPException(
+            status_code=500,
+            detail=f"transcript deletion could not be verified for: {', '.join(unverified)}",
+        )
+    return {
+        "service": "ai-svc",
+        "dataClass": "speech_transcripts",
+        "counts": {"speech_transcripts": sum(1 for r in results if r["existed"])},
+        "allVerified": True,
+        "results": results,
+    }
