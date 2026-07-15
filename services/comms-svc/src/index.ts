@@ -6,7 +6,13 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
-import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
+import {
+  assertBootEnv,
+  assertServiceProductionEnv,
+  corsPluginOptions,
+  registerActiveRoleHook,
+  type EnvVarSpec,
+} from "@aivo/security";
 import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@aivo/scheduling";
 import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
