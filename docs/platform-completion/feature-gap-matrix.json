@@ -1,1260 +1,163 @@
 {
-  "generated": "from .sweep/findings-*.json (pnpm release:gate)",
-  "sweep_date": "2026-06-30",
+  "generated": "by scripts/ci/generate-readiness-report.mjs from .sweep evidence (pnpm release:gate)",
+  "generated_at": "2026-07-15T10:38:38.551Z",
+  "git_sha": "eea914ee4f9b54b39f598da47605f3aab6144b23",
   "byGate": {
-    "admin-separation": {
-      "total": 0,
-      "P0": 0
+    "check:no-coming-soon": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-audit-trail": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "prod:no-demo": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-backend-parity": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "prod:gaps": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-billing-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "prod:surface-contract": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-clicks-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "persistence:stubs": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-feature-flag-audit": {
-      "total": 6,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 6
+    "route:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-forms-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "admin:separation": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-lessonrun-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "rbac:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-mobile-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "audit-trail:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-mobile-parity-strict": {
-      "total": 132,
-      "p0": 0,
-      "p1": 0,
-      "p2": 132,
-      "p3": 0
+    "forms:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-mobile-role-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "clicks:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-no-coming-soon": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "backend:parity": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-onboarding-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "ux:parity": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-prod-no-demo": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "onboarding:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-route-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "lessonrun:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-comms-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "billing:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "i18n-audit": {
-      "total": 11,
-      "p0": 0,
-      "p1": 0,
-      "p2": 11,
-      "p3": 0
+    "rostering:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-persistence-stubs": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "comms:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-prod-gaps": {
-      "total": 6,
-      "p0": 0,
-      "p1": 0,
-      "p2": 6,
-      "p3": 0
+    "feature-flag:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-prod-surface-contract": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "mobile:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-rbac-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "mobile:role-audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-rostering-audit": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "mobile:parity:strict": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     },
-    "check-ux-parity": {
-      "total": 0,
-      "p0": 0,
-      "p1": 0,
-      "p2": 0,
-      "p3": 0
+    "i18n:audit": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
+    "adaptive:no-bypass": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
+    "platform-admin:no-fixtures": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     }
   },
-  "findings": [
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/assignments calls api.getMasteryMap(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/assignments calls api.listSessions(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/assignments calls api.listReports(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/assignments calls api.getNotificationPreferences(...) for its read but the mobile screen \"CaregiverAssignments\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/goals calls api.getMasteryMap(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/goals calls api.listSessions(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/goals calls api.listReports(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverExtras.tsx",
-      "line": 1,
-      "message": "web /caregiver/goals calls api.getNotificationPreferences(...) for its read but the mobile screen \"CaregiverGoals\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
-      "line": 1,
-      "message": "web /caregiver/learners calls api.listHomework(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
-      "line": 1,
-      "message": "web /caregiver/learners calls api.getIEPForLearner(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
-      "line": 1,
-      "message": "web /caregiver/learners calls api.listSessions(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
-      "line": 1,
-      "message": "web /caregiver/learners calls api.listReports(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/CaregiverHome.tsx",
-      "line": 1,
-      "message": "web /caregiver/learners calls api.getNotificationPreferences(...) for its read but the mobile screen \"CaregiverHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Homework.tsx",
-      "line": 1,
-      "message": "web /parent/learners/[learnerId]/homework calls api.listLessonRuns(...) for its read but the mobile screen \"Homework\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/LearnerDetail.tsx",
-      "line": 1,
-      "message": "web /parent/learners/[learnerId] calls api.listLessonRuns(...) for its read but the mobile screen \"LearnerDetail\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentCalendar.tsx",
-      "line": 1,
-      "message": "web /parent/calendar calls api.listSessions(...) for its read but the mobile screen \"ParentCalendar\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentCalendar.tsx",
-      "line": 1,
-      "message": "web /caregiver/calendar calls api.listSessions(...) for its read but the mobile screen \"ParentCalendar\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentHome.tsx",
-      "line": 1,
-      "message": "web /parent/home calls api.getLearnerDashboard(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentHome.tsx",
-      "line": 1,
-      "message": "web /parent/home calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentHome.tsx",
-      "line": 1,
-      "message": "web /parent/home calls api.getActivityFeed(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentHome.tsx",
-      "line": 1,
-      "message": "web /parent/home calls api.listHomework(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentHome.tsx",
-      "line": 1,
-      "message": "web /parent/home calls api.listRecommendations(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentHome.tsx",
-      "line": 1,
-      "message": "web /parent/learners calls api.getMasteryMap(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentHome.tsx",
-      "line": 1,
-      "message": "web /parent/learners calls api.listTeamMembers(...) for its read but the mobile screen \"ParentHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
-      "line": 1,
-      "message": "web /caregiver/notifications calls api.getMasteryMap(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
-      "line": 1,
-      "message": "web /caregiver/notifications calls api.listHomework(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
-      "line": 1,
-      "message": "web /caregiver/notifications calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
-      "line": 1,
-      "message": "web /caregiver/notifications calls api.listSessions(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
-      "line": 1,
-      "message": "web /caregiver/notifications calls api.listReports(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentNotifications.tsx",
-      "line": 1,
-      "message": "web /caregiver/notifications calls api.getNotificationPreferences(...) for its read but the mobile screen \"ParentNotifications\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentReports.tsx",
-      "line": 1,
-      "message": "web /parent/reports calls api.getMasteryMap(...) for its read but the mobile screen \"ParentReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentReports.tsx",
-      "line": 1,
-      "message": "web /parent/reports calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentReports.tsx",
-      "line": 1,
-      "message": "web /parent/reports calls api.listLessonRuns(...) for its read but the mobile screen \"ParentReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentSessions.tsx",
-      "line": 1,
-      "message": "web /caregiver/sessions calls api.getMasteryMap(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentSessions.tsx",
-      "line": 1,
-      "message": "web /caregiver/sessions calls api.listHomework(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentSessions.tsx",
-      "line": 1,
-      "message": "web /caregiver/sessions calls api.getIEPForLearner(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentSessions.tsx",
-      "line": 1,
-      "message": "web /caregiver/sessions calls api.listReports(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/ParentSessions.tsx",
-      "line": 1,
-      "message": "web /caregiver/sessions calls api.getNotificationPreferences(...) for its read but the mobile screen \"ParentSessions\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Rewards.tsx",
-      "line": 1,
-      "message": "web /learner/rewards calls api.getLearnerEngagement(...) for its read but the mobile screen \"Rewards\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/RoleReports.tsx",
-      "line": 1,
-      "message": "web /caregiver/reports calls api.getMasteryMap(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/RoleReports.tsx",
-      "line": 1,
-      "message": "web /caregiver/reports calls api.listHomework(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/RoleReports.tsx",
-      "line": 1,
-      "message": "web /caregiver/reports calls api.getIEPForLearner(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/RoleReports.tsx",
-      "line": 1,
-      "message": "web /caregiver/reports calls api.listSessions(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/RoleReports.tsx",
-      "line": 1,
-      "message": "web /caregiver/reports calls api.listReports(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/RoleReports.tsx",
-      "line": 1,
-      "message": "web /caregiver/reports calls api.getNotificationPreferences(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/RoleReports.tsx",
-      "line": 1,
-      "message": "web /teacher/reports calls api.getTeacherReportData(...) for its read but the mobile screen \"RoleReports\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Settings.tsx",
-      "line": 1,
-      "message": "web /parent/settings calls api.getBilling(...) for its read but the mobile screen \"Settings\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Settings.tsx",
-      "line": 1,
-      "message": "web /parent/settings calls api.listInvoices(...) for its read but the mobile screen \"Settings\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Settings.tsx",
-      "line": 1,
-      "message": "web /parent/settings calls api.listPlans(...) for its read but the mobile screen \"Settings\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Settings.tsx",
-      "line": 1,
-      "message": "web /parent/settings calls api.listTeamMembers(...) for its read but the mobile screen \"Settings\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/TeacherAssignments.tsx",
-      "line": 1,
-      "message": "web /teacher/assignments calls api.getPointsGradebook(...) for its read but the mobile screen \"TeacherAssignments\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/TeacherAssignments.tsx",
-      "line": 1,
-      "message": "web /teacher/assignments calls api.getAssignmentScores(...) for its read but the mobile screen \"TeacherAssignments\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/TeacherHome.tsx",
-      "line": 1,
-      "message": "web /teacher/students calls api.listTeacherRoster(...) for its read but the mobile screen \"TeacherHome\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/TeacherQuizzes.tsx",
-      "line": 1,
-      "message": "web /teacher/quizzes/[id] calls api.getQuiz(...) for its read but the mobile screen \"TeacherQuizzes\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/TherapistHome.tsx",
-      "line": 1,
-      "message": "mobile heading \"Your clients and their goals at a glance.\" doesn't share any content tokens with web title \"My caseload\" at /therapist/caseload — visual heading drift"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/Tutors.tsx",
-      "line": 1,
-      "message": "web /learner/stages calls api.getLearnerUsage(...) for its read but the mobile screen \"Tutors\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/mobile/src/screens/TutorStage.tsx",
-      "line": 1,
-      "message": "web /learner/stage/[tutorId] calls api.listTutorsForLearner(...) for its read but the mobile screen \"TutorStage\" never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/assignments/page.tsx",
-      "line": 1,
-      "message": "mobile \"CaregiverAssignments\" calls api.listLearnersForParent(...) but the web /caregiver/assignments page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/calendar/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentCalendar\" calls api.listLearnersForParent(...) but the web /caregiver/calendar page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/calendar/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentCalendar\" calls api.listCalendarEvents(...) but the web /caregiver/calendar page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/goals/page.tsx",
-      "line": 1,
-      "message": "mobile \"CaregiverGoals\" calls api.listLearnersForParent(...) but the web /caregiver/goals page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/messages/page.tsx",
-      "line": 1,
-      "message": "mobile \"Messages\" calls api.listConversations(...) but the web /caregiver/messages page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/messages/page.tsx",
-      "line": 1,
-      "message": "mobile \"Messages\" calls api.listMessages(...) but the web /caregiver/messages page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/notifications/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentNotifications\" calls api.listLearnersForParent(...) but the web /caregiver/notifications page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/notifications/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentNotifications\" calls api.listRecommendations(...) but the web /caregiver/notifications page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/notifications/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentNotifications\" calls api.listNotifications(...) but the web /caregiver/notifications page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/page.tsx",
-      "line": 1,
-      "message": "mobile \"CaregiverHome\" calls api.listLearnersForParent(...) but the web /caregiver/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/page.tsx",
-      "line": 1,
-      "message": "mobile \"CaregiverHome\" calls api.getLearnerEngagement(...) but the web /caregiver/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/page.tsx",
-      "line": 1,
-      "message": "mobile \"CaregiverHome\" calls api.getMasteryMap(...) but the web /caregiver/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/page.tsx",
-      "line": 1,
-      "message": "mobile \"CaregiverHome\" calls api.getActivityFeed(...) but the web /caregiver/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/page.tsx",
-      "line": 1,
-      "message": "mobile \"CaregiverHome\" calls api.listConversations(...) but the web /caregiver/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/progress/page.tsx",
-      "line": 1,
-      "message": "mobile \"GuardianProgress\" calls api.listLearnersForParent(...) but the web /caregiver/progress page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/reports/page.tsx",
-      "line": 1,
-      "message": "mobile \"RoleReports\" calls api.getTeacherReportKpis(...) but the web /caregiver/reports page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/reports/page.tsx",
-      "line": 1,
-      "message": "mobile \"RoleReports\" calls api.listTeacherReports(...) but the web /caregiver/reports page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/reports/page.tsx",
-      "line": 1,
-      "message": "mobile \"RoleReports\" calls api.listTherapistReports(...) but the web /caregiver/reports page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/resources/page.tsx",
-      "line": 1,
-      "message": "mobile \"Resources\" calls api.listLearnersForParent(...) but the web /caregiver/resources page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/resources/page.tsx",
-      "line": 1,
-      "message": "mobile \"Resources\" calls api.listRecommendations(...) but the web /caregiver/resources page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/sessions/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentSessions\" calls api.listLearnersForParent(...) but the web /caregiver/sessions page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/sessions/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentSessions\" calls api.listLessonRuns(...) but the web /caregiver/sessions page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /caregiver/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/caregiver/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /caregiver/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerHome\" calls api.listLessonRuns(...) but the web /learner/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/rewards/page.tsx",
-      "line": 1,
-      "message": "mobile \"Rewards\" calls api.getEngagementState(...) but the web /learner/rewards page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /learner/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /learner/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/special-needs/page.tsx",
-      "line": 1,
-      "message": "mobile \"SpecialNeeds\" calls api.getSpecialNeeds(...) but the web /learner/special-needs page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/surfaces/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerSurfaces\" calls api.getLearnerSurfaces(...) but the web /learner/surfaces page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/billing/upgrade/page.tsx",
-      "line": 1,
-      "message": "mobile \"Billing\" calls api.listPlans(...) but the web /parent/billing/upgrade page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/billing/upgrade/page.tsx",
-      "line": 1,
-      "message": "mobile \"Billing\" calls api.getBilling(...) but the web /parent/billing/upgrade page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/calendar/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentCalendar\" calls api.listLearnersForParent(...) but the web /parent/calendar page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-clone-watch/page.tsx",
-      "line": 1,
-      "message": "mobile \"BrainCloneWatch\" calls api.getBrainProfile(...) but the web /parent/learners/[learnerId]/brain-clone-watch page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-clone-watch/page.tsx",
-      "line": 1,
-      "message": "mobile \"BrainCloneWatch\" calls api.getBrainCloneReadiness(...) but the web /parent/learners/[learnerId]/brain-clone-watch page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerDetail\" calls api.getIEPForLearner(...) but the web /parent/learners/[learnerId]/brain-profile page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerDetail\" calls api.listTeamMembers(...) but the web /parent/learners/[learnerId]/brain-profile page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/edit/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerDetail\" calls api.getMasteryMap(...) but the web /parent/learners/[learnerId]/edit page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/edit/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerDetail\" calls api.getBrainProfile(...) but the web /parent/learners/[learnerId]/edit page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/gradebook/page.tsx",
-      "line": 1,
-      "message": "mobile \"Gradebook\" calls api.getMasteryMap(...) but the web /parent/learners/[learnerId]/gradebook page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/homework/page.tsx",
-      "line": 1,
-      "message": "mobile \"Homework\" calls api.listHomework(...) but the web /parent/learners/[learnerId]/homework page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerDetail\" calls api.getLearnerEngagement(...) but the web /parent/learners/[learnerId] page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/page.tsx",
-      "line": 1,
-      "message": "mobile \"LearnerDetail\" calls api.getLearnerProgress(...) but the web /parent/learners/[learnerId] page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/learners/[learnerId]/progress/page.tsx",
-      "line": 1,
-      "message": "mobile \"GuardianProgress\" calls api.listLearnersForParent(...) but the web /parent/learners/[learnerId]/progress page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/notifications/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentNotifications\" calls api.listLearnersForParent(...) but the web /parent/notifications page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentHome\" calls api.listLearnersForParent(...) but the web /parent/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/privacy/page.tsx",
-      "line": 1,
-      "message": "mobile \"Privacy\" calls api.listLearnersForParent(...) but the web /parent/privacy page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/privacy/page.tsx",
-      "line": 1,
-      "message": "mobile \"Privacy\" calls api.listAccountSessions(...) but the web /parent/privacy page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/reports/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentReports\" calls api.listLearnersForParent(...) but the web /parent/reports page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/resources/page.tsx",
-      "line": 1,
-      "message": "mobile \"Resources\" calls api.listLearnersForParent(...) but the web /parent/resources page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/resources/page.tsx",
-      "line": 1,
-      "message": "mobile \"Resources\" calls api.listRecommendations(...) but the web /parent/resources page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/sessions/page.tsx",
-      "line": 1,
-      "message": "mobile \"ParentSessions\" calls api.listLearnersForParent(...) but the web /parent/sessions page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /parent/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/team/page.tsx",
-      "line": 1,
-      "message": "mobile \"CareTeam\" calls api.listTeamMembers(...) but the web /parent/team page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/parent/team/page.tsx",
-      "line": 1,
-      "message": "mobile \"CareTeam\" calls api.getTeamEntitlements(...) but the web /parent/team page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/gradebook/page.tsx",
-      "line": 1,
-      "message": "mobile \"TeacherGradebook\" calls api.getPointsGradebook(...) but the web /teacher/gradebook page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/messages/page.tsx",
-      "line": 1,
-      "message": "mobile \"Messages\" calls api.listConversations(...) but the web /teacher/messages page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/messages/page.tsx",
-      "line": 1,
-      "message": "mobile \"Messages\" calls api.listMessages(...) but the web /teacher/messages page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/page.tsx",
-      "line": 1,
-      "message": "mobile \"TeacherHome\" calls api.getTeacherKpis(...) but the web /teacher/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/page.tsx",
-      "line": 1,
-      "message": "mobile \"TeacherHome\" calls api.listStudentsForTeacher(...) but the web /teacher/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/quizzes/[id]/page.tsx",
-      "line": 1,
-      "message": "mobile \"TeacherQuizzes\" calls api.listQuizzes(...) but the web /teacher/quizzes/[id] page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/quizzes/page.tsx",
-      "line": 1,
-      "message": "mobile \"TeacherQuizzes\" calls api.getQuizResults(...) but the web /teacher/quizzes page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/reports/page.tsx",
-      "line": 1,
-      "message": "mobile \"RoleReports\" calls api.listTherapistReports(...) but the web /teacher/reports page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/teacher/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /teacher/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/goals/page.tsx",
-      "line": 1,
-      "message": "mobile \"TherapistGoals\" calls api.listCaseload(...) but the web /therapist/goals page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/messages/page.tsx",
-      "line": 1,
-      "message": "mobile \"Messages\" calls api.listConversations(...) but the web /therapist/messages page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/messages/page.tsx",
-      "line": 1,
-      "message": "mobile \"Messages\" calls api.listMessages(...) but the web /therapist/messages page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/notes/page.tsx",
-      "line": 1,
-      "message": "mobile \"TherapistNotes\" calls api.listCaseload(...) but the web /therapist/notes page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/notes/page.tsx",
-      "line": 1,
-      "message": "mobile \"TherapistNotes\" calls api.listObservations(...) but the web /therapist/notes page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/page.tsx",
-      "line": 1,
-      "message": "mobile \"TherapistHome\" calls api.getTherapistKpis(...) but the web /therapist/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/page.tsx",
-      "line": 1,
-      "message": "mobile \"TherapistHome\" calls api.listCaseload(...) but the web /therapist/ page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/reports/page.tsx",
-      "line": 1,
-      "message": "mobile \"RoleReports\" calls api.getTeacherReportKpis(...) but the web /therapist/reports page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/reports/page.tsx",
-      "line": 1,
-      "message": "mobile \"RoleReports\" calls api.listTeacherReports(...) but the web /therapist/reports page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.getNotificationPreferences(...) but the web /therapist/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-mobile-parity-strict",
-      "severity": "P2",
-      "file": "apps/web/src/app/therapist/settings/page.tsx",
-      "line": 1,
-      "message": "mobile \"Settings\" calls api.listAccountSessions(...) but the web /therapist/settings page never does — read divergence"
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/learn/slp/[learnerId]/route.ts",
-      "line": 1,
-      "message": "API route /api/learn/slp/[learnerId] is defined but no source file references \"/api/learn/slp\""
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/residency/evaluate/route.ts",
-      "line": 1,
-      "message": "API route /api/residency/evaluate is defined but no source file references \"/api/residency/evaluate\""
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/transition/compliance/route.ts",
-      "line": 1,
-      "message": "API route /api/transition/compliance is defined but no source file references \"/api/transition/compliance\""
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/api/trust/review/[id]/resolve/route.ts",
-      "line": 1,
-      "message": "API route /api/trust/review/[id]/resolve is defined but no source file references \"/api/trust/review\""
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/special-needs/page.tsx",
-      "line": 1,
-      "message": "persona page /learner/special-needs is not referenced by any nav, link, push, or redirect"
-    },
-    {
-      "gate": "check-prod-gaps",
-      "severity": "P2",
-      "file": "apps/web/src/app/learner/surfaces/page.tsx",
-      "line": 1,
-      "message": "persona page /learner/surfaces is not referenced by any nav, link, push, or redirect"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/es: untranslated backlog — 3872 missing, 1 empty, 153 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/fr: untranslated backlog — 3872 missing, 1 empty, 169 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/de: untranslated backlog — 3812 missing, 1 empty, 170 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/pt: untranslated backlog — 3872 missing, 1 empty, 154 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/zh: untranslated backlog — 3872 missing, 1 empty, 140 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/ja: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/ko: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/ar: untranslated backlog — 3872 missing, 1 empty, 148 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/web/hi: untranslated backlog — 3872 missing, 1 empty, 143 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/help-center/es: untranslated backlog — 111 missing, 0 empty, 0 English-identical"
-    },
-    {
-      "gate": "i18n-audit",
-      "severity": "P2",
-      "file": "",
-      "line": 0,
-      "message": "apps/help-center/fr: untranslated backlog — 0 missing, 0 empty, 2 English-identical"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P3",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"districtEnterpriseMode\" (env AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P3",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"delegatedAdminRbacV2\" (env ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P3",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"sisSync\" (env AIVO_FEATURE_SIS_SYNC) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P3",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"lti13\" (env AIVO_FEATURE_LTI_13) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P3",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"tutorAgenticMode\" (env AIVO_FEATURE_TUTOR_AGENTIC_MODE) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
-    },
-    {
-      "gate": "check-feature-flag-audit",
-      "severity": "P3",
-      "file": "packages/feature-flags/src/enterprise-flags.ts",
-      "line": 0,
-      "message": "flag \"adaptiveBaselineV2\" (env AIVO_FEATURE_ADAPTIVE_BASELINE_V2) is defined in ENTERPRISE_FLAG_ENV_VARS but no direct consumer references it; dead flag entry — only reaches the admin UI via the resolver snapshot"
-    }
-  ],
+  "findings": [],
   "summary": {
-    "gates": 23,
-    "totalFindings": 155,
-    "P0": 0,
-    "P1": 0,
-    "P2": 149,
-    "P3": 6,
-    "blocking": 0
+    "gates": 25,
+    "passing": 25,
+    "total_findings": 0
   }
 }
