@@ -7,7 +7,14 @@ name: Deploy — Staging
 # that exact digest. deploy-production.yml refuses to promote any digest that
 # does not carry this marker, so production can never run a build staging hasn't.
 
-on:
+# zizmor flags workflow_run as a fundamentally dangerous trigger. It is safe
+# here because (a) every upstream workflow it listens to runs only on push to
+# main / v* tags / workflow_dispatch — never on fork PRs, so the triggering
+# actor always has repo write access; (b) the resolve job below additionally
+# fail-closes on any run whose head ref is not main or a v* tag; and (c) no job
+# in this workflow checks out or executes code from the triggering run — it
+# only resolves immutable image digests for the run's commit SHA.
+on: # zizmor: ignore[dangerous-triggers]
   workflow_dispatch:
     inputs:
       git_sha:
@@ -23,9 +30,10 @@ concurrency:
   group: deploy-staging
   cancel-in-progress: false
 
+# Least privilege at the workflow level; jobs that talk to GHCR elevate
+# packages at the JOB level (resolve/manifest read, certify write).
 permissions:
   contents: read
-  packages: write # read digests + write the staging-certified marker tag
 
 env:
   REGISTRY: ghcr.io
@@ -35,10 +43,20 @@ env:
 
 jobs:
   resolve:
-    # Fail closed: never act on a failed upstream image build.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # Fail closed: never act on a failed upstream image build, and never act on
+    # a workflow_run for a ref other than main / a v* release tag (an upstream
+    # workflow_dispatch on an arbitrary branch must not auto-deploy staging —
+    # use THIS workflow's workflow_dispatch with an explicit git_sha instead).
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.conclusion == 'success' &&
+           (github.event.workflow_run.head_branch == 'main' ||
+            startsWith(github.event.workflow_run.head_branch, 'v'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read # resolve sha-<commit> digests from GHCR
     outputs:
       sha: ${{ steps.pick.outputs.sha }}
       web: ${{ steps.resolve.outputs.web }}
@@ -89,9 +107,11 @@ jobs:
             echo "::error title=No images for commit::None of ${WEB_IMAGE}, ${HELP_IMAGE}, ${ADMIN_IMAGE} :sha-${SHA} exist in GHCR."
             exit 1
           fi
-          echo "web=${web_ref}" >> "$GITHUB_OUTPUT"
-          echo "help=${help_ref}" >> "$GITHUB_OUTPUT"
-          echo "admin=${admin_ref}" >> "$GITHUB_OUTPUT"
+          {
+            echo "web=${web_ref}"
+            echo "help=${help_ref}"
+            echo "admin=${admin_ref}"
+          } >> "$GITHUB_OUTPUT"
           echo "web=${web_ref:-<none>} help=${help_ref:-<none>} admin=${admin_ref:-<none>}"
 
   deploy:
@@ -169,6 +189,8 @@ jobs:
       packages: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: actions/setup-node@v4
         with:

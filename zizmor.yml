@@ -1,0 +1,28 @@
+# zizmor configuration — https://docs.zizmor.sh/configuration/
+#
+# Enforced BLOCKING by the actions-security job in
+# .github/workflows/security.yml (zizmor picks this file up automatically from
+# the repo root). Any finding fails that gate.
+#
+# The single deliberate deviation from zizmor's defaults is the unpinned-uses
+# policy below. This repo's DOCUMENTED convention (see security.yml) is
+# TAG-pinning for third-party actions (e.g. actions/checkout@v4) with
+# Renovate-managed version bumps, so the policy is `ref-pin`: any ref-pinned
+# action PASSES while a completely unpinned one (no @ref at all) FAILS.
+#
+# NOTE on the end state: hash-pinning (uses: owner/repo@<40-hex-sha>) is the
+# desired final posture — it defeats tag-rewrite attacks that tag-pinning does
+# not. Migrating requires resolving every action tag to a commit SHA over the
+# network (not possible from the offline hardening environment this config was
+# authored in); Renovate can perform that migration mechanically (e.g. the
+# `helpers:pinGitHubActionDigests` preset). When that lands, delete the
+# unpinned-uses block below so zizmor enforces hash-pins again.
+#
+# `ref-pin` also technically admits mutable BRANCH refs (@main/@master); those
+# are rejected by review convention instead — the tree was audited on
+# 2026-07-15 and contains none.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin

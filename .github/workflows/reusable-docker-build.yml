@@ -76,6 +76,8 @@ jobs:
       tag: ${{ steps.refs.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Validate kind
         shell: bash
@@ -181,10 +183,12 @@ jobs:
       - name: Scan image for CRITICAL vulnerabilities (blocking)
         env:
           IMAGE_REF: ${{ steps.refs.outputs.image-ref }}
+          # env-indirected: caller-supplied input never expands inside the script.
+          COMPONENT: ${{ inputs.component }}
         run: |
           set -euo pipefail
           trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
-            --format sarif --output "trivy-${{ inputs.component }}.sarif" "${IMAGE_REF}"
+            --format sarif --output "trivy-${COMPONENT}.sarif" "${IMAGE_REF}"
 
       # Best-effort: SARIF upload needs code scanning / GHAS enabled. The CRITICAL
       # scan above is the blocking gate; visibility upload must not fail the job.

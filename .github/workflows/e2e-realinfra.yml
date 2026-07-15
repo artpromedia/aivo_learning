@@ -4,24 +4,27 @@ name: E2E real-infra (NATS/JetStream) + k6
 # and runs the durable event-chain E2E over real HTTP, then a k6 load-smoke with
 # p95 latency + error-rate thresholds.
 #
-# Deliberately OUT of the required `CI` workflow: it is heavier (Docker + a real
-# broker) and opt-in, so it never blocks the fast green-gate. Trigger it on
-# demand, or by labeling a PR `e2e-realinfra`.
+# REQUIRED on every PR and push to main: durable-messaging behavior only shows
+# up against a real broker, and treating this suite as opt-in let regressions
+# ride to main. The runtime cost is bounded (~10 min warm) and it runs in
+# parallel with the fast green-gate, so it does not serialize merges.
 on:
   workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
   pull_request:
-    types: [labeled, synchronize]
+    branches: [main]
 
 concurrency:
   group: e2e-realinfra-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege: this workflow only reads the repo.
+permissions:
+  contents: read
+
 jobs:
   realinfra:
-    # Only run on manual dispatch, or when the PR carries the `e2e-realinfra` label.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      contains(github.event.pull_request.labels.*.name, 'e2e-realinfra')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -29,6 +32,8 @@ jobs:
       NATS_JETSTREAM: "on"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -52,7 +57,7 @@ jobs:
         run: |
           docker compose -f docker-compose.e2e.yml up -d nats
           # Wait for the monitoring /healthz to report ok.
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:18222/healthz >/dev/null 2>&1; then
               echo "nats healthy"; break
             fi
@@ -82,7 +87,7 @@ jobs:
         run: |
           nohup pnpm --filter @aivo/web dev > /tmp/web.log 2>&1 &
           echo "WEB_PID=$!" >> "$GITHUB_ENV"
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:3000/api/health >/dev/null 2>&1; then
               echo "web healthy"; break
             fi

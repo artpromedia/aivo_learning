@@ -48,6 +48,8 @@ jobs:
     environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Validate action + guard production force-push (fail closed)
         env:
@@ -74,15 +76,17 @@ jobs:
         env:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # env-indirected: caller-supplied input never expands inside the script.
+          ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           fail=0
           if [ -z "${KUBE_CONFIG}" ]; then
-            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${{ inputs.environment }}'."
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${ENVIRONMENT}'."
             fail=1
           fi
           if [ -z "${DATABASE_URL}" ]; then
-            echo "::error title=No DATABASE_URL::secrets.DATABASE_URL is empty for environment '${{ inputs.environment }}'."
+            echo "::error title=No DATABASE_URL::secrets.DATABASE_URL is empty for environment '${ENVIRONMENT}'."
             fail=1
           fi
           [ "${fail}" -eq 0 ] || exit 1

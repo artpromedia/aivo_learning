@@ -26,7 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      # persist-credentials stays ON (checkout default): crowdin/github-action
+      # commits and pushes the l10n/crowdin branch via this checkout's origin
+      # remote, which needs the persisted token.
+      - uses: actions/checkout@v4 # zizmor: ignore[artipacked]
 
       - name: Check Crowdin credentials
         id: guard

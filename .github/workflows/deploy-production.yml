@@ -110,9 +110,11 @@ jobs:
             echo "::error title=Nothing certified::No staging-certified image found for ${SHA}." >&2
             exit 1
           fi
-          echo "web=${web}" >> "$GITHUB_OUTPUT"
-          echo "help=${help}" >> "$GITHUB_OUTPUT"
-          echo "admin=${admin}" >> "$GITHUB_OUTPUT"
+          {
+            echo "web=${web}"
+            echo "help=${help}"
+            echo "admin=${admin}"
+          } >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: verify-promotion
@@ -147,6 +149,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
 
       - uses: actions/setup-node@v4
         with:
@@ -243,9 +247,15 @@ jobs:
     steps:
       - name: Record GitHub deployment marker
         uses: actions/github-script@v7
+        env:
+          # env-indirected: job outputs are read via process.env, never expanded
+          # into the script source (template-injection hardening).
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+          WEB: ${{ needs.verify-promotion.outputs.web }}
+          HELP: ${{ needs.verify-promotion.outputs.help }}
         with:
           script: |
-            const sha = '${{ needs.verify-promotion.outputs.sha }}';
+            const sha = process.env.SHA;
             const dep = await github.rest.repos.createDeployment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -266,7 +276,7 @@ jobs:
               .addHeading('Production release')
               .addList([
                 `commit: ${sha}`,
-                `web-learner: ${{ needs.verify-promotion.outputs.web }}`,
-                `help-center: ${{ needs.verify-promotion.outputs.help }}`,
+                `web-learner: ${process.env.WEB}`,
+                `help-center: ${process.env.HELP}`,
               ])
               .write();

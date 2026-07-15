@@ -68,6 +68,8 @@ jobs:
       deployed: ${{ steps.record.outputs.deployed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Preflight — fail closed on missing config or mutable tags
         env:
@@ -76,11 +78,13 @@ jobs:
           HELP: ${{ inputs.help_center_image }}
           ADMIN: ${{ inputs.platform_admin_image }}
           ADMIN_OVERLAY: ${{ inputs.platform_admin_overlay_path }}
+          # env-indirected: caller-supplied input never expands inside the script.
+          ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           fail=0
           if [ -z "${KUBE_CONFIG}" ]; then
-            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${{ inputs.environment }}'."
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${ENVIRONMENT}'."
             fail=1
           fi
           if [ -z "${WEB}" ] && [ -z "${HELP}" ] && [ -z "${ADMIN}" ]; then
@@ -127,12 +131,13 @@ jobs:
         if: ${{ inputs.web_learner_image != '' }}
         env:
           NS: ${{ inputs.namespace }}
+          ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           if kubectl -n "${NS}" get secret aivo-web-env >/dev/null 2>&1; then
             echo "aivo-web-env already exists in ${NS}; leaving it unchanged."
           else
-            bash scripts/ops/provision-web-db.sh "${{ inputs.environment }}" --no-restart
+            bash scripts/ops/provision-web-db.sh "${ENVIRONMENT}" --no-restart
           fi
 
       - name: Pin immutable digests into the overlay
@@ -232,13 +237,15 @@ jobs:
         env:
           WEB: ${{ inputs.web_learner_image }}
           HELP: ${{ inputs.help_center_image }}
+          NS: ${{ inputs.namespace }}
+          ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           json=$(printf '{"web_learner":"%s","help_center":"%s","namespace":"%s","environment":"%s"}' \
-            "${WEB}" "${HELP}" "${{ inputs.namespace }}" "${{ inputs.environment }}")
+            "${WEB}" "${HELP}" "${NS}" "${ENVIRONMENT}")
           echo "deployed=${json}" >> "$GITHUB_OUTPUT"
           {
-            echo "### Deployed to ${{ inputs.environment }} (namespace ${{ inputs.namespace }})"
+            echo "### Deployed to ${ENVIRONMENT} (namespace ${NS})"
             echo ""
             [ -n "${WEB}" ]  && echo "- web-learner: \`${WEB}\`"
             [ -n "${HELP}" ] && echo "- help-center: \`${HELP}\`"

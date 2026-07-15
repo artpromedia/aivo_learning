@@ -53,15 +53,18 @@ jobs:
         env:
           STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
           PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+          # env-indirected: input never expands inside the script (choice-typed,
+          # but indirection keeps the convention uniform).
+          ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
-          if [ "${{ inputs.environment }}" = "production" ]; then
+          if [ "${ENVIRONMENT}" = "production" ]; then
             ns="aivo-prod"; kc="${PRODUCTION_KUBE_CONFIG}"
           else
             ns="aivo-staging"; kc="${STAGING_KUBE_CONFIG}"
           fi
           if [ -z "${kc}" ]; then
-            echo "::error title=No kubeconfig::Missing kubeconfig secret for ${{ inputs.environment }}."
+            echo "::error title=No kubeconfig::Missing kubeconfig secret for ${ENVIRONMENT}."
             exit 1
           fi
           echo "ns=${ns}" >> "$GITHUB_OUTPUT"

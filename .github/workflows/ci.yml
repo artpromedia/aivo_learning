@@ -14,6 +14,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege: every job only reads the repo.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -24,6 +28,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -91,11 +97,10 @@ jobs:
       - name: Unit coverage gate (measured floor — events, homework-svc)
         run: pnpm coverage:gate
 
-      # Advisory (non-blocking, matching the deep-merge no-parity-gate design): reports any
-      # translation whose ICU placeholders or do-not-translate terms drifted from English.
-      # Untranslated keys are fine — they fall back to English.
-      - name: i18n ICU + glossary parity (advisory)
-        continue-on-error: true
+      # Blocking: a translation whose ICU placeholders or do-not-translate terms
+      # drifted from English ships a broken interpolation to that locale. The
+      # backlog is cleared, so drift here is a regression, not noise.
+      - name: i18n ICU + glossary parity
         run: pnpm --filter @aivo/web i18n:check
 
       - name: Build (compiles all /api route handlers)
@@ -110,15 +115,18 @@ jobs:
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
   # route/rbac/forms/clicks/backend-parity/billing/comms/mobile-parity/i18n …).
-  # These are pure-node file scanners (no build, no infra), so they run in their
-  # own fast job and BLOCK the merge on any P0/P1 finding. The runner exits 1 if
-  # any gate reports a blocking finding or fails to execute. See
-  # docs/platform-completion/release-readiness-report.md and scripts/run-all-audits.mjs.
+  # ZERO-TOLERANCE: every gate must exit 0 with fresh, schema-valid findings
+  # evidence and zero P0/P1/P2/P3 findings — no severity is advisory, and there
+  # is no allowlist/baseline/waiver layer. The gate engine's own failure
+  # semantics are pinned by meta-tests (scripts/release-gate/__tests__), which
+  # run first via the release:gate script. See scripts/run-all-audits.mjs.
   release-gate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -128,8 +136,23 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      - name: Release gate (all incomplete-implementation auditors — blocks on P0/P1)
+      - name: Release gate (zero-tolerance — meta-tests, then every auditor blocks on P0–P3)
         run: pnpm release:gate
+
+  # Python service quality gates: ruff + mypy + pytest per service, all
+  # blocking. Each service carries its own pyproject.toml ([tool.ruff] extends
+  # the repo root; [tool.mypy] is service-local), so the reusable workflow
+  # detects and enforces every gate — a missing config would silently skip,
+  # which is why the configs are committed per service.
+  python-validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc]
+    uses: ./.github/workflows/reusable-python-validate.yml
+    with:
+      service: ${{ matrix.service }}
+      source-path: services/${{ matrix.service }}
 
   # DB-backed billing/entitlement integration suite. The main verify job stays
   # infra-free by design (every DATABASE_URL-gated test skips there); this job
@@ -158,6 +181,8 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
