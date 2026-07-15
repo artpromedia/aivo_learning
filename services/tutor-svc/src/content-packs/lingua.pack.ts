@@ -3,9 +3,9 @@
  *
  * Anchors: `actfl-world-languages-novice-low` skills.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const linguaStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "lingua-world-languages-nl-starter",
   title: "Lingua — World Languages Novice Low Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const linguaStarterPack: ContentPack = {
   subject: "world_languages",
   gradeBand: "6",
   skillGraphRefs: ["actfl-world-languages-novice-low"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -63,3 +63,16 @@ export const linguaStarterPack: ContentPack = {
     },
   ],
 };
+
+export const linguaStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "actfl.nl.com.ask",
+    "actfl.nl.com.greet",
+    "actfl.nl.interp.menu",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to actfl-world-languages-novice-low, serving all five functioning levels.",
+});

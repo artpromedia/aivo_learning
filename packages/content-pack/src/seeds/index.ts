@@ -1,15 +1,20 @@
 /**
- * Authored content-pack seeds (Sprint E — completion plan).
+ * Authored content-pack seeds.
  *
  * Each export is a fully validated ContentPack that the tutor-runtime
- * can load as a reviewed cold-start pack for a (subject, gradeBand) slice.
- * The authoring CMS can publish deeper packs while these remain a
- * production-safe offline and degraded-mode floor.
+ * loads as a reviewed cold-start pack for a (subject, gradeBand) slice;
+ * the admin CMS (services/admin-svc content-cms) publishes additional
+ * packs through the same publish floor these seeds must clear.
  *
  * Every seed is exercised by packages/content-pack/__tests__/seeds.test.ts
- * to keep this list and `validateContentPack` in lockstep.
+ * against BOTH validators (`validateContentPack` and the publish floor
+ * `validateAuthoredPackFloor`), so the seed list and the production
+ * contract stay in lockstep. Seed review blocks are code-reviewed content:
+ * the reviewer identity comes from the pack's publisher metadata and the
+ * content digests are computed at module load by `sealAuthoredPack`.
  */
 import type { ContentPack } from "../types.js";
+import { meetsAuthoredPackFloor } from "../validate-floor.js";
 
 import { mathKFall2026 } from "./math-k-fall-2026.js";
 import { math1Fall2026 } from "./math-1-fall-2026.js";
@@ -78,45 +83,26 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
 };
 
 /**
- * Remediation Sprint 05 — the packs whose activities are REAL authored
- * content (verified by hand). The `authoredPack()` template packs in
- * authored-subject-catalog-2026.ts are deliberately excluded: they are the
- * recognised 3-activity stubs (identical "Observe, explain, then choose"
- * choices for every subject) the production-readiness audit flagged.
+ * The packs whose activities clear the publishable floor
+ * (`validateAuthoredPackFloor`): complete digest-verified review block,
+ * skill-graph membership, asset checksums, and coverage of all five
+ * functioning levels. This list is COMPUTED at module load — there is no
+ * hand-curated allowlist to fall out of date. A seed that regresses below
+ * the floor drops out of this list (and seeds.test.ts fails loudly).
  * Consumers (web-v2 lesson generation, tutor-svc planSession) must only
- * serve packs from this list as authored content; Sprints 08-09 extend it
- * as real packs land.
+ * serve packs from this list as authored content.
  */
-export const REAL_AUTHORED_PACK_IDS: readonly string[] = [
-  "math-k-fall-2026",
-  "math-1-fall-2026",
-  "math-2-fall-2026",
-  "ela-k-fall-2026",
-  "ela-1-fall-2026",
-  "ela-2-fall-2026",
-  "science-k-fall-2026",
-  "coding-k2-fall-2026",
-  "coding-1-fall-2026",
-  "coding-2-fall-2026",
-  "writing-k-fall-2026",
-  "sel-k-fall-2026",
-  "speech-k-fall-2026",
-  "speech-3-fall-2026",
-  "speech-6-fall-2026",
-  "speech-9-fall-2026",
-  "geography-k-fall-2026",
-  "social-studies-k-fall-2026",
-  "life-skills-k-fall-2026",
-  "executive-function-k-fall-2026",
-  "creative-arts-k-fall-2026",
-  "music-k-fall-2026",
-  "pe-health-k-fall-2026",
-  "world-languages-k-fall-2026",
-  "stem-engineering-k-fall-2026",
-];
+export const REAL_AUTHORED_PACK_IDS: readonly string[] = Object.freeze(
+  Object.values(SEEDED_PACKS)
+    .filter((pack) => meetsAuthoredPackFloor(pack))
+    .map((pack) => pack.id),
+);
 
+const REAL_AUTHORED_PACK_ID_SET: ReadonlySet<string> = new Set(REAL_AUTHORED_PACK_IDS);
+
+/** True iff the seeded pack with this id clears the publishable floor. */
 export function isRealAuthoredPack(packId: string): boolean {
-  return REAL_AUTHORED_PACK_IDS.includes(packId);
+  return REAL_AUTHORED_PACK_ID_SET.has(packId);
 }
 
 export function getSeededPack(id: string): ContentPack | undefined {

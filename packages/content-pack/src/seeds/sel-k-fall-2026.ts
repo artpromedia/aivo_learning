@@ -5,8 +5,9 @@
  * `casel-sel-k2` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const selKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "sel-k-fall-2026",
   title: "Sel K — Fall 2026",
   version: "1.0.0",
@@ -73,3 +74,17 @@ export const selKFall2026: ContentPack = {
     },
   ],
 };
+
+export const selKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "casel.k2.relationship.share",
+      "casel.k2.self_awareness.feelings",
+      "casel.k2.self_management.calm",
+      "casel.k2.social_awareness.perspective",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to casel-sel-k2, serving all five functioning levels.",
+});

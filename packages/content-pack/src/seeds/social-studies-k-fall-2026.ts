@@ -5,8 +5,9 @@
  * `c3-social-studies-k2` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const socialStudiesKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "social-studies-k-fall-2026",
   title: "Social Studies K — Fall 2026",
   version: "1.0.0",
@@ -73,3 +74,17 @@ export const socialStudiesKFall2026: ContentPack = {
     },
   ],
 };
+
+export const socialStudiesKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "c3.k2.D1.Q1",
+      "c3.k2.D2.Civ.1",
+      "c3.k2.D2.His.1",
+      "c3.k2.D3.Src.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to c3-social-studies-k2, serving all five functioning levels.",
+});

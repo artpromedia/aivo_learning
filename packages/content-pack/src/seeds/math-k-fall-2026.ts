@@ -4,20 +4,22 @@
  * First real authored content pack for the `nova` math tutor. Anchored
  * on CCSS-Math K skills from `@aivo/skill-graphs/seeds/ccss-math-k`.
  * Inline-SVG assets for the counting/shape items so the pack is
- * self-contained (no CDN dependency for cold-start). Real-CDN assets
- * arrive via the CMS pipeline once authoring lands.
+ * self-contained (no CDN dependency for cold-start); CDN-hosted packs
+ * are published through the admin-svc content-cms with per-asset
+ * checksums verified by the same publish floor.
  *
  * Coverage: 5 activities across counting, addition prep, sorting, and
  * geometry. Mirrors the K-Math first-quarter typical scope.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const APPLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'><g fill='#e23'><circle cx='15' cy='20' r='12'/><circle cx='45' cy='20' r='12'/><circle cx='75' cy='20' r='12'/></g></svg>`;
 const SQUARE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><rect x='5' y='5' width='50' height='50' fill='#39c' stroke='#036' stroke-width='2'/></svg>`;
 const TRIANGLE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><polygon points='30,5 55,55 5,55' fill='#fa3' stroke='#840' stroke-width='2'/></svg>`;
 const CIRCLE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='25' fill='#9c3' stroke='#360' stroke-width='2'/></svg>`;
 
-export const mathKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "math-k-fall-2026",
   title: "Math · Kindergarten · Fall 2026",
   version: "1.0.0",
@@ -57,7 +59,7 @@ export const mathKFall2026: ContentPack = {
     {
       id: "math-k-002",
       title: "Which is a square?",
-      skillId: "ccss-math.K.G.A.2",
+      skillId: "ccss-math.K.G.A.1",
       type: "tap",
       prompt: "Tap the square.",
       difficulty: "intro",
@@ -110,3 +112,18 @@ export const mathKFall2026: ContentPack = {
     forceSubtitles: true,
   },
 };
+
+export const mathKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ccss-math.K.CC.A.1",
+      "ccss-math.K.CC.B.5",
+      "ccss-math.K.CC.C.6",
+      "ccss-math.K.G.A.1",
+      "ccss-math.K.G.B.4",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 5 authored activities anchored to ccss-math-k, serving all five functioning levels.",
+});

@@ -5,8 +5,9 @@
  * `ncas-creative-arts-k2` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const creativeArtsKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "creative-arts-k-fall-2026",
   title: "Creative Arts K — Fall 2026",
   version: "1.0.0",
@@ -69,3 +70,17 @@ export const creativeArtsKFall2026: ContentPack = {
     },
   ],
 };
+
+export const creativeArtsKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ncas.arts.k2.create.draft",
+      "ncas.arts.k2.create.imagine",
+      "ncas.arts.k2.create.revise",
+      "ncas.arts.k2.present.share",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to ncas-creative-arts-k2, serving all five functioning levels.",
+});

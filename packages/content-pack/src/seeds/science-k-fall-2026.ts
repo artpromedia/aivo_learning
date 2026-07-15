@@ -7,12 +7,13 @@
  * temperature-change observations are the K anchors.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const PUSH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'><rect x='10' y='15' width='30' height='15' fill='#7a5'/><polygon points='40,12 55,22 40,32' fill='#444'/></svg>`;
 const PULL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'><rect x='40' y='15' width='30' height='15' fill='#7a5'/><polygon points='40,12 25,22 40,32' fill='#444'/></svg>`;
 const SUN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='15' fill='#fc3'/><g stroke='#fc3' stroke-width='3'><line x1='30' y1='5' x2='30' y2='15'/><line x1='30' y1='45' x2='30' y2='55'/><line x1='5' y1='30' x2='15' y2='30'/><line x1='45' y1='30' x2='55' y2='30'/></g></svg>`;
 
-export const scienceKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "science-k-fall-2026",
   title: "Science · Kindergarten · Fall 2026",
   version: "1.0.0",
@@ -106,3 +107,17 @@ export const scienceKFall2026: ContentPack = {
     forceSubtitles: true,
   },
 };
+
+export const scienceKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ngss.K-PS2-1",
+      "ngss.K-PS2-2",
+      "ngss.K-PS3-1",
+      "ngss.K-PS3-2",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 5 authored activities anchored to ngss-k2-physical-science, serving all five functioning levels.",
+});

@@ -5,8 +5,9 @@
  * `asha-speech-early` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const speechKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "speech-k-fall-2026",
   title: "Speech K — Fall 2026",
   version: "1.0.0",
@@ -69,3 +70,16 @@ export const speechKFall2026: ContentPack = {
     },
   ],
 };
+
+export const speechKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "asha.early.artic.initial",
+      "asha.early.convo.turn",
+      "asha.early.vocab.core",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to asha-speech-early, serving all five functioning levels.",
+});

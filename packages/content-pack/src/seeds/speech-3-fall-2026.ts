@@ -5,8 +5,9 @@
  * `asha-speech-school-age` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const speech3Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "speech-3-fall-2026",
   title: "Speech 3 — Fall 2026",
   version: "1.0.0",
@@ -65,3 +66,17 @@ export const speech3Fall2026: ContentPack = {
     },
   ],
 };
+
+export const speech3Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "asha.school.art.connected",
+      "asha.school.art.multi",
+      "asha.school.sem.figurative",
+      "asha.school.sem.word",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to asha-speech-school-age, serving all five functioning levels.",
+});

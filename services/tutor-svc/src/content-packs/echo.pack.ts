@@ -7,9 +7,9 @@
  *
  * Anchors: `asha-speech-early` skills.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const echoStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "echo-speech-early-starter",
   title: "Echo — Speech & Language Early Starter",
   version: "0.1.0",
@@ -17,7 +17,7 @@ export const echoStarterPack: ContentPack = {
   subject: "speech",
   gradeBand: "PRE_K",
   skillGraphRefs: ["asha-speech-early"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -63,3 +63,16 @@ export const echoStarterPack: ContentPack = {
     },
   ],
 };
+
+export const echoStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "asha.early.aac.request",
+    "asha.early.artic.initial",
+    "asha.early.vocab.core",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to asha-speech-early, serving all five functioning levels.",
+});

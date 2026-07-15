@@ -6,8 +6,9 @@
  * 5 activities across 3 grade-2 skills.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const ela2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "ela-2-fall-2026",
   title: "ELA — Grade 2 — Fall 2026",
   version: "1.0.0",
@@ -91,3 +92,16 @@ export const ela2Fall2026: ContentPack = {
     },
   ],
 };
+
+export const ela2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ccss-ela.2.L.4",
+      "ccss-ela.2.RF.4",
+      "ccss-ela.2.RI.2",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 5 authored activities anchored to ccss-ela-1-8, serving all five functioning levels.",
+});

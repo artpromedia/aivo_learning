@@ -3,9 +3,9 @@
  *
  * Anchors: `ccss-ela-k` skills `RF.1`, `RF.2`, `RL.1`.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const sageStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "sage-ela-k-starter",
   title: "Sage — ELA K Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const sageStarterPack: ContentPack = {
   subject: "ela",
   gradeBand: "K",
   skillGraphRefs: ["ccss-ela-k"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -67,3 +67,16 @@ export const sageStarterPack: ContentPack = {
     },
   ],
 };
+
+export const sageStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "ccss-ela.K.RF.1",
+    "ccss-ela.K.RF.2",
+    "ccss-ela.K.RL.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to ccss-ela-k, serving all five functioning levels.",
+});

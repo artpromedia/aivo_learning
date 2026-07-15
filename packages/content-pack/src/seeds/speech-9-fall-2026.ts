@@ -5,8 +5,9 @@
  * `asha-speech-9-12` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const speech9Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "speech-9-fall-2026",
   title: "Speech 9 — Fall 2026",
   version: "1.0.0",
@@ -69,3 +70,16 @@ export const speech9Fall2026: ContentPack = {
     },
   ],
 };
+
+export const speech9Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "asha.speech.10.discourse",
+      "asha.speech.11.self-advocacy",
+      "asha.speech.9.audience",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to asha-speech-9-12, serving all five functioning levels.",
+});

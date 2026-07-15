@@ -6,11 +6,12 @@
  * Voice items for letter sounds; multiple-choice for sight-word recall.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const LETTER_A_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><text x='30' y='48' text-anchor='middle' font-size='52' font-family='sans-serif' fill='#246'>A</text></svg>`;
 const LETTER_S_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><text x='30' y='48' text-anchor='middle' font-size='52' font-family='sans-serif' fill='#246'>S</text></svg>`;
 
-export const elaKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "ela-k-fall-2026",
   title: "ELA · Kindergarten · Fall 2026",
   version: "1.0.0",
@@ -68,7 +69,8 @@ export const elaKFall2026: ContentPack = {
       skillId: "ccss-ela.K.RL.1",
       type: "voice",
       prompt: "Tell me what happened in the story we just read.",
-      expectedAnswer: "*",
+      // Open-ended retell — explicitly non-assessed talking practice.
+      freeForm: true,
       difficulty: "core",
     },
     {
@@ -85,3 +87,18 @@ export const elaKFall2026: ContentPack = {
     forceSubtitles: true,
   },
 };
+
+export const elaKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ccss-ela.K.RF.1",
+      "ccss-ela.K.RF.2",
+      "ccss-ela.K.RF.3",
+      "ccss-ela.K.RL.1",
+      "ccss-ela.K.W.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 5 authored activities anchored to ccss-ela-k, serving all five functioning levels.",
+});

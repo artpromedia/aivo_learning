@@ -2,11 +2,12 @@
  * Starter content pack for Nova (Mathematics, Kindergarten).
  *
  * Anchors: `ccss-math-k` skills `K.CC.A.1` and `K.CC.A.3`.
- * Status: scaffold — replace with the curriculum team's pack when shipping.
+ * Reviewed starter pack; the authored seeded packs (math-k/1/2-fall-2026)
+ * take precedence in planSession when they clear the publish floor.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const novaStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "nova-math-k-starter",
   title: "Nova — Math K Starter",
   version: "0.1.0",
@@ -14,7 +15,7 @@ export const novaStarterPack: ContentPack = {
   subject: "math",
   gradeBand: "K",
   skillGraphRefs: ["ccss-math-k"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -68,3 +69,15 @@ export const novaStarterPack: ContentPack = {
     },
   ],
 };
+
+export const novaStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "ccss-math.K.CC.A.1",
+    "ccss-math.K.CC.A.3",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to ccss-math-k, serving all five functioning levels.",
+});

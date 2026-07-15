@@ -202,12 +202,14 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         }
       }
 
-      // Remediation Sprint 05: the tutor's AUTHORED seeded pack
-      // (defaultContentPackRefs → @aivo/content-pack SEEDED_PACKS) is the
-      // default planSession source — previously the refs were never
-      // dereferenced and the engineering starter scaffolds served every
-      // session. Starter packs remain only as the last fallback for tutors
-      // whose authored pack hasn't shipped yet.
+      // The tutor's AUTHORED seeded pack (defaultContentPackRefs →
+      // @aivo/content-pack SEEDED_PACKS) is the default planSession source.
+      // `isRealAuthoredPack` is computed from the publish floor
+      // (validateAuthoredPackFloor: digest-verified review, skill-graph
+      // membership, asset checksums, five-level coverage) — not from a
+      // hand-curated allowlist — so a seed that regresses below the floor
+      // stops being served automatically. Starter packs remain only as the
+      // last fallback when no referenced pack clears the floor.
       let contentPackSource: "request" | "authored" | "starter" = "request";
       let contentPack = body.contentPack;
       if (!contentPack || !Array.isArray(contentPack.activities)) {

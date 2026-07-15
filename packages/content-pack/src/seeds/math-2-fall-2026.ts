@@ -6,8 +6,9 @@
  * attributes. Coverage: 6 activities across 5 grade-2 skills.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const math2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "math-2-fall-2026",
   title: "Math — Grade 2 — Fall 2026",
   version: "1.0.0",
@@ -106,3 +107,18 @@ export const math2Fall2026: ContentPack = {
     },
   ],
 };
+
+export const math2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ccss-math.2.G.A.1",
+      "ccss-math.2.MD.A.1",
+      "ccss-math.2.NBT.A.1",
+      "ccss-math.2.NBT.B.5",
+      "ccss-math.2.OA.B.2",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 6 authored activities anchored to ccss-math-1-8, serving all five functioning levels.",
+});

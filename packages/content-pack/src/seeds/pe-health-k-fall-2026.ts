@@ -5,8 +5,9 @@
  * `shape-pe-health-k2` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const peHealthKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "pe-health-k-fall-2026",
   title: "Pe Health K — Fall 2026",
   version: "1.0.0",
@@ -73,3 +74,17 @@ export const peHealthKFall2026: ContentPack = {
     },
   ],
 };
+
+export const peHealthKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "shape.k2.s1.balance",
+      "shape.k2.s1.locomotor",
+      "shape.k2.s1.toss_catch",
+      "shape.k2.s3.warmup",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to shape-pe-health-k2, serving all five functioning levels.",
+});

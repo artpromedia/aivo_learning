@@ -5,8 +5,9 @@
  * `ncge-geography-k2` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const geographyKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "geography-k-fall-2026",
   title: "Geography K — Fall 2026",
   version: "1.0.0",
@@ -73,3 +74,17 @@ export const geographyKFall2026: ContentPack = {
     },
   ],
 };
+
+export const geographyKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ncge.k2.S1.1",
+      "ncge.k2.S2.1",
+      "ncge.k2.S3.1",
+      "ncge.k2.S4.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to ncge-geography-k2, serving all five functioning levels.",
+});

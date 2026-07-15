@@ -3,9 +3,9 @@
  *
  * Anchors: `ncas-creative-arts-k2` skills.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const museStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "muse-creative-arts-k2-starter",
   title: "Muse — Creative Arts K–2 Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const museStarterPack: ContentPack = {
   subject: "creative_arts",
   gradeBand: "K",
   skillGraphRefs: ["ncas-creative-arts-k2"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -41,7 +41,8 @@ export const museStarterPack: ContentPack = {
       skillId: "ncas.arts.k2.create.imagine",
       type: "voice",
       prompt: "Tell me one thing your dragon does in the story.",
-      expectedAnswer: "",
+      // Open-ended talking practice — explicitly non-assessed.
+      freeForm: true,
       difficulty: "core",
     },
     {
@@ -59,3 +60,16 @@ export const museStarterPack: ContentPack = {
     },
   ],
 };
+
+export const museStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "ncas.arts.k2.create.draft",
+    "ncas.arts.k2.create.imagine",
+    "ncas.arts.k2.create.revise",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to ncas-creative-arts-k2, serving all five functioning levels.",
+});

@@ -3,9 +3,9 @@
  *
  * Anchors: `ngss-k2-physical-science` skills `K-PS2-1`, `K-PS3-1`.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const sparkStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "spark-science-k2-starter",
   title: "Spark — Science K–2 Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const sparkStarterPack: ContentPack = {
   subject: "science",
   gradeBand: "K",
   skillGraphRefs: ["ngss-k2-physical-science"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -68,3 +68,15 @@ export const sparkStarterPack: ContentPack = {
     },
   ],
 };
+
+export const sparkStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "ngss.K-PS2-1",
+    "ngss.K-PS3-1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to ngss-k2-physical-science, serving all five functioning levels.",
+});

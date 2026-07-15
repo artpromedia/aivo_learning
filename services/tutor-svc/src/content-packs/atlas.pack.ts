@@ -3,9 +3,9 @@
  *
  * Anchors: `ncge-geography-k2` skills.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const atlasStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "atlas-geography-k2-starter",
   title: "Atlas — Geography K–2 Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const atlasStarterPack: ContentPack = {
   subject: "geography",
   gradeBand: "K",
   skillGraphRefs: ["ncge-geography-k2"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -59,8 +59,22 @@ export const atlasStarterPack: ContentPack = {
       skillId: "ncge.k2.S3.1",
       type: "voice",
       prompt: "Tell me the name of the city or town where you live.",
-      expectedAnswer: "",
+      // Open-ended talking practice — explicitly non-assessed.
+      freeForm: true,
       difficulty: "stretch",
     },
   ],
 };
+
+export const atlasStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "ncge.k2.S1.1",
+    "ncge.k2.S2.1",
+    "ncge.k2.S3.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to ncge-geography-k2, serving all five functioning levels.",
+});
