@@ -27,6 +27,7 @@ import {
 } from "../store.js";
 import { FORMAT_META } from "../runners/formats.js";
 import { emitReportAudit } from "../audit.js";
+import { getArtifactStore } from "../artifact-store.js";
 import type { ReportFormat } from "../registry/types.js";
 
 function isVerifiedRecipient(email: string, allowedDomainsKnown: Set<string>): boolean {
@@ -266,6 +267,15 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
     const run = store.runs.get(request.params.runId);
     if (!run) return reply.code(404).send({ error: "Run not found" });
     if (!canAccessRun(caller, run)) return reply.code(403).send({ error: "Forbidden" });
+    // downloadUrl keeps pointing at the local authorizing route (contract
+    // unchanged for clients); that route now answers with a short-lived
+    // presigned object-storage URL. Null when the artifact is unavailable
+    // (e.g. a legacy run whose bytes predate object storage).
+    const downloadable =
+      run.status === "succeeded" &&
+      run.artifact !== undefined &&
+      !run.artifact.unavailableReason &&
+      Boolean(run.artifact.objectKey || run.resultBuffer);
     return {
       runId: run.id,
       reportId: run.reportId,
@@ -277,11 +287,16 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       lineage: run.lineage,
       createdAt: run.createdAt,
       completedAt: run.completedAt,
-      downloadUrl: run.status === "succeeded" ? `/api/reports/runs/${run.id}/download` : null,
+      downloadUrl: downloadable ? `/api/reports/runs/${run.id}/download` : null,
     };
   });
 
   // ── Download ──────────────────────────────────────────────────────────
+  // Authorization (scope/tenant checks above) and audit stay on this route;
+  // the artifact itself is served by object storage via a short-lived
+  // presigned URL returned as a 302 (browsers and fetch() follow it, so
+  // clients doing a plain GET of downloadUrl still receive the bytes). The
+  // JSON body carries {url, expiresAt} for API clients that inspect it.
   app.get<{ Params: { runId: string } }>(
     "/api/reports/runs/:runId/download",
     async (request, reply) => {
@@ -289,24 +304,60 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
       const run = store.runs.get(request.params.runId);
       if (!run) return reply.code(404).send({ error: "Run not found" });
       if (!canAccessRun(caller, run)) return reply.code(403).send({ error: "Forbidden" });
-      if (run.status !== "succeeded" || !run.result) {
+      if (run.status !== "succeeded" || !run.artifact) {
         return reply.code(409).send({ error: "Run not ready" });
       }
-      emitReportAudit({
-        action: "report.download",
-        actorId: caller.actorId,
-        tenantId: caller.tenantId ?? null,
-        reportId: run.reportId,
-        resourceId: run.id,
-        details: { format: run.format },
+      const artifact = run.artifact;
+      const artifactStore = getArtifactStore();
+      const filename = `${run.reportId}-${run.id}.${artifact.extension}`;
+
+      if (artifact.objectKey && artifactStore && !artifact.unavailableReason) {
+        emitReportAudit({
+          action: "report.download",
+          actorId: caller.actorId,
+          tenantId: caller.tenantId ?? null,
+          reportId: run.reportId,
+          resourceId: run.id,
+          details: { format: run.format, delivery: "presigned_url", objectKey: artifact.objectKey },
+        });
+        const { url, expiresAt } = await artifactStore.presignDownload(artifact.objectKey, {
+          filename,
+        });
+        return reply
+          .code(302)
+          .header("location", url)
+          .header("cache-control", "no-store")
+          .send({ url, expiresAt });
+      }
+
+      if (run.resultBuffer) {
+        // Dev-only in-memory fallback (no artifact store configured outside
+        // production/staging — see the boot guard in server.ts).
+        emitReportAudit({
+          action: "report.download",
+          actorId: caller.actorId,
+          tenantId: caller.tenantId ?? null,
+          reportId: run.reportId,
+          resourceId: run.id,
+          details: { format: run.format, delivery: "inline" },
+        });
+        reply
+          .header("content-type", artifact.contentType)
+          .header("content-disposition", `attachment; filename="${filename}"`);
+        return reply.send(run.resultBuffer);
+      }
+
+      // Honest 410: the run succeeded once, but its bytes cannot be served
+      // (legacy pre-object-storage run, or a dev in-memory artifact lost to a
+      // restart). Never fabricate a body.
+      return reply.code(410).send({
+        error: "ARTIFACT_UNAVAILABLE",
+        detail:
+          artifact.unavailableReason ??
+          (artifact.objectKey
+            ? "Run artifact lives in object storage but no artifact store is configured on this instance."
+            : "Run artifact bytes are no longer available on this instance; re-run the report."),
       });
-      reply
-        .header("content-type", run.result.contentType)
-        .header(
-          "content-disposition",
-          `attachment; filename="${run.reportId}-${run.id}.${run.result.extension}"`,
-        );
-      return reply.send(run.result.buffer);
     },
   );
 

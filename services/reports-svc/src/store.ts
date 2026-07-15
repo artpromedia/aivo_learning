@@ -16,6 +16,29 @@ import type { RunLineage } from "./lineage.js";
 
 export type RunStatus = "queued" | "running" | "succeeded" | "failed";
 
+/**
+ * Pointer to the rendered artifact in S3-compatible object storage
+ * (src/artifact-store.ts). The run record carries metadata + integrity
+ * checksum only — never the bytes.
+ */
+export interface ReportArtifactPointer {
+  /**
+   * Object key (`tenants/{tenantId}/reports/{runId}.{ext}`), or null when the
+   * bytes only ever lived in this process (dev in-memory fallback / legacy
+   * persisted runs from before object storage).
+   */
+  objectKey: string | null;
+  /** SHA-256 (hex) of the artifact bytes, recorded at render time and
+   *  re-verified against object storage on integrity checks. */
+  sha256: string;
+  size: number;
+  contentType: string;
+  extension: string;
+  /** Set when the bytes can no longer be produced (e.g. a legacy run whose
+   *  buffer predates object storage). Download responds 410 with this. */
+  unavailableReason?: string;
+}
+
 export interface ReportRun {
   id: string;
   reportId: string;
@@ -31,8 +54,14 @@ export interface ReportRun {
   requestedBy: string;
   createdAt: string;
   completedAt: string | null;
-  /** Result bytes + content type, set when succeeded. */
-  result?: { buffer: Buffer; contentType: string; extension: string };
+  /** Artifact pointer + checksum, set when succeeded. */
+  artifact?: ReportArtifactPointer;
+  /**
+   * Dev-only in-memory bytes, used ONLY when no artifact store is configured
+   * (never in production/staging — see the boot guard in server.ts). Never
+   * serialized by persistence.ts; lost on restart by design.
+   */
+  resultBuffer?: Buffer;
 }
 
 export interface ReportSchedule {

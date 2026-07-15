@@ -18,6 +18,12 @@ import {
 } from "../store.js";
 import { encodeCsv, encodeJson, encodeParquet, FORMAT_META } from "./formats.js";
 import { renderReportPdf, type Branding } from "./pdf.js";
+import {
+  getArtifactStore,
+  isProductionLike,
+  sha256Hex,
+  type S3ArtifactStore,
+} from "../artifact-store.js";
 
 export interface ValidateResult {
   ok: boolean;
@@ -86,6 +92,9 @@ export interface RunInput {
   /** Data source resolvers read from. Defaults to the process source
    *  (seed in dev/test, fail-closed service source in production). */
   dataSource?: ReportDataSource;
+  /** Artifact store override for tests. `undefined` = process singleton;
+   *  explicit `null` = no store (dev in-memory fallback). */
+  artifactStore?: S3ArtifactStore | null;
 }
 
 export type RunOutcome =
@@ -190,7 +199,47 @@ export async function executeRun(
     const encoded = await encode(def, prepared.format, result.rows, input.branding);
     run.rowCount = result.rows.length;
     run.lineage = captureLineage(def, prepared.params, result.sources);
-    run.result = encoded;
+
+    // Rendered bytes go to S3-compatible object storage; the run keeps only
+    // the pointer + integrity checksum. A failed upload fails the run — a
+    // "succeeded" run must always name a durable artifact.
+    const artifactStore =
+      input.artifactStore !== undefined ? input.artifactStore : getArtifactStore();
+    if (artifactStore) {
+      const stored = await artifactStore.putArtifact({
+        tenantId: input.tenantId,
+        runId: run.id,
+        body: encoded.buffer,
+        contentType: encoded.contentType,
+        extension: encoded.extension,
+      });
+      run.artifact = {
+        objectKey: stored.key,
+        sha256: stored.sha256hex,
+        size: stored.size,
+        contentType: encoded.contentType,
+        extension: encoded.extension,
+      };
+    } else {
+      // Dev/test-only fallback: keep the bytes in memory. Defense in depth —
+      // server.ts already refuses to boot production/staging without the
+      // store, so this throw only fires if executeRun is reached some other
+      // way (e.g. a mis-configured worker).
+      if (isProductionLike()) {
+        throw new Error(
+          "reports-svc: artifact store is required in production/staging " +
+            "(REPORTS_S3_BUCKET + REPORTS_KMS_KEY_ID); refusing to hold report bytes in memory.",
+        );
+      }
+      run.artifact = {
+        objectKey: null,
+        sha256: sha256Hex(encoded.buffer),
+        size: encoded.buffer.byteLength,
+        contentType: encoded.contentType,
+        extension: encoded.extension,
+      };
+      run.resultBuffer = encoded.buffer;
+    }
     run.status = "succeeded";
     run.completedAt = new Date(now()).toISOString();
     store.cache.set(prepared.cacheKey, {

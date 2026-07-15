@@ -15,6 +15,21 @@ export {
   DAILY_QUOTA,
 } from "./store.js";
 export { resolveCallerScope } from "./scope.js";
+export {
+  S3ArtifactStore,
+  ArtifactIntegrityError,
+  buildArtifactKey,
+  isValidArtifactKey,
+  createArtifactStoreFromEnv,
+  getArtifactStore,
+  setArtifactStore,
+  resetArtifactStore,
+  isProductionLike,
+  sha256Hex,
+  retentionDays,
+  DEFAULT_PRESIGN_TTL_SECONDS,
+  DEFAULT_RETENTION_DAYS,
+} from "./artifact-store.js";
 
 const PORT = parseInt(process.env.PORT || process.env.REPORTS_SVC_PORT || "3018", 10);
 
