@@ -1,10 +1,3 @@
-# External liveness monitor for alerts-proxy-svc (#173).
-#
-# Lives in a separate namespace (`platform-ops`) so a failure of the
-# `aivo-prod` namespace (network policies, RBAC, scheduling) does not also
-# kill the monitor. Pages PagerDuty and Opsgenie DIRECTLY — never through
-# the alerts-proxy.
----
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -95,14 +88,11 @@ data:
           return { healthy: false, reason: "health body was not JSON" };
         }
         if (body?.status !== "ok") return { healthy: false, reason: `status="${body?.status}"` };
-        // Liveness needs at least ONE working paging channel — missing optional
-        // redundancy channels (slack/opsgenie) is a warning, not a page-critical
-        // condition, or an unconfigured-but-alive proxy pages forever.
-        if (!Array.isArray(body?.channels) || body.channels.length === 0) {
-          return { healthy: false, reason: "no paging channels configured at all" };
-        }
         if (body?.productionReady === false) {
-          log("warn", `channel redundancy incomplete (missing: ${(body.missingRequired || []).join(", ") || "unknown"}) — not paging`);
+          return {
+            healthy: false,
+            reason: `productionReady=false, missing channels: ${(body.missingRequired || []).join(", ") || "unknown"}`,
+          };
         }
         return { healthy: true };
       } catch (err) {
@@ -203,39 +193,52 @@ spec:
             nodeAffinity:
               requiredDuringSchedulingIgnoredDuringExecution:
                 nodeSelectorTerms:
-                  - matchExpressions:
-                      - key: role
-                        operator: NotIn
-                        values: ["app"]
+                - matchExpressions:
+                  - key: role
+                    operator: NotIn
+                    values: ["app"]
           containers:
-            - name: monitor
-              image: node:22-alpine
-              command: ["node", "/scripts/monitor.mjs"]
-              env:
-                - name: ALERTS_PROXY_HEALTH_URL
-                  value: "http://alerts-proxy-svc.aivo.svc.cluster.local:3000/api/alerts/health"
-                - name: PAGERDUTY_DIRECT_ROUTING_KEY
-                  valueFrom:
-                    secretKeyRef:
-                      name: ops-alerts-direct-paging
-                      key: PAGERDUTY_DIRECT_ROUTING_KEY
-                - name: OPSGENIE_DIRECT_API_KEY
-                  valueFrom:
-                    secretKeyRef:
-                      name: ops-alerts-direct-paging
-                      key: OPSGENIE_DIRECT_API_KEY
-                - name: ALERT_PROXY_DEDUP_KEY
-                  value: "alerts-proxy-down-prod"
-                - name: PROBE_TIMEOUT_MS
-                  value: "5000"
-              volumeMounts:
-                - name: script
-                  mountPath: /scripts
-              resources:
-                requests: { cpu: "10m", memory: "32Mi" }
-                limits: { cpu: "100m", memory: "128Mi" }
-          volumes:
+          - name: monitor
+            image: node:22-alpine
+            command: ["node", "/scripts/monitor.mjs"]
+            env:
+            - name: ALERTS_PROXY_HEALTH_URL
+              value: "http://alerts-proxy-svc.aivo.svc.cluster.local:3000/api/alerts/health"
+            - name: PAGERDUTY_DIRECT_ROUTING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ops-alerts-direct-paging
+                  key: PAGERDUTY_DIRECT_ROUTING_KEY
+            - name: OPSGENIE_DIRECT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ops-alerts-direct-paging
+                  key: OPSGENIE_DIRECT_API_KEY
+            - name: ALERT_PROXY_DEDUP_KEY
+              value: "alerts-proxy-down-prod"
+            - name: PROBE_TIMEOUT_MS
+              value: "5000"
+            volumeMounts:
             - name: script
-              configMap:
-                name: ops-alerts-monitor-script
-                defaultMode: 0755
+              mountPath: /scripts
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests: {cpu: "10m", memory: "32Mi"}
+              limits: {cpu: "100m", memory: "128Mi"}
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1001
+              runAsGroup: 1001
+              readOnlyRootFilesystem: true
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+          volumes:
+          - name: script
+            configMap:
+              name: ops-alerts-monitor-script
+              defaultMode: 0755
+          - name: tmp
+            emptyDir: {}

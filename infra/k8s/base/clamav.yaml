@@ -53,65 +53,74 @@ spec:
         # drops to the `clamav` user (uid 100) for clamd/freshclam itself.
         fsGroup: 100
       containers:
-        - name: clamav
-          image: clamav/clamav:stable_base
-          imagePullPolicy: IfNotPresent
-          ports:
-            - name: clamd
-              containerPort: 3310
-              protocol: TCP
-          env:
-            - name: CLAMAV_NO_CLAMD
-              value: "false"
-            - name: CLAMAV_NO_FRESHCLAMD
-              value: "false"
+      - name: clamav
+        image: clamav/clamav:stable_base
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: clamd
+          containerPort: 3310
+          protocol: TCP
+        env:
+        - name: CLAMAV_NO_CLAMD
+          value: "false"
+        - name: CLAMAV_NO_FRESHCLAMD
+          value: "false"
             # Give clamd up to 30 min to finish loading the DB before the
             # entrypoint's own watchdog gives up (k8s probes gate readiness).
-            - name: CLAMD_STARTUP_TIMEOUT
-              value: "1800"
-          resources:
-            requests:
-              cpu: 200m
-              memory: 1Gi
+        - name: CLAMD_STARTUP_TIMEOUT
+          value: "1800"
+        resources:
+          requests:
+            cpu: 200m
+            memory: 1Gi
               # Covers the signature-DB emptyDir (reseeded per pod) + /tmp + logs.
-              ephemeral-storage: 512Mi
-            limits:
-              cpu: "1"
-              memory: 2Gi
-              ephemeral-storage: 4Gi
+            ephemeral-storage: 512Mi
+          limits:
+            cpu: "1"
+            memory: 2Gi
+            ephemeral-storage: 4Gi
           # clamd only opens TCP 3310 after the signature DB is fully loaded, so
           # a TCP probe is an accurate readiness signal. The startupProbe gives
           # the first DB load generous time before liveness starts judging.
-          startupProbe:
-            tcpSocket:
-              port: 3310
-            periodSeconds: 10
-            failureThreshold: 36
-          readinessProbe:
-            tcpSocket:
-              port: 3310
-            periodSeconds: 15
-            timeoutSeconds: 3
-            failureThreshold: 3
-          livenessProbe:
-            tcpSocket:
-              port: 3310
-            periodSeconds: 30
-            timeoutSeconds: 5
-            failureThreshold: 4
-          volumeMounts:
-            - name: clamav-db
-              mountPath: /var/lib/clamav
-            - name: tmp
-              mountPath: /tmp
+        startupProbe:
+          tcpSocket:
+            port: 3310
+          periodSeconds: 10
+          failureThreshold: 36
+        readinessProbe:
+          tcpSocket:
+            port: 3310
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          tcpSocket:
+            port: 3310
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 4
+        volumeMounts:
+        - name: clamav-db
+          mountPath: /var/lib/clamav
+        - name: tmp
+          mountPath: /tmp
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
       volumes:
         # Signature DB is ephemeral per-pod (the _base image reseeds it on
         # start); no PVC so the pod is free to reschedule across nodes.
-        - name: clamav-db
-          emptyDir:
-            sizeLimit: 3Gi
-        - name: tmp
-          emptyDir: {}
+      - name: clamav-db
+        emptyDir:
+          sizeLimit: 3Gi
+      - name: tmp
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -127,7 +136,7 @@ spec:
   selector:
     app.kubernetes.io/name: clamav
   ports:
-    - name: clamd
-      port: 3310
-      targetPort: 3310
-      protocol: TCP
+  - name: clamd
+    port: 3310
+    targetPort: 3310
+    protocol: TCP

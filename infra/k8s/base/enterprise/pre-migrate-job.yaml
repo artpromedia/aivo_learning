@@ -21,21 +21,36 @@ spec:
   ttlSecondsAfterFinished: 3600
   template:
     metadata:
-      labels: { app: pre-migrate }
+      labels: {app: pre-migrate}
     spec:
       restartPolicy: Never
       containers:
-        - name: migrate
-          image: aivo/db-migrate:${IMAGE_TAG:-latest}
-          command: ["pnpm", "db:migrate", "--dry-run"]
-          env:
-            - name: NODE_ENV
-              value: production
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: aivo-database
-                  key: url
-          resources:
-            requests: { cpu: 50m, memory: 256Mi }
-            limits: { cpu: 500m, memory: 1Gi }
+      - name: migrate
+        image: aivo/db-migrate:${IMAGE_TAG:-latest}
+        command: ["pnpm", "db:migrate", "--dry-run"]
+        env:
+        - name: NODE_ENV
+          value: production
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: aivo-database
+              key: url
+        resources:
+          requests: {cpu: 50m, memory: 256Mi}
+          limits: {cpu: 500m, memory: 1Gi}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
