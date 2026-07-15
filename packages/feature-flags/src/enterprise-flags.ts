@@ -272,7 +272,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.selfRegulationHub,
     label: "Self-regulation hub",
     description:
-      "Learner-facing emotion / focus / break-time companion. Surfaced inside the stage runtime.",
+      "Homework self-regulation hand-off: when ON, ai-svc's homework vision adapter forwards focus/step-planning signals to homework-svc (focus monitor, four-step engine, self-regulation recommender). The always-on calm corner and in-stage break tools are core UX and are NOT gated by this flag.",
     surface: "ux",
     riskBand: "low",
     defaultValue: false,
@@ -282,7 +282,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode,
     label: "Agentic tutor mode (eval-gated, all subjects)",
     description:
-      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Available for all 14 tutors via the runtime roster (apps/web-v2/lib/bff/agent-pilot.ts); deterministic player when off. Defaults OFF and must stay OFF for a tutor until that tutor passes the real-model eval gate — the all-14 tutor:behavior gate proves guard/ladder plumbing with a scripted model, not live decision quality.",
+      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Implemented for all 14 tutors (services/tutor-svc/src/agent + services/ai-svc/src/ai_svc/agent, session route /api/tutors/agent-session); deterministic player when off. Defaults OFF and must stay OFF until live-agent certification passes: production boot verification requires a sealed scorecard bound to the exact deployed image digests (AGENT_SCORECARD_PATH / AGENT_IMAGE_DIGEST) with every enabled tutor passing — the scripted all-14 behavior harness proves guard/ladder plumbing only, not live decision quality.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,
@@ -292,7 +292,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2,
     label: "Adaptive baseline v2 (server-authoritative)",
     description:
-      "Routes the learner baseline through the server-authoritative adaptive session (assessment-svc /api/baseline/*): no client-owned item bank, render-safe items, server-side scoring, immutable bank snapshot, item-by-item selection. Replaces the fixed LLM-batch flow. Requires ASSESSMENT_SVC_URL. Defaults OFF; compare against the legacy flow before removing the fallback.",
+      "Routes the learner baseline through the server-authoritative adaptive session (assessment-svc /api/baseline/*): no client-owned item bank, render-safe items, server-side scoring, immutable bank snapshot, item-by-item selection. ON in production (this IS the production onboarding baseline; the k8s configmap sets it). Acts as a kill-switch: OFF makes assessment-svc answer 503 feature_disabled and the web onboarding routes fall back to the legacy local baseline. Requires ASSESSMENT_SVC_URL.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,

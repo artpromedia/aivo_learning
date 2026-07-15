@@ -14,6 +14,7 @@
     "@aivo/adaptive-baseline": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/db": "workspace:*",
+    "@aivo/feature-flags": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/item-bank": "workspace:*",
     "@aivo/observability": "workspace:*",

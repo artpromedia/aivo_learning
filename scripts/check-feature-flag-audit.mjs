@@ -457,6 +457,25 @@ function scanConsumers(file, text) {
         evidence: lineText.trim(),
       });
     }
+    // 1b. @aivo/security ADMIN_ENTERPRISE flag-object member access:
+    // `ADMIN_ENTERPRISE.DELEGATED_ADMIN_RBAC_V2` reads env
+    // `ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2` through the flags proxy in
+    // packages/security/src/flags.ts. Without this pattern the auditor
+    // mislabels such flags as dead even though enforcement is live.
+    const adminEnterpriseRe = /\bADMIN_ENTERPRISE\.([A-Z][A-Z0-9_]+)\b/g;
+    while ((m = adminEnterpriseRe.exec(text)) !== null) {
+      const name = `ADMIN_ENTERPRISE_${m[1]}`;
+      if (ENV_NOT_A_FLAG.has(name)) continue;
+      const lineNo = lineOf(text, m.index);
+      const lineText = text.split("\n")[lineNo - 1] || "";
+      out.push({
+        kind: "env",
+        envVar: name,
+        file,
+        line: lineNo,
+        evidence: lineText.trim(),
+      });
+    }
     const envRe2 = /os\.environ\.get\(\s*["']([A-Z][A-Z0-9_]+)["']/g;
     while ((m = envRe2.exec(text)) !== null) {
       const name = m[1];
