@@ -23,16 +23,25 @@ import math
 import os
 import random
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-try:  # torch is optional — BKT-only deployments need not install it.
+if TYPE_CHECKING:
+    # Static analysis always binds the real torch types (Any when torch isn't
+    # installed, via ignore_missing_imports); the None/object fallbacks below
+    # are runtime-only so mypy never sees a Module being reassigned.
     import torch
     from torch import nn
+
     _TORCH_OK = True
-except Exception:  # pragma: no cover - exercised only in torch-less environments
-    torch = None
-    nn = object
-    _TORCH_OK = False
+else:
+    try:  # torch is optional — BKT-only deployments need not install it.
+        import torch
+        from torch import nn
+        _TORCH_OK = True
+    except Exception:  # pragma: no cover - exercised only in torch-less environments
+        torch = None
+        nn = object
+        _TORCH_OK = False
 
 
 def torch_available() -> bool:

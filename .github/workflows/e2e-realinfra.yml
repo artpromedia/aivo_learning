@@ -90,15 +90,20 @@ jobs:
       - name: Start S3-compatible object storage (moto)
         run: |
           set -euo pipefail
-          python3 -m pip install --user 'moto[server]' >/dev/null
-          nohup python3 -m moto.server -p 9911 > /tmp/moto.log 2>&1 &
+          # Own venv: isolates moto's flask/werkzeug stack from whatever is
+          # preinstalled on the runner image (and from PEP 668 restrictions).
+          python3 -m venv /tmp/moto-venv
+          /tmp/moto-venv/bin/pip install --quiet 'moto[server]'
+          nohup /tmp/moto-venv/bin/python -m moto.server -p 9911 > /tmp/moto.log 2>&1 &
           for _ in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:9911/ >/dev/null 2>&1; then
               echo "moto s3 healthy"; break
             fi
             sleep 1
           done
-          curl -fsS -o /dev/null http://127.0.0.1:9911/
+          # Surface moto's own log if it never came up — a bare curl exit code
+          # is undiagnosable from the workflow run page.
+          curl -fsS -o /dev/null http://127.0.0.1:9911/ || { echo "::group::moto.log"; cat /tmp/moto.log; echo "::endgroup::"; exit 7; }
 
       - name: Run reports-svc live S3 integration suite
         env:
