@@ -22,9 +22,15 @@
 #   validate  validate migrations + drift check (read-only)
 #   dry-run   render the SQL that would run, apply nothing
 #   migrate   acquire lock, run the versioned migration, verify
+#   rollback  roll back the last N migrations via reviewed .down.sql files
+#             (packages/db/src/migrate-down.ts). Same rails as migrate:
+#             DATABASE_URL required, advisory lock, statement timeouts, audit
+#             JSON record; production ADDITIONALLY requires ROLLBACK_APPROVED=1
+#             and a proven backup. Configure depth with ROLLBACK_STEPS
+#             (default 1). See docs/devops/db-rollback-runbook.md.
 #
 # Usage:
-#   migration-preflight.sh --env <staging|production> --action <status|validate|dry-run|migrate>
+#   migration-preflight.sh --env <staging|production> --action <status|validate|dry-run|migrate|rollback>
 #
 # Configurable via env (safe defaults shown):
 #   DATABASE_URL            (required)
@@ -37,6 +43,10 @@
 #   MIGRATION_CMD           runner for action=migrate (e.g. "pnpm prisma migrate deploy")
 #   DRYRUN_CMD              runner for action=dry-run (e.g. "pnpm prisma migrate diff ...")
 #   STATUS_CMD / VALIDATE_CMD   optional runners for those actions
+#   ROLLBACK_STEPS          action=rollback: how many migrations to roll back (default 1)
+#   ROLLBACK_CMD            override the rollback runner (default: pnpm --filter @aivo/db
+#                           run db:migrate:down -- --steps $ROLLBACK_STEPS --yes)
+#   ROLLBACK_APPROVED       must be exactly "1" for action=rollback in production
 #
 # Requires: psql, jq.
 # =============================================================================
@@ -56,7 +66,7 @@ BACKUP_MAX_AGE_MIN="${BACKUP_MAX_AGE_MIN:-1440}"
 
 usage() {
   cat >&2 <<'EOF'
-Usage: migration-preflight.sh --env <staging|production> --action <status|validate|dry-run|migrate>
+Usage: migration-preflight.sh --env <staging|production> --action <status|validate|dry-run|migrate|rollback>
 EOF
 }
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -71,7 +81,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 case "${ENVIRONMENT}" in staging|production) : ;; *) usage; die "--env must be staging|production" ;; esac
-case "${ACTION}" in status|validate|dry-run|migrate) : ;; *) usage; die "--action must be status|validate|dry-run|migrate" ;; esac
+case "${ACTION}" in status|validate|dry-run|migrate|rollback) : ;; *) usage; die "--action must be status|validate|dry-run|migrate|rollback" ;; esac
 
 # Early forward-only refusal (static, runs before any DB access): a destructive
 # 'push' must never be attempted against production. Mirrors guard_forward_only()
@@ -202,6 +212,54 @@ guard_forward_only() {
   fi
 }
 
+# --- rollback (reviewed .down.sql files, fail closed) ------------------------
+run_rollback_locked() {
+  local steps="${ROLLBACK_STEPS:-1}"
+  case "${steps}" in ''|*[!0-9]*) die "ROLLBACK_STEPS must be a positive integer (got '${steps}')" ;; esac
+  [ "${steps}" -ge 1 ] || die "ROLLBACK_STEPS must be >= 1"
+
+  # Production requires an explicit, auditable approval on top of backup proof.
+  if [ "${ENVIRONMENT}" = "production" ] && [ "${ROLLBACK_APPROVED:-}" != "1" ]; then
+    die "production rollback requires ROLLBACK_APPROVED=1 (record who approved it in the change ticket). Refusing."
+  fi
+
+  # Fail closed if any down file in range is missing (registry-level check;
+  # the runner re-checks against the LIVE journal too).
+  if command -v node >/dev/null 2>&1 && [ -f "${REPO_ROOT}/packages/db/scripts/generate-down-migrations.mjs" ]; then
+    ( cd "${REPO_ROOT}/packages/db" && node scripts/generate-down-migrations.mjs --check ) \
+      || die "down-file check failed — a migration lacks a reviewed .down.sql. Refusing to roll back."
+  fi
+
+  echo ">>> probing advisory lock (key=${ADVISORY_LOCK_KEY})"
+  # Single-statement probe: the session exits right after, so a successful
+  # probe lock is released automatically; the runner then takes and HOLDS the
+  # same lock for the duration of the rollback.
+  local got
+  got="$("${PSQL[@]}" -c "SELECT pg_try_advisory_lock(${ADVISORY_LOCK_KEY});")" \
+    || die "failed to probe advisory lock"
+  [ "${got}" = "t" ] || die "another migration runner holds advisory lock ${ADVISORY_LOCK_KEY} — refusing to roll back concurrently"
+
+  # The runner itself acquires and holds the same advisory lock for the whole
+  # rollback, sets statement/lock timeouts per step, applies each .down.sql in
+  # a transaction, and deletes the drizzle bookkeeping rows.
+  local cmd
+  cmd="${ROLLBACK_CMD:-pnpm --filter @aivo/db run db:migrate:down -- --steps ${steps} --yes}"
+  MIGRATE_ENV="${ENVIRONMENT}" \
+  ROLLBACK_APPROVED="${ROLLBACK_APPROVED:-}" \
+  STATEMENT_TIMEOUT_MS="${STATEMENT_TIMEOUT_MS}" \
+  LOCK_TIMEOUT_MS="${LOCK_TIMEOUT_MS}" \
+  ADVISORY_LOCK_KEY="${ADVISORY_LOCK_KEY}" \
+    run_cmd "rollback (${steps} step(s), reviewed down migrations)" "${cmd}"
+
+  echo ">>> post-rollback verification"
+  if [ -n "${POSTROLLBACK_VERIFY_CMD:-}" ]; then
+    run_cmd "post-rollback verify" "${POSTROLLBACK_VERIFY_CMD}"
+  else
+    check_connectivity
+    echo "    (set POSTROLLBACK_VERIFY_CMD for a deeper post-rollback assertion)"
+  fi
+}
+
 # --- advisory lock + timeouts, then the migration ---------------------------
 run_migration_locked() {
   echo ">>> acquiring advisory lock (key=${ADVISORY_LOCK_KEY}) and setting timeouts"
@@ -263,6 +321,13 @@ case "${ACTION}" in
     drift_check
     run_migration_locked
     AUDIT_STATUS="ok"; AUDIT_DETAIL="migration applied and verified"
+    ;;
+  rollback)
+    check_connectivity
+    verify_backup
+    drift_check
+    run_rollback_locked
+    AUDIT_STATUS="ok"; AUDIT_DETAIL="rollback of ${ROLLBACK_STEPS:-1} step(s) applied and verified"
     ;;
 esac
 
