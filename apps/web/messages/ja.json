@@ -672,10 +672,12 @@
       "approveError": "今はバーチャルブレインを作成できませんでした。もう一度お試しください。",
       "approving": "バーチャルブレインを作成中…",
       "cancel": "キャンセル",
+      "changesError": "今はリクエストを送信できませんでした — もう一度お試しください。",
       "changesRequested": "変更がリクエストされました — AIVOは適用前にこのプロフィールを修正します。",
       "consentBody": "{name}さんのバーチャルブレインを作成し、パーソナライズされたAI個別指導を提供するには、あなたの許可が必要です。AIVOはCOPPAおよびFERPAに準拠しています。{name}さんのデータは学習体験の向上のためにのみ使用します。データを販売することは決してありません。",
       "consentLabel": "私は{name}さんの親または法的保護者です。このバーチャルブレインの作成に同意し、AIVOのプライバシーポリシーおよび利用規約に同意します。",
       "consentTitle": "保護者の同意",
+      "contextError": "今はコンテキストを送信できませんでした — もう一度お試しください。",
       "contextPlaceholder": "合っていたこと、違っていたことはありますか？例：「実は、にぎやかで明るい音楽が大好きです。」",
       "contextSent": "コンテキストを送信しました — AIVOがプロフィールに反映します。",
       "denyPlaceholder": "{name}さんのプロフィールで合わない点は何ですか？適用前に修正します。",
@@ -1929,7 +1931,7 @@
         },
         "connected": {
           "clever": "Clever（学校SSO）",
-          "cleverAccount": "Lincoln Elementary School",
+          "cleverAccount": "リンカーン小学校",
           "connect": "連携",
           "connected": "連携済み",
           "desc": "より早くサインインし、許可した範囲で同期します。",
@@ -2356,7 +2358,7 @@
     },
     "districtFunded": "地区負担",
     "districtFundedBody": "あなたのシートはLincoln Districtが負担しています。請求は不要です。",
-    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "footer": "© Aivo Learning · リンカーン小学校",
     "gradebook": {
       "classAverage": "クラス平均",
       "colAverage": "平均",
@@ -2496,7 +2498,7 @@
       "save": "保存",
       "savedToast": "プロフィールを保存しました",
       "school": "学校",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "リンカーン小学校",
       "subtitle": "プロフィールと教室の設定。",
       "title": "設定"
     },
@@ -2521,17 +2523,17 @@
       "files": [
         {
           "meta": "5月12日にアップロード · 1.2 MB",
-          "name": "Grade 2 ELA Syllabus.pdf",
+          "name": "2年生 ELA シラバス.pdf",
           "status": "aligned"
         },
         {
           "meta": "5月8日にアップロード · 840 KB",
-          "name": "Math Units 4–6.docx",
+          "name": "算数 単元4–6.docx",
           "status": "aligned"
         },
         {
           "meta": "本日アップロード · 2.1 MB",
-          "name": "Science Curriculum Map.pdf",
+          "name": "理科カリキュラムマップ.pdf",
           "status": "processing"
         }
       ],
@@ -6396,7 +6398,7 @@
           "mastery": "73%",
           "name": "2年生 · 14号室",
           "status": "onTrack",
-          "teacher": "Ms. Alvarez"
+          "teacher": "アルバレス先生"
         },
         {
           "iep": "4",
@@ -6404,7 +6406,7 @@
           "mastery": "68%",
           "name": "3年生 · 16号室",
           "status": "onTrack",
-          "teacher": "Mr. Boateng"
+          "teacher": "ボアテング先生"
         },
         {
           "iep": "8",
@@ -6412,7 +6414,7 @@
           "mastery": "61%",
           "name": "1年生 · 9号室",
           "status": "atRisk",
-          "teacher": "Ms. Pena"
+          "teacher": "ペーニャ先生"
         },
         {
           "iep": "3",
@@ -6728,6 +6730,7 @@
     },
     "invite": {
       "accept": "承認してチームに参加",
+      "acceptError": "今はこの招待を承認できませんでした — もう一度お試しください。",
       "bannerSub": "タップして確認・返信",
       "decline": "辞退する",
       "doneBody": "あなたは Liam をサポートする一員になりました。Sarah に通知されました。",
@@ -7978,7 +7981,7 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, SLP",
+                  "sub": "David Reyes、SLP",
                   "title": "プロフィール"
                 },
                 {

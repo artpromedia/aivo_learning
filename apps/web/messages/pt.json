@@ -672,10 +672,12 @@
       "approveError": "Não conseguimos criar o Cérebro Virtual agora. Tente novamente.",
       "approving": "Criando Cérebro Virtual…",
       "cancel": "Cancelar",
+      "changesError": "Não conseguimos enviar sua solicitação agora — tente novamente.",
       "changesRequested": "Alterações solicitadas — a AIVO revisará este perfil antes de aplicá-lo.",
       "consentBody": "Precisamos da sua permissão para criar o Cérebro Virtual de {name} e oferecer tutoria por IA personalizada. A AIVO está em conformidade com COPPA e FERPA. Usamos os dados de {name} apenas para melhorar a experiência de aprendizado. Nunca vendemos dados.",
       "consentLabel": "Sou o pai, a mãe ou responsável legal de {name}. Consinto com a criação deste Cérebro Virtual e concordo com a Política de Privacidade e os Termos de Serviço da AIVO.",
       "consentTitle": "Consentimento dos responsáveis",
+      "contextError": "Não conseguimos enviar seu contexto agora — tente novamente.",
       "contextPlaceholder": "Acertamos ou erramos algo? Ex.: ‘Na verdade ele adora música alta e animada.’",
       "contextSent": "Contexto enviado — a AIVO vai incorporá-lo ao perfil.",
       "denyPlaceholder": "O que não combina com o perfil de {name}? Vamos revisá-lo antes de aplicar qualquer coisa.",
@@ -1313,7 +1315,7 @@
       "homeworkViewAll": "Ver tudo",
       "iep": {
         "active": "Ativo",
-        "delta30d": "{delta} · 30d",
+        "delta30d": "{delta} · 30 dias",
         "lessonsDone": "Lições concluídas",
         "overallMastery": "Domínio geral",
         "supports": "Apoios do IEP",
@@ -2356,7 +2358,7 @@
     },
     "districtFunded": "Financiado pelo distrito",
     "districtFundedBody": "Suas vagas são cobertas pelo Lincoln District. Nenhuma cobrança é necessária.",
-    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "footer": "© Aivo Learning · Escola Primária Lincoln",
     "gradebook": {
       "classAverage": "Média da turma",
       "colAverage": "Média",
@@ -2417,7 +2419,7 @@
       "savedToast": "Rascunho salvo",
       "signoff": {
         "parent": "Responsável",
-        "slp": "D. Reyes (SLP)",
+        "slp": "D. Reyes (Fonoaudiólogo)",
         "teacher": "Sra. Alvarez (Professora)"
       },
       "signoffTitle": "Equipe e aprovação",
@@ -2496,7 +2498,7 @@
       "save": "Salvar",
       "savedToast": "Perfil salvo",
       "school": "Escola",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "Primária Lincoln",
       "subtitle": "Seu perfil e preferências da turma.",
       "title": "Configurações"
     },
@@ -5984,9 +5986,9 @@
       },
       "kpiDelta": {
         "compliance": "Sólida",
-        "learners": "+340 vs 30d",
-        "pilots": "+1 vs 30d",
-        "schools": "+2 vs 30d",
+        "learners": "+340 vs 30 dias",
+        "pilots": "+1 vs 30 dias",
+        "schools": "+2 vs 30 dias",
         "setup": "4 de 5 etapas"
       },
       "pilotStatus": "Status do piloto",
@@ -6266,7 +6268,7 @@
       "classes": "Turmas",
       "classrooms": "Salas de aula",
       "compliance": "IEP e conformidade",
-      "content": "Content Studio",
+      "content": "Estúdio de Conteúdo",
       "devices": "Dispositivos",
       "districts": "Locatários",
       "districtSettings": "Configurações do distrito",
@@ -6728,6 +6730,7 @@
     },
     "invite": {
       "accept": "Aceitar e entrar na equipe",
+      "acceptError": "Não conseguimos aceitar este convite agora — tente novamente.",
       "bannerSub": "Toque para revisar e responder",
       "decline": "Recusar",
       "doneBody": "Agora você está apoiando o Liam. A Sarah foi notificada.",
@@ -6982,7 +6985,7 @@
             },
             {
               "label": "Lições",
-              "sub": "30d",
+              "sub": "30 dias",
               "value": "18"
             },
             {
@@ -7307,7 +7310,7 @@
             },
             {
               "label": "Lições",
-              "sub": "30d",
+              "sub": "30 dias",
               "value": "18"
             },
             {
@@ -7978,7 +7981,7 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, SLP",
+                  "sub": "David Reyes, Fonoaudiólogo",
                   "title": "Perfil"
                 },
                 {
@@ -8577,7 +8580,7 @@
       "library": "Biblioteca",
       "review": "Fila de revisão"
     },
-    "title": "Content Studio",
+    "title": "Estúdio de Conteúdo",
     "toast": {
       "created": "Nova lição iniciada",
       "itemsGenerated": "{count} itens de rascunho gerados para revisão",

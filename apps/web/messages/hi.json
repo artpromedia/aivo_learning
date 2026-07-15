@@ -506,7 +506,7 @@
         "aac_device": "AAC डिवाइस का उपयोग करते हैं",
         "aba": "ABA",
         "academicProgress": "शैक्षणिक प्रगति",
-        "adhd": "ADHD",
+        "adhd": "एडीएचडी",
         "anxiety": "चिंता",
         "artDrawing": "कला और चित्रकारी",
         "autism_spectrum": "ऑटिज़्म स्पेक्ट्रम",
@@ -672,10 +672,12 @@
       "approveError": "हम अभी वर्चुअल ब्रेन नहीं बना सके। कृपया फिर से प्रयास करें।",
       "approving": "वर्चुअल ब्रेन बनाया जा रहा है…",
       "cancel": "रद्द करें",
+      "changesError": "हम अभी आपका अनुरोध सबमिट नहीं कर सके — कृपया फिर से प्रयास करें।",
       "changesRequested": "बदलावों का अनुरोध किया गया — लागू करने से पहले AIVO इस प्रोफ़ाइल को संशोधित करेगा।",
       "consentBody": "{name} का वर्चुअल ब्रेन बनाने और वैयक्तिकृत AI ट्यूशन प्रदान करने के लिए हमें आपकी अनुमति चाहिए। AIVO COPPA और FERPA का पालन करता है। हम {name} के डेटा का उपयोग केवल उनके सीखने के अनुभव को बेहतर बनाने के लिए करते हैं। हम कभी डेटा नहीं बेचते।",
       "consentLabel": "मैं {name} का अभिभावक या कानूनी संरक्षक हूँ। मैं इस वर्चुअल ब्रेन के निर्माण के लिए सहमति देता हूँ और AIVO की गोपनीयता नीति व सेवा की शर्तों से सहमत हूँ।",
       "consentTitle": "अभिभावकीय सहमति",
+      "contextError": "हम अभी आपका संदर्भ नहीं भेज सके — कृपया फिर से प्रयास करें।",
       "contextPlaceholder": "क्या हमने कुछ सही या गलत समझा? जैसे ‘उन्हें असल में तेज़, उत्साहपूर्ण संगीत बहुत पसंद है।’",
       "contextSent": "संदर्भ भेज दिया गया — AIVO इसे प्रोफ़ाइल में शामिल करेगा।",
       "denyPlaceholder": "{name} की प्रोफ़ाइल में क्या फ़िट नहीं बैठता? कुछ भी लागू होने से पहले हम इसे संशोधित करेंगे।",
@@ -1929,7 +1931,7 @@
         },
         "connected": {
           "clever": "Clever (स्कूल SSO)",
-          "cleverAccount": "Lincoln Elementary School",
+          "cleverAccount": "लिंकन प्राथमिक विद्यालय",
           "connect": "कनेक्ट करें",
           "connected": "कनेक्ट किया गया",
           "desc": "तेज़ी से साइन इन करें और जहाँ आप अनुमति दें वहाँ सिंक करें।",
@@ -2356,7 +2358,7 @@
     },
     "districtFunded": "डिस्ट्रिक्ट-वित्तपोषित",
     "districtFundedBody": "आपकी सीटें Lincoln District द्वारा कवर की जाती हैं। किसी बिलिंग की आवश्यकता नहीं है।",
-    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "footer": "© Aivo Learning · लिंकन प्राथमिक विद्यालय",
     "gradebook": {
       "classAverage": "कक्षा औसत",
       "colAverage": "औसत",
@@ -2417,7 +2419,7 @@
       "savedToast": "मसौदा सहेजा गया",
       "signoff": {
         "parent": "अभिभावक",
-        "slp": "D. Reyes (SLP)",
+        "slp": "D. Reyes (स्पीच थेरेपिस्ट)",
         "teacher": "Ms. Alvarez (शिक्षक)"
       },
       "signoffTitle": "टीम और स्वीकृति",
@@ -2496,7 +2498,7 @@
       "save": "सहेजें",
       "savedToast": "प्रोफ़ाइल सहेजी गई",
       "school": "स्कूल",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "लिंकन प्राथमिक विद्यालय",
       "subtitle": "आपकी प्रोफ़ाइल और कक्षा प्राथमिकताएँ।",
       "title": "सेटिंग्स"
     },
@@ -2521,17 +2523,17 @@
       "files": [
         {
           "meta": "12 मई को अपलोड किया गया · 1.2 MB",
-          "name": "Grade 2 ELA Syllabus.pdf",
+          "name": "कक्षा 2 ELA पाठ्यक्रम.pdf",
           "status": "संरेखित"
         },
         {
           "meta": "8 मई को अपलोड किया गया · 840 KB",
-          "name": "Math Units 4–6.docx",
+          "name": "गणित इकाइयाँ 4–6.docx",
           "status": "संरेखित"
         },
         {
           "meta": "आज अपलोड किया गया · 2.1 MB",
-          "name": "Science Curriculum Map.pdf",
+          "name": "विज्ञान पाठ्यचर्या मानचित्र.pdf",
           "status": "प्रोसेसिंग"
         }
       ],
@@ -6713,10 +6715,10 @@
       "more": "और"
     },
     "avatarName": {
-      "caregiver": "Grandma Lee",
+      "caregiver": "ली दादी",
       "learner": "Jordan",
       "parent": "Sarah Hill",
-      "teacher": "Ms. Alvarez",
+      "teacher": "सुश्री अल्वारेज़",
       "therapist": "David Reyes"
     },
     "badge": {
@@ -6728,6 +6730,7 @@
     },
     "invite": {
       "accept": "स्वीकार करें और टीम में शामिल हों",
+      "acceptError": "हम अभी यह आमंत्रण स्वीकार नहीं कर सके — कृपया फिर से प्रयास करें।",
       "bannerSub": "समीक्षा करने और जवाब देने के लिए टैप करें",
       "decline": "अस्वीकार करें",
       "doneBody": "अब आप Liam का समर्थन कर रहे हैं। Sarah को सूचित कर दिया गया है।",
@@ -6964,7 +6967,7 @@
                 {
                   "av": "AT",
                   "sub": "Liam बहुत अच्छा कर रहा है",
-                  "title": "AIVO Tutor Team"
+                  "title": "AIVO ट्यूटर टीम"
                 }
               ],
               "title": "बातचीत"
@@ -6982,7 +6985,7 @@
             },
             {
               "label": "पाठ",
-              "sub": "30d",
+              "sub": "30 दिन",
               "value": "18"
             },
             {
@@ -7278,18 +7281,18 @@
                   "av": "AT",
                   "sub": "इस सप्ताह बढ़िया काम!",
                   "tag": "2",
-                  "title": "AIVO Tutor Team"
+                  "title": "AIVO ट्यूटर टीम"
                 },
                 {
                   "av": "MJ",
                   "sub": "Liam ने बहुत अच्छा किया",
                   "tag": "1",
-                  "title": "Ms. Johnson"
+                  "title": "सुश्री जॉनसन"
                 },
                 {
                   "av": "DR",
                   "sub": "स्पीच अपडेट एवं सुझाव",
-                  "title": "David Reyes, SLP"
+                  "title": "David Reyes, स्पीच थेरेपिस्ट"
                 }
               ],
               "title": "बातचीत"
@@ -7307,7 +7310,7 @@
             },
             {
               "label": "पाठ",
-              "sub": "30d",
+              "sub": "30 दिन",
               "value": "18"
             },
             {
@@ -7627,7 +7630,7 @@
                 {
                   "av": "DR",
                   "sub": "Liam पर समन्वय",
-                  "title": "D. Reyes, SLP"
+                  "title": "D. Reyes, स्पीच थेरेपिस्ट"
                 }
               ],
               "title": "बातचीत"
@@ -7671,7 +7674,7 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Ms. Alvarez",
+                  "sub": "सुश्री अल्वारेज़",
                   "title": "प्रोफ़ाइल"
                 },
                 {
@@ -7908,7 +7911,7 @@
                 {
                   "av": "MA",
                   "sub": "Liam पर समन्वय",
-                  "title": "Ms. Alvarez"
+                  "title": "सुश्री अल्वारेज़"
                 },
                 {
                   "av": "CC",
@@ -7978,7 +7981,7 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, SLP",
+                  "sub": "David Reyes, स्पीच थेरेपिस्ट",
                   "title": "प्रोफ़ाइल"
                 },
                 {

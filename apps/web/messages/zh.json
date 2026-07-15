@@ -226,7 +226,7 @@
       "back": "返回登录"
     },
     "admin": {
-      "badge": "Admin",
+      "badge": "管理员",
       "spedBadge": "SPED 负责人"
     },
     "adultPanel": {
@@ -672,10 +672,12 @@
       "approveError": "我们目前无法创建虚拟大脑。请重试。",
       "approving": "正在创建虚拟大脑…",
       "cancel": "取消",
+      "changesError": "我们目前无法提交您的请求——请重试。",
       "changesRequested": "已请求修改——AIVO 会在应用前修订此档案。",
       "consentBody": "我们需要你的许可才能创建 {name} 的虚拟大脑并提供个性化 AI 辅导。AIVO 遵守 COPPA 和 FERPA 规定。我们仅使用 {name} 的数据来改善其学习体验。我们绝不出售数据。",
       "consentLabel": "我是 {name} 的父母或法定监护人。我同意创建此虚拟大脑，并同意 AIVO 的隐私政策和服务条款。",
       "consentTitle": "家长同意",
+      "contextError": "我们目前无法发送您的说明——请重试。",
       "contextPlaceholder": "有哪些地方我们说对了或说错了？例如“其实他很喜欢响亮、欢快的音乐。”",
       "contextSent": "说明已发送——AIVO 会将其纳入档案。",
       "denyPlaceholder": "{name} 的档案有哪些不符之处？我们会在应用任何内容前进行修订。",
@@ -2356,7 +2358,7 @@
     },
     "districtFunded": "学区资助",
     "districtFundedBody": "您的席位由 Lincoln 学区承担。无需付费。",
-    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "footer": "© Aivo Learning · 林肯小学",
     "gradebook": {
       "classAverage": "班级平均",
       "colAverage": "平均",
@@ -2496,7 +2498,7 @@
       "save": "保存",
       "savedToast": "个人资料已保存",
       "school": "学校",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "林肯小学",
       "subtitle": "您的个人资料和班级偏好设置。",
       "title": "设置"
     },
@@ -2521,17 +2523,17 @@
       "files": [
         {
           "meta": "上传于 5 月 12 日 · 1.2 MB",
-          "name": "Grade 2 ELA Syllabus.pdf",
+          "name": "二年级 ELA 教学大纲.pdf",
           "status": "aligned"
         },
         {
           "meta": "上传于 5 月 8 日 · 840 KB",
-          "name": "Math Units 4–6.docx",
+          "name": "数学单元 4–6.docx",
           "status": "aligned"
         },
         {
           "meta": "今天上传 · 2.1 MB",
-          "name": "Science Curriculum Map.pdf",
+          "name": "科学课程地图.pdf",
           "status": "processing"
         }
       ],
@@ -6728,6 +6730,7 @@
     },
     "invite": {
       "accept": "接受并加入团队",
+      "acceptError": "我们目前无法接受此邀请——请重试。",
       "bannerSub": "点按以查看并回复",
       "decline": "拒绝",
       "doneBody": "你现在正在支持 Liam。已通知 Sarah。",

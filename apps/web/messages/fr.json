@@ -672,10 +672,12 @@
       "approveError": "Nous n’avons pas pu créer le cerveau virtuel pour le moment. Veuillez réessayer.",
       "approving": "Création du cerveau virtuel…",
       "cancel": "Annuler",
+      "changesError": "Nous n’avons pas pu envoyer votre demande pour le moment — veuillez réessayer.",
       "changesRequested": "Modifications demandées — AIVO révisera ce profil avant son application.",
       "consentBody": "Nous avons besoin de votre autorisation pour créer le cerveau virtuel de {name} et fournir un tutorat par IA personnalisé. AIVO est conforme à COPPA et FERPA. Nous utilisons les données de {name} uniquement pour améliorer son expérience d’apprentissage. Nous ne vendons jamais de données.",
       "consentLabel": "Je suis le parent ou le tuteur légal de {name}. Je consens à la création de ce cerveau virtuel et j’accepte la politique de confidentialité et les conditions d’utilisation d’AIVO.",
       "consentTitle": "Consentement parental",
+      "contextError": "Nous n’avons pas pu envoyer votre contexte pour le moment — veuillez réessayer.",
       "contextPlaceholder": "Y a-t-il quelque chose que nous avons bien ou mal compris ? Par ex. « En fait, il adore la musique forte et entraînante. »",
       "contextSent": "Contexte envoyé — AIVO l’intégrera au profil.",
       "denyPlaceholder": "Qu’est-ce qui ne correspond pas dans le profil de {name} ? Nous le réviserons avant toute application.",
@@ -2417,7 +2419,7 @@
       "savedToast": "Brouillon enregistré",
       "signoff": {
         "parent": "Parent",
-        "slp": "D. Reyes (SLP)",
+        "slp": "D. Reyes (orthophoniste)",
         "teacher": "Mme Alvarez (enseignante)"
       },
       "signoffTitle": "Équipe et validation",
@@ -2496,7 +2498,7 @@
       "save": "Enregistrer",
       "savedToast": "Profil enregistré",
       "school": "École",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "École élémentaire Lincoln",
       "subtitle": "Votre profil et vos préférences de classe.",
       "title": "Paramètres"
     },
@@ -6728,6 +6730,7 @@
     },
     "invite": {
       "accept": "Accepter et rejoindre l'équipe",
+      "acceptError": "Nous n’avons pas pu accepter cette invitation pour le moment — veuillez réessayer.",
       "bannerSub": "Touchez pour consulter et répondre",
       "decline": "Refuser",
       "doneBody": "Vous accompagnez désormais Liam. Sarah en a été informée.",

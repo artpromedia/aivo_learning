@@ -672,10 +672,12 @@
       "approveError": "Wir konnten das virtuelle Gehirn gerade nicht erstellen. Bitte versuche es erneut.",
       "approving": "Virtuelles Gehirn wird erstellt…",
       "cancel": "Abbrechen",
+      "changesError": "Wir konnten deine Anfrage gerade nicht übermitteln – bitte versuche es erneut.",
       "changesRequested": "Änderungen angefordert – AIVO überarbeitet dieses Profil, bevor es angewendet wird.",
       "consentBody": "Wir benötigen Ihre Erlaubnis, um das virtuelle Gehirn von {name} zu erstellen und personalisierte KI-Nachhilfe anzubieten. AIVO entspricht COPPA und FERPA. Wir verwenden die Daten von {name} ausschließlich, um das Lernerlebnis zu verbessern. Wir verkaufen niemals Daten.",
       "consentLabel": "Ich bin {name}s Elternteil oder gesetzliche:r Vormund. Ich stimme der Erstellung dieses virtuellen Gehirns zu und akzeptiere die Datenschutzerklärung sowie die Nutzungsbedingungen von AIVO.",
       "consentTitle": "Einwilligung der Eltern",
+      "contextError": "Wir konnten deinen Kontext gerade nicht senden – bitte versuche es erneut.",
       "contextPlaceholder": "Haben wir etwas richtig oder falsch erfasst? Z. B. „Er liebt tatsächlich laute, schwungvolle Musik.“",
       "contextSent": "Kontext gesendet – AIVO bezieht ihn ins Profil ein.",
       "denyPlaceholder": "Was passt nicht an {name}s Profil? Wir überarbeiten es, bevor etwas angewendet wird.",
@@ -1929,7 +1931,7 @@
         },
         "connected": {
           "clever": "Clever (Schul-SSO)",
-          "cleverAccount": "Lincoln Elementary School",
+          "cleverAccount": "Lincoln-Grundschule",
           "connect": "Verbinden",
           "connected": "Verbunden",
           "desc": "Schneller anmelden und synchronisieren, wo Sie es erlauben.",
@@ -2356,7 +2358,7 @@
     },
     "districtFunded": "Vom Bezirk finanziert",
     "districtFundedBody": "Ihre Plätze werden vom Lincoln District übernommen. Keine Abrechnung erforderlich.",
-    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "footer": "© Aivo Learning · Lincoln-Grundschule",
     "gradebook": {
       "classAverage": "Klassendurchschnitt",
       "colAverage": "Durchschnitt",
@@ -2417,7 +2419,7 @@
       "savedToast": "Entwurf gespeichert",
       "signoff": {
         "parent": "Elternteil",
-        "slp": "D. Reyes (SLP)",
+        "slp": "D. Reyes (Logopäde)",
         "teacher": "Frau Alvarez (Lehrerin)"
       },
       "signoffTitle": "Team & Freigabe",
@@ -2496,7 +2498,7 @@
       "save": "Speichern",
       "savedToast": "Profil gespeichert",
       "school": "Schule",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "Lincoln-Grundschule",
       "subtitle": "Ihr Profil und Ihre Klasseneinstellungen.",
       "title": "Einstellungen"
     },
@@ -6266,7 +6268,7 @@
       "classes": "Klassen",
       "classrooms": "Klassenräume",
       "compliance": "IEP & Compliance",
-      "content": "Content Studio",
+      "content": "Content-Studio",
       "devices": "Geräte",
       "districts": "Mandanten",
       "districtSettings": "Bezirkseinstellungen",
@@ -6728,6 +6730,7 @@
     },
     "invite": {
       "accept": "Annehmen & dem Team beitreten",
+      "acceptError": "Wir konnten diese Einladung gerade nicht annehmen – bitte versuche es erneut.",
       "bannerSub": "Tippen zum Ansehen & Antworten",
       "decline": "Ablehnen",
       "doneBody": "Du unterstützt jetzt Liam. Sarah wurde benachrichtigt.",
@@ -7289,7 +7292,7 @@
                 {
                   "av": "DR",
                   "sub": "Sprach-Update & Tipps",
-                  "title": "David Reyes, SLP"
+                  "title": "David Reyes, Logopäde"
                 }
               ],
               "title": "Unterhaltungen"
@@ -7627,7 +7630,7 @@
                 {
                   "av": "DR",
                   "sub": "Abstimmung zu Liam",
-                  "title": "D. Reyes, SLP"
+                  "title": "D. Reyes, Logopäde"
                 }
               ],
               "title": "Unterhaltungen"
@@ -7978,7 +7981,7 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, SLP",
+                  "sub": "David Reyes, Logopäde",
                   "title": "Profil"
                 },
                 {
@@ -8577,7 +8580,7 @@
       "library": "Bibliothek",
       "review": "Prüfwarteschlange"
     },
-    "title": "Content Studio",
+    "title": "Content-Studio",
     "toast": {
       "created": "Neue Lektion gestartet",
       "itemsGenerated": "{count} Entwurfsaufgaben zur Prüfung generiert",
