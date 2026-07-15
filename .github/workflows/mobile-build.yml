@@ -190,8 +190,11 @@ jobs:
             exit 0
           fi
 
-          echo "${output}" >&2
-          if echo "${output}" | grep -qiE 'used (its|their) .* builds from the Free plan this month'; then
+          echo "${output}"
+          # Match stable wording fragments from EAS quota errors while avoiding
+          # dependence on one exact full sentence.
+          if echo "${output}" | grep -qiE 'Free plan' \
+            && echo "${output}" | grep -qiE 'builds? (from|for) (the )?Free plan'; then
             {
               echo "### Mobile native build: BLOCKED (EAS plan quota exhausted)"
               echo ""
