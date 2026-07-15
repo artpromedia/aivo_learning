@@ -506,11 +506,78 @@ export const NAMESPACE_MANIFEST = Object.freeze({
  * narrow and reviewed — it is the "approved non-translatable terminology" the brief requires.
  */
 export const DO_NOT_TRANSLATE: readonly string[] = [
-  // ── Backlog-zero pass (2026-07-15): values verified identical after full
-  // translation — homographs, ICU placeholder-only templates, hex colors,
-  // code-consumed slugs, brands and US-education acronyms kept by locale
-  // convention. locales.json is generated FROM this list (gen:json), so
-  // these live here as the source of truth.
+  "AIVO Learning",
+  "AIVO Admin",
+  "AIVO",
+  "IEP",
+  "504",
+  "SSO",
+  "SCIM",
+  "SIS",
+  "PIN",
+  "AAC",
+  "COPPA",
+  "FERPA",
+];
+
+/** Tutor + product proper names. Translate a tutor's domain/description/copy, never the name
+ *  (unless product policy explicitly localizes it). These double as ordinary words, so they
+ *  are a model hint, not a hard substring gate. */
+export const TUTOR_NAMES: readonly string[] = [
+  "Nova",
+  "Sage",
+  "Spark",
+  "Chrono",
+  "Pixel",
+  "Echo",
+  "Harmony",
+  "Atlas",
+  "Cadence",
+  "Vigor",
+  "Lingua",
+  "Forge",
+  "Compass",
+  "Muse",
+];
+
+/** Brand/character names that are also ordinary words ("Cloud" the mascot). Hint, not gate. */
+export const PROPER_NOUNS: readonly string[] = ["AIVO", "Cloud", ...TUTOR_NAMES];
+
+/**
+ * Case-sensitive, word-boundary-aware containment (so "PIN" ≠ "shipping",
+ * "AIVO" matches "AIVOに"). A single lowercase "s" directly after the term is
+ * accepted — Germanic genitives of brand names keep the brand verbatim
+ * ("AIVOs Vorschläge" contains AIVO; "AIVOSE" does not).
+ */
+function containsTerm(text: string, term: string): boolean {
+  if (/^[\w ]+$/.test(term)) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<!\\w)${escaped}(?:s)?(?!\\w)`).test(text);
+  }
+  return text.includes(term);
+}
+
+/** DO_NOT_TRANSLATE terms present in `source` but missing from `candidate`. Empty = clean. */
+export function glossaryViolations(source: string, candidate: string): string[] {
+  return DO_NOT_TRANSLATE.filter(
+    (term) => containsTerm(source, term) && !containsTerm(candidate, term),
+  );
+}
+
+/**
+ * Values allowed to be IDENTICAL to English in a locale catalog without
+ * counting as untranslated backlog: verified homographs, ICU
+ * placeholder-only templates, hex colors, code-consumed slugs, brands and
+ * locale-conventional acronyms (backlog-zero pass, 2026-07-15).
+ *
+ * SEMANTICS ARE DIFFERENT FROM DO_NOT_TRANSLATE: that list is a GLOSSARY —
+ * terms that must survive verbatim inside any translated string — and is
+ * enforced by i18n:check on every catalog string. This list only exempts a
+ * whole catalog VALUE from the English-identical audit. Keep them separate:
+ * porting these into DO_NOT_TRANSLATE turns ~200 ordinary words into
+ * glossary terms and breaks every locale (3,978 violations, measured).
+ */
+export const IDENTICAL_ALLOWED: readonly string[] = [
   "AIVO Free",
   "AIVO Pro",
   "AIVO Premium",
@@ -742,45 +809,6 @@ export const DO_NOT_TRANSLATE: readonly string[] = [
   "COPPA",
   "FERPA",
 ];
-
-/** Tutor + product proper names. Translate a tutor's domain/description/copy, never the name
- *  (unless product policy explicitly localizes it). These double as ordinary words, so they
- *  are a model hint, not a hard substring gate. */
-export const TUTOR_NAMES: readonly string[] = [
-  "Nova",
-  "Sage",
-  "Spark",
-  "Chrono",
-  "Pixel",
-  "Echo",
-  "Harmony",
-  "Atlas",
-  "Cadence",
-  "Vigor",
-  "Lingua",
-  "Forge",
-  "Compass",
-  "Muse",
-];
-
-/** Brand/character names that are also ordinary words ("Cloud" the mascot). Hint, not gate. */
-export const PROPER_NOUNS: readonly string[] = ["AIVO", "Cloud", ...TUTOR_NAMES];
-
-/** Case-sensitive, word-boundary-aware containment (so "PIN" ≠ "shipping", "AIVO" matches "AIVOに"). */
-function containsTerm(text: string, term: string): boolean {
-  if (/^[\w ]+$/.test(term)) {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?<!\\w)${escaped}(?!\\w)`).test(text);
-  }
-  return text.includes(term);
-}
-
-/** DO_NOT_TRANSLATE terms present in `source` but missing from `candidate`. Empty = clean. */
-export function glossaryViolations(source: string, candidate: string): string[] {
-  return DO_NOT_TRANSLATE.filter(
-    (term) => containsTerm(source, term) && !containsTerm(candidate, term),
-  );
-}
 
 /* ============================================================================
  * 7. Distinct language contexts

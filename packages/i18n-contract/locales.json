@@ -162,6 +162,20 @@
     "hi": "hi-IN"
   },
   "doNotTranslate": [
+    "AIVO Learning",
+    "AIVO Admin",
+    "AIVO",
+    "IEP",
+    "504",
+    "SSO",
+    "SCIM",
+    "SIS",
+    "PIN",
+    "AAC",
+    "COPPA",
+    "FERPA"
+  ],
+  "identicalAllowed": [
     "AIVO Free",
     "AIVO Pro",
     "AIVO Premium",
