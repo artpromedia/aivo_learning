@@ -4,7 +4,11 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateContentPack } from "@aivo/content-pack";
+import {
+  computeContentDigest,
+  validateAuthoredPackFloor,
+  validateContentPack,
+} from "@aivo/content-pack";
 import {
   STARTER_CONTENT_PACKS,
   assertStarterPacksValid,
@@ -32,6 +36,29 @@ describe("starter content packs (Phase 4)", () => {
 
   it("assertStarterPacksValid() does not throw", () => {
     assert.doesNotThrow(() => assertStarterPacksValid());
+  });
+
+  it("every starter pack clears the authored publish floor", () => {
+    for (const [key, pack] of Object.entries(STARTER_CONTENT_PACKS)) {
+      const issues = validateAuthoredPackFloor(pack);
+      assert.deepEqual(
+        issues,
+        [],
+        `starter pack for "${key}" failed the publish floor: ${JSON.stringify(issues, null, 2)}`,
+      );
+    }
+  });
+
+  it("every starter pack carries a digest-verified review block", () => {
+    for (const [key, pack] of Object.entries(STARTER_CONTENT_PACKS)) {
+      assert.ok(pack.review, `starter pack for "${key}" is missing its review block`);
+      assert.equal(
+        pack.review!.contentDigest,
+        computeContentDigest(pack),
+        `starter pack for "${key}" review digest does not match its content`,
+      );
+      assert.equal(pack.review!.packVersion, pack.version);
+    }
   });
 
   it("each pack matches its tutor's declared subject", () => {
