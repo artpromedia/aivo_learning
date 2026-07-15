@@ -1,7 +1,8 @@
 import json
-import re
 import logging
 import os
+import re
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -110,7 +111,8 @@ def readability_grade(delivery_level: str | None) -> int:
 
 
 MODERATION_LOG_PATH = Path(
-    os.environ.get("CONTENT_MODERATION_LOG", "/tmp/aivo_content_moderation.log")
+    os.environ.get("CONTENT_MODERATION_LOG")
+    or str(Path(tempfile.gettempdir()) / "aivo_content_moderation.log")
 )
 
 
@@ -353,7 +355,7 @@ def _prose_of(content: str) -> str:
 
 
 def flesch_kincaid_grade(text: str) -> float | None:
-    """Real Flesch-Kincaid grade: 0.39·(words/sentences) + 11.8·(syllables/words) − 15.59.
+    """Real Flesch-Kincaid grade: 0.39·(words/sentences) + 11.8·(syllables/words) - 15.59.
 
     Returns None when there is too little prose to score (< 10 words) —
     a two-word encouragement is not a readability signal.
@@ -372,7 +374,7 @@ def _gate_readability(content: str, delivery_level: str) -> dict:
 
     The promise is grade-level objectives *delivered at* the learner's
     ability level — this gate is where "delivered at" becomes measurable.
-    target tier T maps to US grade T−1 (KINDERGARTEN=1 → grade 0); content
+    target tier T maps to US grade T-1 (KINDERGARTEN=1 → grade 0); content
     passes when FK ≤ target grade + 1.5 (the tolerance absorbs proper nouns
     and domain vocabulary the lesson legitimately needs).
     """

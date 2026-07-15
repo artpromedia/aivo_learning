@@ -1,8 +1,8 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import { corsPluginOptions } from "@aivo/security";
 import { installAuditing } from "@aivo/audit-client";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth, DEFAULT_PUBLIC_PATHS } from "@aivo/enterprise-core";
-import { districtEnterpriseModeEnabled } from "@aivo/feature-flags";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { registerDistrictRoutes } from "./routes/districts.js";
@@ -28,7 +28,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   installAuditing(app, {
     defaultAllowlist: ["tenantId", "name", "externalId", "role"],
   });
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   registerEnterpriseHealth(app, "tenant-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, {
@@ -56,12 +59,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // behavior); production requires the enterprise configmap to set
   // AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE=true. Governance + internal
   // reports stay registered — they serve DSAR/reporting for every topology.
-  if (districtEnterpriseModeEnabled(process.env as Record<string, string | undefined>)) {
-    registerDistrictRoutes(app, db);
-    registerSchoolRoutes(app, db);
-    registerClassRoutes(app, db);
-    registerRosterRoutes(app, db);
-  }
+  // Gating is route-level (the onRequest kill-switch registered by
+  // registerDistrictRoutes covers /api/districts|schools|rosters): a
+  // disabled surface answers 409 feature_disabled — an explicit, tested
+  // off-state instead of an indistinguishable 404.
+  registerDistrictRoutes(app, db);
+  registerSchoolRoutes(app, db);
+  registerClassRoutes(app, db);
+  registerRosterRoutes(app, db);
   registerGovernanceRoutes(app, db);
   registerInternalReportsRoutes(app, db);
   return app;

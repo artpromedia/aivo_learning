@@ -11,12 +11,10 @@ Pin down the contract for the baseline → IEP draft pipeline:
 
 from __future__ import annotations
 
-
 from ai_svc.services.iep_drafter import (
     build_iep_draft_prompt,
     validate_iep_draft,
 )
-
 
 PARENT = {
     "communicationMode": "verbal",
@@ -214,12 +212,12 @@ class TestSchema:
             **VALID_DRAFT,
             "services": [{**VALID_DRAFT["services"][0], "minutesPerWeek": 9999}],
         }
-        payload, errs = validate_iep_draft(bad)
+        payload, _errs = validate_iep_draft(bad)
         assert payload is None
 
     def test_requires_minimum_3_goals(self):
         bad = {**VALID_DRAFT, "goals": VALID_DRAFT["goals"][:2]}
-        payload, errs = validate_iep_draft(bad)
+        payload, _errs = validate_iep_draft(bad)
         assert payload is None
 
     def test_payload_round_trips(self):

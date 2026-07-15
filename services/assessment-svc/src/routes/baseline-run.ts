@@ -21,6 +21,7 @@
  */
 import { FastifyInstance } from "fastify";
 import { learners, learnerProfiles, adaptiveBaselineSessions, brainProfileChanges } from "@aivo/db";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
 import { eq } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
@@ -76,6 +77,19 @@ interface PersistedState extends SerializedServerSession {
 }
 
 export async function registerBaselineRunRoutes(app: FastifyInstance) {
+  // adaptiveBaselineV2 kill-switch. The k8s configmap sets the flag TRUE in
+  // staging/production (this is the production onboarding baseline); turning
+  // it off answers 503 feature_disabled here, and the web onboarding client
+  // already routes 503/unconfigured to the legacy local baseline — so the
+  // disabled workflow is the tested legacy path, not an outage.
+  app.addHook("onRequest", async (request, reply) => {
+    if (!request.url.startsWith("/api/baseline/")) return;
+    if (resolveEnterpriseFlags(process.env).adaptiveBaselineV2) return;
+    return reply
+      .code(503)
+      .send({ error: "feature_disabled", feature: "adaptiveBaselineV2" });
+  });
+
   // ===================================================================
   // POST /api/baseline/:learnerId/start
   // ===================================================================

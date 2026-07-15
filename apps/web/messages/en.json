@@ -8849,7 +8849,9 @@
         "accept": "Accept",
         "declining": "Declining…",
         "decline": "Decline",
-        "respondError": "Couldn't {kind} this invitation — try again."
+        "respondError": "Couldn't {kind} this invitation — try again.",
+        "statusAccepted": "Accepted",
+        "statusPending": "Pending"
       },
       "learnerDetail": {
         "tabOverview": "Overview",

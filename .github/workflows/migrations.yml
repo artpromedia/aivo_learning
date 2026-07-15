@@ -46,21 +46,26 @@ jobs:
     steps:
       - name: Resolve target (fail closed)
         id: cfg
+        env:
+          # env-indirected: inputs never expand inside the script (choice-typed,
+          # but indirection keeps the convention uniform).
+          ENVIRONMENT: ${{ inputs.environment }}
+          ACTION: ${{ inputs.action }}
         run: |
           set -euo pipefail
-          case "${{ inputs.environment }}" in
+          case "${ENVIRONMENT}" in
             staging)    ns="aivo-staging" ;;
             production) ns="aivo-prod" ;;
-            *) echo "::error title=Bad environment::${{ inputs.environment }}"; exit 1 ;;
+            *) echo "::error title=Bad environment::${ENVIRONMENT}"; exit 1 ;;
           esac
           echo "namespace=${ns}" >> "$GITHUB_OUTPUT"
           {
             echo "### Database migration"
             echo ""
-            echo "- environment: \`${{ inputs.environment }}\`"
-            echo "- action: \`${{ inputs.action }}\`"
+            echo "- environment: \`${ENVIRONMENT}\`"
+            echo "- action: \`${ACTION}\`"
             echo "- namespace: \`${ns}\`"
-            if [ "${{ inputs.environment }}" = "production" ] && [ "${{ inputs.action }}" = "migrate" ]; then
+            if [ "${ENVIRONMENT}" = "production" ] && [ "${ACTION}" = "migrate" ]; then
               echo "- approval: requires \`production\` Environment reviewer"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

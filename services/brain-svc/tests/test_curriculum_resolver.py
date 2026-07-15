@@ -18,7 +18,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from brain_svc.services import curriculum_resolver as R
 from brain_svc.services.curriculum_resolver import (
     DM_DEGRADED_FALLBACK,
     DM_HOLIDAY_PREP,

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
+from itertools import pairwise
 from typing import Any
 
 # Scope-&-sequence provenance. The default scope is AI-generated
@@ -330,7 +331,7 @@ def validate_calendar_payload(terms: list[dict], breaks: list[dict]) -> list[str
         spans.append((int(number or 0), start, end))
 
     spans.sort(key=lambda s: s[1])
-    for (n1, _s1, e1), (n2, s2, _e2) in zip(spans, spans[1:]):
+    for (n1, _s1, e1), (n2, s2, _e2) in pairwise(spans):
         if s2 <= e1:
             problems.append(f"terms {n1} and {n2} overlap ({s2.isoformat()} <= {e1.isoformat()})")
 

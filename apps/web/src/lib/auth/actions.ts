@@ -26,7 +26,11 @@ import {
 import { verifyLearnerPinRemote } from "./learner-pin-remote";
 import { logEvent } from "@/server/core/observability";
 import { appendAudit } from "@/server/core/audit";
-import { peekRateLimit, hitRateLimit, clearRateLimit } from "@/server/core/ratelimit";
+import {
+  peekSharedRateLimit,
+  checkRateLimit,
+  clearSharedRateLimit,
+} from "@/server/core/ratelimit";
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
 
@@ -516,14 +520,16 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
   // BEFORE verifying and return a generic error regardless of PIN correctness,
   // so an attacker can't tell when they hit the right PIN. (peek does not
   // consume budget; locking at remaining==0 matches identity-svc exactly.)
-  if (peekRateLimit(lockKey, PIN_MAX_FAILS).remaining <= 0) {
+  // The window lives in Redis, so all replicas count failures together and it
+  // fails closed (treated as locked) on a store outage in production.
+  if ((await peekSharedRateLimit(lockKey, PIN_MAX_FAILS)).remaining <= 0) {
     logEvent({ level: "warn", msg: "learner_pin_login_locked", learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
     if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, "rate_limited");
     return { ok: false, error: "locked" };
   }
 
   const succeed = async (tenantId: string | null, name: string | null) => {
-    clearRateLimit(lockKey); // successful auth drops accumulated failures
+    await clearSharedRateLimit(lockKey); // successful auth drops accumulated failures
     logEvent({ level: "info", msg: "learner_pin_login_ok", learnerId, ...(tenantId ? { tenantId } : {}) });
     await setSession(learnerId, "learner", {
       ...(tenantId ? { tenantId } : {}),
@@ -532,7 +538,7 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
     redirect("/learner");
   };
   const fail = async (reason: string) => {
-    hitRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS);
+    await checkRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS); // consume one failure
     logEvent({ level: "warn", msg: "learner_pin_login_failed", reason, learnerId, ...(row ? { tenantId: row.tenantId } : {}) });
     if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, reason);
     return { ok: false as const, error: "bad_pin" };

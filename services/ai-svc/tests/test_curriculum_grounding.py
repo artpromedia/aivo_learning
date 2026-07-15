@@ -24,7 +24,6 @@ from ai_svc.services.baseline_generator import (
     build_baseline_generation_prompt,
 )
 
-
 PARENT = {
     "communicationMode": "verbal",
     "deviceInteraction": "independent",

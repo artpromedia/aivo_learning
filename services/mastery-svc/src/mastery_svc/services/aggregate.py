@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -79,7 +79,7 @@ def sync_brain_state_aggregate(db: Session, learner_id: str, subject: str) -> di
         old_val = float(old) if isinstance(old, (int, float)) else None
         levels[subject] = mean
 
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        now = datetime.now(UTC).replace(tzinfo=None)
         db.execute(
             text("UPDATE brain_states SET mastery_levels = :ml, updated_at = :now WHERE id = :id"),
             {"ml": json.dumps(levels), "now": now, "id": brain["id"]},

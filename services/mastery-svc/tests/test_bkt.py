@@ -11,13 +11,12 @@ def test_correct_streak_is_monotonic():
     strictly increasing until it saturates at the clamp ceiling."""
     params = _params()
     p = params.p_init
-    prev = -1.0
     for _ in range(12):
         nxt = bkt.bkt_update(p, True, params)
         assert nxt >= p, "a correct answer must never lower mastery"
         if p < 0.99:
             assert nxt > p, "below saturation, each correct answer strictly raises mastery"
-        prev, p = p, nxt
+        p = nxt
     assert p > 0.9, "a long correct streak converges toward mastered"
 
 

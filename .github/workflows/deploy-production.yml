@@ -40,7 +40,20 @@ jobs:
     uses: ./.github/workflows/secret-preflight.yml
     with:
       environment: production
-    secrets: inherit
+    secrets:
+      STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
+      AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
+      AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
 
   verify-promotion:
     runs-on: ubuntu-latest
@@ -159,6 +172,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
 
       - uses: actions/setup-node@v4
         with:
@@ -255,9 +270,15 @@ jobs:
     steps:
       - name: Record GitHub deployment marker
         uses: actions/github-script@v7
+        env:
+          # env-indirected: job outputs are read via process.env, never expanded
+          # into the script source (template-injection hardening).
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+          WEB: ${{ needs.verify-promotion.outputs.web }}
+          HELP: ${{ needs.verify-promotion.outputs.help }}
         with:
           script: |
-            const sha = '${{ needs.verify-promotion.outputs.sha }}';
+            const sha = process.env.SHA;
             const dep = await github.rest.repos.createDeployment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -278,7 +299,7 @@ jobs:
               .addHeading('Production release')
               .addList([
                 `commit: ${sha}`,
-                `web-learner: ${{ needs.verify-promotion.outputs.web }}`,
-                `help-center: ${{ needs.verify-promotion.outputs.help }}`,
+                `web-learner: ${process.env.WEB}`,
+                `help-center: ${process.env.HELP}`,
               ])
               .write();

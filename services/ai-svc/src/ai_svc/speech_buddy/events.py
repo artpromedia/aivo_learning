@@ -17,11 +17,15 @@ dependencies.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import json
 import logging
 import os
-from datetime import datetime, timezone
-from typing import Any, Optional
+import pathlib
+import uuid
+from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 
@@ -44,7 +48,7 @@ def hash_learner_id(learner_id: str) -> str:
 
 
 def _iso_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class EventEmitter:
@@ -99,22 +103,18 @@ class EventEmitter:
         Mirrors the hard-safety-flag local-queue pattern: a write failure is
         logged but never raised, so telemetry can never break a learner turn.
         """
-        import json as _json
-        import pathlib as _pl
-        import uuid as _uuid
-
         envelope = {
-            "id": _uuid.uuid4().hex,
+            "id": uuid.uuid4().hex,
             "type": event_type,
             "emittedAt": _iso_now(),
             "payload": payload,
         }
         try:
-            qdir = _pl.Path(self._outbox_dir)
+            qdir = pathlib.Path(self._outbox_dir)
             qdir.mkdir(parents=True, exist_ok=True)
             # Timestamp prefix keeps the natural sort order = emission order.
-            name = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%S%f}-{envelope['id']}.json"
-            (qdir / name).write_text(_json.dumps(envelope))
+            name = f"{datetime.now(UTC):%Y%m%dT%H%M%S%f}-{envelope['id']}.json"
+            (qdir / name).write_text(json.dumps(envelope))
         except Exception:
             logger.exception("speech_buddy.event.outbox_write_failed")
 
@@ -125,11 +125,9 @@ class EventEmitter:
         publish failure (or when NATS is not configured/available) the file is
         left in place for the next flush or an ops sweep. Never raises.
         """
-        import pathlib as _pl
-
         if not self._nats_url:
             return 0
-        qdir = _pl.Path(self._outbox_dir)
+        qdir = pathlib.Path(self._outbox_dir)
         if not qdir.is_dir():
             return 0
         files = sorted(qdir.glob("*.json"))
@@ -140,7 +138,7 @@ class EventEmitter:
         delivered = 0
         try:
             try:
-                import nats as _nats  # type: ignore
+                import nats as _nats
             except Exception:
                 logger.warning("speech_buddy.event.nats_unavailable")
                 return 0
@@ -159,10 +157,8 @@ class EventEmitter:
             logger.exception("speech_buddy.event.flush_failed")
         finally:
             if nc is not None:
-                try:
+                with contextlib.suppress(Exception):
                     await nc.drain()
-                except Exception:
-                    pass
         return delivered
 
     # -- public emitters ------------------------------------------------------
@@ -175,7 +171,7 @@ class EventEmitter:
             "targetedSkills": list(targeted_skills),
         })
 
-    def session_ended(self, *, session_id: str, duration_seconds: int, turn_count: int, skill_evidence_totals: dict[str, float], quest_assigned: Optional[str], ended_reason: str) -> None:
+    def session_ended(self, *, session_id: str, duration_seconds: int, turn_count: int, skill_evidence_totals: dict[str, float], quest_assigned: str | None, ended_reason: str) -> None:
         self._emit(EVT_SESSION_ENDED, {
             "sessionId": session_id,
             "durationSeconds": duration_seconds,
@@ -217,9 +213,9 @@ class EventEmitter:
         session_id: str,
         age_band: AgeBand,
         learner_id_hash: str,
-        learner_id: Optional[str] = None,
-        tenant_id: Optional[str] = None,
-        guardian_email: Optional[str] = None,
+        learner_id: str | None = None,
+        tenant_id: str | None = None,
+        guardian_email: str | None = None,
     ) -> None:
         payload = {
             "sessionId": session_id,
@@ -271,12 +267,10 @@ class EventEmitter:
     def _queue_unsent_hard_flag(self, flag: SafetyFlag, age_band: AgeBand, learner_id_hash: str) -> None:
         """Last-resort durable queue for hard flags that did NOT reach comms-svc.
         An ops cron sweeps the directory and retries. We never silently drop."""
-        import json as _json
-        import pathlib as _pl
         try:
-            qdir = _pl.Path(os.environ.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR", ".data/speech-buddy/safety-queue"))
+            qdir = pathlib.Path(os.environ.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR", ".data/speech-buddy/safety-queue"))
             qdir.mkdir(parents=True, exist_ok=True)
-            (qdir / f"{flag.correlation_id}.json").write_text(_json.dumps({
+            (qdir / f"{flag.correlation_id}.json").write_text(json.dumps({
                 "category": flag.category, "severity": flag.severity,
                 "correlationId": flag.correlation_id, "ageBand": age_band,
                 "raisedAt": flag.raised_at, "learnerIdHash": learner_id_hash,

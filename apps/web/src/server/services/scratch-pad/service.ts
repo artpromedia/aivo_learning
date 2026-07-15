@@ -261,6 +261,20 @@ export async function patchScratchPadSession(
     .update(s.scratchPadSessions)
     .set({ ...updates, updatedAt: new Date() })
     .where(eq(s.scratchPadSessions.id, sessionId));
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "scratch_pad_session_updated",
+    resource: "learn/scratch-pad",
+    subjectId: session.learnerId,
+    details: sanitizeAnalyticsPayload({
+      sessionId: session.id,
+      statusFrom: session.status,
+      statusTo: typeof updates.status === "string" ? updates.status : session.status,
+      promptChanged: patch.prompt != null,
+    }),
+  });
   return { updated: true, session: await loadSession(db, sessionId) };
 }
 

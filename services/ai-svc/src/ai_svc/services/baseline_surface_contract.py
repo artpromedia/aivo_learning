@@ -15,7 +15,8 @@ of shapes.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Literal, Optional, TypedDict
+from collections.abc import Iterable
+from typing import Any, Literal, TypedDict
 
 # ---------------------------------------------------------------------------
 # Surface kinds
@@ -89,7 +90,7 @@ def preferred_surfaces_for(domain: str) -> tuple[SurfaceKind, ...]:
 # Helpers
 # ---------------------------------------------------------------------------
 
-def coerce_surface(raw: Any) -> Optional[LearnerSurfaceSpec]:
+def coerce_surface(raw: Any) -> LearnerSurfaceSpec | None:
     """Return a normalised :class:`LearnerSurfaceSpec` or ``None``.
 
     Accepts a string (treated as ``kind``) or a dict. Unknown kinds are
@@ -100,13 +101,13 @@ def coerce_surface(raw: Any) -> Optional[LearnerSurfaceSpec]:
     if raw is None:
         return None
     if isinstance(raw, str):
-        return {"kind": raw} if raw in ALL_SURFACE_KINDS else None  # type: ignore[return-value]
+        return {"kind": raw} if raw in ALL_SURFACE_KINDS else None
     if not isinstance(raw, dict):
         return None
     kind = raw.get("kind")
     if not isinstance(kind, str) or kind not in ALL_SURFACE_KINDS:
         return None
-    spec: LearnerSurfaceSpec = {"kind": kind}  # type: ignore[typeddict-item]
+    spec: LearnerSurfaceSpec = {"kind": kind}
     cfg = raw.get("config")
     if isinstance(cfg, dict):
         spec["config"] = cfg

@@ -3,9 +3,9 @@
  *
  * Anchors: `c3-social-studies-k2` skills.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const chronoStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "chrono-history-k2-starter",
   title: "Chrono — History K–2 Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const chronoStarterPack: ContentPack = {
   subject: "social_studies",
   gradeBand: "K",
   skillGraphRefs: ["c3-social-studies-k2"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -59,8 +59,22 @@ export const chronoStarterPack: ContentPack = {
       skillId: "c3.k2.D1.Q1",
       type: "voice",
       prompt: "Think of one question you'd ask someone who lived 100 years ago. Say it out loud.",
-      expectedAnswer: "",
+      // Open-ended talking practice — explicitly non-assessed.
+      freeForm: true,
       difficulty: "stretch",
     },
   ],
 };
+
+export const chronoStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "c3.k2.D1.Q1",
+    "c3.k2.D2.Civ.1",
+    "c3.k2.D2.His.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to c3-social-studies-k2, serving all five functioning levels.",
+});

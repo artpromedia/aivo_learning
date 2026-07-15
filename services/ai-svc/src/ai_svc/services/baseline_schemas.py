@@ -22,7 +22,6 @@ from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
-
 REQUIRED_SUBJECTS: tuple[str, ...] = (
     "math",
     "ela",
@@ -104,7 +103,7 @@ class BaselineQuestion(BaseModel):
         return lower if lower in ALLOWED_BLOOM_LEVELS else None
 
     @model_validator(mode="after")
-    def _correct_answer_in_options(self) -> "BaselineQuestion":
+    def _correct_answer_in_options(self) -> BaselineQuestion:
         values = {o.value for o in self.options}
         if self.correctAnswer not in values:
             raise ValueError(

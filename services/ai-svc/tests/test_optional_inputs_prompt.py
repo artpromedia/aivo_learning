@@ -17,7 +17,6 @@ from ai_svc.services.baseline_generator import (
     build_discovery_adventure_prompt,
 )
 
-
 PARENT = {
     "communicationMode": "verbal",
     "deviceInteraction": "independent",

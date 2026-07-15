@@ -9,13 +9,14 @@
  * with the K-2 band's senses-and-materials strand.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const SUN_SHADE_CARS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 70'><circle cx='30' cy='16' r='10' fill='#fc3'/><g stroke='#fc3' stroke-width='2'><line x1='30' y1='2' x2='30' y2='8'/><line x1='16' y1='16' x2='22' y2='16'/><line x1='38' y1='16' x2='44' y2='16'/></g><rect x='12' y='42' width='36' height='14' rx='4' fill='#e23'/><circle cx='20' cy='58' r='5' fill='#333'/><circle cx='40' cy='58' r='5' fill='#333'/><rect x='96' y='6' width='56' height='30' rx='4' fill='#7a5'/><rect x='108' y='42' width='36' height='14' rx='4' fill='#39c'/><circle cx='116' cy='58' r='5' fill='#333'/><circle cx='136' cy='58' r='5' fill='#333'/></svg>`;
 const COTTON_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='24' cy='30' r='12' fill='#eee'/><circle cx='36' cy='26' r='11' fill='#f4f4f4'/><circle cx='32' cy='36' r='10' fill='#e8e8e8'/></svg>`;
 const ROCK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><polygon points='12,48 20,24 34,16 50,28 46,48' fill='#888' stroke='#555' stroke-width='2'/></svg>`;
 const RUBBER_BAND_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'><line x1='10' y1='10' x2='70' y2='10' stroke='#c73' stroke-width='3'/><path d='M10 30 Q40 20 70 30' stroke='#c73' stroke-width='3' fill='none' stroke-dasharray='4 3'/></svg>`;
 
-export const scienceK2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "science-k2-fall-2026",
   title: "Science · K-2 · Fall 2026",
   version: "1.0.0",
@@ -26,11 +27,6 @@ export const scienceK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-sun-shade-cars",
@@ -144,3 +140,12 @@ export const scienceK2Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const scienceK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["ngss-k2-physical-science"],
+  releaseNotes:
+    "Initial authored release of Science · K-2 · Fall 2026.",
+});

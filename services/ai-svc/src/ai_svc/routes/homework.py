@@ -10,18 +10,18 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from ..vision.ocr_processor import process_ocr
-from ..vision.homework_adapter import adapt_homework
-from ..services.llm_gateway import generate_completion
-from ..services.prompt_builder import (
-    build_tutor_system_prompt,
-    _build_language_directive,
-    _effective_locale,
-)
 from ..services.chat_safety import injection_redirect, safe_chat_fallback
 from ..services.injection_guard import detect_prompt_injection
+from ..services.llm_gateway import generate_completion
+from ..services.prompt_builder import (
+    _build_language_directive,
+    _effective_locale,
+    build_tutor_system_prompt,
+)
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
+from ..vision.homework_adapter import adapt_homework
+from ..vision.ocr_processor import process_ocr
 
 logger = logging.getLogger("ai-svc.homework")
 
@@ -43,7 +43,7 @@ if _INTERNAL_TOKEN is None:
 async def _require_internal(
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ) -> None:
-    if x_internal_auth is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
+    if x_internal_auth is None or _INTERNAL_TOKEN is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 
 
@@ -121,7 +121,7 @@ async def homework_ocr(body: OCRRequest):
         return result.to_dict()
     except Exception as e:
         logger.error(f"OCR failed: {e}")
-        raise HTTPException(status_code=500, detail=f"OCR processing failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"OCR processing failed: {e!s}") from e
 
 
 @router.post("/adapt")
@@ -138,7 +138,7 @@ async def adapt_homework_route(body: AdaptRequest):
         return result.to_dict()
     except Exception as e:
         logger.error(f"Adaptation failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {e!s}") from e
 
 
 @router.post("/chat")
@@ -269,4 +269,4 @@ async def homework_chat(body: HomeworkChatRequest):
         }
     except Exception as e:
         logger.error(f"Homework chat failed: {e}")
-        raise HTTPException(status_code=503, detail=f"Homework chat failed: {str(e)}")
+        raise HTTPException(status_code=503, detail=f"Homework chat failed: {e!s}") from e

@@ -8,11 +8,12 @@
  * a stretch item on conflicting accounts.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const TIMELINE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'><line x1='10' y1='30' x2='190' y2='30' stroke='#333' stroke-width='2'/><g fill='#39c'><circle cx='40' cy='30' r='5'/><circle cx='100' cy='30' r='5'/><circle cx='160' cy='30' r='5'/></g><text x='40' y='16' font-size='9' text-anchor='middle' font-family='sans-serif'>1900</text><text x='100' y='16' font-size='9' text-anchor='middle' font-family='sans-serif'>1950</text><text x='160' y='16' font-size='9' text-anchor='middle' font-family='sans-serif'>2000</text><text x='40' y='50' font-size='8' text-anchor='middle' font-family='sans-serif'>horse cart</text><text x='100' y='50' font-size='8' text-anchor='middle' font-family='sans-serif'>family car</text><text x='160' y='50' font-size='8' text-anchor='middle' font-family='sans-serif'>city bus line</text></svg>`;
 const DIARY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><rect x='10' y='8' width='40' height='44' rx='3' fill='#c96' stroke='#743' stroke-width='2'/><line x1='18' y1='20' x2='42' y2='20' stroke='#743' stroke-width='2'/><line x1='18' y1='28' x2='42' y2='28' stroke='#743' stroke-width='2'/><line x1='18' y1='36' x2='34' y2='36' stroke='#743' stroke-width='2'/></svg>`;
 
-export const history35Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "history-3-5-fall-2026",
   title: "History · Grades 3-5 · Fall 2026",
   version: "1.0.0",
@@ -23,11 +24,6 @@ export const history35Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-town-timeline",
@@ -148,3 +144,12 @@ export const history35Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const history35Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["c3-social-studies-3-8"],
+  releaseNotes:
+    "Initial authored release of History · Grades 3-5 · Fall 2026.",
+});

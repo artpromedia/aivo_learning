@@ -11,14 +11,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from ai_svc.services.quality_gate import (
-    _gate_safety,
+    UNSAFE_PATTERN_CATEGORIES,
+    _gate_compliance,
     _gate_pii,
     _gate_readability,
-    _gate_compliance,
+    _gate_safety,
     run_quality_gate,
-    UNSAFE_PATTERN_CATEGORIES,
 )
-
 
 # ---------------------------------------------------------------------------
 # Safety regex true-positives (each phrase MUST be flagged)
@@ -126,6 +125,7 @@ def test_run_quality_gate_blocks_unsafe(tmp_path, monkeypatch):
     monkeypatch.setenv("CONTENT_MODERATION_LOG", str(log_path))
     # Reload module-level constant
     import importlib
+
     from ai_svc.services import quality_gate as qg
     importlib.reload(qg)
 

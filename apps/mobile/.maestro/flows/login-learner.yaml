@@ -1,0 +1,19 @@
+# Persona login: LEARNER (profile tile + real PIN verification).
+# The learner name and PIN digits come from env; nothing is hardcoded.
+appId: com.aivo.mobile
+name: login-learner
+tags:
+  - login
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+# Learner home quick cards are static — the session landed in the kid space.
+- assertVisible: "Tutors"
+- assertVisible: "Rewards"
+- assertVisible: "Calm Space"

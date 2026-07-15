@@ -1,16 +1,16 @@
+import contextlib
+import json
+import logging
 import os
 import uuid
-import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import Any
+
+import httpx
 from fastapi import APIRouter, Body, Depends, HTTPException
-from sqlalchemy.orm import Session
 from sqlalchemy import text
-from brain_svc.models.database import get_db
-from brain_svc.models.schemas import BrainCloneRequest, BrainRollbackRequest, BrainApproveRequest, BrainAmendRequest, BrainDeclineRequest
-from brain_svc.services.clone_pipeline import clone_brain
-from brain_svc.services.regression import assess_skill_regression
-from brain_svc.services.amendments import apply_parent_modifications
-from brain_svc.services.access_control import verify_learner_access
+from sqlalchemy.orm import Session
+
 from brain_svc.audit import emit_brain_audit, emit_child_profile_disclosure
 from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.contracts.approval_contract import (
@@ -21,6 +21,27 @@ from brain_svc.contracts.change_contract import (
     BrainProfileChangeRecord,
     change_requires_ack,
 )
+from brain_svc.models.database import get_db
+from brain_svc.models.schemas import (
+    BrainAmendRequest,
+    BrainApproveRequest,
+    BrainCloneRequest,
+    BrainDeclineRequest,
+    BrainRollbackRequest,
+    DiscoveryResults,
+    ParentAssessmentData,
+)
+from brain_svc.services.access_control import safe_json_parse, verify_learner_access
+from brain_svc.services.amendments import apply_parent_modifications
+from brain_svc.services.clone_pipeline import SEED_TEMPLATES, clone_brain
+from brain_svc.services.master_brain import (
+    apply_master_upgrade,
+    propagate_upgrade,
+    seed_master_brain,
+)
+from brain_svc.services.regression import assess_skill_regression
+
+logger = logging.getLogger("brain-svc.routes.brain")
 
 LEARNING_SVC_URL = os.environ.get("LEARNING_SVC_URL", "http://localhost:3005")
 RECOMMENDATION_SVC_URL = os.environ.get(
@@ -36,7 +57,7 @@ router = APIRouter()
 
 def _utcnow() -> datetime:
     """Naive UTC now — drop-in for the deprecated ``datetime.utcnow()``."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _profile_recommendations_v2_enabled() -> bool:
@@ -58,7 +79,6 @@ async def _maybe_emit_regression_candidates(
         return
     if not regressions:
         return
-    import httpx
 
     signals = []
     for reg in regressions:
@@ -120,12 +140,12 @@ def _to_camel_case(data: dict) -> dict:
     result = {}
     for key, value in data.items():
         camel_key = _snake_to_camel(key)
+        parsed = value
         if isinstance(value, str):
-            try:
-                value = json.loads(value)
-            except (json.JSONDecodeError, TypeError):
-                pass
-        result[camel_key] = value
+            # Best effort: JSON columns arrive as text; non-JSON strings stay as-is.
+            with contextlib.suppress(json.JSONDecodeError, TypeError):
+                parsed = json.loads(value)
+        result[camel_key] = parsed
     return result
 
 
@@ -236,16 +256,8 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
         ).mappings().first()
         if attempt:
             request.assessment_id = attempt["id"]
-            ds = attempt.get("domain_scores", {})
-            if isinstance(ds, str):
-                try: ds = json.loads(ds)
-                except: ds = {}
-            meta = attempt.get("metadata", {})
-            if isinstance(meta, str):
-                try: meta = json.loads(meta)
-                except: meta = {}
+            meta = safe_json_parse(attempt.get("metadata"), {})
             chapter_results = meta.get("chapterResults", [])
-            from brain_svc.models.schemas import DiscoveryResults
             request.discovery_results = DiscoveryResults(
                 chapterResults=chapter_results,
                 totalCorrect=meta.get("totalCorrect", 0),
@@ -262,15 +274,8 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
         ).mappings().first()
         if pa:
             request.parent_assessment_id = pa["id"]
-            from brain_svc.models.schemas import ParentAssessmentData
-            diagnoses = pa.get("diagnoses", [])
-            if isinstance(diagnoses, str):
-                try: diagnoses = json.loads(diagnoses)
-                except: diagnoses = []
-            responses = pa.get("responses", {})
-            if isinstance(responses, str):
-                try: responses = json.loads(responses)
-                except: responses = {}
+            diagnoses = safe_json_parse(pa.get("diagnoses"), [])
+            responses = safe_json_parse(pa.get("responses"), {})
             request.parent_assessment_data = ParentAssessmentData(
                 communicationMode=pa.get("communication_mode"),
                 deviceInteraction=pa.get("device_interaction"),
@@ -367,8 +372,8 @@ async def get_pre_clone_data(learner_id: str, db: Session = Depends(get_db), aut
         for field in ["responses", "diagnoses"]:
             val = pa_dict.get(field)
             if isinstance(val, str):
-                try: pa_dict[field] = json.loads(val)
-                except: pass
+                # Decode JSON-encoded text columns; keep non-JSON strings verbatim.
+                pa_dict[field] = safe_json_parse(val, val)
         pa_data = pa_dict
 
     aa_data = None
@@ -377,16 +382,13 @@ async def get_pre_clone_data(learner_id: str, db: Session = Depends(get_db), aut
         for field in ["domain_scores", "metadata"]:
             val = aa_dict.get(field)
             if isinstance(val, str):
-                try: aa_dict[field] = json.loads(val)
-                except: pass
+                aa_dict[field] = safe_json_parse(val, val)
         aa_data = aa_dict
 
     l_dict = dict(learner)
     if isinstance(l_dict.get("diagnoses"), str):
-        try: l_dict["diagnoses"] = json.loads(l_dict["diagnoses"])
-        except: pass
+        l_dict["diagnoses"] = safe_json_parse(l_dict["diagnoses"], l_dict["diagnoses"])
 
-    from brain_svc.services.clone_pipeline import SEED_TEMPLATES
     fl = l_dict.get("functioning_level", "STANDARD") or "STANDARD"
     template = SEED_TEMPLATES.get(fl, SEED_TEMPLATES["STANDARD"])
 
@@ -429,18 +431,86 @@ async def get_brain_review(learner_id: str, db: Session = Depends(get_db), auth:
                   "iep_profile", "sensory_profile", "visual_identity"]:
         val = data.get(field)
         if isinstance(val, str):
-            try:
-                data[field] = json.loads(val)
-            except (json.JSONDecodeError, TypeError):
-                pass
+            # Decode JSON-encoded text columns; keep non-JSON strings verbatim.
+            data[field] = safe_json_parse(val, val)
 
     if isinstance(data.get("diagnoses"), str):
-        try:
-            data["diagnoses"] = json.loads(data["diagnoses"])
-        except:
-            pass
+        data["diagnoses"] = safe_json_parse(data["diagnoses"], data["diagnoses"])
 
     return data
+
+def _snapshot_fields(current, fields: list[str], overrides: dict | None = None) -> dict:
+    """Copy ``fields`` from the current brain row into a snapshot dict, decoding
+    JSON-encoded text columns (non-JSON strings are kept verbatim). ``overrides``
+    supplies already-folded values that take precedence over the stored row."""
+    overrides = overrides or {}
+    snap_data: dict = {}
+    for field in fields:
+        if field in overrides:
+            snap_data[field] = overrides[field]
+            continue
+        val = current.get(field)
+        if isinstance(val, str):
+            val = safe_json_parse(val, val)
+        snap_data[field] = val
+    return snap_data
+
+
+def _internal_service_token() -> str:
+    return os.environ.get("INTERNAL_SERVICE_TOKEN") or (
+        "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
+    )
+
+
+def _signal_contribution_acknowledgement(
+    learner_id: str, tenant_id: str, profile_revision: int
+) -> None:
+    """Sprint C-16 — close the orchestration loop from the contributor's side.
+
+    web-v2 owns the contributor surfaces, the acknowledgement records, and the
+    notification machinery (the privacy logic lives in one place). On approval
+    we signal it best-effort to derive + send each contributor's "your input
+    shaped X" acknowledgement from the approved profile's collaborator-sourced
+    decisions. Idempotent on (contributor, learner, revision), so this firing
+    alongside the web-v2 ceremony's own trigger never double-sends. A failure
+    here never breaks the approval (the brain keeps teaching) — same best-effort
+    posture as the learning-path init and the C-13 change capture.
+    """
+    try:
+        httpx.post(
+            f"{WEB_SVC_URL}/api/internal/contribution-acknowledge",
+            json={
+                "learnerId": learner_id,
+                "tenantId": tenant_id,
+                "profileRevision": profile_revision,
+            },
+            headers={"x-service-token": _internal_service_token()},
+            timeout=5.0,
+        )
+    except Exception as exc:  # best-effort by design — approval must not break
+        logger.warning("contribution-acknowledge signal failed for %s: %s", learner_id, exc)
+
+
+def _init_learning_paths(learner_id: str, mastery: dict, current) -> None:
+    """Best-effort learning-path init for each mastery subject; never raises."""
+    try:
+        fl = current.get("functioning_level_profile", {})
+        if isinstance(fl, str):
+            fl = json.loads(fl)
+        headers = {
+            "x-internal-service": "brain-svc",
+            "x-service-token": _internal_service_token(),
+        }
+        for subject in list(mastery.keys()):
+            httpx.post(
+                f"{LEARNING_SVC_URL}/api/learning/path/{learner_id}/{subject}/init",
+                json={"functioning_level": fl.get("level", "STANDARD")},
+                headers=headers,
+                timeout=5.0,
+            )
+    except Exception as exc:  # best-effort by design — approval must not break
+        logger.warning("learning-path init failed for %s: %s", learner_id, exc)
+
 
 @router.post("/{learner_id}/approve")
 async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
@@ -472,57 +542,21 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     now = _utcnow()
     new_version = (current["version"] or 1) + 1
 
-    mastery = current.get("mastery_levels", {})
-    if isinstance(mastery, str):
-        try: mastery = json.loads(mastery)
-        except: mastery = {}
-
-    accommodations = current.get("active_accommodations", [])
-    if isinstance(accommodations, str):
-        try: accommodations = json.loads(accommodations)
-        except: accommodations = []
-
-    tutors = current.get("active_tutors", [])
-    if isinstance(tutors, str):
-        try: tutors = json.loads(tutors)
-        except: tutors = []
-
-    xai = current.get("xai_explanation", {})
-    if isinstance(xai, str):
-        try: xai = json.loads(xai)
-        except: xai = {}
+    mastery = safe_json_parse(current.get("mastery_levels"), {})
+    accommodations = safe_json_parse(current.get("active_accommodations"), [])
+    tutors = safe_json_parse(current.get("active_tutors"), [])
+    xai = safe_json_parse(current.get("xai_explanation"), {})
     if not isinstance(xai, dict):
         xai = {}
 
-    parent_mods_record = []
+    parent_mods_record: list[dict] = []
     if request.parent_modifications:
-        for mod in request.parent_modifications:
-            mod_entry = {
-                "field": mod.field,
-                "original_value": mod.original_value,
-                "parent_value": mod.parent_value,
-                "parent_note": mod.parent_note,
-                "modified_at": mod.modified_at or now.isoformat(),
-            }
-            parent_mods_record.append(mod_entry)
-
-            if mod.field.startswith("mastery_levels."):
-                domain = mod.field.split(".", 1)[1]
-                if domain in mastery and mod.parent_value is not None:
-                    mastery[domain] = float(mod.parent_value)
-            elif mod.field.startswith("accommodation."):
-                acc_name = mod.field.split(".", 1)[1]
-                if mod.parent_value is True and acc_name not in accommodations:
-                    accommodations.append(acc_name)
-                elif mod.parent_value is False and acc_name in accommodations:
-                    accommodations.remove(acc_name)
-            elif mod.field.startswith("tutor."):
-                tutor_key = mod.field.split(".", 1)[1]
-                if mod.parent_value is True and tutor_key not in tutors:
-                    tutors.append(tutor_key)
-                elif mod.parent_value is False and tutor_key in tutors:
-                    tutors.remove(tutor_key)
-
+        # Same fold as the /amend path (P6) — shared, unit-tested logic.
+        mastery, accommodations, tutors, parent_mods_record = apply_parent_modifications(
+            mastery, accommodations, tutors, request.parent_modifications
+        )
+        for entry in parent_mods_record:
+            entry["modified_at"] = entry["modified_at"] or now.isoformat()
         xai["parent_modifications"] = parent_mods_record
 
     consent_record = {
@@ -538,7 +572,7 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     # parent reviewed when the client doesn't pin it explicitly — that
     # way a later re-clone (which bumps `version`) means a stale
     # acknowledgement won't satisfy a future approval round.
-    rai_acknowledgement = {
+    rai_acknowledgement: dict[str, Any] = {
         "rai_acknowledged": True,
         "rai_version": request.rai_version or str(current.get("version") or 1),
         "rai_timestamp": now.isoformat(),
@@ -566,16 +600,12 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     )
 
     snap_id = str(uuid.uuid4())
-    snap_data = {}
-    for field in ["disability_signals", "functioning_level_profile",
-                  "iep_profile", "sensory_profile",
-                  "functional_curriculum", "episodic_memory",
-                  "visual_identity"]:
-        val = current.get(field)
-        if isinstance(val, str):
-            try: val = json.loads(val)
-            except: pass
-        snap_data[field] = val
+    snap_data = _snapshot_fields(current, [
+        "disability_signals", "functioning_level_profile",
+        "iep_profile", "sensory_profile",
+        "functional_curriculum", "episodic_memory",
+        "visual_identity",
+    ])
     snap_data["mastery_levels"] = mastery
     snap_data["active_accommodations"] = accommodations
     snap_data["active_tutors"] = tutors
@@ -631,32 +661,10 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
         createdAt=now.isoformat(),
     )
 
-    # Sprint C-16 — close the orchestration loop from the contributor's side.
-    # web-v2 owns the contributor surfaces, the acknowledgement records, and the
-    # notification machinery (the privacy logic lives in one place). On approval
-    # we signal it best-effort to derive + send each contributor's "your input
-    # shaped X" acknowledgement from the approved profile's collaborator-sourced
-    # decisions. Idempotent on (contributor, learner, revision), so this firing
-    # alongside the web-v2 ceremony's own trigger never double-sends. A failure
-    # here never breaks the approval (the brain keeps teaching) — same best-effort
-    # posture as the learning-path init below and the C-13 change capture.
-    try:
-        import httpx
-        web_token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-            "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-        )
-        httpx.post(
-            f"{WEB_SVC_URL}/api/internal/contribution-acknowledge",
-            json={
-                "learnerId": learner_id,
-                "tenantId": str(getattr(auth, "tenant_id", None) or ""),
-                "profileRevision": new_version,
-            },
-            headers={"x-service-token": web_token},
-            timeout=5.0,
-        )
-    except Exception:
-        pass
+    # Sprint C-16 — best-effort contributor acknowledgement signal (see helper).
+    _signal_contribution_acknowledgement(
+        learner_id, str(getattr(auth, "tenant_id", None) or ""), new_version
+    )
 
     # Sprint C-12 (ADR 0042) — EXPLICIT teach gate, not sequencing-only. The
     # status we just wrote must be teachable before we initialise any learning
@@ -665,27 +673,7 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     # explicit and is the same predicate the services path-init enforces.
     assert_can_teach("approved")
 
-    try:
-        import httpx
-        fl = current.get("functioning_level_profile", {})
-        if isinstance(fl, str):
-            fl = json.loads(fl)
-        internal_token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-            "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-        )
-        headers = {
-            "x-internal-service": "brain-svc",
-            "x-service-token": internal_token,
-        }
-        for subject in list(mastery.keys()):
-            httpx.post(
-                f"{LEARNING_SVC_URL}/api/learning/path/{learner_id}/{subject}/init",
-                json={"functioning_level": fl.get("level", "STANDARD")},
-                headers=headers,
-                timeout=5.0,
-            )
-    except Exception:
-        pass
+    _init_learning_paths(learner_id, mastery, current)
 
     return {
         "status": "approved",
@@ -714,26 +702,14 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
 
     # P6 — apply the parent's amended VALUES (not just the note). Mirror the approve path's fold so an
     # amendment actually mutates mastery / accommodations / tutors that get taught.
-    mastery = current.get("mastery_levels", {})
-    if isinstance(mastery, str):
-        try: mastery = json.loads(mastery)
-        except: mastery = {}
-    accommodations = current.get("active_accommodations", [])
-    if isinstance(accommodations, str):
-        try: accommodations = json.loads(accommodations)
-        except: accommodations = []
-    tutors = current.get("active_tutors", [])
-    if isinstance(tutors, str):
-        try: tutors = json.loads(tutors)
-        except: tutors = []
+    mastery = safe_json_parse(current.get("mastery_levels"), {})
+    accommodations = safe_json_parse(current.get("active_accommodations"), [])
+    tutors = safe_json_parse(current.get("active_tutors"), [])
     mastery, accommodations, tutors, parent_mods_record = apply_parent_modifications(
         mastery, accommodations, tutors, request.parent_modifications
     )
 
-    episodic = current.get("episodic_memory", [])
-    if isinstance(episodic, str):
-        try: episodic = json.loads(episodic)
-        except: episodic = []
+    episodic = safe_json_parse(current.get("episodic_memory"), [])
     if not isinstance(episodic, list):
         episodic = []
 
@@ -745,10 +721,7 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
         "modifications": parent_mods_record,
     })
 
-    xai = current.get("xai_explanation", {})
-    if isinstance(xai, str):
-        try: xai = json.loads(xai)
-        except: xai = {}
+    xai = safe_json_parse(current.get("xai_explanation"), {})
     if not isinstance(xai, dict):
         xai = {}
     if "amendments" not in xai:
@@ -778,18 +751,11 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
     # Snapshot reflects the AMENDED values (the folded mastery/accommodations/tutors), not a copy of
     # the pre-amendment state.
     folded = {"mastery_levels": mastery, "active_accommodations": accommodations, "active_tutors": tutors}
-    snap_data = {}
-    for field in ["mastery_levels", "disability_signals", "functioning_level_profile",
-                  "iep_profile", "sensory_profile", "active_accommodations",
-                  "active_tutors", "functional_curriculum", "visual_identity"]:
-        if field in folded:
-            snap_data[field] = folded[field]
-            continue
-        val = current.get(field)
-        if isinstance(val, str):
-            try: val = json.loads(val)
-            except: pass
-        snap_data[field] = val
+    snap_data = _snapshot_fields(current, [
+        "mastery_levels", "disability_signals", "functioning_level_profile",
+        "iep_profile", "sensory_profile", "active_accommodations",
+        "active_tutors", "functional_curriculum", "visual_identity",
+    ], overrides=folded)
     snap_data["episodic_memory"] = episodic
 
     snap_id = str(uuid.uuid4())
@@ -838,28 +804,8 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
     # Sprint C-12 (ADR 0042) — EXPLICIT teach gate before path init.
     assert_can_teach("amended")
 
-    try:
-        import httpx
-        # Use the AMENDED mastery (folded above), not the pre-amendment copy.
-        fl = current.get("functioning_level_profile", {})
-        if isinstance(fl, str):
-            fl = json.loads(fl)
-        internal_token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-            "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-        )
-        headers = {
-            "x-internal-service": "brain-svc",
-            "x-service-token": internal_token,
-        }
-        for subject in list(mastery.keys()):
-            httpx.post(
-                f"{LEARNING_SVC_URL}/api/learning/path/{learner_id}/{subject}/init",
-                json={"functioning_level": fl.get("level", "STANDARD")},
-                headers=headers,
-                timeout=5.0,
-            )
-    except Exception:
-        pass
+    # Use the AMENDED mastery (folded above), not the pre-amendment copy.
+    _init_learning_paths(learner_id, mastery, current)
 
     return {
         "status": "amended",
@@ -891,16 +837,12 @@ async def decline_brain(learner_id: str, request: BrainDeclineRequest, db: Sessi
     # the same baseline with corrections.
     now = _utcnow()
 
-    snap_data = {}
-    for field in ["mastery_levels", "disability_signals", "functioning_level_profile",
-                  "iep_profile", "sensory_profile", "active_accommodations",
-                  "active_tutors", "functional_curriculum", "episodic_memory",
-                  "visual_identity"]:
-        val = current.get(field)
-        if isinstance(val, str):
-            try: val = json.loads(val)
-            except: pass
-        snap_data[field] = val
+    snap_data = _snapshot_fields(current, [
+        "mastery_levels", "disability_signals", "functioning_level_profile",
+        "iep_profile", "sensory_profile", "active_accommodations",
+        "active_tutors", "functional_curriculum", "episodic_memory",
+        "visual_identity",
+    ])
     snap_data["declined_reason"] = request.reason
 
     db.execute(
@@ -1021,7 +963,7 @@ async def rollback_brain(learner_id: str, request: BrainRollbackRequest, db: Ses
     # should re-acknowledge. Emit a shared-shape change record to the timeline.
     _emit_brain_change(
         db,
-        tenant_id=getattr(auth, "tenant_id", None),
+        tenant_id=getattr(auth, "tenant_id", None) or "",
         learner_id=learner_id,
         brain_profile_id=str(current["id"]) if current else "",
         revision=new_version,
@@ -1120,11 +1062,7 @@ def _detect_regressions_via_model(db: Session, learner_id: str) -> list[dict] | 
     """P2 — per-skill, confidence-aware regression from the local model's series. Inserts a
     causal_analyses row per flagged skill and returns the list (uncommitted). Returns None when the
     model is unreachable / has no data, so the caller falls back to the legacy per-subject path."""
-    import httpx
-
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-        "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-    )
+    token = _internal_service_token()
     try:
         resp = httpx.get(
             f"{MASTERY_SVC_URL}/api/mastery/{learner_id}",
@@ -1195,8 +1133,6 @@ def _detect_regressions_via_model(db: Session, learner_id: str) -> list[dict] | 
 @router.post("/master/seed")
 async def master_seed(db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     """Idempotently seed the central master brain (versioned templates + KT priors)."""
-    from brain_svc.services.master_brain import seed_master_brain
-
     return {"seeded_levels": seed_master_brain(db)}
 
 
@@ -1209,8 +1145,6 @@ async def master_upgrade(
 ):
     """Upgrade the master brain for a functioning level and propagate: a pending brain_upgrade
     recommendation per APPROVED learner; new defaults applied directly to PENDING learners."""
-    from brain_svc.services.master_brain import propagate_upgrade
-
     template = body.get("template")
     if not isinstance(template, dict):
         raise HTTPException(status_code=400, detail="template (object) required")
@@ -1227,9 +1161,96 @@ async def master_apply(
 ):
     """Apply an APPROVED brain_upgrade recommendation (parent-approval path) — applies the delta and
     writes a main_brain_upgrade snapshot with lineage."""
-    from brain_svc.services.master_brain import apply_master_upgrade
-
     return apply_master_upgrade(db, recommendation_id)
+
+
+def _legacy_snapshot_regressions(db: Session, learner_id: str, mastery: dict) -> list[dict]:
+    """Legacy per-subject regression scan: diff current mastery against the most
+    recent snapshot and insert a causal_analyses row (uncommitted) per >=15% drop."""
+    snapshots = db.execute(
+        text("""SELECT snapshot FROM brain_state_snapshots
+                WHERE learner_id = :lid
+                ORDER BY created_at DESC LIMIT 5"""),
+        {"lid": learner_id}
+    ).mappings().all()
+
+    regressions: list[dict] = []
+    if not snapshots:
+        return regressions
+
+    prev_snap = snapshots[0]["snapshot"]
+    if isinstance(prev_snap, str):
+        prev_snap = json.loads(prev_snap)
+    prev_mastery = prev_snap.get("mastery_levels", {})
+
+    for domain, current_val in mastery.items():
+        if isinstance(current_val, dict):
+            current_score = current_val.get("score", 0)
+        else:
+            current_score = float(current_val) if current_val else 0
+
+        prev_val = prev_mastery.get(domain)
+        if prev_val is None:
+            continue
+        if isinstance(prev_val, dict):
+            prev_score = prev_val.get("score", 0)
+        else:
+            prev_score = float(prev_val) if prev_val else 0
+
+        if prev_score > 0 and (prev_score - current_score) / prev_score >= 0.15:
+            drop = prev_score - current_score
+
+            events = db.execute(
+                text("""SELECT * FROM parent_reported_events
+                        WHERE learner_id = :lid
+                        ORDER BY occurred_at DESC LIMIT 5"""),
+                {"lid": learner_id}
+            ).mappings().all()
+
+            factors = []
+            for ev in events:
+                factors.append({
+                    "type": "parent_reported_event",
+                    "eventType": ev["event_type"],
+                    "description": ev.get("description"),
+                    "occurredAt": ev["occurred_at"].isoformat() if ev.get("occurred_at") else None,
+                })
+
+            analysis_id = str(uuid.uuid4())
+            hypothesis = f"Mastery in {domain} dropped by {drop:.1%} (from {prev_score:.2f} to {current_score:.2f})."
+            if factors:
+                hypothesis += f" {len(factors)} recent parent-reported event(s) may be correlated."
+
+            db.execute(
+                text("""INSERT INTO causal_analyses
+                    (id, learner_id, domain, mastery_drop, previous_mastery, current_mastery,
+                     correlated_factors, hypothesis, confidence, status, created_at)
+                    VALUES (:id, :lid, :domain, :drop, :prev, :curr, :factors, :hyp, :conf, 'DETECTED', :now)"""),
+                {
+                    "id": analysis_id,
+                    "lid": learner_id,
+                    "domain": domain,
+                    "drop": drop,
+                    "prev": prev_score,
+                    "curr": current_score,
+                    "factors": json.dumps(factors),
+                    "hyp": hypothesis,
+                    "conf": 0.6 if factors else 0.3,
+                    "now": _utcnow(),
+                }
+            )
+
+            regressions.append({
+                "domain": domain,
+                "drop": round(drop, 4),
+                "previousMastery": round(prev_score, 4),
+                "currentMastery": round(current_score, 4),
+                "correlatedFactors": factors,
+                "hypothesis": hypothesis,
+                "analysisId": analysis_id,
+            })
+
+    return regressions
 
 
 @router.post("/{learner_id}/regression-check")
@@ -1263,86 +1284,7 @@ async def check_regression(learner_id: str, db: Session = Depends(get_db), auth:
     if isinstance(mastery, str):
         mastery = json.loads(mastery)
 
-    snapshots = db.execute(
-        text("""SELECT snapshot FROM brain_state_snapshots
-                WHERE learner_id = :lid
-                ORDER BY created_at DESC LIMIT 5"""),
-        {"lid": learner_id}
-    ).mappings().all()
-
-    regressions = []
-    if snapshots:
-        prev_snap = snapshots[0]["snapshot"]
-        if isinstance(prev_snap, str):
-            prev_snap = json.loads(prev_snap)
-        prev_mastery = prev_snap.get("mastery_levels", {})
-
-        for domain, current_val in mastery.items():
-            if isinstance(current_val, dict):
-                current_score = current_val.get("score", 0)
-            else:
-                current_score = float(current_val) if current_val else 0
-
-            prev_val = prev_mastery.get(domain)
-            if prev_val is None:
-                continue
-            if isinstance(prev_val, dict):
-                prev_score = prev_val.get("score", 0)
-            else:
-                prev_score = float(prev_val) if prev_val else 0
-
-            if prev_score > 0 and (prev_score - current_score) / prev_score >= 0.15:
-                drop = prev_score - current_score
-
-                events = db.execute(
-                    text("""SELECT * FROM parent_reported_events
-                            WHERE learner_id = :lid
-                            ORDER BY occurred_at DESC LIMIT 5"""),
-                    {"lid": learner_id}
-                ).mappings().all()
-
-                factors = []
-                for ev in events:
-                    factors.append({
-                        "type": "parent_reported_event",
-                        "eventType": ev["event_type"],
-                        "description": ev.get("description"),
-                        "occurredAt": ev["occurred_at"].isoformat() if ev.get("occurred_at") else None,
-                    })
-
-                analysis_id = str(uuid.uuid4())
-                hypothesis = f"Mastery in {domain} dropped by {drop:.1%} (from {prev_score:.2f} to {current_score:.2f})."
-                if factors:
-                    hypothesis += f" {len(factors)} recent parent-reported event(s) may be correlated."
-
-                db.execute(
-                    text("""INSERT INTO causal_analyses
-                        (id, learner_id, domain, mastery_drop, previous_mastery, current_mastery,
-                         correlated_factors, hypothesis, confidence, status, created_at)
-                        VALUES (:id, :lid, :domain, :drop, :prev, :curr, :factors, :hyp, :conf, 'DETECTED', :now)"""),
-                    {
-                        "id": analysis_id,
-                        "lid": learner_id,
-                        "domain": domain,
-                        "drop": drop,
-                        "prev": prev_score,
-                        "curr": current_score,
-                        "factors": json.dumps(factors),
-                        "hyp": hypothesis,
-                        "conf": 0.6 if factors else 0.3,
-                        "now": _utcnow(),
-                    }
-                )
-
-                regressions.append({
-                    "domain": domain,
-                    "drop": round(drop, 4),
-                    "previousMastery": round(prev_score, 4),
-                    "currentMastery": round(current_score, 4),
-                    "correlatedFactors": factors,
-                    "hypothesis": hypothesis,
-                    "analysisId": analysis_id,
-                })
+    regressions = _legacy_snapshot_regressions(db, learner_id, mastery)
 
     if regressions:
         db.commit()
@@ -1396,7 +1338,7 @@ async def get_regression_insights(learner_id: str, db: Session = Depends(get_db)
         text("SELECT name FROM learners WHERE id = :lid"),
         {"lid": learner_id},
     ).mappings().first()
-    name = (learner or {}).get("name") or "your learner"
+    name = (learner.get("name") if learner else None) or "your learner"
 
     rows = db.execute(
         text(
@@ -1411,7 +1353,7 @@ async def get_regression_insights(learner_id: str, db: Session = Depends(get_db)
 
     insights = []
     for r in rows:
-        area = _parent_regression_label(r.get("domain"))
+        area = _parent_regression_label(str(r.get("domain") or ""))
         # Warm, non-alarmist headline + body. We frame a dip as a normal,
         # temporary fluctuation and lead with what we'll do about it.
         headline = f"We're giving {name} some extra practice in {area}"
@@ -1444,9 +1386,7 @@ async def get_regression_insights(learner_id: str, db: Session = Depends(get_db)
 
 
 @router.post("/{learner_id}/engagement")
-async def update_engagement_profile(learner_id: str, request: dict = None, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
-    import json as json_mod
-
+async def update_engagement_profile(learner_id: str, request: dict | None = None, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     # Trusted service principals and a learner syncing their own brain are
     # allowed; every other caller must hold a verified relationship to this
     # learner (parent via learners.parent_id, teacher/caregiver/therapist via
@@ -1468,7 +1408,7 @@ async def update_engagement_profile(learner_id: str, request: dict = None, db: S
 
     episodic = current.get("episodic_memory", [])
     if isinstance(episodic, str):
-        episodic = json_mod.loads(episodic)
+        episodic = json.loads(episodic)
     if not isinstance(episodic, list):
         episodic = []
 
@@ -1487,7 +1427,7 @@ async def update_engagement_profile(learner_id: str, request: dict = None, db: S
     db.execute(
         text("UPDATE brain_states SET episodic_memory = :em, updated_at = :now WHERE id = :id"),
         {
-            "em": json_mod.dumps(episodic),
+            "em": json.dumps(episodic),
             "now": _utcnow(),
             "id": current["id"],
         }
@@ -1564,9 +1504,9 @@ async def get_next_action(learner_id: str, db: Session = Depends(get_db), auth: 
         mastery = {}
 
     weakest_tutor = None
-    lowest_score = 999
+    lowest_score = 999.0
     for domain_key, score_data in mastery.items():
-        score = score_data if isinstance(score_data, (int, float)) else (score_data.get("score", 50) if isinstance(score_data, dict) else 50)
+        score: float = float(score_data) if isinstance(score_data, (int, float)) else (float(score_data.get("score", 50)) if isinstance(score_data, dict) else 50.0)
         tutor_key = domain_to_tutor.get(domain_key.lower(), domain_key)
         if tutor_key in tutors_catalog and score < lowest_score:
             lowest_score = score

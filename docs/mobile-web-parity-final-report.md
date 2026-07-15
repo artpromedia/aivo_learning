@@ -1,5 +1,16 @@
 # Mobile ↔ Web Parity — Final Report (§19)
 
+> **Superseded — historical audit snapshot.** The verdict table below reflects
+> the 2026-07-04 state on the audit branch and is preserved as the record of
+> what was found. The AUTHORITATIVE parity status is the live release gate:
+> `pnpm mobile:parity:strict` (blocking, zero-tolerance — read-capability
+> divergence is P1) plus `pnpm mobile:audit` / `pnpm mobile:role-audit`, all
+> green on the current branch. The blocking issue IDs below were remediated in
+> subsequent work (including the Pro subject-selection workflow, now
+> implemented on mobile with server-authoritative limits, and Maestro persona
+> flows under `apps/mobile/.maestro/`). Where this document and the live gates
+> disagree, the gates win.
+
 **Date:** 2026-07-04 · **Branch:** `claude/aivo-mobile-parity-audit-i1qm0a` · **Fix commit:** `9d4f978`
 
 Produced by a 17-dimension multi-agent audit (91 agents, adversarial verification of every
@@ -10,7 +21,7 @@ P0/P1 finding) plus a full local command battery. Companion docs:
 [§13 a11y](./mobile-accessibility-parity-report.md) ·
 [§15 stubs](./mobile-stub-placeholder-noop-audit.md).
 
-## Verdict
+## Verdict (historical — see banner above)
 
 | Question | Answer | Blocking issue IDs |
 |---|---|---|

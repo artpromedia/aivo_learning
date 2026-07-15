@@ -11,9 +11,10 @@ only does real work for standalone/test runs.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Boolean, Column, DateTime, Float, Integer, String, UniqueConstraint
+from sqlalchemy import JSON, DateTime, Float, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
 
 from mastery_svc.models.database import Base
 
@@ -23,7 +24,7 @@ def _uuid() -> str:
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class LearnerSkillMastery(Base):
@@ -31,21 +32,23 @@ class LearnerSkillMastery(Base):
 
     __tablename__ = "learner_skill_mastery"
 
-    id = Column(String, primary_key=True, default=_uuid)
-    learner_id = Column(String, nullable=False, index=True)
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    learner_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
     # Nullable uuid in Postgres — callers pass the real tenant; never coerce "" into a uuid column.
-    tenant_id = Column(String, nullable=True)
-    skill_id = Column(String, nullable=False)
-    subject = Column(String, nullable=False, default="DEFAULT")
-    p_mastery = Column(Float, nullable=False, default=0.0)
-    theta = Column(Float, nullable=False, default=0.0)
-    p_init = Column(Float, nullable=False, default=0.0)
-    n_obs = Column(Integer, nullable=False, default=0)
-    last_trend = Column(String, nullable=False, default="stable")
-    recent_p = Column(JSON, nullable=False, default=list)
-    model_version = Column(String, nullable=False, default="bkt-v1")
-    created_at = Column(DateTime, nullable=False, default=_utcnow)
-    updated_at = Column(DateTime, nullable=False, default=_utcnow, onupdate=_utcnow)
+    tenant_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    skill_id: Mapped[str] = mapped_column(String, nullable=False)
+    subject: Mapped[str] = mapped_column(String, nullable=False, default="DEFAULT")
+    p_mastery: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    theta: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    p_init: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    n_obs: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_trend: Mapped[str] = mapped_column(String, nullable=False, default="stable")
+    recent_p: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    model_version: Mapped[str] = mapped_column(String, nullable=False, default="bkt-v1")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, default=_utcnow, onupdate=_utcnow
+    )
 
     __table_args__ = (UniqueConstraint("learner_id", "skill_id", name="uq_learner_skill_mastery"),)
 
@@ -55,15 +58,15 @@ class MasteryObservation(Base):
 
     __tablename__ = "mastery_observations"
 
-    id = Column(String, primary_key=True, default=_uuid)
-    learner_id = Column(String, nullable=False, index=True)
-    tenant_id = Column(String, nullable=True)
-    skill_id = Column(String, nullable=False)
-    subject = Column(String, nullable=True)
-    correct = Column(Boolean, nullable=False)
-    difficulty = Column(String, nullable=True)
-    latency_ms = Column(Integer, nullable=True)
-    source = Column(String, nullable=True)
-    event_id = Column(String, nullable=True, unique=True)
-    model_version = Column(String, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=_utcnow)
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    learner_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    tenant_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    skill_id: Mapped[str] = mapped_column(String, nullable=False)
+    subject: Mapped[str | None] = mapped_column(String, nullable=True)
+    correct: Mapped[bool] = mapped_column(nullable=False)
+    difficulty: Mapped[str | None] = mapped_column(String, nullable=True)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    source: Mapped[str | None] = mapped_column(String, nullable=True)
+    event_id: Mapped[str | None] = mapped_column(String, nullable=True, unique=True)
+    model_version: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)

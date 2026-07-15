@@ -12,9 +12,12 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: NextRequest) {
   const ip = clientIp(req.headers);
-  const limited = rateLimit(`support:${ip}`, 5, 10 * 60_000, Date.now());
+  const limited = await rateLimit(`support:${ip}`, 5, 10 * 60_000, Date.now());
   if (!limited.ok) {
-    return Response.json({ ok: false, error: "rate_limited" }, { status: 429 });
+    return Response.json(
+      { ok: false, error: "rate_limited" },
+      { status: 429, headers: { "retry-after": String(limited.retryAfterSeconds) } },
+    );
   }
 
   let form: FormData;

@@ -11,8 +11,16 @@
  *
  * Thresholds (tune as the baseline is measured on CI hardware):
  *   • http_req_failed   < 1%      — virtually no 5xx / transport errors
+ *                                   (the deliberate 401 probe is declared an
+ *                                   expected status, so it never counts here)
  *   • http_req_duration  p95<500ms, p99<1200ms across all checks
- *   • health_latency     p95<250ms — the liveness path must stay snappy
+ *   • health_latency     p95<400ms — the liveness path must stay snappy
+ *
+ * CI baseline (first measured run, ubuntu-latest, `next dev`, 5 VUs, 45s —
+ * 2026-07-15): health avg 145ms / med 95ms / p90 207ms / p95 256ms / max 1.1s.
+ * health_latency p95 is set at ~1.5× that measured p95: far enough above
+ * runner noise not to flap, low enough that a real latency cliff (an extra
+ * hop, a blocking call on the health path) still reddens the build.
  */
 import http from "k6/http";
 import { check, sleep } from "k6";
@@ -39,7 +47,7 @@ export const options = {
   thresholds: {
     http_req_failed: ["rate<0.01"],
     http_req_duration: ["p(95)<500", "p(99)<1200"],
-    health_latency: ["p(95)<250"],
+    health_latency: ["p(95)<400"],
     auth_gate_correct: ["rate>0.99"],
   },
 };
@@ -52,7 +60,13 @@ export default function () {
 
   // 2. Deny-by-default — a protected read with no session must be 401, fast.
   //    This keeps the security gate on the perf radar (a 200 here = regression).
-  const protectedRes = http.get(`${BASE_URL}/api/brain/master`, { tags: { name: "protected" } });
+  //    The 401 is the CORRECT response, so declare it expected — otherwise k6
+  //    counts every deliberate denial as an http_req_failed and the <1%
+  //    error-rate threshold can never pass (it sat at exactly 50%).
+  const protectedRes = http.get(`${BASE_URL}/api/brain/master`, {
+    tags: { name: "protected" },
+    responseCallback: http.expectedStatuses(401),
+  });
   authGateOk.add(protectedRes.status === 401);
   check(protectedRes, { "protected 401": (r) => r.status === 401 });
 

@@ -8,8 +8,12 @@ name: Security & Supply-Chain
 #   - gitleaks         secret scan over full history
 #   - trivy-fs         dependency scan — blocks on FIXABLE CRITICAL; HIGH reported
 #   - trivy-config     IaC scan (infra/ + docker/) — blocks on CRITICAL; HIGH reported
-#   - kube-policy      k8s schema (kubeconform, blocking) + kube-linter (advisory)
+#   - kube-policy      k8s schema (kubeconform) + kube-linter best-practice policy —
+#                      BOTH blocking (the repo passes kube-linter cleanly)
 #   - dependency-review PR-only: blocks new high-severity deps / denied licenses
+#   - actions-security actionlint (workflow correctness) + zizmor (workflow
+#                      security audit) — BOTH blocking; see the job for the
+#                      tag-pinning convention encoded in zizmor.yml
 # Severity threshold rationale: CRITICAL is the hard gate (consistent with the
 # image-scan gate). HIGH findings are written to the SARIF for triage but do not
 # block merges on this brownfield monorepo. SARIF upload is best-effort (needs
@@ -19,11 +23,6 @@ name: Security & Supply-Chain
 # duplicated here. Running two workflow-based CodeQL analyses (or one alongside
 # GitHub's *default* code-scanning setup) yields "CodeQL job status was
 # configuration error". Keep exactly one CodeQL source of truth.
-#
-# Advisory/hardening jobs (best-effort; clearly logged, never green-wash a real
-# failure of a CORE gate): actions-security runs actionlint (blocking) plus
-# zizmor (advisory — the repo pins actions by tag/major version on purpose and
-# Renovate manages bumps, so zizmor's `unpinned-uses` findings are informational).
 
 on:
   push:
@@ -38,10 +37,10 @@ concurrency:
   group: security-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege at the workflow level; the two Trivy jobs that upload SARIF
+# elevate security-events at the JOB level.
 permissions:
   contents: read
-  pull-requests: read
-  security-events: write # upload SARIF to code scanning
 
 jobs:
   # SAST (CodeQL) is provided by the dedicated codeql.yml workflow — intentionally
@@ -55,6 +54,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false # gitleaks runs --no-git on the tree; no git ops
       - name: Run gitleaks (blocking)
         run: |
           set -euo pipefail
@@ -67,15 +67,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      # persist-credentials stays ON (checkout default): the step below runs
+      # `git fetch origin` against this repo, which needs the checkout token.
+      - uses: actions/checkout@v4 # zizmor: ignore[artipacked]
         with:
           fetch-depth: 0
       - name: Detect dependency manifest changes
         id: dependency_changes
+        env:
+          # env-indirected (not inlined in the script) so a crafted branch name
+          # can never inject shell code (template-injection hardening).
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          git fetch origin "${{ github.base_ref }}" --depth=1
-          changed="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- \
+          git fetch origin "${BASE_REF}" --depth=1
+          changed="$(git diff --name-only "origin/${BASE_REF}...HEAD" -- \
             'package.json' '**/package.json' \
             'pnpm-lock.yaml' '**/pnpm-lock.yaml' \
             'package-lock.json' '**/package-lock.json' \
@@ -111,6 +117,8 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Install Trivy
         uses: ./.github/actions/setup-trivy
@@ -147,6 +155,8 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Install Trivy
         uses: ./.github/actions/setup-trivy
@@ -173,6 +183,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: kubeconform — schema-validate rendered manifests (blocking)
         run: |
@@ -202,30 +214,30 @@ jobs:
             exit 1
           fi
 
-      - name: kube-linter — best-practice policy (ADVISORY)
-        # Advisory: kubeconform above is the BLOCKING k8s gate (schema validity).
-        # kube-linter reports best-practice findings (anti-affinity, probes, etc.)
-        # but does not fail the job — the repo carries legacy manifests under
-        # infra/k8s/base/enterprise that predate these conventions. .kube-linter.yaml
-        # already excludes checks that conflict with the digest-placeholder design.
-        continue-on-error: true
+      - name: kube-linter — best-practice policy (BLOCKING)
+        # BLOCKING: the repo passes kube-linter cleanly (verified 2026-07-15,
+        # "No lint errors found!"), so any finding is a regression and fails the
+        # gate. .kube-linter.yaml excludes only the checks that conflict with the
+        # digest-placeholder design. A failed scanner INSTALL also fails the step:
+        # a security gate that cannot run its scanner must fail closed, not warn.
         run: |
           set -euo pipefail
-          if curl -sSfL "https://github.com/stackrox/kube-linter/releases/download/v0.7.1/kube-linter-linux.tar.gz" -o kube-linter.tar.gz; then
-            tar -xzf kube-linter.tar.gz kube-linter
-            chmod +x kube-linter && sudo mv kube-linter /usr/local/bin/
+          curl -sSfL "https://github.com/stackrox/kube-linter/releases/download/v0.7.1/kube-linter-linux.tar.gz" -o kube-linter.tar.gz
+          tar -xzf kube-linter.tar.gz kube-linter
+          chmod +x kube-linter && sudo mv kube-linter /usr/local/bin/
+          if ! command -v kube-linter >/dev/null 2>&1; then
+            echo "::error title=kube-linter unavailable::kube-linter failed to install — this gate fails closed (it cannot run its scanner)."
+            exit 1
           fi
-          if command -v kube-linter >/dev/null 2>&1; then
-            kube-linter lint --config .kube-linter.yaml infra/k8s | tee kube-linter.txt || true
-            {
-              echo "### kube-linter (advisory)"
-              echo '```'
-              tail -n 40 kube-linter.txt 2>/dev/null || true
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning title=kube-linter unavailable::Could not install kube-linter; advisory lint skipped (kubeconform schema gate above still enforced)."
-          fi
+          rc=0
+          kube-linter lint --config .kube-linter.yaml infra/k8s 2>&1 | tee kube-linter.txt || rc=$?
+          {
+            echo "### kube-linter (blocking)"
+            echo '```'
+            tail -n 40 kube-linter.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "${rc}"
 
   # --- BLOCKING: workflow / actions hardening ---------------------------------
   actions-security:
@@ -233,38 +245,43 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
-      # BLOCKING gate: actionlint is a fast, deterministic workflow-correctness
-      # linter. It matches the documented policy (header + zizmor note both call
-      # it the blocking workflow gate), so it must actually fail the job on a
-      # finding. raven-actions/actionlint fails the step on findings by default;
-      # dropping the previous `continue-on-error: true` makes it genuinely
-      # blocking (RS-P2-01: policy and implementation agree, not merely claimed).
-      - name: actionlint — workflow correctness (blocking)
+      # BLOCKING: workflow syntax/type errors and shellcheck findings in run
+      # blocks fail the gate. The workflows are kept actionlint-clean.
+      - name: actionlint — workflow correctness (BLOCKING)
         uses: raven-actions/actionlint@v2
 
-      - name: zizmor — workflow security audit (ADVISORY)
-        # Advisory by design: zizmor's dominant finding here is `unpinned-uses`
-        # (actions pinned by tag/major version), which is this repo's deliberate
-        # convention (Renovate manages bumps). Output is reported to the step
-        # summary but does NOT fail the job. actionlint above is the blocking
-        # workflow gate. To enforce zizmor later, drop continue-on-error and add
-        # `# zizmor: ignore[unpinned-uses]` where the tag-pin convention applies.
-        continue-on-error: true
+      - name: zizmor — workflow security audit (BLOCKING)
+        # BLOCKING: any zizmor finding fails this gate. The repo-root zizmor.yml
+        # (picked up automatically) encodes the one deliberate deviation from
+        # zizmor's defaults: `unpinned-uses` uses a ref-pin policy because this
+        # repo's documented convention is TAG-pinning with Renovate-managed bumps
+        # (hash-pinning is the desired end state — see zizmor.yml). Everything
+        # else — template injection, credential persistence, excessive
+        # permissions, dangerous triggers — is enforced at zizmor defaults.
+        # A failed INSTALL also fails the step: a security gate that cannot run
+        # its scanner must fail closed, not warn.
+        env:
+          # Lets zizmor's online audits (ref-confusion, impostor-commit) resolve
+          # remote action refs through the GitHub API. Do NOT pass --offline here.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          python -m pip install --user zizmor >/dev/null 2>&1 || pipx install zizmor >/dev/null 2>&1 || true
-          if command -v zizmor >/dev/null 2>&1; then
-            zizmor --persona regular .github/workflows | tee zizmor.txt || true
-            {
-              echo "### zizmor workflow audit (advisory)"
-              echo '```'
-              tail -n 30 zizmor.txt 2>/dev/null || true
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning title=zizmor unavailable::Could not install zizmor; advisory audit skipped (actionlint above is the blocking gate)."
-          fi
+          # pip first, pipx as fallback; if BOTH fail the step fails (fail closed).
+          python -m pip install --user zizmor || pipx install zizmor
+          export PATH="$HOME/.local/bin:$PATH"
+          zizmor --version
+          rc=0
+          zizmor --persona regular .github/workflows | tee zizmor.txt || rc=$?
+          {
+            echo "### zizmor workflow audit (blocking)"
+            echo '```'
+            tail -n 30 zizmor.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "${rc}"
 
   # --- Advisory: SBOM presence validation -------------------------------------
   sbom-validate:
@@ -272,6 +289,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Generate + validate SBOM is non-empty (blocking)
         run: |

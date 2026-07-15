@@ -10,6 +10,7 @@
  * to keep this list and `validateContentPack` in lockstep.
  */
 import type { ContentPack } from "../types.js";
+import { meetsAuthoredPackFloor } from "../validate-floor.js";
 
 import { mathKFall2026 } from "./math-k-fall-2026.js";
 import { math1Fall2026 } from "./math-1-fall-2026.js";
@@ -95,6 +96,27 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [stemEngineering35Fall2026.id]: stemEngineering35Fall2026,
   [worldLanguagesNoviceLowFall2026.id]: worldLanguagesNoviceLowFall2026,
 };
+
+
+/**
+ * Pack ids that clear `validateAuthoredPackFloor` — the ONLY ids that may be
+ * served as real authored content. Computed once at module load so a pack
+ * that regresses below the floor drops out of this list (and seeds.test.ts
+ * fails loudly). Consumers (web lesson generation, tutor-svc planSession)
+ * must only serve packs from this list as authored content.
+ */
+export const REAL_AUTHORED_PACK_IDS: readonly string[] = Object.freeze(
+  Object.values(SEEDED_PACKS)
+    .filter((pack) => meetsAuthoredPackFloor(pack))
+    .map((pack) => pack.id),
+);
+
+const REAL_AUTHORED_PACK_ID_SET: ReadonlySet<string> = new Set(REAL_AUTHORED_PACK_IDS);
+
+/** True iff the seeded pack with this id clears the publishable floor. */
+export function isRealAuthoredPack(packId: string): boolean {
+  return REAL_AUTHORED_PACK_ID_SET.has(packId);
+}
 
 export function getSeededPack(id: string): ContentPack | undefined {
   return SEEDED_PACKS[id];

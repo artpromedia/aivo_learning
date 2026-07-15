@@ -1,12 +1,14 @@
 import json
 import logging
+
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from sqlalchemy import text
-from brain_svc.models.database import get_db
-from brain_svc.services.llm_gateway import generate_completion
-from brain_svc.services.access_control import verify_learner_access, safe_json_parse
+from sqlalchemy.orm import Session
+
 from brain_svc.auth import AuthClaims, require_auth
+from brain_svc.models.database import get_db
+from brain_svc.services.access_control import safe_json_parse, verify_learner_access
+from brain_svc.services.llm_gateway import generate_completion
 
 logger = logging.getLogger("brain-svc.analysis")
 
@@ -140,11 +142,11 @@ Respond with JSON:
         raise
     except Exception as e:
         logger.error(f"AI summary generation failed: {e}")
-        raise HTTPException(status_code=503, detail="AI analysis temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AI analysis temporarily unavailable") from e
 
 
 @router.post("/{learner_id}/ai-regression-analysis")
-async def analyze_regression(learner_id: str, domain: str = None, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+async def analyze_regression(learner_id: str, domain: str | None = None, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     verify_learner_access(db, auth, learner_id)
 
     analyses = db.execute(
@@ -238,4 +240,4 @@ Respond with JSON:
         raise
     except Exception as e:
         logger.error(f"AI regression analysis failed: {e}")
-        raise HTTPException(status_code=503, detail="AI analysis temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AI analysis temporarily unavailable") from e

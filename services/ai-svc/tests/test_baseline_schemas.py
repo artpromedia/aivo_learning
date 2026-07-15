@@ -9,7 +9,9 @@ contract baseline-llm.ts on the frontend re-validates.
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
+from ai_svc.services.baseline_generator import build_baseline_generation_prompt
 from ai_svc.services.baseline_schemas import (
     BASELINE_OUTPUT_JSON_SCHEMA,
     BaselineGenerationPayload,
@@ -18,8 +20,6 @@ from ai_svc.services.baseline_schemas import (
     validate_baseline_payload,
     validate_questions_subset,
 )
-from ai_svc.services.baseline_generator import build_baseline_generation_prompt
-
 
 VALID_QUESTION: dict = {
     "id": "m1",
@@ -66,22 +66,22 @@ class TestBaselineQuestion:
         assert q.bloomLevel is None
 
     def test_subject_outside_enum_rejected(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BaselineQuestion.model_validate({**VALID_QUESTION, "subject": "art"})
 
     def test_correct_answer_must_be_in_options(self) -> None:
         bad = {**VALID_QUESTION, "correctAnswer": "z"}
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BaselineQuestion.model_validate(bad)
 
     def test_too_few_options_rejected(self) -> None:
         bad = {**VALID_QUESTION, "options": [{"value": "a", "label": "one"}], "correctAnswer": "a"}
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BaselineQuestion.model_validate(bad)
 
     def test_missing_required_field_rejected(self) -> None:
         bad = {k: v for k, v in VALID_QUESTION.items() if k != "questionText"}
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BaselineQuestion.model_validate(bad)
 
     def test_difficulty_accepts_int_or_text(self) -> None:
@@ -99,7 +99,7 @@ class TestPayload:
         assert len(payload.questions) == 2
 
     def test_empty_payload_rejected(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BaselineGenerationPayload.model_validate({"questions": []})
 
 
@@ -134,13 +134,13 @@ class TestValidateQuestionsSubset:
         assert any("must be an object" in e for e in errs)
 
     def test_missing_questions_returns_empty(self) -> None:
-        good, errs = validate_questions_subset({})
+        good, _errs = validate_questions_subset({})
         assert good == []
 
 
 class TestSchemaInPrompt:
     def test_schema_section_appended_to_baseline_prompt(self) -> None:
-        sys, user = build_baseline_generation_prompt(
+        _sys, user = build_baseline_generation_prompt(
             {
                 "communicationMode": "verbal",
                 "functioningLevel": "STANDARD",

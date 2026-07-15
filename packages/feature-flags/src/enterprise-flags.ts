@@ -187,7 +187,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Persists every baseline / tutor / homework attempt into the problem-session ledger so cross-surface analytics can replay them.",
     surface: "enterprise",
     riskBand: "low",
-    defaultValue: false,
+    defaultValue: true,
   },
   tutorSurfaceProtocol: {
     key: "tutorSurfaceProtocol",
@@ -197,7 +197,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Enables the structured tutor-response protocol with strict surface validation. Required for geometry / scratchpad workspaces.",
     surface: "ai",
     riskBand: "medium",
-    defaultValue: false,
+    defaultValue: true,
   },
   profileRecommendationsV2: {
     key: "profileRecommendationsV2",
@@ -207,7 +207,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Brain-svc recommendation pipeline that scores accommodations + special interests jointly.",
     surface: "ai",
     riskBand: "medium",
-    defaultValue: false,
+    defaultValue: true,
   },
   districtEnterpriseMode: {
     key: "districtEnterpriseMode",
@@ -217,20 +217,17 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Activates district-scoped tenant routing, SSO / SCIM integration tabs, and the district admin reporting suite.",
     surface: "enterprise",
     riskBand: "high",
-    defaultValue: false,
+    defaultValue: true,
   },
   delegatedAdminRbacV2: {
     key: "delegatedAdminRbacV2",
     envVar: ENTERPRISE_FLAG_ENV_VARS.delegatedAdminRbacV2,
     label: "Delegated admin RBAC v2",
     description:
-      "Turns on capability-based delegated-admin enforcement across identity-svc, BFF guards, and the unified admin shell. Enforcement owner: packages/security/src/flags.ts; this key mirrors that resolution (same env var).",
+      "identity-svc enforces per-admin capability grants (delegated_admin_grants: normalized, scoped to tenant/district/school, revocable, expirable) unioned with the static role→permission matrix on the district/school admin routes, with capability-based BFF guards and the unified admin shell resolving through packages/security/src/flags.ts (same env var). Grants are managed + audited via /api/admin/grants. Off → legacy coarse role gating only.",
     surface: "enterprise",
     riskBand: "high",
-    // Documents the non-production default. packages/security (and the
-    // resolver above) default this ON when NODE_ENV=production; the
-    // production configmap may still pin it explicitly.
-    defaultValue: false,
+    defaultValue: true,
   },
   sisSync: {
     key: "sisSync",
@@ -293,17 +290,17 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.selfRegulationHub,
     label: "Self-regulation hub",
     description:
-      "Learner-facing emotion / focus / break-time companion. Surfaced inside the stage runtime.",
+      "Homework self-regulation hand-off: when ON, ai-svc's homework vision adapter forwards focus/step-planning signals to homework-svc (focus monitor, four-step engine, self-regulation recommender). The always-on calm corner and in-stage break tools are core UX and are NOT gated by this flag.",
     surface: "ux",
     riskBand: "low",
-    defaultValue: false,
+    defaultValue: true,
   },
   tutorAgenticMode: {
     key: "tutorAgenticMode",
     envVar: ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode,
     label: "Agentic tutor mode (eval-gated, all subjects)",
     description:
-      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Available for all 14 tutors via the runtime roster (apps/web-v2/lib/bff/agent-pilot.ts); deterministic player when off. Defaults OFF and must stay OFF for a tutor until that tutor passes the real-model eval gate — the all-14 tutor:behavior gate proves guard/ladder plumbing with a scripted model, not live decision quality.",
+      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Implemented for all 14 tutors (services/tutor-svc/src/agent + services/ai-svc/src/ai_svc/agent, session route /api/tutors/agent-session); deterministic player when off. Defaults OFF and must stay OFF until live-agent certification passes: production boot verification requires a sealed scorecard bound to the exact deployed image digests (AGENT_SCORECARD_PATH / AGENT_IMAGE_DIGEST) with every enabled tutor passing — the scripted all-14 behavior harness proves guard/ladder plumbing only, not live decision quality.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,
@@ -313,7 +310,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2,
     label: "Adaptive baseline v2 (server-authoritative)",
     description:
-      "Routes the learner baseline through the server-authoritative adaptive session (assessment-svc /api/baseline/*): no client-owned item bank, render-safe items, server-side scoring, immutable bank snapshot, item-by-item selection. Replaces the fixed LLM-batch flow. Requires ASSESSMENT_SVC_URL. Defaults OFF; compare against the legacy flow before removing the fallback.",
+      "Routes the learner baseline through the server-authoritative adaptive session (assessment-svc /api/baseline/*): no client-owned item bank, render-safe items, server-side scoring, immutable bank snapshot, item-by-item selection. ON in production (this IS the production onboarding baseline; the k8s configmap sets it). Acts as a kill-switch: OFF makes assessment-svc answer 503 feature_disabled and the web onboarding routes fall back to the legacy local baseline. Requires ASSESSMENT_SVC_URL.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,

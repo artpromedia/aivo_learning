@@ -1107,6 +1107,20 @@
       "when": 1786152128000,
       "tag": "0159_status_page_persistence",
       "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1786152188000,
+      "tag": "0153_delegated_admin_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1786152248000,
+      "tag": "0154_lti_login_nrps",
+      "breakpoints": true
     }
   ]
 }

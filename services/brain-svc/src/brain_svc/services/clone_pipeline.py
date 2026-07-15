@@ -1,20 +1,29 @@
+import contextlib
+import json
+import logging
 import os
 import uuid
-import json
-from datetime import datetime, timezone
-from sqlalchemy.orm import Session
+from datetime import UTC, datetime
+from typing import Any
+
+import httpx
 from sqlalchemy import text
+from sqlalchemy.orm import Session
+
 from brain_svc.models.schemas import BrainCloneRequest
 
 LEARNING_SVC_URL = os.environ.get("LEARNING_SVC_URL", "http://localhost:3005")
 
 
+logger = logging.getLogger("brain-svc.clone-pipeline")
+
+
 def _utcnow() -> datetime:
     """Naive UTC now — drop-in for the deprecated ``datetime.utcnow()``."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
-SEED_TEMPLATES = {
+SEED_TEMPLATES: dict[str, dict[str, Any]] = {
     "STANDARD": {
         "mastery_levels": {"math": 0.0, "ela": 0.0, "science": 0.0, "history": 0.0, "coding": 0.0},
         "active_accommodations": [],
@@ -88,20 +97,28 @@ def derive_functioning_level(parent_data, requested_level):
     if not parent_data:
         return (requested_level or "STANDARD"), "default"
 
+    derived = _level_from_parent_signals(parent_data)
+    if derived:
+        return derived, "parent_assessment_derivation"
+    return "STANDARD", "default"
+
+
+def _level_from_parent_signals(parent_data) -> str | None:
+    """The level-router.ts rule table: map parent-assessment signals to a
+    functioning level, or None when no signal indicates support needs."""
     comm = (parent_data.communicationMode or "")
     device = (parent_data.deviceInteraction or "")
     response = (parent_data.responseMethod or "")
 
     if comm == "pre_symbolic" or device == "partner_assisted":
-        return "PRE_SYMBOLIC", "parent_assessment_derivation"
+        return "PRE_SYMBOLIC"
     if comm == "non_verbal" or device == "eye_gaze":
-        return "NON_VERBAL", "parent_assessment_derivation"
+        return "NON_VERBAL"
     if comm == "limited_verbal" or device == "switch_access" or response == "switch_scan":
-        return "LOW_VERBAL", "parent_assessment_derivation"
+        return "LOW_VERBAL"
     if comm in ("aac_device", "sign_language") or device == "guided":
-        return "SUPPORTED", "parent_assessment_derivation"
-
-    return "STANDARD", "default"
+        return "SUPPORTED"
+    return None
 
 DIFFICULTY_MULTIPLIER = {
     "easy": 0.8,
@@ -246,7 +263,7 @@ def _build_disability_signals(parent_data) -> dict:
     return signals
 
 def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, template: dict, discovery_results, parent_data, functioning_level: str) -> dict:
-    explanation = {
+    explanation: dict[str, Any] = {
         "summary": f"Brain clone created based on Discovery Adventure performance and parent-provided context for a {functioning_level.replace('_', ' ').title()} functioning level learner.",
         "rai_compliance": {
             "data_sources": [],
@@ -496,15 +513,13 @@ def _mastery_model_enabled() -> bool:
     )
 
 
-def _seed_mastery_model(learner_id: str, tenant_id: str, discovery_results) -> None:
+def _seed_mastery_model(learner_id: str, tenant_id: str | None, discovery_results) -> None:
     """P0 — cold-start the local knowledge-tracing model (mastery-svc) from the discovery
     baseline: replay each chapter's correct/incorrect items as BKT observations so the model's
     per-skill mastery reflects the learner's own demonstrated ability from day one. Flag-gated and
     fire-and-forget — a clone never fails because mastery-svc is unreachable."""
     if not _mastery_model_enabled() or not discovery_results:
         return
-    import httpx
-
     token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
         "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
     )
@@ -520,7 +535,9 @@ def _seed_mastery_model(learner_id: str, tenant_id: str, discovery_results) -> N
         skill_id = f"{subject}.baseline"
         sequence = [True] * correct + [False] * (total - correct)
         for i, was_correct in enumerate(sequence):
-            try:
+            # Fire-and-forget by design: a clone never fails (or stalls) because
+            # mastery-svc dropped one replayed observation.
+            with contextlib.suppress(Exception):
                 httpx.post(
                     f"{MASTERY_SVC_URL}/api/mastery/observe",
                     json={
@@ -536,8 +553,6 @@ def _seed_mastery_model(learner_id: str, tenant_id: str, discovery_results) -> N
                     headers=headers,
                     timeout=5.0,
                 )
-            except Exception:
-                pass
 
 
 def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
@@ -559,10 +574,12 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
 
     # P3 — derive from the central master brain (versioned store); fall back to the in-code seed when
     # the store is unseeded or in mock-db tests. `master_version` records the lineage on the brain.
-    from brain_svc.services.master_brain import load_master_template
+    from brain_svc.services.master_brain import (
+        load_master_template,
+    )
 
     store_template, master_version = load_master_template(db, functioning_level)
-    template = store_template or SEED_TEMPLATES.get(functioning_level, SEED_TEMPLATES["STANDARD"])
+    template: dict[str, Any] = store_template or SEED_TEMPLATES.get(functioning_level, SEED_TEMPLATES["STANDARD"])
 
     brain_state_id = str(uuid.uuid4())
     now = _utcnow()
@@ -576,7 +593,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     # pre-build invite step measurably shapes the brain.
     collaborator_insights = _load_collaborator_insights(db, request.learner_id)
 
-    curriculum_alignment = {}
+    curriculum_alignment: dict[str, Any] = {}
     if learner_row and learner_row[0]:
         try:
             curriculum_alignment = learner_row[0] if isinstance(learner_row[0], dict) else json.loads(learner_row[0])
@@ -680,7 +697,6 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     db.commit()
 
     try:
-        import httpx
         subjects = list(brain_data["mastery_levels"].keys())
         internal_token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
             "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
@@ -696,8 +712,8 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
                 headers=headers,
                 timeout=5.0,
             )
-    except Exception:
-        pass
+    except Exception as exc:  # best-effort by design — the clone itself succeeded
+        logger.warning("learning-path init failed for %s: %s", request.learner_id, exc)
 
     # P0 — seed the local mastery model from the discovery baseline (flag-gated, fire-and-forget).
     _seed_mastery_model(request.learner_id, request.tenant_id, request.discovery_results)

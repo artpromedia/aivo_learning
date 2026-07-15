@@ -1,0 +1,6 @@
+# Maestro workspace config — picked up automatically when running
+#   maestro test apps/mobile/.maestro
+# Only files under flows/ are top-level runnable flows; helpers/ holds
+# reusable sign-in subflows invoked via runFlow and must not run standalone.
+flows:
+  - "flows/*.yaml"

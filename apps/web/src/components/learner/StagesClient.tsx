@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, Play, Lock } from "lucide-react";
 import type { Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import { listLessonShellTutors } from "@/lib/api/lesson-shell";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -13,11 +14,34 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 
+/**
+ * The server-declared shell registry decides which tutors exist and in what
+ * order; entitlements decide unlocked state. Without a registry (degraded
+ * fallback) the entitlement list renders as-is.
+ */
+function orderByShellRegistry(
+  tutors: Tutor[],
+  registry: Array<{ slug: string }> | undefined,
+): Tutor[] {
+  if (!registry || registry.length === 0) return tutors;
+  const bySlug = new Map(tutors.map((t) => [t.id as string, t]));
+  const ordered = registry
+    .map((entry) => bySlug.get(entry.slug))
+    .filter((t): t is Tutor => t !== undefined);
+  return ordered.length > 0 ? ordered : tutors;
+}
+
 export function StagesClient({ learnerId }: { learnerId: string }) {
   const t = useTranslations("learner.stages");
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
+  // Backend-authoritative shell registry: which tutor shells exist is decided
+  // by the server (GET /api/lesson-shell/tutors, mirroring learning-svc). The
+  // entitlement list above decides which of them are unlocked. If the registry
+  // call degrades we render the entitlement list unfiltered rather than hiding
+  // the hub.
+  const shellRegistry = useResult(() => listLessonShellTutors(), []);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const [locked, setLocked] = React.useState<Tutor | null>(null);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -88,7 +112,10 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
       {tutors.status === "success" && (tutors.data?.length ?? 0) > 0 && (
         <>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {tutors.data!.map((tutor) => {
+            {orderByShellRegistry(
+              tutors.data!,
+              shellRegistry.status === "success" ? shellRegistry.data?.tutors : undefined,
+            ).map((tutor) => {
               const isLocked = !tutor.unlocked;
               const card = (
                 <>

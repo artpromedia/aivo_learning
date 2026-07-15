@@ -9,12 +9,13 @@
  * sound and requesting items → a stretch item on keeping a talk going.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const BALL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='20' fill='#e66' stroke='#a33' stroke-width='2'/><path d='M10 30 h40 M30 10 a28 28 0 0 1 0 40 M30 10 a28 28 0 0 0 0 40' stroke='#a33' stroke-width='2' fill='none'/></svg>`;
 const MOON_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><rect width='60' height='60' fill='#235'/><path d='M38 10 a20 20 0 1 0 0 40 a16 16 0 1 1 0 -40' fill='#fe9'/><circle cx='16' cy='16' r='1.5' fill='#fff'/><circle cx='22' cy='40' r='1.5' fill='#fff'/></svg>`;
 const CUP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M18 14 h24 l-3 32 a4 4 0 0 1 -4 4 h-10 a4 4 0 0 1 -4 -4 Z' fill='#9cf' stroke='#369' stroke-width='2'/><path d='M20 24 h20' stroke='#369' stroke-width='2'/></svg>`;
 
-export const speechEarlyFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "speech-early-fall-2026",
   title: "Speech and Communication · Early Years · Fall 2026",
   version: "1.0.0",
@@ -25,11 +26,6 @@ export const speechEarlyFall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-ball",
@@ -144,3 +140,12 @@ export const speechEarlyFall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const speechEarlyFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["asha-speech-early"],
+  releaseNotes:
+    "Initial authored release of Speech and Communication · Early Years · Fall 2026.",
+});

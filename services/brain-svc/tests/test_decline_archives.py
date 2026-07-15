@@ -23,6 +23,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
+import brain_svc.routes.brain as brain_module
 from brain_svc.models.schemas import BrainDeclineRequest
 from brain_svc.routes.brain import decline_brain
 
@@ -76,8 +77,6 @@ async def _noop_audit(*a, **k):
 
 @pytest.fixture(autouse=True)
 def _stub_audit(monkeypatch):
-    import brain_svc.routes.brain as brain_module
-
     monkeypatch.setattr(brain_module, "emit_brain_audit", _noop_audit, raising=False)
 
 

@@ -1,5 +1,13 @@
 # AIVO Platform — E2E Production-Readiness Gap Report
 
+> **Historical audit record.** Findings and counts below reflect the
+> 2026-07-01 sweep on its named branches. The authoritative current status is
+> the zero-tolerance release gate (`pnpm release:gate` — every P0/P1/P2/P3
+> blocks, fresh evidence required) plus
+> `docs/platform-completion/release-readiness-report.md`, regenerated from
+> live gate output. Where this record and the live gates disagree, the gates
+> win.
+
 > Sweep date: 2026-07-01 · Branch: `claude/aivo-production-readiness-qa-dpvzkm` · Auditor: senior E2E QA / production-readiness review
 >
 > Method: independent code inspection of `apps/web`, `apps/platform-admin`, `apps/mobile`, `apps/help-center`, `packages/*`, `services/*`; re-run of the repo's own audit harness (`scripts/run-all-audits.mjs`, 23 gates); a multi-agent deep-audit sweep across 11 domain groups with self-verification; and firsthand confirmation of every P0/P1 against the cited source. Findings are reported only where reproducible from real code.

@@ -49,7 +49,7 @@
       "loadingDashboard": "Cargando tu panel…",
       "errorTitle": "Algo salió mal",
       "errorBody": "No pudimos cargar esto ahora. Tus datos están seguros — inténtalo de nuevo.",
-      "errorRef": "Ref: {ref}",
+      "errorRef": "Ref.: {ref}",
       "offlineTitle": "Estás sin conexión",
       "offlineBody": "Los cambios se sincronizarán cuando vuelvas a conectarte.",
       "notFoundTitle": "Página no encontrada",
@@ -672,10 +672,12 @@
       "approveError": "No pudimos crear el Cerebro Virtual ahora mismo. Inténtalo de nuevo.",
       "approving": "Creando el Cerebro Virtual…",
       "cancel": "Cancelar",
+      "changesError": "No pudimos enviar tu solicitud en este momento. Inténtalo de nuevo.",
       "changesRequested": "Cambios solicitados: AIVO revisará este perfil antes de aplicarlo.",
       "consentBody": "Necesitamos tu permiso para crear el Cerebro Virtual de {name} y ofrecer tutoría personalizada con IA. AIVO cumple con COPPA y FERPA. Solo usamos los datos de {name} para mejorar su experiencia de aprendizaje. Nunca vendemos datos.",
       "consentLabel": "Soy el padre, la madre o el tutor legal de {name}. Doy mi consentimiento para la creación de este Cerebro Virtual y acepto la Política de Privacidad y los Términos de Servicio de AIVO.",
       "consentTitle": "Consentimiento parental",
+      "contextError": "No pudimos enviar tu contexto en este momento. Inténtalo de nuevo.",
       "contextPlaceholder": "¿Acertamos o nos equivocamos en algo? P. ej.: «En realidad le encanta la música alta y animada».",
       "contextSent": "Contexto enviado: AIVO lo incorporará al perfil.",
       "denyPlaceholder": "¿Qué no encaja en el perfil de {name}? Lo revisaremos antes de aplicar nada.",
@@ -711,9 +713,7 @@
       "suggestedGuide": "Guía sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoyo",
-      "title": "Conoce el Cerebro Virtual de {name}",
-      "changesError": "No pudimos enviar tu solicitud en este momento. Inténtalo de nuevo.",
-      "contextError": "No pudimos enviar tu contexto en este momento. Inténtalo de nuevo."
+      "title": "Conoce el Cerebro Virtual de {name}"
     },
     "createPin": {
       "backToDashboard": "Volver al panel de padres",
@@ -6811,6 +6811,7 @@
     },
     "invite": {
       "accept": "Aceptar y unirme al equipo",
+      "acceptError": "No pudimos aceptar esta invitación en este momento. Inténtalo de nuevo.",
       "bannerSub": "Toca para revisar y responder",
       "decline": "Rechazar",
       "doneBody": "Ahora estás apoyando a Liam. Se ha notificado a Sarah.",
@@ -6853,8 +6854,7 @@
           "title": "Sarah te invitó a apoyar a Liam"
         }
       },
-      "willSee": "Podrás ver",
-      "acceptError": "No pudimos aceptar esta invitación en este momento. Inténtalo de nuevo."
+      "willSee": "Podrás ver"
     },
     "learner": {
       "calm": {
@@ -8279,7 +8279,9 @@
         "accept": "Aceptar",
         "declining": "Rechazando…",
         "decline": "Rechazar",
-        "respondError": "No se pudo {kind} esta invitación: inténtalo de nuevo."
+        "respondError": "No se pudo {kind} esta invitación: inténtalo de nuevo.",
+        "statusAccepted": "Aceptado",
+        "statusPending": "Pendiente"
       },
       "learnerDetail": {
         "tabOverview": "Resumen",
@@ -8449,8 +8451,8 @@
       },
       "teacherCalendar": {
         "title": "Calendario",
-        "sub": "Revisiones de PEI, lecciones y fechas límite de invitación en tu clase.",
-        "iep": "PEI",
+        "sub": "Revisiones de IEP, lecciones y fechas límite de invitación en tu clase.",
+        "iep": "IEP",
         "lesson": "Lección",
         "meeting": "Reunión"
       },
@@ -8782,7 +8784,7 @@
         "includedTutors": "Tutores incluidos: {list}",
         "addLearner": "Añadir un estudiante",
         "openLearner": "Abrir {name}",
-        "iepTag": "PEI",
+        "iepTag": "IEP",
         "learnerMeta": "Edad {age} · {grade} · racha de {streak} días",
         "active": "Activo",
         "setup": "Configurar"

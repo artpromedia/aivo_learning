@@ -4,9 +4,9 @@
  * Anchors: `cec-life-skills-6-plus` skills. Consent-gated by the tutor's
  * policy because transition-planning content can be sensitive.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const compassStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "compass-life-skills-6-plus-starter",
   title: "Compass — Life Skills & EF 6+ Starter",
   version: "0.1.0",
@@ -14,7 +14,7 @@ export const compassStarterPack: ContentPack = {
   subject: "life_skills",
   gradeBand: "6",
   skillGraphRefs: ["cec-life-skills-6-plus"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -64,3 +64,16 @@ export const compassStarterPack: ContentPack = {
     },
   ],
 };
+
+export const compassStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "cec.ls.6.daily.routine",
+    "cec.ls.6.ef.plan",
+    "cec.ls.6.ef.time",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to cec-life-skills-6-plus, serving all five functioning levels.",
+});

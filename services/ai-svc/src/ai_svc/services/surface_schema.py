@@ -13,7 +13,8 @@ reaching for response models.
 
 from __future__ import annotations
 
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 KNOWN_INTERACTIONS: frozenset[str] = frozenset(
     {

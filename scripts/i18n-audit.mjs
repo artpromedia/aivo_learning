@@ -57,7 +57,14 @@ const SOURCE = registry.defaultLocale;
 const TARGETS = SUPPORTED.filter((l) => l !== SOURCE);
 // Whole-value allowlist for "English-identical": a value equal to English is OK only if it is
 // pure punctuation/digits, a URL, a single approved brand/acronym/proper-noun, or trivially short.
-const DNT = new Set([...(registry.doNotTranslate || []), ...(registry.tutorNames || [])]);
+// doNotTranslate = glossary terms (also enforced inside strings by i18n:check);
+// identicalAllowed = whole values verified identical after translation
+// (homographs, ICU-only templates, brands). Both exempt a VALUE here.
+const DNT = new Set([
+  ...(registry.doNotTranslate || []),
+  ...(registry.identicalAllowed || []),
+  ...(registry.tutorNames || []),
+]);
 
 /* -------------------------------- findings ----------------------------------- */
 const findings = [];

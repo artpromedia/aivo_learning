@@ -1,4 +1,6 @@
+import { assertBootEnv } from "@aivo/security";
 import { buildApp } from "./server.js";
+import { bootEnvContract } from "./boot-env.js";
 
 export { buildApp } from "./server.js";
 export * from "./services/types.js";
@@ -23,6 +25,9 @@ const isMain = (() => {
 })();
 
 if (isMain) {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   buildApp()
     .then((app) => app.listen({ port: PORT, host: "0.0.0.0" }))
     .then(() => {

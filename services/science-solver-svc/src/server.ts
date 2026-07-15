@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { resolveCorsOrigins } from "@aivo/security";
+import { corsPluginOptions } from "@aivo/security";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { registerAnalyzeRoutes } from "./routes/analyze.js";
@@ -14,12 +14,10 @@ export interface BuildAppOptions {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "science-solver-svc");
-  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
-  // dev reflects for local tooling; production/staging falls back to APP_URL
-  // or serves no cross-origin access at all. Never `origin: true` in prod.
-  const corsPolicy = resolveCorsOrigins();
-  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
-  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   registerEnterpriseHealth(app, "science-solver-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "science-solver-svc" });

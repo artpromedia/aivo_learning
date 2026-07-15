@@ -226,7 +226,7 @@ test("gate writing a P0 finding fails with blocking_findings", () => {
 test("all gates green exits 0 with a clean report", () => {
   const dir = makeRepo([
     { key: "fake:pass", findings: ".sweep/findings-fake-pass.json", mode: "pass" },
-    { key: "fake:p2", findings: ".sweep/findings-fake-p2.json", mode: "p2" },
+    { key: "fake:pass2", findings: ".sweep/findings-fake-pass2.json", mode: "pass" },
   ]);
   const { status, report } = runAggregate(dir);
   assert.equal(status, 0);
@@ -240,10 +240,21 @@ test("all gates green exits 0 with a clean report", () => {
     assert.equal(g.findings_present, true);
     assert.equal(g.fresh, true);
     assert.equal(g.schema_valid, true);
+    assert.equal(g.blocking, 0);
   }
-  // lower-case severities count case-insensitively; P2 is non-blocking
-  assert.equal(report.gates[1].counts.P2, 1);
-  assert.equal(report.gates[1].blocking, 0);
+});
+
+test("a P2 finding BLOCKS — zero tolerance means no severity is advisory", () => {
+  // Under the zero-tolerance release policy P0–P3 all block; lower-case
+  // severities still count case-insensitively.
+  const dir = makeRepo([
+    { key: "fake:p2", findings: ".sweep/findings-fake-p2.json", mode: "p2" },
+  ]);
+  const { status, report } = runAggregate(dir);
+  assert.equal(status, 1);
+  assert.deepEqual(report.failed_reasons["fake:p2"], ["blocking_findings"]);
+  assert.equal(report.gates[0].counts.P2, 1);
+  assert.equal(report.gates[0].blocking, 1);
 });
 
 test("GATES entry referencing a nonexistent package.json script fails with missing_script", () => {

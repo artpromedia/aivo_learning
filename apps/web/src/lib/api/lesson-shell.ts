@@ -129,6 +129,16 @@ export function sendLessonShellEvent(
   return dual(`/api/learning/lesson-shell/${id}/event`, `/api/lesson-shell/${id}/event`, input);
 }
 
+/**
+ * Backend-authoritative tutor-shell registry: the 14 tutor shells plus the
+ * homework mode shell. The stages hub treats THIS as the authority for which
+ * shells exist (a tutor added or retired server-side shows up without a web
+ * release); the entitlement call decides which of them are unlocked.
+ */
+// (listLessonShellTutors is declared above with the canonical
+// @aivo/lesson-shell TutorShellDefinition type — both remediation lines
+// added this endpoint wrapper; one copy survives the merge.)
+
 export function pauseLessonShellSession(sessionId: string): Promise<Result<{ accepted: boolean; resumableUntil?: string }>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}/pause`, `/api/lesson-shell/${id}/pause`, {});

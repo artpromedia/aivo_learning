@@ -672,10 +672,12 @@
       "approveError": "Não conseguimos criar o Cérebro Virtual agora. Tente novamente.",
       "approving": "Criando Cérebro Virtual…",
       "cancel": "Cancelar",
+      "changesError": "Não foi possível enviar sua solicitação agora — tente novamente.",
       "changesRequested": "Alterações solicitadas — a AIVO revisará este perfil antes de aplicá-lo.",
       "consentBody": "Precisamos da sua permissão para criar o Cérebro Virtual de {name} e oferecer tutoria por IA personalizada. A AIVO está em conformidade com COPPA e FERPA. Usamos os dados de {name} apenas para melhorar a experiência de aprendizado. Nunca vendemos dados.",
       "consentLabel": "Sou o pai, a mãe ou responsável legal de {name}. Consinto com a criação deste Cérebro Virtual e concordo com a Política de Privacidade e os Termos de Serviço da AIVO.",
       "consentTitle": "Consentimento dos responsáveis",
+      "contextError": "Não foi possível enviar seu contexto agora — tente novamente.",
       "contextPlaceholder": "Acertamos ou erramos algo? Ex.: ‘Na verdade ele adora música alta e animada.’",
       "contextSent": "Contexto enviado — a AIVO vai incorporá-lo ao perfil.",
       "denyPlaceholder": "O que não combina com o perfil de {name}? Vamos revisá-lo antes de aplicar qualquer coisa.",
@@ -711,9 +713,7 @@
       "suggestedGuide": "Guia sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoio",
-      "title": "Conheça o Cérebro Virtual de {name}",
-      "changesError": "Não foi possível enviar sua solicitação agora — tente novamente.",
-      "contextError": "Não foi possível enviar seu contexto agora — tente novamente."
+      "title": "Conheça o Cérebro Virtual de {name}"
     },
     "createPin": {
       "backToDashboard": "Voltar ao painel dos responsáveis",
@@ -1315,7 +1315,7 @@
       "homeworkViewAll": "Ver tudo",
       "iep": {
         "active": "Ativo",
-        "delta30d": "{delta} · 30d",
+        "delta30d": "{delta} · 30 dias",
         "lessonsDone": "Lições concluídas",
         "overallMastery": "Domínio geral",
         "supports": "Apoios do IEP",
@@ -1391,7 +1391,7 @@
         "on": "Ativo",
         "pattern": "Padrão",
         "persona": "Persona de tutor recomendada: {persona}",
-        "personaBody": "Criado a partir da avaliação de {name}, do PEI compartilhado e das evidências de sessões reais — revise o perfil abaixo e ajuste o que não corresponder.",
+        "personaBody": "Criado a partir da avaliação de {name}, do IEP compartilhado e das evidências de sessões reais — revise o perfil abaixo e ajuste o que não corresponder.",
         "adjustPlaceholder": "Diga-nos o que ajustar para {name} — ritmo, apoios, motivadores…",
         "reading": "Leitura",
         "regenBody": "Isto reconstrói o modelo a partir da sua avaliação e do IEP mais recentes. O clone volta para revisão antes de ser aplicado.",
@@ -2371,7 +2371,7 @@
     },
     "districtFunded": "Financiado pelo distrito",
     "districtFundedBody": "Suas vagas são cobertas pelo Lincoln District. Nenhuma cobrança é necessária.",
-    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "footer": "© Aivo Learning · Escola Primária Lincoln",
     "gradebook": {
       "classAverage": "Média da turma",
       "colAverage": "Média",
@@ -2396,7 +2396,7 @@
         "avgMastery": "Domínio médio",
         "reviewsDue": "Revisões pendentes",
         "students": "Alunos",
-        "onIep": "Com PEI",
+        "onIep": "Com IEP",
         "activeToday": "Ativos hoje"
       },
       "messageFamily": "Enviar mensagem a uma família",
@@ -2432,7 +2432,7 @@
       "savedToast": "Rascunho salvo",
       "signoff": {
         "parent": "Responsável",
-        "slp": "D. Reyes (SLP)",
+        "slp": "D. Reyes (Fonoaudiólogo)",
         "teacher": "Sra. Alvarez (Professora)"
       },
       "signoffTitle": "Equipe e aprovação",
@@ -2469,7 +2469,7 @@
         "reports": "Relatórios",
         "studentsCovered": "Alunos cobertos",
         "avgMastery": "Domínio médio",
-        "onIep": "Com PEI"
+        "onIep": "Com IEP"
       },
       "reportDesc": {
         "assessment": "Resumo trimestral de cumprimento de metas.",
@@ -2511,7 +2511,7 @@
       "save": "Salvar",
       "savedToast": "Perfil salvo",
       "school": "Escola",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "Primária Lincoln",
       "subtitle": "Seu perfil e preferências da turma.",
       "title": "Configurações"
     },
@@ -6000,9 +6000,9 @@
       },
       "kpiDelta": {
         "compliance": "Sólida",
-        "learners": "+340 vs 30d",
-        "pilots": "+1 vs 30d",
-        "schools": "+2 vs 30d",
+        "learners": "+340 vs 30 dias",
+        "pilots": "+1 vs 30 dias",
+        "schools": "+2 vs 30 dias",
         "setup": "4 de 5 etapas"
       },
       "pilotStatus": "Status do piloto",
@@ -6295,7 +6295,7 @@
       "classes": "Turmas",
       "classrooms": "Salas de aula",
       "compliance": "IEP e conformidade",
-      "content": "Content Studio",
+      "content": "Estúdio de Conteúdo",
       "devices": "Dispositivos",
       "districts": "Locatários",
       "districtSettings": "Configurações do distrito",
@@ -6811,6 +6811,7 @@
     },
     "invite": {
       "accept": "Aceitar e entrar na equipe",
+      "acceptError": "Não foi possível aceitar este convite agora — tente novamente.",
       "bannerSub": "Toque para revisar e responder",
       "decline": "Recusar",
       "doneBody": "Agora você está apoiando o Liam. A Sarah foi notificada.",
@@ -6853,8 +6854,7 @@
           "title": "A Sarah convidou você para apoiar o Liam"
         }
       },
-      "willSee": "Você poderá ver",
-      "acceptError": "Não foi possível aceitar este convite agora — tente novamente."
+      "willSee": "Você poderá ver"
     },
     "learner": {
       "calm": {
@@ -7066,7 +7066,7 @@
             },
             {
               "label": "Lições",
-              "sub": "30d",
+              "sub": "30 dias",
               "value": "18"
             },
             {
@@ -7391,7 +7391,7 @@
             },
             {
               "label": "Lições",
-              "sub": "30d",
+              "sub": "30 dias",
               "value": "18"
             },
             {
@@ -8062,7 +8062,7 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, SLP",
+                  "sub": "David Reyes, Fonoaudiólogo",
                   "title": "Perfil"
                 },
                 {
@@ -8279,7 +8279,9 @@
         "accept": "Aceitar",
         "declining": "Recusando…",
         "decline": "Recusar",
-        "respondError": "Não foi possível {kind} este convite — tente novamente."
+        "respondError": "Não foi possível {kind} este convite — tente novamente.",
+        "statusAccepted": "Aceito",
+        "statusPending": "Pendente"
       },
       "learnerDetail": {
         "tabOverview": "Visão geral",
@@ -8449,8 +8451,8 @@
       },
       "teacherCalendar": {
         "title": "Calendário",
-        "sub": "Revisões de PEI, aulas e prazos de convite em toda a sua turma.",
-        "iep": "PEI",
+        "sub": "Revisões de IEP, aulas e prazos de convite em toda a sua turma.",
+        "iep": "IEP",
         "lesson": "Aula",
         "meeting": "Reunião"
       },
@@ -9112,7 +9114,7 @@
       "assignmentsTitle": "Tarefas",
       "assignmentsSub": "Deveres e tarefas do seu aluno. Compartilhado pela família.",
       "goalsTitle": "Metas",
-      "goalsSub": "As metas do PEI do seu aluno e o progresso, quando compartilhados.",
+      "goalsSub": "As metas do IEP do seu aluno e o progresso, quando compartilhados.",
       "assignmentFallback": "Tarefa",
       "goalFallback": "Meta",
       "due": "para {date}",
@@ -9633,7 +9635,7 @@
       "library": "Biblioteca",
       "review": "Fila de revisão"
     },
-    "title": "Content Studio",
+    "title": "Estúdio de Conteúdo",
     "toast": {
       "created": "Nova lição iniciada",
       "itemsGenerated": "{count} itens de rascunho gerados para revisão",

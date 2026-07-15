@@ -37,11 +37,10 @@ concurrency:
   group: build-artifacts-${{ github.ref }}
   cancel-in-progress: false
 
+# Least privilege at the workflow level; only matrix-build (the job that pushes
+# images / attestations and uploads SARIF) elevates, at the JOB level below.
 permissions:
   contents: read
-  packages: write # push images to GHCR
-  id-token: write # keyless provenance / OIDC
-  security-events: write # upload Trivy SARIF to the Security tab
 
 env:
   REGISTRY: ghcr.io
@@ -59,6 +58,8 @@ jobs:
       count: ${{ steps.matrix.outputs.count }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Build deployable component matrix from components.json
         id: matrix
@@ -118,6 +119,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.sha.outputs.sha }}
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -157,6 +159,11 @@ jobs:
     needs: [setup, agent-eval]
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write # push images to GHCR
+      id-token: write # keyless provenance / OIDC
+      security-events: write # upload Trivy SARIF to the Security tab
     strategy:
       fail-fast: false
       matrix:
@@ -178,6 +185,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.sha.outputs.sha }}
+          persist-credentials: false # no git operations after checkout
 
       - name: Download live-model scorecard into tutor-svc build context
         if: ${{ matrix.component.name == 'tutor-svc' }}
@@ -254,10 +262,12 @@ jobs:
       - name: Scan image for CRITICAL vulnerabilities (blocking)
         env:
           IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}@${{ steps.build.outputs.digest }}
+          # env-indirected: matrix values never expand inside the script.
+          COMPONENT: ${{ matrix.component.name }}
         run: |
           set -euo pipefail
           trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
-            --format sarif --output "trivy-${{ matrix.component.name }}.sarif" "${IMAGE_REF}"
+            --format sarif --output "trivy-${COMPONENT}.sarif" "${IMAGE_REF}"
 
       # Best-effort: SARIF upload needs code scanning / GHAS enabled. The CRITICAL
       # scan above is the blocking gate; visibility upload must not fail the leg.
@@ -321,6 +331,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.sha.outputs.sha }}
+          persist-credentials: false # no git operations after checkout
 
       - uses: actions/setup-node@v4
         with:
@@ -349,10 +360,13 @@ jobs:
           ls -1 release/digests
 
       - name: Build release manifest
+        env:
+          # env-indirected: step output never expands inside the script.
+          SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
           node scripts/ci/build-release-manifest.mjs \
-            --commit "${{ steps.sha.outputs.sha }}" \
+            --commit "${SHA}" \
             --ref "${GITHUB_REF}" \
             --run-id "${GITHUB_RUN_ID}" \
             --digests release/digests \
@@ -372,12 +386,14 @@ jobs:
           if-no-files-found: error
 
       - name: Summary
+        env:
+          SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
           {
             echo "### Release manifest published"
             echo ""
-            echo "- commit: \`${{ steps.sha.outputs.sha }}\`"
+            echo "- commit: \`${SHA}\`"
             echo "- artifact: \`release-manifest\` (retention 90d)"
             echo "- Deploy by digest only. Never deploy a mutable tag."
           } >> "$GITHUB_STEP_SUMMARY"

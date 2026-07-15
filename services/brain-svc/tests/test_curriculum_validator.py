@@ -16,7 +16,6 @@ import pytest
 
 from brain_svc.services import curriculum_engine, curriculum_validator
 
-
 # ── Pure validation ───────────────────────────────────────────────────
 
 

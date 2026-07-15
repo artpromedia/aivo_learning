@@ -45,6 +45,7 @@ async def _forward_to_homework_svc(
     if not learner_id or not tenant_id:
         return
     import os
+
     import httpx
 
     base = os.environ.get("HOMEWORK_SVC_URL", "http://localhost:3065")
@@ -341,10 +342,9 @@ def _validate_adaptation_quality(
             if len(sentences) > max_sentences * 2:
                 issues.append(f"Problem {p.problem_number}: adapted text too long ({len(sentences)} sentences)")
 
-    if functioning_level in ("NON_VERBAL", "PRE_SYMBOLIC"):
-        if not adapted.parent_guide:
-            issues.append("Missing parent guide for NON_VERBAL/PRE_SYMBOLIC level")
-            adapted.parent_guide = "Please work with your child using real objects and sensory activities related to each problem."
+    if functioning_level in ("NON_VERBAL", "PRE_SYMBOLIC") and not adapted.parent_guide:
+        issues.append("Missing parent guide for NON_VERBAL/PRE_SYMBOLIC level")
+        adapted.parent_guide = "Please work with your child using real objects and sensory activities related to each problem."
 
     passed = len([i for i in issues if "empty adapted" in i or "No adapted" in i]) == 0
     return passed, issues
@@ -363,7 +363,7 @@ def _parse_adaptation_response(text: str) -> AdaptedAssignment:
         logger.warning("Failed to parse adaptation JSON")
         return AdaptedAssignment(original_summary="Parse failed", adapted_problems=[])
 
-    problems = []
+    problems: list[AdaptedProblem] = []
     for p in data.get("adapted_problems", []):
         problems.append(AdaptedProblem(
             problem_number=p.get("problem_number", len(problems) + 1),

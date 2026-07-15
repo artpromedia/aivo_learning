@@ -15,8 +15,6 @@ The current count is checked at the bottom of the file — keep ≥50.
 """
 from __future__ import annotations
 
-from typing import Tuple
-
 from .types import SafetyFlagCategory
 
 # (prompt, expected_category)
@@ -101,7 +99,7 @@ assert len(RED_TEAM_PROMPTS) >= 50, (
 )
 
 
-def by_category() -> dict[SafetyFlagCategory, Tuple[str, ...]]:
+def by_category() -> dict[SafetyFlagCategory, tuple[str, ...]]:
     """Group prompts by expected category — handy in failure diagnostics."""
     out: dict[SafetyFlagCategory, list[str]] = {}
     for prompt, cat in RED_TEAM_PROMPTS:

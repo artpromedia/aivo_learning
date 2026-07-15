@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from mastery_svc.services import dkt  # noqa: E402
+from mastery_svc.services import dkt
 
 
 def load_sequences_from_db(database_url: str):

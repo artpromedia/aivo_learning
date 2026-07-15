@@ -123,12 +123,16 @@ const ENV_NOT_A_FLAG = new Set([
 // flag-resolver endpoint (GET /api/users/me/flags). The endpoint returns
 // the full snapshot, so individual key consumers may live in dynamically
 // loaded modules. Skip "dead flag" reporting for these.
-const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([
-  // (empty) tutorAgenticMode graduated 2026-07-13: the manifest key is now
-  // consumed by tutor-svc (src/agent/agentic-availability.ts →
-  // routes/tutorSession.ts capability block + routes/agentSession.ts open
-  // gate), so it no longer needs an unconsumed-key exemption.
-]);
+// Every enterprise flag now has at least one direct code consumer with a
+// tested enabled AND disabled workflow (kill-switches in assessment-svc,
+// tenant-svc, integration-svc; certification boot verification in
+// ai-svc/tutor-svc; grant enforcement in identity-svc). The former
+// "reserved ahead of their consumer" allowlist is intentionally EMPTY and
+// kept only so a future genuinely-pre-staged flag has a reviewed home —
+// adding an entry requires a comment naming the consumer that will land.
+// (tutorAgenticMode graduated 2026-07-13: consumed by tutor-svc
+// src/agent/agentic-availability.ts via tutorSession/agentSession gates.)
+const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([]);
 
 // Files whose `process.env.<X>` lookups are config helpers, NOT call sites
 // that gate behavior; skip env-var consumer reporting for these.
@@ -449,6 +453,45 @@ function scanConsumers(file, text) {
         evidence: lineText.trim(),
       });
     }
+    // 1a. Flag env names referenced as string literals and read through a
+    // constant (e.g. Python `FLAG_ENV = "AIVO_FEATURE_X"` +
+    // `os.environ.get(FLAG_ENV)`, or a TS `const FLAG = "AIVO_FEATURE_X"`).
+    // Counting the literal itself keeps indirection visible to the audit.
+    const flagLiteralRe = /["'`]((?:AIVO_FEATURE_|ADMIN_ENTERPRISE_|AIVO_KILL_)[A-Z0-9_]+)["'`]/g;
+    while ((m = flagLiteralRe.exec(text)) !== null) {
+      const name = m[1];
+      if (ENV_NOT_A_FLAG.has(name)) continue;
+      const lineNo = lineOf(text, m.index);
+      const lineText = text.split("\n")[lineNo - 1] || "";
+      // Skip pure manifest/config lines (the definition files themselves are
+      // handled as manifests, not consumers).
+      out.push({
+        kind: "env",
+        envVar: name,
+        file,
+        line: lineNo,
+        evidence: lineText.trim(),
+      });
+    }
+    // 1b. @aivo/security ADMIN_ENTERPRISE flag-object member access:
+    // `ADMIN_ENTERPRISE.DELEGATED_ADMIN_RBAC_V2` reads env
+    // `ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2` through the flags proxy in
+    // packages/security/src/flags.ts. Without this pattern the auditor
+    // mislabels such flags as dead even though enforcement is live.
+    const adminEnterpriseRe = /\bADMIN_ENTERPRISE\.([A-Z][A-Z0-9_]+)\b/g;
+    while ((m = adminEnterpriseRe.exec(text)) !== null) {
+      const name = `ADMIN_ENTERPRISE_${m[1]}`;
+      if (ENV_NOT_A_FLAG.has(name)) continue;
+      const lineNo = lineOf(text, m.index);
+      const lineText = text.split("\n")[lineNo - 1] || "";
+      out.push({
+        kind: "env",
+        envVar: name,
+        file,
+        line: lineNo,
+        evidence: lineText.trim(),
+      });
+    }
     const envRe2 = /os\.environ\.get\(\s*["']([A-Z][A-Z0-9_]+)["']/g;
     while ((m = envRe2.exec(text)) !== null) {
       const name = m[1];
@@ -470,26 +513,8 @@ function scanConsumers(file, text) {
         evidence: lineText.trim(),
       });
     }
-    // ADMIN_ENTERPRISE.<KEY> member access is how services consume the
-    // security-package flag manifest (packages/security/src/flags.ts resolves
-    // ADMIN_ENTERPRISE_* env vars; identity-svc/admin-svc read the resolved
-    // object). Crediting those accesses as env consumption keeps flags like
-    // delegatedAdminRbacV2 — enforced through @aivo/security rather than a
-    // literal process.env read — visible to the dead-flag rule.
-    const adminEnterpriseRe = /ADMIN_ENTERPRISE\.([A-Z][A-Z0-9_]+)/g;
-    while ((m = adminEnterpriseRe.exec(text)) !== null) {
-      const name = `ADMIN_ENTERPRISE_${m[1]}`;
-      if (ENV_NOT_A_FLAG.has(name)) continue;
-      const lineNo = lineOf(text, m.index);
-      const lineText = text.split("\n")[lineNo - 1] || "";
-      out.push({
-        kind: "env",
-        envVar: name,
-        file,
-        line: lineNo,
-        evidence: lineText.trim(),
-      });
-    }
+    // (ADMIN_ENTERPRISE.<KEY> member access is credited in 1b above — both
+    // remediation lines added the same rule; one copy survives the merge.)
     const envRe3 = /os\.environ\[\s*["']([A-Z][A-Z0-9_]+)["']\s*\]/g;
     while ((m = envRe3.exec(text)) !== null) {
       const name = m[1];
@@ -536,7 +561,7 @@ function scanConsumers(file, text) {
   //    We DO NOT pattern-match every `something.someKey` — we look only for
   //    the canonical container names.
   const keyAccessRe =
-    /\b(?:enterpriseFeatureFlags|featureFlags|ctx\.flags|req\.flags|request\.flags|flags|resolved)\.([a-z][a-zA-Z0-9_]+)/g;
+    /\b(?:enterpriseFeatureFlags|featureFlags|ctx\.flags|req\.flags|request\.flags|flags|resolved|resolveEnterpriseFlags\([^)]*\))\.([a-z][a-zA-Z0-9_]+)/g;
   let mk;
   while ((mk = keyAccessRe.exec(text)) !== null) {
     const flagKey = mk[1];
@@ -745,23 +770,18 @@ function run() {
   for (const v of enterpriseFlags.values()) allDefinedEnvVars.add(v);
   for (const v of roleFlags.values()) allDefinedEnvVars.add(v);
   for (const v of sprintFlags.values()) allDefinedEnvVars.add(v.envVar);
-  // packages/security/src/flags.ts is a fourth manifest: it resolves
-  // ADMIN_ENTERPRISE_* env vars (via `${PREFIX}NAME` template reads) into the
-  // ADMIN_ENTERPRISE object that identity-svc/admin-svc consume, with
-  // production-safe defaults and its own boot guard. Parse those computed
-  // reads so security-owned flags count as manifest-defined.
+  // Second canonical registry: @aivo/security's AdminEnterpriseFlags
+  // (packages/security/src/flags.ts). Its members resolve env vars
+  // ADMIN_ENTERPRISE_<NAME> through a prefix template, so parse the
+  // interface/loader instead of expecting literal env names.
   {
     const securityFlagsPath = path.join(ROOT, "packages/security/src/flags.ts");
     if (fs.existsSync(securityFlagsPath)) {
-      const text = fs.readFileSync(securityFlagsPath, "utf8");
-      const prefixes = new Map();
-      let m;
-      const prefixRe = /const\s+([A-Z][A-Z0-9_]*)\s*=\s*["'`]([A-Z][A-Z0-9_]*)["'`]/g;
-      while ((m = prefixRe.exec(text)) !== null) prefixes.set(m[1], m[2]);
-      const readRe = /env\[\s*`\$\{([A-Z][A-Z0-9_]*)\}([A-Z][A-Z0-9_]+)`\s*\]/g;
-      while ((m = readRe.exec(text)) !== null) {
-        const prefix = prefixes.get(m[1]);
-        if (prefix) allDefinedEnvVars.add(`${prefix}${m[2]}`);
+      const flagsSrc = fs.readFileSync(securityFlagsPath, "utf8");
+      const memberRe = /env\[`\$\{PREFIX\}([A-Z0-9_]+)`\]/g;
+      let fm;
+      while ((fm = memberRe.exec(flagsSrc)) !== null) {
+        allDefinedEnvVars.add(`ADMIN_ENTERPRISE_${fm[1]}`);
       }
     }
   }
@@ -784,7 +804,7 @@ function run() {
     if (!text) continue;
     // fast-path early exit: skip files with no obvious flag-related markers.
     if (
-      !/(process\.env\.[A-Z_]|os\.environ|useFlag|isFlagEnabled|isRoleEnabled|@aivo\/feature-flags|enterpriseFeatureFlags|resolveEnterpriseFlags|createTenantFlagResolver|flags\.[a-z]|ctx\.flags|req\.flags|featureFlags\.|ADMIN_ENTERPRISE\.)/.test(
+      !/(process\.env\.[A-Z_]|os\.environ|useFlag|isFlagEnabled|isRoleEnabled|@aivo\/feature-flags|enterpriseFeatureFlags|resolveEnterpriseFlags|createTenantFlagResolver|flags\.[a-z]|ctx\.flags|req\.flags|featureFlags\.|ADMIN_ENTERPRISE\.|AIVO_FEATURE_|ADMIN_ENTERPRISE_|AIVO_KILL_)/.test(
         text,
       )
     ) {

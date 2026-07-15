@@ -26,7 +26,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # peter-evans/create-pull-request authenticates with its own token input
+      # (defaults to GITHUB_TOKEN), so the checkout token need not persist.
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Check Anthropic credentials
         id: guard

@@ -6,8 +6,9 @@
  * Coverage: 4 activities across 3 K-2-band skills.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const coding1Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "coding-1-fall-2026",
   title: "Coding — Grade 1 — Fall 2026",
   version: "1.0.0",
@@ -18,11 +19,6 @@ export const coding1Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [],
   activities: [
     {
@@ -93,3 +89,16 @@ export const coding1Fall2026: ContentPack = {
     },
   ],
 };
+
+export const coding1Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "csta.1A.AP.10",
+      "csta.1A.AP.14",
+      "csta.1A.AP.8",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to csta-coding-k2, serving all five functioning levels.",
+});

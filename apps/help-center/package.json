@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@aivo/i18n-contract": "workspace:*",
+    "ioredis": "5.10.1",
     "jose": "^6.2.3",
     "lucide-react": "^0.469.0",
     "next": "^15.5.0",

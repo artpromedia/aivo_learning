@@ -110,9 +110,9 @@ class TestLLMPath:
             n = calls["n"]
             return {
                 "content": (
-                    '{"units": [{"title": "LLM Unit %d", "duration_weeks": 1, '
+                    f'{{"units": [{{"title": "LLM Unit {n}", "duration_weeks": 1, '
                     '"topics": ["t"], "learning_objectives": [], '
-                    '"standards_addressed": ["3.OA.A.1"], "key_vocabulary": []}]}' % n
+                    '"standards_addressed": ["3.OA.A.1"], "key_vocabulary": []}]}'
                 )
             }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ConnectedAccountsPanel } from "@/components/account/ConnectedAccountsPanel";
 import { useTranslations } from "next-intl";
 import { CreditCard } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
@@ -148,6 +149,9 @@ export function TherapistSettingsClient({ user }: { user: User }) {
           </div>
         </dl>
       </Modal>
+
+      {/* Linked sign-in identities — same surface as mobile Settings */}
+      <ConnectedAccountsPanel />
     </div>
   );
 }

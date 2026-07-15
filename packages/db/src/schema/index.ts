@@ -66,6 +66,7 @@ export * from "./learner-work.js";
 export * from "./scratch-pad.js";
 export * from "./messaging.js";
 export * from "./user-roles.js";
+export * from "./delegated-admin-grants.js";
 export * from "./content.js";
 export * from "./audit-events-v2.js";
 export * from "./impersonation.js";

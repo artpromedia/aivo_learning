@@ -9,11 +9,12 @@
  * problem through the whole ask→imagine→plan→create→improve loop.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const BRIDGE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'><rect x='2' y='26' width='14' height='12' fill='#a86'/><rect x='64' y='26' width='14' height='12' fill='#a86'/><path d='M16 27 h48' stroke='#68a' stroke-width='4'/><path d='M16 27 q24 -18 48 0' stroke='#68a' stroke-width='2' fill='none'/><rect x='34' y='21' width='12' height='6' fill='#e55'/><circle cx='37' cy='28' r='2' fill='#222'/><circle cx='43' cy='28' r='2' fill='#222'/></svg>`;
 const TEST_CHART_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 50'><line x1='10' y1='5' x2='10' y2='42' stroke='#333' stroke-width='2'/><line x1='10' y1='42' x2='74' y2='42' stroke='#333' stroke-width='2'/><rect x='18' y='30' width='10' height='12' fill='#9cf'/><rect x='36' y='18' width='10' height='24' fill='#8c5'/><rect x='54' y='26' width='10' height='16' fill='#fc6'/><text x='18' y='48' font-size='6' fill='#333'>flat</text><text x='34' y='48' font-size='6' fill='#333'>folded</text><text x='54' y='48' font-size='6' fill='#333'>rolled</text></svg>`;
 
-export const stemEngineering35Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "stem-engineering-3-5-fall-2026",
   title: "STEM Engineering · Grades 3-5 · Fall 2026",
   version: "1.0.0",
@@ -24,11 +25,6 @@ export const stemEngineering35Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-bridge",
@@ -160,3 +156,12 @@ export const stemEngineering35Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const stemEngineering35Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["ngss-engineering-design-3-5"],
+  releaseNotes:
+    "Initial authored release of STEM Engineering · Grades 3-5 · Fall 2026.",
+});

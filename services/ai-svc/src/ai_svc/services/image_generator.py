@@ -42,7 +42,6 @@ import re
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-from typing import Optional
 
 import httpx
 
@@ -192,7 +191,7 @@ def compute_cache_key(
 ) -> str:
     normalized = _normalize_concept(_scrub_pii(concept))
     digest = hashlib.sha256(
-        f"{model}|{style}|{normalized}".encode("utf-8")
+        f"{model}|{style}|{normalized}".encode()
     ).hexdigest()
     return digest
 
@@ -207,7 +206,7 @@ def _ensure_cache_dir() -> None:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def _read_cached(key: str) -> Optional[bytes]:
+def _read_cached(key: str) -> bytes | None:
     path = _cache_path(key)
     if not path.is_file():
         return None
@@ -262,7 +261,7 @@ def _warn_if_misconfigured() -> None:
         on_volume = CACHE_DIR.is_mount()
     except OSError:
         on_volume = False
-    if not on_volume and str(CACHE_DIR).startswith(("/tmp", "/var/cache")):
+    if not on_volume and str(CACHE_DIR).startswith(("/tmp", "/var/cache")):  # noqa: S108 - detects (warns about) tmp misconfig; never writes there
         logger.warning(
             "baseline_image.misconfigured: BASELINE_IMAGE_CACHE_DIR=%s is on "
             "the container's ephemeral filesystem. Mount a PVC there or every "
@@ -285,7 +284,7 @@ async def _call_image_api(prompt: str, *, model: str) -> bytes:
     # Late import — keeps this module importable in unit tests that
     # only exercise the cache/safety layers.
     try:
-        import litellm  # type: ignore
+        import litellm
     except Exception as exc:  # pragma: no cover - import-time failure
         raise ImageGenerationFailed(f"litellm not available: {exc}") from exc
 
@@ -301,7 +300,7 @@ async def _call_image_api(prompt: str, *, model: str) -> bytes:
             ),
             timeout=DEFAULT_TIMEOUT_S,
         )
-    except asyncio.TimeoutError as exc:
+    except TimeoutError as exc:
         raise ImageGenerationFailed(
             f"image generation timed out after {DEFAULT_TIMEOUT_S}s"
         ) from exc
@@ -347,10 +346,10 @@ async def _audit_log(
     key: str,
     model: str,
     cost_cents: int,
-    tenant_id: Optional[str],
-    learner_id: Optional[str],
+    tenant_id: str | None,
+    learner_id: str | None,
     cached: bool,
-    blocked_reason: Optional[str] = None,
+    blocked_reason: str | None = None,
 ) -> None:
     """Route the generation event through the standard safety audit log.
 
@@ -385,8 +384,8 @@ async def get_or_generate_image_bytes(
     *,
     model: str = DEFAULT_MODEL,
     style: str = DEFAULT_STYLE,
-    tenant_id: Optional[str] = None,
-    learner_id: Optional[str] = None,
+    tenant_id: str | None = None,
+    learner_id: str | None = None,
 ) -> tuple[bytes, str, bool]:
     """Return ``(png_bytes, cache_key, was_cached)`` for the concept.
 

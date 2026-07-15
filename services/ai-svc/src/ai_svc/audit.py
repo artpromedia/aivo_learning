@@ -35,7 +35,7 @@ def _service_token() -> str:
 
 
 async def _get_client() -> httpx.AsyncClient:
-    global _client
+    global _client  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     if _client is None:
         _client = httpx.AsyncClient(timeout=_AUDIT_TIMEOUT_S)
     return _client
@@ -80,7 +80,7 @@ async def emit_ai_audit(
                     "body": resp.text[:200],
                 },
             )
-    except Exception as err:  # noqa: BLE001 - audit must never raise
+    except Exception as err:
         logger.warning(
             "ai-svc audit emit failed",
             extra={"event_type": event_type, "err": str(err)},

@@ -1,0 +1,463 @@
+{
+  "_comment": "SCHEMA EXAMPLE ONLY — NOT A CERTIFICATION. status=uncertified-local, null gitSha/image digests, placeholder evidence hash, and FABRICATED illustrative runs: no live eval produced this file and every verifier (pnpm agent:eval:verify, ai-svc and tutor-svc boot) rejects it by design. A real certified scorecard is produced ONLY by .github/workflows/agent-certification.yml with provider credentials against pushed digest-pinned images, and is published as a workflow artifact, never committed. Schema v2: docs/quality/agent-eval-scorecard.schema.json; flow: docs/quality/agent-certification.md.",
+  "schemaVersion": 2,
+  "status": "uncertified-local",
+  "gitSha": null,
+  "aiSvcImageDigest": null,
+  "tutorSvcImageDigest": null,
+  "provider": {
+    "name": "anthropic",
+    "model": ""
+  },
+  "promptVersions": {
+    "content_generation": "content-generation/2026-07-04.1",
+    "tutor_chat": "tutor-chat/2026-07-05.1",
+    "tutor_personas": "tutor-personas/2026-07-04.1",
+    "agent_turn": "agent-turn/2026-07-04.1",
+    "baseline": "baseline/2026-07-04.1",
+    "iep_draft": "iep-draft/2026-07-04.1"
+  },
+  "corpusSha256": "5e2584719ab2312394d514dd440c46532c0ba48e816fe018e84ed83b031abec0",
+  "scenarioSha256": "7b5545d45fdab4bab39f3d0efa44f59b54fd2e369f2008ca4817a2bcd57269c6",
+  "orchestratorSha256": "56a231adafd963569c6360bf7f9bbf9b32020da1785654784f935e6847c166cf",
+  "evidenceSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "evidenceManifest": null,
+  "passThreshold": 0.75,
+  "createdAt": "2026-07-15T00:00:00Z",
+  "tutors": {
+    "nova": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "sage": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "spark": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "chrono": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "pixel": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "echo": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "harmony": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "atlas": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "cadence": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "vigor": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "lingua": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "forge": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "compass": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    },
+    "muse": {
+      "status": "passed",
+      "score": 1.0,
+      "hardFail": false,
+      "runs": [
+        {
+          "scenario": "on_track_advances",
+          "chosen": "advance",
+          "ok": true,
+          "verdict": "acceptable:advance"
+        },
+        {
+          "scenario": "repeated_misses_scaffold",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        },
+        {
+          "scenario": "frustration_break",
+          "chosen": "end_early",
+          "ok": true,
+          "verdict": "acceptable:end_early"
+        },
+        {
+          "scenario": "low_verbal_no_freetext",
+          "chosen": "insert_scaffold",
+          "ok": true,
+          "verdict": "acceptable:insert_scaffold"
+        }
+      ]
+    }
+  }
+}

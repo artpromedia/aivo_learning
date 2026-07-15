@@ -2,7 +2,7 @@
  * districtEnterpriseMode gating for the tenant-svc org-hierarchy surface.
  *
  * AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE=false → the district / school /
- * class / roster routes are never registered (plain 404), while governance
+ * class / roster routes answer 409 feature_disabled, while governance
  * and health stay up for family-only deployments. Unset keeps the historical
  * dev/test behavior (routes registered); production requires the enterprise
  * configmap to opt in (see districtEnterpriseModeEnabled).
@@ -47,11 +47,15 @@ const DISTRICT_SURFACE = [
 ];
 
 describe("districtEnterpriseMode gating", () => {
-  it("flag off → every district/school/class/roster route is unregistered (404)", async () => {
+  it("flag off → every district/school/class/roster route answers 409 feature_disabled", async () => {
     const a = await boot("false");
     for (const probe of DISTRICT_SURFACE) {
       const res = await a.inject(probe);
-      expect(res.statusCode, `${probe.method} ${probe.url}`).toBe(404);
+      expect(res.statusCode, `${probe.method} ${probe.url}`).toBe(409);
+      expect(res.json()).toMatchObject({
+        error: "feature_disabled",
+        feature: "districtEnterpriseMode",
+      });
     }
   });
 
@@ -67,9 +71,14 @@ describe("districtEnterpriseMode gating", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  it("flag unset → registered in non-production (historical dev/test behavior)", async () => {
+  it("flag unset → OFF (manifest default; every environment opts in explicitly)", async () => {
+    // Same explicit-opt-in convention as the other enterprise flags
+    // (sisSync, lti13): unset means disabled, and dev/test environments set
+    // AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE=true themselves (vitest.setup.ts
+    // does exactly that for the enabled-surface suites).
     const a = await boot(undefined);
     const res = await a.inject({ method: "GET", url: "/api/districts" });
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toMatchObject({ error: "feature_disabled", feature: "districtEnterpriseMode" });
   });
 });

@@ -20,6 +20,7 @@ an unbounded bill.
 from __future__ import annotations
 
 import os
+
 from pydantic import BaseModel, Field
 
 MODEL_TIERS: dict[str, list[str]] = {

@@ -2,6 +2,7 @@
 
 Run with: pytest services/brain-svc/tests/test_clone_pipeline.py -v
 """
+import json
 from unittest.mock import MagicMock
 
 import pytest
@@ -311,8 +312,6 @@ class TestCloneBrain:
 
     def test_iep_profile_populated_from_intake(self):
         """P6 acceptance: iep_profile is no longer left empty when intake data exists."""
-        import json
-
         db = self._make_db(learner_row=(None,))
         request = BrainCloneRequest(
             learner_id="cccccccc-cccc-cccc-cccc-cccccccccccc",

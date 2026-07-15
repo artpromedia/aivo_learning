@@ -11,8 +11,8 @@ import re
 
 GRADE_BANDS: list[str] = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
 
-# Most-supported first: θ ≥ 0.4 → on grade (offset 0); −0.3..0.4 → 1 below;
-# −1.0..−0.3 → 2 below; < −1.0 → 3 below. Mirrors THETA_OFFSETS in delivery-level.ts.
+# Most-supported first: θ ≥ 0.4 → on grade (offset 0); -0.3..0.4 → 1 below;
+# -1.0..-0.3 → 2 below; < -1.0 → 3 below. Mirrors THETA_OFFSETS in delivery-level.ts.
 _THETA_OFFSETS: list[tuple[float, int]] = [
     (0.4, 0),
     (-0.3, 1),

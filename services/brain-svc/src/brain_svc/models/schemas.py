@@ -1,6 +1,7 @@
-from pydantic import BaseModel
-from typing import Optional
 from datetime import datetime
+
+from pydantic import BaseModel
+
 
 class DiscoveryChapterResult(BaseModel):
     chapterId: str
@@ -18,22 +19,22 @@ class DiscoveryResults(BaseModel):
     responseLatencies: list[float] = []
 
 class ParentAssessmentData(BaseModel):
-    communicationMode: Optional[str] = None
-    deviceInteraction: Optional[str] = None
-    responseMethod: Optional[str] = None
-    attentionSpan: Optional[str] = None
+    communicationMode: str | None = None
+    deviceInteraction: str | None = None
+    responseMethod: str | None = None
+    attentionSpan: str | None = None
     diagnoses: list = []
     responses: dict = {}
 
 class BrainCloneRequest(BaseModel):
     learner_id: str
-    tenant_id: Optional[str] = None
-    assessment_id: Optional[str] = None
+    tenant_id: str | None = None
+    assessment_id: str | None = None
     functioning_level: str = "STANDARD"
-    parent_assessment_id: Optional[str] = None
-    iep_profile_id: Optional[str] = None
-    discovery_results: Optional[DiscoveryResults] = None
-    parent_assessment_data: Optional[ParentAssessmentData] = None
+    parent_assessment_id: str | None = None
+    iep_profile_id: str | None = None
+    discovery_results: DiscoveryResults | None = None
+    parent_assessment_data: ParentAssessmentData | None = None
 
 class BrainStateResponse(BaseModel):
     id: str
@@ -63,22 +64,22 @@ class RecommendationCreate(BaseModel):
     tenant_id: str
     type: str
     title: str
-    description: Optional[str] = None
+    description: str | None = None
     payload: dict = {}
 
 class RecommendationResolve(BaseModel):
     status: str
-    parent_notes: Optional[str] = None
+    parent_notes: str | None = None
 
 class ParentModification(BaseModel):
     field: str
     original_value: float | str | bool | None = None
     parent_value: float | str | bool | None = None
-    parent_note: Optional[str] = None
-    modified_at: Optional[str] = None
+    parent_note: str | None = None
+    modified_at: str | None = None
 
 class BrainApproveRequest(BaseModel):
-    parent_notes: Optional[str] = None
+    parent_notes: str | None = None
     consent_given: bool = False
     consent_version: str = "1.0"
     parent_modifications: list[ParentModification] = []
@@ -88,17 +89,17 @@ class BrainApproveRequest(BaseModel):
     # `rai_version` pins the disclosures to the clone version they
     # reviewed so a later re-clone forces a fresh acknowledgement.
     rai_acknowledged: bool = False
-    rai_version: Optional[str] = None
+    rai_version: str | None = None
 
 class BrainAmendRequest(BaseModel):
     parent_notes: str
-    context_additions: Optional[dict] = None
+    context_additions: dict | None = None
     # P6: amendments may now carry value changes (mastery_levels.<d>/accommodation.<a>/tutor.<t>),
     # not just a note — so an amendment actually mutates what gets taught, like the approve path.
     parent_modifications: list[ParentModification] = []
 
 class BrainDeclineRequest(BaseModel):
-    reason: Optional[str] = None
+    reason: str | None = None
 
 class BrainRollbackRequest(BaseModel):
     snapshot_id: str

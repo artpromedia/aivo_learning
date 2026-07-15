@@ -1,0 +1,36 @@
+# Negative RBAC: a signed-in LEARNER must not be able to reach the parent
+# billing surface — not by navigation (the learner shell exposes no billing
+# entry) and not by deep link.
+#
+# The app gates the whole shell to the server-issued session role: a learner
+# session renders LearnerApp only, and the deep-link router refuses to move a
+# session into another role's surface (unrecognized paths are no-ops; the BFF
+# additionally rejects billing reads without the parent/admin scope). This
+# flow drives the deep-link attempt and asserts the learner stays in the kid
+# space with no billing UI.
+appId: com.aivo.mobile
+name: rbac-learner-denied-parent-billing
+tags:
+  - rbac
+  - negative
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+# Attempt the parent billing deep link (the upgrade-email link) as the learner.
+- openLink: "aivo://parent/billing/upgrade?learnerId=${MAESTRO_LEARNER_ID}"
+# Denied: no billing surface may appear for a learner session…
+- assertNotVisible: "Billing & Plan"
+- assertNotVisible: "Manage learning plan"
+- assertNotVisible: "Additional subjects .Pro."
+# …and the learner is still inside the kid shell.
+- assertVisible: "Calm Space"
+# Same via the universal-link form.
+- openLink: "https://app.aivolearning.com/parent/billing/upgrade?learnerId=${MAESTRO_LEARNER_ID}"
+- assertNotVisible: "Billing & Plan"
+- assertVisible: "Calm Space"

@@ -91,20 +91,22 @@ check_prefix() {
   esac
 }
 
-# is_provisioned NAME — true when the key exists in the workflow-supplied
-# secrets/vars inventories (toJSON(secrets)/toJSON(vars)) or a non-empty
-# same-named env var is set (local/manual runs). Never prints a value.
+# is_provisioned NAME — true when a non-empty same-named env var is set. The
+# workflow maps every matrix-declared credential BY NAME (explicit secrets
+# contract — no toJSON(secrets) blob), so an unprovisioned secret arrives as
+# an empty string. Never prints a value.
 is_provisioned() {
   local name="$1"
-  if [ -n "${GITHUB_SECRETS_JSON-}" ] &&
-    printf '%s' "${GITHUB_SECRETS_JSON}" | jq -e --arg k "${name}" 'has($k)' >/dev/null 2>&1; then
-    return 0
-  fi
-  if [ -n "${GITHUB_VARS_JSON-}" ] &&
-    printf '%s' "${GITHUB_VARS_JSON}" | jq -e --arg k "${name}" 'has($k)' >/dev/null 2>&1; then
-    return 0
-  fi
   [ -n "${!name-}" ]
+}
+
+# is_wired NAME — the env KEY exists at all (even empty). A matrix credential
+# whose key is entirely UNSET was never mapped in secret-preflight.yml's env
+# block — that is a wiring bug in this gate, and it must fail loudly instead
+# of reading as a mere MISSING secret.
+is_wired() {
+  local name="$1"
+  [ "${!name+x}" = "x" ]
 }
 
 echo "== AIVO secret preflight :: environment=${ENVIRONMENT} =="
@@ -138,6 +140,9 @@ if [ -f "${MATRIX_PATH}" ] && command -v jq >/dev/null 2>&1; then
     esac
     if is_provisioned "${name}"; then
       say "FOUND" "${name}"
+    elif ! is_wired "${name}" && is_deploy_prereq "${name}"; then
+      say "MISSING" "${name} (matrix credential not wired into secret-preflight.yml — add it to the workflow_call secrets + env blocks)"
+      FAIL=1
     elif is_deploy_prereq "${name}"; then
       say "MISSING" "${name} (deploy prerequisite for ${ENVIRONMENT})"
       FAIL=1

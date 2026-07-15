@@ -6,6 +6,7 @@ import { createClassLinkAdapterFromExport } from "../services/classlink-adapter.
 import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { enqueueSisImportJob as enqueue } from "../services/sis-import-job.js";
 import { audited } from "@aivo/audit-client";
+import { requireFeature } from "../lib/feature-gate.js";
 import { idempotencyKeys, type Database } from "@aivo/db";
 
 export interface SisRoutesOptions {
@@ -37,11 +38,15 @@ export function sisImportIdempotencyKey(
 }
 
 export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOptions = {}): void {
+  // Sync-triggering SIS routes are gated on the sisSync enterprise flag
+  // (AIVO_FEATURE_SIS_SYNC): while it is off they answer
+  // 409 {error:"feature_disabled"} before any import work is enqueued.
   app.post<{
     Body: { vendor: "clever" | "classlink"; export: NormalizedRosterExport };
   }>(
     "/api/sis/import-export",
     {
+      preHandler: requireFeature("sisSync"),
       ...audited("sis.import.enqueued", {
         entityType: "sis_import",
         entityId: (r) => (r.body as { vendor?: string })?.vendor ?? "",

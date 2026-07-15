@@ -16,7 +16,14 @@ name: Deploy — Staging
 # ahead of the backend image builds and it correctly refused an incomplete
 # release. workflow_dispatch remains for manual promotion of a specific SHA.
 
-on:
+# zizmor flags workflow_run as a fundamentally dangerous trigger. It is safe
+# here because (a) every upstream workflow it listens to runs only on push to
+# main / v* tags / workflow_dispatch — never on fork PRs, so the triggering
+# actor always has repo write access; (b) the resolve job below additionally
+# fail-closes on any run whose head ref is not main or a v* tag; and (c) no job
+# in this workflow checks out or executes code from the triggering run — it
+# only resolves immutable image digests for the run's commit SHA.
+on: # zizmor: ignore[dangerous-triggers]
   workflow_dispatch:
     inputs:
       git_sha:
@@ -31,9 +38,10 @@ concurrency:
   group: deploy-staging
   cancel-in-progress: false
 
+# Least privilege at the workflow level; jobs that talk to GHCR elevate
+# packages at the JOB level (resolve/manifest read, certify write).
 permissions:
   contents: read
-  packages: write # read digests + write the staging-certified marker tag
 
 env:
   REGISTRY: ghcr.io
@@ -43,10 +51,20 @@ env:
 
 jobs:
   resolve:
-    # Fail closed: never act on a failed upstream image build.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # Fail closed: never act on a failed upstream image build, and never act on
+    # a workflow_run for a ref other than main / a v* release tag (an upstream
+    # workflow_dispatch on an arbitrary branch must not auto-deploy staging —
+    # use THIS workflow's workflow_dispatch with an explicit git_sha instead).
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.conclusion == 'success' &&
+           (github.event.workflow_run.head_branch == 'main' ||
+            startsWith(github.event.workflow_run.head_branch, 'v'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read # resolve sha-<commit> digests from GHCR
     outputs:
       sha: ${{ steps.pick.outputs.sha }}
       web: ${{ steps.resolve.outputs.web }}
@@ -114,7 +132,20 @@ jobs:
     uses: ./.github/workflows/secret-preflight.yml
     with:
       environment: staging
-    secrets: inherit
+    secrets:
+      STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
+      AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
+      AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
 
   deploy:
     needs: [resolve, preflight]
@@ -191,6 +222,8 @@ jobs:
       packages: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: actions/setup-node@v4
         with:

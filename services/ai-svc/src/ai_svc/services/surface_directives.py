@@ -21,7 +21,8 @@ Rules enforced:
 from __future__ import annotations
 
 import re
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 SUPPORTED_COMMAND_TYPES: frozenset[str] = frozenset(
     {

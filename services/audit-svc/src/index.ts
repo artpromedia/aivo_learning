@@ -1,6 +1,8 @@
 import { createDb } from "@aivo/db";
 import { assertServiceProductionEnv } from "@aivo/security";
+import { assertBootEnv } from "@aivo/security";
 import { buildApp } from "./server.js";
+import { bootEnvContract } from "./boot-env.js";
 import { InMemoryAuditStore } from "./services/audit-store.js";
 import { DrizzleAuditStore } from "./services/drizzle-audit-store.js";
 import { InMemoryEventStore } from "./services/event-store.js";
@@ -40,6 +42,8 @@ if (isMain) {
   if (!envReport.ok) {
     console.warn(`audit-svc env preflight: ${envReport.problems.join("; ")}`);
   }
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
 
   const databaseUrl = process.env.DATABASE_URL;
   // The in-memory store is a dev affordance only — audit events would be lost

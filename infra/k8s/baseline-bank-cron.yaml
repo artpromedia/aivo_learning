@@ -44,41 +44,54 @@ spec:
         spec:
           restartPolicy: Never
           imagePullSecrets:
-            - name: ghcr-pull-secret
+          - name: ghcr-pull-secret
           volumes:
-            - name: generator
-              configMap:
-                name: baseline-bank-generator
+          - name: generator
+            configMap:
+              name: baseline-bank-generator
+          - name: tmp
+            emptyDir: {}
           containers:
-            - name: baseline-bank-generator
-              image: ghcr.io/artpromedia/assessment-svc:latest
-              imagePullPolicy: Always
-              workingDir: /app
-              command: ["node", "/opt/bank/generate.mjs"]
-              env:
-                - name: BANK_CELLS_PER_RUN
-                  value: "6"
-                - name: BANK_TARGET_PER_SUBJECT
-                  value: "24"
-                - name: APP_NODE_MODULES
-                  value: /app/
+          - name: baseline-bank-generator
+            image: ghcr.io/artpromedia/assessment-svc:latest
+            imagePullPolicy: Always
+            workingDir: /app
+            command: ["node", "/opt/bank/generate.mjs"]
+            env:
+            - name: BANK_CELLS_PER_RUN
+              value: "6"
+            - name: BANK_TARGET_PER_SUBJECT
+              value: "24"
+            - name: APP_NODE_MODULES
+              value: /app/
               # aivo-common-env supplies ASSESSMENT_SVC_URL, DATABASE_URL and
               # INTERNAL_SERVICE_TOKEN (the x-service-token assessment-svc's
               # /api/ai/generate-baseline validates against).
-              envFrom:
-                - secretRef:
-                    name: aivo-common-env
-                - secretRef:
-                    name: db-secrets
-                    optional: true
-              volumeMounts:
-                - name: generator
-                  mountPath: /opt/bank
-                  readOnly: true
-              resources:
-                requests:
-                  cpu: 50m
-                  memory: 128Mi
-                limits:
-                  cpu: "1"
-                  memory: 512Mi
+            envFrom:
+            - secretRef:
+                name: aivo-common-env
+            - secretRef:
+                name: db-secrets
+                optional: true
+            volumeMounts:
+            - name: generator
+              mountPath: /opt/bank
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                cpu: "1"
+                memory: 512Mi
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1001
+              runAsGroup: 1001
+              readOnlyRootFilesystem: true
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL

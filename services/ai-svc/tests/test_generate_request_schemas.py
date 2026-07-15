@@ -10,7 +10,6 @@ undeclared-field regression cannot silently return.
 
 from ai_svc.routes.generate import ContentRequest, TutorChatRequest
 
-
 BASE_CONTENT_PAYLOAD = {
     "subject": "Math",
     "topic": "Fractions",

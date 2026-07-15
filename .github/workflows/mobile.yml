@@ -65,12 +65,19 @@ defaults:
   run:
     working-directory: apps/mobile
 
+# Least privilege: every job only reads the repo (EAS/Expo auth is EXPO_TOKEN,
+# not the GITHUB_TOKEN).
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -123,7 +130,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # full history so the post-publish step can diff this push for native-affecting changes
+          # (fetch-depth: 0 already fetched every ref, so the diff is purely local — no
+          # credentials needed after checkout)
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Preflight — fail fast (with a fix) if not configured
         env:
@@ -198,6 +208,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Preflight — fail fast (with a fix) if not configured
         env:
@@ -232,4 +244,8 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
-        run: eas build --platform ${{ inputs.platform || 'all' }} --profile ${{ inputs.profile }} --non-interactive --no-wait
+          # env-indirected: inputs never expand inside the script (choice-typed,
+          # but indirection keeps the convention uniform).
+          PLATFORM: ${{ inputs.platform || 'all' }}
+          PROFILE: ${{ inputs.profile }}
+        run: eas build --platform "${PLATFORM}" --profile "${PROFILE}" --non-interactive --no-wait

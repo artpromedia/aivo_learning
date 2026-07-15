@@ -43,6 +43,8 @@ jobs:
     environment: ${{ inputs.track == 'production' && 'mobile-production' || 'mobile-internal' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Preflight — credentials (fail closed)
         env:
@@ -109,14 +111,19 @@ jobs:
           eas submit --platform "${PLATFORM}" --profile "${TRACK}" --latest --non-interactive
 
       - name: Release notes + rollout monitoring note
+        env:
+          # env-indirected: inputs/step outputs never expand inside the script.
+          TRACK: ${{ inputs.track }}
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -euo pipefail
           {
             echo "### Mobile release submitted"
             echo ""
-            echo "- track: \`${{ inputs.track }}\`"
-            echo "- platform: \`${{ inputs.platform }}\`"
-            echo "- version: \`${{ steps.ver.outputs.version }}\`"
+            echo "- track: \`${TRACK}\`"
+            echo "- platform: \`${PLATFORM}\`"
+            echo "- version: \`${VERSION}\`"
             echo ""
             echo "Post-release: monitor crash-free sessions + staged rollout in the"
             echo "store consoles (App Store Connect / Play Console) and via the Expo"

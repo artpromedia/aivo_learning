@@ -18,49 +18,64 @@ spec:
         app.kubernetes.io/name: problem-session-svc
     spec:
       containers:
-        - name: app
-          image: aivo/problem-session-svc:${IMAGE_TAG:-latest}
-          imagePullPolicy: IfNotPresent
-          ports:
-            - name: http
-              containerPort: 3061
-          env:
-            - name: NODE_ENV
-              value: production
-            - name: PORT
-              value: "3061"
-            - name: PROBLEM_SESSION_PORT
-              value: "3061"
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: aivo-common-env
-                  key: DATABASE_URL
-            - name: AUDIT_SVC_URL
-              value: http://audit-svc:3069
-            - name: AIVO_FEATURE_PROBLEM_SESSION_LEDGER
-              valueFrom:
-                configMapKeyRef:
-                  name: aivo-enterprise-flags
-                  key: AIVO_FEATURE_PROBLEM_SESSION_LEDGER
-                  optional: true
-            - name: AIVO_FEATURE_DATA_GOVERNANCE_CENTER
-              valueFrom:
-                configMapKeyRef:
-                  name: aivo-enterprise-flags
-                  key: AIVO_FEATURE_DATA_GOVERNANCE_CENTER
-                  optional: true
-          readinessProbe:
-            httpGet: { path: /healthz, port: http }
-            initialDelaySeconds: 5
-            periodSeconds: 10
-          livenessProbe:
-            httpGet: { path: /healthz, port: http }
-            initialDelaySeconds: 15
-            periodSeconds: 20
-          resources:
-            requests: { cpu: 100m, memory: 256Mi }
-            limits: { cpu: "1", memory: 1Gi }
+      - name: app
+        image: aivo/problem-session-svc:${IMAGE_TAG:-latest}
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 3061
+        env:
+        - name: NODE_ENV
+          value: production
+        - name: PORT
+          value: "3061"
+        - name: PROBLEM_SESSION_PORT
+          value: "3061"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: aivo-common-env
+              key: DATABASE_URL
+        - name: AUDIT_SVC_URL
+          value: http://audit-svc:3069
+        - name: AIVO_FEATURE_PROBLEM_SESSION_LEDGER
+          valueFrom:
+            configMapKeyRef:
+              name: aivo-enterprise-flags
+              key: AIVO_FEATURE_PROBLEM_SESSION_LEDGER
+              optional: true
+        - name: AIVO_FEATURE_DATA_GOVERNANCE_CENTER
+          valueFrom:
+            configMapKeyRef:
+              name: aivo-enterprise-flags
+              key: AIVO_FEATURE_DATA_GOVERNANCE_CENTER
+              optional: true
+        readinessProbe:
+          httpGet: {path: /healthz, port: http}
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /healthz, port: http}
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: "1", memory: 1Gi}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -73,6 +88,6 @@ spec:
   selector:
     app: problem-session-svc
   ports:
-    - name: http
-      port: 3061
-      targetPort: http
+  - name: http
+    port: 3061
+    targetPort: http

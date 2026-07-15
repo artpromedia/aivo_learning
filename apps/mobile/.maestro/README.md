@@ -1,0 +1,94 @@
+# Maestro E2E flows — AIVO super-app
+
+End-to-end UI flows for the Expo/React Native super-app (`appId: com.aivo.mobile`),
+written for [Maestro](https://maestro.mobile.dev). They drive the REAL app against a
+real backend (`EXPO_PUBLIC_API_URL`): logins hit identity-svc, the Pro subject save
+asserts the server's success envelope, and the negative flows assert that RBAC and
+tenant scoping actually hold.
+
+## Prerequisites
+
+1. **A built app binary + a device/emulator.** Maestro drives an installed app; it does
+   not build one. CI builds come from `.github/workflows/mobile-build.yml`:
+   - the `validate` job uploads the Metro bundle export as the
+     `mobile-build-export-<sha>` artifact (config/bundle proof — NOT installable);
+   - the `native-build-validation` job submits the installable binaries through
+     **EAS build** (profiles `preview` / `internal`, internal distribution). Download
+     the `.apk` / `.app` from the EAS dashboard for the commit under test, install it
+     on the emulator/simulator (`adb install …` / `xcrun simctl install …`).
+   Locally, `eas build --profile preview` or `npx expo run:android|ios` produce the
+   same thing.
+2. **Maestro CLI** — `curl -Ls https://get.maestro.mobile.dev | bash`.
+3. **Seeded accounts** in the environment the binary points at (see env vars below).
+   The `preview` profile points at `https://staging.aivolearning.com` (see `eas.json`).
+
+## Running
+
+```bash
+# whole suite (config.yaml scopes the runnable flows to flows/*.yaml)
+maestro test apps/mobile/.maestro \
+  -e MAESTRO_PARENT_EMAIL=… -e MAESTRO_PARENT_PASSWORD=… \
+  -e MAESTRO_LEARNER_NAME=… -e MAESTRO_LEARNER_PIN_D1=1 … 
+
+# a single flow
+maestro test apps/mobile/.maestro/flows/parent-pro-subject-selection.yaml -e …
+
+# on iOS simulators, skip the airplane-mode flow (setAirplaneMode is Android-only)
+maestro test apps/mobile/.maestro --exclude-tags android-only -e …
+```
+
+`helpers/` holds sign-in subflows used via `runFlow`; they are excluded from the
+top-level run by `config.yaml` and are not meant to run standalone.
+
+## Required environment variables
+
+Placeholders only — **never commit real credentials**. Pass them with `-e` (or export
+them; Maestro injects `MAESTRO_*`-prefixed shell variables into flows).
+
+| Variable | Used by | Meaning |
+| --- | --- | --- |
+| `MAESTRO_PARENT_EMAIL` / `MAESTRO_PARENT_PASSWORD` | parent/billing/offline/cross-tenant flows | Seeded parent account. For the subject flow it must guard a learner on an **active Pro plan**. |
+| `MAESTRO_CAREGIVER_EMAIL` / `MAESTRO_CAREGIVER_PASSWORD` | `login-caregiver` | Seeded caregiver account. |
+| `MAESTRO_TEACHER_EMAIL` / `MAESTRO_TEACHER_PASSWORD` | `login-teacher` | Seeded teacher account. |
+| `MAESTRO_THERAPIST_EMAIL` / `MAESTRO_THERAPIST_PASSWORD` | `login-therapist` | Seeded therapist account. |
+| `MAESTRO_LEARNER_NAME` | learner flows | First name on the learner profile tile (a learner of the seeded parent). |
+| `MAESTRO_LEARNER_PIN_D1..D4` | learner flows | The learner's 4 PIN digits, one per variable (the PIN pad is tap-only, so the digits are tapped individually). |
+| `MAESTRO_LEARNER_ID` | `rbac-learner-denied-parent-billing` | The seeded learner's id (used inside the denied deep link). |
+| `MAESTRO_PRO_SUBJECT` | `parent-pro-subject-selection` | An eligible, currently **unselected** Pro subject name (e.g. `Science`). The flow toggles it on, saves, then reverts. |
+| `MAESTRO_INVITE_TOKEN` | `push-deeplink-open` | A seeded invitation token (identity or collaboration invite). |
+| `MAESTRO_FOREIGN_LEARNER_ID` / `MAESTRO_FOREIGN_LEARNER_NAME` | `cross-tenant-denial` | A learner id + display name seeded under a **different tenant** — the name is the leak marker that must never render. |
+
+## Flow inventory
+
+| Flow | What it proves |
+| --- | --- |
+| `login-parent` / `login-caregiver` / `login-teacher` / `login-therapist` | Each adult persona's real email/password sign-in lands on that role's home surface. |
+| `login-learner` | Learner profile-tile + real PIN verification (identity-svc `pin-login`) lands in the kid shell. |
+| `learner-lesson-complete` | Happy path: tutor picker → adaptive lesson-shell session → server-acknowledged completion → summary screen. |
+| `parent-pro-subject-selection` | The new Pro subject workflow: Settings → Billing → per-learner **Manage learning plan** → toggle subject → Save → asserts the banner that renders **only after the server confirmed the `PUT /api/billing/learners/:id/subjects` write** (then reverts). |
+| `offline-resume` | (Android-only) Cold start offline resumes the persisted session; data screens fail loud offline; in-place retry recovers once back online. |
+| `push-deeplink-open` | The push/email payload URL (`aivo://accept-invite?token=…`) opens the invitation surface via the same Linking handler a notification tap uses; malformed links degrade to a no-op. |
+| `rbac-learner-denied-parent-billing` | Negative RBAC: a learner session cannot reach parent billing by deep link (custom scheme or universal link) — no billing UI renders, learner stays in the kid space. |
+| `cross-tenant-denial` | A parent deep-linking at another tenant's learner id sees nothing of that tenant: no detail, not in the roster, no plan data (server-side tenant scoping). |
+
+## Push-notification taps
+
+Maestro cannot tap a real OS push notification cross-platform. Notification taps and
+deep links converge on the same `Linking` handler in `App.tsx` (expo-notifications
+response → payload URL), so `push-deeplink-open` exercises the identical code path
+with `openLink`. If a device farm with notification support is available, the same
+assertions apply after a real tap.
+
+## School admin & district admin
+
+There are **no mobile flows for school_admin / district_admin, deliberately**: the
+super-app has no surfaces for those roles. `routeParity.ts` scopes mobile parity to
+learner / parent / caregiver / teacher / therapist; there is no admin entry in
+`nav.ts`, no admin screens, and no `mobile.pages.<admin>` i18n content — an admin
+who signs in (mobile auth maps `NONPROFIT_ADMIN`/`FOUNDATION_ADMIN` → `district_admin`
+and there is no hard login gate) lands in the generic adult shell with no admin
+content rather than being blocked. Their real consoles are the web-only
+`/admin/school` and `/admin/district` routes. Writing Maestro flows against
+non-existent screens would fake coverage; if those surfaces ever ship on mobile, add
+`login-school-admin` / `login-district-admin` flows here following the
+`helpers/adult-sign-in.yaml` pattern.

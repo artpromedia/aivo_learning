@@ -9,13 +9,14 @@ Keep these in lockstep with the TypeScript module
 Run with: pytest services/brain-svc/tests/test_change_contract_parity.py -v
 """
 import pytest
+from pydantic import ValidationError
 
 from brain_svc.contracts.change_contract import (
-    BRAIN_CHANGE_KINDS,
-    BRAIN_CHANGE_SOURCES,
     BRAIN_CHANGE_ACK_WINDOW_DAYS,
-    BRAIN_CHANGE_REMINDER_AFTER_DAYS,
+    BRAIN_CHANGE_KINDS,
     BRAIN_CHANGE_RECORD_FIELDS,
+    BRAIN_CHANGE_REMINDER_AFTER_DAYS,
+    BRAIN_CHANGE_SOURCES,
     BrainProfileChangeRecord,
     change_requires_ack,
     is_brain_change_kind,
@@ -98,7 +99,7 @@ class TestChangePredicates:
 
 class TestRecordValidation:
     def test_rejects_bad_kind(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BrainProfileChangeRecord(
                 id="bpc_1",
                 tenantId="t_1",
@@ -115,7 +116,7 @@ class TestRecordValidation:
 
     def test_rejects_mastery_with_requires_ack(self):
         # A mastery change can never require acknowledgement.
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BrainProfileChangeRecord(
                 id="bpc_1",
                 tenantId="t_1",
@@ -131,7 +132,7 @@ class TestRecordValidation:
             )
 
     def test_rejects_structural_without_requires_ack(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BrainProfileChangeRecord(
                 id="bpc_1",
                 tenantId="t_1",

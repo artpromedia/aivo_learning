@@ -1,5 +1,7 @@
 import os
+import re
 from contextlib import asynccontextmanager
+from urllib.parse import urlparse
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -38,12 +40,58 @@ app = FastAPI(
 add_observability(app, "mastery-svc")
 
 
+_PRODUCTION_LIKE_ENVS = {"production", "staging"}
+
+_LOCAL_ORIGIN_RE = re.compile(
+    r"^https?://(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|[^/]+\.local)(:\d+)?$",
+    re.IGNORECASE,
+)
+
+
+def _is_production_like() -> bool:
+    return (
+        os.environ.get("NODE_ENV") in _PRODUCTION_LIKE_ENVS
+        or os.environ.get("ENV") in _PRODUCTION_LIKE_ENVS
+    )
+
+
+def _assert_production_origin(origin: str) -> None:
+    """Mirror @aivo/security assertProductionOrigin (packages/security/src/
+    cors-origins.ts): wildcard, localhost/dev, non-TLS, and path-bearing
+    entries are configuration ERRORS in production/staging — refuse to boot."""
+    if origin in ("*", "null") or "*" in origin:
+        raise RuntimeError(
+            f'CORS_ORIGINS entry "{origin}" contains a wildcard — production requires explicit origins'
+        )
+    if _LOCAL_ORIGIN_RE.match(origin):
+        raise RuntimeError(
+            f'CORS_ORIGINS entry "{origin}" is a localhost/dev origin — not allowed in production'
+        )
+    parsed = urlparse(origin)
+    if not parsed.scheme or not parsed.netloc:
+        raise RuntimeError(f'CORS_ORIGINS entry "{origin}" is not a valid absolute origin')
+    if parsed.scheme != "https":
+        raise RuntimeError(
+            f'CORS_ORIGINS entry "{origin}" is not https — credentialed production origins must be TLS'
+        )
+    if parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise RuntimeError(
+            f'CORS_ORIGINS entry "{origin}" must be a bare origin (scheme://host[:port]) with no path'
+        )
+
+
 def _parse_cors_origins() -> list[str]:
+    """Parse ``CORS_ORIGINS``; production/staging fail closed (unset ⇒ deny-all)
+    and reject wildcard/localhost/non-https/path-bearing entries at startup,
+    mirroring the shared @aivo/security CORS policy."""
     raw = os.environ.get("CORS_ORIGINS", "").strip()
-    if raw:
-        return [s.strip() for s in raw.split(",") if s.strip()]
-    if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
-        return []
+    configured = [s.strip().rstrip("/") for s in raw.split(",") if s.strip()] if raw else []
+    if _is_production_like():
+        for origin in configured:
+            _assert_production_origin(origin)
+        return configured
+    if configured:
+        return configured
     return [
         "http://localhost:3000",
         "http://localhost:5000",

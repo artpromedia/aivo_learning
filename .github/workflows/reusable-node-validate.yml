@@ -36,37 +36,41 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Set up Node + pnpm (canonical toolchain)
         uses: ./.github/actions/setup-node-pnpm
 
-      - name: Resolve turbo filter args
-        id: filterargs
+      # The caller's filter is consumed via env (never expanded into the
+      # scripts) so a crafted filter value can't inject shell code. An empty
+      # filter yields an empty args array = whole-repo validation (unchanged).
+      - name: Typecheck (blocking)
         shell: bash
         env:
           FILTER: ${{ inputs.filter }}
         run: |
           set -euo pipefail
-          if [ -n "${FILTER}" ]; then
-            echo "args=--filter=${FILTER}" >> "$GITHUB_OUTPUT"
-          else
-            echo "args=" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Typecheck (blocking)
-        shell: bash
-        run: |
-          set -euo pipefail
-          pnpm turbo typecheck ${{ steps.filterargs.outputs.args }}
+          args=()
+          if [ -n "${FILTER}" ]; then args+=("--filter=${FILTER}"); fi
+          pnpm turbo typecheck "${args[@]}"
 
       - name: Lint (blocking)
         shell: bash
+        env:
+          FILTER: ${{ inputs.filter }}
         run: |
           set -euo pipefail
-          pnpm turbo lint ${{ steps.filterargs.outputs.args }}
+          args=()
+          if [ -n "${FILTER}" ]; then args+=("--filter=${FILTER}"); fi
+          pnpm turbo lint "${args[@]}"
 
       - name: Unit test (blocking)
         shell: bash
+        env:
+          FILTER: ${{ inputs.filter }}
         run: |
           set -euo pipefail
-          pnpm turbo test ${{ steps.filterargs.outputs.args }}
+          args=()
+          if [ -n "${FILTER}" ]; then args+=("--filter=${FILTER}"); fi
+          pnpm turbo test "${args[@]}"

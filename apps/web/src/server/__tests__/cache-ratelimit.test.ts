@@ -110,7 +110,7 @@ describe("rate limiter store", () => {
     _setRateLimitStore({
       async hit(key) {
         calls.push(key);
-        return { ok: false, remaining: 0, resetAt: Date.now() + 1000 };
+        return { ok: false, remaining: 0, resetAt: Date.now() + 1000, retryAfterSeconds: 1 };
       },
     });
     const r = await checkRateLimit("x", 999, 60_000);

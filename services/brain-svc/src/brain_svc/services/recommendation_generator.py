@@ -24,8 +24,9 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
-from typing import Any, Iterable
+from collections.abc import Iterable
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -33,7 +34,7 @@ from sqlalchemy.orm import Session
 
 def _utcnow() -> datetime:
     """Naive UTC now — drop-in for the deprecated ``datetime.utcnow()``."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _json(value: Any) -> Any:
@@ -345,7 +346,7 @@ def generate_for_learner(db: Session, learner_id: str) -> dict:
     for gen in generators:
         try:
             created.extend(gen(db, learner_id, tenant_id, existing))
-        except Exception as exc:  # noqa: BLE001 — log per-generator and continue
+        except Exception as exc:
             db.rollback()
             return {"learnerId": learner_id, "created": created, "error": str(exc)}
 

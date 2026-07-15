@@ -4,33 +4,59 @@ metadata:
   name: aivo-enterprise-flags
   labels:
     app.kubernetes.io/part-of: aivo-enterprise
-# Defaults align with the completion-plan sprints:
-#   - AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS (Sprint C): ON — activates
-#     subject-brain enrichment for all 14 tutor brains. Call sites swallow
-#     errors and fall back to legacy generation if subject-brain-svc is
-#     unreachable.
-#   - AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS (Sprint G): ON — the
-#     responsible-ai-svc evaluator runs on every tutor chat and homework
-#     output. In production tutor-svc uses policyMode=block so confirmed
-#     prompt-injection or profile-adherence violations stop the output.
-#   - AIVO_FEATURE_DATA_GOVERNANCE_CENTER (Sprint G): ON — parent DSAR
-#     export and deletion requests fan out to data-governance-svc.
-#   - AIVO_FEATURE_SIS_SYNC and AIVO_FEATURE_LTI_13 (Sprint H): ON —
-#     admin rostering imports forward Clever / ClassLink exports to
-#     integration-svc; LTI 1.3 launch validator rejects unsigned tokens.
-# The remaining flags stay false until their sprints land.
+# Every value states the implemented reality of its workflow — there are no
+# "until the sprint lands" placeholders. ON flags have live consumers with a
+# tested disabled path (each is a real kill-switch); the two OFF flags are
+# certification-gated, not unbuilt:
+#   - ADVANCED_CONTENT_GENERATORS: ON — subject-brain enrichment for all 14
+#     tutor brains; call sites fall back to legacy generation on error.
+#   - RESPONSIBLE_AI_GUARDRAILS: ON — responsible-ai-svc evaluates every
+#     tutor chat/homework output; production runs policyMode=block.
+#   - DATA_GOVERNANCE_CENTER: ON — parent DSAR export/deletion fan-out.
+#   - SIS_SYNC: ON — OneRoster CSV/REST + Clever/ClassLink connectors,
+#     reconciliation pipeline and import jobs in integration-svc; OFF answers
+#     409 feature_disabled on the sync-triggering routes.
+#   - LTI_13: ON — OIDC login-init, launch (nonce replay-protected), deep
+#     linking, AGS, NRPS, token endpoint and JWKS publish in integration-svc;
+#     OFF answers 409 on the protocol legs.
+#   - PROBLEM_SESSION_LEDGER: ON — learning/tutor/assessment writers persist
+#     attempts; OFF is a tested no-op at every writer.
+#   - TUTOR_SURFACE_PROTOCOL: ON — ai-svc emits the structured surface
+#     protocol validated by @aivo/tutor-surface-protocol; OFF yields plain
+#     text (web rendering handles both).
+#   - PROFILE_RECOMMENDATIONS_V2: ON — signal emitters + recommendation-svc
+#     candidate/approval pipeline + parent approval UI; OFF: emitters no-op.
+#   - DISTRICT_ENTERPRISE_MODE: ON — the /api/districts lifecycle surface in
+#     tenant-svc; OFF answers 409 feature_disabled (kill-switch; districts
+#     are GA).
+#   - DELEGATED_ADMIN_RBAC_V2: ON — normalized scoped grants + static role
+#     matrix union enforced in identity-svc; OFF preserves coarse role
+#     gating (both paths tested).
+#   - SELF_REGULATION_HUB: ON — ai-svc homework vision hand-off to
+#     homework-svc focus/step-engine; OFF skips the hand-off.
+#   - ADAPTIVE_BASELINE_V2: ON — the production onboarding baseline
+#     (assessment-svc); OFF answers 503 and web falls back to the legacy
+#     local baseline.
+#   - TUTOR_AGENTIC_MODE: OFF — certification-held: boot verification
+#     refuses to enable it without a sealed scorecard bound to the exact
+#     running image digests (docs/quality/agent-certification.md). Flip only
+#     after agent-certification.yml produces a certified artifact for the
+#     deployed digests.
+#   - GENERATED_LESSONS: OFF — eval-gated: serves LLM-generated leveled
+#     scripts only after the generated-lesson eval gate passes; authored
+#     templates remain the fallback either way.
 data:
-  AIVO_FEATURE_PROBLEM_SESSION_LEDGER: "false"
-  AIVO_FEATURE_TUTOR_SURFACE_PROTOCOL: "false"
-  AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2: "false"
-  AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "false"
-  ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2: "false"
+  AIVO_FEATURE_PROBLEM_SESSION_LEDGER: "true"
+  AIVO_FEATURE_TUTOR_SURFACE_PROTOCOL: "true"
+  AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2: "true"
+  AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "true"
+  ADMIN_ENTERPRISE_DELEGATED_ADMIN_RBAC_V2: "true"
   AIVO_FEATURE_SIS_SYNC: "true"
   AIVO_FEATURE_LTI_13: "true"
   AIVO_FEATURE_DATA_GOVERNANCE_CENTER: "true"
   AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: "true"
   AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS: "true"
-  AIVO_FEATURE_SELF_REGULATION_HUB: "false"
+  AIVO_FEATURE_SELF_REGULATION_HUB: "true"
   # Adaptive-learning P0: the server-authoritative IRT baseline
   # (assessment-svc /api/baseline/*) is the production onboarding baseline.
   # The web routing keys on ASSESSMENT_SVC_URL (aivo-svc-urls); this flag

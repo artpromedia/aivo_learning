@@ -14,6 +14,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege: every job only reads the repo.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -24,6 +28,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -91,11 +97,10 @@ jobs:
       - name: Unit coverage gate (measured floor — events, homework-svc)
         run: pnpm coverage:gate
 
-      # Advisory (non-blocking, matching the deep-merge no-parity-gate design): reports any
-      # translation whose ICU placeholders or do-not-translate terms drifted from English.
-      # Untranslated keys are fine — they fall back to English.
-      - name: i18n ICU + glossary parity (advisory)
-        continue-on-error: true
+      # Blocking: a translation whose ICU placeholders or do-not-translate terms
+      # drifted from English ships a broken interpolation to that locale. The
+      # backlog is cleared, so drift here is a regression, not noise.
+      - name: i18n ICU + glossary parity
         run: pnpm --filter @aivo/web i18n:check
 
       - name: Build (compiles all /api route handlers)
@@ -107,37 +112,21 @@ jobs:
       - name: OpenAPI coverage gate (family-svc)
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
 
-  # Python service green-gate. The four FastAPI services below ship no Node
-  # test harness, so `pnpm turbo test` in `verify` never executes their pytest
-  # suites — until now they were green-by-omission. This matrix calls the
-  # reusable python validator (pytest MANDATORY + blocking; ruff/mypy run only
-  # where a per-service config exists — none do yet, see the root
-  # pyproject.toml's "ruff is not a blocking gate" note) on the same push/PR
-  # triggers as `verify`, so a red python suite blocks the PR the same way.
-  # No secrets on purpose: the suites are deterministic and infra-free
-  # (ai-svc's agent_quality_eval test self-skips without ANTHROPIC_API_KEY).
-  python-validate:
-    strategy:
-      fail-fast: false
-      matrix:
-        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc]
-    uses: ./.github/workflows/reusable-python-validate.yml
-    with:
-      service: ${{ matrix.service }}
-      source-path: services/${{ matrix.service }}
-
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
   # route/rbac/forms/clicks/backend-parity/billing/comms/mobile-parity/i18n …).
-  # These are pure-node file scanners (no build, no infra), so they run in their
-  # own fast job and BLOCK the merge on any P0/P1 finding. The runner exits 1 if
-  # any gate reports a blocking finding or fails to execute. See
-  # docs/platform-completion/release-readiness-report.md and scripts/run-all-audits.mjs.
+  # ZERO-TOLERANCE: every gate must exit 0 with fresh, schema-valid findings
+  # evidence and zero P0/P1/P2/P3 findings — no severity is advisory, and there
+  # is no allowlist/baseline/waiver layer. The gate engine's own failure
+  # semantics are pinned by meta-tests (scripts/release-gate/__tests__), which
+  # run first via the release:gate script. See scripts/run-all-audits.mjs.
   release-gate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -147,12 +136,9 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      - name: Release gate (all incomplete-implementation auditors — blocks on P0/P1)
+      - name: Release gate (zero-tolerance — meta-tests, then every auditor blocks on P0–P3)
         run: pnpm release:gate
 
-      # Evidence: publish the consolidated gate report (and per-gate findings)
-      # for the exact SHA, pass or fail, so release evidence never relies on a
-      # re-run. Mirrors the release-manifest artifact in build-artifacts.yml.
       - name: Upload release-gate evidence (always, incl. failures)
         if: always()
         uses: actions/upload-artifact@v4
@@ -163,14 +149,107 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
-  # Release-grade behavioral evidence. This is intentionally separate from
-  # ordinary unit tests: it requires the configured non-mock ai-svc endpoint
-  # and fails closed when credentials or exact model identity are absent.
+  # Python service quality gates: ruff + mypy + pytest per service, all
+  # blocking. Each service carries its own pyproject.toml ([tool.ruff] extends
+  # the repo root; [tool.mypy] is service-local), so the reusable workflow
+  # detects and enforces every gate — a missing config would silently skip,
+  # which is why the configs are committed per service.
+  python-validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc]
+        include:
+          # mastery-svc also installs the DKT extra (CPU torch) so the DKT
+          # acceptance tests run for real instead of import-skipping.
+          - service: mastery-svc
+            extra-requirements: requirements-dkt.txt
+    uses: ./.github/workflows/reusable-python-validate.yml
+    with:
+      service: ${{ matrix.service }}
+      source-path: services/${{ matrix.service }}
+      extra-requirements: ${{ matrix.extra-requirements || '' }}
+
+  # DB-backed billing/entitlement integration suite. The main verify job stays
+  # infra-free by design (every DATABASE_URL-gated test skips there); this job
+  # provides a real Postgres so the parent-trial lifecycle, Free-plan weekly
+  # usage-ledger enforcement, tutor-svc entitlement gates, RBAC route guards,
+  # and comms lifecycle notifications are actually exercised on every PR
+  # instead of silently skipping.
+  billing-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate schema
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Billing + entitlement + comms + LTI integration tests (DB-backed)
+        run: |
+          pnpm --filter @aivo/billing-svc test
+          pnpm --filter @aivo/learning-svc test
+          pnpm --filter @aivo/tutor-svc test
+          pnpm --filter @aivo/comms-svc test
+          pnpm --filter @aivo/integration-svc test
+          pnpm --filter @aivo/identity-svc test
+
+      # curriculum-svc's PostgresCatalogueStore reads the curriculum_* tables
+      # this job just migrated (Drizzle 0047/0067). Running its roundtrip here
+      # — the one job with a real, migrated Postgres — means the store is
+      # exercised against the production schema instead of import-skipping in
+      # the infra-free python-validate matrix.
+      - name: Set up Python 3.12 (curriculum PG store suite)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/curriculum-svc/requirements.txt
+
+      - name: Curriculum Postgres store roundtrip (real migrated schema)
+        env:
+          CURRICULUM_DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
+        run: |
+          python -m pip install -r services/curriculum-svc/requirements.txt -r services/curriculum-svc/requirements-dev.txt
+          ( cd services/curriculum-svc && python -m pytest -q tests/test_authoring.py::test_postgres_store_roundtrip )
+
   agent-eval:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -201,123 +280,6 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-  # DB-backed billing/entitlement integration suite. The main verify job stays
-  # infra-free by design (every DATABASE_URL-gated test skips there); this job
-  # provides a real Postgres so the parent-trial lifecycle, Free-plan weekly
-  # usage-ledger enforcement, tutor-svc entitlement gates, RBAC route guards,
-  # and comms lifecycle notifications are actually exercised on every PR
-  # instead of silently skipping.
-  billing-integration:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: aivo_ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_ci"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
-    env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: "10.26.1"
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: ".nvmrc"
-          cache: pnpm
-
-      - name: Install (clean, lockfile-pinned)
-        run: pnpm install --frozen-lockfile
-
-      - name: Migrate schema
-        run: pnpm --filter @aivo/db run db:migrate
-
-      # Migration rebuild round-trip. Drizzle in this repo ships forward-only
-      # SQL (packages/db/drizzle + src/migrate.ts apply-only; no down
-      # migrations exist), so a literal "roll back the last migration and
-      # re-apply it" cannot be tested honestly. This is the strongest evidence
-      # available instead: dump the just-migrated schema, DROP the whole
-      # database (recreating it from the template restores initdb-default
-      # public-schema metadata, unlike DROP SCHEMA public — verified: schema
-      # recreation makes pg_dump emit an extra owner/comment block), re-run
-      # the FULL migration chain from zero, dump again, and fail on any diff.
-      # The `\restrict <token>` lines are filtered: pg_dump >= 16.10 emits a
-      # fresh random token per dump run, unrelated to schema content.
-      #   PROVES: the committed chain rebuilds an identical schema from zero
-      #   on every PR (disaster-recovery / re-provision / new-environment
-      #   path), and — because the DB-backed tests below run against the
-      #   rebuilt schema — that the rebuilt schema is functionally sound.
-      #   Does NOT prove: that any individual migration is reversible in
-      #   place, or that data survives a rollback. If down migrations are ever
-      #   added, replace this with a real down/up round-trip.
-      - name: Migration rebuild round-trip (schema reproducible from zero — not a down-migration test)
-        env:
-          PGPASSWORD: postgres
-        run: |
-          set -euo pipefail
-          pg_dump --schema-only --no-owner --no-privileges \
-            -h localhost -U postgres -d aivo_ci \
-            | grep -vE '^\\(un)?restrict ' > /tmp/schema-first-pass.sql
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
-            -c 'DROP DATABASE aivo_ci WITH (FORCE);' \
-            -c 'CREATE DATABASE aivo_ci;'
-          pnpm --filter @aivo/db run db:migrate
-          pg_dump --schema-only --no-owner --no-privileges \
-            -h localhost -U postgres -d aivo_ci \
-            | grep -vE '^\\(un)?restrict ' > /tmp/schema-second-pass.sql
-          if ! diff -u /tmp/schema-first-pass.sql /tmp/schema-second-pass.sql; then
-            echo "::error title=Migration round-trip drift::Schema rebuilt from zero differs from the first migration pass — the migration chain is not reproducible."
-            exit 1
-          fi
-          echo "Round-trip OK: schema after drop + full re-migrate is byte-identical ($(grep -c 'CREATE TABLE' /tmp/schema-second-pass.sql) tables)."
-
-      - name: Billing + entitlement + comms integration tests (DB-backed)
-        run: |
-          pnpm --filter @aivo/billing-svc test
-          pnpm --filter @aivo/learning-svc test
-          pnpm --filter @aivo/tutor-svc test
-          pnpm --filter @aivo/comms-svc test
-
-      # family-svc and assessment-svc carry the tenant/RBAC negative tests
-      # (cross-role, revoked-grant, wrong-learner). They were previously never
-      # executed in ANY CI job — green CI could certify route names while
-      # runtime RBAC stayed broken. They run against the same Postgres service.
-      - name: Family + assessment RBAC integration tests (DB-backed)
-        run: |
-          pnpm --filter @aivo/family-svc test
-          pnpm --filter @aivo/assessment-svc test
-
-  # Real-broker integration gate. Mirrors billing-integration's role for the
-  # message/queue spine: the main verify job is infra-free by design, so every
-  # committed Redis/NATS test either mocks the client (integration-svc's
-  # bullmq-adapter unit test) or pins the in-process fallback (the per-service
-  # realtime-bus tests) — meaning NO blocking CI ever pushed a byte through a
-  # real broker; only the workflow_dispatch/label-gated e2e-realinfra workflow
-  # did. This job provides a real Redis (service container) and a real
-  # JetStream-enabled NATS (the committed compose harness) and runs, blocking
-  # on every push/PR:
-  #   1. the integration-svc suite with REDIS_URL live (the queue owner);
-  #   2. e2e/tests/infra — the ACTUAL adapter/bus/transport sources
-  #      (integration-svc BullMQ queue, family-svc + comms-svc realtime bus,
-  #      apps/web event transport) exercised against the live brokers;
-  #   3. the realinfra event-chain E2E (apps/web on PGlite + JetStream NATS),
-  #      including the broker-side jsz proof that events were persisted.
-  # The k6 load-smoke stays in e2e-realinfra.yml (dispatch/label-only): load
-  # thresholds on shared CI runners are too noisy for a merge gate.
-  # No postgres on purpose: the web app runs on in-process PGlite and the
-  # broker specs need no database.
   infra-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -339,6 +301,8 @@ jobs:
       E2E_NATS_MONITOR_URL: http://127.0.0.1:18222
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:

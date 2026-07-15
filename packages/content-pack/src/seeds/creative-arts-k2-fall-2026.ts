@@ -9,13 +9,14 @@
  * with the line-shape-color strand.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const WAVY_LINE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'><path d='M5 20 q10 -14 20 0 q10 14 20 0 q10 -14 20 0' stroke='#39c' stroke-width='4' fill='none'/></svg>`;
 const ZIGZAG_LINE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'><polyline points='5,30 20,10 35,30 50,10 65,30' stroke='#e23' stroke-width='4' fill='none'/></svg>`;
 const STRAIGHT_LINE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'><line x1='5' y1='20' x2='75' y2='20' stroke='#493' stroke-width='4'/></svg>`;
 const WARM_COOL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'><rect x='5' y='5' width='30' height='50' fill='#e23'/><rect x='35' y='5' width='30' height='50' fill='#f80'/><rect x='65' y='5' width='30' height='50' fill='#39c'/><rect x='95' y='5' width='20' height='50' fill='#3a7'/></svg>`;
 
-export const creativeArtsK2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "creative-arts-k2-fall-2026",
   title: "Creative Arts · K-2 · Fall 2026",
   version: "1.0.0",
@@ -26,11 +27,6 @@ export const creativeArtsK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-wavy-line",
@@ -149,3 +145,12 @@ export const creativeArtsK2Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const creativeArtsK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["ncas-creative-arts-k2"],
+  releaseNotes:
+    "Initial authored release of Creative Arts · K-2 · Fall 2026.",
+});

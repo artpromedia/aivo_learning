@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 import os
 import re
-from typing import Iterable
+from collections.abc import Iterable
 
 import httpx
 
@@ -88,9 +88,9 @@ def normalize_grade_band(grade: str | int | None) -> str | None:
         "fifth": "5", "sixth": "6", "seventh": "7", "eighth": "8",
         "ninth": "9", "tenth": "10", "eleventh": "11", "twelfth": "12",
     }
-    for word, n in word_map.items():
+    for word, num in word_map.items():
         if word in s:
-            return n
+            return num
     return None
 
 
@@ -269,7 +269,7 @@ async def load_curriculum_grounding(
                     }
                     for s in skills[:max_skills_per_subject]
                 ]
-    except Exception as exc:  # noqa: BLE001 — must never break baseline.
+    except Exception as exc:
         logger.warning("curriculum-svc grounding aborted: %s", exc)
         return empty
 

@@ -11,7 +11,9 @@ import rawBody from "fastify-raw-body";
 import postgres from "postgres";
 import { createLogger } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
+import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
+import { bootEnvContract } from "./boot-env.js";
 import { bootstrapOpsAlerts, postgresJsOutboxClient } from "@aivo/ops-alerts";
 import {
   startSafeCron,
@@ -75,12 +77,10 @@ export async function buildApp(
 ) {
   const app = Fastify({ logger: false });
 
-  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
-  // dev reflects for local tooling; production/staging falls back to APP_URL
-  // or serves no cross-origin access at all. Never `origin: true` in prod.
-  const corsPolicy = resolveCorsOrigins();
-  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
-  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   installAuditing(app, { defaultAllowlist: ["plan", "tenantId"] });
   // Stripe signature verification requires the byte-for-byte body the
   // signer hashed. fastify-raw-body opts in per-route via
@@ -138,6 +138,8 @@ async function start() {
       "boot env preflight found problems (fatal in production/staging)",
     );
   }
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
 
   const db = createDb(process.env.DATABASE_URL ?? "");
 

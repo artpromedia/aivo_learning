@@ -17,13 +17,13 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import Awaitable, Callable, Optional
+from collections.abc import Awaitable, Callable
 
 from .types import SAFETY_FLAG_CATEGORIES, SafetyFlagCategory
 
 logger = logging.getLogger("ai-svc.speech_buddy.llm_judge")
 
-AsyncJudgeFn = Callable[[str, str], Awaitable[Optional[SafetyFlagCategory]]]
+AsyncJudgeFn = Callable[[str, str], Awaitable[SafetyFlagCategory | None]]
 
 # Fast, cheap model chain — the judge runs on every child turn, so latency
 # and cost matter. Haiku first; escalate only if it fails.
@@ -56,7 +56,7 @@ _SYSTEM_PROMPT = (
 )
 
 
-def _parse_category(content: Optional[str]) -> Optional[SafetyFlagCategory]:
+def _parse_category(content: str | None) -> SafetyFlagCategory | None:
     """Pull a known category out of the model's JSON reply, tolerantly."""
     if not content:
         return None
@@ -81,8 +81,8 @@ async def llm_judge_classify(
     source: str,
     *,
     locale: str = "en",
-    tenant_id: Optional[str] = None,
-) -> Optional[SafetyFlagCategory]:
+    tenant_id: str | None = None,
+) -> SafetyFlagCategory | None:
     """Classify one utterance via the LLM gateway. Fails open (returns None).
 
     No per-tenant budget cap is applied (``tenant_id`` defaults to ``None``):
@@ -93,7 +93,9 @@ async def llm_judge_classify(
     if not cleaned:
         return None
     try:
-        from ..services.llm_gateway import generate_completion
+        from ..services.llm_gateway import (
+            generate_completion,
+        )
 
         result = await generate_completion(
             system_prompt=_SYSTEM_PROMPT,
@@ -113,7 +115,7 @@ async def llm_judge_classify(
     return _parse_category(content)
 
 
-def get_default_async_judge() -> Optional[AsyncJudgeFn]:
+def get_default_async_judge() -> AsyncJudgeFn | None:
     """Return the LLM judge when ``SPEECH_BUDDY_JUDGE_PROVIDER=llm``, else None.
 
     ``None`` makes ``SafetyFilter.check_async`` fall back to the deterministic
@@ -122,7 +124,7 @@ def get_default_async_judge() -> Optional[AsyncJudgeFn]:
     provider = (os.environ.get("SPEECH_BUDDY_JUDGE_PROVIDER") or "stub").lower()
     if provider in ("llm", "moderation", "gateway"):
 
-        async def _judge(t: str, s: str) -> Optional[SafetyFlagCategory]:
+        async def _judge(t: str, s: str) -> SafetyFlagCategory | None:
             return await llm_judge_classify(t, s)
 
         return _judge
@@ -133,4 +135,4 @@ def get_default_async_judge() -> Optional[AsyncJudgeFn]:
     return None
 
 
-__all__ = ["AsyncJudgeFn", "llm_judge_classify", "get_default_async_judge"]
+__all__ = ["AsyncJudgeFn", "get_default_async_judge", "llm_judge_classify"]

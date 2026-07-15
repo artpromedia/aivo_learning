@@ -1,0 +1,30 @@
+# Reusable adult sign-in subflow (parent / caregiver / teacher / therapist).
+#
+# Invoked via runFlow with:
+#   ROLE_LABEL — the role chip + CTA label ("Parent" | "Caregiver" | "Teacher" | "Therapist")
+#   EMAIL      — account email (pass a ${MAESTRO_*} placeholder, never a literal credential)
+#   PASSWORD   — account password (same rule)
+#
+# The role grid is a cosmetic label — the SERVER decides the session role from
+# the credentials — so the post-login assertion lives in each calling flow,
+# keyed to that role's real home screen.
+appId: com.aivo.mobile
+---
+- launchApp:
+    clearState: true
+# The splash auto-advances; wait for the sign-in card.
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+- tapOn: ${ROLE_LABEL}
+- tapOn: "Enter your email address"
+- inputText: ${EMAIL}
+- tapOn: "Your password"
+- inputText: ${PASSWORD}
+# Dismiss the soft keyboard so the CTA is tappable on small screens.
+- hideKeyboard
+- tapOn: "Sign in as ${ROLE_LABEL}"
+# Adult shell header — present for every signed-in adult role.
+- extendedWaitUntil:
+    visible: "AIVO Learning"
+    timeout: 30000

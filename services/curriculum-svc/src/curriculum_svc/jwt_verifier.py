@@ -76,10 +76,6 @@ def verify(token: str) -> VerifiedClaims:
     public_key = _public_key()
     issuer = os.environ.get("JWT_ISSUER", DEFAULT_ISSUER)
     audience = os.environ.get("JWT_AUDIENCE", "").strip() or None
-    options = {
-        "require": ["exp", "iss"],
-        "verify_aud": audience is not None,
-    }
     try:
         payload = pyjwt.decode(
             token,
@@ -87,7 +83,10 @@ def verify(token: str) -> VerifiedClaims:
             algorithms=["RS256"],
             issuer=issuer,
             audience=audience,
-            options=options,
+            options={
+                "require": ["exp", "iss"],
+                "verify_aud": audience is not None,
+            },
         )
     except (pyjwt.PyJWTError, ValueError, TypeError) as exc:
         raise JWTVerificationError(str(exc)) from exc

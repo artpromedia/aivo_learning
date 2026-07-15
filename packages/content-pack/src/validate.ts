@@ -1,6 +1,9 @@
 /**
  * Content-pack validator. Pure function, no I/O. Returns a list of issues;
- * an empty list means the pack is well-formed and safe to publish.
+ * an empty list means the pack is structurally well-formed. These rules
+ * apply to EVERY pack at every lifecycle stage (drafts included); the
+ * additional publishable floor lives in `validateAuthoredPackFloor`
+ * (validate-floor.ts).
  *
  * The schema is enforced by the type system at the call site; this function
  * adds the *integrity* checks that TypeScript can't express:
@@ -8,19 +11,17 @@
  *   - every assetRef resolves to a real asset
  *   - every image/video asset has alt text
  *   - multiple_choice activities have exactly one correct choice
- *   - voice activities have an expectedAnswer
- *   - required string fields are non-empty
+ *   - assessed voice activities have a non-empty expectedAnswer
+ *     (`freeForm: true` is the only escape hatch)
+ *   - required string fields are non-empty; publisher.name is non-empty
+ *   - version is strict semver (x.y.z with optional prerelease)
+ *   - no duplicate activity prompts (normalized text compare)
+ *   - no template distractors: the known authoring-scaffold choice strings
+ *     are rejected, and two activities may not share an identical full
+ *     distractor set
  */
-import type {
-  Activity,
-  Asset,
-  ContentPack,
-  ContentPackIssue,
-  ContentPackReviewStatus,
-  DifficultyLevel,
-} from "./types.js";
-
-const REVIEW_STATUSES: ContentPackReviewStatus[] = ["draft", "in_review", "approved"];
+import type { Activity, Asset, ContentPack, ContentPackIssue } from "./types.js";
+import { isValidSemver } from "./semver.js";
 
 const REQUIRED_PACK_STRING_FIELDS: (keyof ContentPack)[] = [
   "id",
@@ -30,8 +31,24 @@ const REQUIRED_PACK_STRING_FIELDS: (keyof ContentPack)[] = [
   "license",
 ];
 
+/**
+ * Choice labels from the retired `authoredPack()` authoring scaffold. The
+ * production-readiness audit flagged packs shipping these verbatim in every
+ * subject; they may never appear as choices in any pack again.
+ */
+const TEMPLATE_SCAFFOLD_CHOICE_LABELS = [
+  "observe, explain, then choose",
+  "guess without checking",
+  "skip every step",
+];
+
 function nonEmpty(value: unknown): boolean {
   return typeof value === "string" && value.trim().length > 0;
+}
+
+/** Normalize learner-facing text for duplicate comparison. */
+function normalizeText(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 function checkAsset(asset: Asset, issues: ContentPackIssue[]): void {
@@ -105,13 +122,24 @@ function checkActivity(
     }
   }
 
-  // voice: must have an expectedAnswer (or "" to opt into talking-practice)
-  if (activity.type === "voice" && activity.expectedAnswer === undefined) {
-    issues.push({
-      code: "voice_missing_expected",
-      refId: activity.id,
-      detail: `voice activity "${activity.id}" must define expectedAnswer (use "" for free-form talking practice).`,
-    });
+  // voice: assessed activities must carry a non-empty expectedAnswer.
+  // `freeForm: true` is the explicit opt-out for non-assessed talking
+  // practice (the old "empty string means practice" convention is gone —
+  // it hid unauthored packs).
+  if (activity.type === "voice" && activity.freeForm !== true) {
+    if (activity.expectedAnswer === undefined) {
+      issues.push({
+        code: "voice_missing_expected",
+        refId: activity.id,
+        detail: `voice activity "${activity.id}" must define expectedAnswer (or set freeForm: true for non-assessed talking practice).`,
+      });
+    } else if (!nonEmpty(activity.expectedAnswer)) {
+      issues.push({
+        code: "voice_expected_answer_empty",
+        refId: activity.id,
+        detail: `voice activity "${activity.id}" is assessed but expectedAnswer is empty; author the expected answer or set freeForm: true.`,
+      });
+    }
   }
 
   if (activity.type === "video" || activity.type === "audio") {
@@ -147,12 +175,17 @@ export function validateContentPack(pack: ContentPack): ContentPackIssue[] {
     }
   }
 
-  if (pack.review !== undefined && !REVIEW_STATUSES.includes(pack.review.status)) {
+  if (nonEmpty(pack.version) && !isValidSemver(pack.version.trim())) {
     issues.push({
-      code: "invalid_review_status",
-      detail: `Pack "${pack.id}" has review.status="${String(
-        pack.review.status,
-      )}"; expected one of ${REVIEW_STATUSES.join(", ")}.`,
+      code: "invalid_version",
+      detail: `Pack version "${pack.version}" is not strict semver (x.y.z with optional -prerelease).`,
+    });
+  }
+
+  if (!nonEmpty(pack.publisher?.name)) {
+    issues.push({
+      code: "missing_required_field",
+      detail: "Pack is missing 'publisher.name'.",
     });
   }
 
@@ -192,135 +225,81 @@ export function validateContentPack(pack: ContentPack): ContentPackIssue[] {
     checkActivity(activity, assetsById, issues);
   }
 
+  checkDuplicatePrompts(pack.activities ?? [], issues);
+  checkTemplateDistractors(pack.activities ?? [], issues);
+
   return issues;
+}
+
+/** Duplicate learner-facing prompts (normalized) indicate copy-paste
+ * authoring; every activity must ask its own question. */
+function checkDuplicatePrompts(activities: Activity[], issues: ContentPackIssue[]): void {
+  const seen = new Map<string, string>(); // normalized prompt -> first activity id
+  for (const activity of activities) {
+    if (!nonEmpty(activity.prompt)) continue; // missing prompt reported elsewhere
+    const key = normalizeText(activity.prompt);
+    const first = seen.get(key);
+    if (first !== undefined) {
+      issues.push({
+        code: "duplicate_activity_prompt",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" repeats the prompt of activity "${first}" ("${activity.prompt.trim()}").`,
+      });
+    } else {
+      seen.set(key, activity.id);
+    }
+  }
+}
+
+/**
+ * Template-distractor rejection. Two signals:
+ *   1. any choice label matching the known authoring-scaffold strings
+ *      ("Observe, explain, then choose" / "Guess without checking" /
+ *      "Skip every step") — the recognised 3-activity stub signature;
+ *   2. two or more choice-driven activities (multiple_choice/tap) sharing
+ *      an identical full distractor set (2+ distractors, normalized) —
+ *      distractors must be plausible wrong answers for THEIR prompt, so
+ *      identical sets across prompts mean the wrong answers were stamped
+ *      from a template.
+ */
+function checkTemplateDistractors(activities: Activity[], issues: ContentPackIssue[]): void {
+  const distractorSets = new Map<string, string>(); // set key -> first activity id
+  for (const activity of activities) {
+    const choices = activity.choices ?? [];
+
+    for (const choice of choices) {
+      if (TEMPLATE_SCAFFOLD_CHOICE_LABELS.includes(normalizeText(choice.label ?? ""))) {
+        issues.push({
+          code: "template_distractors",
+          refId: activity.id,
+          detail: `Activity "${activity.id}" uses the retired authoring-scaffold choice "${choice.label}"; author real, prompt-specific choices.`,
+        });
+      }
+    }
+
+    // Full-distractor-set comparison only applies to answer-keyed types.
+    if (activity.type !== "multiple_choice" && activity.type !== "tap") continue;
+    const distractors = choices
+      .filter((c) => c.correct !== true)
+      .map((c) => normalizeText(c.label ?? ""))
+      .filter((label) => label.length > 0)
+      .sort();
+    if (distractors.length < 2) continue; // single-distractor overlap is not a template signal
+    const key = distractors.join("\u0000");
+    const first = distractorSets.get(key);
+    if (first !== undefined) {
+      issues.push({
+        code: "template_distractors",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" shares an identical distractor set with activity "${first}" (${distractors.join(", ")}); distractors must be plausible wrong answers for their own prompt.`,
+      });
+    } else {
+      distractorSets.set(key, activity.id);
+    }
+  }
 }
 
 /** Convenience: returns true iff the pack has no validation issues. */
 export function isContentPackValid(pack: ContentPack): boolean {
   return validateContentPack(pack).length === 0;
-}
-
-// ---------------------------------------------------------------------------
-// Authoring floor — the production authoring contract.
-// ---------------------------------------------------------------------------
-
-/** Minimum activity count for a production-authored pack. */
-export const AUTHORED_PACK_MIN_ACTIVITIES = 5;
-/** Minimum number of distinct activity types for a production-authored pack. */
-export const AUTHORED_PACK_MIN_ACTIVITY_TYPES = 2;
-
-/**
- * The distractor set the retired `authoredPack()` template factory stamped on
- * every subject. Its presence is definitive proof of unauthored template
- * content, so the floor rejects it outright.
- */
-const TEMPLATE_DISTRACTOR_LABELS = [
-  "Observe, explain, then choose",
-  "Guess without checking",
-  "Skip every step",
-];
-
-const REQUIRED_DIFFICULTIES: DifficultyLevel[] = ["intro", "core", "stretch"];
-
-function choiceLabelKey(activity: Activity): string {
-  return (activity.choices ?? [])
-    .map((c) => c.label.trim().toLowerCase())
-    .sort()
-    .join("");
-}
-
-/**
- * Production authoring contract for seeded / published packs — the floor that
- * makes template stubs impossible to ship:
- *
- *   (a) at least {@link AUTHORED_PACK_MIN_ACTIVITIES} activities spanning at
- *       least {@link AUTHORED_PACK_MIN_ACTIVITY_TYPES} distinct activity types;
- *   (b) the difficulty spread covers intro, core AND stretch;
- *   (c) every voice activity has a non-empty `expectedAnswer`;
- *   (d) no two multiple_choice activities share an identical choice-label
- *       set, and the generic template distractor set is rejected;
- *   (e) the publisher email is a real production identity (not @aivo.local).
- *
- * This is deliberately a separate pass from `validateContentPack`: the base
- * validator checks *integrity* (safe to load), while this checks *authoring
- * quality* (fit to publish). Scaffolds like tutor-svc starter packs and
- * admin-svc draft generations are integrity-valid but do not meet the floor.
- */
-export function validateAuthoredPackFloor(pack: ContentPack): ContentPackIssue[] {
-  const issues: ContentPackIssue[] = [];
-  const activities = pack.activities ?? [];
-
-  // (a) volume + variety
-  if (activities.length < AUTHORED_PACK_MIN_ACTIVITIES) {
-    issues.push({
-      code: "too_few_activities",
-      detail: `Pack "${pack.id}" has ${activities.length} activities; authored packs need at least ${AUTHORED_PACK_MIN_ACTIVITIES}.`,
-    });
-  }
-  const types = new Set(activities.map((a) => a.type));
-  if (types.size < AUTHORED_PACK_MIN_ACTIVITY_TYPES) {
-    issues.push({
-      code: "insufficient_activity_variety",
-      detail: `Pack "${pack.id}" uses ${types.size} activity type(s); authored packs need at least ${AUTHORED_PACK_MIN_ACTIVITY_TYPES} distinct types.`,
-    });
-  }
-
-  // (b) difficulty spread
-  const difficulties = new Set(activities.map((a) => a.difficulty));
-  const missing = REQUIRED_DIFFICULTIES.filter((d) => !difficulties.has(d));
-  if (missing.length > 0) {
-    issues.push({
-      code: "missing_difficulty_spread",
-      detail: `Pack "${pack.id}" is missing difficulty level(s): ${missing.join(", ")}. Authored packs must span intro, core and stretch.`,
-    });
-  }
-
-  // (c) voice activities carry a real expected answer
-  for (const activity of activities) {
-    if (activity.type === "voice" && !(activity.expectedAnswer ?? "").trim()) {
-      issues.push({
-        code: "empty_voice_expected",
-        refId: activity.id,
-        detail: `voice activity "${activity.id}" has an empty expectedAnswer; authored packs must list accepted variants ("|"-separated).`,
-      });
-    }
-  }
-
-  // (d) multiple_choice: unique per-pack choice sets, no template distractors
-  const seenChoiceSets = new Map<string, string>();
-  for (const activity of activities) {
-    if (activity.type !== "multiple_choice") continue;
-    const key = choiceLabelKey(activity);
-    const labels = (activity.choices ?? []).map((c) => c.label.trim().toLowerCase());
-    if (
-      TEMPLATE_DISTRACTOR_LABELS.every((generic) => labels.includes(generic.toLowerCase()))
-    ) {
-      issues.push({
-        code: "placeholder_distractors",
-        refId: activity.id,
-        detail: `multiple_choice activity "${activity.id}" uses the generic template distractor set (${TEMPLATE_DISTRACTOR_LABELS.map((l) => `"${l}"`).join(", ")}); write subject-specific, misconception-based distractors.`,
-      });
-    }
-    const firstWithSet = seenChoiceSets.get(key);
-    if (firstWithSet !== undefined) {
-      issues.push({
-        code: "duplicate_choice_set",
-        refId: activity.id,
-        detail: `multiple_choice activities "${firstWithSet}" and "${activity.id}" share an identical choice-label set; each item needs its own distractors.`,
-      });
-    } else {
-      seenChoiceSets.set(key, activity.id);
-    }
-  }
-
-  // (e) production publisher identity
-  const email = pack.publisher?.email ?? "";
-  if (email.trim().toLowerCase().endsWith("@aivo.local")) {
-    issues.push({
-      code: "placeholder_publisher_email",
-      detail: `Pack "${pack.id}" publisher email "${email}" is a placeholder (@aivo.local); use the production curriculum identity.`,
-    });
-  }
-
-  return issues;
 }

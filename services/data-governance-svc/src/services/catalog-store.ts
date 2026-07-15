@@ -81,6 +81,15 @@ export const DATA_CATALOG: DataClass[] = [
     erasable: true,
   },
   {
+    dataClass: "speech_transcripts",
+    owningService: "ai-svc",
+    sensitivity: "restricted",
+    description:
+      "Speech Buddy voice-session transcripts (AES-256-GCM ciphertext in S3+KMS; exported/erased via ai-svc internal DSAR routes).",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
     dataClass: "integration_rostering",
     owningService: "integration-svc",
     sensitivity: "moderate",

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -75,16 +75,7 @@ class SayAction(_StrictModel):
 
 
 AgentAction = Annotated[
-    Union[
-        AdvanceAction,
-        RemediateAction,
-        SwitchModalityAction,
-        InsertScaffoldAction,
-        OfferBreakAction,
-        EndEarlyAction,
-        PresentSurfaceAction,
-        SayAction,
-    ],
+    AdvanceAction | RemediateAction | SwitchModalityAction | InsertScaffoldAction | OfferBreakAction | EndEarlyAction | PresentSurfaceAction | SayAction,
     Field(discriminator="kind"),
 ]
 

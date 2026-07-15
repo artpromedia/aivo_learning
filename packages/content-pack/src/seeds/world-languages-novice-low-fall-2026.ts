@@ -9,27 +9,26 @@
  * guided greeting/name/color items → a stretch item comparing languages.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const SUN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='12' fill='#fd5' stroke='#d90' stroke-width='2'/><g stroke='#d90' stroke-width='3' stroke-linecap='round'><line x1='30' y1='6' x2='30' y2='14'/><line x1='30' y1='46' x2='30' y2='54'/><line x1='6' y1='30' x2='14' y2='30'/><line x1='46' y1='30' x2='54' y2='30'/><line x1='13' y1='13' x2='19' y2='19'/><line x1='41' y1='41' x2='47' y2='47'/><line x1='13' y1='47' x2='19' y2='41'/><line x1='41' y1='19' x2='47' y2='13'/></g></svg>`;
 const ROJO_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><rect x='8' y='8' width='44' height='44' rx='6' fill='#e33'/><text x='30' y='36' font-size='10' fill='#fff' text-anchor='middle'>rojo</text></svg>`;
 const AZUL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><rect x='8' y='8' width='44' height='44' rx='6' fill='#36c'/><text x='30' y='36' font-size='10' fill='#fff' text-anchor='middle'>azul</text></svg>`;
 
-export const worldLanguagesNoviceLowFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "world-languages-novice-low-fall-2026",
   title: "World Languages · Novice Low (Spanish) · Fall 2026",
   version: "1.0.0",
   schemaVersion: 1,
   subject: "world_languages",
-  gradeBand: "K",
+  // ACTFL Novice Low anchors the middle-school entry point of the
+  // `actfl-world-languages-novice-low` graph (grade band 6); the K-5 slice
+  // ships separately as world-languages-k-fall-2026.
+  gradeBand: "6",
   skillGraphRefs: ["actfl-world-languages-novice-low"],
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-sun",
@@ -144,3 +143,12 @@ export const worldLanguagesNoviceLowFall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const worldLanguagesNoviceLowFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["actfl-world-languages-novice-low"],
+  releaseNotes:
+    "Initial authored release of World Languages · Novice Low (Spanish) · Fall 2026.",
+});

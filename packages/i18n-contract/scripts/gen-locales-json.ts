@@ -11,6 +11,7 @@ import {
   SUPPORTED_LOCALES,
   LOCALES,
   DO_NOT_TRANSLATE,
+  IDENTICAL_ALLOWED,
   TUTOR_NAMES,
   OG_LOCALE,
   HREFLANG,
@@ -26,6 +27,7 @@ const payload = {
   hreflang: HREFLANG,
   ttsBcp47: TTS_BCP47,
   doNotTranslate: [...DO_NOT_TRANSLATE],
+  identicalAllowed: [...IDENTICAL_ALLOWED],
   tutorNames: [...TUTOR_NAMES],
 };
 

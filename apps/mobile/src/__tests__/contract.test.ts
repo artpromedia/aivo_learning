@@ -159,6 +159,29 @@ test("shared API layer exposes the complete §16 endpoint surface", () => {
   }
 });
 
+test("Pro subject selection rides ONE shared endpoint on both clients (F-34 parity)", () => {
+  // The shared layer exposes the read + write, both targeting the same
+  // /api/billing/learners/:learnerId/subjects surface the web BFF serves.
+  const api = read("apps/web/src/lib/api/index.ts");
+  assert.ok(api.includes("export const getLearnerSubjects"), "missing api.getLearnerSubjects");
+  assert.ok(api.includes("export const setLearnerSubjects"), "missing api.setLearnerSubjects");
+  assert.match(api, /\/api\/billing\/learners\/\$\{encodeURIComponent\(learnerId\)\}\/subjects/);
+  // The backing BFF route really exists and serves BOTH verbs (the mobile app
+  // reaches it through EXPO_PUBLIC_API_URL + Bearer auth like every BFF call).
+  const route = read("apps/web/src/app/api/billing/learners/[learnerId]/subjects/route.ts");
+  assert.match(route, /export async function GET/);
+  assert.match(route, /export async function PUT/);
+  // Mobile's Billing screen consumes the same wrapper pair — read to render the
+  // picker, write to save — instead of reimplementing the transport.
+  const billing = read("apps/mobile/src/screens/Billing.tsx");
+  assert.match(billing, /\bapi\.getLearnerSubjects\s*\(/);
+  assert.match(billing, /\bapi\.setLearnerSubjects\s*\(/);
+  // And the web picker itself still performs the same two calls (drift guard).
+  const web = read("apps/web/src/components/parent/LearnerPlanManager.tsx");
+  assert.match(web, /\bapi\.getLearnerSubjects\s*\(/);
+  assert.match(web, /\bapi\.setLearnerSubjects\s*\(/);
+});
+
 test("current-session read is wired (mobile auth hydrates from /api/users/me)", () => {
   const auth = read("apps/mobile/src/auth.ts");
   assert.match(auth, /\/api\/users\/me/);

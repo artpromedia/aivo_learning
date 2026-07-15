@@ -15,8 +15,10 @@
 - **Platform:** 34 deployable components — 30 backend services (26 Node + 4 Python)
   via Helm, 3 web apps (web-learner, web-help-center, web-platform-admin) via
   kustomize, and 1 Expo mobile app. Role "apps" (parent/teacher/therapist/caregiver/
-  learner) are **surfaces of `apps/web`**; the district/school-admin app is **not yet
-  built** (ghost route).
+  learner) are **surfaces of `apps/web`**, and so are the district and school admin
+  consoles (`/admin/district`, `/admin/school`). Only the DEDICATED
+  `district.aivolearning.com` host has no standalone app behind it (tracked in
+  `ci/components.json` hostRoutingGaps — the smoke gate asserts it is NOT live).
 - **Infra:** 4 Hetzner servers on a vSwitch (VLAN 4000, `10.0.0.0/24`): **1 dedicated
   PostgreSQL host (10.0.0.1) + 3 k3s nodes** (1 single control-plane+app, 1 app, 1
   ML-pinned). Cloudflare-fronted with Access on the admin control plane. Vault + ESO
@@ -91,7 +93,7 @@
 | Mobile store credentials (Apple/Google Play) | EAS | Mobile | submission |
 | BrowserStack / device cloud | CI secret | Mobile/QA | device testing |
 | Enterprise SSO/SCIM/LTI + Clever/ClassLink | `integration-/tenant-svc-secrets` | Identity | per-district; sandbox for staging |
-| District/school-admin app (`district.aivolearning.com`) | new web app | Frontend | currently a ghost route |
+| Dedicated district host (`district.aivolearning.com`) | product decision: standalone app vs. redirect to `apps/web` `/admin/district` (which is built and live) | Frontend | host intentionally not live; smoke gate enforces |
 | 2–3 node staging / managed staging DB (HA-mirroring) | infra | Platform | before load/failover testing |
 
 ## Deployment-integrity & hygiene findings

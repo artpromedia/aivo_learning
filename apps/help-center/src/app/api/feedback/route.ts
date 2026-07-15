@@ -9,8 +9,13 @@ export const dynamic = "force-dynamic";
 /** Article "was this helpful?" feedback. Validated, rate-limited, persisted. */
 export async function POST(req: NextRequest) {
   const ip = clientIp(req.headers);
-  const limited = rateLimit(`feedback:${ip}`, 30, 60_000, Date.now());
-  if (!limited.ok) return Response.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  const limited = await rateLimit(`feedback:${ip}`, 30, 60_000, Date.now());
+  if (!limited.ok) {
+    return Response.json(
+      { ok: false, error: "rate_limited" },
+      { status: 429, headers: { "retry-after": String(limited.retryAfterSeconds) } },
+    );
+  }
 
   let body: unknown;
   try {

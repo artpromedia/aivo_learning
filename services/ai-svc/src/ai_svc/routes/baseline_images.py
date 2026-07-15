@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Optional
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
@@ -63,7 +62,7 @@ KEYWORD_TO_EMOJI: dict[str, str] = {
 }
 
 
-def _emoji_to_twemoji_slug(emoji: str) -> Optional[str]:
+def _emoji_to_twemoji_slug(emoji: str) -> str | None:
     """Convert an emoji to Twemoji's hex-codepoint filename slug."""
     parts: list[str] = []
     for ch in emoji:
@@ -75,7 +74,7 @@ def _emoji_to_twemoji_slug(emoji: str) -> Optional[str]:
     return "-".join(parts) if parts else None
 
 
-def _twemoji_url_for(concept: str) -> Optional[str]:
+def _twemoji_url_for(concept: str) -> str | None:
     """Best-effort: turn an emoji or English keyword into a Twemoji URL."""
     if not concept:
         return None
@@ -106,14 +105,14 @@ async def get_baseline_image(
     request: Request,
     concept: str = Query(..., min_length=1, max_length=120),
     style: str = Query(DEFAULT_STYLE, max_length=40),
-    model: Optional[str] = Query(None, max_length=80),
+    model: str | None = Query(None, max_length=80),
     # ``<img src>`` cannot set custom headers, so we accept tenant/learner
     # as either a header (server-to-server calls) or a query param
     # (browser-issued image requests). Header wins on conflict.
-    tenant_id_q: Optional[str] = Query(None, alias="tenant_id", max_length=80),
-    learner_id_q: Optional[str] = Query(None, alias="learner_id", max_length=80),
-    tenant_id_h: Optional[str] = Header(None, alias="x-tenant-id"),
-    learner_id_h: Optional[str] = Header(None, alias="x-learner-id"),
+    tenant_id_q: str | None = Query(None, alias="tenant_id", max_length=80),
+    learner_id_q: str | None = Query(None, alias="learner_id", max_length=80),
+    tenant_id_h: str | None = Header(None, alias="x-tenant-id"),
+    learner_id_h: str | None = Header(None, alias="x-learner-id"),
 ) -> Response:
     tenant_id = tenant_id_h or tenant_id_q
     learner_id = learner_id_h or learner_id_q
@@ -146,17 +145,17 @@ async def get_baseline_image(
             tenant_id=tenant_id,
             learner_id=learner_id,
         )
-    except ImageGenerationDisabled:
+    except ImageGenerationDisabled as err:
         if twemoji_fallback:
             return RedirectResponse(url=twemoji_fallback, status_code=302)
-        raise HTTPException(status_code=404, detail="image generation disabled")
+        raise HTTPException(status_code=404, detail="image generation disabled") from err
     except ImageGenerationBlocked as exc:
         # Safety pre-check rejected the concept. We deliberately DO NOT
         # fall back to Twemoji here for blocks that look like people —
         # the explicit 422 makes the upstream pipeline notice and audit
         # the offending concept instead of silently masking it.
         logger.info("baseline_image.blocked concept=%r reason=%s", concept, exc)
-        raise HTTPException(status_code=422, detail=f"concept blocked: {exc}")
+        raise HTTPException(status_code=422, detail=f"concept blocked: {exc}") from exc
     except BudgetExceeded as exc:
         # Tenant is past their daily LLM cap. Serve Twemoji so the
         # learner still sees a picture, but return 402 metadata in the
@@ -164,12 +163,12 @@ async def get_baseline_image(
         logger.warning("baseline_image.budget_exceeded tenant=%s err=%s", tenant_id, exc)
         if twemoji_fallback:
             return RedirectResponse(url=twemoji_fallback, status_code=302)
-        raise HTTPException(status_code=402, detail="tenant budget exceeded")
+        raise HTTPException(status_code=402, detail="tenant budget exceeded") from exc
     except ImageGenerationFailed as exc:
         logger.warning("baseline_image.failed concept=%r err=%s", concept, exc)
         if twemoji_fallback:
             return RedirectResponse(url=twemoji_fallback, status_code=302)
-        raise HTTPException(status_code=502, detail="image generation failed")
+        raise HTTPException(status_code=502, detail="image generation failed") from exc
 
     headers = {
         "ETag": f'"{key}"',

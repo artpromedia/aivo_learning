@@ -4,24 +4,27 @@ name: E2E real-infra (NATS/JetStream) + k6
 # and runs the durable event-chain E2E over real HTTP, then a k6 load-smoke with
 # p95 latency + error-rate thresholds.
 #
-# Deliberately OUT of the required `CI` workflow: it is heavier (Docker + a real
-# broker) and opt-in, so it never blocks the fast green-gate. Trigger it on
-# demand, or by labeling a PR `e2e-realinfra`.
+# REQUIRED on every PR and push to main: durable-messaging behavior only shows
+# up against a real broker, and treating this suite as opt-in let regressions
+# ride to main. The runtime cost is bounded (~10 min warm) and it runs in
+# parallel with the fast green-gate, so it does not serialize merges.
 on:
   workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
   pull_request:
-    types: [labeled, synchronize]
+    branches: [main]
 
 concurrency:
   group: e2e-realinfra-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege: this workflow only reads the repo.
+permissions:
+  contents: read
+
 jobs:
   realinfra:
-    # Only run on manual dispatch, or when the PR carries the `e2e-realinfra` label.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      contains(github.event.pull_request.labels.*.name, 'e2e-realinfra')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -29,6 +32,8 @@ jobs:
       NATS_JETSTREAM: "on"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: pnpm/action-setup@v4
         with:
@@ -63,16 +68,47 @@ jobs:
       # NATS monitoring is on host port 18222; the client is on 14222. The web
       # app (booted by Playwright's webServer with env passthrough) reads
       # NATS_URL/NATS_JETSTREAM from the job env above.
-      - name: Install E2E deps
+      #
+      # e2e/ is a standalone package OUTSIDE the pnpm workspace, so install it
+      # with npm: `pnpm install` here walks up to the workspace root and never
+      # installs e2e's own deps (playwright would be missing). Same pattern as
+      # e2e.yml.
+      - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: pnpm install --no-frozen-lockfile
+        run: npm install --no-audit --no-fund
 
       - name: Run real-infra event-chain E2E
         working-directory: e2e
         env:
           CI: "1"
           E2E_REALINFRA: "1"
-        run: pnpm exec playwright test tests/realinfra --reporter=list
+        run: npx playwright test tests/realinfra --reporter=list
+
+      # Real S3-compatible object storage (moto server): the reports artifact
+      # store runs its live-endpoint suite — real byte round-trips, presigned
+      # URLs fetched over HTTP, tamper detection, multi-replica reads.
+      - name: Start S3-compatible object storage (moto)
+        run: |
+          set -euo pipefail
+          # Own venv: isolates moto's flask/werkzeug stack from whatever is
+          # preinstalled on the runner image (and from PEP 668 restrictions).
+          python3 -m venv /tmp/moto-venv
+          /tmp/moto-venv/bin/pip install --quiet 'moto[server]'
+          nohup /tmp/moto-venv/bin/python -m moto.server -p 9911 > /tmp/moto.log 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9911/ >/dev/null 2>&1; then
+              echo "moto s3 healthy"; break
+            fi
+            sleep 1
+          done
+          # Surface moto's own log if it never came up — a bare curl exit code
+          # is undiagnosable from the workflow run page.
+          curl -fsS -o /dev/null http://127.0.0.1:9911/ || { echo "::group::moto.log"; cat /tmp/moto.log; echo "::endgroup::"; exit 7; }
+
+      - name: Run reports-svc live S3 integration suite
+        env:
+          REPORTS_S3_TEST_ENDPOINT: http://127.0.0.1:9911
+        run: pnpm --filter @aivo/reports-svc exec vitest run tests/artifact-store.realinfra.test.ts
 
       # ── k6 load-smoke ────────────────────────────────────────────────────────
       - name: Boot the web app for k6
@@ -89,6 +125,11 @@ jobs:
             sleep 3
           done
           curl -fsS http://127.0.0.1:3000/api/health
+          # Warm every route k6 hits: next dev JIT-compiles a route on first
+          # request, and that one-off compile latency would trip the p99
+          # threshold rather than measure steady-state performance.
+          curl -s -o /dev/null http://127.0.0.1:3000/api/brain/master
+          curl -s -o /dev/null http://127.0.0.1:3000/api/brain/master
 
       - name: Set up k6
         uses: grafana/setup-k6-action@v1
