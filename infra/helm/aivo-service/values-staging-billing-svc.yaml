@@ -1,0 +1,27 @@
+# =============================================================================
+# billing-svc — staging-specific Helm value overrides
+# =============================================================================
+# Loaded AFTER values-staging.yaml by deploy-from-manifest.sh, so keys here
+# take precedence over the shared staging defaults.
+#
+# Why a per-service file? deploy-from-manifest.sh uses one shared
+# values-staging.yaml for every backend service. billing-svc needs its own
+# billing-svc-secrets k8s Secret (STRIPE_*, AIVO_INTERNAL_SECRET) in addition
+# to the shared aivo-common-env. Adding it to the shared file would fail every
+# OTHER service (the Secret doesn't exist for them).
+#
+# Prerequisite: the operator must create billing-svc-secrets in aivo-staging
+# before this Helm release can reach Ready. See:
+#   docs/devops/kubernetes-secrets-template.yaml (billing-svc-secrets section)
+#   docs/devops/kubernetes-secrets-provisioning.md
+# =============================================================================
+
+# Override the shared envFrom list to append billing-svc-secrets.
+# Helm replaces lists; repeat all entries from values-staging.yaml here.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+  - secretRef:
+      name: billing-svc-secrets
+  - configMapRef:
+      name: aivo-svc-urls
