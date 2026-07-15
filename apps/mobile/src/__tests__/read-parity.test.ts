@@ -159,15 +159,13 @@ test("strict mobile↔web read-parity audit reports zero open findings", () => {
     encoding: "utf8",
   });
   const report = JSON.parse(out) as {
-    summary: { p0: number; p1: number; p2: number; p3: number; total: number; baselined: number };
-    baselined: { id?: string; classification?: string }[];
+    findings: unknown[];
+    summary: { p0: number; p1: number; p2: number; p3: number; total: number };
   };
   assert.equal(report.summary.p0, 0, "expected no P0 read-parity findings");
-  assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings (incl. baseline-ratchet violations)");
+  assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings");
   assert.equal(report.summary.p2, 0, `expected no OPEN P2 read-parity findings, got ${report.summary.p2}`);
-  // Every baselined divergence carries its reviewed classification.
-  for (const b of report.baselined) {
-    assert.ok(b.id, "baselined finding must carry its baseline id");
-    assert.ok(b.classification, `baselined finding ${b.id} must carry a classification`);
-  }
+  assert.equal(report.summary.total, 0, "every divergence is fixed or reviewed in-checker — zero open findings");
+  // No baseline mechanism exists: the report must not carry one.
+  assert.ok(!("baselined" in report), "a baselined section would mean a waiver file crept back in");
 });
