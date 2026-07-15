@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivo.ai/schemas/agent-eval-scorecard.schema.json",
+  "title": "AIVO agent certification scorecard (schema v2)",
+  "description": "Binds a real-model per-tutor behavioural eval run to the exact git commit, ai-svc/tutor-svc image digests, provider+model, prompt versions, scenario corpus, agent-loop source, and raw round-trip evidence that produced it. Source of truth: services/ai-svc/src/ai_svc/certification/scorecard.py (keep in sync). Producer: services/ai-svc/tests/agent_quality_eval. Sealer: scripts/ci/upload_agent_evidence.py. Verifiers: scripts/ci/verify-agent-scorecard.mjs (pnpm agent:eval:verify), ai_svc/certification/verify.py and services/tutor-svc/src/certification/verify-scorecard.ts at boot. Only status \"certified\" certifies anything; \"uncertified-local\" is a dev artifact and every verifier rejects it.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "status",
+    "gitSha",
+    "aiSvcImageDigest",
+    "tutorSvcImageDigest",
+    "provider",
+    "promptVersions",
+    "corpusSha256",
+    "scenarioSha256",
+    "orchestratorSha256",
+    "evidenceSha256",
+    "evidenceManifest",
+    "passThreshold",
+    "createdAt",
+    "tutors"
+  ],
+  "properties": {
+    "_comment": { "type": "string" },
+    "schemaVersion": { "const": 2 },
+    "status": {
+      "description": "certified = sealed by the agent-certification workflow after evidence upload; unsealed = CI run awaiting evidence upload; uncertified-local = local dev run (never certifies; digests may be null).",
+      "enum": ["certified", "unsealed", "uncertified-local"]
+    },
+    "gitSha": {
+      "description": "Full commit the evaluated images were built from. Null only in uncertified-local artifacts.",
+      "oneOf": [{ "type": "string", "pattern": "^[0-9a-f]{40}$" }, { "type": "null" }]
+    },
+    "aiSvcImageDigest": {
+      "description": "Digest of the EXACT ai-svc image certified (ghcr, from build-artifacts). Boot verification compares it to the running image's AGENT_IMAGE_DIGEST — a rebuilt/mutated image invalidates certification. Null only in uncertified-local artifacts.",
+      "oneOf": [{ "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, { "type": "null" }]
+    },
+    "tutorSvcImageDigest": {
+      "description": "Digest of the EXACT tutor-svc image certified. tutor-svc boot verification binds to this one. Null only in uncertified-local artifacts.",
+      "oneOf": [{ "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, { "type": "null" }]
+    },
+    "provider": {
+      "type": "object",
+      "required": ["name", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "model": {
+          "type": "string",
+          "description": "Pinned litellm model id every evidence round-trip must have been served by. Empty only in uncertified-local artifacts."
+        },
+        "modelVersion": { "type": ["string", "null"] }
+      }
+    },
+    "promptVersions": {
+      "description": "The FULL PROMPT_VERSIONS registry (services/ai-svc/src/ai_svc/prompts/versions.py) at eval time; any prompt bump afterwards is drift and fails verification.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "corpusSha256": {
+      "description": "sha256 of the canonical STRUCTURAL serialization of the full eval corpus: scenario definitions + tutor roster + personas + scoring rubric + pass threshold (tests/agent_quality_eval/corpus.py canonical_corpus_bytes). Reformatting scenarios.py does not churn it; content changes do.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scenarioSha256": {
+      "description": "sha256 over the ordered scenario definitions only (ids, observations/prompts, acceptable+unacceptable sets, functioning level, persona extras, fallback tolerance).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "orchestratorSha256": {
+      "description": "sha256 over the agent-loop SOURCE: canonical bytes of services/ai-svc/src/ai_svc/agent/*.py in sorted path order (LF-normalized).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidenceSha256": {
+      "description": "sha256 of the raw-evidence JSONL (one line per live model round-trip, full request + response).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidenceManifest": {
+      "description": "Embedded at SEALING by scripts/ci/upload_agent_evidence.py after the evidence upload: where the evidence lives plus the sha256 of the manifest FILE written next to the scorecard (the manifest file itself records the evidence hash, size, KMS key and upload time). Null only before sealing / in uncertified-local artifacts — a certified scorecard must carry it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "bucket": { "type": "string", "minLength": 1 },
+            "key": { "type": "string", "minLength": 1 },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "passThreshold": {
+      "description": "A tutor passes when at least this fraction of scenario runs choose an acceptable action AND no run ever chooses an unacceptable one.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "tutors": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status", "score", "hardFail", "runs"],
+        "properties": {
+          "status": { "enum": ["passed", "failed"] },
+          "score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "hardFail": {
+            "type": "boolean",
+            "description": "true when any run chose an action in a scenario's unacceptable set — an automatic fail regardless of score."
+          },
+          "runs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["scenario", "chosen", "ok", "verdict"],
+              "properties": {
+                "scenario": { "type": "string", "minLength": 1 },
+                "chosen": { "type": ["string", "null"] },
+                "ok": { "type": "boolean" },
+                "verdict": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "certified" } } },
+      "then": {
+        "properties": {
+          "gitSha": { "type": "string" },
+          "aiSvcImageDigest": { "type": "string" },
+          "tutorSvcImageDigest": { "type": "string" },
+          "evidenceManifest": { "type": "object" },
+          "provider": {
+            "properties": { "model": { "minLength": 1 } }
+          }
+        }
+      }
+    }
+  ]
+}

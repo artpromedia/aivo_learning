@@ -23,11 +23,21 @@ import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
+import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
 
 export async function buildApp() {
+  // Agentic-mode certification gate (mirror of ai-svc main.py): when
+  // AIVO_FEATURE_TUTOR_AGENTIC_MODE is enabled, a sealed agent-eval
+  // scorecard must be mounted (AGENT_SCORECARD_PATH) whose
+  // tutorSvcImageDigest matches THIS image (AGENT_IMAGE_DIGEST) and whose
+  // per-tutor status is "passed" for every tutor in AGENT_ENABLED_TUTORS.
+  // Production/staging refuses to boot on any mismatch; dev logs and
+  // disables the flag. No-op while the flag is off.
+  verifyAgenticBootCertification();
+
   const db = createDb(process.env.DATABASE_URL ?? "");
   // 25 MB body limit (default is 1 MB): homework uploads carry a base64-encoded
   // photo of a worksheet, which routinely exceeds 1 MB → otherwise 413.
