@@ -275,3 +275,21 @@ export {
   registerActiveRoleHook,
   type ActiveRoleResult,
 } from "./active-role.js";
+
+export {
+  resolveCorsOrigins,
+  corsPluginOptions,
+  isProductionLike,
+  CorsConfigError,
+  type CorsOriginPolicy,
+  type ResolveCorsOptions,
+} from "./cors-origins.js";
+
+export {
+  assertBootEnv,
+  BootEnvError,
+  type BootEnvContract,
+  type BootEnvVar,
+  type BootEnvKind,
+  type AssertBootEnvOptions,
+} from "./boot-env.js";

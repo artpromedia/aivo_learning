@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Cluster-scoped store only. The per-namespace ExternalSecrets in
+# app-namespace-externalsecrets.yaml are applied by the environment overlays
+# (which set the target namespace + env-prefixed Vault keys) or directly:
+#   kubectl apply -n aivo-prod -f app-namespace-externalsecrets.yaml
+resources:
+  - cluster-secret-store.yaml

@@ -23,6 +23,11 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if .Values.externalSecrets.enabled }}
+        # Restart pods when ESO refreshes the materialized credentials
+        # (rotation in the backing store propagates without manual kubectl).
+        secret.reloader.stakater.com/reload: {{ include "aivo-service.fullname" . }}-external
+        {{- end }}
       labels:
         {{- include "aivo-service.selectorLabels" . | nindent 8 }}
     spec:
@@ -67,9 +72,31 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
             {{- end }}
-          {{- if .Values.envFrom }}
+            {{- /*
+              Agent certification (ai-svc / tutor-svc): point boot verification
+              at the mounted sealed scorecard and inject the image's OWN digest
+              so the service can refuse to start when it is not the exact image
+              the scorecard certifies. Deploying by digest is mandatory here —
+              the render fails closed if agentScorecard is enabled without one.
+            */}}
+            {{- if .Values.agentScorecard.enabled }}
+            - name: AGENT_SCORECARD_PATH
+              value: {{ printf "%s/%s" .Values.agentScorecard.mountPath .Values.agentScorecard.fileName | quote }}
+            - name: AGENT_IMAGE_DIGEST
+              value: {{ required "agentScorecard.enabled requires image.digest (certification binds to the exact image digest; deploy by digest)" .Values.image.digest | quote }}
+            {{- end }}
+          {{- if or .Values.envFrom .Values.externalSecrets.enabled }}
           envFrom:
-            {{- toYaml .Values.envFrom | nindent 12 }}
+            {{- if .Values.externalSecrets.enabled }}
+            # ESO-materialized runtime credentials. Non-optional: pods refuse
+            # to start when the required credential Secret is absent.
+            - secretRef:
+                name: {{ include "aivo-service.fullname" . }}-external
+                optional: false
+            {{- end }}
+            {{- with .Values.envFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
           {{- /*
             Probe handler: when .Values.useTcpProbes is true, swap the chart's
@@ -120,16 +147,36 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.volumeMounts }}
+          {{- if or .Values.volumeMounts .Values.agentScorecard.enabled }}
           volumeMounts:
-            {{- toYaml .Values.volumeMounts | nindent 12 }}
+            {{- with .Values.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.agentScorecard.enabled }}
+            # Sealed agent certification scorecard (read-only Secret mount).
+            - name: agent-scorecard
+              mountPath: {{ .Values.agentScorecard.mountPath }}
+              readOnly: true
+            {{- end }}
           {{- end }}
         {{- if .Values.sidecars }}
         {{- toYaml .Values.sidecars | nindent 8 }}
         {{- end }}
-      {{- if .Values.volumes }}
+      {{- if or .Values.volumes .Values.agentScorecard.enabled }}
       volumes:
-        {{- toYaml .Values.volumes | nindent 8 }}
+        {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.agentScorecard.enabled }}
+        # The deploy pipeline creates this Secret from the sealed scorecard
+        # artifact of .github/workflows/agent-certification.yml.
+        - name: agent-scorecard
+          secret:
+            secretName: {{ required "agentScorecard.enabled requires agentScorecard.secretName (Secret created by deploy from the sealed scorecard artifact)" .Values.agentScorecard.secretName }}
+            items:
+              - key: {{ .Values.agentScorecard.fileName }}
+                path: {{ .Values.agentScorecard.fileName }}
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
