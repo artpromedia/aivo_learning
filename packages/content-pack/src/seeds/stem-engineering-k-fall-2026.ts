@@ -5,8 +5,9 @@
  * `ngss-engineering-design-k-2` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const stemEngineeringKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "stem-engineering-k-fall-2026",
   title: "Stem Engineering K — Fall 2026",
   version: "1.0.0",
@@ -17,11 +18,6 @@ export const stemEngineeringKFall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [],
   activities: [
     {
@@ -87,3 +83,14 @@ export const stemEngineeringKFall2026: ContentPack = {
     },
   ],
 };
+
+export const stemEngineeringKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ngss.engineering.K.ETS1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to ngss-engineering-design-k-2, serving all five functioning levels.",
+});

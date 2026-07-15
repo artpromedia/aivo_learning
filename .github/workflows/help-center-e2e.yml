@@ -21,15 +21,35 @@ concurrency:
   group: help-center-e2e-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege: this workflow only reads the repo.
+permissions:
+  contents: read
+
 jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # `next start` runs the PRODUCTION server, and the production rate limiter is
+    # distributed (Redis) and fails closed without it — so the suite runs against
+    # the real store, same as production, instead of weakening the limiter.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     env:
       HELP_BASE_URL: http://localhost:3100
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
       - uses: pnpm/action-setup@v4
         with: { version: 10.26.1 }
       - uses: actions/setup-node@v4
@@ -57,14 +77,29 @@ jobs:
   visual-baseline:
     # Visual regression: bootstraps/refreshes baselines and uploads them as an
     # artifact (commit them under e2e/__screenshots__ to enforce on later runs).
+    # Blocking: a failure to produce baselines is a real breakage of the
+    # visual-regression pipeline and must be visible, not swallowed.
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    continue-on-error: true
+    # Same production server + fail-closed Redis rate limiter as the e2e job.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     env:
       HELP_BASE_URL: http://localhost:3100
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
       - uses: pnpm/action-setup@v4
         with: { version: 10.26.1 }
       - uses: actions/setup-node@v4

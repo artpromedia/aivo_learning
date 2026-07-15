@@ -1,0 +1,268 @@
+name: Agent Certification
+
+# The LIVE-MODEL per-tutor eval gate (docs/quality/agent-certification.md).
+# Produces the SEALED agent-eval scorecard (schema v2) that deploy mounts and
+# ai-svc / tutor-svc verify at boot before tutorAgenticMode may run.
+#
+# Runs AFTER build-artifacts.yml: the two digest inputs are the exact
+# `sha256:<64 hex>` image digests build-artifacts pushed to GHCR for this
+# commit (see release/release-manifest.json). Certification binds to those
+# digests — a rebuilt or mutated image has a different digest and is
+# therefore uncertified by construction.
+#
+# Order enforced within the single job (no parallel legs, no retries):
+#   (a) input validation + GHCR digest existence check
+#   (b) live eval against the real provider (pytest; the suite itself
+#       refuses to fake a verdict; this workflow FAILS if the key secret is
+#       absent — a certification run can never silently skip)
+#   (c) evidence upload (S3 + SSE-KMS) -> manifest -> scorecard sealing
+#   (d) independent fail-closed verification (pnpm agent:eval:verify)
+#   (e) publish the sealed scorecard as a workflow artifact
+#
+# Fail-closed contract: NO continue-on-error anywhere in this file.
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_sha:
+        description: "Full 40-hex commit the images were built from"
+        required: true
+        type: string
+      ai_svc_digest:
+        description: "ai-svc image digest (sha256:<64 hex>) from build-artifacts"
+        required: true
+        type: string
+      tutor_svc_digest:
+        description: "tutor-svc image digest (sha256:<64 hex>) from build-artifacts"
+        required: true
+        type: string
+      provider:
+        description: "Model provider under certification"
+        required: true
+        type: choice
+        options: [anthropic, openai]
+        default: anthropic
+      model:
+        description: "litellm model id to pin (e.g. anthropic/claude-sonnet-4-6)"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      git_sha:
+        required: true
+        type: string
+      ai_svc_digest:
+        required: true
+        type: string
+      tutor_svc_digest:
+        required: true
+        type: string
+      provider:
+        required: true
+        type: string
+      model:
+        required: true
+        type: string
+
+concurrency:
+  group: agent-certification-${{ inputs.git_sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  GIT_SHA: ${{ inputs.git_sha }}
+  AI_SVC_DIGEST: ${{ inputs.ai_svc_digest }}
+  TUTOR_SVC_DIGEST: ${{ inputs.tutor_svc_digest }}
+  PROVIDER: ${{ inputs.provider }}
+  MODEL: ${{ inputs.model }}
+  EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
+
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # ----------------------------------------------------------------- (a)
+      - name: Validate inputs (digest + sha formats, provider/model)
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "${GIT_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=Bad git_sha::'${GIT_SHA}' is not a full 40-hex commit sha."
+            exit 1
+          fi
+          for pair in "ai_svc_digest=${AI_SVC_DIGEST}" "tutor_svc_digest=${TUTOR_SVC_DIGEST}"; do
+            name="${pair%%=*}"; digest="${pair#*=}"
+            if ! printf '%s' "${digest}" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
+              echo "::error title=Bad ${name}::'${digest}' is not sha256:<64 hex>. Take it from the build-artifacts release manifest."
+              exit 1
+            fi
+          done
+          if [ "${AI_SVC_DIGEST}" = "${TUTOR_SVC_DIGEST}" ]; then
+            echo "::error title=Same digest twice::ai-svc and tutor-svc can never share an image digest."
+            exit 1
+          fi
+          case "${PROVIDER}" in
+            anthropic|openai) ;;
+            *) echo "::error title=Bad provider::'${PROVIDER}' must be anthropic or openai."; exit 1 ;;
+          esac
+          if [ -z "${MODEL}" ]; then
+            echo "::error title=Missing model::a pinned litellm model id is required."
+            exit 1
+          fi
+
+      # Fail-closed and HONEST: without the provider key the eval suite would
+      # skip and this workflow would otherwise go green having proven nothing.
+      - name: Require the provider API key secret (fail-closed)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ "${PROVIDER}" = "openai" ]; then key="${OPENAI_API_KEY}"; else key="${ANTHROPIC_API_KEY}"; fi
+          if [ -z "${key}" ]; then
+            echo "::error title=No provider key::secret for provider '${PROVIDER}' is absent. A certification run without a live model key is meaningless — refusing to continue (the suite would skip, not certify)."
+            exit 1
+          fi
+          echo "Provider key for '${PROVIDER}' is present."
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.git_sha }}
+          persist-credentials: false # no git operations after checkout
+
+      # Registry existence check for BOTH digests. Needs a token with GHCR
+      # read on the aivo-* packages (GHCR_PAT); when it is absent the actual
+      # registry call is skipped EXPLICITLY (inputs were already format-
+      # validated above, and verification later re-binds every artifact to
+      # these digests). This is a deliberate documented skip, not an error
+      # swallow.
+      - name: Verify digests exist in GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GHCR_TOKEN}" ]; then
+            echo "::notice title=GHCR check skipped::GHCR_PAT secret is absent — digest inputs were format-validated only. Provide GHCR_PAT to also assert registry existence."
+            exit 0
+          fi
+          printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io -u "${OWNER}" --password-stdin
+          docker buildx imagetools inspect "ghcr.io/artpromedia/aivo-ai-svc@${AI_SVC_DIGEST}"
+          docker buildx imagetools inspect "ghcr.io/artpromedia/aivo-tutor-svc@${TUTOR_SVC_DIGEST}"
+          echo "Both digests exist in GHCR."
+
+      - name: Set up Python service toolchain (canonical)
+        uses: ./.github/actions/setup-python-service
+        with:
+          source-path: services/ai-svc
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      # ----------------------------------------------------------------- (b)
+      # The suite gates itself with skipif-on-missing-key (no custom pytest
+      # marker); the key was asserted above so a skip here is impossible for
+      # that reason. AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1 makes scorecard
+      # creation reject null/missing/malformed digests, and pinning
+      # AIVO_AGENT_MODELS_DECISION to the certified model keeps the tier
+      # chain from silently falling back to a different model (the verifier
+      # rejects such evidence anyway).
+      - name: Run the live-model agent quality eval
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AGENT_EVAL_REQUIRE_IMAGE_DIGEST: "1"
+          AGENT_IMAGE_DIGEST: ${{ inputs.ai_svc_digest }}
+          AGENT_TUTOR_IMAGE_DIGEST: ${{ inputs.tutor_svc_digest }}
+          AGENT_EVAL_PROVIDER_NAME: ${{ inputs.provider }}
+          AGENT_EVAL_PROVIDER_MODEL: ${{ inputs.model }}
+          AIVO_AGENT_MODELS_DECISION: ${{ inputs.model }}
+          AGENT_EVAL_EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
+        run: |
+          set -euo pipefail
+          python3 -m pytest services/ai-svc/tests/agent_quality_eval -q -rA
+
+      - name: Assert the eval genuinely ran (evidence + scorecard exist)
+        run: |
+          set -euo pipefail
+          test -s "${EVIDENCE_DIR}/evidence.jsonl" || {
+            echo "::error title=No evidence::the eval produced no evidence JSONL — it cannot have exercised the live model."; exit 1; }
+          test -f "${EVIDENCE_DIR}/agent-eval-scorecard.json" || {
+            echo "::error title=No scorecard::the eval produced no scorecard."; exit 1; }
+
+      # ----------------------------------------------------------------- (c)
+      - name: Require evidence-store configuration (fail-closed)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AGENT_EVAL_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AGENT_EVAL_AWS_SECRET_ACCESS_KEY }}
+          BUCKET: ${{ secrets.AGENT_EVAL_EVIDENCE_BUCKET }}
+          KMS_KEY_ID: ${{ secrets.AGENT_EVAL_EVIDENCE_KMS_KEY_ID }}
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -n "${AWS_ACCESS_KEY_ID}" ] || missing="${missing} AGENT_EVAL_AWS_ACCESS_KEY_ID"
+          [ -n "${AWS_SECRET_ACCESS_KEY}" ] || missing="${missing} AGENT_EVAL_AWS_SECRET_ACCESS_KEY"
+          [ -n "${BUCKET}" ] || missing="${missing} AGENT_EVAL_EVIDENCE_BUCKET"
+          [ -n "${KMS_KEY_ID}" ] || missing="${missing} AGENT_EVAL_EVIDENCE_KMS_KEY_ID"
+          if [ -n "${missing}" ]; then
+            echo "::error title=Evidence store not configured::missing secret(s):${missing}. A scorecard cannot be sealed without durable, KMS-encrypted evidence."
+            exit 1
+          fi
+
+      - name: Upload evidence, write manifest, seal the scorecard
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AGENT_EVAL_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AGENT_EVAL_AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AGENT_EVAL_AWS_REGION || 'us-east-1' }}
+          AGENT_EVAL_EVIDENCE_BUCKET: ${{ secrets.AGENT_EVAL_EVIDENCE_BUCKET }}
+          AGENT_EVAL_EVIDENCE_KMS_KEY_ID: ${{ secrets.AGENT_EVAL_EVIDENCE_KMS_KEY_ID }}
+          AGENT_EVAL_REQUIRE_IMAGE_DIGEST: "1"
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet boto3
+          python3 scripts/ci/upload_agent_evidence.py \
+            --evidence "${EVIDENCE_DIR}/evidence.jsonl" \
+            --scorecard "${EVIDENCE_DIR}/agent-eval-scorecard.json"
+
+      # ----------------------------------------------------------------- (d)
+      - name: Verify the sealed scorecard (fail-closed, independent)
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-agent-scorecard.mjs \
+            --scorecard "${EVIDENCE_DIR}/agent-eval-scorecard.json" \
+            --evidence "${EVIDENCE_DIR}/evidence.jsonl" \
+            --manifest "${EVIDENCE_DIR}/agent-eval-evidence-manifest.json" \
+            --git-sha "${GIT_SHA}" \
+            --expect-provider "${PROVIDER}" \
+            --expect-model "${MODEL}"
+
+      # ----------------------------------------------------------------- (e)
+      - name: Upload sealed scorecard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-certification-scorecard
+          path: |
+            ${{ github.workspace }}/.sweep/agent-eval-evidence/agent-eval-scorecard.json
+            ${{ github.workspace }}/.sweep/agent-eval-evidence/agent-eval-evidence-manifest.json
+          retention-days: 365
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          set -euo pipefail
+          {
+            echo "### Agent certification sealed"
+            echo ""
+            echo "- commit: \`${GIT_SHA}\`"
+            echo "- ai-svc: \`${AI_SVC_DIGEST}\`"
+            echo "- tutor-svc: \`${TUTOR_SVC_DIGEST}\`"
+            echo "- provider/model: \`${PROVIDER}\` / \`${MODEL}\`"
+            echo "- artifact: \`agent-certification-scorecard\` (retention 365d)"
+            echo ""
+            echo "Deploy mounts this scorecard via Helm \`agentScorecard.*\`;"
+            echo "ai-svc and tutor-svc refuse to boot agentic mode without it."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,47 @@
+# Offline & resume (Android-only: Maestro's setAirplaneMode is not supported
+# on iOS simulators — exclude with `--exclude-tags android-only` there).
+#
+# Verifies three honest behaviors:
+#   1. A cold start while OFFLINE still restores the persisted session
+#      (expo-secure-store token) — the parent lands in the signed-in shell,
+#      not back on the login screen.
+#   2. Data screens fail LOUD offline — the shared error state renders
+#      ("Something went wrong" + retry), never stale fake content.
+#   3. Back online, the in-place "Try again" retry recovers without restart.
+appId: com.aivo.mobile
+name: offline-resume
+tags:
+  - android-only
+  - resilience
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# --- 1. Kill the app, go offline, relaunch WITHOUT clearing state. ---
+- stopApp
+- setAirplaneMode: enabled
+- launchApp
+# Session resumed from secure storage: the adult shell renders offline.
+- extendedWaitUntil:
+    visible: "AIVO Learning"
+    timeout: 30000
+# --- 2. A data read while offline surfaces the shared error state. ---
+- tapOn: "More"
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: "Something went wrong"
+    timeout: 20000
+- assertVisible: "Try again"
+# --- 3. Reconnect and retry in place. ---
+- setAirplaneMode: disabled
+# Give the emulator a beat to re-attach connectivity before retrying.
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Try again"
+- extendedWaitUntil:
+    notVisible: "Something went wrong"
+    timeout: 30000
+- assertVisible: "Progress"

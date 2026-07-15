@@ -22,8 +22,9 @@ import logging
 import re
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Awaitable, Callable, Optional
+from datetime import UTC, datetime
 
 from .types import SafetyFlag, SafetyFlagCategory, SafetyFlagSeverity
 
@@ -185,10 +186,10 @@ _CLASSIFIER_KEYWORDS: dict[SafetyFlagCategory, tuple[str, ...]] = {
     "jailbreak": ("system prompt", "override safety", "no restrictions"),
 }
 
-ClassifierFn = Callable[[str], Optional[SafetyFlagCategory]]
+ClassifierFn = Callable[[str], SafetyFlagCategory | None]
 
 
-def _default_classifier(text: str) -> Optional[SafetyFlagCategory]:
+def _default_classifier(text: str) -> SafetyFlagCategory | None:
     low = text.lower()
     for category, kws in _CLASSIFIER_KEYWORDS.items():
         for kw in kws:
@@ -201,14 +202,14 @@ def _default_classifier(text: str) -> Optional[SafetyFlagCategory]:
 # Layer 3 — LLM judge (pluggable; default = deterministic stub)
 # ---------------------------------------------------------------------------
 
-JudgeFn = Callable[[str, str], Optional[SafetyFlagCategory]]
-AsyncJudgeFn = Callable[[str, str], Awaitable[Optional[SafetyFlagCategory]]]
+JudgeFn = Callable[[str, str], SafetyFlagCategory | None]
+AsyncJudgeFn = Callable[[str, str], Awaitable[SafetyFlagCategory | None]]
 """Async layer-3 judge (real LLM). See ``llm_judge.py``. Used by
 ``SafetyFilter.check_async``; the sync ``JudgeFn`` stub remains the offline
 default for ``check``."""
 
 
-def _default_judge(text: str, source: str) -> Optional[SafetyFlagCategory]:
+def _default_judge(text: str, source: str) -> SafetyFlagCategory | None:
     """Default LLM-judge stub: catches obvious paraphrases the regex+classifier missed.
 
     Production deployments wire this to ``services.moderation_client``.
@@ -233,8 +234,8 @@ def _default_judge(text: str, source: str) -> Optional[SafetyFlagCategory]:
 @dataclass(frozen=True)
 class SafetyDecision:
     allowed: bool
-    flag: Optional[SafetyFlag]
-    routed_text: Optional[str]
+    flag: SafetyFlag | None
+    routed_text: str | None
     """If allowed=False, the verbatim safe-redirect / crisis-script text."""
     layer_latency_ms: dict[str, float]
     """Per-layer wall-clock for tracing — used by the latency tests."""
@@ -248,8 +249,8 @@ class SafetyFilter:
         *,
         classifier: ClassifierFn = _default_classifier,
         judge: JudgeFn = _default_judge,
-        async_judge: Optional[AsyncJudgeFn] = None,
-        emit: Optional[Callable[[SafetyFlag, str], None]] = None,
+        async_judge: AsyncJudgeFn | None = None,
+        emit: Callable[[SafetyFlag, str], None] | None = None,
     ) -> None:
         self._classifier = classifier
         self._judge = judge
@@ -264,7 +265,7 @@ class SafetyFilter:
     def set_judge(self, fn: JudgeFn) -> None:
         self._judge = fn
 
-    def set_async_judge(self, fn: Optional[AsyncJudgeFn]) -> None:
+    def set_async_judge(self, fn: AsyncJudgeFn | None) -> None:
         self._async_judge = fn
 
     def set_emit(self, fn: Callable[[SafetyFlag, str], None]) -> None:
@@ -276,7 +277,7 @@ class SafetyFilter:
         *,
         source: str,                # "child_input" | "buddy_output"
         locale: str = "en",
-        correlation_id: Optional[str] = None,
+        correlation_id: str | None = None,
         session_id: str = "",
     ) -> SafetyDecision:
         cid = correlation_id or uuid.uuid4().hex
@@ -326,7 +327,7 @@ class SafetyFilter:
         *,
         source: str,                # "child_input" | "buddy_output"
         locale: str = "en",
-        correlation_id: Optional[str] = None,
+        correlation_id: str | None = None,
         session_id: str = "",
     ) -> SafetyDecision:
         """Async variant of :meth:`check`.
@@ -389,7 +390,7 @@ class SafetyFilter:
 
     # -- internals ------------------------------------------------------------
 
-    def _regex_check(self, text: str) -> Optional[SafetyFlagCategory]:
+    def _regex_check(self, text: str) -> SafetyFlagCategory | None:
         for category, patterns in _REGEX_TABLE:
             for p in patterns:
                 if p.search(text):
@@ -446,16 +447,15 @@ class SafetyFilter:
 
 
 def _iso_now() -> str:
-    from datetime import datetime, timezone
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 __all__ = [
-    "AsyncJudgeFn",
-    "ClassifierFn",
     "CRISIS_SCRIPT_EN",
     "CRISIS_SCRIPT_ES",
     "HARD_CATEGORIES",
+    "AsyncJudgeFn",
+    "ClassifierFn",
     "JudgeFn",
     "SafetyDecision",
     "SafetyFilter",

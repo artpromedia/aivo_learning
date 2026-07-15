@@ -11,6 +11,8 @@
  *   2. a repeat launch reuses the same rows (idempotent — no duplicates)
  *   3. an unregistered platform is rejected
  *   4. an AGS line item is recorded/refreshed under its resource link
+ *   5. OIDC login secrets are single-use with TTL (nonce replay protection)
+ *   6. launches populate the NRPS context roster (lti_context_memberships)
  */
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -98,6 +100,70 @@ describe.skipIf(SKIP)("LTI 1.3 runtime persistence", () => {
         deploymentId: "dep-x",
       }),
     ).rejects.toBeInstanceOf(mod.UnregisteredPlatformError);
+  });
+
+  it("issues and consumes single-use OIDC nonces with TTL semantics", async () => {
+    const value = `nonce-${Date.now()}`;
+    await mod.issueOidcSecret(db, { kind: "nonce", value, issuer, ttlMs: 60_000 });
+
+    const first = await mod.consumeOidcSecret(db, "nonce", value);
+    expect(first.status).toBe("ok");
+    expect(first.issuer).toBe(issuer);
+
+    const replayed = await mod.consumeOidcSecret(db, "nonce", value);
+    expect(replayed.status).toBe("replayed");
+
+    const unknown = await mod.consumeOidcSecret(db, "nonce", "never-issued");
+    expect(unknown.status).toBe("unknown");
+
+    const staleValue = `stale-${Date.now()}`;
+    await mod.issueOidcSecret(db, { kind: "nonce", value: staleValue, issuer, ttlMs: -1_000 });
+    const expired = await mod.consumeOidcSecret(db, "nonce", staleValue);
+    expect(expired.status).toBe("expired");
+  });
+
+  it("upserts the launching user into the context roster (NRPS source)", async () => {
+    const { contextRowId, tenantId } = await mod.persistLaunch(db, {
+      issuer,
+      clientId,
+      deploymentId: "dep-1",
+      context: { id: "ctx-1" },
+      resourceLink: { id: "rl-1" },
+      user: {
+        sub: "platform-user-9",
+        email: "t@example.edu",
+        name: "Terry Teacher",
+        roles: ["http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor"],
+        aivoRole: "TEACHER",
+      },
+    });
+    expect(tenantId).toBe("00000000-0000-0000-0000-0000000000aa");
+    expect(contextRowId).toBeTruthy();
+
+    const context = await mod.getContextWithPlatform(db, contextRowId!);
+    expect(context).toBeTruthy();
+    expect(context!.platformId).toBe(platformId);
+    expect(context!.ltiContextId).toBe("ctx-1");
+
+    const members = await mod.listContextMemberships(db, contextRowId!);
+    const member = members.find((m) => m.ltiUserId === "platform-user-9");
+    expect(member).toBeTruthy();
+    expect(member!.email).toBe("t@example.edu");
+    expect(member!.aivoRole).toBe("TEACHER");
+    expect(member!.roles).toContain(
+      "http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor",
+    );
+
+    // Second launch by the same user refreshes rather than duplicates.
+    await mod.persistLaunch(db, {
+      issuer,
+      clientId,
+      deploymentId: "dep-1",
+      context: { id: "ctx-1" },
+      user: { sub: "platform-user-9", name: "Terry T." },
+    });
+    const refreshed = await mod.listContextMemberships(db, contextRowId!);
+    expect(refreshed.filter((m) => m.ltiUserId === "platform-user-9")).toHaveLength(1);
   });
 
   it("records and refreshes an AGS line item under its resource link", async () => {

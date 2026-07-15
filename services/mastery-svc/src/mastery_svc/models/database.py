@@ -1,7 +1,7 @@
 import os
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
@@ -14,7 +14,8 @@ if DATABASE_URL.startswith("postgres://"):
 # connection (the dev container reclaims them) heals on the next checkout.
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_size=5) if DATABASE_URL else None
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
+class Base(DeclarativeBase):
+    """SQLAlchemy 2.0 typed declarative base (Mapped[...] columns)."""
 
 
 def get_db():

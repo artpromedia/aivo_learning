@@ -13,7 +13,7 @@ import logging
 import time
 import uuid
 from collections import defaultdict
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -46,7 +46,9 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
         }
         if isinstance(record.args, dict):
-            payload.update(_sanitize(record.args))  # type: ignore[arg-type]
+            sanitized = _sanitize(record.args)
+            if isinstance(sanitized, dict):
+                payload.update(sanitized)
         return json.dumps(payload)
 
 
@@ -96,7 +98,7 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         start = time.monotonic()
         response = await call_next(request)
         duration_ms = round((time.monotonic() - start) * 1000, 2)
-        self.logger.info(
+        self.logger.info(  # noqa: PLE1205 — JsonFormatter deliberately consumes the dict via record.args
             "http_request",
             {
                 "method": request.method,

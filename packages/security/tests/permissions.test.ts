@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   Permission,
   Role,
+  allPermissions,
   allRoles,
   hasPermission,
+  isPermission,
   isRole,
   permissionsForRole,
   permissionsForRoles,
@@ -38,6 +40,24 @@ test("district and school admins receive delegated admin permissions only", () =
 test("permissionsForRoles dedupes and collapses wildcard", () => {
   assert.deepEqual(permissionsForRoles([Role.SUPPORT, Role.SUPPORT]), permissionsForRole(Role.SUPPORT));
   assert.deepEqual(permissionsForRoles([Role.SUPPORT, Role.PLATFORM_ADMIN]), [Permission.All]);
+});
+
+test("isPermission validates delegated-grant permission strings against the registry", () => {
+  assert.equal(isPermission(Permission.StaffRead), true);
+  assert.equal(isPermission("school:write"), true);
+  assert.equal(isPermission("not:a-permission"), false);
+  assert.equal(isPermission(""), false);
+  assert.equal(isPermission(null), false);
+  assert.equal(isPermission(undefined), false);
+  // The wildcard is a token-bag concept, never a grantable capability.
+  assert.equal(isPermission("*"), false);
+  assert.equal(isPermission("*", { allowWildcard: true }), true);
+  // Registry stays the single source of truth.
+  assert.ok(allPermissions.includes(Permission.RoleGrant));
+  for (const p of allPermissions) {
+    if (p === Permission.All) continue;
+    assert.equal(isPermission(p), true, `registry permission ${p} must validate`);
+  }
 });
 
 test("internal staff are least-privilege and do not inherit staff provisioning", () => {

@@ -7,12 +7,12 @@ first, then mirrored here.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal, Tuple
+from typing import Literal
 
-AGE_BANDS: Tuple[str, ...] = ("3-5", "6-9", "10-12", "13-15")
+AGE_BANDS: tuple[str, ...] = ("3-5", "6-9", "10-12", "13-15")
 AgeBand = Literal["3-5", "6-9", "10-12", "13-15"]
 
-SKILL_TAGS: Tuple[str, ...] = (
+SKILL_TAGS: tuple[str, ...] = (
     "name_a_feeling",
     "notice_body_signal",
     "pause_before_reacting",
@@ -39,7 +39,7 @@ SkillTag = Literal[
     "consider_consequences",
 ]
 
-SAFETY_FLAG_CATEGORIES: Tuple[str, ...] = (
+SAFETY_FLAG_CATEGORIES: tuple[str, ...] = (
     "self_harm",
     "abuse_disclosure",
     "romantic_sexual",
@@ -89,7 +89,7 @@ class SpeechBuddySession:
     locale: str
     state: SpeechBuddyState
     started_at: str
-    targeted_skills: Tuple[SkillTag, ...]
+    targeted_skills: tuple[SkillTag, ...]
     consent_record_id: str
     ended_at: str | None = None
 
@@ -100,6 +100,6 @@ class TurnEvent:
     turn_index: int
     speaker: Literal["child", "buddy"]
     correlation_id: str
-    skill_evidence: Tuple[Tuple[SkillTag, float], ...] = field(default_factory=tuple)
-    safety_flags: Tuple[SafetyFlag, ...] = field(default_factory=tuple)
+    skill_evidence: tuple[tuple[SkillTag, float], ...] = field(default_factory=tuple)
+    safety_flags: tuple[SafetyFlag, ...] = field(default_factory=tuple)
     recorded_at: str = ""

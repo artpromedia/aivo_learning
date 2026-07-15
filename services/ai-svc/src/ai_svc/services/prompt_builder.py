@@ -1,6 +1,6 @@
 import json
-from ..prompts.tutor_personas import TUTOR_PERSONAS, FUNCTIONING_LEVEL_ADAPTATIONS
 
+from ..prompts.tutor_personas import FUNCTIONING_LEVEL_ADAPTATIONS, TUTOR_PERSONAS
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
 # clear "Respond in {language}" directive into every persona's system prompt

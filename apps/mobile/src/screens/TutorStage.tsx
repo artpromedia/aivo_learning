@@ -256,6 +256,26 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
       {body}
+      {session.breakNudge && !session.onBreak ? (
+        <View style={s.nudgeBar} accessibilityLiveRegion="polite">
+          <Text style={s.nudgeText}>{t("breakNudge")}</Text>
+          <Pressable
+            onPress={() => void session.startBreak()}
+            accessibilityRole="button"
+            style={s.nudgeTakeBtn}
+          >
+            <Text style={s.nudgeTakeText}>{t("takeBreak")}</Text>
+          </Pressable>
+          <Pressable
+            onPress={session.dismissBreakNudge}
+            accessibilityRole="button"
+            accessibilityLabel={t("breakNudgeDismiss")}
+            style={s.nudgeDismissBtn}
+          >
+            <Text style={s.nudgeDismissText}>{t("breakNudgeDismiss")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -276,4 +296,13 @@ const s = StyleSheet.create({
   twoCol: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
   usageBanner: { backgroundColor: "#FEF7E6", borderWidth: 1, borderColor: "#F6E3B8", borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
   usageBannerText: { fontWeight: "800", fontSize: 13, color: "#9A6A1F" },
+
+  // Break-nudge banner (web LessonShellClient parity): gentle prompt after a
+  // few steps without a break, always dismissible.
+  nudgeBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#0F172A", borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, marginTop: 14, ...shadow(3) },
+  nudgeText: { flex: 1, color: "#fff", fontSize: 13, fontWeight: "700" },
+  nudgeTakeBtn: { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 999, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" },
+  nudgeTakeText: { color: "#fff", fontSize: 12.5, fontWeight: "800" },
+  nudgeDismissBtn: { borderRadius: 999, paddingHorizontal: 10, minHeight: 36, justifyContent: "center" },
+  nudgeDismissText: { color: "rgba(255,255,255,0.85)", fontSize: 12.5, fontWeight: "800" },
 });

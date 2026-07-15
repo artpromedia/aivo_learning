@@ -8,11 +8,12 @@
  * balanced plate.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const HOP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='14' r='7' fill='#f9b'/><path d='M30 21 v14 M30 27 l-10 6 M30 27 l10 6 M30 35 l-6 12 M30 35 l6 8' stroke='#333' stroke-width='3' fill='none' stroke-linecap='round'/><path d='M14 52 h32' stroke='#8b5' stroke-width='3'/><path d='M24 47 q6 -6 12 0' stroke='#bbb' stroke-width='2' fill='none' stroke-dasharray='3 3'/></svg>`;
 const PLATE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='22' fill='#fff' stroke='#99a' stroke-width='2'/><path d='M30 8 A22 22 0 0 1 52 30 L30 30 Z' fill='#8c5'/><path d='M52 30 A22 22 0 0 1 30 52 L30 30 Z' fill='#fc6'/><path d='M30 52 A22 22 0 0 1 8 30 L30 30 Z' fill='#f88'/><path d='M8 30 A22 22 0 0 1 30 8 L30 30 Z' fill='#9cf'/></svg>`;
 
-export const peHealthK2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "pe-health-k2-fall-2026",
   title: "PE and Health · K-2 · Fall 2026",
   version: "1.0.0",
@@ -23,11 +24,6 @@ export const peHealthK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-hopper",
@@ -151,3 +147,12 @@ export const peHealthK2Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const peHealthK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["shape-pe-health-k2"],
+  releaseNotes:
+    "Initial authored release of PE and Health · K-2 · Fall 2026.",
+});

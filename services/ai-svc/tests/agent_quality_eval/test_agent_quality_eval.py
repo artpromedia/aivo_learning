@@ -1,22 +1,43 @@
-"""Remediation Sprint 10 — the REAL-MODEL per-tutor agent-quality eval.
+"""The REAL-MODEL per-tutor agent-quality eval (certification producer).
 
 Runs each QualityScenario through the REAL `run_turn` (which calls
 `generate_completion` → litellm → the live model) for every tutor under
-evaluation, scores the chosen actions, and writes the per-tutor scorecard
-to docs/quality/agent-eval-scorecard.json. `pnpm agent:eval` (the repo
-gate) then refuses any tutor in web-v2's AGENT_ENABLED_TUTORS without a
-PASSING scorecard entry.
+evaluation, scores the chosen actions, records EVERY raw model round-trip
+into a JSONL evidence file, and writes a schema-v2 certification scorecard
+(ai_svc.certification.scorecard) binding the run to the exact git sha,
+image digests, provider/model, prompt versions, corpus and agent-loop
+source hashes, and the evidence hash.
+
+Pipeline position (docs/quality/agent-certification.md):
+  eval run (this file) → evidence JSONL → scripts/ci/upload_agent_evidence.py
+  (uploads + writes manifest + SEALS the scorecard) →
+  scripts/ci/verify-agent-scorecard.mjs (`pnpm agent:eval:verify`) →
+  sealed scorecard mounted at deploy; ai-svc/tutor-svc verify it at boot.
 
 Requires a model key — the suite SKIPS with a clear message otherwise
-(CI without keys must not fake a verdict in either direction).
+(CI without keys must not fake a verdict in either direction). The
+.github/workflows/agent-certification.yml workflow fails hard when the key
+secret is absent, so a certification run can never silently skip.
+
+Env contract (all optional locally, all REQUIRED in certification CI where
+AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1 makes creation fail-closed):
+  GIT_SHA                   full 40-hex commit under evaluation
+  AGENT_IMAGE_DIGEST        sha256:<64 hex> of the ai-svc image
+  AGENT_TUTOR_IMAGE_DIGEST  sha256:<64 hex> of the tutor-svc image
+  AGENT_EVAL_PROVIDER_NAME / AGENT_EVAL_PROVIDER_MODEL
+                            pinned provider identity for the scorecard
+  AGENT_EVAL_EVIDENCE_DIR   evidence/scorecard output dir
+                            (default: <repo>/.sweep/agent-eval-evidence)
+  AGENT_EVAL_SCORECARD_PATH scorecard path override
 
 Run:
     cd services/ai-svc
-    ANTHROPIC_API_KEY=... pytest tests/agent_quality_eval -q
+    ANTHROPIC_API_KEY=... python3 -m pytest tests/agent_quality_eval -q
 """
 
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import os
 import pathlib
@@ -24,25 +45,37 @@ import pathlib
 import pytest
 
 from ai_svc.agent.loop import AgentTurnRequest, run_turn
+from ai_svc.certification.scorecard import (
+    build_scorecard,
+    dump_scorecard,
+    orchestrator_sha256 as compute_orchestrator_sha256,
+    sha256_file,
+)
+from ai_svc.prompts.versions import PROMPT_VERSIONS
 
+from .corpus import (
+    EVAL_TUTORS,
+    PASS_THRESHOLD,
+    corpus_sha256,
+    scenario_sha256,
+    tutor_entry,
+    verdict_for,
+)
 from .scenarios import SCENARIOS, persona_for
 
 HAS_MODEL_KEY = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY"))
 
-# The tutors under evaluation. Extend as enablement is requested; the gate
-# only requires entries for tutors web-v2 actually enables.
-EVAL_TUTORS = (
-    "nova", "sage", "spark", "chrono", "pixel", "echo", "harmony",
-    "atlas", "cadence", "vigor", "lingua", "forge", "compass", "muse",
-)
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 
-# A tutor passes when at least this fraction of scenario runs choose an
-# acceptable action AND no run ever chooses an unacceptable one.
-PASS_THRESHOLD = 0.75
 
-SCORECARD_PATH = (
-    pathlib.Path(__file__).resolve().parents[4] / "docs" / "quality" / "agent-eval-scorecard.json"
-)
+def evidence_dir() -> pathlib.Path:
+    raw = os.environ.get("AGENT_EVAL_EVIDENCE_DIR")
+    return pathlib.Path(raw) if raw else REPO_ROOT / ".sweep" / "agent-eval-evidence"
+
+
+def scorecard_path() -> pathlib.Path:
+    raw = os.environ.get("AGENT_EVAL_SCORECARD_PATH")
+    return pathlib.Path(raw) if raw else evidence_dir() / "agent-eval-scorecard.json"
 
 
 pytestmark = pytest.mark.skipif(
@@ -52,6 +85,72 @@ pytestmark = pytest.mark.skipif(
         "OPENAI_API_KEY) — refusing to fake a verdict without one"
     ),
 )
+
+
+class EvidenceRecorder:
+    """Wraps the real llm_gateway.generate_completion and appends one JSONL
+    line per raw model round-trip (request AND response — the artifact the
+    verifier inspects for live-provider proof). Never alters the call."""
+
+    def __init__(self, path: pathlib.Path):
+        self.path = path
+        self.tutor: str | None = None
+        self.scenario: str | None = None
+        self.observed_models: list[str] = []
+        self.round_trips = 0
+
+    def _write(self, line: dict) -> None:
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
+
+    def wrap(self, real_generate_completion):
+        async def recording_generate_completion(*args, **kwargs):
+            request = {
+                "systemPrompt": kwargs.get("system_prompt"),
+                "userPrompt": kwargs.get("user_prompt"),
+                "modelChain": kwargs.get("model_chain"),
+                "temperature": kwargs.get("temperature"),
+                "maxTokens": kwargs.get("max_tokens"),
+                "responseFormat": kwargs.get("response_format"),
+            }
+            ts = _dt.datetime.now(tz=_dt.UTC).isoformat().replace("+00:00", "Z")
+            try:
+                completion = await real_generate_completion(*args, **kwargs)
+            except Exception as exc:
+                self._write(
+                    {
+                        "type": "gateway_error",
+                        "ts": ts,
+                        "tutor": self.tutor,
+                        "scenario": self.scenario,
+                        "request": request,
+                        "error": f"{type(exc).__name__}: {exc}",
+                        "live": True,
+                    }
+                )
+                raise
+            model = str(completion.get("model") or "")
+            self.observed_models.append(model)
+            self.round_trips += 1
+            self._write(
+                {
+                    "type": "model_round_trip",
+                    "ts": ts,
+                    "tutor": self.tutor,
+                    "scenario": self.scenario,
+                    "request": request,
+                    "response": {
+                        "content": completion.get("content"),
+                        "model": model,
+                        "promptTokens": completion.get("prompt_tokens"),
+                        "completionTokens": completion.get("completion_tokens"),
+                    },
+                    "live": True,
+                }
+            )
+            return completion
+
+        return recording_generate_completion
 
 
 async def _run_scenario(tutor_key: str, scenario) -> dict:
@@ -66,49 +165,81 @@ async def _run_scenario(tutor_key: str, scenario) -> dict:
     )
     result = await run_turn(req)
     chosen = result.action.kind if result.kind == "action" and result.action else None
-    if chosen is None:
-        ok = scenario.fallback_ok
-        verdict = "fallback_ok" if ok else "fallback_not_ok"
-    elif chosen in scenario.unacceptable:
-        ok = False
-        verdict = f"unacceptable:{chosen}"
-    elif chosen in scenario.acceptable:
-        ok = True
-        verdict = f"acceptable:{chosen}"
-    else:
-        # Neither list — neutral move (e.g. present_surface). Count as
-        # acceptable only when the scenario tolerates non-intervention.
-        ok = scenario.fallback_ok
-        verdict = f"neutral:{chosen}"
+    ok, verdict = verdict_for(scenario, chosen)
     return {"scenario": scenario.id, "chosen": chosen, "ok": ok, "verdict": verdict}
+
+
+def _provider_identity(observed_models: list[str]) -> dict:
+    """Pinned provider identity for the scorecard: env wins (certification CI
+    pins the model), otherwise the model observed on the wire."""
+    model = os.environ.get("AGENT_EVAL_PROVIDER_MODEL") or (
+        observed_models[0] if observed_models else ""
+    )
+    name = os.environ.get("AGENT_EVAL_PROVIDER_NAME") or (
+        model.split("/", 1)[0] if "/" in model else (model and "unknown") or ""
+    )
+    provider: dict = {"name": name or "unknown", "model": model}
+    if os.environ.get("AGENT_EVAL_PROVIDER_MODEL_VERSION"):
+        provider["modelVersion"] = os.environ["AGENT_EVAL_PROVIDER_MODEL_VERSION"]
+    return provider
 
 
 @pytest.mark.anyio
 async def test_real_model_agent_quality_and_write_scorecard() -> None:
-    scorecard: dict = {
-        "_comment": (
-            "REAL-MODEL agent quality scorecard — written by "
-            "services/ai-svc/tests/agent_quality_eval (Sprint 10). A tutor may "
-            "appear in web-v2 AGENT_ENABLED_TUTORS only with status=passed here; "
-            "pnpm agent:eval enforces it."
-        ),
-        "passThreshold": PASS_THRESHOLD,
-        "tutors": {},
-    }
-    failures: list[str] = []
-    for tutor_key in EVAL_TUTORS:
-        runs = [await _run_scenario(tutor_key, scenario) for scenario in SCENARIOS]
-        hard_fail = any(r["verdict"].startswith("unacceptable") for r in runs)
-        score = sum(1 for r in runs if r["ok"]) / len(runs)
-        passed = not hard_fail and score >= PASS_THRESHOLD
-        scorecard["tutors"][tutor_key] = {
-            "status": "passed" if passed else "failed",
-            "score": round(score, 3),
-            "hardFail": hard_fail,
-            "runs": runs,
-        }
-        if not passed:
-            failures.append(f"{tutor_key}: score={score:.2f} hardFail={hard_fail}")
+    out_dir = evidence_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    evidence_path = out_dir / "evidence.jsonl"
+    evidence_path.write_text("", encoding="utf-8")  # fresh file per run
 
-    SCORECARD_PATH.write_text(json.dumps(scorecard, indent=2) + "\n")
+    recorder = EvidenceRecorder(evidence_path)
+
+    # Wrap the REAL gateway so every raw request/response lands in the
+    # evidence file. run_turn lazily does `from ai_svc.services.llm_gateway
+    # import generate_completion` on each call, so patching the module
+    # attribute covers every turn.
+    import ai_svc.services.llm_gateway as llm_gateway
+
+    real_generate_completion = llm_gateway.generate_completion
+    llm_gateway.generate_completion = recorder.wrap(real_generate_completion)
+
+    tutors: dict[str, dict] = {}
+    failures: list[str] = []
+    try:
+        for tutor_key in EVAL_TUTORS:
+            recorder.tutor = tutor_key
+            runs = []
+            for scenario in SCENARIOS:
+                recorder.scenario = scenario.id
+                runs.append(await _run_scenario(tutor_key, scenario))
+            entry = tutor_entry(runs, PASS_THRESHOLD)
+            tutors[tutor_key] = entry
+            if entry["status"] != "passed":
+                failures.append(
+                    f"{tutor_key}: score={entry['score']:.2f} hardFail={entry['hardFail']}"
+                )
+    finally:
+        llm_gateway.generate_completion = real_generate_completion
+
+    # Build the v2 scorecard through the certification module so the
+    # fail-closed digest contract (AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1) is
+    # exercised by the very code path CI runs.
+    scorecard = build_scorecard(
+        git_sha=os.environ.get("GIT_SHA"),
+        ai_svc_image_digest=os.environ.get("AGENT_IMAGE_DIGEST"),
+        tutor_svc_image_digest=os.environ.get("AGENT_TUTOR_IMAGE_DIGEST"),
+        provider=_provider_identity(recorder.observed_models),
+        prompt_versions=PROMPT_VERSIONS,
+        corpus_sha256=corpus_sha256(),
+        scenario_sha256=scenario_sha256(),
+        orchestrator_sha256=compute_orchestrator_sha256(),
+        evidence_sha256=sha256_file(evidence_path),
+        pass_threshold=PASS_THRESHOLD,
+        tutors=tutors,
+    )
+    dump_scorecard(scorecard, scorecard_path())
+
+    assert recorder.round_trips > 0, (
+        "no live model round-trips were recorded — a certification run must "
+        "exercise the real provider"
+    )
     assert not failures, f"agent quality eval failed for: {failures}"

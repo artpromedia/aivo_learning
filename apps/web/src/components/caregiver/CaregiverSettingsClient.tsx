@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ConnectedAccountsPanel } from "@/components/account/ConnectedAccountsPanel";
 import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
@@ -127,6 +128,9 @@ export function CaregiverSettingsClient({ user }: { user: User }) {
           </div>
         </div>
       </Modal>
+
+      {/* Linked sign-in identities — same surface as mobile Settings */}
+      <ConnectedAccountsPanel />
     </div>
   );
 }

@@ -672,10 +672,12 @@
       "approveError": "Nous n’avons pas pu créer le cerveau virtuel pour le moment. Veuillez réessayer.",
       "approving": "Création du cerveau virtuel…",
       "cancel": "Annuler",
+      "changesError": "Impossible d'envoyer votre demande pour le moment — veuillez réessayer.",
       "changesRequested": "Modifications demandées — AIVO révisera ce profil avant son application.",
       "consentBody": "Nous avons besoin de votre autorisation pour créer le cerveau virtuel de {name} et fournir un tutorat par IA personnalisé. AIVO est conforme à COPPA et FERPA. Nous utilisons les données de {name} uniquement pour améliorer son expérience d’apprentissage. Nous ne vendons jamais de données.",
       "consentLabel": "Je suis le parent ou le tuteur légal de {name}. Je consens à la création de ce cerveau virtuel et j’accepte la politique de confidentialité et les conditions d’utilisation d’AIVO.",
       "consentTitle": "Consentement parental",
+      "contextError": "Impossible d'envoyer votre contexte pour le moment — veuillez réessayer.",
       "contextPlaceholder": "Y a-t-il quelque chose que nous avons bien ou mal compris ? Par ex. « En fait, il adore la musique forte et entraînante. »",
       "contextSent": "Contexte envoyé — AIVO l’intégrera au profil.",
       "denyPlaceholder": "Qu’est-ce qui ne correspond pas dans le profil de {name} ? Nous le réviserons avant toute application.",
@@ -711,9 +713,7 @@
       "suggestedGuide": "Guide suggéré",
       "superpowers": "Super-pouvoirs",
       "supportAreas": "Domaines de soutien",
-      "title": "Découvrez le cerveau virtuel de {name}",
-      "changesError": "Impossible d'envoyer votre demande pour le moment — veuillez réessayer.",
-      "contextError": "Impossible d'envoyer votre contexte pour le moment — veuillez réessayer."
+      "title": "Découvrez le cerveau virtuel de {name}"
     },
     "createPin": {
       "backToDashboard": "Retour au tableau de bord parent",
@@ -1391,7 +1391,7 @@
         "on": "Activé",
         "pattern": "Schéma",
         "persona": "Persona de tuteur recommandé : {persona}",
-        "personaBody": "Construit à partir de l’évaluation de {name}, du PEI partagé et des preuves de sessions réelles — vérifiez le profil ci-dessous et ajustez ce qui ne correspond pas.",
+        "personaBody": "Construit à partir de l’évaluation de {name}, de l’IEP partagé et des preuves de sessions réelles — vérifiez le profil ci-dessous et ajustez ce qui ne correspond pas.",
         "adjustPlaceholder": "Dites-nous quoi ajuster pour {name} — rythme, soutiens, motivations…",
         "reading": "Lecture",
         "regenBody": "Cela reconstruit le modèle à partir de votre dernière évaluation et de l’IEP. Le clone repasse en examen avant d’être appliqué.",
@@ -2396,7 +2396,7 @@
         "avgMastery": "Maîtrise moy.",
         "reviewsDue": "Révisions à venir",
         "students": "Élèves",
-        "onIep": "Avec PEI",
+        "onIep": "Avec IEP",
         "activeToday": "Actifs aujourd’hui"
       },
       "messageFamily": "Envoyer un message à une famille",
@@ -2432,7 +2432,7 @@
       "savedToast": "Brouillon enregistré",
       "signoff": {
         "parent": "Parent",
-        "slp": "D. Reyes (SLP)",
+        "slp": "D. Reyes (orthophoniste)",
         "teacher": "Mme Alvarez (enseignante)"
       },
       "signoffTitle": "Équipe et validation",
@@ -2469,7 +2469,7 @@
         "reports": "Rapports",
         "studentsCovered": "Élèves couverts",
         "avgMastery": "Maîtrise moy.",
-        "onIep": "Avec PEI"
+        "onIep": "Avec IEP"
       },
       "reportDesc": {
         "assessment": "Synthèse trimestrielle de l'atteinte des objectifs.",
@@ -2511,7 +2511,7 @@
       "save": "Enregistrer",
       "savedToast": "Profil enregistré",
       "school": "École",
-      "schoolValue": "Lincoln Elementary",
+      "schoolValue": "École élémentaire Lincoln",
       "subtitle": "Votre profil et vos préférences de classe.",
       "title": "Paramètres"
     },
@@ -2575,7 +2575,7 @@
       "badge": "Conçu pour les esprits neurodivergents",
       "headline": "Une façon plus sereine et personnelle d’",
       "headlineAccent": "apprendre.",
-      "sub": "Un accompagnement par l’IA, des Cerveaux Virtuels personnalisés, un suivi des objectifs aligné sur le PEI et des tableaux de bord clairs pour les familles, les enseignants et les écoles.",
+      "sub": "Un accompagnement par l’IA, des Cerveaux Virtuels personnalisés, un suivi des objectifs aligné sur l’IEP et des tableaux de bord clairs pour les familles, les enseignants et les écoles.",
       "ctaPrimary": "Essai gratuit",
       "ctaSecondary": "Voir la démo",
       "trust": "Pensé pour la visibilité des adultes, des expériences plus apaisées pour l’apprenant et des étapes claires.",
@@ -2625,7 +2625,7 @@
         "forSchools": "Pour les écoles",
         "forDistricts": "Pour les districts",
         "specialEd": "Éducation spécialisée",
-        "iepIntegration": "Intégration PEI",
+        "iepIntegration": "Intégration IEP",
         "about": "À propos d’AIVO",
         "blog": "Blog",
         "careers": "Carrières",
@@ -2700,7 +2700,7 @@
         {
           "emoji": "📘",
           "title": "Pour les enseignants",
-          "body": "Un assistant magique pour votre classe inclusive. Différenciez automatiquement l’enseignement pour chaque PEI.",
+          "body": "Un assistant magique pour votre classe inclusive. Différenciez automatiquement l’enseignement pour chaque IEP.",
           "href": "/for-schools"
         },
         {
@@ -2747,20 +2747,20 @@
     },
     "homeMeta": {
       "title": "AIVO Learning — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
-      "description": "AIVO crée un Cerveau Virtuel privé pour chaque élève et 14 tuteurs IA qui s’adaptent en temps réel, avec un suivi aligné sur le PEI pour les familles, les enseignants et les écoles. Essai gratuit.",
-      "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs PEI, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-12"
+      "description": "AIVO crée un Cerveau Virtuel privé pour chaque élève et 14 tuteurs IA qui s’adaptent en temps réel, avec un suivi aligné sur l’IEP pour les familles, les enseignants et les écoles. Essai gratuit.",
+      "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs IEP, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-12"
     },
     "how": {
       "meta": {
         "title": "Comment fonctionne AIVO — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
-        "description": "Découvrez comment AIVO transforme une courte évaluation en un Cerveau Virtuel privé, adapte 14 tuteurs IA en temps réel et garde les familles, les enseignants et les districts alignés grâce à un suivi des progrès prêt pour le PEI — en toute confidentialité et sécurité.",
-        "keywords": "plateforme d’apprentissage adaptatif, éducation neurodivergente, tuteur IA, Cerveau Virtuel, suivi des objectifs PEI, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
+        "description": "Découvrez comment AIVO transforme une courte évaluation en un Cerveau Virtuel privé, adapte 14 tuteurs IA en temps réel et garde les familles, les enseignants et les districts alignés grâce à un suivi des progrès prêt pour l’IEP — en toute confidentialité et sécurité.",
+        "keywords": "plateforme d’apprentissage adaptatif, éducation neurodivergente, tuteur IA, Cerveau Virtuel, suivi des objectifs IEP, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
       },
       "breadcrumb": "Comment ça marche",
       "hero": {
         "eyebrow": "Comment ça marche",
         "title": "Une évaluation. Un Cerveau Virtuel. Une expérience d’apprentissage qui s’adapte à chaque enfant.",
-        "sub": "AIVO construit un modèle privé de la façon dont chaque apprenant apprend, puis laisse 14 tuteurs IA enseigner en conséquence — en adaptant le rythme, la modalité et la charge sensorielle en temps réel, avec des progrès alignés sur le PEI que tout le monde peut voir.",
+        "sub": "AIVO construit un modèle privé de la façon dont chaque apprenant apprend, puis laisse 14 tuteurs IA enseigner en conséquence — en adaptant le rythme, la modalité et la charge sensorielle en temps réel, avec des progrès alignés sur l’IEP que tout le monde peut voir.",
         "ctaPrimary": "Essai gratuit",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Parler à notre équipe",
@@ -2788,19 +2788,19 @@
           },
           {
             "label": "Progrès",
-            "note": "Une vision alignée sur le PEI"
+            "note": "Une vision alignée sur l’IEP"
           }
         ]
       },
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce qu’AIVO et comment ça fonctionne ?",
-        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif conçue pour les apprenants neurodivergents du K-12. Un parent ou un enseignant remplit une courte évaluation sereine. AIVO s’en sert pour construire un Cerveau Virtuel — un modèle vivant de la meilleure façon d’apprendre d’un enfant — et 14 tuteurs par matière adaptent leur rythme, leurs exemples et leur présentation sensorielle à ce profil en temps réel. Les progrès sont reliés à des objectifs de type PEI et partagés avec les familles, les enseignants et les écoles. Les données des apprenants ne sont jamais utilisées pour entraîner des modèles d’IA tiers.",
+        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif conçue pour les apprenants neurodivergents du K-12. Un parent ou un enseignant remplit une courte évaluation sereine. AIVO s’en sert pour construire un Cerveau Virtuel — un modèle vivant de la meilleure façon d’apprendre d’un enfant — et 14 tuteurs par matière adaptent leur rythme, leurs exemples et leur présentation sensorielle à ce profil en temps réel. Les progrès sont reliés à des objectifs de type IEP et partagés avec les familles, les enseignants et les écoles. Les données des apprenants ne sont jamais utilisées pour entraîner des modèles d’IA tiers.",
         "facts": [
           "Conçu pour les apprenants neurodivergents du K-12",
           "14 tuteurs par matière, plus un Cloud Coach",
           "Adapte le rythme, la modalité et la charge sensorielle en direct",
-          "Objectifs alignés sur le PEI et suivi des progrès",
+          "Objectifs alignés sur l’IEP et suivi des progrès",
           "Aligné COPPA et FERPA ; aucun pistage publicitaire"
         ]
       },
@@ -2829,7 +2829,7 @@
           {
             "title": "Un adulte prépare le terrain",
             "body": "Les parents ou les enseignants remplissent une courte évaluation sereine sur les forces, les centres d’intérêt, les besoins sensoriels et les objectifs — sans aucune pression d’examen sur l’enfant.",
-            "detail": "Cela prend une dizaine de minutes. Les objectifs PEI existants peuvent être importés ou ajoutés afin qu’AIVO s’aligne sur le plan dont l’enfant dispose déjà.",
+            "detail": "Cela prend une dizaine de minutes. Les objectifs IEP existants peuvent être importés ou ajoutés afin qu’AIVO s’aligne sur le plan dont l’enfant dispose déjà.",
             "outcome": "Un premier portrait de l’apprenant"
           },
           {
@@ -2846,9 +2846,9 @@
           },
           {
             "title": "Tout le monde voit les progrès",
-            "body": "Des tableaux de bord clairs et des objectifs alignés sur le PEI gardent les familles, les enseignants et les écoles synchronisés sur ce qui fonctionne — et sur la prochaine étape à essayer.",
+            "body": "Des tableaux de bord clairs et des objectifs alignés sur l’IEP gardent les familles, les enseignants et les écoles synchronisés sur ce qui fonctionne — et sur la prochaine étape à essayer.",
             "detail": "Le suivi des progrès est relié à des objectifs mesurables, de sorte que les bilans et les rapports reposent sur des preuves plutôt que sur des suppositions.",
-            "outcome": "Une vision partagée, prête pour le PEI"
+            "outcome": "Une vision partagée, prête pour l’IEP"
           }
         ]
       },
@@ -2869,7 +2869,7 @@
             "body": "Des modes apaisés et peu distrayants avec un contrôle sur les mouvements, le contraste et la charge visuelle."
           },
           {
-            "title": "Des objectifs alignés sur le PEI",
+            "title": "Des objectifs alignés sur l’IEP",
             "body": "Reliez l’apprentissage à des objectifs mesurables et suivez les progrès par rapport au plan de l’enfant."
           },
           {
@@ -2987,7 +2987,7 @@
           },
           {
             "q": "AIVO convient-il aux apprenants neurodivergents ?",
-            "a": "Oui. AIVO est conçu pour les apprenants neurodivergents du K-12, avec une conception apaisée et peu distrayante, des contrôles sensoriels et des objectifs alignés sur le PEI pour que l’apprentissage corresponde au plan dont l’enfant dispose déjà."
+            "a": "Oui. AIVO est conçu pour les apprenants neurodivergents du K-12, avec une conception apaisée et peu distrayante, des contrôles sensoriels et des objectifs alignés sur l’IEP pour que l’apprentissage corresponde au plan dont l’enfant dispose déjà."
           },
           {
             "q": "AIVO utilise-t-il les données de mon enfant pour entraîner des modèles d’IA ?",
@@ -2998,8 +2998,8 @@
             "a": "AIVO est conçu pour être aligné sur la COPPA et la FERPA. Pour les établissements, AIVO agit en tant que responsable scolaire au sens de la FERPA et propose un accord de district et un avenant de traitement des données. Consultez la Politique de confidentialité et le Centre de confiance pour plus de détails."
           },
           {
-            "q": "Comment AIVO prend-il en charge les PEI ?",
-            "a": "Les familles et les écoles peuvent aligner l’apprentissage sur des objectifs de type PEI et suivre les progrès par rapport à ceux-ci, afin que les bilans et les rapports reposent sur des preuves mesurables."
+            "q": "Comment AIVO prend-il en charge les IEP ?",
+            "a": "Les familles et les écoles peuvent aligner l’apprentissage sur des objectifs de type IEP et suivre les progrès par rapport à ceux-ci, afin que les bilans et les rapports reposent sur des preuves mesurables."
           },
           {
             "q": "Comment les écoles et les districts déploient-ils AIVO ?",
@@ -3032,7 +3032,7 @@
       "onThisPage": "Sur cette page",
       "related": "À découvrir aussi",
       "sensoryFriendly": "Adapté aux sens",
-      "iepAligned": "Aligné PEI",
+      "iepAligned": "Aligné IEP",
       "tutorTeamPanel": "L’équipe de tuteurs de votre apprenant",
       "sessionAdaptsPanel": "Comment une séance s’adapte",
       "legalTransparency": "Cette page est fournie à titre de transparence et ne constitue pas un conseil juridique. Des questions ? Écrivez à <legal>legal@aivolearning.com</legal> (confidentialité : <privacy>privacy@aivolearning.com</privacy>)."
@@ -3185,7 +3185,7 @@
     "tutorsPage": {
       "meta": {
         "title": "Rencontrez les tuteurs IA d’AIVO — 14 guides de matière adaptatifs pour le K-12",
-        "description": "Explorez les 14 tuteurs IA d’AIVO — de Nova pour les maths à Sage pour la lecture. Chacun enseigne au Cerveau Virtuel de votre enfant, en adaptant le rythme, les exemples et la charge sensorielle, avec des progrès alignés sur le PEI.",
+        "description": "Explorez les 14 tuteurs IA d’AIVO — de Nova pour les maths à Sage pour la lecture. Chacun enseigne au Cerveau Virtuel de votre enfant, en adaptant le rythme, les exemples et la charge sensorielle, avec des progrès alignés sur l’IEP.",
         "keywords": "tuteurs IA, tutorat adaptatif, tuteur de maths, tuteur de lecture, tuteur de sciences, éducation spécialisée, apprentissage neurodivergent, tutorat K-12"
       },
       "breadcrumb": "Tuteurs IA",
@@ -3202,13 +3202,13 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les tuteurs IA d’AIVO ?",
-        "a": "Les tuteurs IA d’AIVO sont 14 spécialistes par matière — couvrant les maths, la lecture, les sciences, l’histoire, le codage, l’orthophonie, l’apprentissage socio-émotionnel, et plus encore — plus un Cloud Coach. Chaque tuteur enseigne au Cerveau Virtuel d’un apprenant, en adaptant le rythme, les exemples, la modalité et la présentation sensorielle en temps réel. Les tuteurs partagent un seul profil d’apprenant privé, afin que le soutien reste cohérent d’une matière à l’autre et que les progrès se relient à des objectifs de type PEI.",
+        "a": "Les tuteurs IA d’AIVO sont 14 spécialistes par matière — couvrant les maths, la lecture, les sciences, l’histoire, le codage, l’orthophonie, l’apprentissage socio-émotionnel, et plus encore — plus un Cloud Coach. Chaque tuteur enseigne au Cerveau Virtuel d’un apprenant, en adaptant le rythme, les exemples, la modalité et la présentation sensorielle en temps réel. Les tuteurs partagent un seul profil d’apprenant privé, afin que le soutien reste cohérent d’une matière à l’autre et que les progrès se relient à des objectifs de type IEP.",
         "facts": [
           "14 tuteurs par matière, plus un Cloud Coach",
           "Adaptent le rythme, les exemples et la charge sensorielle en direct",
           "Partagent un seul Cerveau Virtuel privé",
           "Sans chrono ni pression temporelle",
-          "Des progrès alignés sur le PEI pour les adultes"
+          "Des progrès alignés sur l’IEP pour les adultes"
         ]
       },
       "how": {
@@ -3229,7 +3229,7 @@
           },
           {
             "title": "Ils rendent compte aux adultes",
-            "body": "Les progrès se regroupent dans des tableaux de bord en langage clair et des objectifs alignés sur le PEI."
+            "body": "Les progrès se regroupent dans des tableaux de bord en langage clair et des objectifs alignés sur l’IEP."
           }
         ]
       },
@@ -3258,8 +3258,8 @@
             "a": "Oui. Les tuteurs fonctionnent avec une supervision humaine, un filtrage des contenus et une minimisation des requêtes, et AIVO n’utilise jamais les données des apprenants pour entraîner des modèles d’IA tiers. La plateforme est conçue pour être alignée sur la COPPA et la FERPA."
           },
           {
-            "q": "Les tuteurs prennent-ils en charge les objectifs PEI ?",
-            "a": "Oui. L’apprentissage avec n’importe quel tuteur se relie à des objectifs de type PEI, de sorte que les progrès sont mesurables et faciles à partager lors des bilans."
+            "q": "Les tuteurs prennent-ils en charge les objectifs IEP ?",
+            "a": "Oui. L’apprentissage avec n’importe quel tuteur se relie à des objectifs de type IEP, de sorte que les progrès sont mesurables et faciles à partager lors des bilans."
           }
         ]
       },
@@ -3284,7 +3284,7 @@
       "teamTitle": "Rencontrez le reste de l’équipe",
       "teamSub": "Les {count} tuteurs partagent tous le Cerveau Virtuel privé de votre apprenant.",
       "metaTitle": "{name} — Le tuteur IA de {subject} d’AIVO pour le K-12",
-      "metaDescription": "{summary} Conçu pour les apprenants neurodivergents du K-12, avec des progrès alignés sur le PEI.",
+      "metaDescription": "{summary} Conçu pour les apprenants neurodivergents du K-12, avec des progrès alignés sur l’IEP.",
       "ctaTitle": "Commencez à apprendre avec {name}",
       "ctaBody": "Créez un compte famille gratuit, ou parlez à notre équipe pour amener AIVO dans votre école.",
       "ctaPrimary": "Essai gratuit",
@@ -3295,8 +3295,8 @@
     "families": {
       "meta": {
         "title": "AIVO pour les familles — Un accompagnement de l’apprentissage adaptatif pour les enfants neurodivergents",
-        "description": "Découvrez comment AIVO aide votre enfant à apprendre grâce à un Cerveau Virtuel privé, 14 tuteurs IA patients, un espace calme et des progrès alignés sur le PEI que vous pouvez suivre. Démarrez un essai gratuit de 30 jours.",
-        "keywords": "application d’apprentissage pour enfants neurodivergents, aide aux devoirs, éducation spécialisée à la maison, suivi du PEI pour les parents, apprentissage autisme TDAH, K-12"
+        "description": "Découvrez comment AIVO aide votre enfant à apprendre grâce à un Cerveau Virtuel privé, 14 tuteurs IA patients, un espace calme et des progrès alignés sur l’IEP que vous pouvez suivre. Démarrez un essai gratuit de 30 jours.",
+        "keywords": "application d’apprentissage pour enfants neurodivergents, aide aux devoirs, éducation spécialisée à la maison, suivi de l’IEP pour les parents, apprentissage autisme TDAH, K-12"
       },
       "breadcrumb": "Pour les familles",
       "hero": {
@@ -3318,7 +3318,7 @@
             "label": "adapté aux sens par défaut"
           },
           {
-            "value": "PEI",
+            "value": "IEP",
             "label": "progrès alignés"
           }
         ]
@@ -3326,12 +3326,12 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment AIVO aide-t-il mon enfant ?",
-        "a": "AIVO construit un Cerveau Virtuel privé — un modèle de la meilleure façon d’apprendre de votre enfant — et 14 tuteurs IA patients enseignent à ce modèle, en adaptant le rythme, les exemples et la charge sensorielle en temps réel. Il n’y a ni chrono ni pression, un Espace calme est toujours à un clic, et vous suivez de vrais progrès en langage clair, alignés sur les objectifs PEI de votre enfant. Les données de votre enfant ne sont jamais vendues ni utilisées pour entraîner des modèles d’IA tiers.",
+        "a": "AIVO construit un Cerveau Virtuel privé — un modèle de la meilleure façon d’apprendre de votre enfant — et 14 tuteurs IA patients enseignent à ce modèle, en adaptant le rythme, les exemples et la charge sensorielle en temps réel. Il n’y a ni chrono ni pression, un Espace calme est toujours à un clic, et vous suivez de vrais progrès en langage clair, alignés sur les objectifs IEP de votre enfant. Les données de votre enfant ne sont jamais vendues ni utilisées pour entraîner des modèles d’IA tiers.",
         "facts": [
           "Un espace calme et peu distrayant, sans pression temporelle",
           "Des tuteurs qui s’adaptent au rythme et aux centres d’intérêt de votre enfant",
           "Des progrès en langage clair après chaque séance",
-          "Des objectifs alignés sur le PEI que vous pouvez partager avec l’équipe",
+          "Des objectifs alignés sur l’IEP que vous pouvez partager avec l’équipe",
           "Aligné COPPA ; sans publicité ni entraînement de modèles tiers"
         ]
       },
@@ -3356,7 +3356,7 @@
             "body": "Des tableaux de bord clairs et des résumés en langage clair après chaque séance."
           },
           {
-            "title": "Des objectifs alignés sur le PEI",
+            "title": "Des objectifs alignés sur l’IEP",
             "body": "Suivez les objectifs que votre enfant a déjà et partagez les progrès avec son équipe."
           },
           {
@@ -3408,8 +3408,8 @@
             "a": "AIVO est conçu pour les apprenants du K-12, avec une attention particulière pour les enfants neurodivergents qui bénéficient d’un apprentissage calme, adaptatif et attentif aux sens."
           },
           {
-            "q": "Ai-je besoin d’un diagnostic ou d’un PEI pour utiliser AIVO ?",
-            "a": "Non. AIVO aide tout apprenant qui profite d’une approche plus sereine et plus personnalisée — aucun diagnostic ni PEI n’est requis."
+            "q": "Ai-je besoin d’un diagnostic ou d’un IEP pour utiliser AIVO ?",
+            "a": "Non. AIVO aide tout apprenant qui profite d’une approche plus sereine et plus personnalisée — aucun diagnostic ni IEP n’est requis."
           },
           {
             "q": "AIVO est-il sûr et privé pour mon enfant ?",
@@ -3425,7 +3425,7 @@
           },
           {
             "q": "En quoi est-ce différent d’une application d’apprentissage classique ?",
-            "a": "AIVO construit un modèle privé de la façon dont votre enfant apprend et adapte chaque séance en conséquence, avec une conception adaptée aux sens et des progrès alignés sur le PEI — et non des leçons uniformes."
+            "a": "AIVO construit un modèle privé de la façon dont votre enfant apprend et adapte chaque séance en conséquence, avec une conception adaptée aux sens et des progrès alignés sur l’IEP — et non des leçons uniformes."
           }
         ]
       },
@@ -3441,13 +3441,13 @@
     "schools": {
       "meta": {
         "title": "AIVO pour les écoles et les districts — Logiciel d’éducation spécialisée à grande échelle",
-        "description": "AIVO aide les districts à proposer un apprentissage neuro-affirmatif et aligné sur le PEI à grande échelle — avec SSO et gestion des effectifs, administration basée sur les rôles, alignement COPPA/FERPA et un programme SOC 2 en cours.",
-        "keywords": "logiciel d’éducation spécialisée, edtech district, logiciel PEI, plateforme d’apprentissage conforme FERPA, SSO gestion des effectifs, MTSS, districts K-12"
+        "description": "AIVO aide les districts à proposer un apprentissage neuro-affirmatif et aligné sur l’IEP à grande échelle — avec SSO et gestion des effectifs, administration basée sur les rôles, alignement COPPA/FERPA et un programme SOC 2 en cours.",
+        "keywords": "logiciel d’éducation spécialisée, edtech district, logiciel IEP, plateforme d’apprentissage conforme FERPA, SSO gestion des effectifs, MTSS, districts K-12"
       },
       "breadcrumb": "Pour les écoles",
       "hero": {
         "eyebrow": "Pour les écoles et les districts",
-        "title": "Un soutien évolutif et aligné pour chaque PEI",
+        "title": "Un soutien évolutif et aligné pour chaque IEP",
         "sub": "Offrez à chaque apprenant une expérience personnalisée et neuro-affirmative — et donnez à vos équipes la gestion des effectifs, les contrôles et les rapports qu’exige un déploiement à l’échelle d’un district.",
         "ctaPrimary": "Parler à notre équipe",
         "ctaPrimaryHref": "/contact",
@@ -3460,7 +3460,7 @@
             "label": "et gestion des effectifs de classe"
           },
           {
-            "value": "PEI",
+            "value": "IEP",
             "label": "aligné par défaut"
           },
           {
@@ -3472,9 +3472,9 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment AIVO fonctionne-t-il pour les écoles et les districts ?",
-        "a": "AIVO offre à chaque élève un Cerveau Virtuel privé et 14 tuteurs adaptatifs qui personnalisent l’apprentissage et le relient aux objectifs PEI, tandis que les administrateurs disposent d’un provisionnement centralisé, du SSO et de la gestion des effectifs de classe, de tableaux de bord basés sur les rôles et de rapports de progrès. AIVO agit en tant que responsable scolaire au sens de la FERPA, est aligné sur la COPPA et propose un accord de district et un avenant de traitement des données. Les données des élèves ne sont jamais vendues ni utilisées pour entraîner des modèles d’IA tiers.",
+        "a": "AIVO offre à chaque élève un Cerveau Virtuel privé et 14 tuteurs adaptatifs qui personnalisent l’apprentissage et le relient aux objectifs IEP, tandis que les administrateurs disposent d’un provisionnement centralisé, du SSO et de la gestion des effectifs de classe, de tableaux de bord basés sur les rôles et de rapports de progrès. AIVO agit en tant que responsable scolaire au sens de la FERPA, est aligné sur la COPPA et propose un accord de district et un avenant de traitement des données. Les données des élèves ne sont jamais vendues ni utilisées pour entraîner des modèles d’IA tiers.",
         "facts": [
-          "Un apprentissage personnalisé et aligné sur le PEI pour chaque élève",
+          "Un apprentissage personnalisé et aligné sur l’IEP pour chaque élève",
           "SSO et gestion des effectifs de classe pour les systèmes d’identité du district",
           "Administration basée sur les rôles pour les districts, les écoles et les enseignants",
           "Aligné COPPA et FERPA ; DPA disponible",
@@ -3490,7 +3490,7 @@
             "body": "Provisionnez écoles, administrateurs et accès de façon centralisée avec le SSO et la gestion des effectifs."
           },
           {
-            "title": "Aligné sur le PEI par défaut",
+            "title": "Aligné sur l’IEP par défaut",
             "body": "Différenciez pour chaque apprenant et suivez l’atteinte des objectifs d’une classe à l’autre."
           },
           {
@@ -3599,14 +3599,14 @@
     "districts": {
       "meta": {
         "title": "AIVO pour les districts — L’éducation spécialisée à grande échelle, en toute sécurité",
-        "description": "AIVO aide les districts à proposer un apprentissage neuro-affirmatif et aligné sur le PEI dans chaque école — avec provisionnement centralisé, SSO et gestion des effectifs, rapports basés sur les rôles, alignement COPPA/FERPA et un DPA.",
-        "keywords": "edtech district scolaire, éducation spécialisée à grande échelle, logiciel PEI district, FERPA DPA, SSO gestion des effectifs district, plateforme MTSS"
+        "description": "AIVO aide les districts à proposer un apprentissage neuro-affirmatif et aligné sur l’IEP dans chaque école — avec provisionnement centralisé, SSO et gestion des effectifs, rapports basés sur les rôles, alignement COPPA/FERPA et un DPA.",
+        "keywords": "edtech district scolaire, éducation spécialisée à grande échelle, logiciel IEP district, FERPA DPA, SSO gestion des effectifs district, plateforme MTSS"
       },
       "breadcrumb": "Pour les districts",
       "hero": {
         "eyebrow": "Pour les districts",
         "title": "Une éducation spécialisée qui s’étend à chaque école",
-        "sub": "Offrez à chaque école la même expérience adaptative et alignée sur le PEI — et donnez à votre équipe centrale le provisionnement, les contrôles, la sécurité et les rapports qu’exige un déploiement à l’échelle d’un district.",
+        "sub": "Offrez à chaque école la même expérience adaptative et alignée sur l’IEP — et donnez à votre équipe centrale le provisionnement, les contrôles, la sécurité et les rapports qu’exige un déploiement à l’échelle d’un district.",
         "ctaPrimary": "Parler à notre équipe",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "Comment AIVO fonctionne",
@@ -3631,7 +3631,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment AIVO fonctionne-t-il pour tout un district ?",
-        "a": "AIVO offre à chaque élève du district un Cerveau Virtuel privé et 14 tuteurs adaptatifs qui personnalisent l’apprentissage et le relient aux objectifs PEI, tandis qu’une équipe centrale provisionne écoles, administrateurs et accès depuis une seule console. Il se connecte à l’identité et à la gestion des effectifs du district, propose des tableaux de bord basés sur les rôles et des rapports inter-écoles, et est régi par un accord de district et un DPA — avec un alignement COPPA et FERPA et aucun entraînement de modèles tiers sur les données des élèves.",
+        "a": "AIVO offre à chaque élève du district un Cerveau Virtuel privé et 14 tuteurs adaptatifs qui personnalisent l’apprentissage et le relient aux objectifs IEP, tandis qu’une équipe centrale provisionne écoles, administrateurs et accès depuis une seule console. Il se connecte à l’identité et à la gestion des effectifs du district, propose des tableaux de bord basés sur les rôles et des rapports inter-écoles, et est régi par un accord de district et un DPA — avec un alignement COPPA et FERPA et aucun entraînement de modèles tiers sur les données des élèves.",
         "facts": [
           "Un provisionnement centralisé dans chaque école",
           "SSO et gestion automatisée des effectifs de classe",
@@ -3654,7 +3654,7 @@
           },
           {
             "title": "Rapports inter-écoles",
-            "body": "Faites remonter les progrès et l’atteinte des objectifs PEI aux responsables de district et d’école."
+            "body": "Faites remonter les progrès et l’atteinte des objectifs IEP aux responsables de district et d’école."
           },
           {
             "title": "Sécurité et gouvernance",
@@ -3666,7 +3666,7 @@
           },
           {
             "title": "Neuro-affirmatif pour tous",
-            "body": "Un apprentissage calme, attentif aux sens et aligné sur le PEI pour chaque élève du district."
+            "body": "Un apprentissage calme, attentif aux sens et aligné sur l’IEP pour chaque élève du district."
           }
         ]
       },
@@ -3734,7 +3734,7 @@
           },
           {
             "q": "Quels rapports les responsables de district obtiennent-ils ?",
-            "a": "Des tableaux de bord basés sur les rôles font remonter les progrès et l’atteinte des objectifs PEI à travers les écoles, afin que les responsables disposent de preuves pour les bilans et la reddition de comptes."
+            "a": "Des tableaux de bord basés sur les rôles font remonter les progrès et l’atteinte des objectifs IEP à travers les écoles, afin que les responsables disposent de preuves pour les bilans et la reddition de comptes."
           },
           {
             "q": "Comment un déploiement à l’échelle d’un district est-il accompagné ?",
@@ -3757,24 +3757,24 @@
     },
     "specialEducation": {
       "meta": {
-        "title": "AIVO pour l’éducation spécialisée — Un apprentissage neuro-affirmatif et aligné sur le PEI",
-        "description": "AIVO est conçu pour l’éducation spécialisée : un Cerveau Virtuel privé par apprenant, des tuteurs adaptatifs attentifs aux sens, des objectifs et un suivi des progrès alignés sur le PEI, et des preuves prêtes pour les réunions de PEI.",
-        "keywords": "logiciel d’éducation spécialisée, suivi des objectifs PEI, apprentissage neurodivergent, aménagements, suivi des progrès, apprentissage autisme TDAH dyslexie"
+        "title": "AIVO pour l’éducation spécialisée — Un apprentissage neuro-affirmatif et aligné sur l’IEP",
+        "description": "AIVO est conçu pour l’éducation spécialisée : un Cerveau Virtuel privé par apprenant, des tuteurs adaptatifs attentifs aux sens, des objectifs et un suivi des progrès alignés sur l’IEP, et des preuves prêtes pour les réunions d’IEP.",
+        "keywords": "logiciel d’éducation spécialisée, suivi des objectifs IEP, apprentissage neurodivergent, aménagements, suivi des progrès, apprentissage autisme TDAH dyslexie"
       },
       "breadcrumb": "Éducation spécialisée",
       "hero": {
         "eyebrow": "Éducation spécialisée",
         "title": "Conçu pour l’éducation spécialisée, pas adapté à elle",
-        "sub": "AIVO est pensé dès le départ pour les apprenants neurodivergents — attentif aux sens, aligné sur le PEI et calme par défaut — afin que chaque élève reçoive un soutien adapté à sa façon d’apprendre.",
+        "sub": "AIVO est pensé dès le départ pour les apprenants neurodivergents — attentif aux sens, aligné sur l’IEP et calme par défaut — afin que chaque élève reçoive un soutien adapté à sa façon d’apprendre.",
         "ctaPrimary": "Essai gratuit",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment AIVO fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Conçu pour tous les niveaux de fonctionnement · Aligné sur le PEI · WCAG 2.2 AA",
+        "trust": "Conçu pour tous les niveaux de fonctionnement · Aligné sur l’IEP · WCAG 2.2 AA",
         "panelTitle": "Pourquoi les enseignants spécialisés choisissent AIVO",
         "highlights": [
           {
-            "value": "PEI",
+            "value": "IEP",
             "label": "objectifs et progrès alignés"
           },
           {
@@ -3790,13 +3790,13 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Comment AIVO soutient-il l’éducation spécialisée ?",
-        "a": "AIVO construit un Cerveau Virtuel privé pour chaque apprenant et adapte le rythme, les exemples, la modalité et la charge sensorielle en temps réel, quel que soit le niveau de fonctionnement. L’apprentissage est relié à des objectifs de type PEI avec un suivi des progrès, de sorte que les coordinateurs de cas et les enseignants disposent de preuves mesurables pour les bilans. Il prend en charge des aménagements comme la synthèse vocale et la réduction de la charge visuelle, fonctionne avec une supervision humaine, et n’utilise jamais les données des élèves pour entraîner des modèles d’IA tiers.",
+        "a": "AIVO construit un Cerveau Virtuel privé pour chaque apprenant et adapte le rythme, les exemples, la modalité et la charge sensorielle en temps réel, quel que soit le niveau de fonctionnement. L’apprentissage est relié à des objectifs de type IEP avec un suivi des progrès, de sorte que les coordinateurs de cas et les enseignants disposent de preuves mesurables pour les bilans. Il prend en charge des aménagements comme la synthèse vocale et la réduction de la charge visuelle, fonctionne avec une supervision humaine, et n’utilise jamais les données des élèves pour entraîner des modèles d’IA tiers.",
         "facts": [
           "Conçu pour tous les niveaux de fonctionnement",
-          "Des objectifs alignés sur le PEI avec suivi des progrès",
+          "Des objectifs alignés sur l’IEP avec suivi des progrès",
           "Attentif aux sens et peu distrayant par défaut",
           "Prend en charge les aménagements courants",
-          "Des preuves prêtes pour les réunions de PEI"
+          "Des preuves prêtes pour les réunions d’IEP"
         ]
       },
       "features": {
@@ -3808,7 +3808,7 @@
             "body": "Le contenu et le rythme s’adaptent aux différents niveaux de fonctionnement, et non un parcours uniforme."
           },
           {
-            "title": "Des objectifs alignés sur le PEI",
+            "title": "Des objectifs alignés sur l’IEP",
             "body": "Reliez l’apprentissage aux objectifs qu’un élève a déjà et suivez leur atteinte."
           },
           {
@@ -3872,8 +3872,8 @@
         "sub": "Ce que les coordinateurs de cas, les enseignants et les thérapeutes demandent le plus.",
         "items": [
           {
-            "q": "Les élèves ont-ils besoin d’un diagnostic ou d’un PEI pour utiliser AIVO ?",
-            "a": "Non. AIVO aide tout apprenant qui profite d’une approche plus sereine et plus personnalisée — aucun diagnostic ni PEI n’est requis, même si AIVO s’y aligne lorsqu’ils existent."
+            "q": "Les élèves ont-ils besoin d’un diagnostic ou d’un IEP pour utiliser AIVO ?",
+            "a": "Non. AIVO aide tout apprenant qui profite d’une approche plus sereine et plus personnalisée — aucun diagnostic ni IEP n’est requis, même si AIVO s’y aligne lorsqu’ils existent."
           },
           {
             "q": "Quels niveaux de fonctionnement AIVO prend-il en charge ?",
@@ -3884,8 +3884,8 @@
             "a": "AIVO prend en charge des aménagements courants tels que la lecture à voix haute et la synthèse vocale, la réduction de la charge visuelle et les modes adaptés aux sens, sans pression temporelle."
           },
           {
-            "q": "Comment AIVO aide-t-il lors des réunions de PEI ?",
-            "a": "L’apprentissage est relié à des objectifs de type PEI avec un suivi des progrès, produisant des preuves mesurables et en langage clair que vous pouvez examiner et exporter pour les réunions."
+            "q": "Comment AIVO aide-t-il lors des réunions d’IEP ?",
+            "a": "L’apprentissage est relié à des objectifs de type IEP avec un suivi des progrès, produisant des preuves mesurables et en langage clair que vous pouvez examiner et exporter pour les réunions."
           },
           {
             "q": "Les thérapeutes et les prestataires de services connexes peuvent-ils participer ?",
@@ -3908,25 +3908,25 @@
     },
     "iepIntegration": {
       "meta": {
-        "title": "Intégration PEI — Alignez l’apprentissage sur les objectifs et automatisez le suivi des progrès",
-        "description": "AIVO aligne chaque séance sur les objectifs PEI et suit les progrès automatiquement — transformant l’apprentissage quotidien en preuves mesurables que votre équipe peut utiliser lors des bilans, avec exports et collaboration en équipe.",
-        "keywords": "intégration PEI, alignement des objectifs PEI, suivi des progrès, données PEI, rapports d’éducation spécialisée, preuves pour les réunions de PEI"
+        "title": "Intégration IEP — Alignez l’apprentissage sur les objectifs et automatisez le suivi des progrès",
+        "description": "AIVO aligne chaque séance sur les objectifs IEP et suit les progrès automatiquement — transformant l’apprentissage quotidien en preuves mesurables que votre équipe peut utiliser lors des bilans, avec exports et collaboration en équipe.",
+        "keywords": "intégration IEP, alignement des objectifs IEP, suivi des progrès, données IEP, rapports d’éducation spécialisée, preuves pour les réunions d’IEP"
       },
-      "breadcrumb": "Intégration PEI",
+      "breadcrumb": "Intégration IEP",
       "hero": {
-        "eyebrow": "Intégration PEI",
-        "title": "Transformez l’apprentissage quotidien en preuves pour le PEI",
-        "sub": "AIVO relie chaque séance aux objectifs PEI de votre élève et suit les progrès automatiquement — afin que les bilans et les rapports reposent sur des preuves mesurables, et non sur des suppositions.",
+        "eyebrow": "Intégration IEP",
+        "title": "Transformez l’apprentissage quotidien en preuves pour l’IEP",
+        "sub": "AIVO relie chaque séance aux objectifs IEP de votre élève et suit les progrès automatiquement — afin que les bilans et les rapports reposent sur des preuves mesurables, et non sur des suppositions.",
         "ctaPrimary": "Parler à notre équipe",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "Comment AIVO fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Objectifs alignés sur le PEI · Suivi automatique des progrès · Preuves exportables",
-        "panelTitle": "Pourquoi les équipes choisissent AIVO pour les PEI",
+        "trust": "Objectifs alignés sur l’IEP · Suivi automatique des progrès · Preuves exportables",
+        "panelTitle": "Pourquoi les équipes choisissent AIVO pour les IEP",
         "highlights": [
           {
             "value": "Objectifs",
-            "label": "importez ou ajoutez des objectifs PEI"
+            "label": "importez ou ajoutez des objectifs IEP"
           },
           {
             "value": "Auto",
@@ -3940,10 +3940,10 @@
       },
       "answer": {
         "eyebrow": "En bref",
-        "q": "Comment AIVO s’intègre-t-il aux PEI ?",
-        "a": "AIVO permet aux familles et aux écoles d’aligner l’apprentissage sur des objectifs de type PEI — importez les objectifs existants ou ajoutez-les — puis relie chaque séance de tutorat à ces objectifs et suit les progrès automatiquement. Le résultat : des preuves mesurables et en langage clair que toute l’équipe peut examiner et exporter pour les réunions de PEI et les rapports, tandis que les parents et les éducateurs gardent le contrôle.",
+        "q": "Comment AIVO s’intègre-t-il aux IEP ?",
+        "a": "AIVO permet aux familles et aux écoles d’aligner l’apprentissage sur des objectifs de type IEP — importez les objectifs existants ou ajoutez-les — puis relie chaque séance de tutorat à ces objectifs et suit les progrès automatiquement. Le résultat : des preuves mesurables et en langage clair que toute l’équipe peut examiner et exporter pour les réunions d’IEP et les rapports, tandis que les parents et les éducateurs gardent le contrôle.",
         "facts": [
-          "Importez ou ajoutez des objectifs de type PEI",
+          "Importez ou ajoutez des objectifs de type IEP",
           "Chaque séance se relie aux objectifs",
           "Suivi automatique des progrès",
           "Des preuves exportables et en langage clair",
@@ -3951,12 +3951,12 @@
         ]
       },
       "features": {
-        "title": "De l’apprentissage quotidien aux preuves pour le PEI",
+        "title": "De l’apprentissage quotidien aux preuves pour l’IEP",
         "sub": "Boucler la boucle entre l’enseignement et le plan.",
         "items": [
           {
             "title": "Alignement des objectifs",
-            "body": "Importez les objectifs PEI existants ou ajoutez-en de nouveaux, et reliez l’apprentissage à chacun."
+            "body": "Importez les objectifs IEP existants ou ajoutez-en de nouveaux, et reliez l’apprentissage à chacun."
           },
           {
             "title": "Suivi automatique des progrès",
@@ -3964,7 +3964,7 @@
           },
           {
             "title": "Des preuves pour les bilans",
-            "body": "Des résumés en langage clair et des exports prêts pour les réunions de PEI et les rapports."
+            "body": "Des résumés en langage clair et des exports prêts pour les réunions d’IEP et les rapports."
           },
           {
             "title": "Collaboration en équipe",
@@ -3988,7 +3988,7 @@
         "items": [
           {
             "title": "Des objectifs mesurables",
-            "body": "L’apprentissage se relie à des objectifs de type PEI spécifiques et mesurables."
+            "body": "L’apprentissage se relie à des objectifs de type IEP spécifiques et mesurables."
           },
           {
             "title": "Un suivi transparent",
@@ -3996,7 +3996,7 @@
           },
           {
             "title": "Des dossiers exportables",
-            "body": "Emportez les preuves dans les réunions de PEI et les rapports en un clic."
+            "body": "Emportez les preuves dans les réunions d’IEP et les rapports en un clic."
           },
           {
             "title": "Privé par défaut",
@@ -4019,20 +4019,20 @@
         ]
       },
       "faq": {
-        "title": "Questions sur l’intégration PEI",
+        "title": "Questions sur l’intégration IEP",
         "sub": "Ce que les coordinateurs de cas et les enseignants demandent le plus.",
         "items": [
           {
-            "q": "Puis-je importer nos objectifs PEI existants ?",
-            "a": "Oui. Vous pouvez importer des objectifs de type PEI existants ou en ajouter de nouveaux, et AIVO relie l’apprentissage à chaque objectif."
+            "q": "Puis-je importer nos objectifs IEP existants ?",
+            "a": "Oui. Vous pouvez importer des objectifs de type IEP existants ou en ajouter de nouveaux, et AIVO relie l’apprentissage à chaque objectif."
           },
           {
             "q": "Comment les progrès sont-ils mesurés ?",
             "a": "Chaque séance de tutorat apporte des données mesurables aux objectifs concernés, qu’AIVO suit automatiquement et résume en langage clair."
           },
           {
-            "q": "Puis-je exporter des preuves pour les réunions de PEI ?",
-            "a": "Oui. Les progrès et les preuves liées aux objectifs peuvent être exportés pour les réunions de PEI et les rapports."
+            "q": "Puis-je exporter des preuves pour les réunions d’IEP ?",
+            "a": "Oui. Les progrès et les preuves liées aux objectifs peuvent être exportés pour les réunions d’IEP et les rapports."
           },
           {
             "q": "Qui peut voir les objectifs et les progrès ?",
@@ -4050,7 +4050,7 @@
       },
       "cta": {
         "title": "Faites compter chaque séance pour le plan",
-        "body": "Parlez à notre équipe de l’intégration PEI, ou commencez gratuitement et alignez vos objectifs dès aujourd’hui.",
+        "body": "Parlez à notre équipe de l’intégration IEP, ou commencez gratuitement et alignez vos objectifs dès aujourd’hui.",
         "primary": "Parler à notre équipe",
         "primaryHref": "/contact",
         "secondary": "Essai gratuit",
@@ -4060,14 +4060,14 @@
     "features": {
       "meta": {
         "title": "Fonctionnalités d’AIVO — La plateforme d’apprentissage adaptatif pour le K-12 neurodivergent",
-        "description": "Explorez la plateforme AIVO : un Cerveau Virtuel privé par apprenant, 14 tuteurs IA adaptatifs, une conception attentive aux sens, des objectifs alignés sur le PEI, des tableaux de bord éclairants et une IA avec supervision humaine.",
-        "keywords": "fonctionnalités d’apprentissage adaptatif, plateforme de tuteurs IA, suivi des objectifs PEI, apprentissage adapté aux sens, plateforme d’éducation spécialisée, K-12 neurodivergent"
+        "description": "Explorez la plateforme AIVO : un Cerveau Virtuel privé par apprenant, 14 tuteurs IA adaptatifs, une conception attentive aux sens, des objectifs alignés sur l’IEP, des tableaux de bord éclairants et une IA avec supervision humaine.",
+        "keywords": "fonctionnalités d’apprentissage adaptatif, plateforme de tuteurs IA, suivi des objectifs IEP, apprentissage adapté aux sens, plateforme d’éducation spécialisée, K-12 neurodivergent"
       },
       "breadcrumb": "Fonctionnalités",
       "hero": {
         "eyebrow": "La plateforme",
         "title": "Tout ce dont votre apprenant a besoin, dans un seul espace serein",
-        "sub": "AIVO associe un Cerveau Virtuel privé à des tuteurs adaptatifs, une conception attentive aux sens et des progrès alignés sur le PEI — une plateforme complète conçue pour la façon dont les enfants neurodivergents apprennent réellement.",
+        "sub": "AIVO associe un Cerveau Virtuel privé à des tuteurs adaptatifs, une conception attentive aux sens et des progrès alignés sur l’IEP — une plateforme complète conçue pour la façon dont les enfants neurodivergents apprennent réellement.",
         "ctaPrimary": "Essai gratuit",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment AIVO fonctionne",
@@ -4084,7 +4084,7 @@
             "label": "Cerveau Virtuel privé par apprenant"
           },
           {
-            "value": "PEI",
+            "value": "IEP",
             "label": "objectifs et progrès alignés"
           }
         ]
@@ -4092,12 +4092,12 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce que la plateforme AIVO ?",
-        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif pour les apprenants neurodivergents du K-12. Elle construit un Cerveau Virtuel privé pour chaque enfant, puis laisse 14 tuteurs par matière enseigner à ce modèle — en adaptant le rythme, les exemples, la modalité et la charge sensorielle en temps réel. L’apprentissage se relie à des objectifs de type PEI avec des tableaux de bord en langage clair pour les familles et les éducateurs, et l’IA fonctionne avec une supervision humaine et aucun entraînement de modèles tiers.",
+        "a": "AIVO est une plateforme d’apprentissage par IA adaptatif pour les apprenants neurodivergents du K-12. Elle construit un Cerveau Virtuel privé pour chaque enfant, puis laisse 14 tuteurs par matière enseigner à ce modèle — en adaptant le rythme, les exemples, la modalité et la charge sensorielle en temps réel. L’apprentissage se relie à des objectifs de type IEP avec des tableaux de bord en langage clair pour les familles et les éducateurs, et l’IA fonctionne avec une supervision humaine et aucun entraînement de modèles tiers.",
         "facts": [
           "Un Cerveau Virtuel privé par apprenant",
           "14 tuteurs par matière adaptatifs",
           "Attentif aux sens et peu distrayant par défaut",
-          "Des objectifs et des tableaux de bord alignés sur le PEI",
+          "Des objectifs et des tableaux de bord alignés sur l’IEP",
           "Une IA avec supervision humaine, privée avant tout"
         ]
       },
@@ -4118,7 +4118,7 @@
             "body": "Des modes calmes et peu distrayants avec un contrôle sur les mouvements, le contraste et la charge visuelle."
           },
           {
-            "title": "Des objectifs alignés sur le PEI",
+            "title": "Des objectifs alignés sur l’IEP",
             "body": "Reliez l’apprentissage à des objectifs mesurables et suivez les progrès par rapport au plan de l’enfant."
           },
           {
@@ -4278,7 +4278,7 @@
           },
           {
             "title": "Éclaire les progrès",
-            "body": "Alimente des tableaux de bord en langage clair et le suivi des objectifs alignés sur le PEI."
+            "body": "Alimente des tableaux de bord en langage clair et le suivi des objectifs alignés sur l’IEP."
           }
         ]
       },
@@ -4374,7 +4374,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment AIVO fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Conçu pour tous les niveaux de fonctionnement · Attentif aux sens · Aligné sur le PEI",
+        "trust": "Conçu pour tous les niveaux de fonctionnement · Attentif aux sens · Aligné sur l’IEP",
         "panelTitle": "Comment AIVO s’adapte à chaque niveau",
         "highlights": [
           {
@@ -4394,13 +4394,13 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les niveaux de fonctionnement dans AIVO ?",
-        "a": "Les niveaux de fonctionnement sont la façon dont AIVO adapte l’expérience aux besoins de chaque apprenant au lieu de présupposer une seule valeur par défaut. Le Cerveau Virtuel situe chaque apprenant sur un spectre — du peu verbal au standard — et adapte en conséquence la difficulté, le rythme, la modalité et la charge sensorielle. Les niveaux sont un point de départ, pas une étiquette : le Cerveau Virtuel continue de s’ajuster à mesure que l’apprenant grandit, et tout se relie à des objectifs de type PEI.",
+        "a": "Les niveaux de fonctionnement sont la façon dont AIVO adapte l’expérience aux besoins de chaque apprenant au lieu de présupposer une seule valeur par défaut. Le Cerveau Virtuel situe chaque apprenant sur un spectre — du peu verbal au standard — et adapte en conséquence la difficulté, le rythme, la modalité et la charge sensorielle. Les niveaux sont un point de départ, pas une étiquette : le Cerveau Virtuel continue de s’ajuster à mesure que l’apprenant grandit, et tout se relie à des objectifs de type IEP.",
         "facts": [
           "S’adapte du peu verbal au standard",
           "Règle la difficulté, le rythme et la modalité",
           "Ajuste la charge sensorielle pour chaque apprenant",
           "Un point de départ, pas une étiquette figée",
-          "Toujours aligné sur le PEI"
+          "Toujours aligné sur l’IEP"
         ]
       },
       "features": {
@@ -4428,7 +4428,7 @@
             "body": "À mesure que l’apprenant grandit, le niveau et les soutiens grandissent avec lui."
           },
           {
-            "title": "Toujours aligné sur le PEI",
+            "title": "Toujours aligné sur l’IEP",
             "body": "Chaque niveau se relie aux objectifs et aux aménagements de l’élève."
           }
         ]
@@ -4492,8 +4492,8 @@
             "a": "Il est déduit d’une courte évaluation et d’une référence en douceur, puis affiné en continu à partir de la façon dont l’apprenant interagit — et non d’un test unique."
           },
           {
-            "q": "Les niveaux fonctionnent-ils avec les objectifs PEI ?",
-            "a": "Oui. L’adaptation d’un niveau à l’autre se relie à des objectifs et des aménagements de type PEI, afin que le soutien corresponde au plan de l’élève."
+            "q": "Les niveaux fonctionnent-ils avec les objectifs IEP ?",
+            "a": "Oui. L’adaptation d’un niveau à l’autre se relie à des objectifs et des aménagements de type IEP, afin que le soutien corresponde au plan de l’élève."
           },
           {
             "q": "Le niveau peut-il évoluer dans le temps ?",
@@ -4530,7 +4530,7 @@
           "facts": [
             "Fondé pour ne laisser aucun apprenant pour compte",
             "Un Cerveau Virtuel privé pour chaque élève",
-            "Conçu pour tous les niveaux de fonctionnement et les PEI",
+            "Conçu pour tous les niveaux de fonctionnement et les IEP",
             "Dirigé par des vétérans de la santé, de l’éducation et de la tech",
             "Inclusif, mesurable et joyeux par conception"
           ]
@@ -4547,7 +4547,7 @@
             {
               "emoji": "♿",
               "title": "Inclusif par conception",
-              "body": "Conçu dès le départ pour tous les niveaux de fonctionnement, avec une intégration PEI poussée pour que chaque élève reçoive le soutien dont il a besoin."
+              "body": "Conçu dès le départ pour tous les niveaux de fonctionnement, avec une intégration IEP poussée pour que chaque élève reçoive le soutien dont il a besoin."
             },
             {
               "emoji": "🤖",
@@ -4811,9 +4811,9 @@
       },
       "blog": {
         "meta": {
-          "title": "Blog AIVO Learning — Apprentissage personnalisé, PEI et accessibilité",
-          "description": "Des articles courts et sincères sur le fonctionnement réel de l’apprentissage personnalisé — pour les parents, les enseignants et les responsables d’école. Routines, PEI, soutiens sensoriels et progrès.",
-          "keywords": "blog AIVO, apprentissage personnalisé, conseils PEI pour les parents, apprentissage adapté aux sens, éducation neurodivergente"
+          "title": "Blog AIVO Learning — Apprentissage personnalisé, IEP et accessibilité",
+          "description": "Des articles courts et sincères sur le fonctionnement réel de l’apprentissage personnalisé — pour les parents, les enseignants et les responsables d’école. Routines, IEP, soutiens sensoriels et progrès.",
+          "keywords": "blog AIVO, apprentissage personnalisé, conseils IEP pour les parents, apprentissage adapté aux sens, éducation neurodivergente"
         },
         "breadcrumb": "Blog",
         "hero": {
@@ -4833,8 +4833,8 @@
           },
           {
             "emoji": "📋",
-            "tag": "PEI",
-            "title": "Lire le PEI de votre enfant sans vous sentir dépassé",
+            "tag": "IEP",
+            "title": "Lire l’IEP de votre enfant sans vous sentir dépassé",
             "excerpt": "Un parcours accessible aux parents à travers les objectifs, les aménagements et les bonnes questions à poser.",
             "date": "janv. 2026",
             "read": 8
@@ -4858,7 +4858,7 @@
           {
             "emoji": "🏫",
             "tag": "Écoles",
-            "title": "Différencier pour chaque PEI, sans s’épuiser",
+            "title": "Différencier pour chaque IEP, sans s’épuiser",
             "excerpt": "Comment les classes inclusives utilisent AIVO pour personnaliser à grande échelle.",
             "date": "nov. 2025",
             "read": 7
@@ -6742,9 +6742,9 @@
     },
     "transition": {
       "title": "Conformité de transition",
-      "sub": "Synthèse de la transition secondaire IDEA pour les rapports SPP/APR — Indicateur 13 (PEI de transition conformes) et Indicateur 14 (résultats post-scolaires) à l'échelle de l'organisation.",
-      "i13Title": "Indicateur 13 — PEI de transition conformes",
-      "i13Sub": "Part des élèves en âge de transition (16+) dont le PEI satisfait la liste complète de 8 points : objectifs mesurables, évaluation au dossier, activités coordonnées, élève invité et consentement de l'organisme.",
+      "sub": "Synthèse de la transition secondaire IDEA pour les rapports SPP/APR — Indicateur 13 (IEP de transition conformes) et Indicateur 14 (résultats post-scolaires) à l'échelle de l'organisation.",
+      "i13Title": "Indicateur 13 — IEP de transition conformes",
+      "i13Sub": "Part des élèves en âge de transition (16+) dont l'IEP satisfait la liste complète de 8 points : objectifs mesurables, évaluation au dossier, activités coordonnées, élève invité et consentement de l'organisme.",
       "i13Empty": "Aucun élève en âge de transition avec un plan pour l'instant.",
       "i13Eligible": "Éligibles (16+)",
       "i13Compliant": "Pleinement conformes",
@@ -6811,6 +6811,7 @@
     },
     "invite": {
       "accept": "Accepter et rejoindre l'équipe",
+      "acceptError": "Impossible d'accepter cette invitation pour le moment — veuillez réessayer.",
       "bannerSub": "Touchez pour consulter et répondre",
       "decline": "Refuser",
       "doneBody": "Vous accompagnez désormais Liam. Sarah en a été informée.",
@@ -6853,8 +6854,7 @@
           "title": "Sarah vous a invité à accompagner Liam"
         }
       },
-      "willSee": "Vous pourrez consulter",
-      "acceptError": "Impossible d'accepter cette invitation pour le moment — veuillez réessayer."
+      "willSee": "Vous pourrez consulter"
     },
     "learner": {
       "calm": {
@@ -8279,7 +8279,9 @@
         "accept": "Accepter",
         "declining": "Refus…",
         "decline": "Refuser",
-        "respondError": "Impossible de {kind} cette invitation — réessayez."
+        "respondError": "Impossible de {kind} cette invitation — réessayez.",
+        "statusAccepted": "Accepté",
+        "statusPending": "En attente"
       },
       "learnerDetail": {
         "tabOverview": "Aperçu",
@@ -8449,8 +8451,8 @@
       },
       "teacherCalendar": {
         "title": "Calendrier",
-        "sub": "Révisions de PEI, leçons et échéances d'invitation pour votre classe.",
-        "iep": "PEI",
+        "sub": "Révisions d'IEP, leçons et échéances d'invitation pour votre classe.",
+        "iep": "IEP",
         "lesson": "Leçon",
         "meeting": "Réunion"
       },
@@ -8711,7 +8713,7 @@
         "firstNameLabel": "Prénom de l’apprenant",
         "firstNamePlaceholder": "p. ex. Liam",
         "gradeBandLabel": "Niveau scolaire",
-        "iepLabel": "Votre apprenant a-t-il un PEI ou un plan 504 ?",
+        "iepLabel": "Votre apprenant a-t-il un IEP ou un plan 504 ?",
         "privacy": "Les informations de votre apprenant sont privées, réservées à votre famille et à l’équipe que vous invitez.",
         "addError": "Impossible d’ajouter l’apprenant — veuillez réessayer.",
         "adding": "Ajout…",
@@ -8760,7 +8762,7 @@
       },
       "parentHome": {
         "recentLessonsCount": "{count} leçons récentes",
-        "iepGoalsCount": "{count} objectifs du PEI",
+        "iepGoalsCount": "{count} objectifs de l'IEP",
         "homeworkCount": "{count} devoirs",
         "updatesCount": "{count} mises à jour",
         "skillsTrackedCount": "{count} compétences suivies",
@@ -8782,7 +8784,7 @@
         "includedTutors": "Tuteurs inclus : {list}",
         "addLearner": "Ajouter un apprenant",
         "openLearner": "Ouvrir {name}",
-        "iepTag": "PEI",
+        "iepTag": "IEP",
         "learnerMeta": "Âge {age} · {grade} · série de {streak} jours",
         "active": "Actif",
         "setup": "Configuration"
@@ -9112,7 +9114,7 @@
       "assignmentsTitle": "Devoirs",
       "assignmentsSub": "Devoirs et tâches de votre apprenant. Partagé par la famille.",
       "goalsTitle": "Objectifs",
-      "goalsSub": "Les objectifs du PEI de votre apprenant et ses progrès, lorsqu'ils sont partagés.",
+      "goalsSub": "Les objectifs de l'IEP de votre apprenant et ses progrès, lorsqu'ils sont partagés.",
       "assignmentFallback": "Devoir",
       "goalFallback": "Objectif",
       "due": "pour le {date}",

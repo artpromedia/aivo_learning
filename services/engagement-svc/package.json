@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "seed": "tsx src/seed-avatar-items.ts",
-    "test": "vitest run"
+    "test": "vitest run && node --test --import tsx tests/*.test.ts"
   },
   "dependencies": {
     "@aivo/brand": "workspace:*",

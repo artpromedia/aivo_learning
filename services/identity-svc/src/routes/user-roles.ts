@@ -13,7 +13,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { users, userRoles, adminAuditLog, appendAudit } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
-import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 import { requireStepUp } from "./step-up.js";
 
 const SCHOOL_AND_DISTRICT_ADMIN_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
@@ -81,7 +81,20 @@ function canManage(admin: JwtActor, targetTenantId: string): boolean {
   return admin.role === "PLATFORM_ADMIN" || isPlatformOperatorRole(admin.role) || admin.tenantId === targetTenantId;
 }
 
-function actorMayGrantRole(admin: JwtActor, targetRole: string): boolean {
+/**
+ * RBAC v2 role-grant gate. Flag OFF → legacy coarse role check, unchanged.
+ * Flag ON → the actor needs `role:grant` from the static matrix OR an
+ * ACTIVE delegated grant covering the TARGET user's tenant (district
+ * scope) — a school-pinned grant never authorizes tenant-wide role
+ * management, and revoked/expired grants stop counting immediately.
+ */
+async function actorMayGrantRole(
+  req: any,
+  db: any,
+  admin: JwtActor,
+  targetRole: string,
+  targetTenantId: string,
+): Promise<boolean> {
   if (!delegatedAdminRbacV2Enabled()) {
     return (
       ["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"].includes(admin.role) &&
@@ -89,7 +102,14 @@ function actorMayGrantRole(admin: JwtActor, targetRole: string): boolean {
     );
   }
 
-  if (!requestHasPermission(admin, Permission.RoleGrant)) return false;
+  const mayGrantRoles = await requestPermissionForScope(
+    req,
+    db,
+    Permission.RoleGrant,
+    { scopeType: "district", scopeId: targetTenantId },
+    { tenantId: targetTenantId },
+  );
+  if (!mayGrantRoles) return false;
   if (admin.role === "PLATFORM_ADMIN") return isGrantableRole(targetRole);
   if (isPlatformOperatorRole(admin.role)) {
     return (PLATFORM_STAFF_ROLES as readonly string[]).includes(targetRole);
@@ -158,7 +178,9 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
       const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
       if (!user) return reply.code(404).send({ error: "User not found" });
       if (!canManage(admin, user.tenantId)) return reply.code(403).send({ error: "Forbidden" });
-      if (!actorMayGrantRole(admin, role)) return reply.code(403).send({ error: "Forbidden" });
+      if (!(await actorMayGrantRole(req, db, admin, role, user.tenantId))) {
+        return reply.code(403).send({ error: "Forbidden" });
+      }
       if (role === user.role) {
         return reply.code(409).send({ error: "That is already the user's primary role" });
       }
@@ -209,7 +231,9 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
       const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
       if (!user) return reply.code(404).send({ error: "User not found" });
       if (!canManage(admin, user.tenantId)) return reply.code(403).send({ error: "Forbidden" });
-      if (!actorMayGrantRole(admin, role)) return reply.code(403).send({ error: "Forbidden" });
+      if (!(await actorMayGrantRole(req, db, admin, role, user.tenantId))) {
+        return reply.code(403).send({ error: "Forbidden" });
+      }
 
       await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
       await appendAudit(db, "admin_audit_log", adminAuditLog, {

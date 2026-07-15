@@ -10,7 +10,6 @@ import pytest
 
 from ai_svc.services import curriculum_client
 
-
 # ── default-on behaviour ──────────────────────────────────────────────
 
 

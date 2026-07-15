@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import re
+import tempfile
 import threading
 import time
 from collections import deque
@@ -27,7 +28,8 @@ INTERNAL_KEY = os.environ.get("INTERNAL_SERVICE_KEY") or (
 COMMS_SVC_URL = os.environ.get("COMMS_SVC_URL", "http://localhost:3010")
 ADMIN_ALERT_EMAIL = os.environ.get("ADMIN_ALERT_EMAIL", "safety@aivo.local")
 LOCAL_LOG_PATH = Path(
-    os.environ.get("CONTENT_MODERATION_LOG", "/tmp/aivo_content_moderation.log")
+    os.environ.get("CONTENT_MODERATION_LOG")
+    or str(Path(tempfile.gettempdir()) / "aivo_content_moderation.log")
 )
 
 # --- circuit breaker state -------------------------------------------------
@@ -38,7 +40,10 @@ HIGH_SEVERITY_WINDOW_S = 600  # 10 minutes
 HIGH_SEVERITY_THRESHOLD = 5
 DISABLE_DURATION_S = 1800  # 30 minutes
 
-CIRCUIT_LOG_PATH = Path(os.environ.get("CIRCUIT_BREAKER_LOG", "/tmp/aivo_circuit_breaker.log"))
+CIRCUIT_LOG_PATH = Path(
+    os.environ.get("CIRCUIT_BREAKER_LOG")
+    or str(Path(tempfile.gettempdir()) / "aivo_circuit_breaker.log")
+)
 
 
 def _append_local(payload: dict[str, Any]) -> None:
@@ -135,7 +140,7 @@ def _trip_circuit_if_needed(model_used: str | None, tutor_sku: str | None) -> No
                         "disabled_until_monotonic": _DISABLED_MODELS[model_used],
                     }) + "\n")
             except Exception:
-                pass
+                logger.debug("circuit-breaker log write failed", exc_info=True)
             logger.error(
                 "Circuit breaker tripped: disabling model=%s for %ss after %s high-severity flags",
                 model_used, DISABLE_DURATION_S, HIGH_SEVERITY_THRESHOLD,

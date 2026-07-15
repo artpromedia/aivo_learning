@@ -9,12 +9,13 @@
  * music-k-fall-2026 with dynamics and instrument families.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const DRUM_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 60'><ellipse cx='35' cy='18' rx='24' ry='8' fill='#eee' stroke='#333' stroke-width='2'/><path d='M11 18 v24 a24 8 0 0 0 48 0 v-24' fill='#e23' stroke='#333' stroke-width='2'/><line x1='18' y1='6' x2='30' y2='15' stroke='#743' stroke-width='3'/><line x1='52' y1='6' x2='40' y2='15' stroke='#743' stroke-width='3'/></svg>`;
 const FLUTE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 30'><rect x='5' y='11' width='80' height='8' rx='4' fill='#bcd' stroke='#345' stroke-width='2'/><circle cx='30' cy='15' r='2.5' fill='#345'/><circle cx='42' cy='15' r='2.5' fill='#345'/><circle cx='54' cy='15' r='2.5' fill='#345'/><circle cx='66' cy='15' r='2.5' fill='#345'/></svg>`;
 const GUITAR_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 90'><circle cx='30' cy='62' r='20' fill='#c96' stroke='#743' stroke-width='2'/><circle cx='30' cy='62' r='6' fill='#743'/><rect x='26' y='6' width='8' height='40' fill='#a75' stroke='#743' stroke-width='2'/><line x1='28' y1='10' x2='28' y2='62' stroke='#eee' stroke-width='1'/><line x1='32' y1='10' x2='32' y2='62' stroke='#eee' stroke-width='1'/></svg>`;
 
-export const musicK2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "music-k2-fall-2026",
   title: "Music · K-2 · Fall 2026",
   version: "1.0.0",
@@ -25,11 +26,6 @@ export const musicK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-drum",
@@ -150,3 +146,12 @@ export const musicK2Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const musicK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["ncas-music-k2"],
+  releaseNotes:
+    "Initial authored release of Music · K-2 · Fall 2026.",
+});

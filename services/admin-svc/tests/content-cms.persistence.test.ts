@@ -16,36 +16,49 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
+import { sealAuthoredPack } from "@aivo/content-pack";
 
 const SKIP = !process.env.DATABASE_URL;
 
 const PACK_ID = `persistence-test-${process.pid}-${Date.now()}`;
 
+/** Floor-compliant (publishable) pack: real `ccss-math-k` skills plus a
+ * sealed, digest-verified review block — the publish route now enforces
+ * `validateAuthoredPackFloor`. */
 function makePack(id: string): unknown {
-  return {
-    id,
-    title: "Persistence Test Pack",
-    version: "1.0.0",
-    schemaVersion: 1,
-    subject: "math",
-    gradeBand: "K",
-    skillGraphRefs: ["ccss.math.k.cc"],
-    publisher: { name: "AIVO" },
-    license: "Proprietary",
-    publishedAt: "2026-08-01T00:00:00Z",
-    assets: [],
-    activities: [
-      {
-        id: "a-1",
-        title: "Tap",
-        skillId: "ccss.math.k.cc.a.1",
-        type: "tap",
-        prompt: "Tap.",
-        difficulty: "intro",
-        choices: [{ id: "ok", label: "OK", correct: true }],
-      },
-    ],
-  };
+  return sealAuthoredPack(
+    {
+      id,
+      title: "Persistence Test Pack",
+      version: "1.0.0",
+      schemaVersion: 1,
+      subject: "math",
+      gradeBand: "K",
+      skillGraphRefs: ["ccss-math-k"],
+      publisher: { name: "AIVO Curriculum Team" },
+      license: "Proprietary",
+      publishedAt: "2026-08-01T00:00:00Z",
+      assets: [],
+      activities: [
+        {
+          id: "a-1",
+          title: "Tap once",
+          skillId: "ccss-math.K.CC.A.1",
+          type: "tap",
+          prompt: "Tap the circle one time.",
+          difficulty: "intro",
+          choices: [{ id: "ok", label: "Tap once", correct: true }],
+        },
+      ],
+    },
+    {
+      reviewerId: "reviewer@aivo.dev",
+      reviewerName: "QA Reviewer",
+      reviewedAt: "2026-08-01T00:00:00Z",
+      standards: ["ccss-math.K.CC.A.1"],
+      releaseNotes: "Persistence test release.",
+    },
+  );
 }
 
 async function bootReplica() {
@@ -112,11 +125,13 @@ test(
       assert.equal(detail.id, PACK_ID);
       assert.equal(detail.pack.id, PACK_ID);
     } finally {
-      // Cleanup: drop the test row, then shut both replicas down.
+      // Cleanup: drop the test row AND its immutable published-version
+      // snapshot (`<id>@<version>`), then shut both replicas down.
       try {
         const { eq } = await import("drizzle-orm");
         const { contentPacks } = await import("@aivo/db");
         await b.db.delete(contentPacks).where(eq(contentPacks.packKey, PACK_ID));
+        await b.db.delete(contentPacks).where(eq(contentPacks.packKey, `${PACK_ID}@1.0.0`));
       } catch {
         // swallow — primary assertion already ran
       }

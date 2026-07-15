@@ -5,8 +5,9 @@
  * `ncas-music-k2` skill-graph nodes. Coverage: 4 activities.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const musicKFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "music-k-fall-2026",
   title: "Music K — Fall 2026",
   version: "1.0.0",
@@ -17,11 +18,6 @@ export const musicKFall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [],
   activities: [
     {
@@ -87,3 +83,17 @@ export const musicKFall2026: ContentPack = {
     },
   ],
 };
+
+export const musicKFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ncas.music.k2.create.idea",
+      "ncas.music.k2.perform.echo",
+      "ncas.music.k2.perform.steady_beat",
+      "ncas.music.k2.respond.fast_slow",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored activities anchored to ncas-music-k2, serving all five functioning levels.",
+});

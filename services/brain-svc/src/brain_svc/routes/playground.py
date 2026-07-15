@@ -5,7 +5,7 @@ Used by the admin AI Playground UI to test tutor system prompts and model
 configurations against real LLM providers via litellm. Admin-only.
 """
 import logging
-from typing import List, Literal, Optional
+from typing import Literal
 
 import litellm
 from fastapi import APIRouter, Depends, HTTPException
@@ -47,9 +47,9 @@ class PlaygroundMessage(BaseModel):
 
 class PlaygroundRequest(BaseModel):
     model: str = Field(..., description="UI model id, e.g. 'claude-opus-4-7'")
-    tutorKey: Optional[str] = None
+    tutorKey: str | None = None
     systemPrompt: str = ""
-    messages: List[PlaygroundMessage]
+    messages: list[PlaygroundMessage]
     temperature: float = 0.7
     maxTokens: int = Field(500, ge=1, le=4000)
 
@@ -117,10 +117,10 @@ async def playground_complete(
                 )
             except Exception as e2:
                 logger.warning("Playground model %s failed: %s", litellm_model, e2)
-                raise HTTPException(status_code=502, detail=f"Model call failed: {e2}")
+                raise HTTPException(status_code=502, detail=f"Model call failed: {e2}") from e2
         else:
             logger.warning("Playground model %s failed: %s", litellm_model, e)
-            raise HTTPException(status_code=502, detail=f"Model call failed: {e}")
+            raise HTTPException(status_code=502, detail=f"Model call failed: {e}") from e
 
     content = response.choices[0].message.content if response.choices else ""
     usage = getattr(response, "usage", None)

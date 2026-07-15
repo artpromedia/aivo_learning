@@ -1,7 +1,8 @@
 /**
  * report-artifact-store — local-fs fallback round-trip + integrity + the
- * production fail-closed guard. (The S3 path is exercised in deployed
- * environments; its client import is optional at build time.)
+ * production fail-closed guard. (The S3 path is covered by
+ * artifact-lifecycle.test.ts with a mocked client and by
+ * artifact-store.realinfra.test.ts against a live S3 endpoint.)
  */
 import fs from "node:fs";
 import os from "node:os";

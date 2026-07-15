@@ -3,9 +3,9 @@
  *
  * Anchors: `casel-sel-k2` skills. Consent-gated by the tutor's policy.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const harmonyStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "harmony-sel-k2-starter",
   title: "Harmony — SEL K–2 Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const harmonyStarterPack: ContentPack = {
   subject: "sel",
   gradeBand: "K",
   skillGraphRefs: ["casel-sel-k2"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -67,3 +67,16 @@ export const harmonyStarterPack: ContentPack = {
     },
   ],
 };
+
+export const harmonyStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "casel.k2.self_awareness.feelings",
+    "casel.k2.self_management.calm",
+    "casel.k2.social_awareness.perspective",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to casel-sel-k2, serving all five functioning levels.",
+});

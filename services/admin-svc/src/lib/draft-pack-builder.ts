@@ -4,9 +4,12 @@
  * Pure functions consumed by `scripts/generate-draft-packs.ts`: they turn
  * catalogue skills (the OFFICIAL standards imported by import_ccss.py)
  * into schema-valid DRAFT ContentPacks for the content-CMS review queue.
- * Nothing built here is publishable without the existing human publish
- * action — every prompt carries the official standard text verbatim and
- * the pack title is explicitly marked as a draft.
+ * Nothing built here is publishable: the publish route enforces
+ * `validateAuthoredPackFloor` (digest-verified human review block,
+ * skill-graph membership, asset checksums, five-level coverage), so these
+ * drafts stay drafts until an author replaces the outline shells and a
+ * reviewer seals the pack. Every prompt carries the official standard text
+ * verbatim and the pack title is explicitly marked as a draft.
  *
  * Two activity sources:
  *   - `outline`  — deterministic authoring scaffolds derived from the
@@ -55,8 +58,11 @@ export function buildOutlineActivities(skill: CatalogueSkill): Activity[] {
       difficulty: "core",
       choices: [
         { id: "correct", label: skill.label, correct: true },
-        { id: "d1", label: "Something we have not learned yet" },
-        { id: "d2", label: "A different skill" },
+        // Skill-specific placeholder distractors: each embeds ITS standard
+        // code so two skills' outline items never share a distractor set —
+        // `validateContentPack` rejects template-stamped distractors.
+        { id: "d1", label: `[DRAFT] A statement about a skill other than ${standard}` },
+        { id: "d2", label: `[DRAFT] The reverse of what ${standard} expects` },
       ],
     },
     {
@@ -66,7 +72,7 @@ export function buildOutlineActivities(skill: CatalogueSkill): Activity[] {
       type: "narration",
       prompt:
         `[DRAFT OUTLINE — author the wrap-up before publishing] ` +
-        `Today's goal was: ${skill.label}.`,
+        `Today's goal (${standard}) was: ${skill.label}.`,
       difficulty: "intro",
     },
   ];

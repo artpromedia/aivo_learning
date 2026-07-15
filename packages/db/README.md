@@ -11,6 +11,36 @@ DATABASE_URL=postgres://… pnpm --filter @aivo/db run db:migrate
 Migrations live in `drizzle/` and are journaled in `drizzle/meta/_journal.json`.
 New migrations MUST be journaled (never applied out-of-band).
 
+## Rollback (down migrations)
+
+Every migration has a reviewed companion in `drizzle/down/<tag>.down.sql`
+(hand-written files: `migrations/down/<name>.down.sql`). Full runbook:
+[docs/devops/db-rollback-runbook.md](../../docs/devops/db-rollback-runbook.md).
+
+```bash
+# roll back the last N migrations (transaction per step; updates
+# drizzle.__drizzle_migrations so db:migrate re-applies cleanly)
+DATABASE_URL=postgres://… pnpm --filter @aivo/db run db:migrate:down -- --steps N [--dry-run]
+
+# production: go through the preflight wrapper instead (backup proof +
+# ROLLBACK_APPROVED=1 + advisory lock + audit record)
+ROLLBACK_STEPS=N scripts/migrations/migration-preflight.sh --env production --action rollback
+
+# regenerate down files after adding a migration, then hand-review the new one
+pnpm --filter @aivo/db run db:generate:down
+
+# CI gate: fails if any journal entry (or hand-written migration) lacks a down file
+pnpm --filter @aivo/db run db:check:down
+
+# upgrade → rollback(K) → upgrade-again harness against throwaway databases
+scripts/migrations/test-migration-reversibility.sh 5     # or: pnpm run db:verify:reversibility (root)
+```
+
+**Every new migration must ship with a reviewed `.down.sql`** — `db:check:down`
+enforces the file's existence in CI; the review is yours. Operations that
+cannot be reversed mechanically carry an explicit `-- IRREVERSIBLE: … Restore
+path: …` note; the registry of all of them lives in the runbook.
+
 ## Seeds
 
 All seed scripts read `DATABASE_URL` and are safe to run against a freshly

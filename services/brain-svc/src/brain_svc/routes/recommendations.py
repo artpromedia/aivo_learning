@@ -1,20 +1,22 @@
-import uuid
 import json
-from datetime import datetime, timezone
+import uuid
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
 from brain_svc.models.schemas import RecommendationCreate, RecommendationResolve
 from brain_svc.services.recommendation_generator import generate_for_learner
-from brain_svc.auth import AuthClaims, require_auth
 
 router = APIRouter()
 
 
 def _utcnow() -> datetime:
     """Naive UTC now — drop-in for the deprecated ``datetime.utcnow()``."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 @router.post("/generate/{learner_id}")
@@ -54,7 +56,7 @@ async def create_recommendation(request: RecommendationCreate, db: Session = Dep
     return {"id": rec_id, "status": "PENDING"}
 
 @router.get("/{learner_id}")
-async def list_recommendations(learner_id: str, status: str = None, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+async def list_recommendations(learner_id: str, status: str | None = None, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     query = "SELECT * FROM brain_recommendations WHERE learner_id = :lid"
     params = {"lid": learner_id}
     if status:

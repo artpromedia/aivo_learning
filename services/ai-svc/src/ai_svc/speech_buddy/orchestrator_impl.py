@@ -24,13 +24,13 @@ import secrets
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 from .encryption import EncryptedTranscript, decrypt_transcript, encrypt_transcript
 from .events import EventEmitter, hash_learner_id
-from .safety import HARD_CATEGORIES, SafetyDecision, SafetyFilter
 from .llm_judge import get_default_async_judge
+from .safety import HARD_CATEGORIES, SafetyDecision, SafetyFilter, routed_response
 from .stt import STTAdapter, get_default_stt
 from .tools_impl import DefaultToolset
 from .tracing import trace_span
@@ -52,7 +52,7 @@ _NICKNAME_TOKENS = ("Friend", "Buddy", "Pal", "Champ", "Star", "Sunny")
 
 
 def _iso_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _now() -> float:
@@ -67,17 +67,17 @@ class _SessionRecord:
     scenario_text: str
     turns: list[TurnEvent] = field(default_factory=list)
     transcript_lines: list[str] = field(default_factory=list)
-    encrypted_transcript: Optional[EncryptedTranscript] = None
+    encrypted_transcript: EncryptedTranscript | None = None
     skill_evidence_totals: dict[SkillTag, float] = field(default_factory=dict)
     soft_flag_counts: dict[str, int] = field(default_factory=dict)
     started_perf: float = field(default_factory=_now)
     ended: bool = False
     ended_reason: str = "completed"
-    terminal_flag: Optional[SafetyFlag] = None
+    terminal_flag: SafetyFlag | None = None
     last_latency_breakdown: dict[str, float] = field(default_factory=dict)
-    quest_assigned: Optional[tuple[str, SkillTag]] = None
+    quest_assigned: tuple[str, SkillTag] | None = None
     roleplay_turns: int = 0
-    transcript_storage_uri: Optional[str] = None
+    transcript_storage_uri: str | None = None
 
 
 @dataclass
@@ -102,8 +102,8 @@ class TurnOutcome:
     turn_event: TurnEvent
     trace: TurnTrace
     ended: bool
-    ended_reason: Optional[str] = None
-    terminal_flag: Optional[SafetyFlag] = None
+    ended_reason: str | None = None
+    terminal_flag: SafetyFlag | None = None
 
 
 class DefaultOrchestrator:
@@ -112,12 +112,12 @@ class DefaultOrchestrator:
     def __init__(
         self,
         *,
-        stt: Optional[STTAdapter] = None,
-        tts: Optional[TTSAdapter] = None,
-        toolset: Optional[DefaultToolset] = None,
-        safety: Optional[SafetyFilter] = None,
-        emitter: Optional[EventEmitter] = None,
-        transcript_store: Optional[TranscriptStore] = None,
+        stt: STTAdapter | None = None,
+        tts: TTSAdapter | None = None,
+        toolset: DefaultToolset | None = None,
+        safety: SafetyFilter | None = None,
+        emitter: EventEmitter | None = None,
+        transcript_store: TranscriptStore | None = None,
         max_roleplay_turns: int = 4,
     ) -> None:
         self.stt = stt or get_default_stt()
@@ -161,13 +161,14 @@ class DefaultOrchestrator:
             self.transcript_store.put(
                 session_id=self._state_storage_id(rec.session.id),
                 transcript=encrypted,
+                learner_id=rec.session.learner_id,
             )
         except Exception:
             if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
                 raise
             logger.exception("speech_buddy.session_state_persist_failed")
 
-    def _load_session(self, session_id: str, tenant_id: str) -> Optional[_SessionRecord]:
+    def _load_session(self, session_id: str, tenant_id: str) -> _SessionRecord | None:
         encrypted = self.transcript_store.get(
             tenant_id=tenant_id,
             session_id=self._state_storage_id(session_id),
@@ -189,7 +190,7 @@ class DefaultOrchestrator:
             turns.append(TurnEvent(**raw_turn))
         terminal = state.get("terminal_flag")
         started = datetime.fromisoformat(session.started_at)
-        elapsed = max(0.0, (datetime.now(timezone.utc) - started).total_seconds())
+        elapsed = max(0.0, (datetime.now(UTC) - started).total_seconds())
         rec = _SessionRecord(
             session=session,
             targeted_skill=state["targeted_skill"],
@@ -280,8 +281,8 @@ class DefaultOrchestrator:
         self,
         session_id: str,
         *,
-        audio_bytes: Optional[bytes] = None,
-        text: Optional[str] = None,
+        audio_bytes: bytes | None = None,
+        text: str | None = None,
         mime_type: str = "audio/webm",
     ) -> TurnOutcome:
         """Run one full child→buddy turn end-to-end.
@@ -307,7 +308,7 @@ class DefaultOrchestrator:
                 stt_res = await self.stt.transcribe(audio_bytes, mime_type=mime_type, locale=rec.session.locale)
                 child_text = stt_res.transcript
                 # Drop the audio reference deliberately and immediately.
-                audio_bytes = None  # noqa: F841
+                audio_bytes = None
                 del audio_bytes
             else:
                 raise ValueError("run_turn requires audio_bytes or text")
@@ -370,8 +371,10 @@ class DefaultOrchestrator:
 
         # ---- skill scoring + transcript update ----------------------------
         flags: list[SafetyFlag] = []
-        if in_flag is not None: flags.append(in_flag)
-        if out_flag is not None: flags.append(out_flag)
+        if in_flag is not None:
+            flags.append(in_flag)
+        if out_flag is not None:
+            flags.append(out_flag)
         rubric = self.toolset.score_turn(
             child_text,
             age_band=rec.session.age_band,
@@ -416,7 +419,7 @@ class DefaultOrchestrator:
             safety_flag_count=len(flags),
         )
 
-        # advance state machine: greet → roleplayTurn × N → reflect →
+        # advance state machine: greet → roleplayTurn x N → reflect →
         # assignQuest → farewell. (pickScenario runs synchronously inside
         # start_session, so it never appears as a turn-boundary state.)
         # Transitions happen *after* the buddy response is computed so the
@@ -477,6 +480,7 @@ class DefaultOrchestrator:
                 rec.transcript_storage_uri = self.transcript_store.put(
                     session_id=rec.session.id,
                     transcript=rec.encrypted_transcript,
+                    learner_id=rec.session.learner_id,
                 )
             except Exception:
                 logger.exception("speech_buddy.transcript_persist_failed")
@@ -547,7 +551,7 @@ class DefaultOrchestrator:
         rec: _SessionRecord,
         *,
         source: str,
-    ) -> Optional[SafetyFlag]:
+    ) -> SafetyFlag | None:
         if decision.allowed or decision.flag is None:
             return None
         flag = decision.flag
@@ -590,7 +594,6 @@ class DefaultOrchestrator:
         planner_ms_pre: float = 0.0,
         safety_out_ms_pre: float = 0.0,
     ) -> TurnOutcome:
-        from .safety import routed_response
         crisis_text = routed_response(flag.category, rec.session.locale)
         # Speak the crisis script through TTS — but never let a TTS
         # failure suppress the crisis path. If TTS errors, we still emit
@@ -616,7 +619,7 @@ class DefaultOrchestrator:
             turn_index=len(rec.turns),
             speaker="buddy",
             correlation_id=correlation_id,
-            skill_evidence=tuple(),
+            skill_evidence=(),
             safety_flags=(flag,),
             recorded_at=_iso_now(),
         )
@@ -669,7 +672,7 @@ class DefaultOrchestrator:
         out.append(f"What's one thing you'd say differently next time about {rec.targeted_skill.replace('_', ' ')}?")
         return out
 
-    def _maybe_assign_quest(self, rec: _SessionRecord) -> Optional[tuple[str, SkillTag]]:
+    def _maybe_assign_quest(self, rec: _SessionRecord) -> tuple[str, SkillTag] | None:
         if rec.terminal_flag is not None:
             return None
         skill = rec.targeted_skill

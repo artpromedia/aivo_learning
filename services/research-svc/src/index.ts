@@ -6,6 +6,8 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { assertBootEnv, corsPluginOptions } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerAnalyticsRoutes } from "./routes/analytics.js";
 
@@ -16,12 +18,10 @@ export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = Fastify({ logger: false });
 
-  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
-  // dev reflects for local tooling; production/staging falls back to APP_URL
-  // or serves no cross-origin access at all. Never `origin: true` in prod.
-  const corsPolicy = resolveCorsOrigins();
-  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
-  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   await app.register(swagger, {
     openapi: {
       info: { title: "AIVO Research Service", version: "1.0.0" },
@@ -44,6 +44,9 @@ export async function buildApp() {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "research-svc", app, beforeExit: () => app.close() });
 

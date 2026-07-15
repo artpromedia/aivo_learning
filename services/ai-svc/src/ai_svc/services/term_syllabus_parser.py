@@ -37,7 +37,7 @@ logger = logging.getLogger("ai-svc.term_syllabus_parser")
 # Heading that starts a new week/unit block, e.g. "Week 3: Fractions",
 # "Unit 2 - Place Value", "Module 1". Capoverture group 2 is the remainder.
 _HEADING_RE = re.compile(
-    r"(?im)^[ \t]*(?:week|unit|module|lesson)\s*#?\s*(\d+)\s*[:.\-–)]*\s*(.*)$"
+    r"(?im)^[ \t]*(?:week|unit|module|lesson)\s*#?\s*(\d+)\s*[:.\-\u2013)]*\s*(.*)$"
 )
 
 # Standard-code shapes we recognise without inventing any: CCSS-like
@@ -314,7 +314,7 @@ async def parse_term_syllabus(
             from ai_svc.services.llm_gateway import generate_completion as gc
 
             generate_completion = gc
-        except Exception:  # noqa: BLE001 — heuristic still works without it
+        except Exception:
             generate_completion = None
 
     if use_llm and generate_completion is not None and text.strip():
@@ -325,7 +325,7 @@ async def parse_term_syllabus(
             if units:
                 return _assemble_scope(units, subject=subject, term_count=term_count)
             logger.info("LLM term parse returned no units; using heuristic fallback")
-        except Exception as exc:  # noqa: BLE001 — never hard-fail a parse
+        except Exception as exc:
             logger.warning("LLM term parse failed (%s); using heuristic fallback", exc)
 
     return parse_term_syllabus_heuristic(text, subject=subject, term_count=term_count)

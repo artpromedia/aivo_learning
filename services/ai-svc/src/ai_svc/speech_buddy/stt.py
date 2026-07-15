@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from dataclasses import dataclass
-from typing import Optional, Protocol
+from typing import Protocol
 
 logger = logging.getLogger("ai-svc.speech_buddy.stt")
 
@@ -22,7 +23,7 @@ logger = logging.getLogger("ai-svc.speech_buddy.stt")
 @dataclass(frozen=True)
 class STTResult:
     transcript: str
-    language: Optional[str]
+    language: str | None
     model: str
     duration_ms: int
 
@@ -35,7 +36,7 @@ class STTAdapter(Protocol):
         audio_bytes: bytes,
         *,
         mime_type: str = "audio/webm",
-        locale: Optional[str] = None,
+        locale: str | None = None,
     ) -> STTResult: ...
 
 
@@ -49,7 +50,7 @@ class MockSTT:
         audio_bytes: bytes,
         *,
         mime_type: str = "audio/webm",
-        locale: Optional[str] = None,
+        locale: str | None = None,
     ) -> STTResult:
         # The test suite passes UTF-8 strings as "audio" so we can drive
         # the orchestrator deterministically. Real audio bytes would also
@@ -72,14 +73,13 @@ class WhisperSTT:
         audio_bytes: bytes,
         *,
         mime_type: str = "audio/webm",
-        locale: Optional[str] = None,
+        locale: str | None = None,
     ) -> STTResult:
-        import time
         try:
-            import litellm  # local import; not required for tests
+            import litellm
         except Exception as exc:
             raise RuntimeError("litellm not available for WhisperSTT") from exc
-        ext = "webm" if "webm" in mime_type else mime_type.split("/")[-1] or "webm"
+        ext = "webm" if "webm" in mime_type else mime_type.rsplit("/", maxsplit=1)[-1] or "webm"
         file_tuple = (f"speech.{ext}", audio_bytes, mime_type)
         kwargs: dict = {"model": self.name, "file": file_tuple}
         if locale:

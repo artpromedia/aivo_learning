@@ -1,7 +1,9 @@
 import json
+
 from fastapi import HTTPException
-from sqlalchemy.orm import Session
 from sqlalchemy import text
+from sqlalchemy.orm import Session
+
 from brain_svc.auth import AuthClaims
 
 

@@ -1,7 +1,8 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
-import { resolveCorsOrigins } from "@aivo/security";
+import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
+import { bootEnvContract } from "./boot-env.js";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { createDb } from "@aivo/db";
 import { registerEnterpriseHealth } from "@aivo/enterprise-core";
@@ -73,12 +74,10 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   const app = Fastify({ logger: false });
   // W3C trace context + tenant_id baggage + structured logs (Sprint 8).
   registerOtelPlugin(app, "alerts-proxy-svc");
-  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
-  // dev reflects for local tooling; production/staging falls back to APP_URL
-  // or serves no cross-origin access at all. Never `origin: true` in prod.
-  const corsPolicy = resolveCorsOrigins();
-  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
-  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
 
   // Public probe routes for k8s + ingress + uptime monitors. `/api/alerts/health`
   // below remains the rich readiness view; `/health` + `/healthz` are the
@@ -215,6 +214,9 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const channels = loadChannels();
   if (IS_PROD) {
     const missing = REQUIRED_CHANNELS_IN_PROD.filter(

@@ -16,9 +16,9 @@ it is unit-testable and has no LLM dependency.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from functools import lru_cache
-from typing import Iterable
+from functools import cache
 
 from curriculum_svc.catalogue import Skill
 
@@ -50,7 +50,7 @@ def _stems(text: str) -> set[str]:
 # memoised process-wide — computed once per skill per process, shared
 # across requests and topics. Returns a frozenset so a caller can't
 # mutate the cached value.
-@lru_cache(maxsize=None)
+@cache
 def _skill_stems(skill: Skill) -> frozenset[str]:
     return frozenset(_stems(f"{skill.label} {skill.summary}"))
 

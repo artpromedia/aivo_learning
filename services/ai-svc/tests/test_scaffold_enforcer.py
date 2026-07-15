@@ -26,7 +26,7 @@ def _mc(stem: str, options: list[tuple[str, str]], *, qid: str = "q1") -> dict:
         "id": qid,
         "subject": "math",
         "questionText": stem,
-        "options": [{"value": v, "label": l} for v, l in options],
+        "options": [{"value": v, "label": label} for v, label in options],
         "correctAnswer": options[0][0],
     }
 

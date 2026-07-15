@@ -9,11 +9,12 @@
  * schedule-reading item.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const CLOCK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='26' fill='#fff' stroke='#333' stroke-width='3'/><line x1='30' y1='30' x2='30' y2='14' stroke='#333' stroke-width='3'/><line x1='30' y1='30' x2='41' y2='34' stroke='#333' stroke-width='2'/><circle cx='30' cy='30' r='2' fill='#333'/></svg>`;
 const BUS_SCHEDULE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 80'><rect x='4' y='4' width='132' height='72' fill='#fff' stroke='#333' stroke-width='2'/><text x='70' y='18' font-size='10' text-anchor='middle' font-family='sans-serif' font-weight='bold'>Route 4 — Main St</text><line x1='4' y1='24' x2='136' y2='24' stroke='#333'/><text x='70' y='40' font-size='10' text-anchor='middle' font-family='sans-serif'>3:10 pm</text><text x='70' y='56' font-size='10' text-anchor='middle' font-family='sans-serif'>3:40 pm</text><text x='70' y='72' font-size='10' text-anchor='middle' font-family='sans-serif'>4:10 pm</text></svg>`;
 
-export const lifeSkills6PlusFall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "life-skills-6-plus-fall-2026",
   title: "Life Skills · Grade 6+ · Fall 2026",
   version: "1.0.0",
@@ -24,11 +25,6 @@ export const lifeSkills6PlusFall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-clock",
@@ -156,3 +152,12 @@ export const lifeSkills6PlusFall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const lifeSkills6PlusFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["cec-life-skills-6-plus"],
+  releaseNotes:
+    "Initial authored release of Life Skills · Grade 6+ · Fall 2026.",
+});

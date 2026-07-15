@@ -7,11 +7,12 @@
  * recognition come first; conditionals layer in by the end of the pack.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const ROBOT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><rect x='15' y='15' width='30' height='30' rx='4' fill='#39c'/><circle cx='24' cy='25' r='3' fill='#fff'/><circle cx='36' cy='25' r='3' fill='#fff'/><rect x='22' y='35' width='16' height='3' fill='#fff'/></svg>`;
 const GRID_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='#999' stroke-width='2'><rect x='5' y='5' width='30' height='30'/><rect x='35' y='5' width='30' height='30'/><rect x='65' y='5' width='30' height='30'/><rect x='5' y='35' width='30' height='30'/><rect x='35' y='35' width='30' height='30'/><rect x='65' y='35' width='30' height='30'/><rect x='5' y='65' width='30' height='30'/><rect x='35' y='65' width='30' height='30'/><rect x='65' y='65' width='30' height='30'/></g><circle cx='20' cy='80' r='10' fill='#39c'/><polygon points='75,15 95,30 75,45' fill='#e23'/></svg>`;
 
-export const codingK2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "coding-k2-fall-2026",
   title: "Coding · K-2 · Fall 2026",
   version: "1.0.0",
@@ -22,11 +23,6 @@ export const codingK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     { id: "img-robot", kind: "inline_svg", src: ROBOT_SVG, alt: "A friendly blue robot." },
     {
@@ -79,7 +75,7 @@ export const codingK2Fall2026: ContentPack = {
     {
       id: "code-k2-004",
       title: "Shorter program",
-      skillId: "csta.1A.AP.11",
+      skillId: "csta.1A.AP.10",
       type: "multiple_choice",
       prompt: "Which is the shorter way to make the robot move 3 steps forward?",
       difficulty: "core",
@@ -108,3 +104,16 @@ export const codingK2Fall2026: ContentPack = {
     forceSubtitles: true,
   },
 };
+
+export const codingK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "csta.1A.AP.10",
+      "csta.1A.AP.14",
+      "csta.1A.CS.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 5 authored activities anchored to csta-coding-k2, serving all five functioning levels.",
+});

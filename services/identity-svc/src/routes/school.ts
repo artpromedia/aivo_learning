@@ -29,7 +29,11 @@ import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { Permission } from "@aivo/security";
 import { requireSchoolAdmin } from "../hooks/require-school-admin.js";
-import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import {
+  delegatedAdminRbacV2Enabled,
+  requestPermissionForScope,
+  type PermissionScope,
+} from "../lib/permissions.js";
 import { alignmentWithEnrolledGrade } from "../services/enrollment-alignment.js";
 
 const logger = createLogger("identity-svc.school");
@@ -51,11 +55,22 @@ function hashInviteToken(raw: string): string {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function ensureSchoolPermission(req: any, reply: any, permission: Permission): boolean {
-  if (
-    !delegatedAdminRbacV2Enabled() ||
-    requestHasPermission(req.user, permission)
-  ) {
+/**
+ * Scope-aware RBAC v2 gate. Flag OFF → legacy coarse role gating (the
+ * requireSchoolAdmin preHandler) stands alone, exactly as before. Flag ON →
+ * union of the static role matrix and ACTIVE delegated grants, resolved at
+ * SCHOOL scope: a grant pinned to school X authorizes school X only. When a
+ * district/platform admin operates without a pinned schoolId the natural
+ * scope widens to their district (school resolution still 404s foreign
+ * schools afterwards).
+ */
+async function ensureSchoolPermission(req: any, reply: any, permission: Permission): Promise<boolean> {
+  if (!delegatedAdminRbacV2Enabled()) return true;
+  const scope: PermissionScope = req.schoolId
+    ? { scopeType: "school", scopeId: req.schoolId }
+    : { scopeType: "district", scopeId: req.tenantId };
+  const db = (req.server as any)?.db;
+  if (await requestPermissionForScope(req, db, permission, scope)) {
     return true;
   }
   reply.status(403).send({ error: "Forbidden" });
@@ -119,7 +134,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     "/api/school/teachers",
     { preHandler: requireSchoolAdmin },
     async (req: any, reply: any) => {
-      if (!ensureSchoolPermission(req, reply, Permission.StaffRead)) return;
+      if (!(await ensureSchoolPermission(req, reply, Permission.StaffRead))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
 
@@ -164,7 +179,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     "/api/school/teachers",
     { preHandler: requireSchoolAdmin },
     async (req: any, reply: any) => {
-      if (!ensureSchoolPermission(req, reply, Permission.TeacherCreate)) return;
+      if (!(await ensureSchoolPermission(req, reply, Permission.TeacherCreate))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
 
@@ -269,7 +284,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     "/api/school/teachers/invites/:id",
     { preHandler: requireSchoolAdmin },
     async (req: any, reply: any) => {
-      if (!ensureSchoolPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureSchoolPermission(req, reply, Permission.UserManage))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
       const { id } = req.params as { id: string };
@@ -321,7 +336,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     "/api/school/learners",
     { preHandler: requireSchoolAdmin },
     async (req: any, reply: any) => {
-      if (!ensureSchoolPermission(req, reply, Permission.LearnerRead)) return;
+      if (!(await ensureSchoolPermission(req, reply, Permission.LearnerRead))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
 
@@ -351,7 +366,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     "/api/school/learners/:learnerId",
     { preHandler: requireSchoolAdmin },
     async (req: any, reply: any) => {
-      if (!ensureSchoolPermission(req, reply, Permission.LearnerRead)) return;
+      if (!(await ensureSchoolPermission(req, reply, Permission.LearnerRead))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
       const { learnerId } = req.params as { learnerId: string };
@@ -379,7 +394,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     "/api/school/learners",
     { preHandler: requireSchoolAdmin },
     async (req: any, reply: any) => {
-      if (!ensureSchoolPermission(req, reply, Permission.LearnerCreate)) return;
+      if (!(await ensureSchoolPermission(req, reply, Permission.LearnerCreate))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
 

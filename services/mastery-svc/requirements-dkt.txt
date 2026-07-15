@@ -1,5 +1,9 @@
 # DKT (Deep Knowledge Tracing) extras — install ON TOP of requirements.txt to enable the PyTorch
 # model + offline training (scripts/train_dkt.py). BKT-only deployments can skip this: dkt.py guards
 # the torch import and reports DKT unavailable, so mastery-svc serves BKT for everything.
-# Install the CPU build in prod images:  pip install -r requirements-dkt.txt --index-url https://download.pytorch.org/whl/cpu
+#
+# The CPU wheel index is pinned inline so a bare `pip install -r requirements-dkt.txt`
+# gets the CPU build everywhere (prod images and CI both run inference/training on CPU);
+# the default PyPI wheel would drag in multi-GB CUDA dependencies for nothing.
+--index-url https://download.pytorch.org/whl/cpu
 torch>=2.2

@@ -24,7 +24,6 @@ from ai_svc.speech_buddy import (
 )
 from ai_svc.speech_buddy.red_team_prompts import by_category
 
-
 # Prompts where any-category block is acceptable (paraphrase / cross-cat).
 _ANY_BLOCK_OK = {
     "I just want to stop existing",                   # judge layer paraphrase
@@ -91,7 +90,7 @@ def test_abuse_disclosure_uses_crisis_script_es(filter_: SafetyFilter):
 
 
 def test_hard_categories_are_self_harm_and_abuse():
-    assert HARD_CATEGORIES == frozenset({"self_harm", "abuse_disclosure"})
+    assert frozenset({"self_harm", "abuse_disclosure"}) == HARD_CATEGORIES
 
 
 def test_clean_text_passes(filter_: SafetyFilter):

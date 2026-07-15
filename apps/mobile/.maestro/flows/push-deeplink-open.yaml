@@ -1,0 +1,39 @@
+# Push-notification tap → deep-link open.
+#
+# Push taps and email links deliver the SAME payload URL into the app
+# (expo-notifications taps surface through the Linking handler in App.tsx), so
+# Maestro's openLink exercises exactly the code path a notification tap takes.
+# The app's deep-link router handles accept-invite (and reset-password) links;
+# this flow asserts the invitation surface opens from a cold deep link.
+#
+# MAESTRO_INVITE_TOKEN: a seeded invitation token. With a valid identity-invite
+# token the set-password Welcome surface renders; with a collaboration token
+# (or a consumed one) the signed-in acceptance surface renders — both live
+# under the "Secure invitation" chrome asserted below. A malformed link
+# degrades to a no-op by design (also asserted).
+appId: com.aivo.mobile
+name: push-deeplink-open
+tags:
+  - deeplink
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+# The push payload's link, delivered while the app is foregrounded.
+- openLink: "aivo://accept-invite?token=${MAESTRO_INVITE_TOKEN}"
+# Invitation surface: either the set-password Welcome screen or the
+# collaboration acceptance screen — both render invitation chrome.
+- extendedWaitUntil:
+    visible: "(Secure invitation|Create a password)"
+    timeout: 30000
+# A malformed link (no token) must NOT crash or navigate — the parser degrades
+# to a no-op. Relaunch clean and verify the app simply stays on sign-in.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+- openLink: "aivo://accept-invite"
+- assertVisible: "Welcome back"

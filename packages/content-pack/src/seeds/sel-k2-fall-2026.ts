@@ -9,12 +9,13 @@
  * feeling. Complements sel-k-fall-2026 with new scenarios.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const HAPPY_FACE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='24' fill='#fd5' stroke='#a80' stroke-width='2'/><circle cx='22' cy='24' r='3' fill='#333'/><circle cx='38' cy='24' r='3' fill='#333'/><path d='M18 36 q12 12 24 0' stroke='#333' stroke-width='3' fill='none'/></svg>`;
 const SAD_FACE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='24' fill='#fd5' stroke='#a80' stroke-width='2'/><circle cx='22' cy='24' r='3' fill='#333'/><circle cx='38' cy='24' r='3' fill='#333'/><path d='M18 42 q12 -12 24 0' stroke='#333' stroke-width='3' fill='none'/><path d='M40 30 q2 4 0 6' stroke='#39c' stroke-width='2' fill='none'/></svg>`;
 const SURPRISED_FACE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='24' fill='#fd5' stroke='#a80' stroke-width='2'/><circle cx='22' cy='24' r='3' fill='#333'/><circle cx='38' cy='24' r='3' fill='#333'/><circle cx='30' cy='40' r='5' fill='none' stroke='#333' stroke-width='3'/></svg>`;
 
-export const selK2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "sel-k2-fall-2026",
   title: "Social-Emotional Learning · K-2 · Fall 2026",
   version: "1.0.0",
@@ -25,11 +26,6 @@ export const selK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-happy-face",
@@ -156,3 +152,12 @@ export const selK2Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const selK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["casel-sel-k2"],
+  releaseNotes:
+    "Initial authored release of Social-Emotional Learning · K-2 · Fall 2026.",
+});

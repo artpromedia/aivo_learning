@@ -107,6 +107,8 @@ def _domain_mastery(mastery_levels, domain: str) -> float | None:
     val = mastery_levels.get(domain)
     if isinstance(val, dict):  # {score: x} shape tolerance
         val = val.get("score")
+    if val is None:
+        return None
     try:
         return max(0.0, min(1.0, float(val)))
     except (TypeError, ValueError):
@@ -131,7 +133,7 @@ def run_once() -> int:
             mastery = _domain_mastery(cache[lid], g["domain"])
             if mastery is None:
                 continue
-            new_pct = int(round(mastery * 100))
+            new_pct = round(mastery * 100)
             old_pct = int(g["current_progress"])
             if abs(new_pct - old_pct) < MIN_DELTA * 100:
                 continue
@@ -157,7 +159,7 @@ def run_once() -> int:
                                 ),
                             },
                         )
-                except Exception:  # noqa: BLE001 — note is non-critical
+                except Exception:
                     log.warning(
                         "iep-progress-sync: progress note skipped for goal %s",
                         g["id"],
@@ -179,7 +181,7 @@ def main() -> None:
     while True:
         try:
             run_once()
-        except Exception:  # noqa: BLE001 — worker must survive a bad tick
+        except Exception:
             log.exception("iep-progress-sync tick failed")
         time.sleep(max(60, interval))
 

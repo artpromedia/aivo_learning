@@ -6,7 +6,11 @@
 import { NextResponse } from "next/server";
 import { loginWithIdentity } from "@/lib/auth/identity";
 import { writeSession } from "@/lib/auth/session";
-import { peekRateLimit, hitRateLimit, clearRateLimit } from "@/server/core/ratelimit";
+import {
+  peekSharedRateLimit,
+  checkRateLimit,
+  clearSharedRateLimit,
+} from "@/server/core/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,12 +46,15 @@ export async function POST(req: Request) {
 
   // Rate-limit BEFORE hitting identity-svc, keyed by IP + email so neither a
   // single IP nor a single account can be hammered. `peek` gates without
-  // consuming budget; a real attempt below consumes one on failure.
+  // consuming budget; a real attempt below consumes one on failure. The window
+  // is shared across replicas (Redis) and fails closed in production.
   const rlKey = `login:${clientIp(req)}:${email.toLowerCase()}`;
-  if (peekRateLimit(rlKey, LOGIN_MAX_ATTEMPTS).remaining <= 0) {
+  const gate = await peekSharedRateLimit(rlKey, LOGIN_MAX_ATTEMPTS);
+  if (gate.remaining <= 0) {
+    const retryAfter = Math.max(1, Math.ceil((gate.resetAt - Date.now()) / 1000));
     return NextResponse.json(
       { status: "error", error: { code: "RATE_LIMITED", message: "Too many login attempts — try again later", ref: "AIVO-AUTH-429" } },
-      { status: 429 },
+      { status: 429, headers: { "retry-after": String(retryAfter) } },
     );
   }
 
@@ -66,13 +73,13 @@ export async function POST(req: Request) {
         { status: 401 },
       );
     }
-    hitRateLimit(rlKey, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS);
+    await checkRateLimit(rlKey, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS); // consume one failure
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },
       { status: result.status },
     );
   }
-  clearRateLimit(rlKey); // successful login clears accumulated failures
+  await clearSharedRateLimit(rlKey); // successful login clears accumulated failures
   await writeSession({
     userId: result.userId,
     role: result.role,

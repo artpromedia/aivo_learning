@@ -8,8 +8,9 @@
  * Coverage: 6 activities across 5 grade-1 skills.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
-export const math1Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "math-1-fall-2026",
   title: "Math — Grade 1 — Fall 2026",
   version: "1.0.0",
@@ -20,11 +21,6 @@ export const math1Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [],
   activities: [
     {
@@ -113,3 +109,18 @@ export const math1Fall2026: ContentPack = {
     },
   ],
 };
+
+export const math1Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: [
+      "ccss-math.1.G.A.2",
+      "ccss-math.1.MD.B.3",
+      "ccss-math.1.NBT.B.2",
+      "ccss-math.1.NBT.C.4",
+      "ccss-math.1.OA.A.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 6 authored activities anchored to ccss-math-1-8, serving all five functioning levels.",
+});

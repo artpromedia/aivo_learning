@@ -8,12 +8,13 @@
  * Complements geography-k-fall-2026 with landforms and spatial language.
  */
 import type { ContentPack } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
 
 const MOUNTAIN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60'><polygon points='10,55 40,10 70,55' fill='#8a6' stroke='#463' stroke-width='2'/><polygon points='33,21 40,10 47,21 40,26' fill='#fff'/></svg>`;
 const LAKE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60'><ellipse cx='40' cy='34' rx='30' ry='16' fill='#39c' stroke='#036' stroke-width='2'/><path d='M22 32 q6 -4 12 0 q6 4 12 0 q6 -4 12 0' stroke='#bde' stroke-width='2' fill='none'/></svg>`;
 const CLASS_MAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'><rect x='4' y='4' width='112' height='82' fill='#fdf6e3' stroke='#846' stroke-width='2'/><rect x='14' y='14' width='24' height='14' fill='#c96'/><rect x='50' y='14' width='24' height='14' fill='#c96'/><rect x='86' y='14' width='24' height='14' fill='#c96'/><rect x='14' y='44' width='24' height='14' fill='#c96'/><rect x='50' y='44' width='24' height='14' fill='#c96'/><rect x='86' y='44' width='24' height='14' fill='#c96'/><rect x='50' y='74' width='22' height='10' fill='#69c'/><text x='61' y='82' font-size='7' text-anchor='middle' fill='#fff' font-family='sans-serif'>DOOR</text></svg>`;
 
-export const geographyK2Fall2026: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "geography-k2-fall-2026",
   title: "Geography · K-2 · Fall 2026",
   version: "1.0.0",
@@ -24,11 +25,6 @@ export const geographyK2Fall2026: ContentPack = {
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
   publishedAt: "2026-09-01T00:00:00Z",
-  review: {
-    status: "approved",
-    reviewedBy: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
-  },
   assets: [
     {
       id: "img-mountain",
@@ -145,3 +141,12 @@ export const geographyK2Fall2026: ContentPack = {
     functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   },
 };
+
+export const geographyK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-09-01T00:00:00Z",
+  standards: ["ncge-geography-k2"],
+  releaseNotes:
+    "Initial authored release of Geography · K-2 · Fall 2026.",
+});

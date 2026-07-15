@@ -12,7 +12,17 @@ export interface Subscriber {
   name: string;
   /** Resolved base URL; falls back to a localhost dev port. */
   baseUrl: string;
+  /**
+   * Endpoint overrides for services that expose domain-specific governance
+   * routes instead of the generic `/__governance` pair (e.g. ai-svc's
+   * speech-transcript store). Keyed by the canonical governance path; the
+   * orchestrator keeps dispatching the canonical operation and the HTTP
+   * layer maps it to the subscriber's real route.
+   */
+  paths?: Partial<Record<GovernancePath, string>>;
 }
+
+export type GovernancePath = "/__governance/erase" | "/__governance/export";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -35,6 +45,18 @@ export function governanceSubscribers(): Subscriber[] {
     { name: "audit-svc", baseUrl: url("AUDIT_SVC_URL", "http://localhost:3008") },
     { name: "integration-svc", baseUrl: url("INTEGRATION_SVC_URL", "http://localhost:3015") },
     { name: "learning-svc", baseUrl: url("LEARNING_SVC_URL", "http://localhost:3012") },
+    {
+      // Speech Buddy transcripts (data class `speech_transcripts`, see
+      // services/catalog-store.ts). ai-svc keeps them in S3+KMS and exposes
+      // internal DSAR routes instead of the generic subscriber pair — see
+      // services/ai-svc/src/ai_svc/routes/speech_buddy_dsar.py.
+      name: "ai-svc",
+      baseUrl: url("AI_SVC_URL", "http://localhost:3004"),
+      paths: {
+        "/__governance/export": "/internal/speech-buddy/transcripts/export",
+        "/__governance/erase": "/internal/speech-buddy/transcripts/delete",
+      },
+    },
   ].filter((s) => s.baseUrl !== "");
 }
 
@@ -56,14 +78,16 @@ export interface SubscriberResult {
 
 export type GovernanceFetch = (
   subscriber: Subscriber,
-  path: "/__governance/erase" | "/__governance/export",
+  path: GovernancePath,
   body: Record<string, unknown>,
 ) => Promise<SubscriberResult>;
 
-/** Default HTTP dispatcher. Network/HTTP failures degrade to `ok:false`. */
+/** Default HTTP dispatcher. Network/HTTP failures degrade to `ok:false`.
+ *  Subscriber-specific `paths` overrides are resolved here so the
+ *  orchestrators keep speaking the canonical governance operations. */
 export const httpGovernanceFetch: GovernanceFetch = async (subscriber, path, body) => {
   try {
-    const res = await fetch(`${subscriber.baseUrl}${path}`, {
+    const res = await fetch(`${subscriber.baseUrl}${subscriber.paths?.[path] ?? path}`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-internal-key": INTERNAL_KEY },
       body: JSON.stringify(body),

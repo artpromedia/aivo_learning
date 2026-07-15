@@ -29,7 +29,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDb } from "@aivo/db";
-import { createPackStore, validateContentPack } from "../src/lib/pack-store.js";
+import {
+  PackStoreError,
+  createPackStore,
+  validateAuthoredPackFloor,
+  validateContentPack,
+} from "../src/lib/pack-store.js";
 import {
   buildDraftPack,
   buildOutlineActivities,
@@ -158,13 +163,31 @@ for (const [key, skills] of [...cells.entries()].sort()) {
     console.error(`✗ ${pack.id}: ${issues.length} validation issue(s) — first: ${issues[0]}`);
     process.exit(1);
   }
+  // Both validators run on the import path. Floor failures are expected for
+  // outline drafts (no review block yet) — report the distance, don't fail.
+  const floorIssues = validateAuthoredPackFloor(pack);
+  if (floorIssues.length > 0) {
+    process.stderr.write(
+      `  ${pack.id}: draft is ${floorIssues.length} issue(s) below the publish floor (expected for outlines)\n`,
+    );
+  }
   if (store) {
-    const rec = await store.upsert(pack);
-    if (rec.status !== "draft") {
-      // Refreshing an already-published pack must never silently change
-      // live content — surface it and stop.
-      console.error(`✗ ${pack.id} is already PUBLISHED — refusing to overwrite a live pack.`);
-      process.exit(1);
+    try {
+      const { record } = await store.upsert(pack);
+      if (record.status !== "draft") {
+        // Refreshing an already-published pack must never silently change
+        // live content — surface it and stop.
+        console.error(`✗ ${pack.id} is already PUBLISHED — refusing to overwrite a live pack.`);
+        process.exit(1);
+      }
+    } catch (err) {
+      if (err instanceof PackStoreError) {
+        // The store's immutability contract: published content can only be
+        // superseded by a semver-greater version.
+        console.error(`✗ ${pack.id}: ${err.message}`);
+        process.exit(1);
+      }
+      throw err;
     }
     await store.setValidation(pack.id, {
       ok: true,

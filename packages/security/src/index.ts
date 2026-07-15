@@ -278,10 +278,30 @@ export {
   type ActiveRoleResult,
 } from "./active-role.js";
 
+// CORS: cors-origins.js is the canonical resolver (deny-all when
+// unconfigured in prod/staging; wildcard/localhost/non-TLS/path entries are
+// hard errors). http-hardening.js keeps the production env-contract report;
+// its looser CORS resolver is intentionally NOT exported.
 export {
   resolveCorsOrigins,
+  corsPluginOptions,
+  isProductionLike,
+  CorsConfigError,
+  type CorsOriginPolicy,
+  type ResolveCorsOptions,
+} from "./cors-origins.js";
+
+export {
   assertServiceProductionEnv,
-  type CorsResolution,
   type EnvVarSpec,
   type ProductionEnvReport,
 } from "./http-hardening.js";
+
+export {
+  assertBootEnv,
+  BootEnvError,
+  type BootEnvContract,
+  type BootEnvVar,
+  type BootEnvKind,
+  type AssertBootEnvOptions,
+} from "./boot-env.js";

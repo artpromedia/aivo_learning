@@ -19,6 +19,7 @@ import hashlib
 import json
 import logging
 import time
+
 from pydantic import BaseModel, Field
 
 from ai_svc.agent.actions import (
@@ -30,7 +31,6 @@ from ai_svc.agent.actions import (
     parse_agent_reply,
 )
 from ai_svc.agent.prompts import build_turn_prompts
-from ai_svc.prompts.versions import prompt_version
 from ai_svc.agent.tiering import (
     ENVELOPE_FLOOR_TOKENS,
     TokenEnvelope,
@@ -38,6 +38,7 @@ from ai_svc.agent.tiering import (
     envelope_remaining,
     tier_chain,
 )
+from ai_svc.prompts.versions import prompt_version
 
 logger = logging.getLogger("ai-svc.tutor-agent")
 

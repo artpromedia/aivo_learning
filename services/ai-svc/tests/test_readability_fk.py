@@ -45,8 +45,8 @@ class TestFleschKincaid:
 
 class TestProseExtraction:
     def test_json_content_scores_string_values_not_syntax(self):
-        payload = '{"title": "Fractions", "content": [{"type": "explanation", "text": "%s"}]}' % SIMPLE
-        assert SIMPLE.split(".")[0] in _prose_of(payload)
+        payload = f'{{"title": "Fractions", "content": [{{"type": "explanation", "text": "{SIMPLE}"}}]}}'
+        assert SIMPLE.split(".", maxsplit=1)[0] in _prose_of(payload)
         assert "{" not in _prose_of(payload)
 
     def test_plain_text_passes_through(self):

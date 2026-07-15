@@ -44,7 +44,7 @@ def stub_public_key(rsa_keys, monkeypatch):
 
 
 def _sign(priv_pem: bytes, claims: dict) -> str:
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     payload = {
         "sub": "user-123",
         "email": "kid@example.com",
@@ -76,7 +76,7 @@ def test_transcribe_rejects_malformed_token(stub_public_key):
 
 def test_transcribe_rejects_expired_token(rsa_keys, stub_public_key):
     priv_pem, _, _ = rsa_keys
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     expired = jwt.encode(
         {
             "sub": "user-123",

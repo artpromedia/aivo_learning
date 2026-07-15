@@ -34,7 +34,7 @@ class SkillOut(BaseModel):
     source: str = ""
 
     @classmethod
-    def from_skill(cls, s: Skill) -> "SkillOut":
+    def from_skill(cls, s: Skill) -> SkillOut:
         return cls(
             id=s.id,
             subject=s.subject,
@@ -53,7 +53,7 @@ class DistrictOut(BaseModel):
     zipCodes: list[str]
 
     @classmethod
-    def from_district(cls, d: District) -> "DistrictOut":
+    def from_district(cls, d: District) -> DistrictOut:
         return cls(id=d.id, name=d.name, state=d.state, zipCodes=list(d.zip_codes))
 
 

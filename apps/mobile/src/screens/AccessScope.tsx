@@ -56,7 +56,7 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
                 <Card key={l.learnerId}>
                   <View style={s.row}>
                     <Text style={s.learner}>{t("learnerShort", { id: l.learnerId.slice(0, 8) })}</Text>
-                    <Text style={[s.status, l.status === "ACCEPTED" ? s.ok : s.pending]}>{l.status}</Text>
+                    <Text style={[s.status, l.status === "ACCEPTED" ? s.ok : s.pending]}>{l.status === "ACCEPTED" ? t("statusAccepted") : t("statusPending")}</Text>
                   </View>
                   <Text style={s.rel}>{l.relationship.replace(/_/g, " ")}</Text>
                 </Card>
@@ -150,7 +150,7 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
         <Card key={inv.id}>
           <View style={s.row}>
             <Text style={s.learner}>{t("learnerShort", { id: inv.learnerId.slice(0, 8) })}</Text>
-            <Text style={[s.status, s.pending]}>PENDING</Text>
+            <Text style={[s.status, s.pending]}>{t("statusPending")}</Text>
           </View>
           <Text style={s.rel}>{inv.relationship.replace(/_/g, " ")}</Text>
           <View style={s.inviteBtns}>
@@ -194,7 +194,7 @@ const s = StyleSheet.create({
   empty: { fontSize: 13.5, color: C.muted },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   learner: { fontWeight: "800", fontSize: 14, color: C.ink },
-  status: { fontWeight: "800", fontSize: 11.5, overflow: "hidden", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  status: { fontWeight: "800", fontSize: 11.5, overflow: "hidden", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, textTransform: "uppercase" },
   ok: { color: C.teal, backgroundColor: "#ECFDF5" },
   pending: { color: C.amber, backgroundColor: "#FEF3C7" },
   rel: { fontSize: 12.5, color: C.muted, marginTop: 3, textTransform: "capitalize" },

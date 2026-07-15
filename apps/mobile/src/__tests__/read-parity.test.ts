@@ -58,6 +58,10 @@ const REQUIRED_READS: Record<string, string[]> = {
     "api.getNotificationPreferences",
   ],
   "LearnerDetail.tsx": ["api.getLearner", "api.getLearnerEngagement", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns", "api.listTeamMembers"],
+  // Web /parent/billing/upgrade (LearnerPlanManager) reads the learner's plan,
+  // weekly usage, and the Pro subject selections; mobile Billing mirrors all
+  // three for its per-learner "Manage learning plan" section.
+  "Billing.tsx": ["api.getLearnerPlan", "api.getLearnerUsage", "api.getLearnerSubjects"],
   "Homework.tsx": ["api.listHomework", "api.listLessonRuns", "api.getLearnerEngagement"],
   "CareTeam.tsx": ["api.getLearner", "api.listTeamMembers"],
   "CaregiverExtras.tsx": ["api.listHomework", "api.getIEPForLearner", "api.getMasteryMap", "api.listSessions", "api.listReports", "api.getNotificationPreferences"],
@@ -123,28 +127,45 @@ test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
   // inventory progress) via the web panel's keys (learner.specialNeeds.slp.*).
   assert.match(screen("SpecialNeeds.tsx"), /tw\("slp\.howToTitle"\)/);
   assert.match(screen("SpecialNeeds.tsx"), /tw\("slp\.progress"/);
+  // The billing subject reads must drive the Pro picker UI, not sit unused.
+  assert.match(screen("Billing.tsx"), /Additional subjects \(Pro\)/);
+  assert.match(screen("Billing.tsx"), /Manage learning plan/);
+});
+
+test("Billing Pro subject picker is server-authoritative (web ProSubjectPicker parity)", () => {
+  const src = screen("Billing.tsx");
+  // The write goes through the ONE shared endpoint wrapper…
+  assert.match(src, /\bapi\.setLearnerSubjects\s*\(/, "Billing must save via api.setLearnerSubjects(...)");
+  // …the selectable limit comes from the server payload (never a local constant)…
+  assert.match(src, /selectableSubjectLimit/, "limit must come from the server's LearnerSubjectsInfo");
+  assert.match(src, /eligibleSubjects/, "eligible subjects must come from the server's LearnerSubjectsInfo");
+  // …and a rejected write surfaces the server's message instead of faking success.
+  assert.match(src, /res\.error\?\.message/, "server rejections must surface to the parent");
+  // Saved state is only claimed after the server confirms the write: onSaved()
+  // (which sets the confirmation + reloads) runs inside the success branch only.
+  const successGuard = /if \(res\.status === "success"\) \{[\s\S]{0,220}?onSaved\(\)/;
+  assert.match(src, successGuard, "the saved confirmation must be gated on the server's success envelope");
+  assert.match(src, /Subjects saved — your choices are active\./, "the server-confirmed banner must exist for the E2E flow to assert");
 });
 
 test("strict mobile↔web read-parity audit reports zero open findings", () => {
-  // The audit consumes the reviewed, ratcheted baseline
-  // (scripts/mobile-parity-baseline.json): every structural divergence must be
-  // covered there WITH evidence, and P1 fires when a baseline entry goes stale
-  // (evidence file gone / method gone / finding gone). Anything not baselined
-  // is an OPEN finding and must be zero — new drift re-breaks the build.
+  // NO baseline/waiver file exists: every structural divergence is either
+  // fixed or carried as a per-entry reviewed equivalence INSIDE the checker
+  // (ALLOW_API_DIVERGENCE_BY_COMPONENT, each with a stated architectural
+  // reason). Anything else is an OPEN finding and must be zero — new drift
+  // re-breaks the build.
   const out = execFileSync("node", ["scripts/check-mobile-parity-strict.mjs", "--json"], {
     cwd: repo,
     encoding: "utf8",
   });
   const report = JSON.parse(out) as {
-    summary: { p0: number; p1: number; p2: number; p3: number; total: number; baselined: number };
-    baselined: { id?: string; classification?: string }[];
+    findings: unknown[];
+    summary: { p0: number; p1: number; p2: number; p3: number; total: number };
   };
   assert.equal(report.summary.p0, 0, "expected no P0 read-parity findings");
-  assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings (incl. baseline-ratchet violations)");
+  assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings");
   assert.equal(report.summary.p2, 0, `expected no OPEN P2 read-parity findings, got ${report.summary.p2}`);
-  // Every baselined divergence carries its reviewed classification.
-  for (const b of report.baselined) {
-    assert.ok(b.id, "baselined finding must carry its baseline id");
-    assert.ok(b.classification, `baselined finding ${b.id} must carry a classification`);
-  }
+  assert.equal(report.summary.total, 0, "every divergence is fixed or reviewed in-checker — zero open findings");
+  // No baseline mechanism exists: the report must not carry one.
+  assert.ok(!("baselined" in report), "a baselined section would mean a waiver file crept back in");
 });

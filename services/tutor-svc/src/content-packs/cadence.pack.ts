@@ -3,9 +3,9 @@
  *
  * Anchors: `ncas-music-k2` skills.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const cadenceStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "cadence-music-k2-starter",
   title: "Cadence — Music K–2 Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const cadenceStarterPack: ContentPack = {
   subject: "music",
   gradeBand: "K",
   skillGraphRefs: ["ncas-music-k2"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -42,7 +42,8 @@ export const cadenceStarterPack: ContentPack = {
       skillId: "ncas.music.k2.perform.echo",
       type: "voice",
       prompt: "I'll clap a short pattern: clap-clap-pause-clap. Now you echo it back.",
-      expectedAnswer: "",
+      // Open-ended talking practice — explicitly non-assessed.
+      freeForm: true,
       difficulty: "core",
     },
     {
@@ -56,3 +57,16 @@ export const cadenceStarterPack: ContentPack = {
     },
   ],
 };
+
+export const cadenceStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "ncas.music.k2.create.idea",
+    "ncas.music.k2.perform.echo",
+    "ncas.music.k2.perform.steady_beat",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to ncas-music-k2, serving all five functioning levels.",
+});

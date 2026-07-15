@@ -1,0 +1,16 @@
+# Persona login: TEACHER. Credentials come from env; none are hardcoded.
+appId: com.aivo.mobile
+name: login-teacher
+tags:
+  - login
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+# Teacher home KPI strapline (static text on TeacherHome).
+- extendedWaitUntil:
+    visible: "Your students' progress at a glance."
+    timeout: 20000

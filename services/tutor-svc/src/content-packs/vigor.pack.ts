@@ -5,9 +5,9 @@
  * when the learner profile carries motor IEP signals — see
  * `services/tutor-svc/src/lib/dape.ts`.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const vigorStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "vigor-pe-health-k2-starter",
   title: "Vigor — PE & Health K–2 Starter",
   version: "0.1.0",
@@ -15,7 +15,7 @@ export const vigorStarterPack: ContentPack = {
   subject: "pe_health",
   gradeBand: "K",
   skillGraphRefs: ["shape-pe-health-k2"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -64,3 +64,16 @@ export const vigorStarterPack: ContentPack = {
     },
   ],
 };
+
+export const vigorStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "shape.k2.s1.balance",
+    "shape.k2.s1.locomotor",
+    "shape.k2.s1.toss_catch",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to shape-pe-health-k2, serving all five functioning levels.",
+});

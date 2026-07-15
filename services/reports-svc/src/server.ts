@@ -7,7 +7,10 @@ import { createDb } from "@aivo/db";
 import { registerReportRoutes } from "./routes/reports.js";
 import { InMemoryReportsRepository, type ReportsRepository } from "./repository.js";
 import { DrizzleReportsRepository } from "./db-repository.js";
-import { assertReportArtifactStorageConfigured } from "./lib/report-artifact-store.js";
+import {
+  assertReportArtifactStorageConfigured,
+  ensureReportArtifactLifecycle,
+} from "./lib/report-artifact-store.js";
 
 export interface BuildAppOptions {
   skipAuth?: boolean;
@@ -51,6 +54,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   if (process.env.NODE_ENV === "production") {
     assertReportArtifactStorageConfigured();
   }
+  // Retention: apply the bucket lifecycle rule (expire artifacts after
+  // REPORTS_ARTIFACT_RETENTION_DAYS, default 90). Loud on failure but
+  // non-fatal — bucket-policy permissions vary by platform and artifact
+  // writes themselves stay fail-closed either way.
+  void ensureReportArtifactLifecycle()
+    .then((applied) => {
+      if (applied) app.log.info("report artifact lifecycle rule applied");
+    })
+    .catch((error) => {
+      app.log.error({ err: error }, "failed to apply report artifact lifecycle rule");
+    });
 
   const repo =
     options.repository ??

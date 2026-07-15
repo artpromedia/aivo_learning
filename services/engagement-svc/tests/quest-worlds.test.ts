@@ -8,15 +8,24 @@ import {
 } from "../src/quest-worlds.js";
 
 describe("quest-worlds registry", () => {
-  it("ships exactly the five core Quest Worlds", () => {
-    assert.equal(QUEST_WORLDS.length, 5);
+  it("ships one Quest World per tutor — all fourteen", () => {
+    assert.equal(QUEST_WORLDS.length, 14);
     const keys = QUEST_WORLDS.map((w) => w.key).sort();
     assert.deepEqual(keys, [
+      "atlas_world_explorer",
+      "cadence_rhythm_studio",
       "chrono_time_tower",
+      "compass_skill_quest",
+      "echo_sound_cove",
+      "forge_maker_lab",
+      "harmony_feelings_forest",
+      "lingua_language_lagoon",
+      "muse_art_studio",
       "nova_number_galaxy",
       "pixel_code_forge",
       "sage_story_kingdom",
       "spark_science_lab",
+      "vigor_action_arena",
     ]);
   });
 

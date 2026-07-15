@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ConnectedAccountsPanel } from "@/components/account/ConnectedAccountsPanel";
 import { useTranslations } from "next-intl";
 import type { User } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -55,6 +56,9 @@ export function LearnerSettingsClient({ user }: { user: User }) {
           </button>
         </div>
       </div>
+
+      {/* Linked sign-in identities — same surface as mobile Settings */}
+      <ConnectedAccountsPanel />
     </div>
   );
 }

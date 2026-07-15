@@ -209,6 +209,25 @@ externalSecrets:
   #    remoteRef:
   #      key: aivo/database-url
 
+# Agent certification scorecard mount (ai-svc / tutor-svc only).
+# The deploy pipeline creates a Kubernetes Secret from the SEALED scorecard
+# artifact produced by .github/workflows/agent-certification.yml and enables
+# this block for services that boot-verify agentic-mode certification
+# (services/ai-svc/src/ai_svc/certification/verify.py and
+# services/tutor-svc/src/certification/verify-scorecard.ts). The scorecard is
+# mounted at deploy time — NEVER baked into the image — and the chart also
+# injects AGENT_SCORECARD_PATH plus AGENT_IMAGE_DIGEST (from .Values.image.
+# digest, the same digest the pod actually runs) so boot can compare the
+# running image against the digest the scorecard certifies.
+# Default DISABLED so every other service renders exactly as before.
+agentScorecard:
+  enabled: false
+  # Name of the Secret holding the sealed scorecard (created by deploy).
+  secretName: ""
+  # Key inside the Secret / filename inside the mount.
+  fileName: agent-eval-scorecard.json
+  mountPath: /etc/aivo/agent-certification
+
 # Volume mounts
 volumeMounts:
   - name: tmp

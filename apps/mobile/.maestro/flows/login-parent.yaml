@@ -1,0 +1,17 @@
+# Persona login: PARENT. Credentials come from env (-e MAESTRO_PARENT_EMAIL=… );
+# no real credentials live in this file.
+appId: com.aivo.mobile
+name: login-parent
+tags:
+  - login
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# Parent home — static roster hint under the greeting.
+- extendedWaitUntil:
+    visible: "Tap a learner to see progress, goals, and their care team."
+    timeout: 20000

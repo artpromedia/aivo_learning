@@ -16,10 +16,42 @@ export class StripeNotConfiguredError extends Error {
 
 let cached: Stripe | null = null;
 
+export class StripeModeMismatchError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StripeModeMismatchError";
+  }
+}
+
+/**
+ * Key mode must match the environment: a LIVE key in staging charges real
+ * customers from a test environment; a TEST key in production silently
+ * processes no real payments. Both are configuration incidents — refuse.
+ */
+export function assertStripeKeyMode(
+  key: string,
+  nodeEnv: string | undefined = process.env.NODE_ENV,
+): void {
+  const isLive = key.startsWith("sk_live_") || key.startsWith("rk_live_");
+  const isTest = key.startsWith("sk_test_") || key.startsWith("rk_test_");
+  if (!isLive && !isTest) return; // non-standard prefix: let Stripe reject it
+  if (nodeEnv === "production" && isTest) {
+    throw new StripeModeMismatchError(
+      "STRIPE_SECRET_KEY is a TEST-mode key but NODE_ENV=production — refusing to run production billing against test mode"
+    );
+  }
+  if (nodeEnv !== "production" && isLive) {
+    throw new StripeModeMismatchError(
+      `STRIPE_SECRET_KEY is a LIVE-mode key but NODE_ENV=${nodeEnv ?? "development"} — refusing to point a non-production environment at live billing`
+    );
+  }
+}
+
 export function getStripe(): Stripe {
   if (cached) return cached;
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new StripeNotConfiguredError("STRIPE_SECRET_KEY");
+  assertStripeKeyMode(key);
   cached = new Stripe(key, {
     // Pin the API version so behavior is stable. Bump deliberately.
     apiVersion: "2025-01-27.acacia" as Stripe.LatestApiVersion,

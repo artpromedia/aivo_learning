@@ -7,7 +7,8 @@ import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb, type Database } from "@aivo/db";
 import { registerSisRoutes } from "./routes/sis.js";
-import { registerLtiRoutes } from "./routes/lti.js";
+import { registerLtiRoutes, registerLtiOidcRoutes } from "./routes/lti.js";
+import { createDbLtiStore, createMemoryLtiStore } from "./lti/store.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerHealthRoutes as registerConnectorHealthRoutes } from "./routes/connectors-health.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
@@ -63,9 +64,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // LTI entrypoint (including the public launch/login ones) is reachable.
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
 
+  // One LTI runtime store per app: db-backed when a database is wired,
+  // in-memory otherwise. Shared between the secured LTI routes (launch
+  // consumes nonces/state) and the public OIDC routes (login mints them).
+  const ltiStore = db ? createDbLtiStore(db) : createMemoryLtiStore();
+
   // SIS + most LTI routes live behind the enterprise service-auth hook. LTI
   // launch entrypoints stay public by protocol and verify their own id_token
-  // (login-initiation and the tool JWKS are likewise public per LTI 1.3).
+  // (login-initiation and the tool JWKS are likewise public per LTI 1.3);
+  // the AGS score endpoint and the SIS-health internal report authenticate
+  // per-route (service token / identity JWT / LTI client-credentials bearer)
+  // so they are skipped too.
   // The hook is encapsulated in this child scope so it does NOT apply to the
   // merged connector routes, which authenticate per-route (and expose a public
   // waitlist) — preserving the behavior they had as a standalone service.
@@ -81,16 +90,23 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           "/api/lti/login",
           "/api/lti/jwks",
           "/api/internal/reports/sis-health",
+          "/api/lti/ags/score",
         ],
       });
     }
-    if (flags.sisSync) {
-      registerSisRoutes(secured, { db });
-    }
-    if (flags.lti13) {
-      registerLtiRoutes(secured, db ?? undefined);
-    }
+    // Flag gating is route-level (requireFeature inside the route modules):
+    // disabled flags answer with an explicit feature_disabled envelope
+    // instead of a bare 404, and both states stay tested.
+    registerSisRoutes(secured, { db });
+    registerLtiRoutes(secured, db ?? undefined, { store: ltiStore });
   });
+
+  // Public-by-protocol LTI 1.3 endpoints (OIDC login init, first-party JWKS,
+  // OAuth2 token endpoint, NRPS). These authenticate per IMS spec — client
+  // assertions verified against the registered platform's JWKS and scoped
+  // bearers we mint — so they live outside the enterprise auth hook, like the
+  // self-authenticating connector routes below.
+  registerLtiOidcRoutes(app, db ?? undefined, { store: ltiStore });
 
   // Merged from the former integrations-svc (Sprint 3 consolidation): SIS
   // connector catalogue + connection management. Self-authenticating.

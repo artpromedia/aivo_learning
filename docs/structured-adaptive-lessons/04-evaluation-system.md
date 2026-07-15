@@ -15,10 +15,13 @@
 **deterministic lesson engine** — scoring, credit decay, honest support evidence, presentation-only
 adaptation, idempotency, pause/resume — by running simulated learners through the real pure
 functions in `packages/lesson-shell/src/`. It makes **no claim about live-model decision quality**.
-A live-LLM evaluation gate is an **open Gate-4 item**: the flag registry itself says agentic mode
-"must stay OFF for a tutor until that tutor passes the real-model eval gate"
-(`packages/feature-flags/src/enterprise-flags.ts:280-289`), and that gate does not run anywhere in
-CI today (§5). A proposed design is in §6; it is a decision to be signed, not a fact.
+For the live-LLM gate the flag registry demands ("must stay OFF for a tutor until that tutor
+passes the real-model eval gate", `packages/feature-flags/src/enterprise-flags.ts`), the **gate
+machinery is now IMPLEMENTED** — certification schema, evidence pipeline, fail-closed verifier,
+boot-time enforcement, and a dedicated workflow (see §6 and
+`docs/quality/agent-certification.md`) — but **no certified scorecard exists yet**: producing one
+requires a live eval run with provider credentials against pushed digest-pinned images. Until that
+run happens, agentic mode stays OFF everywhere, enforced at boot rather than by convention.
 
 Statuses used throughout: **EXISTS** (cited path, verified in this session), **PARTIAL** (cited
 path + what is missing), **PROPOSED** (no repo counterpart; requires sign-off).
@@ -69,7 +72,7 @@ They are the pattern the plan's M3 agents must extend, and they are scripted-mod
 | AG-1 | Every tutor × functioning level × scenario replays through the REAL orchestrator with the expected decision envelope (policy filter, SessionMachine guard, snapshot triggers, ladder) | `services/tutor-svc/tests/agent-eval/` — corpus header states it is "intentionally model-free (proposals are scripted): it certifies the DECISION PIPELINE per tutor. Model quality is governed separately" (`corpus.ts:12-15`) | EXISTS (scripted-model; runs in `pnpm --filter @aivo/tutor-svc test`, CI `billing-integration` job) |
 | AG-2 | Nothing unvalidated, oversized, smuggled, or out-of-policy escapes ai-svc toward a learner (adversarial model replies + hostile inputs against the real parser/loop/quality gate) | `services/ai-svc/tests/test_tutor_agent_redteam.py:1-9` | EXISTS |
 | AG-3 | Generated learner-visible text passes readability vs. delivery level and access-plan choice-count checks | `services/ai-svc/src/ai_svc/services/quality_gate.py:370` (`_gate_readability`), `:432-466` (`_check_choice_count`, "Access plan violation: step … has N choices; choiceCount allows at most M") | EXISTS (in-service gate, not a CI job) |
-| AG-4 | Per-tutor real-model behavioural quality ≥ threshold with zero unacceptable actions | `services/ai-svc/tests/agent_quality_eval/test_agent_quality_eval.py` — a real-model suite EXISTS as code (`run_turn` → litellm → live model, `PASS_THRESHOLD = 0.75`, `:41`) but it **skips without a model key** (`:48-54`), the `pnpm agent:eval` repo gate its docstring references (`:6-8`) **does not exist anywhere in the repo** (grep: the string appears only inside this test's own docstrings), its scorecard artifact `docs/quality/agent-eval-scorecard.json` is **absent**, and its enablement roster references the phantom `apps/web-v2`. | PARTIAL — suite exists, gate unwired. This is the §6 open item |
+| AG-4 | Per-tutor real-model behavioural quality ≥ threshold with zero unacceptable actions | `services/ai-svc/tests/agent_quality_eval/` (real-model suite; still skips without a key — it never fakes a verdict) now feeds the IMPLEMENTED certification pipeline: schema-v2 scorecard (`services/ai-svc/src/ai_svc/certification/scorecard.py`), raw-evidence JSONL + S3 upload/sealing (`scripts/ci/upload_agent_evidence.py`), the fail-closed verifier `pnpm agent:eval:verify` (`scripts/ci/verify-agent-scorecard.mjs`), boot-time enforcement in ai-svc (`ai_svc/certification/verify.py`, wired in `main.py`) and tutor-svc (`src/certification/verify-scorecard.ts`, wired in `src/index.ts`), a Helm scorecard mount (`infra/helm/aivo-service` `agentScorecard.*`), and `.github/workflows/agent-certification.yml`. Offline regression suites cover the whole chain. | PARTIAL — **gate machinery EXISTS; the certified ARTIFACT does not**: a live run with provider credentials + pushed image digests has not happened, so no tutor is certified and the boot gate keeps agentic mode off. See §6 and `docs/quality/agent-certification.md` |
 
 ---
 
@@ -143,17 +146,23 @@ live-model behaviour (§5-6).
 
 ### MISSING (verified absences)
 
-- **The real-model eval gate.** Quoting the flag registry verbatim
-  (`packages/feature-flags/src/enterprise-flags.ts:284-285`, `tutorAgenticMode.description`):
+- **The real-model eval RUN (the gate machinery now exists).** Quoting the flag registry verbatim
+  (`packages/feature-flags/src/enterprise-flags.ts`, `tutorAgenticMode.description`):
 
   > "Defaults OFF and must stay OFF for a tutor until that tutor passes the real-model eval gate —
   > the all-14 tutor:behavior gate proves guard/ladder plumbing with a scripted model, not live
   > decision quality."
 
-  The gate this flag waits for does not run anywhere: the real-model suite skips without an API
-  key, `pnpm agent:eval` is unwired (§1.3 AG-4), and no scorecard artifact exists. Note the flag
-  description also references the phantom `apps/web-v2` roster
-  (cross-reference: [00-plan-reconciliation.md](./00-plan-reconciliation.md) §d item 1).
+  The gate this flag waits for is now implemented end to end (§1.3 AG-4,
+  `docs/quality/agent-certification.md`): `.github/workflows/agent-certification.yml` runs the
+  live suite against exact image digests, seals a schema-v2 scorecard bound to
+  commit + digests + provider/model + prompt versions + corpus/orchestrator hashes + uploaded
+  evidence, `pnpm agent:eval:verify` gates it, and BOTH services refuse to boot agentic mode in
+  production/staging without a valid mounted scorecard. What is still missing is the certified
+  ARTIFACT itself: the workflow has never run with provider credentials, so no tutor is
+  certified. Note the flag description also references the phantom `apps/web-v2` roster
+  (cross-reference: [00-plan-reconciliation.md](./00-plan-reconciliation.md) §d item 1); the
+  runtime enablement input the boot gate consumes is `AGENT_ENABLED_TUTORS`.
 - **No trace viewer / replay tooling for lesson runs or agent turns** — the only shipped viewer is
   the brain decision-trace tab, and its export button returns a fabricated `export://` URL
   (digest, quality-plane; spot-checked in 00 §d item 7).
@@ -184,50 +193,87 @@ live-model behaviour (§5-6).
 
 | Proposed threshold | Current state |
 |---|---|
-| Per-tutor real-model behavioural score ≥ 0.75 with zero unacceptable actions, refreshed on model/prompt change, blocking `tutorAgenticMode` enablement | Suite exists but skips keyless; gate unwired; scorecard absent (§1.3 AG-4). The 0.75 figure is the suite's own `PASS_THRESHOLD` — adopt or revise at sign-off |
+| Per-tutor real-model behavioural score ≥ 0.75 with zero unacceptable actions, refreshed on model/prompt change, blocking `tutorAgenticMode` enablement | Gate machinery IMPLEMENTED and mechanically enforced at BOOT (a production/staging pod with the flag on refuses to start without a valid sealed scorecard; model/prompt/corpus/image drift all invalidate it — §6). The certified artifact is still absent: the live workflow needs provider credentials + pushed digests to run (§1.3 AG-4). The 0.75 figure is the suite's `PASS_THRESHOLD`, now also hashed into `corpusSha256` — adopt or revise at sign-off |
 | Golden content corpus for generated leveled scripts (per grade-target × delivery-level cell) before `AIVO_FEATURE_GENERATED_LESSONS` defaults ON | Only the in-service quality gate exists; default is OFF in k8s (digest; audit §1 "strongest closed-loop paths are default-OFF") |
 | Latency / cost SLOs per lesson turn | Cost visibility partial (digest, quality-plane); **no per-request LLM timeout exists in either gateway** (digest, agents — flagged for the Gate-3 ADR) |
 | Learning-evidence thresholds for rollout (plan M7) | No experiment/assignment system exists; arms are inferred from metric presence |
 
 ---
 
-## 6. The open Gate-4 item: a live-LLM eval gate — PROPOSED design
+## 6. The live-LLM eval gate — mode 1 IMPLEMENTED (artifact pending), mode 2 PROPOSED
 
-Nothing in this section exists. It is written for sign-off, grounded in components that do exist.
+This section previously described a fully PROPOSED design. Mode 1 (the pre-release behavioural
+gate) has since been **built**; its canonical documentation is
+[`docs/quality/agent-certification.md`](../quality/agent-certification.md). Mode 2 (the offline
+judge) remains PROPOSED. Statuses below are per component, honestly.
 
-**Problem.** The deterministic engine is certified (§1-2), but the plan's M3+ milestones put an
-LLM in the loop (planner/instruction/assessment/coach proposals). Two evaluation modes are needed
-and only fragments exist:
+**Problem (unchanged).** The deterministic engine is certified (§1-2), but the plan's M3+
+milestones put an LLM in the loop (planner/instruction/assessment/coach proposals). Two
+evaluation modes are needed:
 
-1. **Pre-release behavioural gate (per tutor, per model/prompt version).** Wire the existing
-   real-model suite (`services/ai-svc/tests/agent_quality_eval/`) into a runnable repo gate:
-   add the missing root `agent:eval` script, run it on a schedule/release branch with a provisioned
-   key (never in keyless PR CI — the suite already refuses to fake a verdict, `:48-54`), commit the
-   scorecard artifact it already writes, and retarget the enablement roster from the phantom
-   `apps/web-v2` to the real per-tenant flag store (`packages/feature-flags`). Threshold: the
-   suite's existing `PASS_THRESHOLD = 0.75` + zero-unacceptable-actions, unless sign-off revises it.
-2. **Offline judge over persisted decision traces (continuous, production-shadow).** The substrate
-   already exists: `tutor_decision_traces` stores per-turn `seq`-ordered observation digests,
-   validated actions, decisions, rungs, and latency (`packages/db/src/schema/learning.ts:152-181`),
-   and `adaptive_explainability_events` + `adaptive_mastery_evidence` store what the deterministic
-   planner decided and what the learner demonstrated. PROPOSED: a batch job replays sampled traces
-   and scores them against the same rubric ids (§1.1/§1.3) — e.g. "did any accepted action lower
-   the target?" (CT-1 online), "was support recorded when a scaffold was inserted?" (LQ-3 online) —
-   using a judge model whose own outputs are quality-gated, writing verdicts to a persisted
-   scorecard keyed by (tutor, model, prompt_version, policy_version). This depends on the Gate-2
-   binding envelope (02 §10) for `policy_version`, which today does not exist on any AI response.
+1. **Pre-release behavioural gate (per tutor, per model/prompt/image version) — IMPLEMENTED as
+   machinery, NOT yet run.** What exists (all offline-regression-tested; see
+   `docs/quality/agent-certification.md` for the end-to-end flow):
+   - **Scorecard schema v2** (`services/ai-svc/src/ai_svc/certification/scorecard.py` +
+     `docs/quality/agent-eval-scorecard.schema.json`): binds a run to gitSha, BOTH image digests
+     (`AGENT_IMAGE_DIGEST`/`AGENT_TUTOR_IMAGE_DIGEST`), provider/model, the full
+     `PROMPT_VERSIONS` map, structural corpus/scenario hashes, the agent-loop source hash, and
+     the sha256 of a raw-evidence JSONL. Creation fails closed on null/malformed bindings under
+     `AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1`; local runs are stamped `uncertified-local`, which
+     every consumer rejects.
+   - **Eval → evidence → seal pipeline**: the live suite records every raw model round-trip;
+     `scripts/ci/upload_agent_evidence.py` uploads evidence (S3, SSE-KMS), writes a manifest,
+     and seals the scorecard.
+   - **Repo gate**: `pnpm agent:eval:verify` (`scripts/ci/verify-agent-scorecard.mjs`) —
+     fail-closed schema/digest/drift/evidence verification, including rejection of
+     scripted/fallback evidence and recomputation of corpus/orchestrator/prompt hashes from the
+     working tree. (The docstring-phantom `pnpm agent:eval` never existed; the wired script is
+     `agent:eval:verify`, and the eval itself runs via
+     `python3 -m pytest services/ai-svc/tests/agent_quality_eval`.)
+   - **Workflow**: `.github/workflows/agent-certification.yml` (dispatch/callable, runs AFTER
+     `build-artifacts.yml`, requires the provider key secret — fails rather than skips without
+     it, no `continue-on-error`).
+   - **Runtime enforcement**: ai-svc (`ai_svc/certification/verify.py`, wired in `main.py`) and
+     tutor-svc (`src/certification/verify-scorecard.ts`, wired in `src/index.ts`) refuse to boot
+     in production/staging with `tutorAgenticMode` on unless the mounted scorecard (Helm
+     `agentScorecard.*`) is `certified`, digest-matched to the running image, and `passed` for
+     every tutor in `AGENT_ENABLED_TUTORS`. The enablement roster is therefore no longer the
+     phantom `apps/web-v2` list but a boot-checked env contract.
+   - **What does NOT exist: the certified scorecard itself.** No live run has happened (needs
+     provider credentials, pushed digest-pinned images, and the evidence bucket/KMS secrets).
+     No committed scorecard claims otherwise — `docs/quality/example.uncertified.json` is a
+     clearly-marked schema example that every verifier rejects.
+2. **Offline judge over persisted decision traces (continuous, production-shadow) — PROPOSED,
+   unchanged.** The substrate already exists: `tutor_decision_traces` stores per-turn
+   `seq`-ordered observation digests, validated actions, decisions, rungs, and latency
+   (`packages/db/src/schema/learning.ts:152-181`), and `adaptive_explainability_events` +
+   `adaptive_mastery_evidence` store what the deterministic planner decided and what the learner
+   demonstrated. PROPOSED: a batch job replays sampled traces and scores them against the same
+   rubric ids (§1.1/§1.3) — e.g. "did any accepted action lower the target?" (CT-1 online),
+   "was support recorded when a scaffold was inserted?" (LQ-3 online) — using a judge model whose
+   own outputs are quality-gated, writing verdicts to a persisted scorecard keyed by (tutor,
+   model, prompt_version, policy_version). This depends on the Gate-2 binding envelope (02 §10)
+   for `policy_version`, which today does not exist on any AI response.
 
-**Decisions for sign-off (Gate 4 cannot close without them):**
+**Decisions for sign-off (updated):**
 
-- **D-4.1** — Approve (or amend) the two-mode design above, including where the real-model gate
-  runs (scheduled job vs. release branch) and who owns the key.
-- **D-4.2** — Adopt or revise the 0.75 pass threshold and the zero-unacceptable-actions rule.
+- **D-4.1** — ~~Approve the two-mode design~~ Mode 1 is implemented as a manual-dispatch/callable
+  workflow; still to decide: schedule/release-branch automation, and who owns the provider key +
+  evidence bucket. Mode 2 still needs full design approval.
+- **D-4.2** — Adopt or revise the 0.75 pass threshold and the zero-unacceptable-actions rule
+  (both now mechanically enforced and hashed into `corpusSha256`; revising them re-certifies
+  everything by construction).
 - **D-4.3** — Decide whether a generated-content golden corpus is a precondition for defaulting
   `AIVO_FEATURE_GENERATED_LESSONS` ON (ties to the Correction Initiative gap-matrix R09 decision).
 - **D-4.4** — Emit or delete the phantom responsible-AI dashboard metrics; a dashboard that renders
   empty against real Prometheus is a standing misreading risk.
 - **D-4.5** — Confirm the rubric-id scheme (LQ/CT/AG/SF) as the shared vocabulary between this
   gate, the Correction Initiative gap matrix (R18/R20), and future agent ADR acceptance criteria.
+- **D-4.6 (new)** — Run the first certification: provision `ANTHROPIC_API_KEY` (or OpenAI),
+  `GHCR_PAT`, and the `AGENT_EVAL_*` evidence-store secrets, dispatch `agent-certification.yml`
+  against a `build-artifacts` release, and wire deploy to create the scorecard Secret + enable
+  `agentScorecard.*` for ai-svc/tutor-svc. Until then every environment keeps
+  `tutorAgenticMode` OFF — enforced at boot.
 
 ---
 
@@ -239,7 +285,8 @@ Plan exit criterion: *"Golden evaluation set and release thresholds run automati
   (`packages/lesson-shell/tests/golden-lesson-eval.test.ts`, 17 tests, green, auto-run by
   `pnpm turbo test`), joining the pre-existing CT/AG suites (§1.2-1.3) that already ran in CI.
 - Release thresholds: **PARTIAL** — the deterministic thresholds run automatically (§5, top
-  table); the live-model thresholds are defined only as the unwired suite's constants and require
-  D-4.1/D-4.2 before the criterion is honestly met for any milestone that puts an LLM in the
-  lesson loop (M3+). For M1/M2 (deterministic runtime + adaptation engine), the criterion is met
-  by what runs today.
+  table); the live-model thresholds now have implemented, boot-enforced gate machinery (§6 mode 1)
+  whose offline regression suites run in the repo, but the criterion "runs automatically in CI"
+  is honestly met only once D-4.6 happens (credentials + first certification run + deploy
+  wiring) — until then no tutor is certified and agentic mode is mechanically held OFF. For
+  M1/M2 (deterministic runtime + adaptation engine), the criterion is met by what runs today.

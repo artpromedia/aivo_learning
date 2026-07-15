@@ -39,12 +39,27 @@ import {
   getDistrictProvisioningBatchByIdSchema,
   postDistrictProvisioningBatchSchema,
 } from "./schemas.js";
-import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 
 const BATCH_TYPES = ["schools_import", "teachers_import", "learners_provision"] as const;
 
-function ensureDistrictPermission(req: any, reply: any, permission: Permission): boolean {
-  if (!delegatedAdminRbacV2Enabled() || requestHasPermission(req.user, permission)) {
+/**
+ * Scope-aware RBAC v2 gate (natural scope: this district / req.tenantId).
+ * Flag OFF → legacy coarse role gating, unchanged. Flag ON → static role
+ * matrix ∪ ACTIVE delegated grants covering district scope.
+ */
+async function ensureDistrictPermission(
+  req: any,
+  reply: any,
+  permission: Permission,
+): Promise<boolean> {
+  if (
+    !delegatedAdminRbacV2Enabled() ||
+    (await requestPermissionForScope(req, (req.server as any)?.db, permission, {
+      scopeType: "district",
+      scopeId: req.tenantId,
+    }))
+  ) {
     return true;
   }
   reply.status(403).send({ error: "Forbidden" });
@@ -161,7 +176,7 @@ export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
     "/api/district/provisioning/summary",
     { schema: getDistrictProvisioningSummarySchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
 
       const [[pool], [tenant], [learnerCount], [pendingReq], [batchCount], [lastBatch]] =
@@ -238,7 +253,7 @@ export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
     "/api/district/provisioning/batches",
     { schema: getDistrictProvisioningBatchesSchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
       const { type, status, page: pageStr, pageSize: pageSizeStr } = (req.query || {}) as {
         type?: string;
@@ -291,7 +306,7 @@ export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
     "/api/district/provisioning/batches/:id",
     { schema: getDistrictProvisioningBatchByIdSchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
 
@@ -339,7 +354,7 @@ export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
     "/api/district/provisioning/batches",
     { schema: postDistrictProvisioningBatchSchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const body = (req.body || {}) as {
         type?: string;

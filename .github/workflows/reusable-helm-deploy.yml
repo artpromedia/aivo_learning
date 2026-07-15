@@ -66,17 +66,21 @@ jobs:
       deployed: ${{ steps.record.outputs.deployed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Preflight — fail closed on missing config / manifest
         env:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
           ART: ${{ inputs.manifest-artifact }}
           MPATH: ${{ inputs.manifest-path }}
+          # env-indirected: caller-supplied input never expands inside the script.
+          ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           fail=0
           if [ -z "${KUBE_CONFIG}" ]; then
-            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${{ inputs.environment }}'."
+            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${ENVIRONMENT}'."
             fail=1
           fi
           if [ -z "${ART}" ] && [ -z "${MPATH}" ]; then

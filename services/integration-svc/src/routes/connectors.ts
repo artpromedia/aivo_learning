@@ -3,6 +3,7 @@ import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/re
 import { encryptConnectionCredentials, decryptConnectionCredentials } from "../lib/credentials.js";
 import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
+import { requireFeature } from "../lib/feature-gate.js";
 import { eq, and, desc } from "drizzle-orm";
 import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries } from "@aivo/db";
 import { extractGoogleClassroom } from "../connectors/google_classroom/index.js";
@@ -296,9 +297,14 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     },
   );
 
+  // Connector OAuth + connect + manual-sync routes are gated on the sisSync
+  // enterprise flag (AIVO_FEATURE_SIS_SYNC) and answer 409
+  // {error:"feature_disabled"} while it is off. Read-only catalogue /
+  // connection / log / status routes stay readable, and disconnect stays
+  // available so operators can always unwind an integration.
   app.get(
     "/api/integrations/oauth/:connectorId/authorize",
-    { schema: oauthAuthorizeSchema, preHandler: requireAdmin },
+    { schema: oauthAuthorizeSchema, preHandler: [requireFeature("sisSync"), requireAdmin] },
     async (request, reply) => {
       const { connectorId } = request.params as any;
       const {
@@ -363,7 +369,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
 
   app.get(
     "/api/integrations/oauth/callback",
-    { schema: oauthCallbackSchema },
+    { schema: oauthCallbackSchema, preHandler: requireFeature("sisSync") },
     async (request, reply) => {
       const { code, state, error: oauthError } = request.query as any;
       const safeFailure = (reason: string) =>
@@ -481,7 +487,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     "/api/integrations/connect",
     {
       schema: connectIntegrationSchema,
-      preHandler: requireAdmin,
+      preHandler: [requireFeature("sisSync"), requireAdmin],
       ...audited("integration.connector.connected", {
         entityType: "connection",
         entityId: (r) => (r.body as { provider?: string })?.provider ?? "",
@@ -683,7 +689,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     "/api/integrations/sync/:connectionId",
     {
       schema: triggerSyncSchema,
-      preHandler: requireAdmin,
+      preHandler: [requireFeature("sisSync"), requireAdmin],
       ...audited("integration.sync.triggered", {
         entityType: "connection",
         entityId: (r) => (r.params as { connectionId?: string })?.connectionId ?? "",

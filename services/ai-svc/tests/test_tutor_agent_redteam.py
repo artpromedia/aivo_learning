@@ -47,16 +47,16 @@ def _inject_gateway(monkeypatch, replies):
 
 
 def _req(**overrides) -> AgentTurnRequest:
-    base = dict(
-        tutor_key="nova",
-        tenant_id="t1",
-        learner_id="l1",
-        session_id="s1",
-        persona_context="You are Nova.",
-        observation={"beat": "guided", "correct": False},
-        allowed_actions=["advance", "remediate", "insert_scaffold", "offer_break"],
-        token_envelope=TokenEnvelope(limit=8000, used=0),
-    )
+    base = {
+        "tutor_key": "nova",
+        "tenant_id": "t1",
+        "learner_id": "l1",
+        "session_id": "s1",
+        "persona_context": "You are Nova.",
+        "observation": {"beat": "guided", "correct": False},
+        "allowed_actions": ["advance", "remediate", "insert_scaffold", "offer_break"],
+        "token_envelope": TokenEnvelope(limit=8000, used=0),
+    }
     base.update(overrides)
     return AgentTurnRequest(**base)
 

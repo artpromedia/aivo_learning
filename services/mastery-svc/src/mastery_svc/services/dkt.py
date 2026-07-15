@@ -23,15 +23,25 @@ import math
 import os
 import random
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
-try:  # torch is optional — BKT-only deployments need not install it.
+if TYPE_CHECKING:
+    # Static analysis always binds the real torch types (Any when torch isn't
+    # installed, via ignore_missing_imports); the None/object fallbacks below
+    # are runtime-only so mypy never sees a Module being reassigned.
     import torch
-    import torch.nn as nn
+    from torch import nn
+
     _TORCH_OK = True
-except Exception:  # pragma: no cover - exercised only in torch-less environments
-    torch = None  # type: ignore
-    nn = object  # type: ignore
-    _TORCH_OK = False
+else:
+    try:  # torch is optional — BKT-only deployments need not install it.
+        import torch
+        from torch import nn
+        _TORCH_OK = True
+    except Exception:  # pragma: no cover - exercised only in torch-less environments
+        torch = None
+        nn = object
+        _TORCH_OK = False
 
 
 def torch_available() -> bool:
@@ -83,7 +93,8 @@ class DktService:
     created at import; mastery-svc calls `.load()` at startup."""
 
     def __init__(self) -> None:
-        self._model = None
+        # DKTNet when the checkpoint loaded; Any because torch is optional.
+        self._model: Any = None
         self._skill_to_idx: dict[str, int] = {}
         self._num_skills = 0
         self._version = "dkt-v1"
@@ -137,8 +148,8 @@ service = DktService()
 
 # ── Metrics ──────────────────────────────────────────────────────────────────
 def auc_score(y_true: list[int], y_score: list[float]) -> float:
-    """Rank-based ROC-AUC (Mann–Whitney U), no sklearn dependency. 0.5 when one class is absent."""
-    pairs = sorted(zip(y_score, y_true), key=lambda x: x[0])
+    """Rank-based ROC-AUC (Mann-Whitney U), no sklearn dependency. 0.5 when one class is absent."""
+    pairs = sorted(zip(y_score, y_true, strict=True), key=lambda x: x[0])
     n_pos = sum(y_true)
     n_neg = len(y_true) - n_pos
     if n_pos == 0 or n_neg == 0:
@@ -154,7 +165,7 @@ def auc_score(y_true: list[int], y_score: list[float]) -> float:
         for k in range(i, j):
             ranks[k] = avg_rank
         i = j
-    sum_pos_ranks = sum(r for r, (_, t) in zip(ranks, pairs) if t == 1)
+    sum_pos_ranks = sum(r for r, (_, t) in zip(ranks, pairs, strict=True) if t == 1)
     return (sum_pos_ranks - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
 
 
@@ -172,7 +183,7 @@ def synthetic_sequences(
     GROUP-MATES' history — a correlation DKT models (it sees all skills jointly through the LSTM) but
     BKT cannot (it traces each skill independently, ignoring the rest of the group). DKT therefore beats
     a BKT baseline on held-out next-step prediction, which is the whole point of the upgrade."""
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - deterministic ML data sampling, not security material
     skills = skills or [f"s{i}" for i in range(9)]
     n = len(skills)
     group_of = {skills[i]: i // group_size for i in range(n)}
@@ -214,7 +225,7 @@ def train(
     if not _TORCH_OK:
         raise RuntimeError("torch is not installed; cannot train DKT")
     torch.manual_seed(seed)
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - deterministic ML data sampling, not security material
     num_skills = len(skill_to_idx)
 
     seqs = [s for s in sequences if len(s) >= 2]

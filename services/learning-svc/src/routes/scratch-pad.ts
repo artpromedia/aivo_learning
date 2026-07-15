@@ -356,6 +356,11 @@ export function registerScratchPadRoutes(
       return reply.code(400).send({ error: "nothing_to_update" });
     }
     await store.patchSession(sessionId, patch);
+    await audit(request, "SCRATCH_PAD_SESSION_UPDATED", session, {
+      statusFrom: session.status,
+      statusTo: typeof patch.status === "string" ? patch.status : session.status,
+      promptChanged: body.prompt != null,
+    });
     return { updated: true, session: await store.getSession(sessionId) };
   });
 
@@ -403,6 +408,15 @@ export function registerScratchPadRoutes(
         },
         randomUUID(),
       );
+      if (result.applied && !result.duplicate) {
+        // Audit only applied (non-duplicate) deltas; replays stay silent so
+        // the hash chain records each canvas change exactly once.
+        await audit(request, "SCRATCH_PAD_AUTOSAVED", session, {
+          seq: payload.seq,
+          strokeCount: result.strokeCount,
+          objectCount: result.objectCount,
+        });
+      }
       return {
         applied: result.applied,
         duplicate: result.duplicate,
@@ -692,6 +706,11 @@ export function registerScratchPadRoutes(
         correct: confirmedCorrectness,
       });
     }
+    await audit(request, "SCRATCH_PAD_RECOGNITION_CONFIRMED", session, {
+      recognitionId: body.recognitionId,
+      by: access.relationship === "learner" ? "learner" : "adult",
+      scored: session.recognitionPolicy === "scored",
+    });
     return {
       confirmed: true,
       by: access.relationship === "learner" ? "learner" : "adult",

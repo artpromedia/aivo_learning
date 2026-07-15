@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 import os
 import time
-from typing import Optional
 
 import httpx
 import jwt
@@ -33,7 +32,7 @@ _cached_at: float = 0.0
 
 
 class AuthClaims:
-    __slots__ = ("sub", "email", "role", "tenant_id", "name")
+    __slots__ = ("email", "name", "role", "sub", "tenant_id")
 
     def __init__(
         self,
@@ -51,7 +50,7 @@ class AuthClaims:
 
 
 def _fetch_public_key():
-    global _cached_public_key, _cached_at
+    global _cached_public_key, _cached_at  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     now = time.time()
     if _cached_public_key and (now - _cached_at) < PUBLIC_KEY_TTL_S:
         return _cached_public_key
@@ -69,7 +68,7 @@ def _fetch_public_key():
 
 
 def require_auth(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(_security),
+    credentials: HTTPAuthorizationCredentials | None = Depends(_security),
 ) -> AuthClaims:
     if credentials is None or not credentials.credentials:
         raise HTTPException(
@@ -92,18 +91,18 @@ def require_auth(
             algorithms=["RS256"],
             issuer=JWT_ISSUER,
         )
-    except jwt.ExpiredSignatureError:
+    except jwt.ExpiredSignatureError as err:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token expired",
             headers={"WWW-Authenticate": 'Bearer error="invalid_token"'},
-        )
+        ) from err
     except jwt.InvalidTokenError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Invalid token: {exc}",
             headers={"WWW-Authenticate": 'Bearer error="invalid_token"'},
-        )
+        ) from exc
 
     sub = payload.get("sub")
     if not sub:

@@ -46,13 +46,13 @@ def _inject_quality_gate(monkeypatch, passed=True, failed_gate="safety"):
 
 
 def _req(**overrides) -> ParentSummaryRequest:
-    base = dict(
-        tutor_key="nova",
-        tenant_id="t1",
-        learner_id="l1",
-        session_id="s1",
-        learner_first_name="Sky",
-        digest=SessionDigest(
+    base = {
+        "tutor_key": "nova",
+        "tenant_id": "t1",
+        "learner_id": "l1",
+        "session_id": "s1",
+        "learner_first_name": "Sky",
+        "digest": SessionDigest(
             beats_completed=8,
             checks_correct=2,
             checks_total=3,
@@ -63,9 +63,9 @@ def _req(**overrides) -> ParentSummaryRequest:
             decisions=["insert_scaffold", "advance", "offer_break", "advance"],
             evidence_notes=["worked example helped on equal groups"],
         ),
-        delivery_level="3",
-        functioning_level="STANDARD",
-    )
+        "delivery_level": "3",
+        "functioning_level": "STANDARD",
+    }
     base.update(overrides)
     return ParentSummaryRequest(**base)
 

@@ -33,7 +33,11 @@ import { eq, and, sql, ilike, or, count, desc, asc, isNull, gte, gt, lte, betwee
 import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
-import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import {
+  delegatedAdminRbacV2Enabled,
+  requestHasPermission,
+  requestPermissionForScope,
+} from "../lib/permissions.js";
 import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
@@ -136,13 +140,23 @@ async function logActivity(
   });
 }
 
-function hasDistrictPermission(req: any, permission: Permission): boolean {
+/**
+ * Scope-aware RBAC v2 gate (natural scope: this district / req.tenantId).
+ * Flag OFF → legacy coarse role gating via requireDistrictAdmin, unchanged.
+ * Flag ON → static role matrix ∪ ACTIVE delegated grants covering district
+ * scope. A grant pinned to a single school never satisfies these checks.
+ */
+async function hasDistrictPermission(req: any, permission: Permission): Promise<boolean> {
   if (!delegatedAdminRbacV2Enabled()) return true;
-  return requestHasPermission(req.user, permission);
+  const db = (req.server as any)?.db;
+  return requestPermissionForScope(req, db, permission, {
+    scopeType: "district",
+    scopeId: req.tenantId,
+  });
 }
 
-function ensureDistrictPermission(req: any, reply: any, permission: Permission): boolean {
-  if (hasDistrictPermission(req, permission)) return true;
+async function ensureDistrictPermission(req: any, reply: any, permission: Permission): Promise<boolean> {
+  if (await hasDistrictPermission(req, permission)) return true;
   reply.status(403).send({ error: "Forbidden" });
   return false;
 }
@@ -206,7 +220,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/stats",
     { schema: getDistrictStatsSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
       const [userCount] = await db
         .select({ count: count() })
@@ -279,7 +293,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/tenant",
     { schema: getDistrictTenantSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const [tenant] = await db.select().from(tenants).where(eq(tenants.id, req.tenantId)).limit(1);
       if (!tenant) return { error: "Tenant not found" };
 
@@ -296,7 +310,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/setup",
     { preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
       const [[tenant], [settings], [schoolCount], [staffCount], [learnerCount], [pendingInvites]] =
         await Promise.all([
@@ -365,7 +379,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/settings/complete",
     { preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.SchoolWrite)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.SchoolWrite))) return;
       const tid = req.tenantId;
       const [[tenant], [schoolCount]] = await Promise.all([
         db.select().from(tenants).where(eq(tenants.id, tid)).limit(1),
@@ -418,7 +432,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/schools",
     { schema: getDistrictSchoolsSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.SchoolRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.SchoolRead))) return;
       const tid = req.tenantId;
       const { search } = req.query as any;
 
@@ -469,7 +483,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/schools",
     { schema: districtSchoolsSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.SchoolCreate)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.SchoolCreate))) return;
       const tid = req.tenantId;
       const {
         name,
@@ -520,7 +534,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/schools/:id",
     { schema: getDistrictSchoolsByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.SchoolRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.SchoolRead))) return;
       const { id } = req.params as { id: string };
       const [school] = await db
         .select()
@@ -585,7 +599,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/schools/:id",
     { schema: updateDistrictSchoolsByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.SchoolWrite)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.SchoolWrite))) return;
       const { id } = req.params as { id: string };
       const [existing] = await db
         .select()
@@ -632,7 +646,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/learners",
     { schema: getDistrictLearnersSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.LearnerRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.LearnerRead))) return;
       const tid = req.tenantId;
       const {
         page: pageStr,
@@ -714,7 +728,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/learners/:id",
     { schema: getDistrictLearnersByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.LearnerRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.LearnerRead))) return;
       const { id } = req.params as { id: string };
       const [learner] = await db
         .select()
@@ -768,7 +782,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/staff",
     { schema: getDistrictStaffSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.StaffRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.StaffRead))) return;
       const tid = req.tenantId;
       const {
         page: pageStr,
@@ -883,7 +897,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/staff",
     { schema: districtStaffSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.TeacherCreate)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.TeacherCreate))) return;
       const tid = req.tenantId;
       const { name, email, role, schoolId: assignSchoolId } = req.body as any;
       if (!name || !email || !role)
@@ -1099,7 +1113,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/staff/invites",
     { preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.StaffRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.StaffRead))) return;
       const tid = req.tenantId;
       const pendingInvites = await db
         .select({
@@ -1144,7 +1158,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/staff/invites/:id",
     { preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
 
@@ -1206,7 +1220,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/staff/:id",
     { schema: getDistrictStaffByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.StaffRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.StaffRead))) return;
       const { id } = req.params as { id: string };
       const [user] = await db
         .select({
@@ -1249,7 +1263,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/staff/:id",
     { schema: updateDistrictStaffByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
       const { id } = req.params as { id: string };
       const [existing] = await db
         .select()
@@ -1285,7 +1299,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/staff/:id",
     { schema: deleteDistrictStaffByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
       const { id } = req.params as { id: string };
       const [existing] = await db
         .select()

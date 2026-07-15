@@ -20,9 +20,11 @@ concurrency:
   group: infra-plan-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege: the plan is posted to the run's step summary
+# ($GITHUB_STEP_SUMMARY), which needs no extra permission — nothing here
+# comments on the PR, so no pull-requests scope is granted.
 permissions:
   contents: read
-  pull-requests: write # post the plan summary
 
 jobs:
   # Discover every terraform root so adding infra/terraform/<x> needs no edit here.
@@ -33,15 +35,26 @@ jobs:
       dirs: ${{ steps.find.outputs.dirs }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - name: Discover terraform roots
         id: find
         run: |
           set -euo pipefail
           # A "root" is any directory under infra/cloudflare or infra/terraform that
-          # contains at least one *.tf file.
-          dirs="$(find infra/cloudflare infra/terraform -type f -name '*.tf' -exec dirname {} \; 2>/dev/null \
-            | sort -u | jq -R . | jq -cs .)"
+          # contains at least one *.tf file. infra/terraform is an optional future
+          # location — search only the roots that exist, else find(1) exits nonzero
+          # and errexit kills the step before the diagnostic below can fire.
+          roots=()
+          for root in infra/cloudflare infra/terraform; do
+            if [ -d "${root}" ]; then roots+=("${root}"); fi
+          done
+          dirs="[]"
+          if [ "${#roots[@]}" -gt 0 ]; then
+            dirs="$(find "${roots[@]}" -type f -name '*.tf' -exec dirname {} \; \
+              | sort -u | jq -R . | jq -cs .)"
+          fi
           if [ "${dirs}" = "[]" ] || [ -z "${dirs}" ]; then
             echo "::error title=No terraform roots::No *.tf files found under infra/cloudflare or infra/terraform."
             exit 1
@@ -62,6 +75,8 @@ jobs:
         working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: hashicorp/setup-terraform@v3
         with:
@@ -82,12 +97,38 @@ jobs:
           set -euo pipefail
           terraform validate
 
+      - name: Preflight — plan credentials (fail closed)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          TF_VAR_idp_id: ${{ secrets.CLOUDFLARE_ACCESS_IDP_ID }}
+          TF_VAR_platform_admin_idp_group_id: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID }}
+        run: |
+          set -euo pipefail
+          # This job plans with -backend=false (PR-safe, no remote state), so
+          # Terraform Cloud workspace variables are NOT available here — every
+          # required input must come from repo secrets. Fail closed with the
+          # exact missing names instead of a confusing provider/variable error.
+          fail=0
+          [ -z "${CLOUDFLARE_API_TOKEN}" ] && { echo "::error title=Missing CLOUDFLARE_API_TOKEN::Repo secret required for a PR plan (provider auth)."; fail=1; }
+          [ -z "${TF_VAR_cloudflare_account_id}" ] && { echo "::error title=Missing CLOUDFLARE_ACCOUNT_ID::Repo secret required for a PR plan."; fail=1; }
+          [ -z "${TF_VAR_cloudflare_zone_id}" ] && { echo "::error title=Missing CLOUDFLARE_ZONE_ID::Repo secret required for a PR plan."; fail=1; }
+          [ -z "${TF_VAR_idp_id}" ] && { echo "::error title=Missing CLOUDFLARE_ACCESS_IDP_ID::Repo secret required for a PR plan."; fail=1; }
+          [ -z "${TF_VAR_platform_admin_idp_group_id}" ] && { echo "::error title=Missing CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID::Repo secret required for a PR plan."; fail=1; }
+          [ "${fail}" -eq 0 ] || exit 1
+
       - name: terraform plan (no apply)
         id: plan
         env:
           # Provided so plan can resolve providers; real apply creds live in infra-deploy.
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          TF_VAR_idp_id: ${{ secrets.CLOUDFLARE_ACCESS_IDP_ID }}
+          TF_VAR_platform_admin_idp_group_id: ${{ secrets.CLOUDFLARE_PLATFORM_ADMIN_IDP_GROUP_ID }}
+          # env-indirected: matrix values never expand inside the script.
+          TF_DIR: ${{ matrix.dir }}
         run: |
           set -euo pipefail
           # -lock=false: with -backend=false there is no remote state to lock.
@@ -99,19 +140,30 @@ jobs:
           set -e
           cat plan.txt
           if [ "${code}" -eq 1 ]; then
-            echo "::error title=Plan failed::terraform plan errored in ${{ matrix.dir }}."
+            echo "::error title=Plan failed::terraform plan errored in ${TF_DIR}."
             exit 1
           fi
           echo "code=${code}" >> "$GITHUB_OUTPUT"
 
       - name: Post plan to summary
         if: ${{ !cancelled() }}
+        env:
+          # env-indirected: matrix/step values never expand inside the script.
+          TF_DIR: ${{ matrix.dir }}
+          PLAN_CODE: ${{ steps.plan.outputs.code }}
         run: |
           set -euo pipefail
+          # An earlier step (fmt/init/validate/plan) failing means there is no
+          # plan to post — don't stack a confusing tail(1) error on top of the
+          # real failure already reported by that step.
+          if [ ! -f plan.txt ]; then
+            echo "_No plan produced (an earlier step failed — see its error above)._" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
-            echo "### Terraform plan — \`${{ matrix.dir }}\`"
+            echo "### Terraform plan — \`${TF_DIR}\`"
             echo ""
-            if [ "${{ steps.plan.outputs.code }}" = "2" ]; then
+            if [ "${PLAN_CODE}" = "2" ]; then
               echo "_Changes detected (apply is gated behind infra-deploy + Environment approval)._"
             else
               echo "_No changes._"

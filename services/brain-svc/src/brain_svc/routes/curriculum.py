@@ -1,18 +1,19 @@
 import json
 import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional
-from sqlalchemy.orm import Session
 from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
+from brain_svc.services.access_control import safe_json_parse, verify_learner_access
 from brain_svc.services.curriculum_engine import (
     extract_curriculum_standards,
     generate_scope_sequence,
     generate_topic_sequence_for_path,
 )
-from brain_svc.services.access_control import verify_learner_access, safe_json_parse
-from brain_svc.auth import AuthClaims, require_auth
 
 logger = logging.getLogger("brain-svc.curriculum")
 
@@ -21,7 +22,7 @@ router = APIRouter()
 
 class CurriculumPullRequest(BaseModel):
     subject: str = Field(..., min_length=1, max_length=100)
-    grade_level: Optional[str] = None
+    grade_level: str | None = None
 
 
 class ScopeSequenceRequest(BaseModel):
@@ -83,7 +84,7 @@ async def pull_curriculum_standards(
         )
     except Exception as e:
         logger.error(f"Standards extraction failed for {learner_id}: {e}")
-        raise HTTPException(status_code=503, detail="Curriculum standards extraction temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Curriculum standards extraction temporarily unavailable") from e
 
     if "error" in standards or "parse_error" in standards:
         raise HTTPException(status_code=502, detail="Failed to extract curriculum standards from AI")
@@ -168,7 +169,7 @@ async def generate_learner_scope_sequence(
         )
     except Exception as e:
         logger.error(f"Scope & sequence generation failed for {learner_id}: {e}")
-        raise HTTPException(status_code=503, detail="Scope and sequence generation temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Scope and sequence generation temporarily unavailable") from e
 
     if isinstance(scope, dict) and ("error" in scope or "parse_error" in scope):
         raise HTTPException(status_code=502, detail="Failed to generate scope and sequence from AI")
@@ -223,7 +224,7 @@ async def generate_learner_topic_sequence(
         )
     except Exception as e:
         logger.error(f"Topic sequence generation failed for {learner_id}: {e}")
-        raise HTTPException(status_code=503, detail="Topic sequence generation temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Topic sequence generation temporarily unavailable") from e
 
     if not topics or (topics and not isinstance(topics[0], dict)):
         raise HTTPException(status_code=502, detail="Failed to generate valid topic sequence from AI")

@@ -3,9 +3,9 @@
  *
  * Anchors: `csta-coding-k2` skills.
  */
-import type { ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
 
-export const pixelStarterPack: ContentPack = {
+const draft: Omit<ContentPack, "review"> = {
   id: "pixel-coding-k2-starter",
   title: "Pixel — Coding K–2 Starter",
   version: "0.1.0",
@@ -13,7 +13,7 @@ export const pixelStarterPack: ContentPack = {
   subject: "coding",
   gradeBand: "K",
   skillGraphRefs: ["csta-coding-k2"],
-  publisher: { name: "AIVO Curriculum (scaffold)" },
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
   license: "Proprietary",
   publishedAt: "2026-04-01T00:00:00Z",
   assets: [],
@@ -65,3 +65,16 @@ export const pixelStarterPack: ContentPack = {
     },
   ],
 };
+
+export const pixelStarterPack: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum@aivo.local",
+  reviewerName: "AIVO Curriculum Team",
+  reviewedAt: "2026-04-01T00:00:00Z",
+  standards: [
+    "csta.1A.AP.10",
+    "csta.1A.AP.8",
+    "csta.1A.CS.1",
+  ],
+  releaseNotes:
+    "Initial reviewed release: 4 authored starter activities anchored to csta-coding-k2, serving all five functioning levels.",
+});

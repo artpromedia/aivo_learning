@@ -1,6 +1,6 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
-import { resolveCorsOrigins } from "@aivo/security";
+import { corsPluginOptions } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
@@ -24,11 +24,21 @@ import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
+import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
 
 export async function buildApp() {
+  // Agentic-mode certification gate (mirror of ai-svc main.py): when
+  // AIVO_FEATURE_TUTOR_AGENTIC_MODE is enabled, a sealed agent-eval
+  // scorecard must be mounted (AGENT_SCORECARD_PATH) whose
+  // tutorSvcImageDigest matches THIS image (AGENT_IMAGE_DIGEST) and whose
+  // per-tutor status is "passed" for every tutor in AGENT_ENABLED_TUTORS.
+  // Production/staging refuses to boot on any mismatch; dev logs and
+  // disables the flag. No-op while the flag is off.
+  verifyAgenticBootCertification();
+
   const db = createDb(process.env.DATABASE_URL ?? "");
   // 25 MB body limit (default is 1 MB): homework uploads carry a base64-encoded
   // photo of a worksheet, which routinely exceeds 1 MB → otherwise 413.
@@ -37,12 +47,10 @@ export async function buildApp() {
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "tutor-svc");
 
-  // Fail-closed CORS (shared policy): explicit CORS_ORIGINS allowlist wins;
-  // dev reflects for local tooling; production/staging falls back to APP_URL
-  // or serves no cross-origin access at all. Never `origin: true` in prod.
-  const corsPolicy = resolveCorsOrigins();
-  await app.register(cors, { origin: corsPolicy.origin, credentials: true });
-  logger.info({ source: corsPolicy.source }, "CORS origin policy resolved");
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
 
   // Global rate limit: 120 req / minute per IP. Defends every route
   // (including the new EF partner endpoints) against amplification by

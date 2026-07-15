@@ -37,6 +37,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
 
       - uses: docker/setup-buildx-action@v3
 
@@ -105,6 +107,9 @@ jobs:
 
       # Emit the immutable digest so a deploy can pin by digest instead of :latest.
       - name: Write release manifest (immutable digest)
+        env:
+          # env-indirected: step output never expands inside the script.
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           mkdir -p release
           cat > release/web-learner.json <<EOF
@@ -112,7 +117,7 @@ jobs:
             "component": "web-v2",
             "repository": "${REGISTRY}/${IMAGE_NAME}",
             "tag": "sha-${GITHUB_SHA}",
-            "digest": "${{ steps.build.outputs.digest }}",
+            "digest": "${DIGEST}",
             "commit": "${GITHUB_SHA}",
             "runId": "${GITHUB_RUN_ID}",
             "ref": "${GITHUB_REF}"
@@ -121,7 +126,7 @@ jobs:
           {
             echo "### Web image published"
             echo ""
-            echo "- **Immutable ref:** \`${REGISTRY}/${IMAGE_NAME}@${{ steps.build.outputs.digest }}\`"
+            echo "- **Immutable ref:** \`${REGISTRY}/${IMAGE_NAME}@${DIGEST}\`"
             echo "- **SHA tag:** \`sha-${GITHUB_SHA}\`"
             echo "- Deploy this digest. Do **not** deploy \`:latest\`."
           } >> "$GITHUB_STEP_SUMMARY"

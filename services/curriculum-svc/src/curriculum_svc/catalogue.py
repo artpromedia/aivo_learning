@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
-from typing import Iterable
 
 from curriculum_svc.frameworks import get_framework, normalize_country
 from curriculum_svc.jurisdiction import (
@@ -159,6 +159,7 @@ class Catalogue:
                 f"no curriculum framework registered for country '{normalized_country}'"
             )
 
+        region_out: str | None
         if normalized_country == "US":
             district = self._resolve_us_district(district_id, postal_code)
             region_out = district.region or district.state

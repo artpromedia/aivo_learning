@@ -14,15 +14,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      # persist-credentials stays ON (checkout default): the step below runs
+      # `git fetch origin` against this repo, which needs the checkout token.
+      - uses: actions/checkout@v4 # zizmor: ignore[artipacked]
         with:
           fetch-depth: 0
       - name: Detect dependency manifest changes
         id: dependency_changes
+        env:
+          # env-indirected (not inlined in the script) so a crafted branch name
+          # can never inject shell code (template-injection hardening).
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          git fetch origin "${{ github.base_ref }}" --depth=1
-          changed="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- \
+          git fetch origin "${BASE_REF}" --depth=1
+          changed="$(git diff --name-only "origin/${BASE_REF}...HEAD" -- \
             'package.json' '**/package.json' \
             'pnpm-lock.yaml' '**/pnpm-lock.yaml' \
             'package-lock.json' '**/package-lock.json' \

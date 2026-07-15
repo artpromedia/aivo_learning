@@ -8,7 +8,12 @@ import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, isAdmin, DEFAULT_TENANT_ID } from "./rbac";
 import { verifyServiceToken } from "@/lib/services/auth";
 import { openSession } from "@/lib/auth/cookie-crypto";
-import { checkRateLimit, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "./ratelimit";
+import {
+  checkRateLimitPolicy,
+  DEFAULT_LIMIT,
+  DEFAULT_TENANT_LIMIT,
+  DEFAULT_WINDOW_MS,
+} from "./ratelimit";
 import { newCorrelationId, recordRequest, logEvent } from "./observability";
 
 const SESSION_COOKIE = "aivo_session";
@@ -101,8 +106,17 @@ export async function authorize(perm: Permission): Promise<{ actor: Actor } | Ne
   const actor = await getActor();
   if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
   if (!can(actor, perm)) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
-  const rl = await checkRateLimit(`${actor.id}:${perm}`, DEFAULT_LIMIT, DEFAULT_WINDOW_MS);
-  if (!rl.ok) return fail("RATE_LIMITED", "Too many requests — slow down", 429);
+  // Distributed budget, most-restrictive-of: per-actor (normal abuse) + per-tenant (a botnet of
+  // actors inside one tenant). Shared across replicas via Redis; fails closed in production.
+  const rl = await checkRateLimitPolicy([
+    { scope: "user", id: actor.id, bucket: perm, limit: DEFAULT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+    { scope: "tenant", id: actor.tenantId, bucket: perm, limit: DEFAULT_TENANT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+  ]);
+  if (!rl.ok) {
+    const res = fail("RATE_LIMITED", "Too many requests — slow down", 429);
+    res.headers.set("retry-after", String(rl.retryAfterSeconds));
+    return res;
+  }
   return { actor };
 }
 

@@ -12,6 +12,8 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
+    "db:verify:reversibility": "bash scripts/migrations/test-migration-reversibility.sh",
+    "db:check:down": "node packages/db/scripts/generate-down-migrations.mjs --check",
     "coverage:gate": "bash scripts/ci/coverage-gate.sh",
     "ci:validate": "bash scripts/ci/validate-workflows.sh",
     "ci:workflow-lint": "actionlint",
@@ -78,12 +80,15 @@
     "i18n:audit:update-baseline": "node scripts/i18n-audit.mjs --update-baseline",
     "i18n:contract:test": "pnpm --filter @aivo/i18n-contract test",
     "i18n:all": "pnpm i18n:audit && pnpm i18n:contract:test",
-    "release:gate": "node scripts/run-all-audits.mjs",
+    "release:gate": "pnpm release-gate:selftest && node scripts/run-all-audits.mjs",
+    "release-gate:selftest": "node --test scripts/release-gate/__tests__/release-gate.test.mjs",
     "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\"",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
     "ports:contract": "node scripts/check-service-port-contract.mjs",
-    "platform-admin:no-fixtures": "node scripts/check-platform-admin-no-fixtures.mjs"
+    "platform-admin:no-fixtures": "node scripts/check-platform-admin-no-fixtures.mjs",
+    "agent:eval:verify": "node scripts/ci/verify-agent-scorecard.mjs",
+    "agent:eval:verify:test": "node --test scripts/ci/__tests__/verify-agent-scorecard.test.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

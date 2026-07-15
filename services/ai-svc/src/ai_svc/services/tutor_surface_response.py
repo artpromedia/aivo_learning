@@ -22,15 +22,15 @@ gate it must pass through.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Optional
+from typing import Any
 
 from .surface_directives import (
-    SURFACE_REQUIRING_COMMAND_TYPES,
     SUPPORTED_SURFACE_TYPES,
+    SURFACE_REQUIRING_COMMAND_TYPES,
     validate_tutor_surface_command,
 )
-
 
 HARD_ERROR_CODES: frozenset[str] = frozenset(
     {
@@ -50,8 +50,8 @@ HARD_ERROR_CODES: frozenset[str] = frozenset(
 @dataclass(frozen=True)
 class ShapingIssue:
     code: str
-    command_id: Optional[str] = None
-    path: Optional[str] = None
+    command_id: str | None = None
+    path: str | None = None
     dropped: bool = False
 
 
@@ -68,7 +68,7 @@ def _is_hard_error(code: str) -> bool:
     return base in HARD_ERROR_CODES
 
 
-def _repair_command(raw: Any) -> Optional[dict]:
+def _repair_command(raw: Any) -> dict | None:
     if not isinstance(raw, dict):
         return None
     cid = raw.get("id")
@@ -145,7 +145,7 @@ def _extract_commands(raw: Any) -> list[Any]:
 
 def shape_tutor_surface_response(
     raw: Any,
-    profile: Optional[Mapping[str, Any]] = None,
+    profile: Mapping[str, Any] | None = None,
 ) -> ShapingResult:
     """Normalize and validate a raw tutor surface response.
 
@@ -249,6 +249,6 @@ __all__ = [
     "HARD_ERROR_CODES",
     "ShapingIssue",
     "ShapingResult",
-    "shape_tutor_surface_response",
     "issues_to_dicts",
+    "shape_tutor_surface_response",
 ]

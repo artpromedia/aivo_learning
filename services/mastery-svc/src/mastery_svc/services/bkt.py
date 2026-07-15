@@ -36,7 +36,7 @@ class BktParams:
     p_guess: float
 
     @classmethod
-    def from_dict(cls, d: dict) -> "BktParams":
+    def from_dict(cls, d: dict) -> BktParams:
         return cls(
             p_init=float(d["p_init"]),
             p_transit=float(d["p_transit"]),

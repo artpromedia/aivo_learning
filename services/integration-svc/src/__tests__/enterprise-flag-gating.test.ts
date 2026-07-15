@@ -1,11 +1,17 @@
 /**
  * Enterprise-flag route gating (AIVO_FEATURE_SIS_SYNC / AIVO_FEATURE_LTI_13).
  *
- * buildApp resolves the flags at construction time and simply skips
- * registering the SIS / LTI route modules when a flag is off, so a disabled
- * surface answers with Fastify's plain 404 — indistinguishable from a route
- * that never existed. The production configmap sets both flags "true";
- * the manifest default is false, so an unset env means OFF here.
+ * Gating is ROUTE-LEVEL (requireFeature preHandler), not registration-level:
+ * a disabled surface answers with the uniform, honest
+ * `409 { error: "feature_disabled", feature }` envelope — operators and
+ * clients can tell "feature is off" apart from "no such route", and the
+ * off-state stays a first-class, tested workflow. The production configmap
+ * sets both flags "true"; the manifest default is false, so an unset env
+ * means OFF here.
+ *
+ * LTI platform registration CRUD (/api/lti/platforms) deliberately stays
+ * available while lti13 is OFF so operators can configure an LMS before
+ * enabling the protocol legs (see src/lib/feature-gate.ts).
  */
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
@@ -38,15 +44,20 @@ async function boot(flags: { sis?: string; lti?: string }): Promise<FastifyInsta
   return app;
 }
 
+function expectDisabled(res: { statusCode: number; json: () => unknown }, feature: string) {
+  expect(res.statusCode).toBe(409);
+  expect(res.json()).toMatchObject({ error: "feature_disabled", feature });
+}
+
 describe("sisSync gating", () => {
-  it("flag off → the SIS import route is not registered (404)", async () => {
+  it("flag off → the SIS import route answers with the feature_disabled envelope", async () => {
     const a = await boot({ sis: "false", lti: "false" });
     const res = await a.inject({
       method: "POST",
       url: "/api/sis/import-export",
       payload: { vendor: "clever", export: {} },
     });
-    expect(res.statusCode).toBe(404);
+    expectDisabled(res, "sisSync");
   });
 
   it("flag unset → OFF (manifest default; production opts in via configmap)", async () => {
@@ -56,37 +67,44 @@ describe("sisSync gating", () => {
       url: "/api/sis/import-export",
       payload: { vendor: "clever", export: {} },
     });
-    expect(res.statusCode).toBe(404);
+    expectDisabled(res, "sisSync");
   });
 
-  it("flag on → the SIS import route answers (not 404)", async () => {
+  it("flag on → the SIS import route answers (not gated)", async () => {
     const a = await boot({ sis: "true", lti: "false" });
     const res = await a.inject({
       method: "POST",
       url: "/api/sis/import-export",
       payload: { vendor: "clever", export: {} },
     });
-    // Registered: fails validation (no export payload fields / no tenant
-    // context with skipAuth), never Fastify's not-found.
+    // Registered and past the gate: fails validation (no export payload
+    // fields / no tenant context with skipAuth), never feature_disabled.
     expect(res.statusCode).toBe(400);
   });
 });
 
 describe("lti13 gating", () => {
-  it("flag off → every LTI entrypoint is unregistered (404)", async () => {
+  it("flag off → every LTI protocol entrypoint answers feature_disabled", async () => {
     const a = await boot({ sis: "false", lti: "false" });
     for (const probe of [
       { method: "POST" as const, url: "/api/lti/validate", payload: { payload: {} } },
       { method: "GET" as const, url: "/api/lti/login?iss=x&login_hint=y&target_link_uri=z" },
       { method: "GET" as const, url: "/api/lti/jwks" },
-      { method: "GET" as const, url: "/api/lti/platforms" },
     ]) {
       const res = await a.inject(probe);
-      expect(res.statusCode, probe.url).toBe(404);
+      expect(res.statusCode, probe.url).toBe(409);
+      expect(res.json()).toMatchObject({ error: "feature_disabled", feature: "lti13" });
     }
   });
 
-  it("flag on → LTI routes answer (not 404)", async () => {
+  it("flag off → platform registration CRUD stays available (operator pre-config)", async () => {
+    const a = await boot({ sis: "false", lti: "false" });
+    const res = await a.inject({ method: "GET", url: "/api/lti/platforms" });
+    expect(res.statusCode).not.toBe(404);
+    expect(res.statusCode).not.toBe(409);
+  });
+
+  it("flag on → LTI routes answer (not gated)", async () => {
     const a = await boot({ sis: "false", lti: "true" });
     const validate = await a.inject({
       method: "POST",
@@ -94,7 +112,8 @@ describe("lti13 gating", () => {
       payload: { payload: { iss: "x" } },
     });
     expect(validate.statusCode).toBe(200);
-    // No db handle in this boot → 503 from the handler, proving registration.
+    // No db handle in this boot → 503 from the db-backed handlers, proving
+    // the gate passed and the handler ran.
     const jwks = await a.inject({ method: "GET", url: "/api/lti/jwks" });
     expect(jwks.statusCode).toBe(503);
     const login = await a.inject({
@@ -113,6 +132,6 @@ describe("lti13 gating", () => {
     });
     expect(sis.statusCode).toBe(400);
     const lti = await a.inject({ method: "GET", url: "/api/lti/jwks" });
-    expect(lti.statusCode).toBe(404);
+    expectDisabled(lti, "lti13");
   });
 });

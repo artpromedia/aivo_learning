@@ -11,7 +11,7 @@
  *     applies at the edge in front of this).
  */
 import { NextResponse } from "next/server";
-import { checkRateLimit } from "@/server/core/ratelimit";
+import { checkRateLimitPolicy } from "@/server/core/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,8 +49,14 @@ export async function POST(req: Request) {
   if (!email || !EMAIL_RE.test(email)) return jsonError("INVALID_EMAIL", "A valid email is required", 400);
 
   const ip = clientIp(req);
-  const rl = await checkRateLimit(`mkt:newsletter:${ip}`, RATE_LIMIT, RATE_WINDOW_MS);
-  if (!rl.ok) return jsonError("RATE_LIMITED", "Too many requests — please try again shortly", 429);
+  const rl = await checkRateLimitPolicy([
+    { scope: "ip", id: ip, bucket: "mkt:newsletter", limit: RATE_LIMIT, windowMs: RATE_WINDOW_MS },
+  ]);
+  if (!rl.ok) {
+    const res = jsonError("RATE_LIMITED", "Too many requests — please try again shortly", 429);
+    res.headers.set("retry-after", String(rl.retryAfterSeconds));
+    return res;
+  }
 
   const baseUrl = process.env.COMMS_SVC_URL;
   if (!baseUrl) {

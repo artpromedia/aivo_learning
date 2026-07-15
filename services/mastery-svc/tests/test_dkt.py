@@ -1,3 +1,4 @@
+# ruff: noqa: E402 - torch importorskip bootstrap must precede the imports it gates
 import os
 
 import pytest

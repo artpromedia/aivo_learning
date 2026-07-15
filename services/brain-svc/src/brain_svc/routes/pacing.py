@@ -74,8 +74,8 @@ class GeneratePacingRequest(BaseModel):
 def _require_iso_date(value: str, field: str) -> str:
     try:
         return date.fromisoformat(value[:10]).isoformat()
-    except (ValueError, TypeError):
-        raise HTTPException(status_code=400, detail=f"{field} must be an ISO date (YYYY-MM-DD)")
+    except (ValueError, TypeError) as e:
+        raise HTTPException(status_code=400, detail=f"{field} must be an ISO date (YYYY-MM-DD)") from e
 
 
 def _insert_calendar(db: Session, tenant_id, learner_id: str, calendar: CalendarInput):
@@ -106,6 +106,7 @@ def _insert_calendar(db: Session, tenant_id, learner_id: str, calendar: Calendar
             "tz": calendar.timezone,
         },
     ).first()
+    assert cal_row is not None, "INSERT ... RETURNING produced no row"
     calendar_id = cal_row[0]
     for term in calendar.terms:
         db.execute(
@@ -256,37 +257,16 @@ async def put_school_calendar(
     return {"learnerId": learner_id, "calendar": saved}
 
 
-@router.post("/{learner_id}/pacing-plan/generate")
-async def generate_pacing_plan(
-    learner_id: str,
-    request: GeneratePacingRequest,
-    db: Session = Depends(get_db),
-    auth: AuthClaims = Depends(require_auth),
-):
-    verify_learner_access(db, auth, learner_id)
-    plan_start = _require_iso_date(request.plan_start, "plan_start")
+async def _resolve_scope(
+    db: Session, learner_id: str, request: GeneratePacingRequest, framework, grade_level
+) -> dict | list:
+    """Resolve the scope-&-sequence to pace, stamping its provenance.
 
-    learner = db.execute(
-        text(
-            """SELECT tenant_id, curriculum_framework, curriculum_alignment,
-                      grade_level, functioning_level
-               FROM learners WHERE id = :lid"""
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
-    if not learner:
-        raise HTTPException(status_code=404, detail="Learner not found")
-
-    # Framework + grade are needed for persistence regardless of scope source.
-    curriculum_alignment = safe_json_parse(learner.get("curriculum_alignment"))
-    framework = learner.get("curriculum_framework") or curriculum_alignment.get(
-        "framework", "Common Core State Standards"
-    )
-    grade_level = learner.get("grade_level") or "3"
-
+    `uploaded_term_syllabus` paces the parent-uploaded syllabus as the
+    authoritative scope — no AI guessing, no brain-state required. Anything
+    else asks the AI, grounded in the learner's brain state.
+    """
     if request.source == SCOPE_SOURCE_UPLOADED_TERM:
-        # Pace an uploaded whole-term syllabus (from ai-svc /parse-term) as
-        # the authoritative scope — no AI guessing, no brain-state required.
         if request.term_scope_sequence is None:
             raise HTTPException(
                 status_code=422,
@@ -295,7 +275,7 @@ async def generate_pacing_plan(
         try:
             scope = normalize_uploaded_scope(request.term_scope_sequence)
         except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc))
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         scope_source = SCOPE_SOURCE_UPLOADED_TERM
     else:
         brain = db.execute(
@@ -325,7 +305,7 @@ async def generate_pacing_plan(
             )
         except Exception as e:
             logger.error(f"Scope & sequence generation failed for {learner_id}: {e}")
-            raise HTTPException(status_code=503, detail="Scope and sequence generation temporarily unavailable")
+            raise HTTPException(status_code=503, detail="Scope and sequence generation temporarily unavailable") from e
 
         if isinstance(scope, dict) and ("error" in scope or "parse_error" in scope):
             raise HTTPException(status_code=502, detail="Failed to generate scope and sequence from AI")
@@ -334,33 +314,69 @@ async def generate_pacing_plan(
     # Record scope provenance on the persisted scope-&-sequence.
     if isinstance(scope, dict):
         scope["source"] = scope_source
+    return scope
 
-    tenant_id = learner.get("tenant_id")
 
-    # Calendar resolution (Wave B): an inline calendar wins (and is persisted
-    # as the new current calendar); otherwise the learner's STORED calendar —
-    # saved via PUT /{learner_id}/calendar — drives the break-aware walk, so
-    # a parent sets dates once and every later plan stays break-aware.
-    calendar_id = None
+def _resolve_breaks(db: Session, learner_id: str, request: GeneratePacingRequest):
+    """Calendar resolution (Wave B): an inline calendar wins (and is persisted
+    as the new current calendar); otherwise the learner's STORED calendar —
+    saved via PUT /{learner_id}/calendar — drives the break-aware walk, so
+    a parent sets dates once and every later plan stays break-aware.
+
+    Returns ``(calendar_id, breaks)``; calendar_id is None when the inline
+    calendar has not been persisted yet (the caller inserts it later).
+    """
     if request.calendar is not None:
-        breaks = [b.model_dump() for b in request.calendar.breaks]
-    else:
-        stored = _load_latest_calendar(db, learner_id)
-        if stored:
-            calendar_id = stored["id"]
-            breaks = [
-                {
-                    "kind": b["kind"],
-                    "name": b["name"],
-                    "start_date": b["startDate"],
-                    "end_date": b["endDate"],
-                }
-                for b in stored["breaks"]
-            ]
-        else:
-            breaks = []
+        return None, [b.model_dump() for b in request.calendar.breaks]
+    stored = _load_latest_calendar(db, learner_id)
+    if stored:
+        breaks = [
+            {
+                "kind": b["kind"],
+                "name": b["name"],
+                "start_date": b["startDate"],
+                "end_date": b["endDate"],
+            }
+            for b in stored["breaks"]
+        ]
+        return stored["id"], breaks
+    return None, []
 
-    weeks = build_pacing_weeks(scope, breaks, plan_start)
+
+@router.post("/{learner_id}/pacing-plan/generate")
+async def generate_pacing_plan(
+    learner_id: str,
+    request: GeneratePacingRequest,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    verify_learner_access(db, auth, learner_id)
+    plan_start = _require_iso_date(request.plan_start, "plan_start")
+
+    learner = db.execute(
+        text(
+            """SELECT tenant_id, curriculum_framework, curriculum_alignment,
+                      grade_level, functioning_level
+               FROM learners WHERE id = :lid"""
+        ),
+        {"lid": learner_id},
+    ).mappings().first()
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner not found")
+
+    # Framework + grade are needed for persistence regardless of scope source.
+    curriculum_alignment = safe_json_parse(learner.get("curriculum_alignment"))
+    framework = learner.get("curriculum_framework") or curriculum_alignment.get(
+        "framework", "Common Core State Standards"
+    )
+    grade_level = learner.get("grade_level") or "3"
+
+    scope = await _resolve_scope(db, learner_id, request, framework, grade_level)
+    tenant_id = learner.get("tenant_id")
+    calendar_id, breaks = _resolve_breaks(db, learner_id, request)
+
+    scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope}
+    weeks = build_pacing_weeks(scope_dict, breaks, plan_start)
     if not weeks:
         raise HTTPException(status_code=422, detail="Scope and sequence produced no instructional weeks")
 
@@ -401,6 +417,7 @@ async def generate_pacing_plan(
             "bridge": curriculum_alignment.get("summer_bridge_opt_in") is True,
         },
     ).first()
+    assert plan_row is not None, "INSERT ... RETURNING produced no row"
     plan_id = plan_row[0]
 
     for w in weeks:
@@ -581,7 +598,7 @@ async def get_current_pacing_week(
                 units = await fetch_next_grade_units(
                     subject,
                     target_band,
-                    zip_code=(learner_row or {}).get("zip_code"),
+                    zip_code=learner_row.get("zip_code") if learner_row else None,
                 )
                 summer_bridge = build_summer_bridge(
                     ordered, current["week_index"], units
@@ -624,8 +641,8 @@ async def get_summer_bridge_opt_in(
         text("SELECT curriculum_alignment FROM learners WHERE id = :lid"),
         {"lid": learner_id},
     ).mappings().first()
-    alignment = safe_json_parse((learner or {}).get("curriculum_alignment"))
-    opted = bool((plan_row or {}).get("opted")) or alignment.get("summer_bridge_opt_in") is True
+    alignment = safe_json_parse(learner.get("curriculum_alignment") if learner else None)
+    opted = bool(plan_row.get("opted") if plan_row else False) or alignment.get("summer_bridge_opt_in") is True
     return {"learnerId": learner_id, "optIn": opted}
 
 
@@ -667,7 +684,7 @@ async def set_summer_bridge_opt_in(
         "summer-bridge opt-in set learner=%s optIn=%s plans=%s",
         learner_id,
         body.optIn,
-        result.rowcount,
+        getattr(result, "rowcount", None),
     )
     await emit_brain_audit(
         event_type="PACING_SUMMER_BRIDGE_PREFERENCE_SET",
@@ -676,9 +693,9 @@ async def set_summer_bridge_opt_in(
         resource_id=learner_id,
         actor_user_id=getattr(auth, "user_id", None) or getattr(auth, "sub", None),
         actor_role=getattr(auth, "role", None),
-        details={"optIn": body.optIn, "plansUpdated": result.rowcount},
+        details={"optIn": body.optIn, "plansUpdated": getattr(result, "rowcount", None)},
     )
-    return {"learnerId": learner_id, "optIn": body.optIn, "plansUpdated": result.rowcount}
+    return {"learnerId": learner_id, "optIn": body.optIn, "plansUpdated": getattr(result, "rowcount", None)}
 
 
 @router.get("/{learner_id}/pacing/plan")

@@ -25,7 +25,7 @@ logger = logging.getLogger("ai-svc.speech_buddy.encryption")
 # we fall back to a clearly-marked dev-only XOR mode (still rejects
 # tampered ciphertexts via HMAC).
 try:  # pragma: no cover - environment-dependent
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # type: ignore
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     _HAS_AESGCM = True
 except Exception:  # pragma: no cover
     _HAS_AESGCM = False
@@ -36,20 +36,38 @@ _DEV_MASTER = b"speech-buddy-dev-master-key-do-not-ship\x00\x00"  # 41 bytes
 
 
 def _is_production() -> bool:
-    return os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
+    """Production-LIKE: staging holds real learner data and gets no dev keys."""
+    env_values = {
+        os.environ.get("NODE_ENV"),
+        os.environ.get("ENV"),
+        os.environ.get("AIVO_ENV"),
+    }
+    return bool(env_values & {"production", "prod", "staging", "stage"})
+
+
+_MIN_MASTER_KEY_BYTES = 32
 
 
 def _master_key() -> bytes:
     raw = os.environ.get(_MASTER_ENV)
     if raw:
         try:
-            return base64.b64decode(raw, validate=True)
+            key = base64.b64decode(raw, validate=True)
         except Exception:
-            return raw.encode("utf-8")
+            key = raw.encode("utf-8")
+        if _is_production():
+            # Weak/known keys must not encrypt learner speech in prod/staging.
+            if len(key) < _MIN_MASTER_KEY_BYTES:
+                raise RuntimeError(
+                    f"{_MASTER_ENV} must decode to at least {_MIN_MASTER_KEY_BYTES} bytes"
+                )
+            if key == _DEV_MASTER:
+                raise RuntimeError(f"{_MASTER_ENV} is set to the dev key — set a real secret")
+        return key
     # Dev fallback — log once.
     if _is_production():
-        raise RuntimeError(f"{_MASTER_ENV} is required in production")
-    if not getattr(_master_key, "_warned", False):  # type: ignore[attr-defined]
+        raise RuntimeError(f"{_MASTER_ENV} is required in production/staging")
+    if not getattr(_master_key, "_warned", False):
         logger.warning(
             "%s not set; using dev master key. DO NOT use in production.",
             _MASTER_ENV,
@@ -78,7 +96,7 @@ def derive_tenant_key(tenant_id: str) -> bytes:
     return _hkdf_sha256(
         ikm=_master_key(),
         salt=b"speech-buddy/transcript",
-        info=f"tenant:{tenant_id}".encode("utf-8"),
+        info=f"tenant:{tenant_id}".encode(),
         length=32,
     )
 
@@ -119,11 +137,11 @@ def encrypt_transcript(tenant_id: str, plaintext: str) -> EncryptedTranscript:
     # Dev-only fallback: keystream from HMAC + truncated MAC for integrity.
     warnings.warn(
         "cryptography not installed; falling back to XOR-HMAC dev encryption",
-        RuntimeWarning,
+        RuntimeWarning, stacklevel=2,
     )
     nonce = secrets.token_bytes(16)
     ks = _hkdf_sha256(key, nonce, b"speech-buddy/transcript-stream", length=len(pt) + 32)
-    body = bytes(b ^ k for b, k in zip(pt, ks[:len(pt)]))
+    body = bytes(b ^ k for b, k in zip(pt, ks[: len(pt)], strict=True))
     tag = hmac.new(key, nonce + body + tenant_id.encode("utf-8"), hashlib.sha256).digest()[:16]
     return EncryptedTranscript(
         tenant_id=tenant_id,
@@ -150,7 +168,7 @@ def decrypt_transcript(enc: EncryptedTranscript) -> str:
         if not hmac.compare_digest(tag, expected):
             raise ValueError("transcript ciphertext failed integrity check")
         ks = _hkdf_sha256(key, nonce, b"speech-buddy/transcript-stream", length=len(body_pt) + 32)
-        pt = bytes(b ^ k for b, k in zip(body_pt, ks[:len(body_pt)]))
+        pt = bytes(b ^ k for b, k in zip(body_pt, ks[: len(body_pt)], strict=True))
         return pt.decode("utf-8")
     raise ValueError(f"Unknown algorithm: {enc.algorithm}")
 

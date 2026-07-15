@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { audited } from "@aivo/audit-client";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { tenantServiceDistricts } from "../persistence.js";
 import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
 import { decideTenantProvisioning } from "../services/tenant-policy.js";
@@ -18,6 +19,26 @@ export function clearDistrictsForTest(): void {
 }
 
 export function registerDistrictRoutes(app: FastifyInstance, db?: any): void {
+  // districtEnterpriseMode kill-switch: the whole org-hierarchy surface —
+  // districts, district-scoped schools, school classes and roster imports —
+  // is enterprise functionality; a family-only deployment answers 409
+  // feature_disabled for all of it (an explicit envelope, not a bare 404,
+  // so "off" is distinguishable from "no such route"). The k8s configmap
+  // sets the flag TRUE (districts are GA). Governance + internal reports
+  // stay open — they serve DSAR/reporting for every topology.
+  app.addHook("onRequest", async (request, reply) => {
+    if (
+      !request.url.startsWith("/api/districts") &&
+      !request.url.startsWith("/api/schools") &&
+      !request.url.startsWith("/api/rosters")
+    )
+      return;
+    if (resolveEnterpriseFlags(process.env).districtEnterpriseMode) return;
+    return reply
+      .code(409)
+      .send({ error: "feature_disabled", feature: "districtEnterpriseMode" });
+  });
+
   app.post<{ Body: { name: string; externalId?: string } }>(
     "/api/districts",
     {
