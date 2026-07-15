@@ -21,6 +21,14 @@ on:
         description: "Path to the service source root, e.g. services/ai-svc"
         type: string
         required: true
+      extra-requirements:
+        description: >-
+          Optional space-separated requirement files (relative to source-path)
+          installed before pytest — e.g. requirements-dkt.txt so the DKT suite
+          runs against a real torch instead of import-skipping.
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -58,7 +66,9 @@ jobs:
           fi
           if [ "${ruff_configured}" -eq 1 ]; then
             echo "ruff config detected for ${SVC} — running ruff (blocking)."
-            python -m pip install ruff
+            # Pinned: a floating linter version turns upstream releases into
+            # surprise red builds. Bump deliberately alongside a clean run.
+            python -m pip install 'ruff==0.15.8'
             ruff check "${SRC}"
             ran=1
           fi
@@ -99,8 +109,13 @@ jobs:
           fi
           if [ "${configured}" -eq 1 ]; then
             echo "mypy config detected for ${SVC} — running mypy (blocking)."
-            python -m pip install mypy
-            mypy "${SRC}"
+            # Pinned toolchain, same rationale as ruff.
+            python -m pip install 'mypy==2.3.0'
+            # Run FROM the service directory with no path argument: mypy only
+            # discovers config (files=, mypy_path=, overrides) from its cwd, so
+            # `mypy services/<svc>` from the repo root silently ignores the
+            # service's [tool.mypy] and typechecks with defaults instead.
+            ( cd "${SRC}" && python -m mypy )
           else
             echo "No mypy config under ${SRC} — skipping typecheck (clean skip)."
           fi
@@ -112,11 +127,22 @@ jobs:
         env:
           SRC: ${{ inputs.source-path }}
           SVC: ${{ inputs.service }}
+          EXTRA_REQS: ${{ inputs.extra-requirements }}
         run: |
           set -euo pipefail
           if [ -d "${SRC}/tests" ] || ls "${SRC}"/test_*.py >/dev/null 2>&1 || ls "${SRC}"/tests_*.py >/dev/null 2>&1; then
             echo "Tests detected for ${SVC} — running pytest (blocking)."
             python -m pip install pytest
+            # Test-only dependencies (e.g. moto for the S3 store suites) live in
+            # requirements-dev.txt. Installing them here means those suites RUN
+            # in CI instead of import-skipping — a skip is not a pass.
+            if [ -f "${SRC}/requirements-dev.txt" ]; then
+              pip install -r "${SRC}/requirements-dev.txt"
+            fi
+            for f in ${EXTRA_REQS}; do
+              echo "Installing extra requirements ${SRC}/${f}"
+              pip install -r "${SRC}/${f}"
+            done
             ( cd "${SRC}" && python -m pytest -q )
           else
             echo "No tests under ${SRC} — skipping pytest (clean skip)."

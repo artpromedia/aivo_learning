@@ -1,0 +1,7 @@
+# Test/dev-only dependencies for curriculum-svc — NOT installed in the service image.
+# Install alongside requirements.txt when running the test suite locally:
+#   pip install -r requirements.txt -r requirements-dev.txt
+pytest>=8.0.0
+# fastapi.testclient.TestClient is httpx-backed; the service runtime itself
+# never talks HTTP outbound, so httpx stays out of requirements.txt.
+httpx>=0.27.0
