@@ -8,8 +8,13 @@ export const dynamic = "force-dynamic";
  *  the query text + locale — no user identity or sensitive data. */
 export async function POST(req: NextRequest) {
   const ip = clientIp(req.headers);
-  const limited = rateLimit(`searchfail:${ip}`, 60, 60_000, Date.now());
-  if (!limited.ok) return Response.json({ ok: false }, { status: 429 });
+  const limited = await rateLimit(`searchfail:${ip}`, 60, 60_000, Date.now());
+  if (!limited.ok) {
+    return Response.json(
+      { ok: false },
+      { status: 429, headers: { "retry-after": String(limited.retryAfterSeconds) } },
+    );
+  }
 
   let body: unknown;
   try {

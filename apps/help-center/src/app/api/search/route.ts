@@ -6,8 +6,13 @@ import { rateLimit, clientIp } from "@/lib/rate-limit";
  *  only — internal/draft content is never searchable here. */
 export async function GET(req: NextRequest) {
   const ip = clientIp(req.headers);
-  const limited = rateLimit(`search:${ip}`, 120, 60_000, Date.now());
-  if (!limited.ok) return Response.json({ error: "rate_limited" }, { status: 429 });
+  const limited = await rateLimit(`search:${ip}`, 120, 60_000, Date.now());
+  if (!limited.ok) {
+    return Response.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "retry-after": String(limited.retryAfterSeconds) } },
+    );
+  }
 
   const url = new URL(req.url);
   const q = (url.searchParams.get("q") ?? "").slice(0, 200);
