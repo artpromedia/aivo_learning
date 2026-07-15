@@ -941,6 +941,9 @@ importers:
       '@aivo/otel-bootstrap':
         specifier: workspace:*
         version: link:../../packages/otel-bootstrap
+      '@aivo/security':
+        specifier: workspace:*
+        version: link:../../packages/security
       '@fastify/cors':
         specifier: ^11.0.0
         version: 11.2.0
@@ -1543,6 +1546,9 @@ importers:
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
+      '@aivo/feature-flags':
+        specifier: workspace:*
+        version: link:../../packages/feature-flags
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

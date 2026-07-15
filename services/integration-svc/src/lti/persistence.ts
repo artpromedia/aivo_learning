@@ -1,19 +1,24 @@
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq, lt, gt, isNull, desc } from "drizzle-orm";
 import {
   ltiPlatforms,
   ltiDeployments,
   ltiContexts,
   ltiResourceLinks,
   ltiAgsLineitems,
+  ltiOidcNonces,
+  ltiContextMemberships,
   type Database,
 } from "@aivo/db";
 
 /**
- * Sprint 1 (production readiness) — LTI 1.3 runtime persistence.
+ * LTI 1.3 runtime persistence.
  *
- * Closes the migration-0045 gap: the launch route now writes the launch
+ * Sprint 1 closed the migration-0045 gap: the launch route writes the launch
  * structure into lti_contexts / lti_resource_links / lti_ags_lineitems so
- * resource-link reuse and AGS score write-back work across launches.
+ * resource-link reuse and AGS score write-back work across launches. The
+ * OIDC login + NRPS leg (migration drizzle/0154) adds single-use login
+ * secrets (lti_oidc_nonces) and the per-context roster
+ * (lti_context_memberships) that the NRPS endpoint serves.
  *
  * All upserts are idempotent (keyed on the platform's natural LTI
  * identifiers) so a repeat launch of the same context/link reuses the
@@ -30,6 +35,17 @@ export class UnregisteredPlatformError extends Error {
   }
 }
 
+export interface LaunchUserInput {
+  /** The platform's stable user id — the id_token `sub`. */
+  sub: string;
+  email?: string;
+  name?: string;
+  /** LIS role URIs from the launch roles claim. */
+  roles?: string[];
+  /** The AIVO role the launch mapped to. */
+  aivoRole?: string;
+}
+
 export interface LaunchPersistInput {
   issuer: string;
   /** The `aud` of the id_token — the OAuth client_id AIVO was issued. */
@@ -38,10 +54,14 @@ export interface LaunchPersistInput {
   context?: { id?: string; label?: string; title?: string };
   resourceLink?: { id?: string; title?: string };
   targetLinkUri?: string;
+  /** When present the launching user is upserted into the context roster (NRPS). */
+  user?: LaunchUserInput;
 }
 
 export interface LaunchPersistResult {
   platformId: string;
+  /** Tenant that owns the registered platform (drives web-session scoping). */
+  tenantId: string | null;
   deploymentRowId: string;
   contextRowId: string | null;
   resourceLinkRowId: string | null;
@@ -298,7 +318,7 @@ export async function persistLaunch(
   input: LaunchPersistInput,
 ): Promise<LaunchPersistResult> {
   const [platform] = await db
-    .select({ id: ltiPlatforms.id })
+    .select({ id: ltiPlatforms.id, tenantId: ltiPlatforms.tenantId })
     .from(ltiPlatforms)
     .where(and(eq(ltiPlatforms.issuer, input.issuer), eq(ltiPlatforms.clientId, input.clientId)))
     .limit(1);
@@ -357,8 +377,15 @@ export async function persistLaunch(
     resourceLinkRowId = link.id;
   }
 
+  // NRPS roster: remember which user launched into the context so the
+  // memberships endpoint can serve the people AIVO actually knows.
+  if (contextRowId && input.user?.sub) {
+    await upsertContextMembership(db, contextRowId, input.user);
+  }
+
   return {
     platformId: platform.id,
+    tenantId: platform.tenantId ?? null,
     deploymentRowId: deployment.id,
     contextRowId,
     resourceLinkRowId,
@@ -405,4 +432,208 @@ export async function upsertAgsLineitem(
     })
     .returning({ id: ltiAgsLineitems.id });
   return inserted.id;
+}
+
+// ───────────────────── OIDC login secrets + NRPS roster ─────────────────────
+
+/** Minimal platform view used by the OIDC login / token endpoints. */
+export interface PlatformLookupRecord {
+  id: string;
+  tenantId: string;
+  issuer: string;
+  clientId: string;
+  jwksUrl: string;
+  authTokenUrl: string;
+  authLoginUrl: string;
+}
+
+/**
+ * Resolve registered platforms by issuer and/or client_id. The login leg
+ * looks up by issuer (client_id optional per IMS §5.1.1); the token endpoint
+ * looks up by client_id alone.
+ */
+export async function findPlatforms(
+  db: LtiDb,
+  filter: { issuer?: string; clientId?: string },
+): Promise<PlatformLookupRecord[]> {
+  const clauses = [];
+  if (filter.issuer) clauses.push(eq(ltiPlatforms.issuer, filter.issuer));
+  if (filter.clientId) clauses.push(eq(ltiPlatforms.clientId, filter.clientId));
+  if (clauses.length === 0) return [];
+  const rows = await db
+    .select({
+      id: ltiPlatforms.id,
+      tenantId: ltiPlatforms.tenantId,
+      issuer: ltiPlatforms.issuer,
+      clientId: ltiPlatforms.clientId,
+      jwksUrl: ltiPlatforms.jwksUrl,
+      authTokenUrl: ltiPlatforms.authTokenUrl,
+      authLoginUrl: ltiPlatforms.authLoginUrl,
+    })
+    .from(ltiPlatforms)
+    .where(clauses.length === 1 ? clauses[0] : and(...clauses));
+  return rows;
+}
+
+export type OidcSecretKind = "nonce" | "state";
+export type OidcConsumeStatus = "ok" | "unknown" | "replayed" | "expired";
+
+export interface OidcConsumeResult {
+  status: OidcConsumeStatus;
+  issuer?: string;
+  clientId?: string | null;
+}
+
+/**
+ * Record a single-use OIDC login secret (nonce or state id). Expired rows
+ * are pruned opportunistically here — the table self-cleans without a cron.
+ */
+export async function issueOidcSecret(
+  db: LtiDb,
+  input: { kind: OidcSecretKind; value: string; issuer: string; clientId?: string; ttlMs: number },
+): Promise<void> {
+  // TTL cleanup: drop rows that expired more than an hour ago. Cheap (indexed
+  // on expires_at) and keeps the table bounded by ~1h of login traffic.
+  await db
+    .delete(ltiOidcNonces)
+    .where(lt(ltiOidcNonces.expiresAt, new Date(Date.now() - 60 * 60 * 1000)));
+  await db
+    .insert(ltiOidcNonces)
+    .values({
+      kind: input.kind,
+      value: input.value,
+      issuer: input.issuer,
+      clientId: input.clientId ?? null,
+      expiresAt: new Date(Date.now() + input.ttlMs),
+    })
+    .onConflictDoNothing();
+}
+
+/**
+ * Consume a single-use secret atomically. The UPDATE only wins when the row
+ * is unconsumed and unexpired, so two concurrent launches can never both
+ * pass with the same nonce.
+ */
+export async function consumeOidcSecret(
+  db: LtiDb,
+  kind: OidcSecretKind,
+  value: string,
+): Promise<OidcConsumeResult> {
+  const now = new Date();
+  const updated = await db
+    .update(ltiOidcNonces)
+    .set({ consumedAt: now })
+    .where(
+      and(
+        eq(ltiOidcNonces.kind, kind),
+        eq(ltiOidcNonces.value, value),
+        isNull(ltiOidcNonces.consumedAt),
+        gt(ltiOidcNonces.expiresAt, now),
+      ),
+    )
+    .returning({ issuer: ltiOidcNonces.issuer, clientId: ltiOidcNonces.clientId });
+  if (updated.length > 0) {
+    return { status: "ok", issuer: updated[0].issuer, clientId: updated[0].clientId };
+  }
+  const [existing] = await db
+    .select({
+      issuer: ltiOidcNonces.issuer,
+      consumedAt: ltiOidcNonces.consumedAt,
+      expiresAt: ltiOidcNonces.expiresAt,
+    })
+    .from(ltiOidcNonces)
+    .where(and(eq(ltiOidcNonces.kind, kind), eq(ltiOidcNonces.value, value)))
+    .limit(1);
+  if (!existing) return { status: "unknown" };
+  if (existing.consumedAt) return { status: "replayed", issuer: existing.issuer };
+  return { status: "expired", issuer: existing.issuer };
+}
+
+/** Upsert a context-roster row for the launching user (NRPS source data). */
+export async function upsertContextMembership(
+  db: LtiDb,
+  contextRowId: string,
+  user: LaunchUserInput,
+): Promise<void> {
+  await db
+    .insert(ltiContextMemberships)
+    .values({
+      contextId: contextRowId,
+      ltiUserId: user.sub,
+      email: user.email ?? null,
+      name: user.name ?? null,
+      roles: user.roles ?? [],
+      aivoRole: user.aivoRole ?? null,
+      lastLaunchAt: new Date(),
+    })
+    .onConflictDoUpdate({
+      target: [ltiContextMemberships.contextId, ltiContextMemberships.ltiUserId],
+      set: {
+        email: user.email ?? null,
+        name: user.name ?? null,
+        roles: user.roles ?? [],
+        aivoRole: user.aivoRole ?? null,
+        lastLaunchAt: new Date(),
+      },
+    });
+}
+
+export interface LtiContextRecord {
+  id: string;
+  ltiContextId: string;
+  label: string | null;
+  title: string | null;
+  platformId: string;
+  tenantId: string;
+}
+
+/** Load a persisted context with its owning platform (for NRPS tenant/platform scoping). */
+export async function getContextWithPlatform(
+  db: LtiDb,
+  contextRowId: string,
+): Promise<LtiContextRecord | null> {
+  const rows = await db
+    .select({
+      id: ltiContexts.id,
+      ltiContextId: ltiContexts.ltiContextId,
+      label: ltiContexts.label,
+      title: ltiContexts.title,
+      platformId: ltiDeployments.platformId,
+      tenantId: ltiPlatforms.tenantId,
+    })
+    .from(ltiContexts)
+    .innerJoin(ltiDeployments, eq(ltiContexts.deploymentId, ltiDeployments.id))
+    .innerJoin(ltiPlatforms, eq(ltiDeployments.platformId, ltiPlatforms.id))
+    .where(eq(ltiContexts.id, contextRowId))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export interface ContextMembershipRecord {
+  ltiUserId: string;
+  email: string | null;
+  name: string | null;
+  roles: string[];
+  aivoRole: string | null;
+  lastLaunchAt: string;
+}
+
+/** List the persisted roster for a context (NRPS members). */
+export async function listContextMemberships(
+  db: LtiDb,
+  contextRowId: string,
+): Promise<ContextMembershipRecord[]> {
+  const rows = await db
+    .select()
+    .from(ltiContextMemberships)
+    .where(eq(ltiContextMemberships.contextId, contextRowId));
+  return rows.map((r) => ({
+    ltiUserId: r.ltiUserId,
+    email: r.email,
+    name: r.name,
+    roles: Array.isArray(r.roles) ? (r.roles as string[]) : [],
+    aivoRole: r.aivoRole,
+    lastLaunchAt:
+      r.lastLaunchAt instanceof Date ? r.lastLaunchAt.toISOString() : String(r.lastLaunchAt),
+  }));
 }
