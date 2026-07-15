@@ -32,7 +32,7 @@ resource "cloudflare_zero_trust_access_group" "platform_admins" {
   include {
     # Primary: an IdP SAML/OIDC group claim (e.g. Okta/Google group).
     azure_ad {
-      id                 = var.platform_admin_idp_group_id
+      id                   = var.platform_admin_idp_group_id
       identity_provider_id = var.idp_id
     }
   }
