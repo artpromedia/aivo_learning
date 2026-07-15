@@ -1,7 +1,7 @@
 {
   "generated": "by scripts/ci/generate-readiness-report.mjs from .sweep evidence (pnpm release:gate)",
-  "generated_at": "2026-07-15T10:38:38.551Z",
-  "git_sha": "eea914ee4f9b54b39f598da47605f3aab6144b23",
+  "generated_at": "2026-07-15T11:09:54.918Z",
+  "git_sha": "ce07a2b06740e6619147672d25ebae71426436ff",
   "byGate": {
     "check:no-coming-soon": {
       "P0": 0,

@@ -1,6 +1,6 @@
 # AIVO Platform — Release Readiness Report
 
-_Generated 2026-07-15T10:38:38.551Z · Git SHA `eea914ee4f9b54b39f598da47605f3aab6144b23` · by `scripts/ci/generate-readiness-report.mjs` from `.sweep/release-gate-report.json`_
+_Generated 2026-07-15T11:09:54.918Z · Git SHA `ce07a2b06740e6619147672d25ebae71426436ff` · by `scripts/ci/generate-readiness-report.mjs` from `.sweep/release-gate-report.json`_
 
 ## How to read this report
 
