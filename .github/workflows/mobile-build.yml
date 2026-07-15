@@ -193,7 +193,7 @@ jobs:
           echo "${output}"
           # Match known EAS quota wording (e.g.:
           # "This account has used its Android builds from the Free plan this month").
-          if echo "${output}" | grep -qE 'used (its|their) (Android|iOS) builds? from the Free plan this month'; then
+          if echo "${output}" | grep -qE 'used (its|their) (Android|iOS) builds from the Free plan this month'; then
             {
               echo "### Mobile native build: BLOCKED (EAS plan quota exhausted)"
               echo ""
