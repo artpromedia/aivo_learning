@@ -43,9 +43,18 @@ jobs:
         run: |
           set -euo pipefail
           # A "root" is any directory under infra/cloudflare or infra/terraform that
-          # contains at least one *.tf file.
-          dirs="$(find infra/cloudflare infra/terraform -type f -name '*.tf' -exec dirname {} \; 2>/dev/null \
-            | sort -u | jq -R . | jq -cs .)"
+          # contains at least one *.tf file. infra/terraform is an optional future
+          # location — search only the roots that exist, else find(1) exits nonzero
+          # and errexit kills the step before the diagnostic below can fire.
+          roots=()
+          for root in infra/cloudflare infra/terraform; do
+            if [ -d "${root}" ]; then roots+=("${root}"); fi
+          done
+          dirs="[]"
+          if [ "${#roots[@]}" -gt 0 ]; then
+            dirs="$(find "${roots[@]}" -type f -name '*.tf' -exec dirname {} \; \
+              | sort -u | jq -R . | jq -cs .)"
+          fi
           if [ "${dirs}" = "[]" ] || [ -z "${dirs}" ]; then
             echo "::error title=No terraform roots::No *.tf files found under infra/cloudflare or infra/terraform."
             exit 1
