@@ -20,13 +20,13 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
-from brain_svc.models.schemas import BrainApproveRequest, BrainAmendRequest
-from brain_svc.routes.brain import approve_brain, amend_brain, get_brain_state
 from brain_svc.contracts.approval_contract import (
     APPROVAL_RECORD_FIELDS,
-    can_teach,
     assert_can_teach,
+    can_teach,
 )
+from brain_svc.models.schemas import BrainAmendRequest, BrainApproveRequest
+from brain_svc.routes.brain import amend_brain, approve_brain, get_brain_state
 
 
 def _fake_auth(sub="parent_123", role="PARENT", tenant_id="t_1"):

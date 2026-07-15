@@ -1,4 +1,6 @@
+import { assertBootEnv } from "@aivo/security";
 import { buildApp } from "./server.js";
+import { bootEnvContract } from "./boot-env.js";
 import { createDb } from "@aivo/db";
 import { DrizzleProblemSessionStore } from "./services/drizzle-problem-session-store.js";
 import { InMemoryProblemSessionStore } from "./services/problem-session-store.js";
@@ -13,6 +15,9 @@ export { DrizzleProblemSessionStore } from "./services/drizzle-problem-session-s
 const PORT = parseInt(process.env.PORT || process.env.PROBLEM_SESSION_PORT || "3061", 10);
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   // Production wiring: when DATABASE_URL is set, persist to Postgres.
   // In dev / smoke containers without a database we fall back to the
   // in-memory store so the service still boots — but never in production,

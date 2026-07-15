@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 try:  # torch is optional — BKT-only deployments need not install it.
     import torch
-    import torch.nn as nn
+    from torch import nn
     _TORCH_OK = True
 except Exception:  # pragma: no cover - exercised only in torch-less environments
     torch = None  # type: ignore
@@ -138,7 +138,7 @@ service = DktService()
 # ── Metrics ──────────────────────────────────────────────────────────────────
 def auc_score(y_true: list[int], y_score: list[float]) -> float:
     """Rank-based ROC-AUC (Mann–Whitney U), no sklearn dependency. 0.5 when one class is absent."""
-    pairs = sorted(zip(y_score, y_true), key=lambda x: x[0])
+    pairs = sorted(zip(y_score, y_true, strict=True), key=lambda x: x[0])
     n_pos = sum(y_true)
     n_neg = len(y_true) - n_pos
     if n_pos == 0 or n_neg == 0:
@@ -154,7 +154,7 @@ def auc_score(y_true: list[int], y_score: list[float]) -> float:
         for k in range(i, j):
             ranks[k] = avg_rank
         i = j
-    sum_pos_ranks = sum(r for r, (_, t) in zip(ranks, pairs) if t == 1)
+    sum_pos_ranks = sum(r for r, (_, t) in zip(ranks, pairs, strict=True) if t == 1)
     return (sum_pos_ranks - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
 
 

@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
-from typing import Iterable
 
 from curriculum_svc.frameworks import get_framework, normalize_country
 from curriculum_svc.jurisdiction import (

@@ -36,7 +36,7 @@ class ResolvedJurisdictionOut(BaseModel):
     gradeBandScheme: str
 
     @classmethod
-    def from_resolved(cls, r: ResolvedJurisdiction) -> "ResolvedJurisdictionOut":
+    def from_resolved(cls, r: ResolvedJurisdiction) -> ResolvedJurisdictionOut:
         return cls(
             country=r.country,
             region=r.region,

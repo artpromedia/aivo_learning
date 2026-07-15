@@ -12,15 +12,15 @@ import pytest
 from fastapi import HTTPException
 
 from brain_svc.contracts.approval_contract import (
-    BRAIN_APPROVAL_STATUSES,
-    TEACHING_APPROVAL_STATUSES,
     APPROVAL_RECORD_ACTIONS,
     APPROVAL_RECORD_FIELDS,
+    BRAIN_APPROVAL_STATUSES,
+    TEACHING_APPROVAL_STATUSES,
     BrainProfileApprovalRecord,
     assert_can_teach,
     can_teach,
-    is_approval_status,
     is_approval_record_action,
+    is_approval_status,
 )
 
 

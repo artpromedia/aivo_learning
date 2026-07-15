@@ -28,7 +28,7 @@ ITERATIONS = 300
 
 def _p95(samples_ms: list[float]) -> float:
     ordered = sorted(samples_ms)
-    idx = max(0, int(round(0.95 * (len(ordered) - 1))))
+    idx = max(0, round(0.95 * (len(ordered) - 1)))
     return ordered[idx]
 
 

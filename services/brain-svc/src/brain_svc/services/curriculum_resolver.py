@@ -35,11 +35,11 @@ without a live network.
 from __future__ import annotations
 
 import logging
-from typing import Any, Awaitable, Callable, Optional
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 from brain_svc.services.next_grade import catalogue_subject, fetch_next_grade_units
 from brain_svc.services.pacing_engine import (
-    GRADE_TERMINAL,
     build_holiday_prep,
     build_summer_bridge,
     grade_transition,
@@ -100,7 +100,7 @@ CAL_NONE = "none"  # no school calendar resolvable
 # ---------------------------------------------------------------------------
 # Pure policy core
 # ---------------------------------------------------------------------------
-def normalize_schooling_mode(value: Any) -> Optional[str]:
+def normalize_schooling_mode(value: Any) -> str | None:
     """Canonicalise a stored schooling-mode value.
 
     Returns one of the four canonical modes, or ``None`` for an
@@ -126,9 +126,9 @@ def normalize_schooling_mode(value: Any) -> Optional[str]:
 
 
 def resolve_subject_source(
-    schooling_mode: Optional[str],
+    schooling_mode: str | None,
     subject: str,
-    subject_source_policies: Optional[dict],
+    subject_source_policies: dict | None,
 ) -> str:
     """For a hybrid learner, which program owns this subject: ``school`` or
     ``home``.
@@ -152,7 +152,7 @@ def resolve_subject_source(
     return "home"
 
 
-def calendar_state(current_week_kind: Optional[str], break_kind_on_date: Optional[str]) -> str:
+def calendar_state(current_week_kind: str | None, break_kind_on_date: str | None) -> str:
     """Classify today's calendar state for a *school-bound* learner.
 
     ``current_week_kind`` is the kind of the pacing week containing the date
@@ -172,7 +172,7 @@ def calendar_state(current_week_kind: Optional[str], break_kind_on_date: Optiona
 
 
 def resolve_delivery_mode(
-    schooling_mode: Optional[str],
+    schooling_mode: str | None,
     cal_state: str,
     *,
     subject_source: str = "school",
@@ -213,7 +213,7 @@ def resolve_delivery_mode(
     return DM_HYBRID_SCHOOL if mode == MODE_HYBRID else DM_SCHOOL_SYNC
 
 
-def source_precedence(schooling_mode: Optional[str], subject_source: str) -> list[str]:
+def source_precedence(schooling_mode: str | None, subject_source: str) -> list[str]:
     """Ordered curriculum-source precedence for a learner/subject.
 
     In-school (and hybrid school subjects): teacher plan → school → district →
@@ -229,10 +229,10 @@ def source_precedence(schooling_mode: Optional[str], subject_source: str) -> lis
 
 
 def select_curriculum_source(
-    candidates: dict[str, Optional[str]],
-    schooling_mode: Optional[str],
+    candidates: dict[str, str | None],
+    schooling_mode: str | None,
     subject_source: str = "school",
-) -> tuple[str, Optional[str]]:
+) -> tuple[str, str | None]:
     """Pick the strongest available source and its id, following
     :func:`source_precedence`. ``candidates`` maps a source key to its id (or
     ``None``/absent when that source is unavailable). The grade-level fallback
@@ -294,23 +294,23 @@ def is_authoritative_source(source: str) -> bool:
 
 def build_provenance(
     *,
-    schooling_mode: Optional[str],
+    schooling_mode: str | None,
     delivery_mode: str,
     curriculum_source: str,
-    curriculum_source_id: Optional[str],
-    framework: Optional[str],
-    jurisdiction: Optional[str],
-    grade_level: Optional[str],
-    upcoming_grade_level: Optional[str],
-    academic_year: Optional[str],
-    term_number: Optional[int],
-    unit: Optional[str],
+    curriculum_source_id: str | None,
+    framework: str | None,
+    jurisdiction: str | None,
+    grade_level: str | None,
+    upcoming_grade_level: str | None,
+    academic_year: str | None,
+    term_number: int | None,
+    unit: str | None,
     standard_codes: list[str],
-    pacing_plan_id: Optional[str],
-    pacing_week_id: Optional[str],
-    effective_date: Optional[str],
-    personalization_snapshot_version: Optional[str],
-    degradation_reason: Optional[str],
+    pacing_plan_id: str | None,
+    pacing_week_id: str | None,
+    effective_date: str | None,
+    personalization_snapshot_version: str | None,
+    degradation_reason: str | None,
 ) -> dict:
     """Assemble the provenance record persisted on each generated lesson run so
     "why was this lesson selected / which curriculum / grade+term / mode /
@@ -353,7 +353,7 @@ def _safe_json(value: Any, default: Any = None) -> Any:
         return {} if default is None else default
 
 
-def _jurisdiction_label(country: Any, region: Any, district_name: Any) -> Optional[str]:
+def _jurisdiction_label(country: Any, region: Any, district_name: Any) -> str | None:
     parts = [str(p).strip() for p in (region, country) if p and str(p).strip()]
     label = ", ".join(parts) if parts else None
     if not label and district_name:
@@ -369,10 +369,10 @@ async def resolve_curriculum_context(
     learner_id: str,
     subject: str,
     *,
-    on_date: Optional[str] = None,
+    on_date: str | None = None,
     requested_activity: str = "lesson",
     fetch_units: Callable[..., Awaitable[list[dict]]] = fetch_next_grade_units,
-    validate_codes: Optional[Callable[..., Awaitable[Any]]] = None,
+    validate_codes: Callable[..., Awaitable[Any]] | None = None,
 ) -> dict:
     """Resolve the full curriculum context for ``(learner, subject, date)``.
 
@@ -476,7 +476,7 @@ async def resolve_curriculum_context(
 
     # ----- source precedence -------------------------------------------------
     teacher_plan_id = _active_teacher_upload_id(db, learner_id, subject) if school_bound else None
-    candidates: dict[str, Optional[str]] = {
+    candidates: dict[str, str | None] = {
         SRC_TEACHER_PLAN: teacher_plan_id,
         SRC_SCHOOL: _school_curriculum_id(learner) if school_bound else None,
         SRC_DISTRICT: (str(learner.get("district_id")) if learner.get("district_id") else None)
@@ -501,7 +501,7 @@ async def resolve_curriculum_context(
         summer_bridge_enabled=summer_bridge_enabled,
     )
 
-    degradation_reason: Optional[str] = None
+    degradation_reason: str | None = None
     if mode_unclassified:
         degradation_reason = "schooling_mode_unclassified"
     if delivery_mode == DM_DEGRADED_FALLBACK:
@@ -515,13 +515,13 @@ async def resolve_curriculum_context(
             degradation_reason = "degraded"
 
     # ----- target content (units/standards/objectives) ----------------------
-    term_number: Optional[int] = None
-    active_unit: Optional[str] = None
+    term_number: int | None = None
+    active_unit: str | None = None
     prior_units: list[dict] = []
     next_units: list[dict] = []
     standards: list[str] = []
     objectives: list[str] = []
-    pacing_week_id: Optional[str] = None
+    pacing_week_id: str | None = None
     holiday_prep = None
     summer_bridge = None
 
@@ -668,7 +668,7 @@ async def resolve_curriculum_context(
     }
 
 
-def _degraded_context(subject: str, on: str, *, reason: str, grade_level: Optional[str]) -> dict:
+def _degraded_context(subject: str, on: str, *, reason: str, grade_level: str | None) -> dict:
     prov = build_provenance(
         schooling_mode=None,
         delivery_mode=DM_DEGRADED_FALLBACK,
@@ -764,7 +764,7 @@ def _load_all_weeks(db: Any, plan_id: Any) -> list[dict]:
     ]
 
 
-def _break_kind_on(db: Any, calendar_id: Any, on_date: str) -> Optional[str]:
+def _break_kind_on(db: Any, calendar_id: Any, on_date: str) -> str | None:
     from sqlalchemy import text
 
     if not calendar_id:
@@ -786,7 +786,7 @@ def _break_kind_on(db: Any, calendar_id: Any, on_date: str) -> Optional[str]:
     return kinds[0] if kinds else None
 
 
-def _active_teacher_upload_id(db: Any, learner_id: str, subject: str) -> Optional[str]:
+def _active_teacher_upload_id(db: Any, learner_id: str, subject: str) -> str | None:
     """Id of the current teacher/parent-approved uploaded plan for the subject,
     if one is active for the date window. Mirrors getActiveCurriculumFocus's
     selection but only needs the id for provenance/precedence."""
@@ -806,11 +806,11 @@ def _active_teacher_upload_id(db: Any, learner_id: str, subject: str) -> Optiona
             .first()
         )
         return str(row["id"]) if row else None
-    except Exception:  # noqa: BLE001 — table may not exist in some deployments
+    except Exception:
         return None
 
 
-def _school_curriculum_id(learner: dict) -> Optional[str]:
+def _school_curriculum_id(learner: dict) -> str | None:
     """School-assigned curriculum id, when a school assignment exists. The
     school↔curriculum assignment table is a later phase; until then a populated
     ``school_id`` lets the precedence prefer the (future) school assignment over
@@ -822,14 +822,14 @@ def _school_curriculum_id(learner: dict) -> Optional[str]:
 async def _validate_standards(
     standards: list[str],
     *,
-    subject: Optional[str],
-    grade_band: Optional[str],
-    country: Optional[str],
-    region: Optional[str],
-    postal_code: Optional[str],
-    district_id: Optional[str],
-    validate_codes: Optional[Callable[..., Awaitable[Any]]] = None,
-) -> tuple[list[str], Optional[str]]:
+    subject: str | None,
+    grade_band: str | None,
+    country: str | None,
+    region: str | None,
+    postal_code: str | None,
+    district_id: str | None,
+    validate_codes: Callable[..., Awaitable[Any]] | None = None,
+) -> tuple[list[str], str | None]:
     """Validate proposed standard codes against curriculum-svc. Returns the
     accepted codes and an optional degradation reason. The validator is
     imported lazily / injectable so this module stays importable without the
@@ -851,7 +851,7 @@ async def _validate_standards(
             postal_code=postal_code,
             district_id=district_id,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("standard validation error: %s", exc)
         return [], "standard_validation_unavailable"
 

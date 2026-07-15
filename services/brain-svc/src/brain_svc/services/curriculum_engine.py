@@ -1,6 +1,5 @@
 import json
 import logging
-from typing import Optional
 
 from brain_svc.services.curriculum_validator import (
     fetch_valid_codes,
@@ -60,11 +59,11 @@ async def extract_curriculum_standards(
     subject: str,
     grade_level: str,
     functioning_level: str = "STANDARD",
-    state: Optional[str] = None,
-    district_id: Optional[str] = None,
-    country: Optional[str] = None,
-    region: Optional[str] = None,
-    postal_code: Optional[str] = None,
+    state: str | None = None,
+    district_id: str | None = None,
+    country: str | None = None,
+    region: str | None = None,
+    postal_code: str | None = None,
 ) -> dict:
     # Authoritative codes the model is allowed to scaffold. None means the
     # catalogue could not be consulted — in that case we refuse to emit any
@@ -172,7 +171,7 @@ async def generate_scope_sequence(
     grade_level: str,
     mastery_levels: dict,
     functioning_level: str = "STANDARD",
-    accommodations: list = None,
+    accommodations: list | None = None,
     term_count: int = 4,
 ) -> dict:
     user_prompt = f"""Generate a personalized scope and sequence for this learner:
@@ -233,7 +232,7 @@ async def generate_topic_sequence_for_path(
     grade_level: str,
     current_mastery: float,
     functioning_level: str = "STANDARD",
-    completed_topics: list = None,
+    completed_topics: list | None = None,
 ) -> list:
     user_prompt = f"""Generate the next 10 topic sequence for a learner's learning path:
 

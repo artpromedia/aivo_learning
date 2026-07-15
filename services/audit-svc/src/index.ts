@@ -1,5 +1,7 @@
 import { createDb } from "@aivo/db";
+import { assertBootEnv } from "@aivo/security";
 import { buildApp } from "./server.js";
+import { bootEnvContract } from "./boot-env.js";
 import { InMemoryAuditStore } from "./services/audit-store.js";
 import { DrizzleAuditStore } from "./services/drizzle-audit-store.js";
 import { InMemoryEventStore } from "./services/event-store.js";
@@ -26,6 +28,9 @@ const isMain = (() => {
 })();
 
 if (isMain) {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const databaseUrl = process.env.DATABASE_URL;
   // The in-memory store is a dev affordance only — audit events would be lost
   // on restart and not shared across replicas. An audit trail that silently

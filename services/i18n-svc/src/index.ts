@@ -5,6 +5,8 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { assertBootEnv, corsPluginOptions } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerTranslationRoutes } from "./routes/translations.js";
 
@@ -15,7 +17,10 @@ export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = Fastify({ logger: false });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   await app.register(swagger, {
     openapi: {
       info: { title: "AIVO Internationalization Service", version: "1.0.0" },
@@ -38,6 +43,9 @@ export async function buildApp() {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "i18n-svc", app, beforeExit: () => app.close() });
 

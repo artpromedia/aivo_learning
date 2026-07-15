@@ -74,8 +74,8 @@ class GeneratePacingRequest(BaseModel):
 def _require_iso_date(value: str, field: str) -> str:
     try:
         return date.fromisoformat(value[:10]).isoformat()
-    except (ValueError, TypeError):
-        raise HTTPException(status_code=400, detail=f"{field} must be an ISO date (YYYY-MM-DD)")
+    except (ValueError, TypeError) as e:
+        raise HTTPException(status_code=400, detail=f"{field} must be an ISO date (YYYY-MM-DD)") from e
 
 
 def _insert_calendar(db: Session, tenant_id, learner_id: str, calendar: CalendarInput):
@@ -256,37 +256,16 @@ async def put_school_calendar(
     return {"learnerId": learner_id, "calendar": saved}
 
 
-@router.post("/{learner_id}/pacing-plan/generate")
-async def generate_pacing_plan(
-    learner_id: str,
-    request: GeneratePacingRequest,
-    db: Session = Depends(get_db),
-    auth: AuthClaims = Depends(require_auth),
-):
-    verify_learner_access(db, auth, learner_id)
-    plan_start = _require_iso_date(request.plan_start, "plan_start")
+async def _resolve_scope(
+    db: Session, learner_id: str, request: GeneratePacingRequest, framework, grade_level
+) -> dict | list:
+    """Resolve the scope-&-sequence to pace, stamping its provenance.
 
-    learner = db.execute(
-        text(
-            """SELECT tenant_id, curriculum_framework, curriculum_alignment,
-                      grade_level, functioning_level
-               FROM learners WHERE id = :lid"""
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
-    if not learner:
-        raise HTTPException(status_code=404, detail="Learner not found")
-
-    # Framework + grade are needed for persistence regardless of scope source.
-    curriculum_alignment = safe_json_parse(learner.get("curriculum_alignment"))
-    framework = learner.get("curriculum_framework") or curriculum_alignment.get(
-        "framework", "Common Core State Standards"
-    )
-    grade_level = learner.get("grade_level") or "3"
-
+    `uploaded_term_syllabus` paces the parent-uploaded syllabus as the
+    authoritative scope — no AI guessing, no brain-state required. Anything
+    else asks the AI, grounded in the learner's brain state.
+    """
     if request.source == SCOPE_SOURCE_UPLOADED_TERM:
-        # Pace an uploaded whole-term syllabus (from ai-svc /parse-term) as
-        # the authoritative scope — no AI guessing, no brain-state required.
         if request.term_scope_sequence is None:
             raise HTTPException(
                 status_code=422,
@@ -295,7 +274,7 @@ async def generate_pacing_plan(
         try:
             scope = normalize_uploaded_scope(request.term_scope_sequence)
         except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc))
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         scope_source = SCOPE_SOURCE_UPLOADED_TERM
     else:
         brain = db.execute(
@@ -325,7 +304,7 @@ async def generate_pacing_plan(
             )
         except Exception as e:
             logger.error(f"Scope & sequence generation failed for {learner_id}: {e}")
-            raise HTTPException(status_code=503, detail="Scope and sequence generation temporarily unavailable")
+            raise HTTPException(status_code=503, detail="Scope and sequence generation temporarily unavailable") from e
 
         if isinstance(scope, dict) and ("error" in scope or "parse_error" in scope):
             raise HTTPException(status_code=502, detail="Failed to generate scope and sequence from AI")
@@ -334,31 +313,66 @@ async def generate_pacing_plan(
     # Record scope provenance on the persisted scope-&-sequence.
     if isinstance(scope, dict):
         scope["source"] = scope_source
+    return scope
 
-    tenant_id = learner.get("tenant_id")
 
-    # Calendar resolution (Wave B): an inline calendar wins (and is persisted
-    # as the new current calendar); otherwise the learner's STORED calendar —
-    # saved via PUT /{learner_id}/calendar — drives the break-aware walk, so
-    # a parent sets dates once and every later plan stays break-aware.
-    calendar_id = None
+def _resolve_breaks(db: Session, learner_id: str, request: GeneratePacingRequest):
+    """Calendar resolution (Wave B): an inline calendar wins (and is persisted
+    as the new current calendar); otherwise the learner's STORED calendar —
+    saved via PUT /{learner_id}/calendar — drives the break-aware walk, so
+    a parent sets dates once and every later plan stays break-aware.
+
+    Returns ``(calendar_id, breaks)``; calendar_id is None when the inline
+    calendar has not been persisted yet (the caller inserts it later).
+    """
     if request.calendar is not None:
-        breaks = [b.model_dump() for b in request.calendar.breaks]
-    else:
-        stored = _load_latest_calendar(db, learner_id)
-        if stored:
-            calendar_id = stored["id"]
-            breaks = [
-                {
-                    "kind": b["kind"],
-                    "name": b["name"],
-                    "start_date": b["startDate"],
-                    "end_date": b["endDate"],
-                }
-                for b in stored["breaks"]
-            ]
-        else:
-            breaks = []
+        return None, [b.model_dump() for b in request.calendar.breaks]
+    stored = _load_latest_calendar(db, learner_id)
+    if stored:
+        breaks = [
+            {
+                "kind": b["kind"],
+                "name": b["name"],
+                "start_date": b["startDate"],
+                "end_date": b["endDate"],
+            }
+            for b in stored["breaks"]
+        ]
+        return stored["id"], breaks
+    return None, []
+
+
+@router.post("/{learner_id}/pacing-plan/generate")
+async def generate_pacing_plan(
+    learner_id: str,
+    request: GeneratePacingRequest,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    verify_learner_access(db, auth, learner_id)
+    plan_start = _require_iso_date(request.plan_start, "plan_start")
+
+    learner = db.execute(
+        text(
+            """SELECT tenant_id, curriculum_framework, curriculum_alignment,
+                      grade_level, functioning_level
+               FROM learners WHERE id = :lid"""
+        ),
+        {"lid": learner_id},
+    ).mappings().first()
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner not found")
+
+    # Framework + grade are needed for persistence regardless of scope source.
+    curriculum_alignment = safe_json_parse(learner.get("curriculum_alignment"))
+    framework = learner.get("curriculum_framework") or curriculum_alignment.get(
+        "framework", "Common Core State Standards"
+    )
+    grade_level = learner.get("grade_level") or "3"
+
+    scope = await _resolve_scope(db, learner_id, request, framework, grade_level)
+    tenant_id = learner.get("tenant_id")
+    calendar_id, breaks = _resolve_breaks(db, learner_id, request)
 
     weeks = build_pacing_weeks(scope, breaks, plan_start)
     if not weeks:

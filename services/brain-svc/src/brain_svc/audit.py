@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import os
+from functools import cache
 from typing import Any
 
 import httpx
@@ -27,8 +28,6 @@ logger = logging.getLogger("brain-svc.audit")
 
 _AUDIT_TIMEOUT_S = float(os.environ.get("AUDIT_TIMEOUT_S", "1.5"))
 
-# Module-level client so we reuse connections across calls.
-_client: httpx.AsyncClient | None = None
 
 
 def _audit_base_url() -> str:
@@ -46,11 +45,10 @@ def _service_token() -> str:
     return "aivo-internal-dev-token"
 
 
-async def _get_client() -> httpx.AsyncClient:
-    global _client
-    if _client is None:
-        _client = httpx.AsyncClient(timeout=_AUDIT_TIMEOUT_S)
-    return _client
+@cache
+def _get_client() -> httpx.AsyncClient:
+    """Lazily created, process-wide client so we reuse connections across calls."""
+    return httpx.AsyncClient(timeout=_AUDIT_TIMEOUT_S)
 
 
 async def emit_brain_audit(
@@ -118,7 +116,7 @@ async def _post_audit_event(
 ) -> None:
     """Best-effort POST of one event to audit-svc. Never raises."""
     try:
-        client = await _get_client()
+        client = _get_client()
         resp = await client.post(
             f"{_audit_base_url()}/api/audit-events",
             json=payload,
@@ -134,7 +132,7 @@ async def _post_audit_event(
                     "body": resp.text[:200],
                 },
             )
-    except Exception as err:  # noqa: BLE001  - audit must never raise
+    except Exception as err:
         logger.warning(
             "brain-svc audit emit failed",
             extra={

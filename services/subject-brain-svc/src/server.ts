@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import { corsPluginOptions } from "@aivo/security";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerSubjectContextRoutes } from "./routes/subject-context.js";
@@ -12,7 +13,10 @@ export interface BuildAppOptions {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "subject-brain-svc");
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   registerEnterpriseHealth(app, "subject-brain-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "subject-brain-svc" });

@@ -6,7 +6,8 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
-import { initKeys } from "@aivo/security";
+import { assertBootEnv, corsPluginOptions, initKeys } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerCollaborationRoutes } from "./routes/collaboration.js";
 import { registerLearnerTeamRoutes } from "./routes/learner-team.js";
@@ -52,7 +53,10 @@ export async function buildApp() {
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "family-svc");
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
 
   // Global rate limit: 120 req / minute per IP. Defends every route
   // (including the parent-dashboard "what's working", interests CRUD,
@@ -116,6 +120,9 @@ export async function buildApp() {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "family-svc", app, beforeExit: () => app.close() });
 

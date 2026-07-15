@@ -20,8 +20,8 @@ IDENTITY_SVC_URL = os.environ.get("IDENTITY_SVC_URL", "http://localhost:3001")
 # unset, the service-token path is disabled and only user JWTs are accepted.
 INTERNAL_SERVICE_TOKEN = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
 
-_cached_public_key = None
-_cached_at = 0
+# TTL cache for the identity-svc signing key (mutated in place, no globals).
+_key_cache: dict = {"key": None, "at": 0.0}
 CACHE_TTL = 300
 
 class AuthClaims:
@@ -31,22 +31,21 @@ class AuthClaims:
         self.role = role
 
 def _fetch_public_key():
-    global _cached_public_key, _cached_at
     now = time.time()
-    if _cached_public_key and (now - _cached_at) < CACHE_TTL:
-        return _cached_public_key
+    if _key_cache["key"] and (now - _key_cache["at"]) < CACHE_TTL:
+        return _key_cache["key"]
     try:
         resp = httpx.get(f"{IDENTITY_SVC_URL}/api/auth/public-key", timeout=5)
         if resp.status_code == 200:
             data = resp.json()
             pem = data["publicKey"].encode()
-            _cached_public_key = load_pem_public_key(pem)
-            _cached_at = now
-            return _cached_public_key
+            _key_cache["key"] = load_pem_public_key(pem)
+            _key_cache["at"] = now
+            return _key_cache["key"]
     except Exception as e:
         logger.warning("Failed to fetch public key: %s", e)
-        if _cached_public_key:
-            return _cached_public_key
+        if _key_cache["key"]:
+            return _key_cache["key"]
     return None
 
 def require_auth(
@@ -76,10 +75,10 @@ def require_auth(
             algorithms=["RS256"],
             issuer="aivo:identity-svc",
         )
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except jwt.ExpiredSignatureError as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired") from e
     except jwt.InvalidTokenError as e:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid token: {e}")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid token: {e}") from e
 
     sub = payload.get("sub")
     if not sub:

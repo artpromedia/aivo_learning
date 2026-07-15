@@ -6,6 +6,8 @@ import { createLogger } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { createDb } from "@aivo/db";
+import { assertBootEnv, corsPluginOptions } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerStatusRoutes } from "./routes/status.js";
 import { registerOpsAlertsOutboxRoutes } from "./routes/ops-alerts-outbox.js";
@@ -26,7 +28,10 @@ export async function buildApp(options: { db?: any } = {}) {
   // W3C trace context + tenant_id baggage + structured logs (Sprint 8).
   registerOtelPlugin(app, "status-page-svc");
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   await app.register(swagger, {
     openapi: {
       info: { title: "AIVO Status Page Service", version: "1.0.0" },
@@ -74,6 +79,9 @@ export async function buildApp(options: { db?: any } = {}) {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "status-page-svc", app, beforeExit: () => app.close() });
 

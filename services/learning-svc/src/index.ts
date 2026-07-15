@@ -5,6 +5,8 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { assertBootEnv, corsPluginOptions } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
 import { registerSessionCoviewStreamRoutes } from "./routes/session-coview-stream.js";
@@ -37,7 +39,10 @@ export async function buildApp() {
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "learning-svc");
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   await app.register(swagger, {
     openapi: {
       info: { title: "AIVO Learning Service", version: "1.0.0" },
@@ -98,6 +103,9 @@ export async function buildApp() {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "learning-svc", app, beforeExit: () => app.close() });
   await app.listen({ port: PORT, host: "0.0.0.0" });

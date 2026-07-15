@@ -6,7 +6,9 @@ import rawBody from "fastify-raw-body";
 import postgres from "postgres";
 import { createLogger } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
+import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
+import { bootEnvContract } from "./boot-env.js";
 import { bootstrapOpsAlerts, postgresJsOutboxClient } from "@aivo/ops-alerts";
 import {
   startSafeCron,
@@ -53,7 +55,10 @@ export async function buildApp(
 ) {
   const app = Fastify({ logger: false });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   installAuditing(app, { defaultAllowlist: ["plan", "tenantId"] });
   // Stripe signature verification requires the byte-for-byte body the
   // signer hashed. fastify-raw-body opts in per-route via
@@ -98,6 +103,9 @@ export async function buildApp(
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const db = createDb(process.env.DATABASE_URL ?? "");
 
   // Mutable handles map — wired into the internal-jobs route via

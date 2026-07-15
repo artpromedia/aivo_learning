@@ -16,11 +16,11 @@ from unittest.mock import MagicMock
 import pytest
 
 from brain_svc.models.schemas import (
-    BrainApproveRequest,
     BrainAmendRequest,
+    BrainApproveRequest,
     BrainDeclineRequest,
 )
-from brain_svc.routes.brain import approve_brain, amend_brain, decline_brain
+from brain_svc.routes.brain import amend_brain, approve_brain, decline_brain
 
 
 def _fake_auth(sub: str = "parent_123", role: str = "PARENT"):

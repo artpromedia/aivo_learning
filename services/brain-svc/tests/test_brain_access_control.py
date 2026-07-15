@@ -203,7 +203,7 @@ SCOPED_READS = [
     "list_snapshots",
     "snapshot_detail",
 ]
-ALL_ENDPOINTS = SCOPED_READS + ["rollback"]
+ALL_ENDPOINTS = [*SCOPED_READS, "rollback"]
 
 UNRELATED_CALLERS = [
     ("unrelated_teacher", UNRELATED_TEACHER),

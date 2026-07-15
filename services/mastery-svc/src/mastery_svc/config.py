@@ -7,6 +7,7 @@ gated behind a single feature flag so callers fall back to today's behaviour whe
 """
 import os
 
+
 # ── Feature flag ─────────────────────────────────────────────────────────────
 # When OFF (default), the model is dormant: learning-svc keeps reading delivery
 # level from the static curriculum_alignment heuristic, mastery-signal-emitter does

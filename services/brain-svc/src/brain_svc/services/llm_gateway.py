@@ -1,6 +1,5 @@
 import logging
 import time
-from typing import Optional
 
 import litellm
 
@@ -17,7 +16,7 @@ MODEL_PRIORITY = [
 ]
 
 
-def build_model_chain(preferred_model: Optional[str]) -> list[str]:
+def build_model_chain(preferred_model: str | None) -> list[str]:
     """Order models to try, putting ``preferred_model`` first WITHOUT
     duplicating it when it is already in ``MODEL_PRIORITY`` (the old
     ``[preferred] + MODEL_PRIORITY`` double-tried the preferred model on
@@ -32,7 +31,7 @@ async def generate_completion(
     user_prompt: str,
     temperature: float = 0.7,
     max_tokens: int = 2000,
-    preferred_model: Optional[str] = None,
+    preferred_model: str | None = None,
 ) -> dict:
     models_to_try = build_model_chain(preferred_model)
 

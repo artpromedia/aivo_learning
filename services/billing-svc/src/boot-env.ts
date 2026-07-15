@@ -1,0 +1,30 @@
+import type { BootEnvContract } from "@aivo/security";
+
+/**
+ * Boot environment contract (validated via @aivo/security assertBootEnv
+ * before the server binds a port; fatal in production/staging).
+ *
+ * BILLING_TEST_MODE needs no forbidden-value entry: routes/test-helpers.ts
+ * already refuses to register the helpers when NODE_ENV === "production".
+ */
+export const bootEnvContract: BootEnvContract = {
+  service: "billing-svc",
+  vars: [
+    // Subscriptions/coupons/seats are relational; there is no fallback store.
+    { name: "DATABASE_URL", kind: "postgres-url" },
+    // Billing requires a live Stripe account in production — checkout and
+    // webhook verification throw StripeNotConfiguredError at request time
+    // otherwise, which must surface at boot instead.
+    { name: "STRIPE_SECRET_KEY", kind: "secret" },
+    { name: "STRIPE_WEBHOOK_SECRET", kind: "secret" },
+    // Signs outbox/reminder calls to comms-svc and seat lookups against
+    // identity-svc (reminder services fall back to the dev key otherwise).
+    { name: "INTERNAL_SERVICE_KEY", kind: "secret" },
+    // Guards /internal/jobs/:jobName/run-now — when unset the route skips
+    // auth entirely, so production must always configure it.
+    { name: "AIVO_INTERNAL_SECRET", kind: "secret" },
+    // Peer URLs — jobs degrade without them; validated when set.
+    { name: "IDENTITY_SVC_URL", kind: "url", required: false },
+    { name: "COMMS_SVC_URL", kind: "url", required: false },
+  ],
+};

@@ -6,8 +6,9 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
-import { registerActiveRoleHook } from "@aivo/security";
+import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
 import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@aivo/scheduling";
+import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
 import { assertRealtimeBusReady } from "./realtime/bus.js";
@@ -31,7 +32,10 @@ const PORT = parseInt(process.env.PORT || process.env.COMMS_SVC_PORT || "3010", 
 export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   const app = Fastify({ logger: false });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
   await app.register(swagger, {
     openapi: {
       info: { title: "AIVO Communications Service", version: "1.0.0" },
@@ -79,6 +83,9 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
 

@@ -16,12 +16,11 @@ import logging
 import time
 import uuid
 from collections import defaultdict
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi import FastAPI, Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
-
 
 SENSITIVE_KEY_RE_PARTS = ["token", "key", "secret", "password", "credential", "auth"]
 
@@ -110,7 +109,7 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         method = request.method
         status = response.status_code
 
-        self.logger.info(
+        self.logger.info(  # noqa: PLE1205 — dict arg is JsonFormatter's structured-log contract (record.args), not printf formatting; vendored from packages/observability
             "http_request",
             {
                 "method": method,

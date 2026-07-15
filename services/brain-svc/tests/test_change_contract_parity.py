@@ -11,11 +11,11 @@ Run with: pytest services/brain-svc/tests/test_change_contract_parity.py -v
 import pytest
 
 from brain_svc.contracts.change_contract import (
-    BRAIN_CHANGE_KINDS,
-    BRAIN_CHANGE_SOURCES,
     BRAIN_CHANGE_ACK_WINDOW_DAYS,
-    BRAIN_CHANGE_REMINDER_AFTER_DAYS,
+    BRAIN_CHANGE_KINDS,
     BRAIN_CHANGE_RECORD_FIELDS,
+    BRAIN_CHANGE_REMINDER_AFTER_DAYS,
+    BRAIN_CHANGE_SOURCES,
     BrainProfileChangeRecord,
     change_requires_ack,
     is_brain_change_kind,
