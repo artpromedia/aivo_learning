@@ -129,6 +129,7 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/send-verification-email",    // pre-auth email link sender
   "/api/auth/accept-invite",              // invite-token bearing pre-auth flow
   "/api/auth/discover",                   // pre-auth SSO discovery
+  "/api/integrations/lti/session",        // LTI launch handoff: the signed aivo_lti_session token IS the credential (verified HS256, fail-closed in prod)
   "/api/sso/saml/",                       // SAML IdP-initiated POSTs verify signatures
   "/scim/v2/",                            // SCIM uses bearer token (set in app-level hook)
   "/api/billing/webhook",                 // Stripe webhook receiver verifies signature

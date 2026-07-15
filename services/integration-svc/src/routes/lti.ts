@@ -398,7 +398,27 @@ export function registerLtiOidcRoutes(
   };
 
   app.get("/api/lti/login", { preHandler: requireFeature("lti13") }, loginHandler);
-  app.post("/api/lti/login", { preHandler: requireFeature("lti13") }, loginHandler);
+  app.post(
+    "/api/lti/login",
+    {
+      preHandler: requireFeature("lti13"),
+      // Pre-auth protocol leg, but it mutates state (issues single-use
+      // state/nonce), so the initiation lands in the audit trail keyed by
+      // issuer — the launch itself carries the user-level audit.
+      ...audited("lti.login_initiated", {
+        entityType: "lti_platform",
+        entityId: (req) => String((req.body as { iss?: string })?.iss ?? (req.query as { iss?: string })?.iss ?? ""),
+        detailsAllowlist: ["iss", "client_id"],
+        details: (req) => ({
+          iss: (req.body as { iss?: string })?.iss ?? (req.query as { iss?: string })?.iss,
+          client_id:
+            (req.body as { client_id?: string })?.client_id ??
+            (req.query as { client_id?: string })?.client_id,
+        }),
+      }),
+    },
+    loginHandler,
+  );
 
   /**
    * AIVO's public JWKS — platforms verify our deep-linking responses and
@@ -426,7 +446,21 @@ export function registerLtiOidcRoutes(
       client_assertion?: string;
       scope?: string;
     };
-  }>("/api/lti/token", { preHandler: requireFeature("lti13") }, async (request, reply) => {
+  }>(
+    "/api/lti/token",
+    {
+      preHandler: requireFeature("lti13"),
+      // Token issuance is a credential event: audit which platform client
+      // obtained which scopes (assertion verification happens in-handler).
+      ...audited("lti.token_issued", {
+        entityType: "lti_platform",
+        entityId: (req) =>
+          String((req.body as { client_assertion?: string })?.client_assertion ? "client_assertion" : ""),
+        detailsAllowlist: ["scope"],
+        details: (req) => ({ scope: (req.body as { scope?: string })?.scope }),
+      }),
+    },
+    async (request, reply) => {
     const b = request.body ?? {};
     if (b.grant_type !== "client_credentials") {
       return reply.code(400).send({ error: "unsupported_grant_type" });

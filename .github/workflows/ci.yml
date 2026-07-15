@@ -199,9 +199,11 @@ jobs:
       - name: Migrate schema
         run: pnpm --filter @aivo/db run db:migrate
 
-      - name: Billing + entitlement + comms integration tests (DB-backed)
+      - name: Billing + entitlement + comms + LTI integration tests (DB-backed)
         run: |
           pnpm --filter @aivo/billing-svc test
           pnpm --filter @aivo/learning-svc test
           pnpm --filter @aivo/tutor-svc test
           pnpm --filter @aivo/comms-svc test
+          pnpm --filter @aivo/integration-svc test
+          pnpm --filter @aivo/identity-svc test

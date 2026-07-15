@@ -125,6 +125,24 @@ async function exchangeToken(token: string | null, next: string | null): Promise
     ...(claims.name ? { name: claims.name } : {}),
   });
 
+  // LTI launches are sign-ins: audit session issuance like the login route.
+  try {
+    const { getDb } = await import("@/server/db/client");
+    const { appendAudit } = await import("@/server/core/audit");
+    await appendAudit(await getDb(), {
+      tenantId: typeof claims.tenantId === "string" ? claims.tenantId : "",
+      actorId: userId,
+      actorRole: role,
+      action: "auth.lti_session_issued",
+      resource: "integrations/lti/session",
+      subjectId: userId,
+      details: { via: "lti_launch", role },
+    });
+  } catch {
+    // Session issuance must not fail on audit-store hiccups mid-login; the
+    // launch itself is already audited in integration-svc.
+  }
+
   return { ok: true, userId, role, next: sanitizeNext(next, roleHome(role)) };
 }
 
