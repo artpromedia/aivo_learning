@@ -115,6 +115,28 @@ for (const file of SHELL_DIRS.flatMap(walk)) {
   });
 }
 
+// Always write findings evidence so the release gate can verify freshness.
+{
+  const { writeFileSync, mkdirSync } = await import("node:fs");
+  const evidence = findings.map((f) => ({
+    severity: "P1",
+    file: f.file,
+    line: f.line || 0,
+    message: f.why,
+  }));
+  const report = {
+    script: "check-platform-admin-no-fixtures",
+    findings: evidence,
+    summary: { total: evidence.length, p0: 0, p1: evidence.length, p2: 0, p3: 0 },
+  };
+  mkdirSync(join(ROOT, ".sweep"), { recursive: true });
+  writeFileSync(
+    join(ROOT, ".sweep", "findings-platform-admin-no-fixtures.json"),
+    JSON.stringify(report, null, 2) + "\n",
+    "utf8",
+  );
+}
+
 if (findings.length === 0) {
   console.log("check-platform-admin-no-fixtures: PASS — control plane cannot ship invented numbers");
   process.exit(0);

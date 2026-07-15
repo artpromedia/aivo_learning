@@ -89,6 +89,26 @@ mustContain(
   "the never-lower and AAC-is-not-comprehension guarantees must stay pinned",
 );
 
+// Always write findings evidence so the release gate can verify freshness.
+{
+  const { writeFileSync, mkdirSync } = await import("node:fs");
+  const findings = failures.map((f) => {
+    const [file, ...rest] = f.split(": ");
+    return { severity: "P0", file, line: 0, message: rest.join(": ") };
+  });
+  const report = {
+    script: "check-adaptive-no-bypass",
+    findings,
+    summary: { total: findings.length, p0: findings.length, p1: 0, p2: 0, p3: 0 },
+  };
+  mkdirSync(path.join(ROOT, ".sweep"), { recursive: true });
+  writeFileSync(
+    path.join(ROOT, ".sweep", "findings-adaptive-no-bypass.json"),
+    JSON.stringify(report, null, 2) + "\n",
+    "utf8",
+  );
+}
+
 if (failures.length > 0) {
   console.error("✗ adaptive no-bypass gate FAILED:\n");
   for (const f of failures) console.error("  - " + f);
