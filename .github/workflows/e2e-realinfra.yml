@@ -68,16 +68,21 @@ jobs:
       # NATS monitoring is on host port 18222; the client is on 14222. The web
       # app (booted by Playwright's webServer with env passthrough) reads
       # NATS_URL/NATS_JETSTREAM from the job env above.
-      - name: Install E2E deps
+      #
+      # e2e/ is a standalone package OUTSIDE the pnpm workspace, so install it
+      # with npm: `pnpm install` here walks up to the workspace root and never
+      # installs e2e's own deps (playwright would be missing). Same pattern as
+      # e2e.yml.
+      - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: pnpm install --no-frozen-lockfile
+        run: npm install --no-audit --no-fund
 
       - name: Run real-infra event-chain E2E
         working-directory: e2e
         env:
           CI: "1"
           E2E_REALINFRA: "1"
-        run: pnpm exec playwright test tests/realinfra --reporter=list
+        run: npx playwright test tests/realinfra --reporter=list
 
       # Real S3-compatible object storage (moto server): the reports artifact
       # store runs its live-endpoint suite — real byte round-trips, presigned
@@ -115,6 +120,11 @@ jobs:
             sleep 3
           done
           curl -fsS http://127.0.0.1:3000/api/health
+          # Warm every route k6 hits: next dev JIT-compiles a route on first
+          # request, and that one-off compile latency would trip the p99
+          # threshold rather than measure steady-state performance.
+          curl -s -o /dev/null http://127.0.0.1:3000/api/brain/master
+          curl -s -o /dev/null http://127.0.0.1:3000/api/brain/master
 
       - name: Set up k6
         uses: grafana/setup-k6-action@v1
