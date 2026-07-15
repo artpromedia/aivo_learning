@@ -38,7 +38,7 @@ import { Permission } from "@aivo/security";
 import { eq, and, or, ilike, isNull, isNotNull, desc, count, inArray, gte, lt } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
-import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 import {
   getDistrictInvitationsSchema,
   districtInvitationsResendSchema,
@@ -127,8 +127,23 @@ async function emailInviteByRole(opts: {
   }
 }
 
-function ensureDistrictPermission(req: any, reply: any, permission: Permission): boolean {
-  if (!delegatedAdminRbacV2Enabled() || requestHasPermission(req.user, permission)) {
+/**
+ * Scope-aware RBAC v2 gate (natural scope: this district / req.tenantId).
+ * Flag OFF → legacy coarse role gating, unchanged. Flag ON → static role
+ * matrix ∪ ACTIVE delegated grants covering district scope.
+ */
+async function ensureDistrictPermission(
+  req: any,
+  reply: any,
+  permission: Permission,
+): Promise<boolean> {
+  if (
+    !delegatedAdminRbacV2Enabled() ||
+    (await requestPermissionForScope(req, (req.server as any)?.db, permission, {
+      scopeType: "district",
+      scopeId: req.tenantId,
+    }))
+  ) {
     return true;
   }
   reply.status(403).send({ error: "Forbidden" });
@@ -180,7 +195,7 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
     "/api/district/invitations",
     { schema: getDistrictInvitationsSchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
       const {
         status: statusFilter,
@@ -339,7 +354,7 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
     "/api/district/invitations/:id/resend",
     { schema: districtInvitationsResendSchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
 
@@ -407,7 +422,7 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
     "/api/district/invitations/:id/revoke",
     { schema: districtInvitationsRevokeSchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
 

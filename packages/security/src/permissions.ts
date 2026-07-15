@@ -180,6 +180,24 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
   ],
 };
 
+export const allPermissions = Object.values(Permission) as Permission[];
+
+/**
+ * True iff `value` is one of the canonical permission strings. Used to
+ * validate persisted capability grants (delegated-admin RBAC v2) before a
+ * row is written — a grant row must never carry a permission the registry
+ * does not know about, and the wildcard `*` is deliberately NOT grantable
+ * through delegation (pass `allowWildcard: true` only for token-bag checks).
+ */
+export function isPermission(
+  value: string | null | undefined,
+  opts: { allowWildcard?: boolean } = {},
+): value is Permission {
+  if (typeof value !== "string") return false;
+  if (value === Permission.All) return opts.allowWildcard === true;
+  return allPermissions.includes(value as Permission);
+}
+
 export function permissionsForRole(role: Role | string | null | undefined): Permission[] {
   if (!isRole(role)) return [];
   return [...rolePermissions[role]];

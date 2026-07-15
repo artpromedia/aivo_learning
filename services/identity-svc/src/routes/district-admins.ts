@@ -30,7 +30,7 @@ import argon2 from "argon2";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { requireStepUp } from "./step-up.js";
-import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 import {
   recordDistrictInviteCreated,
   recordDistrictInviteRevoked,
@@ -65,10 +65,23 @@ function hashInviteToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
 }
 
-function ensureDistrictAdminPermission(req: any, reply: any, permission: Permission): boolean {
+/**
+ * Scope-aware RBAC v2 gate (natural scope: this district / req.tenantId).
+ * Flag OFF → legacy coarse role gating, unchanged. Flag ON → static role
+ * matrix ∪ ACTIVE delegated grants covering district scope; school-pinned
+ * grants never satisfy district-admin management checks.
+ */
+async function ensureDistrictAdminPermission(
+  req: any,
+  reply: any,
+  permission: Permission,
+): Promise<boolean> {
   if (
     !delegatedAdminRbacV2Enabled() ||
-    requestHasPermission(req.user, permission)
+    (await requestPermissionForScope(req, (req.server as any)?.db, permission, {
+      scopeType: "district",
+      scopeId: req.tenantId,
+    }))
   ) {
     return true;
   }
@@ -158,7 +171,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
   // invites. School admins carry a schoolId/schoolName so the UI can
   // group them under the school they oversee.
   app.get("/api/district/admins", { schema: getDistrictAdminsSchema }, async (req: any, reply: any) => {
-    if (!ensureDistrictAdminPermission(req, reply, Permission.UserRead)) return;
+    if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserRead))) return;
     const tid = req.tenantId;
     const rows = await db
       .select({
@@ -236,7 +249,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins",
     { schema: districtAdminsSchema, preHandler: stepUp },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const {
         email,
@@ -363,7 +376,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins/invites/:id/resend",
     { schema: districtAdminsInvitesByIdResendSchema, preHandler: stepUp },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
       const [invite] = await db
@@ -424,7 +437,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins/invites/:id",
     { schema: deleteDistrictAdminsInvitesByIdSchema, preHandler: stepUp },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
       const [invite] = await db
@@ -461,7 +474,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins/:id/deactivate",
     { schema: districtAdminsByIdDeactivateSchema, preHandler: stepUp },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
       const [target] = await db
@@ -531,7 +544,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins/:id/reactivate",
     { schema: districtAdminsByIdReactivateSchema, preHandler: stepUp },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
       const [target] = await db
@@ -582,7 +595,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins/:id/reset-password",
     { schema: districtAdminsByIdResetPasswordSchema, preHandler: stepUp },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { id } = req.params as { id: string };
       const [target] = await db
@@ -640,7 +653,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins/mfa-stats",
     { schema: getDistrictAdminsMfaStatsSchema },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.DistrictRead)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
       const STAFF_ROLES = [
         "DISTRICT_ADMIN",
@@ -714,7 +727,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
     "/api/district/admins/force-mfa",
     { schema: updateDistrictAdminsForceMfaSchema, preHandler: stepUp },
     async (req: any, reply: any) => {
-      if (!ensureDistrictAdminPermission(req, reply, Permission.UserManage)) return;
+      if (!(await ensureDistrictAdminPermission(req, reply, Permission.UserManage))) return;
       const tid = req.tenantId;
       const { enabled } = (req.body || {}) as { enabled?: boolean };
       if (typeof enabled !== "boolean") {

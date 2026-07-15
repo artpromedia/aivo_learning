@@ -1058,6 +1058,20 @@
       "when": 1786151708000,
       "tag": "0152_scratch_pad",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1786151709000,
+      "tag": "0153_delegated_admin_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1786151710000,
+      "tag": "0154_lti_login_nrps",
+      "breakpoints": true
     }
   ]
 }
