@@ -36,19 +36,37 @@ _DEV_MASTER = b"speech-buddy-dev-master-key-do-not-ship\x00\x00"  # 41 bytes
 
 
 def _is_production() -> bool:
-    return os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production"
+    """Production-LIKE: staging holds real learner data and gets no dev keys."""
+    env_values = {
+        os.environ.get("NODE_ENV"),
+        os.environ.get("ENV"),
+        os.environ.get("AIVO_ENV"),
+    }
+    return bool(env_values & {"production", "prod", "staging", "stage"})
+
+
+_MIN_MASTER_KEY_BYTES = 32
 
 
 def _master_key() -> bytes:
     raw = os.environ.get(_MASTER_ENV)
     if raw:
         try:
-            return base64.b64decode(raw, validate=True)
+            key = base64.b64decode(raw, validate=True)
         except Exception:
-            return raw.encode("utf-8")
+            key = raw.encode("utf-8")
+        if _is_production():
+            # Weak/known keys must not encrypt learner speech in prod/staging.
+            if len(key) < _MIN_MASTER_KEY_BYTES:
+                raise RuntimeError(
+                    f"{_MASTER_ENV} must decode to at least {_MIN_MASTER_KEY_BYTES} bytes"
+                )
+            if key == _DEV_MASTER:
+                raise RuntimeError(f"{_MASTER_ENV} is set to the dev key — set a real secret")
+        return key
     # Dev fallback — log once.
     if _is_production():
-        raise RuntimeError(f"{_MASTER_ENV} is required in production")
+        raise RuntimeError(f"{_MASTER_ENV} is required in production/staging")
     if not getattr(_master_key, "_warned", False):  # type: ignore[attr-defined]
         logger.warning(
             "%s not set; using dev master key. DO NOT use in production.",

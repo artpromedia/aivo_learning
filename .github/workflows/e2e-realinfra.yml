@@ -79,6 +79,27 @@ jobs:
           E2E_REALINFRA: "1"
         run: pnpm exec playwright test tests/realinfra --reporter=list
 
+      # Real S3-compatible object storage (moto server): the reports artifact
+      # store runs its live-endpoint suite — real byte round-trips, presigned
+      # URLs fetched over HTTP, tamper detection, multi-replica reads.
+      - name: Start S3-compatible object storage (moto)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user 'moto[server]' >/dev/null
+          nohup python3 -m moto.server -p 9911 > /tmp/moto.log 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9911/ >/dev/null 2>&1; then
+              echo "moto s3 healthy"; break
+            fi
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:9911/
+
+      - name: Run reports-svc live S3 integration suite
+        env:
+          REPORTS_S3_TEST_ENDPOINT: http://127.0.0.1:9911
+        run: pnpm --filter @aivo/reports-svc exec vitest run tests/artifact-store.realinfra.test.ts
+
       # ── k6 load-smoke ────────────────────────────────────────────────────────
       - name: Boot the web app for k6
         env:
