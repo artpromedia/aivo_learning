@@ -5,8 +5,9 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
-import { registerActiveRoleHook } from "@aivo/security";
+import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerParentAssessmentRoutes } from "./routes/parent-assessment.js";
 import { registerParentInsightRoutes } from "./routes/parent-insights.js";
@@ -62,7 +63,10 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
     reply.status(status).send({ error: err?.message ?? "Internal Server Error" });
   });
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev.
+  await app.register(cors, corsPluginOptions());
 
   // IEP PDF intake — bound the request size to 10 MB so an oversized
   // upload is rejected at the framework boundary rather than buffered
@@ -114,6 +118,9 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 }
 
 async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
 

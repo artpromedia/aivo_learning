@@ -169,7 +169,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Persists every baseline / tutor / homework attempt into the problem-session ledger so cross-surface analytics can replay them.",
     surface: "enterprise",
     riskBand: "low",
-    defaultValue: false,
+    defaultValue: true,
   },
   tutorSurfaceProtocol: {
     key: "tutorSurfaceProtocol",
@@ -179,7 +179,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Enables the structured tutor-response protocol with strict surface validation. Required for geometry / scratchpad workspaces.",
     surface: "ai",
     riskBand: "medium",
-    defaultValue: false,
+    defaultValue: true,
   },
   profileRecommendationsV2: {
     key: "profileRecommendationsV2",
@@ -189,7 +189,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Brain-svc recommendation pipeline that scores accommodations + special interests jointly.",
     surface: "ai",
     riskBand: "medium",
-    defaultValue: false,
+    defaultValue: true,
   },
   districtEnterpriseMode: {
     key: "districtEnterpriseMode",
@@ -199,17 +199,17 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Activates district-scoped tenant routing, SSO / SCIM integration tabs, and the district admin reporting suite.",
     surface: "enterprise",
     riskBand: "high",
-    defaultValue: false,
+    defaultValue: true,
   },
   delegatedAdminRbacV2: {
     key: "delegatedAdminRbacV2",
     envVar: ENTERPRISE_FLAG_ENV_VARS.delegatedAdminRbacV2,
     label: "Delegated admin RBAC v2",
     description:
-      "Turns on capability-based delegated-admin enforcement across identity-svc, BFF guards, and the unified admin shell.",
+      "identity-svc enforces per-admin capability grants (delegated_admin_grants: normalized, scoped to tenant/district/school, revocable, expirable) unioned with the static role→permission matrix on the district/school admin routes; grants are managed + audited via /api/admin/grants. Off → legacy coarse role gating only.",
     surface: "enterprise",
     riskBand: "high",
-    defaultValue: false,
+    defaultValue: true,
   },
   sisSync: {
     key: "sisSync",
@@ -275,7 +275,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Homework self-regulation hand-off: when ON, ai-svc's homework vision adapter forwards focus/step-planning signals to homework-svc (focus monitor, four-step engine, self-regulation recommender). The always-on calm corner and in-stage break tools are core UX and are NOT gated by this flag.",
     surface: "ux",
     riskBand: "low",
-    defaultValue: false,
+    defaultValue: true,
   },
   tutorAgenticMode: {
     key: "tutorAgenticMode",

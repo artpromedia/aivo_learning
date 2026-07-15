@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { audited } from "@aivo/audit-client";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { tenantServiceDistricts } from "../persistence.js";
 import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
 import { decideTenantProvisioning } from "../services/tenant-policy.js";
@@ -18,6 +19,20 @@ export function clearDistrictsForTest(): void {
 }
 
 export function registerDistrictRoutes(app: FastifyInstance, db?: any): void {
+  // districtEnterpriseMode kill-switch: everything under /api/districts —
+  // district lifecycle AND the district-scoped school management nested
+  // beneath it — is enterprise functionality. The k8s configmap sets the
+  // flag TRUE (districts are GA); turning it off answers 409
+  // feature_disabled for the whole district surface. Routes outside
+  // /api/districts (classes, rosters for school-tier tenants) are unaffected.
+  app.addHook("onRequest", async (request, reply) => {
+    if (!request.url.startsWith("/api/districts")) return;
+    if (resolveEnterpriseFlags(process.env).districtEnterpriseMode) return;
+    return reply
+      .code(409)
+      .send({ error: "feature_disabled", feature: "districtEnterpriseMode" });
+  });
+
   app.post<{ Body: { name: string; externalId?: string } }>(
     "/api/districts",
     {

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@aivo/audit-client": "workspace:*",
+    "@aivo/feature-flags": "workspace:*",
     "@aivo/audit-svc": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
