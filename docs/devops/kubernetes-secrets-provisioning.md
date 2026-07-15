@@ -31,7 +31,7 @@
 | `integration-svc-secrets` | LTI key+`LTI_SESSION_SECRET`, Clever/ClassLink/Google OAuth | `secret/integration/*` | integration-svc |
 | `tenant-svc-secrets` | `SCIM_TOKEN`(s) | `secret/tenant/*` | tenant-svc |
 | `admin-svc-secrets` | `EVIDENCE_S3_BUCKET`+keys, `AUDIT_LOG_SIGNING_KEY`, `MFA_ENCRYPTION_KEY` | `secret/admin/*` | admin-svc |
-| `ai-common-secrets` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY` | `secret/ai/*` | ai/brain/tutor/speech-eval |
+| `ai-common-secrets` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY`, `SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID` | `secret/ai/*` | ai/brain/tutor/speech-eval |
 | `web-platform-admin-secrets` | `CF_ACCESS_AUD`, `PLATFORM_SESSION_KEY`, `JWT_PUBLIC_KEY`, `SENTRY_DSN` | `secret/platform-admin/*` | web-platform-admin |
 | `cloudflare-origin-tls` | `tls.crt`, `tls.key` | Cloudflare Origin CA | ingress (all hosts) |
 | `ghcr-pull-secret` | `.dockerconfigjson` | GHCR read token | all deployments (imagePullSecret) |

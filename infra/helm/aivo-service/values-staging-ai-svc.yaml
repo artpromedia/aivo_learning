@@ -1,0 +1,35 @@
+# =============================================================================
+# ai-svc — staging-specific Helm value overrides
+# =============================================================================
+# Loaded AFTER values-staging.yaml by deploy-from-manifest.sh, so keys here
+# take precedence over the shared staging defaults.
+#
+# Why a per-service file? deploy-from-manifest.sh uses one shared
+# values-staging.yaml for every backend service. ai-svc needs:
+#   1. ai-common-secrets (ANTHROPIC_API_KEY, OPENAI_API_KEY,
+#      SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY, SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID)
+#      in addition to aivo-common-env.
+#   2. The S3 bucket name for Speech Buddy transcript storage.
+#
+# Prerequisite: the operator must create ai-common-secrets in aivo-staging
+# before this Helm release can reach Ready. See:
+#   docs/devops/kubernetes-secrets-template.yaml (ai-common-secrets section)
+#   docs/devops/kubernetes-secrets-provisioning.md
+# =============================================================================
+
+# Override the shared envFrom list to append ai-common-secrets.
+# Helm replaces lists; repeat all entries from values-staging.yaml here.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+  - secretRef:
+      name: ai-common-secrets
+  - configMapRef:
+      name: aivo-svc-urls
+
+# S3 bucket name for Speech Buddy transcript storage (non-sensitive infra
+# config; the KMS key ARN is in ai-common-secrets as SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID).
+# Value matches the staging bucket name from .env.staging.example; update if
+# the actual bucket name differs.
+env:
+  SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"

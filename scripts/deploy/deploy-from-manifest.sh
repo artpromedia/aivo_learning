@@ -206,6 +206,12 @@ deploy_helm() { # name digest
   values="${REPO_ROOT}/infra/helm/aivo-service/values-${ENVIRONMENT}.yaml"
   [ -f "${values}" ] || { FAILURES+=("${name}: missing helm values file ${values}"); return 1; }
 
+  # Optional per-service override file (loaded AFTER the shared values file so
+  # service-specific keys take precedence). Pattern: values-<env>-<name>.yaml.
+  # Create one to inject a per-service envFrom, agentScorecard, or any other
+  # key the shared values file cannot carry for a single service only.
+  local svc_values="${REPO_ROOT}/infra/helm/aivo-service/values-${ENVIRONMENT}-${name}.yaml"
+
   # The chart's image.repository is the FULL image repo (imagePrefix/<image>,
   # e.g. ghcr.io/artpromedia/aivo-identity-svc) and is pinned via image.digest.
   # Pass the full repo + the digest — never a prefix and never a tag.
@@ -216,8 +222,9 @@ deploy_helm() { # name digest
   # end state as --atomic, but the failure explains itself in the CI log).
   local cmd
   cmd=(helm upgrade --install "${name}" "${REPO_ROOT}/infra/helm/aivo-service"
-    -f "${values}"
-    --set "serviceName=${name}"
+    -f "${values}")
+  [ -f "${svc_values}" ] && cmd+=(-f "${svc_values}")
+  cmd+=(--set "serviceName=${name}"
     --set "image.repository=${repo}"
     --set "image.digest=${digest}"
     -n "${NAMESPACE}" --wait --timeout "${HELM_TIMEOUT}")
@@ -226,12 +233,15 @@ deploy_helm() { # name digest
     echo "DRY-RUN [helm] ${name} -> ${repo}@${digest}"
     # helm template renders locally without contacting the cluster (unlike
     # `helm upgrade --dry-run`, which still needs cluster access for --atomic/--wait).
-    if ! helm template "${name}" "${REPO_ROOT}/infra/helm/aivo-service" \
-      -f "${values}" \
-      --set "serviceName=${name}" \
-      --set "image.repository=${repo}" \
-      --set "image.digest=${digest}" \
-      -n "${NAMESPACE}" >/dev/null; then
+    local dry_cmd
+    dry_cmd=(helm template "${name}" "${REPO_ROOT}/infra/helm/aivo-service"
+      -f "${values}")
+    [ -f "${svc_values}" ] && dry_cmd+=(-f "${svc_values}")
+    dry_cmd+=(--set "serviceName=${name}"
+      --set "image.repository=${repo}"
+      --set "image.digest=${digest}"
+      -n "${NAMESPACE}")
+    if ! "${dry_cmd[@]}" >/dev/null; then
       FAILURES+=("${name}: helm dry-run render failed")
       return 1
     fi
