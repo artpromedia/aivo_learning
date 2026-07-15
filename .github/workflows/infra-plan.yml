@@ -153,6 +153,13 @@ jobs:
           PLAN_CODE: ${{ steps.plan.outputs.code }}
         run: |
           set -euo pipefail
+          # An earlier step (fmt/init/validate/plan) failing means there is no
+          # plan to post — don't stack a confusing tail(1) error on top of the
+          # real failure already reported by that step.
+          if [ ! -f plan.txt ]; then
+            echo "_No plan produced (an earlier step failed — see its error above)._" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo "### Terraform plan — \`${TF_DIR}\`"
             echo ""

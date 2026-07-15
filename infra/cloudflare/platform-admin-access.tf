@@ -30,9 +30,10 @@ resource "cloudflare_zero_trust_access_group" "platform_admins" {
   name       = "AIVO Platform Admins"
 
   include {
-    # Primary: an IdP SAML/OIDC group claim (e.g. Okta/Google group).
-    azure_ad {
-      id                   = var.platform_admin_idp_group_id
+    # Primary: an IdP group claim. Provider v4 names this block "azure"
+    # (Azure-AD-style group object IDs, a list) regardless of IdP branding.
+    azure {
+      id                   = [var.platform_admin_idp_group_id]
       identity_provider_id = var.idp_id
     }
   }
