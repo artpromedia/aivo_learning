@@ -184,5 +184,22 @@ jobs:
           PROFILE: ${{ inputs.profile || 'preview' }}
         run: |
           set -euo pipefail
-          eas build --platform all --profile "${PROFILE}" --non-interactive --no-wait
-          echo "### Mobile native build: SUBMITTED to EAS (profile ${PROFILE})" >> "$GITHUB_STEP_SUMMARY"
+          if output="$(eas build --platform all --profile "${PROFILE}" --non-interactive --no-wait 2>&1)"; then
+            echo "${output}"
+            echo "### Mobile native build: SUBMITTED to EAS (profile ${PROFILE})" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "${output}" >&2
+          if echo "${output}" | grep -qiE 'used (its|their) .* builds from the Free plan this month'; then
+            {
+              echo "### Mobile native build: BLOCKED (EAS plan quota exhausted)"
+              echo ""
+              echo "EAS rejected the build because the account's monthly Free plan build quota is exhausted."
+              echo "This is an external capacity limit, not a repository/config regression."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Native build blocked::EAS Free plan monthly build quota exhausted."
+            exit 0
+          fi
+
+          exit 1
