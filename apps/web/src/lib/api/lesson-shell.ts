@@ -116,6 +116,25 @@ export function sendLessonShellEvent(
   return dual(`/api/learning/lesson-shell/${id}/event`, `/api/lesson-shell/${id}/event`, input);
 }
 
+/**
+ * Backend-authoritative tutor-shell registry: the 14 tutor shells plus the
+ * homework mode shell. The stages hub treats THIS as the authority for which
+ * shells exist (a tutor added or retired server-side shows up without a web
+ * release); the entitlement call decides which of them are unlocked.
+ */
+export interface TutorShellRegistryEntry {
+  slug: string;
+  name: string;
+  emoji: string;
+  subject: string;
+}
+
+export function listLessonShellTutors(): Promise<
+  Result<{ tutors: TutorShellRegistryEntry[]; homework: TutorShellRegistryEntry }>
+> {
+  return dual("/api/learning/lesson-shell/tutors", "/api/lesson-shell/tutors");
+}
+
 export function pauseLessonShellSession(sessionId: string): Promise<Result<{ accepted: boolean; resumableUntil?: string }>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}/pause`, `/api/lesson-shell/${id}/pause`, {});

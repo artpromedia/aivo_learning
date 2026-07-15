@@ -363,9 +363,16 @@ function extractFastifyRoutes(text) {
     if (!pathMatch) continue;
     const routePath = pathMatch[2];
     const handlerBounds = findLastHandlerInArgs(text, openIdx + 1, close);
-    const handlerSlice = handlerBounds
+    let handlerSlice = handlerBounds
       ? text.slice(handlerBounds.bodyOpen + 1, handlerBounds.bodyClose)
       : "";
+    if (!handlerSlice) {
+      // Bare named-handler registration — `app.post(path, handleAutosave)`.
+      // Resolve the identifier to its same-file definition so delegation to
+      // a named handler is analyzed exactly like an inline handler.
+      const bare = /,\s*([A-Za-z_$][\w$]*)\s*$/.exec(argSlice);
+      if (bare) handlerSlice = sliceNamedFunctionBody(text, bare[1]);
+    }
     out.push({
       method,
       routePath,
@@ -377,6 +384,32 @@ function extractFastifyRoutes(text) {
     });
   }
   return out;
+}
+
+/**
+ * Body of a same-file `function name(...)` / `const name = (...) => {...}`
+ * definition, or "" when the name isn't defined in this file. Used to
+ * analyze bare named-handler registrations.
+ */
+function sliceNamedFunctionBody(text, name) {
+  const patterns = [
+    new RegExp(`\\b(?:export\\s+)?(?:async\\s+)?function\\s+${name}\\s*\\(`),
+    new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*(?::[^=]+)?=\\s*(?:async\\s*)?\\(`),
+  ];
+  for (const re of patterns) {
+    const m = re.exec(text);
+    if (!m) continue;
+    const parenOpen = text.indexOf("(", m.index + m[0].length - 1);
+    if (parenOpen === -1) continue;
+    const parenClose = matchBalanced(text, parenOpen, "(", ")");
+    if (parenClose === -1) continue;
+    const bodyOpen = text.indexOf("{", parenClose);
+    if (bodyOpen === -1) continue;
+    const bodyClose = matchBalanced(text, bodyOpen, "{", "}");
+    if (bodyClose === -1) continue;
+    return text.slice(bodyOpen + 1, bodyClose);
+  }
+  return "";
 }
 
 function extractNextRoutes(text, filePath) {
@@ -674,8 +707,9 @@ function serviceFileEmitsAudit(serviceImportPath) {
 function handlerCallsService(fileText, handlerSlice) {
   // Look for `import { foo, bar } from "@/server/services/..."` in the file.
   const imports = [];
+  // [^};] (not [^}\n;]) so multi-line `import {\n a,\n b,\n}` bindings match.
   const importRe =
-    /import\s*(?:type\s*)?\{?\s*([^}\n;]+?)\s*\}?\s*from\s*["'](@\/server\/services\/[^"']+)["']/g;
+    /import\s*(?:type\s*)?\{?\s*([^};]+?)\s*\}?\s*from\s*["'](@\/server\/services\/[^"']+)["']/g;
   let mi;
   while ((mi = importRe.exec(fileText)) !== null) {
     const namesRaw = mi[1];
