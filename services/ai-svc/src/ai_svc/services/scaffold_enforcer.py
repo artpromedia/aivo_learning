@@ -16,9 +16,9 @@ in offline.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Iterable
-
+from typing import Any
 
 FUNCTIONING_LEVELS = (
     "STANDARD",
@@ -269,7 +269,7 @@ def build_pre_symbolic_observation_payload(
     prompts_by_domain: dict[str, tuple[str, ...]] = {
         "math": (
             "Does the learner notice when an object is removed from a set?",
-            "Does the learner reach for ‘more’ when an item is offered repeatedly?",
+            "Does the learner reach for 'more' when an item is offered repeatedly?",
             "Does the learner respond differently to one item vs. many?",
         ),
         "ela": (

@@ -6,11 +6,11 @@ contract.
 """
 from __future__ import annotations
 
-from typing import Protocol, Tuple
+from typing import Protocol
 
 from .types import AgeBand, SkillTag, SpeechBuddyState
 
-SPEECH_BUDDY_STATES: Tuple[SpeechBuddyState, ...] = (
+SPEECH_BUDDY_STATES: tuple[SpeechBuddyState, ...] = (
     "greet",
     "pickScenario",
     "roleplayTurn",
@@ -41,7 +41,7 @@ class SpeechBuddyOrchestrator(Protocol):
     def turn(self, session_id: str, child_utterance: str) -> str:
         """Run one child→buddy turn; return the post-safety buddy utterance."""
 
-    def reflect(self, session_id: str) -> Tuple[SkillTag, ...]:
+    def reflect(self, session_id: str) -> tuple[SkillTag, ...]:
         """Produce the badges-awarded list at the end of the session."""
 
     def end(self, session_id: str, reason: str) -> None:

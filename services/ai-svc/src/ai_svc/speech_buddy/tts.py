@@ -79,7 +79,7 @@ class MockTTS:
         voice = VOICE_PRESETS[age_band]
         wpm = SLOW_TALK_WPM if slow_talk else DEFAULT_WPM
         # Synthetic, deterministic, non-empty audio bytes.
-        seed = f"{voice}|{wpm}|{locale}|{text}".encode("utf-8")
+        seed = f"{voice}|{wpm}|{locale}|{text}".encode()
         # Length proportional to text length so latency tests are
         # roughly representative; capped so tests stay fast.
         target_len = max(64, min(len(text) * 16, 4096))
@@ -111,14 +111,14 @@ class LitellmTTS:
         locale: str = "en",
     ) -> TTSResult:
         try:
-            import litellm  # type: ignore
+            import litellm
         except Exception as exc:
             raise RuntimeError("litellm not available for LitellmTTS") from exc
         voice = VOICE_PRESETS[age_band]
         # OpenAI voices: alloy / echo / fable / onyx / nova / shimmer
         openai_voice_map = {"buddy-warm": "shimmer", "buddy-friendly": "nova", "buddy-steady": "echo"}
         speed = 0.85 if slow_talk else 1.0
-        resp = await litellm.aspeech(  # type: ignore[attr-defined]
+        resp = await litellm.aspeech(
             model=self.name,
             input=text,
             voice=openai_voice_map[voice],
@@ -147,12 +147,12 @@ def get_default_tts() -> TTSAdapter:
 
 __all__ = [
     "DEFAULT_WPM",
+    "SLOW_TALK_WPM",
+    "VOICE_PRESETS",
     "LitellmTTS",
     "MockTTS",
-    "SLOW_TALK_WPM",
     "TTSAdapter",
     "TTSResult",
-    "VOICE_PRESETS",
     "VoicePreset",
     "get_default_tts",
 ]

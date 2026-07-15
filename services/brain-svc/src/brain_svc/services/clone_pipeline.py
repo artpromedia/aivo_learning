@@ -4,6 +4,7 @@ import logging
 import os
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 from sqlalchemy import text
@@ -22,7 +23,7 @@ def _utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
-SEED_TEMPLATES = {
+SEED_TEMPLATES: dict[str, dict[str, Any]] = {
     "STANDARD": {
         "mastery_levels": {"math": 0.0, "ela": 0.0, "science": 0.0, "history": 0.0, "coding": 0.0},
         "active_accommodations": [],
@@ -262,7 +263,7 @@ def _build_disability_signals(parent_data) -> dict:
     return signals
 
 def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, template: dict, discovery_results, parent_data, functioning_level: str) -> dict:
-    explanation = {
+    explanation: dict[str, Any] = {
         "summary": f"Brain clone created based on Discovery Adventure performance and parent-provided context for a {functioning_level.replace('_', ' ').title()} functioning level learner.",
         "rai_compliance": {
             "data_sources": [],
@@ -512,7 +513,7 @@ def _mastery_model_enabled() -> bool:
     )
 
 
-def _seed_mastery_model(learner_id: str, tenant_id: str, discovery_results) -> None:
+def _seed_mastery_model(learner_id: str, tenant_id: str | None, discovery_results) -> None:
     """P0 — cold-start the local knowledge-tracing model (mastery-svc) from the discovery
     baseline: replay each chapter's correct/incorrect items as BKT observations so the model's
     per-skill mastery reflects the learner's own demonstrated ability from day one. Flag-gated and
@@ -573,12 +574,12 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
 
     # P3 — derive from the central master brain (versioned store); fall back to the in-code seed when
     # the store is unseeded or in mock-db tests. `master_version` records the lineage on the brain.
-    from brain_svc.services.master_brain import (  # noqa: PLC0415 — circular: master_brain imports SEED_TEMPLATES from this module
+    from brain_svc.services.master_brain import (
         load_master_template,
     )
 
     store_template, master_version = load_master_template(db, functioning_level)
-    template = store_template or SEED_TEMPLATES.get(functioning_level, SEED_TEMPLATES["STANDARD"])
+    template: dict[str, Any] = store_template or SEED_TEMPLATES.get(functioning_level, SEED_TEMPLATES["STANDARD"])
 
     brain_state_id = str(uuid.uuid4())
     now = _utcnow()
@@ -592,7 +593,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
     # pre-build invite step measurably shapes the brain.
     collaborator_insights = _load_collaborator_insights(db, request.learner_id)
 
-    curriculum_alignment = {}
+    curriculum_alignment: dict[str, Any] = {}
     if learner_row and learner_row[0]:
         try:
             curriculum_alignment = learner_row[0] if isinstance(learner_row[0], dict) else json.loads(learner_row[0])

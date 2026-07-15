@@ -31,8 +31,7 @@ import logging
 import os
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 logger = logging.getLogger("ai-svc.budget_caps")
 
@@ -44,7 +43,7 @@ def _today_utc() -> str:
     """ISO date string in UTC (YYYY-MM-DD). Used as the bucket key for the
     rolling daily ledger.
     """
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
 @dataclass
@@ -81,19 +80,19 @@ class BudgetLedger:
         self,
         default_cap_usd: float = DEFAULT_DAILY_CAP_USD,
         default_warn_usd: float = DEFAULT_DAILY_WARN_USD,
-        overrides: Optional[dict[str, dict[str, float]]] = None,
+        overrides: dict[str, dict[str, float]] | None = None,
     ) -> None:
         self._lock = asyncio.Lock()
         self._records: dict[str, TenantBudget] = {}
-        self._default_cap_cents = int(round(default_cap_usd * 100))
-        self._default_warn_cents = int(round(default_warn_usd * 100))
+        self._default_cap_cents = round(default_cap_usd * 100)
+        self._default_warn_cents = round(default_warn_usd * 100)
         self._overrides_cents: dict[str, dict[str, int]] = {}
         for tenant_id, cfg in (overrides or {}).items():
             entry: dict[str, int] = {}
             if "cap_usd" in cfg:
-                entry["cap_cents"] = int(round(float(cfg["cap_usd"]) * 100))
+                entry["cap_cents"] = round(float(cfg["cap_usd"]) * 100)
             if "warn_usd" in cfg:
-                entry["warn_cents"] = int(round(float(cfg["warn_usd"]) * 100))
+                entry["warn_cents"] = round(float(cfg["warn_usd"]) * 100)
             if entry:
                 self._overrides_cents[tenant_id] = entry
 
@@ -104,8 +103,7 @@ class BudgetLedger:
         warn = ov.get("warn_cents", self._default_warn_cents)
         # If the override only set the cap (not warn) and the default warn is
         # higher than the override cap, clamp warn so it stays meaningful.
-        if warn > cap:
-            warn = cap
+        warn = min(warn, cap)
         return warn, cap
 
     def _record(self, tenant_id: str) -> TenantBudget:
@@ -205,7 +203,7 @@ class BudgetLedger:
         return {"reset": True, "previous": previous}
 
 
-_ledger_singleton: Optional[BudgetLedger] = None
+_ledger_singleton: BudgetLedger | None = None
 
 
 def _parse_overrides(raw: str) -> dict[str, dict[str, float]]:
@@ -237,7 +235,7 @@ def _parse_overrides(raw: str) -> dict[str, dict[str, float]]:
 
 def get_ledger() -> BudgetLedger:
     """Process-wide BudgetLedger accessor."""
-    global _ledger_singleton
+    global _ledger_singleton  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     if _ledger_singleton is None:
         cap_usd = float(os.environ.get("AI_SVC_TENANT_DAILY_CAP_USD", DEFAULT_DAILY_CAP_USD))
         warn_usd = float(os.environ.get("AI_SVC_TENANT_DAILY_WARN_USD", DEFAULT_DAILY_WARN_USD))
@@ -252,5 +250,5 @@ def get_ledger() -> BudgetLedger:
 
 def _reset_ledger_for_tests() -> None:
     """Test-only hook for clearing the singleton between cases."""
-    global _ledger_singleton
+    global _ledger_singleton  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     _ledger_singleton = None

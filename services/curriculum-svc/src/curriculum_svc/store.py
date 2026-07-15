@@ -337,7 +337,7 @@ def get_store() -> CatalogueStore:
     Raises ``RuntimeError`` in ``snapshot`` mode (authoring disabled) and
     when ``postgres`` mode is selected without ``CURRICULUM_DATABASE_URL``.
     """
-    global _store
+    global _store  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     with _store_lock:
         if _store is not None:
             return _store
@@ -361,6 +361,6 @@ def get_store() -> CatalogueStore:
 
 def reset_store_for_tests() -> None:
     """Drop the cached singleton so the next ``get_store`` re-reads env."""
-    global _store
+    global _store  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     with _store_lock:
         _store = None

@@ -12,8 +12,8 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..services.llm_gateway import generate_completion, VISION_MODEL_PRIORITY
-from .subject_detector import detect_subject, DetectedSubject
+from ..services.llm_gateway import VISION_MODEL_PRIORITY, generate_completion
+from .subject_detector import DetectedSubject, detect_subject
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +143,7 @@ async def process_ocr(
 
     except Exception as e:
         logger.error(f"OCR processing failed: {e}")
-        return ExtractedDocument(raw_text=f"OCR processing failed: {str(e)}")
+        return ExtractedDocument(raw_text=f"OCR processing failed: {e!s}")
 
 
 async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
@@ -199,7 +199,7 @@ async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
 
     except Exception as e:
         logger.error(f"PDF processing failed: {e}")
-        return ExtractedDocument(raw_text=f"PDF processing failed: {str(e)}")
+        return ExtractedDocument(raw_text=f"PDF processing failed: {e!s}")
 
 
 async def _process_text_input(text: str) -> ExtractedDocument:

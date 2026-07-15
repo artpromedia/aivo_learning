@@ -12,6 +12,39 @@ See:
     docs/products/speech-buddy/agent-core.md   (this task: latency, fallback plan, SME checklist)
 """
 
+from .encryption import (
+    EncryptedTranscript,
+    decrypt_transcript,
+    derive_tenant_key,
+    encrypt_transcript,
+)
+from .events import EventEmitter, hash_learner_id
+from .orchestrator import (
+    SPEECH_BUDDY_STATES,
+    SpeechBuddyOrchestrator,
+)
+from .orchestrator_impl import DefaultOrchestrator, TurnOutcome, TurnTrace
+from .red_team_prompts import RED_TEAM_PROMPTS
+from .safety import (
+    CRISIS_SCRIPT_EN,
+    CRISIS_SCRIPT_ES,
+    HARD_CATEGORIES,
+    SafetyDecision,
+    SafetyFilter,
+    routed_response,
+)
+from .stt import MockSTT, STTAdapter, STTResult, WhisperSTT, get_default_stt
+from .tools import SpeechBuddyToolset
+from .tools_impl import DefaultToolset
+from .tts import (
+    DEFAULT_WPM,
+    SLOW_TALK_WPM,
+    VOICE_PRESETS,
+    MockTTS,
+    TTSAdapter,
+    TTSResult,
+    get_default_tts,
+)
 from .types import (
     AGE_BANDS,
     SAFETY_FLAG_CATEGORIES,
@@ -25,60 +58,29 @@ from .types import (
     SpeechBuddyState,
     TurnEvent,
 )
-from .orchestrator import (
-    SPEECH_BUDDY_STATES,
-    SpeechBuddyOrchestrator,
-)
-from .tools import SpeechBuddyToolset
-from .safety import (
-    CRISIS_SCRIPT_EN,
-    CRISIS_SCRIPT_ES,
-    HARD_CATEGORIES,
-    SafetyDecision,
-    SafetyFilter,
-    routed_response,
-)
-from .stt import MockSTT, STTAdapter, STTResult, WhisperSTT, get_default_stt
-from .tts import (
-    DEFAULT_WPM,
-    MockTTS,
-    SLOW_TALK_WPM,
-    TTSAdapter,
-    TTSResult,
-    VOICE_PRESETS,
-    get_default_tts,
-)
 from .vad import BargeInDetector, EndOfUtteranceDetector, VadFrame
-from .tools_impl import DefaultToolset
-from .events import EventEmitter, hash_learner_id
-from .encryption import (
-    EncryptedTranscript,
-    decrypt_transcript,
-    derive_tenant_key,
-    encrypt_transcript,
-)
-from .orchestrator_impl import DefaultOrchestrator, TurnOutcome, TurnTrace
-from .red_team_prompts import RED_TEAM_PROMPTS
 
 __all__ = [
     "AGE_BANDS",
-    "BargeInDetector",
     "CRISIS_SCRIPT_EN",
     "CRISIS_SCRIPT_ES",
     "DEFAULT_WPM",
-    "DefaultOrchestrator",
-    "DefaultToolset",
-    "EncryptedTranscript",
-    "EndOfUtteranceDetector",
-    "EventEmitter",
     "HARD_CATEGORIES",
-    "MockSTT",
-    "MockTTS",
     "RED_TEAM_PROMPTS",
     "SAFETY_FLAG_CATEGORIES",
     "SKILL_TAGS",
     "SLOW_TALK_WPM",
     "SPEECH_BUDDY_STATES",
+    "VOICE_PRESETS",
+    "AgeBand",
+    "BargeInDetector",
+    "DefaultOrchestrator",
+    "DefaultToolset",
+    "EncryptedTranscript",
+    "EndOfUtteranceDetector",
+    "EventEmitter",
+    "MockSTT",
+    "MockTTS",
     "STTAdapter",
     "STTResult",
     "SafetyDecision",
@@ -87,7 +89,6 @@ __all__ = [
     "SafetyFlagCategory",
     "SafetyFlagSeverity",
     "SkillTag",
-    "AgeBand",
     "SpeechBuddyOrchestrator",
     "SpeechBuddySession",
     "SpeechBuddyState",
@@ -97,7 +98,6 @@ __all__ = [
     "TurnEvent",
     "TurnOutcome",
     "TurnTrace",
-    "VOICE_PRESETS",
     "VadFrame",
     "WhisperSTT",
     "decrypt_transcript",

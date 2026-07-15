@@ -2,7 +2,7 @@
 
 One teach-tier model call turns a session digest (what the agent saw and
 did — counts and decision kinds, never raw learner utterances) into a
-2–3 sentence parent-facing note. The note passes the SAME quality gate
+2-3 sentence parent-facing note. The note passes the SAME quality gate
 as learner-visible text before it leaves this service; a gated or
 malformed reply is retried once and then the caller falls back to its
 deterministic summary — a parent never reads unvetted model output.
@@ -120,7 +120,7 @@ async def compose_parent_summary(req: ParentSummaryRequest) -> ParentSummaryResu
                 tenant_id=req.tenant_id,
                 response_format={"type": "json_object"},
             )
-        except Exception as exc:  # noqa: BLE001 — gateway trouble = fallback
+        except Exception as exc:
             return ParentSummaryResult(
                 fallback_reason=f"gateway_error:{type(exc).__name__}", model=model_used
             )

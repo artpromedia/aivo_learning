@@ -106,6 +106,7 @@ def _insert_calendar(db: Session, tenant_id, learner_id: str, calendar: Calendar
             "tz": calendar.timezone,
         },
     ).first()
+    assert cal_row is not None, "INSERT ... RETURNING produced no row"
     calendar_id = cal_row[0]
     for term in calendar.terms:
         db.execute(
@@ -374,7 +375,8 @@ async def generate_pacing_plan(
     tenant_id = learner.get("tenant_id")
     calendar_id, breaks = _resolve_breaks(db, learner_id, request)
 
-    weeks = build_pacing_weeks(scope, breaks, plan_start)
+    scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope}
+    weeks = build_pacing_weeks(scope_dict, breaks, plan_start)
     if not weeks:
         raise HTTPException(status_code=422, detail="Scope and sequence produced no instructional weeks")
 
@@ -415,6 +417,7 @@ async def generate_pacing_plan(
             "bridge": curriculum_alignment.get("summer_bridge_opt_in") is True,
         },
     ).first()
+    assert plan_row is not None, "INSERT ... RETURNING produced no row"
     plan_id = plan_row[0]
 
     for w in weeks:
@@ -595,7 +598,7 @@ async def get_current_pacing_week(
                 units = await fetch_next_grade_units(
                     subject,
                     target_band,
-                    zip_code=(learner_row or {}).get("zip_code"),
+                    zip_code=learner_row.get("zip_code") if learner_row else None,
                 )
                 summer_bridge = build_summer_bridge(
                     ordered, current["week_index"], units
@@ -638,8 +641,8 @@ async def get_summer_bridge_opt_in(
         text("SELECT curriculum_alignment FROM learners WHERE id = :lid"),
         {"lid": learner_id},
     ).mappings().first()
-    alignment = safe_json_parse((learner or {}).get("curriculum_alignment"))
-    opted = bool((plan_row or {}).get("opted")) or alignment.get("summer_bridge_opt_in") is True
+    alignment = safe_json_parse(learner.get("curriculum_alignment") if learner else None)
+    opted = bool(plan_row.get("opted") if plan_row else False) or alignment.get("summer_bridge_opt_in") is True
     return {"learnerId": learner_id, "optIn": opted}
 
 
@@ -681,7 +684,7 @@ async def set_summer_bridge_opt_in(
         "summer-bridge opt-in set learner=%s optIn=%s plans=%s",
         learner_id,
         body.optIn,
-        result.rowcount,
+        getattr(result, "rowcount", None),
     )
     await emit_brain_audit(
         event_type="PACING_SUMMER_BRIDGE_PREFERENCE_SET",
@@ -690,9 +693,9 @@ async def set_summer_bridge_opt_in(
         resource_id=learner_id,
         actor_user_id=getattr(auth, "user_id", None) or getattr(auth, "sub", None),
         actor_role=getattr(auth, "role", None),
-        details={"optIn": body.optIn, "plansUpdated": result.rowcount},
+        details={"optIn": body.optIn, "plansUpdated": getattr(result, "rowcount", None)},
     )
-    return {"learnerId": learner_id, "optIn": body.optIn, "plansUpdated": result.rowcount}
+    return {"learnerId": learner_id, "optIn": body.optIn, "plansUpdated": getattr(result, "rowcount", None)}
 
 
 @router.get("/{learner_id}/pacing/plan")

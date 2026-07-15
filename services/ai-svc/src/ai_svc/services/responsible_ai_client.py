@@ -14,7 +14,6 @@ from typing import Any
 
 import httpx
 
-
 logger = logging.getLogger("ai-svc.responsible_ai")
 
 _RESPONSIBLE_AI_SVC_URL = os.environ.get(

@@ -1,10 +1,10 @@
-from .tutor_personas import TUTOR_PERSONAS, FUNCTIONING_LEVEL_ADAPTATIONS
+from .tutor_personas import FUNCTIONING_LEVEL_ADAPTATIONS, TUTOR_PERSONAS
 
 # Re-export persona constants for downstream importers.
 __all__ = [
-    "TUTOR_PERSONAS",
     "FUNCTIONING_LEVEL_ADAPTATIONS",
     "PERSONA_REGISTRY",
+    "TUTOR_PERSONAS",
     "resolve_persona_sku",
 ]
 

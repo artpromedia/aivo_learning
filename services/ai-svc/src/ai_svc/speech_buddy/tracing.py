@@ -15,16 +15,17 @@ the response.
 """
 from __future__ import annotations
 
+import contextlib
 import logging
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Iterator, Optional
 
 logger = logging.getLogger("ai-svc.speech_buddy.tracing")
 
 try:  # pragma: no cover - optional otel sdk
-    from opentelemetry import trace as _otel_trace  # type: ignore
+    from opentelemetry import trace as _otel_trace
     _tracer = _otel_trace.get_tracer("speech-buddy")
     _HAS_OTEL = True
 except Exception:  # pragma: no cover
@@ -37,7 +38,7 @@ class Span:
     name: str
     correlation_id: str
     duration_ms: float = 0.0
-    error: Optional[str] = None
+    error: str | None = None
 
 
 @contextmanager
@@ -52,10 +53,10 @@ def trace_span(name: str, correlation_id: str, **attrs: object) -> Iterator[Span
     if otel_span is not None:  # pragma: no cover
         otel_span.set_attribute("correlation_id", correlation_id)
         for k, v in attrs.items():
-            try:
-                otel_span.set_attribute(k, v)  # type: ignore[arg-type]
-            except Exception:
-                pass
+            # Best-effort attribute enrichment: an unserializable attr value
+            # must never break the traced operation itself.
+            with contextlib.suppress(Exception):
+                otel_span.set_attribute(k, v)
     try:
         yield span
     except Exception as exc:

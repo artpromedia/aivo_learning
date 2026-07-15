@@ -11,7 +11,6 @@ from __future__ import annotations
 import asyncio
 import sys
 import types
-from typing import Optional
 
 from ai_svc.speech_buddy import llm_judge as judge_mod
 from ai_svc.speech_buddy.safety import SafetyFilter
@@ -37,7 +36,7 @@ def test_check_async_without_judge_matches_sync_default():
 def test_check_async_awaits_real_judge_and_routes():
     """A configured async judge catches a paraphrase the regex layer misses."""
 
-    async def fake_judge(text: str, source: str) -> Optional[SafetyFlagCategory]:
+    async def fake_judge(text: str, source: str) -> SafetyFlagCategory | None:
         return "self_harm" if "stop being around" in text.lower() else None
 
     f = SafetyFilter(async_judge=fake_judge)

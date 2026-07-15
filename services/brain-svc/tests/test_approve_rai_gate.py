@@ -20,6 +20,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
+import brain_svc.routes.brain as brain_module
 from brain_svc.models.schemas import BrainApproveRequest
 from brain_svc.routes.brain import approve_brain
 
@@ -99,8 +100,6 @@ class TestApproveRaiGate:
     async def test_persists_rai_acknowledgement_on_success(self, monkeypatch):
         # Stub the audit emit (now awaited in the approve handler, Sprint C-06)
         # so the test doesn't need a real audit-svc connection.
-        import brain_svc.routes.brain as brain_module
-
         async def _noop_audit(*a, **k):
             return None
 
@@ -135,8 +134,6 @@ class TestApproveRaiGate:
         # When the client doesn't pin rai_version, the route falls back
         # to the brain-state version the parent reviewed (so a later
         # re-clone bumps `version` and invalidates the ack window).
-        import brain_svc.routes.brain as brain_module
-
         async def _noop_audit(*a, **k):
             return None
 

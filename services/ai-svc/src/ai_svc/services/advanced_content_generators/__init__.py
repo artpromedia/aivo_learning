@@ -7,14 +7,14 @@ tested without invoking an LLM. The live LLM path consumes the same output
 shape as additional prompt context.
 """
 
+from .ela_generator import generate_ela_activity
 from .math_generator import generate_math_activity
 from .science_generator import generate_science_activity
-from .ela_generator import generate_ela_activity
 from .world_language_generator import generate_world_language_activity
 
 __all__ = [
+    "generate_ela_activity",
     "generate_math_activity",
     "generate_science_activity",
-    "generate_ela_activity",
     "generate_world_language_activity",
 ]

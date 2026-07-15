@@ -4,6 +4,7 @@ Run with: pytest services/ai-svc/tests/test_prompt_builder.py -v
 """
 import pytest
 
+from ai_svc.prompts.tutor_personas import TUTOR_PERSONAS
 from ai_svc.services.prompt_builder import (
     _build_sensory_instructions,
     _locale_from_language_profile,
@@ -11,7 +12,6 @@ from ai_svc.services.prompt_builder import (
     build_content_generation_prompt,
     build_tutor_system_prompt,
 )
-from ai_svc.prompts.tutor_personas import TUTOR_PERSONAS
 
 
 # ---------------------------------------------------------------------------
@@ -213,7 +213,7 @@ class TestMasteryInjection:
 # ---------------------------------------------------------------------------
 class TestContentGenerationPrompt:
     def test_lesson_includes_json_template(self):
-        sys_p, user_p = build_content_generation_prompt(
+        _sys_p, user_p = build_content_generation_prompt(
             subject="Math",
             topic="Fractions",
             grade_target="3rd",
@@ -226,7 +226,7 @@ class TestContentGenerationPrompt:
         assert "vocabulary" in user_p
 
     def test_practice_includes_problems_template(self):
-        sys_p, user_p = build_content_generation_prompt(
+        _sys_p, user_p = build_content_generation_prompt(
             subject="Math", topic="Addition", grade_target="K",
             delivery_level="KINDERGARTEN", functioning_level="STANDARD",
             brain_context={}, content_type="PRACTICE",

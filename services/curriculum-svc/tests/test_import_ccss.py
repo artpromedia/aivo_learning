@@ -95,7 +95,7 @@ def test_real_import_meets_acceptance_counts_and_is_deterministic():
     ids = {s["id"] for s in skills}
     assert all(p in ids for s in skills for p in s["prerequisites"])
 
-    # 18 packs (2 subjects × K-8), each covering every catalogue district.
+    # 18 packs (2 subjects x K-8), each covering every catalogue district.
     packs = payload["contentPacks"]
     assert len(packs) == 18
     assert all(len(p["skillIds"]) >= 15 for p in packs)

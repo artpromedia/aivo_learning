@@ -4,6 +4,7 @@ import logging
 import os
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 from fastapi import APIRouter, Body, Depends, HTTPException
@@ -571,7 +572,7 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     # parent reviewed when the client doesn't pin it explicitly — that
     # way a later re-clone (which bumps `version`) means a stale
     # acknowledgement won't satisfy a future approval round.
-    rai_acknowledgement = {
+    rai_acknowledgement: dict[str, Any] = {
         "rai_acknowledged": True,
         "rai_version": request.rai_version or str(current.get("version") or 1),
         "rai_timestamp": now.isoformat(),
@@ -962,7 +963,7 @@ async def rollback_brain(learner_id: str, request: BrainRollbackRequest, db: Ses
     # should re-acknowledge. Emit a shared-shape change record to the timeline.
     _emit_brain_change(
         db,
-        tenant_id=getattr(auth, "tenant_id", None),
+        tenant_id=getattr(auth, "tenant_id", None) or "",
         learner_id=learner_id,
         brain_profile_id=str(current["id"]) if current else "",
         revision=new_version,
@@ -1337,7 +1338,7 @@ async def get_regression_insights(learner_id: str, db: Session = Depends(get_db)
         text("SELECT name FROM learners WHERE id = :lid"),
         {"lid": learner_id},
     ).mappings().first()
-    name = (learner or {}).get("name") or "your learner"
+    name = (learner.get("name") if learner else None) or "your learner"
 
     rows = db.execute(
         text(
@@ -1352,7 +1353,7 @@ async def get_regression_insights(learner_id: str, db: Session = Depends(get_db)
 
     insights = []
     for r in rows:
-        area = _parent_regression_label(r.get("domain"))
+        area = _parent_regression_label(str(r.get("domain") or ""))
         # Warm, non-alarmist headline + body. We frame a dip as a normal,
         # temporary fluctuation and lead with what we'll do about it.
         headline = f"We're giving {name} some extra practice in {area}"
@@ -1503,9 +1504,9 @@ async def get_next_action(learner_id: str, db: Session = Depends(get_db), auth: 
         mastery = {}
 
     weakest_tutor = None
-    lowest_score = 999
+    lowest_score = 999.0
     for domain_key, score_data in mastery.items():
-        score = score_data if isinstance(score_data, (int, float)) else (score_data.get("score", 50) if isinstance(score_data, dict) else 50)
+        score: float = float(score_data) if isinstance(score_data, (int, float)) else (float(score_data.get("score", 50)) if isinstance(score_data, dict) else 50.0)
         tutor_key = domain_to_tutor.get(domain_key.lower(), domain_key)
         if tutor_key in tutors_catalog and score < lowest_score:
             lowest_score = score

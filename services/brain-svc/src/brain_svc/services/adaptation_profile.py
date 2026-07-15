@@ -164,7 +164,7 @@ def mastery_for_subject(brain: dict | None, subject: str) -> float | None:
         return None
     for key in (subject, subject.lower(), subject_family_key(subject)):
         value = levels.get(key)
-        if _is_number(value):
+        if _is_number(value) and value is not None:
             v = float(value)
             return v * 100 if v <= 1 else v
         if isinstance(value, dict) and _is_number(value.get("mastery")):

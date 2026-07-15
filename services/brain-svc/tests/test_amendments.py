@@ -1,8 +1,9 @@
+from brain_svc.models.schemas import ParentModification
 from brain_svc.services.amendments import apply_parent_modifications
 
 
 def test_mastery_value_is_amended():
-    mastery, acc, tut, recs = apply_parent_modifications(
+    mastery, _acc, _tut, recs = apply_parent_modifications(
         {"math": 0.5}, [], [], [{"field": "mastery_levels.math", "parent_value": 0.9}]
     )
     assert mastery["math"] == 0.9  # the stored value actually changes (P6 — was a no-op before)
@@ -34,8 +35,6 @@ def test_inputs_are_not_mutated():
 
 
 def test_accepts_pydantic_parent_modification():
-    from brain_svc.models.schemas import ParentModification
-
     mod = ParentModification(field="mastery_levels.math", parent_value=0.8)
     mastery, *_ = apply_parent_modifications({"math": 0.5}, [], [], [mod])
     assert mastery["math"] == 0.8

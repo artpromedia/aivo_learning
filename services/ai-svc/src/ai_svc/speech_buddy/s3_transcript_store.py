@@ -36,8 +36,8 @@ import json
 import logging
 import os
 import re
-from datetime import datetime, timezone
-from typing import Any, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 import boto3
 from botocore.exceptions import ClientError
@@ -88,10 +88,10 @@ class S3TranscriptStore:
     def __init__(
         self,
         *,
-        bucket: Optional[str] = None,
-        kms_key_id: Optional[str] = None,
-        endpoint_url: Optional[str] = None,
-        region_name: Optional[str] = None,
+        bucket: str | None = None,
+        kms_key_id: str | None = None,
+        endpoint_url: str | None = None,
+        region_name: str | None = None,
         client: Any = None,
     ) -> None:
         self.bucket = bucket or os.environ.get(BUCKET_ENV, "")
@@ -138,7 +138,7 @@ class S3TranscriptStore:
         *,
         session_id: str,
         transcript: EncryptedTranscript,
-        learner_id: Optional[str] = None,
+        learner_id: str | None = None,
     ) -> str:
         key = self._key(transcript.tenant_id, session_id)
         payload = json.dumps(transcript.to_dict(), separators=(",", ":")).encode("utf-8")
@@ -164,7 +164,7 @@ class S3TranscriptStore:
         )
         return f"s3://{self.bucket}/{key}"
 
-    def get(self, *, tenant_id: str, session_id: str) -> Optional[EncryptedTranscript]:
+    def get(self, *, tenant_id: str, session_id: str) -> EncryptedTranscript | None:
         key = self._key(tenant_id, session_id)
         try:
             resp = self._s3.get_object(Bucket=self.bucket, Key=key)
@@ -189,7 +189,7 @@ class S3TranscriptStore:
     # ── integrity ────────────────────────────────────────────────────────────
 
     @staticmethod
-    def _verify_sha256(key: str, body: bytes, recorded_hex: Optional[str]) -> str:
+    def _verify_sha256(key: str, body: bytes, recorded_hex: str | None) -> str:
         actual = hashlib.sha256(body).hexdigest()
         if not recorded_hex or not hmac.compare_digest(recorded_hex, actual):
             raise TranscriptIntegrityError(
@@ -282,8 +282,8 @@ class S3TranscriptStore:
         self,
         *,
         tenant_id: str,
-        learner_id: Optional[str] = None,
-        session_prefix: Optional[str] = None,
+        learner_id: str | None = None,
+        session_prefix: str | None = None,
     ) -> list[str]:
         """Session ids stored for a tenant, optionally narrowed to one learner
         (matched via the hashed-learner metadata written by :meth:`put`) or a
@@ -311,8 +311,8 @@ class S3TranscriptStore:
         self,
         *,
         tenant_id: str,
-        learner_id: Optional[str] = None,
-        session_prefix: Optional[str] = None,
+        learner_id: str | None = None,
+        session_prefix: str | None = None,
     ) -> list[dict[str, Any]]:
         """Fetch every transcript object in scope, integrity-verified.
 
@@ -347,7 +347,7 @@ class S3TranscriptStore:
 
 def utc_now_iso() -> str:
     """Timestamp helper shared by the DSAR routes (export manifests)."""
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 __all__ = [

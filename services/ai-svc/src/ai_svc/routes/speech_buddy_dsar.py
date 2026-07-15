@@ -16,7 +16,7 @@ alias for ``learnerId``.
 from __future__ import annotations
 
 import os
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -33,7 +33,7 @@ router = APIRouter(prefix="/internal/speech-buddy/transcripts", tags=["speech_bu
 _STATE_SUFFIX = "-state"
 
 
-def _internal_key() -> Optional[str]:
+def _internal_key() -> str | None:
     """Resolve the shared internal-service key.
 
     Fail-closed in production: if ``INTERNAL_SERVICE_KEY`` is not set
@@ -48,7 +48,7 @@ def _internal_key() -> Optional[str]:
     return "aivo-internal-dev-key"
 
 
-def _check_internal(x_internal_key: Optional[str]) -> None:
+def _check_internal(x_internal_key: str | None) -> None:
     expected = _internal_key()
     if not expected or not x_internal_key or x_internal_key != expected:
         raise HTTPException(status_code=401, detail="Unauthorized")
@@ -69,24 +69,24 @@ def _dsar_store() -> Any:
 
 class ExportBody(BaseModel):
     tenantId: str = Field(..., min_length=1, max_length=128)
-    learnerId: Optional[str] = Field(None, min_length=1, max_length=128)
+    learnerId: str | None = Field(None, min_length=1, max_length=128)
     # Governance fan-out alias: data-governance-svc posts its standard
     # {subjectId, tenantId, ...} body.
-    subjectId: Optional[str] = Field(None, min_length=1, max_length=128)
-    sessionPrefix: Optional[str] = Field(None, min_length=1, max_length=128)
+    subjectId: str | None = Field(None, min_length=1, max_length=128)
+    sessionPrefix: str | None = Field(None, min_length=1, max_length=128)
 
 
 class DeleteBody(BaseModel):
     tenantId: str = Field(..., min_length=1, max_length=128)
-    sessionIds: Optional[list[str]] = None
-    learnerId: Optional[str] = Field(None, min_length=1, max_length=128)
-    subjectId: Optional[str] = Field(None, min_length=1, max_length=128)
+    sessionIds: list[str] | None = None
+    learnerId: str | None = Field(None, min_length=1, max_length=128)
+    subjectId: str | None = Field(None, min_length=1, max_length=128)
 
 
 @router.post("/export")
 async def export_transcripts(
     body: ExportBody,
-    x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key"),
+    x_internal_key: str | None = Header(default=None, alias="x-internal-key"),
 ) -> dict:
     _check_internal(x_internal_key)
     store = _dsar_store()
@@ -127,7 +127,7 @@ async def export_transcripts(
 @router.post("/delete")
 async def delete_transcripts(
     body: DeleteBody,
-    x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key"),
+    x_internal_key: str | None = Header(default=None, alias="x-internal-key"),
 ) -> dict:
     _check_internal(x_internal_key)
     store = _dsar_store()

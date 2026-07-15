@@ -54,7 +54,7 @@ class BuildError(RuntimeError):
 def _load_sources(source_dir: Path) -> list[tuple[str, dict]]:
     """Load every ``<jurisdiction>/catalogue.json`` AND
     ``<jurisdiction>/catalogue.imported.json`` (Wave D — machine imports,
-    e.g. the official CCSS K–8 set emitted by ``import_ccss.py``) under
+    e.g. the official CCSS K-8 set emitted by ``import_ccss.py``) under
     ``source_dir``, sorted by path for stable iteration. Returns
     ``(name, data)`` tuples. Hand-authored and imported files share one
     id namespace — a duplicate id across them is a build error."""

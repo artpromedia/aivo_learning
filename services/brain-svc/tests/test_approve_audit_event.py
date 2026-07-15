@@ -15,6 +15,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+import brain_svc.routes.brain as brain_module
 from brain_svc.models.schemas import (
     BrainAmendRequest,
     BrainApproveRequest,
@@ -70,8 +71,6 @@ class _AuditSpy:
 
 @pytest.fixture
 def audit_spy(monkeypatch):
-    import brain_svc.routes.brain as brain_module
-
     spy = _AuditSpy()
     monkeypatch.setattr(brain_module, "emit_brain_audit", spy, raising=False)
     return spy

@@ -2,19 +2,20 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .routes.health import router as health_router, root_router as health_root_router
-from .routes.generate import router as generate_router
-from .routes.homework import router as homework_router
-from .routes.transcribe import router as transcribe_router
-from .routes.curriculum import router as curriculum_router
-from .routes.term_syllabus import router as term_syllabus_router
-from .routes.speech_buddy import router as speech_buddy_router
-from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
-from .routes.budget_admin import router as budget_admin_router
-from .routes.baseline_images import router as baseline_images_router
-from .routes.tutor_agent import router as tutor_agent_router
+
 from ._observability import add_observability
 from .certification.verify import verify_agentic_boot
+from .routes.baseline_images import router as baseline_images_router
+from .routes.budget_admin import router as budget_admin_router
+from .routes.curriculum import router as curriculum_router
+from .routes.generate import router as generate_router
+from .routes.health import root_router as health_root_router, router as health_router
+from .routes.homework import router as homework_router
+from .routes.speech_buddy import router as speech_buddy_router
+from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
+from .routes.term_syllabus import router as term_syllabus_router
+from .routes.transcribe import router as transcribe_router
+from .routes.tutor_agent import router as tutor_agent_router
 
 app = FastAPI(
     title="AIVO AI Service",

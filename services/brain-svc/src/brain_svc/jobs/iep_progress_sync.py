@@ -107,6 +107,8 @@ def _domain_mastery(mastery_levels, domain: str) -> float | None:
     val = mastery_levels.get(domain)
     if isinstance(val, dict):  # {score: x} shape tolerance
         val = val.get("score")
+    if val is None:
+        return None
     try:
         return max(0.0, min(1.0, float(val)))
     except (TypeError, ValueError):

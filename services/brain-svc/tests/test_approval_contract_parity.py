@@ -10,6 +10,7 @@ Run with: pytest services/brain-svc/tests/test_approval_contract_parity.py -v
 """
 import pytest
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from brain_svc.contracts.approval_contract import (
     APPROVAL_RECORD_ACTIONS,
@@ -106,7 +107,7 @@ class TestTeachPredicates:
 
 class TestRecordValidation:
     def test_rejects_bad_action(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             BrainProfileApprovalRecord(
                 id="bpa_1",
                 tenantId="t_1",

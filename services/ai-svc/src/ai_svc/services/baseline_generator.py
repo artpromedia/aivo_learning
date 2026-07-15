@@ -1,4 +1,6 @@
-from typing import Optional
+
+from .baseline_item_templates import render_template_examples
+from .baseline_schemas import render_schema_prompt_section
 
 # Sprint 03 — baseline items now carry a LearnerSurfaceSpec describing
 # which interactive workspace the runtime should mount (multiple_choice,
@@ -9,9 +11,6 @@ from typing import Optional
 from .baseline_surface_contract import (
     render_prompt_section as render_surface_prompt_section,
 )
-from .baseline_item_templates import render_template_examples
-from .baseline_schemas import render_schema_prompt_section
-
 
 CURRICULUM_FRAMEWORK_GUIDANCE = {
     "CCSS": "Common Core State Standards (math: K-CC, OA, NBT, NF, MD, G; ELA: RL, RI, RF, W, SL, L)",
@@ -23,7 +22,7 @@ CURRICULUM_FRAMEWORK_GUIDANCE = {
 }
 
 
-def _format_iep_block(iep: Optional[dict]) -> str:
+def _format_iep_block(iep: dict | None) -> str:
     """Render the learner's IEP context (if uploaded) as prompt-ready text."""
     if not iep:
         return "## IEP Context\nNo IEP on file. Generate based on parent assessment only."
@@ -40,7 +39,7 @@ def _format_iep_block(iep: Optional[dict]) -> str:
         if isinstance(g, str):
             return f"  - {g}"
         if not isinstance(g, dict):
-            return f"  - {str(g)}"
+            return f"  - {g!s}"
         domain = g.get("domain") or "general"
         desc = g.get("description") or g.get("goalText") or g.get("text") or ""
         target = g.get("target") or g.get("targetCriteria") or ""
@@ -56,7 +55,7 @@ def _format_iep_block(iep: Optional[dict]) -> str:
         if isinstance(a, str):
             return f"  - {a}"
         if not isinstance(a, dict):
-            return f"  - {str(a)}"
+            return f"  - {a!s}"
         atype = a.get("type") or "general"
         desc = a.get("description") or a.get("text") or ""
         freq = a.get("frequency") or ""
@@ -80,7 +79,7 @@ def _format_iep_block(iep: Optional[dict]) -> str:
 {accom_block}"""
 
 
-def _format_caregiver_perspectives_block(perspectives: Optional[list]) -> str:
+def _format_caregiver_perspectives_block(perspectives: list | None) -> str:
     """Render caregiver (parent + co-parent) perspectives for the prompt.
 
     The product requirement is that both perspectives, when present,
@@ -145,7 +144,7 @@ def _format_caregiver_perspectives_block(perspectives: Optional[list]) -> str:
 {rendered}"""
 
 
-def _format_teacher_block(teacher: Optional[dict]) -> str:
+def _format_teacher_block(teacher: dict | None) -> str:
     """Render the (optional) teacher-led intake.
 
     Teacher input is OPTIONAL: returns an explicit "no teacher input
@@ -201,8 +200,8 @@ def _format_teacher_block(teacher: Optional[dict]) -> str:
 
 
 def _format_therapist_block(
-    therapists: Optional[list],
-    therapy_goals: Optional[list] = None,
+    therapists: list | None,
+    therapy_goals: list | None = None,
 ) -> str:
     """Render the (optional) therapist-led intake (Sprint 6).
 
@@ -294,7 +293,7 @@ def _format_therapist_block(
     return "\n\n".join(parts)
 
 
-def _format_caregiver_observations_block(observations: Optional[list]) -> str:
+def _format_caregiver_observations_block(observations: list | None) -> str:
     """Render recent caregiver observation NOTES (Sprint 6).
 
     Distinct from the structured caregiver-perspective assessments: these
@@ -327,7 +326,7 @@ def _format_caregiver_observations_block(observations: Optional[list]) -> str:
     )
 
 
-def _format_district_block(district: Optional[dict]) -> str:
+def _format_district_block(district: dict | None) -> str:
     """Render the learner's district / curriculum context as prompt-ready text."""
     if not district:
         return "## District & Curriculum Context\nNo district context on file. Use generic age-appropriate content."
@@ -362,7 +361,7 @@ from the enrolled grade level, prefer the IEP grade level for difficulty
 calibration but keep terminology consistent with the district framework."""
 
 
-def _format_curriculum_grounding_block(grounding: Optional[dict]) -> str:
+def _format_curriculum_grounding_block(grounding: dict | None) -> str:
     """Render the structured skill anchors fetched from curriculum-svc.
 
     Each subject lists 3-5 standard-aligned skill nodes for the learner's
@@ -510,15 +509,15 @@ ADVENTURE_CHAPTERS = [
 def build_discovery_adventure_prompt(
     parent_assessment: dict,
     chapter: dict,
-    iep: Optional[dict] = None,
-    district: Optional[dict] = None,
-    interest_profile: Optional[dict] = None,
-    caregiver_perspectives: Optional[list] = None,
-    teacher_assessment: Optional[dict] = None,
-    therapist_assessments: Optional[list] = None,
-    therapy_goals: Optional[list] = None,
-    caregiver_observations: Optional[list] = None,
-    curriculum_grounding: Optional[dict] = None,
+    iep: dict | None = None,
+    district: dict | None = None,
+    interest_profile: dict | None = None,
+    caregiver_perspectives: list | None = None,
+    teacher_assessment: dict | None = None,
+    therapist_assessments: list | None = None,
+    therapy_goals: list | None = None,
+    caregiver_observations: list | None = None,
+    curriculum_grounding: dict | None = None,
 ) -> tuple[str, str]:
     responses = parent_assessment.get("responses", {})
     communication_mode = parent_assessment.get("communicationMode", "verbal")
@@ -541,7 +540,7 @@ def build_discovery_adventure_prompt(
     # (caregiver intake / engagement / IEP signals). The persisted top
     # interest is treated as a primary theme, not a distraction.
     deep_interests: list[str] = []
-    primary_theme: Optional[str] = None
+    primary_theme: str | None = None
     if isinstance(interest_profile, dict):
         scored = interest_profile.get("topInterests") or []
         if isinstance(scored, list):
@@ -689,15 +688,15 @@ IMPORTANT:
 
 def build_baseline_generation_prompt(
     parent_assessment: dict,
-    iep: Optional[dict] = None,
-    district: Optional[dict] = None,
-    interest_profile: Optional[dict] = None,
-    caregiver_perspectives: Optional[list] = None,
-    teacher_assessment: Optional[dict] = None,
-    therapist_assessments: Optional[list] = None,
-    therapy_goals: Optional[list] = None,
-    caregiver_observations: Optional[list] = None,
-    curriculum_grounding: Optional[dict] = None,
+    iep: dict | None = None,
+    district: dict | None = None,
+    interest_profile: dict | None = None,
+    caregiver_perspectives: list | None = None,
+    teacher_assessment: dict | None = None,
+    therapist_assessments: list | None = None,
+    therapy_goals: list | None = None,
+    caregiver_observations: list | None = None,
+    curriculum_grounding: dict | None = None,
 ) -> tuple[str, str]:
     responses = parent_assessment.get("responses", {})
     communication_mode = parent_assessment.get("communicationMode", "verbal")
@@ -719,7 +718,7 @@ def build_baseline_generation_prompt(
     # Same scored-interest merge as the discovery prompt: surface the
     # learner's deep interests as the *engine* for question themes.
     deep_interests: list[str] = []
-    primary_theme: Optional[str] = None
+    primary_theme: str | None = None
     if isinstance(interest_profile, dict):
         scored = interest_profile.get("topInterests") or []
         if isinstance(scored, list):

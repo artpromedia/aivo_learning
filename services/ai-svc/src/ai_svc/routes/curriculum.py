@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any
-
 import os
+from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
+
+from ..services.llm_gateway import generate_completion
+from ..vision.ocr_processor import process_ocr
 
 _INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
     "dev-tutor-svc-internal"
@@ -24,9 +26,6 @@ if _INTERNAL_TOKEN is None:
     raise RuntimeError(
         "INTERNAL_AI_TOKEN must be set in production (shared with tutor-svc)."
     )
-
-from ..services.llm_gateway import generate_completion
-from ..vision.ocr_processor import process_ocr
 
 logger = logging.getLogger("ai-svc.curriculum")
 
@@ -138,7 +137,7 @@ async def parse_curriculum(
                 raw_text = "\n".join(p.problem_text for p in doc.problems if p.problem_text)
         except Exception as e:
             logger.error(f"Curriculum OCR failed: {e}")
-            raise HTTPException(status_code=502, detail="Failed to extract text from uploaded image")
+            raise HTTPException(status_code=502, detail="Failed to extract text from uploaded image") from e
 
     raw_text = raw_text[:16000]
     if len(raw_text) < 20:
@@ -167,13 +166,13 @@ async def parse_curriculum(
         )
     except Exception as e:
         logger.error(f"Curriculum parse LLM error: {e}")
-        raise HTTPException(status_code=503, detail="AI service unavailable for curriculum parsing")
+        raise HTTPException(status_code=503, detail="AI service unavailable for curriculum parsing") from e
 
     try:
         parsed = json.loads(_strip_fences(result["content"]))
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as err:
         logger.error(f"Curriculum parse JSON error: {result['content'][:300]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for curriculum parse")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for curriculum parse") from err
 
     subject = (parsed.get("subject") or req.hinted_subject or "other").lower().strip()
     valid_subjects = {"math", "ela", "science", "history", "coding", "speech", "sel", "art", "other"}

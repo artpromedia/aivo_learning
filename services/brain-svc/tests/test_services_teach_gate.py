@@ -20,6 +20,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 
+import brain_svc.routes.brain as brain_module
 from brain_svc.contracts.approval_contract import (
     APPROVAL_RECORD_FIELDS,
     assert_can_teach,
@@ -62,8 +63,6 @@ def _fake_db_with_brain(version=1, approval_status="pending_parent_review"):
 @pytest.fixture
 def no_audit(monkeypatch):
     """Stub both audit emitters so the handlers don't need audit-svc."""
-    import brain_svc.routes.brain as brain_module
-
     async def _noop(*a, **k):
         return None
 
@@ -74,8 +73,6 @@ def no_audit(monkeypatch):
 @pytest.fixture
 def disclosure_spy(monkeypatch):
     """Capture emit_child_profile_disclosure calls."""
-    import brain_svc.routes.brain as brain_module
-
     calls = []
 
     async def _spy(**kwargs):

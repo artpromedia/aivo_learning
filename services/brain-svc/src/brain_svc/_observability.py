@@ -49,7 +49,9 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
         }
         if isinstance(record.args, dict):
-            payload.update(_sanitize(record.args))  # type: ignore[arg-type]
+            sanitized = _sanitize(record.args)
+            if isinstance(sanitized, dict):
+                payload.update(sanitized)
         return json.dumps(payload)
 
 

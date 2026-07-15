@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import base64
 import logging
-from typing import Optional
 
 import litellm
 from fastapi import APIRouter, Depends, HTTPException
@@ -41,7 +40,7 @@ class TranscribeRequest(BaseModel):
         description="MIME type of the audio clip",
         max_length=128,
     )
-    locale: Optional[str] = Field(
+    locale: str | None = Field(
         None,
         description="BCP-47 locale hint, e.g. 'en-US', 'es-ES'",
         max_length=16,
@@ -50,9 +49,9 @@ class TranscribeRequest(BaseModel):
 
 class TranscribeResponse(BaseModel):
     transcript: str
-    language: Optional[str] = None
+    language: str | None = None
     model: str
-    duration_ms: Optional[int] = None
+    duration_ms: int | None = None
 
 
 def _ext_from_mime(mime_type: str) -> str:
@@ -70,7 +69,7 @@ def _ext_from_mime(mime_type: str) -> str:
     return "webm"
 
 
-def _normalize_locale(locale: Optional[str]) -> Optional[str]:
+def _normalize_locale(locale: str | None) -> str | None:
     if not locale:
         return None
     # Whisper expects ISO-639-1 (two-letter) language codes
@@ -97,7 +96,7 @@ async def transcribe(
     language = _normalize_locale(req.locale)
     file_tuple = (f"speech.{ext}", audio_bytes, req.mime_type or f"audio/{ext}")
 
-    last_error: Optional[Exception] = None
+    last_error: Exception | None = None
     for model in WHISPER_MODEL_PRIORITY:
         try:
             kwargs: dict = {"model": model, "file": file_tuple}

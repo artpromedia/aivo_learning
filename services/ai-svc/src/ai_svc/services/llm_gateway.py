@@ -1,7 +1,8 @@
 import json
 import logging
-from typing import Optional
+
 import litellm
+
 from .budget_caps import get_ledger
 
 logger = logging.getLogger("ai-svc.llm_gateway")
@@ -129,13 +130,13 @@ def _log_completion(
 
 async def generate_completion(
     system_prompt: str,
-    user_prompt: str,
+    user_prompt: str | list,
     temperature: float = 0.7,
     max_tokens: int = 2000,
-    preferred_model: Optional[str] = None,
-    model_chain: Optional[list] = None,
-    tenant_id: Optional[str] = None,
-    response_format: Optional[dict] = None,
+    preferred_model: str | None = None,
+    model_chain: list | None = None,
+    tenant_id: str | None = None,
+    response_format: dict | None = None,
 ) -> dict:
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability). Pre-flight
     # check: if the tenant has already burned through their daily cap, fail
@@ -227,9 +228,9 @@ async def generate_chat_completion(
     messages: list[dict],
     temperature: float = 0.7,
     max_tokens: int = 2000,
-    preferred_model: Optional[str] = None,
+    preferred_model: str | None = None,
     stream: bool = False,
-    tenant_id: Optional[str] = None,
+    tenant_id: str | None = None,
 ):
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability).
     if tenant_id:

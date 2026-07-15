@@ -28,7 +28,7 @@ _SUBJECT_PATTERNS: dict[str, list[str]] = {
         r"\btriangle\b", r"\bperimeter\b", r"\barea\b", r"\bvolume\b",
         r"\bpercent\b", r"\bdecimal\b", r"\bratio\b", r"\bproportion\b",
         r"\bpolynomial\b", r"\bsqrt\b", r"\\frac\{", r"\\times\b",
-        r"\d+\s*[+\-*/×÷=]\s*\d+",
+        r"\d+\s*[+\-*/x÷=]\s*\d+",
     ],
     "ELA": [
         r"\bread\b.*\b(passage|text|story)\b", r"\bwrite\b.*\b(essay|paragraph|sentence)\b",

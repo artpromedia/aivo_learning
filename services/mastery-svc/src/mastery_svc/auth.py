@@ -20,7 +20,7 @@ IDENTITY_SVC_URL = os.environ.get("IDENTITY_SVC_URL", "http://localhost:3001")
 INTERNAL_SERVICE_TOKEN = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
 
 _cached_public_key = None
-_cached_at = 0
+_cached_at = 0.0
 CACHE_TTL = 300
 
 
@@ -32,7 +32,7 @@ class AuthClaims:
 
 
 def _fetch_public_key():
-    global _cached_public_key, _cached_at
+    global _cached_public_key, _cached_at  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     now = time.time()
     if _cached_public_key and (now - _cached_at) < CACHE_TTL:
         return _cached_public_key
@@ -70,10 +70,10 @@ def require_auth(
         payload = jwt.decode(
             credentials.credentials, public_key, algorithms=["RS256"], issuer="aivo:identity-svc"
         )
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except jwt.ExpiredSignatureError as err:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired") from err
     except jwt.InvalidTokenError as e:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid token: {e}")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid token: {e}") from e
 
     sub = payload.get("sub")
     if not sub:

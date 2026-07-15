@@ -28,7 +28,7 @@ import logging
 import os
 import threading
 from pathlib import Path
-from typing import Any, Optional, Protocol
+from typing import Any, Protocol
 
 from .encryption import EncryptedTranscript
 from .events import hash_learner_id
@@ -48,7 +48,7 @@ _KMS_KEY_ENV = "SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID"
 _PRODUCTION_LIKE = frozenset({"production", "prod", "staging", "stage"})
 
 
-def _deployment_env() -> Optional[str]:
+def _deployment_env() -> str | None:
     """First production-like value among AIVO_ENV / ENV / NODE_ENV, if any."""
     for var in ("AIVO_ENV", "ENV", "NODE_ENV"):
         value = os.environ.get(var, "").strip().lower()
@@ -73,9 +73,9 @@ class TranscriptStore(Protocol):
         *,
         session_id: str,
         transcript: EncryptedTranscript,
-        learner_id: Optional[str] = None,
+        learner_id: str | None = None,
     ) -> str: ...
-    def get(self, *, tenant_id: str, session_id: str) -> Optional[EncryptedTranscript]: ...
+    def get(self, *, tenant_id: str, session_id: str) -> EncryptedTranscript | None: ...
 
 
 class FileTranscriptStore:
@@ -84,7 +84,7 @@ class FileTranscriptStore:
     Development only — construction refuses production/staging environments.
     """
 
-    def __init__(self, root: Optional[Path] = None) -> None:
+    def __init__(self, root: Path | None = None) -> None:
         _require_dev_environment("FileTranscriptStore")
         self.root = Path(root or _DEFAULT_DIR)
         self._lock = threading.Lock()
@@ -100,7 +100,7 @@ class FileTranscriptStore:
         *,
         session_id: str,
         transcript: EncryptedTranscript,
-        learner_id: Optional[str] = None,
+        learner_id: str | None = None,
     ) -> str:
         path = self._path(transcript.tenant_id, session_id)
         envelope = transcript.to_dict()
@@ -118,7 +118,7 @@ class FileTranscriptStore:
         )
         return str(path)
 
-    def get(self, *, tenant_id: str, session_id: str) -> Optional[EncryptedTranscript]:
+    def get(self, *, tenant_id: str, session_id: str) -> EncryptedTranscript | None:
         path = self._path(tenant_id, session_id)
         if not path.exists():
             return None
@@ -155,8 +155,8 @@ class FileTranscriptStore:
         self,
         *,
         tenant_id: str,
-        learner_id: Optional[str] = None,
-        session_prefix: Optional[str] = None,
+        learner_id: str | None = None,
+        session_prefix: str | None = None,
     ) -> list[str]:
         return [item["session_id"] for item in self.dsar_export(
             tenant_id=tenant_id, learner_id=learner_id, session_prefix=session_prefix
@@ -166,8 +166,8 @@ class FileTranscriptStore:
         self,
         *,
         tenant_id: str,
-        learner_id: Optional[str] = None,
-        session_prefix: Optional[str] = None,
+        learner_id: str | None = None,
+        session_prefix: str | None = None,
     ) -> list[dict[str, Any]]:
         tenant_dir = self._path(tenant_id, "x").parent
         learner_hash = hash_learner_id(learner_id) if learner_id else None
@@ -201,14 +201,14 @@ class InMemoryTranscriptStore:
     def __init__(self) -> None:
         _require_dev_environment("InMemoryTranscriptStore")
         self._items: dict[tuple[str, str], EncryptedTranscript] = {}
-        self._learner_hashes: dict[tuple[str, str], Optional[str]] = {}
+        self._learner_hashes: dict[tuple[str, str], str | None] = {}
 
     def put(
         self,
         *,
         session_id: str,
         transcript: EncryptedTranscript,
-        learner_id: Optional[str] = None,
+        learner_id: str | None = None,
     ) -> str:
         self._items[(transcript.tenant_id, session_id)] = transcript
         self._learner_hashes[(transcript.tenant_id, session_id)] = (
@@ -216,7 +216,7 @@ class InMemoryTranscriptStore:
         )
         return f"memory://{transcript.tenant_id}/{session_id}"
 
-    def get(self, *, tenant_id: str, session_id: str) -> Optional[EncryptedTranscript]:
+    def get(self, *, tenant_id: str, session_id: str) -> EncryptedTranscript | None:
         return self._items.get((tenant_id, session_id))
 
     # ── DSAR surface (test parity with S3TranscriptStore) ────────────────────
@@ -240,8 +240,8 @@ class InMemoryTranscriptStore:
         self,
         *,
         tenant_id: str,
-        learner_id: Optional[str] = None,
-        session_prefix: Optional[str] = None,
+        learner_id: str | None = None,
+        session_prefix: str | None = None,
     ) -> list[str]:
         return [item["session_id"] for item in self.dsar_export(
             tenant_id=tenant_id, learner_id=learner_id, session_prefix=session_prefix
@@ -251,8 +251,8 @@ class InMemoryTranscriptStore:
         self,
         *,
         tenant_id: str,
-        learner_id: Optional[str] = None,
-        session_prefix: Optional[str] = None,
+        learner_id: str | None = None,
+        session_prefix: str | None = None,
     ) -> list[dict[str, Any]]:
         learner_hash = hash_learner_id(learner_id) if learner_id else None
         items: list[dict[str, Any]] = []
@@ -277,7 +277,7 @@ class InMemoryTranscriptStore:
         return items
 
 
-_default_store: Optional[TranscriptStore] = None
+_default_store: TranscriptStore | None = None
 
 
 def _select_store_for_env() -> TranscriptStore:
@@ -297,7 +297,9 @@ def _select_store_for_env() -> TranscriptStore:
                 f"{_BUCKET_ENV} and {_KMS_KEY_ENV}. FileTranscriptStore/InMemoryTranscriptStore "
                 f"are not permitted in {env}, and SPEECH_BUDDY_TRANSCRIPT_DIR is ignored."
             )
-        from .s3_transcript_store import S3TranscriptStore  # lazy: boto3 only when selected
+        from .s3_transcript_store import (
+            S3TranscriptStore,
+        )
 
         return S3TranscriptStore()
     if os.environ.get(_BUCKET_ENV):
@@ -308,20 +310,22 @@ def _select_store_for_env() -> TranscriptStore:
 
 
 def get_default_store() -> TranscriptStore:
-    global _default_store
+    global _default_store  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     if _default_store is None:
         _default_store = _select_store_for_env()
     return _default_store
 
 
 def set_default_store(store: TranscriptStore) -> None:
-    global _default_store
+    global _default_store  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     _default_store = store
 
 
 def __getattr__(name: str) -> Any:  # PEP 562 — lazy re-export, boto3 only when used
     if name in ("S3TranscriptStore", "TranscriptIntegrityError"):
-        from . import s3_transcript_store
+        from . import (
+            s3_transcript_store,
+        )
 
         return getattr(s3_transcript_store, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

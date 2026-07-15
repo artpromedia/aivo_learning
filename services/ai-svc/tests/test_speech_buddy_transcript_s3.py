@@ -11,6 +11,7 @@ pattern as mastery-svc's torch tests. Covers:
   backend (no file fallback), dev keeps FileTranscriptStore;
 - the internal DSAR routes (/internal/speech-buddy/transcripts/*).
 """
+# ruff: noqa: E402 - importorskip/env bootstrap must precede the imports it gates
 from __future__ import annotations
 
 import base64
@@ -111,7 +112,7 @@ def test_get_detects_checksum_mismatch(s3_store):
     s3_store._s3.put_object(
         Bucket=BUCKET, Key=key, Body=b'{"tenant_id":"tenant-A"}', Metadata={"sha256": stale}
     )
-    with pytest.raises(TranscriptIntegrityError, match="sess-1.json.*SHA-256"):
+    with pytest.raises(TranscriptIntegrityError, match=r"sess-1.json.*SHA-256"):
         s3_store.get(tenant_id="tenant-A", session_id="sess-1")
     with pytest.raises(TranscriptIntegrityError):
         s3_store.dsar_export(tenant_id="tenant-A")
@@ -245,7 +246,7 @@ def test_production_and_staging_require_s3_backend(monkeypatch, var, value):
     monkeypatch.delenv("SPEECH_BUDDY_TRANSCRIPT_BUCKET", raising=False)
     monkeypatch.delenv("SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID", raising=False)
     monkeypatch.setenv(var, value)
-    with pytest.raises(RuntimeError, match="S3 \\+ KMS object store"):
+    with pytest.raises(RuntimeError, match=r"S3 \+ KMS object store"):
         ts.get_default_store()
 
 

@@ -13,7 +13,6 @@ the orchestrator's text-mode entry point and for end-of-session reflection.
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 import httpx
 from fastapi import APIRouter, Header, HTTPException
@@ -31,7 +30,7 @@ from ..speech_buddy import (
 router = APIRouter(prefix="/api/ai/speech-buddy", tags=["speech_buddy"])
 
 
-def _internal_key() -> Optional[str]:
+def _internal_key() -> str | None:
     """Resolve the shared internal-service key.
 
     Fail-closed in production: if ``INTERNAL_SERVICE_KEY`` is not set
@@ -46,7 +45,7 @@ def _internal_key() -> Optional[str]:
     return "aivo-internal-dev-key"
 
 
-def _check_internal(x_internal_key: Optional[str]) -> None:
+def _check_internal(x_internal_key: str | None) -> None:
     expected = _internal_key()
     if not expected or not x_internal_key or x_internal_key != expected:
         raise HTTPException(status_code=401, detail="Unauthorized")
@@ -55,8 +54,8 @@ def _check_internal(x_internal_key: Optional[str]) -> None:
 def _check_ownership(
     session_id: str,
     *,
-    tenant_id: Optional[str],
-    learner_id: Optional[str],
+    tenant_id: str | None,
+    learner_id: str | None,
 ) -> None:
     """Enforce caller (tenant_id, learner_id) actually owns this session.
 
@@ -71,11 +70,11 @@ def _check_ownership(
         )
     try:
         _orchestrator.assert_owner(session_id, tenant_id=tenant_id, learner_id=learner_id)
-    except KeyError:
-        raise HTTPException(status_code=404, detail="session not found")
-    except PermissionError:
+    except KeyError as err:
+        raise HTTPException(status_code=404, detail="session not found") from err
+    except PermissionError as err:
         # 404, not 403, to avoid an oracle for valid session ids.
-        raise HTTPException(status_code=404, detail="session not found")
+        raise HTTPException(status_code=404, detail="session not found") from err
 
 
 # Build a single shared orchestrator for the process. tutor-svc pins each
@@ -101,8 +100,8 @@ class StartSessionBody(BaseModel):
 
 
 class TurnBody(BaseModel):
-    text: Optional[str] = None
-    audioBase64: Optional[str] = None
+    text: str | None = None
+    audioBase64: str | None = None
     mimeType: str = "audio/webm"
 
 
@@ -111,7 +110,7 @@ class EndBody(BaseModel):
 
 
 @router.post("/sessions")
-async def start_session(body: StartSessionBody, x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key")):
+async def start_session(body: StartSessionBody, x_internal_key: str | None = Header(default=None, alias="x-internal-key")):
     _check_internal(x_internal_key)
     if body.ageBand not in AGE_BANDS:
         raise HTTPException(status_code=400, detail=f"ageBand must be one of {AGE_BANDS}")
@@ -141,15 +140,15 @@ async def start_session(body: StartSessionBody, x_internal_key: Optional[str] = 
 async def run_turn(
     session_id: str,
     body: TurnBody,
-    x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key"),
-    x_aivo_tenant_id: Optional[str] = Header(default=None, alias="x-aivo-tenant-id"),
-    x_aivo_learner_id: Optional[str] = Header(default=None, alias="x-aivo-learner-id"),
+    x_internal_key: str | None = Header(default=None, alias="x-internal-key"),
+    x_aivo_tenant_id: str | None = Header(default=None, alias="x-aivo-tenant-id"),
+    x_aivo_learner_id: str | None = Header(default=None, alias="x-aivo-learner-id"),
 ):
     _check_internal(x_internal_key)
     _check_ownership(session_id, tenant_id=x_aivo_tenant_id, learner_id=x_aivo_learner_id)
     if body.text is None and body.audioBase64 is None:
         raise HTTPException(status_code=400, detail="text or audioBase64 required")
-    audio_bytes: Optional[bytes] = None
+    audio_bytes: bytes | None = None
     if body.audioBase64 is not None:
         import base64
         try:
@@ -163,8 +162,8 @@ async def run_turn(
             text=body.text,
             mime_type=body.mimeType,
         )
-    except KeyError:
-        raise HTTPException(status_code=404, detail="session not found")
+    except KeyError as err:
+        raise HTTPException(status_code=404, detail="session not found") from err
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     import base64 as _b64
@@ -198,31 +197,31 @@ async def run_turn(
 async def end_session(
     session_id: str,
     body: EndBody,
-    x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key"),
-    x_aivo_tenant_id: Optional[str] = Header(default=None, alias="x-aivo-tenant-id"),
-    x_aivo_learner_id: Optional[str] = Header(default=None, alias="x-aivo-learner-id"),
+    x_internal_key: str | None = Header(default=None, alias="x-internal-key"),
+    x_aivo_tenant_id: str | None = Header(default=None, alias="x-aivo-tenant-id"),
+    x_aivo_learner_id: str | None = Header(default=None, alias="x-aivo-learner-id"),
 ):
     _check_internal(x_internal_key)
     _check_ownership(session_id, tenant_id=x_aivo_tenant_id, learner_id=x_aivo_learner_id)
     try:
         return await _orchestrator.end_session(session_id, reason=body.reason)
-    except KeyError:
-        raise HTTPException(status_code=404, detail="session not found")
+    except KeyError as err:
+        raise HTTPException(status_code=404, detail="session not found") from err
 
 
 @router.get("/sessions/{session_id}")
 async def get_session(
     session_id: str,
-    x_internal_key: Optional[str] = Header(default=None, alias="x-internal-key"),
-    x_aivo_tenant_id: Optional[str] = Header(default=None, alias="x-aivo-tenant-id"),
-    x_aivo_learner_id: Optional[str] = Header(default=None, alias="x-aivo-learner-id"),
+    x_internal_key: str | None = Header(default=None, alias="x-internal-key"),
+    x_aivo_tenant_id: str | None = Header(default=None, alias="x-aivo-tenant-id"),
+    x_aivo_learner_id: str | None = Header(default=None, alias="x-aivo-learner-id"),
 ):
     _check_internal(x_internal_key)
     _check_ownership(session_id, tenant_id=x_aivo_tenant_id, learner_id=x_aivo_learner_id)
     try:
         s = _orchestrator.get_session(session_id)
-    except KeyError:
-        raise HTTPException(status_code=404, detail="session not found")
+    except KeyError as err:
+        raise HTTPException(status_code=404, detail="session not found") from err
     return {
         "sessionId": s.id,
         "state": s.state,

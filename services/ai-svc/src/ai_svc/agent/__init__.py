@@ -24,9 +24,9 @@ from ai_svc.agent.tiering import (
 
 __all__ = [
     "ACTION_KINDS",
+    "MODEL_TIERS",
     "AgentAction",
     "AgentTurnRequest",
-    "MODEL_TIERS",
     "ParsedReply",
     "TokenEnvelope",
     "TurnResult",

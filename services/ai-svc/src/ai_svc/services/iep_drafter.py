@@ -20,7 +20,6 @@ from pydantic import BaseModel, Field, ValidationError
 
 from .baseline_schemas import REQUIRED_SUBJECTS
 
-
 # ── Pydantic output schema ─────────────────────────────────────────
 
 

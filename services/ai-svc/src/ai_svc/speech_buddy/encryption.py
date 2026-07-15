@@ -25,7 +25,7 @@ logger = logging.getLogger("ai-svc.speech_buddy.encryption")
 # we fall back to a clearly-marked dev-only XOR mode (still rejects
 # tampered ciphertexts via HMAC).
 try:  # pragma: no cover - environment-dependent
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # type: ignore
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     _HAS_AESGCM = True
 except Exception:  # pragma: no cover
     _HAS_AESGCM = False
@@ -67,7 +67,7 @@ def _master_key() -> bytes:
     # Dev fallback — log once.
     if _is_production():
         raise RuntimeError(f"{_MASTER_ENV} is required in production/staging")
-    if not getattr(_master_key, "_warned", False):  # type: ignore[attr-defined]
+    if not getattr(_master_key, "_warned", False):
         logger.warning(
             "%s not set; using dev master key. DO NOT use in production.",
             _MASTER_ENV,
@@ -96,7 +96,7 @@ def derive_tenant_key(tenant_id: str) -> bytes:
     return _hkdf_sha256(
         ikm=_master_key(),
         salt=b"speech-buddy/transcript",
-        info=f"tenant:{tenant_id}".encode("utf-8"),
+        info=f"tenant:{tenant_id}".encode(),
         length=32,
     )
 
@@ -137,11 +137,11 @@ def encrypt_transcript(tenant_id: str, plaintext: str) -> EncryptedTranscript:
     # Dev-only fallback: keystream from HMAC + truncated MAC for integrity.
     warnings.warn(
         "cryptography not installed; falling back to XOR-HMAC dev encryption",
-        RuntimeWarning,
+        RuntimeWarning, stacklevel=2,
     )
     nonce = secrets.token_bytes(16)
     ks = _hkdf_sha256(key, nonce, b"speech-buddy/transcript-stream", length=len(pt) + 32)
-    body = bytes(b ^ k for b, k in zip(pt, ks[:len(pt)]))
+    body = bytes(b ^ k for b, k in zip(pt, ks[: len(pt)], strict=True))
     tag = hmac.new(key, nonce + body + tenant_id.encode("utf-8"), hashlib.sha256).digest()[:16]
     return EncryptedTranscript(
         tenant_id=tenant_id,
@@ -168,7 +168,7 @@ def decrypt_transcript(enc: EncryptedTranscript) -> str:
         if not hmac.compare_digest(tag, expected):
             raise ValueError("transcript ciphertext failed integrity check")
         ks = _hkdf_sha256(key, nonce, b"speech-buddy/transcript-stream", length=len(body_pt) + 32)
-        pt = bytes(b ^ k for b, k in zip(body_pt, ks[:len(body_pt)]))
+        pt = bytes(b ^ k for b, k in zip(body_pt, ks[: len(body_pt)], strict=True))
         return pt.decode("utf-8")
     raise ValueError(f"Unknown algorithm: {enc.algorithm}")
 

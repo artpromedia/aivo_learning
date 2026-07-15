@@ -25,6 +25,11 @@ from ai_svc.speech_buddy import (
 )
 from ai_svc.speech_buddy.encryption import EncryptedTranscript
 
+try:
+    from cryptography.exceptions import InvalidTag
+except Exception:  # pragma: no cover - cryptography optional in dev
+    InvalidTag = ValueError  # type: ignore[assignment,misc]
+
 
 def _orch() -> DefaultOrchestrator:
     return DefaultOrchestrator(
@@ -100,7 +105,7 @@ def test_session_ownership_rejects_other_tenants_and_other_learners():
 
 
 def test_state_machine_transitions_through_all_runtime_vertices():
-    """Verifies greet → roleplayTurn × N → reflect → assignQuest → farewell
+    """Verifies greet → roleplayTurn x N → reflect → assignQuest → farewell
     is actually represented at runtime (not just summary metadata)."""
     async def go():
         orchestrator = DefaultOrchestrator(
@@ -135,7 +140,7 @@ def test_hard_flag_resolves_guardian_and_pages_comms_with_recipient():
     class FakeResp:
         status_code = 202
     class FakeHttp:
-        async def post(self, url, json, headers, timeout):  # noqa: A002
+        async def post(self, url, json, headers, timeout):
             posts.append({"url": url, "body": json, "headers": headers})
             return FakeResp()
     async def go():
@@ -194,8 +199,8 @@ def test_transcript_store_round_trip_decrypts_back_to_plaintext(tmp_path, monkey
     """Regression for the EncryptedTranscript reconstruction bug: put()
     then get() must decrypt back to the original plaintext."""
     monkeypatch.setenv("SPEECH_BUDDY_TRANSCRIPT_DIR", str(tmp_path))
+    from ai_svc.speech_buddy.encryption import decrypt_transcript, encrypt_transcript
     from ai_svc.speech_buddy.transcript_store import FileTranscriptStore
-    from ai_svc.speech_buddy.encryption import encrypt_transcript, decrypt_transcript
     store = FileTranscriptStore(root=tmp_path)
     plaintext = "buddy: hi\nchild: hi back\nbuddy: how are you?"
     enc = encrypt_transcript("tenant-A", plaintext)
@@ -213,7 +218,7 @@ def test_transcript_encryption_requires_master_key_in_production(monkeypatch):
 
     monkeypatch.setenv("NODE_ENV", "production")
     monkeypatch.delenv("SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY", raising=False)
-    with pytest.raises(RuntimeError, match="MASTER_KEY.*required in production"):
+    with pytest.raises(RuntimeError, match=r"MASTER_KEY.*required in production"):
         encryption.encrypt_transcript("tenant-A", "private transcript")
 
 
@@ -286,12 +291,14 @@ def test_raw_audio_never_persisted():
             assert b"\xff\xfe".decode("latin-1") not in line
         # Privacy invariant 2: TurnEvent has no bytes-typed field.
         for f in dir(out.turn_event):
-            if f.startswith("_"): continue
+            if f.startswith("_"):
+                continue
             v = getattr(out.turn_event, f, None)
             assert not isinstance(v, (bytes, bytearray)), f"TurnEvent.{f} carried bytes"
         # Privacy invariant 3: Session record has no bytes-typed field either.
         for f in dir(rec.session):
-            if f.startswith("_"): continue
+            if f.startswith("_"):
+                continue
             v = getattr(rec.session, f, None)
             assert not isinstance(v, (bytes, bytearray)), f"Session.{f} carried bytes"
         # Privacy invariant 4: encrypted transcript (if any) must not contain
@@ -349,6 +356,8 @@ def test_other_tenants_cannot_decrypt():
             ciphertext_b64=enc_dict["ciphertext"],
             algorithm=enc_dict["algorithm"],
         )
-        with pytest.raises(Exception):
+        # Cross-tenant decrypt fails authentication: AES-GCM raises InvalidTag
+        # (wrong AAD), the dev XOR-HMAC path raises ValueError.
+        with pytest.raises((ValueError, InvalidTag)):
             decrypt_transcript(enc)
     asyncio.new_event_loop().run_until_complete(go())

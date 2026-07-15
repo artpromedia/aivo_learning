@@ -2,34 +2,36 @@ import hmac
 import json
 import logging
 import os
+
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
-from typing import Optional
-from ..services.llm_gateway import generate_chat_completion, generate_completion
-from ..services.budget_caps import BudgetExceeded
-from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
+
 from ..audit import emit_ai_audit
 from ..prompts.versions import prompt_version
-from ..services.chat_safety import safe_chat_fallback
-from ..services.quality_gate import run_quality_gate
 from ..services.baseline_generator import build_baseline_generation_prompt
-from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
-from ..services.curriculum_client import load_curriculum_grounding
 from ..services.baseline_schemas import (
+    BaselineGenerationPayload,
     validate_baseline_payload,
     validate_questions_subset,
 )
-from ..services.scaffold_enforcer import (
-    build_pre_symbolic_observation_payload,
-    enforce_batch as enforce_scaffold_batch,
-    normalize_level as normalize_functioning_level,
-)
+from ..services.budget_caps import BudgetExceeded
+from ..services.chat_safety import safe_chat_fallback
+from ..services.curriculum_client import load_curriculum_grounding
 from ..services.iep_drafter import (
     IepDraftAccommodation,
     IepDraftGoal,
     IepDraftPayload,
     build_iep_draft_prompt,
     validate_iep_draft,
+)
+from ..services.llm_gateway import generate_chat_completion, generate_completion
+from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
+from ..services.quality_gate import run_quality_gate
+from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
+from ..services.scaffold_enforcer import (
+    build_pre_symbolic_observation_payload,
+    enforce_batch as enforce_scaffold_batch,
+    normalize_level as normalize_functioning_level,
 )
 
 logger = logging.getLogger("ai-svc.generate")
@@ -54,7 +56,7 @@ if _INTERNAL_TOKEN is None:
 async def _require_internal(
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ) -> None:
-    if x_internal_auth is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
+    if x_internal_auth is None or _INTERNAL_TOKEN is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 
 
@@ -102,7 +104,7 @@ class TutorChatRequest(BaseModel):
     brain_context: dict = {}
     messages: list[dict] = []
     max_tokens: int = 1500
-    locale: Optional[str] = None
+    locale: str | None = None
     # Live adaptive signals — same contract as ContentRequest; they drive the
     # scaffolding/remediation blocks in build_tutor_system_prompt.
     current_mastery: float | None = None
@@ -155,9 +157,9 @@ async def generate_content(req: ContentRequest):
                 tenant_id=req.brain_context.get("tenant_id"),
             )
         except BudgetExceeded as e:
-            raise HTTPException(status_code=429, detail=str(e))
+            raise HTTPException(status_code=429, detail=str(e)) from e
         except Exception as e:
-            raise HTTPException(status_code=503, detail=f"LLM generation failed: {str(e)}")
+            raise HTTPException(status_code=503, detail=f"LLM generation failed: {e!s}") from e
 
         quality = run_quality_gate(
             content=result["content"],
@@ -180,7 +182,7 @@ async def generate_content(req: ContentRequest):
             and not readability["passed"]
             and all(g["passed"] for name, g in gates.items() if name != "readability")
         )
-        if not only_readability_failed:
+        if not only_readability_failed or readability is None:
             break
         fk = readability["details"].get("flesch_kincaid_grade")
         allowed = readability["details"].get("max_allowed_grade")
@@ -195,6 +197,9 @@ async def generate_content(req: ContentRequest):
             f"(8-10 words), one idea per sentence, and everyday words. Keep the same "
             f"learning objectives — simplify the LANGUAGE, never the concepts."
         )
+
+    # The retry loop always assigns both or raises — narrow for the type system.
+    assert result is not None and quality is not None
 
     # Sprint 10: responsible-AI evaluation in warn mode. Flag-gated; a
     # violation logs and is surfaced in the response but does not fail
@@ -287,9 +292,9 @@ async def tutor_chat(req: TutorChatRequest):
                 tenant_id=req.brain_context.get("tenant_id"),
             )
         except BudgetExceeded as e:
-            raise HTTPException(status_code=429, detail=str(e))
+            raise HTTPException(status_code=429, detail=str(e)) from e
         except Exception as e:
-            raise HTTPException(status_code=503, detail=f"LLM chat failed: {str(e)}")
+            raise HTTPException(status_code=503, detail=f"LLM chat failed: {e!s}") from e
 
         quality = run_quality_gate(
             content=result["content"],
@@ -329,6 +334,9 @@ async def tutor_chat(req: TutorChatRequest):
                 "same meaning — simplify the LANGUAGE, never the ideas."
             )
 
+    # The retry loop always assigns both or raises — narrow for the type system.
+    assert result is not None and quality is not None
+
     # Sprint 10: responsible-AI evaluation in warn mode for tutor chat.
     rai_result = await evaluate_responsible_ai(
         learner_id=str(req.brain_context.get("learner_id") or ""),
@@ -360,25 +368,25 @@ async def tutor_chat(req: TutorChatRequest):
 class BaselineRequest(BaseModel):
     parent_assessment: dict
     functioning_level: str = "STANDARD"
-    iep: Optional[dict] = None
-    district: Optional[dict] = None
-    interest_profile: Optional[dict] = None
+    iep: dict | None = None
+    district: dict | None = None
+    interest_profile: dict | None = None
     # All three of these are OPTIONAL — the prompt builder degrades
     # gracefully when any (or all) are absent, so a learner with only
     # a parent assessment still gets a baseline generation.
-    caregiver_perspectives: Optional[list] = None
-    teacher_assessment: Optional[dict] = None
+    caregiver_perspectives: list | None = None
+    teacher_assessment: dict | None = None
     # Sprint 6 — therapist intake + caregiver observation notes. All
     # optional; the prompt builders degrade gracefully when absent.
-    therapist_assessments: Optional[list] = None
-    therapy_goals: Optional[list] = None
-    caregiver_observations: Optional[list] = None
+    therapist_assessments: list | None = None
+    therapy_goals: list | None = None
+    caregiver_observations: list | None = None
     # Sprint 1 — curriculum grounding. When the learner's ZIP code is
     # known, ai-svc calls curriculum-svc to inject district-scoped skill
     # anchors into the prompt. The lookup is best-effort: when ZIP is
     # absent, the feature flag is off, or curriculum-svc is unreachable,
     # the prompt falls back to framework-label-only context.
-    zip_code: Optional[str] = None
+    zip_code: str | None = None
 
 
 class BaselineResponse(BaseModel):
@@ -456,7 +464,7 @@ async def generate_baseline(req: BaselineRequest):
     try:
         result = await _call()
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM baseline generation failed: {str(e)}")
+        raise HTTPException(status_code=503, detail=f"LLM baseline generation failed: {e!s}") from e
 
     def _parse_json(content: str) -> dict | None:
         raw = (content or "").strip()
@@ -471,18 +479,18 @@ async def generate_baseline(req: BaselineRequest):
         return obj if isinstance(obj, dict) else None
 
     parsed = _parse_json(result["content"])
-    payload = None
+    baseline_payload: BaselineGenerationPayload | None = None
     errors: list[str] = []
     if parsed is None:
         errors = ["payload: response was not valid JSON"]
     else:
-        payload, errors = validate_baseline_payload(parsed)
+        baseline_payload, errors = validate_baseline_payload(parsed)
 
-    # Sprint 2 — one-shot auto-correction. If full-payload validation
+    # Sprint 2 — one-shot auto-correction. If full-baseline_payload validation
     # failed, send the structured error messages back to the LLM and
     # ask it to repair the output. We do NOT loop forever: one retry,
     # then we fall through to partial-validation salvage.
-    if payload is None and errors:
+    if baseline_payload is None and errors:
         repair_addendum = (
             "\n\n## REPAIR REQUEST\nYour previous output failed validation. "
             "Fix EVERY error below and return a corrected JSON object that "
@@ -494,8 +502,8 @@ async def generate_baseline(req: BaselineRequest):
             result = await _call(extra_user=repair_addendum)
             parsed = _parse_json(result["content"])
             if parsed is not None:
-                payload, errors = validate_baseline_payload(parsed)
-        except Exception as e:  # noqa: BLE001 — retry is best-effort.
+                baseline_payload, errors = validate_baseline_payload(parsed)
+        except Exception as e:
             logger.warning(f"baseline repair retry failed: {e}")
 
     # Sprint 2 — partial-success salvage. If full validation still
@@ -503,7 +511,7 @@ async def generate_baseline(req: BaselineRequest):
     # the entire generation; the >=14 threshold guards against thin
     # responses. This restores graceful degradation while preserving
     # the strictness of per-item validation.
-    if payload is None:
+    if baseline_payload is None:
         valid_items, item_errors = validate_questions_subset(parsed or {})
         logger.info(
             "baseline structured-output salvage: %d valid items, %d errors",
@@ -519,15 +527,15 @@ async def generate_baseline(req: BaselineRequest):
             )
         questions_out = [q.model_dump(exclude_none=True) for q in valid_items]
     else:
-        if len(payload.questions) < 14:
+        if len(baseline_payload.questions) < 14:
             raise HTTPException(
                 status_code=502,
                 detail=(
-                    f"AI generated too few valid questions ({len(payload.questions)}), "
+                    f"AI generated too few valid questions ({len(baseline_payload.questions)}), "
                     f"expected at least 14"
                 ),
             )
-        questions_out = [q.model_dump(exclude_none=True) for q in payload.questions]
+        questions_out = [q.model_dump(exclude_none=True) for q in baseline_payload.questions]
 
     # Sprint 5 — functioning-level scaffold enforcement. Reject items
     # whose shape contradicts the learner's level (e.g. 200-word stems
@@ -565,18 +573,18 @@ class DiscoveryChapterRequest(BaseModel):
     parent_assessment: dict
     chapter: dict
     functioning_level: str = "STANDARD"
-    iep: Optional[dict] = None
-    district: Optional[dict] = None
-    interest_profile: Optional[dict] = None
+    iep: dict | None = None
+    district: dict | None = None
+    interest_profile: dict | None = None
     # Optional — see BaselineRequest for the same rationale.
-    caregiver_perspectives: Optional[list] = None
-    teacher_assessment: Optional[dict] = None
+    caregiver_perspectives: list | None = None
+    teacher_assessment: dict | None = None
     # Sprint 6 — therapist intake + caregiver observation notes. All
     # optional; the prompt builders degrade gracefully when absent.
-    therapist_assessments: Optional[list] = None
-    therapy_goals: Optional[list] = None
-    caregiver_observations: Optional[list] = None
-    zip_code: Optional[str] = None
+    therapist_assessments: list | None = None
+    therapy_goals: list | None = None
+    caregiver_observations: list | None = None
+    zip_code: str | None = None
 
 
 class DiscoveryChapterResponse(BaseModel):
@@ -601,7 +609,7 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
         grade_level=grade_for_grounding,
         # Discovery chapters scope to one domain at a time — only fetch
         # anchors for that domain (cheaper, sharper prompt).
-        subjects=(req.chapter.get("domain"),) if req.chapter.get("domain") else (),
+        subjects=(str(req.chapter["domain"]),) if req.chapter.get("domain") else (),
     )
 
     system_prompt, user_prompt = build_discovery_adventure_prompt(
@@ -626,7 +634,7 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
             temperature=0.7,
         )
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM discovery generation failed: {str(e)}")
+        raise HTTPException(status_code=503, detail=f"LLM discovery generation failed: {e!s}") from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -637,9 +645,9 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     try:
         parsed = json.loads(raw)
         activities = parsed.get("activities", {})
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as err:
         logger.error(f"Failed to parse discovery chapter JSON: {raw[:300]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for discovery chapter")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for discovery chapter") from err
 
     for tier in ("easy", "medium", "hard"):
         tier_acts = activities.get(tier, [])
@@ -672,7 +680,7 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
 class IEPParseRequest(BaseModel):
     document_text: str
     learner_name: str = ""
-    learner_age: Optional[int] = None
+    learner_age: int | None = None
 
 
 class IEPParseResponse(BaseModel):
@@ -735,7 +743,7 @@ Return ONLY valid JSON, no markdown formatting."""
         )
     except Exception as e:
         logger.error(f"IEP parse LLM error: {e}")
-        raise HTTPException(status_code=502, detail="AI service unavailable for IEP parsing")
+        raise HTTPException(status_code=502, detail="AI service unavailable for IEP parsing") from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -745,9 +753,9 @@ Return ONLY valid JSON, no markdown formatting."""
 
     try:
         parsed = json.loads(raw)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as err:
         logger.error(f"Failed to parse IEP JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for IEP parsing")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for IEP parsing") from err
 
     return IEPParseResponse(
         goals=parsed.get("goals", []),
@@ -823,7 +831,7 @@ Parent input:
         )
     except Exception as e:
         logger.error(f"Eligibility suggest LLM error: {e}")
-        raise HTTPException(status_code=502, detail="AI service unavailable for eligibility suggestion")
+        raise HTTPException(status_code=502, detail="AI service unavailable for eligibility suggestion") from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -833,9 +841,9 @@ Parent input:
 
     try:
         parsed = json.loads(raw)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as err:
         logger.error(f"Failed to parse eligibility JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for eligibility suggestion")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for eligibility suggestion") from err
 
     confidence = parsed.get("confidence", 0)
     try:
@@ -876,14 +884,14 @@ Parent input:
 class DraftGoalRequest(BaseModel):
     concern: str
     domain: str = "academic"
-    grade_level: Optional[str] = None
-    sub_domain: Optional[str] = None
+    grade_level: str | None = None
+    sub_domain: str | None = None
 
 
 class DraftGoalResponse(BaseModel):
     goal_text: str
     domain: str
-    sub_domain: Optional[str]
+    sub_domain: str | None
     baseline: str
     target_criteria: str
     measurable_criteria: str
@@ -940,7 +948,7 @@ Rules:
         )
     except Exception as e:
         logger.error(f"Goal drafter LLM error: {e}")
-        raise HTTPException(status_code=502, detail="AI service unavailable for goal drafting")
+        raise HTTPException(status_code=502, detail="AI service unavailable for goal drafting") from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -950,9 +958,9 @@ Rules:
 
     try:
         parsed = json.loads(raw)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as err:
         logger.error(f"Failed to parse goal JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for goal drafting")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for goal drafting") from err
 
     if not isinstance(parsed, dict):
         raise HTTPException(status_code=502, detail="AI returned invalid shape for goal drafting")
@@ -975,19 +983,19 @@ class IEPDraftRequest(BaseModel):
     parent_assessment: dict
     """The full parent assessment payload (same shape as the baseline
     request) — strengths, challenges, functioning level, diagnoses."""
-    learning_profile: Optional[dict] = None
+    learning_profile: dict | None = None
     """Derived profile from the completed adaptive baseline:
     thetaPlacement, modalityFit, processingSpeedMs, frustrationRate,
     frustrationTolerance, attentionRunLength. None when the learner
     has no completed baseline yet — the drafter still produces a draft
     but flags the missing input in risks[]."""
-    domain_scores: Optional[dict] = None
+    domain_scores: dict | None = None
     """Per-subject correctness from the baseline attempt."""
-    iep: Optional[dict] = None
+    iep: dict | None = None
     """Existing IEP (disability categories, accommodations on file) when
     this is a re-draft after an updated baseline. None for fresh
     drafts."""
-    learner_id: Optional[str] = None
+    learner_id: str | None = None
     """Logged in the audit row only — not part of the prompt."""
 
 
@@ -1076,9 +1084,9 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             response_format={"type": "json_object"},
         )
     except BudgetExceeded as e:
-        raise HTTPException(status_code=429, detail=str(e))
+        raise HTTPException(status_code=429, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM IEP draft failed: {str(e)}")
+        raise HTTPException(status_code=503, detail=f"LLM IEP draft failed: {e!s}") from e
 
     raw = (result.get("content") or "").strip()
     if raw.startswith("```"):
@@ -1087,9 +1095,9 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             raw = raw[:-3]
     try:
         parsed = json.loads(raw)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as err:
         logger.error("iep draft failed to parse JSON: %s", raw[:300])
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for IEP draft")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for IEP draft") from err
     if not isinstance(parsed, dict):
         raise HTTPException(status_code=502, detail="AI returned non-object for IEP draft")
 
@@ -1117,7 +1125,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
                     raw = raw[:-3]
             parsed = json.loads(raw)
             payload, errors = validate_iep_draft(parsed)
-        except Exception as e:  # noqa: BLE001 — retry is best-effort.
+        except Exception as e:
             logger.warning("iep draft repair retry failed: %s", e)
 
     if payload is None:

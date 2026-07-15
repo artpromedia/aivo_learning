@@ -34,9 +34,13 @@ without a live network.
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Awaitable, Callable
+from datetime import date
 from typing import Any
+
+from sqlalchemy import text
 
 from brain_svc.services.next_grade import catalogue_subject, fetch_next_grade_units
 from brain_svc.services.pacing_engine import (
@@ -179,7 +183,7 @@ def resolve_delivery_mode(
     source_resolved: bool = True,
     summer_bridge_enabled: bool = True,
 ) -> str:
-    """Deterministically map (schooling mode × calendar state × source
+    """Deterministically map (schooling mode x calendar state x source
     availability) → one of :data:`DELIVERY_MODES`.
 
     * homeschool → ``homeschool_adaptive`` (never holiday/summer school modes).
@@ -202,6 +206,14 @@ def resolve_delivery_mode(
         return DM_HYBRID_HOME if source_resolved else DM_DEGRADED_FALLBACK
 
     # School-bound: in_school, or a hybrid subject sourced from school.
+    return _school_bound_delivery_mode(mode, cal_state, source_resolved, summer_bridge_enabled)
+
+
+def _school_bound_delivery_mode(
+    mode: str, cal_state: str, source_resolved: bool, summer_bridge_enabled: bool
+) -> str:
+    """Calendar-driven leg of :func:`resolve_delivery_mode` for school-bound
+    learners (in_school, or a hybrid subject sourced from school)."""
     if cal_state == CAL_NONE:
         return DM_DEGRADED_FALLBACK  # no calendar → cannot place term/break
     if not source_resolved:
@@ -345,8 +357,6 @@ def _safe_json(value: Any, default: Any = None) -> Any:
     if isinstance(value, (dict, list)):
         return value
     try:
-        import json
-
         parsed = json.loads(value)
         return parsed
     except (ValueError, TypeError):
@@ -359,6 +369,215 @@ def _jurisdiction_label(country: Any, region: Any, district_name: Any) -> str | 
     if not label and district_name:
         label = str(district_name).strip()
     return label or None
+
+
+def _pacing_state(db: Any, learner_id: str, subject: str, on: str, school_bound: bool) -> dict:
+    """Calendar / pacing state for ``on`` (only meaningful for school-bound
+    learners): the active plan, the week containing the date, the next week,
+    and the derived calendar state."""
+    state: dict = {
+        "plan": None,
+        "current_week": None,
+        "next_week": None,
+        "all_weeks": [],
+        "cal_state": CAL_NONE,
+        "summer_bridge_enabled": True,
+    }
+    if not school_bound:
+        return state
+    plan = _find_active_plan(db, learner_id, subject)
+    if not plan:
+        return state
+    state["plan"] = plan
+    state["summer_bridge_enabled"] = bool(plan.get("opt_in_summer_bridge"))
+    current_week = (
+        db.execute(
+            text(
+                """SELECT * FROM learner_pacing_weeks
+                   WHERE pacing_plan_id = :pid AND week_start <= :on AND week_end >= :on
+                   ORDER BY week_index ASC LIMIT 1"""
+            ),
+            {"pid": plan["id"], "on": on},
+        )
+        .mappings()
+        .first()
+    )
+    state["current_week"] = current_week
+    state["next_week"] = (
+        db.execute(
+            text(
+                """SELECT * FROM learner_pacing_weeks
+                   WHERE pacing_plan_id = :pid AND week_start > :on
+                   ORDER BY week_index ASC LIMIT 1"""
+            ),
+            {"pid": plan["id"], "on": on},
+        )
+        .mappings()
+        .first()
+    )
+    break_kind = None
+    if current_week and current_week["kind"] in ("break", "holiday_prep"):
+        break_kind = _break_kind_on(db, plan.get("calendar_id"), on)
+        state["all_weeks"] = _load_all_weeks(db, plan["id"])
+    state["cal_state"] = calendar_state(
+        current_week["kind"] if current_week else None, break_kind
+    )
+    return state
+
+
+def _degradation_for(
+    *,
+    mode_unclassified: bool,
+    delivery_mode: str,
+    school_bound: bool,
+    cal_state: str,
+    plan: Any,
+    source_resolved: bool,
+) -> str | None:
+    """Why (if at all) this resolution is degraded — always a specific,
+    surfaceable reason, never a silent wrong state."""
+    reason: str | None = None
+    if mode_unclassified:
+        reason = "schooling_mode_unclassified"
+    if delivery_mode == DM_DEGRADED_FALLBACK:
+        if school_bound and cal_state == CAL_NONE and not plan:
+            reason = "no_school_pacing_plan"
+        elif school_bound and cal_state == CAL_NONE:
+            reason = "no_school_calendar"
+        elif not source_resolved:
+            reason = "no_authoritative_curriculum_source"
+        else:
+            reason = "degraded"
+    return reason
+
+
+def _base_content(
+    delivery_mode: str,
+    degradation_reason: str | None,
+    curriculum_source: str,
+    curriculum_source_id: str | None,
+) -> dict:
+    """Empty target-content bundle; the content resolvers fill (and may
+    adjust delivery mode / source / degradation reason in) this dict."""
+    return {
+        "term_number": None,
+        "active_unit": None,
+        "prior_units": [],
+        "next_units": [],
+        "standards": [],
+        "objectives": [],
+        "pacing_week_id": None,
+        "holiday_prep": None,
+        "summer_bridge": None,
+        "delivery_mode": delivery_mode,
+        "degradation_reason": degradation_reason,
+        "curriculum_source": curriculum_source,
+        "curriculum_source_id": curriculum_source_id,
+    }
+
+
+async def _week_content(
+    *,
+    learner: Any,
+    subject: str,
+    grade_level: Any,
+    content: dict,
+    current_week: Any,
+    next_week: Any,
+    all_weeks: list[dict],
+    fetch_units: Callable[..., Awaitable[list[dict]]],
+) -> dict:
+    """Target content for a school-bound learner inside an active pacing week.
+    Summer-bridge weeks preview authoritative next-grade units; when none
+    exist the mode falls back to holiday prep (review only) — never an
+    invented preview."""
+    content["pacing_week_id"] = str(current_week.get("id")) if current_week.get("id") else None
+    content["term_number"] = current_week.get("term_number")
+    content["active_unit"] = current_week.get("unit_title")
+    content["standards"] = _safe_json(current_week.get("standards"), [])
+    content["objectives"] = _safe_json(current_week.get("objectives"), [])
+    if next_week:
+        content["next_units"] = [
+            {
+                "unit_title": next_week.get("unit_title"),
+                "topics": _safe_json(next_week.get("topics"), []),
+                "standards": _safe_json(next_week.get("standards"), []),
+            }
+        ]
+    if content["delivery_mode"] in (DM_HOLIDAY_PREP, DM_SUMMER_BRIDGE) and all_weeks:
+        holiday_prep = build_holiday_prep(all_weeks, current_week["week_index"])
+        content["holiday_prep"] = holiday_prep
+        if content["delivery_mode"] == DM_SUMMER_BRIDGE:
+            target_band = next_grade_band(grade_level)
+            units = (
+                await fetch_units(
+                    subject,
+                    target_band,
+                    zip_code=learner.get("zip_code"),
+                    district_id=learner.get("district_id"),
+                )
+                if target_band
+                else []
+            )
+            summer_bridge = build_summer_bridge(all_weeks, current_week["week_index"], units)
+            content["summer_bridge"] = summer_bridge
+            if summer_bridge is None:
+                # No authoritative next-grade units → fall back to holiday
+                # prep (review only); never invent a preview.
+                content["delivery_mode"] = DM_HOLIDAY_PREP
+                content["degradation_reason"] = (
+                    content["degradation_reason"] or "no_next_grade_catalogue_units"
+                )
+            else:
+                content["standards"] = list(summer_bridge.get("preview_standards") or [])
+                content["next_units"] = [
+                    {
+                        "unit_title": summer_bridge.get("next_unit_title"),
+                        "topics": summer_bridge.get("preview_topics") or [],
+                        "standards": summer_bridge.get("preview_standards") or [],
+                        "grade_band": summer_bridge.get("next_grade_band"),
+                    }
+                ]
+        if holiday_prep:
+            content["prior_units"] = [{"unit_title": holiday_prep.get("prior_unit_title")}]
+            if content["delivery_mode"] == DM_HOLIDAY_PREP:
+                content["standards"] = list(holiday_prep.get("preview_standards") or []) + list(
+                    holiday_prep.get("review_standards") or []
+                )
+                content["objectives"] = list(holiday_prep.get("preview_topics") or [])
+    return content
+
+
+async def _catalogue_content(
+    *,
+    learner: Any,
+    subject: str,
+    grade_level: Any,
+    content: dict,
+    fetch_units: Callable[..., Awaitable[list[dict]]],
+) -> dict:
+    """Homeschool / independent / hybrid-home: grade-level units straight
+    from the authoritative jurisdiction catalogue (no school pacing)."""
+    units = await fetch_units(
+        subject,
+        normalize_grade(grade_level),
+        zip_code=learner.get("zip_code"),
+        district_id=learner.get("district_id"),
+    )
+    if units:
+        content["active_unit"] = units[0].get("title")
+        content["objectives"] = list(units[0].get("topics") or [])
+        content["standards"] = [s for u in units for s in (u.get("standards") or [])]
+        content["next_units"] = units[1:]
+    else:
+        # Catalogue had nothing for this grade → clearly-marked grade
+        # fallback (target preserved, no invented standards).
+        content["curriculum_source"] = SRC_GRADE_FALLBACK
+        content["curriculum_source_id"] = None
+        content["degradation_reason"] = (
+            content["degradation_reason"] or "no_catalogue_units_for_grade"
+        )
+    return content
 
 
 # ---------------------------------------------------------------------------
@@ -386,10 +605,6 @@ async def resolve_curriculum_context(
     params).mappings()``); the live catalogue fetchers are injectable so this
     is testable without a network.
     """
-    from datetime import date
-
-    from sqlalchemy import text
-
     on = on_date or date.today().isoformat()
 
     learner = (
@@ -429,50 +644,16 @@ async def resolve_curriculum_context(
     )
 
     # ----- calendar / pacing state (only relevant for school-bound learners) -
-    plan = None
-    current_week = None
-    next_week = None
-    all_weeks: list[dict] = []
-    break_kind = None
-    cal_state = CAL_NONE
-    summer_bridge_enabled = True
-
-    if school_bound:
-        plan = _find_active_plan(db, learner_id, subject)
-        if plan:
-            summer_bridge_enabled = bool(plan.get("opt_in_summer_bridge"))
-            current_week = (
-                db.execute(
-                    text(
-                        """SELECT * FROM learner_pacing_weeks
-                           WHERE pacing_plan_id = :pid AND week_start <= :on AND week_end >= :on
-                           ORDER BY week_index ASC LIMIT 1"""
-                    ),
-                    {"pid": plan["id"], "on": on},
-                )
-                .mappings()
-                .first()
-            )
-            next_week = (
-                db.execute(
-                    text(
-                        """SELECT * FROM learner_pacing_weeks
-                           WHERE pacing_plan_id = :pid AND week_start > :on
-                           ORDER BY week_index ASC LIMIT 1"""
-                    ),
-                    {"pid": plan["id"], "on": on},
-                )
-                .mappings()
-                .first()
-            )
-            if current_week and current_week["kind"] in ("break", "holiday_prep"):
-                break_kind = _break_kind_on(db, plan.get("calendar_id"), on)
-                all_weeks = _load_all_weeks(db, plan["id"])
-            cal_state = calendar_state(
-                current_week["kind"] if current_week else None, break_kind
-            )
-            framework = plan.get("framework") or framework
-            grade_level = plan.get("grade_level") or grade_level
+    pacing = _pacing_state(db, learner_id, subject, on, school_bound)
+    plan = pacing["plan"]
+    current_week = pacing["current_week"]
+    next_week = pacing["next_week"]
+    all_weeks = pacing["all_weeks"]
+    cal_state = pacing["cal_state"]
+    summer_bridge_enabled = pacing["summer_bridge_enabled"]
+    if plan:
+        framework = plan.get("framework") or framework
+        grade_level = plan.get("grade_level") or grade_level
 
     # ----- source precedence -------------------------------------------------
     teacher_plan_id = _active_teacher_upload_id(db, learner_id, subject) if school_bound else None
@@ -501,102 +682,42 @@ async def resolve_curriculum_context(
         summer_bridge_enabled=summer_bridge_enabled,
     )
 
-    degradation_reason: str | None = None
-    if mode_unclassified:
-        degradation_reason = "schooling_mode_unclassified"
-    if delivery_mode == DM_DEGRADED_FALLBACK:
-        if school_bound and cal_state == CAL_NONE and not plan:
-            degradation_reason = "no_school_pacing_plan"
-        elif school_bound and cal_state == CAL_NONE:
-            degradation_reason = "no_school_calendar"
-        elif not source_resolved:
-            degradation_reason = "no_authoritative_curriculum_source"
-        else:
-            degradation_reason = "degraded"
+    degradation_reason = _degradation_for(
+        mode_unclassified=mode_unclassified,
+        delivery_mode=delivery_mode,
+        school_bound=school_bound,
+        cal_state=cal_state,
+        plan=plan,
+        source_resolved=source_resolved,
+    )
 
     # ----- target content (units/standards/objectives) ----------------------
-    term_number: int | None = None
-    active_unit: str | None = None
-    prior_units: list[dict] = []
-    next_units: list[dict] = []
-    standards: list[str] = []
-    objectives: list[str] = []
-    pacing_week_id: str | None = None
-    holiday_prep = None
-    summer_bridge = None
-
+    content = _base_content(delivery_mode, degradation_reason, curriculum_source, curriculum_source_id)
     if school_bound and current_week:
-        pacing_week_id = str(current_week.get("id")) if current_week.get("id") else None
-        term_number = current_week.get("term_number")
-        active_unit = current_week.get("unit_title")
-        standards = _safe_json(current_week.get("standards"), [])
-        objectives = _safe_json(current_week.get("objectives"), [])
-        if next_week:
-            next_units = [
-                {
-                    "unit_title": next_week.get("unit_title"),
-                    "topics": _safe_json(next_week.get("topics"), []),
-                    "standards": _safe_json(next_week.get("standards"), []),
-                }
-            ]
-        if delivery_mode in (DM_HOLIDAY_PREP, DM_SUMMER_BRIDGE) and all_weeks:
-            holiday_prep = build_holiday_prep(all_weeks, current_week["week_index"])
-            if delivery_mode == DM_SUMMER_BRIDGE:
-                target_band = next_grade_band(grade_level)
-                units = (
-                    await fetch_units(
-                        subject,
-                        target_band,
-                        zip_code=learner.get("zip_code"),
-                        district_id=learner.get("district_id"),
-                    )
-                    if target_band
-                    else []
-                )
-                summer_bridge = build_summer_bridge(all_weeks, current_week["week_index"], units)
-                if summer_bridge is None:
-                    # No authoritative next-grade units → fall back to holiday
-                    # prep (review only); never invent a preview.
-                    delivery_mode = DM_HOLIDAY_PREP
-                    degradation_reason = degradation_reason or "no_next_grade_catalogue_units"
-                else:
-                    standards = list(summer_bridge.get("preview_standards") or [])
-                    next_units = [
-                        {
-                            "unit_title": summer_bridge.get("next_unit_title"),
-                            "topics": summer_bridge.get("preview_topics") or [],
-                            "standards": summer_bridge.get("preview_standards") or [],
-                            "grade_band": summer_bridge.get("next_grade_band"),
-                        }
-                    ]
-            if holiday_prep:
-                prior_units = [{"unit_title": holiday_prep.get("prior_unit_title")}]
-                if delivery_mode == DM_HOLIDAY_PREP:
-                    standards = list(holiday_prep.get("preview_standards") or []) + list(
-                        holiday_prep.get("review_standards") or []
-                    )
-                    objectives = list(holiday_prep.get("preview_topics") or [])
-
-    elif not school_bound and is_authoritative_source(curriculum_source):
-        # Homeschool / independent / hybrid-home: grade-level units straight
-        # from the authoritative jurisdiction catalogue (no school pacing).
-        units = await fetch_units(
-            subject,
-            normalize_grade(grade_level),
-            zip_code=learner.get("zip_code"),
-            district_id=learner.get("district_id"),
+        content = await _week_content(
+            learner=learner,
+            subject=subject,
+            grade_level=grade_level,
+            content=content,
+            current_week=current_week,
+            next_week=next_week,
+            all_weeks=all_weeks,
+            fetch_units=fetch_units,
         )
-        if units:
-            active_unit = units[0].get("title")
-            objectives = list(units[0].get("topics") or [])
-            standards = [s for u in units for s in (u.get("standards") or [])]
-            next_units = units[1:]
-        else:
-            # Catalogue had nothing for this grade → clearly-marked grade
-            # fallback (target preserved, no invented standards).
-            curriculum_source = SRC_GRADE_FALLBACK
-            curriculum_source_id = None
-            degradation_reason = degradation_reason or "no_catalogue_units_for_grade"
+    elif not school_bound and is_authoritative_source(curriculum_source):
+        content = await _catalogue_content(
+            learner=learner,
+            subject=subject,
+            grade_level=grade_level,
+            content=content,
+            fetch_units=fetch_units,
+        )
+
+    delivery_mode = content["delivery_mode"]
+    degradation_reason = content["degradation_reason"]
+    curriculum_source = content["curriculum_source"]
+    curriculum_source_id = content["curriculum_source_id"]
+    standards = content["standards"]
 
     # ----- validate standards against the authoritative catalogue ------------
     # LLMs never decide truth: any standard reaching a lesson must exist in the
@@ -626,11 +747,11 @@ async def resolve_curriculum_context(
         grade_level=normalize_grade(grade_level) or grade_level,
         upcoming_grade_level=upcoming_grade,
         academic_year=academic_year,
-        term_number=term_number,
-        unit=active_unit,
+        term_number=content["term_number"],
+        unit=content["active_unit"],
         standard_codes=standards,
         pacing_plan_id=str(plan["id"]) if plan else None,
-        pacing_week_id=pacing_week_id,
+        pacing_week_id=content["pacing_week_id"],
         effective_date=on,
         personalization_snapshot_version=None,
         degradation_reason=degradation_reason,
@@ -652,16 +773,16 @@ async def resolve_curriculum_context(
         "upcomingGradeLevel": upcoming_grade,
         "gradeTransition": transition,
         "academicYear": academic_year,
-        "termNumber": term_number,
+        "termNumber": content["term_number"],
         "calendarState": cal_state if school_bound else "not_applicable",
-        "activeUnit": active_unit,
-        "priorUnits": prior_units,
-        "nextUnits": next_units,
+        "activeUnit": content["active_unit"],
+        "priorUnits": content["prior_units"],
+        "nextUnits": content["next_units"],
         "standards": standards,
-        "objectives": objectives,
+        "objectives": content["objectives"],
         "prerequisites": [],
-        "holidayPrep": holiday_prep,
-        "summerBridge": summer_bridge,
+        "holidayPrep": content["holiday_prep"],
+        "summerBridge": content["summer_bridge"],
         "personalizationInputs": {},
         "provenance": provenance,
         "degradationReason": degradation_reason,
@@ -708,8 +829,6 @@ def _find_active_plan(db: Any, learner_id: str, subject: str) -> Any:
     differences (e.g. lesson-svc "Mathematics" vs. pacing "math"). Tries the
     most-specific subject candidate first; falls back to any active plan whose
     stored subject matches a candidate case-insensitively."""
-    from sqlalchemy import text
-
     rows = (
         db.execute(
             text(
@@ -737,8 +856,6 @@ def _find_active_plan(db: Any, learner_id: str, subject: str) -> Any:
 
 
 def _load_all_weeks(db: Any, plan_id: Any) -> list[dict]:
-    from sqlalchemy import text
-
     rows = (
         db.execute(
             text(
@@ -765,8 +882,6 @@ def _load_all_weeks(db: Any, plan_id: Any) -> list[dict]:
 
 
 def _break_kind_on(db: Any, calendar_id: Any, on_date: str) -> str | None:
-    from sqlalchemy import text
-
     if not calendar_id:
         return None
     rows = (
@@ -790,8 +905,6 @@ def _active_teacher_upload_id(db: Any, learner_id: str, subject: str) -> str | N
     """Id of the current teacher/parent-approved uploaded plan for the subject,
     if one is active for the date window. Mirrors getActiveCurriculumFocus's
     selection but only needs the id for provenance/precedence."""
-    from sqlalchemy import text
-
     try:
         row = (
             db.execute(
@@ -839,7 +952,9 @@ async def _validate_standards(
         return [], None
     try:
         if validate_codes is None:
-            from brain_svc.services.curriculum_validator import validate_against_catalogue
+            from brain_svc.services.curriculum_validator import (
+                validate_against_catalogue,
+            )
 
             validate_codes = validate_against_catalogue
         result = await validate_codes(
@@ -856,7 +971,7 @@ async def _validate_standards(
         return [], "standard_validation_unavailable"
 
     accepted = [
-        n.get("code")
+        str(n["code"])
         for n in getattr(result, "accepted", [])
         if isinstance(n, dict) and n.get("code")
     ]
