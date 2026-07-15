@@ -629,7 +629,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       <Text style={s.sectionSub}>Review each learner's plan, included subjects, and weekly time.</Text>
 
       {learnerList.length > 1 ? (
-        <View style={s.learnerChips}>
+        <View style={s.planLearnerChips}>
           {learnerList.map((l) => {
             const on = learner?.id === l.id;
             return (
@@ -661,7 +661,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
               </View>
             </View>
             {p!.status === "trialing" ? (
-              <Text style={s.trialNote}>Trial — ends {periodEnd ?? "at the end of the trial period"}. You won't be charged before then.</Text>
+              <Text style={s.planTrialNote}>Trial — ends {periodEnd ?? "at the end of the trial period"}. You won't be charged before then.</Text>
             ) : null}
             {p!.cancelAtPeriodEnd ? (
               <Text style={s.cancelNote}>Won't renew after {periodEnd ?? "the current period"}.</Text>
@@ -782,7 +782,8 @@ const s = StyleSheet.create({
   errText: { color: "#DC2626", fontWeight: "700", fontSize: 13 },
 
   // ---- per-learner plan management ----
-  learnerChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+  sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.body },
+  planLearnerChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   learnerChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7 },
   learnerChipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
   learnerChipText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
@@ -794,7 +795,7 @@ const s = StyleSheet.create({
   learnerCardPrice: { fontSize: 12.5, color: C.muted, marginTop: 2, fontWeight: "600" },
   statusPill: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
   statusPillText: { color: C.primary, fontWeight: "800", fontSize: 11.5, textTransform: "capitalize" },
-  trialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#0369A1" },
+  planTrialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#0369A1" },
   cancelNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#B45309" },
   orgNote: { marginTop: 10, fontSize: 12.5, color: C.muted, fontWeight: "600", lineHeight: 18 },
   usageCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 12, ...shadow(2) },
@@ -937,81 +938,3 @@ function ProSubjectPicker({
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.body },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  current: { flexDirection: "row", alignItems: "center", backgroundColor: C.primary, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
-  curRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  curName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: "#fff" },
-  activePill: { backgroundColor: "rgba(255,255,255,0.22)", borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
-  activeText: { color: "#fff", fontWeight: "800", fontSize: 11, textTransform: "capitalize" },
-  curMeta: { fontSize: 12.5, color: "rgba(255,255,255,0.85)", marginTop: 4, fontWeight: "600" },
-  section: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginTop: 20, marginBottom: 10 },
-  sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.body },
-  plans: { gap: 12 },
-  plan: { backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, ...shadow(2) },
-  planActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  planName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, color: C.ink },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
-  radioOn: { backgroundColor: C.primary, borderColor: C.primary },
-  price: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink },
-  cadence: { fontSize: 13, color: C.muted, fontWeight: "700", marginBottom: 5 },
-  currentTag: { fontSize: 11.5, fontWeight: "800", color: C.teal, marginTop: 6 },
-  featRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  featText: { fontSize: 13, color: C.ink2, fontWeight: "600" },
-  note: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, justifyContent: "center" },
-  noteText: { fontSize: 12, color: C.muted, fontWeight: "600" },
-
-  // ---- per-learner plan management ----
-  learnerChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
-  learnerChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7 },
-  learnerChipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  learnerChipText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
-  learnerChipTextOn: { color: C.primary },
-  learnerCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, ...shadow(2) },
-  learnerCardHead: { flexDirection: "row", alignItems: "center", gap: 10 },
-  learnerCardKicker: { fontSize: 11, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  learnerCardName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, marginTop: 2 },
-  learnerCardPrice: { fontSize: 12.5, color: C.muted, marginTop: 2, fontWeight: "600" },
-  statusPill: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
-  statusPillText: { color: C.primary, fontWeight: "800", fontSize: 11.5, textTransform: "capitalize" },
-  trialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#0369A1" },
-  cancelNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#B45309" },
-  orgNote: { marginTop: 10, fontSize: 12.5, color: C.muted, fontWeight: "600", lineHeight: 18 },
-  usageCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 12, ...shadow(2) },
-  usageRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
-  usageTitle: { fontWeight: "800", fontSize: 13.5, color: C.ink },
-  usageCount: { fontSize: 12.5, color: C.muted, fontWeight: "700" },
-  usageTrack: { height: 10, borderRadius: RADIUS.pill, backgroundColor: C.primaryWash2, overflow: "hidden" },
-  usageFill: { height: "100%", borderRadius: RADIUS.pill, backgroundColor: C.primary },
-  usageResets: { marginTop: 8, fontSize: 11.5, color: C.muted, fontWeight: "600" },
-  usageUnavailable: { fontSize: 12.5, color: C.muted, fontWeight: "600", lineHeight: 18 },
-
-  // ---- Pro subject picker ----
-  subjectsCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 12, ...shadow(2) },
-  subjectsHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 2 },
-  subjectsTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15.5, color: C.ink },
-  subjectsCount: { fontSize: 12, fontWeight: "800", color: C.muted },
-  subjectsSub: { fontSize: 12.5, color: C.muted, marginBottom: 12, lineHeight: 18, fontFamily: FONT.body },
-  subjectChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  subjectChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 7 },
-  subjectChipOn: { borderColor: C.primary, backgroundColor: C.primary },
-  subjectChipDim: { opacity: 0.55, backgroundColor: C.slateBorderSoft },
-  subjectChipText: { fontWeight: "800", fontSize: 12.5, color: C.ink2 },
-  subjectChipTextOn: { color: "#fff" },
-  subjectChipTextDim: { color: C.muted },
-  subjectsActions: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14 },
-  saveBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, paddingVertical: 11 },
-  saveBtnDim: { opacity: 0.45 },
-  saveBtnText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
-  unsavedHint: { fontSize: 12, color: C.muted, fontWeight: "700" },
-  savedRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
-  savedText: { color: C.teal, fontWeight: "800", fontSize: 12.5, flex: 1 },
-  saveError: { marginTop: 12, color: "#DC2626", fontWeight: "800", fontSize: 12.5 },
-});
