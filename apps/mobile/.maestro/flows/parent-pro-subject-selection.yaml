@@ -1,0 +1,66 @@
+# Parent Pro subject selection — the mobile twin of the web
+# /parent/billing/upgrade LearnerPlanManager workflow:
+#   Settings → Billing → per-learner "Manage learning plan" → toggle a subject
+#   → Save → assert the SERVER-confirmed banner.
+#
+# Prerequisites (staging seed):
+#   - MAESTRO_PARENT_EMAIL's account has a learner on an ACTIVE Pro plan
+#     (the picker renders only when the server says planId === "pro").
+#   - MAESTRO_PRO_SUBJECT is an eligible, currently UNSELECTED subject name
+#     (e.g. "Science") so the toggle creates a savable change within the
+#     server's selectable limit.
+#
+# The confirmation banner is rendered ONLY after api.setLearnerSubjects returns
+# the server's success envelope — asserting it asserts the real write.
+appId: com.aivo.mobile
+name: parent-pro-subject-selection
+tags:
+  - parent
+  - billing
+  - journey
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# Bottom tab bar is icon-only; the "More" button (accessibility label) opens
+# the labelled navigation sheet.
+- tapOn: "More"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Manage billing"
+    direction: DOWN
+- tapOn: "Manage billing"
+- extendedWaitUntil:
+    visible: "Billing & Plan"
+    timeout: 20000
+# Per-learner section (web upgrade-page parity).
+- scrollUntilVisible:
+    element:
+      text: "Manage learning plan"
+    direction: DOWN
+# Pro picker — the server-provided eligible subjects render as chips with a
+# server-authoritative "n / limit chosen" counter.
+- scrollUntilVisible:
+    element:
+      text: "Additional subjects .Pro."
+    direction: DOWN
+- assertVisible: ".* / .* chosen"
+- tapOn: ${MAESTRO_PRO_SUBJECT}
+- assertVisible: "Unsaved changes"
+- tapOn: "Save subjects"
+# Server confirmation: the banner appears only after the PUT
+# /api/billing/learners/:id/subjects success envelope came back.
+- extendedWaitUntil:
+    visible: "Subjects saved — your choices are active."
+    timeout: 20000
+- assertNotVisible: "Unsaved changes"
+# Revert the toggle so the flow is re-runnable (second server-confirmed write).
+- tapOn: ${MAESTRO_PRO_SUBJECT}
+- tapOn: "Save subjects"
+- extendedWaitUntil:
+    visible: "Subjects saved — your choices are active."
+    timeout: 20000

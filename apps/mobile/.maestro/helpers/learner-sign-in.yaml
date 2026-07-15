@@ -1,0 +1,31 @@
+# Reusable learner sign-in subflow (profile picker + kid PIN gate).
+#
+# Invoked via runFlow with:
+#   LEARNER_NAME — the learner's first name as shown on the profile tile
+#   PIN_D1..PIN_D4 — the four PIN digits as separate values (the PIN pad is
+#     tap-only Pressables, so inputText can't type into it)
+#
+# PIN verification is REAL (identity-svc pin-login via the BFF) — a wrong PIN
+# surfaces an error and this subflow fails, it is never bypassed client-side.
+appId: com.aivo.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+# Switch the sign-in card to the learner profile picker.
+- tapOn: "Learner"
+- extendedWaitUntil:
+    visible: "Choose your profile"
+    timeout: 15000
+- tapOn: ${LEARNER_NAME}
+- assertVisible: "Enter your PIN"
+- tapOn: ${PIN_D1}
+- tapOn: ${PIN_D2}
+- tapOn: ${PIN_D3}
+- tapOn: ${PIN_D4}
+# Learner home renders its static quick cards once the PIN session is granted.
+- extendedWaitUntil:
+    visible: "Calm Space"
+    timeout: 30000

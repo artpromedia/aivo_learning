@@ -1,0 +1,61 @@
+# Learner happy path: sign in → pick a tutor → run the adaptive lesson to
+# completion → land on the session-complete summary.
+#
+# The stage runs the REAL shared lesson-shell engine (useBeatRunner →
+# api.startLessonSession / advanceBeat / completeLessonStageSession), so this
+# flow advances scripted beats with the "Next" control when the beat offers it
+# and stops as soon as the runner reports completion. It assumes the seeded
+# demo learner has at least one unlocked tutor whose lesson advances on Next
+# (the staging seed data does).
+appId: com.aivo.mobile
+name: learner-lesson-complete
+tags:
+  - learner
+  - journey
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+# Hero CTA reads "Continue Quest  →" or "Browse tutors  →" depending on state.
+- tapOn: "(Continue Quest|Browse tutors).*"
+- extendedWaitUntil:
+    visible: "Who shall we learn with today?"
+    timeout: 20000
+# First unlocked tutor card carries the "Start" affordance.
+- tapOn:
+    text: "Start"
+    index: 0
+# The stage boots the real session ("Starting lesson..." → first beat).
+- extendedWaitUntil:
+    visible: "Beat .*"
+    timeout: 30000
+# Advance scripted beats. Each iteration taps "Next" when the current beat
+# offers it (optional: free-form beats render a composer instead) and stops
+# once the runner reports the lesson finished.
+- repeat:
+    times: 15
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Lesson complete"
+          commands:
+            - tapOn:
+                text: "Next"
+                optional: true
+                retryTapIfNoChange: false
+# The runner — not the client — declares completion after the server accepted
+# completeLessonStageSession.
+- extendedWaitUntil:
+    visible: "Lesson complete"
+    timeout: 60000
+- assertVisible: "Your work was saved for this session."
+- tapOn: "Continue"
+# Session-complete summary (growth stat card).
+- extendedWaitUntil:
+    visible: "growth"
+    timeout: 15000

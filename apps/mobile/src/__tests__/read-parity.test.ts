@@ -58,6 +58,10 @@ const REQUIRED_READS: Record<string, string[]> = {
     "api.getNotificationPreferences",
   ],
   "LearnerDetail.tsx": ["api.getLearner", "api.getLearnerEngagement", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns", "api.listTeamMembers"],
+  // Web /parent/billing/upgrade (LearnerPlanManager) reads the learner's plan,
+  // weekly usage, and the Pro subject selections; mobile Billing mirrors all
+  // three for its per-learner "Manage learning plan" section.
+  "Billing.tsx": ["api.getLearnerPlan", "api.getLearnerUsage", "api.getLearnerSubjects"],
   "Homework.tsx": ["api.listHomework", "api.listLessonRuns", "api.getLearnerEngagement"],
   "CareTeam.tsx": ["api.getLearner", "api.listTeamMembers"],
   "CaregiverExtras.tsx": ["api.listHomework", "api.getIEPForLearner", "api.getMasteryMap", "api.listSessions", "api.listReports", "api.getNotificationPreferences"],
@@ -105,6 +109,25 @@ test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
   assert.match(screen("Tutors.tsx"), /remainingLabel/);
   assert.match(screen("Settings.tsx"), /Billing & team/);
   assert.match(screen("RoleReports.tsx"), /caregiverBits|teacherDetail/);
+  // The billing subject reads must drive the Pro picker UI, not sit unused.
+  assert.match(screen("Billing.tsx"), /Additional subjects \(Pro\)/);
+  assert.match(screen("Billing.tsx"), /Manage learning plan/);
+});
+
+test("Billing Pro subject picker is server-authoritative (web ProSubjectPicker parity)", () => {
+  const src = screen("Billing.tsx");
+  // The write goes through the ONE shared endpoint wrapper…
+  assert.match(src, /\bapi\.setLearnerSubjects\s*\(/, "Billing must save via api.setLearnerSubjects(...)");
+  // …the selectable limit comes from the server payload (never a local constant)…
+  assert.match(src, /selectableSubjectLimit/, "limit must come from the server's LearnerSubjectsInfo");
+  assert.match(src, /eligibleSubjects/, "eligible subjects must come from the server's LearnerSubjectsInfo");
+  // …and a rejected write surfaces the server's message instead of faking success.
+  assert.match(src, /res\.error\?\.message/, "server rejections must surface to the parent");
+  // Saved state is only claimed after the server confirms the write: onSaved()
+  // (which sets the confirmation + reloads) runs inside the success branch only.
+  const successGuard = /if \(res\.status === "success"\) \{[\s\S]{0,220}?onSaved\(\)/;
+  assert.match(src, successGuard, "the saved confirmation must be gated on the server's success envelope");
+  assert.match(src, /Subjects saved — your choices are active\./, "the server-confirmed banner must exist for the E2E flow to assert");
 });
 
 test("strict mobile↔web read-parity audit reports zero P0/P1/P2 findings", () => {

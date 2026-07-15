@@ -27,15 +27,27 @@
  *                                neither side shares a content token of 4+
  *                                letters with the other.
  *
- *   P2 api_drift               — Web page uses api.<method>(...) that the
+ *   P1 api_drift               — Web page uses api.<method>(...) that the
  *                                mobile screen does NOT call, and vice versa.
  *                                Flagged only for the SUBSET of api.* methods
  *                                that look read-shaped (list*, get*, fetch*) —
- *                                divergence on a primary fetch is a defect.
- *                                Mutating api.* methods may legitimately
- *                                differ (web uses server actions; mobile
- *                                uses the same wrapper — but the divergence
- *                                allow-list below documents the exceptions).
+ *                                divergence on a primary fetch is a missing
+ *                                capability on one platform, so it BLOCKS
+ *                                (P1), same as a missing screen. Mutating
+ *                                api.* methods may legitimately differ (web
+ *                                uses server actions; mobile uses the same
+ *                                wrapper — the divergence allow-list below
+ *                                documents the exceptions).
+ *
+ * Web pages are thin shells that delegate reads to imported components. The
+ * api_drift extraction therefore follows named page imports ONE hop into their
+ * source file when the component name carries a page-backing suffix:
+ *   View | Client | Page | Manager | Picker | Panel | Widget
+ * (see FOLLOWED_IMPORT_SUFFIX). Bare feature names (TeacherHome, RoleMessages,
+ * SpecialNeedsExperience, …) are deliberately NOT followed — widening the rule
+ * further would drag UI primitives (Card, Modal, Input) into the read set; the
+ * reads such pages perform are documented per entry in
+ * ALLOW_API_DIVERGENCE_BY_COMPONENT as case (B).
  *
  * Flags / output / exit semantics match the rest of the audit harness:
  *   --json, --quiet, exit 1 on P0/P1, writes
@@ -65,12 +77,14 @@ const ROLES = ["learner", "parent", "caregiver", "teacher", "therapist"];
 // Title-drift exceptions: web/mobile pages whose visible heading differs
 // intentionally. Document the rationale per entry.
 const ALLOW_TITLE_DRIFT = new Set([
-  // Mobile home screens use first-name greetings ("Hi Liam!"), web uses
-  // generic "Dashboard" / "Welcome back" — that's an intentional voice
-  // difference between the portrait phone UX and the desktop layout.
-  "learner/",
+  // Adult home screens use first-name greetings ("Hi Sarah!"), web uses
+  // generic "Dashboard" / "Welcome back" — an intentional voice difference
+  // between the portrait phone UX and the desktop layout. (The greeting is
+  // interpolated, so the mobile extractor can't currently resolve these
+  // headings either — the entries document the intent for when it can.)
+  // learner/ and parent/home were removed 2026-07: their extracted headings
+  // now share tokens, so the entries had become dead suppressions.
   "parent/",
-  "parent/home",
   "caregiver/",
   "teacher/",
   "therapist/",
@@ -94,9 +108,10 @@ const ALLOW_API_DIVERGENCE = new Set([
   // learner profile through useApp() context, not directly — so the
   // learner/home web page's api.getLearner is mirrored via context.
   "api.getLearner",
-  // listAssignments is a teacher-only web table not yet ported to mobile;
-  // see WIRING_PLAN.md for the mobile teacher assignments roadmap.
-  "api.listAssignments",
+  // api.listAssignments was removed 2026-07: no web page or mobile screen
+  // calls it anymore (the teacher assignments surfaces read the gradebook
+  // model: listGradeAssignments / getAssignmentScores), so the entry had
+  // become a dead suppression.
   // Mobile navigation pattern, not a content read: every mobile parent/caregiver
   // screen fetches the learner list to drive the in-screen active-learner PICKER
   // (the phone UX has no URL routing). The web equivalents receive the active
@@ -124,9 +139,11 @@ const ALLOW_API_DIVERGENCE = new Set([
 //       role-gated in the screen — the divergence is per-route, not per-screen.
 //
 //   (B) WEB-READS-VIA-UNTRACKED-COMPONENT. The web page DOES perform the read,
-//       but through an imported component whose name is not *View/*Client/*Page,
-//       so the checker's single-hop import follow can't see it. Mobile calls the
-//       exact same api.* method; the "divergence" is a checker blind spot.
+//       but through an imported component whose name carries none of the
+//       followed page-backing suffixes (FOLLOWED_IMPORT_SUFFIX: View | Client |
+//       Page | Manager | Picker | Panel | Widget), so the checker's single-hop
+//       import follow can't see it. Mobile calls the exact same api.* method;
+//       the "divergence" is a checker blind spot, not missing capability.
 const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // (A) Settings backs /{learner,parent,caregiver,teacher,therapist}/settings.
   // The parent settings surface (web SettingsView) reads billing/plans/invoices/
@@ -189,8 +206,9 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "ParentSessions:api.listReports",
   "ParentSessions:api.getNotificationPreferences",
   // (B) CaregiverHome ↔ /caregiver: the web caregiver home reads engagement,
-  // activity and conversations through the caregiver dashboard component (not a
-  // *View/*Client/*Page name), so the follow misses them; mobile calls the same.
+  // activity and conversations through the caregiver dashboard component (a
+  // bare feature name outside FOLLOWED_IMPORT_SUFFIX), so the follow misses
+  // them; mobile calls the same methods.
   "CaregiverHome:api.getLearnerEngagement",
   "CaregiverHome:api.getActivityFeed",
   "CaregiverHome:api.listConversations",
@@ -210,9 +228,19 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "LearnerDetail:api.getLearnerEngagement",
   "LearnerDetail:api.getLearnerProgress",
   "Gradebook:api.getMasteryMap",
+  // (A) Billing backs parent/billing/upgrade + billing/success. The per-learner
+  // reads of the web upgrade page (LearnerPlanManager: getLearnerPlan,
+  // getLearnerUsage, getLearnerSubjects) are REAL two-sided parity — the mobile
+  // Billing screen performs all three, so they need no entry here. These two
+  // reads are the FAMILY-subscription surface (current plan + catalog + plan
+  // switch), which web hosts inside /parent/settings (SettingsView — see the
+  // Settings entries above); mobile splits it out of Settings into this
+  // dedicated Billing screen. Same capability, different screen boundary — an
+  // information-architecture difference, not missing web capability.
+  "Billing:api.getBilling",
+  "Billing:api.listPlans",
   // (B) These screens deep-read for the active/first learner what the web renders
   // via a route param or an untracked component:
-  //   Billing (parent/billing/upgrade)  → UpgradeClient reads plans + billing
   //   Homework (parent + learner)       → homework/lesson-run reads live in the
   //                                        learner HomeworkHelperClient / route
   //   LearnerHome (learner/)            → lesson runs read via LearnerHome client
@@ -220,10 +248,12 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   //                                        gamification (XP/badges/coins); web
   //                                        uses getLearnerEngagement (mirrored).
   //   TeacherGradebook (teacher/gradebook) → GradebookClient reads points
-  //   TherapistGoals/TherapistNotes     → caseload/observations via therapist
-  //                                        clients (not name-matched)
-  "Billing:api.getBilling",
-  "Billing:api.listPlans",
+  //   TherapistNotes                    → caseload/observations via therapist
+  //                                        clients (not name-matched).
+  //                                        (TherapistGoals:api.listCaseload was
+  //                                        removed 2026-07 — the web goals page
+  //                                        now performs the same read directly,
+  //                                        so it's genuine two-sided parity.)
   "Homework:api.listHomework",
   "Homework:api.listLessonRuns",
   // Homework backs both the learner helper (web reads engagement for the real
@@ -240,7 +270,6 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "LearnerHome:api.listLessonRuns",
   "Rewards:api.getEngagementState",
   "TeacherGradebook:api.getPointsGradebook",
-  "TherapistGoals:api.listCaseload",
   "TherapistNotes:api.listCaseload",
   "TherapistNotes:api.listObservations",
   // (A) TutorStage ↔ /learner/stage/[tutorId]: web resolves the active tutor
@@ -519,6 +548,46 @@ function apiCalls(text) {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Single-hop import follow for the api_drift check.
+//
+// Role pages are thin shells that delegate their reads to imported client
+// components, so the drift comparison must include those components' sources.
+// THE RULE: a named import is followed (one hop, page file only) when the
+// IMPORTED component name ends in one of the page-backing suffixes below —
+// the repo's naming convention for components that own a page's data reads
+// (SettingsView, GradebookClient, LearnerPlanManager, ProSubjectPicker, …).
+// Multiple named imports per statement and multiple followed imports per page
+// are all included. `import type {...}` and `type X` specifiers are skipped —
+// types can't perform reads. Bare feature names (TeacherHome, RoleMessages,
+// SpecialNeedsExperience, …) are deliberately NOT followed: widening the rule
+// would drag UI primitives (Card, Modal, Input) into the read set. Pages that
+// read through such components are documented per entry in
+// ALLOW_API_DIVERGENCE_BY_COMPONENT as case (B).
+// ---------------------------------------------------------------------------
+const FOLLOWED_IMPORT_SUFFIX = /(?:View|Client|Page|Manager|Picker|Panel|Widget)$/;
+
+/** Page text + the source of every followed page-level component import. */
+function withFollowedImports(pageFile, pageText) {
+  let combined = pageText;
+  const followed = new Set();
+  for (const im of pageText.matchAll(/\bimport\s+\{([^}]+)\}\s+from\s+["']([^"']+)["']/g)) {
+    const names = im[1].split(",").map((piece) => piece.trim());
+    const wantsFollow = names.some((piece) => {
+      if (/^type\s/.test(piece)) return false; // type-only specifier
+      const source = piece.split(/\s+as\s+/)[0].trim(); // exported (source) name
+      return /^[A-Z][\w$]*$/.test(source) && FOLLOWED_IMPORT_SUFFIX.test(source);
+    });
+    if (!wantsFollow) continue;
+    const resolved = resolveImport(pageFile, im[2]);
+    if (resolved && !followed.has(resolved)) {
+      followed.add(resolved);
+      combined += "\n" + readFile(resolved);
+    }
+  }
+  return combined;
+}
+
 // Read-shaped calls: list*, get*, fetch*, load*, search*, count*.
 function isReadShaped(method) {
   const m = method.replace(/^api\./, "");
@@ -699,13 +768,9 @@ function run() {
       if (!webPage || !compFile) continue;
       let g = compRoutes.get(entry.component);
       if (!g) { g = { compFile, webReads: new Set(), firstRoute: entry.route, firstWebPage: webPage }; compRoutes.set(entry.component, g); }
-      const webText = readFile(webPage);
-      const importedView = webText.match(/\bimport\s+\{\s*([A-Z][\w$]*(?:View|Client|Page))\s*\}\s+from\s+["']([^"']+)["']/);
-      let webCombinedText = webText;
-      if (importedView) {
-        const resolved = resolveImport(webPage, importedView[2]);
-        if (resolved) webCombinedText += "\n" + readFile(resolved);
-      }
+      // Include every followed page-level component import (single hop, suffix
+      // rule — see FOLLOWED_IMPORT_SUFFIX) before extracting the read set.
+      const webCombinedText = withFollowedImports(webPage, readFile(webPage));
       for (const m of new Set([...apiCalls(webCombinedText)].filter(isReadShaped))) g.webReads.add(m);
     }
     for (const [component, g] of compRoutes) {
@@ -716,8 +781,10 @@ function run() {
         const k = `web-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);
+        // P1: a read capability the web page has and the mobile screen lacks is
+        // a missing feature, not cosmetic drift — it must block the gate.
         pushFinding(
-          "P2",
+          "P1",
           g.compFile,
           1,
           `web /${role}/${g.firstRoute} calls ${m}(...) for its read but the mobile screen "${component}" never does — read divergence`,
@@ -730,8 +797,12 @@ function run() {
         const k = `mobile-only:${component}:${m}`;
         if (seenDrift.has(k)) continue;
         seenDrift.add(k);
+        // P1: an undocumented mobile-only read means either the web page lost a
+        // capability or the mobile screen fetches data its web twin never
+        // exposes — both are real divergence, so it blocks like the web-only
+        // direction (documented IA differences live in the allowlists above).
         pushFinding(
-          "P2",
+          "P1",
           g.firstWebPage,
           1,
           `mobile "${component}" calls ${m}(...) but the web /${role}/${g.firstRoute} page never does — read divergence`,

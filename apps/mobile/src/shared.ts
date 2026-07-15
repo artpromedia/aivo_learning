@@ -18,6 +18,8 @@ export type {
   // enterprise reads backed by real /api/** endpoints (shared with the web app)
   LearnerProgress, StandardAlignmentRow, LivingIEP, GoalBankItem,
   BillingState, BillingPlan, PlanId, Invoice, LearnerUsageInfo, LearnerEntitlementSnapshot,
+  // per-learner plan + Pro subject selection (web /parent/billing/upgrade parity)
+  LearnerPlanInfo, LearnerSubjectsInfo, LearnerSubjectOption,
   // teacher onboarding tracks + instruction depth (shared with the web app)
   TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData,
   TeacherGradebook, TeacherGradebookLearner, TeacherGradebookEntry,

@@ -1,0 +1,36 @@
+# Cross-tenant denial: a signed-in parent deep-links to ANOTHER tenant's
+# learner resource. Nothing belonging to the foreign tenant may render.
+#
+# Enforcement is server-side (every learner read is tenant-scoped — the BFF's
+# scopeLocalLearner/identity checks answer 404 for foreign ids) and the mobile
+# client never navigates into a detail surface from an unrecognized deep link.
+# The flow asserts both: the app stays on the parent's own surface and the
+# foreign learner's name never appears anywhere.
+#
+# MAESTRO_FOREIGN_LEARNER_ID   — a learner id seeded under a DIFFERENT tenant
+# MAESTRO_FOREIGN_LEARNER_NAME — that learner's display name (the leak marker)
+appId: com.aivo.mobile
+name: cross-tenant-denial
+tags:
+  - rbac
+  - negative
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# Deep-link straight at the foreign tenant's learner detail…
+- openLink: "aivo://parent/learners/${MAESTRO_FOREIGN_LEARNER_ID}"
+# …denied: no foreign data renders, the parent stays on their own home.
+- assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}
+- assertVisible: "Tap a learner to see progress, goals, and their care team."
+# The foreign learner must also be absent from the parent's own roster
+# (server-scoped listLearnersForParent) — open the roster and check.
+- tapOn: "More"
+- tapOn: "Learners"
+- assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}
+# And the foreign upgrade/billing deep link must not surface foreign plan data.
+- openLink: "aivo://parent/billing/upgrade?learnerId=${MAESTRO_FOREIGN_LEARNER_ID}"
+- assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}

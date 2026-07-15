@@ -34,6 +34,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   parent: {
     "": { mobileScreen: "home", component: "ParentHome" },
+    // Web's upgrade landing (LearnerPlanManager) = per-learner plan card, Free
+    // weekly-usage meter, and the Pro additional-subject picker (server-
+    // authoritative getLearnerSubjects/setLearnerSubjects). The mobile Billing
+    // screen hosts the SAME per-learner "Manage learning plan" surface (plus the
+    // family plan switch), so this deep link lands on genuine feature parity.
     "billing/upgrade": { mobileScreen: "billing", component: "Billing" },
     // Post-checkout Stripe redirect landing — mobile returns to the same billing
     // screen, which reflects the updated plan once the webhook activates it.

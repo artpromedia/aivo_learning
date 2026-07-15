@@ -15,10 +15,26 @@
  * The pure-logic + contract tests (`cd apps/mobile && npm test`) need no extra
  * deps and run today via Node's native type stripping.
  */
+// Keep the preset's asset/module mappings and extend them (a plain
+// moduleNameMapper key would REPLACE the preset's, dropping its asset stubs).
+const expoPreset = require("jest-expo/jest-preset");
+
 module.exports = {
   preset: "jest-expo",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   testMatch: ["<rootDir>/src/__tests__/components/**/*.test.tsx"],
+  moduleNameMapper: {
+    ...(expoPreset.moduleNameMapper ?? {}),
+    // Shared web sources (@/ → ../../apps/web/src) are transformed by THIS
+    // app's babel config, so their injected @babel/runtime helpers — and react
+    // itself — must resolve from THIS app's node_modules. The pnpm-managed
+    // apps/web tree doesn't expose those packages to jest, and resolving a
+    // second React copy from there would break hooks at runtime.
+    "^@babel/runtime/(.*)$": "<rootDir>/node_modules/@babel/runtime/$1",
+    "^react$": "<rootDir>/node_modules/react",
+    "^react/(.*)$": "<rootDir>/node_modules/react/$1",
+    "^react-native$": "<rootDir>/node_modules/react-native",
+  },
   transformIgnorePatterns: [
     "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg))",
   ],

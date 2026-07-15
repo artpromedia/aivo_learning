@@ -1,0 +1,16 @@
+# Persona login: THERAPIST. Credentials come from env; none are hardcoded.
+appId: com.aivo.mobile
+name: login-therapist
+tags:
+  - login
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Therapist"
+      EMAIL: ${MAESTRO_THERAPIST_EMAIL}
+      PASSWORD: ${MAESTRO_THERAPIST_PASSWORD}
+# Therapist home caseload strapline (static text on TherapistHome).
+- extendedWaitUntil:
+    visible: "Your caseload clients and their goals at a glance."
+    timeout: 20000
