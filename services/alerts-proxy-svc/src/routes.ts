@@ -1,11 +1,15 @@
 /**
- * alerts-proxy-svc routes (Sprint 8): SLOs, error budgets, alert intake
- * with dedupe + auto-incident, and per-tenant health aggregation.
+ * alerts-proxy-svc routes (Sprint 8): SLOs, error budgets, observation
+ * ingest, alert intake with dedupe + auto-incident, and per-tenant health
+ * aggregation.
  *
- * These augment the existing /api/alerts/page proxy. They are registered
- * by buildServer() so the whole surface lives on one Fastify instance.
+ * SLO/budget/tenant-health/observation routes are backed by the Postgres
+ * repository (src/slo/repository.ts) — there is NO in-memory fallback. When
+ * the database handle is absent they fail closed with
+ * 503 { error: "persistence unavailable" } so production/staging can never
+ * silently degrade to process-local state.
  */
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import {
   computeErrorBudget,
   burnRate,
@@ -13,7 +17,15 @@ import {
   shouldPageOnBurn,
   type SloDefinition,
 } from "./slo/slo-math.js";
-import { getSloStore, observedFor, sloId } from "./slo/store.js";
+import {
+  createSlo,
+  listSlos,
+  observedFor,
+  recordObservation,
+  updateSlo,
+  OptimisticLockError,
+  type DrizzleDb,
+} from "./slo/repository.js";
 import {
   AlertDeduper,
   fingerprintOf,
@@ -21,6 +33,7 @@ import {
   tenantFromAlert,
   type PromAlert,
 } from "./slo/dedupe.js";
+import { requireServiceToken } from "./service-token.js";
 
 export interface AlertRouteDeps {
   /** Injectable fetch for the auto-incident call (tests). */
@@ -33,12 +46,21 @@ export interface AlertRouteDeps {
 
 const BURN_PAGE_THRESHOLD = 2; // page when burning ≥2x budget
 
-export function registerSloRoutes(app: FastifyInstance): void {
+/** Fail closed when the database is unavailable — no in-memory fallback. */
+function persistenceUnavailable(reply: FastifyReply) {
+  return reply.code(503).send({ error: "persistence unavailable" });
+}
+
+export function registerSloRoutes(app: FastifyInstance, db: DrizzleDb | null): void {
   const base = "/api/alerts/slos";
 
-  app.get(base, async () => ({ slos: [...getSloStore().slos.values()] }));
+  app.get(base, async (_request, reply) => {
+    if (!db) return persistenceUnavailable(reply);
+    return { slos: await listSlos(db) };
+  });
 
   app.post<{ Body: Partial<SloDefinition> }>(base, async (request, reply) => {
+    if (!db) return persistenceUnavailable(reply);
     const b = request.body ?? {};
     if (!b.service || b.target === undefined || !b.name) {
       return reply.code(400).send({ error: "service, name, target are required" });
@@ -46,85 +68,156 @@ export function registerSloRoutes(app: FastifyInstance): void {
     if (b.target <= 0 || b.target >= 1) {
       return reply.code(400).send({ error: "target must be a fraction in (0,1)" });
     }
-    const store = getSloStore();
-    const now = new Date().toISOString();
-    const slo: SloDefinition = {
-      id: b.id ?? sloId(),
+    const slo = await createSlo(db, {
+      id: b.id,
       service: b.service,
       tenantId: b.tenantId ?? null,
       name: b.name,
       target: b.target,
-      windowDays: b.windowDays ?? 30,
-      indicatorQuery: b.indicatorQuery ?? "",
-      createdAt: now,
-      updatedAt: now,
-    };
-    store.slos.set(slo.id, slo);
+      windowDays: b.windowDays,
+      indicatorQuery: b.indicatorQuery,
+    });
     return reply.code(201).send({ slo });
   });
 
-  app.put<{ Params: { id: string }; Body: Partial<SloDefinition> }>(
+  app.put<{ Params: { id: string }; Body: Partial<SloDefinition> & { version?: number } }>(
     `${base}/:id`,
     async (request, reply) => {
-      const store = getSloStore();
-      const existing = store.slos.get(request.params.id);
-      if (!existing) return reply.code(404).send({ error: "SLO not found" });
+      if (!db) return persistenceUnavailable(reply);
       const b = request.body ?? {};
-      const updated: SloDefinition = {
-        ...existing,
-        name: b.name ?? existing.name,
-        target: b.target ?? existing.target,
-        windowDays: b.windowDays ?? existing.windowDays,
-        indicatorQuery: b.indicatorQuery ?? existing.indicatorQuery,
-        tenantId: b.tenantId ?? existing.tenantId,
-        updatedAt: new Date().toISOString(),
-      };
-      store.slos.set(updated.id, updated);
-      return { slo: updated };
+      if (b.target !== undefined && (b.target <= 0 || b.target >= 1)) {
+        return reply.code(400).send({ error: "target must be a fraction in (0,1)" });
+      }
+      // Optimistic concurrency: version from If-Match header or body.version;
+      // omitted → last-write-wins against the version read in the update tx.
+      const ifMatch = request.headers["if-match"];
+      const headerVersion =
+        typeof ifMatch === "string" && ifMatch.trim() !== ""
+          ? Number.parseInt(ifMatch.replace(/"/g, ""), 10)
+          : undefined;
+      const expectedVersion =
+        headerVersion !== undefined && Number.isFinite(headerVersion)
+          ? headerVersion
+          : typeof b.version === "number"
+            ? b.version
+            : undefined;
+      try {
+        const slo = await updateSlo(
+          db,
+          request.params.id,
+          {
+            name: b.name,
+            target: b.target,
+            windowDays: b.windowDays,
+            indicatorQuery: b.indicatorQuery,
+            tenantId: b.tenantId,
+          },
+          expectedVersion,
+        );
+        if (!slo) return reply.code(404).send({ error: "SLO not found" });
+        return { slo };
+      } catch (err) {
+        if (err instanceof OptimisticLockError) {
+          return reply.code(409).send({ error: "CONFLICT", message: err.message });
+        }
+        throw err;
+      }
     },
   );
 }
 
-export function registerBudgetRoutes(app: FastifyInstance): void {
+export function registerObservationRoutes(app: FastifyInstance, db: DrizzleDb | null): void {
+  // Internal ingest: services (or the metrics scraper) report good/bad event
+  // deltas. Same x-service-token contract as POST /api/alerts/page.
+  app.post<{
+    Body: {
+      service?: unknown;
+      tenantId?: unknown;
+      goodDelta?: unknown;
+      badDelta?: unknown;
+      source?: unknown;
+    };
+  }>("/api/alerts/observations", async (request, reply) => {
+    if (!requireServiceToken(request)) {
+      return reply.code(401).send({ error: "service token required" });
+    }
+    if (!db) return persistenceUnavailable(reply);
+    const b = request.body ?? {};
+    const goodDelta = b.goodDelta === undefined ? 0 : b.goodDelta;
+    const badDelta = b.badDelta === undefined ? 0 : b.badDelta;
+    if (typeof b.service !== "string" || b.service === "") {
+      return reply.code(400).send({ error: "service is required" });
+    }
+    if (b.tenantId !== undefined && b.tenantId !== null && typeof b.tenantId !== "string") {
+      return reply.code(400).send({ error: "tenantId must be a string when present" });
+    }
+    if (
+      typeof goodDelta !== "number" ||
+      typeof badDelta !== "number" ||
+      !Number.isSafeInteger(goodDelta) ||
+      !Number.isSafeInteger(badDelta) ||
+      goodDelta < 0 ||
+      badDelta < 0 ||
+      (goodDelta === 0 && badDelta === 0)
+    ) {
+      return reply
+        .code(400)
+        .send({ error: "goodDelta and badDelta must be non-negative integers (not both 0)" });
+    }
+    const window = await recordObservation(db, {
+      service: b.service,
+      tenantId: (b.tenantId as string | null | undefined) ?? null,
+      goodDelta,
+      badDelta,
+      source: typeof b.source === "string" && b.source !== "" ? b.source : "ingest",
+    });
+    return reply.code(202).send({ window });
+  });
+}
+
+export function registerBudgetRoutes(app: FastifyInstance, db: DrizzleDb | null): void {
   // GET /api/alerts/budget?service=...&tenantId=...
   app.get<{ Querystring: { service?: string; tenantId?: string; sloId?: string } }>(
     "/api/alerts/budget",
     async (request, reply) => {
-      const store = getSloStore();
+      if (!db) return persistenceUnavailable(reply);
       const { service, tenantId, sloId: id } = request.query;
 
-      const slos = [...store.slos.values()].filter((s) => {
+      const slos = (await listSlos(db)).filter((s) => {
         if (id) return s.id === id;
         if (service && s.service !== service) return false;
         return true;
       });
       if (slos.length === 0) return reply.code(404).send({ error: "No matching SLO" });
 
-      const budgets = slos.map((slo) => {
-        const obs = observedFor(store, slo.service, tenantId ?? slo.tenantId);
-        const budget = computeErrorBudget({
-          target: slo.target,
-          goodEvents: obs.goodEvents,
-          badEvents: obs.badEvents,
-        });
-        const observedBadRate = budget.totalEvents === 0 ? 0 : obs.badEvents / budget.totalEvents;
-        const burn = burnRate(slo.target, observedBadRate);
-        return {
-          sloId: slo.id,
-          service: slo.service,
-          tenantId: tenantId ?? slo.tenantId,
-          target: slo.target,
-          windowDays: slo.windowDays,
-          ...budget,
-          burnRate: burn,
-          hoursToExhaustion: timeToExhaustionHours(slo.windowDays, burn),
-          pageRecommended: shouldPageOnBurn({
-            fastWindowBurn: burn,
-            slowWindowBurn: burn,
-            threshold: BURN_PAGE_THRESHOLD,
-          }),
-        };
-      });
+      const budgets = await Promise.all(
+        slos.map(async (slo) => {
+          const obs = await observedFor(db, slo.service, tenantId ?? slo.tenantId);
+          const budget = computeErrorBudget({
+            target: slo.target,
+            goodEvents: obs.goodEvents,
+            badEvents: obs.badEvents,
+          });
+          const observedBadRate =
+            budget.totalEvents === 0 ? 0 : obs.badEvents / budget.totalEvents;
+          const burn = burnRate(slo.target, observedBadRate);
+          return {
+            sloId: slo.id,
+            service: slo.service,
+            tenantId: tenantId ?? slo.tenantId,
+            target: slo.target,
+            windowDays: slo.windowDays,
+            ...budget,
+            burnRate: burn,
+            hoursToExhaustion: timeToExhaustionHours(slo.windowDays, burn),
+            pageRecommended: shouldPageOnBurn({
+              fastWindowBurn: burn,
+              slowWindowBurn: burn,
+              threshold: BURN_PAGE_THRESHOLD,
+            }),
+          };
+        }),
+      );
 
       return { budgets };
     },
@@ -214,33 +307,39 @@ async function openAutoIncident(
   }
 }
 
-export function registerTenantHealthRoutes(app: FastifyInstance): void {
+export function registerTenantHealthRoutes(app: FastifyInstance, db: DrizzleDb | null): void {
   // GET /api/alerts/health-tenant?tenantId=... aggregates per-tenant signals.
-  app.get<{ Querystring: { tenantId?: string } }>("/api/alerts/health-tenant", async (request) => {
-    const store = getSloStore();
-    const tenantId = request.query.tenantId ?? null;
-    const signals = [...store.slos.values()].map((slo) => {
-      const obs = observedFor(store, slo.service, tenantId);
-      const budget = computeErrorBudget({
-        target: slo.target,
-        goodEvents: obs.goodEvents,
-        badEvents: obs.badEvents,
-      });
-      const meeting = budget.observedSli >= slo.target;
-      return {
-        service: slo.service,
-        slo: slo.name,
-        observedSli: budget.observedSli,
-        target: slo.target,
-        budgetRemaining: budget.remaining,
-        status: meeting ? "healthy" : budget.remaining > 0 ? "at_risk" : "breaching",
-      };
-    });
-    const worst = signals.some((s) => s.status === "breaching")
-      ? "breaching"
-      : signals.some((s) => s.status === "at_risk")
-        ? "at_risk"
-        : "healthy";
-    return { tenantId, overall: worst, signals, checkedAt: new Date().toISOString() };
-  });
+  app.get<{ Querystring: { tenantId?: string } }>(
+    "/api/alerts/health-tenant",
+    async (request, reply) => {
+      if (!db) return persistenceUnavailable(reply);
+      const tenantId = request.query.tenantId ?? null;
+      const slos = await listSlos(db);
+      const signals = await Promise.all(
+        slos.map(async (slo) => {
+          const obs = await observedFor(db, slo.service, tenantId);
+          const budget = computeErrorBudget({
+            target: slo.target,
+            goodEvents: obs.goodEvents,
+            badEvents: obs.badEvents,
+          });
+          const meeting = budget.observedSli >= slo.target;
+          return {
+            service: slo.service,
+            slo: slo.name,
+            observedSli: budget.observedSli,
+            target: slo.target,
+            budgetRemaining: budget.remaining,
+            status: meeting ? "healthy" : budget.remaining > 0 ? "at_risk" : "breaching",
+          };
+        }),
+      );
+      const worst = signals.some((s) => s.status === "breaching")
+        ? "breaching"
+        : signals.some((s) => s.status === "at_risk")
+          ? "at_risk"
+          : "healthy";
+      return { tenantId, overall: worst, signals, checkedAt: new Date().toISOString() };
+    },
+  );
 }

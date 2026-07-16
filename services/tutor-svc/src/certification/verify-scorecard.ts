@@ -38,9 +38,14 @@ export const ENABLED_TUTORS_ENV = "AGENT_ENABLED_TUTORS";
 
 const TRUTHY = new Set(["1", "true", "yes", "on"]);
 
+/** The only execution mode that certifies: the behavioural suite drove the
+ *  RUNNING image's production HTTP surface (post-image, exact digest). */
+export const EXECUTION_MODE_HTTP = "post-image-http";
+
 const REQUIRED_FIELDS = [
   "schemaVersion",
   "status",
+  "executionMode",
   "gitSha",
   "aiSvcImageDigest",
   "tutorSvcImageDigest",
@@ -97,6 +102,12 @@ export function validateCertifiedScorecard(card: unknown): string[] {
       c.status === "uncertified-local"
         ? "scorecard: status uncertified-local — a local dev run certifies nothing"
         : `scorecard: status must be "certified", got ${JSON.stringify(c.status)}`,
+    );
+  }
+  if (c.executionMode !== EXECUTION_MODE_HTTP) {
+    errors.push(
+      `scorecard: executionMode ${JSON.stringify(c.executionMode)} — only "${EXECUTION_MODE_HTTP}" ` +
+        "certifies; a pre-image/in-process scorecard can never certify a release",
     );
   }
   if (typeof c.gitSha !== "string" || !GIT_SHA_RE.test(c.gitSha)) {

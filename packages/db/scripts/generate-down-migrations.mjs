@@ -1380,6 +1380,96 @@ ALTER TABLE "audit_events" DROP COLUMN IF EXISTS "seq";
 `,
 
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-07-16. The forward migration's DO blocks (JSONB snapshot →
+  // normalized rows data migration + guarded legacy-table imports + snapshot
+  // row DELETE) are opaque to the generator. The reviewed reverse
+  // re-serializes definitions/current objectives/observed windows back into
+  // the service_runtime_state JSONB snapshot (pre-0160 wire format) BEFORE
+  // dropping the tables, so rollback loses no aggregate data; only the
+  // slo_observation_events delta ledger is dropped (IRREVERSIBLE note).
+  "0160_slo_normalized": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback loses no aggregate data: SLO definitions + their CURRENT
+-- objectives + the observed windows are re-serialized into the
+-- service_runtime_state JSONB snapshot (the exact pre-0160 wire format the
+-- retired src/slo/persistence.ts hydrates), so a rolled-back
+-- alerts-proxy-svc build boots with its state intact.
+
+DO $$
+BEGIN
+  IF to_regclass('public.service_runtime_state') IS NULL THEN
+    -- Owned by drizzle-0070; recreated defensively (same DDL) so the
+    -- snapshot below always has a home on out-of-band environments.
+    CREATE TABLE service_runtime_state (
+      service TEXT PRIMARY KEY,
+      state JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  END IF;
+
+  IF to_regclass('public.slo_definitions') IS NOT NULL
+     AND to_regclass('public.slo_observed_windows') IS NOT NULL THEN
+    INSERT INTO service_runtime_state (service, state, updated_at)
+    SELECT 'alerts-proxy-svc',
+           jsonb_build_object(
+             'slos', COALESCE((
+               SELECT jsonb_agg(jsonb_build_object(
+                 'id', d.id,
+                 'service', d.service,
+                 'tenantId', d.tenant_id,
+                 'name', d.name,
+                 -- a definition always gets an objective in the same
+                 -- transaction; the COALESCEs only guard hand-edited data
+                 'target', COALESCE(o.target, 0.999),
+                 'windowDays', COALESCE(o.window_days, 30),
+                 'indicatorQuery', d.indicator_query,
+                 'createdAt', to_char(d.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+                 'updatedAt', to_char(d.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+               ))
+               FROM slo_definitions d
+               LEFT JOIN LATERAL (
+                 SELECT target, window_days
+                 FROM slo_objectives o
+                 WHERE o.slo_id = d.id
+                 ORDER BY o.effective_from DESC, o.created_at DESC
+                 LIMIT 1
+               ) o ON true
+             ), '[]'::jsonb),
+             'observed', COALESCE((
+               SELECT jsonb_agg(jsonb_build_object(
+                 'service', w.service,
+                 'tenantId', NULLIF(w.tenant_key, ''),
+                 'goodEvents', w.good_events,
+                 'badEvents', w.bad_events
+               ))
+               FROM slo_observed_windows w
+             ), '[]'::jsonb)
+           ),
+           now()
+    WHERE EXISTS (SELECT 1 FROM slo_definitions)
+       OR EXISTS (SELECT 1 FROM slo_observed_windows)
+    ON CONFLICT (service) DO UPDATE SET state = EXCLUDED.state, updated_at = now();
+  END IF;
+END $$;
+
+DROP TABLE IF EXISTS "slo_observed_windows";
+
+DROP INDEX IF EXISTS "idx_slo_observation_events_service_tenant_observed";
+
+-- IRREVERSIBLE: dropping "slo_observation_events" below discards the append-only good/bad delta ledger rows (the aggregate counters survive inside the reconstructed service_runtime_state snapshot, which is all the pre-0160 build ever stored). Restore path: re-apply the forward migration (the snapshot repopulates definitions/objectives/windows) or restore the ledger from a database backup.
+DROP TABLE IF EXISTS "slo_observation_events";
+
+DROP INDEX IF EXISTS "idx_slo_objectives_slo_effective";
+
+DROP TABLE IF EXISTS "slo_objectives";
+
+DROP INDEX IF EXISTS "idx_slo_definitions_service_tenant";
+
+DROP TABLE IF EXISTS "slo_definitions";
+`,
+
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-07-15. 0094 dropped the audit-actor FK ON PURPOSE: SCIM
   // tokens and service principals write actor ids that are not users rows.
   // Restoring the validating FK fails closed when such rows exist, and the
@@ -1421,6 +1511,95 @@ DROP INDEX IF EXISTS "audit_events_v2_occurred_brin";
 
 -- IRREVERSIBLE: dropping the partitioned table below destroys all audit event rows in every monthly partition (the bootstrap DO block's partitions are dropped with the parent). Restore path: restore from the WORM/object-lock archive or a database backup.
 DROP TABLE IF EXISTS "audit_events_v2";
+`,
+
+  // ---------------------------------------------------------------------------
+  // Reviewed 2026-07-16. Hand-numbered twin of drizzle/0160_slo_normalized —
+  // same reviewed reverse (see the OVERRIDES entry above for the rationale):
+  // re-serialize definitions/current objectives/observed windows into the
+  // service_runtime_state JSONB snapshot before dropping the tables.
+  "0054_slo_normalized": `
+-- Hand-reviewed reverse (see generator HAND_OVERRIDES map).
+--
+-- Rollback loses no aggregate data: SLO definitions + their CURRENT
+-- objectives + the observed windows are re-serialized into the
+-- service_runtime_state JSONB snapshot (the exact pre-0054 wire format the
+-- retired src/slo/persistence.ts hydrates), so a rolled-back
+-- alerts-proxy-svc build boots with its state intact.
+
+DO $$
+BEGIN
+  IF to_regclass('public.service_runtime_state') IS NULL THEN
+    -- Owned by 0050/drizzle-0070; recreated defensively (same DDL) so the
+    -- snapshot below always has a home on standalone environments.
+    CREATE TABLE service_runtime_state (
+      service TEXT PRIMARY KEY,
+      state JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  END IF;
+
+  IF to_regclass('public.slo_definitions') IS NOT NULL
+     AND to_regclass('public.slo_observed_windows') IS NOT NULL THEN
+    INSERT INTO service_runtime_state (service, state, updated_at)
+    SELECT 'alerts-proxy-svc',
+           jsonb_build_object(
+             'slos', COALESCE((
+               SELECT jsonb_agg(jsonb_build_object(
+                 'id', d.id,
+                 'service', d.service,
+                 'tenantId', d.tenant_id,
+                 'name', d.name,
+                 -- a definition always gets an objective in the same
+                 -- transaction; the COALESCEs only guard hand-edited data
+                 'target', COALESCE(o.target, 0.999),
+                 'windowDays', COALESCE(o.window_days, 30),
+                 'indicatorQuery', d.indicator_query,
+                 'createdAt', to_char(d.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+                 'updatedAt', to_char(d.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+               ))
+               FROM slo_definitions d
+               LEFT JOIN LATERAL (
+                 SELECT target, window_days
+                 FROM slo_objectives o
+                 WHERE o.slo_id = d.id
+                 ORDER BY o.effective_from DESC, o.created_at DESC
+                 LIMIT 1
+               ) o ON true
+             ), '[]'::jsonb),
+             'observed', COALESCE((
+               SELECT jsonb_agg(jsonb_build_object(
+                 'service', w.service,
+                 'tenantId', NULLIF(w.tenant_key, ''),
+                 'goodEvents', w.good_events,
+                 'badEvents', w.bad_events
+               ))
+               FROM slo_observed_windows w
+             ), '[]'::jsonb)
+           ),
+           now()
+    WHERE EXISTS (SELECT 1 FROM slo_definitions)
+       OR EXISTS (SELECT 1 FROM slo_observed_windows)
+    ON CONFLICT (service) DO UPDATE SET state = EXCLUDED.state, updated_at = now();
+  END IF;
+END $$;
+
+DROP TABLE IF EXISTS "slo_observed_windows";
+
+DROP INDEX IF EXISTS "idx_slo_observation_events_service_tenant_observed";
+
+-- IRREVERSIBLE: dropping "slo_observation_events" below discards the append-only good/bad delta ledger rows (the aggregate counters survive inside the reconstructed service_runtime_state snapshot, which is all the pre-0054 build ever stored). Restore path: re-apply the forward migration (the snapshot repopulates definitions/objectives/windows) or restore the ledger from a database backup.
+DROP TABLE IF EXISTS "slo_observation_events";
+
+DROP INDEX IF EXISTS "idx_slo_objectives_slo_effective";
+
+DROP TABLE IF EXISTS "slo_objectives";
+
+DROP INDEX IF EXISTS "idx_slo_definitions_service_tenant";
+
+DROP TABLE IF EXISTS "slo_definitions";
+
+-- (forward file used explicit BEGIN/COMMIT — the rollback runner wraps each step in its own transaction)
 `,
 };
 

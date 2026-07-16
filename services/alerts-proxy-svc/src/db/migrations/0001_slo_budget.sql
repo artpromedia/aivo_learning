@@ -1,6 +1,14 @@
 -- SLO + error-budget schema (Sprint 8).
--- alerts-proxy-svc serves this from an in-memory store (src/slo/store.ts);
--- this migration is the authoritative schema for a Postgres implementation.
+--
+-- SUPERSEDED: the `slos` / `slo_observations` sketch below is replaced by
+-- packages/db/migrations/0054_slo_normalized.sql (journaled as
+-- packages/db/drizzle/0160_slo_normalized.sql), which creates the normalized
+-- slo_definitions / slo_objectives / slo_observation_events /
+-- slo_observed_windows tables and data-migrates any rows from these legacy
+-- tables (and from the retired service_runtime_state JSONB snapshot). This
+-- file is kept for history; do not apply it to new databases.
+-- The alert_dedupe table remains the authoritative sketch for a durable
+-- dedupe ledger if/when the in-process AlertDeduper is persisted.
 
 BEGIN;
 

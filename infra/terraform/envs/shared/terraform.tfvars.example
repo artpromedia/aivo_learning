@@ -1,0 +1,16 @@
+# envs/shared — example variables. NO SECRET VALUES BELONG IN THIS FILE.
+# The Vault token is supplied via the VAULT_TOKEN environment variable and the
+# cluster credential via the kubeconfig file — neither is ever a tfvar.
+
+kubeconfig_path = "~/.kube/config"
+
+# Vault as reachable from the machine running terraform. From the bastion
+# (aivo-app1) use a port-forward:
+#   kubectl -n vault port-forward svc/vault 8200:8200
+vault_address            = "https://127.0.0.1:8200"
+vault_address_in_cluster = "https://vault.vault.svc.cluster.local:8200"
+
+# Flip to false once the Vault listener presents a CA-signed certificate.
+vault_skip_verify = true
+
+minio_storage_size = "100Gi"

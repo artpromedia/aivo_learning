@@ -6,6 +6,19 @@ name: Build & Publish Artifacts
 #   - ghcr.io/artpromedia/<image>:sha-<full-commit>  (+ @sha256:<digest>)
 #   - release/release-manifest.json (schemaVersion 1) as artifact `release-manifest`
 #
+# Release DAG (BUILD FIRST, certify the built bytes, then manifest):
+#   setup ─▶ matrix-build ─▶ certification-inputs ─▶ certify
+#                    │              (exact ai-svc/tutor-svc digests)  │
+#                    └──────────────────────────────────────────────▶ manifest
+#   certify calls agent-certification.yml (workflow_call) against the EXACT
+#   GHCR digests this run just pushed; manifest embeds the sealed scorecard
+#   digest + evidence-manifest digest + provider/model + certification run id
+#   and verify-release-manifest.mjs REJECTS a manifest without them. The
+#   pre-image `agent-eval` job below is a PR/behavioral SIGNAL only — it is
+#   NOT in the release path and can never produce the authoritative
+#   certificate (its artifact is named agent-eval-preimage-scorecard to make
+#   that unmistakable, and nothing in the manifest or images consumes it).
+#
 # Fail-closed contract:
 #   - Every component image is Trivy-scanned for CRITICAL (ignore-unfixed). A
 #     fixable CRITICAL blocks that leg. No continue-on-error, no `|| true`.
@@ -13,6 +26,8 @@ name: Build & Publish Artifacts
 #     completeness is ENFORCED by the manifest job: build-release-manifest.mjs +
 #     verify-release-manifest.mjs fail if ANY required component digest is missing.
 #     A partial build can therefore never produce a deployable manifest.
+#   - The manifest job runs AFTER certification and embeds its sealed output;
+#     a build whose certification failed can never produce a deployable manifest.
 #
 # Consumed by deploy-staging.yml / deploy-production.yml (same-digest promotion)
 # and rollback.yml. Invokable via workflow_call so deploy can (re)build a commit.

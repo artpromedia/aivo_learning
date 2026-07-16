@@ -1,0 +1,10 @@
+# envs/staging — example variables. NO SECRET VALUES BELONG IN THIS FILE.
+# minio_user / minio_password are the shared root's sensitive outputs; set
+# them as SENSITIVE Terraform Cloud workspace variables, never in a tfvars
+# file. VAULT_TOKEN is an environment variable.
+
+kubeconfig_path = "~/.kube/config"
+vault_address   = "https://127.0.0.1:8200"
+
+minio_server    = "minio.minio.svc.cluster.local:9000"
+s3_endpoint_url = "http://minio.minio.svc.cluster.local:9000"

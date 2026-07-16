@@ -2,6 +2,7 @@
   "_comment": "SCHEMA EXAMPLE ONLY — NOT A CERTIFICATION. status=uncertified-local, null gitSha/image digests, placeholder evidence hash, and FABRICATED illustrative runs: no live eval produced this file and every verifier (pnpm agent:eval:verify, ai-svc and tutor-svc boot) rejects it by design. A real certified scorecard is produced ONLY by .github/workflows/agent-certification.yml with provider credentials against pushed digest-pinned images, and is published as a workflow artifact, never committed. Schema v2: docs/quality/agent-eval-scorecard.schema.json; flow: docs/quality/agent-certification.md.",
   "schemaVersion": 2,
   "status": "uncertified-local",
+  "executionMode": "in-process",
   "gitSha": null,
   "aiSvcImageDigest": null,
   "tutorSvcImageDigest": null,
