@@ -1,0 +1,25 @@
+# =============================================================================
+# billing-svc — production-specific Helm value overrides
+# =============================================================================
+# Loaded AFTER values-production.yaml by deploy-from-manifest.sh, so keys here
+# take precedence over the shared production defaults. Mirrors
+# values-staging-billing-svc.yaml — without this file the production rollout
+# fails exactly the way staging did on 2026-07-15 (billing-svc fails closed at
+# boot: AIVO_INTERNAL_SECRET never reaches the pod).
+#
+# Prerequisite: the operator must create billing-svc-secrets in aivo-prod
+# (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PUBLISHABLE_KEY,
+# AIVO_INTERNAL_SECRET) before this Helm release can reach Ready. See:
+#   docs/devops/kubernetes-secrets-template.yaml (billing-svc-secrets section)
+#   docs/devops/kubernetes-secrets-provisioning.md
+# =============================================================================
+
+# Override the shared envFrom list to append billing-svc-secrets.
+# Helm replaces lists; repeat all entries from values-production.yaml here.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+  - secretRef:
+      name: billing-svc-secrets
+  - configMapRef:
+      name: aivo-svc-urls
