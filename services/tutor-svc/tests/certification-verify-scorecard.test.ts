@@ -28,6 +28,7 @@ function sealedScorecard(overrides: Record<string, unknown> = {}) {
   return {
     schemaVersion: 2,
     status: "certified",
+    executionMode: "post-image-http",
     gitSha: GIT_SHA,
     aiSvcImageDigest: AI_DIGEST,
     tutorSvcImageDigest: TUTOR_DIGEST,
@@ -82,6 +83,18 @@ describe("validateCertifiedScorecard (schema v2)", () => {
   it("rejects uncertified-local outright", () => {
     const errors = validateCertifiedScorecard(sealedScorecard({ status: "uncertified-local" }));
     assert.ok(errors.some((e) => e.includes("uncertified-local")));
+  });
+
+  it("rejects a pre-image (in-process) scorecard — executionMode must be post-image-http", () => {
+    const errors = validateCertifiedScorecard(sealedScorecard({ executionMode: "in-process" }));
+    assert.ok(errors.some((e) => e.includes("post-image-http")));
+    const missing = sealedScorecard() as Record<string, unknown>;
+    delete missing.executionMode;
+    assert.ok(
+      validateCertifiedScorecard(missing).some((e) =>
+        e.includes('missing required field "executionMode"'),
+      ),
+    );
   });
 
   it("rejects malformed digests and hashes", () => {

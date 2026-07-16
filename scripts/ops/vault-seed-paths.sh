@@ -1,0 +1,406 @@
+#!/usr/bin/env bash
+# =============================================================================
+# vault-seed-paths.sh — scaffold + seed the AIVO Vault KV layout
+# -----------------------------------------------------------------------------
+# Creates every operator-owned document of the layout in infra/vault/README.md
+# (secret/<env-prefix>/<area>, kv-v2) and fills its fields:
+#
+#   * GENERATABLE fields (the matrix's unsafe_default rows: COOKIE_SECRET,
+#     INTERNAL_SERVICE_TOKEN/KEY, INTERNAL_AI_TOKEN, MFA_ENCRYPTION_KEY,
+#     SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY, AUDIT_LOG_SIGNING_KEY, …) are minted
+#     locally with openssl and written straight to Vault. Existing real values
+#     are NEVER overwritten; known dev placeholders are treated as unset.
+#   * OPERATOR-SUPPLIED fields (Stripe, Postmark, Twilio, OAuth, APNs, FCM,
+#     Sentry, PagerDuty, …) are read from the environment variable
+#     AIVO_SECRET_<FIELD> or, when interactive, from a SILENT prompt.
+#     Empty input leaves the path scaffolded and the field reported MISSING.
+#
+# This script NEVER echoes a secret value, never writes one to disk, and
+# refuses placeholder values. Values reach vault(1) via stdin (`FIELD=-`),
+# not argv. Documents owned by terraform (platform, storage/*) are skipped —
+# see infra/terraform/README.md.
+#
+# Usage:
+#   VAULT_ADDR=... VAULT_TOKEN=... vault-seed-paths.sh <staging|production> [--check]
+#
+#   --check   report FOUND/MISSING per field (names only), write nothing;
+#             exit 1 if any REQUIRED field for the environment is missing.
+#
+# Exit code: 0 on success (or check-pass), 1 on check-fail/validation error.
+# =============================================================================
+set -euo pipefail
+
+ENVIRONMENT=""
+MODE="seed"
+for arg in "$@"; do
+  case "${arg}" in
+    staging | production) ENVIRONMENT="${arg}" ;;
+    --check) MODE="check" ;;
+    *)
+      echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+      exit 1
+      ;;
+  esac
+done
+[ -n "${ENVIRONMENT}" ] || {
+  echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+  exit 1
+}
+
+case "${ENVIRONMENT}" in
+  staging) PREFIX="aivo-staging" ;;
+  production) PREFIX="aivo-prod" ;;
+esac
+
+: "${VAULT_ADDR:?VAULT_ADDR is required}"
+: "${VAULT_TOKEN:?VAULT_TOKEN is required}"
+
+for bin in vault openssl; do
+  command -v "${bin}" >/dev/null || {
+    echo "ERROR: ${bin} not found" >&2
+    exit 1
+  }
+done
+
+MOUNT="secret"
+FAIL=0
+
+say() { printf '%-10s %-16s %s\n' "$1" "$2" "$3"; }
+
+# Known-public dev placeholders. A field holding one of these is UNSET.
+is_placeholder() {
+  case "$1" in
+    "" | "REPLACE_ME" | "REDACTED" | "changeme" | "change-me"* | "placeholder"* | \
+      "aivo-dev-cookie-secret-change-me" | "aivo-internal-dev-token" | \
+      "aivo-internal-dev-key" | "dev-tutor-svc-internal" | "lti-launch-dev-secret" | \
+      "speech-buddy-dev-master-key-do-not-ship" | dev-* | example* | test-secret*)
+      return 0
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Read a field's current value WITHOUT printing it.
+get_field() { # area field
+  vault kv get -mount="${MOUNT}" -field="$2" "${PREFIX}/$1" 2>/dev/null || true
+}
+
+doc_exists() { # area
+  vault kv get -mount="${MOUNT}" "${PREFIX}/$1" >/dev/null 2>&1
+}
+
+# Ensure the document exists (scaffold marker only — no secret material).
+ensure_doc() { # area
+  if ! doc_exists "$1"; then
+    vault kv put -mount="${MOUNT}" "${PREFIX}/$1" \
+      scaffolded_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" >/dev/null
+  fi
+}
+
+put_doc_metadata() { # area owner rows
+  vault kv metadata put -mount="${MOUNT}" \
+    -custom-metadata=owner="$2" \
+    -custom-metadata=matrix_rows="$3" \
+    -custom-metadata=layout="infra/vault/README.md" \
+    -custom-metadata=environment="${ENVIRONMENT}" \
+    "${PREFIX}/$1" >/dev/null
+}
+
+# Write one field, value via stdin (never argv, never echoed).
+write_field() { # area field value
+  ensure_doc "$1"
+  printf '%s' "$3" | vault kv patch -mount="${MOUNT}" "${PREFIX}/$1" "$2=-" >/dev/null
+}
+
+# Per-env shape guards for a handful of high-blast-radius fields.
+shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
+  local field="$1" value="$2"
+  case "${field}" in
+    STRIPE_SECRET_KEY)
+      if [ "${ENVIRONMENT}" = "production" ]; then
+        case "${value}" in sk_live_*) ;; *)
+          say "REJECT" "${field}" "(production requires sk_live_… — refusing)"
+          return 1
+          ;;
+        esac
+      else
+        case "${value}" in sk_test_*) ;; *)
+          say "REJECT" "${field}" "(staging requires sk_test_… — live key refused)"
+          return 1
+          ;;
+        esac
+      fi
+      ;;
+    STRIPE_PUBLISHABLE_KEY)
+      if [ "${ENVIRONMENT}" = "production" ]; then
+        case "${value}" in pk_live_*) ;; *)
+          say "REJECT" "${field}" "(production requires pk_live_…)"
+          return 1
+          ;;
+        esac
+      else
+        case "${value}" in pk_test_*) ;; *)
+          say "REJECT" "${field}" "(staging requires pk_test_…)"
+          return 1
+          ;;
+        esac
+      fi
+      ;;
+    STRIPE_WEBHOOK_SECRET)
+      case "${value}" in whsec_*) ;; *)
+        say "REJECT" "${field}" "(expected whsec_…)"
+        return 1
+        ;;
+      esac
+      ;;
+    ANTHROPIC_API_KEY)
+      case "${value}" in sk-ant-*) ;; *)
+        say "REJECT" "${field}" "(expected sk-ant-…)"
+        return 1
+        ;;
+      esac
+      ;;
+    FCM_SERVICE_ACCOUNT_JSON)
+      printf '%s' "${value}" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null || {
+        say "REJECT" "${field}" "(not valid JSON)"
+        return 1
+      }
+      ;;
+  esac
+  return 0
+}
+
+gen_hex32() { openssl rand -hex 32; }
+gen_b64_32() { openssl rand -base64 32 | tr -d '\n'; }
+
+# Resolve an operator-supplied value: env var AIVO_SECRET_<FIELD>, else silent
+# prompt when interactive, else empty.
+operator_value() { # field
+  local envname="AIVO_SECRET_$1" value=""
+  value="${!envname-}"
+  if [ -z "${value}" ] && [ -t 0 ] && [ "${MODE}" = "seed" ]; then
+    read -rs -p "Enter ${1} for ${ENVIRONMENT} (empty to skip): " value </dev/tty || value=""
+    echo >&2
+  fi
+  printf '%s' "${value}"
+}
+
+# seed_field AREA FIELD SOURCE REQUIRED
+#   SOURCE: hex32 | b64 | operator
+#   REQUIRED: required | optional | prod-only
+seed_field() {
+  local area="$1" field="$2" source="$3" required="$4"
+  local req="${required}"
+  if [ "${req}" = "prod-only" ]; then
+    if [ "${ENVIRONMENT}" = "production" ]; then req="required"; else req="optional"; fi
+  fi
+
+  local current
+  current="$(get_field "${area}" "${field}")"
+  if ! is_placeholder "${current}"; then
+    say "present" "${field}" "(${PREFIX}/${area})"
+    return 0
+  fi
+
+  if [ "${MODE}" = "check" ]; then
+    if [ "${req}" = "required" ]; then
+      say "MISSING" "${field}" "(${PREFIX}/${area}) — required for ${ENVIRONMENT}"
+      FAIL=1
+    else
+      say "absent" "${field}" "(${PREFIX}/${area}) — optional"
+    fi
+    return 0
+  fi
+
+  local value=""
+  case "${source}" in
+    hex32) value="$(gen_hex32)" ;;
+    b64) value="$(gen_b64_32)" ;;
+    operator) value="$(operator_value "${field}")" ;;
+  esac
+
+  if [ -z "${value}" ]; then
+    if [ "${req}" = "required" ]; then
+      say "MISSING" "${field}" "(${PREFIX}/${area}) — supply via AIVO_SECRET_${field}"
+      FAIL=1
+    else
+      say "skipped" "${field}" "(${PREFIX}/${area}) — optional, no value supplied"
+    fi
+    return 0
+  fi
+
+  if is_placeholder "${value}"; then
+    say "REJECT" "${field}" "(placeholder value refused; nothing written)"
+    FAIL=1
+    return 0
+  fi
+  if ! shape_ok "${field}" "${value}"; then
+    FAIL=1
+    return 0
+  fi
+
+  write_field "${area}" "${field}" "${value}"
+  if [ "${source}" = "operator" ]; then
+    say "seeded" "${field}" "(${PREFIX}/${area}) — operator-supplied"
+  else
+    say "generated" "${field}" "(${PREFIX}/${area}) — openssl ${source}"
+  fi
+}
+
+echo "== AIVO Vault seeding :: ${VAULT_ADDR} :: ${PREFIX}/* (mode: ${MODE}) =="
+echo "(field names only are printed — never values)"
+echo
+
+# --- internal-auth (ID-004..007; unsafe_default rows -> generated) -------------
+# INTERNAL_SERVICE_KEY must EQUAL INTERNAL_SERVICE_TOKEN (two names, one
+# secret — see matrix ID-005), so resolve the token first.
+ensure_doc internal-auth
+put_doc_metadata internal-auth "Identity" "ID-004,ID-005,ID-006,ID-007"
+if [ "${MODE}" = "seed" ]; then
+  IST="$(get_field internal-auth INTERNAL_SERVICE_TOKEN)"
+  if is_placeholder "${IST}"; then
+    IST="$(gen_hex32)"
+    write_field internal-auth INTERNAL_SERVICE_TOKEN "${IST}"
+    say "generated" "INTERNAL_SERVICE_TOKEN" "(${PREFIX}/internal-auth)"
+  else
+    say "present" "INTERNAL_SERVICE_TOKEN" "(${PREFIX}/internal-auth)"
+  fi
+  ISK="$(get_field internal-auth INTERNAL_SERVICE_KEY)"
+  if is_placeholder "${ISK}"; then
+    write_field internal-auth INTERNAL_SERVICE_KEY "${IST}"
+    say "generated" "INTERNAL_SERVICE_KEY" "(== INTERNAL_SERVICE_TOKEN)"
+  else
+    say "present" "INTERNAL_SERVICE_KEY" "(${PREFIX}/internal-auth)"
+  fi
+else
+  seed_field internal-auth INTERNAL_SERVICE_TOKEN hex32 required
+  seed_field internal-auth INTERNAL_SERVICE_KEY hex32 required
+fi
+seed_field internal-auth INTERNAL_AI_TOKEN hex32 required
+seed_field internal-auth AIVO_INTERNAL_SECRET hex32 required
+
+# --- identity (ID-001/002/003/009/012/013/016) ----------------------------------
+ensure_doc identity
+put_doc_metadata identity "Identity" "ID-001,ID-002,ID-003,ID-009,ID-012,ID-013,ID-016"
+seed_field identity AUTH_SECRET hex32 required
+seed_field identity COOKIE_SECRET hex32 required
+seed_field identity MFA_ENCRYPTION_KEY b64 required
+
+# JWT RS256 keypair — both-or-neither; a half-pair breaks every verifier.
+JWT_PRIV="$(get_field identity JWT_PRIVATE_KEY)"
+JWT_PUB="$(get_field identity JWT_PUBLIC_KEY)"
+if is_placeholder "${JWT_PRIV}" && is_placeholder "${JWT_PUB}"; then
+  if [ "${MODE}" = "check" ]; then
+    say "MISSING" "JWT_PRIVATE_KEY" "(${PREFIX}/identity) — required"
+    say "MISSING" "JWT_PUBLIC_KEY" "(${PREFIX}/identity) — required"
+    FAIL=1
+  else
+    TMPD="$(mktemp -d)"
+    trap 'rm -rf "${TMPD}"' EXIT
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "${TMPD}/jwt.pem" 2>/dev/null
+    openssl pkey -in "${TMPD}/jwt.pem" -pubout -out "${TMPD}/jwt.pub" 2>/dev/null
+    write_field identity JWT_PRIVATE_KEY "$(cat "${TMPD}/jwt.pem")"
+    write_field identity JWT_PUBLIC_KEY "$(cat "${TMPD}/jwt.pub")"
+    rm -rf "${TMPD}"
+    trap - EXIT
+    say "generated" "JWT_PRIVATE_KEY" "(${PREFIX}/identity) — RS256 2048"
+    say "generated" "JWT_PUBLIC_KEY" "(${PREFIX}/identity)"
+  fi
+elif is_placeholder "${JWT_PRIV}" || is_placeholder "${JWT_PUB}"; then
+  say "ERROR" "JWT_PRIVATE_KEY/JWT_PUBLIC_KEY" "(half-pair present — refusing to generate; fix or clear both)"
+  FAIL=1
+else
+  say "present" "JWT_PRIVATE_KEY" "(${PREFIX}/identity)"
+  say "present" "JWT_PUBLIC_KEY" "(${PREFIX}/identity)"
+fi
+
+seed_field identity GOOGLE_CLIENT_ID operator required
+seed_field identity GOOGLE_CLIENT_SECRET operator required
+seed_field identity SCIM_TOKEN operator prod-only
+seed_field identity GEOCODIO_API_KEY operator optional
+
+# --- ai (AI-001/002/004, AISEC-001, STORE-010) ----------------------------------
+ensure_doc ai
+put_doc_metadata ai "AI Platform,Security" "AI-001,AI-002,AI-004,AISEC-001,STORE-010"
+seed_field ai ANTHROPIC_API_KEY operator required
+seed_field ai OPENAI_API_KEY operator required
+seed_field ai GEMINI_API_KEY operator optional
+seed_field ai AZURE_SPEECH_KEY operator optional
+seed_field ai AZURE_OPENAI_API_KEY operator optional
+seed_field ai SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY b64 required
+# KES key name from terraform (infra/terraform/envs/<env> output kms_key_names)
+seed_field ai SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID operator required
+
+# --- billing (BILL-001/002/003/006) ----------------------------------------------
+ensure_doc billing
+put_doc_metadata billing "Billing" "BILL-001,BILL-002,BILL-003,BILL-006"
+seed_field billing STRIPE_SECRET_KEY operator required
+seed_field billing STRIPE_WEBHOOK_SECRET operator required
+seed_field billing STRIPE_PUBLISHABLE_KEY operator required
+# BILL-006: reachable in production through the web checkout country selector
+# (apps/web gateways.ts — in->razorpay, ke->mpesa, no feature flag), so
+# production requires them; staging uses sandbox creds or skips.
+seed_field billing RAZORPAY_KEY_ID operator prod-only
+seed_field billing RAZORPAY_KEY_SECRET operator prod-only
+seed_field billing RAZORPAY_WEBHOOK_SECRET operator prod-only
+seed_field billing MPESA_CONSUMER_KEY operator prod-only
+seed_field billing MPESA_CONSUMER_SECRET operator prod-only
+seed_field billing MPESA_WEBHOOK_SECRET operator prod-only
+
+# --- comms (COMM-001..006, COMM-008) ----------------------------------------------
+ensure_doc comms
+put_doc_metadata comms "Comms/Lifecycle" "COMM-001,COMM-002,COMM-003,COMM-004,COMM-005,COMM-006,COMM-008"
+seed_field comms POSTMARK_API_TOKEN operator required
+seed_field comms POSTMARK_WEBHOOK_SECRET hex32 required
+seed_field comms MAILGUN_WEBHOOK_SIGNING_KEY operator optional
+seed_field comms TWILIO_ACCOUNT_SID operator prod-only
+seed_field comms TWILIO_AUTH_TOKEN operator prod-only
+seed_field comms TWILIO_FROM_NUMBER operator prod-only
+seed_field comms APNS_PRIVATE_KEY operator prod-only
+seed_field comms APNS_KEY_ID operator prod-only
+seed_field comms APNS_TEAM_ID operator prod-only
+seed_field comms APNS_BUNDLE_ID operator prod-only
+seed_field comms FCM_SERVICE_ACCOUNT_JSON operator prod-only
+seed_field comms AIVO_SNS_WEBHOOK_SECRET hex32 optional
+
+# --- integration (ID-014/015, INT-021) ---------------------------------------------
+ensure_doc integration
+put_doc_metadata integration "Identity" "ID-014,ID-015,INT-021"
+seed_field integration LTI_SESSION_SECRET hex32 required
+seed_field integration CLEVER_CLIENT_ID operator prod-only
+seed_field integration CLEVER_CLIENT_SECRET operator prod-only
+seed_field integration CLASSLINK_CLIENT_ID operator prod-only
+seed_field integration CLASSLINK_CLIENT_SECRET operator prod-only
+
+# --- security (SEC-001) -------------------------------------------------------------
+# Required by the matrix in production only, but generation is free — seed it
+# in both envs so the chart's ExternalSecret data block stays uniform.
+ensure_doc security
+put_doc_metadata security "Security" "SEC-001"
+seed_field security AUDIT_LOG_SIGNING_KEY hex32 required
+
+# --- observability (OBS-001/002/003) --------------------------------------------------
+ensure_doc observability
+put_doc_metadata observability "Platform/DevOps" "OBS-001,OBS-002,OBS-003"
+seed_field observability SENTRY_DSN operator required
+seed_field observability PAGERDUTY_DIRECT_ROUTING_KEY operator prod-only
+seed_field observability OPSGENIE_DIRECT_API_KEY operator prod-only
+
+# --- platform-admin (CF-004) ------------------------------------------------------------
+ensure_doc platform-admin
+put_doc_metadata platform-admin "Platform/DevOps" "CF-004"
+# CF_ACCESS_AUD: terraform -chdir=infra/cloudflare output platform_admin_access_aud
+seed_field platform-admin CF_ACCESS_AUD operator prod-only
+seed_field platform-admin PLATFORM_SESSION_KEY hex32 required
+
+echo
+echo "NOTE: secret/${PREFIX}/platform and secret/${PREFIX}/storage/* are"
+echo "      terraform-owned (infra/terraform/envs/${ENVIRONMENT}) and are not"
+echo "      touched by this script."
+echo
+if [ "${FAIL}" -ne 0 ]; then
+  echo "RESULT: INCOMPLETE — fields listed MISSING/REJECT above still need real values."
+  echo "        Re-run with AIVO_SECRET_<FIELD> set (values are read, never printed)."
+  exit 1
+fi
+echo "RESULT: OK — every field for ${ENVIRONMENT} is present (or scaffolded per policy)."

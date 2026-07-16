@@ -1,25 +1,25 @@
-# Sprint 12.7 — Vault bootstrap for comms-svc.
+# comms-svc — Vault policy (mirrors the credential matrix owner: Comms/Lifecycle).
+#
+# Layout: kv-v2 mount `secret/`, documents at secret/<env-prefix>/<area> with
+# FIELDS named exactly like the env vars they feed (see infra/vault/README.md).
+# Services normally consume credentials via External Secrets Operator (the
+# `k8s-secret-store` ClusterSecretStore reads with the aivo-eso-read policy);
+# this per-service policy scopes any DIRECT Vault integration and documents
+# ownership. Read-only: rotation runs through an operator policy holding
+# `update` on the same paths.
 
-path "secret/data/comms/postmark-webhook-secret" {
+# --- aivo-staging ---
+path "secret/data/aivo-staging/comms" {
+  capabilities = ["read"]
+}
+path "secret/data/aivo-staging/internal-auth" {
   capabilities = ["read"]
 }
 
-path "secret/data/comms/mailgun-webhook-signing-key" {
+# --- aivo-prod ---
+path "secret/data/aivo-prod/comms" {
   capabilities = ["read"]
 }
-
-path "secret/data/comms/aivo-sns-webhook-secret" {
-  capabilities = ["read"]
-}
-
-path "secret/data/comms/fcm-service-account-json" {
-  capabilities = ["read"]
-}
-
-path "secret/data/comms/apns-private-key" {
-  capabilities = ["read"]
-}
-
-path "secret/data/comms/+" {
+path "secret/data/aivo-prod/internal-auth" {
   capabilities = ["read"]
 }

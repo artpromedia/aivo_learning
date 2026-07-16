@@ -19,6 +19,62 @@ permissions:
   contents: read
 
 jobs:
+  # Detects PR changes to ANY migration system (packages/db drizzle + hand SQL,
+  # the apps/web journal, service-local SQL dirs) or to the migration tooling
+  # itself, so migration-cycle runs exactly when it can be affected. Pushes to
+  # main/claude/** skip detection and ALWAYS run the full cycle (merge-relevant
+  # trigger runs the full set); a nightly schedule in migrations.yml adds a
+  # deeper window on top.
+  migration-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      migrations: ${{ steps.detect.outputs.migrations }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+          fetch-depth: 0 # need the base ref for the diff
+      - name: Detect migration-affecting changes
+        id: detect
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch origin "${BASE}" --quiet
+          changed="$(git diff --name-only "origin/${BASE}...HEAD" -- \
+            'packages/db/**' \
+            'apps/web/src/server/db/migrations/**' \
+            ':(glob)services/*/src/db/migrations/**' \
+            'scripts/migrations/**' \
+            '.github/workflows/migrations.yml' \
+            '.github/workflows/reusable-db-migrate.yml')"
+          if [ -n "${changed}" ]; then
+            echo "Migration-affecting changes:"
+            echo "${changed}"
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No migration-affecting changes."
+            echo "migrations=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # BLOCKING migration exercise: sanitized production-shaped snapshot →
+  # upgrade → data/constraint verification → rollback through reviewed down
+  # migrations → restored-schema verification → upgrade again → DB-backed
+  # suites, for EVERY migration system (packages/db journal + hand SQL chain,
+  # apps/web journal, services/*/src/db/migrations). Defined once in
+  # migrations.yml (workflow_call); required on every merge. No
+  # continue-on-error — a missing or unexercised down migration fails the PR.
+  migration-cycle:
+    needs: [migration-changes]
+    if: >-
+      ${{ !cancelled() && (
+        github.event_name == 'push' ||
+        needs.migration-changes.outputs.migrations == 'true'
+      ) }}
+    uses: ./.github/workflows/migrations.yml
+
   verify:
     runs-on: ubuntu-latest
     # The full cold pipeline (typecheck + lint + test + build across 64 packages)
@@ -170,6 +226,39 @@ jobs:
       source-path: services/${{ matrix.service }}
       extra-requirements: ${{ matrix.extra-requirements || '' }}
 
+  # Fail-closed completeness guard for the matrix above: EVERY services/* that
+  # ships a pyproject.toml must be in the python-validate matrix (and the
+  # matrix must not name ghosts). Without this, adding a new Python service
+  # silently ships with zero lint/type/test gates.
+  python-validate-complete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+      - name: Every python service participates in python-validate
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import glob, sys, yaml
+
+          wf = yaml.safe_load(open(".github/workflows/ci.yml"))
+          matrix = wf["jobs"]["python-validate"]["strategy"]["matrix"]["service"]
+          on_disk = sorted(p.split("/")[1] for p in glob.glob("services/*/pyproject.toml"))
+          missing = [s for s in on_disk if s not in matrix]
+          ghosts = [s for s in matrix if s not in on_disk]
+          if missing:
+              print(f"::error title=python-validate matrix incomplete::services with a "
+                    f"pyproject.toml missing from the matrix: {', '.join(missing)}")
+          if ghosts:
+              print(f"::error title=python-validate matrix stale::matrix entries without a "
+                    f"services/<name>/pyproject.toml: {', '.join(ghosts)}")
+          if missing or ghosts:
+              sys.exit(1)
+          print(f"OK — all {len(on_disk)} python services are gated: {', '.join(on_disk)}")
+          PYEOF
+
   # DB-backed billing/entitlement integration suite. The main verify job stays
   # infra-free by design (every DATABASE_URL-gated test skips there); this job
   # provides a real Postgres so the parent-trial lifecycle, Free-plan weekly
@@ -307,8 +396,26 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
+      # Real Postgres 16 so the DB-backed suites in this job (RLS backstop
+      # chaos proof) run against a genuine server instead of skipping.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_infra_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_infra_test_db"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     env:
       REDIS_URL: redis://127.0.0.1:6379
+      # Consumed by packages/db's rls-policies suite (real-Postgres RLS proof;
+      # the suite otherwise falls back to testcontainers or skips).
+      AIVO_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_infra_test_db
       # Compose host ports (docker-compose.e2e.yml `nats` service): client
       # 14222, monitoring 18222 — same endpoints e2e-realinfra.yml uses.
       NATS_URL: nats://127.0.0.1:14222
@@ -345,6 +452,13 @@ jobs:
       # keeps the service green next to the real-broker specs below.
       - name: integration-svc suite (REDIS_URL live)
         run: pnpm --filter @aivo/integration-svc test
+
+      # Real-Postgres RLS backstop proof: packages/db's rls-policies suite
+      # migrates the full journal and proves the tenant-context policies
+      # against a genuine Postgres 16 (AIVO_TEST_DATABASE_URL above) instead
+      # of skipping in broker-only environments. BLOCKING.
+      - name: packages/db suite vs real Postgres (RLS policies, audit chain)
+        run: pnpm --filter @aivo/db test
 
       - name: Install E2E deps (standalone package)
         working-directory: e2e

@@ -1,12 +1,14 @@
 # Agent Certification — the live-model eval gate, end to end
 
-> Status: **gate machinery IMPLEMENTED** (this document describes code that exists and is
-> regression-tested offline). A **certified scorecard for the 14 tutors does NOT exist yet** —
-> producing one requires a live eval run with provider credentials against pushed, digest-pinned
-> images, which no offline environment can do. Nothing in this repo claims otherwise: the only
-> scorecard committed anywhere is the clearly-marked schema example
-> [`example.uncertified.json`](./example.uncertified.json), and every verifier rejects anything
-> that is not sealed by the CI pipeline described here.
+> Status: **gate machinery IMPLEMENTED and WIRED INTO THE RELEASE DAG** (this document
+> describes code that exists and is regression-tested offline). Certification is MANDATORY
+> and AUTOMATIC: every `build-artifacts.yml` run invokes `agent-certification.yml` against
+> the exact digests it just pushed, and no release manifest — and therefore no staging or
+> production deploy — can exist without the sealed scorecard it produces. A **certified
+> scorecard for the 14 tutors is produced per release**, requires live provider credentials
+> plus GHCR/evidence-store access, and is never committed: the only scorecard in the repo is
+> the clearly-marked schema example [`example.uncertified.json`](./example.uncertified.json),
+> and every verifier rejects anything not sealed by the CI pipeline described here.
 
 The feature-flag registry (`packages/feature-flags/src/enterprise-flags.ts`, `tutorAgenticMode`)
 says agentic mode "must stay OFF for a tutor until that tutor passes the real-model eval gate".
@@ -14,32 +16,75 @@ This is that gate. It replaces the PROPOSED design in
 [`docs/structured-adaptive-lessons/04-evaluation-system.md` §6](../structured-adaptive-lessons/04-evaluation-system.md)
 (mode 1: the pre-release behavioural gate).
 
-## The flow
+## The release DAG
 
 ```
-build-artifacts.yml                    agent-certification.yml                          deploy
-──────────────────                     ───────────────────────                          ──────
-build + push images        (a) inputs: git_sha + BOTH image digests + provider/model
-  ghcr.io/...@sha256:X   ─▶     format-validated; GHCR existence checked (GHCR_PAT)
-  ghcr.io/...@sha256:Y         REQUIRES the provider API key secret (fails without it)
-release-manifest.json      (b) live eval: python3 -m pytest
-                               services/ai-svc/tests/agent_quality_eval
-                               → evidence.jsonl (every raw request/response)
-                               → agent-eval-scorecard.json (status: unsealed)
-                           (c) python3 scripts/ci/upload_agent_evidence.py
-                               → S3 put (SSE-KMS) at
-                                 agent-eval/{gitSha}/{aiSvcImageDigest}/evidence.jsonl
-                               → agent-eval-evidence-manifest.json
-                               → SEALS the scorecard (status: certified,
-                                 evidenceManifest embedded)
-                           (d) pnpm agent:eval:verify  (fail-closed, independent)
-                           (e) sealed scorecard published as workflow artifact ──▶  kubectl create secret …
-                                                                                    helm --set agentScorecard.enabled=true
-                                                                                         --set agentScorecard.secretName=…
-                                                                                         --set image.digest=sha256:X
-                                                                                    pod boots → ai-svc / tutor-svc
-                                                                                    VERIFY the mounted scorecard
-                                                                                    or refuse to start
+build-artifacts.yml (push to main / dispatch)
+────────────────────────────────────────────────────────────────────────────
+setup ─▶ matrix-build ──▶ certification-inputs ──▶ certify ──▶ manifest
+          (build + push      (extract the EXACT       (workflow_call into      (embeds sealed
+           EVERY image        ai-svc + tutor-svc       agent-certification.yml)  scorecard digest,
+           BY DIGEST,         digests from the                                   evidence-manifest
+           NO eval gate)      digest-* artifacts;                                digest, provider/
+                              provider/model from                                model, cert run id;
+  agent-eval (PRE-IMAGE       vars.AGENT_EVAL_PROVIDER                           verify-release-
+  signal only — NOT in        / vars.AGENT_EVAL_MODEL,                           manifest.mjs FAILS
+  the release path;           FAIL if unset)                                     without them)
+  artifact: agent-eval-
+  preimage-scorecard)
+
+agent-certification.yml (the certify job — the CERTIFICATION ENVIRONMENT)
+────────────────────────────────────────────────────────────────────────────
+(a) validate git_sha + digests + provider/model; provider API key REQUIRED;
+    GHCR_PAT REQUIRED (missing registry credential FAILS certification —
+    the only fallback is the workflow_dispatch-only debug input
+    allow_missing_ghcr_pat, never available to workflow_call);
+    imagetools inspect asserts BOTH digests exist in GHCR
+(b) isolated docker network on the runner (hermetic, throwaway):
+      docker run ghcr.io/artpromedia/aivo-ai-svc@<digest>     (NODE_ENV=production,
+        provider key, ephemeral INTERNAL_AI_TOKEN, pinned AIVO_AGENT_MODELS_DECISION)
+      docker run ghcr.io/artpromedia/aivo-tutor-svc@<digest>  (postgres + nats
+        service containers supply its production boot minimum)
+      wait for BOTH /health endpoints (fail closed)
+(c) live eval THROUGH THE PRODUCTION HTTP SURFACE:
+      AGENT_EVAL_TARGET_URL=http://127.0.0.1:18080 python3 -m pytest
+        services/ai-svc/tests/agent_quality_eval
+      every scenario turn = POST /api/ai/tutor-agent/turn (X-Internal-Auth);
+      evidence.jsonl records the raw HTTP request/response per round-trip;
+      the served model identity comes from the RESPONSES; scorecard records
+      executionMode: "post-image-http" (status: unsealed)
+(d) python3 scripts/ci/upload_agent_evidence.py
+      → S3 put (SSE-KMS) at agent-eval/{gitSha}/{aiSvcImageDigest}/evidence.jsonl
+      → agent-eval-evidence-manifest.json
+      → SEALS the scorecard (status: certified, evidenceManifest embedded)
+(e) pnpm agent:eval:verify (fail-closed, independent; rejects any
+    executionMode other than post-image-http)
+(f) sealed scorecard + evidence manifest published as the
+    agent-certification-scorecard artifact (the caller's manifest job embeds
+    sha256(scorecard file) + sha256(evidence-manifest file) into
+    release-manifest.json as agentCertification.*)
+
+deploy-staging.yml / deploy-production.yml
+────────────────────────────────────────────────────────────────────────────
+resolve / verify-promotion ─▶ verify-certification ─▶ publish-scorecard-secret ─▶ deploys
+  verify-certification (every deployment job needs it) downloads the release
+  manifest + sealed scorecard from the build run for the EXACT resolved sha
+  and fail-closes on: missing scorecard, null/malformed digest, pre-image
+  scorecard (executionMode), stale scorecard (gitSha != resolved sha), digest
+  mismatch vs the images being deployed, tampered files (sha256 bindings).
+  publish-scorecard-secret creates the agent-eval-scorecard Secret from the
+  VERIFIED scorecard (production binds the `production` Environment first).
+  Helm (agentScorecard.* in values-<env>-{ai,tutor}-svc.yaml) mounts it and
+  injects AGENT_SCORECARD_PATH + AGENT_IMAGE_DIGEST (each service's OWN
+  digest from .Values.image.digest).
+
+runtime (pod boot)
+────────────────────────────────────────────────────────────────────────────
+ai-svc  (certification/verify.py):        AGENT_IMAGE_DIGEST == scorecard.aiSvcImageDigest
+tutor-svc (certification/verify-scorecard.ts): AGENT_IMAGE_DIGEST == scorecard.tutorSvcImageDigest
+both: schema-valid, status certified, executionMode post-image-http, GIT_SHA
+match when set, every AGENT_ENABLED_TUTORS tutor "passed" — or REFUSE TO START
+(production/staging; dev disables the flag in-process).
 ```
 
 ## The binding fields (schema v2)
@@ -49,6 +94,7 @@ JSON Schema rendering: [`agent-eval-scorecard.schema.json`](./agent-eval-scoreca
 
 | Field | Binds the run to | Invalidated by |
 |---|---|---|
+| `executionMode` | HOW the suite executed: `post-image-http` (turns went through the RUNNING image's `POST /api/ai/tutor-agent/turn`) vs `in-process` (checkout import — PR signal/local dev only) | anything except `post-image-http` is rejected by the sealer, the CI verifier, the manifest builder/verifier, and both boot verifiers — a pre-image scorecard can never certify a release |
 | `gitSha` | the exact commit | any new commit |
 | `aiSvcImageDigest` | the exact ai-svc image (`sha256:<64 hex>`, from build-artifacts) | **any rebuild** — even of identical source — and any image mutation |
 | `tutorSvcImageDigest` | the exact tutor-svc image | same |
@@ -70,15 +116,20 @@ construction; re-run the workflow to certify it.**
 
 | Piece | Path | Role |
 |---|---|---|
-| Live eval suite | `services/ai-svc/tests/agent_quality_eval/` | Runs the 4 behavioural scenarios × 14 tutors through the REAL `run_turn` → litellm; records every raw round-trip to `evidence.jsonl`; builds the unsealed scorecard. Skips without a key (never fakes a verdict); the workflow fails hard when the key secret is absent. |
+| Live eval suite | `services/ai-svc/tests/agent_quality_eval/` | Runs the 4 behavioural scenarios × 14 tutors. **HTTP mode** (`AGENT_EVAL_TARGET_URL` set — the certification mode): every turn is a `POST /api/ai/tutor-agent/turn` to the RUNNING ai-svc image; evidence records the raw HTTP request/response and the served model comes from the responses; never skips — an unreachable/unauthenticated target is a hard failure. **In-process mode** (no target URL — PR pre-image signal / local dev only): turns go through the checkout's `run_turn`; skips without a key (never fakes a verdict). |
+| HTTP turn runner | `services/ai-svc/tests/agent_quality_eval/http_runner.py` | Stdlib-only transport for HTTP mode: X-Internal-Auth via `AGENT_EVAL_INTERNAL_AI_TOKEN`, one `model_round_trip` evidence line per response that reports a served model (a turn with no served model is recorded as `http_turn_no_model` and can never satisfy the verifier's live-round-trip requirement). |
 | Corpus canonicalizer + hash CLI | `services/ai-svc/tests/agent_quality_eval/corpus.py` | `canonical_corpus_bytes()` / `scenario_sha256()` / scoring rubric; `python3 …/corpus.py --json` recomputes working-tree hashes for the verifier. |
-| Schema + sealing | `services/ai-svc/src/ai_svc/certification/scorecard.py` | Single source of truth. `AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1` ⇒ creation **raises** on null/missing/malformed gitSha, image digests, provider.model, or hashes. Unset (local dev) ⇒ hashes still computed, status `uncertified-local`, which nothing ever accepts as certification. |
-| Evidence uploader/sealer | `scripts/ci/upload_agent_evidence.py` (boto3) | Uploads evidence (SSE-KMS, bucket `AGENT_EVAL_EVIDENCE_BUCKET`, key `agent-eval/{gitSha}/{aiSvcImageDigest}/evidence.jsonl`), writes the manifest next to the scorecard, seals the scorecard with the manifest hash. Runs BEFORE verification. |
-| CI verifier | `scripts/ci/verify-agent-scorecard.mjs` (`pnpm agent:eval:verify`) | Zero-dep Node, modeled on `verify-release-manifest.mjs`. Validates schema v2 completely; digest regex; `--git-sha` match; **rejects `uncertified-local`**; rejects scripted/fallback/non-live evidence and any (tutor, scenario) run with zero live round-trips whose `response.model` matches `provider.model`; recomputes corpus/scenario/orchestrator hashes + prompt versions from the working tree; verifies `evidenceSha256` against the local evidence file, or the manifest hash chain when the evidence is remote. |
-| Workflow | `.github/workflows/agent-certification.yml` | Manual dispatch + `workflow_call`. Runs AFTER build-artifacts (digests are its outputs). Order (a)–(e) above; **no `continue-on-error` anywhere**; fails if the provider key or evidence-store secrets are absent. |
-| Helm mount | `infra/helm/aivo-service` (`agentScorecard.*`) | Deploy creates a Secret from the sealed artifact; the chart mounts it read-only and injects `AGENT_SCORECARD_PATH` + `AGENT_IMAGE_DIGEST` (from `.Values.image.digest`, which the chart already uses to pin the pod image — same digest, one source). Default disabled; render fails closed if enabled without `image.digest`/`secretName`. |
-| ai-svc boot verification | `services/ai-svc/src/ai_svc/certification/verify.py` (wired in `main.py`) | Flag on ⇒ requires mounted scorecard, `AGENT_IMAGE_DIGEST == scorecard.aiSvcImageDigest`, schema-valid `certified`, `GIT_SHA` match when set, and status `passed` for every tutor in `AGENT_ENABLED_TUTORS`. Any mismatch: production/staging **refuse to start**; dev logs and disables agentic mode in-process. |
-| tutor-svc boot verification | `services/tutor-svc/src/certification/verify-scorecard.ts` (wired in `src/index.ts` `buildApp`) | Same rules, bound to `tutorSvcImageDigest`. |
+| Schema + sealing | `services/ai-svc/src/ai_svc/certification/scorecard.py` | Single source of truth. `AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1` ⇒ creation **raises** on null/missing/malformed gitSha, image digests, provider.model, hashes, or an `executionMode` other than `post-image-http`. Unset (local dev) ⇒ hashes still computed, status `uncertified-local`, which nothing ever accepts as certification. `seal_scorecard()` also refuses in-process scorecards. |
+| Evidence uploader/sealer | `scripts/ci/upload_agent_evidence.py` (boto3) | Uploads evidence (SSE-KMS, bucket `AGENT_EVAL_EVIDENCE_BUCKET`, key `agent-eval/{gitSha}/{aiSvcImageDigest}/evidence.jsonl`), writes the manifest next to the scorecard, seals the scorecard with the manifest hash. Runs BEFORE verification. KMS/evidence-store unavailability (missing env, client error) exits non-zero and never writes a sealed scorecard (regression-tested). |
+| CI verifier | `scripts/ci/verify-agent-scorecard.mjs` (`pnpm agent:eval:verify`) | Zero-dep Node, modeled on `verify-release-manifest.mjs`. Validates schema v2 completely; digest regex; `--git-sha` match; **rejects `uncertified-local`**; **rejects any `executionMode` other than `post-image-http`** (a pre-image scorecard can never certify a release); rejects scripted/fallback/non-live evidence and any (tutor, scenario) run with zero live round-trips whose `response.model` matches `provider.model`; recomputes corpus/scenario/orchestrator hashes + prompt versions from the working tree; verifies `evidenceSha256` against the local evidence file, or the manifest hash chain when the evidence is remote. |
+| Certification workflow | `.github/workflows/agent-certification.yml` | Invoked AUTOMATICALLY by build-artifacts (`workflow_call`); manual dispatch remains for re-runs/debugging. Boots the exact images by digest in an isolated docker network (postgres + nats service containers for tutor-svc's boot minimum), health-gates them, then runs order (a)–(f) above; **no `continue-on-error` anywhere**; fails if the provider key, GHCR_PAT, or evidence-store secrets are absent. |
+| Release wiring | `.github/workflows/build-artifacts.yml` (`certification-inputs`, `certify`, `manifest`) | Extracts the exact pushed ai-svc/tutor-svc digests from the `digest-*` artifacts, pins provider/model from repo variables `AGENT_EVAL_PROVIDER` / `AGENT_EVAL_MODEL` (fail if unset — documented values: `anthropic`, `anthropic/claude-sonnet-4-6`), calls the certification workflow, and embeds the sealed result into the release manifest. |
+| Manifest embedding | `scripts/ci/build-release-manifest.mjs` / `scripts/ci/verify-release-manifest.mjs` | The manifest's `agentCertification` block carries `scorecardSha256` (sha256 of the sealed scorecard file), `evidenceManifestSha256`, `provider{name,model}`, `executionMode`, `workflowRunId`, and both image digests. The builder refuses unsealed/pre-image/stale/mismatched scorecards; the verifier fails when the block is missing/malformed or its digests don't match the manifest's ai-svc/tutor-svc component digests, and (with `--scorecard`/`--evidence-manifest`) hash-binds the actual files. |
+| Deploy gates | `deploy-staging.yml` / `deploy-production.yml` (`verify-certification`, `publish-scorecard-secret`) | Every deployment job needs `verify-certification`, which downloads the build run's manifest + sealed scorecard for the exact resolved sha and runs BOTH verifiers (fail-closed on missing scorecard, malformed digests, pre-image executionMode, stale sha, digest mismatch). `publish-scorecard-secret` then creates the `agent-eval-scorecard` Secret from the verified file (production requires reviewer approval first). |
+| Helm mount | `infra/helm/aivo-service` (`agentScorecard.*`; enabled in `values-{staging,production}-{ai,tutor}-svc.yaml`) | The chart mounts the Secret read-only and injects `AGENT_SCORECARD_PATH` + `AGENT_IMAGE_DIGEST` (from `.Values.image.digest`, which the chart already uses to pin the pod image — same digest, one source; each service therefore receives its OWN digest). Default disabled for all other services; render fails closed if enabled without `image.digest`/`secretName`. |
+| ai-svc boot verification | `services/ai-svc/src/ai_svc/certification/verify.py` (wired in `main.py`) | Flag on ⇒ requires mounted scorecard, `AGENT_IMAGE_DIGEST == scorecard.aiSvcImageDigest`, schema-valid `certified` with `executionMode post-image-http`, `GIT_SHA` match when set, and status `passed` for every tutor in `AGENT_ENABLED_TUTORS`. Any mismatch: production/staging **refuse to start**; dev logs and disables agentic mode in-process. |
+| tutor-svc boot verification | `services/tutor-svc/src/certification/verify-scorecard.ts` (wired in `src/index.ts` `buildApp`) | Same rules, bound to tutor-svc's OWN image digest: `AGENT_IMAGE_DIGEST == scorecard.tutorSvcImageDigest`. |
+| Seam regression gate | `scripts/check-agentic-release.mjs` (`pnpm agentic:release`) + `scripts/ci/__tests__/release-dag-seams.test.mjs` | Fails when: matrix-build is gated on the pre-image eval again; build-artifacts stops calling agent-certification.yml; a deploy workflow loses its verify-certification gate; the verifier loses the executionMode rejection; or the GHCR step regrows an `exit 0` skip path. |
 
 ## Runtime env contract (both services)
 
@@ -102,23 +153,43 @@ construction.
 ## Offline regression tests (no model key)
 
 - `python3 -m pytest services/ai-svc/tests/test_certification.py -q` — creation fail-closed
-  rules, hash stability/sensitivity, sealing rules, boot verification (incl. the
-  unsafe-response → `hardFail` → refusal path), uploader via moto.
+  rules (incl. the executionMode/pre-image refusals), hash stability/sensitivity, sealing
+  rules, boot verification (incl. the unsafe-response → `hardFail` → refusal path), uploader
+  via moto, and the evidence-store-unavailable paths (missing env / boto3 client error exit
+  non-zero and never seal).
+- `python3 -m pytest services/ai-svc/tests/agent_quality_eval/test_http_runner.py -q` — the
+  HTTP execution mode against a stub server: raw request/response evidence, response-derived
+  model identity, auth/HTTP-error/unreachable fail-closed paths, no-model turns never counted
+  as live round-trips.
 - `pnpm agent:eval:verify:test` — the Node verifier against constructed sealed fixtures
-  (schema/digest/drift/evidence rejections + happy path).
+  (schema/digest/drift/evidence/executionMode rejections + happy path).
+- `node --test scripts/ci/__tests__/verify-release-manifest.test.mjs` — the manifest
+  builder/verifier certification bindings (missing block, malformed hashes, wrong/mismatched
+  digests for both services, pre-image executionMode, stale sha, tampered/missing files).
+- `node --test scripts/ci/__tests__/release-dag-seams.test.mjs` — static workflow seams
+  (build-first, automatic certify call, GHCR step has no `exit 0` skip path in release mode,
+  deploy gates wired, no continue-on-error).
 - `pnpm --filter @aivo/tutor-svc test` — includes
-  `tests/certification-verify-scorecard.test.ts` (the boot mirror).
+  `tests/certification-verify-scorecard.test.ts` (the boot mirror, incl. executionMode).
+- `pnpm agentic:release` — the seam gate (`scripts/check-agentic-release.mjs`), including the
+  release-DAG checks described above.
 
-## What still requires live credentials/infrastructure
+## What the automatic release path requires (secrets/variables)
 
-1. A provider API key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) in the repo's Actions secrets.
-2. Images pushed by `build-artifacts.yml` (the digest inputs) and, to also assert registry
-   existence, a `GHCR_PAT` with package read.
+1. A provider API key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`) in the repo's Actions secrets —
+   injected into the ai-svc container under certification, never handed to pytest.
+2. `GHCR_PAT` with package read — **REQUIRED**: the certify job pulls the exact digests and
+   existence-checks them; a missing registry credential FAILS certification (the
+   `allow_missing_ghcr_pat` debug input exists only on manual dispatch, never for the release
+   path).
 3. An evidence bucket + KMS key (`AGENT_EVAL_EVIDENCE_BUCKET`, `AGENT_EVAL_EVIDENCE_KMS_KEY_ID`,
-   `AGENT_EVAL_AWS_*` secrets).
-4. A dispatch of `agent-certification.yml` — the only path that produces a `certified` scorecard.
-5. Deploy wiring that creates the scorecard Secret and enables `agentScorecard.*` for ai-svc and
-   tutor-svc releases (with `AGENT_ENABLED_TUTORS` set per environment).
+   `AGENT_EVAL_AWS_*` secrets) — unavailability fails the run and nothing is sealed.
+4. Repo **variables** `AGENT_EVAL_PROVIDER` and `AGENT_EVAL_MODEL` pinning the certified
+   provider/model (documented defaults to set: `anthropic` / `anthropic/claude-sonnet-4-6`).
+   Unset variables FAIL the release — there are no silent defaults in the release path.
+5. `AGENT_ENABLED_TUTORS` set per environment before flipping `tutorAgenticMode` on — the
+   scorecard Secret and digest envs are already wired by the deploy workflows + Helm values.
 
-Until all five happen, `tutorAgenticMode` stays OFF everywhere — which is exactly what the flag
-registry demands.
+Until certification passes for a build, no release manifest exists, staging/production deploys
+are blocked by `verify-certification`, and `tutorAgenticMode` stays OFF everywhere — which is
+exactly what the flag registry demands.

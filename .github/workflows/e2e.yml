@@ -10,6 +10,9 @@ on:
     branches: [main, "claude/**"]
   pull_request:
     branches: [main]
+  # Nightly full run so the suite stays proven even on quiet days.
+  schedule:
+    - cron: "47 5 * * *"
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -43,6 +46,15 @@ jobs:
       - name: Install E2E deps (standalone package)
         working-directory: e2e
         run: npm install --no-audit --no-fund
+
+      # Negative RBAC + cross-tenant isolation, run EXPLICITLY and first: these
+      # are the suites that prove one tenant can never read another's data and
+      # that unauthenticated/wrong-role access is denied. Naming them as their
+      # own blocking step means a spec-file rename or config change can never
+      # silently drop them from CI — the step fails on "no tests found".
+      - name: Negative RBAC + cross-tenant isolation suites (blocking)
+        working-directory: e2e
+        run: npx playwright test tests/auth-rbac.spec.ts tests/admin-rbac.spec.ts tests/cross-tenant.spec.ts
 
       - name: Run API E2E (boots next dev + asserts RBAC + shapes)
         working-directory: e2e

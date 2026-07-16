@@ -1,29 +1,25 @@
-# Sprint 12.7 — Vault bootstrap for billing-svc.
+# billing-svc — Vault policy (mirrors the credential matrix owner: Billing).
 #
-# This file documents the Vault path layout and policy for the billing
-# service. It is NOT applied automatically by CI; an operator runs
-# `vault policy write billing-svc infra/vault/billing-svc.hcl` and
-# `vault kv put secret/billing/stripe value=<key>` during initial
-# cluster provisioning.
-#
-# Path convention: secret/<service>/<logical-name>
-# Each entry stores a single `value` field — services read this via
-# packages/security/src/secrets-client.ts.
+# Layout: kv-v2 mount `secret/`, documents at secret/<env-prefix>/<area> with
+# FIELDS named exactly like the env vars they feed (see infra/vault/README.md).
+# Services normally consume credentials via External Secrets Operator (the
+# `k8s-secret-store` ClusterSecretStore reads with the aivo-eso-read policy);
+# this per-service policy scopes any DIRECT Vault integration and documents
+# ownership. Read-only: rotation runs through an operator policy holding
+# `update` on the same paths.
 
-path "secret/data/billing/stripe-secret-key" {
+# --- aivo-staging ---
+path "secret/data/aivo-staging/billing" {
+  capabilities = ["read"]
+}
+path "secret/data/aivo-staging/internal-auth" {
   capabilities = ["read"]
 }
 
-path "secret/data/billing/stripe-webhook-secret" {
+# --- aivo-prod ---
+path "secret/data/aivo-prod/billing" {
   capabilities = ["read"]
 }
-
-path "secret/data/billing/stripe-publishable-key" {
-  capabilities = ["read"]
-}
-
-# Read-only on every billing-specific secret. Rotation runs through an
-# operator policy that holds `update` on the same paths.
-path "secret/data/billing/+" {
+path "secret/data/aivo-prod/internal-auth" {
   capabilities = ["read"]
 }

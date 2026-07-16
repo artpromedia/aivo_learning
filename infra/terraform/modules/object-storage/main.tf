@@ -125,6 +125,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "avatars" {
     id     = "expire-noncurrent-30d"
     status = "Enabled"
 
+    filter {}
+
     noncurrent_version_expiration {
       noncurrent_days = 30
     }
@@ -143,6 +145,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "dsar_exports" {
   rule {
     id     = "expire-dsar-artifacts"
     status = "Enabled"
+
+    filter {}
 
     expiration {
       days = var.dsar_export_expiry_days
@@ -163,6 +167,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "reports" {
     id     = "expire-noncurrent-90d"
     status = "Enabled"
 
+    filter {}
+
     noncurrent_version_expiration {
       noncurrent_days = 90
     }
@@ -177,6 +183,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "pg_backups" {
   rule {
     id     = "expire-old-backups"
     status = "Enabled"
+
+    filter {}
 
     expiration {
       days = var.backup_expiry_days

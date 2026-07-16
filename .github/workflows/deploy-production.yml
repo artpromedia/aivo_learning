@@ -5,7 +5,13 @@ name: Deploy — Production
 #   1. The sha-<commit> image must exist.
 #   2. It must carry the staging-certified-<commit> marker AND that marker must
 #      resolve to the same digest (i.e. staging actually deployed this build).
-#   3. The deploy job binds to the `production` GitHub Environment, so its required
+#   3. verify-certification: the sealed POST-IMAGE agent certification
+#      (agent-certification-scorecard from the build run) must exist, verify,
+#      bind to this exact commit + the exact ai-svc/tutor-svc digests in the
+#      release manifest, and be executionMode post-image-http. Missing,
+#      pre-image, stale, or digest-mismatched certification blocks every
+#      deployment job.
+#   4. The deploy job binds to the `production` GitHub Environment, so its required
 #      reviewer must approve before any cluster change happens.
 # No rebuild occurs here — production runs the identical bytes staging verified.
 
@@ -139,8 +145,128 @@ jobs:
             echo "admin=${admin}"
           } >> "$GITHUB_OUTPUT"
 
+  # ---------------------------------------------------------------------------
+  # verify-certification: HARD promotion gate. Downloads the release manifest
+  # and the SEALED post-image certification scorecard from the Build & Publish
+  # Artifacts run for the EXACT resolved commit and fail-closes on: missing
+  # scorecard, null/malformed digest, pre-image scorecard (executionMode !=
+  # post-image-http), stale scorecard (gitSha != resolved sha), and digest
+  # mismatch vs the images being promoted. Every deployment job `needs` it.
+  # ---------------------------------------------------------------------------
+  verify-certification:
+    needs: verify-promotion
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # gh run download of the build run's artifacts
+    steps:
+      # The verifier recomputes corpus/scenario/orchestrator hashes from the
+      # working tree, so the checkout MUST be the promoted commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify-promotion.outputs.sha }}
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Set up Python service toolchain (canonical)
+        uses: ./.github/actions/setup-python-service
+        with:
+          source-path: services/ai-svc
+
+      - name: Download manifest + sealed scorecard from the build run (fail closed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list --workflow "Build & Publish Artifacts" \
+            --commit "${SHA}" --status success --json databaseId --jq '.[0].databaseId')"
+          if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
+            echo "::error title=No certified build for commit::No successful Build & Publish Artifacts run found for ${SHA} — nothing certified to promote."
+            exit 1
+          fi
+          mkdir -p release release/certification
+          gh run download "${run_id}" --name release-manifest --dir release
+          gh run download "${run_id}" --name agent-certification-scorecard --dir release/certification
+          test -f release/release-manifest.json || {
+            echo "::error title=No release manifest::the build run has no release-manifest artifact."; exit 1; }
+          test -f release/certification/agent-eval-scorecard.json || {
+            echo "::error title=No sealed scorecard::the build run has no agent-certification-scorecard artifact — certification is missing; refusing to promote."; exit 1; }
+          test -f release/certification/agent-eval-evidence-manifest.json || {
+            echo "::error title=No evidence manifest::the sealed certification artifact is incomplete."; exit 1; }
+
+      - name: Verify release manifest + certification binding (fail closed)
+        env:
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-release-manifest.mjs \
+            --manifest release/release-manifest.json \
+            --scorecard release/certification/agent-eval-scorecard.json \
+            --evidence-manifest release/certification/agent-eval-evidence-manifest.json
+          mcommit="$(node -e "console.log(require('./release/release-manifest.json').commit)")"
+          if [ "${mcommit}" != "${SHA}" ]; then
+            echo "::error title=Commit mismatch::manifest commit ${mcommit} != promoted ${SHA}. Refusing."
+            exit 1
+          fi
+
+      - name: Verify the sealed scorecard (fail closed, independent)
+        env:
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-agent-scorecard.mjs \
+            --scorecard release/certification/agent-eval-scorecard.json \
+            --manifest release/certification/agent-eval-evidence-manifest.json \
+            --git-sha "${SHA}"
+
+      - name: Upload verified scorecard (same-run, for the Secret publish)
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-certification-scorecard
+          path: release/certification/agent-eval-scorecard.json
+          retention-days: 90
+          if-no-files-found: error
+
+  # Create/update the sealed-scorecard Secret that Helm mounts into ai-svc and
+  # tutor-svc (agentScorecard.* in values-production-{ai,tutor}-svc.yaml).
+  # Binds the `production` Environment so the required reviewer approves before
+  # this first cluster mutation, exactly like the deploy jobs.
+  publish-scorecard-secret:
+    needs: [verify-promotion, preflight, verify-certification]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Download verified scorecard
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-certification-scorecard
+          path: certification
+
+      - name: Create/update the agent-eval-scorecard Secret (fail closed)
+        env:
+          KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::PRODUCTION_KUBE_CONFIG is empty."
+            exit 1
+          fi
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          kubectl -n aivo-prod create secret generic agent-eval-scorecard \
+            --from-file=agent-eval-scorecard.json=certification/agent-eval-scorecard.json \
+            --dry-run=client -o yaml | kubectl -n aivo-prod apply -f -
+          echo "Sealed scorecard Secret published to aivo-prod." >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
-    needs: [verify-promotion, preflight]
+    needs: [verify-promotion, preflight, verify-certification]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production
@@ -235,7 +361,14 @@ jobs:
           overwrite: true
 
   deploy-backend:
-    needs: [verify-promotion, deploy, verify-manifest]
+    needs:
+      [
+        verify-promotion,
+        deploy,
+        verify-manifest,
+        verify-certification,
+        publish-scorecard-secret,
+      ]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: production

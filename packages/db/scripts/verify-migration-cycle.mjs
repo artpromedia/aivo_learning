@@ -202,7 +202,11 @@ async function main() {
     process.stdout.write(res.stdout ?? "");
     process.stderr.write(res.stderr ?? "");
     if (res.status !== 0) fail(`stage d: real rollback runner exited ${res.status}`);
-    executedDownTags = windowTags.filter((t) => (res.stdout ?? "").includes(t)).reverse();
+    // The runner prints "rolled back <tag>" ONLY after that step's transaction
+    // committed — the plan listing alone does not count as exercised.
+    executedDownTags = windowTags
+      .filter((t) => (res.stdout ?? "").includes(`rolled back ${t}`))
+      .reverse();
   } else {
     const { rolledBack } = await rollbackJournal(adapter, {
       journalDir: sys.journalDir,

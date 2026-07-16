@@ -54,14 +54,11 @@ autoscaling:
 env:
   NODE_ENV: staging
   PORT: "3000"
-  # Realtime event broker (services/*/src/realtime/bus.ts). An in-cluster URL is
-  # NOT a secret, so it lives here — not in the externalSecrets block below
-  # (which templates/externalsecret.yaml renders into an ExternalSecret; keep
-  # only true secrets there).
-  # Provision the broker: kubectl apply -k infra/k8s/base/nats -n aivo-staging
-  # With NODE_ENV=staging an unreachable broker degrades to the in-process emitter
-  # with a warning; production refuses to boot instead. See values-production.yaml.
-  NATS_URL: "nats://nats.aivo-staging.svc.cluster.local:4222"
+  # NATS_URL intentionally NOT set here anymore: the terraform-managed broker
+  # (infra/terraform/modules/nats) requires authentication, so the credentialed
+  # URL is a secret delivered via externalSecrets below (Vault
+  # aivo-staging/platform → NATS_URL). An explicit env entry would override the
+  # envFrom copy (k8s precedence) with an unauthenticated URL.
   LOG_LEVEL: debug
   LOG_FORMAT: json
   OTEL_ENABLED: "true"
@@ -80,32 +77,157 @@ env:
   # falls back to the authored static template. Only learning-svc reads this.
   AIVO_FEATURE_GENERATED_LESSONS: "true"
 
-# External secrets for staging.
-# DISABLED: the cluster has NO external-secrets operator (no external-secrets.io
-# CRDs, no Vault ClusterSecretStore) — rendering an ExternalSecret makes every
-# helm upgrade fail with `no matches for kind "ExternalSecret"`. Runtime secrets
-# come from the operator-managed aivo-common-env via envFrom (above). Flip this
-# to true only after ESO + the k8s-secret-store ClusterSecretStore
-# (infra/k8s/base/external-secrets/) are actually installed on the cluster.
+  # ---------------------------------------------------------------------------
+  # Non-secret runtime configuration (decisions recorded in the credential
+  # matrix; secrets NEVER go here — they live in the externalSecrets block).
+  # Staging surface domain scheme: *.staging.aivolearning.com (matrix ID-010).
+  # ---------------------------------------------------------------------------
+  # CORE-002 — decided staging allowlist (staging hosts ONLY, never prod).
+  CORS_ORIGINS: "https://staging.aivolearning.com,https://app.staging.aivolearning.com,https://teacher.staging.aivolearning.com,https://parent.staging.aivolearning.com,https://admin.staging.aivolearning.com,https://help.staging.aivolearning.com"
+  # ID-010 — WebAuthn relying party (staging-scoped so staging passkeys can
+  # never be replayed against production).
+  WEBAUTHN_RP_ID: "staging.aivolearning.com"
+  WEBAUTHN_ORIGINS: "https://app.staging.aivolearning.com,https://staging.aivolearning.com"
+  WEBAUTHN_RP_NAME: "AIVO Learning (staging)"
+  # COMM-007 — staging sends from a sink-routed subdomain address (Postmark
+  # sandbox server; SPF/DKIM on staging.aivolearning.com).
+  FROM_EMAIL: "noreply@staging.aivolearning.com"
+  FROM_NAME: "AIVO Learning (staging)"
+  SALES_EMAIL: "sales@aivolearning.com"
+  SUPPORT_EMAIL: "support@aivolearning.com"
+  # AI-003 — pinned upstream (never a mutable proxy; unsafe_default resolved).
+  OPENAI_API_BASE_URL: "https://api.openai.com/v1"
+  # Object storage (infra/terraform envs/staging outputs; MinIO in-cluster).
+  AWS_ENDPOINT_URL_S3: "http://minio.minio.svc.cluster.local:9000"
+  AWS_REGION: "us-east-1"
+  AVATAR_S3_ENABLED: "true"
+  AVATAR_S3_BUCKET: "aivo-staging-avatars"
+  AVATAR_S3_ENDPOINT: "http://minio.minio.svc.cluster.local:9000"
+  AVATAR_S3_REGION: "us-east-1"
+  AVATAR_S3_FORCE_PATH_STYLE: "true"
+  EVIDENCE_S3_BUCKET: "aivo-staging-compliance-evidence"
+  EVIDENCE_S3_REGION: "us-east-1"
+  EVIDENCE_S3_KMS_KEY_ID: "aivo-staging-agent-evidence"
+  DGOV_EXPORT_S3_BUCKET: "aivo-staging-dsar-exports"
+  DGOV_EXPORT_S3_ENDPOINT: "http://minio.minio.svc.cluster.local:9000"
+  DGOV_EXPORT_S3_REGION: "us-east-1"
+  DGOV_EXPORT_S3_SSE: "aws:kms"
+  # INT-020 — exact OAuth callback/complete URLs registered with providers.
+  INTEGRATION_OAUTH_CALLBACK_URL: "https://api.staging.aivolearning.com/api/integrations/oauth/callback"
+  INTEGRATION_OAUTH_COMPLETE_URL: "https://app.staging.aivolearning.com/api/integrations/oauth/complete"
+  INTEGRATION_OAUTH_REDIRECT_URIS: "https://api.staging.aivolearning.com/api/integrations/oauth/callback"
+  # BILL-007 — Apple StoreKit config (staging verifies against the sandbox).
+  # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
+  # skips empty env values, so this renders nothing until it is set.
+  APPLE_BUNDLE_ID: "com.aivo.mobile"
+  APPLE_ENVIRONMENT: "sandbox"
+  APPLE_APP_APPLE_ID: ""
+  APPLE_PRODUCT_PRO: "com.aivo.mobile.pro.monthly"
+  APPLE_PRODUCT_PREMIUM: "com.aivo.mobile.premium.monthly"
+  # BILL-004/005 — test-mode price IDs from the Stripe TEST dashboard (empty
+  # entries render nothing until set at deploy time).
+  BILLING_TEST_MODE: "true"
+  STRIPE_PRICE_FAMILY: ""
+  STRIPE_PRICE_PRO: ""
+  STRIPE_PRICE_PREMIUM: ""
+
+# External secrets for staging — ENABLED (Sprint: secrets-infra). The control
+# plane (ESO + Vault + k8s-secret-store ClusterSecretStore + Stakater
+# reloader) MUST be installed first: `terraform apply` in
+# infra/terraform/envs/shared, or scripts/deploy/install-secrets-infra.sh —
+# .github/workflows/secrets-infra.yml runs it with live validation. Until
+# then this render fails the upgrade loudly (no ExternalSecret CRD), which is
+# the intended fail-closed behavior: pods must not boot with unset secrets.
+#
+# Every remoteRef resolves against the Vault KV layout in
+# infra/vault/README.md (kv-v2 mount `secret/`, document per area, fields
+# named exactly like the env vars). Values are seeded by
+# infra/terraform/envs/staging (platform, storage/*) and
+# scripts/ops/vault-seed-paths.sh staging (everything else). Only fields the
+# seeding GUARANTEES for staging are listed — a missing property fails the
+# whole ExternalSecret sync (fail-closed, nothing partial).
 externalSecrets:
-  enabled: false
+  enabled: true
   refreshInterval: "1h"
   secretStoreRef:
     kind: ClusterSecretStore
     name: k8s-secret-store
   data:
+    # --- platform (terraform-owned: infra/terraform/envs/staging) — DB-001/CACHE-001/CACHE-002
     - secretKey: DATABASE_URL
-      remoteRef:
-        key: aivo-staging/database-url
+      remoteRef: { key: aivo-staging/platform, property: DATABASE_URL }
     - secretKey: REDIS_URL
-      remoteRef:
-        key: aivo-staging/redis-url
+      remoteRef: { key: aivo-staging/platform, property: REDIS_URL }
     - secretKey: NATS_URL
-      remoteRef:
-        key: aivo-staging/nats-url
-    - secretKey: JWT_SECRET
-      remoteRef:
-        key: aivo-staging/jwt-secret
+      remoteRef: { key: aivo-staging/platform, property: NATS_URL }
+    # --- internal-auth — ID-004/005/006/007
+    - secretKey: INTERNAL_SERVICE_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_TOKEN }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_KEY }
+    - secretKey: INTERNAL_AI_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_AI_TOKEN }
+    - secretKey: AIVO_INTERNAL_SECRET
+      remoteRef: { key: aivo-staging/internal-auth, property: AIVO_INTERNAL_SECRET }
+    # --- identity — ID-001/002/003/009/012
+    - secretKey: AUTH_SECRET
+      remoteRef: { key: aivo-staging/identity, property: AUTH_SECRET }
+    - secretKey: COOKIE_SECRET
+      remoteRef: { key: aivo-staging/identity, property: COOKIE_SECRET }
+    - secretKey: JWT_PRIVATE_KEY
+      remoteRef: { key: aivo-staging/identity, property: JWT_PRIVATE_KEY }
+    - secretKey: JWT_PUBLIC_KEY
+      remoteRef: { key: aivo-staging/identity, property: JWT_PUBLIC_KEY }
+    - secretKey: MFA_ENCRYPTION_KEY
+      remoteRef: { key: aivo-staging/identity, property: MFA_ENCRYPTION_KEY }
+    - secretKey: GOOGLE_CLIENT_ID
+      remoteRef: { key: aivo-staging/identity, property: GOOGLE_CLIENT_ID }
+    - secretKey: GOOGLE_CLIENT_SECRET
+      remoteRef: { key: aivo-staging/identity, property: GOOGLE_CLIENT_SECRET }
+    # --- ai — AI-001/002, AISEC-001, STORE-010
+    - secretKey: ANTHROPIC_API_KEY
+      remoteRef: { key: aivo-staging/ai, property: ANTHROPIC_API_KEY }
+    - secretKey: OPENAI_API_KEY
+      remoteRef: { key: aivo-staging/ai, property: OPENAI_API_KEY }
+    - secretKey: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY
+      remoteRef: { key: aivo-staging/ai, property: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY }
+    - secretKey: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID
+      remoteRef: { key: aivo-staging/ai, property: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID }
+    # --- billing — BILL-001/002/003 (staging = Stripe TEST mode, enforced by
+    #     vault-seed-paths.sh and the live preflight)
+    - secretKey: STRIPE_SECRET_KEY
+      remoteRef: { key: aivo-staging/billing, property: STRIPE_SECRET_KEY }
+    - secretKey: STRIPE_WEBHOOK_SECRET
+      remoteRef: { key: aivo-staging/billing, property: STRIPE_WEBHOOK_SECRET }
+    - secretKey: STRIPE_PUBLISHABLE_KEY
+      remoteRef: { key: aivo-staging/billing, property: STRIPE_PUBLISHABLE_KEY }
+    # --- comms — COMM-001/002 (staging = Postmark sandbox server token)
+    - secretKey: POSTMARK_API_TOKEN
+      remoteRef: { key: aivo-staging/comms, property: POSTMARK_API_TOKEN }
+    - secretKey: POSTMARK_WEBHOOK_SECRET
+      remoteRef: { key: aivo-staging/comms, property: POSTMARK_WEBHOOK_SECRET }
+    # --- integration — ID-014
+    - secretKey: LTI_SESSION_SECRET
+      remoteRef: { key: aivo-staging/integration, property: LTI_SESSION_SECRET }
+    # --- security — SEC-001
+    - secretKey: AUDIT_LOG_SIGNING_KEY
+      remoteRef: { key: aivo-staging/security, property: AUDIT_LOG_SIGNING_KEY }
+    # --- observability — OBS-001
+    - secretKey: SENTRY_DSN
+      remoteRef: { key: aivo-staging/observability, property: SENTRY_DSN }
+    # --- object storage credentials (terraform-owned) — STORE-002/003, DGOV-002, STORE-009/005
+    - secretKey: AVATAR_S3_ACCESS_KEY_ID
+      remoteRef: { key: aivo-staging/storage/avatar, property: AVATAR_S3_ACCESS_KEY_ID }
+    - secretKey: AVATAR_S3_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-staging/storage/avatar, property: AVATAR_S3_SECRET_ACCESS_KEY }
+    - secretKey: DGOV_EXPORT_S3_ACCESS_KEY_ID
+      remoteRef: { key: aivo-staging/storage/dgov, property: DGOV_EXPORT_S3_ACCESS_KEY_ID }
+    - secretKey: DGOV_EXPORT_S3_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-staging/storage/dgov, property: DGOV_EXPORT_S3_SECRET_ACCESS_KEY }
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_ACCESS_KEY_ID }
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_SECRET_ACCESS_KEY }
 
 # Ingress for staging
 ingress:

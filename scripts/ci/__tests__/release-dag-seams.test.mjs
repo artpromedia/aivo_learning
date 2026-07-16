@@ -1,0 +1,200 @@
+// =============================================================================
+// release-dag-seams.test.mjs
+// -----------------------------------------------------------------------------
+// Static (shellcheck-style) assertions over the release-DAG workflows. These
+// are the seams that make post-image agent certification MANDATORY and
+// AUTOMATIC; each test pins one of them so a workflow edit cannot silently
+// reopen an uncertified release path.
+//
+// Covered:
+//   - agent-certification.yml: the GHCR digest-verification step has NO
+//     `exit 0` skip path in release mode — a missing GHCR_PAT fails
+//     certification; the only fallback is the workflow_dispatch-gated debug
+//     input. The certify job docker-runs BOTH images by exact digest, drives
+//     the suite over HTTP (AGENT_EVAL_TARGET_URL), and never uses
+//     continue-on-error.
+//   - build-artifacts.yml: build-first (matrix-build not gated on the
+//     pre-image eval), automatic workflow_call into agent-certification.yml
+//     with the exact digests, provider/model from repo variables with
+//     fail-if-unset, manifest hard-depends on certify, pre-image artifact
+//     renamed, no scorecard embedded into any image build.
+//   - deploy-staging.yml / deploy-production.yml: verify-certification gate
+//     wiring (runs both verifiers, deployment jobs need it).
+//   - all edited workflows parse as valid YAML (via python3 + PyYAML, which
+//     the repo toolchain already carries).
+//
+// Run: node --test scripts/ci/__tests__/release-dag-seams.test.mjs
+// =============================================================================
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(__dirname, "..", "..", "..");
+const WF = (name) => join(REPO_ROOT, ".github", "workflows", name);
+
+const certification = readFileSync(WF("agent-certification.yml"), "utf8");
+const buildArtifacts = readFileSync(WF("build-artifacts.yml"), "utf8");
+const deployStaging = readFileSync(WF("deploy-staging.yml"), "utf8");
+const deployProduction = readFileSync(WF("deploy-production.yml"), "utf8");
+
+/** The lines of the named step's `run:` block (up to the next step/`- name:`). */
+function stepBlock(src, stepName) {
+  const start = src.indexOf(`- name: ${stepName}`);
+  assert.notEqual(start, -1, `step "${stepName}" not found`);
+  const rest = src.slice(start + 1);
+  const next = rest.search(/\n\s+- name: /);
+  return next === -1 ? src.slice(start) : src.slice(start, start + 1 + next);
+}
+
+// ── agent-certification.yml ──────────────────────────────────────────────────
+
+test("YAML validity: all edited workflows parse", () => {
+  for (const name of [
+    "agent-certification.yml",
+    "build-artifacts.yml",
+    "deploy-staging.yml",
+    "deploy-production.yml",
+  ]) {
+    const res = spawnSync("python3", ["-c", "import sys,yaml;yaml.safe_load(open(sys.argv[1]))", WF(name)], {
+      encoding: "utf8",
+    });
+    assert.equal(res.status, 0, `${name} is not valid YAML: ${res.stderr}`);
+  }
+});
+
+test("certification: GHCR step has NO exit-0 skip path in release mode", () => {
+  const step = stepBlock(certification, "Verify digests exist in GHCR (GHCR_PAT required in release path)");
+  // The old defect: a missing GHCR_PAT printed a notice and `exit 0`.
+  assert.ok(!/exit 0/.test(step), "the GHCR verification step must never exit 0 on a missing credential");
+  // Missing credential must FAIL...
+  assert.match(step, /GHCR_PAT required/);
+  assert.match(step, /exit 1/);
+  // ...and the only tolerated fallback is gated on a manual dispatch input.
+  assert.match(step, /github\.event_name == 'workflow_dispatch' && inputs\.allow_missing_ghcr_pat == true/);
+  // Both digests are existence-checked in the registry.
+  assert.match(step, /imagetools inspect "\$\{AI_SVC_IMAGE\}@\$\{AI_SVC_DIGEST\}"/);
+  assert.match(step, /imagetools inspect "\$\{TUTOR_SVC_IMAGE\}@\$\{TUTOR_SVC_DIGEST\}"/);
+});
+
+test("certification: debug override input exists ONLY for workflow_dispatch", () => {
+  const dispatchBlock = certification.split("workflow_dispatch:")[1].split("workflow_call:")[0];
+  const callBlock = certification.split("workflow_call:")[1].split(/\nconcurrency:/)[0];
+  assert.match(dispatchBlock, /allow_missing_ghcr_pat:/);
+  assert.ok(
+    !callBlock.includes("allow_missing_ghcr_pat"),
+    "the debug override must NOT be exposed to workflow_call (the release path)"
+  );
+});
+
+test("certification: both images run by EXACT digest in an isolated network", () => {
+  const step = stepBlock(certification, "Start the isolated certification environment (exact digests)");
+  assert.match(step, /docker network create "\$\{CERT_NETWORK\}"/);
+  assert.match(step, /"\$\{AI_SVC_IMAGE\}@\$\{AI_SVC_DIGEST\}"/);
+  assert.match(step, /"\$\{TUTOR_SVC_IMAGE\}@\$\{TUTOR_SVC_DIGEST\}"/);
+  // tutor-svc boot minimum: postgres + nats service containers.
+  assert.match(step, /postgres:16-alpine/);
+  assert.match(step, /nats:2\.10-alpine/);
+  // pinned model reaches the container (no silent fallback chain).
+  assert.match(step, /AIVO_AGENT_MODELS_DECISION="\$\{MODEL\}"/);
+});
+
+test("certification: the suite runs in HTTP mode against the running image", () => {
+  const step = stepBlock(certification, "Run the live-model agent quality eval (post-image, HTTP)");
+  assert.match(step, /AGENT_EVAL_TARGET_URL: http:\/\/127\.0\.0\.1:18080/);
+  assert.match(step, /AGENT_EVAL_INTERNAL_AI_TOKEN/);
+  assert.match(step, /AGENT_EVAL_REQUIRE_IMAGE_DIGEST: "1"/);
+  // No provider key handed to pytest — the key lives inside the container.
+  assert.ok(!/ANTHROPIC_API_KEY/.test(step), "the eval step must not receive provider keys directly");
+  // Health endpoints are gated before the suite runs.
+  assert.match(certification, /Wait for health endpoints \(fail closed\)/);
+  // The scorecard's execution mode is asserted post-run.
+  assert.match(certification, /Assert the scorecard is post-image \(executionMode\)/);
+});
+
+test("certification: no continue-on-error anywhere", () => {
+  // Key form only (comments may mention the contract by name).
+  assert.ok(!/^\s*continue-on-error:/m.test(certification));
+});
+
+// ── build-artifacts.yml ──────────────────────────────────────────────────────
+
+test("build-artifacts: matrix-build is NOT gated on the pre-image eval", () => {
+  const matrixBlock = buildArtifacts.split(/\n {2}matrix-build:\n/)[1].split(/\n {2}[a-z][a-z-]*:\n/)[0];
+  const needs = matrixBlock.match(/needs:\s*\[([^\]]*)\]/)?.[1] ?? "";
+  assert.ok(!needs.includes("agent-eval"), `matrix-build needs [${needs}] must not include agent-eval`);
+});
+
+test("build-artifacts: certification is invoked automatically with the exact digests", () => {
+  assert.match(buildArtifacts, /uses: \.\/\.github\/workflows\/agent-certification\.yml/);
+  assert.match(buildArtifacts, /ai_svc_digest: \$\{\{ needs\.certification-inputs\.outputs\.ai_svc_digest \}\}/);
+  assert.match(buildArtifacts, /tutor_svc_digest: \$\{\{ needs\.certification-inputs\.outputs\.tutor_svc_digest \}\}/);
+  // provider/model come from repo variables and FAIL when unset.
+  assert.match(buildArtifacts, /vars\.AGENT_EVAL_PROVIDER/);
+  assert.match(buildArtifacts, /vars\.AGENT_EVAL_MODEL/);
+  assert.match(buildArtifacts, /AGENT_EVAL_PROVIDER unset/);
+  assert.match(buildArtifacts, /AGENT_EVAL_MODEL unset/);
+});
+
+test("build-artifacts: manifest hard-depends on certify and embeds the sealed scorecard", () => {
+  const manifestNeeds = buildArtifacts.match(/\n {2}manifest:\n(?:.*\n)*?\s+needs:\s*\[([^\]]*)\]/)?.[1] ?? "";
+  assert.ok(manifestNeeds.includes("certify"), `manifest needs [${manifestNeeds}] must include certify`);
+  assert.match(buildArtifacts, /--scorecard release\/certification\/agent-eval-scorecard\.json/);
+  assert.match(buildArtifacts, /--evidence-manifest release\/certification\/agent-eval-evidence-manifest\.json/);
+});
+
+test("build-artifacts: pre-image artifact is unmistakably non-authoritative", () => {
+  assert.match(buildArtifacts, /name: agent-eval-preimage-scorecard/);
+  assert.ok(
+    !/name: agent-eval-scorecard\n/.test(buildArtifacts),
+    "the pre-image artifact must not be named agent-eval-scorecard"
+  );
+  // No image build downloads a scorecard into its context anymore.
+  assert.ok(
+    !/Download live-model scorecard into tutor-svc build context/.test(buildArtifacts),
+    "no scorecard may be embedded into an image build context"
+  );
+});
+
+// ── deploy gates ─────────────────────────────────────────────────────────────
+
+for (const [name, src] of [
+  ["deploy-staging.yml", deployStaging],
+  ["deploy-production.yml", deployProduction],
+]) {
+  test(`${name}: verify-certification gate exists and runs both verifiers`, () => {
+    assert.match(src, /\n {2}verify-certification:\n/);
+    assert.match(src, /verify-agent-scorecard\.mjs/);
+    assert.match(src, /verify-release-manifest\.mjs/);
+    assert.match(src, /agent-certification-scorecard/);
+    // stale-sha rejection: the verifier is invoked with the resolved sha.
+    assert.match(src, /--git-sha "\$\{SHA\}"/);
+  });
+
+  test(`${name}: deployment jobs need verify-certification`, () => {
+    const needsBlocks = [...src.matchAll(/\n {2}(deploy|deploy-backend):\n(?:.*\n)*?\s+needs:\s*\n?\s*\[([^\]]*)\]/g)];
+    assert.ok(needsBlocks.length >= 2, "expected deploy and deploy-backend jobs with needs lists");
+    for (const m of needsBlocks) {
+      assert.ok(
+        m[2].includes("verify-certification"),
+        `${name} job "${m[1]}" needs [${m[2].trim()}] must include verify-certification`
+      );
+    }
+  });
+
+  test(`${name}: the sealed scorecard Secret is published before backend deploy`, () => {
+    assert.match(src, /\n {2}publish-scorecard-secret:\n/);
+    assert.match(src, /create secret generic agent-eval-scorecard/);
+    const backendNeeds = src.match(/\n {2}deploy-backend:\n(?:.*\n)*?\s+needs:\s*\n?\s*\[([^\]]*)\]/)?.[1] ?? "";
+    assert.ok(backendNeeds.includes("publish-scorecard-secret"), "deploy-backend must wait for the Secret");
+  });
+
+  test(`${name}: no continue-on-error inside verify-certification`, () => {
+    const block = src.split(/\n {2}verify-certification:\n/)[1].split(/\n {2}[a-z][a-z-]*:\n/)[0];
+    assert.ok(!/^\s*continue-on-error:/m.test(block));
+  });
+}

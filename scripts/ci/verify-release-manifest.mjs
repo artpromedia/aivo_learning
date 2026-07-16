@@ -241,6 +241,17 @@ function main() {
             `--scorecard gitSha ${card.gitSha} != manifest commit ${manifest.commit} — stale certification`
           );
         }
+        // Bind the scorecard's OWN digest fields to the manifest images: an
+        // edited manifest cannot re-point a genuine scorecard at different
+        // images without tripping this.
+        for (const [component, field] of Object.entries(CERTIFIED_COMPONENTS)) {
+          const img = images[component];
+          if (img && card[field] !== img.digest) {
+            errors.push(
+              `--scorecard ${field} ${card[field]} != manifest ${component} digest ${img.digest} — the scorecard does not certify the image being released`
+            );
+          }
+        }
       } catch (err) {
         errors.push(`--scorecard is not valid JSON: ${err.message}`);
       }

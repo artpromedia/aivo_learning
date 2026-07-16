@@ -183,14 +183,12 @@ export async function applyJournalRange(adapter, journalDir, from, to) {
 
 /** Apply a journal with the REAL drizzle migrator (postgres adapter / CI path). */
 export async function migrateWithDrizzle(url, migrationsFolder) {
+  // Bare dynamic imports resolve from packages/db/node_modules (this file
+  // lives inside packages/db) — same resolution as verify-reversibility.mjs.
   const req = createRequire(path.join(DB_ROOT, "package.json"));
   const postgres = req("postgres");
-  const { drizzle } = await import(
-    pathToFileURL(req.resolve("drizzle-orm/postgres-js")).href
-  );
-  const { migrate } = await import(
-    pathToFileURL(req.resolve("drizzle-orm/postgres-js/migrator")).href
-  );
+  const { drizzle } = await import("drizzle-orm/postgres-js");
+  const { migrate } = await import("drizzle-orm/postgres-js/migrator");
   const client = postgres(url, { max: 1, onnotice: () => {} });
   try {
     await migrate(drizzle(client), { migrationsFolder });

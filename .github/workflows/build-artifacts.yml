@@ -361,12 +361,19 @@ jobs:
       provider: ${{ steps.inputs.outputs.provider }}
       model: ${{ steps.inputs.outputs.model }}
     steps:
-      - name: Download ai-svc / tutor-svc digest artifacts
+      # Explicit names (not a pattern): a missing digest artifact fails the
+      # download action itself — certification can never start without both.
+      - name: Download the ai-svc digest artifact
         uses: actions/download-artifact@v4
         with:
-          pattern: digest-{ai-svc,tutor-svc}
+          name: digest-ai-svc
           path: release/digests-cert
-          merge-multiple: true
+
+      - name: Download the tutor-svc digest artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: digest-tutor-svc
+          path: release/digests-cert
 
       - name: Resolve certification inputs (fail closed)
         id: inputs

@@ -19,6 +19,13 @@
  *                                verification (absent-after-delete check).
  *   P1 agent_eval_unwired      — root package.json has no agent:eval
  *                                command, or scripts/agent-eval.mjs is gone.
+ *   P1 release_dag_regressed   — the post-image certification DAG lost a
+ *                                load-bearing seam: matrix-build gated on the
+ *                                pre-image eval again; build-artifacts no
+ *                                longer calls agent-certification.yml; a
+ *                                deploy workflow lost its verify-certification
+ *                                gate; or verify-agent-scorecard.mjs lost the
+ *                                executionMode (pre-image) rejection.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -136,7 +143,82 @@ const read = (rel) => {
   }
 }
 
-// 5. Advertised-serving-without-trainer misconfiguration (env-combination
+// 5. Post-image certification release DAG seams.
+{
+  // (a) matrix-build must NOT depend on the pre-image eval — images build
+  //     first; the release gate is post-image certification.
+  const rel = ".github/workflows/build-artifacts.yml";
+  const src = read(rel);
+  if (!src) {
+    push("P1", rel, 1, "build-artifacts workflow is missing");
+  } else {
+    const matrixBlock = src.split(/\n  matrix-build:\n/)[1]?.split(/\n  [a-z][a-z-]*:\n/)[0] ?? "";
+    if (!matrixBlock) {
+      push("P1", rel, 1, "build-artifacts has no matrix-build job");
+    } else if (/needs:[^\n]*agent-eval|needs:\s*\n(\s+-[^\n]*\n)*\s+-\s*agent-eval/.test(matrixBlock)) {
+      push("P1", rel, 1, "matrix-build depends on the pre-image agent-eval job again — images must build FIRST; the release gate is the post-image certify job");
+    }
+    // (b) build-artifacts must invoke agent-certification.yml automatically.
+    if (!src.includes("uses: ./.github/workflows/agent-certification.yml")) {
+      push("P1", rel, 1, "build-artifacts no longer calls agent-certification.yml — post-image certification is unwired from the release DAG");
+    }
+    // The manifest must not be buildable without certification.
+    const manifestNeeds = src.match(/\n  manifest:\n(?:.*\n)*?\s+needs:\s*\[([^\]]*)\]/)?.[1] ?? "";
+    if (!manifestNeeds.includes("certify")) {
+      push("P1", rel, 1, "build-artifacts manifest job no longer depends on certify — an uncertified build could produce a deployable manifest");
+    }
+    if (src.includes("name: agent-eval-scorecard\n")) {
+      push("P1", rel, 1, "the pre-image eval artifact is named agent-eval-scorecard again — it must be agent-eval-preimage-scorecard so it can never pass as the authoritative certificate");
+    }
+  }
+}
+{
+  // (c) both deploy workflows must contain the verify-certification gate and
+  //     their deployment jobs must depend on it.
+  for (const rel of [".github/workflows/deploy-staging.yml", ".github/workflows/deploy-production.yml"]) {
+    const src = read(rel);
+    if (!src) {
+      push("P1", rel, 1, "deploy workflow is missing");
+      continue;
+    }
+    if (!/\n  verify-certification:\n/.test(src)) {
+      push("P1", rel, 1, "deploy workflow lost its verify-certification job — deploys are no longer gated on the sealed post-image certification");
+      continue;
+    }
+    if (!src.includes("verify-agent-scorecard.mjs") || !src.includes("verify-release-manifest.mjs")) {
+      push("P1", rel, 1, "verify-certification no longer runs both verifiers (verify-agent-scorecard.mjs + verify-release-manifest.mjs)");
+    }
+    const deployNeeds = [...src.matchAll(/\n  (deploy|deploy-backend):\n(?:.*\n)*?\s+needs:\s*\n?\s*\[([^\]]*)\]/g)];
+    for (const m of deployNeeds) {
+      if (!m[2].includes("verify-certification")) {
+        push("P1", rel, 1, `deployment job "${m[1]}" no longer needs verify-certification — an uncertified release could deploy`);
+      }
+    }
+    if (deployNeeds.length === 0) {
+      push("P1", rel, 1, "could not locate deploy/deploy-backend needs lists — the verify-certification gate wiring is unverifiable");
+    }
+  }
+}
+{
+  // (d) the scorecard verifier must reject pre-image scorecards.
+  const rel = "scripts/ci/verify-agent-scorecard.mjs";
+  const src = read(rel);
+  if (!src) {
+    push("P1", rel, 1, "verify-agent-scorecard.mjs is missing");
+  } else {
+    for (const [needle, what] of [
+      ["executionMode", "executionMode field check"],
+      ["post-image-http", "post-image-http requirement"],
+      ["can never certify a release", "pre-image rejection message"],
+    ]) {
+      if (!src.includes(needle)) {
+        push("P1", rel, 1, `verify-agent-scorecard.mjs lost its ${what} — a pre-image scorecard could certify a release`);
+      }
+    }
+  }
+}
+
+// 6. Advertised-serving-without-trainer misconfiguration (env-combination
 //    preflight): LORA_SERVING_URL set while LORA_TRAINER_URL is not means
 //    adapters are advertised for serving with no lifecycle to produce or
 //    erase them.
