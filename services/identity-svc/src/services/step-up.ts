@@ -8,7 +8,7 @@
  * preHandler factory.
  */
 import crypto from "crypto";
-import { eq } from "drizzle-orm";
+import { eq, lt } from "drizzle-orm";
 import {
   signJWT,
   verifyJWT,
@@ -21,7 +21,13 @@ import {
   type StepUpChallengeJWT,
   type StepUpJWT,
 } from "@aivo/security";
-import { users, mfaCodes, mfaRecoveryCodes, webauthnCredentials } from "@aivo/db";
+import {
+  users,
+  mfaCodes,
+  mfaRecoveryCodes,
+  webauthnCredentials,
+  consumedStepUpJtis,
+} from "@aivo/db";
 import { verifyTotpCode } from "./mfa-totp.js";
 import { isMfaLocked, recordMfaFailure, clearMfaFailures } from "./mfa-lockout.js";
 
@@ -131,26 +137,85 @@ export async function issueStepUpToken(
 }
 
 /**
- * In-memory single-use cache for consumed step-up token jtis. Process-local
- * (sufficient for the single-instance dev/staging deployment); for HA we'd
- * back this with Redis. Entries auto-expire 6 minutes after first sight,
- * which comfortably outlives the 5-minute token TTL.
+ * DURABLE single-use ledger for consumed step-up token jtis.
+ *
+ * Consumption is an atomic `INSERT ... ON CONFLICT DO NOTHING` into
+ * `consumed_step_up_jtis` — a conflict means the token was already used on
+ * ANY replica at ANY time within the retention window, so replay is
+ * rejected fleet-wide and across restarts. This replaced the process-local
+ * Map, which forgave replays on restart and between replicas.
+ *
+ * Boot wiring: identity-svc calls `configureStepUpReplayStore(db)` before
+ * serving traffic. Production and staging FAIL CLOSED — consuming a jti
+ * without the durable store configured throws (a 500 on the step-up path
+ * is strictly safer than silently accepting replayable tokens). The
+ * in-memory fallback exists only for development/tests without a database.
  */
-const consumedJtis = new Map<string, number>();
 const JTI_RETENTION_MS = 6 * 60 * 1000;
 
-function pruneJtiCache(now: number) {
-  for (const [k, exp] of consumedJtis) {
-    if (exp <= now) consumedJtis.delete(k);
+let replayStoreDb: unknown | null = null;
+
+/** Wire the durable replay store. Called once at service boot with the
+ * service's drizzle handle; tests may pass their own. */
+export function configureStepUpReplayStore(db: unknown | null): void {
+  replayStoreDb = db;
+}
+
+// Dev/test-only fallback (never reachable in production/staging).
+const devConsumedJtis = new Map<string, number>();
+
+function pruneDevJtiCache(now: number) {
+  for (const [k, exp] of devConsumedJtis) {
+    if (exp <= now) devConsumedJtis.delete(k);
   }
 }
 
-/** Returns true if the jti was already consumed. */
-export function checkAndConsumeJti(jti: string): boolean {
+function isProdLike(): boolean {
+  const env = process.env.NODE_ENV;
+  return env === "production" || env === "staging";
+}
+
+/** Returns true if the jti was already consumed (replay — reject). */
+export async function checkAndConsumeJti(jti: string, userId?: string): Promise<boolean> {
+  const db = replayStoreDb as {
+    insert: (t: unknown) => {
+      values: (v: Record<string, unknown>) => {
+        onConflictDoNothing: () => { returning: (s: Record<string, unknown>) => Promise<unknown[]> };
+      };
+    };
+    delete: (t: unknown) => { where: (c: unknown) => Promise<unknown> };
+  } | null;
+
+  if (db) {
+    // Opportunistic prune (~1% of consumes) keeps the ledger tiny without a
+    // scheduler; the expires index makes the delete cheap.
+    if (Math.random() < 0.01) {
+      await db.delete(consumedStepUpJtis).where(lt(consumedStepUpJtis.expiresAt, new Date()));
+    }
+    const inserted = await db
+      .insert(consumedStepUpJtis)
+      .values({
+        jti,
+        userId: userId ?? null,
+        expiresAt: new Date(Date.now() + JTI_RETENTION_MS),
+      })
+      .onConflictDoNothing()
+      .returning({ jti: consumedStepUpJtis.jti });
+    return inserted.length === 0; // conflict → already consumed → replay
+  }
+
+  if (isProdLike()) {
+    throw new Error(
+      "step-up replay store is not configured — refusing to fall back to a " +
+        "process-local jti cache in production/staging (call " +
+        "configureStepUpReplayStore(db) at boot).",
+    );
+  }
+
   const now = Date.now();
-  pruneJtiCache(now);
-  if (consumedJtis.has(jti)) return true;
-  consumedJtis.set(jti, now + JTI_RETENTION_MS);
+  pruneDevJtiCache(now);
+  if (devConsumedJtis.has(jti)) return true;
+  devConsumedJtis.set(jti, now + JTI_RETENTION_MS);
   return false;
 }
 

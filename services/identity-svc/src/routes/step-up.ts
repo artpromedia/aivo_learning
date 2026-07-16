@@ -134,7 +134,7 @@ export function requireStepUp(scope: StepUpScope) {
         .status(403)
         .send({ error: "Step-up token missing jti", code: "STEP_UP_REQUIRED", scope });
     }
-    if (checkAndConsumeJti(claims.jti)) {
+    if (await checkAndConsumeJti(claims.jti, claims.sub)) {
       return reply
         .status(403)
         .send({ error: "Step-up token already used", code: "STEP_UP_REQUIRED", scope });
@@ -188,7 +188,7 @@ export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersona
     if (claims.scope !== scope) return "STEP_UP_REQUIRED";
     if (!claims.jti) return "STEP_UP_REQUIRED";
     // Single-use replay protection — consume the jti so one token can't start two sessions.
-    if (checkAndConsumeJti(claims.jti)) return "STEP_UP_REQUIRED";
+    if (await checkAndConsumeJti(claims.jti, claims.sub)) return "STEP_UP_REQUIRED";
     return null;
   };
 }
@@ -589,7 +589,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         await emitVerifyInternal("failure", callerSub, { reason: "missing-jti", scope });
         return reply.status(403).send({ valid: false, reason: "missing-jti" });
       }
-      if (checkAndConsumeJti(claims.jti)) {
+      if (await checkAndConsumeJti(claims.jti, claims.sub)) {
         await emitVerifyInternal("failure", callerSub, {
           reason: "already-used",
           scope,

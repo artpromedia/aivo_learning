@@ -167,3 +167,28 @@ export const securityVulnerabilities = pgTable(
     index("idx_security_vulnerabilities_severity").on(table.severity),
   ],
 );
+
+/**
+ * Single-use step-up token jti ledger (replay protection).
+ *
+ * `requireStepUp` / `impersonationStepUpVerifier` consume a token's jti by
+ * INSERT ... ON CONFLICT DO NOTHING into this table — a conflict means the
+ * token was already used (possibly on another replica), so the request is
+ * rejected. Durable and replica-safe, replacing identity-svc's former
+ * process-local Map (which forgave replays across restarts and between
+ * replicas). Rows expire shortly after the 5-minute token TTL and are
+ * pruned opportunistically.
+ */
+export const consumedStepUpJtis = pgTable(
+  "consumed_step_up_jtis",
+  {
+    /** The token's jti claim (random 128-bit, base64url). */
+    jti: varchar("jti", { length: 64 }).primaryKey(),
+    /** Token subject, for audit/forensics (no FK: ledger outlives users). */
+    userId: text("user_id"),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }).defaultNow().notNull(),
+    /** Prune horizon — comfortably past the token TTL. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("idx_consumed_step_up_jtis_expires").on(table.expiresAt)],
+);
