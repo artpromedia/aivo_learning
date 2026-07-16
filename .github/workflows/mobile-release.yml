@@ -139,50 +139,10 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -euo pipefail
-          node -e '
-            const fs = require("fs");
-            const raw = JSON.parse(fs.readFileSync("eas-release-build.json", "utf8"));
-            const builds = Array.isArray(raw) ? raw : [raw];
-            const required =
-              process.env.PLATFORM === "all" ? ["ios", "android"] : [process.env.PLATFORM];
-            const evidence = [];
-            const problems = [];
-            for (const want of required) {
-              const b = builds.find((x) => String(x.platform ?? "").toLowerCase() === want);
-              if (!b) { problems.push(`no ${want} build returned by EAS`); continue; }
-              const artifact = b.artifacts?.applicationArchiveUrl ?? b.artifacts?.buildUrl ?? null;
-              if (String(b.status).toUpperCase() !== "FINISHED")
-                problems.push(`${want} build ${b.id} status=${b.status} (expected FINISHED)`);
-              if (!b.id) problems.push(`${want} build has no id`);
-              if (!artifact) problems.push(`${want} build ${b.id} has no signed artifact URL`);
-              evidence.push({
-                platform: want,
-                buildId: b.id ?? null,
-                status: b.status ?? null,
-                appVersion: b.appVersion ?? process.env.VERSION,
-                appBuildVersion: b.appBuildVersion ?? null,
-                artifactUrl: artifact,
-                distribution: b.distribution ?? null,
-                channel: b.channel ?? null,
-              });
-            }
-            fs.writeFileSync("mobile-release-evidence.json", JSON.stringify({
-              track: process.env.TRACK,
-              version: process.env.VERSION,
-              generatedAt: new Date().toISOString(),
-              builds: evidence,
-              result: problems.length ? "FAIL" : "PASS",
-              problems,
-            }, null, 2));
-            if (problems.length) {
-              for (const p of problems) console.error("ASSERTION FAILED:", p);
-              process.exit(1);
-            }
-            for (const e of evidence)
-              console.log(`signed artifact OK: ${e.platform} build ${e.buildId} -> ${e.artifactUrl}`);
-            const ids = evidence.map((e) => `${e.platform}:${e.buildId}`).join(",");
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `build-ids=${ids}\n`);
-          '
+          # Assert FINISHED signed builds per required platform; writes
+          # mobile-release-evidence.json (kept even on failure) and the
+          # build-ids step output.
+          node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-release.mjs" eas-release-build.json mobile-release-evidence.json
 
       - name: Upload release evidence (always — red runs keep their proof too)
         if: always()

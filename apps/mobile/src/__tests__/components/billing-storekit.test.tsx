@@ -16,7 +16,9 @@ const mockRequestPurchase = jest.fn(async () => ({
   ok: true as const,
   value: { productId: "aivo.pro.monthly", signedTransaction: "JWS-PRO-1" },
 }));
-const mockFinishTransaction = jest.fn(async () => undefined);
+// Matches the IapResult<true> envelope the screen consumes — the rail reads
+// `acknowledgement.ok` after the server confirms (src/lib/iap.ts).
+const mockFinishTransaction = jest.fn(async () => ({ ok: true as const, value: true as const }));
 const mockRestorePurchases = jest.fn(async () => ({
   ok: true as const,
   value: [{ productId: "aivo.pro.monthly", signedTransaction: "JWS-RESTORE-1" }],

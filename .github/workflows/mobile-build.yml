@@ -191,25 +191,9 @@ jobs:
             fi
             exit 1
           fi
-          # Assert EAS actually accepted builds and returned identifiers.
-          node -e '
-            const fs = require("fs");
-            const builds = JSON.parse(fs.readFileSync("eas-build.json", "utf8"));
-            const list = Array.isArray(builds) ? builds : [builds];
-            if (!list.length || list.some((b) => !b.id)) {
-              console.error("eas build returned no build identifiers");
-              process.exit(1);
-            }
-            for (const b of list) console.log(`EAS build queued: ${b.platform} ${b.id}`);
-            fs.writeFileSync("mobile-build-evidence.json", JSON.stringify({
-              profile: process.env.PROFILE,
-              builds: list.map((b) => ({ id: b.id, platform: b.platform, status: b.status })),
-            }, null, 2));
-          '
-          {
-            echo "### Mobile native build: SUBMITTED to EAS (profile ${PROFILE})"
-            node -e 'for (const b of JSON.parse(require("fs").readFileSync("mobile-build-evidence.json","utf8")).builds) console.log(`- ${b.platform}: \`${b.id}\``)'
-          } >> "$GITHUB_STEP_SUMMARY"
+          # Assert EAS actually accepted builds and returned identifiers
+          # (writes mobile-build-evidence.json + the step summary).
+          node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-builds.mjs" eas-build.json mobile-build-evidence.json
 
       - name: Upload build evidence
         uses: actions/upload-artifact@v4
