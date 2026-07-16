@@ -1,5 +1,12 @@
 # Mobile ↔ Web Parity — Final Report (§19)
 
+> **Historical document.** This sweep record references branches/SHAs that
+> predate the July-2026 residual remediation. Current status, gate counts
+> and evidence live in
+> [production-readiness-report.md](./production-readiness/production-readiness-report.md) —
+> regenerate with `pnpm release:gate && node scripts/ci/generate-readiness-report.mjs`.
+
+
 > **Superseded — historical audit snapshot.** The verdict table below reflects
 > the 2026-07-04 state on the audit branch and is preserved as the record of
 > what was found. The AUTHORITATIVE parity status is the live release gate:

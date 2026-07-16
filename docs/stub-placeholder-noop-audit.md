@@ -1,5 +1,12 @@
 # AIVO Platform — Stub / Placeholder / No-op Audit
 
+> **Historical document.** This sweep record references branches/SHAs that
+> predate the July-2026 residual remediation. Current status, gate counts
+> and evidence live in
+> [production-readiness-report.md](./production-readiness/production-readiness-report.md) —
+> regenerate with `pnpm release:gate && node scripts/ci/generate-readiness-report.mjs`.
+
+
 > Sweep date: 2026-07-01. Production paths audited: `apps/web/src`, `apps/platform-admin/src`, `apps/mobile/src`, `apps/help-center/src`, `services/*`. Finding IDs (F-xx) reference `docs/e2e-platform-production-readiness-gap-report.md`.
 
 > **Status update (2026-07-02):** the enumerations below are the PRE-FIX

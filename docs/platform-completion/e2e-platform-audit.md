@@ -1,5 +1,12 @@
 # AIVO End-to-End Platform Audit — Index
 
+> **Historical document.** This sweep record references branches/SHAs that
+> predate the July-2026 residual remediation. Current status, gate counts
+> and evidence live in
+> [production-readiness-report.md](../production-readiness/production-readiness-report.md) —
+> regenerate with `pnpm release:gate && node scripts/ci/generate-readiness-report.mjs`.
+
+
 _Sweep date: 2026-06-30 · Branch: `claude/aivo-enterprise-readiness-sweep-qi2z7m`_
 
 > **Principle (the brief's own):** optimize for a working platform, not a pretty
