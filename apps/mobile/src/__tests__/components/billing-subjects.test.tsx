@@ -77,6 +77,26 @@ jest.mock("@/lib/api", () => {
   };
 });
 
+// Billing is a tenant-scoped surface and fails closed without an
+// authenticated session (RS-P1-04) — provide one, same pattern as
+// billing-storekit.test.tsx. Session hooks resolve synchronously here
+// (Billing reads the tenant at mount).
+jest.mock("@mobile/AppContext", () => {
+  const React2 = jest.requireActual("react");
+  return {
+    AppProvider: ({ children }: { children: unknown }) =>
+      React2.createElement(React2.Fragment, null, children),
+    useApp: () => ({
+      setScreen: jest.fn(),
+      role: "parent",
+      scenario: "populated",
+      currentUser: { userId: "parent-1", tenantId: "tenant-1", role: "parent" },
+    }),
+    useSessionTenantId: () => "tenant-1",
+    useSessionUserId: () => "parent-1",
+  };
+});
+
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const api = require("@/lib/api");
 import { AppProvider } from "@mobile/AppContext";
