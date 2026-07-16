@@ -22,6 +22,9 @@ on:
         type: choice
         options:
           - infra/cloudflare
+          - infra/terraform/envs/shared
+          - infra/terraform/envs/staging
+          - infra/terraform/envs/production
         required: true
 
 concurrency:
@@ -45,19 +48,59 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
+      # Cluster-bound roots (infra/terraform/**) — cluster + Vault + MinIO
+      # credentials. Empty for the Cloudflare root; the preflight below only
+      # requires them when the chosen directory needs them.
+      KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+      TF_VAR_minio_user: ${{ secrets.MINIO_ROOT_USER }}
+      TF_VAR_minio_password: ${{ secrets.MINIO_ROOT_PASSWORD }}
+      # env-indirected: inputs never expand inside scripts.
+      TF_DIRECTORY: ${{ inputs.directory }}
+      TARGET_ENVIRONMENT: ${{ inputs.environment }}
     steps:
       - name: Preflight — required credentials (fail closed)
         run: |
           set -euo pipefail
           fail=0
-          [ -z "${CLOUDFLARE_API_TOKEN}" ] && { echo "::error title=Missing CLOUDFLARE_API_TOKEN::Required to apply."; fail=1; }
-          # Checked via the job-level env mapping (never expanded into the script).
-          [ -z "${TF_VAR_cloudflare_account_id}" ] && { echo "::error title=Missing CLOUDFLARE_ACCOUNT_ID::Required to apply."; fail=1; }
+          case "${TF_DIRECTORY}" in
+            infra/cloudflare)
+              [ -z "${CLOUDFLARE_API_TOKEN}" ] && { echo "::error title=Missing CLOUDFLARE_API_TOKEN::Required to apply."; fail=1; }
+              # Checked via the job-level env mapping (never expanded into the script).
+              [ -z "${TF_VAR_cloudflare_account_id}" ] && { echo "::error title=Missing CLOUDFLARE_ACCOUNT_ID::Required to apply."; fail=1; }
+              ;;
+            infra/terraform/envs/*)
+              # Hard env<->root separation: the staging root can only bind the
+              # staging Environment, production/shared only production.
+              root_env="${TF_DIRECTORY##*/}"
+              case "${root_env}" in
+                staging)    [ "${TARGET_ENVIRONMENT}" = "staging" ]    || { echo "::error title=Env mismatch::${TF_DIRECTORY} must be applied with environment=staging."; fail=1; } ;;
+                production) [ "${TARGET_ENVIRONMENT}" = "production" ] || { echo "::error title=Env mismatch::${TF_DIRECTORY} must be applied with environment=production."; fail=1; } ;;
+                shared)     [ "${TARGET_ENVIRONMENT}" = "production" ] || { echo "::error title=Env mismatch::the cluster-scoped shared root binds the production Environment (approval rigor)."; fail=1; } ;;
+              esac
+              [ -z "${KUBECONFIG_B64}" ] && { echo "::error title=Missing KUBECONFIG_B64::Environment secret required for cluster-bound roots."; fail=1; }
+              [ -z "${VAULT_ADDR}" ] && { echo "::error title=Missing VAULT_ADDR::Environment secret required (Vault provider address)."; fail=1; }
+              [ -z "${VAULT_TOKEN}" ] && { echo "::error title=Missing VAULT_TOKEN::Environment secret required (Vault provider token)."; fail=1; }
+              if [ "${root_env}" != "shared" ]; then
+                [ -z "${TF_VAR_minio_user}" ] && { echo "::error title=Missing MINIO_ROOT_USER::Environment secret required (shared root output — see infra/terraform/README.md Cross-root wiring)."; fail=1; }
+                [ -z "${TF_VAR_minio_password}" ] && { echo "::error title=Missing MINIO_ROOT_PASSWORD::Environment secret required (shared root output)."; fail=1; }
+              fi
+              ;;
+          esac
           [ "${fail}" -eq 0 ] || exit 1
 
       - uses: actions/checkout@v4
         with:
           persist-credentials: false # no git operations after checkout
+
+      - name: Configure kubeconfig (cluster-bound roots)
+        if: ${{ startsWith(inputs.directory, 'infra/terraform') }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.kube"
+          printf '%s' "${KUBECONFIG_B64}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
 
       - uses: hashicorp/setup-terraform@v3
         with:
