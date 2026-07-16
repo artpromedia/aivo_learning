@@ -1,8 +1,9 @@
 /**
- * Production must never silently boot the in-process PGlite demo database —
- * that is exactly how the learner UI ended up serving demo content with no
- * baseline placement in real deployments. PGlite in production is explicit
- * opt-in (AIVO_ALLOW_PGLITE) for the self-contained topology only.
+ * Production and staging must never boot the in-process PGlite demo
+ * database — that is exactly how the learner UI ended up serving demo
+ * content with no baseline placement in real deployments. There is NO
+ * override: the former AIVO_ALLOW_PGLITE opt-in is removed, and setting it
+ * must have no effect.
  */
 import { describe, it, expect, afterEach } from "vitest";
 import { assertPgliteAllowed } from "../db/client";
@@ -17,19 +18,31 @@ afterEach(() => {
 });
 
 describe("assertPgliteAllowed", () => {
-  it("throws in production without the explicit opt-in", () => {
+  it("throws unconditionally in production", () => {
     (process.env as Record<string, string>).NODE_ENV = "production";
     delete process.env.AIVO_ALLOW_PGLITE;
     expect(() => assertPgliteAllowed()).toThrow(/DATABASE_URL is not set in a production build/);
   });
 
-  it("allows production PGlite only with AIVO_ALLOW_PGLITE=1", () => {
-    (process.env as Record<string, string>).NODE_ENV = "production";
-    process.env.AIVO_ALLOW_PGLITE = "1";
-    expect(() => assertPgliteAllowed()).not.toThrow();
+  it("throws unconditionally in staging", () => {
+    (process.env as Record<string, string>).NODE_ENV = "staging";
+    delete process.env.AIVO_ALLOW_PGLITE;
+    expect(() => assertPgliteAllowed()).toThrow(/DATABASE_URL is not set in a staging build/);
   });
 
-  it("is a no-op outside production (dev, test, e2e)", () => {
+  it("the retired AIVO_ALLOW_PGLITE flag has NO effect in production", () => {
+    (process.env as Record<string, string>).NODE_ENV = "production";
+    process.env.AIVO_ALLOW_PGLITE = "1";
+    expect(() => assertPgliteAllowed()).toThrow(/There is no override/);
+  });
+
+  it("the retired AIVO_ALLOW_PGLITE flag has NO effect in staging", () => {
+    (process.env as Record<string, string>).NODE_ENV = "staging";
+    process.env.AIVO_ALLOW_PGLITE = "true";
+    expect(() => assertPgliteAllowed()).toThrow(/There is no override/);
+  });
+
+  it("is a no-op outside production/staging (dev, test, e2e)", () => {
     (process.env as Record<string, string>).NODE_ENV = "test";
     delete process.env.AIVO_ALLOW_PGLITE;
     expect(() => assertPgliteAllowed()).not.toThrow();

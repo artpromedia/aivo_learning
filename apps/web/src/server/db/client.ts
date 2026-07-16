@@ -15,36 +15,36 @@ const migrationsDir = () => path.join(process.cwd(), "src", "server", "db", "mig
 
 /**
  * Whether to seed the demo (tenant-demo) data on first connect.
- * Never in production unless an operator explicitly opts in via AIVO_SEED_DEMO
- * (truthy: "1" / "true"). Keeps the demo tenant + blog posts out of prod DBs.
+ * UNCONDITIONALLY false in production and staging — there is no operator
+ * override (the former AIVO_SEED_DEMO escape hatch is removed). Demo data
+ * belongs to development topologies and test entry points only.
  */
 export function shouldSeedDemo(): boolean {
-  const flag = (process.env.AIVO_SEED_DEMO ?? "").toLowerCase();
-  if (flag === "1" || flag === "true") return true;
-  if (flag === "0" || flag === "false") return false;
-  return process.env.NODE_ENV !== "production";
+  const env = process.env.NODE_ENV;
+  return env !== "production" && env !== "staging";
 }
 
 let _db: Db | null = null;
 let _initPromise: Promise<Db> | null = null;
 
 /**
- * A production learner platform must never silently run on the in-process
- * demo database: learner data would live (and die) inside one pod's
- * filesystem, and the whole adaptive pipeline (baseline placement, mastery
- * write-back, recommendations) would run against throwaway state. PGlite in
- * production is opt-in only, for the explicitly self-contained topology
- * (AIVO_ALLOW_PGLITE=1 — single-tenant demo boxes, e2e-realinfra containers).
+ * A production learner platform must never run on the in-process demo
+ * database: learner data would live (and die) inside one pod's filesystem,
+ * and the whole adaptive pipeline (baseline placement, mastery write-back,
+ * recommendations) would run against throwaway state. Production AND
+ * staging therefore reject PGlite UNCONDITIONALLY — the former
+ * AIVO_ALLOW_PGLITE operator override is removed. PGlite remains available
+ * only in development and in the test-only `createTestDb` entry point.
  */
 export function assertPgliteAllowed(): void {
-  if (process.env.NODE_ENV !== "production") return;
-  const optIn = (process.env.AIVO_ALLOW_PGLITE ?? "").toLowerCase();
-  if (optIn === "1" || optIn === "true") return;
+  const env = process.env.NODE_ENV;
+  if (env !== "production" && env !== "staging") return;
   throw new Error(
-    "DATABASE_URL is not set in a production build. Refusing to fall back to the " +
+    `DATABASE_URL is not set in a ${env} build. Refusing to fall back to the ` +
       "in-process PGlite database — learner data would be ephemeral and invisible to " +
-      "the platform services. Set DATABASE_URL (aivo-common-env), or set " +
-      "AIVO_ALLOW_PGLITE=1 to explicitly run the self-contained demo topology.",
+      "the platform services. Set DATABASE_URL (provisioned via Vault → External " +
+      "Secrets Operator; see infra/terraform and docs/devops/environment-credential-matrix.json). " +
+      "There is no override.",
   );
 }
 
