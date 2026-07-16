@@ -1,7 +1,12 @@
 # External Secrets Operator wiring — cluster-scoped, apply once per cluster
 # AFTER the ESO operator + Vault are installed (see the prerequisites in
-# cluster-secret-store.yaml):
+# cluster-secret-store.yaml, or let terraform do all of it:
+# infra/terraform/envs/shared):
 #   kubectl apply -k infra/k8s/base/external-secrets
+#
+# The per-namespace ExternalSecrets (aivo-common-env, *-svc-secrets, …) live
+# in infra/k8s/external-secrets/{staging,production} — apply the matching
+# environment after this store is Ready.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

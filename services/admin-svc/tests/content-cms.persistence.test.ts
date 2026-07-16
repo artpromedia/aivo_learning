@@ -16,47 +16,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
-import { sealAuthoredPack } from "@aivo/content-pack";
+import { mathKFall2026, sealAuthoredPack } from "@aivo/content-pack";
 
 const SKIP = !process.env.DATABASE_URL;
 
 const PACK_ID = `persistence-test-${process.pid}-${Date.now()}`;
 
-/** Floor-compliant (publishable) pack: real `ccss-math-k` skills plus a
- * sealed, digest-verified review block — the publish route now enforces
- * `validateAuthoredPackFloor`. */
+/** Floor-compliant (publishable) pack: the publish route enforces the full
+ * production-authoring floor (`validateAuthoredPackFloor` — complete
+ * instructional sequence, explicit five-level adaptations, rubrics, asset
+ * minimums, production identities, past publish dates). Rather than
+ * hand-maintaining a parallel fixture, derive from the reference seed pack
+ * (`mathKFall2026`) and re-seal under the test id so the review digest
+ * matches the re-identified content. */
 function makePack(id: string): unknown {
+  const { review: _review, ...content } = mathKFall2026;
   return sealAuthoredPack(
+    { ...content, id, title: "Persistence Test Pack (derived from math-k reference)" },
     {
-      id,
-      title: "Persistence Test Pack",
-      version: "1.0.0",
-      schemaVersion: 1,
-      subject: "math",
-      gradeBand: "K",
-      skillGraphRefs: ["ccss-math-k"],
-      publisher: { name: "AIVO Curriculum Team" },
-      license: "Proprietary",
-      publishedAt: "2026-08-01T00:00:00Z",
-      assets: [],
-      activities: [
-        {
-          id: "a-1",
-          title: "Tap once",
-          skillId: "ccss-math.K.CC.A.1",
-          type: "tap",
-          prompt: "Tap the circle one time.",
-          difficulty: "intro",
-          choices: [{ id: "ok", label: "Tap once", correct: true }],
-        },
-      ],
-    },
-    {
-      reviewerId: "reviewer@aivo.dev",
-      reviewerName: "QA Reviewer",
-      reviewedAt: "2026-08-01T00:00:00Z",
-      standards: ["ccss-math.K.CC.A.1"],
-      releaseNotes: "Persistence test release.",
+      reviewerId: "curriculum-review@aivolearning.com",
+      reviewerName: "AIVO Curriculum Review Board",
+      reviewedAt: mathKFall2026.publishedAt,
+      standards: [...mathKFall2026.review!.standards],
+      releaseNotes: "Persistence test release (derived from the math-k reference pack).",
     },
   );
 }

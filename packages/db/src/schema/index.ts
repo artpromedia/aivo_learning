@@ -85,3 +85,4 @@ export * from "./adaptive.js";
 export * from "./identity-links.js";
 export * from "./reports.js";
 export * from "./status-page.js";
+export * from "./slo.js";

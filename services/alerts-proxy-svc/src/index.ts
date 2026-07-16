@@ -1,4 +1,4 @@
-import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
@@ -15,53 +15,27 @@ import {
 import { fanOut, type ForwarderDeps, type OpsAlertEnvelope } from "./forwarders.js";
 import {
   registerSloRoutes,
+  registerObservationRoutes,
   registerBudgetRoutes,
   registerAlertIntakeRoutes,
   registerTenantHealthRoutes,
 } from "./routes.js";
-import { hydrateSloStore, persistSloStore } from "./slo/persistence.js";
+import { seedDefaultSlos, type DrizzleDb } from "./slo/repository.js";
+import { requireServiceToken } from "./service-token.js";
 
 const logger = createLogger("alerts-proxy-svc");
 const PORT = parseInt(process.env.PORT || process.env.ALERTS_PROXY_SVC_PORT || "3016", 10);
 const IS_PROD = process.env.NODE_ENV === "production";
-
-const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
-if (IS_PROD && !INTERNAL_SERVICE_TOKEN) {
-  throw new Error(
-    "alerts-proxy-svc: INTERNAL_SERVICE_TOKEN must be set in production " +
-      "(shared secret for inter-service calls to POST /api/alerts/page).",
-  );
-}
-const EXPECTED_SERVICE_TOKEN = INTERNAL_SERVICE_TOKEN || (IS_PROD ? "" : "aivo-internal-dev-token");
-
-function requireServiceToken(req: FastifyRequest, reply: FastifyReply): boolean {
-  const presented = req.headers["x-service-token"];
-  if (
-    EXPECTED_SERVICE_TOKEN &&
-    typeof presented === "string" &&
-    presented === EXPECTED_SERVICE_TOKEN
-  ) {
-    return true;
-  }
-  logger.warn("ops_alert.proxy.auth_rejected", {
-    hasToken: typeof presented === "string" && presented.length > 0,
-  });
-  // Do NOT send from here: the caller returns reply.code(401).send() itself so
-  // there is exactly ONE send in the handler chain. The previous send-here +
-  // `return;` (undefined payload) pattern made fastify run its onSend pipeline
-  // twice — the second safeWriteHead threw ERR_HTTP_HEADERS_SENT as an
-  // uncaught exception and the fatal pager killed the process on EVERY 401.
-  return false;
-}
 
 export interface BuildServerOptions {
   channels?: ChannelConfig[];
   forwarderDeps?: ForwarderDeps;
   /**
    * Inject a drizzle client; defaults to DATABASE_URL-backed Postgres.
-   * Pass an explicit `null` to disable persistence even when DATABASE_URL
-   * is set — the hydrate/persist hooks keep request lifecycles open past
-   * `app.close()` in tests that only exercise route behavior.
+   * Pass an explicit `null` to run without persistence in tests that only
+   * exercise channel/webhook behavior — SLO, budget, tenant-health, and
+   * observation routes then fail closed with 503 "persistence unavailable"
+   * (there is NO in-memory fallback).
    */
   db?: unknown | null;
 }
@@ -84,15 +58,18 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   // canonical container probes (matching the shared helm chart default).
   registerEnterpriseHealth(app, "alerts-proxy-svc");
 
-  // SLO definitions, observed event counters survive restarts via Postgres
-  // (service_runtime_state row). The in-memory map remains the canonical
-  // runtime view; hydrate-on-request / persist-on-write keeps it durable.
-  const db =
+  // SLO definitions, objectives, and observed event counters live in
+  // normalized Postgres tables (packages/db/src/schema/slo.ts) behind the
+  // transaction-safe repository in src/slo/repository.ts. The legacy
+  // hydrate-on-request / persist-on-write serviceRuntimeState snapshot is
+  // gone — routes read and write the database directly.
+  const db = (
     options.db !== undefined
       ? options.db
       : process.env.DATABASE_URL
         ? createDb(process.env.DATABASE_URL)
-        : null;
+        : null
+  ) as DrizzleDb | null;
   if (!db && IS_PROD) {
     throw new Error(
       "alerts-proxy-svc: DATABASE_URL is required in production; SLO config and " +
@@ -100,22 +77,9 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
     );
   }
   if (db) {
-    app.addHook("onRequest", async () => {
-      await hydrateSloStore(db);
-    });
-    app.addHook("onSend", async (request) => {
-      if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
-        // Never throw past this point: the response is already committed, so a
-        // rejected persist would surface as ERR_HTTP_HEADERS_SENT and crash.
-        try {
-          await persistSloStore(db);
-        } catch (err) {
-          logger.warn("slo_store.persist_failed", {
-            err: err instanceof Error ? err.message : String(err),
-          });
-        }
-      }
-    });
+    // Dev/test convenience only — a no-op in production/staging and whenever
+    // the tables already hold data.
+    await seedDefaultSlos(db);
   }
 
   app.get("/api/alerts/health", async () => {
@@ -133,7 +97,7 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   });
 
   app.post("/api/alerts/page", async (req, reply) => {
-    if (!requireServiceToken(req, reply)) {
+    if (!requireServiceToken(req)) {
       return reply.code(401).send({ error: "service token required" });
     }
     const body = req.body as Record<string, unknown> | undefined;
@@ -203,12 +167,13 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
     return { delivered: deliveredChannels, accepted: results.length, results };
   });
 
-  // SLOs, error budgets, alert intake (dedupe + auto-incident), per-tenant
-  // health aggregation (Sprint 8).
-  registerSloRoutes(app);
-  registerBudgetRoutes(app);
+  // SLOs, observation ingest, error budgets, alert intake (dedupe +
+  // auto-incident), per-tenant health aggregation (Sprint 8).
+  registerSloRoutes(app, db);
+  registerObservationRoutes(app, db);
+  registerBudgetRoutes(app, db);
   registerAlertIntakeRoutes(app);
-  registerTenantHealthRoutes(app);
+  registerTenantHealthRoutes(app, db);
 
   return app;
 }

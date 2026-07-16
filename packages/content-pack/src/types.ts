@@ -74,6 +74,96 @@ export type ActivityType =
 
 export type DifficultyLevel = "intro" | "core" | "stretch";
 
+/**
+ * Where an activity sits in the pack's instructional sequence. A publishable
+ * pack is a complete teaching arc, not a question bank: it must open with
+ * direct instruction, move through guided and independent practice with
+ * formative checks, provide reteaching for learners who miss the checks,
+ * ask for transfer to a new context, and close with summative evidence.
+ * `validateAuthoredPackFloor` enforces minimum coverage per phase
+ * (see `PHASE_MINIMUMS` in validate-floor.ts).
+ */
+export type InstructionalPhase =
+  | "instruction"
+  | "guided_practice"
+  | "independent_practice"
+  | "formative_check"
+  | "reteach"
+  | "transfer"
+  | "summative";
+
+/** How a learner produces a response at a given functioning level. */
+export type ResponseMode =
+  | "verbal"
+  | "single_word"
+  | "text"
+  | "selection"
+  | "pointing"
+  | "aac_symbol"
+  | "eye_gaze"
+  | "gesture"
+  | "manipulation"
+  | "drawing";
+
+/** One achievement level within a rubric criterion. */
+export interface RubricLevel {
+  /** Numeric score for this level; unique within the criterion. */
+  score: number;
+  /** Short label, e.g. "Emerging" / "Developing" / "Secure". */
+  label: string;
+  /** Observable evidence descriptor for this level — what the scorer sees. */
+  descriptor: string;
+}
+
+/** One scoring dimension of a rubric. */
+export interface RubricCriterion {
+  /** Stable id, unique within the rubric. */
+  id: string;
+  /** What this criterion measures, teacher-facing. */
+  description: string;
+  /** Ordered achievement levels; the floor requires at least three. */
+  levels: RubricLevel[];
+}
+
+/**
+ * Scoring rubric for constructed-response evidence. REQUIRED by the publish
+ * floor on every `summative` activity and on every free-form (`freeForm:
+ * true`) or `draw` activity — anything a simple answer key cannot score.
+ */
+export interface Rubric {
+  criteria: RubricCriterion[];
+}
+
+/**
+ * The authored variant of an activity for one functioning level: how the
+ * prompt is re-presented and how the learner responds. The publish floor
+ * requires a variant for every LOW_VERBAL / NON_VERBAL / PRE_SYMBOLIC level
+ * an activity declares, and rejects verbal response modes on NON_VERBAL /
+ * PRE_SYMBOLIC variants.
+ */
+export interface LevelVariant {
+  /** Re-authored learner-facing prompt for this level. */
+  prompt: string;
+  /** Response modality the learner uses at this level. */
+  responseMode: ResponseMode;
+  /** Concrete supports, e.g. "modeled example", "AAC core board overlay". */
+  supports: string[];
+}
+
+/**
+ * Pack-level statement of how the pack as a whole serves one functioning
+ * level. The publish floor requires an authored entry for ALL five levels —
+ * absence of adaptation metadata never implies support.
+ */
+export interface PackLevelAdaptation {
+  /** How this pack adapts for learners at this level, teacher-facing. */
+  description: string;
+  /** Concrete supports available at this level (at least two). */
+  supports: string[];
+  /** Response modalities available at this level (at least one). */
+  responseModes: ResponseMode[];
+}
+
 /** Adaptations the runtime should apply when rendering this activity. */
 export interface AdaptationProfile {
   /** Maximum number of distractors to show on screen at once. */
@@ -84,10 +174,24 @@ export interface AdaptationProfile {
   reducedMotion?: boolean;
   /** Additional time allowed (ms) before a "still thinking?" prompt. */
   extraThinkingTimeMs?: number;
-  /** Functioning levels this activity is *designed* for. If unset, the
-   * activity is considered universal. */
+  /**
+   * Functioning levels this activity is *designed* for. The publish floor
+   * requires an EXPLICIT per-activity declaration — an activity with no
+   * declared levels serves no one (absence of metadata never implies
+   * universal support). Optional in the type only so drafts can iterate.
+   */
   functioningLevels?: Array<
     "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC"
+  >;
+  /**
+   * Authored per-level variants. REQUIRED by the publish floor for every
+   * LOW_VERBAL / NON_VERBAL / PRE_SYMBOLIC level the activity declares.
+   */
+  variants?: Partial<
+    Record<
+      "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC",
+      LevelVariant
+    >
   >;
 }
 
@@ -120,6 +224,17 @@ export interface Activity {
   /** Asset references; ids must resolve to entries in `pack.assets`. */
   assetRefs?: string[];
   difficulty: DifficultyLevel;
+  /**
+   * Instructional-sequence phase. Optional in the type so drafts can
+   * iterate; REQUIRED on every activity by the publish floor, which also
+   * enforces minimum per-phase coverage and sequence ordering.
+   */
+  phase?: InstructionalPhase;
+  /**
+   * Scoring rubric. REQUIRED by the publish floor on `summative`
+   * activities and on free-form / `draw` activities.
+   */
+  rubric?: Rubric;
   /** Optional explicit adaptation profile. */
   adaptations?: AdaptationProfile;
   /** Free-form tags for content-router experiments / cohort selection. */
@@ -185,8 +300,23 @@ export interface ContentPack {
   assets: Asset[];
   activities: Activity[];
   /** Default adaptation profile applied to every activity unless the
-   * activity overrides it. */
+   * activity overrides it. NOTE: `defaultAdaptations.functioningLevels`
+   * no longer feeds level coverage — the publish floor requires every
+   * activity to declare its levels explicitly. */
   defaultAdaptations?: AdaptationProfile;
+  /**
+   * Pack-level adaptation statement for each functioning level. The publish
+   * floor requires authored entries for ALL FIVE levels (STANDARD,
+   * SUPPORTED, LOW_VERBAL, NON_VERBAL, PRE_SYMBOLIC) — absence of
+   * adaptation metadata never implies support. Optional in the type only so
+   * drafts can iterate.
+   */
+  levelAdaptations?: Partial<
+    Record<
+      "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC",
+      PackLevelAdaptation
+    >
+  >;
   /**
    * Review attestation. Optional while the pack is a draft; REQUIRED (and
    * digest-verified) by the publish floor — see `PackReview`.
@@ -226,7 +356,27 @@ export type ContentPackIssueCode =
   | "invalid_asset_checksum"
   | "asset_checksum_mismatch"
   | "asset_checksum_unverifiable"
-  | "missing_functioning_level";
+  | "missing_functioning_level"
+  // Production-authoring floor rules (validateAuthoredPackFloor)
+  | "invalid_reviewer_identity"
+  | "invalid_publisher_identity"
+  | "not_yet_published"
+  | "future_review_timestamp"
+  | "missing_instructional_phase"
+  | "insufficient_phase_coverage"
+  | "invalid_sequence_order"
+  | "missing_rubric"
+  | "invalid_rubric"
+  | "missing_level_declaration"
+  | "insufficient_level_coverage"
+  | "missing_level_adaptation"
+  | "missing_level_variant"
+  | "incompatible_response_mode"
+  | "insufficient_assets"
+  | "insufficient_visual_support"
+  | "insufficient_modalities"
+  | "unreviewed_skill"
+  | "unknown_standard";
 
 export interface ContentPackIssue {
   code: ContentPackIssueCode;

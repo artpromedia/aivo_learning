@@ -29,6 +29,17 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "track": "production"
+      },
+      "ios": {}
+    },
+    "internal": {
+      "android": {
+        "track": "internal"
+      },
+      "ios": {}
+    }
   }
 }

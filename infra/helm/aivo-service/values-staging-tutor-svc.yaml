@@ -1,0 +1,23 @@
+# =============================================================================
+# tutor-svc — staging-specific Helm value overrides
+# =============================================================================
+# Loaded AFTER values-staging.yaml by deploy-from-manifest.sh (pattern:
+# values-<env>-<name>.yaml), so keys here take precedence over the shared
+# staging defaults. Keys not present here are inherited from
+# values-staging.yaml unchanged (envFrom, resources, probes, ...).
+#
+# Sealed post-image agent-certification scorecard (docs/quality/
+# agent-certification.md). deploy-staging.yml's publish-scorecard-secret job
+# creates/updates the `agent-eval-scorecard` Secret from the VERIFIED sealed
+# scorecard of the build run before any backend deploy. With this enabled the
+# chart mounts it read-only and injects AGENT_SCORECARD_PATH plus
+# AGENT_IMAGE_DIGEST (= .Values.image.digest, tutor-svc's OWN digest — the
+# deploy pins it per-release), so services/tutor-svc/src/certification/
+# verify-scorecard.ts can compare the running image against the scorecard's
+# tutorSvcImageDigest and refuse to boot agentic mode on any mismatch.
+# Fail-closed: pods cannot start if the Secret is absent.
+# =============================================================================
+
+agentScorecard:
+  enabled: true
+  secretName: agent-eval-scorecard

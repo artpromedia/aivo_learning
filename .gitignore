@@ -65,3 +65,9 @@ migrations-audit/
 release/
 *.rendered.yaml
 .data/
+
+# Terraform working directories (provider binaries, module cache) — never
+# committed; state lives in the configured remote backend.
+**/.terraform/
+*.tfstate
+*.tfstate.*

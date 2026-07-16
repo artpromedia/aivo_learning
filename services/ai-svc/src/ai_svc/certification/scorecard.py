@@ -61,6 +61,20 @@ STATUS_UNSEALED = "unsealed"
 STATUS_UNCERTIFIED_LOCAL = "uncertified-local"
 VALID_STATUSES = (STATUS_CERTIFIED, STATUS_UNSEALED, STATUS_UNCERTIFIED_LOCAL)
 
+#: How the behavioural suite executed its turns.
+#:   post-image-http — every turn went through POST /api/ai/tutor-agent/turn
+#:                     of the RUNNING ai-svc image (docker run by exact
+#:                     digest). The ONLY mode that can certify a release.
+#:   in-process      — turns imported run_turn from the checkout (PR
+#:                     pre-image signal / local dev). Can never certify.
+EXECUTION_MODE_HTTP = "post-image-http"
+EXECUTION_MODE_IN_PROCESS = "in-process"
+VALID_EXECUTION_MODES = (EXECUTION_MODE_HTTP, EXECUTION_MODE_IN_PROCESS)
+
+#: The eval suite flips to HTTP mode when this env names the running image's
+#: base URL (the certification workflow always sets it).
+TARGET_URL_ENV = "AGENT_EVAL_TARGET_URL"
+
 TUTOR_STATUSES = ("passed", "failed")
 
 #: Top-level required keys of a v2 scorecard (evidenceManifest is required
@@ -68,6 +82,7 @@ TUTOR_STATUSES = ("passed", "failed")
 REQUIRED_TOP_LEVEL_FIELDS = (
     "schemaVersion",
     "status",
+    "executionMode",
     "gitSha",
     "aiSvcImageDigest",
     "tutorSvcImageDigest",
@@ -286,6 +301,20 @@ def validate_scorecard(scorecard, *, require_certified: bool = False) -> list[st
             f"{STATUS_CERTIFIED!r}; local runs produce {STATUS_UNCERTIFIED_LOCAL!r})"
         )
 
+    execution_mode = scorecard["executionMode"]
+    if execution_mode not in VALID_EXECUTION_MODES:
+        errors.append(
+            f"executionMode: must be one of {VALID_EXECUTION_MODES}, got {execution_mode!r}"
+        )
+    elif execution_mode != EXECUTION_MODE_HTTP and (
+        require_certified or status != STATUS_UNCERTIFIED_LOCAL
+    ):
+        errors.append(
+            f"executionMode: {execution_mode!r} — only {EXECUTION_MODE_HTTP!r} runs "
+            "(the suite driven through the RUNNING image's production HTTP surface) "
+            "may certify; a pre-image/in-process scorecard can never certify a release"
+        )
+
     # Binding fields are mandatory for anything except an uncertified-local
     # dev artifact, which may carry nulls (and certifies nothing).
     bindings_required = require_certified or status != STATUS_UNCERTIFIED_LOCAL
@@ -344,6 +373,7 @@ def build_scorecard(
     evidence_sha256: str,
     pass_threshold: float,
     tutors: dict,
+    execution_mode: str | None = None,
     created_at: str | None = None,
     comment: str | None = None,
     env: dict[str, str] | None = None,
@@ -354,14 +384,26 @@ def build_scorecard(
     null/missing/malformed binding field — gitSha, either image digest,
     provider.model, any content hash — raises ScorecardError, and the result
     carries status "unsealed" (sealing happens after evidence upload).
+    A certification run must also be executionMode "post-image-http" (the
+    suite driven through the running image's HTTP surface); build_scorecard
+    RAISES for an in-process run in require mode.
 
     Without it (local dev runs) all hashes are still computed and validated
     for FORMAT, but missing digests are recorded as null and the scorecard
     is stamped "uncertified-local": every verifier treats such a scorecard
     as certifying nothing.
+
+    ``execution_mode`` defaults from the environment: "post-image-http" when
+    AGENT_EVAL_TARGET_URL is set (the suite ran over HTTP), else
+    "in-process".
     """
     required = require_image_digest(env)
     status = STATUS_UNSEALED if required else STATUS_UNCERTIFIED_LOCAL
+    e = env if env is not None else dict(os.environ)
+    if execution_mode is None:
+        execution_mode = (
+            EXECUTION_MODE_HTTP if e.get(TARGET_URL_ENV) else EXECUTION_MODE_IN_PROCESS
+        )
 
     scorecard = {
         "_comment": comment
@@ -374,6 +416,7 @@ def build_scorecard(
         ),
         "schemaVersion": SCHEMA_VERSION,
         "status": status,
+        "executionMode": execution_mode,
         "gitSha": git_sha or None,
         "aiSvcImageDigest": ai_svc_image_digest or None,
         "tutorSvcImageDigest": tutor_svc_image_digest or None,
@@ -429,6 +472,14 @@ def seal_scorecard(
     if scorecard.get("status") != STATUS_UNSEALED:
         raise ScorecardError(
             f"seal: expected status {STATUS_UNSEALED!r}, got {scorecard.get('status')!r}"
+        )
+    if scorecard.get("executionMode") != EXECUTION_MODE_HTTP:
+        raise ScorecardError(
+            "seal: refusing to certify an "
+            f"executionMode={scorecard.get('executionMode')!r} scorecard — only a "
+            f"{EXECUTION_MODE_HTTP!r} run (behavioural suite driven through the "
+            "running image's production HTTP surface) may be sealed; a pre-image/"
+            "in-process scorecard can never certify a release"
         )
     if not require_image_digest(env):
         raise ScorecardError(

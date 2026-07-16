@@ -11,6 +11,9 @@
 // Exits 0 only if the scorecard fully certifies. Any of the following is fatal:
 //   - schemaVersion != 2, or any required field missing/mistyped
 //   - status != "certified" (uncertified-local dev artifacts NEVER certify)
+//   - executionMode != "post-image-http" (a PRE-IMAGE/in-process scorecard —
+//     the suite imported run_turn from a checkout instead of exercising the
+//     built image over HTTP — can never certify a release)
 //   - gitSha not 40-hex, or != --git-sha
 //   - aiSvcImageDigest / tutorSvcImageDigest not matching
 //     /^sha256:[0-9a-f]{64}$/, or identical to each other
@@ -49,9 +52,13 @@ const SCHEMA_VERSION = 2;
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
 const GIT_SHA_RE = /^[0-9a-f]{40}$/;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
+// The only execution mode that certifies: the behavioural suite drove the
+// RUNNING image's production HTTP surface (docker run by exact digest).
+const EXECUTION_MODE_HTTP = "post-image-http";
 const REQUIRED_FIELDS = [
   "schemaVersion",
   "status",
+  "executionMode",
   "gitSha",
   "aiSvcImageDigest",
   "tutorSvcImageDigest",
@@ -158,6 +165,13 @@ function checkShape(card, errors) {
       card.status === "uncertified-local"
         ? 'status is "uncertified-local" — a local dev run certifies NOTHING; only a scorecard sealed by the agent-certification workflow is acceptable'
         : `status must be "certified", got ${JSON.stringify(card.status)}`
+    );
+  }
+  if (card.executionMode !== EXECUTION_MODE_HTTP) {
+    errors.push(
+      `executionMode is ${JSON.stringify(card.executionMode)} — only "${EXECUTION_MODE_HTTP}" ` +
+        "certifies. A pre-image scorecard (suite imported run_turn from a checkout instead of " +
+        "exercising the built image over its production HTTP surface) can never certify a release."
     );
   }
   if (typeof card.gitSha !== "string" || !GIT_SHA_RE.test(card.gitSha)) {
@@ -468,9 +482,9 @@ function finish(args, tutorRows, errors, card) {
   process.stdout.write(`\nAgent certification scorecard: ${resolve(args.scorecard)}\n`);
   if (card) {
     process.stdout.write(
-      `status=${card.status || "<none>"} gitSha=${card.gitSha || "<none>"} provider=${
-        card.provider?.name || "?"
-      }/${card.provider?.model || "?"}\n` +
+      `status=${card.status || "<none>"} executionMode=${card.executionMode || "<none>"} gitSha=${
+        card.gitSha || "<none>"
+      } provider=${card.provider?.name || "?"}/${card.provider?.model || "?"}\n` +
         `aiSvcImageDigest=${card.aiSvcImageDigest || "<none>"}\n` +
         `tutorSvcImageDigest=${card.tutorSvcImageDigest || "<none>"}\n\n`
     );

@@ -1,5 +1,17 @@
 # AIVO — Production-Readiness Report (Environment, Secrets & Infrastructure)
 
+> **July-2026 update:** the environment/secrets architecture described here
+> has been superseded in part: External Secrets Operator is now ENABLED in
+> staging and production helm values, provisioning is automated by
+> `infra/terraform` (+ `scripts/ops/vault-seed-paths.sh`), and secret-preflight
+> performs blocking semantic + live-authentication checks over the full
+> credential matrix (`scripts/ci/secret-preflight-live.mjs`) rather than
+> presence/shape only. Vault paths follow the env-prefixed layout in
+> `infra/vault/README.md` (e.g. `secret/aivo-prod/billing`), superseding
+> older `secret/billing/*` references below. Current overall status:
+> [production-readiness-report.md](../production-readiness/production-readiness-report.md).
+
+
 > Final operator-facing report. Goal: an operator can provision and run AIVO across
 > dev/staging/prod from these documents **without reading the source**. Companion
 > docs: [credential matrix](./environment-credential-matrix.md) ·

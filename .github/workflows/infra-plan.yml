@@ -97,7 +97,25 @@ jobs:
           set -euo pipefail
           terraform validate
 
+      # infra/terraform roots are CLUSTER-BOUND (kubernetes/helm/vault/minio
+      # providers): a real plan needs live cluster + Vault credentials that PR
+      # runs must never hold. For them, fmt+init+validate above IS the PR
+      # gate; plan/apply happen only in infra-deploy.yml behind the
+      # Environment approval. The Cloudflare root keeps its full PR plan.
+      - name: Note — cluster-bound root is validate-only on PRs
+        if: ${{ startsWith(matrix.dir, 'infra/terraform') }}
+        env:
+          TF_DIR: ${{ matrix.dir }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Terraform — \`${TF_DIR}\`"
+            echo ""
+            echo "_Cluster-bound root: fmt + validate passed. Plan/apply run only via infra-deploy.yml (Environment-gated) with the environment's kubeconfig/Vault credentials._"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Preflight — plan credentials (fail closed)
+        if: ${{ !startsWith(matrix.dir, 'infra/terraform') }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -119,6 +137,7 @@ jobs:
           [ "${fail}" -eq 0 ] || exit 1
 
       - name: terraform plan (no apply)
+        if: ${{ !startsWith(matrix.dir, 'infra/terraform') }}
         id: plan
         env:
           # Provided so plan can resolve providers; real apply creds live in infra-deploy.
@@ -146,7 +165,7 @@ jobs:
           echo "code=${code}" >> "$GITHUB_OUTPUT"
 
       - name: Post plan to summary
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !startsWith(matrix.dir, 'infra/terraform') }}
         env:
           # env-indirected: matrix/step values never expand inside the script.
           TF_DIR: ${{ matrix.dir }}

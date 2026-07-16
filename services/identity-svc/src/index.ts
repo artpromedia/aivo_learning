@@ -33,6 +33,7 @@ import { registerAdminRoutes } from "./routes/admin.js";
 import { registerPilotRoutes } from "./routes/pilots.js";
 import { registerParentRoutes } from "./routes/parents.js";
 import { registerStepUpRoutes, impersonationStepUpVerifier } from "./routes/step-up.js";
+import { configureStepUpReplayStore } from "./services/step-up.js";
 import { registerImpersonationRoutes } from "./routes/impersonation.js";
 import { buildImpersonationDeps } from "./lib/impersonation-wiring.js";
 import { registerDistrictRoutes } from "./routes/district.js";
@@ -192,6 +193,12 @@ export async function buildApp() {
   }
 
   const db = createDb(dbUrl);
+
+  // Durable single-use step-up jti ledger (replay protection). Must be
+  // wired before any route can verify a step-up token: in production and
+  // staging checkAndConsumeJti refuses to run without it (fail closed —
+  // a process-local cache would forgive replays across replicas/restarts).
+  configureStepUpReplayStore(db);
 
   const app = Fastify({
     logger: false,

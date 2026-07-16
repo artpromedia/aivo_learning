@@ -24,11 +24,21 @@
 //                                      "digest": "sha256:..." } (or a bare
 //                                      "sha256:..." string).
 //     --components-json <path>  override path to components.json
+//   agent certification (REQUIRED — a release manifest without a sealed
+//   post-image certification is not deployable; verify-release-manifest.mjs
+//   rejects manifests missing this block):
+//     --scorecard <path>            SEALED scorecard from agent-certification
+//     --evidence-manifest <path>    evidence manifest written at sealing
+//     --certification-run-id <id>   workflow run id that sealed it
 //
 // Fails non-zero (loudly) if any REQUIRED component (required:true, kind !=
-// mobile) is missing a valid sha256 digest. Pure Node, no external deps.
+// mobile) is missing a valid sha256 digest, or the scorecard is unsealed/
+// pre-image/for another commit, or the scorecard's image digests do not
+// match the ai-svc / tutor-svc digests in this manifest.
+// Pure Node, no external deps.
 // =============================================================================
 
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +46,12 @@ import { fileURLToPath } from "node:url";
 const SCHEMA_VERSION = 1;
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
 const DEPLOYABLE_KINDS = new Set(["node-service", "python-service", "webapp"]);
+const EXECUTION_MODE_HTTP = "post-image-http";
+// Which manifest components the scorecard binds by digest.
+const CERTIFIED_COMPONENTS = {
+  "ai-svc": "aiSvcImageDigest",
+  "tutor-svc": "tutorSvcImageDigest",
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -132,6 +148,87 @@ function loadDigests(digestsPath) {
   return map;
 }
 
+// Build the agentCertification manifest block from the SEALED scorecard +
+// evidence manifest. Every cross-check here is fatal: a manifest must never
+// embed a certification that does not bind to exactly this commit and these
+// component digests.
+function buildAgentCertification({ scorecardPath, evidenceManifestPath, runId, commit, images }) {
+  const scorecardBytes = (() => {
+    try {
+      return readFileSync(scorecardPath);
+    } catch (err) {
+      die(`cannot read --scorecard ${scorecardPath}: ${err.message}`);
+    }
+  })();
+  const evidenceManifestBytes = (() => {
+    try {
+      return readFileSync(evidenceManifestPath);
+    } catch (err) {
+      die(`cannot read --evidence-manifest ${evidenceManifestPath}: ${err.message}`);
+    }
+  })();
+  let card;
+  try {
+    card = JSON.parse(scorecardBytes.toString("utf8"));
+  } catch (err) {
+    die(`--scorecard ${scorecardPath} is not valid JSON: ${err.message}`);
+  }
+  if (!card || typeof card !== "object") {
+    die(`--scorecard ${scorecardPath} is not a JSON object`);
+  }
+  if (card.status !== "certified") {
+    die(
+      `scorecard status is "${card.status}" — only a SEALED (certified) scorecard may be embedded in a release manifest`
+    );
+  }
+  if (card.executionMode !== EXECUTION_MODE_HTTP) {
+    die(
+      `scorecard executionMode is "${card.executionMode}" — only "${EXECUTION_MODE_HTTP}" certifies; a pre-image scorecard can never enter a release manifest`
+    );
+  }
+  if (card.gitSha !== commit) {
+    die(`scorecard gitSha ${card.gitSha} != manifest commit ${commit} — stale certification`);
+  }
+  for (const [component, field] of Object.entries(CERTIFIED_COMPONENTS)) {
+    const img = images[component];
+    if (!img) {
+      die(`certification requires component "${component}" in the manifest images`);
+    }
+    if (typeof card[field] !== "string" || !DIGEST_RE.test(card[field])) {
+      die(`scorecard ${field} is not a valid sha256 image digest: ${JSON.stringify(card[field])}`);
+    }
+    if (card[field] !== img.digest) {
+      die(
+        `scorecard ${field} ${card[field]} != manifest ${component} digest ${img.digest} — the certified image is not the image being released`
+      );
+    }
+  }
+  const provider = card.provider || {};
+  if (typeof provider.name !== "string" || provider.name.trim() === "") {
+    die("scorecard provider.name missing/empty");
+  }
+  if (typeof provider.model !== "string" || provider.model.trim() === "") {
+    die("scorecard provider.model missing/empty");
+  }
+  return {
+    // sha256 of the SEALED scorecard file, byte-exact — deploy gates re-hash
+    // the downloaded scorecard against this before any cluster mutation.
+    scorecardSha256: createHash("sha256").update(scorecardBytes).digest("hex"),
+    evidenceManifestSha256: createHash("sha256").update(evidenceManifestBytes).digest("hex"),
+    provider: {
+      name: provider.name,
+      model: provider.model,
+      ...(typeof provider.modelVersion === "string" && provider.modelVersion
+        ? { modelVersion: provider.modelVersion }
+        : {}),
+    },
+    executionMode: card.executionMode,
+    workflowRunId: String(runId),
+    aiSvcImageDigest: card.aiSvcImageDigest,
+    tutorSvcImageDigest: card.tutorSvcImageDigest,
+  };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
 
@@ -142,6 +239,11 @@ function main() {
   const componentsPath =
     args["components-json"] || join(REPO_ROOT, "ci", "components.json");
   const outPath = args.out || join(REPO_ROOT, "release", "release-manifest.json");
+  const scorecardPath = args.scorecard || process.env.AGENT_CERT_SCORECARD;
+  const evidenceManifestPath =
+    args["evidence-manifest"] || process.env.AGENT_CERT_EVIDENCE_MANIFEST;
+  const certificationRunId =
+    args["certification-run-id"] || process.env.AGENT_CERT_RUN_ID || runId;
 
   if (!commit || typeof commit !== "string") {
     die("missing --commit (or COMMIT/GITHUB_SHA): the full commit sha is required");
@@ -157,6 +259,14 @@ function main() {
   }
   if (!digestsPath || typeof digestsPath !== "string") {
     die("missing --digests <path> (JSON map file OR directory of per-component json)");
+  }
+  if (!scorecardPath || typeof scorecardPath !== "string") {
+    die(
+      "missing --scorecard <path> — the SEALED agent-certification scorecard is mandatory: a release manifest without post-image certification is not deployable"
+    );
+  }
+  if (!evidenceManifestPath || typeof evidenceManifestPath !== "string") {
+    die("missing --evidence-manifest <path> — the sealed evidence manifest is mandatory");
   }
 
   const components = readJson(componentsPath);
@@ -211,6 +321,14 @@ function main() {
     die("no deployable images resolved — refusing to emit an empty release manifest");
   }
 
+  const agentCertification = buildAgentCertification({
+    scorecardPath,
+    evidenceManifestPath,
+    runId: certificationRunId,
+    commit,
+    images,
+  });
+
   const manifest = {
     schemaVersion: SCHEMA_VERSION,
     commit,
@@ -219,6 +337,7 @@ function main() {
     registry,
     builtAt: new Date().toISOString(),
     images,
+    agentCertification,
   };
 
   const outAbs = resolve(outPath);
@@ -227,7 +346,10 @@ function main() {
 
   process.stdout.write(
     `Wrote release manifest: ${outAbs}\n` +
-      `  commit=${commit}\n  tag=${tag}\n  images=${Object.keys(images).length}\n`
+      `  commit=${commit}\n  tag=${tag}\n  images=${Object.keys(images).length}\n` +
+      `  certification: scorecardSha256=${agentCertification.scorecardSha256} ` +
+      `provider=${agentCertification.provider.name}/${agentCertification.provider.model} ` +
+      `run=${agentCertification.workflowRunId}\n`
   );
 }
 

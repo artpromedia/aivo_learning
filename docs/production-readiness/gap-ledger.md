@@ -1,5 +1,12 @@
 # Production-readiness gap ledger — deep-sweep implementation pass
 
+> **Historical document.** This sweep record references branches/SHAs that
+> predate the July-2026 residual remediation. Current status, gate counts
+> and evidence live in
+> [production-readiness-report.md](./production-readiness-report.md) —
+> regenerate with `pnpm release:gate && node scripts/ci/generate-readiness-report.mjs`.
+
+
 **Branch:** `claude/prompt-implementation-kw09an` (started from `main` @ `9afee236580164436af222b84f69bae2bec9a1a0`)
 **Date:** 2026-07-12
 **Method:** Every blocker from the July 11 deep-sweep audit was reproduced against the

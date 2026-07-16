@@ -1,10 +1,15 @@
 name: Mobile Build
 
 # Build-side CI for the Expo (React Native) app in apps/mobile, complementing the
-# OTA-focused mobile.yml. Validates the app and, when an EXPO_TOKEN is present,
-# runs a native EAS build (preview/internal profile). When the token is absent the
-# job runs a non-failing PREFLIGHT that still validates config but REPORTS the live
-# build as BLOCKED — blocked steps are NOT marked as passed (no green-washing).
+# OTA-focused mobile.yml. Validates the app on every push/PR and runs a native
+# EAS build on push/dispatch/schedule.
+#
+# BLOCKED IS NOT A PASSING STATE: when the native-build job runs, a missing
+# EXPO_TOKEN, an unlinked EAS project, or an exhausted EAS build quota FAILS
+# the job. There is no "config-only validation" green path — a build that did
+# not reach EAS is a failed build. (PRs run the validate job only, so PR
+# throughput does not depend on EAS quota; pushes to main/claude/**, the
+# nightly schedule and manual dispatches all require the real build.)
 #
 # Mirrors mobile.yml conventions: npm ci, Node from .nvmrc, expo/expo-github-action.
 
@@ -19,6 +24,9 @@ on:
     paths:
       - "apps/mobile/**"
       - ".github/workflows/mobile-build.yml"
+  # Nightly: keeps the native build proven even when apps/mobile is untouched.
+  schedule:
+    - cron: "27 6 * * *"
   workflow_dispatch:
     inputs:
       profile:
@@ -105,8 +113,13 @@ jobs:
           retention-days: 5
           if-no-files-found: error
 
-  native-build-validation:
+  native-build:
     needs: validate
+    # Native EAS builds consume plan quota, so PRs stop at `validate`; every
+    # push to main/claude/**, the nightly schedule and manual dispatches run
+    # the REAL build. When this job runs there is no skipped-equals-green
+    # path: missing token/config or exhausted quota FAILS it.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -114,30 +127,32 @@ jobs:
         with:
           persist-credentials: false # no git operations after checkout
 
-      - name: Detect EAS readiness (fail closed on partial config)
-        id: ready
+      - name: Preflight — credentials (fail closed; blocked is NOT passed)
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
-          ready=1
+          fail=0
           if [ -z "${EXPO_TOKEN}" ]; then
-            echo "::warning title=Live build BLOCKED::EXPO_TOKEN is not set; the native EAS build cannot run. Validating config only."
-            ready=0
+            echo "::error title=Native build FAILED — EXPO_TOKEN missing::A blocked build is a FAILED build. Add the EXPO_TOKEN secret (expo.dev -> Account -> Access tokens) — this job never reports green without a real EAS build."
+            fail=1
           fi
           if grep -q "REPLACE_WITH_EAS_PROJECT_ID" app.json; then
-            # A placeholder project id is a real misconfiguration — fail closed,
-            # this is not a "blocked on a missing secret" condition.
             echo "::error title=EAS project not linked::app.json still has the projectId placeholder. Run 'eas init' in apps/mobile and commit the result."
-            exit 1
+            fail=1
           fi
-          echo "ready=${ready}" >> "$GITHUB_OUTPUT"
+          [ "${fail}" -eq 0 ] || exit 1
 
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Install (clean, lockfile-pinned)
         run: |
@@ -147,61 +162,59 @@ jobs:
       - name: Manage version / build number
         run: |
           set -euo pipefail
-          # Surface the version that a native build would carry. eas.json
+          # Surface the version that the native build carries. eas.json
           # autoIncrement (if configured) owns the actual build-number bump.
           ver="$(node -e "console.log(require('./app.json').expo.version)")"
           echo "App version: ${ver}"
           echo "- mobile version: \`${ver}\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Validate EAS config (always — even when build is blocked)
-        if: ${{ steps.ready.outputs.ready == '0' }}
-        run: |
-          set -euo pipefail
-          # Config-only validation path. We do NOT claim the build passed.
-          npx --no-install eas config --non-interactive || npx expo config --type public >/dev/null
-          {
-            echo "### Mobile native build: BLOCKED"
-            echo ""
-            echo "EXPO_TOKEN is not configured, so the live EAS build did not run."
-            echo "Config validation succeeded, but the native build is **BLOCKED**, not passed."
-            echo "Add the \`EXPO_TOKEN\` secret to enable native builds."
-          } >> "$GITHUB_STEP_SUMMARY"
-          # Surface the blocked state without failing the whole pipeline on a
-          # missing-secret precondition, while never marking the build as passed.
-          echo "::notice title=Native build blocked::Skipped live EAS build (no EXPO_TOKEN)."
-
-      - uses: expo/expo-github-action@v8
-        if: ${{ steps.ready.outputs.ready == '1' }}
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-
-      - name: EAS native build (preview/internal)
-        if: ${{ steps.ready.outputs.ready == '1' }}
+      - name: EAS native build (both platforms — quota exhaustion FAILS)
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           PROFILE: ${{ inputs.profile || 'preview' }}
         run: |
           set -euo pipefail
-          if output="$(eas build --platform all --profile "${PROFILE}" --non-interactive --no-wait 2>&1)"; then
-            echo "${output}"
-            echo "### Mobile native build: SUBMITTED to EAS (profile ${PROFILE})" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+          set +e
+          eas build --platform all --profile "${PROFILE}" --non-interactive --no-wait --json \
+            > eas-build.json 2> eas-build.log
+          status=$?
+          set -e
+          cat eas-build.log
+          if [ "${status}" -ne 0 ]; then
+            # Quota exhaustion is a FAILURE, not a pass — "blocked is not a
+            # passing state". Surface the specific cause, then fail.
+            if grep -qE 'used (its|their) (Android|iOS) builds from the Free plan this month' eas-build.log; then
+              echo "::error title=Native build FAILED — EAS quota exhausted::The EAS plan's monthly build quota is exhausted, so no signed build was produced. Raise the plan or free quota; the pipeline stays RED until a real build succeeds."
+            else
+              echo "::error title=Native build FAILED::eas build exited ${status} — see log above."
+            fi
+            exit 1
           fi
+          # Assert EAS actually accepted builds and returned identifiers.
+          node -e '
+            const fs = require("fs");
+            const builds = JSON.parse(fs.readFileSync("eas-build.json", "utf8"));
+            const list = Array.isArray(builds) ? builds : [builds];
+            if (!list.length || list.some((b) => !b.id)) {
+              console.error("eas build returned no build identifiers");
+              process.exit(1);
+            }
+            for (const b of list) console.log(`EAS build queued: ${b.platform} ${b.id}`);
+            fs.writeFileSync("mobile-build-evidence.json", JSON.stringify({
+              profile: process.env.PROFILE,
+              builds: list.map((b) => ({ id: b.id, platform: b.platform, status: b.status })),
+            }, null, 2));
+          '
+          {
+            echo "### Mobile native build: SUBMITTED to EAS (profile ${PROFILE})"
+            node -e 'for (const b of JSON.parse(require("fs").readFileSync("mobile-build-evidence.json","utf8")).builds) console.log(`- ${b.platform}: \`${b.id}\``)'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-          echo "${output}"
-          # Match known EAS quota wording (e.g.:
-          # "This account has used its Android builds from the Free plan this month").
-          if echo "${output}" | grep -qE 'used (its|their) (Android|iOS) builds from the Free plan this month'; then
-            {
-              echo "### Mobile native build: BLOCKED (EAS plan quota exhausted)"
-              echo ""
-              echo "EAS rejected the build because the account's monthly Free plan build quota is exhausted."
-              echo "This is an external capacity limit, not a repository/config regression."
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning title=Native build blocked::EAS Free plan monthly build quota exhausted."
-            exit 0
-          fi
-
-          exit 1
+      - name: Upload build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-build-evidence-${{ github.sha }}
+          path: apps/mobile/mobile-build-evidence.json
+          retention-days: 90
+          if-no-files-found: error

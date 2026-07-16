@@ -7,6 +7,7 @@
   "required": [
     "schemaVersion",
     "status",
+    "executionMode",
     "gitSha",
     "aiSvcImageDigest",
     "tutorSvcImageDigest",
@@ -27,6 +28,10 @@
     "status": {
       "description": "certified = sealed by the agent-certification workflow after evidence upload; unsealed = CI run awaiting evidence upload; uncertified-local = local dev run (never certifies; digests may be null).",
       "enum": ["certified", "unsealed", "uncertified-local"]
+    },
+    "executionMode": {
+      "description": "post-image-http = every scenario turn went through POST /api/ai/tutor-agent/turn of the RUNNING ai-svc image (docker run by exact digest) — the ONLY mode that can certify a release. in-process = the suite imported run_turn from a checkout (PR pre-image signal / local dev); permitted only on uncertified-local artifacts and rejected by every release verifier.",
+      "enum": ["post-image-http", "in-process"]
     },
     "gitSha": {
       "description": "Full commit the evaluated images were built from. Null only in uncertified-local artifacts.",
@@ -138,6 +143,7 @@
       "if": { "properties": { "status": { "const": "certified" } } },
       "then": {
         "properties": {
+          "executionMode": { "const": "post-image-http" },
           "gitSha": { "type": "string" },
           "aiSvcImageDigest": { "type": "string" },
           "tutorSvcImageDigest": { "type": "string" },

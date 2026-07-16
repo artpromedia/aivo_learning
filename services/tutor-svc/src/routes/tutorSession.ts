@@ -218,12 +218,12 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
 
       // The tutor's AUTHORED seeded pack (defaultContentPackRefs →
       // @aivo/content-pack SEEDED_PACKS) is the default planSession source.
-      // `isRealAuthoredPack` is computed from the publish floor
-      // (validateAuthoredPackFloor: digest-verified review, skill-graph
-      // membership, asset checksums, five-level coverage) — not from a
-      // hand-curated allowlist — so a seed that regresses below the floor
-      // stops being served automatically. Starter packs remain only as the
-      // last fallback when no referenced pack clears the floor.
+      // Every seeded pack is guaranteed to clear the production-authoring
+      // floor — the registry throws at module load otherwise
+      // (assertSeedRegistryValid), so there is no runtime "real pack"
+      // allowlist. `getSeededPack` additionally date-gates serving:
+      // future-dated / unpublished packs are never returned. Starter packs
+      // remain only as the last fallback when no referenced pack resolves.
       let contentPackSource: "request" | "authored" | "starter" = "request";
       let contentPack = body.contentPack;
       if (!contentPack || !Array.isArray(contentPack.activities)) {

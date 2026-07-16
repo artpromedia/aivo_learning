@@ -1,7 +1,7 @@
 {
   "generated": "by scripts/ci/generate-readiness-report.mjs from .sweep evidence",
-  "generated_at": "2026-07-15T15:42:55.896Z",
-  "git_sha": "6094eb6093e4f9bf1a3caa9013c1002235d882f2",
+  "generated_at": "2026-07-16T22:25:50.128Z",
+  "git_sha": "b682b54efb1c6947857a988cd215f3146c654de3",
   "note": "The release gate blocks on P2/P3 too — a non-empty list here means the gate is RED, not that a backlog is tolerated.",
   "total": 0,
   "findings": []

@@ -27,11 +27,10 @@ export async function GET() {
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   const adaptive = flags.adaptiveBaselineV2 && serviceBaseUrl("assessment") !== null;
   // The legacy 4-question quiz cannot measure ability (no subjects, no grade
-  // placement) — it is a demo/dev topology tool, not a production fallback.
-  // In a production build it is reachable only with the explicit
-  // self-contained-topology opt-in (same switch as the PGlite database).
-  const optIn = (process.env.AIVO_ALLOW_PGLITE ?? "").toLowerCase();
-  const allowLegacy =
-    process.env.NODE_ENV !== "production" || optIn === "1" || optIn === "true";
+  // placement) — it is a demo/dev topology tool, never a production or
+  // staging fallback. The former AIVO_ALLOW_PGLITE opt-in is removed; in
+  // production/staging the adaptive baseline is the only baseline flow.
+  const env = process.env.NODE_ENV;
+  const allowLegacy = env !== "production" && env !== "staging";
   return NextResponse.json({ status: "success", data: { adaptive, allowLegacy } });
 }

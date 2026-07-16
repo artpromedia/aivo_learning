@@ -124,6 +124,7 @@ function writeFixture({
   const card = {
     schemaVersion: 2,
     status: "certified",
+    executionMode: "post-image-http",
     gitSha: GIT_SHA,
     aiSvcImageDigest: AI_DIGEST,
     tutorSvcImageDigest: TUTOR_DIGEST,
@@ -218,6 +219,43 @@ test("never-sealed scorecard (null evidenceManifest) is rejected", () => {
   const res = runVerifier(writeFixture({ mutateCard: (c) => (c.evidenceManifest = null) }));
   assert.equal(res.status, 1);
   assert.match(res.stderr, /status must be "certified"|evidenceManifest/);
+});
+
+// ── execution mode (pre-image scorecards never certify) ─────────────────────
+
+test("pre-image executionMode (in-process) is rejected", () => {
+  const res = runVerifier(writeFixture({ mutateCard: (c) => (c.executionMode = "in-process") }));
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /executionMode is "in-process"/);
+  assert.match(res.stderr, /can never certify a release/);
+});
+
+test("missing executionMode field is fatal", () => {
+  const res = runVerifier(
+    writeFixture({
+      mutateCard: (c) => {
+        delete c.executionMode;
+      },
+    })
+  );
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /missing required field "executionMode"/);
+});
+
+test("unknown executionMode value is fatal", () => {
+  const res = runVerifier(writeFixture({ mutateCard: (c) => (c.executionMode = "replay") }));
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /executionMode is "replay"/);
+});
+
+// ── missing scorecard entirely ───────────────────────────────────────────────
+
+test("missing scorecard file entirely is fatal", () => {
+  const fixture = writeFixture();
+  rmSync(fixture.scorecardPath, { force: true });
+  const res = runVerifier(fixture);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /cannot read scorecard/);
 });
 
 // ── digest discipline ────────────────────────────────────────────────────────
@@ -331,6 +369,25 @@ test("tampered evidence file (hash mismatch) is rejected", () => {
   const res = runVerifier(writeFixture({ breakEvidenceHash: true }));
   assert.equal(res.status, 1);
   assert.match(res.stderr, /evidence was altered after the eval|sha256 .* != scorecard evidenceSha256/);
+});
+
+test("missing evidence file with a broken manifest chain is rejected", () => {
+  const fixture = writeFixture({ skipEvidenceFile: true });
+  rmSync(fixture.manifestPath, { force: true });
+  const res = runVerifier(fixture);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /cannot verify evidence at all/);
+});
+
+test("missing evidence file with a tampered manifest is rejected", () => {
+  const fixture = writeFixture({ skipEvidenceFile: true });
+  writeFileSync(
+    fixture.manifestPath,
+    JSON.stringify({ bucket: "aivo-agent-eval", key: "other", sha256: "9".repeat(64) }) + "\n"
+  );
+  const res = runVerifier(fixture);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /manifest\.sha256 .*!= scorecard evidenceSha256|manifest was altered after sealing/);
 });
 
 test("failed tutor in a sealed scorecard is rejected", () => {

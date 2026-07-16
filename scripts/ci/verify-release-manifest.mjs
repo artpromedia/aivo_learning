@@ -12,22 +12,39 @@
 //   - any digest not matching /^sha256:[0-9a-f]{64}$/
 //   - any repository not under ghcr.io/artpromedia
 //   - any REQUIRED component (required:true, kind != mobile) missing from images
+//   - agentCertification block missing/malformed: scorecardSha256 /
+//     evidenceManifestSha256 not 64-hex, provider {name, model} empty,
+//     workflowRunId empty, executionMode != "post-image-http", or the
+//     certification's aiSvcImageDigest / tutorSvcImageDigest not matching the
+//     manifest's own ai-svc / tutor-svc component digests
+//   - with --scorecard: sha256(file) != agentCertification.scorecardSha256,
+//     or the scorecard's gitSha != manifest commit
+//   - with --evidence-manifest: sha256(file) != evidenceManifestSha256
 //
 // Inputs (env or argv):
 //   --manifest <path>          (or env MANIFEST; default release/release-manifest.json)
 //   --components-json <path>   (default ci/components.json)
+//   --scorecard <path>         optional: sealed scorecard file to hash-bind
+//   --evidence-manifest <path> optional: evidence manifest file to hash-bind
 //
 // Pure Node, no external deps.
 // =============================================================================
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 const MUTABLE_TAGS = new Set(["latest", "main", "stable", "rolling"]);
 const ALLOWED_PREFIX = "ghcr.io/artpromedia";
 const DEPLOYABLE_KINDS = new Set(["node-service", "python-service", "webapp"]);
+const EXECUTION_MODE_HTTP = "post-image-http";
+const CERTIFIED_COMPONENTS = {
+  "ai-svc": "aiSvcImageDigest",
+  "tutor-svc": "tutorSvcImageDigest",
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -148,9 +165,124 @@ function main() {
     }
   }
 
+  // --- agent certification (mandatory, fail-closed) --------------------------
+  const cert = manifest.agentCertification;
+  if (!cert || typeof cert !== "object" || Array.isArray(cert)) {
+    errors.push(
+      "agentCertification block is missing — a release manifest without a sealed post-image agent certification is not deployable"
+    );
+  } else {
+    for (const field of ["scorecardSha256", "evidenceManifestSha256"]) {
+      if (typeof cert[field] !== "string" || !SHA256_HEX_RE.test(cert[field])) {
+        errors.push(
+          `agentCertification.${field} is not a 64-hex sha256: ${JSON.stringify(cert[field])}`
+        );
+      }
+    }
+    if (cert.executionMode !== EXECUTION_MODE_HTTP) {
+      errors.push(
+        `agentCertification.executionMode is ${JSON.stringify(cert.executionMode)} — only "${EXECUTION_MODE_HTTP}" certifies a release (pre-image scorecards never do)`
+      );
+    }
+    const provider = cert.provider;
+    if (!provider || typeof provider !== "object" || Array.isArray(provider)) {
+      errors.push("agentCertification.provider must be an object {name, model}");
+    } else {
+      if (typeof provider.name !== "string" || provider.name.trim() === "") {
+        errors.push("agentCertification.provider.name missing/empty");
+      }
+      if (typeof provider.model !== "string" || provider.model.trim() === "") {
+        errors.push("agentCertification.provider.model missing/empty");
+      }
+    }
+    if (typeof cert.workflowRunId !== "string" || cert.workflowRunId.trim() === "") {
+      errors.push("agentCertification.workflowRunId missing/empty");
+    }
+    for (const [component, field] of Object.entries(CERTIFIED_COMPONENTS)) {
+      if (typeof cert[field] !== "string" || !DIGEST_RE.test(cert[field])) {
+        errors.push(
+          `agentCertification.${field} is not a valid sha256 image digest: ${JSON.stringify(cert[field])}`
+        );
+        continue;
+      }
+      const img = images[component];
+      if (!img) {
+        errors.push(
+          `agentCertification binds "${component}" but the manifest has no such image`
+        );
+      } else if (img.digest !== cert[field]) {
+        errors.push(
+          `agentCertification.${field} ${cert[field]} != manifest ${component} digest ${img.digest} — the certified image is not the image being released`
+        );
+      }
+    }
+  }
+
+  // --- optional file bindings (deploy gates pass the downloaded artifacts) ---
+  const scorecardArg = args.scorecard;
+  if (scorecardArg && cert && typeof cert === "object") {
+    let scorecardBytes;
+    try {
+      scorecardBytes = readFileSync(scorecardArg);
+    } catch (err) {
+      errors.push(`cannot read --scorecard ${scorecardArg}: ${err.message}`);
+    }
+    if (scorecardBytes) {
+      const actual = createHash("sha256").update(scorecardBytes).digest("hex");
+      if (actual !== cert.scorecardSha256) {
+        errors.push(
+          `sha256(--scorecard file) ${actual} != agentCertification.scorecardSha256 ${cert.scorecardSha256} — the scorecard on hand is not the one this manifest certifies`
+        );
+      }
+      try {
+        const card = JSON.parse(scorecardBytes.toString("utf8"));
+        if (card.gitSha !== manifest.commit) {
+          errors.push(
+            `--scorecard gitSha ${card.gitSha} != manifest commit ${manifest.commit} — stale certification`
+          );
+        }
+        // Bind the scorecard's OWN digest fields to the manifest images: an
+        // edited manifest cannot re-point a genuine scorecard at different
+        // images without tripping this.
+        for (const [component, field] of Object.entries(CERTIFIED_COMPONENTS)) {
+          const img = images[component];
+          if (img && card[field] !== img.digest) {
+            errors.push(
+              `--scorecard ${field} ${card[field]} != manifest ${component} digest ${img.digest} — the scorecard does not certify the image being released`
+            );
+          }
+        }
+      } catch (err) {
+        errors.push(`--scorecard is not valid JSON: ${err.message}`);
+      }
+    }
+  }
+  const evidenceManifestArg = args["evidence-manifest"];
+  if (evidenceManifestArg && cert && typeof cert === "object") {
+    let emBytes;
+    try {
+      emBytes = readFileSync(evidenceManifestArg);
+    } catch (err) {
+      errors.push(`cannot read --evidence-manifest ${evidenceManifestArg}: ${err.message}`);
+    }
+    if (emBytes) {
+      const actual = createHash("sha256").update(emBytes).digest("hex");
+      if (actual !== cert.evidenceManifestSha256) {
+        errors.push(
+          `sha256(--evidence-manifest file) ${actual} != agentCertification.evidenceManifestSha256 ${cert.evidenceManifestSha256}`
+        );
+      }
+    }
+  }
+
   // --- summary table ---------------------------------------------------------
   process.stdout.write(`\nRelease manifest: ${resolve(manifestPath)}\n`);
-  process.stdout.write(`commit=${manifest.commit || "<none>"} ref=${manifest.ref || "<none>"} runId=${manifest.runId || "<none>"}\n\n`);
+  process.stdout.write(`commit=${manifest.commit || "<none>"} ref=${manifest.ref || "<none>"} runId=${manifest.runId || "<none>"}\n`);
+  process.stdout.write(
+    cert && typeof cert === "object"
+      ? `certification: scorecardSha256=${cert.scorecardSha256 || "<none>"} provider=${cert.provider?.name || "?"}/${cert.provider?.model || "?"} run=${cert.workflowRunId || "<none>"}\n\n`
+      : "certification: <MISSING>\n\n"
+  );
   const header = ["COMPONENT", "REPOSITORY", "TAG", "DIGEST", "STATUS"];
   const widths = header.map((h) => h.length);
   const printable = rows.map((r) => [
@@ -178,7 +310,9 @@ function main() {
     process.exit(1);
   }
 
-  process.stdout.write(`OK: manifest valid (${rows.length} images, all digest-pinned).\n`);
+  process.stdout.write(
+    `OK: manifest valid (${rows.length} images, all digest-pinned, post-image agent certification bound).\n`
+  );
 }
 
 main();

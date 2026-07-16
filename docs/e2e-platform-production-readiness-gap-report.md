@@ -1,5 +1,12 @@
 # AIVO Platform — E2E Production-Readiness Gap Report
 
+> **Historical document.** This sweep record references branches/SHAs that
+> predate the July-2026 residual remediation. Current status, gate counts
+> and evidence live in
+> [production-readiness-report.md](./production-readiness/production-readiness-report.md) —
+> regenerate with `pnpm release:gate && node scripts/ci/generate-readiness-report.mjs`.
+
+
 > **Historical audit record.** Findings and counts below reflect the
 > 2026-07-01 sweep on its named branches. The authoritative current status is
 > the zero-tolerance release gate (`pnpm release:gate` — every P0/P1/P2/P3

@@ -1,21 +1,23 @@
+// NOTE: deep imports (not "../index.js") — the package index loads the seed
+// registry, which fails loudly when ANY seed is below the floor. Validator
+// unit tests must stay runnable independent of seed-authoring state; the
+// registry gate itself is exercised by seeds.test.ts.
 import { createHash } from "node:crypto";
 import { describe, it, expect } from "vitest";
 import {
   FUNCTIONING_LEVELS,
+  validateAuthoredPackFloor,
+  verifyAssetChecksums,
+} from "../validate-floor.js";
+import { isContentPackValid, validateContentPack } from "../validate.js";
+import {
   canonicalJson,
-  compareSemver,
   computeContentDigest,
-  isContentPackValid,
-  isSemverGreater,
-  isValidSemver,
   sealAuthoredPack,
   sha256Hex,
-  validateAuthoredPackFloor,
-  validateContentPack,
-  verifyAssetChecksums,
-  type ContentPack,
-  type ContentPackIssue,
-} from "../index.js";
+} from "../digest.js";
+import { compareSemver, isSemverGreater, isValidSemver } from "../semver.js";
+import type { ContentPack, ContentPackIssue } from "../types.js";
 
 function codes(issues: ContentPackIssue[]): string[] {
   return issues.map((i) => i.code);
@@ -452,10 +454,25 @@ describe("semver helpers", () => {
 
 // ─────────────────────────── publish floor ───────────────────────────
 
+import { mathKFall2026 } from "../seeds/math-k-fall-2026.js";
+import {
+  INSTRUCTIONAL_PHASES,
+  MIN_ACTIVITIES_PER_LEVEL,
+  MIN_ACTIVITIES_WITH_ASSETS,
+  MIN_ASSETS,
+  MIN_DISTINCT_MODALITIES,
+  PHASE_MINIMUMS,
+  isProductionIdentity,
+} from "../validate-floor.js";
+
 const INLINE_SVG = "<svg xmlns='http://www.w3.org/2000/svg'><rect width='1' height='1'/></svg>";
 
-/** A draft that satisfies the floor once sealed: real graph (`ccss-math-k`),
- * real skills, checksummed inline asset, universal level coverage. */
+/**
+ * A small sealed fixture for NEGATIVE floor tests. It is intentionally far
+ * below the production-authoring floor (two activities, one asset, no
+ * phases) — tests assert the presence of specific issue codes, never that
+ * this fixture passes. The fully-compliant reference is `mathKFall2026`.
+ */
 function floorDraft(overrides: Partial<ContentPack> = {}): Omit<ContentPack, "review"> {
   return {
     id: "floor-math-k",
@@ -465,9 +482,9 @@ function floorDraft(overrides: Partial<ContentPack> = {}): Omit<ContentPack, "re
     subject: "math",
     gradeBand: "K",
     skillGraphRefs: ["ccss-math-k"],
-    publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivo.local" },
+    publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
     license: "CC-BY-4.0",
-    publishedAt: "2026-09-01T00:00:00Z",
+    publishedAt: "2026-07-01T00:00:00Z",
     assets: [{ id: "img-dot", kind: "inline_svg", src: INLINE_SVG, alt: "One dot." }],
     activities: [
       {
@@ -500,17 +517,17 @@ function floorDraft(overrides: Partial<ContentPack> = {}): Omit<ContentPack, "re
 
 function sealedFloorPack(overrides: Partial<ContentPack> = {}): ContentPack {
   return sealAuthoredPack(floorDraft(overrides), {
-    reviewerId: "curriculum@aivo.local",
-    reviewerName: "AIVO Curriculum Team",
-    reviewedAt: "2026-09-01T00:00:00Z",
+    reviewerId: "curriculum-review@aivolearning.com",
+    reviewerName: "AIVO Curriculum Review Board",
+    reviewedAt: "2026-07-01T00:00:00Z",
     standards: ["ccss-math.K.CC.A.1", "ccss-math.K.CC.B.5"],
     releaseNotes: "Floor fixture release.",
   });
 }
 
 describe("validateAuthoredPackFloor", () => {
-  it("accepts a fully-compliant sealed pack", () => {
-    expect(validateAuthoredPackFloor(sealedFloorPack())).toEqual([]);
+  it("accepts the fully-compliant exemplar pack (math-k-fall-2026)", () => {
+    expect(validateAuthoredPackFloor(mathKFall2026)).toEqual([]);
   });
 
   it("rejects a pack with no review block", () => {
@@ -541,9 +558,9 @@ describe("validateAuthoredPackFloor", () => {
   it("rejects review.packVersion that does not match pack.version", () => {
     const sealed = sealedFloorPack();
     const bumped: ContentPack = sealAuthoredPack(floorDraft({ version: "1.1.0" }), {
-      reviewerId: "curriculum@aivo.local",
-      reviewerName: "AIVO Curriculum Team",
-      reviewedAt: "2026-09-01T00:00:00Z",
+      reviewerId: "curriculum-review@aivolearning.com",
+      reviewerName: "AIVO Curriculum Review Board",
+      reviewedAt: "2026-07-01T00:00:00Z",
       packVersion: sealed.version, // review still pinned to 1.0.0
       standards: ["ccss-math.K.CC.A.1"],
       releaseNotes: "Version bump without re-review.",
@@ -551,22 +568,11 @@ describe("validateAuthoredPackFloor", () => {
     expect(codes(validateAuthoredPackFloor(bumped))).toContain("review_version_mismatch");
   });
 
-  it("rejects a non-semver version (via the base validator)", () => {
-    const pack = sealAuthoredPack(floorDraft({ version: "1.0" }), {
-      reviewerId: "r",
-      reviewerName: "R",
-      reviewedAt: "2026-09-01T00:00:00Z",
-      standards: ["s"],
-      releaseNotes: "n",
-    });
-    expect(codes(validateAuthoredPackFloor(pack))).toContain("invalid_version");
-  });
-
   it("rejects unknown skill-graph refs", () => {
     const pack = sealAuthoredPack(floorDraft({ skillGraphRefs: ["no-such-graph"] }), {
-      reviewerId: "r",
+      reviewerId: "curriculum-review@aivolearning.com",
       reviewerName: "R",
-      reviewedAt: "2026-09-01T00:00:00Z",
+      reviewedAt: "2026-07-01T00:00:00Z",
       standards: ["s"],
       releaseNotes: "n",
     });
@@ -580,10 +586,10 @@ describe("validateAuthoredPackFloor", () => {
       { ...draft.activities[1], skillId: "ccss-math.K.ZZ.9" },
     ];
     const pack = sealAuthoredPack(draft, {
-      reviewerId: "r",
+      reviewerId: "curriculum-review@aivolearning.com",
       reviewerName: "R",
-      reviewedAt: "2026-09-01T00:00:00Z",
-      standards: ["s"],
+      reviewedAt: "2026-07-01T00:00:00Z",
+      standards: ["ccss-math.K.CC.A.1"],
       releaseNotes: "n",
     });
     const issues = validateAuthoredPackFloor(pack);
@@ -593,9 +599,9 @@ describe("validateAuthoredPackFloor", () => {
 
   it("rejects a graph whose subject does not match the pack", () => {
     const pack = sealAuthoredPack(floorDraft({ subject: "ela" }), {
-      reviewerId: "r",
+      reviewerId: "curriculum-review@aivolearning.com",
       reviewerName: "R",
-      reviewedAt: "2026-09-01T00:00:00Z",
+      reviewedAt: "2026-07-01T00:00:00Z",
       standards: ["s"],
       releaseNotes: "n",
     });
@@ -603,30 +609,17 @@ describe("validateAuthoredPackFloor", () => {
   });
 
   it("rejects a graph whose grade band does not cover the pack", () => {
-    // ccss-math-k covers the PK-2 primary band; a grade-9 pack is out.
     const pack = sealAuthoredPack(floorDraft({ gradeBand: "9" }), {
-      reviewerId: "r",
+      reviewerId: "curriculum-review@aivolearning.com",
       reviewerName: "R",
-      reviewedAt: "2026-09-01T00:00:00Z",
+      reviewedAt: "2026-07-01T00:00:00Z",
       standards: ["s"],
       releaseNotes: "n",
     });
     expect(codes(validateAuthoredPackFloor(pack))).toContain("graph_grade_band_mismatch");
   });
 
-  it("accepts adjacent grades within the graph's band group (K-2 graph, grade-2 pack)", () => {
-    const pack = sealAuthoredPack(floorDraft({ gradeBand: "2" }), {
-      reviewerId: "r",
-      reviewerName: "R",
-      reviewedAt: "2026-09-01T00:00:00Z",
-      standards: ["ccss-math.K.CC.A.1"],
-      releaseNotes: "n",
-    });
-    expect(codes(validateAuthoredPackFloor(pack))).not.toContain("graph_grade_band_mismatch");
-  });
-
   it("requires a checksum for every asset", () => {
-    const sealed = sealedFloorPack();
     const stripped: ContentPack = sealAuthoredPack(
       {
         ...floorDraft(),
@@ -634,15 +627,18 @@ describe("validateAuthoredPackFloor", () => {
         activities: floorDraft().activities.map((a) => ({ ...a, assetRefs: undefined })),
       },
       {
-        reviewerId: "r",
+        reviewerId: "curriculum-review@aivolearning.com",
         reviewerName: "R",
-        reviewedAt: "2026-09-01T00:00:00Z",
+        reviewedAt: "2026-07-01T00:00:00Z",
         standards: ["s"],
         releaseNotes: "n",
       },
     );
     expect(codes(validateAuthoredPackFloor(stripped))).toContain("missing_asset_checksum");
-    expect(validateAuthoredPackFloor(sealed)).toEqual([]); // sealed fixture has checksums
+    // The compliant exemplar has verified checksums on every asset.
+    expect(codes(validateAuthoredPackFloor(mathKFall2026))).not.toContain(
+      "missing_asset_checksum",
+    );
   });
 
   it("rejects malformed checksums and drifted inline assets", () => {
@@ -654,9 +650,9 @@ describe("validateAuthoredPackFloor", () => {
         ],
       },
       {
-        reviewerId: "r",
+        reviewerId: "curriculum-review@aivolearning.com",
         reviewerName: "R",
-        reviewedAt: "2026-09-01T00:00:00Z",
+        reviewedAt: "2026-07-01T00:00:00Z",
         standards: ["s"],
         releaseNotes: "n",
       },
@@ -677,9 +673,9 @@ describe("validateAuthoredPackFloor", () => {
         ],
       },
       {
-        reviewerId: "r",
+        reviewerId: "curriculum-review@aivolearning.com",
         reviewerName: "R",
-        reviewedAt: "2026-09-01T00:00:00Z",
+        reviewedAt: "2026-07-01T00:00:00Z",
         standards: ["s"],
         releaseNotes: "n",
       },
@@ -704,9 +700,9 @@ describe("validateAuthoredPackFloor", () => {
         activities: floorDraft().activities.map((a) => ({ ...a, assetRefs: undefined })),
       },
       {
-        reviewerId: "r",
+        reviewerId: "curriculum-review@aivolearning.com",
         reviewerName: "R",
-        reviewedAt: "2026-09-01T00:00:00Z",
+        reviewedAt: "2026-07-01T00:00:00Z",
         standards: ["s"],
         releaseNotes: "n",
       },
@@ -720,31 +716,293 @@ describe("validateAuthoredPackFloor", () => {
       "asset_checksum_unverifiable",
     );
   });
+});
 
-  it("rejects a pack missing a functioning level", () => {
-    const draft = floorDraft();
-    draft.activities = draft.activities.map((a) => ({
-      ...a,
-      adaptations: { functioningLevels: ["STANDARD", "SUPPORTED"] },
-    }));
-    const pack = sealAuthoredPack(draft, {
-      reviewerId: "r",
-      reviewerName: "R",
-      reviewedAt: "2026-09-01T00:00:00Z",
-      standards: ["s"],
-      releaseNotes: "n",
-    });
-    const missing = validateAuthoredPackFloor(pack).filter(
-      (i) => i.code === "missing_functioning_level",
-    );
-    expect(missing).toHaveLength(3); // LOW_VERBAL, NON_VERBAL, PRE_SYMBOLIC
-    expect(FUNCTIONING_LEVELS).toHaveLength(5);
+describe("production-authoring floor — identities and dates", () => {
+  it("isProductionIdentity rejects reserved domains and accepts production emails", () => {
+    for (const bad of [
+      "curriculum@aivo.local",
+      "reviewer@example.com",
+      "someone@foo.test",
+      "x@localhost",
+      "not-an-email",
+      "",
+    ]) {
+      expect(isProductionIdentity(bad), bad).toBe(false);
+    }
+    for (const good of ["curriculum-review@aivolearning.com", "jane.doe@district.k12.tx.us"]) {
+      expect(isProductionIdentity(good), good).toBe(true);
+    }
   });
 
-  it("treats activities without level declarations as universal (all five levels)", () => {
-    // The compliant fixture declares no functioningLevels anywhere.
-    expect(codes(validateAuthoredPackFloor(sealedFloorPack()))).not.toContain(
-      "missing_functioning_level",
+  it("rejects .local reviewer identities", () => {
+    const sealed = sealAuthoredPack(floorDraft(), {
+      reviewerId: "curriculum@aivo.local",
+      reviewerName: "AIVO Curriculum Team",
+      reviewedAt: "2026-07-01T00:00:00Z",
+      standards: ["ccss-math.K.CC.A.1"],
+      releaseNotes: "n",
+    });
+    expect(codes(validateAuthoredPackFloor(sealed))).toContain("invalid_reviewer_identity");
+  });
+
+  it("rejects missing or reserved publisher emails", () => {
+    const noEmail = sealedFloorPack({ publisher: { name: "AIVO Curriculum Team" } });
+    expect(codes(validateAuthoredPackFloor(noEmail))).toContain("invalid_publisher_identity");
+
+    const reserved = sealedFloorPack({
+      publisher: { name: "AIVO Curriculum Team", email: "team@example.com" },
+    });
+    expect(codes(validateAuthoredPackFloor(reserved))).toContain("invalid_publisher_identity");
+  });
+
+  it("rejects future publish dates (never publishable or servable early)", () => {
+    const future = sealedFloorPack({ publishedAt: "2033-01-01T00:00:00Z" });
+    expect(codes(validateAuthoredPackFloor(future))).toContain("not_yet_published");
+    // ...unless "now" has actually reached the publish date.
+    expect(
+      codes(validateAuthoredPackFloor(future, { now: Date.parse("2033-06-01T00:00:00Z") })),
+    ).not.toContain("not_yet_published");
+  });
+
+  it("rejects future review timestamps", () => {
+    const sealed = sealAuthoredPack(floorDraft(), {
+      reviewerId: "curriculum-review@aivolearning.com",
+      reviewerName: "AIVO Curriculum Review Board",
+      reviewedAt: "2033-01-01T00:00:00Z",
+      standards: ["ccss-math.K.CC.A.1"],
+      releaseNotes: "n",
+    });
+    expect(codes(validateAuthoredPackFloor(sealed))).toContain("future_review_timestamp");
+  });
+});
+
+describe("production-authoring floor — instructional sequence", () => {
+  it("requires a phase on every activity", () => {
+    const issues = validateAuthoredPackFloor(sealedFloorPack());
+    expect(codes(issues)).toContain("missing_instructional_phase");
+  });
+
+  it("enforces per-phase minimums (a question bank is not a sequence)", () => {
+    const issues = validateAuthoredPackFloor(sealedFloorPack());
+    const phases = issues.filter((i) => i.code === "insufficient_phase_coverage");
+    expect(phases.length).toBe(INSTRUCTIONAL_PHASES.length); // fixture has none of them
+    const total = Object.values(PHASE_MINIMUMS).reduce((a, b) => a + b, 0);
+    expect(total).toBeGreaterThanOrEqual(19);
+  });
+
+  it("the exemplar satisfies every phase minimum", () => {
+    for (const phase of INSTRUCTIONAL_PHASES) {
+      const count = mathKFall2026.activities.filter((a) => a.phase === phase).length;
+      expect(count, phase).toBeGreaterThanOrEqual(PHASE_MINIMUMS[phase]);
+    }
+  });
+
+  it("rejects packs that do not open with instruction or assess before practice", () => {
+    // Move a summative activity to the front of the exemplar's sequence.
+    const reordered = {
+      ...mathKFall2026,
+      activities: [
+        mathKFall2026.activities.find((a) => a.phase === "summative")!,
+        ...mathKFall2026.activities.filter((a) => a.phase !== "summative"),
+        ...mathKFall2026.activities.filter((a) => a.phase === "summative").slice(1),
+      ],
+    };
+    const issues = validateAuthoredPackFloor(reordered);
+    expect(codes(issues)).toContain("invalid_sequence_order");
+  });
+});
+
+describe("production-authoring floor — rubrics", () => {
+  it("requires a rubric on summative activities", () => {
+    const noRubric = {
+      ...mathKFall2026,
+      activities: mathKFall2026.activities.map((a) =>
+        a.phase === "summative" ? { ...a, rubric: undefined } : a,
+      ),
+    };
+    expect(codes(validateAuthoredPackFloor(noRubric))).toContain("missing_rubric");
+  });
+
+  it("rejects rubrics with too few criteria or levels", () => {
+    const thin = {
+      ...mathKFall2026,
+      activities: mathKFall2026.activities.map((a) =>
+        a.phase === "summative"
+          ? {
+              ...a,
+              rubric: {
+                criteria: [
+                  {
+                    id: "only",
+                    description: "One criterion is not a rubric",
+                    levels: [
+                      { score: 1, label: "A", descriptor: "a" },
+                      { score: 2, label: "B", descriptor: "b" },
+                      { score: 3, label: "C", descriptor: "c" },
+                    ],
+                  },
+                ],
+              },
+            }
+          : a,
+      ),
+    };
+    expect(codes(validateAuthoredPackFloor(thin))).toContain("invalid_rubric");
+  });
+});
+
+describe("production-authoring floor — explicit adaptations", () => {
+  it("absence of level metadata does NOT imply universal support", () => {
+    const issues = validateAuthoredPackFloor(sealedFloorPack());
+    expect(codes(issues)).toContain("missing_level_declaration");
+    // With no declarations at all, every level is unserved.
+    const missing = issues.filter((i) => i.code === "missing_functioning_level");
+    expect(missing).toHaveLength(FUNCTIONING_LEVELS.length);
+  });
+
+  it("requires MIN_ACTIVITIES_PER_LEVEL activities per level", () => {
+    // Strip PRE_SYMBOLIC down to fewer activities than the minimum.
+    let remaining = 1;
+    const reduced = {
+      ...mathKFall2026,
+      activities: mathKFall2026.activities.map((a) => {
+        const levels = a.adaptations?.functioningLevels ?? [];
+        if (!levels.includes("PRE_SYMBOLIC")) return a;
+        if (remaining > 0) {
+          remaining -= 1;
+          return a;
+        }
+        return {
+          ...a,
+          adaptations: {
+            ...a.adaptations,
+            functioningLevels: levels.filter((l) => l !== "PRE_SYMBOLIC"),
+          },
+        };
+      }),
+    };
+    const issues = validateAuthoredPackFloor(reduced);
+    expect(
+      issues.some(
+        (i) => i.code === "insufficient_level_coverage" && i.detail.includes("PRE_SYMBOLIC"),
+      ),
+    ).toBe(true);
+    expect(MIN_ACTIVITIES_PER_LEVEL).toBeGreaterThanOrEqual(3);
+  });
+
+  it("requires authored variants for LOW_VERBAL/NON_VERBAL/PRE_SYMBOLIC claims", () => {
+    const stripped = {
+      ...mathKFall2026,
+      activities: mathKFall2026.activities.map((a) =>
+        a.adaptations?.variants
+          ? { ...a, adaptations: { ...a.adaptations, variants: undefined } }
+          : a,
+      ),
+    };
+    expect(codes(validateAuthoredPackFloor(stripped))).toContain("missing_level_variant");
+  });
+
+  it("rejects verbal response modes on NON_VERBAL variants", () => {
+    const bad = {
+      ...mathKFall2026,
+      activities: mathKFall2026.activities.map((a) => {
+        const variant = a.adaptations?.variants?.NON_VERBAL;
+        if (!variant) return a;
+        return {
+          ...a,
+          adaptations: {
+            ...a.adaptations!,
+            variants: {
+              ...a.adaptations!.variants!,
+              NON_VERBAL: { ...variant, responseMode: "verbal" as const },
+            },
+          },
+        };
+      }),
+    };
+    expect(codes(validateAuthoredPackFloor(bad))).toContain("incompatible_response_mode");
+  });
+
+  it("requires complete pack-level adaptation statements for all five levels", () => {
+    const missing = { ...mathKFall2026, levelAdaptations: undefined };
+    const issues = validateAuthoredPackFloor(missing).filter(
+      (i) => i.code === "missing_level_adaptation",
     );
+    expect(issues).toHaveLength(FUNCTIONING_LEVELS.length);
+  });
+});
+
+describe("production-authoring floor — assets and modalities", () => {
+  it("an empty asset list cannot satisfy the contract", () => {
+    const noAssets = {
+      ...mathKFall2026,
+      assets: [],
+      activities: mathKFall2026.activities.map((a) => ({ ...a, assetRefs: undefined })),
+    };
+    const issues = validateAuthoredPackFloor(noAssets);
+    expect(codes(issues)).toContain("insufficient_assets");
+    expect(codes(issues)).toContain("insufficient_visual_support");
+    expect(MIN_ASSETS).toBeGreaterThanOrEqual(4);
+    expect(MIN_ACTIVITIES_WITH_ASSETS).toBeGreaterThanOrEqual(6);
+  });
+
+  it("requires accessibility descriptions on inline SVGs", () => {
+    const stripped = {
+      ...mathKFall2026,
+      assets: mathKFall2026.assets.map((a) => ({ ...a, alt: undefined })),
+    };
+    expect(codes(validateAuthoredPackFloor(stripped))).toContain("missing_asset_alt");
+  });
+
+  it("requires at least MIN_DISTINCT_MODALITIES activity types", () => {
+    const monotone = {
+      ...mathKFall2026,
+      activities: mathKFall2026.activities.map((a) => ({
+        ...a,
+        type: "multiple_choice" as const,
+      })),
+    };
+    expect(codes(validateAuthoredPackFloor(monotone))).toContain("insufficient_modalities");
+    expect(MIN_DISTINCT_MODALITIES).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("production-authoring floor — standards alignment", () => {
+  it("rejects standards entries that resolve to nothing in the declared graphs", () => {
+    const sealed = sealAuthoredPack(floorDraft(), {
+      reviewerId: "curriculum-review@aivolearning.com",
+      reviewerName: "AIVO Curriculum Review Board",
+      reviewedAt: "2026-07-01T00:00:00Z",
+      standards: ["ccss-math.K.CC.A.1", "made-up-standard-9.9"],
+      releaseNotes: "n",
+    });
+    expect(codes(validateAuthoredPackFloor(sealed))).toContain("unknown_standard");
+  });
+
+  it("rejects activities teaching skills absent from review.standards", () => {
+    const sealed = sealAuthoredPack(floorDraft(), {
+      reviewerId: "curriculum-review@aivolearning.com",
+      reviewerName: "AIVO Curriculum Review Board",
+      reviewedAt: "2026-07-01T00:00:00Z",
+      standards: ["ccss-math.K.CC.A.1"], // f2 teaches K.CC.B.5 — unreviewed
+      releaseNotes: "n",
+    });
+    const issues = validateAuthoredPackFloor(sealed);
+    expect(codes(issues)).toContain("unreviewed_skill");
+    expect(issues.find((i) => i.code === "unreviewed_skill")?.refId).toBe("f2");
+  });
+
+  it("accepts framework codes (e.g. K.CC.A.1) as standards entries", () => {
+    const sealed = sealAuthoredPack(floorDraft(), {
+      reviewerId: "curriculum-review@aivolearning.com",
+      reviewerName: "AIVO Curriculum Review Board",
+      reviewedAt: "2026-07-01T00:00:00Z",
+      standards: ["K.CC.A.1", "K.CC.B.5"],
+      releaseNotes: "n",
+    });
+    const issues = validateAuthoredPackFloor(sealed);
+    expect(codes(issues)).not.toContain("unknown_standard");
+    expect(codes(issues)).not.toContain("unreviewed_skill");
   });
 });

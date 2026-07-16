@@ -2,19 +2,24 @@ name: Deploy — Staging
 
 # Canonical staging gate for the whole release. Resolves the IMMUTABLE
 # sha-<commit> digest of EVERY deployable component (frontends + all backend
-# services), deploys them to the aivo-staging namespace, and — only after the
+# services), HARD-GATES on the post-image agent certification produced by the
+# build run (verify-certification job: sealed scorecard + manifest binding —
+# a missing/pre-image/stale/mismatched certification blocks every deployment
+# job), deploys them to the aivo-staging namespace, and — only after the
 # rollout health gate passes — stamps a `staging-certified-<sha>` marker tag on
 # that exact digest. deploy-production.yml refuses to promote any digest that
 # does not carry this marker, so production can never run a build staging hasn't.
 #
 # Triggered ONLY by "Build & Publish Artifacts" completing. That workflow is
 # the single source that builds and pushes the sha-<commit> image for every
-# component in ci/components.json (webapps + node/python services), so its
-# completion is the point at which the manifest job can resolve all digests.
-# The per-frontend image workflows (Web image / Help Center image) finish much
-# sooner and MUST NOT trigger this deploy — doing so raced the manifest job
-# ahead of the backend image builds and it correctly refused an incomplete
-# release. workflow_dispatch remains for manual promotion of a specific SHA.
+# component in ci/components.json (webapps + node/python services), CERTIFIES
+# the build post-image (agent-certification.yml) and publishes the release
+# manifest + sealed scorecard this workflow's verify-certification job
+# consumes. The per-frontend image workflows (Web image / Help Center image)
+# finish much sooner and MUST NOT trigger this deploy — doing so raced the
+# release ahead of the backend image builds and it correctly refused an
+# incomplete release. workflow_dispatch remains for manual promotion of a
+# specific SHA.
 
 # zizmor flags workflow_run as a fundamentally dangerous trigger. It is safe
 # here because (a) every upstream workflow it listens to runs only on push to
@@ -39,7 +44,8 @@ concurrency:
   cancel-in-progress: false
 
 # Least privilege at the workflow level; jobs that talk to GHCR elevate
-# packages at the JOB level (resolve/manifest read, certify write).
+# packages at the JOB level (resolve read, certify write); verify-certification
+# elevates actions:read to fetch the build run's artifacts.
 permissions:
   contents: read
 
@@ -147,8 +153,141 @@ jobs:
       AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
       AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
 
+  # ---------------------------------------------------------------------------
+  # verify-certification: HARD deploy gate. Downloads the release manifest and
+  # the SEALED post-image certification scorecard produced by the Build &
+  # Publish Artifacts run for the EXACT resolved commit, then fail-closes on:
+  # missing scorecard, null/malformed digest, pre-image scorecard
+  # (executionMode != post-image-http), stale scorecard (gitSha != resolved
+  # sha), and any digest mismatch vs the images being deployed (the manifest
+  # binds ai-svc/tutor-svc digests; the scorecard hash binds the manifest).
+  # The verified manifest + scorecard are re-uploaded as SAME-RUN artifacts
+  # for deploy-backend / smoke / the scorecard Secret below. Every deployment
+  # job `needs` this gate.
+  # ---------------------------------------------------------------------------
+  verify-certification:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # gh run download of the build run's artifacts
+    steps:
+      # The verifier recomputes corpus/scenario/orchestrator hashes from the
+      # working tree, so the checkout MUST be the resolved commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Set up Python service toolchain (canonical)
+        uses: ./.github/actions/setup-python-service
+        with:
+          source-path: services/ai-svc
+
+      - name: Download manifest + sealed scorecard from the build run (fail closed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list --workflow "Build & Publish Artifacts" \
+            --commit "${SHA}" --status success --json databaseId --jq '.[0].databaseId')"
+          if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
+            echo "::error title=No certified build for commit::No successful Build & Publish Artifacts run found for ${SHA} — nothing certified to deploy."
+            exit 1
+          fi
+          mkdir -p release release/certification
+          gh run download "${run_id}" --name release-manifest --dir release
+          gh run download "${run_id}" --name agent-certification-scorecard --dir release/certification
+          test -f release/release-manifest.json || {
+            echo "::error title=No release manifest::the build run has no release-manifest artifact."; exit 1; }
+          test -f release/certification/agent-eval-scorecard.json || {
+            echo "::error title=No sealed scorecard::the build run has no agent-certification-scorecard artifact — certification is missing; refusing to deploy."; exit 1; }
+          test -f release/certification/agent-eval-evidence-manifest.json || {
+            echo "::error title=No evidence manifest::the sealed certification artifact is incomplete."; exit 1; }
+
+      - name: Verify release manifest + certification binding (fail closed)
+        env:
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-release-manifest.mjs \
+            --manifest release/release-manifest.json \
+            --scorecard release/certification/agent-eval-scorecard.json \
+            --evidence-manifest release/certification/agent-eval-evidence-manifest.json
+          # The manifest commit MUST equal the resolved sha (no cross-commit deploy).
+          mcommit="$(node -e "console.log(require('./release/release-manifest.json').commit)")"
+          if [ "${mcommit}" != "${SHA}" ]; then
+            echo "::error title=Commit mismatch::manifest commit ${mcommit} != resolved ${SHA}. Refusing."
+            exit 1
+          fi
+
+      - name: Verify the sealed scorecard (fail closed, independent)
+        env:
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-agent-scorecard.mjs \
+            --scorecard release/certification/agent-eval-scorecard.json \
+            --manifest release/certification/agent-eval-evidence-manifest.json \
+            --git-sha "${SHA}"
+
+      - name: Upload verified release manifest (same-run, for deploy-backend/smoke)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release/release-manifest.json
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload verified scorecard (same-run, for the Secret publish)
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-certification-scorecard
+          path: release/certification/agent-eval-scorecard.json
+          retention-days: 7
+          if-no-files-found: error
+
+  # Create/update the sealed-scorecard Secret that Helm mounts into ai-svc and
+  # tutor-svc (agentScorecard.* in values-staging-{ai,tutor}-svc.yaml). Runs
+  # only after the scorecard verified above; the chart injects
+  # AGENT_SCORECARD_PATH + AGENT_IMAGE_DIGEST (each service's own digest from
+  # .Values.image.digest) so boot verification can compare.
+  publish-scorecard-secret:
+    needs: [resolve, preflight, verify-certification]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download verified scorecard
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-certification-scorecard
+          path: certification
+
+      - name: Create/update the agent-eval-scorecard Secret (fail closed)
+        env:
+          KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::STAGING_KUBE_CONFIG is empty."
+            exit 1
+          fi
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          kubectl -n aivo-staging create secret generic agent-eval-scorecard \
+            --from-file=agent-eval-scorecard.json=certification/agent-eval-scorecard.json \
+            --dry-run=client -o yaml | kubectl -n aivo-staging apply -f -
+          echo "Sealed scorecard Secret published to aivo-staging." >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
-    needs: [resolve, preflight]
+    needs: [resolve, preflight, verify-certification]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: staging
@@ -204,84 +343,17 @@ jobs:
           echo "Staging-certified ${SHA}." >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
-  # manifest: regenerate the release manifest IN THIS RUN so deploy-backend can
-  # consume it as a SAME-RUN artifact. build-artifacts.yml uploads release-manifest
-  # in ITS own run; a separately-triggered deploy (workflow_dispatch OR the
-  # workflow_run that fires after build-artifacts) cannot see another run's
-  # artifact without a cross-run fetch. We rebuild it here from the immutable
-  # sha-<commit> digests already in GHCR — identical digests, still fail-closed
-  # (build-release-manifest.mjs exits non-zero if any required component digest
-  # is missing).
-  # ---------------------------------------------------------------------------
-  manifest:
-    needs: resolve
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false # no git operations after checkout
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Rebuild release manifest from sha-<commit> digests
-        env:
-          SHA: ${{ needs.resolve.outputs.sha }}
-          OWNER: ${{ github.repository_owner }}
-          GHCR_TOKEN: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p release
-          # Resolve each deployable component's sha-<commit> digest straight from the
-          # GHCR registry API (no buildx/imagetools dependency — imagetools proved
-          # unreliable in this job). Mint a per-repo pull token via basic auth, then
-          # read the Docker-Content-Digest header of the manifest.
-          digest_of() {
-            local repo="$1" tag="$2" btok
-            btok="$(curl -fsSL -u "${OWNER}:${GHCR_TOKEN}" "https://ghcr.io/token?scope=repository:${repo}:pull&service=ghcr.io" | jq -r '.token // empty')"
-            [ -n "${btok}" ] || return 0
-            curl -fsSL -I \
-              -H "Authorization: Bearer ${btok}" \
-              -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json" \
-              "https://ghcr.io/v2/${repo}/manifests/${tag}" \
-              | tr -d '\r' | awk 'tolower($1)=="docker-content-digest:"{print $2}'
-          }
-          digests="{}"
-          while read -r name image; do
-            d="$(digest_of "${OWNER}/${image}" "sha-${SHA}" 2>/dev/null || true)"
-            if [ -n "${d}" ]; then
-              digests="$(printf '%s' "${digests}" | jq --arg n "${name}" --arg d "${d}" '. + {($n): $d}')"
-            else
-              echo "::warning title=Missing image::${name} has no ${image}:sha-${SHA} in GHCR"
-            fi
-          done < <(jq -r '.components[] | select(.kind=="node-service" or .kind=="python-service" or .kind=="webapp") | "\(.name) \(.image)"' ci/components.json)
-          printf '%s' "${digests}" > release/digests.json
-          echo "Resolved $(jq 'length' release/digests.json) component digests for sha-${SHA}."
-          node scripts/ci/build-release-manifest.mjs --commit "${SHA}" --digests release/digests.json --out release/release-manifest.json
-          echo "### Release manifest rebuilt" >> "$GITHUB_STEP_SUMMARY"
-          echo "- components: $(jq '.images | length' release/release-manifest.json)" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload release-manifest artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-manifest
-          path: release/release-manifest.json
-          retention-days: 7
-          if-no-files-found: error
-
-  # ---------------------------------------------------------------------------
   # Backend services: deploy EVERY component in the release manifest produced by
-  # build-artifacts.yml (same immutable digests) to aivo-staging, then smoke it.
-  # The manifest is consumed from the `release-manifest` artifact. Fail-closed:
-  # if the backend deploy or smoke fails, this whole workflow fails.
+  # build-artifacts.yml (same immutable digests, fetched + VERIFIED — incl. the
+  # embedded post-image certification — by verify-certification above, which
+  # re-uploads it as this run's `release-manifest` artifact) to aivo-staging,
+  # then smoke it. publish-scorecard-secret must land first: ai-svc/tutor-svc
+  # mount the sealed scorecard (Helm agentScorecard.*) and their pods cannot
+  # start without the Secret. Fail-closed: if the backend deploy or smoke
+  # fails, this whole workflow fails.
   # ---------------------------------------------------------------------------
   deploy-backend:
-    needs: [resolve, deploy, manifest]
+    needs: [resolve, deploy, verify-certification, publish-scorecard-secret]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: staging

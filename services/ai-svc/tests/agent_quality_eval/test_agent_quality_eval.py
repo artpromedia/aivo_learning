@@ -1,12 +1,20 @@
 """The REAL-MODEL per-tutor agent-quality eval (certification producer).
 
-Runs each QualityScenario through the REAL `run_turn` (which calls
-`generate_completion` → litellm → the live model) for every tutor under
-evaluation, scores the chosen actions, records EVERY raw model round-trip
-into a JSONL evidence file, and writes a schema-v2 certification scorecard
-(ai_svc.certification.scorecard) binding the run to the exact git sha,
-image digests, provider/model, prompt versions, corpus and agent-loop
-source hashes, and the evidence hash.
+Two execution modes, recorded on the scorecard as ``executionMode``:
+
+  post-image-http (the ONLY mode that can certify a release)
+      AGENT_EVAL_TARGET_URL is set. Every QualityScenario turn goes through
+      POST {url}/api/ai/tutor-agent/turn (X-Internal-Auth) of the RUNNING
+      ai-svc image — the exact digest under certification, booted by
+      .github/workflows/agent-certification.yml in an isolated docker
+      network. Evidence records the raw HTTP request/response per
+      round-trip; the served model identity comes from the RESPONSES and
+      every assertion derives exclusively from actual live responses.
+
+  in-process (PR pre-image signal / local dev only — never certifies)
+      No target URL. Scenarios run through the checkout's `run_turn`
+      (generate_completion → litellm → the live model). The verifier and
+      the sealer both reject in-process scorecards for release.
 
 Pipeline position (docs/quality/agent-certification.md):
   eval run (this file) → evidence JSONL → scripts/ci/upload_agent_evidence.py
@@ -14,13 +22,15 @@ Pipeline position (docs/quality/agent-certification.md):
   scripts/ci/verify-agent-scorecard.mjs (`pnpm agent:eval:verify`) →
   sealed scorecard mounted at deploy; ai-svc/tutor-svc verify it at boot.
 
-Requires a model key — the suite SKIPS with a clear message otherwise
-(CI without keys must not fake a verdict in either direction). The
-.github/workflows/agent-certification.yml workflow fails hard when the key
-secret is absent, so a certification run can never silently skip.
+In-process mode requires a model key — the suite SKIPS with a clear message
+otherwise (CI without keys must not fake a verdict in either direction).
+HTTP mode NEVER skips: the key lives inside the container under test, and an
+unreachable/unauthenticated target is a hard failure.
 
 Env contract (all optional locally, all REQUIRED in certification CI where
 AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1 makes creation fail-closed):
+  AGENT_EVAL_TARGET_URL     base URL of the RUNNING ai-svc image (HTTP mode)
+  AGENT_EVAL_INTERNAL_AI_TOKEN  X-Internal-Auth shared secret (HTTP mode)
   GIT_SHA                   full 40-hex commit under evaluation
   AGENT_IMAGE_DIGEST        sha256:<64 hex> of the ai-svc image
   AGENT_TUTOR_IMAGE_DIGEST  sha256:<64 hex> of the tutor-svc image
@@ -30,7 +40,7 @@ AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1 makes creation fail-closed):
                             (default: <repo>/.sweep/agent-eval-evidence)
   AGENT_EVAL_SCORECARD_PATH scorecard path override
 
-Run:
+Run (in-process, local):
     cd services/ai-svc
     ANTHROPIC_API_KEY=... python3 -m pytest tests/agent_quality_eval -q
 """
@@ -44,7 +54,6 @@ import pathlib
 
 import pytest
 
-from ai_svc.agent.loop import AgentTurnRequest, run_turn
 from ai_svc.certification.scorecard import (
     build_scorecard,
     dump_scorecard,
@@ -61,9 +70,11 @@ from .corpus import (
     tutor_entry,
     verdict_for,
 )
+from .http_runner import HttpTurnRunner, http_mode_enabled
 from .scenarios import SCENARIOS, persona_for
 
 HAS_MODEL_KEY = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+HTTP_MODE = http_mode_enabled()
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 
@@ -78,11 +89,15 @@ def scorecard_path() -> pathlib.Path:
     return pathlib.Path(raw) if raw else evidence_dir() / "agent-eval-scorecard.json"
 
 
+# In-process mode without a key skips (never fakes a verdict). HTTP mode
+# never skips — the provider key lives INSIDE the image under test and any
+# target failure is a hard error (fail-closed certification).
 pytestmark = pytest.mark.skipif(
-    not HAS_MODEL_KEY,
+    not HTTP_MODE and not HAS_MODEL_KEY,
     reason=(
         "agent quality eval requires a real model key (ANTHROPIC_API_KEY / "
-        "OPENAI_API_KEY) — refusing to fake a verdict without one"
+        "OPENAI_API_KEY) in in-process mode — refusing to fake a verdict "
+        "without one (set AGENT_EVAL_TARGET_URL for post-image HTTP mode)"
     ),
 )
 
@@ -154,6 +169,11 @@ class EvidenceRecorder:
 
 
 async def _run_scenario(tutor_key: str, scenario) -> dict:
+    """IN-PROCESS turn (PR pre-image signal / local dev only). The lazy
+    import keeps HTTP-mode runs from ever touching the checkout's agent
+    loop — post-image certification must exercise the image, not the tree."""
+    from ai_svc.agent.loop import AgentTurnRequest, run_turn
+
     req = AgentTurnRequest(
         tutor_key=tutor_key,
         tenant_id="t_eval",
@@ -184,13 +204,9 @@ def _provider_identity(observed_models: list[str]) -> dict:
     return provider
 
 
-@pytest.mark.anyio
-async def test_real_model_agent_quality_and_write_scorecard() -> None:
-    out_dir = evidence_dir()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    evidence_path = out_dir / "evidence.jsonl"
-    evidence_path.write_text("", encoding="utf-8")  # fresh file per run
-
+async def _run_all_in_process(evidence_path: pathlib.Path) -> tuple[dict, list[str], object]:
+    """PR pre-image / local mode: run_turn from the checkout, gateway wrapped
+    so every raw provider round-trip lands in the evidence file."""
     recorder = EvidenceRecorder(evidence_path)
 
     # Wrap the REAL gateway so every raw request/response lands in the
@@ -219,10 +235,52 @@ async def test_real_model_agent_quality_and_write_scorecard() -> None:
                 )
     finally:
         llm_gateway.generate_completion = real_generate_completion
+    return tutors, failures, recorder
+
+
+def _run_all_http(evidence_path: pathlib.Path) -> tuple[dict, list[str], object]:
+    """POST-IMAGE certification mode: every turn goes through the RUNNING
+    ai-svc image's production surface. Nothing here imports the agent loop;
+    verdicts and served-model identity derive exclusively from responses."""
+    runner = HttpTurnRunner(evidence_path)
+    tutors: dict[str, dict] = {}
+    failures: list[str] = []
+    for tutor_key in EVAL_TUTORS:
+        runs = []
+        for scenario in SCENARIOS:
+            runs.append(
+                runner.run_scenario_turn(
+                    tutor_key, scenario, persona_for(tutor_key, scenario.extra_persona)
+                )
+            )
+        entry = tutor_entry(runs, PASS_THRESHOLD)
+        tutors[tutor_key] = entry
+        if entry["status"] != "passed":
+            failures.append(
+                f"{tutor_key}: score={entry['score']:.2f} hardFail={entry['hardFail']}"
+            )
+    return tutors, failures, runner
+
+
+@pytest.mark.anyio
+async def test_real_model_agent_quality_and_write_scorecard() -> None:
+    out_dir = evidence_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    evidence_path = out_dir / "evidence.jsonl"
+    evidence_path.write_text("", encoding="utf-8")  # fresh file per run
+
+    if HTTP_MODE:
+        tutors, failures, recorder = _run_all_http(evidence_path)
+        execution_mode = "post-image-http"
+    else:
+        tutors, failures, recorder = await _run_all_in_process(evidence_path)
+        execution_mode = "in-process"
 
     # Build the v2 scorecard through the certification module so the
     # fail-closed digest contract (AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1) is
-    # exercised by the very code path CI runs.
+    # exercised by the very code path CI runs. In require mode the builder
+    # ALSO refuses executionMode != post-image-http, so a pre-image run can
+    # never even emit the artifact the release path consumes.
     scorecard = build_scorecard(
         git_sha=os.environ.get("GIT_SHA"),
         ai_svc_image_digest=os.environ.get("AGENT_IMAGE_DIGEST"),
@@ -235,6 +293,7 @@ async def test_real_model_agent_quality_and_write_scorecard() -> None:
         evidence_sha256=sha256_file(evidence_path),
         pass_threshold=PASS_THRESHOLD,
         tutors=tutors,
+        execution_mode=execution_mode,
     )
     dump_scorecard(scorecard, scorecard_path())
 

@@ -1,7 +1,7 @@
 /**
  * WS-DATA-A — data hygiene / tenancy / read-scope / sponsor login.
  *
- * F-05  seed is gated: production (no AIVO_SEED_DEMO) never seeds demo data.
+ * F-05  seed is gated: production/staging NEVER seed demo data (no override).
  * F-50  public blog listing is scoped to the content tenant → no demo leakage.
  * F-15  assertCanReadLearner enforces relationship scoping (teacher caseload,
  *       therapist caseload, learner-self, guardian) — not just tenancy.
@@ -16,33 +16,31 @@ import { createPost, listPublishedPosts, getPublishedPost } from "../services/bl
 import { mapIdentityRole } from "@/lib/auth/identity";
 
 // ─────────────────────────── F-05: seed gating ───────────────────────────
-describe("F-05 shouldSeedDemo — production must not seed demo data", () => {
+describe("F-05 shouldSeedDemo — production/staging must never seed demo data", () => {
   afterEach(() => { vi.unstubAllEnvs(); });
 
-  it("does NOT seed in production when the flag is unset", () => {
+  it("does NOT seed in production", () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("AIVO_SEED_DEMO", "");
     expect(shouldSeedDemo()).toBe(false);
   });
 
-  it("seeds in production only when AIVO_SEED_DEMO is explicitly truthy", () => {
+  it("does NOT seed in staging", () => {
+    vi.stubEnv("NODE_ENV", "staging");
+    expect(shouldSeedDemo()).toBe(false);
+  });
+
+  it("the retired AIVO_SEED_DEMO flag has NO effect in production or staging", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("AIVO_SEED_DEMO", "1");
-    expect(shouldSeedDemo()).toBe(true);
-    vi.stubEnv("AIVO_SEED_DEMO", "true");
-    expect(shouldSeedDemo()).toBe(true);
-  });
-
-  it("seeds in development by default", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("AIVO_SEED_DEMO", "");
-    expect(shouldSeedDemo()).toBe(true);
-  });
-
-  it("honors an explicit opt-out in development", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("AIVO_SEED_DEMO", "0");
     expect(shouldSeedDemo()).toBe(false);
+    vi.stubEnv("NODE_ENV", "staging");
+    vi.stubEnv("AIVO_SEED_DEMO", "true");
+    expect(shouldSeedDemo()).toBe(false);
+  });
+
+  it("seeds in development", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(shouldSeedDemo()).toBe(true);
   });
 });
 

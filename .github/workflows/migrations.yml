@@ -1,20 +1,37 @@
 name: Database Migrations
 
-# Operator-triggered, fail-closed database migration runner. This REPLACES the
-# unsafe `prisma db:push --force` flow: production uses forward-only, versioned
-# migrations executed by reusable-db-migrate.yml, which enforces (per the script
-# scripts/migrations/migration-preflight.sh + reusable-db-migrate logic):
-#   - a verified backup before any schema change,
-#   - a Postgres advisory lock so two migrations cannot race,
-#   - a drift check (DB matches the committed migration history),
-#   - a post-migration verification, and
-#   - an append-only audit record.
+# Two responsibilities:
 #
-# Approval: when environment=production AND action=migrate the deploy binds the
-# `production` GitHub Environment via reusable-db-migrate.yml, so a required
-# reviewer must approve before the cluster/database is touched.
+# 1. migration-cycle (BLOCKING CI GATE — runs via workflow_call from ci.yml on
+#    every PR/push, and nightly on a deeper window): exercises the FULL
+#    migration lifecycle against a real Postgres 16 service container for
+#    EVERY migration system in the repo —
+#      packages/db drizzle journal, packages/db hand-written numbered SQL,
+#      the apps/web drizzle journal (its own database + reviewed down files),
+#      and every services/*/src/db/migrations SQL chain (globbed dynamically).
+#    Cycle per system: sanitized production-shaped snapshot at the previous
+#    release point → upgrade to HEAD → data/constraint verification (row
+#    counts, FK anti-joins + convalidated, NOT NULL/CHECK, drift) → rollback
+#    through the REVIEWED down migrations (real runners) → restored schema
+#    verified equal to the baseline (catalog + pg_dump normalized diff) and
+#    data survived → upgrade again (down→up repeatable) → DB-backed
+#    application test suites against the migrated database.
+#    A missing, irreversible-without-note, or UNEXERCISED down migration
+#    fails the job. No continue-on-error anywhere.
+#
+# 2. Operator-triggered, fail-closed deploy-time migration runner (unchanged):
+#    plan → reusable-db-migrate.yml with backup proof, advisory lock, drift
+#    check, post-verification and audit record. production+migrate binds the
+#    `production` Environment (required reviewer).
 
 on:
+  # Blocking PR/push gate — invoked from ci.yml so the check is required on
+  # every merge (ci.yml decides path-based necessity; pushes to main always run).
+  workflow_call:
+  # Nightly deep exercise: a 25-step window instead of the PR-time minimum,
+  # so long rollback paths stay proven even when no migration PRs land.
+  schedule:
+    - cron: "17 5 * * *"
   workflow_dispatch:
     inputs:
       environment:
@@ -29,16 +46,164 @@ on:
         required: true
 
 concurrency:
-  # One migration per environment at a time; never cancel an in-flight migration.
-  group: migrations-${{ inputs.environment }}
+  # One deploy-time migration per environment at a time; never cancel an
+  # in-flight migration. CI-gate invocations key on the ref instead so PR runs
+  # never serialize behind each other or behind an operator run.
+  group: migrations-${{ inputs.environment || github.ref }}
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # BLOCKING migration exercise (all migration systems). Required check on PRs
+  # via ci.yml (workflow_call); also runs nightly with a deeper window.
+  # ---------------------------------------------------------------------------
+  migration-cycle:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_mig_cycle
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_mig_cycle"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # Throwaway-only URLs (the scripts refuse databases without a
+      # mig_cycle/throwaway marker in the name — defense in depth).
+      CYCLE_DB_URL: postgres://postgres:postgres@localhost:5432/aivo_mig_cycle
+      CYCLE_WEB_DB_URL: postgres://postgres:postgres@localhost:5432/aivo_mig_cycle_web
+      # Deeper window on the nightly schedule; PR runs use the script default
+      # (minimum 3 + every migration new since the base ref).
+      MIN_WINDOW: ${{ github.event_name == 'schedule' && '25' || '3' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+          # Full history: the baseline resolver diffs against the base ref to
+          # find migrations new in this change.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      # The baseline resolver compares against origin/<base branch>.
+      - name: Resolve baseline ref
+        env:
+          BASE_BRANCH: ${{ github.base_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          # fetch-depth: 0 usually already has the ref; the fetch covers stale
+          # mirrors. Fail closed if the base ref is unresolvable — the window
+          # calculation must never silently degrade.
+          git fetch origin "${BASE_BRANCH}" --quiet || true
+          if ! git rev-parse --verify "origin/${BASE_BRANCH}" >/dev/null 2>&1; then
+            echo "::error title=Baseline ref unresolvable::origin/${BASE_BRANCH} not found — cannot compute the rollback window."
+            exit 1
+          fi
+          echo "BASELINE_REF=origin/${BASE_BRANCH}" >> "$GITHUB_ENV"
+          echo "Baseline ref: origin/${BASE_BRANCH}"
+
+      - name: Cycle machinery unit tests (node --test)
+        run: node --test "packages/db/scripts/__tests__/*.test.mjs"
+
+      # ── packages/db drizzle journal ────────────────────────────────────────
+      # Sanitized snapshot @ previous release point → HEAD → verify (rows, FK,
+      # NOT NULL/CHECK, down coverage, schema drift) → rollback window via the
+      # REAL runner (src/migrate-down.ts) → baseline schema/pg_dump verified →
+      # HEAD again. Leaves the DB at HEAD for the integration suites below.
+      - name: "Cycle: packages/db drizzle journal (snapshot → up → verify → down → verify → up)"
+        env:
+          DATABASE_URL: ${{ env.CYCLE_DB_URL }}
+        run: |
+          set -euo pipefail
+          node packages/db/scripts/verify-migration-cycle.mjs \
+            --system packages-db \
+            --min-window "${MIN_WINDOW}" \
+            --report .cycle-evidence/packages-db.json
+
+      # ── apps/web drizzle journal (the SECOND migration system) ────────────
+      # Own database, own journal, reviewed generated down files
+      # (apps/web/src/server/db/migrations/down — their absence fails).
+      - name: "Cycle: apps/web drizzle journal"
+        env:
+          DATABASE_URL: ${{ env.CYCLE_WEB_DB_URL }}
+        run: |
+          set -euo pipefail
+          node packages/db/scripts/verify-migration-cycle.mjs \
+            --system web \
+            --min-window "${MIN_WINDOW}" \
+            --report .cycle-evidence/web.json
+
+      # ── plain numbered-SQL chains ──────────────────────────────────────────
+      # services/*/src/db/migrations (globbed dynamically — new services and
+      # new files are picked up automatically) + packages/db/migrations (the
+      # hand-written chain, e.g. 0044…0054_slo_normalized). Each chain:
+      # up → seed → constraint check → EVERY down executed in reverse →
+      # schema restored exactly → up again.
+      - name: "Cycle: service-local + hand-written SQL chains"
+        env:
+          DATABASE_URL: ${{ env.CYCLE_DB_URL }}
+        run: |
+          set -euo pipefail
+          node packages/db/scripts/verify-sql-migrations-cycle.mjs --auto
+
+      # ── application integration tests against the MIGRATED database ───────
+      # The packages/db cycle left aivo_mig_cycle at HEAD after a full
+      # down→up round-trip — exactly the state a production rollback+re-deploy
+      # produces. Run the DB-backed suites that accept a database URL.
+      - name: "Post-cycle: packages/db persistence-table smoke (verify-postgres-rows)"
+        env:
+          DATABASE_URL: ${{ env.CYCLE_DB_URL }}
+        run: node packages/db/scripts/verify-postgres-rows.mjs
+
+      - name: "Post-cycle: @aivo/db suite (RLS policies against the cycled schema)"
+        env:
+          AIVO_TEST_DATABASE_URL: ${{ env.CYCLE_DB_URL }}
+        run: pnpm --filter @aivo/db test
+
+      - name: "Post-cycle: DB-backed service suites (billing, identity) on the cycled DB"
+        env:
+          DATABASE_URL: ${{ env.CYCLE_DB_URL }}
+        run: |
+          set -euo pipefail
+          pnpm --filter @aivo/billing-svc test
+          pnpm --filter @aivo/identity-svc test
+
+      - name: Upload migration-cycle evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-cycle-evidence-${{ github.run_id }}
+          path: .cycle-evidence/
+          retention-days: 90
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # Operator-triggered deploy-time migrations (unchanged flow, dispatch-only).
+  # ---------------------------------------------------------------------------
   # Resolve the per-environment namespace once, fail closed on a bad combo.
   plan:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -73,7 +238,7 @@ jobs:
   # Staging path: any action. Binds the `staging` Environment in the reusable wf.
   migrate-staging:
     needs: plan
-    if: ${{ inputs.environment == 'staging' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'staging' }}
     uses: ./.github/workflows/reusable-db-migrate.yml
     with:
       environment: staging
@@ -87,7 +252,7 @@ jobs:
   # Environment inside reusable-db-migrate.yml so a reviewer must approve.
   migrate-production:
     needs: plan
-    if: ${{ inputs.environment == 'production' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' }}
     uses: ./.github/workflows/reusable-db-migrate.yml
     with:
       environment: production

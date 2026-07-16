@@ -1,23 +1,35 @@
 name: Agent Certification
 
 # The LIVE-MODEL per-tutor eval gate (docs/quality/agent-certification.md).
-# Produces the SEALED agent-eval scorecard (schema v2) that deploy mounts and
-# ai-svc / tutor-svc verify at boot before tutorAgenticMode may run.
+# Produces the SEALED agent-eval scorecard (schema v2, executionMode
+# "post-image-http") that deploy mounts and ai-svc / tutor-svc verify at boot
+# before tutorAgenticMode may run.
 #
-# Runs AFTER build-artifacts.yml: the two digest inputs are the exact
-# `sha256:<64 hex>` image digests build-artifacts pushed to GHCR for this
-# commit (see release/release-manifest.json). Certification binds to those
-# digests — a rebuilt or mutated image has a different digest and is
-# therefore uncertified by construction.
+# Invoked AUTOMATICALLY by build-artifacts.yml (workflow_call, `certify` job)
+# with the exact `sha256:<64 hex>` image digests that run just pushed to GHCR.
+# Certification binds to those digests — a rebuilt or mutated image has a
+# different digest and is therefore uncertified by construction.
+#
+# THE CERTIFICATION ENVIRONMENT: the certify job `docker run`s the exact
+# ai-svc and tutor-svc images BY DIGEST in an isolated docker network on the
+# runner (hermetic, throwaway; postgres + nats service containers provide
+# tutor-svc's boot minimum), waits for their health endpoints, and drives the
+# behavioural suite through ai-svc's PRODUCTION HTTP surface
+# (POST /api/ai/tutor-agent/turn, X-Internal-Auth). The suite never imports
+# run_turn from the checkout in this mode — the verdict is a statement about
+# the built bytes.
 #
 # Order enforced within the single job (no parallel legs, no retries):
-#   (a) input validation + GHCR digest existence check
-#   (b) live eval against the real provider (pytest; the suite itself
-#       refuses to fake a verdict; this workflow FAILS if the key secret is
-#       absent — a certification run can never silently skip)
-#   (c) evidence upload (S3 + SSE-KMS) -> manifest -> scorecard sealing
-#   (d) independent fail-closed verification (pnpm agent:eval:verify)
-#   (e) publish the sealed scorecard as a workflow artifact
+#   (a) input validation + GHCR digest existence check (GHCR_PAT REQUIRED in
+#       the release path; the dispatch-only debug override never applies to
+#       workflow_call)
+#   (b) boot the exact images by digest in the isolated network; health-gate
+#   (c) live eval over HTTP against the running image (pytest; this workflow
+#       FAILS if the provider key secret is absent — a certification run can
+#       never silently skip)
+#   (d) evidence upload (S3 + SSE-KMS) -> manifest -> scorecard sealing
+#   (e) independent fail-closed verification (pnpm agent:eval:verify)
+#   (f) publish the sealed scorecard as a workflow artifact
 #
 # Fail-closed contract: NO continue-on-error anywhere in this file.
 
@@ -46,6 +58,14 @@ on:
         description: "litellm model id to pin (e.g. anthropic/claude-sonnet-4-6)"
         required: true
         type: string
+      allow_missing_ghcr_pat:
+        description: >-
+          DEBUG ONLY (non-release): tolerate a missing GHCR_PAT and fall back
+          to GITHUB_TOKEN for registry access. NEVER available to
+          workflow_call — the release path fails hard without GHCR_PAT.
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       git_sha:
@@ -79,6 +99,12 @@ env:
   PROVIDER: ${{ inputs.provider }}
   MODEL: ${{ inputs.model }}
   EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
+  # Isolated, throwaway certification environment on the runner.
+  CERT_NETWORK: aivo-certification
+  AI_SVC_IMAGE: ghcr.io/artpromedia/aivo-ai-svc
+  TUTOR_SVC_IMAGE: ghcr.io/artpromedia/aivo-tutor-svc
+  AI_SVC_URL: http://127.0.0.1:18080
+  TUTOR_SVC_URL: http://127.0.0.1:18081
 
 jobs:
   certify:
@@ -133,25 +159,35 @@ jobs:
           ref: ${{ inputs.git_sha }}
           persist-credentials: false # no git operations after checkout
 
-      # Registry existence check for BOTH digests. Needs a token with GHCR
-      # read on the aivo-* packages (GHCR_PAT); when it is absent the actual
-      # registry call is skipped EXPLICITLY (inputs were already format-
-      # validated above, and verification later re-binds every artifact to
-      # these digests). This is a deliberate documented skip, not an error
-      # swallow.
-      - name: Verify digests exist in GHCR
+      # Registry credential + existence check for BOTH digests. GHCR_PAT is
+      # REQUIRED in the release path (workflow_call): without registry read
+      # the images under certification cannot even be pulled, so a missing
+      # credential FAILS certification — never a skip. The ONLY tolerated
+      # fallback is the documented workflow_dispatch debug input
+      # allow_missing_ghcr_pat (non-release use), which falls back to
+      # GITHUB_TOKEN; workflow_call never exposes that input.
+      - name: Verify digests exist in GHCR (GHCR_PAT required in release path)
         env:
           GHCR_TOKEN: ${{ secrets.GHCR_PAT }}
+          FALLBACK_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
+          # Only a manual dispatch can set this; on workflow_call it is "".
+          DEBUG_ALLOW_MISSING_PAT: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_missing_ghcr_pat == true }}
         run: |
           set -euo pipefail
-          if [ -z "${GHCR_TOKEN}" ]; then
-            echo "::notice title=GHCR check skipped::GHCR_PAT secret is absent — digest inputs were format-validated only. Provide GHCR_PAT to also assert registry existence."
-            exit 0
+          token="${GHCR_TOKEN}"
+          if [ -z "${token}" ]; then
+            if [ "${DEBUG_ALLOW_MISSING_PAT}" = "true" ]; then
+              echo "::warning title=DEBUG registry fallback::GHCR_PAT absent; falling back to GITHUB_TOKEN because allow_missing_ghcr_pat=true on a manual dispatch. This is a NON-RELEASE debug path."
+              token="${FALLBACK_TOKEN}"
+            else
+              echo "::error title=GHCR_PAT required::the GHCR_PAT secret is absent. Certification must pull and existence-check the exact image digests; a missing registry credential FAILS certification (no skip in the release path)."
+              exit 1
+            fi
           fi
-          printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io -u "${OWNER}" --password-stdin
-          docker buildx imagetools inspect "ghcr.io/artpromedia/aivo-ai-svc@${AI_SVC_DIGEST}"
-          docker buildx imagetools inspect "ghcr.io/artpromedia/aivo-tutor-svc@${TUTOR_SVC_DIGEST}"
+          printf '%s' "${token}" | docker login ghcr.io -u "${OWNER}" --password-stdin
+          docker buildx imagetools inspect "${AI_SVC_IMAGE}@${AI_SVC_DIGEST}"
+          docker buildx imagetools inspect "${TUTOR_SVC_IMAGE}@${TUTOR_SVC_DIGEST}"
           echo "Both digests exist in GHCR."
 
       - name: Set up Python service toolchain (canonical)
@@ -164,23 +200,105 @@ jobs:
           node-version-file: ".nvmrc"
 
       # ----------------------------------------------------------------- (b)
-      # The suite gates itself with skipif-on-missing-key (no custom pytest
-      # marker); the key was asserted above so a skip here is impossible for
-      # that reason. AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1 makes scorecard
-      # creation reject null/missing/malformed digests, and pinning
-      # AIVO_AGENT_MODELS_DECISION to the certified model keeps the tier
-      # chain from silently falling back to a different model (the verifier
-      # rejects such evidence anyway).
-      - name: Run the live-model agent quality eval
+      # THE CERTIFICATION ENVIRONMENT: exact digests, hermetic, throwaway.
+      # An isolated docker network holds the two images under test plus the
+      # minimum service containers tutor-svc's boot contract needs (postgres
+      # for DATABASE_URL, nats for the realtime bus — production boot crashes
+      # without a reachable broker). ai-svc gets the provider key, the
+      # ephemeral INTERNAL_AI_TOKEN, and the pinned model
+      # (AIVO_AGENT_MODELS_DECISION) so the tier chain cannot silently fall
+      # back to a different model (the verifier rejects such evidence anyway).
+      - name: Start the isolated certification environment (exact digests)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          # Ephemeral shared secret for X-Internal-Auth: generated per run,
+          # masked, never printed, dies with the containers.
+          INTERNAL_AI_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::${INTERNAL_AI_TOKEN}"
+          echo "INTERNAL_AI_TOKEN=${INTERNAL_AI_TOKEN}" >> "$GITHUB_ENV"
+          INTERNAL_SERVICE_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::${INTERNAL_SERVICE_TOKEN}"
+
+          docker network create "${CERT_NETWORK}"
+
+          docker run -d --name cert-postgres --network "${CERT_NETWORK}" \
+            -e POSTGRES_USER=certify \
+            -e POSTGRES_PASSWORD=certify \
+            -e POSTGRES_DB=certify \
+            postgres:16-alpine
+
+          docker run -d --name cert-nats --network "${CERT_NETWORK}" \
+            nats:2.10-alpine
+
+          # ai-svc UNDER CERTIFICATION — the exact digest, production mode.
+          docker run -d --name cert-ai-svc --network "${CERT_NETWORK}" \
+            -p 127.0.0.1:18080:3000 \
+            -e NODE_ENV=production \
+            -e ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY}" \
+            -e OPENAI_API_KEY="${OPENAI_API_KEY}" \
+            -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
+            -e AIVO_AGENT_MODELS_DECISION="${MODEL}" \
+            -e GIT_SHA="${GIT_SHA}" \
+            "${AI_SVC_IMAGE}@${AI_SVC_DIGEST}"
+
+          # tutor-svc UNDER CERTIFICATION — its production boot minimum:
+          # DATABASE_URL + NATS_URL (crash-on-missing in production),
+          # INTERNAL_SERVICE_TOKEN / INTERNAL_AI_TOKEN, and the *_SVC_URL set
+          # its modules require at import time (peers point inside the
+          # isolated network; none are dialed during boot/health).
+          docker run -d --name cert-tutor-svc --network "${CERT_NETWORK}" \
+            -p 127.0.0.1:18081:3000 \
+            -e NODE_ENV=production \
+            -e DATABASE_URL="postgresql://certify:certify@cert-postgres:5432/certify" \
+            -e NATS_URL="nats://cert-nats:4222" \
+            -e INTERNAL_SERVICE_TOKEN="${INTERNAL_SERVICE_TOKEN}" \
+            -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
+            -e AI_SVC_URL="http://cert-ai-svc:3000" \
+            -e BRAIN_SVC_URL="http://cert-void:3000" \
+            -e LEARNING_SVC_URL="http://cert-void:3000" \
+            -e FAMILY_SVC_URL="http://cert-void:3000" \
+            -e GIT_SHA="${GIT_SHA}" \
+            "${TUTOR_SVC_IMAGE}@${TUTOR_SVC_DIGEST}"
+
+      - name: Wait for health endpoints (fail closed)
+        run: |
+          set -euo pipefail
+          wait_healthy() {
+            local name="$1" url="$2" i
+            for i in $(seq 1 60); do
+              if curl -fsS --max-time 5 "${url}/health" >/dev/null 2>&1; then
+                echo "${name} healthy after ~$((i * 2))s: ${url}/health"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "::error title=${name} never became healthy::${url}/health did not answer within 120s. Certification environment failed — the image under test does not boot."
+            docker logs --tail 200 "cert-${name}" || true
+            return 1
+          }
+          wait_healthy "ai-svc" "${AI_SVC_URL}"
+          wait_healthy "tutor-svc" "${TUTOR_SVC_URL}"
+
+      # ----------------------------------------------------------------- (c)
+      # HTTP EXECUTION MODE: AGENT_EVAL_TARGET_URL points the suite at the
+      # RUNNING ai-svc image; every scenario turn is a real POST to
+      # /api/ai/tutor-agent/turn and the served model identity comes from the
+      # responses. No provider key is given to pytest — the key lives inside
+      # the container, which is the point. The resulting scorecard records
+      # executionMode "post-image-http"; the sealer and every verifier reject
+      # anything else.
+      - name: Run the live-model agent quality eval (post-image, HTTP)
+        env:
+          AGENT_EVAL_TARGET_URL: http://127.0.0.1:18080
+          AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ env.INTERNAL_AI_TOKEN }}
           AGENT_EVAL_REQUIRE_IMAGE_DIGEST: "1"
           AGENT_IMAGE_DIGEST: ${{ inputs.ai_svc_digest }}
           AGENT_TUTOR_IMAGE_DIGEST: ${{ inputs.tutor_svc_digest }}
           AGENT_EVAL_PROVIDER_NAME: ${{ inputs.provider }}
           AGENT_EVAL_PROVIDER_MODEL: ${{ inputs.model }}
-          AIVO_AGENT_MODELS_DECISION: ${{ inputs.model }}
           AGENT_EVAL_EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
         run: |
           set -euo pipefail
@@ -194,7 +312,16 @@ jobs:
           test -f "${EVIDENCE_DIR}/agent-eval-scorecard.json" || {
             echo "::error title=No scorecard::the eval produced no scorecard."; exit 1; }
 
-      # ----------------------------------------------------------------- (c)
+      - name: Assert the scorecard is post-image (executionMode)
+        run: |
+          set -euo pipefail
+          mode="$(python3 -c "import json;print(json.load(open('${EVIDENCE_DIR}/agent-eval-scorecard.json')).get('executionMode',''))")"
+          if [ "${mode}" != "post-image-http" ]; then
+            echo "::error title=Wrong execution mode::scorecard executionMode='${mode}' — certification requires post-image-http (the suite must have run through the built image's HTTP surface)."
+            exit 1
+          fi
+
+      # ----------------------------------------------------------------- (d)
       - name: Require evidence-store configuration (fail-closed)
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AGENT_EVAL_AWS_ACCESS_KEY_ID }}
@@ -228,7 +355,7 @@ jobs:
             --evidence "${EVIDENCE_DIR}/evidence.jsonl" \
             --scorecard "${EVIDENCE_DIR}/agent-eval-scorecard.json"
 
-      # ----------------------------------------------------------------- (d)
+      # ----------------------------------------------------------------- (e)
       - name: Verify the sealed scorecard (fail-closed, independent)
         run: |
           set -euo pipefail
@@ -240,7 +367,7 @@ jobs:
             --expect-provider "${PROVIDER}" \
             --expect-model "${MODEL}"
 
-      # ----------------------------------------------------------------- (e)
+      # ----------------------------------------------------------------- (f)
       - name: Upload sealed scorecard artifact
         uses: actions/upload-artifact@v4
         with:
@@ -251,15 +378,34 @@ jobs:
           retention-days: 365
           if-no-files-found: error
 
+      # Diagnostics on failure only: container logs never carry secret values
+      # (keys are env-injected, not logged), but they explain boot failures.
+      - name: Dump certification container logs (diagnostics)
+        if: ${{ failure() }}
+        run: |
+          for c in cert-ai-svc cert-tutor-svc cert-postgres cert-nats; do
+            echo "::group::${c}"
+            docker logs --tail 300 "${c}" 2>&1 || echo "(no container ${c})"
+            echo "::endgroup::"
+          done
+
+      # Always tear the throwaway environment down (cleanup, not a gate — the
+      # job's verdict was decided by the required steps above).
+      - name: Tear down the certification environment
+        if: ${{ always() }}
+        run: |
+          docker rm -f cert-ai-svc cert-tutor-svc cert-postgres cert-nats 2>/dev/null || true
+          docker network rm "${CERT_NETWORK}" 2>/dev/null || true
+
       - name: Summary
         run: |
           set -euo pipefail
           {
-            echo "### Agent certification sealed"
+            echo "### Agent certification sealed (post-image-http)"
             echo ""
             echo "- commit: \`${GIT_SHA}\`"
-            echo "- ai-svc: \`${AI_SVC_DIGEST}\`"
-            echo "- tutor-svc: \`${TUTOR_SVC_DIGEST}\`"
+            echo "- ai-svc: \`${AI_SVC_DIGEST}\` (booted by digest, suite driven over HTTP)"
+            echo "- tutor-svc: \`${TUTOR_SVC_DIGEST}\` (booted by digest, health-gated)"
             echo "- provider/model: \`${PROVIDER}\` / \`${MODEL}\`"
             echo "- artifact: \`agent-certification-scorecard\` (retention 365d)"
             echo ""

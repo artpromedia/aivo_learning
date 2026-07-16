@@ -34,3 +34,16 @@ env:
   # Keep this aligned with the AGENT_EVAL_MODEL_ID GitHub secret. After
   # Anthropic credits are restored, remove this override and reset that secret.
   AIVO_AGENT_MODELS_DECISION: "gemini/gemini-3.1-flash-lite"
+
+# Sealed post-image agent-certification scorecard (docs/quality/
+# agent-certification.md). deploy-production.yml's publish-scorecard-secret
+# job (reviewer-approved, `production` Environment) creates/updates the
+# `agent-eval-scorecard` Secret from the VERIFIED sealed scorecard of the
+# build run before any backend deploy. With this enabled the chart mounts it
+# read-only and injects AGENT_SCORECARD_PATH plus AGENT_IMAGE_DIGEST
+# (= .Values.image.digest, ai-svc's own digest — the deploy pins it
+# per-release), so ai_svc/certification/verify.py can refuse to boot agentic
+# mode on any mismatch. Fail-closed: pods cannot start if the Secret is absent.
+agentScorecard:
+  enabled: true
+  secretName: agent-eval-scorecard

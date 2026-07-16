@@ -1,19 +1,28 @@
 # Database Rollback Runbook
 
-Reviewed, reversible down migrations for the drizzle chain in `packages/db`.
-Every forward migration — all journaled files in `packages/db/drizzle/` plus
-the 14 hand-written files in `packages/db/migrations/` — has a companion
-`.down.sql`:
+Reviewed, reversible down migrations for EVERY migration system in the repo.
+Every forward migration has a companion `.down.sql`:
 
 | Forward | Down |
 | --- | --- |
-| `packages/db/drizzle/<tag>.sql` | `packages/db/drizzle/down/<tag>.down.sql` |
-| `packages/db/migrations/<name>.sql` | `packages/db/migrations/down/<name>.down.sql` |
+| `packages/db/drizzle/<tag>.sql` (journaled) | `packages/db/drizzle/down/<tag>.down.sql` |
+| `packages/db/migrations/<name>.sql` (hand-written, out-of-band) | `packages/db/migrations/down/<name>.down.sql` |
+| `apps/web/src/server/db/migrations/<tag>.sql` (the web app's OWN journal) | `apps/web/src/server/db/migrations/down/<tag>.down.sql` |
+| `services/<svc>/src/db/migrations/<name>.sql` (service-local SQL) | `services/<svc>/src/db/migrations/down/<name>.down.sql` |
 
-Down files are produced by `packages/db/scripts/generate-down-migrations.mjs`
-(a journal-order catalog generator; hand-reviewed corrections live in its
-`OVERRIDES` map so regeneration is deterministic) and are **reviewed SQL** —
-they are the deliverable, not raw generator output.
+packages/db down files are produced by
+`packages/db/scripts/generate-down-migrations.mjs` (a journal-order catalog
+generator; hand-reviewed corrections live in its `OVERRIDES` map so
+regeneration is deterministic); apps/web down files by
+`packages/db/scripts/generate-web-down-migrations.mjs` (`WEB_OVERRIDES` map);
+service-local down files are hand-written next to their forward files. All of
+them are **reviewed SQL** — the deliverable, not raw generator output — and
+all of them are **executed** (not merely existence-checked) by the blocking
+`migration-cycle` CI job on every PR/push and nightly. See
+`docs/devops/migration-testing.md` for the full cycle
+(sanitized production-shaped snapshot → upgrade → data/constraint
+verification → rollback → restored-schema verification → upgrade-again →
+DB-backed suites).
 
 ## The rule for every NEW migration
 
@@ -31,6 +40,18 @@ pnpm --filter @aivo/db run db:check:down      # CI gate: fails if any journal
 
 `db:check:down` (also `pnpm run db:check:down` at the repo root) is the
 fail-closed CI check: it exits 1 listing every migration without a down file.
+
+For the **apps/web journal** the equivalent commands are:
+
+```bash
+node packages/db/scripts/generate-web-down-migrations.mjs          # regenerate
+node packages/db/scripts/generate-web-down-migrations.mjs --check  # CI gate
+```
+
+For **service-local SQL** (`services/<svc>/src/db/migrations/`), write the
+`down/<name>.down.sql` by hand in the same PR — the `migration-cycle` job
+(via `packages/db/scripts/verify-sql-migrations-cycle.mjs`) fails when it is
+missing AND executes it to prove the chain's up → down → up round-trips.
 
 ## Rolling back in production
 
@@ -93,6 +114,20 @@ Deploy the application version that matches the rolled-back schema (see
 
 ## Verifying reversibility (CI / local)
 
+The primary gate is the blocking `migration-cycle` job (every PR/push +
+nightly; see `docs/devops/migration-testing.md`), which exercises the exact
+release/rollback window with a sanitized production-shaped dataset and the
+real rollback runner, for ALL migration systems:
+
+```bash
+DATABASE_URL=postgres://…/aivo_mig_cycle node packages/db/scripts/verify-migration-cycle.mjs --system packages-db
+DATABASE_URL=postgres://…/aivo_mig_cycle_web node packages/db/scripts/verify-migration-cycle.mjs --system web
+DATABASE_URL=postgres://…/aivo_mig_cycle node packages/db/scripts/verify-sql-migrations-cycle.mjs --auto
+# or, with no local Postgres server: add --pglite to any of the above
+```
+
+The deeper K-step/full-depth harness remains for the packages/db chain:
+
 ```bash
 pnpm run db:verify:reversibility            # root; K=5 by default
 scripts/migrations/test-migration-reversibility.sh 20   # explicit K
@@ -151,10 +186,28 @@ registry entry per table.
 
 ## Hand-written migrations (`packages/db/migrations/`)
 
-The 14 hand-written files are applied out-of-band (not journaled). Their down
-files in `packages/db/migrations/down/` are standalone and are NOT driven by
-`db:migrate:down`. Most of their objects are ALSO owned by the journaled
-backfill `drizzle/0062_backfill_pgtable_drift.sql` — on journal-managed
-databases use the journal down files, not these. Apply a hand-written down by
-hand only against databases that received the hand-written forward file
-out-of-band.
+The hand-written files (0044… + `enterprise_*`) are applied out-of-band (not
+journaled). Their down files in `packages/db/migrations/down/` are standalone
+and are NOT driven by `db:migrate:down`. Most of their objects are ALSO owned
+by the journaled backfill `drizzle/0062_backfill_pgtable_drift.sql` — on
+journal-managed databases use the journal down files, not these. Apply a
+hand-written down by hand only against databases that received the
+hand-written forward file out-of-band. The `migration-cycle` job exercises
+this chain on every PR (fresh database + minimal journal prefix for its
+prerequisites, full up → down → up with every down file executed).
+
+## Rolling back the apps/web journal
+
+The web app keeps its OWN drizzle journal and database
+(`apps/web/src/server/db/migrations`). Roll it back with the generic journal
+runner and its reviewed down files:
+
+```bash
+DATABASE_URL=<web app database> node packages/db/scripts/run-journal-down.mjs \
+  --journal-dir apps/web/src/server/db/migrations --steps N [--dry-run]
+```
+
+Same fail-closed semantics as the packages/db runner: refuses when any step
+in range lacks a down file or when the bookkeeping rows don't line up; one
+transaction per step; deletes the drizzle bookkeeping row so the app's
+on-boot migrator re-applies cleanly.

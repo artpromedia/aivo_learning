@@ -96,6 +96,9 @@ def _kwargs(**overrides) -> dict:
         "evidence_sha256": EVIDENCE_SHA,
         "pass_threshold": eval_corpus.PASS_THRESHOLD,
         "tutors": _tutors(),
+        # Certification runs are post-image HTTP by contract; require-mode
+        # creation refuses anything else (covered explicitly below).
+        "execution_mode": "post-image-http",
         "env": REQUIRE_ENV,
     }
     base.update(overrides)
@@ -192,6 +195,52 @@ def test_seal_rejects_evidence_hash_mismatch():
     manifest = {"bucket": "b", "key": "k", "sha256": "f" * 64}
     with pytest.raises(ScorecardError, match="does not match"):
         seal_scorecard(card, manifest=manifest, manifest_sha256="a" * 64, env=REQUIRE_ENV)
+
+
+# ── executionMode: pre-image runs can never certify ──────────────────────────
+
+
+def test_require_mode_refuses_in_process_execution_mode():
+    with pytest.raises(ScorecardError, match="post-image-http"):
+        build_scorecard(**_kwargs(execution_mode="in-process"))
+    with pytest.raises(ScorecardError, match="executionMode"):
+        build_scorecard(**_kwargs(execution_mode="replay"))
+
+
+def test_execution_mode_defaults_from_target_url_env():
+    # Local run without a target URL: in-process, uncertified-local.
+    card = build_scorecard(**_kwargs(execution_mode=None, env=LOCAL_ENV))
+    assert card["executionMode"] == "in-process"
+    assert card["status"] == STATUS_UNCERTIFIED_LOCAL
+    # Certification env with a target URL: post-image-http, unsealed.
+    http_env = dict(REQUIRE_ENV, AGENT_EVAL_TARGET_URL="http://127.0.0.1:18080")
+    card = build_scorecard(**_kwargs(execution_mode=None, env=http_env))
+    assert card["executionMode"] == "post-image-http"
+    assert card["status"] == STATUS_UNSEALED
+
+
+def test_seal_refuses_in_process_scorecard():
+    # Force an in-process unsealed card past the builder (simulating a
+    # hand-edited artifact) — sealing must still refuse it.
+    card = build_scorecard(**_kwargs())
+    card["executionMode"] = "in-process"
+    manifest = {"bucket": "b", "key": "k", "sha256": card["evidenceSha256"]}
+    with pytest.raises(ScorecardError, match="pre-image"):
+        seal_scorecard(card, manifest=manifest, manifest_sha256="a" * 64, env=REQUIRE_ENV)
+
+
+def test_certified_validation_rejects_in_process_scorecard(tmp_path):
+    sealed = _sealed(tmp_path)
+    sealed["executionMode"] = "in-process"
+    errors = validate_scorecard(sealed, require_certified=True)
+    assert any("post-image-http" in e for e in errors)
+
+
+def test_validation_rejects_missing_execution_mode(tmp_path):
+    sealed = _sealed(tmp_path)
+    del sealed["executionMode"]
+    errors = validate_scorecard(sealed, require_certified=True)
+    assert any("executionMode" in e for e in errors)
 
 
 # ── hashes: stable, content-sensitive, formatting-insensitive ────────────────
@@ -463,3 +512,73 @@ def test_uploader_refuses_uncertified_local_scorecard(tmp_path, uploader):
             kms_key_id="k",
             s3_client=object(),
         )
+
+
+# ── evidence-store unavailability: NEVER seals, always exits non-zero ────────
+
+
+def _unsealed_on_disk(tmp_path):
+    """A genuine unsealed scorecard + matching evidence, written to disk the
+    way the eval leaves them for the uploader."""
+    evidence = tmp_path / "evidence.jsonl"
+    evidence.write_text('{"type":"model_round_trip","live":true}\n', encoding="utf-8")
+    card = build_scorecard(**_kwargs(evidence_sha256=sha256_file(evidence)))
+    scorecard_path = tmp_path / "agent-eval-scorecard.json"
+    dump_scorecard(card, scorecard_path)
+    manifest_path = tmp_path / "agent-eval-evidence-manifest.json"
+    return evidence, scorecard_path, manifest_path
+
+
+def _assert_never_sealed(scorecard_path, manifest_path):
+    on_disk = json.loads(scorecard_path.read_text())
+    assert on_disk["status"] == STATUS_UNSEALED, "scorecard must remain unsealed"
+    assert on_disk["evidenceManifest"] is None, "no evidence manifest may be embedded"
+    assert not manifest_path.exists(), "no evidence manifest file may be written"
+
+
+def test_uploader_main_missing_bucket_env_exits_nonzero(tmp_path, monkeypatch, uploader):
+    monkeypatch.setenv(REQUIRE_IMAGE_DIGEST_ENV, "1")
+    monkeypatch.delenv("AGENT_EVAL_EVIDENCE_BUCKET", raising=False)
+    monkeypatch.delenv("AGENT_EVAL_EVIDENCE_KMS_KEY_ID", raising=False)
+    evidence, scorecard_path, manifest_path = _unsealed_on_disk(tmp_path)
+    with pytest.raises(SystemExit) as exc:
+        uploader.main(["--evidence", str(evidence), "--scorecard", str(scorecard_path)])
+    assert exc.value.code == 1
+    _assert_never_sealed(scorecard_path, manifest_path)
+
+
+def test_uploader_main_missing_kms_key_exits_nonzero(tmp_path, monkeypatch, uploader):
+    monkeypatch.setenv(REQUIRE_IMAGE_DIGEST_ENV, "1")
+    monkeypatch.setenv("AGENT_EVAL_EVIDENCE_BUCKET", "aivo-agent-eval")
+    monkeypatch.delenv("AGENT_EVAL_EVIDENCE_KMS_KEY_ID", raising=False)
+    evidence, scorecard_path, manifest_path = _unsealed_on_disk(tmp_path)
+    with pytest.raises(SystemExit) as exc:
+        uploader.main(["--evidence", str(evidence), "--scorecard", str(scorecard_path)])
+    assert exc.value.code == 1
+    _assert_never_sealed(scorecard_path, manifest_path)
+
+
+def test_uploader_s3_client_error_never_seals(tmp_path, monkeypatch, uploader):
+    """KMS/evidence-store outage mid-upload (boto3 ClientError): the process
+    must fail loudly and the scorecard must never flip to certified."""
+    botocore_exceptions = pytest.importorskip("botocore.exceptions")
+    monkeypatch.setenv(REQUIRE_IMAGE_DIGEST_ENV, "1")
+    evidence, scorecard_path, manifest_path = _unsealed_on_disk(tmp_path)
+
+    class KmsDownClient:
+        def put_object(self, **kwargs):
+            raise botocore_exceptions.ClientError(
+                {"Error": {"Code": "KMS.DisabledException", "Message": "key disabled"}},
+                "PutObject",
+            )
+
+    with pytest.raises(botocore_exceptions.ClientError):
+        uploader.upload_and_seal(
+            evidence_path=evidence,
+            scorecard_path=scorecard_path,
+            manifest_path=manifest_path,
+            bucket="aivo-agent-eval",
+            kms_key_id="alias/aivo-agent-eval",
+            s3_client=KmsDownClient(),
+        )
+    _assert_never_sealed(scorecard_path, manifest_path)

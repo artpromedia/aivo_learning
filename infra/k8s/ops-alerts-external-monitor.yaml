@@ -5,16 +5,29 @@ metadata:
   labels:
     purpose: out-of-band-monitoring
 ---
-apiVersion: v1
-kind: Secret
+# ops-alerts-direct-paging is ESO-sourced (OBS-002/OBS-003): the values live
+# in Vault at secret/aivo-prod/observability (seeded by
+# scripts/ops/vault-seed-paths.sh production) and are materialized here by the
+# k8s-secret-store ClusterSecretStore. The previous static Secret with
+# REPLACE_ME placeholders is gone — manual `kubectl create secret` is
+# break-glass only and is overwritten on the next refresh.
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
 metadata:
   name: ops-alerts-direct-paging
   namespace: platform-ops
-type: Opaque
-stringData:
-  # Populate via external-secrets / sealed-secrets — never commit real values.
-  PAGERDUTY_DIRECT_ROUTING_KEY: "REPLACE_ME"
-  OPSGENIE_DIRECT_API_KEY: "REPLACE_ME"
+spec:
+  refreshInterval: 5m
+  secretStoreRef: { kind: ClusterSecretStore, name: k8s-secret-store }
+  target:
+    name: ops-alerts-direct-paging
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  data:
+    - secretKey: PAGERDUTY_DIRECT_ROUTING_KEY
+      remoteRef: { key: aivo-prod/observability, property: PAGERDUTY_DIRECT_ROUTING_KEY }
+    - secretKey: OPSGENIE_DIRECT_API_KEY
+      remoteRef: { key: aivo-prod/observability, property: OPSGENIE_DIRECT_API_KEY }
 ---
 apiVersion: v1
 kind: ConfigMap
