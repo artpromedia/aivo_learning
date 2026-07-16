@@ -12,7 +12,7 @@ import json
 from ..services.prompt_builder import _build_language_directive, _resolve_locale
 
 _ACTION_BRIEFS: dict[str, str] = {
-    "advance": '{"kind":"advance","encouragement?":"short praise (<=300 chars)"} — the learner is ready for the next beat.',
+    "advance": '{"kind":"advance","encouragement":"optional short praise (<=300 chars)"} — the learner is ready for the next beat.',
     "remediate": '{"kind":"remediate","focus":"what to re-teach","approach":"worked_example|simpler_item|manipulative|re_explain"} — re-teach before moving on.',
     "switch_modality": '{"kind":"switch_modality","modality":"visual|auditory|kinesthetic|reading"} — same content, different channel.',
     "insert_scaffold": '{"kind":"insert_scaffold","scaffold":"one concrete support step"} — add support, do not advance.',

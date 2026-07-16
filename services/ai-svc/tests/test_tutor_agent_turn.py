@@ -100,6 +100,17 @@ def test_parse_never_lets_garbage_escape():
         assert parsed.action is not None or parsed.tool_calls is not None
 
 
+def test_advance_prompt_uses_the_strict_wire_field_name():
+    system_prompt, _ = build_turn_prompts(
+        persona_context="You are Nova.",
+        observation={"correct": True},
+        allowed_actions=["advance"],
+        allowed_tools=[],
+    )
+    assert '"encouragement":' in system_prompt
+    assert '"encouragement?"' not in system_prompt
+
+
 # ── run_turn ────────────────────────────────────────────────────────────────
 
 

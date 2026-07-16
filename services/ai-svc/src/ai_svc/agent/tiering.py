@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field
 MODEL_TIERS: dict[str, list[str]] = {
     "decision": [
         "anthropic/claude-haiku-4-5",
-        "gemini/gemini-3.0-pro",
+        "gemini/gemini-3.1-flash-lite",
     ],
     "teach": [
         "anthropic/claude-sonnet-4-6",

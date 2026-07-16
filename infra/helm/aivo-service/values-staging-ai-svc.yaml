@@ -33,3 +33,6 @@ envFrom:
 # the actual bucket name differs.
 env:
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"
+  # Keep this aligned with the AGENT_EVAL_MODEL_ID GitHub secret. After
+  # Anthropic credits are restored, remove this override and reset that secret.
+  AIVO_AGENT_MODELS_DECISION: "gemini/gemini-3.1-flash-lite"
