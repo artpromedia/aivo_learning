@@ -244,6 +244,9 @@ jobs:
           ( cd services/curriculum-svc && python -m pytest -q tests/test_authoring.py::test_postgres_store_roundtrip )
 
   agent-eval:
+    # The source-branch push is the pre-merge live gate. Skip the duplicate PR
+    # event; on main, build-artifacts.yml owns the exact-SHA evaluation.
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -272,13 +275,24 @@ jobs:
         run: pnpm agent:eval
 
       - name: Upload exact-SHA live-model scorecard
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: agent-eval-scorecard
           path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
           retention-days: 90
           if-no-files-found: error
+
+      - name: Upload failed evaluation diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-diagnostics
+          path: |
+            services/tutor-svc/eval/evidence/*.json
+            services/tutor-svc/eval/scorecards/agent-guard-scorecard.json
+          retention-days: 30
+          if-no-files-found: warn
 
   infra-integration:
     runs-on: ubuntu-latest

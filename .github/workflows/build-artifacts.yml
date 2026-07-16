@@ -149,6 +149,17 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      - name: Upload failed evaluation diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-diagnostics
+          path: |
+            services/tutor-svc/eval/evidence/*.json
+            services/tutor-svc/eval/scorecards/agent-guard-scorecard.json
+          retention-days: 30
+          if-no-files-found: warn
+
   # ---------------------------------------------------------------------------
   # matrix-build: build + scan + push EACH component, emit a per-component digest
   # file, and upload it as artifact digest-<name>. Inlined buildx/trivy/digest
