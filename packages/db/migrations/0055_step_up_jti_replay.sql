@@ -1,4 +1,7 @@
 -- Durable single-use step-up token jti ledger (replay protection).
+-- (Hand-numbered companion of the journaled
+-- packages/db/drizzle/0161_step_up_jti_replay.sql — both are fully
+-- idempotent so either order of application is safe.)
 --
 -- identity-svc previously tracked consumed step-up jtis in a process-local
 -- Map, which forgave replays across restarts and between replicas. This
