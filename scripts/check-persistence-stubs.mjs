@@ -114,15 +114,6 @@ const ALLOW_PATH_SUBSTRINGS = [
   // per-request status gate in family-svc remains the durable backstop.
   "services/learning-svc/src/realtime/relationship-consumer.ts",
   "services/tutor-svc/src/realtime/relationship-consumer.ts",
-  // alerts-proxy-svc SLO store: NOT an ack-without-write stub — the sibling
-  // slo/persistence.ts hydrates/persists this store through the
-  // serviceRuntimeState table on every request (index.ts onRequest/onSend),
-  // so SLO definitions and observed windows DO survive restarts. It is,
-  // however, the legacy whole-store JSONB snapshot pattern (last-writer-wins
-  // across replicas) that reports-svc and status-page-svc have already been
-  // migrated off; alerts-proxy-svc should get the same per-row treatment,
-  // at which point this entry must be deleted. Do NOT copy this pattern.
-  "services/alerts-proxy-svc/src/slo/store.ts",
 ];
 
 // Specific line evidence substrings to ignore when matched in scope.

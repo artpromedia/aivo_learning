@@ -349,7 +349,7 @@ function extractDefault(def) {
 }
 
 /** Parse a single SQL statement into zero or more ops. */
-function parseStatement(raw) {
+export function parseStatement(raw) {
   const s = norm(raw);
   if (!s) return [];
   let m;
@@ -640,7 +640,7 @@ function parseDoBlock(body, raw) {
 // ---------------------------------------------------------------------------
 // Catalog
 // ---------------------------------------------------------------------------
-function newCatalog() {
+export function newCatalog() {
   return {
     tables: new Map(), // name -> {createdBy, columns:Map, constraints:Map(name->def), rest}
     indexes: new Map(), // name -> {createdBy, raw, table}
@@ -743,7 +743,7 @@ function rebuildCreateTableSql(name, table) {
  * and collect down fragments. Returns array of {sql} in FORWARD order —
  * caller reverses.
  */
-function reverseOps(ops, catalog, tag, notes) {
+export function reverseOps(ops, catalog, tag, notes) {
   const frags = [];
   const push = (sql) => frags.push(sql);
   // group enum adds per type for a single rebuild
@@ -1607,6 +1607,10 @@ function main() {
   const arg = process.argv[2];
   if (arg === "--check") return checkDownFiles();
   if (arg === "--registry") return printRegistry();
+  if (arg && arg !== "") {
+    console.error(`[generate-down] unknown argument '${arg}' (expected --check or --registry)`);
+    process.exit(1);
+  }
 
   const notes = [];
   // Journal-ordered drizzle migrations share ONE catalog.
@@ -1648,4 +1652,10 @@ function main() {
   }
 }
 
-main();
+// Guarded so the parsing/reversal engine (parseStatement, reverseOps,
+// newCatalog, splitSqlStatements) is importable by the apps/web journal
+// generator (generate-web-down-migrations.mjs) without side effects.
+import { fileURLToPath as __fileURLToPath } from "node:url";
+if (process.argv[1] && path.resolve(process.argv[1]) === __fileURLToPath(import.meta.url)) {
+  main();
+}
