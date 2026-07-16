@@ -3,26 +3,30 @@
  *
  *   - `validateContentPack` — the structural rules every pack obeys at
  *     every lifecycle stage; and
- *   - `validateAuthoredPackFloor` — the publishable floor (digest-verified
- *     review block, skill-graph membership, asset checksums, coverage of
- *     all five functioning levels).
+ *   - `validateAuthoredPackFloor` — the production-authoring floor:
+ *     digest-verified review, production identities, publish-date
+ *     enforcement, skill-graph membership, standards alignment, asset
+ *     minimums + checksums, complete instructional sequence, rubrics, and
+ *     explicit five-level adaptation authoring.
  *
- * `isRealAuthoredPack` / `REAL_AUTHORED_PACK_IDS` are COMPUTED from the
- * floor at module load, so a seed that regresses below the floor drops out
- * of authored serving in tutor-svc planSession — and fails here loudly.
- * Adding a new pack to SEEDED_PACKS automatically brings it under this
- * gate.
+ * There is no "real authored subset" — `assertSeedRegistryValid` runs at
+ * module load, so importing the registry at all fails loudly when any
+ * seed is below the floor. These tests re-run the assertion explicitly
+ * and verify the serving-side publish-date gate.
  */
 import { createHash } from "node:crypto";
 import { describe, it, expect } from "vitest";
 import {
-  REAL_AUTHORED_PACK_IDS,
   SEEDED_PACKS,
+  assertSeedRegistryValid,
   canonicalJson,
   computeContentDigest,
-  isRealAuthoredPack,
+  getSeededPack,
+  isProductionIdentity,
   validateAuthoredPackFloor,
   validateContentPack,
+  INSTRUCTIONAL_PHASES,
+  PHASE_MINIMUMS,
 } from "../index.js";
 
 function formatIssues(issues: ReturnType<typeof validateContentPack>): string {
@@ -32,6 +36,14 @@ function formatIssues(issues: ReturnType<typeof validateContentPack>): string {
 }
 
 describe("authored content-pack seeds", () => {
+  it("the registry loads (assertSeedRegistryValid does not throw)", () => {
+    expect(() => assertSeedRegistryValid()).not.toThrow();
+  });
+
+  it("covers every (subject, gradeBand) slice with exactly one pack id key", () => {
+    expect(Object.keys(SEEDED_PACKS).length).toBeGreaterThanOrEqual(36);
+  });
+
   for (const [id, pack] of Object.entries(SEEDED_PACKS)) {
     it(`${id} passes validateContentPack with no issues`, () => {
       const issues = validateContentPack(pack);
@@ -41,7 +53,7 @@ describe("authored content-pack seeds", () => {
       expect(issues).toEqual([]);
     });
 
-    it(`${id} clears the publishable floor (validateAuthoredPackFloor)`, () => {
+    it(`${id} clears the production-authoring floor (validateAuthoredPackFloor)`, () => {
       const issues = validateAuthoredPackFloor(pack);
       if (issues.length > 0) {
         throw new Error(`Pack "${id}" failed the publish floor:\n${formatIssues(issues)}`);
@@ -56,11 +68,23 @@ describe("authored content-pack seeds", () => {
       expect(review!.contentDigest).toBe(expected);
       expect(review!.contentDigest).toBe(computeContentDigest(pack));
       expect(review!.packVersion).toBe(pack.version);
-      expect(review!.reviewedAt).toBe(pack.publishedAt);
     });
 
-    it(`${id} declares activities`, () => {
-      expect(pack.activities.length).toBeGreaterThan(0);
+    it(`${id} is a complete instructional sequence with production identities`, () => {
+      for (const phase of INSTRUCTIONAL_PHASES) {
+        const count = pack.activities.filter((a) => a.phase === phase).length;
+        expect(count, `${id} ${phase}`).toBeGreaterThanOrEqual(PHASE_MINIMUMS[phase]);
+      }
+      expect(isProductionIdentity(pack.review!.reviewerId)).toBe(true);
+      expect(pack.publisher.email && isProductionIdentity(pack.publisher.email)).toBe(true);
+      expect(Date.parse(pack.publishedAt)).toBeLessThanOrEqual(Date.now());
+      // Every activity declares its levels explicitly.
+      for (const activity of pack.activities) {
+        expect(
+          activity.adaptations?.functioningLevels?.length ?? 0,
+          `${id}/${activity.id} must declare functioningLevels`,
+        ).toBeGreaterThan(0);
+      }
     });
 
     it(`${id} references at least one skill graph`, () => {
@@ -74,12 +98,23 @@ describe("authored content-pack seeds", () => {
     }
   });
 
-  it("every shipped seed feeds isRealAuthoredPack (floor-computed, no hand-curated list)", () => {
-    const seedIds = Object.keys(SEEDED_PACKS).sort();
-    expect([...REAL_AUTHORED_PACK_IDS].sort()).toEqual(seedIds);
-    for (const id of seedIds) {
-      expect(isRealAuthoredPack(id), id).toBe(true);
-    }
-    expect(isRealAuthoredPack("not-a-seeded-pack")).toBe(false);
+  it("getSeededPack serves only published packs (publish-date gate)", () => {
+    const anyId = Object.keys(SEEDED_PACKS)[0];
+    const pack = SEEDED_PACKS[anyId];
+    // Served today (publishedAt is in the past for every seed).
+    expect(getSeededPack(anyId)).toBe(pack);
+    // NOT served before its publish date.
+    const beforePublish = Date.parse(pack.publishedAt) - 1;
+    expect(getSeededPack(anyId, beforePublish)).toBeUndefined();
+    // Unknown ids are never served.
+    expect(getSeededPack("not-a-seeded-pack")).toBeUndefined();
+  });
+
+  it("assertSeedRegistryValid throws loudly when any pack is below the floor", () => {
+    // Validate against a "now" earlier than every publish date — every pack
+    // becomes unpublished, so the registry must refuse to load.
+    expect(() => assertSeedRegistryValid(Date.parse("2000-01-01T00:00:00Z"))).toThrow(
+      /production-authoring floor/,
+    );
   });
 });

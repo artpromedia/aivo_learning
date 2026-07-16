@@ -10,7 +10,7 @@
  * to keep this list and `validateContentPack` in lockstep.
  */
 import type { ContentPack } from "../types.js";
-import { meetsAuthoredPackFloor } from "../validate-floor.js";
+import { validateAuthoredPackFloor } from "../validate-floor.js";
 
 import { mathKFall2026 } from "./math-k-fall-2026.js";
 import { math1Fall2026 } from "./math-1-fall-2026.js";
@@ -99,25 +99,52 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
 
 
 /**
- * Pack ids that clear `validateAuthoredPackFloor` — the ONLY ids that may be
- * served as real authored content. Computed once at module load so a pack
- * that regresses below the floor drops out of this list (and seeds.test.ts
- * fails loudly). Consumers (web lesson generation, tutor-svc planSession)
- * must only serve packs from this list as authored content.
+ * FAIL-LOUD REGISTRY GATE.
+ *
+ * Every seeded pack must clear the full production-authoring floor
+ * (`validateAuthoredPackFloor`) — there is no "real authored subset": a
+ * pack either satisfies the contract or the registry refuses to load.
+ * This replaced the retired `REAL_AUTHORED_PACK_IDS` / `isRealAuthoredPack`
+ * mechanism, which silently dropped sub-floor packs from serving instead
+ * of failing the build.
+ *
+ * Runs at module load so any import of `@aivo/content-pack` (tutor-svc
+ * boot, admin-svc CMS, web lesson generation, CI) fails immediately when a
+ * seed regresses.
  */
-export const REAL_AUTHORED_PACK_IDS: readonly string[] = Object.freeze(
-  Object.values(SEEDED_PACKS)
-    .filter((pack) => meetsAuthoredPackFloor(pack))
-    .map((pack) => pack.id),
-);
-
-const REAL_AUTHORED_PACK_ID_SET: ReadonlySet<string> = new Set(REAL_AUTHORED_PACK_IDS);
-
-/** True iff the seeded pack with this id clears the publishable floor. */
-export function isRealAuthoredPack(packId: string): boolean {
-  return REAL_AUTHORED_PACK_ID_SET.has(packId);
+export function assertSeedRegistryValid(now: number | Date = Date.now()): void {
+  const failures: string[] = [];
+  for (const [id, pack] of Object.entries(SEEDED_PACKS)) {
+    if (pack.id !== id) {
+      failures.push(`Registry key "${id}" does not match pack.id "${pack.id}".`);
+    }
+    const issues = validateAuthoredPackFloor(pack, { now });
+    if (issues.length > 0) {
+      const detail = issues
+        .map((i) => `    - [${i.code}]${i.refId ? ` (${i.refId})` : ""} ${i.detail}`)
+        .join("\n");
+      failures.push(`Pack "${id}" fails the production-authoring floor:\n${detail}`);
+    }
+  }
+  if (failures.length > 0) {
+    throw new Error(
+      `@aivo/content-pack seed registry refused to load — ${failures.length} pack(s) below the production-authoring floor:\n\n${failures.join("\n\n")}`,
+    );
+  }
 }
 
-export function getSeededPack(id: string): ContentPack | undefined {
-  return SEEDED_PACKS[id];
+assertSeedRegistryValid();
+
+/**
+ * Look up a seeded pack that is servable *now*: it exists and its publish
+ * date has passed. Future-dated packs are never served (registry load
+ * already guarantees floor compliance).
+ */
+export function getSeededPack(id: string, now: number | Date = Date.now()): ContentPack | undefined {
+  const pack = SEEDED_PACKS[id];
+  if (!pack) return undefined;
+  const nowMs = typeof now === "number" ? now : now.getTime();
+  const publishedAt = Date.parse(pack.publishedAt);
+  if (Number.isNaN(publishedAt) || publishedAt > nowMs) return undefined;
+  return pack;
 }

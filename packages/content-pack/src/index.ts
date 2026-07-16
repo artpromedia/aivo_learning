@@ -4,9 +4,17 @@
  *
  * Two validation bars ship here:
  *   - `validateContentPack` — structural rules for every lifecycle stage;
- *   - `validateAuthoredPackFloor` — the publishable floor: review/digest
- *     chain, skill-graph membership, asset checksums, and coverage of all
- *     five functioning levels.
+ *   - `validateAuthoredPackFloor` — the production-authoring floor:
+ *     review/digest chain, production reviewer/publisher identities,
+ *     publish-date enforcement, skill-graph membership, standards↔skills
+ *     alignment, asset checksums and minimums, complete instructional
+ *     sequence (instruction → guided → independent → formative → reteach →
+ *     transfer → summative), rubrics for constructed-response evidence,
+ *     and explicit five-level adaptation authoring.
+ *
+ * Every seeded pack must clear the floor — the seed registry throws at
+ * module load otherwise (`assertSeedRegistryValid`). There is no runtime
+ * allowlist of "real" packs.
  *
  * Pack integrity is the review chain: `computeContentDigest` hashes the
  * canonical pack content (excluding the review block) and the publish
@@ -23,7 +31,14 @@ export type {
   ContentPackIssueCode,
   DifficultyLevel,
   GradeBand,
+  InstructionalPhase,
+  LevelVariant,
+  PackLevelAdaptation,
   PackReview,
+  ResponseMode,
+  Rubric,
+  RubricCriterion,
+  RubricLevel,
   Subject,
 } from "./types.js";
 
@@ -31,7 +46,16 @@ export { validateContentPack, isContentPackValid } from "./validate.js";
 
 export {
   FUNCTIONING_LEVELS,
+  INSTRUCTIONAL_PHASES,
+  MIN_ACTIVITIES_PER_LEVEL,
+  MIN_ACTIVITIES_WITH_ASSETS,
+  MIN_ASSETS,
+  MIN_DISTINCT_MODALITIES,
+  NON_VERBAL_RESPONSE_MODES,
+  PHASE_MINIMUMS,
   graphCoversGradeBand,
+  isProductionIdentity,
+  isServableAuthoredPack,
   meetsAuthoredPackFloor,
   validateAuthoredPackFloor,
   verifyAssetChecksums,
@@ -53,8 +77,7 @@ export { SEMVER_RE, compareSemver, isSemverGreater, isValidSemver } from "./semv
 
 export {
   SEEDED_PACKS,
-  REAL_AUTHORED_PACK_IDS,
-  isRealAuthoredPack,
+  assertSeedRegistryValid,
   getSeededPack,
   mathKFall2026,
   elaKFall2026,
