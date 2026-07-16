@@ -405,7 +405,32 @@ export async function verifyForeignKeys(adapter) {
     ORDER BY 3, 1`);
   for (const fk of fks) {
     if (fk.convalidated === false || fk.convalidated === "f") {
-      failures.push(`FK ${fk.conname} on ${fk.tbl} is NOT VALID (existing rows never checked)`);
+      // Deliberate expand/validate pattern (e.g. drizzle 0129): the FK is
+      // added NOT VALID with a documented DBA VALIDATE follow-up. Prove that
+      // the follow-up WOULD succeed on this dataset (validate inside a
+      // transaction, then roll back so the catalog state is untouched); only
+      // an un-validatable constraint fails the gate.
+      let validated = false;
+      let validateErr = "";
+      try {
+        await adapter.exec("BEGIN");
+        await adapter.exec(`ALTER TABLE ${fk.tbl} VALIDATE CONSTRAINT "${fk.conname}"`);
+        validated = true;
+      } catch (err) {
+        validateErr = err.message;
+      } finally {
+        await adapter.exec("ROLLBACK").catch(() => {});
+      }
+      if (!validated) {
+        failures.push(
+          `FK ${fk.conname} on ${fk.tbl} is NOT VALID and VALIDATE CONSTRAINT fails: ${validateErr}`
+        );
+      } else {
+        console.log(
+          `[cycle] note: FK ${fk.conname} on ${fk.tbl} is NOT VALID by design (deferred DBA ` +
+            `validation) — VALIDATE CONSTRAINT proven to succeed on this dataset`
+        );
+      }
     }
     const cols = fk.cols.split(",");
     const refcols = fk.refcols.split(",");
@@ -466,7 +491,27 @@ export async function verifyNotNullAndChecks(adapter) {
     ORDER BY 3, 1`);
   for (const ck of checks) {
     if (ck.convalidated === false || ck.convalidated === "f") {
-      failures.push(`CHECK ${ck.conname} on ${ck.tbl} is NOT VALID`);
+      let validated = false;
+      let validateErr = "";
+      try {
+        await adapter.exec("BEGIN");
+        await adapter.exec(`ALTER TABLE ${ck.tbl} VALIDATE CONSTRAINT "${ck.conname}"`);
+        validated = true;
+      } catch (err) {
+        validateErr = err.message;
+      } finally {
+        await adapter.exec("ROLLBACK").catch(() => {});
+      }
+      if (!validated) {
+        failures.push(
+          `CHECK ${ck.conname} on ${ck.tbl} is NOT VALID and VALIDATE CONSTRAINT fails: ${validateErr}`
+        );
+      } else {
+        console.log(
+          `[cycle] note: CHECK ${ck.conname} on ${ck.tbl} is NOT VALID by design — VALIDATE ` +
+            `CONSTRAINT proven to succeed on this dataset`
+        );
+      }
     }
     const m = /^CHECK\s*\((?<expr>[\s\S]+)\)\s*$/i.exec(ck.def.trim());
     if (!m) continue;

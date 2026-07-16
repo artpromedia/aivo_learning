@@ -73,12 +73,12 @@ variable "resources" {
 
 variable "backup" {
   type = object({
-    enabled         = bool
-    bucket          = string
-    endpoint_url    = string
-    s3_secret_name  = string
-    retention       = string
-    schedule        = string
+    enabled        = bool
+    bucket         = string
+    endpoint_url   = string
+    s3_secret_name = string
+    retention      = string
+    schedule       = string
   })
   default = {
     enabled        = false

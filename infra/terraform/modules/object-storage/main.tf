@@ -14,16 +14,17 @@
 #
 # KMS (consistent with modules/minio-server): four KES key names per env —
 #   aivo-<env>-speech-transcript, aivo-<env>-dsar-export, aivo-<env>-report,
-#   aivo-<env>-agent-evidence — created by the hardening Job below and set as
-# each bucket's default SSE-KMS key. These names ARE the values services see
-# in SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID / EVIDENCE_S3_KMS_KEY_ID.
+#   aivo-<env>-agent-evidence — minted by the hardening Job and set as each
+# bucket's default SSE-KMS key. These names ARE the values services see in
+# SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID / EVIDENCE_S3_KMS_KEY_ID.
 #
 # Credentials: consumers that use prefixed env vars (AVATAR_S3_*,
 # DGOV_EXPORT_S3_*) get their own MinIO service account scoped to their
 # bucket. ai-svc and admin-svc use the AWS SDK default chain
 # (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY + AWS_ENDPOINT_URL_S3), so they
 # share ONE "app-shared" service account scoped to the transcript + evidence
-# + reports buckets. Every key pair is written to Vault KV
+# + reports buckets. Key material is terraform-minted (random_password),
+# applied by the hardening Job (mc admin), and written to Vault KV
 # (secret/aivo-<env>/storage/<consumer>) — never to files or outputs.
 # =============================================================================
 
@@ -62,69 +63,127 @@ locals {
 }
 
 # --- Buckets -------------------------------------------------------------------
-resource "minio_s3_bucket" "bucket" {
+resource "aws_s3_bucket" "bucket" {
   for_each = local.buckets
 
-  bucket         = local.bucket_name[each.key]
-  acl            = "private"
-  object_locking = each.value.object_locking
+  bucket              = local.bucket_name[each.key]
+  object_lock_enabled = each.value.object_locking
+  force_destroy       = false
+
+  tags = {
+    environment = var.environment
+    managed-by  = "terraform"
+  }
 }
 
-resource "minio_s3_bucket_versioning" "bucket" {
-  # Object-locked buckets are created with versioning enabled and MinIO
-  # rejects re-configuring it; enable it explicitly everywhere else.
-  for_each = { for k, v in local.buckets : k => v if !v.object_locking }
+resource "aws_s3_bucket_versioning" "bucket" {
+  for_each = local.buckets
 
-  bucket = minio_s3_bucket.bucket[each.key].bucket
+  bucket = aws_s3_bucket.bucket[each.key].id
 
   versioning_configuration {
     status = "Enabled"
   }
 }
 
+# WORM: COMPLIANCE-mode default retention on the evidence bucket (STORE-005).
+resource "aws_s3_bucket_object_lock_configuration" "evidence" {
+  bucket = aws_s3_bucket.bucket["compliance-evidence"].id
+
+  rule {
+    default_retention {
+      mode = "COMPLIANCE"
+      days = var.evidence_retention_days
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.bucket]
+}
+
+# Default SSE-KMS per data-class bucket (key names are KES keys, minted by the
+# hardening Job before objects ever land).
+resource "aws_s3_bucket_server_side_encryption_configuration" "sse_kms" {
+  for_each = local.bucket_sse
+
+  bucket = aws_s3_bucket.bucket[each.key].id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = each.value
+    }
+  }
+
+  depends_on = [kubernetes_job_v1.bucket_hardening]
+}
+
 # --- Lifecycle -------------------------------------------------------------------
-resource "minio_ilm_policy" "avatars" {
-  bucket = minio_s3_bucket.bucket["avatars"].bucket
+resource "aws_s3_bucket_lifecycle_configuration" "avatars" {
+  bucket = aws_s3_bucket.bucket["avatars"].id
 
   rule {
-    id                 = "expire-noncurrent-30d"
-    noncurrent_expiration_days = 30
+    id     = "expire-noncurrent-30d"
+    status = "Enabled"
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
   }
 
-  depends_on = [minio_s3_bucket_versioning.bucket]
+  depends_on = [aws_s3_bucket_versioning.bucket]
 }
 
-resource "minio_ilm_policy" "dsar_exports" {
-  bucket = minio_s3_bucket.bucket["dsar-exports"].bucket
+resource "aws_s3_bucket_lifecycle_configuration" "dsar_exports" {
+  bucket = aws_s3_bucket.bucket["dsar-exports"].id
 
   rule {
-    id         = "expire-dsar-artifacts"
-    expiration = "${var.dsar_export_expiry_days}d"
+    id     = "expire-dsar-artifacts"
+    status = "Enabled"
+
+    expiration {
+      days = var.dsar_export_expiry_days
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 7
+    }
   }
 
-  depends_on = [minio_s3_bucket_versioning.bucket]
+  depends_on = [aws_s3_bucket_versioning.bucket]
 }
 
-resource "minio_ilm_policy" "reports" {
-  bucket = minio_s3_bucket.bucket["reports"].bucket
+resource "aws_s3_bucket_lifecycle_configuration" "reports" {
+  bucket = aws_s3_bucket.bucket["reports"].id
 
   rule {
-    id                 = "expire-noncurrent-90d"
-    noncurrent_expiration_days = 90
+    id     = "expire-noncurrent-90d"
+    status = "Enabled"
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
   }
 
-  depends_on = [minio_s3_bucket_versioning.bucket]
+  depends_on = [aws_s3_bucket_versioning.bucket]
 }
 
-resource "minio_ilm_policy" "pg_backups" {
-  bucket = minio_s3_bucket.bucket["pg-backups"].bucket
+resource "aws_s3_bucket_lifecycle_configuration" "pg_backups" {
+  bucket = aws_s3_bucket.bucket["pg-backups"].id
 
   rule {
-    id         = "expire-old-backups"
-    expiration = "${var.backup_expiry_days}d"
+    id     = "expire-old-backups"
+    status = "Enabled"
+
+    expiration {
+      days = var.backup_expiry_days
+    }
   }
 
-  depends_on = [minio_s3_bucket_versioning.bucket]
+  depends_on = [aws_s3_bucket_versioning.bucket]
 }
 
 # --- IAM: per-consumer users, scoped policies, service-account keys -------------
@@ -151,57 +210,55 @@ locals {
   }
 }
 
-resource "minio_iam_user" "consumer" {
+# Terraform mints all key material so it can be handed BOTH to MinIO (via the
+# hardening Job) and to Vault (below) without ever being printed.
+resource "random_password" "user_password" {
   for_each = local.consumers
 
-  name          = "${var.env_prefix}-${each.key}"
-  force_destroy = true
-  tags          = { environment = var.environment }
+  length  = 32
+  special = false
 }
 
-resource "minio_iam_policy" "consumer" {
+resource "random_password" "svcacct_access_key" {
   for_each = local.consumers
 
-  name = "${var.env_prefix}-${each.key}-rw"
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid      = "BucketOps"
-        Effect   = "Allow"
-        Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
-        Resource = [for b in each.value.buckets : "arn:aws:s3:::${local.bucket_name[b]}"]
-      },
-      {
-        Sid    = "ObjectOps"
-        Effect = "Allow"
-        Action = [
-          "s3:GetObject",
-          "s3:PutObject",
-          "s3:DeleteObject",
-          "s3:GetObjectRetention",
-          "s3:PutObjectRetention",
-        ]
-        Resource = [for b in each.value.buckets : "arn:aws:s3:::${local.bucket_name[b]}/*"]
-      },
-    ]
-  })
+  length  = 20
+  special = false
 }
 
-resource "minio_iam_user_policy_attachment" "consumer" {
+resource "random_password" "svcacct_secret_key" {
   for_each = local.consumers
 
-  user_name   = minio_iam_user.consumer[each.key].name
-  policy_name = minio_iam_policy.consumer[each.key].name
+  length  = 40
+  special = false
 }
 
-resource "minio_iam_service_account" "consumer" {
-  for_each = local.consumers
-
-  target_user = minio_iam_user.consumer[each.key].name
-
-  depends_on = [minio_iam_user_policy_attachment.consumer]
+locals {
+  consumer_policy_json = {
+    for c, def in local.consumers : c => jsonencode({
+      Version = "2012-10-17"
+      Statement = [
+        {
+          Sid      = "BucketOps"
+          Effect   = "Allow"
+          Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
+          Resource = [for b in def.buckets : "arn:aws:s3:::${local.bucket_name[b]}"]
+        },
+        {
+          Sid    = "ObjectOps"
+          Effect = "Allow"
+          Action = [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:GetObjectRetention",
+            "s3:PutObjectRetention",
+          ]
+          Resource = [for b in def.buckets : "arn:aws:s3:::${local.bucket_name[b]}/*"]
+        },
+      ]
+    })
+  }
 }
 
 # --- Vault: deliver each key pair to ESO's remoteRef path ------------------------
@@ -213,8 +270,8 @@ resource "vault_kv_secret_v2" "storage_credentials" {
   delete_all_versions = false
 
   data_json = jsonencode({
-    (each.value.fields[0]) = minio_iam_service_account.consumer[each.key].access_key
-    (each.value.fields[1]) = minio_iam_service_account.consumer[each.key].secret_key
+    (each.value.fields[0]) = random_password.svcacct_access_key[each.key].result
+    (each.value.fields[1]) = random_password.svcacct_secret_key[each.key].result
   })
 
   custom_metadata {
@@ -227,10 +284,7 @@ resource "vault_kv_secret_v2" "storage_credentials" {
   }
 }
 
-# --- Hardening Job: KES keys, bucket default SSE-KMS, WORM default retention ----
-# `mc admin kms key create` is the only supported way to mint KES keys and
-# `mc encrypt set` / `mc retention set` the only way to set bucket defaults;
-# neither has a terraform resource, so a Job applies them idempotently.
+# --- Hardening Job: KES keys + MinIO IAM (admin APIs, not S3 APIs) --------------
 locals {
   hardening_script = join("\n", concat(
     [
@@ -239,16 +293,42 @@ locals {
       "mc alias set aivo \"$MINIO_ENDPOINT\" \"$MINIO_ROOT_USER\" \"$MINIO_ROOT_PASSWORD\"",
     ],
     [for _, key in local.kms_keys :
-      "mc admin kms key create aivo ${key} 2>/dev/null || echo \"key ${key} exists\""
+      "mc admin kms key create aivo ${key} 2>/dev/null || echo \"kms key ${key}: exists\""
     ],
-    [for b, key in local.bucket_sse :
-      "mc encrypt set sse-kms ${key} aivo/${local.bucket_name[b]}"
-    ],
-    [
-      "mc retention set --default COMPLIANCE ${var.evidence_retention_days}d aivo/${local.bucket_name["compliance-evidence"]}",
-      "echo hardening-complete",
-    ],
+    flatten([for c, def in local.consumers : [
+      "mc admin user add aivo ${var.env_prefix}-${c} \"$USER_PASSWORD_${replace(upper(c), "-", "_")}\" || echo \"user ${c}: exists\"",
+      "printf '%s' \"$POLICY_JSON_${replace(upper(c), "-", "_")}\" > /tmp/${c}.json",
+      "mc admin policy create aivo ${var.env_prefix}-${c}-rw /tmp/${c}.json || echo \"policy ${c}: exists\"",
+      "mc admin policy attach aivo ${var.env_prefix}-${c}-rw --user ${var.env_prefix}-${c} 2>/dev/null || echo \"policy ${c}: attached\"",
+      "mc admin user svcacct add aivo ${var.env_prefix}-${c} --access-key \"$SVCACCT_ACCESS_${replace(upper(c), "-", "_")}\" --secret-key \"$SVCACCT_SECRET_${replace(upper(c), "-", "_")}\" 2>/dev/null || echo \"svcacct ${c}: exists\"",
+    ]]),
+    ["echo hardening-complete"],
   ))
+
+  hardening_env = merge(
+    { for c, _ in local.consumers :
+      "USER_PASSWORD_${replace(upper(c), "-", "_")}" => random_password.user_password[c].result
+    },
+    { for c, _ in local.consumers :
+      "SVCACCT_ACCESS_${replace(upper(c), "-", "_")}" => random_password.svcacct_access_key[c].result
+    },
+    { for c, _ in local.consumers :
+      "SVCACCT_SECRET_${replace(upper(c), "-", "_")}" => random_password.svcacct_secret_key[c].result
+    },
+    { for c, _ in local.consumers :
+      "POLICY_JSON_${replace(upper(c), "-", "_")}" => local.consumer_policy_json[c]
+    },
+  )
+}
+
+resource "kubernetes_secret_v1" "hardening_env" {
+  metadata {
+    name      = "${var.env_prefix}-bucket-hardening-env"
+    namespace = var.minio_job_namespace
+    labels    = local.labels
+  }
+
+  data = local.hardening_env
 }
 
 resource "kubernetes_job_v1" "bucket_hardening" {
@@ -301,6 +381,23 @@ resource "kubernetes_job_v1" "bucket_hardening" {
               }
             }
           }
+
+          env_from {
+            secret_ref {
+              name = kubernetes_secret_v1.hardening_env.metadata[0].name
+            }
+          }
+
+          volume_mount {
+            name       = "tmp"
+            mount_path = "/tmp"
+          }
+        }
+
+        volume {
+          name = "tmp"
+
+          empty_dir {}
         }
       }
     }
@@ -308,5 +405,5 @@ resource "kubernetes_job_v1" "bucket_hardening" {
 
   wait_for_completion = false
 
-  depends_on = [minio_s3_bucket.bucket]
+  depends_on = [aws_s3_bucket.bucket]
 }

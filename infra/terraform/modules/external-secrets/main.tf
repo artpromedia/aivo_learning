@@ -34,8 +34,10 @@ resource "helm_release" "reloader" {
 # The one cluster-wide store every ExternalSecret resolves against
 # (infra/k8s/base/external-secrets/cluster-secret-store.yaml, Vault-backed,
 # kubernetes auth via the external-secrets role created by modules/vault-core).
-resource "kubectl_manifest" "cluster_secret_store" {
-  yaml_body = file(var.cluster_secret_store_file)
+# kubernetes_manifest needs the ESO CRDs at plan time — the helm_release above
+# is applied first in the phased bootstrap (README order).
+resource "kubernetes_manifest" "cluster_secret_store" {
+  manifest = yamldecode(file(var.cluster_secret_store_file))
 
   depends_on = [helm_release.external_secrets]
 }

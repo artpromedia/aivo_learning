@@ -10,10 +10,6 @@ terraform {
       source  = "hashicorp/kubernetes"
       version = "~> 2.33"
     }
-    kubectl = {
-      source  = "alekc/kubectl"
-      version = "~> 2.1"
-    }
     vault = {
       source  = "hashicorp/vault"
       version = "~> 4.4"
@@ -39,9 +35,6 @@ provider "helm" {
   }
 }
 
-provider "kubectl" {
-  config_path = var.kubeconfig_path
-}
 
 # Token comes from the VAULT_TOKEN environment variable (never a tfvar).
 provider "vault" {

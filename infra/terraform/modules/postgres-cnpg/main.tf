@@ -47,8 +47,10 @@ resource "kubernetes_secret_v1" "app_credentials" {
   }
 }
 
-resource "kubectl_manifest" "cluster" {
-  yaml_body = yamlencode({
+# kubernetes_manifest needs the CNPG CRDs at plan time: the operator is
+# installed by envs/shared BEFORE the env roots plan/apply (README order).
+resource "kubernetes_manifest" "cluster" {
+  manifest = {
     apiVersion = "postgresql.cnpg.io/v1"
     kind       = "Cluster"
     metadata = {
@@ -78,9 +80,9 @@ resource "kubectl_manifest" "cluster" {
 
       # One instance per node; production instances=3 covers all three k3s nodes.
       affinity = {
-        topologyKey               = "kubernetes.io/hostname"
-        podAntiAffinityType       = "preferred"
-        enablePodAntiAffinity     = true
+        topologyKey           = "kubernetes.io/hostname"
+        podAntiAffinityType   = "preferred"
+        enablePodAntiAffinity = true
       }
 
       postgresql = {
@@ -114,15 +116,15 @@ resource "kubectl_manifest" "cluster" {
         }
       }
     } : {})
-  })
+  }
 
   depends_on = [kubernetes_secret_v1.app_credentials]
 }
 
-resource "kubectl_manifest" "scheduled_backup" {
+resource "kubernetes_manifest" "scheduled_backup" {
   count = var.backup.enabled ? 1 : 0
 
-  yaml_body = yamlencode({
+  manifest = {
     apiVersion = "postgresql.cnpg.io/v1"
     kind       = "ScheduledBackup"
     metadata = {
@@ -135,7 +137,7 @@ resource "kubectl_manifest" "scheduled_backup" {
       backupOwnerReference = "self"
       cluster              = { name = var.cluster_name }
     }
-  })
+  }
 
-  depends_on = [kubectl_manifest.cluster]
+  depends_on = [kubernetes_manifest.cluster]
 }

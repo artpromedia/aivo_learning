@@ -111,10 +111,15 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
-  # agent-eval: live-model evidence for the exact commit being built.
+  # agent-eval: PRE-IMAGE live-model behavioral SIGNAL for the exact commit
+  # being built. NOT part of the release path: it does not gate matrix-build,
+  # nothing in the release manifest or images consumes its output, and its
+  # artifact is named agent-eval-preimage-scorecard so it can never be
+  # mistaken for the authoritative certificate. The authoritative certificate
+  # is produced ONLY by the `certify` job below (agent-certification.yml)
+  # against the exact pushed image digests, post-image, over HTTP.
   # ---------------------------------------------------------------------------
   agent-eval:
-    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -156,10 +161,13 @@ jobs:
           AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
         run: pnpm agent:eval
 
-      - name: Upload exact-SHA agent scorecard
+      - name: Upload pre-image behavioral scorecard (signal only, never certifies)
         uses: actions/upload-artifact@v4
         with:
-          name: agent-eval-scorecard
+          # PRE-IMAGE artifact: a behavioral signal for reviewers. The release
+          # path ignores it entirely — the authoritative certificate is the
+          # agent-certification-scorecard artifact sealed by the certify job.
+          name: agent-eval-preimage-scorecard
           path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
           retention-days: 90
           if-no-files-found: error
@@ -182,7 +190,9 @@ jobs:
   # because reusable-workflow outputs from a matrix cannot be aggregated).
   # ---------------------------------------------------------------------------
   matrix-build:
-    needs: [setup, agent-eval]
+    # BUILD FIRST: images build without the pre-image eval gating them. The
+    # release gate is the post-image `certify` job against these exact digests.
+    needs: [setup]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -213,13 +223,10 @@ jobs:
           ref: ${{ steps.sha.outputs.sha }}
           persist-credentials: false # no git operations after checkout
 
-      - name: Download live-model scorecard into tutor-svc build context
-        if: ${{ matrix.component.name == 'tutor-svc' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: agent-eval-scorecard
-          path: services/tutor-svc/eval/scorecards
-
+      # NOTE: no scorecard is ever embedded into an image. Certification is a
+      # post-image property (agent-certification.yml binds the sealed scorecard
+      # to the pushed digests) and deploy MOUNTS it via Helm agentScorecard.* —
+      # baking one in would let a stale verdict ride along with a rebuilt image.
       - uses: docker/setup-buildx-action@v3
 
       - name: Log in to GHCR
@@ -336,12 +343,111 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
+  # certification-inputs: extract the EXACT ai-svc and tutor-svc digests this
+  # run pushed (from the per-component digest artifacts the matrix uploads —
+  # the same files the manifest job aggregates) plus the pinned provider/model
+  # from repo variables. Fail-closed: missing artifacts, malformed digests, or
+  # unset AGENT_EVAL_PROVIDER / AGENT_EVAL_MODEL variables all fail the release
+  # — no silent defaults in the release path.
+  # ---------------------------------------------------------------------------
+  certification-inputs:
+    needs: matrix-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.inputs.outputs.sha }}
+      ai_svc_digest: ${{ steps.inputs.outputs.ai_svc_digest }}
+      tutor_svc_digest: ${{ steps.inputs.outputs.tutor_svc_digest }}
+      provider: ${{ steps.inputs.outputs.provider }}
+      model: ${{ steps.inputs.outputs.model }}
+    steps:
+      - name: Download ai-svc / tutor-svc digest artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: digest-{ai-svc,tutor-svc}
+          path: release/digests-cert
+          merge-multiple: true
+
+      - name: Resolve certification inputs (fail closed)
+        id: inputs
+        env:
+          INPUT_SHA: ${{ inputs.git_sha }}
+          # Repo variables pin the provider/model under certification.
+          # Documented defaults live in docs/quality/agent-certification.md;
+          # they are set as REPO VARIABLES, never silently assumed here.
+          PROVIDER: ${{ vars.AGENT_EVAL_PROVIDER }}
+          MODEL: ${{ vars.AGENT_EVAL_MODEL }}
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-${GITHUB_SHA}}"
+          if ! printf '%s' "${sha}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=Bad commit::'${sha}' is not a full 40-char git sha."
+            exit 1
+          fi
+          for name in ai-svc tutor-svc; do
+            f="release/digests-cert/${name}.json"
+            if [ ! -f "${f}" ]; then
+              echo "::error title=Missing digest artifact::digest-${name} was not produced by matrix-build — cannot certify."
+              exit 1
+            fi
+          done
+          ai="$(jq -r '.digest // empty' release/digests-cert/ai-svc.json)"
+          tutor="$(jq -r '.digest // empty' release/digests-cert/tutor-svc.json)"
+          for pair in "ai_svc_digest=${ai}" "tutor_svc_digest=${tutor}"; do
+            d="${pair#*=}"
+            if ! printf '%s' "${d}" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
+              echo "::error title=Bad ${pair%%=*}::'${d}' is not sha256:<64 hex>."
+              exit 1
+            fi
+          done
+          if [ -z "${PROVIDER}" ]; then
+            echo "::error title=AGENT_EVAL_PROVIDER unset::set the AGENT_EVAL_PROVIDER repository variable (e.g. anthropic). The release path never assumes a provider silently."
+            exit 1
+          fi
+          if [ -z "${MODEL}" ]; then
+            echo "::error title=AGENT_EVAL_MODEL unset::set the AGENT_EVAL_MODEL repository variable (e.g. anthropic/claude-sonnet-4-6). The release path never assumes a model silently."
+            exit 1
+          fi
+          {
+            echo "sha=${sha}"
+            echo "ai_svc_digest=${ai}"
+            echo "tutor_svc_digest=${tutor}"
+            echo "provider=${PROVIDER}"
+            echo "model=${MODEL}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Certifying ${sha}: ai-svc=${ai} tutor-svc=${tutor} (${PROVIDER}/${MODEL})"
+
+  # ---------------------------------------------------------------------------
+  # certify: MANDATORY, AUTOMATIC post-image certification. Boots the exact
+  # pushed images by digest in an isolated docker network and drives the
+  # live-model behavioural suite through ai-svc's production HTTP surface.
+  # Seals + independently verifies the scorecard (see agent-certification.yml).
+  # The manifest job below hard-depends on this.
+  # ---------------------------------------------------------------------------
+  certify:
+    needs: certification-inputs
+    permissions:
+      contents: read
+      packages: read # pull the images under certification from GHCR
+    uses: ./.github/workflows/agent-certification.yml
+    with:
+      git_sha: ${{ needs.certification-inputs.outputs.sha }}
+      ai_svc_digest: ${{ needs.certification-inputs.outputs.ai_svc_digest }}
+      tutor_svc_digest: ${{ needs.certification-inputs.outputs.tutor_svc_digest }}
+      provider: ${{ needs.certification-inputs.outputs.provider }}
+      model: ${{ needs.certification-inputs.outputs.model }}
+    secrets: inherit
+
+  # ---------------------------------------------------------------------------
   # manifest: aggregate ALL per-component digests, build + verify the release
   # manifest. This is the completeness gate — it fails if any required digest is
   # missing (i.e. a matrix leg failed), so no partial build is ever deployable.
+  # Runs AFTER certification and embeds the sealed scorecard digest, evidence
+  # manifest digest, provider/model and certification run id — a build whose
+  # certification failed (or was skipped) can never produce a deployable manifest.
   # ---------------------------------------------------------------------------
   manifest:
-    needs: [setup, matrix-build]
+    needs: [setup, matrix-build, certify]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -370,6 +476,14 @@ jobs:
           path: release/digests-raw
           merge-multiple: true
 
+      # Sealed by the certify job in THIS run (agent-certification.yml uploads
+      # it). Contains agent-eval-scorecard.json + agent-eval-evidence-manifest.json.
+      - name: Download sealed certification scorecard (same run)
+        uses: actions/download-artifact@v4
+        with:
+          name: agent-certification-scorecard
+          path: release/certification
+
       - name: Collect digest files into one directory
         run: |
           set -euo pipefail
@@ -385,23 +499,33 @@ jobs:
           echo "Collected ${found} digest file(s)."
           ls -1 release/digests
 
-      - name: Build release manifest
+      - name: Build release manifest (embeds the sealed certification)
         env:
           # env-indirected: step output never expands inside the script.
           SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
+          test -f release/certification/agent-eval-scorecard.json || {
+            echo "::error title=No sealed scorecard::the certify job did not publish agent-eval-scorecard.json — refusing to build a manifest."; exit 1; }
+          test -f release/certification/agent-eval-evidence-manifest.json || {
+            echo "::error title=No evidence manifest::the certify job did not publish agent-eval-evidence-manifest.json — refusing to build a manifest."; exit 1; }
           node scripts/ci/build-release-manifest.mjs \
             --commit "${SHA}" \
             --ref "${GITHUB_REF}" \
             --run-id "${GITHUB_RUN_ID}" \
             --digests release/digests \
+            --scorecard release/certification/agent-eval-scorecard.json \
+            --evidence-manifest release/certification/agent-eval-evidence-manifest.json \
+            --certification-run-id "${GITHUB_RUN_ID}" \
             --out release/release-manifest.json
 
       - name: Verify release manifest (fail closed)
         run: |
           set -euo pipefail
-          node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json
+          node scripts/ci/verify-release-manifest.mjs \
+            --manifest release/release-manifest.json \
+            --scorecard release/certification/agent-eval-scorecard.json \
+            --evidence-manifest release/certification/agent-eval-evidence-manifest.json
 
       - name: Upload release manifest
         uses: actions/upload-artifact@v4

@@ -38,3 +38,9 @@ variable "s3_endpoint_url" {
   default     = "http://minio.minio.svc.cluster.local:9000"
   description = "S3 endpoint URL services use."
 }
+
+variable "s3_region" {
+  type        = string
+  default     = "us-east-1"
+  description = "Nominal region for S3 SDK compatibility (MinIO default)."
+}

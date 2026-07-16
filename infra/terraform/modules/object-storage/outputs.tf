@@ -24,13 +24,13 @@ output "backup_credentials_vault_path" {
 }
 
 output "backup_access_key" {
-  value       = minio_iam_service_account.consumer["backup"].access_key
+  value       = random_password.svcacct_access_key["backup"].result
   sensitive   = true
   description = "pg-backups access key (fed to the CNPG barman Secret by the env root; never printed)."
 }
 
 output "backup_secret_key" {
-  value       = minio_iam_service_account.consumer["backup"].secret_key
+  value       = random_password.svcacct_secret_key["backup"].result
   sensitive   = true
   description = "pg-backups secret key (fed to the CNPG barman Secret by the env root; never printed)."
 }
