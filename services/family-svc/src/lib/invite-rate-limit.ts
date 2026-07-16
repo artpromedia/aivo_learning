@@ -240,3 +240,36 @@ export async function resetInviteRateLimitsForTest(db?: DbExecutor): Promise<voi
     sql`DELETE FROM invite_rate_limits WHERE scope LIKE ${USER_INVITE_SCOPE + "%"} OR scope LIKE ${TENANT_INVITE_SCOPE + "%"}`,
   );
 }
+
+// ─────────────────────── generic endpoint limiter ───────────────────────
+
+export interface EndpointRateLimitResult {
+  ok: boolean;
+  /** Milliseconds until the window resets (present when ok === false). */
+  retryAfterMs?: number;
+}
+
+/**
+ * Durable, replica-safe token bucket for arbitrary endpoints (same
+ * `invite_rate_limits` table and atomic upsert as the invite limiter, with
+ * a caller-chosen scope). Use this instead of process-local Maps — an
+ * in-memory bucket multiplies the allowed burst by the replica count and
+ * forgets everything on restart.
+ */
+export async function checkEndpointRateLimit(
+  db: DbExecutor,
+  scope: string,
+  subject: string,
+  limit: number,
+  windowMs: number,
+  now: Date = new Date(),
+): Promise<EndpointRateLimitResult> {
+  const [bucket] = await consumeBuckets(
+    db,
+    [{ scope, subject, limit, windowMs, window: "hour", kind: "user" }],
+    now,
+  );
+  await maybeSweepExpired(db, now);
+  if (bucket.count <= limit) return { ok: true };
+  return { ok: false, retryAfterMs: Math.max(0, bucket.resetAt.getTime() - now.getTime()) };
+}
