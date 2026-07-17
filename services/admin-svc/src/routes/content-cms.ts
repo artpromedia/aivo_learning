@@ -43,6 +43,7 @@ import {
   type Db,
   type PackStore,
 } from "../lib/pack-store.js";
+import type { ContentPackIssue } from "@aivo/content-pack";
 
 export const _resetPackStoreForTest = _reset;
 
@@ -72,6 +73,16 @@ export interface ContentCmsDeps {
   /** Override the audit sink (tests). Default: `appendAudit` when `db` is
    * provided; otherwise no sink is configured (pure in-memory dev mode). */
   audit?: ContentCmsAuditFn;
+  /**
+   * Override the publish-floor validator (tests only). Default:
+   * `validateAuthoredPackFloor` from `@aivo/content-pack`, which enforces
+   * the full production-authoring contract (identity, phase coverage,
+   * functioning-level adaptations, asset minimums, etc.).
+   *
+   * Inject a lighter validator in unit tests that exercise routing/audit
+   * logic with minimal packs that do not meet the full production floor.
+   */
+  validateFloor?: (pack: ContentPack) => ContentPackIssue[];
 }
 
 function defaultDbAudit(db: Db): ContentCmsAuditFn {
@@ -127,6 +138,7 @@ export function registerContentCmsRoutes(
     });
   }
   const audit: ContentCmsAuditFn | undefined = deps.audit ?? (db ? defaultDbAudit(db) : undefined);
+  const floorValidator = deps.validateFloor ?? validateAuthoredPackFloor;
 
   app.get(
     "/api/admin/content-cms/packs",
@@ -217,7 +229,7 @@ export function registerContentCmsRoutes(
           issues,
         });
       }
-      const floorIssues = validateAuthoredPackFloor(pack);
+      const floorIssues = floorValidator(pack);
 
       const ranAt = new Date().toISOString();
       try {
@@ -285,7 +297,7 @@ export function registerContentCmsRoutes(
       // verified server-side against exactly what would go live — a client
       // cannot publish content the reviewer never saw.
       const structuralIssues = validateContentPack(r.pack);
-      const floorIssues = validateAuthoredPackFloor(r.pack);
+      const floorIssues = floorValidator(r.pack);
       const ranAt = new Date().toISOString();
       await store.setValidation(r.id, {
         ok: floorIssues.length === 0,
