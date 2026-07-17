@@ -33,7 +33,7 @@ import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "../services/baseline-decision-provenance.js";
-import { buildBaselineSnapshot } from "../services/baseline-bank-provider.js";
+import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
 
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
 const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
@@ -148,7 +148,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         gradeBand: body.gradeBand ?? learner.gradeLevel ?? null,
         countPerSubject: 6,
       };
-      const snapshot = buildBaselineSnapshot({ learnerId: learner.id, ...bankParams });
+      const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...bankParams });
       const { session, item, done } = startServerSession({
         snapshot,
         priorTheta: body.priorTheta,
@@ -248,7 +248,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const persisted = row.state as PersistedState;
       const session = hydrateServerSession(persisted);
-      const snapshot = buildBaselineSnapshot({ learnerId: learner.id, ...persisted.bankParams });
+      const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...persisted.bankParams });
 
       let outcome;
       try {
@@ -359,7 +359,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const persisted = row.state as PersistedState;
       const session = hydrateServerSession(persisted);
-      const snapshot = buildBaselineSnapshot({ learnerId: learner.id, ...persisted.bankParams });
+      const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...persisted.bankParams });
 
       let final;
       try {
