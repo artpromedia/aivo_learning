@@ -1065,6 +1065,27 @@
       "when": 1786151709000,
       "tag": "0153_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1786151710000,
+      "tag": "0154_sis_idempotency",
+      "breakpoints": true
+    },
+    {
+      "idx": 151,
+      "version": "7",
+      "when": 1786151711000,
+      "tag": "0155_tenant_district_ownership",
+      "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1786151712000,
+      "tag": "0156_sis_payload",
+      "breakpoints": true
     }
   ]
 }

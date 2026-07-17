@@ -1,8 +1,9 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
+import { registerEnterpriseAuthHook, resolveStrictCorsOrigins } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb, type Database } from "@aivo/db";
+import { assertIntegrationBootEnv } from "./boot-env.js";
 import { registerSisRoutes } from "./routes/sis.js";
 import { registerLtiRoutes } from "./routes/lti.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
@@ -32,9 +33,21 @@ function resolveDb(input?: Database | null): Database | null {
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
+  // Fail fast at boot if a required dependency is missing/malformed. In
+  // production/staging this refuses to start on a config that would otherwise
+  // silently degrade (null DB, in-memory queue, drop-on-floor roster writer).
+  // Tests pass skipAuth and rely on the dev-permissive rules.
+  if (!options.skipAuth) {
+    assertIntegrationBootEnv();
+  }
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "integration-svc");
-  await app.register(cors, { origin: true, credentials: true });
+  // Strict shared CORS allowlist — rejects wildcard, localhost, and non-TLS
+  // origins in production instead of reflecting any credentialed origin.
+  await app.register(cors, {
+    origin: resolveStrictCorsOrigins(),
+    credentials: true,
+  });
   // Auto-emit audit events for routes annotated with `audited(...)`
   // (SIS connect/disconnect/sync). No-ops when AUDIT_SVC_URL is unset.
   installAuditing(app, { defaultAllowlist: ["provider"] });

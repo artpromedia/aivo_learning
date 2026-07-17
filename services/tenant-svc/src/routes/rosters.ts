@@ -9,6 +9,7 @@ import {
 import { importRosterPersistent } from "../persistence.js";
 import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
 import { decideRosterAccess } from "../services/tenant-policy.js";
+import { assertDistrictOwned, callerTenant } from "../lib/district-ownership.js";
 
 const STORES: RosterImporterStores = createRosterImporterStores();
 
@@ -32,6 +33,18 @@ export function registerRosterRoutes(app: FastifyInstance, db?: any): void {
     if (!enforceTenantPolicy(request, reply, decideRosterAccess)) return;
     if (!request.body?.districtId) {
       return reply.code(400).send({ error: "districtId is required" });
+    }
+    // Per-row tenant scope: the district being rostered is client-supplied, so
+    // verify the caller's tenant owns it — otherwise a district_admin could
+    // write a roster into another tenant's district.
+    if (db) {
+      if (!(await assertDistrictOwned(db, request.body.districtId, request, reply, { error: "not_found" })))
+        return;
+    } else {
+      const caller = callerTenant(request);
+      if (!caller.crossTenant && caller.tenantId && caller.tenantId !== request.body.districtId) {
+        return reply.code(404).send({ error: "not_found" });
+      }
     }
     // Sprint 09: emit audit at start AND completion of every import.
     void emitAuditEvent({

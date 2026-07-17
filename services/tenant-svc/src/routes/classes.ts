@@ -5,6 +5,7 @@ import { audited } from "@aivo/audit-client";
 import { tenantServiceClasses, tenantServiceSchools } from "../persistence.js";
 import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
 import { decideTenantProvisioning } from "../services/tenant-policy.js";
+import { assertDistrictOwned } from "../lib/district-ownership.js";
 
 interface ClassRecord {
   id: string;
@@ -49,6 +50,10 @@ export function registerClassRoutes(app: FastifyInstance, db?: any): void {
           .where(eq(tenantServiceSchools.id, request.params.schoolId))
           .limit(1);
         if (!school) return reply.code(404).send({ error: "school not found" });
+        // The school resolves to a district — refuse creation unless the
+        // caller's tenant owns that district (cross-tenant class-write gap).
+        if (!(await assertDistrictOwned(db, school.districtId, request, reply, { error: "school not found" })))
+          return;
         const [record] = await db
           .insert(tenantServiceClasses)
           .values({

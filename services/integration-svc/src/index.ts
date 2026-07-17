@@ -79,6 +79,22 @@ async function start() {
     run: () => runConnectorSyncWatchdogOnce(db),
   });
 
+  // SIS import crash-recovery: re-claim and re-run jobs whose runner died
+  // mid-flight (stuck in queued/running past the stale cutoff). Idempotent —
+  // roster upserts are keyed on a natural sourcedId, so a re-run converges.
+  const { recoverAndRunStuckSisJobs } = await import("./services/sis-import-job.js");
+  startSafeCron({
+    jobName: "integration.sis-import-recovery",
+    lock: createDrizzleAdvisoryLock(db as never),
+    ledger: createDrizzleLedger(db as never),
+    log: logger,
+    run: async () => {
+      const rerun = await recoverAndRunStuckSisJobs({ db });
+      if (rerun.length > 0) logger.warn({ rerun }, "recovered stuck SIS import jobs");
+      return { status: "ok", sent: rerun.length };
+    },
+  });
+
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Integration service listening on port ${PORT}`);
 }

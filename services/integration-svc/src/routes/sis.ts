@@ -74,6 +74,10 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       ctx?.actorId ?? (typeof ctx?.sub === "string" ? ctx.sub : "") ?? "";
     const actorRole =
       ctx?.tenant?.role ?? (typeof ctx?.role === "string" ? ctx.role : "") ?? "service";
+    // Honor a client-supplied Idempotency-Key; otherwise the enqueue derives a
+    // stable content hash so a retried request resolves to the same job.
+    const idempotencyKey =
+      (request.headers["idempotency-key"] as string | undefined)?.trim() || undefined;
     const handle = await enqueue(
       {
         tenantId,
@@ -84,16 +88,20 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
         classes,
         enrollments,
         actor: { id: actorId, role: actorRole },
+        idempotencyKey,
       },
       { db },
     );
 
-    return reply.code(202).send({
+    // A deduplicated replay returns 200 (already accepted) rather than a fresh
+    // 202, so a retrying client can tell the request was not double-processed.
+    return reply.code(handle.deduplicated ? 200 : 202).send({
       vendor: provider.name,
       tenantId,
       jobId: handle.jobId,
       status: handle.status,
       enqueuedAt: handle.enqueuedAt,
+      deduplicated: handle.deduplicated,
       summary,
     });
     },
