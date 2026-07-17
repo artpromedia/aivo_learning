@@ -41,7 +41,7 @@ import { _packStoreState } from "../src/lib/pack-store.js";
  * the routing tests explicitly assert on: review completeness/digest, and
  * skill-graph ref resolution.
  */
-const ROUTABLE_FLOOR_CODES = new Set<ContentPackIssue["code"]>([
+const TEST_ASSERTED_FLOOR_CODES = new Set<ContentPackIssue["code"]>([
   "missing_review",
   "incomplete_review",
   "review_version_mismatch",
@@ -55,7 +55,7 @@ const ROUTABLE_FLOOR_CODES = new Set<ContentPackIssue["code"]>([
 ]);
 
 function testFloorValidator(pack: ContentPack): ContentPackIssue[] {
-  return validateAuthoredPackFloor(pack).filter((issue) => ROUTABLE_FLOOR_CODES.has(issue.code));
+  return validateAuthoredPackFloor(pack).filter((issue) => TEST_ASSERTED_FLOOR_CODES.has(issue.code));
 }
 
 async function bootstrap(deps?: ContentCmsDeps) {
