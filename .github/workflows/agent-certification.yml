@@ -251,6 +251,8 @@ jobs:
           echo "INTERNAL_AI_TOKEN=${INTERNAL_AI_TOKEN}" >> "$GITHUB_ENV"
           INTERNAL_SERVICE_TOKEN="$(openssl rand -hex 32)"
           echo "::add-mask::${INTERNAL_SERVICE_TOKEN}"
+          SPEECH_TRANSCRIPT_MASTER_KEY="$(openssl rand -base64 32)"
+          echo "::add-mask::${SPEECH_TRANSCRIPT_MASTER_KEY}"
 
           docker network create "${CERT_NETWORK}"
 
@@ -271,6 +273,17 @@ jobs:
             -e OPENAI_API_KEY="${OPENAI_API_KEY}" \
             -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
             -e AIVO_AGENT_MODELS_DECISION="${MODEL}" \
+            -e SPEECH_BUDDY_STT_PROVIDER=whisper \
+            -e SPEECH_BUDDY_TTS_PROVIDER=openai \
+            -e SPEECH_BUDDY_JUDGE_PROVIDER=llm \
+            -e SPEECH_BUDDY_TRANSCRIPT_BUCKET=certification-unused \
+            -e SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID=certification-unused \
+            -e SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY="${SPEECH_TRANSCRIPT_MASTER_KEY}" \
+            -e AWS_ACCESS_KEY_ID=certification-unused \
+            -e AWS_SECRET_ACCESS_KEY=certification-unused \
+            -e AWS_DEFAULT_REGION=us-east-1 \
+            -e AWS_ENDPOINT_URL_S3=http://cert-void:9000 \
+            -e AWS_EC2_METADATA_DISABLED=true \
             -e GIT_SHA="${GIT_SHA}" \
             "${AI_SVC_IMAGE}@${AI_SVC_DIGEST}"
 
