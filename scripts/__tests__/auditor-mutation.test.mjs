@@ -106,17 +106,18 @@ export function registerProbe(app: FastifyInstance) {
   assert.equal(flagged, true, "auditor must flag a 501 stub route");
 });
 
-test("prod-no-demo FAILS when a demo-login module is imported in production", () => {
+test("prod-no-demo FAILS when a hardcoded demo identity ships in production", () => {
+  // Fabricated demo identity in a production surface is a P1 class — the same
+  // defect this sweep removed from the platform-admin shell.
   const rel = `apps/web/src/app/api/${PROBE}`;
   const code = `
-import { demoLogin } from "@/lib/auth/demo-login";
 export async function GET() {
-  const session = await demoLogin("demo-user");
-  return Response.json({ session });
+  const seededUser = { name: "John Doe", email: "demo@aivolearning.com" };
+  return Response.json({ user: seededUser });
 }
 `;
   const flagged = withProbe(rel, code, () => runAuditor("check-prod-no-demo.mjs").code !== 0);
-  assert.equal(flagged, true, "auditor must flag a demo module import in a production route");
+  assert.equal(flagged, true, "auditor must flag a hardcoded demo identity in a production route");
 });
 
 test("baseline: the auditors PASS on the real tree (no probes present)", () => {

@@ -126,6 +126,9 @@ const SCAN_EXTS = new Set([".ts", ".tsx", ".js", ".mjs"]);
 
 const EXCLUDE_SUBPATHS = [
   "/node_modules/",
+  "/.venv/",
+  "/venv/",
+  "/site-packages/",
   "/.next/",
   "/.turbo/",
   "/dist/",

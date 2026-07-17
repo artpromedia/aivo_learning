@@ -166,6 +166,9 @@ const SCAN_EXTS = new Set([".ts", ".tsx", ".js", ".jsx", ".py"]);
 // Paths inside SCAN_ROOTS that are excluded regardless of file extension.
 const EXCLUDE_SUBPATHS = [
   "/node_modules/",
+  "/.venv/",
+  "/venv/",
+  "/site-packages/",
   "/.next/",
   "/.turbo/",
   "/dist/",

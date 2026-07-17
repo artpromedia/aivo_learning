@@ -711,7 +711,9 @@
       "suggestedGuide": "おすすめのガイド",
       "superpowers": "スーパーパワー",
       "supportAreas": "サポート分野",
-      "title": "{name}さんのバーチャルブレインに会いましょう"
+      "title": "{name}さんのバーチャルブレインに会いましょう",
+      "contextError": "現在コンテキストを送信できませんでした。もう一度お試しください。",
+      "changesError": "現在リクエストを送信できませんでした。もう一度お試しください。"
     },
     "createPin": {
       "backToDashboard": "保護者ダッシュボードに戻る",
@@ -6770,7 +6772,8 @@
           "title": "Sarah があなたを Liam のサポートに招待しました"
         }
       },
-      "willSee": "閲覧できる内容"
+      "willSee": "閲覧できる内容",
+      "acceptError": "現在この招待を承認できませんでした。もう一度お試しください。"
     },
     "learner": {
       "calm": {

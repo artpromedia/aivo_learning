@@ -711,7 +711,9 @@
       "suggestedGuide": "Guia sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoio",
-      "title": "Conheça o Cérebro Virtual de {name}"
+      "title": "Conheça o Cérebro Virtual de {name}",
+      "contextError": "Não foi possível enviar seu contexto agora — tente novamente.",
+      "changesError": "Não foi possível enviar sua solicitação agora — tente novamente."
     },
     "createPin": {
       "backToDashboard": "Voltar ao painel dos responsáveis",
@@ -6770,7 +6772,8 @@
           "title": "A Sarah convidou você para apoiar o Liam"
         }
       },
-      "willSee": "Você poderá ver"
+      "willSee": "Você poderá ver",
+      "acceptError": "Não foi possível aceitar este convite agora — tente novamente."
     },
     "learner": {
       "calm": {

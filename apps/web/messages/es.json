@@ -711,7 +711,9 @@
       "suggestedGuide": "Guía sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoyo",
-      "title": "Conoce el Cerebro Virtual de {name}"
+      "title": "Conoce el Cerebro Virtual de {name}",
+      "contextError": "No pudimos enviar tu contexto en este momento. Inténtalo de nuevo.",
+      "changesError": "No pudimos enviar tu solicitud en este momento. Inténtalo de nuevo."
     },
     "createPin": {
       "backToDashboard": "Volver al panel de padres",
@@ -6770,7 +6772,8 @@
           "title": "Sarah te invitó a apoyar a Liam"
         }
       },
-      "willSee": "Podrás ver"
+      "willSee": "Podrás ver",
+      "acceptError": "No pudimos aceptar esta invitación en este momento. Inténtalo de nuevo."
     },
     "learner": {
       "calm": {

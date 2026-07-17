@@ -711,7 +711,9 @@
       "suggestedGuide": "Guide suggéré",
       "superpowers": "Super-pouvoirs",
       "supportAreas": "Domaines de soutien",
-      "title": "Découvrez le cerveau virtuel de {name}"
+      "title": "Découvrez le cerveau virtuel de {name}",
+      "contextError": "Nous n'avons pas pu envoyer votre contexte pour le moment. Veuillez réessayer.",
+      "changesError": "Nous n'avons pas pu envoyer votre demande pour le moment. Veuillez réessayer."
     },
     "createPin": {
       "backToDashboard": "Retour au tableau de bord parent",
@@ -6770,7 +6772,8 @@
           "title": "Sarah vous a invité à accompagner Liam"
         }
       },
-      "willSee": "Vous pourrez consulter"
+      "willSee": "Vous pourrez consulter",
+      "acceptError": "Nous n'avons pas pu accepter cette invitation pour le moment. Veuillez réessayer."
     },
     "learner": {
       "calm": {
