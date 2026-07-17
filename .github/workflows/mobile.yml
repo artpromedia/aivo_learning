@@ -117,19 +117,15 @@ jobs:
 
       # Component/persona acceptance suite (jest-expo + Testing Library):
       # renders the persona surfaces (learner smoke, caregiver role reports,
-      # billing/IAP, IEP vertical) for real. The harness deps are dep-gated
-      # (NOT in package.json — they would drift the standalone lockfile and
-      # fight the workspace React), so install the version-pinned recipe from
-      # jest.config.cjs at run time. BLOCKING — a red persona surface must not
+      # billing/IAP, IEP vertical) for real. The harness deps are pinned in
+      # apps/mobile package.json + package-lock.json, so the `npm ci` above
+      # already installed them — no ad-hoc install (a post-ci
+      # `npm install --no-save --legacy-peer-deps` re-resolved the tree and
+      # PRUNED auto-installed peers like react-native-nitro-modules, breaking
+      # the Metro export below). BLOCKING — a red persona surface must not
       # merge or ship OTA.
       - name: Component + persona tests (jest-expo, blocking)
-        run: |
-          set -euo pipefail
-          npm install --no-save --legacy-peer-deps \
-            jest@29.7.0 jest-expo@52.0.6 \
-            @testing-library/react-native@12.9.0 \
-            react-test-renderer@18.3.1 @types/jest@29.5.14
-          npm run test:components
+        run: npm run test:components
 
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist

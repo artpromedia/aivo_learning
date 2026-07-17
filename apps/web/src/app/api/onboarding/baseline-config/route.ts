@@ -30,7 +30,8 @@ export async function GET() {
   // placement) — it is a demo/dev topology tool, never a production or
   // staging fallback. The former AIVO_ALLOW_PGLITE opt-in is removed; in
   // production/staging the adaptive baseline is the only baseline flow.
-  const env = process.env.NODE_ENV;
+  // Widened: NODE_ENV=staging is a real deployment value here.
+  const env: string | undefined = process.env.NODE_ENV;
   const allowLegacy = env !== "production" && env !== "staging";
   return NextResponse.json({ status: "success", data: { adaptive, allowLegacy } });
 }

@@ -20,7 +20,9 @@ const migrationsDir = () => path.join(process.cwd(), "src", "server", "db", "mig
  * belongs to development topologies and test entry points only.
  */
 export function shouldSeedDemo(): boolean {
-  const env = process.env.NODE_ENV;
+  // Widened: the platform deploys with NODE_ENV=staging, which Next's
+  // ambient union ("development" | "production" | "test") does not model.
+  const env: string | undefined = process.env.NODE_ENV;
   return env !== "production" && env !== "staging";
 }
 
@@ -37,7 +39,7 @@ let _initPromise: Promise<Db> | null = null;
  * only in development and in the test-only `createTestDb` entry point.
  */
 export function assertPgliteAllowed(): void {
-  const env = process.env.NODE_ENV;
+  const env: string | undefined = process.env.NODE_ENV;
   if (env !== "production" && env !== "staging") return;
   throw new Error(
     `DATABASE_URL is not set in a ${env} build. Refusing to fall back to the ` +
