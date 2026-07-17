@@ -479,6 +479,47 @@ def test_uploader_uploads_writes_manifest_and_seals(tmp_path, monkeypatch, uploa
         assert validate_scorecard(on_disk, require_certified=True) == []
 
 
+def test_uploader_uses_sse_c_without_persisting_customer_key(tmp_path, monkeypatch, uploader):
+    monkeypatch.setenv(REQUIRE_IMAGE_DIGEST_ENV, "1")
+    evidence = tmp_path / "evidence.jsonl"
+    evidence.write_text('{"type":"model_round_trip","live":true}\n', encoding="utf-8")
+    card = build_scorecard(**_kwargs(evidence_sha256=sha256_file(evidence)))
+    scorecard_path = tmp_path / "agent-eval-scorecard.json"
+    dump_scorecard(card, scorecard_path)
+    manifest_path = tmp_path / "agent-eval-evidence-manifest.json"
+    customer_key_hex = "ab" * 32
+
+    class CapturingClient:
+        request = None
+
+        def put_object(self, **kwargs):
+            self.request = kwargs
+
+    client = CapturingClient()
+    uploader.upload_and_seal(
+        evidence_path=evidence,
+        scorecard_path=scorecard_path,
+        manifest_path=manifest_path,
+        bucket="aivolearning",
+        encryption_mode="sse-c",
+        sse_c_key=customer_key_hex,
+        endpoint_url="https://hel1.your-objectstorage.com",
+        region="hel1",
+        s3_client=client,
+    )
+
+    assert client.request["SSECustomerAlgorithm"] == "AES256"
+    assert client.request["SSECustomerKey"] == bytes.fromhex(customer_key_hex)
+    assert "ServerSideEncryption" not in client.request
+    assert "SSEKMSKeyId" not in client.request
+
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["encryptionMode"] == "sse-c"
+    assert manifest["encryptionAlgorithm"] == "AES256"
+    assert manifest["sseCustomerKeySha256"] == sha256_hex(bytes.fromhex(customer_key_hex))
+    assert customer_key_hex not in manifest_path.read_text()
+
+
 def test_uploader_refuses_evidence_hash_mismatch(tmp_path, monkeypatch, uploader):
     monkeypatch.setenv(REQUIRE_IMAGE_DIGEST_ENV, "1")
     evidence = tmp_path / "evidence.jsonl"
@@ -551,6 +592,18 @@ def test_uploader_main_missing_kms_key_exits_nonzero(tmp_path, monkeypatch, uplo
     monkeypatch.setenv(REQUIRE_IMAGE_DIGEST_ENV, "1")
     monkeypatch.setenv("AGENT_EVAL_EVIDENCE_BUCKET", "aivo-agent-eval")
     monkeypatch.delenv("AGENT_EVAL_EVIDENCE_KMS_KEY_ID", raising=False)
+    evidence, scorecard_path, manifest_path = _unsealed_on_disk(tmp_path)
+    with pytest.raises(SystemExit) as exc:
+        uploader.main(["--evidence", str(evidence), "--scorecard", str(scorecard_path)])
+    assert exc.value.code == 1
+    _assert_never_sealed(scorecard_path, manifest_path)
+
+
+def test_uploader_main_missing_sse_c_key_exits_nonzero(tmp_path, monkeypatch, uploader):
+    monkeypatch.setenv(REQUIRE_IMAGE_DIGEST_ENV, "1")
+    monkeypatch.setenv("AGENT_EVAL_EVIDENCE_BUCKET", "aivolearning")
+    monkeypatch.setenv("AGENT_EVAL_EVIDENCE_ENCRYPTION", "sse-c")
+    monkeypatch.delenv("AGENT_EVAL_EVIDENCE_SSE_C_KEY", raising=False)
     evidence, scorecard_path, manifest_path = _unsealed_on_disk(tmp_path)
     with pytest.raises(SystemExit) as exc:
         uploader.main(["--evidence", str(evidence), "--scorecard", str(scorecard_path)])

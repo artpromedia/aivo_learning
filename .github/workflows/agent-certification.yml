@@ -27,7 +27,7 @@ name: Agent Certification
 #   (c) live eval over HTTP against the running image (pytest; this workflow
 #       FAILS if the provider key secret is absent — a certification run can
 #       never silently skip)
-#   (d) evidence upload (S3 + SSE-KMS) -> manifest -> scorecard sealing
+#   (d) evidence upload (S3 + required server-side encryption) -> manifest -> scorecard sealing
 #   (e) independent fail-closed verification (pnpm agent:eval:verify)
 #   (f) publish the sealed scorecard as a workflow artifact
 #
@@ -106,6 +106,12 @@ on:
       AGENT_EVAL_EVIDENCE_BUCKET:
         required: false
       AGENT_EVAL_EVIDENCE_KMS_KEY_ID:
+        required: false
+      AGENT_EVAL_EVIDENCE_ENDPOINT_URL:
+        required: false
+      AGENT_EVAL_EVIDENCE_ENCRYPTION:
+        required: false
+      AGENT_EVAL_EVIDENCE_SSE_C_KEY:
         required: false
 
 concurrency:
@@ -352,15 +358,34 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AGENT_EVAL_AWS_SECRET_ACCESS_KEY }}
           BUCKET: ${{ secrets.AGENT_EVAL_EVIDENCE_BUCKET }}
           KMS_KEY_ID: ${{ secrets.AGENT_EVAL_EVIDENCE_KMS_KEY_ID }}
+          ENDPOINT_URL: ${{ secrets.AGENT_EVAL_EVIDENCE_ENDPOINT_URL }}
+          ENCRYPTION_MODE: ${{ secrets.AGENT_EVAL_EVIDENCE_ENCRYPTION || 'sse-kms' }}
+          SSE_C_KEY: ${{ secrets.AGENT_EVAL_EVIDENCE_SSE_C_KEY }}
         run: |
           set -euo pipefail
           missing=""
           [ -n "${AWS_ACCESS_KEY_ID}" ] || missing="${missing} AGENT_EVAL_AWS_ACCESS_KEY_ID"
           [ -n "${AWS_SECRET_ACCESS_KEY}" ] || missing="${missing} AGENT_EVAL_AWS_SECRET_ACCESS_KEY"
           [ -n "${BUCKET}" ] || missing="${missing} AGENT_EVAL_EVIDENCE_BUCKET"
-          [ -n "${KMS_KEY_ID}" ] || missing="${missing} AGENT_EVAL_EVIDENCE_KMS_KEY_ID"
+          case "${ENCRYPTION_MODE}" in
+            sse-kms)
+              [ -n "${KMS_KEY_ID}" ] || missing="${missing} AGENT_EVAL_EVIDENCE_KMS_KEY_ID"
+              ;;
+            sse-c)
+              [ -n "${ENDPOINT_URL}" ] || missing="${missing} AGENT_EVAL_EVIDENCE_ENDPOINT_URL"
+              [ -n "${SSE_C_KEY}" ] || missing="${missing} AGENT_EVAL_EVIDENCE_SSE_C_KEY"
+              if [ -n "${SSE_C_KEY}" ] && ! printf '%s' "${SSE_C_KEY}" | grep -Eq '^[0-9a-fA-F]{64}$'; then
+                echo "::error title=Invalid SSE-C key::AGENT_EVAL_EVIDENCE_SSE_C_KEY must be exactly 64 hexadecimal characters (32 bytes)."
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error title=Unsupported evidence encryption::AGENT_EVAL_EVIDENCE_ENCRYPTION must be sse-kms or sse-c."
+              exit 1
+              ;;
+          esac
           if [ -n "${missing}" ]; then
-            echo "::error title=Evidence store not configured::missing secret(s):${missing}. A scorecard cannot be sealed without durable, KMS-encrypted evidence."
+            echo "::error title=Evidence store not configured::missing secret(s):${missing}. A scorecard cannot be sealed without durable, encrypted evidence."
             exit 1
           fi
 
@@ -371,6 +396,9 @@ jobs:
           AWS_REGION: ${{ secrets.AGENT_EVAL_AWS_REGION || 'us-east-1' }}
           AGENT_EVAL_EVIDENCE_BUCKET: ${{ secrets.AGENT_EVAL_EVIDENCE_BUCKET }}
           AGENT_EVAL_EVIDENCE_KMS_KEY_ID: ${{ secrets.AGENT_EVAL_EVIDENCE_KMS_KEY_ID }}
+          AGENT_EVAL_EVIDENCE_ENDPOINT_URL: ${{ secrets.AGENT_EVAL_EVIDENCE_ENDPOINT_URL }}
+          AGENT_EVAL_EVIDENCE_ENCRYPTION: ${{ secrets.AGENT_EVAL_EVIDENCE_ENCRYPTION || 'sse-kms' }}
+          AGENT_EVAL_EVIDENCE_SSE_C_KEY: ${{ secrets.AGENT_EVAL_EVIDENCE_SSE_C_KEY }}
           AGENT_EVAL_REQUIRE_IMAGE_DIGEST: "1"
         run: |
           set -euo pipefail

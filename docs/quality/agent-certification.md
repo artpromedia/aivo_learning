@@ -104,7 +104,7 @@ JSON Schema rendering: [`agent-eval-scorecard.schema.json`](./agent-eval-scoreca
 | `scenarioSha256` | the ordered scenario definitions only (ids, observations, acceptable/unacceptable sets, …) | any scenario edit |
 | `orchestratorSha256` | the agent-loop SOURCE (`ai_svc/agent/*.py`, sorted, LF-normalized) | any edit to the loop/actions/prompts/tiering code |
 | `evidenceSha256` | the raw-evidence JSONL (one line per live round-trip, full request + response) | any evidence tampering |
-| `evidenceManifest {bucket, key, sha256}` | the uploaded evidence object + the manifest file written at sealing (`sha256` = hash of the manifest file; the manifest itself records the evidence hash, size, KMS key, upload time) | manifest tampering; missing = never sealed |
+| `evidenceManifest {bucket, key, sha256}` | the uploaded evidence object + the manifest file written at sealing (`sha256` = hash of the manifest file; the manifest itself records the evidence hash, size, encryption mode/key fingerprint, and upload time) | manifest tampering; missing = never sealed |
 | `passThreshold`, `tutors{status, score, hardFail, runs[]}` | the per-tutor verdicts (0.75 + zero-unacceptable-actions) | — (consumed by the per-tutor runtime gate) |
 | `status` | `certified` \| `unsealed` \| `uncertified-local` | anything except `certified` certifies nothing |
 
@@ -120,7 +120,7 @@ construction; re-run the workflow to certify it.**
 | HTTP turn runner | `services/ai-svc/tests/agent_quality_eval/http_runner.py` | Stdlib-only transport for HTTP mode: X-Internal-Auth via `AGENT_EVAL_INTERNAL_AI_TOKEN`, one `model_round_trip` evidence line per response that reports a served model (a turn with no served model is recorded as `http_turn_no_model` and can never satisfy the verifier's live-round-trip requirement). |
 | Corpus canonicalizer + hash CLI | `services/ai-svc/tests/agent_quality_eval/corpus.py` | `canonical_corpus_bytes()` / `scenario_sha256()` / scoring rubric; `python3 …/corpus.py --json` recomputes working-tree hashes for the verifier. |
 | Schema + sealing | `services/ai-svc/src/ai_svc/certification/scorecard.py` | Single source of truth. `AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1` ⇒ creation **raises** on null/missing/malformed gitSha, image digests, provider.model, hashes, or an `executionMode` other than `post-image-http`. Unset (local dev) ⇒ hashes still computed, status `uncertified-local`, which nothing ever accepts as certification. `seal_scorecard()` also refuses in-process scorecards. |
-| Evidence uploader/sealer | `scripts/ci/upload_agent_evidence.py` (boto3) | Uploads evidence (SSE-KMS, bucket `AGENT_EVAL_EVIDENCE_BUCKET`, key `agent-eval/{gitSha}/{aiSvcImageDigest}/evidence.jsonl`), writes the manifest next to the scorecard, seals the scorecard with the manifest hash. Runs BEFORE verification. KMS/evidence-store unavailability (missing env, client error) exits non-zero and never writes a sealed scorecard (regression-tested). |
+| Evidence uploader/sealer | `scripts/ci/upload_agent_evidence.py` (boto3) | Uploads evidence with required server-side encryption: SSE-KMS by default, or SSE-C for providers such as Hetzner Object Storage. The object key is `agent-eval/{gitSha}/{aiSvcImageDigest}/evidence.jsonl`; SSE-C manifests retain only a SHA-256 key fingerprint, never the customer key. Missing configuration or any client error exits non-zero and never writes a sealed scorecard (regression-tested). |
 | CI verifier | `scripts/ci/verify-agent-scorecard.mjs` (`pnpm agent:eval:verify`) | Zero-dep Node, modeled on `verify-release-manifest.mjs`. Validates schema v2 completely; digest regex; `--git-sha` match; **rejects `uncertified-local`**; **rejects any `executionMode` other than `post-image-http`** (a pre-image scorecard can never certify a release); rejects scripted/fallback/non-live evidence and any (tutor, scenario) run with zero live round-trips whose `response.model` matches `provider.model`; recomputes corpus/scenario/orchestrator hashes + prompt versions from the working tree; verifies `evidenceSha256` against the local evidence file, or the manifest hash chain when the evidence is remote. |
 | Certification workflow | `.github/workflows/agent-certification.yml` | Invoked AUTOMATICALLY by build-artifacts (`workflow_call`); manual dispatch remains for re-runs/debugging. Boots the exact images by digest in an isolated docker network (postgres + nats service containers for tutor-svc's boot minimum), health-gates them, then runs order (a)–(f) above; **no `continue-on-error` anywhere**; fails if the provider key, GHCR_PAT, or evidence-store secrets are absent. |
 | Release wiring | `.github/workflows/build-artifacts.yml` (`certification-inputs`, `certify`, `manifest`) | Extracts the exact pushed ai-svc/tutor-svc digests from the `digest-*` artifacts, pins provider/model from repo variables `AGENT_EVAL_PROVIDER` / `AGENT_EVAL_MODEL` (fail if unset — documented values: `anthropic`, `anthropic/claude-sonnet-4-6`), calls the certification workflow, and embeds the sealed result into the release manifest. |
@@ -182,8 +182,14 @@ construction.
    existence-checks them; a missing registry credential FAILS certification (the
    `allow_missing_ghcr_pat` debug input exists only on manual dispatch, never for the release
    path).
-3. An evidence bucket + KMS key (`AGENT_EVAL_EVIDENCE_BUCKET`, `AGENT_EVAL_EVIDENCE_KMS_KEY_ID`,
-   `AGENT_EVAL_AWS_*` secrets) — unavailability fails the run and nothing is sealed.
+3. A durable S3-compatible evidence store. AWS KMS mode uses
+  `AGENT_EVAL_EVIDENCE_BUCKET`, `AGENT_EVAL_EVIDENCE_KMS_KEY_ID`, and
+  `AGENT_EVAL_AWS_*`. Hetzner Object Storage uses the same boto3 credential names plus
+  `AGENT_EVAL_EVIDENCE_ENDPOINT_URL=https://hel1.your-objectstorage.com`,
+  `AGENT_EVAL_AWS_REGION=hel1`, `AGENT_EVAL_EVIDENCE_ENCRYPTION=sse-c`, and a
+  64-hex/32-byte `AGENT_EVAL_EVIDENCE_SSE_C_KEY`. Hetzner supports SSE-C, not SSE-KMS;
+  the key must be retained because the service discards it after encrypting each object.
+  Any missing encryption or storage setting fails the run and nothing is sealed.
 4. Repo **variables** `AGENT_EVAL_PROVIDER` and `AGENT_EVAL_MODEL` pinning the certified
    provider/model (documented defaults to set: `anthropic` / `anthropic/claude-sonnet-4-6`).
    Unset variables FAIL the release — there are no silent defaults in the release path.

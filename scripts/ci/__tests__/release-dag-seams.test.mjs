@@ -36,11 +36,13 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..", "..", "..");
 const WF = (name) => join(REPO_ROOT, ".github", "workflows", name);
+const readWorkflow = (name) => readFileSync(WF(name), "utf8").replaceAll("\r\n", "\n");
+const PYTHON = process.platform === "win32" ? "python" : "python3";
 
-const certification = readFileSync(WF("agent-certification.yml"), "utf8");
-const buildArtifacts = readFileSync(WF("build-artifacts.yml"), "utf8");
-const deployStaging = readFileSync(WF("deploy-staging.yml"), "utf8");
-const deployProduction = readFileSync(WF("deploy-production.yml"), "utf8");
+const certification = readWorkflow("agent-certification.yml");
+const buildArtifacts = readWorkflow("build-artifacts.yml");
+const deployStaging = readWorkflow("deploy-staging.yml");
+const deployProduction = readWorkflow("deploy-production.yml");
 
 /** The lines of the named step's `run:` block (up to the next step/`- name:`). */
 function stepBlock(src, stepName) {
@@ -60,7 +62,7 @@ test("YAML validity: all edited workflows parse", () => {
     "deploy-staging.yml",
     "deploy-production.yml",
   ]) {
-    const res = spawnSync("python3", ["-c", "import sys,yaml;yaml.safe_load(open(sys.argv[1]))", WF(name)], {
+    const res = spawnSync(PYTHON, ["-c", "import sys,yaml;yaml.safe_load(open(sys.argv[1]))", WF(name)], {
       encoding: "utf8",
     });
     assert.equal(res.status, 0, `${name} is not valid YAML: ${res.stderr}`);
@@ -119,6 +121,26 @@ test("certification: the suite runs in HTTP mode against the running image", () 
 test("certification: no continue-on-error anywhere", () => {
   // Key form only (comments may mention the contract by name).
   assert.ok(!/^\s*continue-on-error:/m.test(certification));
+});
+
+test("certification: evidence upload supports explicit SSE-KMS or SSE-C with no plaintext mode", () => {
+  const requireStep = stepBlock(certification, "Require evidence-store configuration (fail-closed)");
+  assert.match(requireStep, /sse-kms\)/);
+  assert.match(requireStep, /AGENT_EVAL_EVIDENCE_KMS_KEY_ID/);
+  assert.match(requireStep, /sse-c\)/);
+  assert.match(requireStep, /AGENT_EVAL_EVIDENCE_ENDPOINT_URL/);
+  assert.match(requireStep, /AGENT_EVAL_EVIDENCE_SSE_C_KEY/);
+  assert.match(requireStep, /must be sse-kms or sse-c/);
+
+  const uploadStep = stepBlock(certification, "Upload evidence, write manifest, seal the scorecard");
+  for (const secret of [
+    "AGENT_EVAL_EVIDENCE_ENDPOINT_URL",
+    "AGENT_EVAL_EVIDENCE_ENCRYPTION",
+    "AGENT_EVAL_EVIDENCE_SSE_C_KEY",
+  ]) {
+    assert.match(uploadStep, new RegExp(secret));
+    assert.match(buildArtifacts, new RegExp(`${secret}: \\$\\{\\{ secrets\\.${secret} \\}\\}`));
+  }
 });
 
 // ── build-artifacts.yml ──────────────────────────────────────────────────────

@@ -501,6 +501,9 @@ jobs:
       AGENT_EVAL_AWS_REGION: ${{ secrets.AGENT_EVAL_AWS_REGION }}
       AGENT_EVAL_EVIDENCE_BUCKET: ${{ secrets.AGENT_EVAL_EVIDENCE_BUCKET }}
       AGENT_EVAL_EVIDENCE_KMS_KEY_ID: ${{ secrets.AGENT_EVAL_EVIDENCE_KMS_KEY_ID }}
+      AGENT_EVAL_EVIDENCE_ENDPOINT_URL: ${{ secrets.AGENT_EVAL_EVIDENCE_ENDPOINT_URL }}
+      AGENT_EVAL_EVIDENCE_ENCRYPTION: ${{ secrets.AGENT_EVAL_EVIDENCE_ENCRYPTION }}
+      AGENT_EVAL_EVIDENCE_SSE_C_KEY: ${{ secrets.AGENT_EVAL_EVIDENCE_SSE_C_KEY }}
 
   # ---------------------------------------------------------------------------
   # manifest: aggregate ALL per-component digests, build + verify the release

@@ -43,7 +43,7 @@ const push = (severity, file, line, message, evidence = "") =>
   findings.push({ severity, file, line, message, evidence });
 const read = (rel) => {
   try {
-    return fs.readFileSync(path.join(ROOT, rel), "utf8");
+    return fs.readFileSync(path.join(ROOT, rel), "utf8").replaceAll("\r\n", "\n");
   } catch {
     return null;
   }
