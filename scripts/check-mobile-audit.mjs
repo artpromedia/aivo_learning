@@ -109,6 +109,9 @@ const APP_TSX = path.join(ROOT, "apps", "mobile", "App.tsx");
 
 const EXCLUDE_SUBPATHS = [
   "/node_modules/",
+  "/.venv/",
+  "/venv/",
+  "/site-packages/",
   "/.next/",
   "/.turbo/",
   "/dist/",

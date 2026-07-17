@@ -15,11 +15,11 @@
  *          falls back to the same DB source as the GET variant. Lets
  *          callers test ad-hoc cohorts without writing to the ledger.
  */
-import { FastifyInstance } from "fastify";
+import { FastifyInstance, FastifyReply } from "fastify";
 import { eq, desc, gte, and } from "drizzle-orm";
 import { efSessionOutcomes } from "@aivo/db";
+import { enforceRateLimit } from "@aivo/rate-limit";
 import { authenticateRequest, verifyParentOwnership, verifyTeacherAccess } from "../auth.js";
-import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
 import { computeWhatsWorking, type SessionRow } from "../services/whats-working.js";
 import {
   getTeacherWhatsWorkingByLearnerIdSchema,
@@ -40,50 +40,26 @@ interface WhatsWorkingBody {
 const MAX_ROWS_PER_REQUEST = 5_000;
 
 /**
- * Per-subject token bucket: ≤ BURST requests / WINDOW_MS — DURABLE via the
- * shared `invite_rate_limits` table (atomic upsert; see
- * lib/invite-rate-limit.ts), so the cap holds across replicas and
- * restarts. Production/staging refuse to run without the durable store
- * (an in-memory bucket would multiply the burst by the replica count);
- * the process-local fallback exists only for db-less dev/unit tests.
+ * Per-subject 30-req/min token bucket, backed by the shared distributed
+ * limiter (@aivo/rate-limit → Postgres `rate_limits`). Holds across replicas
+ * and emits a correct Retry-After header, unlike the old in-process JS Map.
  */
-const RATE_BURST = 30;
-const RATE_WINDOW_MS = 60_000;
-const RATE_SCOPE = "whats_working:m";
+const WW_RATE = { scope: "whats-working:read", burst: 30, windowSeconds: 60 } as const;
 
-const devBuckets = new Map<string, { count: number; resetAt: number }>();
-
-function devRateLimit(subject: string, now: number): boolean {
-  const b = devBuckets.get(subject);
-  if (!b || b.resetAt <= now) {
-    devBuckets.set(subject, { count: 1, resetAt: now + RATE_WINDOW_MS });
+async function rateLimit(db: any, subject: string, reply: FastifyReply): Promise<boolean> {
+  if (!db) {
+    if (process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging") {
+      throw new Error("whats-working rate limiter requires a database in production/staging");
+    }
     return true;
   }
-  if (b.count >= RATE_BURST) return false;
-  b.count += 1;
-  return true;
-}
-
-async function rateLimit(db: unknown, subject: string): Promise<boolean> {
-  if (db) {
-    const res = await checkEndpointRateLimit(
-      db as Parameters<typeof checkEndpointRateLimit>[0],
-      RATE_SCOPE,
-      subject,
-      RATE_BURST,
-      RATE_WINDOW_MS,
-    );
-    return res.ok;
+  try {
+    return await enforceRateLimit(db, { ...WW_RATE, subject }, reply);
+  } catch {
+    // Fail open only on limiter infra error so a transient DB blip cannot
+    // 500 a legitimate read.
+    return true;
   }
-  const env = process.env.NODE_ENV;
-  if (env === "production" || env === "staging") {
-    throw new Error(
-      "whats-working rate limiter has no database handle — refusing the " +
-        "process-local fallback in production/staging (burst would multiply " +
-        "by replica count and reset on restart).",
-    );
-  }
-  return devRateLimit(subject, Date.now());
 }
 
 const VALID_MODALITY = new Set(["visual", "auditory", "kinesthetic", "reading"]);
@@ -123,9 +99,7 @@ export async function registerWhatsWorkingRoutes(app: FastifyInstance) {
     async (req: any, reply: any) => {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
-      if (!(await rateLimit(db, auth.sub))) {
-        return reply.code(429).send({ error: "Too many requests" });
-      }
+      if (!(await rateLimit(db, auth.sub, reply))) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
       if (!owns) return reply.code(403).send({ error: "Forbidden" });
@@ -149,9 +123,7 @@ export async function registerWhatsWorkingRoutes(app: FastifyInstance) {
     async (req: any, reply: any) => {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
-      if (!(await rateLimit(db, auth.sub))) {
-        return reply.code(429).send({ error: "Too many requests" });
-      }
+      if (!(await rateLimit(db, auth.sub, reply))) return;
       const { learnerId } = req.params as { learnerId: string };
       const allowed = await verifyTeacherAccess(db, auth.tenantId, auth.sub, learnerId);
       if (!allowed) return reply.code(403).send({ error: "Forbidden" });
@@ -173,9 +145,7 @@ export async function registerWhatsWorkingRoutes(app: FastifyInstance) {
     async (req: any, reply: any) => {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
-      if (!(await rateLimit(db, auth.sub))) {
-        return reply.code(429).send({ error: "Too many requests" });
-      }
+      if (!(await rateLimit(db, auth.sub, reply))) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
       if (!owns) return reply.code(403).send({ error: "Forbidden" });

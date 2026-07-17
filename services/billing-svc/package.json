@@ -16,6 +16,7 @@
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
+    "@aivo/rate-limit": "workspace:*",
     "@aivo/scheduling": "workspace:*",
     "@aivo/security": "workspace:*",
     "@apple/app-store-server-library": "^3.1.0",

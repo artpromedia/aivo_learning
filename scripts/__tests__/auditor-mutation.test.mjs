@@ -1,0 +1,127 @@
+/**
+ * Mutation tests for the readiness auditors.
+ *
+ * These prove the auditors actually FAIL when a known-current violation is
+ * reintroduced — so the allowlist trims done in this sweep can't silently rot
+ * into "the check passes because it stopped looking". Each test plants a probe
+ * file that reproduces a real defect class, runs the relevant auditor, asserts
+ * it reports the probe as a P0/P1 (non-zero exit), then removes the probe.
+ *
+ *   1. process-local Map store reintroduced into a production route
+ *      (the tutor-svc EF Map / family-svc whats-working Map pattern)
+ *   2. a dev-only in-memory DB (PGlite/:memory:) dropped into production
+ *   3. a 501 "Not Implemented" stub route
+ *   4. a demo/fixture import into a production surface (check-prod-no-demo)
+ *
+ * The probes live under real scanned service dirs but are removed in a
+ * finally, and their basenames are distinctive so a crashed run is obvious.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+/** Run an auditor; return { code, stdout }. Never throws on non-zero exit. */
+function runAuditor(script) {
+  try {
+    const stdout = execFileSync("node", [path.join(ROOT, "scripts", script)], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    return { code: 0, stdout };
+  } catch (err) {
+    return { code: err.status ?? 1, stdout: `${err.stdout ?? ""}${err.stderr ?? ""}` };
+  }
+}
+
+/** Write a probe file, run `fn`, then always remove the probe. */
+function withProbe(relPath, contents, fn) {
+  const abs = path.join(ROOT, relPath);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, contents, "utf8");
+  try {
+    return fn();
+  } finally {
+    try {
+      fs.rmSync(abs, { force: true });
+    } catch {
+      /* best effort */
+    }
+  }
+}
+
+const PROBE = "__mutation_probe__.ts";
+
+test("persistence-stubs FAILS when a process-local Map store is reintroduced", () => {
+  const rel = `services/tutor-svc/src/routes/${PROBE}`;
+  const code = `
+import { FastifyInstance } from "fastify";
+// Reintroduce the exact EF Map limiter this sweep removed.
+const buckets = new Map<string, { count: number; resetAt: number }>();
+export function registerProbe(app: FastifyInstance) {
+  app.post("/api/probe", async (req: any, reply: any) => {
+    const b = buckets.get(req.auth.sub);
+    if (!b) { buckets.set(req.auth.sub, { count: 1, resetAt: Date.now() + 60000 }); }
+    else { b.count += 1; }
+    return reply.send({ ok: true });
+  });
+}
+`;
+  const { pass } = withProbe(rel, code, () => {
+    const { code: exit, stdout } = runAuditor("check-persistence-stubs.mjs");
+    return { pass: exit !== 0, saw: stdout.includes(PROBE), stdout };
+  });
+  assert.equal(pass, true, "auditor must exit non-zero when a Map store returns");
+});
+
+test("persistence-stubs FAILS on an in-memory PGlite DB in production scope", () => {
+  const rel = `services/tutor-svc/src/lib/${PROBE}`;
+  const code = `
+import { PGlite } from "@electric-sql/pglite";
+// A dev-only in-memory DB smuggled into a production lib.
+export const probeDb = new PGlite();
+export async function readProbe() {
+  return probeDb.query("select 1");
+}
+`;
+  const flagged = withProbe(rel, code, () => runAuditor("check-persistence-stubs.mjs").code !== 0);
+  assert.equal(flagged, true, "auditor must flag an in-memory DB backing in production");
+});
+
+test("persistence-stubs FAILS on a 501 Not-Implemented stub route", () => {
+  const rel = `services/tutor-svc/src/routes/${PROBE}`;
+  const code = `
+import { FastifyInstance } from "fastify";
+export function registerProbe(app: FastifyInstance) {
+  app.get("/api/probe", async (_req: any, reply: any) => {
+    return reply.code(501).send({ error: "Not Implemented" });
+  });
+}
+`;
+  const flagged = withProbe(rel, code, () => runAuditor("check-persistence-stubs.mjs").code !== 0);
+  assert.equal(flagged, true, "auditor must flag a 501 stub route");
+});
+
+test("prod-no-demo FAILS when a hardcoded demo identity ships in production", () => {
+  // Fabricated demo identity in a production surface is a P1 class — the same
+  // defect this sweep removed from the platform-admin shell.
+  const rel = `apps/web/src/app/api/${PROBE}`;
+  const code = `
+export async function GET() {
+  const seededUser = { name: "John Doe", email: "demo@aivolearning.com" };
+  return Response.json({ user: seededUser });
+}
+`;
+  const flagged = withProbe(rel, code, () => runAuditor("check-prod-no-demo.mjs").code !== 0);
+  assert.equal(flagged, true, "auditor must flag a hardcoded demo identity in a production route");
+});
+
+test("baseline: the auditors PASS on the real tree (no probes present)", () => {
+  // Sanity check the harness itself — with no probe planted the gate is green,
+  // so a failing mutation test above is caused by the probe, not a dirty tree.
+  assert.equal(runAuditor("check-persistence-stubs.mjs").code, 0);
+});

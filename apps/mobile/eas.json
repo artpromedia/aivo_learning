@@ -23,6 +23,7 @@
     "production": {
       "channel": "production",
       "autoIncrement": true,
+      "distribution": "store",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com"
       }
@@ -31,13 +32,24 @@
   "submit": {
     "production": {
       "android": {
-        "track": "production"
+        "serviceAccountKeyPath": "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_PATH",
+        "track": "production",
+        "releaseStatus": "completed"
       },
-      "ios": {}
+      "ios": {
+        "appleId": "$APPLE_ID",
+        "ascAppId": "$ASC_APP_ID",
+        "appleTeamId": "$APPLE_TEAM_ID",
+        "ascApiKeyPath": "$ASC_API_KEY_PATH",
+        "ascApiKeyId": "$ASC_API_KEY_ID",
+        "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID"
+      }
     },
     "internal": {
       "android": {
-        "track": "internal"
+        "serviceAccountKeyPath": "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_PATH",
+        "track": "internal",
+        "releaseStatus": "completed"
       },
       "ios": {}
     }

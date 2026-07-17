@@ -17,13 +17,13 @@ beforeAll(async () => {
   // configmap sets it true).
   process.env.AIVO_FEATURE_LTI_13 = "true";
   // Pass a stub db: the catalogue routes under test never touch it.
-  app = await buildApp({} as any);
+  app = await buildApp({ skipAuth: true, db: null });
   await app.ready();
 });
 afterAll(async () => {
   if (savedLtiFlag === undefined) delete process.env.AIVO_FEATURE_LTI_13;
   else process.env.AIVO_FEATURE_LTI_13 = savedLtiFlag;
-  await app.close();
+  await app?.close();
 });
 
 describe("integrations-svc connector catalogue", () => {

@@ -91,15 +91,9 @@ const ALLOW_PATH_SUBSTRINGS = [
   // per browser request; data is ephemeral by design.
   "services/identity-svc/src/services/oidc-rp.ts",
   "services/identity-svc/src/services/step-up.ts",
-  // Per-subject rate-limit token buckets — these are intentionally process-local;
-  // data loss on restart only forgives the next N requests.
-  "services/family-svc/src/routes/whats-working.ts",
   // RAI evaluation gateway: in-process result cache keyed by tenant+payload
   // hash, with a TTL — a cache, not the persistence layer.
   "services/tutor-svc/src/lib/rai-gateway.ts",
-  // tutor-svc ef: per-process aggregation counters; the durable write lives in
-  // efOutcome.ts (called by the route).
-  "services/tutor-svc/src/routes/ef.ts",
   // BFF proxy: HOP_BY_HOP is a header denylist constant (not a store).
   "apps/web/src/app/api/bff/[svc]/[...path]/route.ts",
   // Homework session store: SESSIONS is a read/write-through cache. Every
@@ -132,6 +126,9 @@ const SCAN_EXTS = new Set([".ts", ".tsx", ".js", ".mjs"]);
 
 const EXCLUDE_SUBPATHS = [
   "/node_modules/",
+  "/.venv/",
+  "/venv/",
+  "/site-packages/",
   "/.next/",
   "/.turbo/",
   "/dist/",

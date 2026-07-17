@@ -25,7 +25,11 @@ from ..speech_buddy import (
     DefaultToolset,
     EventEmitter,
     SafetyFilter,
+    get_default_async_judge,
+    get_default_planner,
 )
+
+_FUNCTIONING_LEVELS = ("STANDARD", "SUPPORTED", "INTENSIVE")
 
 router = APIRouter(prefix="/api/ai/speech-buddy", tags=["speech_buddy"])
 
@@ -83,10 +87,15 @@ def _check_ownership(
 _shared_http = httpx.AsyncClient(timeout=2.0)
 _shared_emitter = EventEmitter(http_client=_shared_http)
 _shared_toolset = DefaultToolset(http_client=_shared_http)
+# Wire the real LLM safety judge and the model-backed planner. In
+# production/staging get_default_planner() returns the LLMBuddyPlanner and
+# get_default_async_judge() raises unless SPEECH_BUDDY_JUDGE_PROVIDER=llm —
+# neither the deterministic planner nor the stub judge can silently ship.
 _orchestrator = DefaultOrchestrator(
     toolset=_shared_toolset,
     emitter=_shared_emitter,
-    safety=SafetyFilter(),
+    safety=SafetyFilter(async_judge=get_default_async_judge()),
+    planner=get_default_planner(),
 )
 
 
@@ -97,6 +106,7 @@ class StartSessionBody(BaseModel):
     locale: str = Field("en", min_length=2, max_length=16)
     consentRecordId: str = Field(..., min_length=1, max_length=128)
     targetedSkills: list[str] = Field(default_factory=lambda: ["ask_open_question"])
+    functioningLevel: str = Field("STANDARD", description="STANDARD / SUPPORTED / INTENSIVE")
 
 
 class TurnBody(BaseModel):
@@ -117,6 +127,7 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
     skills = [s for s in body.targetedSkills if s in SKILL_TAGS]
     if not skills:
         skills = ["ask_open_question"]
+    functioning = body.functioningLevel if body.functioningLevel in _FUNCTIONING_LEVELS else "STANDARD"
     session = await _orchestrator.start_session(
         tenant_id=body.tenantId,
         learner_id=body.learnerId,
@@ -124,6 +135,7 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
         locale=body.locale,
         consent_record_id=body.consentRecordId,
         targeted_skills=tuple(skills),  # type: ignore[arg-type]
+        functioning_level=functioning,  # type: ignore[arg-type]
     )
     return {
         "sessionId": session.id,

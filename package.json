@@ -83,6 +83,12 @@
     "release:gate": "pnpm release-gate:selftest && node scripts/run-all-audits.mjs",
     "release-gate:selftest": "node --test scripts/release-gate/__tests__/release-gate.test.mjs",
     "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\"",
+    "audit:mutation": "node --test scripts/__tests__/auditor-mutation.test.mjs",
+    "agent:eval:gate": "node scripts/ci/agent-eval-gate.mjs",
+    "readiness:report": "node scripts/ci/generate-readiness-report.mjs",
+    "readiness:ops-report": "node scripts/ci/generate-operational-readiness-report.mjs",
+    "credentials:validate": "node scripts/ci/validate-runtime-credentials.mjs",
+    "assessment:bank:import": "node scripts/import-assessment-bank.mjs packages/item-bank/data/assessment-bank-v1.json",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
     "ports:contract": "node scripts/check-service-port-contract.mjs",
@@ -91,6 +97,9 @@
     "agent:eval:verify:test": "node --test scripts/ci/__tests__/verify-agent-scorecard.test.mjs"
   },
   "devDependencies": {
+    "@aivo/db": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "postgres": "^3.4.5",
     "turbo": "^2.5.0",
     "vite": "^7.3.0"
   },

@@ -5,6 +5,7 @@ import { audited } from "@aivo/audit-client";
 import { tenantServiceSchools } from "../persistence.js";
 import { enforceTenantPolicy } from "../lib/enforce-tenant-policy.js";
 import { decideTenantProvisioning, decideTenantRead } from "../services/tenant-policy.js";
+import { assertDistrictOwned } from "../lib/district-ownership.js";
 
 interface SchoolRecord {
   id: string;
@@ -49,6 +50,11 @@ export function registerSchoolRoutes(app: FastifyInstance, db?: any): void {
       if (db && !UUID_RE.test(request.params.districtId)) {
         return reply.code(400).send({ error: "districtId must be a UUID" });
       }
+      // Per-row tenant scope: refuse to create a school in a district the
+      // caller's tenant does not own (role gate alone let a district_admin
+      // write into another district).
+      if (db && !(await assertDistrictOwned(db, request.params.districtId, request, reply)))
+        return;
       if (db) {
         const [record] = await db
           .insert(tenantServiceSchools)
@@ -79,23 +85,25 @@ export function registerSchoolRoutes(app: FastifyInstance, db?: any): void {
       // reading another district's roster. Without these the GET twin of
       // POST was an open cross-tenant IDOR.
       if (!enforceTenantPolicy(request, reply, decideTenantRead)) return;
-      const ctx = request.enterpriseContext;
-      const tenantId = ctx?.tenant?.tenantId ?? null;
-      const role = ctx?.actorRole ?? null;
-      if (role !== "platform_admin" && role !== "service") {
-        if (!tenantId) {
-          return reply.code(401).send({ error: "tenantId is required (auth context)" });
+      if (db) {
+        // DB path: resolve the district's owning tenant and refuse a
+        // cross-tenant read (404, not 403 — don't leak existence).
+        if (!(await assertDistrictOwned(db, request.params.districtId, request, reply, { schools: [] })))
+          return;
+      } else {
+        // In-memory dev/test path: the district-is-tenant convention (the
+        // path districtId equals the caller's tenantId).
+        const ctx = request.enterpriseContext;
+        const tenantId = ctx?.tenant?.tenantId ?? null;
+        const role = ctx?.actorRole ?? null;
+        if (role !== "platform_admin" && role !== "service") {
+          if (!tenantId) {
+            return reply.code(401).send({ error: "tenantId is required (auth context)" });
+          }
+          if (tenantId !== request.params.districtId) {
+            return reply.code(404).send({ schools: [] });
+          }
         }
-        if (tenantId !== request.params.districtId) {
-          // 404 instead of 403 so the response shape doesn't leak whether
-          // the other district exists.
-          return reply.code(404).send({ schools: [] });
-        }
-      }
-      if (db && !UUID_RE.test(request.params.districtId)) {
-        // Same response shape as an unknown district — don't leak whether
-        // the id was malformed vs. absent.
-        return reply.code(404).send({ schools: [] });
       }
       const schools = db
         ? await db

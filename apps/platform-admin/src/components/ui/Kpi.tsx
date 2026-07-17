@@ -38,9 +38,15 @@ export interface KpiCardProps {
   caption?: string;
   /** Higher-emphasis attention flag (renders a red dot) — e.g. failures > 0. */
   alert?: boolean;
+  /**
+   * The underlying data source could not be read. Renders an explicit muted
+   * "Unavailable" state instead of a value — so a failed upstream read is never
+   * shown as a real number (e.g. a fabricated 0).
+   */
+  unavailable?: boolean;
 }
 
-export function KpiCard({ label, value, tone = "slate", href, icon, spark, deltaPct, caption, alert }: KpiCardProps) {
+export function KpiCard({ label, value, tone = "slate", href, icon, spark, deltaPct, caption, alert, unavailable }: KpiCardProps) {
   const t = TONES[tone];
   const body = (
     <>
@@ -48,18 +54,25 @@ export function KpiCard({ label, value, tone = "slate", href, icon, spark, delta
         <div className="flex items-center gap-2">
           {icon ? <span className={cn("grid h-7 w-7 place-items-center rounded-lg", t.chip)}>{icon}</span> : null}
           <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{label}</span>
-          {alert ? <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-label="needs attention" /> : null}
+          {alert && !unavailable ? <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-label="needs attention" /> : null}
+          {unavailable ? <span className="h-1.5 w-1.5 rounded-full bg-slate-400" aria-label="data unavailable" /> : null}
         </div>
         {href ? <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:text-slate-500" /> : null}
       </div>
       <div className="mt-2 flex items-end justify-between gap-2">
         <div>
-          <div className="font-heading text-[24px] font-semibold leading-none text-ink">
-            {typeof value === "number" ? value.toLocaleString() : value}
-          </div>
+          {unavailable ? (
+            <div className="font-heading text-[15px] font-semibold leading-none text-slate-400" title="Source unavailable — the upstream read failed">
+              Unavailable
+            </div>
+          ) : (
+            <div className="font-heading text-[24px] font-semibold leading-none text-ink">
+              {typeof value === "number" ? value.toLocaleString() : value}
+            </div>
+          )}
           {caption ? <div className="mt-1 text-[11px] font-semibold text-slate-400">{caption}</div> : null}
         </div>
-        {spark && spark.length > 1 ? <Sparkline values={spark} color={t.spark} /> : null}
+        {spark && spark.length > 1 && !unavailable ? <Sparkline values={spark} color={t.spark} /> : null}
       </div>
       {typeof deltaPct === "number" ? (
         <div className={cn("mt-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold", deltaPct >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>

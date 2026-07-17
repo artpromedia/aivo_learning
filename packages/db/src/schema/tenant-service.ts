@@ -4,12 +4,22 @@ export const tenantServiceDistricts = pgTable(
   "tenant_service_districts",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    // Owning tenant. Every district/school/class/roster read and mutation is
+    // authorized and filtered against this so one tenant cannot enumerate or
+    // provision another tenant's hierarchy. Backfilled to `id` for legacy rows
+    // (the historical district-is-tenant convention).
+    tenantId: uuid("tenant_id").notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     externalId: varchar("external_id", { length: 255 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (table) => [uniqueIndex("tenant_service_district_external_id_uq").on(table.externalId)],
+  (table) => [
+    index("tenant_service_districts_tenant_idx").on(table.tenantId),
+    // external_id is unique WITHIN a tenant, not globally — two tenants may
+    // legitimately import a district with the same SIS external id.
+    uniqueIndex("tenant_service_district_external_id_uq").on(table.tenantId, table.externalId),
+  ],
 );
 
 export const tenantServiceSchools = pgTable(

@@ -78,6 +78,9 @@ export const GATES = [
   { key: "ports:contract",         findings: ".sweep/findings-check-service-port-contract.json" },
   { key: "check:admin-e2e-wiring", findings: ".sweep/findings-check-admin-e2e-wiring.json" },
   { key: "check:mobile-web-parity", findings: ".sweep/findings-check-mobile-web-parity.json" },
+  // Mutation tests validate that the auditors still detect planted defects.
+  // Their process exit is the evidence; they intentionally emit no findings file.
+  { key: "audit:mutation",         exitCodeGate: true },
 ];
 
 /** Flat error-list view of the core schema validator (aggregator meta-test

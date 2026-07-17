@@ -106,8 +106,8 @@ function checkDownCoverage(system) {
 
 /** packages/db only: static drizzle-schema drift check (pgTable ⊆ migrations). */
 function checkSchemaDrift() {
-  const tsx = path.join(DB_ROOT, "node_modules", ".bin", "tsx");
-  const res = runChild(tsx, ["scripts/check-schema-drift.ts"], { cwd: DB_ROOT });
+  const tsxCli = path.join(DB_ROOT, "node_modules", "tsx", "dist", "cli.mjs");
+  const res = runChild(process.execPath, [tsxCli, "scripts/check-schema-drift.ts"], { cwd: DB_ROOT });
   process.stdout.write(res.stdout ?? "");
   if (res.status !== 0) {
     process.stderr.write(res.stderr ?? "");

@@ -70,6 +70,84 @@ function toolLaunchRedirectUri(): string {
   return `${base}/api/lti/launch`;
 }
 
+function isProdLike(): boolean {
+  return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
+}
+
+/**
+ * The allowlist of origins a validated launch's target_link_uri may point at.
+ * A launch JWT carries an attacker-influenceable target_link_uri; because we
+ * append a freshly-signed 5-minute AIVO session to that URL, redirecting to an
+ * un-vetted origin is an open-redirect + session-token leak. We resolve the
+ * target against this allowlist and refuse anything else.
+ */
+function targetOriginAllowlist(): string[] {
+  const raw = process.env.LTI_TARGET_ORIGIN_ALLOWLIST || "";
+  const list = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => {
+      try {
+        return new URL(s).origin;
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean);
+  // APP_URL's origin is always an allowed target.
+  const appUrl = (process.env.APP_URL || "").trim();
+  if (appUrl) {
+    try {
+      list.push(new URL(appUrl).origin);
+    } catch {
+      /* ignore malformed APP_URL */
+    }
+  }
+  return Array.from(new Set(list));
+}
+
+/**
+ * Resolve and validate a launch target. Returns the safe absolute URL to
+ * redirect to, or null when the target is missing/foreign/dev-default and must
+ * be rejected. Relative targets are resolved against APP_URL; a bare "/" dev
+ * default is refused in production.
+ */
+export function resolveLaunchTarget(
+  rawTarget: string | undefined,
+  opts: { appUrl?: string; allowlist?: string[]; prod?: boolean } = {},
+): string | null {
+  const appUrl = (opts.appUrl ?? process.env.APP_URL ?? "").trim();
+  const allowlist = opts.allowlist ?? targetOriginAllowlist();
+  const prod = opts.prod ?? isProdLike();
+  const target = (rawTarget ?? "").trim();
+
+  // No target, or the "/" dev default: allowed only when APP_URL is set
+  // (redirect to the app root); refused in production without APP_URL.
+  if (target === "" || target === "/") {
+    if (appUrl) return new URL("/", appUrl).toString();
+    return prod ? null : "/";
+  }
+
+  let resolved: URL;
+  try {
+    // Relative targets resolve against APP_URL; absolute ones parse directly.
+    resolved = target.startsWith("/")
+      ? new URL(target, appUrl || "http://localhost")
+      : new URL(target);
+  } catch {
+    return null;
+  }
+
+  // In production the resolved origin MUST be on the allowlist.
+  if (prod) {
+    if (allowlist.length === 0) return null; // fail closed — no allowlist configured
+    if (!allowlist.includes(resolved.origin)) return null;
+    if (resolved.protocol !== "https:") return null;
+  }
+  return resolved.toString();
+}
+
 const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 const AGS_WRITE_ROLES = new Set([
   "PLATFORM_ADMIN",
@@ -1057,8 +1135,19 @@ export function registerLtiRoutes(
     const aivoRole: AivoRole = mapLisRolesToAivoRole(roles);
     const context = claims["https://purl.imsglobal.org/spec/lti/claim/context"] ?? {};
     const resourceLink = claims["https://purl.imsglobal.org/spec/lti/claim/resource_link"] ?? {};
-    const linkTarget =
+    const rawLinkTarget =
       claims["https://purl.imsglobal.org/spec/lti/claim/target_link_uri"] ?? target_link_uri ?? "/";
+    // Validate the redirect target against the configured origin allowlist
+    // BEFORE issuing a session — a foreign target_link_uri would otherwise
+    // leak a freshly-signed AIVO session to an attacker-controlled origin.
+    const linkTarget = resolveLaunchTarget(rawLinkTarget);
+    if (linkTarget === null) {
+      request.log?.warn(
+        { issuer, target: rawLinkTarget },
+        "LTI launch rejected: target_link_uri not on the allowlist",
+      );
+      return reply.code(400).send({ error: "invalid_target_link_uri" });
+    }
 
     // Persist the launch structure (context → resource link → roster
     // membership for NRPS). A launch from a platform AIVO is not registered

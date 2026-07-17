@@ -56,11 +56,13 @@ function fakeDb() {
       values: (v: Record<string, unknown>) => {
         if (table === enterpriseSisImportJobs) {
           return {
-            returning: async () => {
-              const row = { id: `job-${jobRows.length + 1}`, ...v };
-              jobRows.push(row);
-              return [row];
-            },
+            onConflictDoNothing: () => ({
+              returning: async () => {
+                const row = { id: `job-${jobRows.length + 1}`, ...v };
+                jobRows.push(row);
+                return [row];
+              },
+            }),
           };
         }
         return {
@@ -139,7 +141,7 @@ describe("POST /api/sis/import-export idempotency", () => {
       payload: { vendor: "clever", export: EXPORT },
     });
     expect(replay.statusCode).toBe(202);
-    expect(replay.json().deduplicated).toBeUndefined();
+    expect(replay.json().deduplicated).toBe(false);
     expect(replay.json().jobId).toBe("job-2");
     expect(db.jobRows).toHaveLength(2);
     await app.close();

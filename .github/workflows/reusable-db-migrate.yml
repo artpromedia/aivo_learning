@@ -123,3 +123,16 @@ jobs:
           set -euo pipefail
           # scripts/migrations/migration-preflight.sh is authored by another stream.
           bash scripts/migrations/migration-preflight.sh --env "${ENVIRONMENT}" --action "${ACTION}"
+
+      # Migration-cycle evidence MUST exist. This runs even on preflight failure
+      # (if: always) so we capture the audit record, and it is a HARD ERROR when
+      # no evidence file is present — a migration that ran without leaving a
+      # durable audit record is a compliance gap, not a warning.
+      - name: Upload migration-cycle evidence (missing evidence is an ERROR)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-audit-${{ inputs.environment }}-${{ inputs.action }}-${{ github.run_id }}
+          path: migrations-audit/**/*.json
+          retention-days: 90
+          if-no-files-found: error

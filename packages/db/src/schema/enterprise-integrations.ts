@@ -5,6 +5,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -32,6 +33,14 @@ export const enterpriseSisImportJobs = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     districtId: uuid("district_id").notNull(),
     connectionId: uuid("connection_id"),
+    // Idempotency key (Idempotency-Key header, or a content hash of the
+    // export). A retried request with the same key resolves to the SAME job
+    // instead of enqueuing an untracked duplicate that re-pushes every row.
+    idempotencyKey: varchar("idempotency_key", { length: 128 }).notNull(),
+    // The normalized export payload, so a crash-recovery watchdog can re-run a
+    // stuck job without the original request (every roster upsert is keyed on a
+    // natural sourcedId, so a re-run converges).
+    payloadJson: jsonb("payload_json"),
     status: varchar("status", { length: 30 }).default("queued").notNull(),
     schoolsCount: integer("schools_count").default(0),
     classesCount: integer("classes_count").default(0),
@@ -39,12 +48,16 @@ export const enterpriseSisImportJobs = pgTable(
     enrollmentsCount: integer("enrollments_count").default(0),
     warningsJson: jsonb("warnings_json").default([]),
     errorMessage: text("error_message"),
+    // Recovery: the runner claims a job by stamping heartbeatAt; a watchdog
+    // re-picks up jobs stuck in queued/running (crash before completion).
+    heartbeatAt: timestamp("heartbeat_at"),
     startedAt: timestamp("started_at").defaultNow().notNull(),
     completedAt: timestamp("completed_at"),
   },
   (table) => [
     index("idx_enterprise_sis_jobs_district").on(table.districtId),
     index("idx_enterprise_sis_jobs_status").on(table.status),
+    uniqueIndex("uq_enterprise_sis_jobs_idem").on(table.districtId, table.idempotencyKey),
   ],
 );
 

@@ -25,16 +25,21 @@ export interface PlatformKpi {
  * or more upstream reads degraded, so the console can flag a partial snapshot.
  */
 export interface PlatformMetrics {
-  tenantCounts: { district: number; school: number; family: number; unknown: number };
-  tenantsTotal: number;
-  usersTotal: number;
-  learnersTotal: number;
-  lessonRunsTotal: number;
-  lessonRunsCompleted: number;
-  aiRequests24h: number;
-  aiModelsActive24h: number;
-  aiAvgLatencyMs24h: number;
-  aiEstimatedCostUsd24h: number;
+  // Every numeric field is `number | null`. `null` means the upstream source
+  // read failed — an explicit "unavailable", never a fabricated 0. The UI must
+  // render a degraded state for null rather than printing a number.
+  tenantCounts: { district: number; school: number; family: number; unknown: number } | null;
+  tenantsTotal: number | null;
+  usersTotal: number | null;
+  learnersTotal: number | null;
+  lessonRunsTotal: number | null;
+  lessonRunsCompleted: number | null;
+  aiRequests24h: number | null;
+  aiModelsActive24h: number | null;
+  aiAvgLatencyMs24h: number | null;
+  aiEstimatedCostUsd24h: number | null;
+  /** Per-source availability from admin-svc. */
+  sources?: Record<string, "ok" | "unavailable">;
   degraded: boolean;
   /** True when the snapshot was read successfully (not the empty fallback). */
   ok: boolean;
@@ -56,7 +61,8 @@ export interface UsageTrends {
 export interface PlatformHealthRow {
   service: string;
   status: "ok" | "degraded" | "down";
-  latencyMs: number;
+  /** null when latency could not be measured (source unavailable). */
+  latencyMs: number | null;
   uptime: string;
 }
 

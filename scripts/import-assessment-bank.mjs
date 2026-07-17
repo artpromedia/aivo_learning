@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/**
+ * Import a curriculum-reviewed assessment bank into the DB and FREEZE the
+ * version (immutable). Re-running against an already-frozen version is a no-op
+ * unless the content hash matches (idempotent); a hash mismatch on a frozen
+ * version is a hard error — frozen bank versions never change.
+ *
+ * Usage:
+ *   DATABASE_URL=... node scripts/import-assessment-bank.mjs \
+ *     packages/item-bank/data/assessment-bank-v1.json
+ */
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createDb, assessmentBankVersions, assessmentBankItems } from "@aivo/db";
+import { and, eq } from "drizzle-orm";
+
+function contentHashOf(bank) {
+  // Hash the psychometrics + keys + choices, sorted by itemKey — pins the
+  // exact bank contents independent of authoring order.
+  const items = [...bank.items]
+    .sort((a, b) => a.itemKey.localeCompare(b.itemKey))
+    .map((i) => ({
+      itemKey: i.itemKey,
+      subject: i.subject,
+      skillId: i.skillId,
+      prompt: i.prompt,
+      choices: i.choices,
+      answerKey: i.answerKey,
+      irt: i.irt,
+    }));
+  const material = JSON.stringify({ bankId: bank.bankId, version: bank.version, items });
+  return "sha256:" + createHash("sha256").update(material).digest("hex");
+}
+
+async function main() {
+  const file = process.argv[2];
+  if (!file) {
+    console.error("usage: import-assessment-bank.mjs <bank.json>");
+    process.exit(2);
+  }
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    console.error("DATABASE_URL is required");
+    process.exit(2);
+  }
+  const bank = JSON.parse(readFileSync(file, "utf8"));
+  const hash = contentHashOf(bank);
+  const db = createDb(url);
+
+  const [existing] = await db
+    .select()
+    .from(assessmentBankVersions)
+    .where(and(eq(assessmentBankVersions.bankId, bank.bankId), eq(assessmentBankVersions.version, bank.version)))
+    .limit(1);
+
+  if (existing) {
+    if (existing.frozen) {
+      if (existing.contentHash !== hash) {
+        console.error(
+          `REFUSING: ${bank.bankId}@${bank.version} is FROZEN with a different content hash. ` +
+            `Frozen bank versions are immutable — publish a new version instead.`,
+        );
+        process.exit(1);
+      }
+      console.log(`${bank.bankId}@${bank.version} already frozen and identical — no-op.`);
+      process.exit(0);
+    }
+    // Un-frozen existing version: replace items, then freeze.
+    await db.delete(assessmentBankItems).where(eq(assessmentBankItems.bankVersionId, existing.id));
+    await insertItems(db, existing.id, bank);
+    await freeze(db, existing.id, hash);
+    console.log(`Re-imported and froze ${bank.bankId}@${bank.version} (${bank.items.length} items).`);
+    process.exit(0);
+  }
+
+  const [version] = await db
+    .insert(assessmentBankVersions)
+    .values({
+      bankId: bank.bankId,
+      version: bank.version,
+      contentHash: hash,
+      reviewedBy: bank.reviewedBy,
+      reviewedAt: new Date(bank.reviewedAt),
+      notes: bank.notes ?? null,
+      frozen: false,
+    })
+    .returning();
+  await insertItems(db, version.id, bank);
+  await freeze(db, version.id, hash);
+  console.log(
+    `Imported and froze ${bank.bankId}@${bank.version}: ${bank.items.length} authored items, hash ${hash}.`,
+  );
+  process.exit(0);
+}
+
+async function insertItems(db, bankVersionId, bank) {
+  const calib = bank.calibration ?? {};
+  for (const it of bank.items) {
+    await db.insert(assessmentBankItems).values({
+      bankVersionId,
+      itemKey: it.itemKey,
+      subject: it.subject,
+      skillId: it.skillId,
+      gradeBand: it.gradeBand ?? null,
+      standardCode: it.standardCode ?? null,
+      surface: it.surface ?? "multiple_choice",
+      prompt: it.prompt,
+      choices: it.choices,
+      answerKey: it.answerKey,
+      hints: it.hints ?? [],
+      modalities: it.modalities ?? [],
+      lightReading: Boolean(it.lightReading),
+      irtA: it.irt.a,
+      irtB: it.irt.b,
+      irtC: it.irt.c ?? 0,
+      calibrationMethod: calib.method ?? "authored",
+      calibrationSampleSize: it.calibrationSampleSize ?? 0,
+      calibrationRunId: calib.runId ?? null,
+      calibratedAt: calib.calibratedAt ? new Date(calib.calibratedAt) : null,
+    });
+  }
+}
+
+async function freeze(db, bankVersionId, hash) {
+  await db
+    .update(assessmentBankVersions)
+    .set({ frozen: true, frozenAt: new Date(), contentHash: hash })
+    .where(eq(assessmentBankVersions.id, bankVersionId));
+}
+
+main().catch((err) => {
+  console.error("import failed:", err);
+  process.exit(1);
+});

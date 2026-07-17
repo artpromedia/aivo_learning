@@ -97,6 +97,9 @@ const SCAN_GLOBS = new Set([".tsx", ".jsx"]);
 
 const EXCLUDE_SUBPATHS = [
   "/node_modules/",
+  "/.venv/",
+  "/venv/",
+  "/site-packages/",
   "/.next/",
   "/.turbo/",
   "/dist/",

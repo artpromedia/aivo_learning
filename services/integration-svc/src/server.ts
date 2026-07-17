@@ -1,11 +1,11 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { registerEnterpriseAuthHook, resolveStrictCorsOrigins } from "@aivo/enterprise-core";
 import type { SyncQueue } from "./queue/retry.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { createDb, type Database } from "@aivo/db";
+import { assertIntegrationBootEnv } from "./boot-env.js";
 import { registerSisRoutes } from "./routes/sis.js";
 import { registerLtiRoutes, registerLtiOidcRoutes } from "./routes/lti.js";
 import { createDbLtiStore, createMemoryLtiStore } from "./lti/store.js";
@@ -44,9 +44,21 @@ function resolveDb(input?: Database | null): Database | null {
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
+  // Fail fast at boot if a required dependency is missing/malformed. In
+  // production/staging this refuses to start on a config that would otherwise
+  // silently degrade (null DB, in-memory queue, drop-on-floor roster writer).
+  // Tests pass skipAuth and rely on the dev-permissive rules.
+  if (!options.skipAuth) {
+    assertIntegrationBootEnv();
+  }
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "integration-svc");
-  await app.register(cors, { origin: true, credentials: true });
+  // Strict shared CORS allowlist — rejects wildcard, localhost, and non-TLS
+  // origins in production instead of reflecting any credentialed origin.
+  await app.register(cors, {
+    origin: resolveStrictCorsOrigins(),
+    credentials: true,
+  });
   // Auto-emit audit events for routes annotated with `audited(...)`
   // (SIS connect/disconnect/sync). No-ops when AUDIT_SVC_URL is unset.
   installAuditing(app, { defaultAllowlist: ["provider"] });
@@ -56,13 +68,6 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   if (!db && process.env.NODE_ENV === "production") {
     throw new Error("integration-svc: DATABASE_URL is required in production for durable OAuth, connection, and waitlist state");
   }
-
-  // Enterprise integration surfaces are flag-gated at REGISTRATION time
-  // (AIVO_FEATURE_SIS_SYNC / AIVO_FEATURE_LTI_13, both set "true" by the
-  // production enterprise configmap). With a flag off the routes are never
-  // registered, so callers get a plain 404 — rostering stays CSV-only and no
-  // LTI entrypoint (including the public launch/login ones) is reachable.
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
 
   // One LTI runtime store per app: db-backed when a database is wired,
   // in-memory otherwise. Shared between the secured LTI routes (launch

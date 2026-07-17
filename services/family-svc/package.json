@@ -18,6 +18,7 @@
     "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
+    "@aivo/rate-limit": "workspace:*",
     "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
     "@aivo/special-interest-engine": "workspace:*",

@@ -62,3 +62,9 @@ export type {
   RecommendationApprovalContext,
   RecommendationApprovalPolicy,
 } from "./role-policy.js";
+
+export { resolveStrictCorsOrigins } from "./cors.js";
+export type { StrictCorsOptions } from "./cors.js";
+
+export { assertBootEnv } from "./boot-env.js";
+export type { EnvRule, EnvKind, AssertBootEnvOptions } from "./boot-env.js";

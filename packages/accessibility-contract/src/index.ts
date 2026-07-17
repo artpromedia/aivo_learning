@@ -11,12 +11,14 @@
 
 /* ----------------------------- AAC input ------------------------------ */
 
-/** AAC input devices supported by @aivo/aac-bridge (web) and the mobile
- *  SwitchScanOverlay. */
+/** AAC input devices supported by @aivo/aac-bridge (web) and mobile. All are
+ *  implemented controllers (touch, 1/2-switch auto-scan, partner-assisted
+ *  scanning, head-pointer dwell, and eye-gaze). */
 export const AAC_INPUT_METHODS = [
   "touch",
   "switch_1",
   "switch_2",
+  "partner_assisted",
   "eye_gaze",
   "head_pointer",
 ] as const;

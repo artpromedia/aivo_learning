@@ -1,9 +1,11 @@
 """Default toolset for the Speech Buddy orchestrator.
 
-These are the deterministic, naive defaults the agent-core task ships with.
-The Bayesian/Elo-driven scenario picker, the real ``score_turn`` rubric,
-and the engagement-svc HTTP wiring all land in the skill-graph task; the
-contracts here stay stable across that swap.
+The scenario bank below is curated, authored content (per age band x skill
+tag) — it is the grounding the model-backed planner (``planner.py``) plans
+over, not a substitute for it. ``score_turn`` is the always-on deterministic
+keyword rubric; the planner's per-skill evidence is merged on top of it
+(max-wins) in the orchestrator. ``log_skill_evidence`` does the engagement-svc
+HTTP wiring.
 """
 from __future__ import annotations
 

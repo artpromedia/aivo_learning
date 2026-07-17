@@ -19,11 +19,21 @@ from .encryption import (
     encrypt_transcript,
 )
 from .events import EventEmitter, hash_learner_id
+from .llm_judge import get_default_async_judge
 from .orchestrator import (
     SPEECH_BUDDY_STATES,
     SpeechBuddyOrchestrator,
 )
 from .orchestrator_impl import DefaultOrchestrator, TurnOutcome, TurnTrace
+from .planner import (
+    BuddyPlanner,
+    DeterministicBuddyPlanner,
+    LLMBuddyPlanner,
+    PlanContext,
+    PlannedTurn,
+    PlannerUnavailableError,
+    get_default_planner,
+)
 from .red_team_prompts import RED_TEAM_PROMPTS
 from .safety import (
     CRISIS_SCRIPT_EN,
@@ -62,10 +72,24 @@ from .vad import BargeInDetector, EndOfUtteranceDetector, VadFrame
 
 __all__ = [
     "AGE_BANDS",
+    "BargeInDetector",
+    "BuddyPlanner",
     "CRISIS_SCRIPT_EN",
     "CRISIS_SCRIPT_ES",
     "DEFAULT_WPM",
+    "DefaultOrchestrator",
+    "DefaultToolset",
+    "DeterministicBuddyPlanner",
+    "EncryptedTranscript",
+    "EndOfUtteranceDetector",
+    "EventEmitter",
     "HARD_CATEGORIES",
+    "LLMBuddyPlanner",
+    "MockSTT",
+    "MockTTS",
+    "PlanContext",
+    "PlannedTurn",
+    "PlannerUnavailableError",
     "RED_TEAM_PROMPTS",
     "SAFETY_FLAG_CATEGORIES",
     "SKILL_TAGS",
@@ -73,14 +97,6 @@ __all__ = [
     "SPEECH_BUDDY_STATES",
     "VOICE_PRESETS",
     "AgeBand",
-    "BargeInDetector",
-    "DefaultOrchestrator",
-    "DefaultToolset",
-    "EncryptedTranscript",
-    "EndOfUtteranceDetector",
-    "EventEmitter",
-    "MockSTT",
-    "MockTTS",
     "STTAdapter",
     "STTResult",
     "SafetyDecision",
@@ -103,6 +119,8 @@ __all__ = [
     "decrypt_transcript",
     "derive_tenant_key",
     "encrypt_transcript",
+    "get_default_async_judge",
+    "get_default_planner",
     "get_default_stt",
     "get_default_tts",
     "hash_learner_id",

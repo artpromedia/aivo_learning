@@ -30,6 +30,12 @@ from typing import Any
 from .encryption import EncryptedTranscript, decrypt_transcript, encrypt_transcript
 from .events import EventEmitter, hash_learner_id
 from .llm_judge import get_default_async_judge
+from .planner import (
+    BuddyPlanner,
+    PlanContext,
+    PlannerUnavailableError,
+    get_default_planner,
+)
 from .safety import HARD_CATEGORIES, SafetyDecision, SafetyFilter, routed_response
 from .stt import STTAdapter, get_default_stt
 from .tools_impl import DefaultToolset
@@ -38,6 +44,7 @@ from .transcript_store import TranscriptStore, get_default_store
 from .tts import TTSAdapter, TTSResult, get_default_tts
 from .types import (
     AgeBand,
+    FunctioningLevel,
     SafetyFlag,
     SkillTag,
     SpeechBuddySession,
@@ -118,6 +125,7 @@ class DefaultOrchestrator:
         safety: SafetyFilter | None = None,
         emitter: EventEmitter | None = None,
         transcript_store: TranscriptStore | None = None,
+        planner: BuddyPlanner | None = None,
         max_roleplay_turns: int = 4,
     ) -> None:
         self.stt = stt or get_default_stt()
@@ -129,6 +137,11 @@ class DefaultOrchestrator:
         # SPEECH_BUDDY_JUDGE_PROVIDER=llm (else None → deterministic stub).
         self.safety = safety or SafetyFilter(async_judge=get_default_async_judge())
         self.transcript_store = transcript_store or get_default_store()
+        # A caller-supplied planner (tests) is used verbatim. Otherwise resolve
+        # from SPEECH_BUDDY_PLANNER: the model-backed LLMBuddyPlanner in
+        # production/staging (the deterministic double refuses to construct
+        # there), the offline double in dev/test.
+        self.planner = planner or get_default_planner()
         self.max_roleplay_turns = max_roleplay_turns
         self._sessions: dict[str, _SessionRecord] = {}
 
@@ -235,6 +248,7 @@ class DefaultOrchestrator:
         locale: str,
         consent_record_id: str,
         targeted_skills: tuple[SkillTag, ...] = ("ask_open_question",),
+        functioning_level: FunctioningLevel = "STANDARD",
     ) -> SpeechBuddySession:
         session_id = uuid.uuid4().hex
         nickname = secrets.choice(_NICKNAME_TOKENS)
@@ -252,6 +266,7 @@ class DefaultOrchestrator:
             started_at=_iso_now(),
             targeted_skills=targeted_skills,
             consent_record_id=consent_record_id,
+            functioning_level=functioning_level,
         )
         self._sessions[session_id] = _SessionRecord(
             session=session,
@@ -331,12 +346,26 @@ class DefaultOrchestrator:
             )
 
         # ---- planner -------------------------------------------------------
+        planner_evidence: dict[SkillTag, float] = {}
         with trace_span("planner", correlation_id, state=rec.session.state) as span_plan:
             if in_decision.routed_text is not None:
                 # Soft flag → buddy uses the routed redirect, no LLM gen needed.
                 buddy_text = in_decision.routed_text
             else:
-                buddy_text = self._plan_buddy_response(rec, child_text)
+                try:
+                    planned = await self.planner.plan(
+                        self._plan_context(rec, child_text)
+                    )
+                except PlannerUnavailableError as exc:
+                    # A judge/provider failure enters a safe DEGRADED state:
+                    # the session ends with a calm pause script instead of
+                    # silently continuing on deterministic tutoring text.
+                    return await self._fire_degraded_pause(
+                        rec, correlation_id, child_text, stt_ms, safety_in_ms,
+                        planner_ms_pre=span_plan.duration_ms, reason=str(exc),
+                    )
+                buddy_text = planned.buddy_text
+                planner_evidence = planned.skill_evidence
         planner_ms = span_plan.duration_ms
 
         # ---- safety on buddy_output ---------------------------------------
@@ -380,8 +409,14 @@ class DefaultOrchestrator:
             age_band=rec.session.age_band,
             targeted_skill=rec.targeted_skill,
         )
-        evidence_tuple = tuple((skill, weight) for skill, weight in rubric.items())
-        for skill, weight in rubric.items():
+        # Merge the model's per-skill evidence with the deterministic keyword
+        # rubric — max-wins per skill. The rubric is the always-on floor; the
+        # model adds credit for skills the keyword match can't detect.
+        merged: dict[SkillTag, float] = dict(rubric)
+        for skill, weight in planner_evidence.items():
+            merged[skill] = max(merged.get(skill, 0.0), weight)
+        evidence_tuple = tuple((skill, weight) for skill, weight in merged.items())
+        for skill, weight in merged.items():
             rec.skill_evidence_totals[skill] = rec.skill_evidence_totals.get(skill, 0.0) + weight
             self.emitter.skill_evidence(
                 session_id=session_id,
@@ -528,21 +563,101 @@ class DefaultOrchestrator:
 
     # ---- helpers -----------------------------------------------------------
 
-    def _plan_buddy_response(self, rec: _SessionRecord, child_text: str) -> str:
-        """Naive deterministic planner — real planner lands in skill-graph task."""
-        nick = rec.session.nickname_token
-        scaffold = self.toolset.get_scaffold(rec.targeted_skill)
-        # Greet on first turn.
-        if not rec.turns:
-            return (
-                f"Hi {nick}! Let's try a quick scene together. "
-                f"{rec.scenario_text} {scaffold}"
+    def _plan_context(self, rec: _SessionRecord, child_text: str) -> PlanContext:
+        """Assemble everything the planner may ground on for this turn."""
+        return PlanContext(
+            state=rec.session.state,
+            age_band=rec.session.age_band,
+            functioning_level=rec.session.functioning_level,
+            locale=rec.session.locale,
+            nickname_token=rec.session.nickname_token,
+            scenario_id=rec.scenario_id,
+            scenario_text=rec.scenario_text,
+            targeted_skill=rec.targeted_skill,
+            scaffold=self.toolset.get_scaffold(rec.targeted_skill),
+            child_text=child_text,
+            transcript_window=tuple(rec.transcript_lines),
+            roleplay_turns=rec.roleplay_turns,
+            max_roleplay_turns=self.max_roleplay_turns,
+            tenant_id=rec.session.tenant_id,
+            session_id=rec.session.id,
+        )
+
+    async def _fire_degraded_pause(
+        self,
+        rec: _SessionRecord,
+        correlation_id: str,
+        child_text: str,
+        stt_ms: float,
+        safety_in_ms: float,
+        *,
+        planner_ms_pre: float,
+        reason: str,
+    ) -> TurnOutcome:
+        """Safe DEGRADED state when the model planner is unavailable.
+
+        The buddy says a calm, non-tutoring pause line and the session ends.
+        This is deliberately NOT a deterministic tutoring turn — a provider
+        failure must not silently downgrade a child into a canned tutor.
+        """
+        logger.warning(
+            "speech_buddy.planner_degraded session=%s reason=%s",
+            rec.session.id,
+            reason,
+        )
+        from .safety import degraded_pause_response
+
+        pause_text = degraded_pause_response(rec.session.locale)
+        t0 = _now()
+        try:
+            tts_res = await self.tts.synthesize(
+                pause_text,
+                age_band=rec.session.age_band,
+                locale=rec.session.locale,
+                slow_talk=True,
             )
-        # Encourage and gently push.
-        snippet = child_text.strip().split(".")[0][:80]
-        return (
-            f"Nice try, {nick}. I heard you say: \"{snippet}\". "
-            f"Try one more sentence — {scaffold}"
+            pause_audio = tts_res.audio_bytes
+        except Exception:
+            logger.exception("speech_buddy.degraded_tts_failed_falling_back_to_text")
+            pause_audio = b""
+        tts_ms = (_now() - t0) * 1000.0
+        rec.transcript_lines.append(f"child[{correlation_id[:8]}]: {child_text}")
+        rec.transcript_lines.append(f"buddy[{correlation_id[:8]}|degraded]: {pause_text}")
+        turn_event = TurnEvent(
+            session_id=rec.session.id,
+            turn_index=len(rec.turns),
+            speaker="buddy",
+            correlation_id=correlation_id,
+            skill_evidence=(),
+            safety_flags=(),
+            recorded_at=_iso_now(),
+        )
+        rec.turns.append(turn_event)
+        self.emitter.turn_recorded(
+            session_id=rec.session.id,
+            turn_index=turn_event.turn_index,
+            correlation_id=correlation_id,
+            speaker="buddy",
+            safety_flag_count=0,
+        )
+        # End the session cleanly with an observable degraded reason.
+        await self.end_session(rec.session.id, reason="planner_unavailable")
+        return TurnOutcome(
+            buddy_text=pause_text,
+            buddy_audio=pause_audio,
+            next_state="farewell",
+            turn_event=turn_event,
+            trace=TurnTrace(
+                correlation_id=correlation_id,
+                stt_ms=stt_ms,
+                safety_in_ms=safety_in_ms,
+                planner_ms=planner_ms_pre,
+                safety_out_ms=0.0,
+                tts_ms=tts_ms,
+                total_ms=stt_ms + safety_in_ms + planner_ms_pre + tts_ms,
+            ),
+            ended=True,
+            ended_reason="planner_unavailable",
         )
 
     def _promote_or_keep(

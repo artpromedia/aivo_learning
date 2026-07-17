@@ -105,6 +105,7 @@ const EXCLUDE_SUBPATHS = [
   "/node_modules/",
   // Python virtualenvs (gitignored; vendored site-packages ship their own UIs).
   "/.venv/",
+  "/venv/",
   "/site-packages/",
   "/.next/",
   "/.turbo/",

@@ -21,28 +21,53 @@ interface FakeRow {
 }
 
 function fakeDb() {
-  const rows: FakeRow[] = [];
+  const rows: (FakeRow & { idempotencyKey?: string })[] = [];
+  const makeRow = (v: any): FakeRow & { idempotencyKey?: string } => ({
+    id: `job-${rows.length + 1}`,
+    status: v.status,
+    districtId: v.districtId,
+    idempotencyKey: v.idempotencyKey,
+    schoolsCount: v.schoolsCount,
+    classesCount: v.classesCount,
+    studentsCount: v.studentsCount,
+    enrollmentsCount: v.enrollmentsCount,
+    warningsJson: v.warningsJson,
+    errorMessage: null,
+    startedAt: v.startedAt,
+    completedAt: null,
+  });
   return {
     rows,
     insert: () => ({
-      values: (v: any) => ({
-        returning: async () => {
-          const row: FakeRow = {
-            id: `job-${rows.length + 1}`,
-            status: v.status,
-            districtId: v.districtId,
-            schoolsCount: v.schoolsCount,
-            classesCount: v.classesCount,
-            studentsCount: v.studentsCount,
-            enrollmentsCount: v.enrollmentsCount,
-            warningsJson: v.warningsJson,
-            errorMessage: null,
-            startedAt: v.startedAt,
-            completedAt: null,
-          };
-          rows.push(row);
-          return [row];
-        },
+      values: (v: any) => {
+        // Emulate ON CONFLICT (district_id, idempotency_key) DO NOTHING.
+        const conflict = () =>
+          rows.some((r) => r.districtId === v.districtId && r.idempotencyKey === v.idempotencyKey);
+        return {
+          returning: async () => {
+            const row = makeRow(v);
+            rows.push(row);
+            return [row];
+          },
+          onConflictDoNothing: () => ({
+            returning: async () => {
+              if (conflict()) return [];
+              const row = makeRow(v);
+              rows.push(row);
+              return [row];
+            },
+          }),
+        };
+      },
+    }),
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: async () => {
+            // The dedup fetch path returns the existing row for the key.
+            return rows.slice(-1);
+          },
+        }),
       }),
     }),
     update: () => ({

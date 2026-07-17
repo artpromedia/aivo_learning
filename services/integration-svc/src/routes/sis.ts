@@ -140,6 +140,10 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       ctx?.actorId ?? (typeof ctx?.sub === "string" ? ctx.sub : "") ?? "";
     const actorRole =
       ctx?.tenant?.role ?? (typeof ctx?.role === "string" ? ctx.role : "") ?? "service";
+    // Honor a client-supplied Idempotency-Key; otherwise the enqueue derives a
+    // stable content hash so a retried request resolves to the same job.
+    const idempotencyKey =
+      (request.headers["idempotency-key"] as string | undefined)?.trim() || undefined;
     const handle = await enqueue(
       {
         tenantId,
@@ -150,6 +154,7 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
         classes,
         enrollments,
         actor: { id: actorId, role: actorRole },
+        idempotencyKey,
       },
       { db },
     );
@@ -160,6 +165,7 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       jobId: handle.jobId,
       status: handle.status,
       enqueuedAt: handle.enqueuedAt,
+      deduplicated: handle.deduplicated,
       summary,
     };
 
@@ -175,7 +181,7 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
           route: SIS_IMPORT_IDEMPOTENCY_ROUTE,
           idempotencyKey: idemKey,
           responseBody,
-          responseStatus: 202,
+          responseStatus: handle.deduplicated ? 200 : 202,
           expiresAt: new Date(Date.now() + SIS_IMPORT_IDEMPOTENCY_WINDOW_MS),
         })
         .onConflictDoNothing();
@@ -183,7 +189,7 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       request.log?.warn({ err: err?.message }, "SIS import idempotency write failed");
     }
 
-    return reply.code(202).send(responseBody);
+    return reply.code(handle.deduplicated ? 200 : 202).send(responseBody);
     },
   );
 }

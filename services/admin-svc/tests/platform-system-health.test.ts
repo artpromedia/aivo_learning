@@ -106,9 +106,47 @@ test("one failing source degrades that signal instead of 500ing", async () => {
   assert.equal(body.usersTotal, 7);
   assert.equal(body.learnersTotal, 4);
   assert.equal(body.lessonRunsTotal, 9);
-  // …while the failed one reports zeros.
-  assert.equal(body.aiRequests24h, 0);
-  assert.equal(body.aiEstimatedCostUsd24h, 0);
+  // …while the failed one reports a typed UNAVAILABLE (null), never a
+  // fabricated 0 that reads as a real "zero AI requests" measurement.
+  assert.equal(body.aiRequests24h, null);
+  assert.equal(body.aiEstimatedCostUsd24h, null);
+  assert.equal(body.aiModelsActive24h, null);
+  assert.equal(body.aiAvgLatencyMs24h, null);
+  // Per-source availability map and service rows expose exactly which source
+  // is down so the UI can render an explicit degraded state.
+  assert.equal(body.sources.ai_usage, "unavailable");
+  assert.equal(body.sources.tenants, "ok");
+  const aiService = body.services.find((s: any) => s.name === "ai_usage");
+  assert.equal(aiService.tone, "down");
+  assert.equal(aiService.status, "Unavailable");
+  const tenantService = body.services.find((s: any) => s.name === "tenants");
+  assert.equal(tenantService.tone, "ok");
+  await app.close();
+});
+
+test("a failed tenants read yields null counts, not an all-zero object", async () => {
+  const { aiUsageLog, learners, lessonRuns, tenants, users } = await import("@aivo/db");
+  const db = stubDb((table) => {
+    if (table === tenants) throw missingRelation("tenants");
+    if (table === users) return [{ count: 7 }];
+    if (table === learners) return [{ count: 4 }];
+    if (table === lessonRuns) return [{ count: 9 }];
+    if (table === aiUsageLog)
+      return [{ requestCount: 3, modelsActive: 1, avgLatencyMs: 12, estimatedCostUsd: "0.5" }];
+    throw new Error("unexpected table in stub");
+  });
+  const { app, auth } = await bootstrap(db);
+  const res = await app.inject({
+    method: "GET",
+    url: "/api/admin-svc/platform/system-health",
+    headers: { authorization: auth },
+  });
+  assert.equal(res.statusCode, 200);
+  const body = res.json();
+  // tenantCounts and tenantsTotal are null (unavailable), NOT {district:0,...}.
+  assert.equal(body.tenantCounts, null);
+  assert.equal(body.tenantsTotal, null);
+  assert.equal(body.sources.tenants, "unavailable");
   await app.close();
 });
 

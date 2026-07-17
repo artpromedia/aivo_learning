@@ -15,7 +15,8 @@
  * Persistence + audit + writer are all injectable so unit tests can wire
  * fakes without standing up identity/tenant/audit services.
  */
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, lt, or } from "drizzle-orm";
+import { createHash } from "node:crypto";
 import { enterpriseSisImportJobs } from "@aivo/db";
 import type { AuditClient } from "@aivo/audit-client";
 import {
@@ -50,6 +51,31 @@ export interface SisImportJobInput {
   classes: SisClass[];
   enrollments: SisEnrollment[];
   actor: SisImportJobActor;
+  /**
+   * Idempotency key. When two requests carry the same (tenantId, key) the
+   * second resolves to the SAME job instead of enqueuing a duplicate. When
+   * omitted a stable content hash of the export is derived so identical
+   * retries dedup automatically.
+   */
+  idempotencyKey?: string;
+}
+
+/**
+ * Derive a stable idempotency key from the export contents when the caller
+ * did not supply one. Two byte-identical exports for the same tenant hash to
+ * the same key, so a client retry after a timeout dedups automatically.
+ */
+export function deriveSisIdempotencyKey(input: SisImportJobInput): string {
+  const material = JSON.stringify({
+    t: input.tenantId,
+    v: input.vendor,
+    s: input.schools,
+    te: input.teachers,
+    st: input.students,
+    c: input.classes,
+    e: input.enrollments,
+  });
+  return "sha256:" + createHash("sha256").update(material).digest("hex").slice(0, 56);
 }
 
 export interface SisImportJobOptions {
@@ -77,6 +103,8 @@ export interface SisImportJobHandle {
   jobId: string;
   status: string;
   enqueuedAt: string;
+  /** True when this request matched an existing job (idempotent replay). */
+  deduplicated: boolean;
 }
 
 export interface SisImportJobRunResult {
@@ -111,6 +139,14 @@ function buildDefaultWriter(
   const tenantSvcUrl = process.env.TENANT_SVC_URL ?? "";
   const serviceToken = process.env.INTERNAL_SERVICE_TOKEN ?? "";
   if (!identitySvcUrl || !tenantSvcUrl || !serviceToken) {
+    // In production a missing sibling-service config must NOT silently drop
+    // rows into a RecordingRosterWriter — fail closed. (Boot-env validation
+    // already requires these; this is defense in depth.)
+    if (process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging") {
+      throw new Error(
+        "integration-svc: SIS roster writer requires IDENTITY_SVC_URL, TENANT_SVC_URL and INTERNAL_SERVICE_TOKEN in production",
+      );
+    }
     return new RecordingRosterWriter();
   }
   const cfg: HttpRosterWriterConfig = {
@@ -178,10 +214,27 @@ export async function enqueueSisImportJob(
   opts: SisImportJobOptions,
 ): Promise<SisImportJobHandle> {
   const now = (opts.now ?? (() => new Date()))();
-  const [row] = await opts.db
+  const idempotencyKey = input.idempotencyKey ?? deriveSisIdempotencyKey(input);
+
+  // Atomic, fail-closed enqueue: the unique (district_id, idempotency_key)
+  // index guarantees at most one job per key. ON CONFLICT DO NOTHING means a
+  // concurrent or retried request never inserts an untracked duplicate — it
+  // returns nothing, and we resolve the existing job below.
+  const inserted: any[] = await opts.db
     .insert(enterpriseSisImportJobs)
     .values({
       districtId: input.tenantId,
+      idempotencyKey,
+      // Persist the export so a crash-recovery watchdog can re-run this job.
+      payloadJson: {
+        vendor: input.vendor,
+        schools: input.schools,
+        teachers: input.teachers,
+        students: input.students,
+        classes: input.classes,
+        enrollments: input.enrollments,
+        actor: input.actor,
+      },
       status: "queued",
       schoolsCount: input.schools.length,
       classesCount: input.classes.length,
@@ -190,12 +243,41 @@ export async function enqueueSisImportJob(
       warningsJson: [],
       startedAt: now,
     })
+    .onConflictDoNothing({
+      target: [enterpriseSisImportJobs.districtId, enterpriseSisImportJobs.idempotencyKey],
+    })
     .returning();
 
+  if (inserted.length === 0) {
+    // A job for this (tenant, key) already exists — return it, do NOT enqueue
+    // a duplicate runner. This is the idempotent replay path.
+    const [existing] = await opts.db
+      .select()
+      .from(enterpriseSisImportJobs)
+      .where(
+        and(
+          eq(enterpriseSisImportJobs.districtId, input.tenantId),
+          eq(enterpriseSisImportJobs.idempotencyKey, idempotencyKey),
+        ),
+      )
+      .limit(1);
+    return {
+      jobId: existing.id,
+      status: existing.status,
+      enqueuedAt:
+        existing.startedAt instanceof Date
+          ? existing.startedAt.toISOString()
+          : String(existing.startedAt),
+      deduplicated: true,
+    };
+  }
+
+  const row = inserted[0];
   const handle: SisImportJobHandle = {
     jobId: row.id,
     status: row.status,
     enqueuedAt: row.startedAt instanceof Date ? row.startedAt.toISOString() : String(row.startedAt),
+    deduplicated: false,
   };
 
   const schedule = opts.scheduler ?? defaultScheduler;
@@ -203,6 +285,98 @@ export async function enqueueSisImportJob(
     await runSisImportJob(row.id, input, opts).catch(() => undefined);
   });
   return handle;
+}
+
+/**
+ * Crash-recovery watchdog: re-claim jobs stuck in queued/running whose
+ * heartbeat is older than `staleMs` (the runner died mid-flight). Returns the
+ * ids re-queued. The route/runner is responsible for re-running them; because
+ * every roster upsert is keyed on a natural sourcedId, a re-run converges.
+ */
+export async function recoverStuckSisJobs(
+  opts: { db: any; staleMs?: number; now?: () => Date },
+): Promise<string[]> {
+  const staleMs = opts.staleMs ?? 5 * 60 * 1000;
+  const now = (opts.now ?? (() => new Date()))();
+  const cutoff = new Date(now.getTime() - staleMs);
+  const stuck: any[] = await opts.db
+    .update(enterpriseSisImportJobs)
+    .set({ status: "queued", heartbeatAt: now })
+    .where(
+      and(
+        inArray(enterpriseSisImportJobs.status, ["queued", "running"]),
+        or(
+          lt(enterpriseSisImportJobs.heartbeatAt, cutoff),
+          // Never-heartbeated rows older than the cutoff are also stuck.
+          and(eq(enterpriseSisImportJobs.status, "running"), lt(enterpriseSisImportJobs.startedAt, cutoff)),
+        ),
+      ),
+    )
+    .returning();
+  return stuck.map((r) => r.id);
+}
+
+/**
+ * Full crash-recovery pass: re-claim stale jobs AND re-run them from their
+ * stored payload. Called by a startup/interval watchdog. Because every roster
+ * upsert is keyed on a natural sourcedId, a re-run converges. Returns the ids
+ * that were re-run.
+ */
+export async function recoverAndRunStuckSisJobs(
+  opts: { db: any; staleMs?: number; now?: () => Date; writer?: RosterWriter; audit?: AuditClient },
+): Promise<string[]> {
+  const staleMs = opts.staleMs ?? 5 * 60 * 1000;
+  const now = (opts.now ?? (() => new Date()))();
+  const cutoff = new Date(now.getTime() - staleMs);
+  // Claim stale jobs (queued with no heartbeat, or running past the cutoff).
+  const claimed: any[] = await opts.db
+    .update(enterpriseSisImportJobs)
+    .set({ status: "running", heartbeatAt: now })
+    .where(
+      and(
+        inArray(enterpriseSisImportJobs.status, ["queued", "running"]),
+        or(
+          lt(enterpriseSisImportJobs.heartbeatAt, cutoff),
+          and(eq(enterpriseSisImportJobs.status, "running"), lt(enterpriseSisImportJobs.startedAt, cutoff)),
+        ),
+      ),
+    )
+    .returning();
+
+  const rerun: string[] = [];
+  for (const job of claimed) {
+    const payload = job.payloadJson as
+      | {
+          vendor: string;
+          schools: SisSchool[];
+          teachers: SisTeacher[];
+          students: SisStudent[];
+          classes: SisClass[];
+          enrollments: SisEnrollment[];
+          actor: SisImportJobActor;
+        }
+      | null;
+    if (!payload) continue; // legacy row without a stored payload — can't re-run
+    const input: SisImportJobInput = {
+      tenantId: job.districtId,
+      vendor: payload.vendor,
+      schools: payload.schools ?? [],
+      teachers: payload.teachers ?? [],
+      students: payload.students ?? [],
+      classes: payload.classes ?? [],
+      enrollments: payload.enrollments ?? [],
+      actor: payload.actor,
+      idempotencyKey: job.idempotencyKey,
+    };
+    await runSisImportJob(job.id, input, {
+      db: opts.db,
+      writer: opts.writer,
+      audit: opts.audit,
+      now: opts.now,
+    }).catch(() => undefined);
+    rerun.push(job.id);
+  }
+  return rerun;
 }
 
 /**
@@ -218,9 +392,10 @@ export async function runSisImportJob(
     opts.writer ?? buildDefaultWriter(input.tenantId, input.vendor, opts.fetchImpl);
   const audit = opts.audit ?? (await loadDefaultAuditClient());
 
+  const claimNow = (opts.now ?? (() => new Date()))();
   await opts.db
     .update(enterpriseSisImportJobs)
-    .set({ status: "running" })
+    .set({ status: "running", heartbeatAt: claimNow })
     .where(eq(enterpriseSisImportJobs.id, jobId));
 
   const canonical = toCanonical(input);

@@ -33,7 +33,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Importing the module must NOT auto-execute main() — the import guard makes
 // this safe (argv[1] here is the test file, not the runner). If the guard
@@ -277,7 +277,7 @@ test("GATES entry referencing a nonexistent package.json script fails with missi
 test("importing the module does not auto-execute the audit suite (guard)", () => {
   const res = spawnSync(
     process.execPath,
-    ["-e", `import(${JSON.stringify(RUNNER)}).then(() => console.log("no-auto-exec"))`],
+    ["-e", `import(${JSON.stringify(pathToFileURL(RUNNER).href)}).then(() => console.log("no-auto-exec"))`],
     { encoding: "utf8", timeout: 30_000 }
   );
   assert.equal(res.status, 0);

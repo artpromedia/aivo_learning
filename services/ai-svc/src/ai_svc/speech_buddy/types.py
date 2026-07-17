@@ -68,6 +68,9 @@ SpeechBuddyState = Literal[
     "farewell",
 ]
 
+FUNCTIONING_LEVELS: tuple[str, ...] = ("STANDARD", "SUPPORTED", "INTENSIVE")
+FunctioningLevel = Literal["STANDARD", "SUPPORTED", "INTENSIVE"]
+
 
 @dataclass(frozen=True)
 class SafetyFlag:
@@ -92,6 +95,7 @@ class SpeechBuddySession:
     targeted_skills: tuple[SkillTag, ...]
     consent_record_id: str
     ended_at: str | None = None
+    functioning_level: FunctioningLevel = "STANDARD"
 
 
 @dataclass

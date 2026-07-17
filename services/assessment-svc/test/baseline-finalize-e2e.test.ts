@@ -1,0 +1,195 @@
+/**
+ * Adaptive Baseline V2 — transactional finalize E2E (DB-backed, node:test).
+ *
+ * Drives the real HTTP flow (start → respond* → finalize) against Postgres and
+ * proves the hardened finalization:
+ *   - all downstream writes (learner profile, adaptive profile, curriculum
+ *     delivery level, provenance, mastery placement, session status, audit)
+ *     land atomically;
+ *   - a double-finalize is idempotent (no duplicate append-only rows);
+ *   - concurrent finalizes serialize and produce at most one profile revision;
+ *   - a cross-tenant staff token is refused (negative RBAC);
+ *   - baseline θ seeds per-subject learner_skill_mastery placement.
+ *
+ * Skips cleanly without AIVO_TEST_DATABASE_URL / DATABASE_URL.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import { sql } from "drizzle-orm";
+
+const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+const SKIP = !URL;
+
+let app: FastifyInstance;
+let db: any;
+const tenantId = randomUUID();
+const otherTenantId = randomUUID();
+const learnerId = randomUUID();
+const userId = randomUUID();
+const parentId = randomUUID();
+let adminToken = "";
+let foreignStaffToken = "";
+
+async function driveToFinalizeReady(): Promise<string> {
+  const start = await app.inject({
+    method: "POST",
+    url: `/api/baseline/${learnerId}/start`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { gradeBand: "3" },
+  });
+  assert.equal(start.statusCode, 200, start.body);
+  type Item = { servedActivityId: string; choices?: Array<{ id: string }>; support?: unknown };
+  const body = start.json() as { sessionId: string; item?: Item; done: boolean };
+  const sessionId = body.sessionId;
+  let item = body.item;
+  let done = body.done;
+  let guard = 0;
+  while (!done && item && guard++ < 300) {
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/baseline/${learnerId}/respond`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: {
+        sessionId,
+        servedActivityId: item.servedActivityId,
+        response: item.choices?.[0]?.id ?? "0",
+        responseTimeMs: 1200,
+        // Supported-retest servings carry a `support` block and require the
+        // matching phase marker.
+        supported: item.support != null,
+      },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const j = res.json() as { item?: Item; done: boolean };
+    item = j.item;
+    done = j.done;
+  }
+  return sessionId;
+}
+
+before(async () => {
+  if (SKIP) return;
+  const { createDb } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  const { buildApp } = await import("../src/index.js");
+  db = createDb(URL);
+  app = await buildApp(db);
+  await app.ready();
+  // Seed the FK parents (tenant + user + parent) then the learner.
+  await db.execute(sql`INSERT INTO tenants (id, name, type) VALUES (${tenantId}, 'Test Tenant', 'B2C_FAMILY') ON CONFLICT (id) DO NOTHING`);
+  await db.execute(sql`INSERT INTO users (id, tenant_id, name, role) VALUES (${userId}, ${tenantId}, 'Learner User', 'LEARNER') ON CONFLICT (id) DO NOTHING`);
+  await db.execute(sql`INSERT INTO users (id, tenant_id, name, role) VALUES (${parentId}, ${tenantId}, 'Parent User', 'PARENT') ON CONFLICT (id) DO NOTHING`);
+  await db.execute(sql`
+    INSERT INTO learners (id, tenant_id, user_id, parent_id, name, grade_level)
+    VALUES (${learnerId}, ${tenantId}, ${userId}, ${parentId}, 'Test Learner', '3')
+    ON CONFLICT (id) DO NOTHING
+  `);
+  adminToken = await signJWT({ sub: randomUUID(), role: "PLATFORM_ADMIN", tenantId } as any);
+  foreignStaffToken = await signJWT({ sub: randomUUID(), role: "TEACHER", tenantId: otherTenantId } as any);
+});
+
+after(async () => {
+  if (SKIP) return;
+  await db.execute(sql`DELETE FROM learner_skill_mastery WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM learner_profiles WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM adaptive_baseline_sessions WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM brain_profile_changes WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM learners WHERE id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM users WHERE id IN (${userId}, ${parentId})`);
+  await db.execute(sql`DELETE FROM tenants WHERE id = ${tenantId}`);
+  await app.close();
+});
+
+test("finalizes atomically: profile, adaptive profile, mastery placement, session completed", { skip: SKIP }, async () => {
+  const sessionId = await driveToFinalizeReady();
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/baseline/${learnerId}/finalize`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { sessionId },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+
+  const [sess] = (await db.execute(
+    sql`SELECT status FROM adaptive_baseline_sessions WHERE id = ${sessionId}`,
+  )) as Array<{ status: string }>;
+  assert.equal(sess.status, "completed");
+
+  const profiles = (await db.execute(
+    sql`SELECT theta_placement FROM learner_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<unknown>;
+  assert.equal(profiles.length, 1);
+
+  const adaptive = (await db.execute(
+    sql`SELECT profile_version FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ profile_version: number }>;
+  assert.ok(adaptive.length >= 1);
+
+  const mastery = (await db.execute(
+    sql`SELECT model_version FROM learner_skill_mastery WHERE learner_id = ${learnerId}`,
+  )) as Array<{ model_version: string }>;
+  assert.ok(mastery.length >= 1, "baseline seeds per-subject mastery placement");
+  assert.ok(mastery.every((m) => m.model_version === "baseline-v2"));
+});
+
+test("double-finalize is idempotent — no duplicate adaptive-profile revision", { skip: SKIP }, async () => {
+  const [sess] = (await db.execute(
+    sql`SELECT id FROM adaptive_baseline_sessions WHERE learner_id = ${learnerId} AND status='completed' LIMIT 1`,
+  )) as Array<{ id: string }>;
+  const [before] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/baseline/${learnerId}/finalize`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { sessionId: sess.id },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal((res.json() as { alreadyFinalized?: boolean }).alreadyFinalized, true);
+  const [after] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  assert.equal(after.c, before.c);
+});
+
+test("concurrent finalize produces at most one new profile revision", { skip: SKIP }, async () => {
+  const sessionId = await driveToFinalizeReady();
+  const [before] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  const [a, b] = await Promise.all([
+    app.inject({
+      method: "POST",
+      url: `/api/baseline/${learnerId}/finalize`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { sessionId },
+    }),
+    app.inject({
+      method: "POST",
+      url: `/api/baseline/${learnerId}/finalize`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { sessionId },
+    }),
+  ]);
+  assert.equal(a.statusCode, 200, a.body);
+  assert.equal(b.statusCode, 200, b.body);
+  const [after] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  assert.ok(after.c - before.c <= 1, "at most one revision from two concurrent finalizes");
+});
+
+test("refuses a cross-tenant staff token (negative RBAC)", { skip: SKIP }, async () => {
+  const sessionId = await driveToFinalizeReady();
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/baseline/${learnerId}/finalize`,
+    headers: { authorization: `Bearer ${foreignStaffToken}` },
+    payload: { sessionId },
+  });
+  assert.equal(res.statusCode, 403);
+});

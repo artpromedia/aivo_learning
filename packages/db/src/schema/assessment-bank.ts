@@ -1,0 +1,86 @@
+/**
+ * Versioned, curriculum-reviewed assessment bank (Adaptive Baseline V2).
+ *
+ * Replaces the code-authored fallback bank with synthetic distractors and a
+ * uniform placeholder difficulty. Each bank VERSION is immutable once frozen;
+ * items carry authored answer choices + distractors and CALIBRATED IRT a/b/c
+ * parameters with calibration provenance (method, sample size, run id).
+ */
+import {
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+export const assessmentBankVersions = pgTable(
+  "assessment_bank_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Logical bank id (e.g. "baseline-core"). */
+    bankId: varchar("bank_id", { length: 64 }).notNull(),
+    /** Immutable semantic version, e.g. "v1.0.0". */
+    version: varchar("version", { length: 32 }).notNull(),
+    /** sha256 of the frozen item set — pins the exact bank contents. */
+    contentHash: varchar("content_hash", { length: 71 }).notNull(),
+    /** Curriculum reviewer sign-off. */
+    reviewedBy: text("reviewed_by").notNull(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull(),
+    /** Once frozen the version is immutable (import tooling refuses edits). */
+    frozen: boolean("frozen").notNull().default(false),
+    frozenAt: timestamp("frozen_at", { withTimezone: true }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    uqBankVersion: uniqueIndex("uq_assessment_bank_version").on(t.bankId, t.version),
+    bankIdx: index("idx_assessment_bank_versions_bank").on(t.bankId),
+  }),
+);
+
+export const assessmentBankItems = pgTable(
+  "assessment_bank_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bankVersionId: uuid("bank_version_id").notNull(),
+    /** Stable authoring id, unique within a bank version. */
+    itemKey: varchar("item_key", { length: 96 }).notNull(),
+    subject: varchar("subject", { length: 48 }).notNull(),
+    skillId: varchar("skill_id", { length: 128 }).notNull(),
+    gradeBand: varchar("grade_band", { length: 16 }),
+    standardCode: varchar("standard_code", { length: 64 }),
+    surface: varchar("surface", { length: 32 }).notNull().default("multiple_choice"),
+    prompt: text("prompt").notNull(),
+    /** Authored answer choices: [{ id, label, correct }] — includes real
+     *  authored distractors (NOT synthesised at runtime). */
+    choices: jsonb("choices").notNull(),
+    /** id of the correct choice. */
+    answerKey: varchar("answer_key", { length: 32 }).notNull(),
+    /** Authored hint ladder (presentation-only). */
+    hints: jsonb("hints").notNull().default([]),
+    modalities: jsonb("modalities").notNull().default([]),
+    lightReading: boolean("light_reading").notNull().default(false),
+    /** Calibrated 3-PL IRT parameters. */
+    irtA: doublePrecision("irt_a").notNull(),
+    irtB: doublePrecision("irt_b").notNull(),
+    irtC: doublePrecision("irt_c").notNull().default(0),
+    /** Calibration provenance: how a/b/c were derived. */
+    calibrationMethod: varchar("calibration_method", { length: 48 }).notNull(),
+    calibrationSampleSize: integer("calibration_sample_size").notNull().default(0),
+    calibrationRunId: varchar("calibration_run_id", { length: 96 }),
+    calibratedAt: timestamp("calibrated_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    uqItem: uniqueIndex("uq_assessment_bank_item").on(t.bankVersionId, t.itemKey),
+    versionIdx: index("idx_assessment_bank_items_version").on(t.bankVersionId),
+    subjectIdx: index("idx_assessment_bank_items_subject").on(t.bankVersionId, t.subject),
+  }),
+);

@@ -336,10 +336,15 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       // logged here and named per-source in the response so the console can
       // say exactly what is broken.
       const issues: SystemHealthIssue[] = [];
+      const latencies = new Map<string, number>();
       const read = async <T>(source: string, fallback: T, run: () => Promise<T>): Promise<T> => {
+        const startedAt = Date.now();
         try {
-          return await run();
+          const result = await run();
+          latencies.set(source, Date.now() - startedAt);
+          return result;
         } catch (error) {
+          latencies.set(source, Date.now() - startedAt);
           const detail = describeDbError(error);
           logger.error("system-health read failed", {
             source,
@@ -397,32 +402,68 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         });
       }
 
-      const tenantCounts = {
-        district: 0,
-        school: 0,
-        family: 0,
-        unknown: 0,
-      };
-      for (const row of tenantTypeRows) {
-        const nextCount = Number(row.count ?? 0);
-        if (row.type === "B2B_DISTRICT") tenantCounts.district += nextCount;
-        else if (row.type === "B2B_SCHOOL") tenantCounts.school += nextCount;
-        else if (row.type === "B2C_FAMILY") tenantCounts.family += nextCount;
-        else tenantCounts.unknown += nextCount;
+      // A source is unavailable when its read failed (it appears in `issues`).
+      // Unavailable numeric metrics are emitted as `null` — NEVER a fabricated
+      // 0 — so the UI can render an explicit "unavailable" state instead of a
+      // number that reads as a real measurement of zero.
+      const failed = new Set(issues.map((i) => i.source));
+      const avail = (source: string): "ok" | "unavailable" =>
+        failed.has(source) ? "unavailable" : "ok";
+
+      // tenantCounts is only meaningful when the tenants read succeeded; when
+      // it failed we return null rather than an all-zero object.
+      let tenantCounts: {
+        district: number;
+        school: number;
+        family: number;
+        unknown: number;
+      } | null = null;
+      let tenantsTotal: number | null = null;
+      if (!failed.has("tenants")) {
+        tenantCounts = { district: 0, school: 0, family: 0, unknown: 0 };
+        for (const row of tenantTypeRows) {
+          const nextCount = Number(row.count ?? 0);
+          if (row.type === "B2B_DISTRICT") tenantCounts.district += nextCount;
+          else if (row.type === "B2B_SCHOOL") tenantCounts.school += nextCount;
+          else if (row.type === "B2C_FAMILY") tenantCounts.family += nextCount;
+          else tenantCounts.unknown += nextCount;
+        }
+        tenantsTotal =
+          tenantCounts.district + tenantCounts.school + tenantCounts.family + tenantCounts.unknown;
       }
+
+      // Per-source service-health rows so the dashboard's per-service widget
+      // renders real availability (previously the backend emitted no
+      // `services[]`, so the widget was permanently empty in production).
+      const sources = {
+        tenants: avail("tenants"),
+        users: avail("users"),
+        learners: avail("learners"),
+        lesson_runs: avail("lesson_runs"),
+        ai_usage: avail("ai_usage"),
+      } as const;
+      const issueBySource = new Map(issues.map((i) => [i.source, i.error]));
+      const services = Object.entries(sources).map(([name, status]) => ({
+        name,
+        status: status === "ok" ? "Operational" : "Unavailable",
+        tone: status === "ok" ? "ok" : "down",
+        latencyMs: latencies.get(name) ?? null,
+        detail: status === "ok" ? null : (issueBySource.get(name) ?? "read failed"),
+      }));
 
       return {
         tenantCounts,
-        tenantsTotal:
-          tenantCounts.district + tenantCounts.school + tenantCounts.family + tenantCounts.unknown,
-        usersTotal: userTotal ?? 0,
-        learnersTotal: learnerTotal ?? 0,
-        lessonRunsTotal: lessonStats?.total ?? 0,
-        lessonRunsCompleted: lessonStats?.completed ?? 0,
-        aiRequests24h: Number(aiSummary?.requestCount ?? 0),
-        aiModelsActive24h: Number(aiSummary?.modelsActive ?? 0),
-        aiAvgLatencyMs24h: Number(aiSummary?.avgLatencyMs ?? 0),
-        aiEstimatedCostUsd24h: Number(aiSummary?.estimatedCostUsd ?? 0),
+        tenantsTotal,
+        usersTotal: userTotal, // number | null (null = source unavailable)
+        learnersTotal: learnerTotal,
+        lessonRunsTotal: lessonStats ? lessonStats.total : null,
+        lessonRunsCompleted: lessonStats ? lessonStats.completed : null,
+        aiRequests24h: aiSummary ? Number(aiSummary.requestCount ?? 0) : null,
+        aiModelsActive24h: aiSummary ? Number(aiSummary.modelsActive ?? 0) : null,
+        aiAvgLatencyMs24h: aiSummary ? Number(aiSummary.avgLatencyMs ?? 0) : null,
+        aiEstimatedCostUsd24h: aiSummary ? Number(aiSummary.estimatedCostUsd ?? 0) : null,
+        sources,
+        services,
         degraded: issues.length > 0,
         issues,
       };

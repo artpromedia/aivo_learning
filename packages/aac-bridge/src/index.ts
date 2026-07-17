@@ -9,6 +9,14 @@ export type {
 } from "./types.js";
 
 export { SwitchScanController } from "./SwitchScanController.js";
+export { HeadPointerController } from "./HeadPointerController.js";
+export type {
+  HeadPointerConfig,
+  HeadPointerFrame,
+  HeadPointerProgress,
+} from "./HeadPointerController.js";
+export { PartnerAssistedScanController } from "./PartnerAssistedScanController.js";
+export type { PartnerScanConfig } from "./PartnerAssistedScanController.js";
 export { useAACInput } from "./useAACInput.js";
 export type { UseAACInputResult } from "./useAACInput.js";
 

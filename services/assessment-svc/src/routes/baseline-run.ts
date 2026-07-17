@@ -20,15 +20,21 @@
  *   POST /api/baseline/:learnerId/finalize
  */
 import { FastifyInstance } from "fastify";
-import { learners, learnerProfiles, adaptiveBaselineSessions, brainProfileChanges } from "@aivo/db";
+import {
+  learners,
+  learnerProfiles,
+  adaptiveBaselineSessions,
+  brainProfileChanges,
+  learnerSkillMastery,
+} from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "../services/baseline-decision-provenance.js";
-import { buildBaselineSnapshot } from "../services/baseline-bank-provider.js";
+import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
 
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
 const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
@@ -62,6 +68,33 @@ async function loadLearner(db: any, learnerId: string) {
     [learner] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
   }
   return learner ?? null;
+}
+
+/** Whether the baseline session has already been FINALIZED (downstream writes
+ *  committed) — distinct from status="completed", which only means the
+ *  adaptive run finished. */
+async function isSessionFinalized(db: any, sessionId: string): Promise<boolean> {
+  const [s] = await db
+    .select({ finalizedAt: adaptiveBaselineSessions.finalizedAt })
+    .from(adaptiveBaselineSessions)
+    .where(eq(adaptiveBaselineSessions.id, sessionId))
+    .limit(1);
+  return s?.finalizedAt != null;
+}
+
+/** Read a previously-finalized learner's placement (for idempotent replay). */
+async function readFinalizedPlacement(db: any, learnerId: string) {
+  const [p] = await db
+    .select()
+    .from(learnerProfiles)
+    .where(eq(learnerProfiles.learnerId, learnerId))
+    .limit(1);
+  return {
+    learnerId,
+    thetaPlacement: p?.thetaPlacement ?? null,
+    subjectThetas: p?.subjectThetas ?? null,
+    itemsAdministered: p?.itemsAdministered ?? null,
+  };
 }
 
 
@@ -129,7 +162,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         gradeBand: body.gradeBand ?? learner.gradeLevel ?? null,
         countPerSubject: 6,
       };
-      const snapshot = buildBaselineSnapshot({ learnerId: learner.id, ...bankParams });
+      const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...bankParams });
       const { session, item, done } = startServerSession({
         snapshot,
         priorTheta: body.priorTheta,
@@ -229,7 +262,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const persisted = row.state as PersistedState;
       const session = hydrateServerSession(persisted);
-      const snapshot = buildBaselineSnapshot({ learnerId: learner.id, ...persisted.bankParams });
+      const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...persisted.bankParams });
 
       let outcome;
       try {
@@ -329,9 +362,18 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         return reply.status(403).send({ error: "Session does not belong to learner" });
       }
 
+      // Idempotent replay: an already-FINALIZED session (finalizedAt set)
+      // returns its persisted placement instead of re-running (and duplicating
+      // append-only rows). status="completed" alone is NOT sufficient — the
+      // last /respond sets that before any downstream write has happened.
+      if (row.finalizedAt != null) {
+        const existing = await readFinalizedPlacement(db, learner.id);
+        return reply.send({ ...existing, alreadyFinalized: true });
+      }
+
       const persisted = row.state as PersistedState;
       const session = hydrateServerSession(persisted);
-      const snapshot = buildBaselineSnapshot({ learnerId: learner.id, ...persisted.bankParams });
+      const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...persisted.bankParams });
 
       let final;
       try {
@@ -343,130 +385,209 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const { result, subjectThetas, retestSummaries, subjectItemCounts, supportedRetest } = final;
       const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
 
-      // Persist the multidimensional learner profile (idempotent upsert by learner).
-      await db
-        .insert(learnerProfiles)
-        .values({
-          tenantId: learner.tenantId,
-          learnerId: learner.id,
-          thetaPlacement: result.finalTheta,
-          subjectThetas: hasSubjectThetas ? subjectThetas : null,
-          modalityFit: result.profile.modalityFit,
-          processingSpeedMs: result.profile.processingSpeedMs,
-          frustrationRate: result.profile.frustrationRate,
-          attentionRunLength: result.profile.attentionRunLength,
-          frustrationTolerance: result.profile.frustrationTolerance,
-          itemsAdministered: result.itemsAdministered,
-          baselineCompletedAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: learnerProfiles.learnerId,
-          set: {
-            thetaPlacement: result.finalTheta,
-            subjectThetas: hasSubjectThetas ? subjectThetas : null,
-            modalityFit: result.profile.modalityFit,
-            processingSpeedMs: result.profile.processingSpeedMs,
-            frustrationRate: result.profile.frustrationRate,
-            attentionRunLength: result.profile.attentionRunLength,
-            frustrationTolerance: result.profile.frustrationTolerance,
-            itemsAdministered: result.itemsAdministered,
-            baselineCompletedAt: new Date(),
-            rebaselineRequestedAt: null,
-            updatedAt: new Date(),
-          },
-        });
-
-      // Canonical multidimensional profile (Correction Initiative §2): a new
-      // append-only revision of learner_adaptive_profiles with per-subject
-      // DomainPlacements — independent level from θ, supported level from
-      // the teach-prompt-retest pass, target grade ALWAYS the enrolled band.
-      // Best effort: a failure here must not fail the baseline finalize.
+      // ATOMIC FINALIZATION. Every required downstream write — learner profile,
+      // canonical adaptive profile, curriculum delivery level, decision
+      // provenance, per-subject mastery placement, session status, and the
+      // audit event — runs inside ONE transaction. If ANY of them fails the
+      // transaction rolls back, so the session is NEVER marked "completed" on a
+      // partial write. The client can safely retry; a concurrent finalize
+      // serializes on the FOR UPDATE row lock and then replays idempotently.
       let adaptiveProfileVersion: number | null = null;
       try {
-        const composed = composeAdaptiveProfileRow({
-          learnerId: learner.id,
-          tenantId: learner.tenantId,
-          enrolledGradeRaw: learner.gradeLevel ?? null,
-          result,
-          subjectThetas,
-          retestSummaries,
-          subjectItemCounts,
-          readingDifficulty: session.run.state.readingDifficulty,
-          now: new Date().toISOString(),
+        adaptiveProfileVersion = await db.transaction(async (tx: any) => {
+          // Lock the session row so concurrent finalizes serialize.
+          const [locked] = await tx
+            .select({ finalizedAt: adaptiveBaselineSessions.finalizedAt })
+            .from(adaptiveBaselineSessions)
+            .where(eq(adaptiveBaselineSessions.id, row.id))
+            .for("update")
+            .limit(1);
+          if (locked?.finalizedAt != null) {
+            // A peer already finalized while we waited on the lock — replay.
+            return null;
+          }
+
+          // 1) Multidimensional learner profile (idempotent upsert by learner).
+          await tx
+            .insert(learnerProfiles)
+            .values({
+              tenantId: learner.tenantId,
+              learnerId: learner.id,
+              thetaPlacement: result.finalTheta,
+              subjectThetas: hasSubjectThetas ? subjectThetas : null,
+              modalityFit: result.profile.modalityFit,
+              processingSpeedMs: result.profile.processingSpeedMs,
+              frustrationRate: result.profile.frustrationRate,
+              attentionRunLength: result.profile.attentionRunLength,
+              frustrationTolerance: result.profile.frustrationTolerance,
+              itemsAdministered: result.itemsAdministered,
+              baselineCompletedAt: new Date(),
+              updatedAt: new Date(),
+            })
+            .onConflictDoUpdate({
+              target: learnerProfiles.learnerId,
+              set: {
+                thetaPlacement: result.finalTheta,
+                subjectThetas: hasSubjectThetas ? subjectThetas : null,
+                modalityFit: result.profile.modalityFit,
+                processingSpeedMs: result.profile.processingSpeedMs,
+                frustrationRate: result.profile.frustrationRate,
+                attentionRunLength: result.profile.attentionRunLength,
+                frustrationTolerance: result.profile.frustrationTolerance,
+                itemsAdministered: result.itemsAdministered,
+                baselineCompletedAt: new Date(),
+                rebaselineRequestedAt: null,
+                updatedAt: new Date(),
+              },
+            });
+
+          // 2) Canonical append-only adaptive-profile revision.
+          let version: number | null = null;
+          const composed = composeAdaptiveProfileRow({
+            learnerId: learner.id,
+            tenantId: learner.tenantId,
+            enrolledGradeRaw: learner.gradeLevel ?? null,
+            result,
+            subjectThetas,
+            retestSummaries,
+            subjectItemCounts,
+            readingDifficulty: session.run.state.readingDifficulty,
+            now: new Date().toISOString(),
+          });
+          if (composed) {
+            const written = await writeAdaptiveProfile(tx, composed);
+            version = written.profileVersion;
+          } else {
+            req.log?.warn?.(
+              { learner_grade: learner.gradeLevel ?? null },
+              "adaptive_profile_skipped_unresolvable_grade",
+            );
+          }
+
+          // 3) Curriculum delivery level + 4) decision provenance.
+          const applied = await applyBaselineDeliveryLevel(tx, req.log, {
+            learnerId: learner.id,
+            theta: result.finalTheta,
+            subjectThetas: hasSubjectThetas ? subjectThetas : null,
+          });
+          const patch =
+            (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ?? null;
+          const decision = buildBaselineDecisionRecord({
+            learnerId: learner.id,
+            tenantId: learner.tenantId ?? null,
+            theta: result.finalTheta,
+            subjectThetas: hasSubjectThetas ? subjectThetas : null,
+            itemsAdministered: result.itemsAdministered,
+            frustrationRate: result.profile.frustrationRate,
+            modalityFit: result.profile.modalityFit,
+            deliveryLevel: patch?.deliveryLevel ?? null,
+            gradeBand: patch?.gradeBand ?? null,
+            ruleVersion: BASELINE_RULE_VERSION,
+            effectiveAt: new Date().toISOString(),
+          });
+          await tx.insert(brainProfileChanges).values({
+            id: `baseline-${row.id}`,
+            tenantId: learner.tenantId ?? "",
+            learnerId: learner.id,
+            brainProfileId: "baseline-pending",
+            revision: 1,
+            kind: decision.kind,
+            fields: decision.fields,
+            summary: decision.summary,
+            source: decision.source,
+            requiresAck: decision.requiresAck,
+            createdAt: decision.effectiveAt,
+          });
+
+          // 5) Per-subject mastery placement — seed learner_skill_mastery from
+          // the baseline θ so mastery-svc's model starts from a real placement
+          // (previously the baseline never wrote mastery).
+          if (learner.tenantId) {
+            for (const [subject, theta] of Object.entries(subjectThetas)) {
+              const t = Number(theta);
+              const pMastery = 1 / (1 + Math.exp(-t));
+              const skillId = `baseline:${subject}`;
+              await tx
+                .insert(learnerSkillMastery)
+                .values({
+                  learnerId: learner.id,
+                  tenantId: learner.tenantId,
+                  skillId,
+                  subject,
+                  pMastery,
+                  theta: t,
+                  pInit: pMastery,
+                  nObs: subjectItemCounts?.[subject] ?? 0,
+                  modelVersion: "baseline-v2",
+                  updatedAt: new Date(),
+                })
+                .onConflictDoUpdate({
+                  target: [learnerSkillMastery.learnerId, learnerSkillMastery.skillId],
+                  set: {
+                    tenantId: learner.tenantId,
+                    subject,
+                    pMastery,
+                    theta: t,
+                    pInit: pMastery,
+                    nObs: subjectItemCounts?.[subject] ?? 0,
+                    modelVersion: "baseline-v2",
+                    updatedAt: new Date(),
+                  },
+                });
+            }
+          }
+
+          // 6) Mark the session FINALIZED — ONLY reached if every write above
+          // succeeded (otherwise the whole transaction rolls back, finalizedAt
+          // stays null, and the finalize is safely retryable).
+          await tx
+            .update(adaptiveBaselineSessions)
+            .set({
+              status: "completed",
+              completedAt: new Date(),
+              finalizedAt: new Date(),
+              updatedAt: new Date(),
+            })
+            .where(eq(adaptiveBaselineSessions.id, row.id));
+
+          // 7) Audit event (rides in the txn so it's atomic with completion).
+          await emitAssessmentAudit({
+            db: tx,
+            request: req,
+            eventType: "BASELINE_ASSESSMENT_COMPLETED",
+            tenantId: learner.tenantId ?? null,
+            learnerId: learner.id,
+            resourceId: row.id,
+            details: {
+              thetaPlacement: result.finalTheta,
+              itemsAdministered: result.itemsAdministered,
+              subjects: Object.keys(subjectThetas),
+            },
+          });
+
+          return version;
         });
-        if (composed) {
-          const written = await writeAdaptiveProfile(db, composed);
-          adaptiveProfileVersion = written.profileVersion;
-        } else {
-          req.log?.warn?.(
-            { learner_grade: learner.gradeLevel ?? null },
-            "adaptive_profile_skipped_unresolvable_grade",
-          );
-        }
       } catch (err: any) {
-        req.log?.warn?.({ err_message: err?.message }, "adaptive_profile_write_failed");
+        // The transaction rolled back — the session is NOT completed and no
+        // partial downstream state was persisted. This is an OBSERVABLE
+        // failure state: the caller (or a reconciliation retry) can safely
+        // re-POST finalize.
+        req.log?.error?.(
+          { err_message: err?.message, session_id: row.id },
+          "baseline_finalize_transaction_failed",
+        );
+        return reply.status(500).send({
+          error: "finalize_failed",
+          message: "Baseline finalization could not be committed; the session was not completed. Retry.",
+          retryable: true,
+        });
       }
 
-      // Downstream consumption: turn the placement into the learner's actual
-      // delivery level (lesson difficulty/pacing — read by learning-svc via
-      // the brain context) and record an auditable provenance entry. Best
-      // effort: a failure here must not fail the baseline finalize.
-      try {
-        const applied = await applyBaselineDeliveryLevel(db, req.log, {
-          learnerId: learner.id,
-          theta: result.finalTheta,
-          subjectThetas: hasSubjectThetas ? subjectThetas : null,
-        });
-        const patch = (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ?? null;
-        const decision = buildBaselineDecisionRecord({
-          learnerId: learner.id,
-          tenantId: learner.tenantId ?? null,
-          theta: result.finalTheta,
-          subjectThetas: hasSubjectThetas ? subjectThetas : null,
-          itemsAdministered: result.itemsAdministered,
-          frustrationRate: result.profile.frustrationRate,
-          modalityFit: result.profile.modalityFit,
-          deliveryLevel: patch?.deliveryLevel ?? null,
-          gradeBand: patch?.gradeBand ?? null,
-          ruleVersion: BASELINE_RULE_VERSION,
-          effectiveAt: new Date().toISOString(),
-        });
-        await db.insert(brainProfileChanges).values({
-          id: `baseline-${row.id}-${Date.now()}`,
-          tenantId: learner.tenantId ?? "",
-          learnerId: learner.id,
-          brainProfileId: "baseline-pending",
-          revision: 1,
-          kind: decision.kind,
-          fields: decision.fields,
-          summary: decision.summary,
-          source: decision.source,
-          requiresAck: decision.requiresAck,
-          createdAt: decision.effectiveAt,
-        });
-      } catch (err: any) {
-        req.log?.warn?.({ err_message: err?.message }, "baseline_personalization_provenance_failed");
+      // If a concurrent finalize won the race, replay its persisted placement.
+      if (adaptiveProfileVersion === null && (await isSessionFinalized(db, row.id))) {
+        const existing = await readFinalizedPlacement(db, learner.id);
+        return reply.send({ ...existing, alreadyFinalized: true });
       }
-
-      await db
-        .update(adaptiveBaselineSessions)
-        .set({ status: "completed", completedAt: new Date(), updatedAt: new Date() })
-        .where(eq(adaptiveBaselineSessions.id, row.id));
-
-      await emitAssessmentAudit({
-        db,
-        request: req,
-        eventType: "BASELINE_ASSESSMENT_COMPLETED",
-        tenantId: learner.tenantId ?? null,
-        learnerId: learner.id,
-        resourceId: row.id,
-        details: {
-          thetaPlacement: result.finalTheta,
-          itemsAdministered: result.itemsAdministered,
-          subjects: Object.keys(subjectThetas),
-        },
-      });
 
       return reply.send({
         learnerId: learner.id,

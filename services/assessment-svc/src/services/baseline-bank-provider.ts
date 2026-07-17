@@ -18,6 +18,7 @@
 import { pickFallbackBaseline } from "@aivo/item-bank";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
+import { buildBaselineSnapshotFromDb } from "./assessment-bank-db.js";
 
 export interface BuildSnapshotParams {
   learnerId: string;
@@ -66,6 +67,11 @@ function toScored(q: FallbackQuestion, learnerGradeBand: string | null): ScoredB
   };
 }
 
+/**
+ * Dev/test seed snapshot (synthetic distractors, grade-band-proxy difficulty).
+ * Production must NOT reach this — `resolveBaselineSnapshot` fails closed there
+ * when no frozen DB bank exists.
+ */
 export function buildBaselineSnapshot(params: BuildSnapshotParams): BankSnapshot {
   const gradeBand = params.gradeBand ?? null;
   const { questions } = pickFallbackBaseline({
@@ -80,4 +86,21 @@ export function buildBaselineSnapshot(params: BuildSnapshotParams): BankSnapshot
     contentLanguage: "en",
     items,
   });
+}
+
+/**
+ * Resolve the baseline snapshot for a request. Prefers the frozen,
+ * curriculum-reviewed DB bank (authored distractors + calibrated IRT); only in
+ * dev/test — never production — does it fall back to the synthetic seed. The DB
+ * bank is immutable, so start/respond/finalize rebuild the identical snapshot.
+ */
+export async function resolveBaselineSnapshot(
+  db: any,
+  params: BuildSnapshotParams,
+): Promise<BankSnapshot> {
+  const fromDb = await buildBaselineSnapshotFromDb(db, params);
+  if (fromDb) return fromDb;
+  // Dev/test only (buildBaselineSnapshotFromDb throws in production/staging
+  // when no frozen bank exists).
+  return buildBaselineSnapshot(params);
 }

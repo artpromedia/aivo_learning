@@ -201,13 +201,25 @@ export function runGate(
   }
 
   const durationMs = now() - startMs;
-  const findingsAbs = isAbsolute(gate.findings) ? gate.findings : join(repoRoot, gate.findings);
-  const tally = tallyFindings(findingsAbs, { runStartMs: startMs });
+  const tally = gate.exitCodeGate
+    ? {
+        counts: { P0: 0, P1: 0, P2: 0, P3: 0 },
+        total: 0,
+        present: true,
+        fresh: true,
+        parseError: null,
+        schemaErrors: [],
+        mtimeMs: null,
+      }
+    : tallyFindings(
+        isAbsolute(gate.findings) ? gate.findings : join(repoRoot, gate.findings),
+        { runStartMs: startMs },
+      );
   const verdict = evaluateGate({ key: gate.key, exitCode, ranOk, tally });
 
   return {
     key: gate.key,
-    findingsPath: gate.findings,
+    findingsPath: gate.findings ?? null,
     exitCode,
     ranOk,
     runError,
@@ -220,6 +232,7 @@ export function runGate(
     findingsFresh: tally.fresh,
     parseError: tally.parseError,
     schemaErrors: tally.schemaErrors,
+    exitCodeGate: Boolean(gate.exitCodeGate),
     blockers: verdict.blockers,
     reasons: verdict.reasons,
     passed: verdict.passed,
@@ -276,7 +289,11 @@ export function renderMarkdownSummary(results) {
     lines.push("");
     lines.push("## Blocking gates");
     for (const r of failing) {
-      lines.push(`- **${r.key}** — see \`${r.findingsPath}\``);
+      lines.push(
+        r.findingsPath
+          ? `- **${r.key}** — see \`${r.findingsPath}\``
+          : `- **${r.key}** — exit-code gate`,
+      );
       for (const b of r.blockers) lines.push(`  - ${b}`);
     }
   }

@@ -221,12 +221,19 @@ export const adaptiveBaselineSessions = pgTable("adaptive_baseline_sessions", {
   learnerId: uuid("learner_id")
     .references(() => learners.id)
     .notNull(),
-  /** "in_progress" | "completed" | "abandoned". */
+  /** "in_progress" | "completed" | "abandoned". Note: "completed" means the
+   *  adaptive RUN finished (set by /respond); it does NOT mean the downstream
+   *  writes ran. Finalization is tracked separately by `finalizedAt`. */
   status: varchar("status", { length: 16 }).notNull().default("in_progress"),
   /** Serialized BaselineState (theta, infoSum, administered[], coveredSkills[]). */
   state: jsonb("state").notNull(),
   startedAt: timestamp("started_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
+  /** Set only when /finalize has atomically committed every downstream write
+   *  (learner profile, adaptive profile, mastery placement, delivery level,
+   *  provenance, audit). A null value means the baseline is NOT finalized even
+   *  if status="completed", so a crashed/never-called finalize is retryable. */
+  finalizedAt: timestamp("finalized_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
