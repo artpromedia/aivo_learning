@@ -214,10 +214,11 @@ class HttpTurnRunner:
                 }
             )
         else:
-            # No served model in the response — the provider was never
-            # reached for this turn. Record it honestly; the verifier will
-            # fail the (tutor, scenario) pair for having zero live
-            # round-trips. NEVER labeled model_round_trip.
+            # No served model in the response — the provider was either never
+            # reached for this turn (e.g. token_envelope_exhausted) or it was
+            # reached but rejected the request (gateway_error). Record it
+            # honestly. NEVER labeled model_round_trip.
+            fallback_reason = str(result.get("fallback_reason") or "")
             self._write(
                 {
                     "type": "http_turn_no_model",
@@ -226,10 +227,21 @@ class HttpTurnRunner:
                     "scenario": scenario.id,
                     "request": evidence_request,
                     "response": response_evidence,
+                    "fallback_reason": fallback_reason,
                     "live": True,
                     "transport": "http",
                 }
             )
+            # A gateway_error means the container DID attempt the provider
+            # but the call was rejected (billing, credentials, quota). This
+            # is a fatal configuration failure — fail closed immediately so
+            # the operator sees a clear error instead of "no round-trips".
+            if fallback_reason.startswith("gateway_error:"):
+                raise HttpEvalError(
+                    f"model gateway failed for tutor={tutor_key} "
+                    f"scenario={scenario.id}: {fallback_reason} — "
+                    "provider is not accessible; check API credentials and billing"
+                )
 
         action = result.get("action") if result.get("kind") == "action" else None
         chosen = action.get("kind") if isinstance(action, dict) else None

@@ -26,7 +26,7 @@ MODEL = "anthropic/claude-sonnet-4-6"
 class _StubTurnHandler(BaseHTTPRequestHandler):
     """Configurable stand-in for POST /api/ai/tutor-agent/turn."""
 
-    behavior = "action"  # action | fallback-no-model | unauthorized | error500
+    behavior = "action"  # action | fallback-no-model | gateway-error-fallback | unauthorized | error500
 
     def do_POST(self):  # http.server handler API name
         if self.path != TURN_PATH:
@@ -51,6 +51,17 @@ class _StubTurnHandler(BaseHTTPRequestHandler):
                     "kind": "fallback",
                     "action": None,
                     "fallback_reason": "token_envelope_exhausted",
+                    "usage": {"prompt_tokens": 0, "completion_tokens": 0, "model": ""},
+                },
+            )
+            return
+        if self.behavior == "gateway-error-fallback":
+            self._json(
+                200,
+                {
+                    "kind": "fallback",
+                    "action": None,
+                    "fallback_reason": "gateway_error:BadRequestError",
                     "usage": {"prompt_tokens": 0, "completion_tokens": 0, "model": ""},
                 },
             )
@@ -181,3 +192,20 @@ def test_missing_base_url_or_token_is_a_hard_error(tmp_path, monkeypatch):
         HttpTurnRunner(tmp_path / "e.jsonl")
     with pytest.raises(HttpEvalError, match="AGENT_EVAL_INTERNAL_AI_TOKEN"):
         HttpTurnRunner(tmp_path / "e.jsonl", base_url="http://127.0.0.1:9", auth_token=None)
+
+
+def test_gateway_error_fallback_fails_closed(tmp_path, stub_server):
+    """A fallback with fallback_reason=gateway_error:* must raise HttpEvalError
+    so the operator sees a clear billing/credential failure instead of the
+    generic "no live model round-trips" assertion at the end of the run."""
+    _StubTurnHandler.behavior = "gateway-error-fallback"
+    runner = _runner(tmp_path, stub_server)
+    with pytest.raises(HttpEvalError, match="gateway_error"):
+        runner.run_scenario_turn("nova", SCENARIOS[0], persona_for("nova"))
+    # Evidence must still be written before the error is raised.
+    lines = _evidence_lines(runner.evidence_path)
+    assert len(lines) == 1
+    assert lines[0]["type"] == "http_turn_no_model"
+    assert lines[0]["fallback_reason"] == "gateway_error:BadRequestError"
+    # No round-trip was counted (the provider rejected the call).
+    assert runner.round_trips == 0
