@@ -21,7 +21,6 @@ import {
   registerContentCmsRoutes,
   _resetPackStoreForTest,
   type ContentCmsAuditFn,
-  type ContentCmsDeps,
 } from "../src/routes/content-cms.js";
 import { _packStoreState } from "../src/lib/pack-store.js";
 
@@ -50,7 +49,7 @@ function testFloorValidator(pack: ContentPack) {
   return validateAuthoredPackFloor(pack).filter((issue) => REVIEW_GRAPH_CODES.has(issue.code));
 }
 
-async function bootstrap(deps?: Omit<ContentCmsDeps, "validateFloor">) {
+async function bootstrap(deps?: { audit?: ContentCmsAuditFn }) {
   _resetPackStoreForTest();
   const app = Fastify({ logger: false });
   registerContentCmsRoutes(app, undefined, { ...deps, validateFloor: testFloorValidator });
