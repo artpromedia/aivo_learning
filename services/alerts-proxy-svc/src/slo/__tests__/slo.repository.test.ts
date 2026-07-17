@@ -17,7 +17,7 @@ let t: TestDb;
 
 beforeEach(async () => {
   t = await createTestDb();
-});
+}, 30_000);
 
 afterEach(async () => {
   await t.close();

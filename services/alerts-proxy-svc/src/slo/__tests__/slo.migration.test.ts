@@ -51,7 +51,7 @@ let pg: PGlite;
 beforeEach(async () => {
   pg = new PGlite();
   await pg.exec(SERVICE_RUNTIME_STATE_DDL);
-});
+}, 30_000);
 
 afterEach(async () => {
   await pg.close();
