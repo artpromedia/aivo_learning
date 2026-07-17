@@ -185,12 +185,15 @@ jobs:
           gh run download "${run_id}" --name release-manifest --dir release
           test -f release/release-manifest.json
 
-      - name: Verify the manifest matches this commit (fail closed)
+      - name: Verify the manifest matches this commit AND carries certification (fail closed)
         env:
           SHA: ${{ needs.verify-promotion.outputs.sha }}
+          # Production requires the manifest to carry live agent-certification
+          # evidence bound to this exact build.
+          REQUIRE_CERTIFICATION: "true"
         run: |
           set -euo pipefail
-          node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json
+          node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json --require-certification
           # The manifest commit MUST equal the promoted sha (no cross-commit promote).
           mcommit="$(node -e "console.log(require('./release/release-manifest.json').commit)")"
           if [ "${mcommit}" != "${SHA}" ]; then
@@ -207,8 +210,41 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # Credential preflight (existence + format) + live runtime validation. The
+  # production backend deploy is gated on BOTH — deploy-only preflight is not
+  # proof of runtime readiness.
+  secret-preflight:
+    needs: verify-promotion
+    uses: ./.github/workflows/secret-preflight.yml
+    with:
+      environment: production
+    secrets: inherit
+
+  runtime-credentials:
+    needs: [verify-promotion, secret-preflight]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Live runtime credential validation (fail closed)
+        env:
+          ENVIRONMENT: production
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          REDIS_URL: ${{ secrets.PRODUCTION_REDIS_URL }}
+          NATS_URL: ${{ secrets.PRODUCTION_NATS_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.PRODUCTION_STRIPE_SECRET_KEY }}
+          EVIDENCE_S3_BUCKET: ${{ secrets.EVIDENCE_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.PRODUCTION_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.PRODUCTION_AWS_SECRET_ACCESS_KEY }}
+        run: node scripts/ci/validate-runtime-credentials.mjs --env production
+
   deploy-backend:
-    needs: [verify-promotion, deploy, verify-manifest]
+    needs: [verify-promotion, deploy, verify-manifest, secret-preflight, runtime-credentials]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: production

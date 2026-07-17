@@ -70,6 +70,7 @@
     "i18n:all": "pnpm i18n:audit && pnpm i18n:contract:test",
     "release:gate": "node scripts/run-all-audits.mjs",
     "audit:mutation": "node --test scripts/__tests__/auditor-mutation.test.mjs",
+    "agent:eval": "node scripts/ci/agent-eval-gate.mjs",
     "assessment:bank:import": "node scripts/import-assessment-bank.mjs packages/item-bank/data/assessment-bank-v1.json",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
@@ -79,6 +80,7 @@
   "devDependencies": {
     "@aivo/db": "workspace:*",
     "drizzle-orm": "^0.45.2",
+    "postgres": "^3.4.5",
     "turbo": "^2.5.0",
     "vite": "^7.3.0"
   },

@@ -221,6 +221,56 @@ function main() {
     images,
   };
 
+  // Bind the live agent-certification evidence into the manifest when a sealed
+  // scorecard is present. This pins the release to the exact git sha,
+  // ai-svc/tutor-svc image digests, provider/model(s), corpus hash and raw
+  // evidence digest that certification produced. The scorecard's own gitSha
+  // and image digests MUST match this manifest, else the evidence is for a
+  // different build and we refuse to emit.
+  const scorecardPath = join(REPO_ROOT, "docs", "quality", "agent-eval-scorecard.json");
+  let scorecard = null;
+  try {
+    scorecard = JSON.parse(readFileSync(scorecardPath, "utf8"));
+  } catch {
+    scorecard = null;
+  }
+  const requireCert =
+    args["require-certification"] === true ||
+    String(process.env.REQUIRE_CERTIFICATION || "").toLowerCase() === "true";
+  if (requireCert && !scorecard?.evidence) {
+    die(
+      "--require-certification is set but no sealed agent-eval scorecard " +
+        "(docs/quality/agent-eval-scorecard.json) was found — a release manifest " +
+        "must carry live certification evidence. Run the live cert (REQUIRE_LIVE_CERT=1).",
+    );
+  }
+  if (scorecard?.evidence) {
+    const ev = scorecard.evidence;
+    if (ev.gitSha && ev.gitSha !== commit) {
+      die(
+        `agent-eval scorecard gitSha (${ev.gitSha}) does not match this manifest commit (${commit}) — ` +
+          `the certification evidence is for a different build.`,
+      );
+    }
+    const aiImg = images["ai-svc"]?.digest;
+    const tutorImg = images["tutor-svc"]?.digest;
+    if (aiImg && ev.aiSvcImageDigest && ev.aiSvcImageDigest !== aiImg) {
+      die(`scorecard ai-svc digest (${ev.aiSvcImageDigest}) != manifest ai-svc digest (${aiImg}).`);
+    }
+    if (tutorImg && ev.tutorSvcImageDigest && ev.tutorSvcImageDigest !== tutorImg) {
+      die(`scorecard tutor-svc digest (${ev.tutorSvcImageDigest}) != manifest tutor-svc digest (${tutorImg}).`);
+    }
+    manifest.certification = {
+      gitSha: ev.gitSha ?? commit,
+      aiSvcImageDigest: ev.aiSvcImageDigest ?? aiImg ?? null,
+      tutorSvcImageDigest: ev.tutorSvcImageDigest ?? tutorImg ?? null,
+      provider: ev.provider ?? null,
+      models: ev.models ?? [],
+      corpusHash: ev.corpusHash ?? null,
+      evidenceDigest: ev.evidenceDigest ?? null,
+    };
+  }
+
   const outAbs = resolve(outPath);
   mkdirSync(dirname(outAbs), { recursive: true });
   writeFileSync(outAbs, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");

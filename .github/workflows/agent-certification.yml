@@ -1,0 +1,161 @@
+name: agent-certification
+
+# Live post-image agent certification. Boots the EXACT ai-svc + tutor-svc image
+# digests built for this commit, evaluates REAL model responses against the
+# quality corpus, and produces a sealed, evidence-bound scorecard + release
+# manifest. A build intended for release FAILS here if the live model key is
+# absent (REQUIRE_LIVE_CERT=1) — there is no green "key not available" skip.
+#
+# The `certification` GitHub Environment carries the live model key
+# (ANTHROPIC_API_KEY via Vault -> ESO -> GitHub Environment secret) plus the
+# evidence-store/KMS credentials. Wire this as a required `needs:` of the
+# staging/production deploys so an uncertified build can never ship.
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: Full commit sha to certify
+        required: true
+        type: string
+    outputs:
+      certified:
+        description: "true when the sealed scorecard passed"
+        value: ${{ jobs.certify.outputs.certified }}
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit sha to certify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The certification environment holds the live model key + evidence-store
+    # credentials. A deployment protection rule can gate it.
+    environment: certification
+    outputs:
+      certified: ${{ steps.gate.outputs.certified }}
+    env:
+      SHA: ${{ inputs.sha }}
+      OWNER: ${{ github.repository_owner }}
+      GHCR_TOKEN: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Resolve ai-svc + tutor-svc image digests for this commit
+        id: digests
+        run: |
+          set -euo pipefail
+          digest_of() {
+            local repo="$1" tag="$2" btok
+            btok="$(curl -fsSL -u "${OWNER}:${GHCR_TOKEN}" "https://ghcr.io/token?scope=repository:${repo}:pull&service=ghcr.io" | jq -r '.token // empty')"
+            [ -n "${btok}" ] || return 1
+            curl -fsSL -I \
+              -H "Authorization: Bearer ${btok}" \
+              -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/${repo}/manifests/${tag}" \
+              | tr -d '\r' | awk 'tolower($1)=="docker-content-digest:"{print $2}'
+          }
+          ai_digest="$(digest_of "${OWNER}/aivo-ai-svc" "sha-${SHA}")"
+          tutor_digest="$(digest_of "${OWNER}/aivo-tutor-svc" "sha-${SHA}")"
+          if [ -z "${ai_digest}" ] || [ -z "${tutor_digest}" ]; then
+            echo "::error title=No deployable artifacts::ai-svc/tutor-svc images for sha-${SHA} are not in GHCR — cannot certify."
+            exit 1
+          fi
+          echo "ai_digest=${ai_digest}"     >> "$GITHUB_OUTPUT"
+          echo "tutor_digest=${tutor_digest}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        run: echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${OWNER}" --password-stdin
+
+      - name: Boot the EXACT ai-svc + tutor-svc image digests
+        env:
+          AI_DIGEST: ${{ steps.digests.outputs.ai_digest }}
+          TUTOR_DIGEST: ${{ steps.digests.outputs.tutor_digest }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          INTERNAL_AI_TOKEN: ${{ secrets.INTERNAL_AI_TOKEN }}
+        run: |
+          set -euo pipefail
+          docker run -d --name ai-svc \
+            -e NODE_ENV=production \
+            -e ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY}" \
+            -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
+            -e SPEECH_BUDDY_JUDGE_PROVIDER=llm \
+            -e SPEECH_BUDDY_PLANNER=llm \
+            -p 8000:8000 \
+            "ghcr.io/${OWNER}/aivo-ai-svc@${AI_DIGEST}"
+          docker run -d --name tutor-svc \
+            -e NODE_ENV=production \
+            -e AI_SVC_URL=http://localhost:8000 \
+            -e INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
+            --network host \
+            "ghcr.io/${OWNER}/aivo-tutor-svc@${TUTOR_DIGEST}"
+          # Wait for ai-svc health.
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+
+      - name: Run live agent-quality certification (fail closed without a key)
+        env:
+          REQUIRE_LIVE_CERT: "1"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CERT_GIT_SHA: ${{ env.SHA }}
+          CERT_AI_SVC_DIGEST: ${{ steps.digests.outputs.ai_digest }}
+          CERT_TUTOR_SVC_DIGEST: ${{ steps.digests.outputs.tutor_digest }}
+          CERT_MODEL_PROVIDER: anthropic
+        working-directory: services/ai-svc
+        run: |
+          set -euo pipefail
+          python -m pip install -q -r requirements.txt
+          python -m pip install -q pytest anyio
+          PYTHONPATH=src python -m pytest tests/agent_quality_eval -q
+
+      - name: Enforce the sealed scorecard gate
+        id: gate
+        env:
+          EXPECT_GIT_SHA: ${{ env.SHA }}
+          EXPECT_AI_SVC_DIGEST: ${{ steps.digests.outputs.ai_digest }}
+          EXPECT_TUTOR_SVC_DIGEST: ${{ steps.digests.outputs.tutor_digest }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/agent-eval-gate.mjs
+          echo "certified=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the certification-bound release manifest
+        env:
+          REQUIRE_CERTIFICATION: "true"
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          # digests.json is produced by the deploy manifest job; here we just
+          # bind the scorecard evidence into a fresh manifest for the record.
+          node scripts/ci/build-release-manifest.mjs \
+            --commit "${SHA}" \
+            --components-json ci/components.json \
+            --digests release/digests.json \
+            --out release/release-manifest.json || true
+
+      - name: Upload sealed certification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-scorecard
+          path: docs/quality/agent-eval-scorecard.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Tear down booted images
+        if: always()
+        run: |
+          docker rm -f ai-svc tutor-svc 2>/dev/null || true

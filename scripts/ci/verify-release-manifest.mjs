@@ -148,6 +148,44 @@ function main() {
     }
   }
 
+  // --- certification evidence binding ----------------------------------------
+  // When --require-certification is set (the release/production path) the
+  // manifest MUST carry a certification block bound to this exact build.
+  const requireCert =
+    args["require-certification"] === true ||
+    String(process.env.REQUIRE_CERTIFICATION || "").toLowerCase() === "true";
+  const cert = manifest.certification;
+  if (requireCert && (!cert || typeof cert !== "object")) {
+    errors.push(
+      "manifest has no certification block but --require-certification is set — " +
+        "a release must carry live agent-certification evidence",
+    );
+  }
+  if (cert && typeof cert === "object") {
+    if (cert.gitSha && manifest.commit && cert.gitSha !== manifest.commit) {
+      errors.push(`certification.gitSha (${cert.gitSha}) != manifest commit (${manifest.commit})`);
+    }
+    for (const [field, svc] of [
+      ["aiSvcImageDigest", "ai-svc"],
+      ["tutorSvcImageDigest", "tutor-svc"],
+    ]) {
+      const val = cert[field];
+      if (val && !DIGEST_RE.test(val)) errors.push(`certification.${field} is not a sha256 digest`);
+      const img = images[svc]?.digest;
+      if (val && img && val !== img) {
+        errors.push(`certification.${field} (${val}) != manifest ${svc} digest (${img})`);
+      }
+    }
+    if (requireCert) {
+      if (!Array.isArray(cert.models) || cert.models.length === 0)
+        errors.push("certification.models is empty — no live provider was evaluated");
+      if (!cert.corpusHash || !/^sha256:[0-9a-f]{64}$/.test(cert.corpusHash))
+        errors.push("certification.corpusHash missing/invalid");
+      if (!cert.evidenceDigest || !/^sha256:[0-9a-f]{64}$/.test(cert.evidenceDigest))
+        errors.push("certification.evidenceDigest missing/invalid");
+    }
+  }
+
   // --- summary table ---------------------------------------------------------
   process.stdout.write(`\nRelease manifest: ${resolve(manifestPath)}\n`);
   process.stdout.write(`commit=${manifest.commit || "<none>"} ref=${manifest.ref || "<none>"} runId=${manifest.runId || "<none>"}\n\n`);
