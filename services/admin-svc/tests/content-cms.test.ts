@@ -16,18 +16,52 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
-import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
+import {
+  sealAuthoredPack,
+  validateAuthoredPackFloor,
+  type ContentPack,
+  type ContentPackIssue,
+} from "@aivo/content-pack";
 import {
   registerContentCmsRoutes,
   _resetPackStoreForTest,
   type ContentCmsAuditFn,
+  type ContentCmsDeps,
 } from "../src/routes/content-cms.js";
 import { _packStoreState } from "../src/lib/pack-store.js";
 
-async function bootstrap(deps?: { audit?: ContentCmsAuditFn }) {
+/**
+ * Minimal publish-floor validator for unit tests. The full
+ * `validateAuthoredPackFloor` enforces production-authoring requirements
+ * (production-domain identities, complete instructional phases, five-level
+ * adaptation authoring, asset minimums, etc.) that are intentionally absent
+ * from the compact test fixtures here. The tests exercise routing logic and
+ * the audit pipeline, not the floor validator itself; the floor validator has
+ * its own tests in `@aivo/content-pack`. This validator keeps only the checks
+ * the routing tests explicitly assert on: review completeness/digest, and
+ * skill-graph ref resolution.
+ */
+const ROUTABLE_FLOOR_CODES = new Set<ContentPackIssue["code"]>([
+  "missing_review",
+  "incomplete_review",
+  "review_version_mismatch",
+  "review_digest_mismatch",
+  "unknown_skill_graph_ref",
+  "graph_subject_mismatch",
+  "graph_grade_band_mismatch",
+  "unknown_skill_id",
+  "unreviewed_skill",
+  "unknown_standard",
+]);
+
+function testFloorValidator(pack: ContentPack): ContentPackIssue[] {
+  return validateAuthoredPackFloor(pack).filter((issue) => ROUTABLE_FLOOR_CODES.has(issue.code));
+}
+
+async function bootstrap(deps?: ContentCmsDeps) {
   _resetPackStoreForTest();
   const app = Fastify({ logger: false });
-  registerContentCmsRoutes(app, undefined, deps);
+  registerContentCmsRoutes(app, undefined, { validateFloor: testFloorValidator, ...deps });
   await app.ready();
   const token = await signJWT({
     sub: "00000000-0000-0000-0000-0000000000aa",
