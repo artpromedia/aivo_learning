@@ -443,7 +443,17 @@ jobs:
       tutor_svc_digest: ${{ needs.certification-inputs.outputs.tutor_svc_digest }}
       provider: ${{ needs.certification-inputs.outputs.provider }}
       model: ${{ needs.certification-inputs.outputs.model }}
-    secrets: inherit
+    # Exactly the secrets certification consumes — never `secrets: inherit`
+    # (the called workflow must not receive this workflow's whole secret set).
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GHCR_PAT: ${{ secrets.GHCR_PAT }}
+      AGENT_EVAL_AWS_ACCESS_KEY_ID: ${{ secrets.AGENT_EVAL_AWS_ACCESS_KEY_ID }}
+      AGENT_EVAL_AWS_SECRET_ACCESS_KEY: ${{ secrets.AGENT_EVAL_AWS_SECRET_ACCESS_KEY }}
+      AGENT_EVAL_AWS_REGION: ${{ secrets.AGENT_EVAL_AWS_REGION }}
+      AGENT_EVAL_EVIDENCE_BUCKET: ${{ secrets.AGENT_EVAL_EVIDENCE_BUCKET }}
+      AGENT_EVAL_EVIDENCE_KMS_KEY_ID: ${{ secrets.AGENT_EVAL_EVIDENCE_KMS_KEY_ID }}
 
   # ---------------------------------------------------------------------------
   # manifest: aggregate ALL per-component digests, build + verify the release

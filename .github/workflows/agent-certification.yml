@@ -83,6 +83,30 @@ on:
       model:
         required: true
         type: string
+    # Explicit secret surface — callers pass exactly these instead of
+    # `secrets: inherit` (zizmor secrets-inherit: a called workflow must not
+    # receive the caller's entire secret set). All are declared optional at
+    # the workflow-call layer because the certification steps themselves
+    # fail closed with specific, actionable errors when a required secret
+    # is absent — strictly better diagnostics than a generic workflow-level
+    # validation failure.
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: false
+      OPENAI_API_KEY:
+        required: false
+      GHCR_PAT:
+        required: false
+      AGENT_EVAL_AWS_ACCESS_KEY_ID:
+        required: false
+      AGENT_EVAL_AWS_SECRET_ACCESS_KEY:
+        required: false
+      AGENT_EVAL_AWS_REGION:
+        required: false
+      AGENT_EVAL_EVIDENCE_BUCKET:
+        required: false
+      AGENT_EVAL_EVIDENCE_KMS_KEY_ID:
+        required: false
 
 concurrency:
   group: agent-certification-${{ inputs.git_sha }}

@@ -28,7 +28,7 @@ class _StubTurnHandler(BaseHTTPRequestHandler):
 
     behavior = "action"  # action | fallback-no-model | unauthorized | error500
 
-    def do_POST(self):  # noqa: N802 (http.server API)
+    def do_POST(self):  # http.server handler API name
         if self.path != TURN_PATH:
             self.send_response(404)
             self.end_headers()
