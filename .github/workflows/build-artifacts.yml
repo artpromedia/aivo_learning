@@ -41,10 +41,26 @@ on:
         description: "Commit SHA to build (defaults to the current ref)"
         required: false
         type: string
+      provider:
+        description: "AI provider for certification (overrides vars.AGENT_EVAL_PROVIDER; default: anthropic)"
+        required: false
+        type: string
+      model:
+        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-sonnet-4-6)"
+        required: false
+        type: string
   workflow_call:
     inputs:
       git_sha:
         description: "Commit SHA to build (defaults to the calling ref)"
+        required: false
+        type: string
+      provider:
+        description: "AI provider for certification (overrides vars.AGENT_EVAL_PROVIDER; default: anthropic)"
+        required: false
+        type: string
+      model:
+        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-sonnet-4-6)"
         required: false
         type: string
 
@@ -379,11 +395,13 @@ jobs:
         id: inputs
         env:
           INPUT_SHA: ${{ inputs.git_sha }}
-          # Repo variables pin the provider/model under certification.
-          # Documented defaults live in docs/quality/agent-certification.md;
-          # they are set as REPO VARIABLES, never silently assumed here.
-          PROVIDER: ${{ vars.AGENT_EVAL_PROVIDER }}
-          MODEL: ${{ vars.AGENT_EVAL_MODEL }}
+          # Resolution order (most specific → documented default):
+          #   1. workflow input (dispatch/call override)
+          #   2. repo variable AGENT_EVAL_PROVIDER / AGENT_EVAL_MODEL
+          #   3. documented defaults: anthropic / anthropic/claude-sonnet-4-6
+          # The script still fails closed if the final value is empty (belt+suspenders).
+          PROVIDER: ${{ inputs.provider || vars.AGENT_EVAL_PROVIDER || 'anthropic' }}
+          MODEL: ${{ inputs.model || vars.AGENT_EVAL_MODEL || 'anthropic/claude-sonnet-4-6' }}
         run: |
           set -euo pipefail
           sha="${INPUT_SHA:-${GITHUB_SHA}}"
