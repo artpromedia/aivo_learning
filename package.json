@@ -71,6 +71,8 @@
     "release:gate": "node scripts/run-all-audits.mjs",
     "audit:mutation": "node --test scripts/__tests__/auditor-mutation.test.mjs",
     "agent:eval": "node scripts/ci/agent-eval-gate.mjs",
+    "readiness:report": "node scripts/ci/generate-readiness-report.mjs",
+    "credentials:validate": "node scripts/ci/validate-runtime-credentials.mjs",
     "assessment:bank:import": "node scripts/import-assessment-bank.mjs packages/item-bank/data/assessment-bank-v1.json",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
