@@ -6,6 +6,7 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { startRateLimitCleanup } from "@aivo/rate-limit";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerStoreRoutes } from "./routes/store.js";
 import { registerChatRoutes } from "./routes/chat.js";
@@ -98,6 +99,15 @@ export async function buildApp() {
   } catch (err) {
     app.log.warn({ err }, "failed to subscribe to relationship revocations");
   }
+
+  // Sweep expired rows from the shared distributed rate-limit table so it
+  // cannot grow without bound (the EF write limiter lives in `rate_limits`).
+  const stopRateLimitCleanup = startRateLimitCleanup(db, {
+    onError: (err) => app.log.warn({ err }, "rate-limit cleanup sweep failed"),
+  });
+  app.addHook("onClose", async () => {
+    stopRateLimitCleanup();
+  });
 
   return app;
 }

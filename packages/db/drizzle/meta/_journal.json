@@ -1058,6 +1058,13 @@
       "when": 1786151708000,
       "tag": "0152_scratch_pad",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1786151709000,
+      "tag": "0153_rate_limits",
+      "breakpoints": true
     }
   ]
 }

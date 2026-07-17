@@ -40,7 +40,7 @@ import { emitBillingAudit } from "../lib/audit.js";
 import { couponsCreated, couponsRedeemed } from "../lib/metrics.js";
 import { pickAttribution } from "../lib/attribution.js";
 import { provisionTenantEntitlement } from "../lib/provision-tenant.js";
-import { consumeRateLimit } from "../lib/redeem-rate-limit.js";
+import { consumeRateLimit, rateLimitHeaders } from "@aivo/rate-limit";
 import {
   listCouponsSchema,
   createCouponSchema,
@@ -615,8 +615,11 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
         burst: VALIDATE_RATE_BURST,
         windowSeconds: VALIDATE_RATE_WINDOW_SECONDS,
       });
+      for (const [k, v] of Object.entries(rateLimitHeaders(rl))) reply.header(k, v);
       if (!rl.allowed) {
-        return reply.code(429).send({ valid: false, reason: "too_many_requests" });
+        return reply
+          .code(429)
+          .send({ valid: false, reason: "too_many_requests", retryAfterSeconds: rl.retryAfterSeconds });
       }
 
       const body = (req.body ?? {}) as Record<string, unknown>;
@@ -706,8 +709,9 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
       burst: REDEEM_RATE_BURST,
       windowSeconds: REDEEM_RATE_WINDOW_SECONDS,
     });
+    for (const [k, v] of Object.entries(rateLimitHeaders(rl))) reply.header(k, v);
     if (!rl.allowed) {
-      return reply.code(429).send({ error: "too_many_requests" });
+      return reply.code(429).send({ error: "too_many_requests", retryAfterSeconds: rl.retryAfterSeconds });
     }
 
     const body = (req.body ?? {}) as Record<string, unknown>;

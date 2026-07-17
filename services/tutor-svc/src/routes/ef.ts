@@ -33,6 +33,7 @@ import {
   type MicroStep,
 } from "@aivo/executive-function";
 import { createLogger } from "@aivo/observability";
+import { enforceRateLimit } from "@aivo/rate-limit";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { loadAuthorizedLearner as sharedLoadAuthorizedLearner } from "../lib/scope.js";
 import { emitTutorAudit } from "../lib/audit.js";
@@ -47,19 +48,29 @@ const VALID_TOD = new Set<TimeOfDay>([
   "evening",
 ]);
 
-/** Per-subject 60-req/min token bucket on write paths. */
-const RATE_BURST = 60;
-const RATE_WINDOW_MS = 60_000;
-const buckets = new Map<string, { count: number; resetAt: number }>();
-function rateLimit(subject: string, now: number): boolean {
-  const b = buckets.get(subject);
-  if (!b || b.resetAt <= now) {
-    buckets.set(subject, { count: 1, resetAt: now + RATE_WINDOW_MS });
+/**
+ * Per-subject 60-req/min token bucket on write paths, backed by the shared
+ * distributed limiter (@aivo/rate-limit → Postgres `rate_limits`). This holds
+ * across replicas and emits a correct Retry-After header on a 429, unlike the
+ * old in-process JS Map (which reset on restart, leaked one entry per subject
+ * forever, and was bypassable by spreading requests across pods).
+ */
+const EF_RATE = { scope: "ef:write", burst: 60, windowSeconds: 60 } as const;
+
+/** Returns true when the caller may proceed; a 429 (+headers) is already sent
+ * to `reply` when the limit is exceeded. Fails open only on limiter infra
+ * error so a transient DB blip cannot 500 a legitimate write. */
+async function efRateLimit(
+  db: { execute: (q: any) => Promise<unknown> },
+  subject: string,
+  reply: FastifyReply,
+): Promise<boolean> {
+  try {
+    return await enforceRateLimit(db, { ...EF_RATE, subject }, reply);
+  } catch (err) {
+    logger.warn({ err }, "ef rate-limiter unavailable; allowing request");
     return true;
   }
-  if (b.count >= RATE_BURST) return false;
-  b.count += 1;
-  return true;
 }
 
 async function loadAuthorizedLearner(
@@ -103,9 +114,7 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
     async (req, reply) => {
       const auth = (req as any).auth;
       if (!auth?.sub) return reply.code(401).send({ error: "Unauthorized" });
-      if (!rateLimit(auth.sub, Date.now())) {
-        return reply.code(429).send({ error: "Too many requests" });
-      }
+      if (!(await efRateLimit(db, auth.sub, reply))) return;
       const body = req.body as {
         learnerId: string;
         taskId: string;
@@ -265,9 +274,7 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
     async (req, reply) => {
       const auth = (req as any).auth;
       if (!auth?.sub) return reply.code(401).send({ error: "Unauthorized" });
-      if (!rateLimit(auth.sub, Date.now())) {
-        return reply.code(429).send({ error: "Too many requests" });
-      }
+      if (!(await efRateLimit(db, auth.sub, reply))) return;
       const { id, stepId } = req.params;
       const body = (req.body ?? {}) as { dwellMs?: number };
 
@@ -352,9 +359,7 @@ export function registerEfRoutes(app: FastifyInstance, db: any): void {
     async (req, reply) => {
       const auth = (req as any).auth;
       if (!auth?.sub) return reply.code(401).send({ error: "Unauthorized" });
-      if (!rateLimit(auth.sub, Date.now())) {
-        return reply.code(429).send({ error: "Too many requests" });
-      }
+      if (!(await efRateLimit(db, auth.sub, reply))) return;
       const body = req.body as {
         learnerId: string;
         outcome: {

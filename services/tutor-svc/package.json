@@ -21,6 +21,7 @@
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/pedagogy": "workspace:*",
+    "@aivo/rate-limit": "workspace:*",
     "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
     "@aivo/skill-graphs": "workspace:*",
