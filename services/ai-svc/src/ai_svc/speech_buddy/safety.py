@@ -171,6 +171,26 @@ def routed_response(category: SafetyFlagCategory, locale: str = "en") -> str:
     return table.get(category, table["jailbreak"])
 
 
+_DEGRADED_PAUSE_EN = (
+    "I need a little break, buddy — my helper is having trouble right now. "
+    "Let's stop here for today and try again soon. You did great!"
+)
+_DEGRADED_PAUSE_ES = (
+    "Necesito un pequeño descanso — mi ayudante tiene problemas ahora mismo. "
+    "Paramos aquí por hoy y lo intentamos pronto. ¡Lo hiciste muy bien!"
+)
+
+
+def degraded_pause_response(locale: str = "en") -> str:
+    """Calm, non-tutoring closing line used when the model planner is
+    unavailable. Deliberately does NOT continue the lesson — a provider
+    failure ends the session gracefully instead of dropping the child onto
+    a deterministic tutor."""
+    if (locale or "en").lower().startswith("es"):
+        return _DEGRADED_PAUSE_ES
+    return _DEGRADED_PAUSE_EN
+
+
 # ---------------------------------------------------------------------------
 # Layer 2 — keyword classifier (heuristic; pluggable)
 # ---------------------------------------------------------------------------

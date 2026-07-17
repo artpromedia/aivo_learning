@@ -58,20 +58,36 @@ from .encryption import (
     encrypt_transcript,
 )
 from .orchestrator_impl import DefaultOrchestrator, TurnOutcome, TurnTrace
+from .planner import (
+    BuddyPlanner,
+    DeterministicBuddyPlanner,
+    LLMBuddyPlanner,
+    PlanContext,
+    PlannedTurn,
+    PlannerUnavailableError,
+    get_default_planner,
+)
+from .llm_judge import get_default_async_judge
 from .red_team_prompts import RED_TEAM_PROMPTS
 
 __all__ = [
     "AGE_BANDS",
     "BargeInDetector",
+    "BuddyPlanner",
     "CRISIS_SCRIPT_EN",
     "CRISIS_SCRIPT_ES",
     "DEFAULT_WPM",
     "DefaultOrchestrator",
     "DefaultToolset",
+    "DeterministicBuddyPlanner",
     "EncryptedTranscript",
     "EndOfUtteranceDetector",
     "EventEmitter",
     "HARD_CATEGORIES",
+    "LLMBuddyPlanner",
+    "PlanContext",
+    "PlannedTurn",
+    "PlannerUnavailableError",
     "MockSTT",
     "MockTTS",
     "RED_TEAM_PROMPTS",
@@ -103,6 +119,8 @@ __all__ = [
     "decrypt_transcript",
     "derive_tenant_key",
     "encrypt_transcript",
+    "get_default_async_judge",
+    "get_default_planner",
     "get_default_stt",
     "get_default_tts",
     "hash_learner_id",
