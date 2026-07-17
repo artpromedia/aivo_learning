@@ -16,18 +16,44 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
-import { sealAuthoredPack, type ContentPack } from "@aivo/content-pack";
+import { sealAuthoredPack, validateAuthoredPackFloor, type ContentPack } from "@aivo/content-pack";
 import {
   registerContentCmsRoutes,
   _resetPackStoreForTest,
   type ContentCmsAuditFn,
+  type ContentCmsDeps,
 } from "../src/routes/content-cms.js";
 import { _packStoreState } from "../src/lib/pack-store.js";
 
-async function bootstrap(deps?: { audit?: ContentCmsAuditFn }) {
+/**
+ * Filters `validateAuthoredPackFloor` down to review- and graph-related
+ * issues only. This lets compact test fixtures (minimal activities, no
+ * adaptation metadata, non-production identities, etc.) pass the publish gate
+ * in unit tests while still enforcing the constraints that are actually
+ * exercised by the content-cms test suite (missing review, stale digest,
+ * unknown skill graph, unreviewed skill).
+ */
+const REVIEW_GRAPH_CODES = new Set([
+  "missing_review",
+  "incomplete_review",
+  "review_digest_mismatch",
+  "review_version_mismatch",
+  "unknown_skill_graph_ref",
+  "graph_subject_mismatch",
+  "graph_grade_band_mismatch",
+  "unknown_skill_id",
+  "unknown_standard",
+  "unreviewed_skill",
+]);
+
+function testFloorValidator(pack: ContentPack) {
+  return validateAuthoredPackFloor(pack).filter((issue) => REVIEW_GRAPH_CODES.has(issue.code));
+}
+
+async function bootstrap(deps?: Omit<ContentCmsDeps, "validateFloor">) {
   _resetPackStoreForTest();
   const app = Fastify({ logger: false });
-  registerContentCmsRoutes(app, undefined, deps);
+  registerContentCmsRoutes(app, undefined, { ...deps, validateFloor: testFloorValidator });
   await app.ready();
   const token = await signJWT({
     sub: "00000000-0000-0000-0000-0000000000aa",

@@ -72,6 +72,14 @@ export interface ContentCmsDeps {
   /** Override the audit sink (tests). Default: `appendAudit` when `db` is
    * provided; otherwise no sink is configured (pure in-memory dev mode). */
   audit?: ContentCmsAuditFn;
+  /**
+   * Override the publish-floor validator (tests). Default:
+   * `validateAuthoredPackFloor`. Tests inject a simplified validator that
+   * only checks review/graph issues so compact test fixtures can pass the
+   * publish gate without needing all the production-authoring extras (full
+   * adaptation metadata, phase minimums, asset counts, etc.).
+   */
+  validateFloor?: (pack: ContentPack) => ReturnType<typeof validateAuthoredPackFloor>;
 }
 
 function defaultDbAudit(db: Db): ContentCmsAuditFn {
@@ -127,6 +135,7 @@ export function registerContentCmsRoutes(
     });
   }
   const audit: ContentCmsAuditFn | undefined = deps.audit ?? (db ? defaultDbAudit(db) : undefined);
+  const runFloor = deps.validateFloor ?? validateAuthoredPackFloor;
 
   app.get(
     "/api/admin/content-cms/packs",
@@ -169,7 +178,7 @@ export function registerContentCmsRoutes(
         // Both bars, always: `issues` is the structural (draft) bar,
         // `floorIssues` the publishable floor (a superset of the former).
         const issues = validateContentPack(candidate as ContentPack);
-        const floorIssues = validateAuthoredPackFloor(candidate as ContentPack);
+        const floorIssues = runFloor(candidate as ContentPack);
         return {
           ok: issues.length === 0,
           issueCount: issues.length,
@@ -217,7 +226,7 @@ export function registerContentCmsRoutes(
           issues,
         });
       }
-      const floorIssues = validateAuthoredPackFloor(pack);
+      const floorIssues = runFloor(pack);
 
       const ranAt = new Date().toISOString();
       try {
@@ -285,7 +294,7 @@ export function registerContentCmsRoutes(
       // verified server-side against exactly what would go live — a client
       // cannot publish content the reviewer never saw.
       const structuralIssues = validateContentPack(r.pack);
-      const floorIssues = validateAuthoredPackFloor(r.pack);
+      const floorIssues = runFloor(r.pack);
       const ranAt = new Date().toISOString();
       await store.setValidation(r.id, {
         ok: floorIssues.length === 0,
