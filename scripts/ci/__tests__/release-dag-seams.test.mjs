@@ -93,6 +93,19 @@ test("certification: debug override input exists ONLY for workflow_dispatch", ()
   );
 });
 
+test("certification: Gemini is a first-class provider with an explicit secret surface", () => {
+  const callBlock = certification.split("workflow_call:")[1].split(/\nconcurrency:/)[0];
+  const inputStep = stepBlock(certification, "Validate inputs (digest + sha formats, provider/model)");
+  const keyStep = stepBlock(certification, "Require the provider API key secret (fail-closed)");
+  const startStep = stepBlock(certification, "Start the isolated certification environment (exact digests)");
+  assert.match(certification, /options: \[anthropic, openai, gemini\]/);
+  assert.match(callBlock, /GEMINI_API_KEY:/);
+  assert.match(inputStep, /anthropic\|openai\|gemini/);
+  assert.match(keyStep, /gemini\) key="\$\{GEMINI_API_KEY\}"/);
+  assert.match(startStep, /GEMINI_API_KEY="\$\{GEMINI_API_KEY\}"/);
+  assert.match(buildArtifacts, /GEMINI_API_KEY: \$\{\{ secrets\.GEMINI_API_KEY \}\}/);
+});
+
 test("certification: both images run by EXACT digest in an isolated network", () => {
   const step = stepBlock(certification, "Start the isolated certification environment (exact digests)");
   assert.match(step, /docker network create "\$\{CERT_NETWORK\}"/);

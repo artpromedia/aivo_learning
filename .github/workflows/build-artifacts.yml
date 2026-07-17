@@ -456,12 +456,18 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PROVIDER: ${{ steps.inputs.outputs.provider }}
         run: |
           set -euo pipefail
-          if [ "${PROVIDER}" = "openai" ]; then key="${OPENAI_API_KEY}"; else key="${ANTHROPIC_API_KEY}"; fi
+          case "${PROVIDER}" in
+            anthropic) key="${ANTHROPIC_API_KEY}" ;;
+            openai) key="${OPENAI_API_KEY}" ;;
+            gemini) key="${GEMINI_API_KEY}" ;;
+            *) key="" ;;
+          esac
           if [ -z "${key}" ]; then
-            echo "::warning title=No provider key::Secret for provider '${PROVIDER}' is absent — certification and manifest will be skipped. Configure ANTHROPIC_API_KEY (or OPENAI_API_KEY) as a repository secret to enable the release gate."
+            echo "::warning title=No provider key::Secret for provider '${PROVIDER}' is absent — certification and manifest will be skipped. Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY as a repository secret to enable the release gate."
             echo "key_available=false" >> "$GITHUB_OUTPUT"
           else
             echo "key_available=true" >> "$GITHUB_OUTPUT"
@@ -495,6 +501,7 @@ jobs:
     secrets:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GHCR_PAT: ${{ secrets.GHCR_PAT }}
       AGENT_EVAL_AWS_ACCESS_KEY_ID: ${{ secrets.AGENT_EVAL_AWS_ACCESS_KEY_ID }}
       AGENT_EVAL_AWS_SECRET_ACCESS_KEY: ${{ secrets.AGENT_EVAL_AWS_SECRET_ACCESS_KEY }}
