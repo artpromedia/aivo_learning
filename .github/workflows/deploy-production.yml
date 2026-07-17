@@ -38,28 +38,16 @@ env:
   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
-  # Fail-closed credential gate: verify the production Environment's secrets
-  # exist and are well-shaped (existence + format only — never values) BEFORE
-  # any cluster or DB mutation. `secrets: inherit` is required so the reusable
-  # workflow can resolve the environment-scoped secrets it validates.
+  # Fail-closed credential gate for secrets consumed directly by this deploy.
+  # Runtime credentials remain cluster-side and are validated in cluster.
   preflight:
     uses: ./.github/workflows/secret-preflight.yml
     with:
       environment: production
+      scope: deploy
     secrets:
-      STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
-      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
       PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
-      PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
-      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
-      AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
-      AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
+      GHCR_PAT: ${{ secrets.GHCR_PAT }}
 
   verify-promotion:
     runs-on: ubuntu-latest
@@ -183,10 +171,30 @@ jobs:
           SHA: ${{ needs.verify-promotion.outputs.sha }}
         run: |
           set -euo pipefail
-          run_id="$(gh run list --workflow "Build & Publish Artifacts" \
-            --commit "${SHA}" --status success --json databaseId --jq '.[0].databaseId')"
+          artifact_names_for() {
+            gh api --paginate \
+              "repos/${GITHUB_REPOSITORY}/actions/runs/$1/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.expired == false) | .name'
+          }
+          is_deployable_run() {
+            local names="$1"
+            printf '%s\n' "${names}" | grep -Fxq 'release-manifest' &&
+              printf '%s\n' "${names}" | grep -Fxq 'agent-certification-scorecard'
+          }
+
+          run_id=""
+          while IFS= read -r candidate; do
+            [ -n "${candidate}" ] || continue
+            candidate_names="$(artifact_names_for "${candidate}")"
+            if is_deployable_run "${candidate_names}"; then
+              run_id="${candidate}"
+              break
+            fi
+          done < <(gh run list --workflow "Build & Publish Artifacts" \
+            --commit "${SHA}" --status success --limit 20 \
+            --json databaseId --jq '.[].databaseId')
           if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
-            echo "::error title=No certified build for commit::No successful Build & Publish Artifacts run found for ${SHA} — nothing certified to promote."
+            echo "::error title=No certified build for commit::No successful Build & Publish Artifacts run for ${SHA} contains both the release manifest and sealed certification."
             exit 1
           fi
           mkdir -p release release/certification

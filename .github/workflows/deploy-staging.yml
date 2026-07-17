@@ -71,8 +71,11 @@ jobs:
     permissions:
       contents: read
       packages: read # resolve sha-<commit> digests from GHCR
+      actions: read # inspect the triggering build's artifact inventory
     outputs:
       sha: ${{ steps.pick.outputs.sha }}
+      deployable: ${{ steps.deployability.outputs.deployable }}
+      build_run_id: ${{ steps.deployability.outputs.build_run_id }}
       web: ${{ steps.resolve.outputs.web }}
       help: ${{ steps.resolve.outputs.help }}
       admin: ${{ steps.resolve.outputs.admin }}
@@ -88,7 +91,72 @@ jobs:
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
           echo "Resolving images for commit ${sha}"
 
+      - name: Require deployable build artifacts
+        id: deployability
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.pick.outputs.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          artifact_names_for() {
+            gh api --paginate \
+              "repos/${GITHUB_REPOSITORY}/actions/runs/$1/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.expired == false) | .name'
+          }
+          is_deployable_run() {
+            local names="$1"
+            printf '%s\n' "${names}" | grep -Fxq 'release-manifest' &&
+              printf '%s\n' "${names}" | grep -Fxq 'agent-certification-scorecard'
+          }
+
+          run_id=""
+          artifact_names=""
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            while IFS= read -r candidate; do
+              [ -n "${candidate}" ] || continue
+              candidate_names="$(artifact_names_for "${candidate}")"
+              if is_deployable_run "${candidate_names}"; then
+                run_id="${candidate}"
+                artifact_names="${candidate_names}"
+                break
+              fi
+            done < <(gh run list --workflow "Build & Publish Artifacts" \
+              --commit "${SHA}" --status success --limit 20 \
+              --json databaseId --jq '.[].databaseId')
+          else
+            run_id="${TRIGGER_RUN_ID}"
+            if [ -n "${run_id}" ]; then
+              artifact_names="$(artifact_names_for "${run_id}")"
+            fi
+          fi
+          if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
+            echo "::error title=No deployable build::No successful Build & Publish Artifacts run for ${SHA} contains both the release manifest and sealed certification."
+            exit 1
+          fi
+
+          missing=()
+          for required in release-manifest agent-certification-scorecard; do
+            if ! printf '%s\n' "${artifact_names}" | grep -Fxq "${required}"; then
+              missing+=("${required}")
+            fi
+          done
+
+          echo "build_run_id=${run_id}" >> "$GITHUB_OUTPUT"
+          if [ "${#missing[@]}" -gt 0 ]; then
+            if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+              echo "::error title=Build is not deployable::Build run ${run_id} is missing: ${missing[*]}."
+              exit 1
+            fi
+            echo "deployable=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Staging skipped::Build run ${run_id} is intentionally nondeployable (missing: ${missing[*]}). No cluster or registry changes will run."
+            exit 0
+          fi
+          echo "deployable=true" >> "$GITHUB_OUTPUT"
+
       - name: Log in to GHCR
+        if: steps.deployability.outputs.deployable == 'true'
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -100,6 +168,7 @@ jobs:
           password: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Resolve immutable digests for sha-<commit>
+        if: steps.deployability.outputs.deployable == 'true'
         id: resolve
         env:
           SHA: ${{ steps.pick.outputs.sha }}
@@ -128,30 +197,20 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "web=${web_ref:-<none>} help=${help_ref:-<none>} admin=${admin_ref:-<none>}"
 
-  # Fail-closed credential gate: verify the staging Environment's secrets exist
-  # and are well-shaped (existence + format only — never values) BEFORE any
-  # cluster or DB mutation. `secrets: inherit` is required so the reusable
-  # workflow can resolve the environment-scoped secrets it validates.
+  # Fail-closed credential gate for secrets consumed directly by this deploy.
+  # Runtime credentials remain cluster-side and are validated in cluster.
   preflight:
-    # Same fail-closed guard as resolve: never act on a failed upstream build.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    needs: resolve
+    # A successful image build may intentionally omit certification when no
+    # provider key is configured. That is nondeployable, not a staging failure.
+    if: ${{ needs.resolve.outputs.deployable == 'true' }}
     uses: ./.github/workflows/secret-preflight.yml
     with:
       environment: staging
+      scope: deploy
     secrets:
       STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
-      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-      PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
-      PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
-      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
-      AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
-      AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
+      GHCR_PAT: ${{ secrets.GHCR_PAT }}
 
   # ---------------------------------------------------------------------------
   # verify-certification: HARD deploy gate. Downloads the release manifest and
@@ -167,6 +226,7 @@ jobs:
   # ---------------------------------------------------------------------------
   verify-certification:
     needs: resolve
+    if: ${{ needs.resolve.outputs.deployable == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -193,17 +253,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ needs.resolve.outputs.sha }}
+          BUILD_RUN_ID: ${{ needs.resolve.outputs.build_run_id }}
         run: |
           set -euo pipefail
-          run_id="$(gh run list --workflow "Build & Publish Artifacts" \
-            --commit "${SHA}" --status success --json databaseId --jq '.[0].databaseId')"
-          if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
-            echo "::error title=No certified build for commit::No successful Build & Publish Artifacts run found for ${SHA} — nothing certified to deploy."
-            exit 1
-          fi
           mkdir -p release release/certification
-          gh run download "${run_id}" --name release-manifest --dir release
-          gh run download "${run_id}" --name agent-certification-scorecard --dir release/certification
+          gh run download "${BUILD_RUN_ID}" --name release-manifest --dir release
+          gh run download "${BUILD_RUN_ID}" --name agent-certification-scorecard --dir release/certification
           test -f release/release-manifest.json || {
             echo "::error title=No release manifest::the build run has no release-manifest artifact."; exit 1; }
           test -f release/certification/agent-eval-scorecard.json || {

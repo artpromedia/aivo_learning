@@ -2,12 +2,13 @@
 # =============================================================================
 # secret-preflight.sh
 # -----------------------------------------------------------------------------
-# Fail-closed preflight gate for a deploy/migrate target. Two layers:
+# Fail-closed preflight gate for a deploy target. Two scopes:
 #
-#   1. Pipeline credentials (kubeconfigs) — existence + base64 shape, checked
-#      here in bash exactly as before (the deploy jobs consume them directly).
+#   deploy (default for deploy workflows): pipeline credentials consumed by
+#      GitHub Actions itself. Runtime credentials stay cluster-side and are
+#      validated by the in-cluster deployment preflight.
 #
-#   2. EVERY runtime credential row of the matrix
+#   full: EVERY runtime credential row of the matrix
 #      (docs/devops/environment-credential-matrix.json) that is REQUIRED for
 #      the target environment — delegated to
 #      scripts/ci/secret-preflight-live.mjs, which performs presence +
@@ -18,29 +19,39 @@
 #      Sentry envelope, PagerDuty/Opsgenie, OAuth handshakes, Vault
 #      lookup-self, provider models list for agent-eval).
 #
-# The old DEPLOY_PREREQS narrowing is GONE: a production run fails on ANY
-# required production row that is missing, malformed, or fails its live
-# probe — the failing ROW IDS are listed. No secret value is ever printed.
-#
-# The workflow (.github/workflows/secret-preflight.yml) maps the full secret
-# set into env by NAME — this script sees only opaque strings.
+# The deploy scope deliberately does not require copies of cluster runtime
+# secrets in GitHub. The full scope is available for environments that mirror
+# the complete runtime credential set into GitHub Environment secrets.
 #
 # Escape hatch: AIVO_PREFLIGHT_SKIP_LIVE=1 is honored ONLY when
 # ENVIRONMENT=development. staging/production runs ignore it (hard-fail
 # semantics preserved).
 #
 # Usage:
-#   ENVIRONMENT=staging|production|development scripts/ci/secret-preflight.sh
+#   ENVIRONMENT=staging|production|development \
+#   PREFLIGHT_SCOPE=deploy|full scripts/ci/secret-preflight.sh
 #
 # Exit code: 0 only if every layer passes. Non-zero otherwise.
 # =============================================================================
 set -uo pipefail
 
 ENVIRONMENT="${ENVIRONMENT:-staging}"
+PREFLIGHT_SCOPE="${PREFLIGHT_SCOPE:-deploy}"
 MATRIX_PATH="${MATRIX_PATH:-docs/devops/environment-credential-matrix.json}"
 FAIL=0
 
 say() { printf '%-15s %s\n' "$1" "$2"; }
+
+check_present() {
+  local name="$1"
+  local value="${!name-}"
+  if [ -n "${value}" ]; then
+    say "FOUND" "${name}"
+  else
+    say "MISSING" "${name} (deploy prerequisite for ${ENVIRONMENT})"
+    FAIL=1
+  fi
+}
 
 # check_base64 NAME — kubeconfigs are provided base64-encoded. Never echoes.
 check_base64() {
@@ -64,6 +75,7 @@ check_base64() {
 }
 
 echo "== AIVO secret preflight :: environment=${ENVIRONMENT} =="
+echo "scope=${PREFLIGHT_SCOPE}"
 echo "(names + status tokens only — no secret values are printed)"
 echo
 
@@ -86,27 +98,47 @@ case "${ENVIRONMENT}" in
     ;;
 esac
 
+if [ "${PREFLIGHT_SCOPE}" = "deploy" ]; then
+  check_present GHCR_PAT
+elif [ "${PREFLIGHT_SCOPE}" != "full" ]; then
+  say "INVALID" "PREFLIGHT_SCOPE=${PREFLIGHT_SCOPE} (expected deploy|full)"
+  FAIL=1
+fi
+
 echo
 echo "-- Layer 2: matrix-required runtime credentials (semantic + LIVE) --"
-if ! command -v node >/dev/null 2>&1; then
-  say "MISSING" "node runtime — cannot run semantic+live preflight (fail closed)"
-  FAIL=1
-elif [ ! -f "${MATRIX_PATH}" ]; then
-  # Fail closed: without the matrix we cannot enumerate what is required,
-  # and "couldn't check" must never read as "checked and passed".
-  say "MISSING" "credential matrix (${MATRIX_PATH})"
-  FAIL=1
-else
-  if ! node scripts/ci/secret-preflight-live.mjs --env "${ENVIRONMENT}" --matrix "${MATRIX_PATH}"; then
+if [ "${PREFLIGHT_SCOPE}" = "deploy" ]; then
+  say "cluster-owned" "runtime credential audit (validated in cluster, not copied into GitHub)"
+elif [ "${PREFLIGHT_SCOPE}" = "full" ]; then
+  if ! command -v node >/dev/null 2>&1; then
+    say "MISSING" "node runtime — cannot run semantic+live preflight (fail closed)"
+    FAIL=1
+  elif [ ! -f "${MATRIX_PATH}" ]; then
+    # Fail closed: without the matrix we cannot enumerate what is required,
+    # and "couldn't check" must never read as "checked and passed".
+    say "MISSING" "credential matrix (${MATRIX_PATH})"
+    FAIL=1
+  elif ! node scripts/ci/secret-preflight-live.mjs --env "${ENVIRONMENT}" --matrix "${MATRIX_PATH}"; then
     FAIL=1
   fi
+else
+  say "skipped" "runtime audit because the preflight scope is invalid"
 fi
 
 echo
 if [ "${FAIL}" -ne 0 ]; then
-  echo "RESULT: FAIL — one or more required credentials are MISSING, INVALID, or failed their live probe for ${ENVIRONMENT}."
-  echo "Provision them (Vault via scripts/ops/vault-seed-paths.sh + terraform, GitHub Environment for pipeline secrets),"
-  echo "then re-validate with: node scripts/ops/validate-credential.mjs --env ${ENVIRONMENT} --all"
+  if [ "${PREFLIGHT_SCOPE}" = "full" ]; then
+    echo "RESULT: FAIL — one or more required credentials are MISSING, INVALID, or failed their live probe for ${ENVIRONMENT}."
+    echo "Provision them (Vault via scripts/ops/vault-seed-paths.sh + terraform, GitHub Environment for pipeline secrets),"
+    echo "then re-validate with: node scripts/ops/validate-credential.mjs --env ${ENVIRONMENT} --all"
+  else
+    echo "RESULT: FAIL — deploy pipeline prerequisites are missing, malformed, or the scope is invalid for ${ENVIRONMENT}."
+    echo "Provision the named GitHub Environment secrets, then rerun the deploy preflight."
+  fi
   exit 1
 fi
-echo "RESULT: PASS — required credentials present, well-formed and live-verified for ${ENVIRONMENT}."
+if [ "${PREFLIGHT_SCOPE}" = "full" ]; then
+  echo "RESULT: PASS — required credentials present, well-formed and live-verified for ${ENVIRONMENT}."
+else
+  echo "RESULT: PASS — deploy pipeline prerequisites are present for ${ENVIRONMENT}."
+fi
