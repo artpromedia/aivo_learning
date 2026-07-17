@@ -44,7 +44,10 @@ export default async function PlatformOverviewPage() {
   );
 }
 
-const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0);
+// Null-propagating: when either input is unavailable the rate is unavailable
+// (null), never a fabricated 0%.
+const pct = (n: number | null, d: number | null): number | null =>
+  n == null || d == null ? null : d > 0 ? Math.round((n / d) * 100) : 0;
 const FAILED_EMAIL = ["failed", "dead_letter", "bounced", "complained"];
 const PENDING_EMAIL = ["pending", "sending"];
 
@@ -66,7 +69,7 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
   const seatsCap = seats.reduce((n, s) => n + (s.seatLimit ?? 0), 0);
   const seatsOver = seats.filter((s) => s.status === "over").length;
   const seatsWarn = seats.filter((s) => s.status === "warn").length;
-  const seatUtil = pct(seatsUsed, seatsCap);
+  const seatUtil = pct(seatsUsed, seatsCap) ?? 0;
 
   const failedEmails = emails.filter((e) => FAILED_EMAIL.includes(e.status)).length;
   const pendingEmails = emails.filter((e) => PENDING_EMAIL.includes(e.status)).length;
@@ -85,12 +88,17 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
   const metricsState = metrics.ok ? "ok" : "error";
 
   // ── Chart datasets ────────────────────────────────────────────────────────
-  const orgSlices = [
-    { label: "Districts", value: metrics.tenantCounts.district, color: "#7C3AED" },
-    { label: "Schools", value: metrics.tenantCounts.school, color: "#06B6D4" },
-    { label: "Families", value: metrics.tenantCounts.family, color: "#10B981" },
-    { label: "Other", value: metrics.tenantCounts.unknown, color: "#94A3B8" },
-  ].filter((s) => s.value > 0);
+  const tc = metrics.tenantCounts;
+  const orgSlices = (
+    tc
+      ? [
+          { label: "Districts", value: tc.district, color: "#7C3AED" },
+          { label: "Schools", value: tc.school, color: "#06B6D4" },
+          { label: "Families", value: tc.family, color: "#10B981" },
+          { label: "Other", value: tc.unknown, color: "#94A3B8" },
+        ]
+      : []
+  ).filter((s) => s.value > 0);
 
   const emailSlices = [
     { label: "Sent", value: emails.filter((e) => e.status === "sent").length, color: "#10B981" },
@@ -132,8 +140,8 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
     .map(([label, value], i) => ({ label, value, color: ["#7C3AED", "#06B6D4", "#10B981", "#F59E0B", "#6366F1", "#EC4899"][i] }));
 
   const funnelSteps = [
-    { label: "Lesson runs started", value: metrics.lessonRunsTotal, color: "#06B6D4" },
-    { label: "Completed", value: metrics.lessonRunsCompleted, color: "#10B981" },
+    { label: "Lesson runs started", value: metrics.lessonRunsTotal ?? 0, color: "#06B6D4" },
+    { label: "Completed", value: metrics.lessonRunsCompleted ?? 0, color: "#10B981" },
   ];
 
   const okHealth = health.filter((h) => h.status === "ok").length;
@@ -143,8 +151,8 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
     <div className="space-y-5">
       {/* KPI grid — every card deep-links to its filtered operational list */}
       <KpiGrid>
-        <KpiCard label="Learner tenants" value={metrics.learnersTotal} tone="violet" href="/platform/learners" icon={<GraduationCap className="h-4 w-4" />} spark={trendLearners} caption="across all orgs" />
-        <KpiCard label="Organizations" value={metrics.tenantsTotal} tone="indigo" href="/platform/tenants" icon={<Building2 className="h-4 w-4" />} caption={`${metrics.tenantCounts.district} districts · ${metrics.tenantCounts.school} schools`} />
+        <KpiCard label="Learner tenants" value={metrics.learnersTotal ?? 0} unavailable={metrics.learnersTotal == null} tone="violet" href="/platform/learners" icon={<GraduationCap className="h-4 w-4" />} spark={trendLearners} caption="across all orgs" />
+        <KpiCard label="Organizations" value={metrics.tenantsTotal ?? 0} unavailable={metrics.tenantsTotal == null} tone="indigo" href="/platform/tenants" icon={<Building2 className="h-4 w-4" />} caption={metrics.tenantCounts ? `${metrics.tenantCounts.district} districts · ${metrics.tenantCounts.school} schools` : "breakdown unavailable"} />
         <KpiCard label="Active pilots" value={activePilots} tone="cyan" href="/platform/pilots?tab=Active" icon={<Rocket className="h-4 w-4" />} caption={`${expiredPilots} expired`} />
         <KpiCard label="Seat utilization" value={`${seatUtil}%`} tone={seatUtil >= 90 ? "amber" : "emerald"} href="/platform/seats" icon={<Armchair className="h-4 w-4" />} caption={`${seatsUsed.toLocaleString()} of ${seatsCap.toLocaleString()} seats`} />
 
@@ -153,8 +161,8 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
         <KpiCard label="Past-due billing" value={pastDue} tone="amber" href="/platform/billing?tab=Past%20due" icon={<CreditCard className="h-4 w-4" />} alert={pastDue > 0} />
         <KpiCard label="Canceled subs" value={canceled} tone="slate" href="/platform/subscriptions?tab=Canceled" icon={<ReceiptText className="h-4 w-4" />} />
 
-        <KpiCard label="Lesson completion" value={`${completionRate}%`} tone="emerald" icon={<Sparkles className="h-4 w-4" />} caption={`${metrics.lessonRunsCompleted.toLocaleString()} completed`} />
-        <KpiCard label="AI requests (24h)" value={metrics.aiRequests24h} tone="sky" href="/platform/ai-governance" icon={<BrainCircuit className="h-4 w-4" />} caption={`${metrics.aiModelsActive24h} models · ${metrics.aiAvgLatencyMs24h}ms`} />
+        <KpiCard label="Lesson completion" value={completionRate == null ? "" : `${completionRate}%`} unavailable={completionRate == null} tone="emerald" icon={<Sparkles className="h-4 w-4" />} caption={metrics.lessonRunsCompleted == null ? "completions unavailable" : `${metrics.lessonRunsCompleted.toLocaleString()} completed`} />
+        <KpiCard label="AI requests (24h)" value={metrics.aiRequests24h ?? 0} unavailable={metrics.aiRequests24h == null} tone="sky" href="/platform/ai-governance" icon={<BrainCircuit className="h-4 w-4" />} caption={metrics.aiModelsActive24h == null || metrics.aiAvgLatencyMs24h == null ? "model stats unavailable" : `${metrics.aiModelsActive24h} models · ${metrics.aiAvgLatencyMs24h}ms`} />
         <KpiCard label="Open incidents" value={openIncidents} tone="rose" href="/platform/security" icon={<ShieldAlert className="h-4 w-4" />} alert={openIncidents > 0} />
         <KpiCard label="Failed jobs" value={failedJobs} tone="amber" href="/platform/jobs?tab=Failed" icon={<ListChecks className="h-4 w-4" />} alert={failedJobs > 0} />
 
@@ -184,7 +192,7 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
         </ChartCard>
 
         <ChartCard title="Organizations by type" subtitle="Tenant mix across the platform" state={metricsState === "ok" && orgSlices.length ? "ok" : metricsState === "error" ? "error" : "empty"}>
-          <DonutChart slices={orgSlices} centerLabel="orgs" centerValue={metrics.tenantsTotal.toLocaleString()} />
+          <DonutChart slices={orgSlices} centerLabel="orgs" centerValue={metrics.tenantsTotal == null ? "—" : metrics.tenantsTotal.toLocaleString()} />
         </ChartCard>
       </div>
 
@@ -207,10 +215,10 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
         <ChartCard title="Tenant status" subtitle="Lifecycle distribution" state={tenants.length ? "ok" : "empty"}>
           <BarsChart data={tenantStatusBars} height={150} />
         </ChartCard>
-        <ChartCard title="Lesson completion funnel" subtitle="Engagement → completion" state={metricsState === "ok" && metrics.lessonRunsTotal > 0 ? "ok" : metricsState === "error" ? "error" : "empty"}>
+        <ChartCard title="Lesson completion funnel" subtitle="Engagement → completion" state={metricsState === "ok" && (metrics.lessonRunsTotal ?? 0) > 0 ? "ok" : metricsState === "error" || metrics.lessonRunsTotal == null ? "error" : "empty"}>
           <Funnel steps={funnelSteps} />
           <div className="mt-3">
-            <ProgressBar value={completionRate} max={100} label="Completion rate" tone="#10B981" />
+            <ProgressBar value={completionRate ?? 0} max={100} label="Completion rate" tone="#10B981" />
           </div>
         </ChartCard>
       </div>
@@ -232,7 +240,7 @@ async function DashboardBody({ scope, team }: { scope: string; team: string }) {
               <span className="text-[13px] font-semibold text-slate-500">Degraded / down</span>
               <span className={`font-heading text-lg font-semibold ${degradedHealth ? "text-amber-600" : "text-emerald-600"}`}>{degradedHealth}</span>
             </div>
-            <ProgressBar value={metrics.aiEstimatedCostUsd24h} max={Math.max(metrics.aiEstimatedCostUsd24h, 5000)} label="AI spend (24h)" tone="#0EA5E9" caption={`$${metrics.aiEstimatedCostUsd24h.toLocaleString()} estimated`} />
+            <ProgressBar value={metrics.aiEstimatedCostUsd24h ?? 0} max={Math.max(metrics.aiEstimatedCostUsd24h ?? 0, 5000)} label="AI spend (24h)" tone="#0EA5E9" caption={metrics.aiEstimatedCostUsd24h == null ? "AI spend unavailable" : `$${metrics.aiEstimatedCostUsd24h.toLocaleString()} estimated`} />
             <div className="rounded-xl bg-gradient-to-br from-aivo-primary/10 to-aivo-primary/5 px-3.5 py-3 text-[12.5px] font-semibold text-aivo-primary-dark">
               {team} workspace · {scope}
             </div>

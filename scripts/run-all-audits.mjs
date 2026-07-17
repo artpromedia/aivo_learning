@@ -44,6 +44,10 @@ const GATES = [
   { key: "mobile:role-audit",      findings: ".sweep/findings-check-mobile-role-audit.json" },
   { key: "mobile:parity:strict",   findings: ".sweep/findings-check-mobile-parity-strict.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
+  // Exit-code gates: no findings JSON — pass/fail is the process exit code.
+  // The mutation gate plants known violations and asserts the auditors still
+  // catch them, so an over-broad allowlist can't silently defang the checks.
+  { key: "audit:mutation",         exitCodeGate: true },
 ];
 
 function ensureSweepDir() {
@@ -98,12 +102,18 @@ function runGate(gate) {
   }
 
   const durationMs = Date.now() - start;
-  const tally = tallyFindings(gate.findings);
+  // Exit-code gates have no findings JSON: a non-zero exit IS the failure.
+  const tally = gate.exitCodeGate
+    ? { counts: { P0: 0, P1: 0, P2: 0, P3: 0 }, total: 0, present: false }
+    : tallyFindings(gate.findings);
   const blocking = tally.counts.P0 + tally.counts.P1;
+  // For an exit-code gate, treat a non-zero exit as one blocking failure so it
+  // shows up in the summary and forces a red gate.
+  const exitCodeFailure = Boolean(gate.exitCodeGate && ranOk && exitCode !== 0);
 
   return {
     key: gate.key,
-    findingsPath: gate.findings,
+    findingsPath: gate.findings || null,
     exitCode,
     ranOk,
     runError,
@@ -114,9 +124,12 @@ function runGate(gate) {
     totalFindings: tally.total,
     findingsPresent: tally.present,
     parseError: tally.parseError || null,
-    blocking,
-    // A gate is "passed" if it ran AND emitted no P0/P1.
-    passed: ranOk && blocking === 0,
+    blocking: blocking + (exitCodeFailure ? 1 : 0),
+    exitCodeGate: Boolean(gate.exitCodeGate),
+    exitCodeFailure,
+    // A gate is "passed" if it ran AND emitted no P0/P1 AND (for exit-code
+    // gates) exited zero.
+    passed: ranOk && blocking === 0 && !exitCodeFailure,
   };
 }
 

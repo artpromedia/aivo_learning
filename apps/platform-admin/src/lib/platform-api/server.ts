@@ -41,6 +41,9 @@ const A = (w: any, ...keys: string[]): any[] => {
 const iso = (v: any): string => (typeof v === "string" ? v : v ? String(v) : "");
 const str = (v: any, d = ""): string => (v == null ? d : String(v));
 const num = (v: any): number => Number(v ?? 0);
+// Preserve unavailability: null/undefined stays null (an explicit "no reading"),
+// never coerced to 0 — so a failed upstream read cannot render as a real zero.
+const numOrNull = (v: any): number | null => (v == null ? null : Number(v));
 
 const PALETTE = ["#7C3AED", "#06B6D4", "#10B981", "#F59E0B", "#EC4899", "#EF4444", "#6366F1", "#0EA5E9"];
 const colorFor = (seed: string): string => {
@@ -105,12 +108,17 @@ async function read<T>(
 
 export const getPlatformKpis = (): Promise<PlatformKpi[]> =>
   read("admin", "/api/admin-svc/platform/system-health",
-    (w) => [
-      { key: "tenants", label: "Tenants", value: str(w?.tenantsTotal, "0") },
-      { key: "learners", label: "Active learners", value: str(w?.learnersTotal, "0") },
-      { key: "users", label: "Users", value: str(w?.usersTotal, "0") },
-      { key: "ai", label: "AI requests (24h)", value: str(w?.aiRequests24h, "0") },
-    ],
+    // A null/absent value means the source was unavailable — surface that as
+    // "Unavailable", never a fabricated "0".
+    (w) => {
+      const kv = (v: any): string => (v == null ? "Unavailable" : String(v));
+      return [
+        { key: "tenants", label: "Tenants", value: kv(w?.tenantsTotal) },
+        { key: "learners", label: "Active learners", value: kv(w?.learnersTotal) },
+        { key: "users", label: "Users", value: kv(w?.usersTotal) },
+        { key: "ai", label: "AI requests (24h)", value: kv(w?.aiRequests24h) },
+      ];
+    },
     () => [
       { key: "tenants", label: "Tenants", value: "412" },
       { key: "learners", label: "Active learners", value: "186,204" },
@@ -123,7 +131,7 @@ export const getPlatformHealth = (): Promise<PlatformHealthRow[]> =>
     (w) => A(w, "services").map((r: any) => ({
       service: str(r.name ?? r.detail),
       status: (r.tone === "warn" ? "degraded" : r.tone === "down" ? "down" : "ok") as PlatformHealthRow["status"],
-      latencyMs: num(r.latencyMs),
+      latencyMs: numOrNull(r.latencyMs),
       uptime: str(r.status, "—"),
     })),
     () => [
@@ -139,26 +147,29 @@ export const getPlatformHealth = (): Promise<PlatformHealthRow[]> =>
  * the empty fallback so the UI can show an error/empty state instead of zeros.
  */
 export const getPlatformMetrics = (): Promise<PlatformMetrics> =>
-  read("admin", "/api/admin-svc/platform/system-health",
-    (w) => {
+  read<PlatformMetrics>("admin", "/api/admin-svc/platform/system-health",
+    (w): PlatformMetrics => {
       if (w == null) return EMPTY_METRICS;
-      const tc = w.tenantCounts ?? {};
+      const tc = w.tenantCounts;
       return {
-        tenantCounts: {
-          district: num(tc.district),
-          school: num(tc.school),
-          family: num(tc.family),
-          unknown: num(tc.unknown),
-        },
-        tenantsTotal: num(w.tenantsTotal),
-        usersTotal: num(w.usersTotal),
-        learnersTotal: num(w.learnersTotal),
-        lessonRunsTotal: num(w.lessonRunsTotal),
-        lessonRunsCompleted: num(w.lessonRunsCompleted),
-        aiRequests24h: num(w.aiRequests24h),
-        aiModelsActive24h: num(w.aiModelsActive24h),
-        aiAvgLatencyMs24h: num(w.aiAvgLatencyMs24h),
-        aiEstimatedCostUsd24h: num(w.aiEstimatedCostUsd24h),
+        tenantCounts: tc
+          ? {
+              district: num(tc.district),
+              school: num(tc.school),
+              family: num(tc.family),
+              unknown: num(tc.unknown),
+            }
+          : null,
+        tenantsTotal: numOrNull(w.tenantsTotal),
+        usersTotal: numOrNull(w.usersTotal),
+        learnersTotal: numOrNull(w.learnersTotal),
+        lessonRunsTotal: numOrNull(w.lessonRunsTotal),
+        lessonRunsCompleted: numOrNull(w.lessonRunsCompleted),
+        aiRequests24h: numOrNull(w.aiRequests24h),
+        aiModelsActive24h: numOrNull(w.aiModelsActive24h),
+        aiAvgLatencyMs24h: numOrNull(w.aiAvgLatencyMs24h),
+        aiEstimatedCostUsd24h: numOrNull(w.aiEstimatedCostUsd24h),
+        sources: w.sources ?? undefined,
         degraded: Boolean(w.degraded),
         ok: true,
       };
@@ -178,11 +189,14 @@ export const getPlatformMetrics = (): Promise<PlatformMetrics> =>
       ok: true,
     }));
 
+// The unreadable snapshot: every metric is null (unavailable) and ok=false.
+// No zeros — a failed read never masquerades as a real measurement.
 const EMPTY_METRICS: PlatformMetrics = {
-  tenantCounts: { district: 0, school: 0, family: 0, unknown: 0 },
-  tenantsTotal: 0, usersTotal: 0, learnersTotal: 0, lessonRunsTotal: 0, lessonRunsCompleted: 0,
-  aiRequests24h: 0, aiModelsActive24h: 0, aiAvgLatencyMs24h: 0, aiEstimatedCostUsd24h: 0,
-  degraded: false, ok: false,
+  tenantCounts: null,
+  tenantsTotal: null, usersTotal: null, learnersTotal: null, lessonRunsTotal: null,
+  lessonRunsCompleted: null, aiRequests24h: null, aiModelsActive24h: null,
+  aiAvgLatencyMs24h: null, aiEstimatedCostUsd24h: null,
+  degraded: true, ok: false,
 };
 
 /**
