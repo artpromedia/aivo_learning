@@ -101,6 +101,14 @@ spec:
             - name: JWT_PUBLIC_KEY
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: JWT_PUBLIC_KEY, optional: true }
+            # F-27 platform-session signing (lib/auth/cookie-crypto.ts) reads
+            # COOKIE_SECRET || AUTH_SECRET — NOT PLATFORM_SESSION_KEY. Without
+            # this the MFA/login BFF routes throw in production ("COOKIE_SECRET
+            # (or AUTH_SECRET) must be set…", admin outage 2026-07-18). The
+            # operator-provisioned web-platform-admin-secrets carries it.
+            - name: COOKIE_SECRET
+              valueFrom:
+                secretKeyRef: { name: web-platform-admin-secrets, key: COOKIE_SECRET, optional: true }
           # timeoutSeconds > default 1s: the first /api/health after a Next.js
           # cold start returned headers slower than 1s and the startup probe
           # logged "context deadline exceeded". The handler itself is trivial
