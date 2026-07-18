@@ -349,10 +349,10 @@ def get_default_planner() -> BuddyPlanner:
 
 
 __all__ = [
+    "MAX_BUDDY_TEXT_CHARS",
     "BuddyPlanner",
     "DeterministicBuddyPlanner",
     "LLMBuddyPlanner",
-    "MAX_BUDDY_TEXT_CHARS",
     "PlanContext",
     "PlannedTurn",
     "PlannerUnavailableError",

@@ -14,7 +14,10 @@ import { assertBootEnv, type EnvRule } from "@aivo/enterprise-core";
 
 export const INTEGRATION_ENV_RULES: EnvRule[] = [
   // Datastores.
-  { name: "DATABASE_URL", kind: "postgres_url", requiredIn: "always" },
+  // Required in production/staging; dev/test may run db-less (resolveDb returns
+  // null and routes fall back to in-memory storage) so the shape is validated
+  // when present but the value is not universally required.
+  { name: "DATABASE_URL", kind: "postgres_url", requiredIn: "production" },
   { name: "REDIS_URL", kind: "redis_url", requiredIn: "production" },
 
   // Internal service auth + sibling services the SIS importer calls. If any of

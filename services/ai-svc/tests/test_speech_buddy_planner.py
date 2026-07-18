@@ -10,15 +10,15 @@ import types
 
 import pytest
 
+from ai_svc.speech_buddy.orchestrator_impl import DefaultOrchestrator
 from ai_svc.speech_buddy.planner import (
+    MAX_BUDDY_TEXT_CHARS,
     DeterministicBuddyPlanner,
     LLMBuddyPlanner,
-    MAX_BUDDY_TEXT_CHARS,
     PlanContext,
     PlannerUnavailableError,
     get_default_planner,
 )
-from ai_svc.speech_buddy.orchestrator_impl import DefaultOrchestrator
 from ai_svc.speech_buddy.safety import SafetyFilter
 
 
@@ -29,23 +29,23 @@ def _inject_fake_gateway(monkeypatch, fake_generate):
 
 
 def _ctx(**over) -> PlanContext:
-    base = dict(
-        state="roleplayTurn",
-        age_band="6-9",
-        functioning_level="STANDARD",
-        locale="en",
-        nickname_token="Buddy",
-        scenario_id="recess-join-ask-69",
-        scenario_text="Two kids are building with blocks. What do you say?",
-        targeted_skill="ask_open_question",
-        scaffold="Use a question that needs more than yes/no.",
-        child_text="Can I play blocks with you?",
-        transcript_window=("child[abc]: hi", "buddy[abc]: hello"),
-        roleplay_turns=1,
-        max_roleplay_turns=4,
-        tenant_id="t1",
-        session_id="s1",
-    )
+    base = {
+        "state": "roleplayTurn",
+        "age_band": "6-9",
+        "functioning_level": "STANDARD",
+        "locale": "en",
+        "nickname_token": "Buddy",
+        "scenario_id": "recess-join-ask-69",
+        "scenario_text": "Two kids are building with blocks. What do you say?",
+        "targeted_skill": "ask_open_question",
+        "scaffold": "Use a question that needs more than yes/no.",
+        "child_text": "Can I play blocks with you?",
+        "transcript_window": ("child[abc]: hi", "buddy[abc]: hello"),
+        "roleplay_turns": 1,
+        "max_roleplay_turns": 4,
+        "tenant_id": "t1",
+        "session_id": "s1",
+    }
     base.update(over)
     return PlanContext(**base)
 
@@ -241,7 +241,7 @@ async def test_orchestrator_uses_llm_text_and_merges_evidence(monkeypatch):
     )
     outcome = await orch.run_turn(session.id, text="Can I play blocks with you?")
     assert outcome.buddy_text == "Nice question! Tell me more."
-    skills = {s: w for s, w in outcome.turn_event.skill_evidence}
+    skills = dict(outcome.turn_event.skill_evidence)
     # Model evidence merged in...
     assert skills.get("take_others_perspective") == 0.8
     # ...alongside the always-on keyword rubric (the "?" → ask_open_question).

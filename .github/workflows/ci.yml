@@ -446,6 +446,16 @@ jobs:
           docker compose -f docker-compose.e2e.yml up -d --wait nats
           curl -fsS http://127.0.0.1:18222/healthz
 
+      # Apply the full migration journal to the infra test DB before the
+      # DB-backed suites below (integration-svc SIS idempotency/recovery and
+      # tenant-svc cross-tenant isolation are AIVO_TEST_DATABASE_URL-gated and
+      # need the real schema). The rls-policies suite migrates its own DB, but
+      # the service suites rely on this shared, pre-migrated database.
+      - name: Migrate the infra test DB
+        env:
+          DATABASE_URL: ${{ env.AIVO_TEST_DATABASE_URL }}
+        run: pnpm --filter @aivo/db run db:migrate
+
       # The queue owner's full suite with a LIVE Redis in the environment. The
       # adapter unit tests stay hermetic by design; this run proves the suite
       # is env-safe with REDIS_URL set (the createBullMqQueueFromEnv seam) and
