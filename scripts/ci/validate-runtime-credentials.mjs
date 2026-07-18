@@ -15,6 +15,16 @@
  * Usage: node scripts/ci/validate-runtime-credentials.mjs --env <staging|production>
  */
 import net from "node:net";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The postgres driver is a dependency of @aivo/db, resolved through the
+// packages/db workspace rather than a workspace-root dependency (a root dep on
+// the db toolchain pulls its `prepare` build into unrelated filtered Docker
+// installs). Same idiom as scripts/ops/provision-review-accounts.mts.
+const repoRoot = path.resolve(fileURLToPath(import.meta.url), "..", "..", "..");
+const requireFromDb = createRequire(path.join(repoRoot, "packages", "db", "package.json"));
 
 const args = process.argv.slice(2);
 const envIdx = args.indexOf("--env");
@@ -66,7 +76,7 @@ async function probePostgres() {
     return;
   }
   try {
-    const { default: postgres } = await import("postgres");
+    const postgres = requireFromDb("postgres");
     const sql = postgres(url, { max: 1, connect_timeout: 8 });
     try {
       const rows = await withTimeout(sql`SELECT 1 AS ok`, 8000, "postgres");

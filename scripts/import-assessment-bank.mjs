@@ -9,10 +9,31 @@
  *   DATABASE_URL=... node scripts/import-assessment-bank.mjs \
  *     packages/item-bank/data/assessment-bank-v1.json
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { createDb, assessmentBankVersions, assessmentBankItems } from "@aivo/db";
-import { and, eq } from "drizzle-orm";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+// Resolve @aivo/db (its compiled ESM entry) and the drizzle-orm operators
+// through the packages/db workspace rather than a workspace-root dependency.
+// Keeping these out of the root manifest is deliberate: a root dependency on
+// @aivo/db drags its `prepare` (tsc) build into every filtered Docker install
+// (e.g. apps/help-center), which has no reason to compile the db package.
+// Same pattern as scripts/ops/provision-review-accounts.mts.
+const repoRoot = path.resolve(fileURLToPath(import.meta.url), "..", "..");
+const dbRoot = path.join(repoRoot, "packages", "db");
+const dbDist = path.join(dbRoot, "dist", "index.js");
+if (!existsSync(dbDist)) {
+  console.error(
+    `@aivo/db is not built (${path.relative(repoRoot, dbDist)} missing). ` +
+      `Run \`pnpm --filter @aivo/db build\` first.`,
+  );
+  process.exit(2);
+}
+const requireFromDb = createRequire(path.join(dbRoot, "package.json"));
+const { createDb, assessmentBankVersions, assessmentBankItems } = await import(pathToFileURL(dbDist).href);
+const { and, eq } = requireFromDb("drizzle-orm");
 
 function contentHashOf(bank) {
   // Hash the psychometrics + keys + choices, sorted by itemKey — pins the
