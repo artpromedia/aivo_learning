@@ -53,10 +53,12 @@ check_present() {
   fi
 }
 
-# check_base64 NAME — kubeconfigs are provided base64-encoded. Never echoes.
-check_base64() {
+# check_kubeconfig NAME — accept either raw kubeconfig YAML or base64-encoded
+# kubeconfig content. Never echoes the secret.
+check_kubeconfig() {
   local name="$1" required="$2"
   local value="${!name-}"
+  local tmp
   if [ -z "${value}" ]; then
     if [ "${required}" = "required" ]; then
       say "MISSING" "${name} (deploy prerequisite for ${ENVIRONMENT})"
@@ -66,12 +68,20 @@ check_base64() {
     fi
     return
   fi
-  if printf '%s' "${value}" | base64 -d >/dev/null 2>&1; then
-    say "FOUND" "${name} (base64 ok)"
+  tmp="$(mktemp)"
+  if printf '%s' "${value}" | base64 -d >"${tmp}" 2>/dev/null; then
+    :
   else
-    say "INVALID FORMAT" "${name} (not base64)"
+    printf '%s' "${value}" >"${tmp}"
+  fi
+  if grep -Eq '^[[:space:]]*apiVersion:' "${tmp}" &&
+     grep -Eq '^[[:space:]]*(clusters|contexts|users):' "${tmp}"; then
+    say "FOUND" "${name} (kubeconfig ok)"
+  else
+    say "INVALID FORMAT" "${name} (not kubeconfig yaml/base64)"
     FAIL=1
   fi
+  rm -f "${tmp}"
 }
 
 echo "== AIVO secret preflight :: environment=${ENVIRONMENT} =="
@@ -82,12 +92,12 @@ echo
 echo "-- Layer 1: pipeline credentials (cluster access) --"
 case "${ENVIRONMENT}" in
   production)
-    check_base64 PRODUCTION_KUBE_CONFIG required
-    check_base64 STAGING_KUBE_CONFIG optional
+    check_kubeconfig PRODUCTION_KUBE_CONFIG required
+    check_kubeconfig STAGING_KUBE_CONFIG optional
     ;;
   staging)
-    check_base64 STAGING_KUBE_CONFIG required
-    check_base64 PRODUCTION_KUBE_CONFIG optional
+    check_kubeconfig STAGING_KUBE_CONFIG required
+    check_kubeconfig PRODUCTION_KUBE_CONFIG optional
     ;;
   development)
     say "skipped" "kubeconfig checks (development target)"
