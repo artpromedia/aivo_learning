@@ -95,6 +95,10 @@ jobs:
         id: deployability
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No checkout in this job: gh must be told the repo explicitly or
+          # `gh run list` dies with "failed to determine base repo" (the
+          # workflow_dispatch path was fail-closing on this, run 29645219060).
+          GH_REPO: ${{ github.repository }}
           SHA: ${{ steps.pick.outputs.sha }}
           EVENT_NAME: ${{ github.event_name }}
           TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
