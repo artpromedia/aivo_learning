@@ -40,6 +40,9 @@ PREFLIGHT_SCOPE="${PREFLIGHT_SCOPE:-deploy}"
 MATRIX_PATH="${MATRIX_PATH:-docs/devops/environment-credential-matrix.json}"
 FAIL=0
 
+# shellcheck source=scripts/ci/write-kubeconfig.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/write-kubeconfig.sh"
+
 say() { printf '%-15s %s\n' "$1" "$2"; }
 
 check_present() {
@@ -58,7 +61,10 @@ check_present() {
 check_kubeconfig() {
   local name="$1" required="$2"
   local value="${!name-}"
-  local tmp
+  local tmp=""
+  cleanup_kubeconfig_tmp() {
+    cleanup_sensitive_file "${tmp:-}"
+  }
   if [ -z "${value}" ]; then
     if [ "${required}" = "required" ]; then
       say "MISSING" "${name} (deploy prerequisite for ${ENVIRONMENT})"
@@ -69,19 +75,16 @@ check_kubeconfig() {
     return
   fi
   tmp="$(mktemp)"
-  if printf '%s' "${value}" | base64 -d >"${tmp}" 2>/dev/null; then
-    :
-  else
-    printf '%s' "${value}" >"${tmp}"
-  fi
-  if grep -Eq '^[[:space:]]*apiVersion:' "${tmp}" &&
-     grep -Eq '^[[:space:]]*(clusters|contexts|users):' "${tmp}"; then
+  chmod 600 "${tmp}"
+  trap cleanup_kubeconfig_tmp RETURN
+  if materialize_kubeconfig_value "${value}" "${tmp}"; then
     say "FOUND" "${name} (kubeconfig ok)"
   else
     say "INVALID FORMAT" "${name} (not kubeconfig yaml/base64)"
     FAIL=1
   fi
-  rm -f "${tmp}"
+  trap - RETURN
+  cleanup_kubeconfig_tmp
 }
 
 echo "== AIVO secret preflight :: environment=${ENVIRONMENT} =="
