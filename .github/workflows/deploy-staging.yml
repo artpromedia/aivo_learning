@@ -316,6 +316,12 @@ jobs:
   publish-scorecard-secret:
     needs: [resolve, preflight, verify-certification]
     runs-on: ubuntu-latest
+    # Bind to the staging environment so this job reads the SAME
+    # environment-scoped STAGING_KUBE_CONFIG the deploy/deploy-backend jobs use.
+    # Without it the job falls back to a repo-scoped secret with a different
+    # (non-base64) value and `base64 -d` fails with "invalid input", which is
+    # exactly what blocked the sealed-scorecard Secret (and thus deploy-backend).
+    environment: staging
     timeout-minutes: 5
     steps:
       - name: Download verified scorecard
