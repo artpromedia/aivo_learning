@@ -33,6 +33,10 @@ describe("route isolation on the platform host (§4)", () => {
   it("identifies health paths exempt from Cloudflare Access", () => {
     expect(isHealthPath("/health")).toBe(true);
     expect(isHealthPath("/api/health")).toBe(true);
+    // readinessProbe target — kubelet probes carry a pod-IP Host header, so
+    // this MUST be exempt or every pod stays permanently unready.
+    expect(isHealthPath("/api/ready")).toBe(true);
     expect(isHealthPath("/platform")).toBe(false);
+    expect(isHealthPath("/api/ready/sub")).toBe(false);
   });
 });
