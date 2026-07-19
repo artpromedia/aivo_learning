@@ -31,8 +31,31 @@ terraform plan \
   -var platform_admin_idp_group_id=$GROUP
 # Review: NOTHING under the existing zone/DNS should be destroyed/recreated.
 terraform apply <same vars>
-terraform output platform_admin_access_aud   # → set as CF_ACCESS_AUD in the K8s Secret
+terraform output platform_admin_access_aud   # the Access application AUD tag
 ```
+
+## Deliver CF_ACCESS_AUD, then enable enforcement (the F-3 gap)
+The AUD from `terraform output` is delivered to the pod via Vault → External
+Secrets Operator — the same path as every other platform-admin secret. The
+`web-platform-admin-secrets` ExternalSecret already maps
+`CF_ACCESS_AUD` from `aivo-prod/platform-admin`
+(`infra/k8s/external-secrets/production/externalsecrets.yaml`), so you only
+write the value into Vault:
+```sh
+AUD=$(terraform output -raw platform_admin_access_aud)
+vault kv patch aivo-prod/platform-admin CF_ACCESS_AUD="$AUD"
+# ESO syncs it into the web-platform-admin-secrets Secret within refreshInterval.
+```
+Only AFTER the AUD is present in the pod, flip enforcement in the production
+overlay (`infra/k8s/web/platform-admin/overlays/production`) so the ConfigMap
+sets `CF_ACCESS_ENFORCE: "true"`, then roll the deployment. This is now
+fail-safe: `/api/ready` (readinessProbe) reports 503 while `CF_ACCESS_ENFORCE=
+true` but `CF_ACCESS_AUD` is missing (see `missingRequiredSecrets` in
+`apps/platform-admin/src/lib/env.ts`), so a mis-ordered flip keeps the pod OUT
+of the Service instead of 404-ing every request at the edge middleware.
+
+Validate: authorized user (in the Access group, MFA'd) reaches the app;
+unauthorized/expired-token/wrong-audience requests are rejected at the edge.
 
 ## Enable Authenticated Origin Pulls (origin-bypass, §6)
 Not all provider versions expose AOP per-host cleanly; do it in the dashboard or

@@ -24,6 +24,17 @@ const PLACEHOLDER_SECRETS = new Set([
   DEV_SECRET,
 ]);
 
+/**
+ * True when a real (non-empty, non-placeholder) platform-session signing key is
+ * configured. The readiness probe uses this so a pod that would 500 every
+ * MFA/login request (missing COOKIE_SECRET) never becomes Ready and never takes
+ * traffic — the F-27 failure mode behind the 2026-07-18 admin outage.
+ */
+export function hasValidPlatformSessionSecret(env: NodeJS.ProcessEnv = process.env): boolean {
+  const configured = env.COOKIE_SECRET || env.AUTH_SECRET || "";
+  return Boolean(configured) && !PLACEHOLDER_SECRETS.has(configured);
+}
+
 export function platformSessionSecret(env: NodeJS.ProcessEnv = process.env): Uint8Array {
   const configured = env.COOKIE_SECRET || env.AUTH_SECRET || "";
   const isPlaceholder = !configured || PLACEHOLDER_SECRETS.has(configured);

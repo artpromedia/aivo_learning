@@ -324,14 +324,20 @@ export interface LearnerIepGoal {
   status: "on track" | "needs support" | "behind";
 }
 
-/** Aggregated learning profile assembled server-side from brain/learner/tutor/iep svc. */
+/** Aggregated learning profile assembled server-side from brain/learner/tutor/iep svc.
+ *  Scalar metrics are `null` (not 0) when their upstream read FAILED — a genuine
+ *  0 only ever comes from a successful read. `unavailable` lists the sections
+ *  whose live read failed so the UI can render an explicit "unavailable" state
+ *  rather than a fabricated zero/empty. */
 export interface LearnerProfile extends LearnerRow {
-  mastery: number;
-  engagement: number;
-  streak: number;
-  brainCloneSummary: string;
+  mastery: number | null;
+  engagement: number | null;
+  streak: number | null;
+  brainCloneSummary: string | null;
   tutors: LearnerTutor[];
   iepGoals: LearnerIepGoal[];
+  /** Sections whose live read failed (e.g. "mastery", "tutors", "iepGoals"). */
+  unavailable: string[];
 }
 
 // --- Access (operator directory + capability matrix) -------------------------

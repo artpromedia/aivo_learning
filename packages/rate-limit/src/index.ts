@@ -178,3 +178,101 @@ export async function enforceRateLimit(
   });
   return false;
 }
+
+// ---------------------------------------------------------------------------
+// Process-local FALLBACK limiter.
+//
+// The Postgres bucket is the primary, cluster-wide limiter. When it is
+// TRANSIENTLY unavailable (a DB blip), a write must STILL be rate-limited — a
+// fail-open "allow everything" lets a retry storm or an attacker straight
+// through the instant the DB hiccups. This per-process token bucket is the
+// degraded backstop: it holds only within one replica (so the effective
+// ceiling during a DB outage is burst × replicaCount, NOT unlimited), sweeps
+// its own expired entries so it cannot grow without bound, and emits the same
+// decision/headers. It is NEVER the primary — only the fallback path uses it.
+// ---------------------------------------------------------------------------
+interface LocalBucketEntry {
+  count: number;
+  resetAtMs: number;
+}
+const _localBuckets = new Map<string, LocalBucketEntry>();
+let _localSweepAtMs = 0;
+
+/**
+ * In-process token-bucket consume with the SAME window semantics as the
+ * Postgres limiter. Synchronous and dependency-free — safe to call when the
+ * database is unreachable. `nowMs` is injectable for tests.
+ */
+export function consumeLocalRateLimit(opts: ConsumeOptions, nowMs: number = Date.now()): RateLimitDecision {
+  if (opts.burst <= 0) throw new Error("rate-limit burst must be > 0");
+  if (opts.windowSeconds <= 0) throw new Error("rate-limit windowSeconds must be > 0");
+  const windowMs = opts.windowSeconds * 1000;
+  const key = `${opts.scope} ${opts.subject}`;
+  // Opportunistic sweep (bounded: at most once per window) so a sustained
+  // fallback under many distinct subjects cannot leak memory.
+  if (nowMs - _localSweepAtMs > windowMs) {
+    for (const [k, e] of _localBuckets) if (e.resetAtMs <= nowMs) _localBuckets.delete(k);
+    _localSweepAtMs = nowMs;
+  }
+  let entry = _localBuckets.get(key);
+  if (!entry || entry.resetAtMs <= nowMs) {
+    entry = { count: 0, resetAtMs: nowMs + windowMs };
+    _localBuckets.set(key, entry);
+  }
+  entry.count += 1;
+  const limit = opts.burst;
+  const allowed = entry.count <= limit;
+  const remaining = Math.max(0, limit - entry.count);
+  return {
+    allowed,
+    count: entry.count,
+    remaining,
+    limit,
+    resetAtEpochSeconds: Math.ceil(entry.resetAtMs / 1000),
+    retryAfterSeconds: Math.max(0, Math.ceil((entry.resetAtMs - nowMs) / 1000)),
+  };
+}
+
+/** Clear the process-local buckets. Test seam only. */
+export function _resetLocalRateLimitBuckets(): void {
+  _localBuckets.clear();
+  _localSweepAtMs = 0;
+}
+
+/**
+ * enforceRateLimit that FAILS CLOSED via a per-replica fallback when the
+ * distributed limiter throws (DB unavailable). No request bypasses rate
+ * limiting: on a distributed-limiter error the request is instead metered by
+ * the process-local bucket (still 429s once exhausted), and `onDegraded` is
+ * invoked so the outage is observable. Returns true when the caller may
+ * proceed, false when a 429 was already written to `reply`.
+ */
+export async function enforceRateLimitResilient(
+  db: RateLimitDb,
+  opts: ConsumeOptions,
+  reply: {
+    header: (k: string, v: string) => unknown;
+    code: (n: number) => { send: (body: unknown) => unknown };
+  },
+  hooks: { onDegraded?: (err: unknown) => void } = {},
+): Promise<boolean> {
+  let decision: RateLimitDecision;
+  let degraded = false;
+  try {
+    decision = await consumeRateLimit(db, opts);
+  } catch (err) {
+    degraded = true;
+    hooks.onDegraded?.(err);
+    // Fail CLOSED to a per-replica bucket — never fail open.
+    decision = consumeLocalRateLimit(opts);
+  }
+  for (const [k, v] of Object.entries(rateLimitHeaders(decision))) reply.header(k, v);
+  if (degraded) reply.header("X-RateLimit-Degraded", "1");
+  if (decision.allowed) return true;
+  reply.code(429).send({
+    error: "too_many_requests",
+    message: "Rate limit exceeded. Retry after the indicated interval.",
+    retryAfterSeconds: decision.retryAfterSeconds,
+  });
+  return false;
+}

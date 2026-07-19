@@ -376,10 +376,6 @@ jobs:
       tutor_svc_digest: ${{ steps.inputs.outputs.tutor_svc_digest }}
       provider: ${{ steps.inputs.outputs.provider }}
       model: ${{ steps.inputs.outputs.model }}
-      # 'true' when the provider API key secret is present; 'false' when absent.
-      # certify and manifest are skipped when false — a build with no key can
-      # never accidentally certify, and no deployable manifest is produced.
-      key_available: ${{ steps.key-check.outputs.key_available }}
     steps:
       # Explicit names (not a pattern): a missing digest artifact fails the
       # download action itself — certification can never start without both.
@@ -446,13 +442,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Certifying ${sha}: ai-svc=${ai} tutor-svc=${tutor} (${PROVIDER}/${MODEL})"
 
-      # Check whether the provider API key secret is present. Outputs
-      # key_available=true/false so the certify and manifest jobs can be
-      # skipped gracefully when the key is absent rather than failing hard
-      # inside agent-certification.yml (the fail-closed guard there still
-      # applies when the job does run — this is an earlier, caller-side check).
-      - name: Check provider API key availability
-        id: key-check
+      # Fail-closed provider-key gate. A missing provider key means the release
+      # CANNOT be certified — certification IS the release gate — so it must FAIL
+      # the aggregate workflow, never skip to a green run with no certification
+      # and no deployable manifest. (Previously this warned + set key_available
+      # =false, letting certify/manifest skip while the workflow stayed green;
+      # that produced a "successful" build that was silently uncertified.)
+      - name: Require provider API key (fail closed)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -467,11 +463,10 @@ jobs:
             *) key="" ;;
           esac
           if [ -z "${key}" ]; then
-            echo "::warning title=No provider key::Secret for provider '${PROVIDER}' is absent — certification and manifest will be skipped. Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY as a repository secret to enable the release gate."
-            echo "key_available=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "key_available=true" >> "$GITHUB_OUTPUT"
+            echo "::error title=No provider key::Secret for provider '${PROVIDER}' is absent. Certification cannot run, so this release build FAILS (fail closed). Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY as a repository secret to enable the release gate."
+            exit 1
           fi
+          echo "Provider key for '${PROVIDER}' is present; certification will run."
 
   # ---------------------------------------------------------------------------
   # certify: MANDATORY, AUTOMATIC post-image certification. Boots the exact
@@ -481,11 +476,10 @@ jobs:
   # The manifest job below hard-depends on this.
   # ---------------------------------------------------------------------------
   certify:
+    # Always runs once certification-inputs succeeds. certification-inputs fails
+    # closed when the provider key is absent, so certify never silently skips —
+    # a build that reaches here has a key and MUST certify to be deployable.
     needs: certification-inputs
-    # Skip gracefully when the provider API key is absent; the manifest job is
-    # also skipped in that case so no deployable artifact is produced without
-    # a valid certification (consistent with the fail-closed release design).
-    if: needs.certification-inputs.outputs.key_available == 'true'
     permissions:
       contents: read
       packages: read # pull the images under certification from GHCR
@@ -522,9 +516,9 @@ jobs:
   # ---------------------------------------------------------------------------
   manifest:
     needs: [setup, matrix-build, certify]
-    # Only run when certification actually succeeded. If certify was skipped
-    # (provider key absent) certify.result is 'skipped', which is not 'success',
-    # so the manifest is also skipped — no deployable artifact without a cert.
+    # certify is now mandatory (no provider-key skip). It must SUCCEED for the
+    # manifest to build: if certify fails, this job is skipped by `needs` and the
+    # aggregate workflow is red — no deployable artifact without a cert.
     if: needs.certify.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10

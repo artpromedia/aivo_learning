@@ -147,6 +147,51 @@ describe("POST /api/sis/import-export idempotency", () => {
     await app.close();
   });
 
+  it("passes the content-hash key to the DURABLE job so the atomic constraint dedups on the same identity as the fast path", async () => {
+    const db = fakeDb();
+    const app = await buildSisApp(db);
+    await app.inject({
+      method: "POST",
+      url: "/api/sis/import-export",
+      payload: { vendor: "clever", export: EXPORT },
+    });
+    expect(db.jobRows).toHaveLength(1);
+    // The durable job row's idempotency_key is the SAME content hash the
+    // fast-path cache uses, so the unique (district_id, idempotency_key)
+    // constraint — not the best-effort cache — is what prevents duplicate work.
+    expect(db.jobRows[0].idempotencyKey).toBe(sisImportIdempotencyKey("clever", EXPORT));
+    await app.close();
+  });
+
+  it("a fast-path read failure does NOT break the import and still sets the atomic dedup key", async () => {
+    const base = fakeDb();
+    // Override the idempotency_keys SELECT to throw (store outage); the route
+    // must fall through to the atomic enqueue rather than 500 or skip dedup.
+    const db = {
+      ...base,
+      select: () => ({
+        from: (table: unknown) => ({
+          where: () => ({
+            limit: async () => {
+              if (table === idempotencyKeys) throw new Error("idempotency store down");
+              return [];
+            },
+          }),
+        }),
+      }),
+    };
+    const app = await buildSisApp(db);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/sis/import-export",
+      payload: { vendor: "clever", export: EXPORT },
+    });
+    expect(res.statusCode).toBe(202);
+    expect(base.jobRows).toHaveLength(1);
+    expect(base.jobRows[0].idempotencyKey).toBe(sisImportIdempotencyKey("clever", EXPORT));
+    await app.close();
+  });
+
   it("a different export payload is a different key → separate job", () => {
     const other: NormalizedRosterExport = {
       ...EXPORT,

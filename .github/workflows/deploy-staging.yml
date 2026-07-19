@@ -149,13 +149,15 @@ jobs:
 
           echo "build_run_id=${run_id}" >> "$GITHUB_OUTPUT"
           if [ "${#missing[@]}" -gt 0 ]; then
-            if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
-              echo "::error title=Build is not deployable::Build run ${run_id} is missing: ${missing[*]}."
-              exit 1
-            fi
-            echo "deployable=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Staging skipped::Build run ${run_id} is intentionally nondeployable (missing: ${missing[*]}). No cluster or registry changes will run."
-            exit 0
+            # Fail closed on BOTH triggers (automatic workflow_run AND manual
+            # workflow_dispatch). A build that reaches staging without a release
+            # manifest + sealed certification is a broken release, not a "skip".
+            # Build & Publish Artifacts now FAILS when it cannot certify (no
+            # provider-key skip), so a nondeployable-but-successful upstream run
+            # should never occur — if one does, surface it RED here instead of
+            # exiting 0 green and silently deploying nothing.
+            echo "::error title=Build is not deployable::Build run ${run_id} is missing: ${missing[*]}. Refusing to deploy staging (fail closed)."
+            exit 1
           fi
           echo "deployable=true" >> "$GITHUB_OUTPUT"
 
@@ -205,13 +207,18 @@ jobs:
   # Runtime credentials remain cluster-side and are validated in cluster.
   preflight:
     needs: resolve
-    # A successful image build may intentionally omit certification when no
-    # provider key is configured. That is nondeployable, not a staging failure.
+    # resolve fail-closes (exit 1) on a nondeployable build, so reaching here
+    # always means deployable=true; the guard is retained belt-and-suspenders.
     if: ${{ needs.resolve.outputs.deployable == 'true' }}
+    # scope: full — audit the COMPLETE semantic/live credential matrix
+    # (docs/devops/environment-credential-matrix.json), not just the pipeline
+    # prerequisites. A missing/unsafe non-optional runtime credential fails the
+    # deploy instead of surfacing only at runtime in-cluster. secret-preflight
+    # reads the runtime rows from the bound `staging` Environment directly.
     uses: ./.github/workflows/secret-preflight.yml
     with:
       environment: staging
-      scope: deploy
+      scope: full
     secrets:
       STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       GHCR_PAT: ${{ secrets.GHCR_PAT }}

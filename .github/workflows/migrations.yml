@@ -196,7 +196,10 @@ jobs:
           name: migration-cycle-evidence-${{ github.run_id }}
           path: .cycle-evidence/
           retention-days: 90
-          if-no-files-found: warn
+          # A migration-cycle run that produced NO evidence is a gap, not a
+          # warning: fail closed so a green cycle can never lack its proof
+          # bundle (row-count / FK / drift / rollback reports per system).
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------------
   # Operator-triggered deploy-time migrations (unchanged flow, dispatch-only).
