@@ -58,7 +58,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,39 +76,16 @@ const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-persistence-stubs.json
 // Do NOT add suspect.json findings here; those are real defects we WANT flagged.
 // ---------------------------------------------------------------------------
 
-// Path substrings whose findings are always skipped — known intentional
-// in-process state seams (caches, test seams, ephemeral nonce stores, etc.).
-const ALLOW_PATH_SUBSTRINGS = [
-  // Test-helper routes only register when ADMIN_TEST_MODE=1 AND not production
-  // — the fault-injection Set there IS process-local by design (a test seam).
-  "services/admin-svc/src/routes/test-helpers.ts",
-  "services/identity-svc/src/routes/test-helpers.ts",
-  // LTI JWKS cache: explicit short-TTL in-process cache backed by a remote
-  // pull; the auth path returns 401 if the cache is empty AND the network
-  // call fails, so the Map is a cache, not the primary store.
-  "services/integration-svc/src/lti/jwks-cache.ts",
-  // OIDC RP and step-up nonce caches — keyed by a short-lived nonce, re-issued
-  // per browser request; data is ephemeral by design.
-  "services/identity-svc/src/services/oidc-rp.ts",
-  "services/identity-svc/src/services/step-up.ts",
-  // RAI evaluation gateway: in-process result cache keyed by tenant+payload
-  // hash, with a TTL — a cache, not the persistence layer.
-  "services/tutor-svc/src/lib/rai-gateway.ts",
-  // BFF proxy: HOP_BY_HOP is a header denylist constant (not a store).
-  "apps/web/src/app/api/bff/[svc]/[...path]/route.ts",
-  // Homework session store: SESSIONS is a read/write-through cache. Every
-  // mutating route calls persistHomeworkSessionState(db, …) (the durable
-  // session-store), and the `recent` list reads from the DB whenever `db` is
-  // present — the Map is only the source of truth in the db-less in-process/test
-  // path. The remaining direct-Map accessors are *ForTest seams.
-  "services/homework-svc/src/routes/homework-sessions.ts",
-  // Care-team revocation fan-out: `registry` maps userId → live SSE channels so
-  // a revoked member's stream is dropped immediately. Live channel handles are
-  // inherently process-local (you cannot persist an open connection); the
-  // per-request status gate in family-svc remains the durable backstop.
-  "services/learning-svc/src/realtime/relationship-consumer.ts",
-  "services/tutor-svc/src/realtime/relationship-consumer.ts",
-];
+// Whole-file path allowlisting is DELIBERATELY EMPTY. Exempting an entire file
+// also hides any NEW real durability stub added to that file later — the exact
+// blind spot we want to close. Instead, the scanners below recognize the
+// specific safe SHAPES *structurally* (see the "Structural exemptions"
+// recognizers): an env-gated test seam, a live-connection/stream registry, a
+// write-through cache backed by a durable persist(db, …), an enum-style Set of
+// string literals, and a name/comment-marked TTL cache. Only the proven-safe
+// pattern is skipped; a genuine stub sharing the same file is STILL flagged
+// (see the mutation tests in scripts/__tests__/check-persistence-stubs.test.mjs).
+const ALLOW_PATH_SUBSTRINGS = [];
 
 // Specific line evidence substrings to ignore when matched in scope.
 // (none today — patterns are precise enough)
@@ -357,6 +334,53 @@ function isCommentLine(line) {
 }
 
 // ---------------------------------------------------------------------------
+// Structural exemptions — replace whole-file allowlisting.
+//
+// Each recognizer matches a specific SAFE SHAPE, so a genuine stub in the same
+// file is still caught. They are intentionally STRICT (multiple co-required
+// signals) so a real production route can never trip them by accident.
+// ---------------------------------------------------------------------------
+
+// (i) Env-gated test seam. A module whose routes/handlers register ONLY when a
+//     *_TEST_MODE env is set AND the process is not production, and which
+//     early-returns from its registrar (or serves under /api/__test__/*) when
+//     test mode is off. A `{ ok: true }` from such a handler is a fixture that
+//     does not exist in a deploy at all — not a production durability stub.
+//     Requires ALL THREE signals so a real route cannot match by accident.
+export function isEnvGatedTestSeam(text) {
+  const hasTestModeEnv = /process\.env\.[A-Z][A-Z0-9_]*TEST_MODE\b/.test(text);
+  const hasProdGuard =
+    /NODE_ENV\s*!==\s*['"]production['"]/.test(text) ||
+    /NODE_ENV\s*===\s*['"]production['"]/.test(text);
+  const registersUnderGuard =
+    /if\s*\(\s*!\s*\w*[Tt]est\w*[Ee]nabled\s*\(\s*\)\s*\)\s*return/.test(text) ||
+    /\/api\/__test__\//.test(text);
+  return hasTestModeEnv && hasProdGuard && registersUnderGuard;
+}
+
+// (ii) Live-connection / stream registry. A Map/Set whose VALUES are live
+//      connection/stream/channel handles (SSE, WebSocket, EventEmitter). You
+//      cannot persist an open connection, so such a registry is inherently
+//      process-local and is NOT a durability stub. Matched on the declaration's
+//      value type or an adjacent SSE/live-connection doc line.
+const CONNECTION_TYPE_RE =
+  /\b(?:LiveChannel|Channel|Stream|Connection|Socket|WebSocket|Subscriber|Subscription|Emitter|Writable|SSE|EventStream|ServerResponse|ResponseStream)\b/;
+export function declIsConnectionRegistry(declContext) {
+  return (
+    CONNECTION_TYPE_RE.test(declContext) ||
+    /text\/event-stream|server-sent|\blive (?:channel|connection|stream)s?\b|\bSSE\b/i.test(declContext)
+  );
+}
+
+// (iii) Write-through cache. A store-named Map that coexists with a durable
+//       write-through call `persist…(db, …)` / `save…(db, …)` for the same
+//       entity — the Map is a read/write-through cache and the DB is the source
+//       of truth, not a memory-only store.
+export function hasWriteThroughToDb(text) {
+  return /\b(?:persist|save|upsert|write|store|flush|sync)\w*\s*\(\s*db\b/.test(text);
+}
+
+// ---------------------------------------------------------------------------
 // (A) Module-level in-memory STORE used as the sole storage.
 //
 // Detection strategy:
@@ -476,10 +500,18 @@ function scanModuleStores(file, text, findings) {
     const mutated = fileMutatesCollection(text, name);
     if (!mutated) continue;
 
+    // Structural exemptions (narrow, shape-based — NOT whole-file):
+    // (ii) a live-connection/stream/channel registry cannot be persisted.
+    const declContext = lines.slice(Math.max(0, lineNo - 4), lineNo + 1).join("\n");
+    if (declIsConnectionRegistry(declContext)) continue;
+
     // If the file has a real persistence call somewhere, treat this as a
     // possible secondary cache — but only emit at P2 when the name is
     // overtly store-like.
     if (filePersists) {
+      // (iii) a write-through cache backed by a durable persist(db, …) is a
+      // cache, not duplicated state — the DB is the source of truth.
+      if (hasWriteThroughToDb(text)) continue;
       if (looksStoreNamey) {
         findings.push({
           severity: "P2",
@@ -666,6 +698,9 @@ function balanceBraces(text, openBraceIdx, maxBytes = 16384) {
 
 function scanMutatingFakeSuccess(file, text, findings, klass) {
   if (!klass.hasMutating) return;
+  // Structural exemption (not whole-file): an env-gated test seam's handlers do
+  // not exist in a deploy, so their `{ ok: true }` fixtures are not prod stubs.
+  if (isEnvGatedTestSeam(text)) return;
   if (
     !/\{\s*(?:ok|success)\s*:\s*true|status\s*:\s*['"](?:queued|dev_mode|pending|accepted|scheduled)['"]|id\s*:\s*Date\.now\b/.test(
       text,
@@ -773,6 +808,7 @@ const READ_HANDLER_OPEN_RE =
 
 function scanEmptyReadHandlers(file, text, findings, klass) {
   if (!klass.hasRoutes) return;
+  if (isEnvGatedTestSeam(text)) return;
   if (!/return\s+(?:\[\s*\]|\{\s*\}|null)\b/.test(text)) return;
   const lines = text.split("\n");
   READ_HANDLER_OPEN_RE.lastIndex = 0;
@@ -956,6 +992,30 @@ function scanFile(file) {
   scanInMemoryDb(file, text, findings);
 }
 
+/**
+ * Scan a single file's TEXT and return its findings — the same pipeline
+ * scanFile runs, but pure (no shared state, no disk). `file` is a path used
+ * only to derive the reported relative path / name heuristics; pass a path
+ * UNDER the repo root (e.g. `${ROOT}/services/x/src/routes/foo.ts`). Exported
+ * for the mutation tests in scripts/__tests__/.
+ */
+export function scanText(file, text) {
+  const out = [];
+  const klass = classify(text);
+  scanModuleStores(file, text, out);
+  scanStoreModules(file, text, out);
+  scanMutatingFakeSuccess(file, text, out, klass);
+  scanStubMarkers(file, text, out);
+  scanEmptyReadHandlers(file, text, out, klass);
+  scanFixturesImports(file, text, out);
+  scanFakeAsync(file, text, out, klass);
+  scanInMemoryDb(file, text, out);
+  return out;
+}
+
+/** Repo root — exported so tests can build fixture paths under the real ROOT. */
+export const REPO_ROOT = ROOT;
+
 function run() {
   const files = gatherSourceFiles();
   for (const file of files) scanFile(file);
@@ -989,4 +1049,8 @@ function run() {
   process.exit(summary.p0 + summary.p1 > 0 ? 1 : 0);
 }
 
-run();
+// Only scan + exit when invoked directly (CI). When imported (mutation tests)
+// the module exposes scanText / recognizers without running or exiting.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  run();
+}

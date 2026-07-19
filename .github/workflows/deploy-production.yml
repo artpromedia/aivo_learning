@@ -38,13 +38,17 @@ env:
   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
-  # Fail-closed credential gate for secrets consumed directly by this deploy.
-  # Runtime credentials remain cluster-side and are validated in cluster.
+  # Fail-closed credential gate. scope: full audits the COMPLETE semantic/live
+  # credential matrix (docs/devops/environment-credential-matrix.json) for the
+  # production Environment — every non-optional row must be present, shape-valid
+  # and pass its live probe — not just the pipeline prerequisites. A missing or
+  # unsafe-default production credential blocks the promotion. secret-preflight
+  # reads the runtime rows from the bound `production` Environment directly.
   preflight:
     uses: ./.github/workflows/secret-preflight.yml
     with:
       environment: production
-      scope: deploy
+      scope: full
     secrets:
       PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       GHCR_PAT: ${{ secrets.GHCR_PAT }}

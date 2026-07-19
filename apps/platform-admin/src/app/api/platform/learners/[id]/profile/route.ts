@@ -31,6 +31,14 @@ const initialsOf = (name: string): string =>
 function adaptProfile(id: string, w: any): LearnerProfile {
   const name = str(w?.displayName ?? w?.name, "Learner");
   const lvl = Number(w?.functioningLevel ?? w?.level ?? 1);
+  // Sections whose live read FAILED upstream (admin-svc). Authoritative signal
+  // for "unavailable" — we must NOT coerce those to 0/[] here (that would
+  // re-fabricate the fake-zero the source route now refuses to emit).
+  const unavailable: string[] = Array.isArray(w?.unavailable)
+    ? w.unavailable.filter((x: unknown) => typeof x === "string")
+    : [];
+  const numOrNull = (section: string, v: unknown): number | null =>
+    unavailable.includes(section) ? null : num(v);
   return {
     id,
     name,
@@ -41,32 +49,37 @@ function adaptProfile(id: string, w: any): LearnerProfile {
     level: (lvl >= 1 && lvl <= 5 ? lvl : 1) as LearnerProfile["level"],
     primaryTutor: str(w?.primaryTutor, "Nova"),
     status: w?.flagged ? "review" : "active",
-    mastery: num(w?.brainClone?.mastery ?? w?.mastery),
-    engagement: num(w?.brainClone?.engagement ?? w?.engagement),
-    streak: num(w?.brainClone?.streak ?? w?.streak),
-    brainCloneSummary: str(
-      w?.brainClone?.summary,
-      "A living model of how this learner learns best — pace, modality, and supports tuned in real time.",
-    ),
-    tutors: Array.isArray(w?.tutors)
-      ? w.tutors.map((t: any) => ({
-          name: str(t?.name),
-          subject: str(t?.subject),
-          emoji: str(t?.emoji, "✨"),
-          color: str(t?.color, "#7C3AED"),
-          progress: num(t?.progress),
-        }))
-      : [],
-    iepGoals: Array.isArray(w?.iepGoals)
-      ? w.iepGoals.map((g: any) => ({
-          area: str(g?.area),
-          description: str(g?.description),
-          progress: num(g?.progress),
-          status: (["on track", "needs support", "behind"].includes(str(g?.status))
-            ? g.status
-            : "on track") as LearnerProfile["iepGoals"][number]["status"],
-        }))
-      : [],
+    mastery: numOrNull("mastery", w?.brainClone?.mastery ?? w?.mastery),
+    engagement: numOrNull("engagement", w?.brainClone?.engagement ?? w?.engagement),
+    streak: numOrNull("streak", w?.brainClone?.streak ?? w?.streak),
+    brainCloneSummary: unavailable.includes("brainCloneSummary")
+      ? null
+      : str(
+          w?.brainClone?.summary,
+          "A living model of how this learner learns best — pace, modality, and supports tuned in real time.",
+        ),
+    tutors:
+      unavailable.includes("tutors") || !Array.isArray(w?.tutors)
+        ? []
+        : w.tutors.map((t: any) => ({
+            name: str(t?.name),
+            subject: str(t?.subject),
+            emoji: str(t?.emoji, "✨"),
+            color: str(t?.color, "#7C3AED"),
+            progress: num(t?.progress),
+          })),
+    iepGoals:
+      unavailable.includes("iepGoals") || !Array.isArray(w?.iepGoals)
+        ? []
+        : w.iepGoals.map((g: any) => ({
+            area: str(g?.area),
+            description: str(g?.description),
+            progress: num(g?.progress),
+            status: (["on track", "needs support", "behind"].includes(str(g?.status))
+              ? g.status
+              : "on track") as LearnerProfile["iepGoals"][number]["status"],
+          })),
+    unavailable,
   };
 }
 
@@ -94,6 +107,7 @@ function fixtureProfile(id: string): LearnerProfile {
       { area: "Reading fluency", description: "Read grade-2 passages at 90 wpm with 95% accuracy.", progress: 70, status: "on track" },
       { area: "Self-regulation", description: "Use a calm-down strategy independently 4/5 opportunities.", progress: 45, status: "needs support" },
     ],
+    unavailable: [],
   };
 }
 

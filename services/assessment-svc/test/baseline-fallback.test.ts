@@ -24,7 +24,11 @@ test("buildBaselineFallback returns 42 questions with correct shape", () => {
     reason: "ai_unreachable",
   });
   assert.equal(out.source, "fallback");
-  assert.equal(out.model, "fallback-bank");
+  // HONEST degradation: locally-selected questions are NOT model-generated,
+  // so the response must not claim generation success or a model identity.
+  assert.equal(out.generated, false);
+  assert.equal(out.degraded, true);
+  assert.equal(out.model, null);
   assert.equal(out.fallbackReason, "ai_unreachable");
   assert.equal(out.functioningLevel, "STANDARD");
   assert.equal(out.questions.length, 42);

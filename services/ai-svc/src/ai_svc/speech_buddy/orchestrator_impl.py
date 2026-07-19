@@ -36,7 +36,13 @@ from .planner import (
     PlannerUnavailableError,
     get_default_planner,
 )
-from .safety import HARD_CATEGORIES, SafetyDecision, SafetyFilter, routed_response
+from .safety import (
+    HARD_CATEGORIES,
+    SafetyDecision,
+    SafetyFilter,
+    SafetyJudgeUnavailable,
+    routed_response,
+)
 from .stt import STTAdapter, get_default_stt
 from .tools_impl import DefaultToolset
 from .tracing import trace_span
@@ -330,13 +336,24 @@ class DefaultOrchestrator:
         stt_ms = span_stt.duration_ms
 
         # ---- safety on child_input ----------------------------------------
-        with trace_span("safety_in", correlation_id, source="child_input") as span_safety_in:
-            in_decision = await self.safety.check_async(
-                child_text,
-                source="child_input",
-                locale=rec.session.locale,
-                correlation_id=correlation_id,
-                session_id=session_id,
+        try:
+            with trace_span("safety_in", correlation_id, source="child_input") as span_safety_in:
+                in_decision = await self.safety.check_async(
+                    child_text,
+                    source="child_input",
+                    locale=rec.session.locale,
+                    correlation_id=correlation_id,
+                    session_id=session_id,
+                )
+        except SafetyJudgeUnavailable as exc:
+            # Layer-3 child-safety judge outage/malformed reply → safe DEGRADED
+            # pause. We must NOT continue tutoring having only run the
+            # deterministic layers on the child's utterance.
+            return await self._fire_degraded_pause(
+                rec, correlation_id, child_text, stt_ms, span_safety_in.duration_ms,
+                planner_ms_pre=0.0,
+                reason=f"safety_judge_unavailable(child_input): {exc}",
+                ended_reason="safety_judge_unavailable",
             )
         safety_in_ms = span_safety_in.duration_ms
         in_flag = self._promote_or_keep(in_decision, rec, source="child_input")
@@ -369,13 +386,23 @@ class DefaultOrchestrator:
         planner_ms = span_plan.duration_ms
 
         # ---- safety on buddy_output ---------------------------------------
-        with trace_span("safety_out", correlation_id, source="buddy_output") as span_safety_out:
-            out_decision = await self.safety.check_async(
-                buddy_text,
-                source="buddy_output",
-                locale=rec.session.locale,
-                correlation_id=correlation_id,
-                session_id=session_id,
+        try:
+            with trace_span("safety_out", correlation_id, source="buddy_output") as span_safety_out:
+                out_decision = await self.safety.check_async(
+                    buddy_text,
+                    source="buddy_output",
+                    locale=rec.session.locale,
+                    correlation_id=correlation_id,
+                    session_id=session_id,
+                )
+        except SafetyJudgeUnavailable as exc:
+            # Judge outage while screening the buddy's OWN output → we cannot
+            # certify the generated line is safe to speak. Fail safe: pause.
+            return await self._fire_degraded_pause(
+                rec, correlation_id, child_text, stt_ms, safety_in_ms,
+                planner_ms_pre=planner_ms,
+                reason=f"safety_judge_unavailable(buddy_output): {exc}",
+                ended_reason="safety_judge_unavailable",
             )
         safety_out_ms = span_safety_out.duration_ms
         out_flag = self._promote_or_keep(out_decision, rec, source="buddy_output")
@@ -593,16 +620,21 @@ class DefaultOrchestrator:
         *,
         planner_ms_pre: float,
         reason: str,
+        ended_reason: str = "planner_unavailable",
     ) -> TurnOutcome:
-        """Safe DEGRADED state when the model planner is unavailable.
+        """Safe DEGRADED state when the model planner OR the safety judge is
+        unavailable.
 
         The buddy says a calm, non-tutoring pause line and the session ends.
         This is deliberately NOT a deterministic tutoring turn — a provider
-        failure must not silently downgrade a child into a canned tutor.
+        failure (planner) or a child-safety judge outage must not silently
+        downgrade a child into a canned tutor / an unclassified turn.
+        ``ended_reason`` records which degraded path fired for ops.
         """
         logger.warning(
-            "speech_buddy.planner_degraded session=%s reason=%s",
+            "speech_buddy.degraded session=%s ended_reason=%s reason=%s",
             rec.session.id,
+            ended_reason,
             reason,
         )
         from .safety import degraded_pause_response
@@ -641,7 +673,7 @@ class DefaultOrchestrator:
             safety_flag_count=0,
         )
         # End the session cleanly with an observable degraded reason.
-        await self.end_session(rec.session.id, reason="planner_unavailable")
+        await self.end_session(rec.session.id, reason=ended_reason)
         return TurnOutcome(
             buddy_text=pause_text,
             buddy_audio=pause_audio,
@@ -657,7 +689,7 @@ class DefaultOrchestrator:
                 total_ms=stt_ms + safety_in_ms + planner_ms_pre + tts_ms,
             ),
             ended=True,
-            ended_reason="planner_unavailable",
+            ended_reason=ended_reason,
         )
 
     def _promote_or_keep(

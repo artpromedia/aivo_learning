@@ -118,12 +118,20 @@ export function LearnerProfileDrawer({
 
                 <div className="rounded-2xl bg-gradient-to-br from-[#2E1065] via-[#4C1D95] to-aivo-primary p-5 text-white">
                   <div className="flex items-center gap-2.5"><span aria-hidden className="text-lg">🧠</span><span className="font-heading text-[15px] font-semibold">Brain Clone</span><span className="ml-auto text-[11px] font-bold opacity-80">Living digital twin</span></div>
-                  <p className="mt-1.5 text-[12.5px] leading-snug opacity-80">{p.brainCloneSummary}</p>
+                  <p className="mt-1.5 text-[12.5px] leading-snug opacity-80">{p.brainCloneSummary ?? "Brain Clone summary is unavailable right now — the upstream read failed."}</p>
                   <div className="mt-4 flex gap-2.5">
-                    {[["Mastery", `${p.mastery}%`], ["Engagement", `${p.engagement}%`], ["Day streak", String(p.streak)]].map(([l, v]) => (
+                    {([["Mastery", p.mastery, true], ["Engagement", p.engagement, true], ["Day streak", p.streak, false]] as const).map(([l, v, isPct]) => (
                       <div key={l} className="flex-1 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5">
                         <div className="text-[10px] font-extrabold uppercase tracking-[0.06em] opacity-75">{l}</div>
-                        <div className="mt-0.5 font-heading text-[21px] font-semibold">{v}</div>
+                        <div className="mt-0.5 font-heading text-[21px] font-semibold">
+                          {v == null ? (
+                            <span className="opacity-60" title="Source unavailable — the upstream read failed">—</span>
+                          ) : isPct ? (
+                            `${v}%`
+                          ) : (
+                            String(v)
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -131,7 +139,12 @@ export function LearnerProfileDrawer({
 
                 <DrawerSection title="AI tutors & progress">
                   <div className="flex flex-col gap-3">
-                    {p.tutors.map((t) => (
+                    {p.unavailable.includes("tutors") ? (
+                      <p className="text-[12.5px] text-slate-400" title="Source unavailable — the upstream read failed">Tutor data is unavailable right now.</p>
+                    ) : p.tutors.length === 0 ? (
+                      <p className="text-[12.5px] text-slate-400">No tutor sessions yet.</p>
+                    ) : (
+                      p.tutors.map((t) => (
                       <div key={t.name}>
                         <div className="mb-1.5 flex items-center gap-2.5">
                           <span aria-hidden className="text-[15px]">{t.emoji}</span>
@@ -143,13 +156,19 @@ export function LearnerProfileDrawer({
                           <span className="block h-full rounded-full" style={{ width: `${t.progress}%`, background: `linear-gradient(90deg, ${t.color}aa, ${t.color})` }} />
                         </div>
                       </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </DrawerSection>
 
                 <DrawerSection title="IEP goals">
                   <div className="flex flex-col gap-2.5">
-                    {p.iepGoals.map((g) => (
+                    {p.unavailable.includes("iepGoals") ? (
+                      <p className="text-[12.5px] text-slate-400" title="Source unavailable — the upstream read failed">IEP goal data is unavailable right now.</p>
+                    ) : p.iepGoals.length === 0 ? (
+                      <p className="text-[12.5px] text-slate-400">No IEP goals on file.</p>
+                    ) : (
+                      p.iepGoals.map((g) => (
                       <div key={g.area} className="rounded-xl border border-plane-100 p-3.5">
                         <div className="mb-1.5 flex items-center gap-2.5">
                           <span className="flex-1 text-[13px] font-bold text-ink">{g.area}</span>
@@ -161,7 +180,8 @@ export function LearnerProfileDrawer({
                           <span className="text-[12px] font-bold tabular-nums text-slate-600">{g.progress}%</span>
                         </div>
                       </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </DrawerSection>
 

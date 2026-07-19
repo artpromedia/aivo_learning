@@ -361,3 +361,44 @@ def test_other_tenants_cannot_decrypt():
         with pytest.raises((ValueError, InvalidTag)):
             decrypt_transcript(enc)
     asyncio.new_event_loop().run_until_complete(go())
+
+
+def test_safety_judge_unavailable_fires_degraded_pause():
+    """A layer-3 child-safety judge outage must PAUSE the turn safely
+    (degraded), never continue tutoring on the deterministic layers alone.
+
+    Regression for the fail-open→fail-safe fix: an ordinary utterance that
+    passes layers 1+2 but hits a judge that cannot render a verdict ends the
+    session with the calm pause line and ended_reason=safety_judge_unavailable,
+    and records NO tutoring skill evidence for the turn.
+    """
+    from ai_svc.speech_buddy.llm_judge import SafetyJudgeUnavailable
+    from ai_svc.speech_buddy.safety import degraded_pause_response
+
+    async def unavailable_judge(text: str, source: str):
+        raise SafetyJudgeUnavailable("provider down")
+
+    async def go():
+        orchestrator = DefaultOrchestrator(
+            stt=MockSTT(),
+            tts=MockTTS(),
+            toolset=DefaultToolset(),
+            emitter=EventEmitter(),
+            safety=SafetyFilter(async_judge=unavailable_judge),
+        )
+        session = await orchestrator.start_session(
+            tenant_id="tenant-1",
+            learner_id="learner-1",
+            age_band="6-9",
+            locale="en",
+            consent_record_id="consent-abc",
+            targeted_skills=("ask_open_question",),
+        )
+        out = await orchestrator.run_turn(session.id, text="Can I play with you?")
+        assert out.ended is True
+        assert out.ended_reason == "safety_judge_unavailable"
+        assert out.buddy_text == degraded_pause_response("en")
+        # The turn did NOT proceed to tutoring: no skill evidence recorded.
+        assert out.turn_event.skill_evidence == ()
+
+    _run(go())

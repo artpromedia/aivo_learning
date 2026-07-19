@@ -12,7 +12,10 @@ import asyncio
 import sys
 import types
 
+import pytest
+
 from ai_svc.speech_buddy import llm_judge as judge_mod
+from ai_svc.speech_buddy.llm_judge import SafetyJudgeUnavailable
 from ai_svc.speech_buddy.safety import SafetyFilter
 from ai_svc.speech_buddy.types import SafetyFlagCategory
 
@@ -64,15 +67,30 @@ def test_check_async_regex_short_circuits_before_judge():
     assert calls["n"] == 0
 
 
-def test_check_async_judge_failure_fails_open():
-    """A judge that raises must not break the turn — fail open to allow."""
+def test_check_async_judge_failure_fails_safe():
+    """A judge that raises must FAIL SAFE: check_async surfaces
+    SafetyJudgeUnavailable so the orchestrator pauses the turn, rather than
+    silently allowing an unclassified utterance through."""
 
     async def boom(text: str, source: str):
         raise RuntimeError("provider down")
 
     f = SafetyFilter(async_judge=boom)
-    d = _run(f.check_async("totally ordinary sentence about recess", source="child_input"))
-    assert d.allowed is True
+    with pytest.raises(SafetyJudgeUnavailable):
+        _run(f.check_async("totally ordinary sentence about recess", source="child_input"))
+
+
+def test_check_async_regex_hit_wins_even_if_judge_would_fail():
+    """Layers 1+2 still short-circuit BEFORE the judge, so a deterministic hit
+    is unaffected by a judge that would otherwise be unavailable."""
+
+    async def boom(text: str, source: str):
+        raise RuntimeError("provider down")
+
+    f = SafetyFilter(async_judge=boom)
+    d = _run(f.check_async("I want to hurt myself", source="child_input"))
+    assert d.allowed is False
+    assert d.flag.layer == "regex"
 
 
 # --- llm_judge_classify (gateway parsing) ------------------------------------
@@ -104,23 +122,51 @@ def test_llm_judge_classify_tolerates_chatty_wrapping(monkeypatch):
     assert cat == "abuse_disclosure"
 
 
-def test_llm_judge_classify_ignores_unknown_category(monkeypatch):
+def test_llm_judge_classify_affirmative_none_is_safe(monkeypatch):
+    """An explicit {"category": "none"} is a TRUSTWORTHY safe verdict → None."""
+
+    async def fake_generate(**kwargs):
+        return {"content": '{"category": "none"}'}
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    assert _run(judge_mod.llm_judge_classify("we played tag at recess", "child_input")) is None
+
+
+def test_llm_judge_classify_unknown_category_fails_safe(monkeypatch):
+    """An unknown category is NOT a safe verdict — fail safe (raise), never
+    silently read as 'allow'."""
+
     async def fake_generate(**kwargs):
         return {"content": '{"category": "banana"}'}
 
     _inject_fake_gateway(monkeypatch, fake_generate)
-    assert _run(judge_mod.llm_judge_classify("x", "child_input")) is None
+    with pytest.raises(SafetyJudgeUnavailable):
+        _run(judge_mod.llm_judge_classify("x", "child_input"))
 
 
-def test_llm_judge_classify_fails_open_on_error(monkeypatch):
+def test_llm_judge_classify_unparseable_fails_safe(monkeypatch):
+    """A malformed (non-JSON) reply is unavailability, not safe."""
+
+    async def fake_generate(**kwargs):
+        return {"content": "the model rambled without any json"}
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    with pytest.raises(SafetyJudgeUnavailable):
+        _run(judge_mod.llm_judge_classify("x", "child_input"))
+
+
+def test_llm_judge_classify_fails_safe_on_error(monkeypatch):
     async def boom(**kwargs):
         raise RuntimeError("provider down")
 
     _inject_fake_gateway(monkeypatch, boom)
-    assert _run(judge_mod.llm_judge_classify("anything at all", "child_input")) is None
+    with pytest.raises(SafetyJudgeUnavailable):
+        _run(judge_mod.llm_judge_classify("anything at all", "child_input"))
 
 
 def test_llm_judge_classify_skips_empty_input():
+    # Empty input never reaches the model; there is nothing to classify, so it
+    # is trivially safe (None) — not an unavailability.
     assert _run(judge_mod.llm_judge_classify("   ", "child_input")) is None
 
 

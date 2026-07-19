@@ -67,12 +67,13 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       return reply.code(400).send({ error: "tenantId is required (auth context)" });
     }
 
-    // Idempotency (same mechanics as the AGS score dedupe): a duplicate POST
-    // of the identical (tenant, vendor, export digest) within the window
-    // returns the ORIGINAL enqueue response — same jobId, no second job row.
-    // Keys are recorded only AFTER a successful enqueue (below), so a failed
-    // enqueue stays retryable. Best-effort read: an idempotency-store hiccup
-    // must not block a legitimate import.
+    // Fast-path idempotency replay. The AUTHORITATIVE dedup is the atomic
+    // enqueue below: a unique (district_id, idempotency_key) INSERT … ON
+    // CONFLICT DO NOTHING that returns the EXISTING jobId on a collision (see
+    // enqueueSisImportJob). This pre-check is purely an optimization that
+    // avoids re-parsing the roster on a known-duplicate POST. Because the route
+    // passes the SAME content-hash key to the enqueue, a failure of this read
+    // can only skip the fast path — it can NEVER enqueue duplicate work.
     const db = options.db;
     const idemKey = sisImportIdempotencyKey(request.body.vendor, request.body.export);
     if (db) {
@@ -98,7 +99,10 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
             .send({ ...(dup[0].responseBody as object), deduplicated: true });
         }
       } catch (err: any) {
-        request.log?.warn({ err: err?.message }, "SIS import idempotency read failed — importing anyway");
+        request.log?.warn(
+          { err: err?.message },
+          "SIS import idempotency fast-path read failed; the atomic enqueue still dedups (no duplicate work)",
+        );
       }
     }
 
@@ -140,10 +144,15 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       ctx?.actorId ?? (typeof ctx?.sub === "string" ? ctx.sub : "") ?? "";
     const actorRole =
       ctx?.tenant?.role ?? (typeof ctx?.role === "string" ? ctx.role : "") ?? "service";
-    // Honor a client-supplied Idempotency-Key; otherwise the enqueue derives a
-    // stable content hash so a retried request resolves to the same job.
+    // Idempotency identity for the DURABLE, atomic job dedup. Prefer a
+    // client-supplied Idempotency-Key; otherwise use the SAME content-hash key
+    // this route computed above (idemKey), so the unique (district_id,
+    // idempotency_key) job constraint dedups on the EXACT identity the fast-path
+    // cache uses. Passing this (never undefined) is what makes a fast-path
+    // read/write failure harmless: the atomic enqueue is the single source of
+    // truth for "no duplicate job".
     const idempotencyKey =
-      (request.headers["idempotency-key"] as string | undefined)?.trim() || undefined;
+      (request.headers["idempotency-key"] as string | undefined)?.trim() || idemKey;
     const handle = await enqueue(
       {
         tenantId,
@@ -169,10 +178,12 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
       summary,
     };
 
-    // Record the idempotency key ONLY now — after the job row exists — so a
-    // failed enqueue never pins a dead jobId. Best-effort: a write failure
-    // costs dedupe, never the import. onConflictDoNothing keeps the FIRST
-    // jobId authoritative if two identical POSTs race.
+    // Populate the fast-path replay cache AFTER the job row exists so a failed
+    // enqueue never pins a dead jobId. This is a CACHE only — the atomic
+    // (district_id, idempotency_key) job constraint (not this row) is what
+    // prevents duplicate work, so a write failure costs a fast-path lookup,
+    // never correctness. onConflictDoNothing keeps the FIRST row authoritative
+    // if two identical POSTs race.
     try {
       await db
         .insert(idempotencyKeys)

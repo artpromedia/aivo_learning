@@ -33,7 +33,7 @@ import {
   type MicroStep,
 } from "@aivo/executive-function";
 import { createLogger } from "@aivo/observability";
-import { enforceRateLimit } from "@aivo/rate-limit";
+import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { loadAuthorizedLearner as sharedLoadAuthorizedLearner } from "../lib/scope.js";
 import { emitTutorAudit } from "../lib/audit.js";
@@ -58,19 +58,23 @@ const VALID_TOD = new Set<TimeOfDay>([
 const EF_RATE = { scope: "ef:write", burst: 60, windowSeconds: 60 } as const;
 
 /** Returns true when the caller may proceed; a 429 (+headers) is already sent
- * to `reply` when the limit is exceeded. Fails open only on limiter infra
- * error so a transient DB blip cannot 500 a legitimate write. */
+ * to `reply` when the limit is exceeded. FAILS CLOSED: if the distributed
+ * (Postgres) limiter is unavailable, the request is metered by a per-replica
+ * in-process fallback bucket instead of being allowed through — no write ever
+ * bypasses rate limiting. The degradation is logged (and surfaced via an
+ * X-RateLimit-Degraded response header) so a limiter outage is observable. */
 async function efRateLimit(
   db: { execute: (q: any) => Promise<unknown> },
   subject: string,
   reply: FastifyReply,
 ): Promise<boolean> {
-  try {
-    return await enforceRateLimit(db, { ...EF_RATE, subject }, reply);
-  } catch (err) {
-    logger.warn({ err }, "ef rate-limiter unavailable; allowing request");
-    return true;
-  }
+  return enforceRateLimitResilient(db, { ...EF_RATE, subject }, reply, {
+    onDegraded: (err) =>
+      logger.error(
+        { err },
+        "ef distributed rate-limiter unavailable; failing closed to per-replica fallback bucket",
+      ),
+  });
 }
 
 async function loadAuthorizedLearner(
