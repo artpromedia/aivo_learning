@@ -38,17 +38,18 @@ env:
   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
-  # Fail-closed credential gate. scope: full audits the COMPLETE semantic/live
-  # credential matrix (docs/devops/environment-credential-matrix.json) for the
-  # production Environment — every non-optional row must be present, shape-valid
-  # and pass its live probe — not just the pipeline prerequisites. A missing or
-  # unsafe-default production credential blocks the promotion. secret-preflight
-  # reads the runtime rows from the bound `production` Environment directly.
+  # Fail-closed credential gate for secrets consumed directly by this deploy
+  # (kubeconfig + GHCR). scope MUST stay `deploy`: the full semantic/live
+  # matrix rows are Vault/ESO/cluster-owned by DESIGN (never GitHub Environment
+  # secrets), and this caller forwards only the two pipeline secrets — so
+  # `scope: full` reads an empty env and fails every row. Runtime credentials
+  # are validated in-cluster (ESO fail-closed sync + boot guards + smoke).
+  # Same over-reach was previously reverted @ 040f7d07.
   preflight:
     uses: ./.github/workflows/secret-preflight.yml
     with:
       environment: production
-      scope: full
+      scope: deploy
     secrets:
       PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       GHCR_PAT: ${{ secrets.GHCR_PAT }}
