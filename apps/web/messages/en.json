@@ -4575,7 +4575,9 @@
       "schools": "For Schools",
       "pricing": "Pricing",
       "login": "Log in",
-      "getStarted": "Start Free Trial"
+      "getStarted": "Start Free Trial",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "New"
     },
     "hero": {
       "badge": "Built for neurodiverse learners",
@@ -4742,7 +4744,8 @@
         "deleteAccount": "Delete Account",
         "accessibility": "Accessibility",
         "security": "Security",
-        "trust": "Trust Center"
+        "trust": "Trust Center",
+        "aivoPad": "AIVO Pad"
       },
       "rights": "© 2026 AIVO Learning. All rights reserved.",
       "builtWith": "Built with care for every mind. ❤️"
@@ -7395,6 +7398,170 @@
           "prompt": "I can't draw.",
           "reply": "There's no such thing as drawing it wrong — art is about your ideas. Let's start with shapes and colors you like, and see where they take us."
         }
+      }
+    },
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — the Lesson Lock learning tablet for neurodiverse kids",
+        "description": "The AIVO Pad is a dedicated learning tablet running AivoOS with AIVO built in. Lesson Lock keeps every other app locked out until the lesson session is complete. $299 pre-order includes one year of AIVO Pro.",
+        "keywords": "AIVO Pad, learning tablet, Lesson Lock, kids tablet, distraction-free tablet, special education tablet, kiosk tablet, school tablet"
+      },
+      "breadcrumb": "AIVO Pad",
+      "hero": {
+        "badge": "Lesson Lock",
+        "title": "Meet the AIVO Pad",
+        "titleAccent": "It opens into AIVO — and stays there.",
+        "sub": "A dedicated learning tablet for neurodiverse learners. When a lesson session starts, the Pad locks to AIVO: games, videos, and every other app stay out of reach until the session is complete — or a teacher or parent unlocks it.",
+        "preorder": "Pre-order · $299",
+        "preorderNote": "Coming soon — pre-order today, we'll email you before anything ships. $299 includes one year of AIVO Pro.",
+        "secondary": "See what's inside",
+        "chips": [
+          "COPPA",
+          "FERPA",
+          "WCAG 2.1 AA",
+          "MIL-STD-810G"
+        ],
+        "mock": {
+          "greeting": "Hi Jay! Ready for reading?",
+          "lockPill": "Lesson Lock on",
+          "step": "Step 2 of 6 · Word blends",
+          "note": "Everything else can wait. Right now it's just you and the lesson."
+        }
+      },
+      "features": {
+        "eyebrow": "Why AIVO Pad",
+        "title": "Built for learning, not distractions",
+        "sub": "Every choice — hardware, OS, and software — serves one goal: a calm, focused session for a child who deserves one.",
+        "items": [
+          {
+            "title": "Lesson Lock",
+            "body": "When a lesson starts, the Pad locks to AIVO. Games, social media, and every other app stay locked out until the session is complete. Teachers and parents hold an override passcode, and a session time cap always releases the lock."
+          },
+          {
+            "title": "Distraction-free by design",
+            "body": "No open app store, no social feeds, no mid-lesson notifications. AivoOS ships with AIVO built in and nothing competing for attention."
+          },
+          {
+            "title": "Built-in accessibility",
+            "body": "WCAG 2.1 AA experience out of the box: read-aloud, switch access, reduced-motion and sensory-friendly themes, and AAC-friendly supports."
+          },
+          {
+            "title": "School-rugged",
+            "body": "MIL-STD-810G drop-tested and IP54 dust-and-splash resistant, with a kid-proof case in the box. Built for backpacks, buses, and busy classrooms."
+          },
+          {
+            "title": "All-day battery",
+            "body": "A 7,500 mAh battery runs 10+ hours of lessons — through the school day and homework, on one charge."
+          },
+          {
+            "title": "Private by default",
+            "body": "COPPA and FERPA compliant with hardware encryption. No ads, no third-party tracking — student data stays student data."
+          }
+        ]
+      },
+      "specs": {
+        "eyebrow": "Under the hood",
+        "title": "Specs that take a hit",
+        "items": [
+          {
+            "label": "Display",
+            "value": "11\" IPS · 2000 × 1200"
+          },
+          {
+            "label": "Processor",
+            "value": "Octa-core Cortex-A78"
+          },
+          {
+            "label": "Memory & storage",
+            "value": "8 GB RAM · 128 GB storage"
+          },
+          {
+            "label": "Connectivity",
+            "value": "Wi-Fi 6E · optional 5G/LTE"
+          },
+          {
+            "label": "Battery",
+            "value": "7,500 mAh · 10+ hours"
+          },
+          {
+            "label": "Operating system",
+            "value": "AivoOS (Android-based) · 5-year security updates"
+          },
+          {
+            "label": "Durability",
+            "value": "MIL-STD-810G drop · IP54"
+          },
+          {
+            "label": "In the box",
+            "value": "AIVO Pad · kid-proof case · charger"
+          }
+        ]
+      },
+      "schools": {
+        "eyebrow": "For schools & districts",
+        "title": "A fleet your IT team will actually like",
+        "sub": "The AIVO Pad plugs into the same device console districts already use for AIVO — enrollment to policy to Lesson Lock activity.",
+        "items": [
+          {
+            "title": "Fleet enrollment",
+            "body": "Enroll carts or classrooms at once; every Pad pulls its policy on first boot and stays in sync."
+          },
+          {
+            "title": "MDM integration",
+            "body": "Works alongside Jamf and VMware Workspace ONE — school iPads get Single App Mode from the same policy console."
+          },
+          {
+            "title": "Volume pricing & leasing",
+            "body": "Per-seat volume pricing and leasing options for district rollouts — talk to us for a quote."
+          },
+          {
+            "title": "District dashboards",
+            "body": "Live fleet status, staged OTA updates, config-drift alerts, and audited remote lock, locate, and wipe."
+          }
+        ],
+        "cta": "Talk to our schools team"
+      },
+      "faq": {
+        "title": "AIVO Pad questions, answered",
+        "items": [
+          {
+            "q": "What exactly does Lesson Lock do?",
+            "a": "When a lesson session starts, the Pad locks to the AIVO app — home, app switching, and other apps are blocked until the session is completed. A teacher or parent can unlock early with a passcode, admins can unlock from the district console, and a configurable session time cap always releases the lock."
+          },
+          {
+            "q": "Can my child leave a lesson early?",
+            "a": "Yes — inside AIVO. A learner can always end and save a session and take a break on the Pad's calm space. Whether the device itself unlocks then is your policy choice: unlock on session end, or keep the Pad in AIVO until the lesson is completed."
+          },
+          {
+            "q": "Does Lesson Lock block emergency calls?",
+            "a": "No. On the AIVO Pad, lock mode never blocks emergency calls — that safeguard is enforced at the operating-system level."
+          },
+          {
+            "q": "When does the AIVO Pad ship?",
+            "a": "The AIVO Pad is available for pre-order and is not shipping yet. Reserve yours and we'll email you the ship date before you're charged anything beyond the pre-order."
+          },
+          {
+            "q": "What's included for $299?",
+            "a": "The AIVO Pad, a kid-proof case, a charger, and one full year of AIVO Pro for one learner."
+          },
+          {
+            "q": "We already manage iPads — do we need new tooling?",
+            "a": "No. The same AIVO device console that manages AIVO Pads pushes Single App Mode profiles to managed iPads through Jamf or Workspace ONE, so mixed fleets work from one place."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Reserve your AIVO Pad",
+        "sub": "$299 · includes one year of AIVO Pro. Join the pre-order list and we'll email you the moment your Pad is ready — nothing ships yet, and we'll confirm before anything is charged."
+      },
+      "teaser": {
+        "eyebrow": "Introducing AIVO Pad",
+        "title": "Built for learning, not distractions",
+        "sub": "Our dedicated learning tablet opens into AIVO and stays there. Lesson Lock keeps every other app out of reach until the session is done.",
+        "cta": "Meet the AIVO Pad",
+        "point1": "Lesson Lock until the session completes",
+        "point2": "Teacher & parent override passcode",
+        "point3": "$299 with 1 year of AIVO Pro · pre-order"
       }
     }
   },
