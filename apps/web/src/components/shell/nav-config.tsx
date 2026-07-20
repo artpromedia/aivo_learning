@@ -24,6 +24,7 @@ import {
   UserCog,
   Gauge,
   Globe2,
+  TabletSmartphone,
   HeartHandshake,
   Mail,
   Send,
@@ -116,6 +117,10 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.transitionCompliance", href: "/admin/compliance/transition", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.trust", href: "/admin/safety", icon: ShieldCheck, roles: ["district_admin"] },
+    // Device fleet + AIVO Pad policy console. Shown to the org-admin roles
+    // that hold device:manage (sped_lead does not); /api/devices re-enforces
+    // the permission server-side either way.
+    { key: "admin.nav.devices", href: "/admin/devices", icon: TabletSmartphone, roles: ["district_admin", "school_admin"] },
     { key: "admin.nav.residency", href: "/admin/compliance/residency", icon: Globe2, roles: ["district_admin"] },
     { key: "admin.nav.interventions", href: "/admin/district/interventions", icon: LifeBuoy, roles: ["district_admin"] },
     { key: "admin.nav.classrooms", href: "/admin/district/classrooms", icon: NotebookPen, roles: ["district_admin"] },
