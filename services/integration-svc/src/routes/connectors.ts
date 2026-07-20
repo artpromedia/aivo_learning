@@ -800,6 +800,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     { schema: getSyncStatusSchema, preHandler: requireAuth },
     async (request, reply) => {
       const { syncId } = request.params as any;
+      const user = (request as any).user;
       const [log] = await db
         .select()
         .from(integrationSyncLogs)
@@ -807,6 +808,16 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         .limit(1);
 
       if (!log) return reply.code(404).send({ error: "Sync log not found" });
+
+      // Tenant/connection ownership check. Without it, any authenticated caller
+      // from ANY tenant could read another tenant's sync status — counts and the
+      // raw errors[] — by knowing or guessing a syncId (the sibling reads all
+      // gate on assertConnectionAccess; this one was the lone exception). Resolve
+      // the log's owning connection and 404 with the SAME shape as a missing log
+      // so cross-tenant existence isn't leaked.
+      const connection = await assertConnectionAccess(db, user, log.connectionId);
+      if (!connection) return reply.code(404).send({ error: "Sync log not found" });
+
       return log;
     },
   );
