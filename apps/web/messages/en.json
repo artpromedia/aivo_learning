@@ -181,6 +181,8 @@
       "encourageBody": "Take your time. We’re here to help you learn and grow.",
       "clear": "Clear",
       "badPin": "That PIN didn't work. Try again.",
+      "lockedTryLater": "Too many tries. Wait a little, then try again.",
+      "unavailable": "We can’t sign you in right now. Please try again soon.",
       "addProfileNote": "New profiles are set up by a grown-up — “Add profile” goes to the parent sign-in first."
     },
     "admin": {

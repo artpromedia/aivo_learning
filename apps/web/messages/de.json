@@ -142,6 +142,8 @@
       "encourageBody": "Lass dir Zeit. Wir helfen dir beim Lernen und Wachsen.",
       "clear": "Löschen",
       "badPin": "Diese PIN hat nicht funktioniert. Bitte erneut versuchen.",
+      "lockedTryLater": "Zu viele Versuche. Warte kurz und versuch es dann noch mal.",
+      "unavailable": "Wir können dich gerade nicht anmelden. Bitte versuch es bald noch mal.",
       "addProfileNote": "Neue Profile richtet ein Erwachsener ein – „Profil hinzufügen“ führt zuerst zur Eltern-Anmeldung."
     },
     "pin": {

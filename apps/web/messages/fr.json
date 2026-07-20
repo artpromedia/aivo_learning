@@ -142,6 +142,8 @@
       "encourageBody": "Prends ton temps. Nous sommes là pour t'aider à apprendre et à grandir.",
       "clear": "Effacer",
       "badPin": "Ce PIN n’a pas fonctionné. Réessayez.",
+      "lockedTryLater": "Trop d’essais. Attends un instant, puis réessaie.",
+      "unavailable": "Nous ne pouvons pas te connecter pour l’instant. Réessaie bientôt.",
       "addProfileNote": "Les nouveaux profils sont créés par un adulte — « Ajouter un profil » passe d’abord par la connexion parent."
     },
     "pin": {

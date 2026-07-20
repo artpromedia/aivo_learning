@@ -142,6 +142,8 @@
       "encourageBody": "慢慢来。我们在这里帮助你学习和成长。",
       "clear": "清除",
       "badPin": "该 PIN 无效，请重试。",
+      "lockedTryLater": "尝试次数过多。请稍候再试。",
+      "unavailable": "暂时无法登录，请稍后再试。",
       "addProfileNote": "新档案由大人来创建——“添加档案”会先进入家长登录。"
     },
     "pin": {

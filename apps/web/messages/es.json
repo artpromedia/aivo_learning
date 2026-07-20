@@ -142,6 +142,8 @@
       "encourageBody": "Tómate tu tiempo. Estamos aquí para ayudarte a aprender y crecer.",
       "clear": "Borrar",
       "badPin": "Ese PIN no funcionó. Inténtalo de nuevo.",
+      "lockedTryLater": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+      "unavailable": "No podemos iniciar tu sesión ahora. Inténtalo de nuevo pronto.",
       "addProfileNote": "Los perfiles nuevos los configura un adulto: «Agregar perfil» lleva primero al inicio de sesión de padres."
     },
     "pin": {

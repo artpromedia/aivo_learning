@@ -24,7 +24,8 @@
  */
 import { and, eq, isNotNull } from "drizzle-orm";
 import { learners } from "@/server/db/schema";
-import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import { serviceBaseUrl } from "@/lib/services/registry";
+import { importLearnerPinRemote } from "@/lib/auth/learner-pin-remote";
 
 export interface ImportOutcome {
   ok: boolean;
@@ -98,47 +99,94 @@ export async function backfillLearnerPins(
   return result;
 }
 
-/** Real importer: POST to identity-svc's internal import endpoint. */
+/**
+ * Real importer: delegates to the shared typed `importLearnerPinRemote` (one
+ * source of truth for the internal import call) and maps its result to the
+ * accounting shape the core expects. `imported`/`already_present` are both a
+ * confirmed authoritative credential (ok); `learner_not_found`/`invalid_hash`
+ * are coverage GAPS (a status the verify gate treats as a hard failure);
+ * `unconfigured`/`unreachable` are transient.
+ */
 export function httpImporter(): BackfillDeps {
-  const base = serviceBaseUrl("identity");
-  const key = process.env.INTERNAL_SERVICE_KEY ?? "aivo-internal-dev-key";
+  const STATUS = {
+    imported: 200,
+    already_present: 200,
+    learner_not_found: 404,
+    invalid_hash: 400,
+    unconfigured: 0,
+    unreachable: 502,
+  } as const;
   return {
     async importCredential(learnerId, pinHash) {
-      if (!base) return { ok: false, status: 0 };
-      const url = buildUpstreamUrl(base, ["api", "auth", "internal", "learner-pin-import"], "");
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-internal-key": key },
-          body: JSON.stringify({ learnerId, pinHash }),
-        });
-        if (!res.ok) return { ok: false, status: res.status };
-        const body = (await res.json().catch(() => null)) as { imported?: boolean } | null;
-        return { ok: true, imported: Boolean(body?.imported), status: res.status };
-      } catch {
-        return { ok: false, status: 502 };
-      }
+      const r = await importLearnerPinRemote(learnerId, pinHash);
+      if (r.status === "imported") return { ok: true, imported: true, status: 200 };
+      if (r.status === "already_present") return { ok: true, imported: false, status: 200 };
+      return { ok: false, status: STATUS[r.status] };
     },
   };
 }
 
+/**
+ * Migration-coverage proof (WS2): the migration is COMPLETE iff every legacy PIN
+ * the web store still holds now has a confirmed authoritative credential in
+ * identity-svc — i.e. zero import failures. A `scanned === 0` result also passes
+ * (no un-migrated legacy PINs remain, e.g. an identity-native deployment). The
+ * verify gate exits non-zero when this is false, so a partial migration fails
+ * closed instead of silently shipping learners who can never sign in in prod.
+ */
+export function coverageComplete(res: BackfillResult): boolean {
+  return res.failed === 0;
+}
+
 async function main() {
   const commit = process.argv.includes("--commit");
+  const verify = process.argv.includes("--verify");
   if (!serviceBaseUrl("identity")) {
     console.error("IDENTITY_SVC_URL is not set — nothing to migrate to. Aborting.");
     process.exit(1);
   }
   const { getDb } = await import("@/server/db/client");
   const db = (await getDb()) as unknown as DbLike;
-  const res = await backfillLearnerPins(db, httpImporter(), { commit });
+
+  // --verify is a read-only coverage PROOF: import idempotently (identity-svc's
+  // import is non-destructive) but never clear the local column, then assert
+  // every legacy PIN is confirmed in identity-svc. Exits non-zero otherwise so
+  // CI/ops can gate cut-over on complete migration.
+  const mode = verify && !commit ? "VERIFY" : commit ? "COMMIT" : "DRY-RUN";
+  const res = await backfillLearnerPins(db, httpImporter(), { commit: commit });
   console.log(
-    `[backfill-learner-pins] ${commit ? "COMMIT" : "DRY-RUN"} — scanned=${res.scanned} ` +
+    `[backfill-learner-pins] ${mode} — scanned=${res.scanned} ` +
       `imported=${res.imported} alreadyPresent=${res.alreadyPresent} cleared=${res.cleared} failed=${res.failed}`,
   );
   if (res.failures.length) {
-    console.log("[backfill-learner-pins] failures:", JSON.stringify(res.failures));
+    console.log("[backfill-learner-pins] uncovered/failed:", JSON.stringify(res.failures));
   }
-  if (!commit) console.log("[backfill-learner-pins] dry-run only — re-run with --commit to apply.");
+
+  const complete = coverageComplete(res);
+  if (verify) {
+    if (complete) {
+      console.log(
+        `[backfill-learner-pins] COVERAGE OK — ${res.imported + res.alreadyPresent}/${res.scanned} ` +
+          `legacy PINs confirmed in identity-svc (0 uncovered).`,
+      );
+    } else {
+      console.error(
+        `[backfill-learner-pins] COVERAGE INCOMPLETE — ${res.failed} learner(s) could not be ` +
+          `confirmed in identity-svc. Production learner sign-in fails closed for these. Aborting.`,
+      );
+      process.exit(2);
+    }
+  }
+  // A commit that leaves any learner uncovered is a partial migration — fail
+  // loud so it is not mistaken for a clean cut-over.
+  if (commit && !complete) {
+    console.error(
+      `[backfill-learner-pins] COMMIT INCOMPLETE — ${res.failed} learner(s) failed to migrate ` +
+        `(their local hash was kept for retry). Re-run until 0 failures before decommissioning the local store.`,
+    );
+    process.exit(2);
+  }
+  if (!commit && !verify) console.log("[backfill-learner-pins] dry-run only — re-run with --commit to apply or --verify to gate.");
 }
 
 // Run only as a CLI (not when imported by tests).

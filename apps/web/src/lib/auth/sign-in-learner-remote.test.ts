@@ -7,7 +7,7 @@
  * without a live identity-svc; the local DB, cookies, and redirect are the same
  * real/mocked primitives as the local-path test.
  */
-import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
 
 const cookieStore = new Map<string, string>();
 vi.mock("next/headers", () => ({
@@ -128,5 +128,50 @@ describe("signInLearner → identity-svc delegation", () => {
     const id = await makeLearner({ tenantId: "t", firstName: "Zoe", pin: "2222" });
     remote.fn.mockResolvedValue({ status: "not_set" });
     expect(await attempt(id, "9999")).toEqual({ ok: false, error: "bad_pin" });
+  });
+});
+
+describe("signInLearner → PRODUCTION fails closed (WS2, no web-local session)", () => {
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "production");
+    // Session signing (F-01) requires a real secret in production; set one so
+    // the OK path can mint a cookie. The fail-closed paths never reach signing.
+    vi.stubEnv("COOKIE_SECRET", "test-prod-cookie-secret-0123456789abcdef");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("does NOT fall back to the local hash when identity has no credential (not_set)", async () => {
+    // Local hash is correct for 4321, but in production a missing identity
+    // credential must NOT mint a web-local session — it reads as a bad PIN.
+    const id = await makeLearner({ tenantId: "tenant-local", firstName: "Kai", pin: "4321" });
+    remote.fn.mockResolvedValue({ status: "not_set" });
+    const res = await attempt(id, "4321");
+    expect(res).toEqual({ ok: false, error: "bad_pin" });
+    expect(cookieStore.get(SESSION_COOKIE)).toBeUndefined(); // no session minted
+  });
+
+  it("does NOT fall back to the local hash on a transient identity outage (unreachable)", async () => {
+    const id = await makeLearner({ tenantId: "t", firstName: "Nia", pin: "1111" });
+    remote.fn.mockResolvedValue({ status: "unreachable" });
+    const res = await attempt(id, "1111");
+    expect(res).toEqual({ ok: false, error: "unavailable" });
+    expect(cookieStore.get(SESSION_COOKIE)).toBeUndefined();
+  });
+
+  it("does NOT mint a session when identity-svc is unconfigured in production", async () => {
+    const id = await makeLearner({ tenantId: "t", firstName: "Rey", pin: "2468" });
+    remote.fn.mockResolvedValue({ status: "unconfigured" });
+    const res = await attempt(id, "2468");
+    expect(res).toEqual({ ok: false, error: "unavailable" });
+    expect(cookieStore.get(SESSION_COOKIE)).toBeUndefined();
+  });
+
+  it("STILL logs in on an authoritative identity-svc OK in production", async () => {
+    const id = await makeLearner({ tenantId: "tenant-local", firstName: "Ivy", pin: "1234" });
+    remote.fn.mockResolvedValue({ status: "ok", learnerId: id, tenantId: "tenant-identity", name: "Ivy" });
+    const res = await attempt(id, "1234");
+    expect("redirect" in res && res.redirect).toBe("/learner");
+    const session = await openSession<{ tenantId?: string }>(cookieStore.get(SESSION_COOKIE));
+    expect(session!.tenantId).toBe("tenant-identity");
   });
 });

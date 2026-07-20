@@ -68,6 +68,53 @@ export async function verifyLearnerPinRemote(
   return { status: "invalid" }; // 401 etc.
 }
 
+/** Outcome of importing one legacy PIN hash into identity-svc (WS2 migration). */
+export type PinImportResult =
+  | { status: "imported" } // hash written to identity-svc
+  | { status: "already_present" } // learner already had a credential — left untouched
+  | { status: "learner_not_found" } // no such learner in identity-svc
+  | { status: "invalid_hash" } // identity-svc rejected the hash format
+  | { status: "unconfigured" } // IDENTITY_SVC_URL not set
+  | { status: "unreachable" }; // network/service error
+
+/**
+ * Import a learner's legacy scrypt PIN hash into identity-svc's authoritative
+ * `learner_pin_credentials` store VERBATIM (the one-time cut-over migration; see
+ * scripts/backfill-learner-pins.ts). Service-to-service via the shared internal
+ * key. Non-destructive: a learner that already has a credential is reported as
+ * `already_present` and left untouched. Never throws.
+ *
+ * Both `imported` and `already_present` mean the learner HAS an authoritative
+ * credential afterwards (i.e. migration coverage is satisfied for that learner);
+ * only `learner_not_found` / `invalid_hash` leave a learner uncovered.
+ */
+export async function importLearnerPinRemote(
+  learnerId: string,
+  pinHash: string,
+): Promise<PinImportResult> {
+  const base = serviceBaseUrl("identity");
+  if (!base) return { status: "unconfigured" };
+  const url = buildUpstreamUrl(base, ["api", "auth", "internal", "learner-pin-import"], "");
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": internalKey() },
+      body: JSON.stringify({ learnerId, pinHash }),
+    });
+  } catch {
+    return { status: "unreachable" };
+  }
+  if (res.ok) {
+    const body = (await res.json().catch(() => null)) as { imported?: boolean } | null;
+    return { status: body?.imported ? "imported" : "already_present" };
+  }
+  if (res.status === 404) return { status: "learner_not_found" };
+  if (res.status === 400) return { status: "invalid_hash" };
+  if (res.status === 503) return { status: "unconfigured" };
+  return { status: "unreachable" };
+}
+
 /**
  * Set/replace a learner's PIN in identity-svc (the authoritative store), using
  * the guardian's own access token (the `PUT /api/users/learners/:id` route is

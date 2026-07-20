@@ -142,6 +142,8 @@
       "encourageBody": "Vá com calma. Estamos aqui para ajudar você a aprender e crescer.",
       "clear": "Limpar",
       "badPin": "Esse PIN não funcionou. Tente novamente.",
+      "lockedTryLater": "Muitas tentativas. Espere um pouco e tente de novo.",
+      "unavailable": "Não conseguimos entrar agora. Tente novamente em breve.",
       "addProfileNote": "Perfis novos são configurados por um adulto — “Adicionar perfil” vai primeiro para o login dos pais."
     },
     "pin": {
