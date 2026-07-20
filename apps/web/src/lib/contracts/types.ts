@@ -557,6 +557,23 @@ export interface DeviceRowView { id: ID; name: string; serial: string; assignedT
 export interface OtaRing { name: string; pct: number; tint: string; kind: "done" | "active" | "pending" }
 export interface MdmBridge { name: string; status: string; synced: boolean }
 export interface DeviceFleet { kpis: EnterpriseKpi[]; devices: DeviceRowView[]; rings: OtaRing[]; bridges: MdmBridge[]; driftCount: number }
+
+// ---- AIVO Pad device policy + Lesson Lock (mirrors the server's canonical
+// zod PolicyConfig in services/devices/policy.ts — keep the shapes in sync) ----
+export interface DevicePolicyConfig {
+  kiosk: { enabled: boolean; mode: "single_app" | "multi_app"; allowedApps: string[]; lockHome: boolean; blockStatusBar: boolean; autoLaunch: boolean; exitPasscode: string | null };
+  lessonLock: { enabled: boolean; lockOnSessionStart: boolean; unlockOn: "lesson_complete" | "session_end"; allowTeacherOverride: boolean; maxSessionMinutes: number | null };
+  studyWindows: { days: string[]; start: string; end: string; timezone: string }[];
+  restrictions: { camera: boolean; bluetooth: boolean; installUnknownApps: boolean };
+  limits: { dailyScreenTimeMinutes?: number; allowedStartHour?: number; allowedEndHour?: number; maxOfflineDays: number; minimumAppVersion?: string; gradeBand?: string };
+  flags: { restrictExternalLinks: boolean; requireWifiForSync: boolean; autoUpdateEnabled: boolean };
+}
+export interface DevicePolicyView { id: ID; scope: string; version: number; checksum: string; config: DevicePolicyConfig; updatedAt: string }
+export type LockSessionState = "locked" | "completed" | "overridden" | "expired";
+export interface LockSessionView {
+  id: ID; deviceId: ID; learnerId: ID; lessonRef: string; state: LockSessionState;
+  startedAt: string; endedAt: string | null; expiresAt: string | null; overriddenBy: string | null;
+}
 export interface CheckoutOption {
   country: string; flag: string; countryName: string; price: string;
   gateway: { name: string; mark: string; bg: string; detail: string };

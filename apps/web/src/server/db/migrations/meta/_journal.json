@@ -288,6 +288,13 @@
       "when": 1783890990887,
       "tag": "0040_lora_eval_before_serve",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1783891050887,
+      "tag": "0041_device_policies_lock_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -27,7 +27,7 @@ import type {
   ScratchPadCreateResult, ScratchPadSessionDetail, ScratchPadAutosaveResult, ScratchPadSubmitResult,
   ScratchPadRecognizeResult, ScratchPadHistory,
   LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage,
-  DeviceFleet, DeviceRowView, CheckoutOption, CheckoutResult,
+  DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
@@ -3709,7 +3709,24 @@ export const getScratchPadHistory = (learnerId: ID, limit = 20) =>
 
 
 // ---------- Device fleet + international billing (DeviceBilling.dc.html) — REAL backend ----------
+/** Managed-tablet fleet: KPIs, device rows, OTA rings, MDM bridges (device:manage). */
+export const getDeviceFleet = () => call<DeviceFleet>(`/api/devices`);
 /** Remote action on a managed device — high-sensitivity, confirmed client-side + audited server-side. */
+export const deviceRemoteAction = (deviceId: ID, action: "lock" | "locate" | "wipe") =>
+  call<DeviceRowView>(`/api/devices/${encodeURIComponent(deviceId)}/action`, { method: "POST", body: JSON.stringify({ action }) });
+/** Push the staged OTA update to every device in a ring. */
+export const pushDeviceOta = (ring: number) =>
+  call<{ ring: number; dispatched: number }>(`/api/devices/ota`, { method: "POST", body: JSON.stringify({ ring }) });
+/** AIVO Pad policy scopes (fleet default + pools) — versioned + checksummed. */
+export const getDevicePolicies = () => call<DevicePolicyView[]>(`/api/devices/policies`);
+/** Update a policy scope's config (server bumps version + checksum; audited). */
+export const updateDevicePolicy = (scope: string, config: DevicePolicyConfig) =>
+  call<DevicePolicyView>(`/api/devices/policies`, { method: "PUT", body: JSON.stringify({ scope, config }) });
+/** Recent Lesson Lock session activity across the fleet. */
+export const getLockSessions = () => call<LockSessionView[]>(`/api/devices/lock-sessions`);
+/** Admin early-unlock of a locked lesson session (device:manage; audited). */
+export const overrideLockSession = (sessionId: ID, deviceId: ID) =>
+  call<LockSessionView>(`/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/override`, { method: "POST", body: JSON.stringify({ deviceId }) });
 export const getCheckout = (country: string) => call<CheckoutOption>(`/api/billing/checkout?country=${encodeURIComponent(country)}`);
 export const createCheckout = (country: string, plan = "family") =>
   call<CheckoutResult>(`/api/billing/checkout`, { method: "POST", body: JSON.stringify({ country, plan }) });

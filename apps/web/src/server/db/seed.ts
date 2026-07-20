@@ -9,6 +9,7 @@ import type { Db } from "./client";
 import * as s from "./schema";
 import { DEFAULT_TENANT_ID as T } from "../core/rbac";
 import { appendAudit } from "../core/audit";
+import { hashEnrollToken, policyChecksum, PolicyConfig } from "../services/devices/policy";
 
 const daysFromNow = (d: number) => new Date(Date.now() + d * 86_400_000);
 
@@ -422,12 +423,30 @@ async function seedContent(db: Db): Promise<void> {
   ]);
 
   // ---- Managed device fleet (S6) ----
-  await db.insert(s.devices).values([
-    { tenantId: T, name: "iPad · Rm 14-03", serial: "AIVO-0x41a9", assignedTo: "Liam Hill", status: "compliant", otaRing: 0, otaUpdated: true },
-    { tenantId: T, name: "iPad · Rm 14-07", serial: "AIVO-0x41b2", assignedTo: "Maya Chen", status: "compliant", otaRing: 1, otaUpdated: true },
-    { tenantId: T, name: "iPad · Rm 09-21", serial: "AIVO-0x39c4", assignedTo: "Noah Park", status: "offline", otaRing: 2, otaUpdated: false, lastSeenAt: new Date(Date.now() - 52 * 3_600_000) },
-    { tenantId: T, name: "Tablet · Cart B", serial: "AIVO-0x52e0", assignedTo: "Unassigned", status: "drift", otaRing: 2, otaUpdated: true },
-    { tenantId: T, name: "iPad · Rm 14-11", serial: "AIVO-0x41c8", assignedTo: "Ava Reed", status: "compliant", otaRing: 2, otaUpdated: true },
+  // Enrollment tokens are DEMO-ONLY (deterministic `aivopad-demo-<serial>`,
+  // stored hashed) so the device-facing sync/lock-session endpoints are
+  // exercisable against the seed fleet; real enrollment issues random tokens.
+  const seededDevices = await db.insert(s.devices).values([
+    { tenantId: T, name: "iPad · Rm 14-03", serial: "AIVO-0x41a9", assignedTo: "Liam Hill", status: "compliant", otaRing: 0, otaUpdated: true, pool: "rm-14", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x41a9") },
+    { tenantId: T, name: "iPad · Rm 14-07", serial: "AIVO-0x41b2", assignedTo: "Maya Chen", status: "compliant", otaRing: 1, otaUpdated: true, pool: "rm-14", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x41b2") },
+    { tenantId: T, name: "iPad · Rm 09-21", serial: "AIVO-0x39c4", assignedTo: "Noah Park", status: "offline", otaRing: 2, otaUpdated: false, lastSeenAt: new Date(Date.now() - 52 * 3_600_000), enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x39c4") },
+    { tenantId: T, name: "Tablet · Cart B", serial: "AIVO-0x52e0", assignedTo: "Unassigned", status: "drift", otaRing: 2, otaUpdated: true, pool: "cart-b", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x52e0") },
+    { tenantId: T, name: "iPad · Rm 14-11", serial: "AIVO-0x41c8", assignedTo: "Ava Reed", status: "compliant", otaRing: 2, otaUpdated: true, pool: "rm-14", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x41c8") },
+  ]).returning();
+
+  // ---- AIVO Pad Lesson Lock: fleet-default policy + recent lock activity ----
+  const fleetPolicy = PolicyConfig.parse({
+    kiosk: { enabled: true, exitPasscode: "2468" },
+    lessonLock: { enabled: true, maxSessionMinutes: 45 },
+    studyWindows: [{ days: ["mon", "tue", "wed", "thu", "fri"], start: "08:00", end: "18:00", timezone: "America/New_York" }],
+  });
+  await db.insert(s.devicePolicies).values({
+    tenantId: T, scope: "fleet", version: 1, checksum: policyChecksum(fleetPolicy), config: fleetPolicy,
+  });
+  const [padLiam, padMaya] = seededDevices;
+  await db.insert(s.lockSessions).values([
+    { tenantId: T, deviceId: padLiam.id, learnerId: "liam", lessonRef: "lesson-rf33-blends", state: "completed", startedAt: new Date(Date.now() - 26 * 3_600_000), endedAt: new Date(Date.now() - 26 * 3_600_000 + 22 * 60_000), expiresAt: new Date(Date.now() - 26 * 3_600_000 + 45 * 60_000) },
+    { tenantId: T, deviceId: padMaya.id, learnerId: "maya", lessonRef: "lesson-oa7-fluency", state: "locked", startedAt: new Date(Date.now() - 12 * 60_000), expiresAt: new Date(Date.now() + 33 * 60_000) },
   ]);
 
   // ---- Brain improvement pipeline (S3) — clone-proposed, human-gated (approve/amend/deny) ----
