@@ -1,0 +1,380 @@
+/**
+ * LessonLockProvider — wires the pure LessonLockController to the device:
+ * enrollment credentials, the /api/devices/** endpoints (device-token auth),
+ * the native Lock Task module, a durable offline queue, policy pull-sync, and
+ * the AppState watchdog.
+ *
+ *  - Policy sync: on mount and every foreground, POST /api/devices/sync with
+ *    the stored per-scope policy versions; the diff is applied to SecureStore
+ *    and the active lock_session is reconciled (a console override unlocks the
+ *    Pad here; a rebooted Pad re-engages here).
+ *  - Offline: lock-session start/complete events queue in a dedicated
+ *    OfflineOutbox (device-token auth) and flush on foreground — the same
+ *    honest pattern the lesson-shell completion uses. maxOfflineDays comes
+ *    from the synced policy: past it, sync failures surface as stale-policy
+ *    (the lock still fails SAFE — it engages from the cached policy).
+ *  - Watchdog: any AppState transition to 'active' while a session is locked
+ *    re-engages the native lock.
+ *  - Override UI: while locked, a discreet pill renders (global to the
+ *    learner app); tapping it opens the teacher-passcode prompt →
+ *    POST /api/devices/lock-sessions/:id/override. Server-verified only.
+ *
+ * On unenrolled devices (no aivo.device.* credentials) everything here is a
+ * no-op and no UI renders — Lesson Lock is an AIVO Pad / managed-device
+ * feature, and the app must not pretend otherwise.
+ */
+import * as React from "react";
+import { AppState, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
+import { readJson, writeJson } from "@/lib/offline/storage";
+import { apiUrl } from "@/lib/api/wire/base";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { useTranslations } from "@mobile/i18n";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { startLessonLock, stopLessonLock } from "../../modules/lesson-lock";
+import {
+  LessonLockController,
+  type LessonLockPolicy,
+  type LockStateSnapshot,
+  type OverrideResult,
+  type StartResult,
+} from "./lessonLockController";
+import { loadDeviceCredentials, type DeviceCredentials } from "./deviceEnrollment";
+
+const POLICY_STATE_KEY = "@aivo/lesson-lock-policy";
+const OUTBOX_KEY = "@aivo/lesson-lock-outbox";
+const DLQ_KEY = "@aivo/lesson-lock-dlq";
+
+interface StoredPolicyState {
+  versions: Record<string, number>;
+  lessonLock: LessonLockPolicy | null;
+  syncedAt: number;
+}
+
+interface LessonLockContextValue {
+  /** Snapshot of the lock state (phase, mode, lessonRef, sessionId). */
+  lock: LockStateSnapshot;
+  /** True when this device is enrolled AND the synced policy enables Lesson Lock. */
+  enabled: boolean;
+  beginLesson(learnerId: string, lessonRef: string): Promise<boolean>;
+  completeLesson(): Promise<void>;
+  endSession(): Promise<"released" | "kept">;
+  requestOverride(passcode: string): Promise<OverrideResult>;
+}
+
+const IDLE: LockStateSnapshot = { phase: "idle", mode: null, lessonRef: null, learnerId: null, sessionId: null };
+const noop = async () => false as const;
+const LessonLockContext = React.createContext<LessonLockContextValue>({
+  lock: IDLE,
+  enabled: false,
+  beginLesson: noop,
+  completeLesson: async () => {},
+  endSession: async () => "released",
+  requestOverride: async () => "not_locked",
+});
+
+export function useLessonLock(): LessonLockContextValue {
+  return React.useContext(LessonLockContext);
+}
+
+// ---------------------------------------------------------------------------
+// Device-authenticated API calls (Bearer <enrollToken> — NOT the user session)
+// ---------------------------------------------------------------------------
+
+async function deviceFetch(creds: DeviceCredentials, path: string, body: unknown): Promise<{ status: number; json: unknown } | null> {
+  try {
+    const res = await fetch(apiUrl(path), {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${creds.enrollToken}` },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, json: await res.json().catch(() => null) };
+  } catch {
+    return null; // offline / unreachable
+  }
+}
+
+interface SyncResponse {
+  policies: { action: "add" | "update" | "remove"; scope: string; version: number; config?: { lessonLock?: LessonLockPolicy } }[];
+  lockSession: { id: string; lessonRef: string; learnerId: string } | null;
+}
+
+export function LessonLockProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("learner.lessonLock");
+  const [creds, setCreds] = React.useState<DeviceCredentials | null>(null);
+  const [lock, setLock] = React.useState<LockStateSnapshot>(IDLE);
+  const [policy, setPolicy] = React.useState<LessonLockPolicy | null>(null);
+  const [promptVisible, setPromptVisible] = React.useState(false);
+
+  const policyRef = React.useRef<LessonLockPolicy | null>(null);
+  policyRef.current = policy;
+  const credsRef = React.useRef<DeviceCredentials | null>(null);
+  credsRef.current = creds;
+
+  const outbox = React.useMemo(() => new OfflineOutbox(secureKeyValueStore, OUTBOX_KEY, DLQ_KEY), []);
+
+  const controller = React.useMemo(
+    () =>
+      new LessonLockController({
+        policy: () => policyRef.current,
+        native: {
+          engage: () => startLessonLock(),
+          release: () => stopLessonLock(),
+        },
+        api: {
+          async startSession(learnerId, lessonRef): Promise<StartResult> {
+            const c = credsRef.current;
+            if (!c) return { ok: false, transient: false };
+            const res = await deviceFetch(c, "/api/devices/lock-sessions", { deviceId: c.deviceId, learnerId, lessonRef });
+            if (!res) return { ok: false, transient: true };
+            const data = (res.json as { data?: { session?: { id?: string } } } | null)?.data;
+            if (res.status === 200 && data?.session?.id) return { ok: true, sessionId: data.session.id };
+            return { ok: false, transient: res.status >= 500 || res.status === 429 };
+          },
+          async completeSession(sessionId) {
+            const c = credsRef.current;
+            if (!c) return { ok: false, transient: false };
+            const res = await deviceFetch(c, `/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/complete`, { deviceId: c.deviceId });
+            if (!res) return { ok: false, transient: true };
+            return { ok: res.status === 200, transient: res.status >= 500 || res.status === 429 };
+          },
+          async overrideSession(sessionId, passcode) {
+            const c = credsRef.current;
+            if (!c) return "offline";
+            const res = await deviceFetch(c, `/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/override`, { deviceId: c.deviceId, passcode });
+            if (!res) return "offline";
+            if (res.status === 200) return "released";
+            if (res.status === 403 || res.status === 400) return "denied";
+            return "offline";
+          },
+        },
+        queue: {
+          async enqueueStart(learnerId, lessonRef) {
+            const c = credsRef.current;
+            if (!c) return;
+            await outbox.enqueue({
+              id: `lessonlock-start:${lessonRef}`,
+              kind: "lessonlock.start",
+              endpoint: "/api/devices/lock-sessions",
+              method: "POST",
+              body: { deviceId: c.deviceId, learnerId, lessonRef },
+            });
+          },
+          async enqueueComplete(sessionId) {
+            const c = credsRef.current;
+            if (!c) return;
+            await outbox.enqueue({
+              id: `lessonlock-complete:${sessionId}`,
+              kind: "lessonlock.complete",
+              endpoint: `/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/complete`,
+              method: "POST",
+              body: { deviceId: c.deviceId },
+            });
+          },
+          cancelStart: (lessonRef) => outbox.remove(`lessonlock-start:${lessonRef}`),
+        },
+        onChange: setLock,
+      }),
+    [outbox],
+  );
+
+  /** Pull-sync: apply the policy diff, persist versions, reconcile the lock. */
+  const sync = React.useCallback(async () => {
+    const c = credsRef.current;
+    if (!c) return;
+    // Drain queued lock events first so the server's lockSession echo is fresh.
+    await outbox.flush({ fetchFn: fetch, apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` }).catch(() => {});
+    const stored = await readJson<StoredPolicyState>(secureKeyValueStore, POLICY_STATE_KEY, { versions: {}, lessonLock: null, syncedAt: 0 });
+    const res = await deviceFetch(c, "/api/devices/sync", { deviceId: c.deviceId, policyVersions: stored.versions });
+    if (!res || res.status !== 200) return; // offline → keep cached policy (fail safe)
+    const data = (res.json as { data?: SyncResponse } | null)?.data;
+    if (!data) return;
+    const versions = { ...stored.versions };
+    let lessonLock = stored.lessonLock;
+    for (const action of data.policies) {
+      if (action.action === "remove") {
+        delete versions[action.scope];
+        continue;
+      }
+      versions[action.scope] = action.version;
+      if (action.config?.lessonLock) lessonLock = action.config.lessonLock;
+    }
+    await writeJson(secureKeyValueStore, POLICY_STATE_KEY, { versions, lessonLock, syncedAt: Date.now() } satisfies StoredPolicyState);
+    setPolicy(lessonLock);
+    policyRef.current = lessonLock;
+    await controller.adoptServerSession(data.lockSession);
+  }, [controller, outbox]);
+
+  // Boot: load enrollment + cached policy, then sync.
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const loaded = await loadDeviceCredentials();
+      if (cancelled) return;
+      setCreds(loaded);
+      credsRef.current = loaded;
+      if (!loaded) return;
+      const stored = await readJson<StoredPolicyState>(secureKeyValueStore, POLICY_STATE_KEY, { versions: {}, lessonLock: null, syncedAt: 0 });
+      if (cancelled) return;
+      setPolicy(stored.lessonLock);
+      policyRef.current = stored.lessonLock;
+      await sync();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [sync]);
+
+  // Foreground watchdog: re-engage the lock and re-sync policy/lock state.
+  React.useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      void controller.reEngage();
+      void sync();
+    });
+    return () => sub.remove();
+  }, [controller, sync]);
+
+  const value = React.useMemo<LessonLockContextValue>(
+    () => ({
+      lock,
+      enabled: Boolean(creds && policy?.enabled),
+      beginLesson: (learnerId, lessonRef) => controller.beginLesson(learnerId, lessonRef),
+      completeLesson: () => controller.completeLesson(),
+      endSession: () => controller.endSession(),
+      requestOverride: (passcode) => controller.requestOverride(passcode),
+    }),
+    [lock, creds, policy, controller],
+  );
+
+  return (
+    <LessonLockContext.Provider value={value}>
+      {children}
+      {lock.phase === "locked" ? (
+        <Pressable
+          onPress={() => setPromptVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t("pillA11y")}
+          style={s.pill}
+        >
+          <Text style={s.pillText}>🔒 {t("pill")}</Text>
+        </Pressable>
+      ) : null}
+      <OverridePrompt
+        visible={promptVisible}
+        onClose={() => setPromptVisible(false)}
+        onSubmit={(passcode) => controller.requestOverride(passcode)}
+      />
+    </LessonLockContext.Provider>
+  );
+}
+
+/** Teacher-passcode prompt. Verification is server-side; offline is refused honestly. */
+function OverridePrompt({
+  visible,
+  onClose,
+  onSubmit,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onSubmit: (passcode: string) => Promise<OverrideResult>;
+}) {
+  const t = useTranslations("learner.lessonLock");
+  const [passcode, setPasscode] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  const close = () => {
+    setPasscode("");
+    setError(null);
+    onClose();
+  };
+
+  const submit = async () => {
+    if (busy || passcode.length === 0) return;
+    setBusy(true);
+    try {
+      const res = await onSubmit(passcode);
+      if (res === "released" || res === "not_locked") {
+        close();
+      } else {
+        setError(res === "denied" ? t("denied") : t("offline"));
+        setPasscode("");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+      <View style={s.backdrop}>
+        <View style={s.card}>
+          <Text style={s.title}>{t("modalTitle")}</Text>
+          <Text style={s.body}>{t("modalBody")}</Text>
+          <TextInput
+            value={passcode}
+            onChangeText={(v) => {
+              setPasscode(v);
+              setError(null);
+            }}
+            secureTextEntry
+            keyboardType="number-pad"
+            placeholder={t("placeholder")}
+            placeholderTextColor={C.muted}
+            style={s.input}
+            accessibilityLabel={t("placeholder")}
+          />
+          {error ? (
+            <Text style={s.error} accessibilityLiveRegion="polite">
+              {error}
+            </Text>
+          ) : null}
+          <View style={s.row}>
+            <Pressable onPress={close} accessibilityRole="button" style={s.cancelBtn}>
+              <Text style={s.cancelText}>{t("cancel")}</Text>
+            </Pressable>
+            <Pressable onPress={submit} accessibilityRole="button" disabled={busy} style={[s.unlockBtn, busy && { opacity: 0.6 }]}>
+              <Text style={s.unlockText}>{t("unlock")}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const s = StyleSheet.create({
+  pill: {
+    position: "absolute",
+    bottom: 18,
+    right: 14,
+    backgroundColor: "#0F172A",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    ...shadow(4),
+  },
+  pillText: { color: "#fff", fontWeight: "800", fontSize: 12.5 },
+  backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", alignItems: "center", justifyContent: "center", padding: 24 },
+  card: { width: "100%", maxWidth: 360, backgroundColor: "#fff", borderRadius: RADIUS.lg, padding: 20, ...shadow(6) },
+  title: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 19, color: C.ink },
+  body: { marginTop: 6, fontFamily: FONT.body, fontWeight: "600", color: C.muted, lineHeight: 20 },
+  input: {
+    marginTop: 14,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 18,
+    letterSpacing: 4,
+    color: C.ink,
+  },
+  error: { marginTop: 8, color: "#B91C1C", fontWeight: "700", fontSize: 13 },
+  row: { flexDirection: "row", justifyContent: "flex-end", gap: 10, marginTop: 16 },
+  cancelBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
+  cancelText: { fontWeight: "800", color: C.muted },
+  unlockBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 10 },
+  unlockText: { fontWeight: "800", color: "#fff" },
+});

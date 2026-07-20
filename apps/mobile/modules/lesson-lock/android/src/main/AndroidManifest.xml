@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Device-admin receiver: required for DevicePolicyManager.setLockTaskPackages
+         when the app is provisioned as device owner (AivoOS factory image / MDM
+         dedicated-device enrollment). On unmanaged installs it is inert. -->
+    <receiver
+      android:name="com.aivo.lessonlock.LessonLockAdminReceiver"
+      android:permission="android.permission.BIND_DEVICE_ADMIN"
+      android:exported="true">
+      <meta-data
+        android:name="android.app.device_admin"
+        android:resource="@xml/lesson_lock_device_admin" />
+      <intent-filter>
+        <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

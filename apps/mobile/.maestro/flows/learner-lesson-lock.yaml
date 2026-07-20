@@ -1,0 +1,73 @@
+# Lesson Lock happy path on a managed device: sign in → start a lesson →
+# the Pad locks to AIVO → attempting to leave is blocked → complete the
+# lesson → the lock releases.
+#
+# REQUIREMENTS: an ENROLLED device build — aivo.device.id / aivo.device
+# .enrollToken provisioned (AivoOS or the dev enrollment tooling) and a tenant
+# policy with lessonLock.enabled. On a device-owner build the home press is
+# fully swallowed by Lock Task Mode; on a plain debug build Android uses
+# screen pinning, which shows a confirm dialog on first engage — this flow
+# targets the device-owner (AIVO Pad) configuration used in the device lab.
+appId: com.aivo.mobile
+name: learner-lesson-lock
+tags:
+  - learner
+  - lesson-lock
+  - aivo-pad
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- tapOn: "(Continue Quest|Browse tutors).*"
+- extendedWaitUntil:
+    visible: "Who shall we learn with today?"
+    timeout: 20000
+- tapOn:
+    text: "Start"
+    index: 0
+# The stage boots the real session; once the first step renders the provider
+# has engaged the lock and the global pill is visible.
+- extendedWaitUntil:
+    visible: "Lesson Lock on"
+    timeout: 30000
+# Attempt to leave: on the AIVO Pad (device owner → Lock Task Mode) the home
+# press is swallowed and the lesson stays on screen.
+- pressKey: home
+- assertVisible: "Lesson Lock on"
+- assertVisible: "(Beat|Step) .*"
+# The teacher-unlock prompt exists but a wrong passcode is refused (server-
+# verified) — the lock survives.
+- tapOn: "Lesson Lock on"
+- extendedWaitUntil:
+    visible: "Teacher unlock"
+    timeout: 5000
+- tapOn: "Passcode"
+- inputText: "0000"
+- tapOn: "Unlock"
+- extendedWaitUntil:
+    visible: "That passcode didn't work.*"
+    timeout: 10000
+- tapOn: "Cancel"
+# Run the lesson to completion (same advance loop as learner-lesson-complete).
+- repeat:
+    times: 15
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Lesson complete"
+          commands:
+            - tapOn:
+                text: "Next"
+                optional: true
+                retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Lesson complete"
+    timeout: 60000
+# Completion released the lock: the pill is gone.
+- assertNotVisible: "Lesson Lock on"
+- tapOn: "Continue"

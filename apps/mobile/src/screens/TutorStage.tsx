@@ -11,6 +11,7 @@ import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
 import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { useLessonLock } from "@mobile/lessonLock/LessonLockProvider";
 import {
   BreakOverlayCard,
   CompleteCard,
@@ -81,9 +82,30 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     }
   }, [session.status, session.sessionId]);
 
+  // Lesson Lock (AIVO Pad): the lesson session lifecycle drives the device
+  // lock. Engage when the session enters its first step (policy-gated inside
+  // the provider — no-op on unenrolled devices), release when the server
+  // confirms completion. beginLesson is idempotent per session id.
+  const lessonLock = useLessonLock();
+  React.useEffect(() => {
+    if (session.status === "inStep" && session.sessionId && learnerId) {
+      void lessonLock.beginLesson(learnerId, session.sessionId);
+    }
+  }, [session.status, session.sessionId, learnerId, lessonLock]);
+  React.useEffect(() => {
+    if (session.status === "complete") void lessonLock.completeLesson();
+  }, [session.status, lessonLock]);
+
   const exitAndSave = React.useCallback(() => {
-    void session.exitAndSave().finally(() => setScreen("home"));
-  }, [session, setScreen]);
+    // Ending the session early honors the policy's unlockOn: under
+    // "session_end" the device unlocks; under "lesson_complete" it stays
+    // locked TO THE AIVO APP (the learner lands on the in-app home) until the
+    // lesson is finished, a teacher overrides, or the session cap expires.
+    void session.exitAndSave().finally(() => {
+      void lessonLock.endSession();
+      setScreen("home");
+    });
+  }, [session, setScreen, lessonLock]);
 
   // Fail closed: no authenticated learner → no lesson, no demo identity.
   if (!learnerId) {

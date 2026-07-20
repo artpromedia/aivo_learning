@@ -2337,6 +2337,17 @@
         "aboutTitle": "About the scratch pad",
         "aboutBody": "Write with your finger, a stylus, or a pen — or type instead. Your work saves automatically and the grown-ups you choose can celebrate it with you."
       }
+    },
+    "lessonLock": {
+      "pill": "Lesson Lock on",
+      "pillA11y": "Lesson Lock is on. Tap for teacher unlock.",
+      "modalTitle": "Teacher unlock",
+      "modalBody": "This device is locked to AIVO while the lesson session is active. A teacher or parent can enter the unlock passcode to release it early.",
+      "placeholder": "Passcode",
+      "cancel": "Cancel",
+      "unlock": "Unlock",
+      "denied": "That passcode didn't work. Try again.",
+      "offline": "Unlocking needs an internet connection — the passcode is checked by the school server."
     }
   },
   "homeworkHelper": {

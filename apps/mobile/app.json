@@ -80,6 +80,7 @@
         }
       ],
       "expo-secure-store",
+      "./plugins/withLessonLock",
       [
         "expo-notifications",
         {
