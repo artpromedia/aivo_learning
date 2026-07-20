@@ -177,8 +177,84 @@ function getOAuthConfig(connectorId: string) {
       clientSecret: process.env.CLASSLINK_CLIENT_SECRET || "",
       apiBase: "https://nodeapi.classlink.com",
     },
+    // Schoology. Endpoints are env-overridable because a Schoology app's OAuth2
+    // authorize/token URLs are provisioned per developer account; the defaults
+    // are Schoology's documented OAuth2 endpoints. The rest of the flow (PKCE +
+    // state via oauth-transactions, encrypted credential storage, refresh) is
+    // the same machinery every other oauth2 connector uses.
+    schoology: {
+      authUrl: process.env.SCHOOLOGY_AUTH_URL || "https://app.schoology.com/oauth2/authorize",
+      tokenUrl: process.env.SCHOOLOGY_TOKEN_URL || "https://app.schoology.com/oauth2/token",
+      scopes: [],
+      clientId: process.env.SCHOOLOGY_CLIENT_ID || "",
+      clientSecret: process.env.SCHOOLOGY_CLIENT_SECRET || "",
+      apiBase: process.env.SCHOOLOGY_API_BASE || "https://api.schoology.com/v1",
+    },
   };
   return configs[connectorId] || null;
+}
+
+/**
+ * Refresh an OAuth2 access token via the provider's refresh grant when the
+ * stored credential is missing an access token or is within REFRESH_SKEW_MS of
+ * expiry. Returns the (possibly refreshed) credential object. Non-destructive on
+ * failure — the caller keeps using the existing token and the provider's own
+ * 401 handling takes over. This is shared by every oauth2 connector; before this
+ * there was NO refresh path anywhere, so long-lived syncs failed once the
+ * initial access token expired.
+ */
+const REFRESH_SKEW_MS = 5 * 60 * 1000;
+export async function refreshOAuthCredsIfNeeded(
+  connectorId: string,
+  creds: any,
+  opts: { now?: number; fetchImpl?: typeof fetch } = {},
+): Promise<{ creds: any; refreshed: boolean }> {
+  const now = opts.now ?? Date.now();
+  const doFetch = opts.fetchImpl ?? fetch;
+  const refreshToken = creds?.refreshToken;
+  if (!refreshToken) return { creds, refreshed: false };
+
+  const expiresAt = creds?.expiresAt ? Date.parse(creds.expiresAt) : NaN;
+  const hasAccess = typeof creds?.accessToken === "string" && creds.accessToken.length > 0;
+  const nearExpiry = Number.isFinite(expiresAt) && expiresAt - now <= REFRESH_SKEW_MS;
+  if (hasAccess && !nearExpiry) return { creds, refreshed: false };
+
+  const config = getOAuthConfig(connectorId);
+  if (!config?.tokenUrl || !config.clientId) return { creds, refreshed: false };
+
+  try {
+    const res = await doFetch(config.tokenUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: refreshToken,
+        client_id: config.clientId,
+        client_secret: config.clientSecret,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    } as any);
+    if (!res.ok) return { creds, refreshed: false };
+    const tokens = (await res.json()) as any;
+    if (typeof tokens.access_token !== "string" || !tokens.access_token) {
+      return { creds, refreshed: false };
+    }
+    return {
+      creds: {
+        ...creds,
+        accessToken: tokens.access_token,
+        // A rotated refresh token replaces the old one; otherwise keep it.
+        refreshToken: tokens.refresh_token || refreshToken,
+        expiresAt: tokens.expires_in
+          ? new Date(now + Number(tokens.expires_in) * 1000).toISOString()
+          : creds.expiresAt ?? null,
+        tokenType: tokens.token_type ?? creds.tokenType,
+      },
+      refreshed: true,
+    };
+  } catch {
+    return { creds, refreshed: false };
+  }
 }
 
 export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: SyncQueue | null = null) {
@@ -866,7 +942,25 @@ export async function runSyncInBackground(db: any, connection: any, syncLogId: s
 
   try {
     // Transparent envelope decryption (legacy plaintext rows pass through).
-    const creds = decryptConnectionCredentials(connection.credentials) as any;
+    let creds = decryptConnectionCredentials(connection.credentials) as any;
+
+    // Refresh an expiring OAuth2 access token before the pull so a long-lived
+    // connection doesn't fail once its initial token lapses. Rotated tokens are
+    // persisted (re-encrypted) so the next sync starts fresh.
+    const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, creds);
+    if (refresh.refreshed) {
+      creds = refresh.creds;
+      try {
+        await db
+          .update(integrationConnections)
+          .set({ credentials: encryptConnectionCredentials(creds), updatedAt: new Date() })
+          .where(eq(integrationConnections.id, connection.id));
+      } catch (err: any) {
+        // Non-fatal: the in-memory refreshed token still drives this sync; the
+        // next run refreshes again. Never abort the sync on a persist hiccup.
+        console.warn(`[integration-svc] token refresh persist failed for ${connection.id}:`, err?.message ?? err);
+      }
+    }
 
     switch (connection.connectorId) {
       case "google_classroom":
