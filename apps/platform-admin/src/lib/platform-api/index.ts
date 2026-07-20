@@ -1,5 +1,8 @@
 import { bffGet, bffMutate } from "./client";
-import type { Result, LearnerProfile, ContractCollaborationLimits, WebhookRow } from "./types";
+import type {
+  Result, LearnerProfile, ContractCollaborationLimits, WebhookRow,
+  SupportTicketRow, SupportTicketDetail, SupportTicketComment,
+} from "./types";
 
 /**
  * CLIENT-side platform API: mutations (browser → BFF → namespaced service) plus
@@ -25,6 +28,67 @@ export const reactivateTenant = (id: string, reason?: string) =>
  *  audited server-side; reversible so not step-up gated (cf. reactivate). */
 export const updateTenant = (id: string, input: { name?: string; settings?: Record<string, unknown> }) =>
   bffMutate("PATCH", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}`, input);
+
+// --- Support cases (admin-svc) ----------------------------------------------
+export interface CreateSupportCaseInput {
+  subject: string;
+  body?: string;
+  tenantId?: string | null;
+  userId?: string | null;
+  priority?: SupportTicketRow["priority"];
+}
+export const createSupportCase = (input: CreateSupportCaseInput) =>
+  bffMutate<{ ticket: SupportTicketRow }>("POST", "admin/api/admin-svc/support/tickets", input);
+
+export interface UpdateSupportCaseInput {
+  status?: SupportTicketRow["status"];
+  priority?: SupportTicketRow["priority"];
+  assigneeId?: string | null;
+  resolution?: string;
+}
+export const updateSupportCase = (id: string, patch: UpdateSupportCaseInput) =>
+  bffMutate<{ ticket: SupportTicketRow }>("PATCH", `admin/api/admin-svc/support/tickets/${encodeURIComponent(id)}`, patch);
+
+export const addSupportComment = (id: string, body: string) =>
+  bffMutate<{ comment: SupportTicketComment }>("POST", `admin/api/admin-svc/support/tickets/${encodeURIComponent(id)}/comments`, { body });
+
+/** Client-side detail fetch for the drawer (server pages use getSupportCase). */
+export function fetchSupportCase(id: string): Promise<Result<SupportTicketDetail | null>> {
+  return bffGet<SupportTicketDetail | null>(
+    `admin/api/admin-svc/support/tickets/${encodeURIComponent(id)}`,
+    () => null,
+    (w: any): SupportTicketDetail | null => {
+      const r = w?.ticket;
+      if (!r) return null;
+      const norm = (set: string[], v: any, d: string) => {
+        const s = String(v ?? d).toLowerCase();
+        return (set.includes(s) ? s : d);
+      };
+      return {
+        id: String(r.id),
+        subject: String(r.subject ?? ""),
+        tenant: r.tenantId ? String(r.tenantId) : "—",
+        tenantId: r.tenantId ? String(r.tenantId) : null,
+        priority: norm(["low", "normal", "high", "urgent"], r.priority, "normal") as SupportTicketRow["priority"],
+        status: norm(["open", "in_progress", "escalated", "resolved", "closed"], r.status, "open") as SupportTicketRow["status"],
+        assigneeId: r.assigneeId ? String(r.assigneeId) : null,
+        updatedAt: String(r.updatedAt ?? r.createdAt ?? ""),
+        body: String(r.body ?? ""),
+        resolution: r.resolution ? String(r.resolution) : null,
+        userId: r.userId ? String(r.userId) : null,
+        createdAt: String(r.createdAt ?? ""),
+        comments: (Array.isArray(w?.comments) ? w.comments : []).map((c: any) => ({
+          id: String(c.id),
+          authorEmail: String(c.authorEmail ?? ""),
+          authorRole: String(c.authorRole ?? ""),
+          body: String(c.body ?? ""),
+          kind: (String(c.kind) === "event" ? "event" : "comment") as SupportTicketComment["kind"],
+          createdAt: String(c.createdAt ?? ""),
+        })),
+      };
+    },
+  );
+}
 
 // --- Pilots -----------------------------------------------------------------
 // Orchestrated pilot provisioning (identity-svc): atomically creates the

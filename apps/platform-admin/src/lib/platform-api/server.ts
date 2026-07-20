@@ -10,7 +10,7 @@ import type {
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
   CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
-  CouponRow, CouponAnalytics,
+  CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -600,19 +600,58 @@ export const getSafetyIncidents = (): Promise<SafetyIncidentRow[]> =>
 
 // --- Support ----------------------------------------------------------------
 
+// The backend now returns the CANONICAL enums directly (open|in_progress|
+// escalated|resolved|closed, low|normal|high|urgent) — pass them through with a
+// safe fallback instead of the old lossy string-collapse.
+const SUPPORT_STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
+const SUPPORT_PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
+const normStatus = (s: any): SupportTicketRow["status"] => {
+  const v = str(s).toLowerCase();
+  return (SUPPORT_STATUSES.has(v) ? v : "open") as SupportTicketRow["status"];
+};
+const normPriority = (p: any): SupportTicketRow["priority"] => {
+  const v = str(p, "normal").toLowerCase();
+  return (SUPPORT_PRIORITIES.has(v) ? v : "normal") as SupportTicketRow["priority"];
+};
+const mapSupportRow = (r: any): SupportTicketRow => ({
+  id: str(r.id),
+  subject: str(r.subject),
+  tenant: r.tenantId ? str(r.tenantId) : "—",
+  tenantId: r.tenantId ? str(r.tenantId) : null,
+  priority: normPriority(r.priority),
+  status: normStatus(r.status),
+  assigneeId: r.assigneeId ? str(r.assigneeId) : null,
+  updatedAt: iso(r.updatedAt ?? r.createdAt),
+});
+
 export const getSupportCases = (): Promise<SupportTicketRow[]> =>
   read("admin", "/api/admin-svc/support/tickets",
-    (w) => A(w, "tickets", "items").map((r: any) => ({
-      id: str(r.id),
-      subject: str(r.subject),
-      tenant: str(r.tenantId, "—"),
-      priority: str(r.priority ?? "normal").toLowerCase() as SupportTicketRow["priority"],
-      status: ((s) => (s.includes("escal") ? "escalated" : s.includes("close") ? "closed" : s.includes("pend") ? "pending" : "open"))(str(r.status).toLowerCase()) as SupportTicketRow["status"],
-      updatedAt: iso(r.updatedAt ?? r.createdAt),
-    })),
+    (w) => A(w, "tickets", "items").map(mapSupportRow),
     () => [
-      { id: "SUP-2231", subject: "Roster sync stuck", tenant: "Riverside USD", priority: "high", status: "escalated", updatedAt: "2026-06-26T08:10:00Z" },
+      { id: "SUP-2231", subject: "Roster sync stuck", tenant: "Riverside USD", tenantId: null, priority: "high", status: "escalated", assigneeId: null, updatedAt: "2026-06-26T08:10:00Z" },
     ]);
+
+/** Full case detail + timeline for the drawer. Null when unavailable/not found. */
+export async function getSupportCase(id: string): Promise<SupportTicketDetail | null> {
+  const w = (await svcJson("admin", `/api/admin-svc/support/tickets/${encodeURIComponent(id)}`)) as any;
+  if (w == null || !w.ticket) return null;
+  const r = w.ticket;
+  return {
+    ...mapSupportRow(r),
+    body: str(r.body),
+    resolution: r.resolution ? str(r.resolution) : null,
+    userId: r.userId ? str(r.userId) : null,
+    createdAt: iso(r.createdAt),
+    comments: A(w, "comments").map((c: any) => ({
+      id: str(c.id),
+      authorEmail: str(c.authorEmail),
+      authorRole: str(c.authorRole),
+      body: str(c.body),
+      kind: (str(c.kind) === "event" ? "event" : "comment") as SupportTicketComment["kind"],
+      createdAt: iso(c.createdAt),
+    })),
+  };
+}
 
 // --- Global content ---------------------------------------------------------
 

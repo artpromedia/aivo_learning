@@ -275,13 +275,38 @@ export interface SafetyIncidentRow {
   openedAt: string;
 }
 
+/** Canonical support enums — DB ↔ admin-svc API ↔ this console all agree. */
+export type SupportStatus = "open" | "in_progress" | "escalated" | "resolved" | "closed";
+export type SupportPriority = "low" | "normal" | "high" | "urgent";
+
 export interface SupportTicketRow {
   id: string;
   subject: string;
+  /** Raw tenant id (or "—" for a platform-level case). */
   tenant: string;
-  priority: "low" | "normal" | "high" | "urgent";
-  status: "open" | "pending" | "escalated" | "closed";
+  tenantId: string | null;
+  priority: SupportPriority;
+  status: SupportStatus;
+  assigneeId: string | null;
   updatedAt: string;
+}
+
+/** Full case detail incl. body/resolution and the timeline. */
+export interface SupportTicketDetail extends SupportTicketRow {
+  body: string;
+  resolution: string | null;
+  userId: string | null;
+  createdAt: string;
+  comments: SupportTicketComment[];
+}
+
+export interface SupportTicketComment {
+  id: string;
+  authorEmail: string;
+  authorRole: string;
+  body: string;
+  kind: "comment" | "event";
+  createdAt: string;
 }
 
 export interface ContentItemRow {
