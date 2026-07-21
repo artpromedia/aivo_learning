@@ -2,14 +2,14 @@
   "expo": {
     "name": "AIVO Learning",
     "slug": "aivo-platform",
-    "owner": "aivolearning-ai",
+    "owner": "aivo-ai-learning-tech-inc",
     "scheme": "aivo",
     "version": "1.0.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/6e49f707-4aec-471a-ad49-9039f277963f",
+      "url": "https://u.expo.dev/fb7fb48b-4d54-42f5-af77-eeaff23cb2e1",
       "fallbackToCacheTimeout": 0
     },
     "orientation": "default",
@@ -55,6 +55,9 @@
             "DEFAULT"
           ]
         }
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -89,10 +92,10 @@
       ]
     ],
     "extra": {
+      "apiUrl": "https://app.aivolearning.com",
       "eas": {
-        "projectId": "6e49f707-4aec-471a-ad49-9039f277963f"
-      },
-      "apiUrl": "https://app.aivolearning.com"
+        "projectId": "fb7fb48b-4d54-42f5-af77-eeaff23cb2e1"
+      }
     }
   }
 }
