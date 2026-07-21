@@ -38,6 +38,14 @@ ENV NODE_ENV=production \
     DEPLOYMENT_MARKER=platform-admin
 WORKDIR /app
 
+# Runtime never executes a package manager (CMD is plain `node server.js`).
+# Strip npm + corepack so their bundled dependencies never ship (npm vendors
+# node-tar — CVE-2026-59873 tripped the CRITICAL trivy gate) — see
+# apps/web/Dockerfile for the full rationale.
+RUN rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
 # Security: run as a non-root user.
 RUN useradd --system --uid 1001 --gid 0 nextjs
 

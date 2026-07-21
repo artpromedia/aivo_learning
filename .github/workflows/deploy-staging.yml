@@ -380,9 +380,9 @@ jobs:
   # ---------------------------------------------------------------------------
   # Exact-SHA journey evidence (WS7). Real-browser black-box journeys against
   # the PUBLIC staging URL, run at the deployed commit's own checkout. The
-  # first assertion binds /api/health's `sha` (Dockerfile.webapp: GIT_COMMIT →
-  # GIT_SHA) to the digest this run just rolled out — journeys can never
-  # silently pass against a stale rollout. Fail-closed: certify (the
+  # first assertion binds /api/health's `sha` (apps/web/Dockerfile runner:
+  # GIT_COMMIT → GIT_SHA) to the digest this run just rolled out — journeys
+  # can never silently pass against a stale rollout. Fail-closed: certify (the
   # `staging-certified-<sha>` marker production requires) needs this job, so a
   # digest that has not survived the journeys is not promotable.
   #

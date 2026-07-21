@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const startedAt = Date.now();
 
-/** Running build's commit (Dockerfile.webapp: ARG GIT_COMMIT → ENV GIT_SHA).
+/** Running build's commit (apps/web/Dockerfile runner: ARG GIT_COMMIT → ENV GIT_SHA).
  *  `null` outside image builds (local dev) — consumers must treat null as
  *  "identity unknown", never as a match. */
 const gitSha = process.env.GIT_SHA || null;

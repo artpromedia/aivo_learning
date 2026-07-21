@@ -28,12 +28,28 @@ RUN pnpm --filter @aivo/web build
 
 # --- runtime -----------------------------------------------------------------
 FROM node:22-bookworm-slim AS runner
+# Exact-SHA identity: CI passes GIT_COMMIT (reusable-docker-build appends it;
+# web-image.yml passes it explicitly). /api/health exposes it as `sha`, which
+# the deploy-staging journey-evidence gate asserts against the deployed commit.
+ARG GIT_COMMIT
+ENV GIT_SHA=${GIT_COMMIT}
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     PGLITE_DATA_DIR=/data
 WORKDIR /app
+
+# Runtime never executes a package manager (CMD is plain `node server.js`;
+# the healthcheck uses node fetch). Strip npm + corepack so their BUNDLED
+# dependencies never ship: npm vendors its own node_modules (e.g. node-tar —
+# CVE-2026-59873 tripped the CRITICAL trivy gate on every node image), which
+# no lockfile of ours can patch. Removing the package managers removes the
+# vulnerable code, the whole future class of npm-vendored CVEs, and a
+# supply-chain attack surface (no installs possible inside a running pod).
+RUN rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 # Self-contained Next.js server + the assets the file tracer does not bundle.
 COPY --from=builder /app/apps/web/.next/standalone ./
