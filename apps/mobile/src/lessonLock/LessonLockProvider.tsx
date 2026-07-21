@@ -40,6 +40,7 @@ import {
   type StartResult,
 } from "./lessonLockController";
 import { loadDeviceCredentials, type DeviceCredentials } from "./deviceEnrollment";
+import { autoEnroll } from "./enrollment";
 
 const POLICY_STATE_KEY = "@aivo/lesson-lock-policy";
 const OUTBOX_KEY = "@aivo/lesson-lock-outbox";
@@ -205,11 +206,18 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
     await controller.adoptServerSession(data.lockSession);
   }, [controller, outbox]);
 
-  // Boot: load enrollment + cached policy, then sync.
+  // Boot: load enrollment + cached policy, then sync. On a factory-fresh
+  // device-owner build (QR provisioning) there are no credentials yet but the
+  // admin extras carry a one-time enrollment code — redeem it first, so the
+  // Pad self-enrolls on first launch without any human input.
   React.useEffect(() => {
     let cancelled = false;
     (async () => {
-      const loaded = await loadDeviceCredentials();
+      let loaded = await loadDeviceCredentials();
+      if (!loaded) {
+        const outcome = await autoEnroll();
+        if (outcome === "enrolled") loaded = await loadDeviceCredentials();
+      }
       if (cancelled) return;
       setCreds(loaded);
       credsRef.current = loaded;

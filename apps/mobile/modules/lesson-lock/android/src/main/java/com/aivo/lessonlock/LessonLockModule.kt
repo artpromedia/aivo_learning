@@ -5,6 +5,8 @@ import android.app.ActivityManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import android.view.WindowManager
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
@@ -54,6 +56,27 @@ class LessonLockModule : Module() {
 
     /** True while lock task / screen pinning is currently engaged. */
     Function("isLockTaskActive") { lockTaskActive() }
+
+    /** Admin extras captured during device-owner provisioning (QR flow), or null. */
+    Function("getProvisioningExtras") { ProvisioningStore.read(context) }
+
+    /** Drop the captured extras once the enrollment code has been settled. */
+    Function("clearProvisioningExtras") { ProvisioningStore.clear(context) }
+
+    /**
+     * Identity for enrollment redemption. The hardware serial is readable
+     * when we are device owner (the AIVO Pad path); otherwise fall back to
+     * ANDROID_ID so BYO devices still enroll with a stable identifier.
+     */
+    Function("getDeviceIdentity") {
+      val serial = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isDeviceOwner()) Build.getSerial() else null
+      } catch (t: Throwable) {
+        null
+      } ?: Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+        ?: "unknown"
+      mapOf("serial" to serial, "model" to (Build.MODEL ?: ""))
+    }
 
     /** Engage the lock; resolves the engaged mode: "lock_task" | "screen_pinning". */
     AsyncFunction("startLessonLock") { promise: Promise ->

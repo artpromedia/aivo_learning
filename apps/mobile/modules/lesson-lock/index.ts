@@ -17,11 +17,24 @@ import { requireOptionalNativeModule } from "expo-modules-core";
 
 export type LessonLockMode = "lock_task" | "screen_pinning" | "unavailable";
 
+export interface ProvisioningExtras {
+  enrollmentCode: string;
+  apiBase: string;
+}
+
+export interface DeviceIdentity {
+  serial: string;
+  model: string;
+}
+
 interface LessonLockNativeModule {
   isDeviceOwner(): boolean;
   isLockTaskActive(): boolean;
   startLessonLock(): Promise<LessonLockMode>;
   stopLessonLock(): Promise<void>;
+  getProvisioningExtras(): ProvisioningExtras | null;
+  clearProvisioningExtras(): void;
+  getDeviceIdentity(): DeviceIdentity;
 }
 
 const native = requireOptionalNativeModule<LessonLockNativeModule>("LessonLock");
@@ -61,5 +74,34 @@ export async function stopLessonLock(): Promise<void> {
     await native.stopLessonLock();
   } catch {
     /* releasing must never throw into lesson UI */
+  }
+}
+
+/** Admin extras captured during device-owner (QR) provisioning, or null. */
+export function getProvisioningExtras(): ProvisioningExtras | null {
+  try {
+    const extras = native?.getProvisioningExtras() ?? null;
+    return extras?.enrollmentCode ? extras : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Drop the captured provisioning extras (after redemption settles). */
+export function clearProvisioningExtras(): void {
+  try {
+    native?.clearProvisioningExtras();
+  } catch {
+    /* nothing to clear */
+  }
+}
+
+/** Hardware serial (device owner) / ANDROID_ID fallback + model; null when
+ *  no native module is present (iOS / web preview / Expo Go). */
+export function getDeviceIdentity(): DeviceIdentity | null {
+  try {
+    return native?.getDeviceIdentity() ?? null;
+  } catch {
+    return null;
   }
 }
