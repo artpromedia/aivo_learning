@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { TabletSmartphone, Lock, ShieldCheck, RefreshCw } from "lucide-react";
+import { TabletSmartphone, Lock, ShieldCheck, RefreshCw, QrCode } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
-import type { DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView } from "@/lib/contracts/types";
+import type { DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView, DeviceEnrollmentView, DeviceEnrollmentMint } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -76,7 +76,9 @@ function DevicesTab() {
   const { toast } = useToast();
   const fleet = useResult<DeviceFleet>(() => api.getDeviceFleet(), []);
   const [selected, setSelected] = React.useState<DeviceRowView | null>(null);
-  const [confirmWipe, setConfirmWipe] = React.useState(false);
+  // Both destructive device actions confirm first: wipe (irreversible) and
+  // enrollment revocation (kicks the device offline until re-enrolled).
+  const [confirming, setConfirming] = React.useState<"wipe" | "revoke" | null>(null);
   const [busy, setBusy] = React.useState(false);
 
   const act = async (action: "lock" | "locate" | "wipe") => {
@@ -86,7 +88,25 @@ function DevicesTab() {
       const r = await api.deviceRemoteAction(selected.id, action);
       if (r.status === "success") {
         toast(t(`toast.${action}`), { tone: "success" });
-        setConfirmWipe(false);
+        setConfirming(null);
+        setSelected(null);
+        fleet.reload();
+      } else {
+        toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revokeEnrollment = async () => {
+    if (!selected || busy) return;
+    setBusy(true);
+    try {
+      const r = await api.revokeDeviceEnrollment(selected.id);
+      if (r.status === "success") {
+        toast(t("toast.revoke"), { tone: "success" });
+        setConfirming(null);
         setSelected(null);
         fleet.reload();
       } else {
@@ -175,9 +195,12 @@ function DevicesTab() {
             <div className="mt-3 flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" disabled={!selected || busy} onClick={() => act("lock")}>{t("remote.lock")}</Button>
               <Button variant="secondary" size="sm" disabled={!selected || busy} onClick={() => act("locate")}>{t("remote.locate")}</Button>
-              <Button variant="danger" size="sm" disabled={!selected || busy} onClick={() => setConfirmWipe(true)}>{t("remote.wipe")}</Button>
+              <Button variant="ghost" size="sm" disabled={!selected || busy} onClick={() => setConfirming("revoke")}>{t("remote.revoke")}</Button>
+              <Button variant="danger" size="sm" disabled={!selected || busy} onClick={() => setConfirming("wipe")}>{t("remote.wipe")}</Button>
             </div>
           </div>
+
+          <EnrollmentCard />
 
           {/* OTA rings */}
           <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
@@ -226,18 +249,174 @@ function DevicesTab() {
       <PolicyEditor />
       <LockActivity deviceName={deviceName} />
 
-      {/* wipe confirm */}
+      {/* wipe / revoke-enrollment confirms */}
       <Modal
-        open={confirmWipe}
-        onClose={() => setConfirmWipe(false)}
-        title={t("remote.wipeConfirm")}
+        open={confirming !== null}
+        onClose={() => setConfirming(null)}
+        title={confirming === "revoke" ? t("remote.revokeConfirm") : t("remote.wipeConfirm")}
         footer={
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setConfirmWipe(false)}>{t("remote.cancel")}</Button>
-            <Button variant="danger" size="sm" disabled={busy} onClick={() => act("wipe")}>{t("remote.wipeYes")}</Button>
+            <Button variant="ghost" size="sm" onClick={() => setConfirming(null)}>{t("remote.cancel")}</Button>
+            {confirming === "revoke" ? (
+              <Button variant="primary" size="sm" disabled={busy} onClick={revokeEnrollment}>{t("remote.revokeYes")}</Button>
+            ) : (
+              <Button variant="danger" size="sm" disabled={busy} onClick={() => act("wipe")}>{t("remote.wipeYes")}</Button>
+            )}
           </div>
         }
       />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Device enrollment — mint one-time codes + the provisioning QR payload
+// ---------------------------------------------------------------------------
+
+const ENROLL_STATUS_TONE: Record<DeviceEnrollmentView["status"], string> = {
+  pending: "bg-sky-100 text-sky-700",
+  redeemed: "bg-emerald-100 text-emerald-700",
+  revoked: "bg-slate-200 text-slate-600",
+  expired: "bg-amber-100 text-amber-700",
+};
+
+function EnrollmentCard() {
+  const t = useTranslations("admin.deviceBilling.enroll");
+  const { toast } = useToast();
+  const res = useResult<DeviceEnrollmentView[]>(() => api.listDeviceEnrollments(), []);
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
+  const [pool, setPool] = React.useState("");
+  const [ttl, setTtl] = React.useState(60);
+  const [minted, setMinted] = React.useState<DeviceEnrollmentMint | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+
+  const rows = res.status === "success" && res.data ? res.data : [];
+  const fmt = (iso: string) => new Date(iso).toLocaleString();
+
+  const close = () => {
+    // Closing throws the one-time code away — it is intentionally
+    // unrecoverable (only the hash exists server-side).
+    setOpen(false);
+    setMinted(null);
+    setName("");
+    setPool("");
+    setCopied(false);
+    res.reload();
+  };
+
+  const create = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await api.createDeviceEnrollment({ name: name || undefined, pool: pool || undefined, ttlMinutes: ttl });
+      if (r.status === "success" && r.data) setMinted(r.data);
+      else toast(r.error?.message ?? t("createFailed"), { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancel = async (id: string) => {
+    const r = await api.cancelDeviceEnrollment(id);
+    if (r.status === "success") {
+      toast(t("cancelled"), { tone: "success" });
+      res.reload();
+    } else {
+      toast(r.error?.message ?? t("cancelFailed"), { tone: "error" });
+    }
+  };
+
+  const copyPayload = async () => {
+    if (!minted) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(minted.provisioning.payload, null, 2));
+      setCopied(true);
+    } catch {
+      /* clipboard denied — the payload is still visible to select manually */
+    }
+  };
+
+  return (
+    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="font-heading text-base font-bold text-ink">{t("title")}</div>
+      <p className="mt-1 text-[13px] text-muted">{t("sub")}</p>
+      <Button variant="secondary" size="sm" className="mt-3" onClick={() => setOpen(true)}>
+        <QrCode className="size-4" aria-hidden /> {t("button")}
+      </Button>
+
+      {rows.length > 0 ? (
+        <ul className="mt-4 grid gap-2">
+          {rows.slice(0, 5).map((e) => (
+            <li key={e.id} className="flex items-center justify-between gap-2 text-[12.5px]">
+              <span className="min-w-0 truncate font-bold text-muted-strong">
+                {e.name}
+                {e.pool ? <span className="text-muted-faint"> · {e.pool}</span> : null}
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span className={`rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold ${ENROLL_STATUS_TONE[e.status]}`}>{t(`status.${e.status}`)}</span>
+                {e.status === "pending" ? (
+                  <button type="button" onClick={() => cancel(e.id)} className="text-[11.5px] font-extrabold text-muted underline-offset-2 hover:underline">
+                    {t("cancel")}
+                  </button>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : res.status === "success" ? (
+        <p className="mt-3 text-[12px] text-muted-faint">{t("pendingEmpty")}</p>
+      ) : null}
+
+      <Modal open={open} onClose={close} title={t(minted ? "codeTitle" : "button")} size="lg">
+        {minted ? (
+          <div>
+            <div className="rounded-[14px] border border-primary/25 bg-primary/5 p-5 text-center">
+              <div className="font-heading text-[30px] font-bold tracking-[0.12em] text-primary-dark">{minted.code}</div>
+              <p className="mt-1 text-[12.5px] text-muted">{t("codeNote", { expires: fmt(minted.enrollment.expiresAt) })}</p>
+            </div>
+            <div className="mt-4">
+              <div className="flex items-center justify-between">
+                <div className="text-[13px] font-extrabold text-ink">{t("qrTitle")}</div>
+                <Button variant="ghost" size="sm" onClick={copyPayload}>{copied ? t("copied") : t("copy")}</Button>
+              </div>
+              <pre className="mt-2 max-h-56 overflow-auto rounded-[12px] border border-default bg-surface p-3 text-[11px] leading-relaxed text-muted-strong">
+                {JSON.stringify(minted.provisioning.payload, null, 2)}
+              </pre>
+              <p className="mt-2 text-[12px] text-muted-faint">{t("qrNote")}</p>
+              {!minted.provisioning.complete ? (
+                <p className="mt-2 text-[12px] font-bold text-amber-700">{t("qrIncomplete")}</p>
+              ) : null}
+            </div>
+            <div className="mt-4 flex justify-end">
+              <Button variant="primary" size="sm" onClick={close}>{t("done")}</Button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-3">
+            <label className="text-[12px] font-extrabold text-muted">
+              {t("nameLabel")}
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} className={inputCls} maxLength={80} />
+            </label>
+            <label className="text-[12px] font-extrabold text-muted">
+              {t("poolLabel")}
+              <input value={pool} onChange={(e) => setPool(e.target.value)} placeholder={t("poolPlaceholder")} className={inputCls} maxLength={64} />
+            </label>
+            <label className="text-[12px] font-extrabold text-muted">
+              {t("ttlLabel")}
+              <select value={ttl} onChange={(e) => setTtl(Number(e.target.value))} className={`${inputCls} max-w-[200px]`}>
+                <option value={60}>{t("ttl60")}</option>
+                <option value={240}>{t("ttl240")}</option>
+                <option value={1440}>{t("ttl1440")}</option>
+              </select>
+            </label>
+            <div className="mt-1 flex justify-end">
+              <Button variant="primary" size="sm" disabled={busy} onClick={create}>{t("create")}</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

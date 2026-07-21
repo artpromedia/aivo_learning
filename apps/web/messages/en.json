@@ -4446,7 +4446,10 @@
         "wipe": "Wipe…",
         "wipeConfirm": "Wipe this device?",
         "wipeYes": "Yes, wipe",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "revoke": "Revoke enrollment…",
+        "revokeConfirm": "Revoke this device's enrollment? It will immediately stop syncing policy and reporting lock sessions until re-enrolled with a new code.",
+        "revokeYes": "Yes, revoke"
       },
       "bridges": {
         "title": "MDM bridges",
@@ -4461,7 +4464,8 @@
         "lock": "Device locked",
         "locate": "Locate request sent",
         "wipe": "Device wiped + unassigned",
-        "checkout": "Checkout started via {gateway}"
+        "checkout": "Checkout started via {gateway}",
+        "revoke": "Enrollment revoked — device auth now fails closed"
       },
       "policy": {
         "title": "AIVO Pad policy",
@@ -4538,6 +4542,41 @@
           "overridden": "Overridden",
           "expired": "Expired"
         }
+      },
+      "enroll": {
+        "title": "Device enrollment",
+        "sub": "Mint a one-time code; a factory-fresh Pad scans the provisioning QR (or you type the code on the device) and enrolls itself.",
+        "button": "Enroll device",
+        "nameLabel": "Device name",
+        "namePlaceholder": "e.g. iPad · Rm 22-04",
+        "poolLabel": "Pool (optional)",
+        "poolPlaceholder": "e.g. rm-22",
+        "ttlLabel": "Code valid for",
+        "ttl60": "1 hour",
+        "ttl240": "4 hours",
+        "ttl1440": "24 hours",
+        "create": "Create code",
+        "createFailed": "Could not create the enrollment code",
+        "codeTitle": "One-time enrollment code",
+        "codeNote": "Shown once — only a hash is stored. Expires {expires}.",
+        "qrTitle": "Android Enterprise provisioning payload",
+        "qrNote": "Factory-reset device → tap the welcome screen 6 times → scan this payload as a QR. It sets AIVO as device owner (full Lesson Lock) and auto-enrolls with the code above.",
+        "qrIncomplete": "APK download URL/checksum not configured (AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM) — the payload carries placeholders until ops sets them.",
+        "copy": "Copy payload",
+        "copied": "Copied",
+        "done": "Done",
+        "pendingTitle": "Enrollment codes",
+        "pendingEmpty": "No enrollment codes yet.",
+        "cancel": "Cancel code",
+        "cancelled": "Enrollment code cancelled",
+        "cancelFailed": "Could not cancel the code",
+        "status": {
+          "pending": "Pending",
+          "redeemed": "Redeemed",
+          "revoked": "Cancelled",
+          "expired": "Expired"
+        },
+        "expires": "expires {when}"
       }
     }
   },

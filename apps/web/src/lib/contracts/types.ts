@@ -574,6 +574,21 @@ export interface LockSessionView {
   id: ID; deviceId: ID; learnerId: ID; lessonRef: string; state: LockSessionState;
   startedAt: string; endedAt: string | null; expiresAt: string | null; overriddenBy: string | null;
 }
+
+// ---- Device enrollment issuance (one-time codes → enrolled devices) ----
+export interface DeviceEnrollmentView {
+  id: ID; name: string; pool: string;
+  status: "pending" | "redeemed" | "revoked" | "expired";
+  expiresAt: string; redeemedDeviceId: ID | null; createdAt: string;
+}
+export interface DeviceEnrollmentMint {
+  enrollment: DeviceEnrollmentView;
+  /** The one-time code — shown once, never stored raw server-side. */
+  code: string;
+  /** Android Enterprise provisioning QR payload; complete=false until the
+   *  APK URL/checksum env is configured. */
+  provisioning: { payload: Record<string, unknown>; complete: boolean };
+}
 export interface CheckoutOption {
   country: string; flag: string; countryName: string; price: string;
   gateway: { name: string; mark: string; bg: string; detail: string };

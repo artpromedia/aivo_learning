@@ -27,7 +27,8 @@ import type {
   ScratchPadCreateResult, ScratchPadSessionDetail, ScratchPadAutosaveResult, ScratchPadSubmitResult,
   ScratchPadRecognizeResult, ScratchPadHistory,
   LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage,
-  DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView, CheckoutOption, CheckoutResult,
+  DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView,
+  DeviceEnrollmentView, DeviceEnrollmentMint, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
 } from "../contracts/types";
@@ -3727,6 +3728,17 @@ export const getLockSessions = () => call<LockSessionView[]>(`/api/devices/lock-
 /** Admin early-unlock of a locked lesson session (device:manage; audited). */
 export const overrideLockSession = (sessionId: ID, deviceId: ID) =>
   call<LockSessionView>(`/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/override`, { method: "POST", body: JSON.stringify({ deviceId }) });
+/** Mint a one-time device-enrollment code — the raw code + provisioning QR payload return ONCE. */
+export const createDeviceEnrollment = (input: { name?: string; pool?: string; ttlMinutes?: number }) =>
+  call<DeviceEnrollmentMint>(`/api/devices/enrollments`, { method: "POST", body: JSON.stringify(input) });
+/** Enrollment codes for this tenant (expiry applied server-side). */
+export const listDeviceEnrollments = () => call<DeviceEnrollmentView[]>(`/api/devices/enrollments`);
+/** Cancel a pending enrollment code so it can never be redeemed. */
+export const cancelDeviceEnrollment = (id: ID) =>
+  call<DeviceEnrollmentView>(`/api/devices/enrollments/${encodeURIComponent(id)}/cancel`, { method: "POST", body: "{}" });
+/** Revoke a device's enrollment token (lost device) — device auth fails closed. */
+export const revokeDeviceEnrollment = (deviceId: ID) =>
+  call<{ revoked: true }>(`/api/devices/${encodeURIComponent(deviceId)}/revoke-enrollment`, { method: "POST", body: "{}" });
 export const getCheckout = (country: string) => call<CheckoutOption>(`/api/billing/checkout?country=${encodeURIComponent(country)}`);
 export const createCheckout = (country: string, plan = "family") =>
   call<CheckoutResult>(`/api/billing/checkout`, { method: "POST", body: JSON.stringify({ country, plan }) });

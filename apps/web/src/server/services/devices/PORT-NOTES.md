@@ -34,3 +34,12 @@ on the in-app backend. Admin-gated (`device:manage` / `billing:manage`).
 `__tests__/devices.test.ts` (4): fleet KPIs/rings/bridges + tenant scope, lock/wipe + audit +
 cross-tenant denial, country→gateway selection (incl. default), checkout initiation + audit.
 `tsc` clean · `next lint` clean · full web suite **156 green**.
+
+## Update — AIVO Pad Lesson Lock build
+The admin UI described above (`/admin/devices`, `DeviceBilling.tsx`) now actually exists, and the
+domain grew the AIVO Pad Lesson Lock stack: `policy.ts` (canonical PolicyConfig, versioned
+per-scope policies, device pull-sync diff, device auth), `lock-sessions.ts` (locked → completed |
+overridden | expired), `enrollment.ts` (one-time enrollment codes → hashed device tokens,
+revocation; wipe revokes implicitly), and kiosk profile push + drift scan in `mdm.ts`. The
+provisioning/enrollment interface is frozen in `docs/devices/aivo-pad-provisioning.md`; tests live
+in `device-policy` / `lock-session` / `device-enrollment` / `device-mdm` test files.

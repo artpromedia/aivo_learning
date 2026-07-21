@@ -114,7 +114,38 @@ export const deviceCommands = pgTable(
   (t) => [index("device_command_idx").on(t.tenantId, t.deviceId)],
 );
 
+/**
+ * One-time device-enrollment codes — REAL enrollment issuance (replacing the
+ * dev-only seeded tokens as the way a device becomes enrolled). An admin
+ * mints a short-TTL code (stored hashed); the device redeems it exactly once
+ * via POST /api/devices/enroll, which creates the device row and issues its
+ * enrollment token (also stored hashed — the raw token is returned once and
+ * never persisted server-side). States: pending → redeemed | revoked |
+ * expired (expiry applied lazily on read, like lock_sessions).
+ */
+export const deviceEnrollments = pgTable(
+  "device_enrollments",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    codeHash: text("code_hash").notNull(),
+    name: text("name").notNull().default("AIVO Pad"),
+    pool: text("pool").notNull().default(""),
+    status: text("status").notNull().default("pending"), // pending | redeemed | revoked | expired
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdBy: text("created_by").notNull().default(""),
+    redeemedDeviceId: text("redeemed_device_id"),
+    redeemedAt: timestamp("redeemed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("device_enrollment_code_uq").on(t.codeHash),
+    index("device_enrollment_tenant_idx").on(t.tenantId, t.status),
+  ],
+);
+
 export type DeviceRow = typeof devices.$inferSelect;
 export type DeviceCommandRow = typeof deviceCommands.$inferSelect;
 export type DevicePolicyRow = typeof devicePolicies.$inferSelect;
 export type LockSessionRow = typeof lockSessions.$inferSelect;
+export type DeviceEnrollmentRow = typeof deviceEnrollments.$inferSelect;
