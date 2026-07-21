@@ -3,10 +3,18 @@ import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/re
 import { encryptConnectionCredentials, decryptConnectionCredentials } from "../lib/credentials.js";
 import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
-import { requireFeature } from "../lib/feature-gate.js";
+import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
 import { eq, and, desc } from "drizzle-orm";
 import { integrationConnections, integrationSyncLogs, integrationRosterMappings, integrationWaitlistEntries } from "@aivo/db";
 import { extractGoogleClassroom } from "../connectors/google_classroom/index.js";
+import { extractClever } from "../connectors/clever/index.js";
+import { buildClassLinkExport } from "../connectors/classlink/my-roster.js";
+import { buildCanvasExport } from "../connectors/canvas/index.js";
+import { buildSchoologyExport } from "../connectors/schoology/index.js";
+import { buildPowerSchoolExport } from "../connectors/powerschool/index.js";
+import { snapshotToNormalizedExport } from "../services/snapshot-export.js";
+import { enqueueSisImportJob, type SisImportJobActor } from "../services/sis-import-job.js";
+import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { createOAuthTransaction, consumeOAuthTransaction, oauthCallbackUrl } from "../lib/oauth-transactions.js";
 import {
   listConnectorsSchema,
@@ -836,7 +844,9 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         };
       }
 
-      runSyncInBackground(db, connection, syncLog.id).catch((err: any) => {
+      runSyncInBackground(db, connection, syncLog.id, {
+        actor: { id: String(user.sub || user.userId || ""), role: String(user.role || "system") },
+      }).catch((err: any) => {
         app.log.error(`Sync failed for ${connectionId}: ${err.message}`);
       });
 
@@ -933,11 +943,17 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
   );
 }
 
-export async function runSyncInBackground(db: any, connection: any, syncLogId: string) {
+export async function runSyncInBackground(
+  db: any,
+  connection: any,
+  syncLogId: string,
+  opts: { actor?: SisImportJobActor } = {},
+) {
   const startTime = Date.now();
   let recordsSynced = 0;
   let recordsFailed = 0;
   let recordsSkipped = 0;
+  let canonicalImport: any;
   const errors: any[] = [];
 
   try {
@@ -964,51 +980,57 @@ export async function runSyncInBackground(db: any, connection: any, syncLogId: s
 
     switch (connection.connectorId) {
       case "google_classroom":
-        const gcResult = await syncGoogleClassroom(db, connection, creds);
+        const gcResult = await syncGoogleClassroom(db, connection, creds, fetch, opts.actor);
         recordsSynced = gcResult.synced;
         recordsFailed = gcResult.failed;
         recordsSkipped = gcResult.skipped;
         errors.push(...gcResult.errors);
+        canonicalImport = gcResult.canonicalImport;
         break;
 
       case "clever":
-        const cleverResult = await syncClever(db, connection, creds);
+        const cleverResult = await syncClever(db, connection, creds, fetch, opts.actor);
         recordsSynced = cleverResult.synced;
         recordsFailed = cleverResult.failed;
         recordsSkipped = cleverResult.skipped;
         errors.push(...cleverResult.errors);
+        canonicalImport = cleverResult.canonicalImport;
         break;
 
       case "classlink":
-        const clResult = await syncClassLink(db, connection, creds);
+        const clResult = await syncClassLink(db, connection, creds, fetch, opts.actor);
         recordsSynced = clResult.synced;
         recordsFailed = clResult.failed;
         recordsSkipped = clResult.skipped;
         errors.push(...clResult.errors);
+        canonicalImport = clResult.canonicalImport;
         break;
 
       case "canvas_lms":
-        const canvasResult = await syncCanvasLMS(db, connection, creds);
+        const canvasResult = await syncCanvasLMS(db, connection, creds, fetch, opts.actor);
         recordsSynced = canvasResult.synced;
         recordsFailed = canvasResult.failed;
         recordsSkipped = canvasResult.skipped;
         errors.push(...canvasResult.errors);
+        canonicalImport = canvasResult.canonicalImport;
         break;
 
       case "schoology":
-        const schoologyResult = await syncSchoology(db, connection, creds);
+        const schoologyResult = await syncSchoology(db, connection, creds, fetch, opts.actor);
         recordsSynced = schoologyResult.synced;
         recordsFailed = schoologyResult.failed;
         recordsSkipped = schoologyResult.skipped;
         errors.push(...schoologyResult.errors);
+        canonicalImport = schoologyResult.canonicalImport;
         break;
 
       case "powerschool":
-        const psResult = await syncPowerSchool(db, connection, creds);
+        const psResult = await syncPowerSchool(db, connection, creds, fetch, opts.actor);
         recordsSynced = psResult.synced;
         recordsFailed = psResult.failed;
         recordsSkipped = psResult.skipped;
         errors.push(...psResult.errors);
+        canonicalImport = psResult.canonicalImport;
         break;
 
       default:
@@ -1023,6 +1045,26 @@ export async function runSyncInBackground(db: any, connection: any, syncLogId: s
           ? "partial"
           : "completed";
 
+    // Surface the canonical-import handoff (jobId/status or skip reason) on the
+    // sync log's details JSON, merged over whatever is already there so the
+    // worker path's `{ queueJob, attempt }` written at the running transition
+    // survives. Best-effort read: a merge failure never blocks the terminal write.
+    let details: Record<string, unknown> | undefined;
+    if (canonicalImport) {
+      let prior: Record<string, unknown> = {};
+      try {
+        const [current] = await db
+          .select()
+          .from(integrationSyncLogs)
+          .where(eq(integrationSyncLogs.id, syncLogId))
+          .limit(1);
+        prior = (current?.details as Record<string, unknown>) ?? {};
+      } catch {
+        // keep {} — canonicalImport still lands
+      }
+      details = { ...prior, canonicalImport };
+    }
+
     await db
       .update(integrationSyncLogs)
       .set({
@@ -1031,6 +1073,7 @@ export async function runSyncInBackground(db: any, connection: any, syncLogId: s
         recordsFailed,
         recordsSkipped,
         errors,
+        ...(details ? { details } : {}),
         completedAt: new Date(),
         durationMs,
       })
@@ -1062,13 +1105,83 @@ export async function runSyncInBackground(db: any, connection: any, syncLogId: s
   }
 }
 
-async function syncGoogleClassroom(db: any, connection: any, creds: any) {
-  const result = { synced: 0, failed: 0, skipped: 0, errors: [] as any[] };
+/**
+ * WS3 — feed a provider sync's extracted roster into the canonical durable
+ * importer (`enqueueSisImportJob`), the same pipeline behind
+ * POST /api/sis/import-export (transform → diff → apply via RosterWriter into
+ * identity-svc / tenant-svc). This is ADDITIVE to the
+ * integration_roster_mappings staging writes — the mapping-review UI keeps
+ * reading those — so a failure here must never fail a sync whose staging
+ * writes succeeded: enqueue/extract errors are recorded on the sync log's
+ * errors array and the run continues (final status becomes "partial").
+ * While the sisSync enterprise flag is OFF the import is skipped and recorded
+ * as such — the worker/scheduled sync paths are not behind the trigger
+ * route's requireFeature gate, so the flag is re-checked here. A connection
+ * without a tenantId (unit-test fixtures; defensive in prod) is also skipped:
+ * a SIS import always targets exactly one tenant boundary.
+ */
+async function enqueueCanonicalRosterImport(
+  db: any,
+  connection: any,
+  actor: SisImportJobActor | undefined,
+  errors: any[],
+  buildExport: () => NormalizedRosterExport | Promise<NormalizedRosterExport>,
+): Promise<{ jobId?: string; status: string; deduplicated?: boolean; reason?: string }> {
+  if (!isFeatureEnabled("sisSync")) {
+    return { status: "skipped", reason: "feature_disabled" };
+  }
+  if (!connection?.tenantId) {
+    return { status: "skipped", reason: "missing_tenant" };
+  }
+  try {
+    const exported = await buildExport();
+    const handle = await enqueueSisImportJob(
+      {
+        tenantId: connection.tenantId,
+        vendor: connection.connectorId,
+        schools: exported.schools,
+        teachers: exported.teachers,
+        students: exported.students,
+        classes: exported.classes,
+        enrollments: exported.enrollments,
+        actor: actor ?? {
+          id: connection.connectedBy ?? "system:integration-sync",
+          role: "system",
+        },
+      },
+      { db },
+    );
+    return { jobId: handle.jobId, status: handle.status, deduplicated: handle.deduplicated };
+  } catch (err: any) {
+    errors.push({
+      message: `Canonical roster import enqueue failed (${connection.connectorId}): ${err?.message ?? err}`,
+    });
+    return { status: "failed", reason: String(err?.message ?? err) };
+  }
+}
+
+export async function syncGoogleClassroom(
+  db: any,
+  connection: any,
+  creds: any,
+  fetchImpl: FetchLike = fetch,
+  actor?: SisImportJobActor,
+) {
+  const result = {
+    synced: 0,
+    failed: 0,
+    skipped: 0,
+    errors: [] as any[],
+    canonicalImport: undefined as any,
+  };
 
   try {
     // Canonical extract — paginates courses + per-course teachers/students and dedups users
     // across courses (see connectors/google_classroom). 401 → re-auth message via thrown error.
-    const snapshot = await extractGoogleClassroom({ accessToken: creds.accessToken });
+    const snapshot = await extractGoogleClassroom(
+      { accessToken: creds.accessToken },
+      fetchImpl as unknown as typeof fetch,
+    );
 
     // Classes → class roster mappings.
     for (const klass of snapshot.classes) {
@@ -1110,6 +1223,17 @@ async function syncGoogleClassroom(db: any, connection: any, creds: any) {
         result.failed++;
       }
     }
+
+    // Canonical import (ADDITIVE to the staging writes above): the snapshot
+    // is already in scope, so project it onto the SIS import shape and hand
+    // it to the durable importer. Self-contained failure handling.
+    result.canonicalImport = await enqueueCanonicalRosterImport(
+      db,
+      connection,
+      actor,
+      result.errors,
+      () => snapshotToNormalizedExport(snapshot),
+    );
   } catch (err: any) {
     result.errors.push({ message: `Google Classroom sync error: ${err.message}` });
   }
@@ -1117,12 +1241,24 @@ async function syncGoogleClassroom(db: any, connection: any, creds: any) {
   return result;
 }
 
-async function syncClever(db: any, connection: any, creds: any) {
-  const result = { synced: 0, failed: 0, skipped: 0, errors: [] as any[] };
+export async function syncClever(
+  db: any,
+  connection: any,
+  creds: any,
+  fetchImpl: FetchLike = fetch,
+  actor?: SisImportJobActor,
+) {
+  const result = {
+    synced: 0,
+    failed: 0,
+    skipped: 0,
+    errors: [] as any[],
+    canonicalImport: undefined as any,
+  };
   const apiBase = "https://api.clever.com/v3.0";
 
   try {
-    const meRes = await fetch(`${apiBase}/me`, {
+    const meRes = await fetchImpl(`${apiBase}/me`, {
       headers: { Authorization: `Bearer ${creds.accessToken}` },
     });
 
@@ -1131,7 +1267,7 @@ async function syncClever(db: any, connection: any, creds: any) {
       return result;
     }
 
-    const studentsRes = await fetch(`${apiBase}/users?role=student&limit=1000`, {
+    const studentsRes = await fetchImpl(`${apiBase}/users?role=student&limit=1000`, {
       headers: { Authorization: `Bearer ${creds.accessToken}` },
     });
 
@@ -1163,7 +1299,7 @@ async function syncClever(db: any, connection: any, creds: any) {
       }
     }
 
-    const teachersRes = await fetch(`${apiBase}/users?role=teacher&limit=1000`, {
+    const teachersRes = await fetchImpl(`${apiBase}/users?role=teacher&limit=1000`, {
       headers: { Authorization: `Bearer ${creds.accessToken}` },
     });
 
@@ -1194,7 +1330,7 @@ async function syncClever(db: any, connection: any, creds: any) {
       }
     }
 
-    const sectionsRes = await fetch(`${apiBase}/sections?limit=1000`, {
+    const sectionsRes = await fetchImpl(`${apiBase}/sections?limit=1000`, {
       headers: { Authorization: `Bearer ${creds.accessToken}` },
     });
 
@@ -1226,6 +1362,25 @@ async function syncClever(db: any, connection: any, creds: any) {
         }
       }
     }
+
+    // Canonical import (ADDITIVE to the staging writes above). The inline
+    // fetches lack schools + section membership, so reuse the canonical
+    // Clever extractor (schools/terms/courses/users/sections) and project its
+    // snapshot onto the SIS import shape. Self-contained failure handling —
+    // an extract or enqueue error records on the log without failing the sync.
+    result.canonicalImport = await enqueueCanonicalRosterImport(
+      db,
+      connection,
+      actor,
+      result.errors,
+      async () =>
+        snapshotToNormalizedExport(
+          await extractClever(
+            { token: creds.accessToken },
+            fetchImpl as unknown as typeof fetch,
+          ),
+        ),
+    );
   } catch (err: any) {
     result.errors.push({ message: `Clever sync error: ${err.message}` });
   }
@@ -1233,12 +1388,24 @@ async function syncClever(db: any, connection: any, creds: any) {
   return result;
 }
 
-async function syncClassLink(db: any, connection: any, creds: any) {
-  const result = { synced: 0, failed: 0, skipped: 0, errors: [] as any[] };
+export async function syncClassLink(
+  db: any,
+  connection: any,
+  creds: any,
+  fetchImpl: FetchLike = fetch,
+  actor?: SisImportJobActor,
+) {
+  const result = {
+    synced: 0,
+    failed: 0,
+    skipped: 0,
+    errors: [] as any[],
+    canonicalImport: undefined as any,
+  };
   const apiBase = "https://nodeapi.classlink.com";
 
   try {
-    const usersRes = await fetch(`${apiBase}/v2/my/users`, {
+    const usersRes = await fetchImpl(`${apiBase}/v2/my/users`, {
       headers: { Authorization: `Bearer ${creds.accessToken}` },
     });
 
@@ -1280,13 +1447,15 @@ async function syncClassLink(db: any, connection: any, creds: any) {
       }
     }
 
-    const classesRes = await fetch(`${apiBase}/v2/my/classes`, {
+    const classesRes = await fetchImpl(`${apiBase}/v2/my/classes`, {
       headers: { Authorization: `Bearer ${creds.accessToken}` },
     });
 
+    let classesRaw: any[] = [];
     if (classesRes.ok) {
       const classes = (await classesRes.json()) as any[];
-      for (const cls of Array.isArray(classes) ? classes : []) {
+      classesRaw = Array.isArray(classes) ? classes : [];
+      for (const cls of classesRaw) {
         try {
           await db
             .insert(integrationRosterMappings)
@@ -1310,6 +1479,16 @@ async function syncClassLink(db: any, connection: any, creds: any) {
         }
       }
     }
+
+    // Canonical import (ADDITIVE to the staging writes above), built from the
+    // SAME payloads fetched above — no second provider round-trip.
+    result.canonicalImport = await enqueueCanonicalRosterImport(
+      db,
+      connection,
+      actor,
+      result.errors,
+      () => buildClassLinkExport(Array.isArray(users) ? users : [], classesRaw),
+    );
   } catch (err: any) {
     result.errors.push({ message: `ClassLink sync error: ${err.message}` });
   }
@@ -1317,8 +1496,20 @@ async function syncClassLink(db: any, connection: any, creds: any) {
   return result;
 }
 
-async function syncCanvasLMS(db: any, connection: any, creds: any) {
-  const result = { synced: 0, failed: 0, skipped: 0, errors: [] as any[] };
+export async function syncCanvasLMS(
+  db: any,
+  connection: any,
+  creds: any,
+  fetchImpl: FetchLike = fetch,
+  actor?: SisImportJobActor,
+) {
+  const result = {
+    synced: 0,
+    failed: 0,
+    skipped: 0,
+    errors: [] as any[],
+    canonicalImport: undefined as any,
+  };
   const baseUrl = (connection.config as any)?.canvasUrl;
   const apiToken = creds.apiToken || creds.accessToken;
 
@@ -1330,7 +1521,7 @@ async function syncCanvasLMS(db: any, connection: any, creds: any) {
   }
 
   try {
-    const coursesRes = await fetch(
+    const coursesRes = await fetchImpl(
       `${baseUrl}/api/v1/courses?enrollment_state=active&per_page=100`,
       {
         headers: { Authorization: `Bearer ${apiToken}` },
@@ -1343,6 +1534,7 @@ async function syncCanvasLMS(db: any, connection: any, creds: any) {
     }
 
     const courses = (await coursesRes.json()) as any[];
+    const enrollmentsByCourse: Record<string, any[]> = {};
     for (const course of courses) {
       try {
         await db
@@ -1362,7 +1554,7 @@ async function syncCanvasLMS(db: any, connection: any, creds: any) {
           .onConflictDoNothing();
         result.synced++;
 
-        const enrollmentsRes = await fetch(
+        const enrollmentsRes = await fetchImpl(
           `${baseUrl}/api/v1/courses/${course.id}/enrollments?per_page=100`,
           {
             headers: { Authorization: `Bearer ${apiToken}` },
@@ -1371,6 +1563,7 @@ async function syncCanvasLMS(db: any, connection: any, creds: any) {
 
         if (enrollmentsRes.ok) {
           const enrollments = (await enrollmentsRes.json()) as any[];
+          enrollmentsByCourse[String(course.id)] = Array.isArray(enrollments) ? enrollments : [];
           for (const enrollment of enrollments) {
             const type =
               enrollment.type === "StudentEnrollment"
@@ -1412,6 +1605,16 @@ async function syncCanvasLMS(db: any, connection: any, creds: any) {
         result.failed++;
       }
     }
+
+    // Canonical import (ADDITIVE to the staging writes above), built from the
+    // SAME payloads fetched above — no second provider round-trip.
+    result.canonicalImport = await enqueueCanonicalRosterImport(
+      db,
+      connection,
+      actor,
+      result.errors,
+      () => buildCanvasExport(Array.isArray(courses) ? courses : [], enrollmentsByCourse),
+    );
   } catch (err: any) {
     result.errors.push({ message: `Canvas sync error: ${err.message}` });
   }
@@ -1435,8 +1638,15 @@ export async function syncSchoology(
   connection: any,
   creds: any,
   fetchImpl: FetchLike = fetch,
+  actor?: SisImportJobActor,
 ) {
-  const result = { synced: 0, failed: 0, skipped: 0, errors: [] as any[] };
+  const result = {
+    synced: 0,
+    failed: 0,
+    skipped: 0,
+    errors: [] as any[],
+    canonicalImport: undefined as any,
+  };
   const apiBase = (connection.config as any)?.schoologyApiBase || "https://api.schoology.com/v1";
   const token = creds.accessToken || creds.apiToken;
 
@@ -1494,8 +1704,10 @@ export async function syncSchoology(
 
     // Sections (classes).
     const sectionsRes = await fetchImpl(`${apiBase}/sections?limit=200`, { headers });
+    let sectionsRaw: Record<string, any> = { section: [] };
     if (sectionsRes.ok) {
       const sectionsData = (await sectionsRes.json()) as any;
+      sectionsRaw = sectionsData;
       for (const s of sectionsData.section || []) {
         await upsert(String(s.id), "section", "class", {
           name: s.section_title || s.course_title,
@@ -1505,6 +1717,17 @@ export async function syncSchoology(
         });
       }
     }
+
+    // Canonical import (ADDITIVE to the staging writes above), built from the
+    // SAME payloads fetched above — no second provider round-trip. Role
+    // deduction (role_id vs teacher_role_id) matches the staging mapping.
+    result.canonicalImport = await enqueueCanonicalRosterImport(
+      db,
+      connection,
+      actor,
+      result.errors,
+      () => buildSchoologyExport(usersData, sectionsRaw),
+    );
   } catch (err: any) {
     result.errors.push({ message: `Schoology sync error: ${err.message}` });
   }
@@ -1526,8 +1749,15 @@ export async function syncPowerSchool(
   connection: any,
   creds: any,
   fetchImpl: FetchLike = fetch,
+  actor?: SisImportJobActor,
 ) {
-  const result = { synced: 0, failed: 0, skipped: 0, errors: [] as any[] };
+  const result = {
+    synced: 0,
+    failed: 0,
+    skipped: 0,
+    errors: [] as any[],
+    canonicalImport: undefined as any,
+  };
   const host = ((connection.config as any)?.powerschoolUrl || creds.host || "").replace(/\/$/, "");
   const token = creds.accessToken;
 
@@ -1587,8 +1817,10 @@ export async function syncPowerSchool(
 
     // Staff: /ws/v1/district/staff.
     const staffRes = await fetchImpl(`${host}/ws/v1/district/staff?pagesize=200`, { headers });
+    let staffRaw: Record<string, any> = {};
     if (staffRes.ok) {
       const staffData = (await staffRes.json()) as any;
+      staffRaw = staffData;
       const staff = staffData.staffs?.staff || [];
       for (const t of Array.isArray(staff) ? staff : [staff]) {
         const name = t.name || {};
@@ -1602,8 +1834,10 @@ export async function syncPowerSchool(
 
     // Sections: /ws/v1/district/section.
     const sectionsRes = await fetchImpl(`${host}/ws/v1/district/section?pagesize=200`, { headers });
+    let sectionsRaw: Record<string, any> = {};
     if (sectionsRes.ok) {
       const sectionsData = (await sectionsRes.json()) as any;
+      sectionsRaw = sectionsData;
       const sections = sectionsData.sections?.section || [];
       for (const sec of Array.isArray(sections) ? sections : [sections]) {
         await upsert(String(sec.id), "section", "class", {
@@ -1615,6 +1849,16 @@ export async function syncPowerSchool(
         });
       }
     }
+
+    // Canonical import (ADDITIVE to the staging writes above), built from the
+    // SAME payloads fetched above — no second provider round-trip.
+    result.canonicalImport = await enqueueCanonicalRosterImport(
+      db,
+      connection,
+      actor,
+      result.errors,
+      () => buildPowerSchoolExport(studentsData, staffRaw, sectionsRaw),
+    );
   } catch (err: any) {
     result.errors.push({ message: `PowerSchool sync error: ${err.message}` });
   }
