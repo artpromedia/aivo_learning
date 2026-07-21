@@ -1,0 +1,63 @@
+# =============================================================================
+# Staging web ingress — the PUBLIC front door the journey-evidence gate hits.
+# =============================================================================
+# deploy-staging.yml's journey-evidence job runs the e2e `staging-chromium`
+# project against https://staging.aivolearning.com and binds /api/health's
+# `sha` to the exact deployed digest BEFORE certify stamps
+# `staging-certified-<sha>`. Without this Ingress the aivo-staging Services
+# are healthy but unreachable from the internet (nginx returns its own 503,
+# the gate stays red, nothing promotes) — which is exactly what happened on
+# the first gated run (#308).
+#
+# TLS terminates at ingress-nginx with the Cloudflare origin certificate
+# ("Full" SSL mode, same scheme as the production ingress). The
+# `cloudflare-origin-tls` Secret must exist in aivo-staging; Cloudflare
+# "Full" (non-strict) tolerates the controller's default cert until it does.
+#
+# NOTE: Secrets and Ingresses are namespaced — any out-of-band Ingress for
+# staging.aivolearning.com created outside this overlay must be deleted, or
+# ingress-nginx may keep routing the host to its dead backend
+# (first-created wins on duplicate host+path rules).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aivo-web-staging-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "10"
+    nginx.ingress.kubernetes.io/proxy-buffering: "on"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - staging.aivolearning.com
+        - help.staging.aivolearning.com
+      secretName: cloudflare-origin-tls
+  rules:
+    # The learner/parent/teacher web app (single Next.js app, all personas).
+    - host: staging.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
+    # Help center (deployed by this same overlay; part of the documented
+    # *.staging.aivolearning.com surface scheme in values-staging.yaml).
+    - host: help.staging.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-help-center
+                port:
+                  number: 3100
