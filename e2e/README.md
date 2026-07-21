@@ -1,22 +1,31 @@
-# E2E API suite (P1)
+# E2E suite (API + real-browser UI journeys)
 
-Black-box **HTTP** tests for `apps/web` using Playwright's `request` fixture. They prove the ported
-enterprise surfaces over the wire: deny-by-default RBAC (401/403) and real, computed response shapes
-(not fixtures).
+Black-box tests for `apps/web` in two Playwright projects:
+
+- **`api`** — **HTTP** specs using Playwright's `request` fixture. They prove the ported
+  enterprise surfaces over the wire: deny-by-default RBAC (401/403) and real, computed response
+  shapes (not fixtures). Sessions are minted in `utils/session.ts`.
+- **`ui-chromium`** (WS6) — **real-browser UI-login journeys** under `tests/ui/`. The session
+  cookie is minted by the app's own sign-in surfaces (learner profile tile + PIN pad; the adult
+  email form fails closed without identity-svc) — never by the harness. Provisioning (PIN +
+  device profile) goes through the app's own guardian write paths (`utils/ui-login.ts`).
 
 ## Why standalone
 
 This package is **deliberately outside the pnpm workspace** (`pnpm-workspace.yaml` only globs
 `apps/web`, `packages/*`, `services/*`). It has its own `package.json`/lockfile so the root
-`pnpm install --frozen-lockfile` CI gate is never touched. No browser binaries are downloaded — the
-specs use the API request context only.
+`pnpm install --frozen-lockfile` CI gate is never touched. The `api` project needs no browser
+binaries; `ui-chromium` needs Chromium (`npx playwright install chromium`).
 
 ## Run
 
 ```bash
 cd e2e
-npm install                 # installs @playwright/test here only
-npx playwright test         # boots `next dev` (apps/web) + runs the specs
+npm install                     # installs @playwright/test here only
+npx playwright test --project=api           # HTTP suite (no browser binaries)
+npx playwright install chromium             # once, for the UI journeys
+npx playwright test --project=ui-chromium   # real-browser UI-login journeys
+npx playwright test                         # both projects
 ```
 
 Override the server command (e.g. to test a production build):
@@ -34,6 +43,7 @@ BFF's `aivo_session` format exactly.
 | Spec | Surface | Asserts |
 |---|---|---|
 | `auth-rbac.spec.ts` | all | 401 unauthenticated · 403 wrong role |
+| `ui/learner-signin-journey.ui.spec.ts` | real-browser sign-in | learner tile+PIN login → authenticated home; wrong-PIN alert; adult form fails closed (no identity-svc ⇒ no session); signed-out redirect |
 | `iep-ingestion.spec.ts` | S1 IEP ingestion | review-ready extraction + items; learner 403 |
 | `brain.spec.ts` | S2 AivoBrain | master-brain stats; admin-only |
 | `learner-surfaces.spec.ts` | S5 work surfaces | surface config + capture |

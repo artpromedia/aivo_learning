@@ -1,9 +1,10 @@
-name: E2E (API)
+name: E2E (API + UI journeys)
 
-# Black-box HTTP E2E against apps/web. The suite lives in ./e2e, OUTSIDE the pnpm workspace, so it
-# never affects the root lockfile / frozen-install gate. No browsers are downloaded — the specs use
-# Playwright's API request context only. The BFF runs on in-process PGlite (auto-migrate + seed), so
-# no DATABASE_URL or API keys are needed.
+# Black-box E2E against apps/web. The suite lives in ./e2e, OUTSIDE the pnpm workspace, so it
+# never affects the root lockfile / frozen-install gate. The `api` project uses Playwright's API
+# request context only; the `ui-chromium` project (WS6) drives REAL browser UI-login journeys, so
+# Chromium is installed for that step alone. The BFF runs on in-process PGlite (auto-migrate +
+# seed), so no DATABASE_URL or API keys are needed.
 
 on:
   push:
@@ -58,7 +59,19 @@ jobs:
 
       - name: Run API E2E (boots next dev + asserts RBAC + shapes)
         working-directory: e2e
-        run: npx playwright test
+        run: npx playwright test --project=api
+
+      # WS6 — REAL-BROWSER UI-login journeys: the session cookie is minted by
+      # the app's own sign-in surfaces (learner profile tile + PIN pad; adult
+      # form fails closed without identity-svc), never by the harness. A
+      # separate named step so it can't be silently dropped.
+      - name: Install Chromium (UI journeys only)
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Real-browser UI-login journeys (blocking)
+        working-directory: e2e
+        run: npx playwright test --project=ui-chromium
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
