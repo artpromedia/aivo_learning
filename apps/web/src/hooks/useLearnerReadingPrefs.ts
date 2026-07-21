@@ -17,6 +17,7 @@ import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import {
   readingPrefCssVars,
   resolveAccessibilityProfile,
+  type AccessibilityProfile,
   type LearnerPrefCssVars,
 } from "@/lib/a11y/accessibility-profile";
 
@@ -25,12 +26,22 @@ function prefsPath(learnerId: string): string {
   return `/api/bff/assessment/api/assessments/accessibility-preferences/${encodeURIComponent(learnerId)}`;
 }
 
-export function useLearnerReadingPrefs(learnerId: string | undefined): LearnerPrefCssVars {
-  const [vars, setVars] = React.useState<LearnerPrefCssVars>({});
+/**
+ * Fetches + resolves the learner's FULL canonical accessibility profile
+ * (`@aivo/accessibility-contract`), or `null` while loading / when nothing is
+ * stored / on any failure. The lesson shell reads the AAC input fields
+ * (`aacEnabled`, `aacInputMethod`, `aacScanDelayMs`) from this to mount the
+ * aac-bridge target provider; `useLearnerReadingPrefs` derives its CSS vars
+ * from the same read so the two can never disagree about the stored profile.
+ */
+export function useLearnerAccessibilityProfile(
+  learnerId: string | undefined,
+): AccessibilityProfile | null {
+  const [profile, setProfile] = React.useState<AccessibilityProfile | null>(null);
 
   React.useEffect(() => {
     if (!learnerId) {
-      setVars({});
+      setProfile(null);
       return;
     }
     let cancelled = false;
@@ -39,15 +50,14 @@ export function useLearnerReadingPrefs(learnerId: string | undefined): LearnerPr
         const res = await fetch(apiUrl(prefsPath(learnerId)), {
           headers: { accept: "application/json", ...authHeaders() },
         });
-        if (!res.ok) return; // fall back to defaults (empty vars)
+        if (!res.ok) return; // fall back to defaults (null profile)
         const body = (await res.json()) as { prefs?: unknown } | null;
-        // `prefs: null` means nothing stored → defaults (no vars emitted).
+        // `prefs: null` means nothing stored → defaults (no profile emitted).
         if (!body || body.prefs == null) {
-          if (!cancelled) setVars({});
+          if (!cancelled) setProfile(null);
           return;
         }
-        const profile = resolveAccessibilityProfile(body.prefs);
-        if (!cancelled) setVars(readingPrefCssVars(profile));
+        if (!cancelled) setProfile(resolveAccessibilityProfile(body.prefs));
       } catch {
         // network / service unreachable → keep defaults.
       }
@@ -57,5 +67,10 @@ export function useLearnerReadingPrefs(learnerId: string | undefined): LearnerPr
     };
   }, [learnerId]);
 
-  return vars;
+  return profile;
+}
+
+export function useLearnerReadingPrefs(learnerId: string | undefined): LearnerPrefCssVars {
+  const profile = useLearnerAccessibilityProfile(learnerId);
+  return React.useMemo(() => (profile ? readingPrefCssVars(profile) : {}), [profile]);
 }

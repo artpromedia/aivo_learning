@@ -14,6 +14,7 @@ import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 
 // ---------------------------------------------------------------------------
@@ -199,29 +200,35 @@ function ChoiceList({ step, renderProfile, phase, awaitingNext, onAnswer, unscor
           const wrong = showVerdict && isPicked && !unscored && !choice.correct;
           // Solve-together (support) highlights the right answer after wrong #2.
           const revealed = phase === "support" && !unscored && choice.correct;
+          const pick = () => {
+            if (awaitingNext || phase === "support") return;
+            setPicked(i);
+            void onAnswer({ choiceIndex: i }, "tap");
+          };
           return (
-            <Pressable
-              key={`${step.id}-${i}`}
-              onPress={() => {
-                if (awaitingNext || phase === "support") return;
-                setPicked(i);
-                void onAnswer({ choiceIndex: i }, "tap");
-              }}
-              disabled={awaitingNext}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
-              accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
-              style={[
-                s.choice,
-                isPicked && s.choicePicked,
-                (correct || revealed) && s.choiceCorrect,
-                wrong && s.choiceWrong,
-              ]}
-            >
-              <Text style={[s.choiceText, large && s.largeText]}>
-                {choice.e ? `${choice.e} ` : ""}{choice.t}
-              </Text>
-            </Pressable>
+            // AAC input (WS5): each choice is a switch-scan target, so a
+            // scanning learner selects it through the SAME handler a tap uses.
+            // Inoperable choices (awaiting Next / solve-together) leave the
+            // scan cycle. With scanning off, ScanTarget renders untouched.
+            <ScanTarget key={`${step.id}-${i}`} onActivate={pick} label={choice.t} enabled={!awaitingNext && phase !== "support"}>
+              <Pressable
+                onPress={pick}
+                disabled={awaitingNext}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
+                accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
+                style={[
+                  s.choice,
+                  isPicked && s.choicePicked,
+                  (correct || revealed) && s.choiceCorrect,
+                  wrong && s.choiceWrong,
+                ]}
+              >
+                <Text style={[s.choiceText, large && s.largeText]}>
+                  {choice.e ? `${choice.e} ` : ""}{choice.t}
+                </Text>
+              </Pressable>
+            </ScanTarget>
           );
         })}
       </View>

@@ -7,6 +7,7 @@ import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
@@ -209,9 +210,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           encouragement={session.encouragement}
         />
         {session.awaitingNext ? (
-          <Pressable onPress={session.next} accessibilityRole="button" style={s.nextBtn}>
-            <Text style={s.nextBtnText}>{t("next")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={session.next} label={t("next")}>
+            <Pressable onPress={session.next} accessibilityRole="button" style={s.nextBtn}>
+              <Text style={s.nextBtnText}>{t("next")}</Text>
+            </Pressable>
+          </ScanTarget>
         ) : null}
       </>
     );

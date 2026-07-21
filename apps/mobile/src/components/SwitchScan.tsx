@@ -83,20 +83,23 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   );
 }
 
-/** Wrap an interactive element to make it a scan target. Highlights itself when scanning lands on it. */
-export function ScanTarget({ onActivate, label, radius = 16, children, style }: {
-  onActivate: () => void; label?: string; radius?: number; children: React.ReactNode; style?: object;
+/** Wrap an interactive element to make it a scan target. Highlights itself when scanning lands on it.
+ *  `enabled` (default true) removes the target from the scan cycle while the underlying control
+ *  cannot be operated (e.g. lesson choices while the shell awaits "Next") — a switch user must
+ *  never burn scan passes on a control that would no-op. */
+export function ScanTarget({ onActivate, label, radius = 16, enabled = true, children, style }: {
+  onActivate: () => void; label?: string; radius?: number; enabled?: boolean; children: React.ReactNode; style?: object;
 }) {
   const ctx = React.useContext(Ctx);
   const id = React.useRef("scan-" + Math.random().toString(36).slice(2)).current;
   const fnRef = React.useRef(onActivate); fnRef.current = onActivate;
 
   React.useEffect(() => {
-    if (!ctx?.enabled) return;
+    if (!ctx?.enabled || !enabled) return;
     return ctx.register(id, () => fnRef.current(), label);
-  }, [ctx?.enabled, label]);
+  }, [ctx?.enabled, enabled, label]);
 
-  const active = ctx?.enabled && ctx.activeId === id;
+  const active = ctx?.enabled && enabled && ctx.activeId === id;
   return (
     <View style={[style, active && { borderRadius: radius + 4, ...s.activeRing }]}>
       {children}

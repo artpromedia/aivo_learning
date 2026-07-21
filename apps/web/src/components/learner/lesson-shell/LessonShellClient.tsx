@@ -11,8 +11,10 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
+import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
 import { cn } from "@/lib/cn";
 import { useSpeech } from "@/lib/useSpeech";
+import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
@@ -46,6 +48,15 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
   const router = useRouter();
   const speech = useSpeech();
   const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak });
+
+  // AAC input (WS5): the learner's canonical accessibility prefs
+  // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
+  // the shell mounts the aac-bridge scanner. Switch scanning is the
+  // software-only method the web shell can drive end-to-end (1-switch
+  // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
+  const a11yProfile = useLearnerAccessibilityProfile(learnerId);
+  const aacMethod = a11yProfile?.aacInputMethod ?? "touch";
+  const aacScanEnabled = !!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2");
 
   const tutor = tutorOrFallback(view.tutor, tutorSlug);
   const [exiting, setExiting] = React.useState(false);
@@ -272,23 +283,26 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
       )}
 
       {view.awaitingNext && step.kind !== "welcome" && (
-        <button
-          type="button"
-          onClick={view.next}
-          className={cn(
-            "mt-5 w-full rounded-[16px] font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
-            largeText ? "min-h-[64px] text-[18px]" : "min-h-[56px] text-[17px]",
-            FOCUS_RING,
-          )}
-          style={{ background: tutor.color, ...ringStyle(tutor.color) }}
-        >
-          {t("next")}
-        </button>
+        <ShellNextButton label={t("next")} largeText={largeText} tutorColor={tutor.color} onNext={view.next} />
       )}
     </div>
   );
 
   return (
+    // AAC scan root (WS5): when the learner's prefs enable switch scanning,
+    // every registered target inside the shell (choices, "Next") joins ONE
+    // scan cycle: Space/Enter (the standard single-switch key mapping)
+    // activates the highlighted control, ArrowRight advances in 2-switch
+    // step-scan (autoScan off so the highlight never drifts between presses).
+    // With aacEnabled false the provider renders children untouched.
+    <AACTargetProvider
+      enabled={aacScanEnabled}
+      inputMethod={aacMethod}
+      scanDelayMs={a11yProfile?.aacScanDelayMs}
+      autoScan={aacMethod !== "switch_2"}
+      highlightStyle="glow"
+    >
+      <AACScanRoot activateKey={[" ", "Enter"]}>
     <div
       className="min-h-screen"
       style={{
@@ -412,5 +426,44 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
         </div>
       )}
     </div>
+      </AACScanRoot>
+    </AACTargetProvider>
+  );
+}
+
+/**
+ * The shell's advance control, extracted so it can register as an aac-bridge
+ * scan target: after an answer lands, "Next" is the ONLY operable control, so
+ * it must join the scan cycle or a switch-scanning learner is stranded
+ * mid-lesson. Activation fires the same `onNext` a tap fires.
+ */
+function ShellNextButton({
+  label,
+  largeText,
+  tutorColor,
+  onNext,
+}: {
+  label: string;
+  largeText: boolean;
+  tutorColor: string;
+  onNext: () => void;
+}) {
+  const aac = useAACTarget("lesson-next", label, onNext);
+  return (
+    <button
+      ref={aac.ref}
+      type="button"
+      onClick={onNext}
+      data-aac-highlighted={aac.isHighlighted || undefined}
+      className={cn(
+        "mt-5 w-full rounded-[16px] font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
+        largeText ? "min-h-[64px] text-[18px]" : "min-h-[56px] text-[17px]",
+        FOCUS_RING,
+        aac.isHighlighted && "ring-[3px] ring-offset-2",
+      )}
+      style={{ background: tutorColor, ...ringStyle(tutorColor) }}
+    >
+      {label}
+    </button>
   );
 }
