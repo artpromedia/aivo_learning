@@ -46,6 +46,8 @@
     "prod:no-demo": "node scripts/check-prod-no-demo.mjs",
     "prod:gaps": "node scripts/check-prod-gaps.mjs",
     "prod:surface-contract": "node scripts/check-prod-surface-contract.mjs",
+    "journeys:inventory": "node scripts/generate-journey-inventory.mjs",
+    "journeys:inventory:write": "node scripts/generate-journey-inventory.mjs --write",
     "persistence:stubs": "node scripts/check-persistence-stubs.mjs",
     "route:audit": "node scripts/check-route-audit.mjs",
     "admin:separation": "node scripts/check-admin-separation.mjs",

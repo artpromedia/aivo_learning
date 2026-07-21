@@ -1,0 +1,3824 @@
+{
+  "schemaVersion": 1,
+  "generator": "scripts/generate-journey-inventory.mjs",
+  "summary": {
+    "routes": 168,
+    "personas": {
+      "any_authenticated": 1,
+      "caregiver": 14,
+      "district_admin": 23,
+      "internal": 1,
+      "learner": 12,
+      "org_admin": 5,
+      "parent": 36,
+      "public": 40,
+      "school_admin": 8,
+      "staff": 4,
+      "teacher": 14,
+      "therapist": 10
+    },
+    "controls": 382,
+    "serviceWired": 285,
+    "nextLocal": 82,
+    "auditedNextLocalHandlers": 10
+  },
+  "routes": [
+    {
+      "route": "/",
+      "file": "apps/web/src/app/(marketing)/page.tsx",
+      "persona": "public",
+      "controls": [
+        {
+          "name": "submitNewsletterSignup",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/marketing/newsletter",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/about",
+      "file": "apps/web/src/app/(marketing)/about/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/accept-invite",
+      "file": "apps/web/src/app/accept-invite/page.tsx",
+      "persona": "public",
+      "controls": [
+        {
+          "name": "acceptInvite",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/accept-invite",
+          "auditWired": null
+        },
+        {
+          "name": "declineInvite",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/decline-invite",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/accessibility",
+      "file": "apps/web/src/app/(marketing)/accessibility/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/admin",
+      "file": "apps/web/src/app/admin/page.tsx",
+      "persona": "org_admin",
+      "controls": [
+        {
+          "name": "connectIntegration",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/integrations/${encodeURIComponent(id)}/connect",
+          "auditWired": false
+        },
+        {
+          "name": "getDistrictIepSummary",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/district/summary",
+          "auditWired": false
+        },
+        {
+          "name": "getDistrictOverview",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getMyWorkspaces",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/memberships",
+          "auditWired": null
+        },
+        {
+          "name": "getSchoolOverview",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "runRosterSync",
+          "wire": "none",
+          "store": null,
+          "path": "/api/integrations/${encodeURIComponent(id)}/sync",
+          "auditWired": null
+        },
+        {
+          "name": "switchWorkspace",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/auth/switch-workspace",
+          "auditWired": true
+        }
+      ]
+    },
+    {
+      "route": "/admin/compliance/residency",
+      "file": "apps/web/src/app/admin/compliance/residency/page.tsx",
+      "persona": "org_admin",
+      "controls": [
+        {
+          "name": "evaluateResidencyAccess",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/residency/evaluate",
+          "auditWired": false
+        },
+        {
+          "name": "getResidencyPolicy",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/residency",
+          "auditWired": false
+        },
+        {
+          "name": "setResidencyPolicy",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/residency",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/admin/compliance/transition",
+      "file": "apps/web/src/app/admin/compliance/transition/page.tsx",
+      "persona": "org_admin",
+      "controls": [
+        {
+          "name": "getTransitionCompliance",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/transition/compliance",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/activity",
+      "file": "apps/web/src/app/admin/district/activity/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "listDistrictActivity",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/activity${districtQs(params)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/admins",
+      "file": "apps/web/src/app/admin/district/admins/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "createSchoolAssignment",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/school-assignments",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictSchools",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools${districtQs({",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictStaff",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/staff${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolAssignments",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/school-assignments${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "revokeSchoolAssignment",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/school-assignments/${encodeURIComponent(id)}/revoke",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/analytics",
+      "file": "apps/web/src/app/admin/district/analytics/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictCohorts",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/analytics/cohorts",
+          "auditWired": null
+        },
+        {
+          "name": "getDistrictEngagement",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/analytics/engagement",
+          "auditWired": null
+        },
+        {
+          "name": "getDistrictMastery",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/analytics/mastery",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/classrooms",
+      "file": "apps/web/src/app/admin/district/classrooms/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "listDistrictClassrooms",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/classrooms${districtQs({",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/curriculum",
+      "file": "apps/web/src/app/admin/district/curriculum/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictCurriculum",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/curriculum",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictCurriculumUnmapped",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/curriculum/unmapped${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "previewCurriculumLocation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/curriculum/location-preview${districtQs({",
+          "auditWired": null
+        },
+        {
+          "name": "updateDistrictCurriculumPolicy",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/curriculum/policy",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/families",
+      "file": "apps/web/src/app/admin/district/families/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "listDistrictFamilies",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/families${districtQs({",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/iep",
+      "file": "apps/web/src/app/admin/district/iep/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictIepEvaluations",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/district/evaluations",
+          "auditWired": false
+        },
+        {
+          "name": "getDistrictIepLearners",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/district/learners",
+          "auditWired": false
+        },
+        {
+          "name": "getDistrictIepSummary",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/district/summary",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/interventions",
+      "file": "apps/web/src/app/admin/district/interventions/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictInterventions",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/interventions",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/invitations",
+      "file": "apps/web/src/app/admin/district/invitations/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "listDistrictInvitations",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/invitations${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "resendDistrictInvitation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/invitations/${encodeURIComponent(id)}/resend",
+          "auditWired": null
+        },
+        {
+          "name": "revokeDistrictInvitation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/invitations/${encodeURIComponent(id)}/revoke",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/learners",
+      "file": "apps/web/src/app/admin/district/learners/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "listDistrictLearners",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/learners${districtQs(params)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/learners/[id]",
+      "file": "apps/web/src/app/admin/district/learners/[id]/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictLearner",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/learners/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "overrideLearnerCurriculum",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(learnerId)}/curriculum",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/learners/provision",
+      "file": "apps/web/src/app/admin/district/learners/provision/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "listDistrictSchools",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools${districtQs({",
+          "auditWired": null
+        },
+        {
+          "name": "previewCurriculum",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/lookup?${qs.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "provisionLearner",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/overview",
+      "file": "apps/web/src/app/admin/district/overview/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictIepSummary",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/district/summary",
+          "auditWired": false
+        },
+        {
+          "name": "getDistrictOverview",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getMyWorkspaces",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/memberships",
+          "auditWired": null
+        },
+        {
+          "name": "switchWorkspace",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/auth/switch-workspace",
+          "auditWired": true
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/provisioning",
+      "file": "apps/web/src/app/admin/district/provisioning/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getProvisioningSummary",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/provisioning/summary",
+          "auditWired": null
+        },
+        {
+          "name": "listProvisioningBatches",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/provisioning/batches${districtQs(params)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/provisioning/batches/[id]",
+      "file": "apps/web/src/app/admin/district/provisioning/batches/[id]/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getProvisioningBatch",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/provisioning/batches/${encodeURIComponent(id)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/schools",
+      "file": "apps/web/src/app/admin/district/schools/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "createDistrictSchool",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictSchools",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools${districtQs({",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/schools/[id]",
+      "file": "apps/web/src/app/admin/district/schools/[id]/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictSchool",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools/${encodeURIComponent(id)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/schools/import",
+      "file": "apps/web/src/app/admin/district/schools/import/page.tsx",
+      "persona": "district_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/district/settings",
+      "file": "apps/web/src/app/admin/district/settings/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictSettings",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/settings",
+          "auditWired": null
+        },
+        {
+          "name": "updateDistrictSettings",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/settings",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/staff",
+      "file": "apps/web/src/app/admin/district/staff/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "inviteDistrictStaff",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/staff",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictSchools",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools${districtQs({",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictStaff",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/staff${districtQs(params)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/staff/[id]",
+      "file": "apps/web/src/app/admin/district/staff/[id]/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictStaffMember",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/staff/${encodeURIComponent(id)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/teachers/import",
+      "file": "apps/web/src/app/admin/district/teachers/import/page.tsx",
+      "persona": "district_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/district/usage",
+      "file": "apps/web/src/app/admin/district/usage/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getDistrictUsage",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/usage",
+          "auditWired": null
+        },
+        {
+          "name": "listSeatRequests",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/seats/requests",
+          "auditWired": null
+        },
+        {
+          "name": "requestSeats",
+          "wire": "none",
+          "store": null,
+          "path": "/api/district/seats/request",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/safety",
+      "file": "apps/web/src/app/admin/safety/page.tsx",
+      "persona": "org_admin",
+      "controls": [
+        {
+          "name": "getTrustSafety",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/trust",
+          "auditWired": false
+        },
+        {
+          "name": "resolveSafetyReview",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/trust/review/${encodeURIComponent(id)}/resolve",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/classes",
+      "file": "apps/web/src/app/admin/school/classes/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "listSchoolClassrooms",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/classes/[id]",
+      "file": "apps/web/src/app/admin/school/classes/[id]/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getSchoolClassroomRoster",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/import",
+      "file": "apps/web/src/app/admin/school/import/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getLearnerImportJob",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "runLearnerImport",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "validateLearnerImport",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/learners/provision",
+      "file": "apps/web/src/app/admin/school/learners/provision/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "listDistrictSchools",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools${districtQs({",
+          "auditWired": null
+        },
+        {
+          "name": "previewCurriculum",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/lookup?${qs.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "provisionLearner",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/notifications",
+      "file": "apps/web/src/app/admin/school/notifications/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getSchoolNotifications",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "saveSchoolNotifications",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/reports",
+      "file": "apps/web/src/app/admin/school/reports/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getSchoolReports",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "runSchoolReport",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/sped",
+      "file": "apps/web/src/app/admin/school/sped/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getSchoolOverview",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/staff",
+      "file": "apps/web/src/app/admin/school/staff/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "inviteSchoolTeacher",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers${schoolStaffQs(input.schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTeachers",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "revokeSchoolTeacherInvite",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers/invites/${encodeURIComponent(inviteId)}${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/settings",
+      "file": "apps/web/src/app/admin/settings/page.tsx",
+      "persona": "org_admin",
+      "controls": [
+        {
+          "name": "getAdminSettings",
+          "wire": "none",
+          "store": null,
+          "path": "/api/admin-svc/settings/platform",
+          "auditWired": null
+        },
+        {
+          "name": "getAdminSystemHealth",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": "/api/admin-svc/platform/system-health",
+          "auditWired": null
+        },
+        {
+          "name": "getAdminTenant",
+          "wire": "none",
+          "store": null,
+          "path": "/api/admin-svc/tenants/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "setAdminMfaRequired",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": "/api/admin-svc/settings/admin-mfa-required",
+          "auditWired": null
+        },
+        {
+          "name": "updateProfile",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/profile",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/assessment/[learnerId]",
+      "file": "apps/web/src/app/assessment/[learnerId]/page.tsx",
+      "persona": "any_authenticated",
+      "controls": [
+        {
+          "name": "getOrCreateParentAssessment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/assessments/${encodeURIComponent(id)}",
+          "auditWired": false
+        },
+        {
+          "name": "patchAssessmentSection",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
+          "auditWired": true
+        }
+      ]
+    },
+    {
+      "route": "/blog",
+      "file": "apps/web/src/app/(marketing)/blog/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/blog/[slug]",
+      "file": "apps/web/src/app/(marketing)/blog/[slug]/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/careers",
+      "file": "apps/web/src/app/(marketing)/careers/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/caregiver",
+      "file": "apps/web/src/app/caregiver/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getActivityFeed",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/activity",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerEngagement",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/engagement",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "sendMessage",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/access",
+      "file": "apps/web/src/app/caregiver/access/page.tsx",
+      "persona": "caregiver",
+      "controls": []
+    },
+    {
+      "route": "/caregiver/assignments",
+      "file": "apps/web/src/app/caregiver/assignments/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/calendar",
+      "file": "apps/web/src/app/caregiver/calendar/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/goals",
+      "file": "apps/web/src/app/caregiver/goals/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/learners",
+      "file": "apps/web/src/app/caregiver/learners/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/messages",
+      "file": "apps/web/src/app/caregiver/messages/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "listMessages",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        },
+        {
+          "name": "sendMessage",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/notifications",
+      "file": "apps/web/src/app/caregiver/notifications/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/progress",
+      "file": "apps/web/src/app/caregiver/progress/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/reports",
+      "file": "apps/web/src/app/caregiver/reports/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/resources",
+      "file": "apps/web/src/app/caregiver/resources/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getResourceLibrary",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/resources?locale=${encodeURIComponent(locale",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/resources/[slug]",
+      "file": "apps/web/src/app/caregiver/resources/[slug]/page.tsx",
+      "persona": "caregiver",
+      "controls": []
+    },
+    {
+      "route": "/caregiver/sessions",
+      "file": "apps/web/src/app/caregiver/sessions/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/settings",
+      "file": "apps/web/src/app/caregiver/settings/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "connectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "disconnectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "listAccountLinks",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links",
+          "auditWired": null
+        },
+        {
+          "name": "updateProfile",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/profile",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/contact",
+      "file": "apps/web/src/app/(marketing)/contact/page.tsx",
+      "persona": "public",
+      "controls": [
+        {
+          "name": "submitContactForm",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/marketing/contact",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/cookie",
+      "file": "apps/web/src/app/(marketing)/cookie/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/coppa",
+      "file": "apps/web/src/app/(marketing)/coppa/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/delete-account",
+      "file": "apps/web/src/app/(marketing)/delete-account/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/design-system",
+      "file": "apps/web/src/app/design-system/page.tsx",
+      "persona": "internal",
+      "controls": []
+    },
+    {
+      "route": "/features",
+      "file": "apps/web/src/app/(marketing)/features/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/ferpa",
+      "file": "apps/web/src/app/(marketing)/ferpa/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/for-districts",
+      "file": "apps/web/src/app/(marketing)/for-districts/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/for-families",
+      "file": "apps/web/src/app/(marketing)/for-families/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/for-iep-integration",
+      "file": "apps/web/src/app/(marketing)/for-iep-integration/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/for-schools",
+      "file": "apps/web/src/app/(marketing)/for-schools/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/for-special-education",
+      "file": "apps/web/src/app/(marketing)/for-special-education/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/forgot-password",
+      "file": "apps/web/src/app/(auth)/forgot-password/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/functioning-levels",
+      "file": "apps/web/src/app/(marketing)/functioning-levels/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/how-it-works",
+      "file": "apps/web/src/app/(marketing)/how-it-works/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/invite/[token]",
+      "file": "apps/web/src/app/invite/[token]/page.tsx",
+      "persona": "public",
+      "controls": [
+        {
+          "name": "acceptInvite",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/accept-invite",
+          "auditWired": null
+        },
+        {
+          "name": "getInvite",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}",
+          "auditWired": null
+        },
+        {
+          "name": "respondToInvite",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}/respond",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner",
+      "file": "apps/web/src/app/learner/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/calm",
+      "file": "apps/web/src/app/learner/calm/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/homework",
+      "file": "apps/web/src/app/learner/homework/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/homework/[assignmentId]",
+      "file": "apps/web/src/app/learner/homework/[assignmentId]/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "completeHomeworkSession",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/complete",
+          "auditWired": null
+        },
+        {
+          "name": "sendHomeworkMessage",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/message",
+          "auditWired": null
+        },
+        {
+          "name": "startHomeworkSession",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/start",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner/quizzes",
+      "file": "apps/web/src/app/learner/quizzes/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "listQuizzesForLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learner/quizzes",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner/rewards",
+      "file": "apps/web/src/app/learner/rewards/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "getLearnerRewards",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/rewards",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner/settings",
+      "file": "apps/web/src/app/learner/settings/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "connectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "disconnectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "listAccountLinks",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links",
+          "auditWired": null
+        },
+        {
+          "name": "updateProfile",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/profile",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner/special-needs",
+      "file": "apps/web/src/app/learner/special-needs/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "getSlpDetail",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learn/slp/${encodeURIComponent(learnerId)}",
+          "auditWired": false
+        },
+        {
+          "name": "getSpecialNeeds",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learn/special-needs/${encodeURIComponent(learnerId)}",
+          "auditWired": false
+        },
+        {
+          "name": "recordSpecialNeeds",
+          "wire": "none",
+          "store": null,
+          "path": "/api/learn/special-needs/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner/stage/[tutorId]",
+      "file": "apps/web/src/app/learner/stage/[tutorId]/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "tutorTurn",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(learnerId)}/turn",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/learner/stages",
+      "file": "apps/web/src/app/learner/stages/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "getLearnerUsage",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/usage",
+          "auditWired": null
+        },
+        {
+          "name": "listTutorsForLearner",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/entitlements/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "requestParentUpgrade",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/upgrade-requests",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner/surfaces",
+      "file": "apps/web/src/app/learner/surfaces/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "autosaveScratchPad",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/autosave",
+          "auditWired": null
+        },
+        {
+          "name": "captureSurface",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/surfaces/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "createScratchPadSession",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerSurfaces",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/surfaces/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "submitScratchPad",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learners/[learnerId]/iep",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/page.tsx",
+      "persona": "staff",
+      "controls": [
+        {
+          "name": "addIepAccommodation",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/accommodation",
+          "auditWired": false
+        },
+        {
+          "name": "addIepGoal",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/goal",
+          "auditWired": false
+        },
+        {
+          "name": "agreeProposal",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(iepId)}/proposal/${encodeURIComponent(proposalId)}/agree",
+          "auditWired": false
+        },
+        {
+          "name": "amendIep",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/amend",
+          "auditWired": false
+        },
+        {
+          "name": "auditLog",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/audit",
+          "auditWired": true
+        },
+        {
+          "name": "captureIepSignature",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/signature",
+          "auditWired": false
+        },
+        {
+          "name": "editIepPlaafp",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/plaafp/${encodeURIComponent(plaafpId)}",
+          "auditWired": false
+        },
+        {
+          "name": "exportIep",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(iepId)}/export",
+          "auditWired": false
+        },
+        {
+          "name": "generatePwn",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(iepId)}/pwn",
+          "auditWired": false
+        },
+        {
+          "name": "getLivingIep",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(id)}",
+          "auditWired": false
+        },
+        {
+          "name": "listGoalBank",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/goal-bank${qs}",
+          "auditWired": null
+        },
+        {
+          "name": "logIepGoalProgress",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/goal/${encodeURIComponent(goalId)}/progress",
+          "auditWired": false
+        },
+        {
+          "name": "promoteIepToActive",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/promote",
+          "auditWired": false
+        },
+        {
+          "name": "scheduleIepMeeting",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/meeting",
+          "auditWired": false
+        },
+        {
+          "name": "toggleIepAccommodation",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/learners/[learnerId]/iep/create",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/create/page.tsx",
+      "persona": "staff",
+      "controls": [
+        {
+          "name": "createIepDraft",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/create",
+          "auditWired": false
+        },
+        {
+          "name": "listAuthorableLearners",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/authorable-learners",
+          "auditWired": false
+        },
+        {
+          "name": "listIepPeople",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/people",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/learners/[learnerId]/iep/ingestion",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/ingestion/page.tsx",
+      "persona": "staff",
+      "controls": [
+        {
+          "name": "createIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestion",
+          "auditWired": false
+        },
+        {
+          "name": "decideIngestionItem",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestion/${encodeURIComponent(id)}/item/${encodeURIComponent(itemId)}",
+          "auditWired": false
+        },
+        {
+          "name": "finalizeIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/learners/[learnerId]/progress",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/progress/page.tsx",
+      "persona": "staff",
+      "controls": [
+        {
+          "name": "auditLog",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/audit",
+          "auditWired": true
+        },
+        {
+          "name": "exportTrace",
+          "wire": "none",
+          "store": null,
+          "path": "/api/progress/${encodeURIComponent(subjectId)}/trace/export",
+          "auditWired": null
+        },
+        {
+          "name": "flagDecision",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/progress/${encodeURIComponent(subjectId)}/trace/${encodeURIComponent(decisionId)}/flag",
+          "auditWired": false
+        },
+        {
+          "name": "getLearnerBkt",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/progress/${encodeURIComponent(learnerId)}/bkt",
+          "auditWired": false
+        },
+        {
+          "name": "getLearnerProgress",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/progress/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "overrideDecision",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/progress/${encodeURIComponent(subjectId)}/trace/${encodeURIComponent(decisionId)}/override",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/legal/coppa",
+      "file": "apps/web/src/app/legal/coppa/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/legal/ferpa",
+      "file": "apps/web/src/app/legal/ferpa/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/legal/privacy",
+      "file": "apps/web/src/app/legal/privacy/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/legal/terms",
+      "file": "apps/web/src/app/legal/terms/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/onboarding/assessment",
+      "file": "apps/web/src/app/onboarding/assessment/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getOrCreateParentAssessment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/assessments/${encodeURIComponent(id)}",
+          "auditWired": false
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "patchAssessmentSection",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
+          "auditWired": true
+        }
+      ]
+    },
+    {
+      "route": "/onboarding/baseline",
+      "file": "apps/web/src/app/onboarding/baseline/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "submitBaseline",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learners/${encodeURIComponent(learnerId)}/baseline",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/onboarding/baseline-adaptive",
+      "file": "apps/web/src/app/onboarding/baseline-adaptive/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
+      "route": "/onboarding/brain-review",
+      "file": "apps/web/src/app/onboarding/brain-review/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "approveBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/approve",
+          "auditWired": false
+        },
+        {
+          "name": "getBrainProfile",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
+          "auditWired": null
+        },
+        {
+          "name": "grantConsent",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/compliance/consent",
+          "auditWired": false
+        },
+        {
+          "name": "sendContextToAivo",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/aivo-context",
+          "auditWired": null
+        },
+        {
+          "name": "submitChangeRequest",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/change-request",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/onboarding/create-pin",
+      "file": "apps/web/src/app/onboarding/create-pin/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "addDeviceLearnerProfile",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/auth/learner-profiles",
+          "auditWired": true
+        },
+        {
+          "name": "setLearnerPin",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/pin",
+          "auditWired": true
+        }
+      ]
+    },
+    {
+      "route": "/onboarding/learner/new",
+      "file": "apps/web/src/app/onboarding/learner/new/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "createLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners",
+          "auditWired": true
+        }
+      ]
+    },
+    {
+      "route": "/onboarding/pin-gate",
+      "file": "apps/web/src/app/onboarding/pin-gate/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "requestPinHelp",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/pin-gate/help-requested",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/onboarding/plan",
+      "file": "apps/web/src/app/onboarding/plan/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
+      "route": "/parent",
+      "file": "apps/web/src/app/parent/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
+      "route": "/parent/billing/success",
+      "file": "apps/web/src/app/parent/billing/success/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
+      "route": "/parent/billing/upgrade",
+      "file": "apps/web/src/app/parent/billing/upgrade/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getLearnerPlan",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/plan",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerSubjects",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/subjects",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerUsage",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/usage",
+          "auditWired": null
+        },
+        {
+          "name": "redeemCoupon",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/coupons/redeem",
+          "auditWired": null
+        },
+        {
+          "name": "setLearnerSubjects",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/subjects",
+          "auditWired": null
+        },
+        {
+          "name": "startLearnerCheckout",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/checkout/session",
+          "auditWired": null
+        },
+        {
+          "name": "validateCoupon",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/coupons/validate",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/calendar",
+      "file": "apps/web/src/app/parent/calendar/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "createCalendarEvent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/calendar",
+          "auditWired": null
+        },
+        {
+          "name": "listCalendarEvents",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/calendar",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/home",
+      "file": "apps/web/src/app/parent/home/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getActivityFeed",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/activity",
+          "auditWired": null
+        },
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerDashboard",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/dashboard",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerEntitlements",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/entitlements",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerUsage",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/usage",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listRecommendations",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners",
+      "file": "apps/web/src/app/parent/learners/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listTeamMembers",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getBrainProfile",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
+          "auditWired": null
+        },
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "listLessonRuns",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+          "auditWired": null
+        },
+        {
+          "name": "listTeamMembers",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/brain-clone-watch",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-clone-watch/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "approveBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/approve",
+          "auditWired": false
+        },
+        {
+          "name": "getBrainCloneReadiness",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/readiness",
+          "auditWired": false
+        },
+        {
+          "name": "getBrainProfile",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "regenerateBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/regenerate",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/brain-profile",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getBrainProfile",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "regenerateBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/regenerate",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/edit",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/edit/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "updateLearner",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(id)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/gradebook",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/gradebook/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "listLessonRuns",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/homework",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/homework/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "listLessonRuns",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/iep",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/iep/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/progress",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/progress/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/team",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/team/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "getTeamEntitlements",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/learners/${encodeURIComponent(id)}/team/entitlements",
+          "auditWired": null
+        },
+        {
+          "name": "listTeamMembers",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
+          "auditWired": null
+        },
+        {
+          "name": "remindTeamMember",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend",
+          "auditWired": null
+        },
+        {
+          "name": "revokeTeamMember",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}",
+          "auditWired": null
+        },
+        {
+          "name": "sendInvite",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/learners/${encodeURIComponent(i.learnerId",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/work",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/work/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getScratchPadHistory",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/learners/${encodeURIComponent(learnerId)}/history?limit=${limit}",
+          "auditWired": null
+        },
+        {
+          "name": "sendScratchPadFeedback",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/feedback",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/messages",
+      "file": "apps/web/src/app/parent/messages/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listMessages",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        },
+        {
+          "name": "sendMessage",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/notifications",
+      "file": "apps/web/src/app/parent/notifications/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listNotifications",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/in-app-notifications",
+          "auditWired": null
+        },
+        {
+          "name": "listRecommendations",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations",
+          "auditWired": null
+        },
+        {
+          "name": "markNotificationRead",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/in-app-notifications/mark-read",
+          "auditWired": null
+        },
+        {
+          "name": "respondToRecommendation",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/privacy",
+      "file": "apps/web/src/app/parent/privacy/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
+      "route": "/parent/privacy/consent",
+      "file": "apps/web/src/app/parent/privacy/consent/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "grantConsent",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/compliance/consent",
+          "auditWired": false
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "revokeConsent",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/compliance/consent",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/parent/privacy/delete",
+      "file": "apps/web/src/app/parent/privacy/delete/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "eraseLearnerData",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learners/${encodeURIComponent(learnerId)}/data-rights",
+          "auditWired": false
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/privacy/export",
+      "file": "apps/web/src/app/parent/privacy/export/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "exportLearnerData",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learners/${encodeURIComponent(learnerId)}/data-rights",
+          "auditWired": false
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/reports",
+      "file": "apps/web/src/app/parent/reports/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listLessonRuns",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+          "auditWired": null
+        },
+        {
+          "name": "listReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports",
+          "auditWired": null
+        },
+        {
+          "name": "requestReport",
+          "wire": "service",
+          "store": "services/reports-svc",
+          "path": "/api/reports/request",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/resources",
+      "file": "apps/web/src/app/parent/resources/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getResourceLibrary",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/resources?locale=${encodeURIComponent(locale",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "setResourceSaved",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/resources/saved",
+          "auditWired": true
+        }
+      ]
+    },
+    {
+      "route": "/parent/resources/[slug]",
+      "file": "apps/web/src/app/parent/resources/[slug]/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
+      "route": "/parent/sessions",
+      "file": "apps/web/src/app/parent/sessions/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listLessonRuns",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/settings",
+      "file": "apps/web/src/app/parent/settings/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "cancelSubscription",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/subscription/cancel",
+          "auditWired": null
+        },
+        {
+          "name": "changePassword",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/password",
+          "auditWired": null
+        },
+        {
+          "name": "changePlan",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/subscription/${encodeURIComponent(tid)}/plan-change",
+          "auditWired": null
+        },
+        {
+          "name": "confirmTwoFactor",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/mfa/totp/confirm",
+          "auditWired": null
+        },
+        {
+          "name": "connectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "disconnectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "exportLearnerData",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learners/${encodeURIComponent(learnerId)}/data-rights",
+          "auditWired": false
+        },
+        {
+          "name": "getBilling",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/subscription/${encodeURIComponent(tid)}",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "inviteGuardian",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/invite-guardian",
+          "auditWired": null
+        },
+        {
+          "name": "listAccountLinks",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links",
+          "auditWired": null
+        },
+        {
+          "name": "listAccountSessions",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/sessions",
+          "auditWired": null
+        },
+        {
+          "name": "listInvoices",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/invoices/${encodeURIComponent(tid)}",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listPlans",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/plans",
+          "auditWired": null
+        },
+        {
+          "name": "listTeamMembers",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
+          "auditWired": null
+        },
+        {
+          "name": "openBillingPortal",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/portal/session",
+          "auditWired": null
+        },
+        {
+          "name": "reactivateSubscription",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/subscription/resume",
+          "auditWired": null
+        },
+        {
+          "name": "setupTwoFactor",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/mfa/totp/enroll",
+          "auditWired": null
+        },
+        {
+          "name": "signOutAllSessions",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/sessions/revoke-all",
+          "auditWired": null
+        },
+        {
+          "name": "signOutSession",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/sessions/${encodeURIComponent(sessionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "updateProfile",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/profile",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/team",
+      "file": "apps/web/src/app/parent/team/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/pricing",
+      "file": "apps/web/src/app/(marketing)/pricing/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/privacy",
+      "file": "apps/web/src/app/(marketing)/privacy/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/quiz/[id]",
+      "file": "apps/web/src/app/quiz/[id]/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "getQuizForTaking",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/quizzes/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "submitQuiz",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/quizzes/${encodeURIComponent(id)}/submit",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/reset-password",
+      "file": "apps/web/src/app/(auth)/reset-password/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/security",
+      "file": "apps/web/src/app/(marketing)/security/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin",
+      "file": "apps/web/src/app/(auth)/signin/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/district",
+      "file": "apps/web/src/app/(auth)/signin/district/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/learner",
+      "file": "apps/web/src/app/(auth)/signin/learner/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signup",
+      "file": "apps/web/src/app/(auth)/signup/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/teacher",
+      "file": "apps/web/src/app/teacher/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "getTeacherKpis",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/kpis",
+          "auditWired": null
+        },
+        {
+          "name": "inviteParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/invite-parent",
+          "auditWired": null
+        },
+        {
+          "name": "listStudentsForTeacher",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/students",
+          "auditWired": null
+        },
+        {
+          "name": "listSyllabusUploads",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/syllabus",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/assignments",
+      "file": "apps/web/src/app/teacher/assignments/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "createGradeAssignment",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-assignments",
+          "auditWired": null
+        },
+        {
+          "name": "createGradeCategory",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-categories",
+          "auditWired": null
+        },
+        {
+          "name": "deleteGradeAssignment",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-assignments/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "deleteGradeCategory",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-categories/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "getAssignmentScores",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores",
+          "auditWired": null
+        },
+        {
+          "name": "getPointsGradebook",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grades",
+          "auditWired": null
+        },
+        {
+          "name": "listGradeAssignments",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-assignments",
+          "auditWired": null
+        },
+        {
+          "name": "listGradeCategories",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-categories",
+          "auditWired": null
+        },
+        {
+          "name": "saveAssignmentScores",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/calendar",
+      "file": "apps/web/src/app/teacher/calendar/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "listTeacherCalendar",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/calendar",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/gradebook",
+      "file": "apps/web/src/app/teacher/gradebook/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "getTeacherGradebook",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/gradebook",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/iep",
+      "file": "apps/web/src/app/teacher/iep/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "createIepDraft",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/create",
+          "auditWired": false
+        },
+        {
+          "name": "listAuthorableLearners",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/authorable-learners",
+          "auditWired": false
+        },
+        {
+          "name": "listIepPeople",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/people",
+          "auditWired": false
+        },
+        {
+          "name": "listStudentsForTeacher",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/students",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/learners/provision",
+      "file": "apps/web/src/app/teacher/learners/provision/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "listDistrictSchools",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools${districtQs({",
+          "auditWired": null
+        },
+        {
+          "name": "previewCurriculum",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/lookup?${qs.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "provisionLearner",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/messages",
+      "file": "apps/web/src/app/teacher/messages/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "listMessages",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        },
+        {
+          "name": "sendMessage",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/quizzes",
+      "file": "apps/web/src/app/teacher/quizzes/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "createQuiz",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes",
+          "auditWired": null
+        },
+        {
+          "name": "listQuizzes",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/quizzes/[id]",
+      "file": "apps/web/src/app/teacher/quizzes/[id]/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "addQuizQuestion",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions",
+          "auditWired": null
+        },
+        {
+          "name": "deleteQuizQuestion",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "getQuiz",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "getQuizResults",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}/results",
+          "auditWired": null
+        },
+        {
+          "name": "updateQuiz",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/reports",
+      "file": "apps/web/src/app/teacher/reports/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "getTeacherReportData",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/reports/${encodeURIComponent(learnerId)}/data",
+          "auditWired": null
+        },
+        {
+          "name": "getTeacherReportKpis",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/report-kpis",
+          "auditWired": null
+        },
+        {
+          "name": "listTeacherReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/reports",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/settings",
+      "file": "apps/web/src/app/teacher/settings/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "connectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "disconnectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "getNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listAccountLinks",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links",
+          "auditWired": null
+        },
+        {
+          "name": "updateNotificationPreferences",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        },
+        {
+          "name": "updateProfile",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/profile",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/students",
+      "file": "apps/web/src/app/teacher/students/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "listStudentsForTeacher",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/students",
+          "auditWired": null
+        },
+        {
+          "name": "listTeacherRoster",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/roster",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/students/[learnerId]/work",
+      "file": "apps/web/src/app/teacher/students/[learnerId]/work/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "getScratchPadHistory",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/learners/${encodeURIComponent(learnerId)}/history?limit=${limit}",
+          "auditWired": null
+        },
+        {
+          "name": "sendScratchPadFeedback",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/feedback",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/teacher/syllabus",
+      "file": "apps/web/src/app/teacher/syllabus/page.tsx",
+      "persona": "teacher",
+      "controls": [
+        {
+          "name": "listSyllabusUploads",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/syllabus",
+          "auditWired": null
+        },
+        {
+          "name": "uploadSyllabus",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/syllabus",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/terms",
+      "file": "apps/web/src/app/(marketing)/terms/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/therapist",
+      "file": "apps/web/src/app/therapist/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "getTherapistKpis",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/kpis",
+          "auditWired": null
+        },
+        {
+          "name": "listTodaySessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/today",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/therapist/access",
+      "file": "apps/web/src/app/therapist/access/page.tsx",
+      "persona": "therapist",
+      "controls": []
+    },
+    {
+      "route": "/therapist/caseload",
+      "file": "apps/web/src/app/therapist/caseload/page.tsx",
+      "persona": "therapist",
+      "controls": []
+    },
+    {
+      "route": "/therapist/clients",
+      "file": "apps/web/src/app/therapist/clients/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "listCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/caseload",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/therapist/goals",
+      "file": "apps/web/src/app/therapist/goals/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "contributeToIep",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/iep/${encodeURIComponent(clientId)}/contribute",
+          "auditWired": null
+        },
+        {
+          "name": "listCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/caseload",
+          "auditWired": null
+        },
+        {
+          "name": "listTherapyGoals",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/goals/${encodeURIComponent(clientId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/therapist/messages",
+      "file": "apps/web/src/app/therapist/messages/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "listMessages",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        },
+        {
+          "name": "sendMessage",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/therapist/notes",
+      "file": "apps/web/src/app/therapist/notes/page.tsx",
+      "persona": "therapist",
+      "controls": []
+    },
+    {
+      "route": "/therapist/reports",
+      "file": "apps/web/src/app/therapist/reports/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "listTherapistReports",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/reports",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/therapist/sessions",
+      "file": "apps/web/src/app/therapist/sessions/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "createTherapySessionNote",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/therapist/session-notes",
+          "auditWired": false
+        },
+        {
+          "name": "listTherapySessionNotes",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/therapist/session-notes?${qs.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "listTherapySessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/sessions",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/therapist/settings",
+      "file": "apps/web/src/app/therapist/settings/page.tsx",
+      "persona": "therapist",
+      "controls": [
+        {
+          "name": "connectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "disconnectAccount",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "listAccountLinks",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/links",
+          "auditWired": null
+        },
+        {
+          "name": "updateProfile",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/auth/profile",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/trust",
+      "file": "apps/web/src/app/(marketing)/trust/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/tutors",
+      "file": "apps/web/src/app/(marketing)/tutors/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/tutors/[slug]",
+      "file": "apps/web/src/app/(marketing)/tutors/[slug]/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/verify-email",
+      "file": "apps/web/src/app/(auth)/verify-email/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/virtual-brain",
+      "file": "apps/web/src/app/(marketing)/virtual-brain/page.tsx",
+      "persona": "public",
+      "controls": []
+    }
+  ]
+}
