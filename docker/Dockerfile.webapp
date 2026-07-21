@@ -72,6 +72,13 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG APP_NAME
 ENV APP_NAME=${APP_NAME}
 
+# Exact-SHA identity: reusable-docker-build.yml always passes GIT_COMMIT.
+# Exposing it as GIT_SHA lets /api/health report the running commit, which
+# the deploy-staging journey-evidence job asserts against the deployed SHA
+# (a journey run can never silently target a stale rollout).
+ARG GIT_COMMIT
+ENV GIT_SHA=${GIT_COMMIT}
+
 # Copy necessary files
 COPY --from=builder /app/apps/${APP_NAME}/.next/standalone ./
 COPY --from=builder /app/apps/${APP_NAME}/public ./apps/${APP_NAME}/public

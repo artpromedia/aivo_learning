@@ -1,6 +1,6 @@
 # E2E suite (API + real-browser UI journeys)
 
-Black-box tests for `apps/web` in two Playwright projects:
+Black-box tests for `apps/web` in three Playwright projects:
 
 - **`api`** — **HTTP** specs using Playwright's `request` fixture. They prove the ported
   enterprise surfaces over the wire: deny-by-default RBAC (401/403) and real, computed response
@@ -9,6 +9,11 @@ Black-box tests for `apps/web` in two Playwright projects:
   cookie is minted by the app's own sign-in surfaces (learner profile tile + PIN pad; the adult
   email form fails closed without identity-svc) — never by the harness. Provisioning (PIN +
   device profile) goes through the app's own guardian write paths (`utils/ui-login.ts`).
+- **`staging-chromium`** (WS7) — **exact-SHA journey evidence** under `tests/staging/`:
+  read-only black-box journeys against a DEPLOYED environment (`E2E_BASE_URL`; the local
+  webServer is skipped). `deploy-staging.yml` runs this project after the rollout health gate
+  and before stamping `staging-certified-<sha>`, with `E2E_EXPECT_SHA` binding `/api/health`'s
+  `sha` to the deployed commit. Self-skips without `E2E_BASE_URL`.
 
 ## Why standalone
 
@@ -25,7 +30,12 @@ npm install                     # installs @playwright/test here only
 npx playwright test --project=api           # HTTP suite (no browser binaries)
 npx playwright install chromium             # once, for the UI journeys
 npx playwright test --project=ui-chromium   # real-browser UI-login journeys
-npx playwright test                         # both projects
+npx playwright test                         # both hermetic projects
+
+# exact-SHA journeys against a deployment (what deploy-staging.yml runs):
+E2E_BASE_URL=https://staging.aivolearning.com \
+E2E_EXPECT_SHA=<deployed commit sha> \
+npx playwright test --project=staging-chromium
 ```
 
 Override the server command (e.g. to test a production build):

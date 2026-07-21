@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 
 /**
- * Black-box E2E config — two projects (WS6):
+ * Black-box E2E config — three projects (WS6/WS7):
  *
  *   • `api` — the original non-browser suite: specs hit the running BFF over HTTP and assert the
  *     deny-by-default RBAC envelope (401/403) and real response shapes via the `request` fixture.
@@ -11,14 +11,21 @@ import path from "node:path";
  *     sign-in UI (learner profile tile + PIN pad; adult email form fail-closed), so the cookie is
  *     minted by the app's own login action, never by the harness. Requires browser binaries
  *     (`npx playwright install chromium`).
+ *   • `staging-chromium` — exact-SHA journey evidence under tests/staging/: read-only black-box
+ *     journeys designed to run against a DEPLOYED environment (set E2E_BASE_URL; the local
+ *     webServer is skipped). deploy-staging.yml runs this project after the rollout health gate
+ *     and BEFORE stamping `staging-certified-<sha>`, passing E2E_EXPECT_SHA so the /api/health
+ *     `sha` field must match the deployed commit. Without E2E_BASE_URL the project self-skips.
  *
- * `webServer` boots apps/web from the repo root. The default is `next dev`; override with
- * E2E_WEB_CMD (e.g. a prebuilt `next start`). A dedicated PGLITE_DATA_DIR keeps the E2E database
- * isolated from a developer's local `.aivo-data`; the server auto-migrates + seeds the demo tenant
- * on first request, so the seeded roster (liam, maya, …) is available.
+ * `webServer` boots apps/web from the repo root — UNLESS E2E_BASE_URL points the run at an
+ * external deployment. The default is `next dev`; override with E2E_WEB_CMD (e.g. a prebuilt
+ * `next start`). A dedicated PGLITE_DATA_DIR keeps the E2E database isolated from a developer's
+ * local `.aivo-data`; the server auto-migrates + seeds the demo tenant on first request, so the
+ * seeded roster (liam, maya, …) is available.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3000);
-const baseURL = `http://127.0.0.1:${PORT}`;
+const EXTERNAL_BASE = process.env.E2E_BASE_URL; // deployed target — no local server
+const baseURL = EXTERNAL_BASE ?? `http://127.0.0.1:${PORT}`;
 const repoRoot = path.join(__dirname, "..");
 
 export default defineConfig({
@@ -37,12 +44,12 @@ export default defineConfig({
   },
   projects: [
     // Non-browser project: specs use the APIRequestContext only.
-    { name: "api", testIgnore: /tests\/ui\// },
+    { name: "api", testIgnore: [/tests[\\/]ui[\\/]/, /tests[\\/]staging[\\/]/] },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the
     // api project never needs browser binaries.
     {
       name: "ui-chromium",
-      testMatch: /tests\/ui\/.*\.ui\.spec\.ts/,
+      testMatch: /tests[\\/]ui[\\/].*\.ui\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         // UI specs drive forms/navigation — the JSON default would corrupt
@@ -51,22 +58,36 @@ export default defineConfig({
         screenshot: "only-on-failure",
       },
     },
-  ],
-  webServer: {
-    command: process.env.E2E_WEB_CMD ?? "pnpm --filter @aivo/web dev",
-    cwd: repoRoot,
-    url: `${baseURL}/api/health`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-    stdout: "pipe",
-    stderr: "pipe",
-    env: {
-      // Pass the runner's env through so the real-infra job can hand the web
-      // server NATS_URL + NATS_JETSTREAM=on (see e2e/tests/realinfra). The two
-      // pins below always win for test isolation.
-      ...(process.env as Record<string, string>),
-      PORT: String(PORT),
-      PGLITE_DATA_DIR: path.join(__dirname, ".aivo-e2e-data"),
+    // Exact-SHA staging journeys (WS7). Read-only against a deployed target.
+    {
+      name: "staging-chromium",
+      testMatch: /tests[\\/]staging[\\/].*\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+      },
     },
-  },
+  ],
+  // With an external target there is nothing to boot — and booting would
+  // shadow the deployment under test.
+  webServer: EXTERNAL_BASE
+    ? undefined
+    : {
+        command: process.env.E2E_WEB_CMD ?? "pnpm --filter @aivo/web dev",
+        cwd: repoRoot,
+        url: `${baseURL}/api/health`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+        stdout: "pipe",
+        stderr: "pipe",
+        env: {
+          // Pass the runner's env through so the real-infra job can hand the web
+          // server NATS_URL + NATS_JETSTREAM=on (see e2e/tests/realinfra). The two
+          // pins below always win for test isolation.
+          ...(process.env as Record<string, string>),
+          PORT: String(PORT),
+          PGLITE_DATA_DIR: path.join(__dirname, ".aivo-e2e-data"),
+        },
+      },
 });
