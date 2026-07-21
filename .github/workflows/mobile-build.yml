@@ -24,9 +24,15 @@ on:
     paths:
       - "apps/mobile/**"
       - ".github/workflows/mobile-build.yml"
-  # Nightly: keeps the native build proven even when apps/mobile is untouched.
+  # Weekly (Mondays): keeps the native build proven even when apps/mobile is
+  # untouched. Deliberately NOT nightly — a nightly ×2-platform build burns
+  # ~60 EAS builds/month, which exhausted the free plan's quota by mid-July
+  # and turned EVERY run red for the rest of the month (quota exhaustion is a
+  # FAILED build here, by design). Weekly (~8/month) leaves the quota budget
+  # for the push-triggered builds that gate real mobile changes. Raise the
+  # cadence only alongside a paid EAS plan.
   schedule:
-    - cron: "27 6 * * *"
+    - cron: "27 6 * * 1"
   workflow_dispatch:
     inputs:
       profile:
