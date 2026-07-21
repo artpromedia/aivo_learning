@@ -1,0 +1,18 @@
+// Pre-installed AIVO app — the signed release APK out of apps/mobile (EAS
+// build), imported as a privileged product app. The APK is NOT committed;
+// the build pipeline drops AivoLearning.apk next to this file (build.sh
+// fails with instructions when it is missing).
+//
+// privileged: true puts it in priv-app so Lock Task / device-admin surfaces
+// behave as a first-party app; presigned keeps the app's own release
+// signature (the store-parity build), so in-place updates keep working.
+android_app_import {
+    name: "AivoLearning",
+    apk: "AivoLearning.apk",
+    privileged: true,
+    presigned: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}

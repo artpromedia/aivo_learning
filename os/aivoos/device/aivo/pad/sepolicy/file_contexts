@@ -1,0 +1,2 @@
+# AivoOS provisioning binary label (product partition).
+/product/bin/aivoos-provision\.sh    u:object_r:aivoos_provision_exec:s0

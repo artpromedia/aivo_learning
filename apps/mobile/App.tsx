@@ -13,6 +13,7 @@ import { LocaleProvider } from "@mobile/i18n";
 import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
+import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
 import { navFor } from "@mobile/nav";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
@@ -391,7 +392,18 @@ function Shell() {
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
       {authRole === "learner"
-        ? <LearnerProfileProvider><SwitchScanProvider><LearnerApp tablet={tablet} /></SwitchScanProvider></LearnerProfileProvider>
+        ? (
+          <LearnerProfileProvider>
+            <SwitchScanProvider>
+              {/* Lesson Lock (AIVO Pad): engages the native app lock while a
+                  lesson session is active on an enrolled device; renders the
+                  global lock pill + teacher-override prompt. No-op elsewhere. */}
+              <LessonLockProvider>
+                <LearnerApp tablet={tablet} />
+              </LessonLockProvider>
+            </SwitchScanProvider>
+          </LearnerProfileProvider>
+        )
         : <AdultApp tablet={tablet} />}
     </SafeAreaView>
   );

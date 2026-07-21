@@ -30,7 +30,9 @@ export type OutboxKind =
   | "lessonshell.complete"
   | "mastery.update"
   | "scratchpad.autosave"
-  | "scratchpad.submit";
+  | "scratchpad.submit"
+  | "lessonlock.start"
+  | "lessonlock.complete";
 export type OutboxMethod = "POST" | "PUT" | "PATCH";
 
 export interface OutboxOperation {
@@ -121,6 +123,20 @@ export class OfflineOutbox {
   async clear(): Promise<void> {
     await this.store.removeItem(this.outboxKey);
     await this.store.removeItem(this.dlqKey);
+  }
+
+  /**
+   * Remove a queued operation by id (true if it was present). Used for
+   * PAIR-CANCELLATION: a queued lesson-lock start whose lesson already
+   * completed offline is dropped instead of replayed — otherwise the replay
+   * would re-lock a session nobody is in.
+   */
+  async remove(id: string): Promise<boolean> {
+    const queue = await this.list();
+    const next = queue.filter((o) => o.id !== id);
+    if (next.length === queue.length) return false;
+    await writeJson(this.store, this.outboxKey, next);
+    return true;
   }
 
   /**

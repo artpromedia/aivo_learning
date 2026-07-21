@@ -9,7 +9,11 @@ import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { remoteAction } from "../services/devices/service";
-import { bridgeForSerial, dispatchCommand, pushOtaRing } from "../services/devices/mdm";
+import {
+  bridgeForSerial, dispatchCommand, pushOtaRing,
+  buildJamfKioskProfile, buildAirwatchKioskProfile, deployKioskProfile, recordDriftScan,
+} from "../services/devices/mdm";
+import { PolicyConfig } from "../services/devices/policy";
 
 const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
 let db: Db;
@@ -46,6 +50,62 @@ describe("remoteAction now pushes", () => {
     const cmds = await db.select().from(s.deviceCommands).where(and(eq(s.deviceCommands.tenantId, T), eq(s.deviceCommands.deviceId, device.id), eq(s.deviceCommands.command, "lock")));
     expect(cmds.length).toBe(1);
     expect(cmds[0].status).toBe("sent");
+  });
+});
+
+describe("kiosk profile deployment (Single App Mode)", () => {
+  const policy = PolicyConfig.parse({
+    kiosk: { enabled: true, allowedApps: ["com.aivo.pad.app", "com.aivo.reader"], lockHome: true, blockStatusBar: true, exitPasscode: "8642" },
+  });
+
+  it("builds the Jamf payloads (com.apple.applicationaccess.new + singleappmode)", () => {
+    const profile = buildJamfKioskProfile(policy) as { payloads: Record<string, unknown>[] };
+    const [access, sam] = profile.payloads;
+    expect(access.payloadType).toBe("com.apple.applicationaccess.new");
+    expect(access.allowedApps).toEqual([{ bundleId: "com.aivo.pad.app" }, { bundleId: "com.aivo.reader" }]);
+    expect(sam.payloadType).toBe("com.apple.singleappmode");
+    expect(sam.appBundleId).toBe("com.aivo.pad.app");
+    expect(sam.disableHomeButton).toBe(true);
+    expect(sam.disableStatusBar).toBe(true);
+    expect(sam.exitKioskPassword).toBe("8642");
+  });
+
+  it("builds the AirWatch single-app section", () => {
+    const profile = buildAirwatchKioskProfile(policy) as { SingleAppMode: Record<string, unknown> };
+    expect(profile.SingleAppMode.PayloadType).toBe("com.apple.singleappmode");
+    expect(profile.SingleAppMode.AppBundleID).toBe("com.aivo.pad.app");
+    expect(profile.SingleAppMode.DisableSleepWakeButton).toBe(true);
+    expect(profile.SingleAppMode.StatusBarHidden).toBe(true);
+  });
+
+  it("deployKioskProfile records a deploy_kiosk command through the bridge and audits", async () => {
+    const [device] = await db.select().from(s.devices).where(eq(s.devices.tenantId, T));
+    const cmd = await deployKioskProfile(db, admin, device, policy);
+    expect(cmd.status).toBe("sent");
+    const rows = await db
+      .select()
+      .from(s.deviceCommands)
+      .where(and(eq(s.deviceCommands.deviceId, device.id), eq(s.deviceCommands.command, "deploy_kiosk")));
+    expect(rows.length).toBe(1);
+    expect(rows[0].detail).toBe("sandbox"); // no creds → sandbox seam
+    const audit = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "mdm_deploy_kiosk")));
+    expect(audit.length).toBe(1);
+  });
+});
+
+describe("drift application", () => {
+  it("a HIGH kiosk finding flips the device to drift; a clean scan restores compliance", async () => {
+    const [device] = await db.select().from(s.devices).where(and(eq(s.devices.tenantId, T), eq(s.devices.status, "compliant")));
+    await recordDriftScan(db, device, [{ field: "kiosk.enabled", expected: true, reported: false, severity: "high" }]);
+    let [after] = await db.select().from(s.devices).where(eq(s.devices.id, device.id));
+    expect(after.status).toBe("drift");
+    await recordDriftScan(db, after, []);
+    [after] = await db.select().from(s.devices).where(eq(s.devices.id, device.id));
+    expect(after.status).toBe("compliant");
+    // medium-only findings do not flip status
+    await recordDriftScan(db, after, [{ field: "restrictions.camera", expected: true, reported: false, severity: "medium" }]);
+    [after] = await db.select().from(s.devices).where(eq(s.devices.id, device.id));
+    expect(after.status).toBe("compliant");
   });
 });
 

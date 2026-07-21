@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 const FOOTER: Record<string, { key: string; href: string }[]> = {
   platform: [
     { key: "features", href: "/features" },
+    { key: "aivoPad", href: "/aivo-pad" },
     { key: "pricing", href: "/pricing" },
     { key: "aiTutors", href: "/tutors" },
     { key: "brainClone", href: "/virtual-brain" },
@@ -50,6 +51,10 @@ export default async function MarketingLayout({ children }: { children: React.Re
           <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
             <Link href="/how-it-works" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.howItWorks")}</Link>
             <Link href="/tutors" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.tutors")}</Link>
+            <Link href="/aivo-pad" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#5B5470] hover:text-primary">
+              {t("nav.aivoPad")}
+              <span className="rounded-pill bg-primary/10 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-primary">{t("nav.newBadge")}</span>
+            </Link>
             <Link href="/for-families" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.families")}</Link>
             <Link href="/for-schools" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.schools")}</Link>
             <Link href="/pricing" className="text-sm font-bold text-[#5B5470] hover:text-primary">{t("nav.pricing")}</Link>
