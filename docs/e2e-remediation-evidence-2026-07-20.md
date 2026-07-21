@@ -125,38 +125,44 @@ New/updated test files: `sign-in-learner-remote.test.ts` (+4 prod fail-closed),
 
 ## 4. Not certified from this environment (release blockers, stated honestly)
 
+> **Follow-up pass (same date, merged to `main`):** four of the gaps below were
+> subsequently closed from this environment — see §4.1. The remainder of this
+> section preserves the original honest accounting and the items that STILL
+> require external infrastructure.
+
 The brief's Definition of Done requires exact-SHA green checks that depend on
 infrastructure this session does not have. These are **not** claimed as done:
 
-- **WS6/WS7 — real-browser & device journeys / release evidence.** The standard
-  `e2e/` Playwright suite is **API-only** (mints signed session cookies via
-  `e2e/utils/session.ts`; no `page.goto`/UI login). Converting it to real
-  browser journeys that log in through the UI, plus running Maestro flows
-  against **installed** iOS/Android EAS artifacts, plus deploying the exact SHA
-  to production-like staging and running all journeys against it, requires: a
-  running full-stack deployment, an Expo/EAS account + physical devices, and a
-  staging cluster. None is available here. The `E2E_ADMIN_FULL_STACK` and
-  `E2E_REALINFRA` conditional skips remain until that infra fails the job for
-  real (removing them now would only red CI without providing the stack).
-- **WS3 (deeper) — provider extraction → canonical importer.** The canonical
-  durable importer (`services/sis-import-job.ts` + `pipeline/load.ts`) exists and
-  is idempotent, but only `POST /api/sis/import-export` (Clever/ClassLink from a
-  pre-normalized body) feeds it; the live connector-sync path still writes only
-  `integration_roster_mappings`. Routing every provider extractor
-  (Google/Canvas/Schoology/PowerSchool) through the importer into identity-svc/
-  tenant-svc, plus Google assignment/grade and Canvas assignment sync, is a
-  larger reconciliation build that needs live provider sandboxes to verify.
-- **WS5 — accessibility input in the lesson runtime.** The `@aivo/aac-bridge`
-  controllers (switch-scan, partner-assisted, head-pointer, eye-gaze) are real
-  and unit-tested, but are **not wired into the web lesson `ChoiceGrid` /
-  mobile `lessonShell`** (both render plain buttons). Wiring them requires a
-  renderable test environment (apps/web vitest is `node`, not jsdom) to satisfy
-  the brief's "add web/mobile accessibility tests" bar; shipping the wiring
-  without that verification would violate the integrity standard held here.
-- **WS1 — machine-readable journey inventory + CI gate.** Partially served by
-  existing gates (`prod:gaps`, `prod:surface-contract`, `check-admin-no-mock`,
-  `check-platform-admin-no-fixtures`). A full persona×route×control×API×store×
-  audit inventory generator was scoped but not shipped this pass.
+- **WS6/WS7 — real-browser & device journeys / release evidence.** ~~The standard
+  `e2e/` Playwright suite is **API-only**~~ *(closed for the web — §4.1: the
+  suite now has a `ui-chromium` project whose journeys sign in through the real
+  UI).* Still blocked here: running Maestro flows against **installed**
+  iOS/Android EAS artifacts, and deploying the exact SHA to production-like
+  staging and running all journeys against it — those require an Expo/EAS
+  account + physical devices and a staging cluster. The `E2E_ADMIN_FULL_STACK`
+  and `E2E_REALINFRA` conditional skips remain until that infra fails the job
+  for real (removing them now would only red CI without providing the stack).
+- **WS3 (deeper) — provider extraction → canonical importer.** ~~The canonical
+  durable importer … only `POST /api/sis/import-export` … feeds it~~ *(closed —
+  §4.1: all six provider syncs now enqueue the canonical importer).* Still
+  blocked here: verifying the Google/Canvas assignment- and grade-sync
+  reconciliation against **live provider sandboxes** — the new wiring is
+  verified by unit/integration suites, not by real Google/Canvas tenants.
+- **WS5 — accessibility input in the lesson runtime.** *(closed — §4.1: the
+  aac-bridge switch scanner is wired into web `ChoiceGrid`/shell and mobile
+  `lessonShell`, with jsdom accessibility tests.)*
+- **WS1 — machine-readable journey inventory + CI gate.** *(closed — §4.1:
+  `scripts/generate-journey-inventory.mjs` + `journeys:inventory` release
+  gate.)*
+
+### 4.1 Follow-up pass — gaps closed from this environment (merged to `main`)
+
+| WS | Delivered | Proof |
+|---|---|---|
+| WS3 (deeper) | All six provider roster syncs (Google, Clever, Canvas, Schoology, PowerSchool, ClassLink) additively enqueue the canonical SIS importer (`enqueueSisImportJob`) behind the tenant `sisSync` flag; failures land in `errors[]` (sync goes `partial`, never fails); `canonicalImport {jobId,status}` merged into sync-log details | integration-svc suite **194 passed / 16 skipped**, tsc clean |
+| WS5 | `@aivo/aac-bridge` `AACTargetProvider`/`useAACTarget` wired into web `ChoiceGrid` (per-choice scan targets, same `onPick` path as tap, original-index submission under reducedChoices, disabled choices leave the scan cycle) + `LessonShellClient` (mounts provider when the canonical accessibility profile has `aacEnabled` + switch method; 2-switch = step scan) + mobile `ScanTarget enabled` prop and `lessonShell` choices. **Found + fixed a real aac-bridge bug**: every scan advance re-registered all targets and reset the scanner to target 0 | new jsdom suite `apps/web/src/components/learner/lesson-shell/ChoiceGrid.aac.test.tsx` (8 tests); web **143/143** files; aac-bridge **87/87**; mobile **161/161**; tsc clean |
+| WS6 (web half) | `e2e/` gained a `ui-chromium` Playwright project: real-browser journeys where the session cookie comes ONLY from the app's own sign-in surfaces — learner profile-tile + PIN-pad login → authenticated home; wrong-PIN honest alert; adult email form **fails closed** without identity-svc (no session minted); signed-out redirect. Provisioning via the app's own guardian write paths | `ui-chromium` **4/4**, `api` project **75 passed / 30 skipped**; CI installs Chromium and runs the UI project as a named blocking step |
+| WS1 | `scripts/generate-journey-inventory.mjs` emits `docs/journey-inventory.json` — persona×route×control×API×store×audit for all 168 App Router pages (382 controls; 285 service-wired, 82 next-local, 10 audited web-local handlers; 12 personas). Registered as `journeys:inventory` in the zero-tolerance release gate: P1 on inventory drift, unmapped persona segment, or dangling `api.*` reference | gate PASS with 0 findings; drift negative-test verified FAIL→PASS; aggregator meta-tests **13/13** |
 
 ---
 
