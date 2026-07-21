@@ -14,14 +14,20 @@
 # `cloudflare-origin-tls` Secret must exist in aivo-staging; Cloudflare
 # "Full" (non-strict) tolerates the controller's default cert until it does.
 #
-# NOTE: Secrets and Ingresses are namespaced — any out-of-band Ingress for
-# staging.aivolearning.com created outside this overlay must be deleted, or
-# ingress-nginx may keep routing the host to its dead backend
-# (first-created wins on duplicate host+path rules).
+# NOTE: Secrets and Ingresses are namespaced — an out-of-band copy of the
+# prod ingress (name `aivo-web-ingress`) was found squatting on this host in
+# aivo-staging with a dead backend; the nginx admission webhook therefore
+# refuses any NEW object claiming the same host+path ("already defined in
+# ingress aivo-staging/aivo-web-ingress", Deploy #309). We deliberately ADOPT
+# that name instead: server-side apply updates the existing object in place
+# (same name+namespace passes admission), and because spec.rules/spec.tls are
+# atomic lists, --force-conflicts makes THIS manifest's two staging hosts the
+# complete authoritative spec — wiping any stale prod-host copies from the
+# aivo-staging object at the same time.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: aivo-web-staging-ingress
+  name: aivo-web-ingress
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
