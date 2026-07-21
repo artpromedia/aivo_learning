@@ -92,13 +92,29 @@ Ops sets `AIVO_PAD_APK_URL` (release APK) and `AIVO_PAD_APK_CHECKSUM`
 then the console labels the payload incomplete. Flow: factory-reset → tap
 the welcome screen 6× → scan → device owner + auto-enrolled.
 
-### b. AivoOS factory image (the hardware workstream)
+### b. AivoOS factory image (the `os/aivoos` integration kit)
 
-The image must: pre-install the AIVO app, set it as device owner with the
-component in §1, and (if it stages per-device enrollment) write the §2
-key/values where the provisioning-complete intent delivers them — or ship
-without a code and let deployment staff type one (§d). Nothing else in the
-app changes; the image team's deliverable is exactly §1 + §2.
+Implemented as the **AivoOS integration kit** at `os/aivoos/` in this repo:
+product overlay pre-installing the AIVO app as a privileged app, a
+first-boot service that sets the §1 component as device owner
+(`aivoos-provision.sh`, one-shot, retry-on-next-boot, never fights an
+existing owner), `ro.setupwizard.mode=DISABLED`, a pinned reproducible build
+environment, a Cuttlefish verification target, and `test/smoke.sh` as the
+ship gate. See `os/aivoos/README.md` for the honest status table and the
+ODM handoff checklist (BSP merge, enforcing sepolicy, release signing stay
+external).
+
+Per-device enrollment staging: the factory line may write
+
+```
+/oem/aivoos/enrollment.json
+{ "enrollmentCode": "AIVO-XXXX-XXXX", "apiBase": "https://app.aivolearning.com" }
+```
+
+`ProvisioningStore` reads this file when no QR extras exist and marks it
+consumed after redemption/refusal (the oem partition is read-only), so the
+single-use semantics of §2 hold. Codes are per-device, never per-batch.
+Lines that can't personalize `/oem` skip this — staff type a code once (§d).
 
 ### c. MDM dedicated-device enrollment
 
