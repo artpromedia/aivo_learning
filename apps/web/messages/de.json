@@ -674,12 +674,12 @@
       "approveError": "Wir konnten das virtuelle Gehirn gerade nicht erstellen. Bitte versuche es erneut.",
       "approving": "Virtuelles Gehirn wird erstellt…",
       "cancel": "Abbrechen",
-      "changesError": "Deine Anfrage konnte gerade nicht gesendet werden – bitte versuche es erneut.",
+      "changesError": "Wir konnten deine Anfrage gerade nicht senden – bitte versuche es erneut.",
       "changesRequested": "Änderungen angefordert – AIVO überarbeitet dieses Profil, bevor es angewendet wird.",
       "consentBody": "Wir benötigen Ihre Erlaubnis, um das virtuelle Gehirn von {name} zu erstellen und personalisierte KI-Nachhilfe anzubieten. AIVO entspricht COPPA und FERPA. Wir verwenden die Daten von {name} ausschließlich, um das Lernerlebnis zu verbessern. Wir verkaufen niemals Daten.",
       "consentLabel": "Ich bin {name}s Elternteil oder gesetzliche:r Vormund. Ich stimme der Erstellung dieses virtuellen Gehirns zu und akzeptiere die Datenschutzerklärung sowie die Nutzungsbedingungen von AIVO.",
       "consentTitle": "Einwilligung der Eltern",
-      "contextError": "Dein Kontext konnte gerade nicht gesendet werden – bitte versuche es erneut.",
+      "contextError": "Wir konnten deinen Kontext gerade nicht senden – bitte versuche es erneut.",
       "contextPlaceholder": "Haben wir etwas richtig oder falsch erfasst? Z. B. „Er liebt tatsächlich laute, schwungvolle Musik.“",
       "contextSent": "Kontext gesendet – AIVO bezieht ihn ins Profil ein.",
       "denyPlaceholder": "Was passt nicht an {name}s Profil? Wir überarbeiten es, bevor etwas angewendet wird.",
@@ -715,9 +715,7 @@
       "suggestedGuide": "Empfohlener Guide",
       "superpowers": "Superkräfte",
       "supportAreas": "Förderbereiche",
-      "title": "Lernen Sie {name}s virtuelles Gehirn kennen",
-      "contextError": "Wir konnten deinen Kontext gerade nicht senden – bitte versuche es erneut.",
-      "changesError": "Wir konnten deine Anfrage gerade nicht senden – bitte versuche es erneut."
+      "title": "Lernen Sie {name}s virtuelles Gehirn kennen"
     },
     "createPin": {
       "backToDashboard": "Zurück zum Eltern-Dashboard",
@@ -1243,6 +1241,17 @@
         "aboutTitle": "Über den Notizblock",
         "aboutBody": "Schreibe mit dem Finger, einem Stift oder Stylus – oder tippe stattdessen. Deine Arbeit wird automatisch gespeichert, und deine Erwachsenen können sie mit dir feiern."
       }
+    },
+    "lessonLock": {
+      "pill": "Lektionssperre an",
+      "pillA11y": "Die Lektionssperre ist an. Tippe hier, damit eine Lehrkraft entsperren kann.",
+      "modalTitle": "Entsperren durch Lehrkraft",
+      "modalBody": "Dieses Gerät ist auf AIVO gesperrt, solange die Lernsitzung aktiv ist. Eine Lehrkraft oder ein Elternteil kann den Entsperrcode eingeben, um es vorzeitig freizugeben.",
+      "placeholder": "Entsperrcode",
+      "cancel": "Abbrechen",
+      "unlock": "Entsperren",
+      "denied": "Der Code hat nicht gestimmt. Bitte noch einmal versuchen.",
+      "offline": "Zum Entsperren wird eine Internetverbindung gebraucht — der Code wird vom Schulserver geprüft."
     }
   },
   "parent": {
@@ -2341,19 +2350,23 @@
       "events": [
         {
           "kind": "lessons",
-          "title": "Lesegruppe"
+          "title": "Lesegruppe",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "IEP-Überprüfung · Liam"
+          "title": "IEP-Überprüfung · Liam",
+          "day": 19
         },
         {
           "kind": "meetings",
-          "title": "Mitarbeiterbesprechung"
+          "title": "Mitarbeiterbesprechung",
+          "day": 21
         },
         {
           "kind": "lessons",
-          "title": "Mathe-Stationen"
+          "title": "Mathe-Stationen",
+          "day": 27
         }
       ],
       "legend": {
@@ -2573,7 +2586,9 @@
       "schools": "Für Schulen",
       "pricing": "Preise",
       "login": "Anmelden",
-      "getStarted": "Kostenlos testen"
+      "getStarted": "Kostenlos testen",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "Neu"
     },
     "hero": {
       "badge": "Für neurodivergente Köpfe gemacht",
@@ -2643,7 +2658,8 @@
         "accessibility": "Barrierefreiheit",
         "security": "Sicherheit",
         "trust": "Trust Center",
-        "helpCenter": "Hilfecenter"
+        "helpCenter": "Hilfecenter",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -5420,7 +5436,171 @@
         "name": "Muse",
         "subject": "Kreative Künste"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — das Lerntablet mit Lektionssperre für neurodivergente Kinder",
+        "description": "Das AIVO Pad ist ein dediziertes Lerntablet mit AivoOS und integriertem AIVO. Die Lektionssperre hält jede andere App gesperrt, bis die Lernsitzung abgeschlossen ist. Vorbestellung für $299 inklusive ein Jahr AIVO Pro.",
+        "keywords": "AIVO Pad, Lerntablet, Lektionssperre, Kinder-Tablet, ablenkungsfreies Tablet, Tablet für Sonderpädagogik, Kiosk-Tablet, Schul-Tablet"
+      },
+      "breadcrumb": "AIVO Pad",
+      "hero": {
+        "badge": "Lektionssperre",
+        "title": "Das ist das AIVO Pad",
+        "titleAccent": "Es startet in AIVO — und bleibt dort.",
+        "sub": "Ein dediziertes Lerntablet für neurodivergente Lernende. Sobald eine Lernsitzung beginnt, sperrt sich das Pad auf AIVO: Spiele, Videos und jede andere App bleiben außer Reichweite, bis die Sitzung abgeschlossen ist — oder eine Lehrkraft oder ein Elternteil entsperrt.",
+        "preorder": "Vorbestellen · $299",
+        "preorderNote": "Jetzt vorbestellen — es wird noch nichts ausgeliefert, und wir schreiben Ihnen eine E-Mail, bevor etwas versendet oder abgebucht wird. $299 inklusive ein Jahr AIVO Pro.",
+        "secondary": "Sehen Sie, was drinsteckt",
+        "chips": [
+          "COPPA",
+          "FERPA",
+          "WCAG 2.1 AA",
+          "MIL-STD-810G"
+        ],
+        "mock": {
+          "greeting": "Hallo Jay! Bereit fürs Lesen?",
+          "lockPill": "Lektionssperre an",
+          "step": "Schritt 2 von 6 · Lautverbindungen",
+          "note": "Alles andere kann warten. Jetzt gibt es nur dich und die Lektion."
+        }
+      },
+      "features": {
+        "eyebrow": "Warum AIVO Pad",
+        "title": "Gebaut fürs Lernen, nicht für Ablenkung",
+        "sub": "Jede Entscheidung — Hardware, Betriebssystem und Software — dient einem Ziel: einer ruhigen, konzentrierten Sitzung für ein Kind, das sie verdient.",
+        "items": [
+          {
+            "title": "Lektionssperre",
+            "body": "Sobald eine Lektion beginnt, sperrt sich das Pad auf AIVO. Spiele, Social Media und jede andere App bleiben ausgesperrt, bis die Sitzung abgeschlossen ist. Lehrkräfte und Eltern haben einen Entsperrcode, und ein Sitzungszeitlimit hebt die Sperre in jedem Fall auf."
+          },
+          {
+            "title": "Ablenkungsfrei von Grund auf",
+            "body": "Kein offener App-Store, keine Social-Media-Feeds, keine Benachrichtigungen mitten in der Lektion. AivoOS kommt mit integriertem AIVO — und nichts kämpft um die Aufmerksamkeit."
+          },
+          {
+            "title": "Barrierefreiheit inklusive",
+            "body": "WCAG 2.1 AA von Haus aus: Vorlesefunktion, Schalterzugriff, reduzierte Bewegung, reizarme Designs und AAC-freundliche Unterstützung."
+          },
+          {
+            "title": "Robust für den Schulalltag",
+            "body": "Sturzgetestet nach MIL-STD-810G, staub- und spritzwassergeschützt nach IP54, mit kindersicherer Hülle im Lieferumfang. Gemacht für Schulranzen, Busse und lebhafte Klassenzimmer."
+          },
+          {
+            "title": "Akku für den ganzen Tag",
+            "body": "Der 7.500-mAh-Akku hält über 10 Stunden Lektionen durch — den ganzen Schultag und die Hausaufgaben, mit einer einzigen Ladung."
+          },
+          {
+            "title": "Privatsphäre als Standard",
+            "body": "COPPA- und FERPA-konform, mit Hardware-Verschlüsselung. Keine Werbung, kein Tracking durch Dritte — Schülerdaten bleiben Schülerdaten."
+          }
+        ]
+      },
+      "specs": {
+        "eyebrow": "Unter der Haube",
+        "title": "Technische Daten, die was aushalten",
+        "items": [
+          {
+            "label": "Display",
+            "value": "11\" IPS · 2000 × 1200"
+          },
+          {
+            "label": "Prozessor",
+            "value": "Octa-Core Cortex-A78"
+          },
+          {
+            "label": "Arbeitsspeicher & Speicher",
+            "value": "8 GB RAM · 128 GB Speicher"
+          },
+          {
+            "label": "Konnektivität",
+            "value": "Wi-Fi 6E · optional 5G/LTE"
+          },
+          {
+            "label": "Akku",
+            "value": "7.500 mAh · 10+ Stunden"
+          },
+          {
+            "label": "Betriebssystem",
+            "value": "AivoOS (Android-basiert) · 5 Jahre Sicherheitsupdates"
+          },
+          {
+            "label": "Robustheit",
+            "value": "MIL-STD-810G (Sturz) · IP54"
+          },
+          {
+            "label": "Lieferumfang",
+            "value": "AIVO Pad · kindersichere Hülle · Ladegerät"
+          }
+        ]
+      },
+      "schools": {
+        "eyebrow": "Für Schulen & Schulbezirke",
+        "title": "Eine Flotte, die Ihr IT-Team wirklich mögen wird",
+        "sub": "Das AIVO Pad fügt sich in dieselbe Gerätekonsole ein, die Schulbezirke bereits für AIVO nutzen — von der Registrierung über Richtlinien bis zur Lektionssperren-Aktivität.",
+        "items": [
+          {
+            "title": "Flottenregistrierung",
+            "body": "Registrieren Sie ganze Gerätewagen oder Klassenzimmer auf einmal; jedes Pad lädt seine Richtlinie beim ersten Start und bleibt synchron."
+          },
+          {
+            "title": "MDM-Integration",
+            "body": "Funktioniert neben Jamf und VMware Workspace ONE — Schul-iPads erhalten den Single-App-Modus aus derselben Richtlinienkonsole."
+          },
+          {
+            "title": "Mengenpreise & Leasing",
+            "body": "Mengenpreise pro Platz und Leasing-Optionen für Bezirks-Rollouts — sprechen Sie uns für ein Angebot an."
+          },
+          {
+            "title": "Bezirks-Dashboards",
+            "body": "Live-Flottenstatus, gestaffelte OTA-Updates, Warnungen bei Konfigurationsabweichungen sowie audit-protokolliertes Sperren, Orten und Löschen aus der Ferne."
+          }
+        ],
+        "cta": "Mit unserem Schul-Team sprechen"
+      },
+      "faq": {
+        "title": "Antworten auf Ihre Fragen zum AIVO Pad",
+        "items": [
+          {
+            "q": "Was genau macht die Lektionssperre?",
+            "a": "Sobald eine Lernsitzung beginnt, sperrt sich das Pad auf die AIVO-App — Startbildschirm, App-Wechsel und andere Apps sind blockiert, bis die Sitzung abgeschlossen ist. Eine Lehrkraft oder ein Elternteil kann mit dem Entsperrcode vorzeitig entsperren, Admins können über die Bezirkskonsole entsperren, und ein konfigurierbares Sitzungszeitlimit hebt die Sperre in jedem Fall auf."
+          },
+          {
+            "q": "Kann mein Kind eine Lektion vorzeitig verlassen?",
+            "a": "Ja — innerhalb von AIVO. Lernende können eine Sitzung jederzeit beenden und speichern und im ruhigen Bereich des Pads eine Pause einlegen. Ob sich das Gerät selbst dann entsperrt, ist Ihre Richtlinienentscheidung: entweder beim Sitzungsende entsperren oder das Pad in AIVO halten, bis die Lektion abgeschlossen ist."
+          },
+          {
+            "q": "Blockiert die Lektionssperre Notrufe?",
+            "a": "Nein. Auf dem AIVO Pad blockiert der Sperrmodus niemals Notrufe — diese Schutzfunktion ist auf Betriebssystemebene verankert."
+          },
+          {
+            "q": "Wann wird das AIVO Pad ausgeliefert?",
+            "a": "Das AIVO Pad ist zur Vorbestellung verfügbar und wird noch nicht ausgeliefert. Reservieren Sie Ihres, und wir teilen Ihnen den Liefertermin per E-Mail mit, bevor über die Vorbestellung hinaus etwas abgebucht wird."
+          },
+          {
+            "q": "Was ist für $299 enthalten?",
+            "a": "Das AIVO Pad, eine kindersichere Hülle, ein Ladegerät und ein ganzes Jahr AIVO Pro für eine:n Lernende:n."
+          },
+          {
+            "q": "Wir verwalten bereits iPads — brauchen wir neue Tools?",
+            "a": "Nein. Dieselbe AIVO-Gerätekonsole, die AIVO Pads verwaltet, verteilt Single-App-Modus-Profile über Jamf oder Workspace ONE an verwaltete iPads — gemischte Flotten laufen so über eine zentrale Stelle."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Reservieren Sie Ihr AIVO Pad",
+        "sub": "$299 · inklusive ein Jahr AIVO Pro. Tragen Sie sich in die Vorbestellliste ein, und wir schreiben Ihnen, sobald Ihr Pad bereit ist — es wird noch nichts ausgeliefert, und wir bestätigen, bevor etwas abgebucht wird."
+      },
+      "teaser": {
+        "eyebrow": "Neu: das AIVO Pad",
+        "title": "Gebaut fürs Lernen, nicht für Ablenkung",
+        "sub": "Unser dediziertes Lerntablet startet in AIVO und bleibt dort. Die Lektionssperre hält jede andere App außer Reichweite, bis die Sitzung abgeschlossen ist.",
+        "cta": "Lernen Sie das AIVO Pad kennen",
+        "point1": "Lektionssperre, bis die Sitzung abgeschlossen ist",
+        "point2": "Entsperrcode für Lehrkräfte & Eltern",
+        "point3": "$299 mit 1 Jahr AIVO Pro · Vorbestellung"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6020,27 +6200,32 @@
         {
           "desc": "Füge deine Bezirksschulen hinzu und konfiguriere sie.",
           "detail": "24 Schulen",
-          "title": "Schulen erstellen"
+          "title": "Schulen erstellen",
+          "done": true
         },
         {
           "desc": "Lade Administrator:innen für deine Schulen ein.",
           "detail": "21 Admins",
-          "title": "Schuladmins einladen"
+          "title": "Schuladmins einladen",
+          "done": true
         },
         {
           "desc": "SIS verbinden oder Rosters importieren.",
           "detail": "22 SIS",
-          "title": "Rostering-Zugriff gewähren"
+          "title": "Rostering-Zugriff gewähren",
+          "done": true
         },
         {
           "desc": "Bezirks-Branding anpassen.",
           "detail": "Abgeschlossen",
-          "title": "Branding konfigurieren"
+          "title": "Branding konfigurieren",
+          "done": true
         },
         {
           "desc": "Konfiguration prüfen und abschließen.",
           "detail": "Ausstehend",
-          "title": "Bezirkseinrichtung abschließen"
+          "title": "Bezirkseinrichtung abschließen",
+          "done": false
         }
       ],
       "sub": "Überwache den Bezirksfortschritt, verwalte Schulen und unterstütze jede:n Lernende:n.",
@@ -6156,11 +6341,6 @@
     "deniedTitle": "Nur für Plattformadmins",
     "deviceBilling": {
       "back": "Bezirksadmin",
-      "billing": {
-        "country": "Land",
-        "sub": "Wähle dein Land – wir zeigen dir die passende, lokale Zahlungsweise.",
-        "title": "Kasse"
-      },
       "bridges": {
         "drift": "{count} Konfigurationsabweichungen erkannt",
         "title": "MDM-Bridges"
@@ -6174,7 +6354,10 @@
       },
       "ota": {
         "rollbackNote": "Automatisches Rollback, wenn die Fehlerquote 2 % übersteigt.",
-        "title": "Gestaffeltes OTA – v4.2"
+        "title": "Gestaffeltes OTA – v4.2",
+        "push": "An Ring {ring} ausrollen",
+        "pushed": "OTA an {count} Geräte ausgerollt",
+        "pushFailed": "OTA-Rollout fehlgeschlagen"
       },
       "remote": {
         "cancel": "Abbrechen",
@@ -6185,19 +6368,129 @@
         "title": "Fernaktionen",
         "wipe": "Löschen…",
         "wipeConfirm": "Dieses Gerät löschen?",
-        "wipeYes": "Ja, löschen"
+        "wipeYes": "Ja, löschen",
+        "revoke": "Registrierung widerrufen…",
+        "revokeConfirm": "Die Registrierung dieses Geräts widerrufen? Es synchronisiert dann sofort keine Richtlinie mehr und meldet keine Sperrsitzungen, bis es mit einem neuen Code erneut registriert wird.",
+        "revokeYes": "Ja, widerrufen"
       },
-      "subtitle": "Flottenverwaltung verwalteter Tablets und länderspezifische Kasse.",
-      "tab": {
-        "billing": "Internationale Abrechnung",
-        "devices": "Geräteflotte"
-      },
-      "title": "Geräte & Abrechnung",
       "toast": {
-        "checkout": "Bezahlvorgang über {gateway} gestartet",
         "locate": "Ortungsanfrage gesendet",
         "lock": "Gerät gesperrt",
-        "wipe": "Gerät gelöscht + Zuweisung aufgehoben"
+        "wipe": "Gerät gelöscht + Zuweisung aufgehoben",
+        "revoke": "Registrierung widerrufen – die Authentifizierung des Geräts wird ab sofort abgewiesen (fail-closed)"
+      },
+      "title": "Geräteflotte",
+      "subtitle": "Verwaltete AIVO Pads und iPads dieses Bezirks: Richtlinie, Lektionssperre, Registrierung und Fernaktionen.",
+      "policy": {
+        "title": "Richtlinie für das AIVO Pad",
+        "sub": "Versionierte Geräterichtlinie – Kiosk, Lektionssperre, Lernzeitfenster, Einschränkungen. Geräte übernehmen Änderungen bei der nächsten Synchronisierung; das Kiosk-Profil wird zusätzlich per MDM an verwaltete iPads verteilt.",
+        "scope": "Geltungsbereich",
+        "scopeFleet": "Flottenstandard",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "Kiosk",
+        "kioskEnabled": "Kiosk-Modus",
+        "kioskEnabledHint": "Beschränkt verwaltete Geräte auf die zugelassenen Apps. iPads erhalten ein MDM-Profil für den Single-App-Modus; das AIVO Pad setzt die Sperre nativ durch.",
+        "kioskMode": "Modus",
+        "kioskModeSingle": "Einzel-App",
+        "kioskModeMulti": "Mehrere Apps",
+        "allowedApps": "Zugelassene Apps",
+        "allowedAppsHint": "Paket-/Bundle-IDs, durch Kommas getrennt.",
+        "lockHome": "Home-Taste sperren",
+        "blockStatusBar": "Statusleiste blockieren",
+        "autoLaunch": "AIVO automatisch starten",
+        "exitPasscode": "Entsperrcode",
+        "exitPasscodeHint": "Lehrkräfte/Eltern geben ihn ein, um vorzeitig zu entsperren. Wird serverseitig geprüft und nie auf Geräte synchronisiert.",
+        "lessonLockTitle": "Lektionssperre",
+        "lessonLockEnabled": "Lektionssperre",
+        "lessonLockEnabledHint": "Sobald eine Lernsitzung beginnt, sperrt sich das AIVO Pad auf die AIVO-App, bis die Sitzung abgeschlossen ist.",
+        "lockOnSessionStart": "Sperren, wenn eine Lernsitzung beginnt",
+        "unlockOn": "Entsperren, wenn",
+        "unlockOnLessonComplete": "Lektion abgeschlossen",
+        "unlockOnSessionEnd": "Sitzung endet (inkl. Beenden & Speichern)",
+        "allowTeacherOverride": "Übersteuerung per Entsperrcode durch Lehrkräfte erlauben",
+        "maxSessionMinutes": "Max. Sitzungsminuten",
+        "maxSessionMinutesHint": "Sicherheitsventil – nach so vielen Minuten wird die Sperre immer aufgehoben. Leer = keine Obergrenze.",
+        "studyWindowsTitle": "Lernzeitfenster",
+        "studyWindowsHint": "Wann Geräte genutzt werden dürfen. Keine Zeitfenster = keine zeitliche Einschränkung.",
+        "windowStart": "Beginn",
+        "windowEnd": "Ende",
+        "windowTimezone": "Zeitzone",
+        "addWindow": "Zeitfenster hinzufügen",
+        "removeWindow": "Entfernen",
+        "days": {
+          "mon": "Mo",
+          "tue": "Di",
+          "wed": "Mi",
+          "thu": "Do",
+          "fri": "Fr",
+          "sat": "Sa",
+          "sun": "So"
+        },
+        "restrictionsTitle": "Geräteeinschränkungen",
+        "restrictionsHint": "Angehakt = auf dem Gerät erlaubt.",
+        "restrictCamera": "Kamera",
+        "restrictBluetooth": "Bluetooth",
+        "restrictUnknownApps": "Unbekannte Apps installieren",
+        "save": "Richtlinie speichern",
+        "saved": "Richtlinie gespeichert – v{version} wird bei der nächsten Gerätesynchronisierung ausgerollt.",
+        "saveFailed": "Die Richtlinie konnte nicht gespeichert werden",
+        "invalidWindow": "Lernzeitfenster brauchen Zeiten im Format HH:MM und mindestens einen Tag."
+      },
+      "lock": {
+        "title": "Lektionssperren-Aktivität",
+        "sub": "Sperrsitzungen in der gesamten Flotte. Vorzeitiges Entsperren wird audit-protokolliert.",
+        "empty": "Noch keine Sperrsitzungen. Sie erscheinen, sobald auf einem registrierten AIVO Pad eine Lektion startet.",
+        "colLearner": "Lernende:r",
+        "colLesson": "Lektion",
+        "colDevice": "Gerät",
+        "colState": "Status",
+        "colStarted": "Gestartet",
+        "override": "Entsperren…",
+        "overrideConfirm": "Dieses Gerät jetzt entsperren? Der gespeicherte Lektionsfortschritt bleibt erhalten.",
+        "overrideYes": "Ja, entsperren",
+        "overridden": "Gerät entsperrt",
+        "overrideFailed": "Entsperren fehlgeschlagen",
+        "state": {
+          "locked": "Gesperrt",
+          "completed": "Abgeschlossen",
+          "overridden": "Übersteuert",
+          "expired": "Abgelaufen"
+        }
+      },
+      "enroll": {
+        "title": "Geräteregistrierung",
+        "sub": "Erzeuge einen Einmalcode; ein fabrikneues Pad scannt den Provisionierungs-QR-Code (oder der Code wird direkt am Gerät eingetippt) und registriert sich selbst.",
+        "button": "Gerät registrieren",
+        "nameLabel": "Gerätename",
+        "namePlaceholder": "z. B. iPad · Raum 22-04",
+        "poolLabel": "Pool (optional)",
+        "poolPlaceholder": "z. B. rm-22",
+        "ttlLabel": "Code gültig für",
+        "ttl60": "1 Stunde",
+        "ttl240": "4 Stunden",
+        "ttl1440": "24 Stunden",
+        "create": "Code erstellen",
+        "createFailed": "Der Registrierungscode konnte nicht erstellt werden",
+        "codeTitle": "Einmaliger Registrierungscode",
+        "codeNote": "Wird nur einmal angezeigt – gespeichert wird nur ein Hash. Läuft ab: {expires}.",
+        "qrTitle": "Android-Enterprise-Provisionierungs-Payload",
+        "qrNote": "Gerät auf Werkseinstellungen zurücksetzen → 6-mal auf den Willkommensbildschirm tippen → diese Payload als QR-Code scannen. Sie setzt AIVO als Geräteeigentümer (volle Lektionssperre) und registriert das Gerät automatisch mit dem obigen Code.",
+        "qrIncomplete": "APK-Download-URL/-Prüfsumme nicht konfiguriert (AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM) – die Payload enthält Platzhalter, bis das Ops-Team sie setzt.",
+        "copy": "Payload kopieren",
+        "copied": "Kopiert",
+        "done": "Fertig",
+        "pendingTitle": "Registrierungscodes",
+        "pendingEmpty": "Noch keine Registrierungscodes.",
+        "cancel": "Code stornieren",
+        "cancelled": "Registrierungscode storniert",
+        "cancelFailed": "Der Code konnte nicht storniert werden",
+        "status": {
+          "pending": "Ausstehend",
+          "redeemed": "Eingelöst",
+          "revoked": "Storniert",
+          "expired": "Abgelaufen"
+        },
+        "expires": "läuft {when} ab"
       }
     },
     "impersonation": {
@@ -6647,27 +6940,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "Auf Klassenniveau"
+          "label": "Auf Klassenniveau",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "Kompetenzen im Aufbau"
+          "label": "Kompetenzen im Aufbau",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "Benötigt Unterstützung"
+          "label": "Benötigt Unterstützung",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "Intensive Unterstützung"
+          "label": "Intensive Unterstützung",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "Fortgeschritten"
+          "label": "Fortgeschritten",
+          "pct": 6
         }
       ],
       "supportSub": "Lernende nach Leistungsniveau.",
@@ -6815,7 +7113,7 @@
     },
     "invite": {
       "accept": "Annehmen & dem Team beitreten",
-      "acceptError": "Diese Einladung konnte gerade nicht angenommen werden – bitte versuche es erneut.",
+      "acceptError": "Wir konnten diese Einladung gerade nicht annehmen – bitte versuche es erneut.",
       "bannerSub": "Tippen zum Ansehen & Antworten",
       "decline": "Ablehnen",
       "doneBody": "Du unterstützt jetzt Liam. Sarah wurde benachrichtigt.",
@@ -6858,8 +7156,7 @@
           "title": "Sarah hat dich eingeladen, Liam zu unterstützen"
         }
       },
-      "willSee": "Das wirst du sehen können",
-      "acceptError": "Wir konnten diese Einladung gerade nicht annehmen – bitte versuche es erneut."
+      "willSee": "Das wirst du sehen können"
     },
     "learner": {
       "calm": {

@@ -715,9 +715,7 @@
       "suggestedGuide": "Guía sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoyo",
-      "title": "Conoce el Cerebro Virtual de {name}",
-      "contextError": "No pudimos enviar tu contexto en este momento. Inténtalo de nuevo.",
-      "changesError": "No pudimos enviar tu solicitud en este momento. Inténtalo de nuevo."
+      "title": "Conoce el Cerebro Virtual de {name}"
     },
     "createPin": {
       "backToDashboard": "Volver al panel de padres",
@@ -1243,6 +1241,17 @@
         "aboutTitle": "Sobre el bloc de trabajo",
         "aboutBody": "Escribe con el dedo, un lápiz óptico o un bolígrafo, o usa el teclado. Tu trabajo se guarda solo y los adultos que elijas podrán celebrarlo contigo."
       }
+    },
+    "lessonLock": {
+      "pill": "Bloqueo de Lección activado",
+      "pillA11y": "El Bloqueo de Lección está activado. Toca para que un docente lo desbloquee.",
+      "modalTitle": "Desbloqueo docente",
+      "modalBody": "Este dispositivo está bloqueado en AIVO mientras la sesión de lección está activa. Un docente o padre puede introducir el código de desbloqueo para liberarlo antes.",
+      "placeholder": "Código de acceso",
+      "cancel": "Cancelar",
+      "unlock": "Desbloquear",
+      "denied": "Ese código no funcionó. Inténtalo de nuevo.",
+      "offline": "Para desbloquear se necesita conexión a internet: el código se verifica en el servidor de la escuela."
     }
   },
   "parent": {
@@ -2341,19 +2350,23 @@
       "events": [
         {
           "kind": "lecciones",
-          "title": "Grupo de lectura"
+          "title": "Grupo de lectura",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "Revisión del IEP · Liam"
+          "title": "Revisión del IEP · Liam",
+          "day": 19
         },
         {
           "kind": "reuniones",
-          "title": "Reunión de personal"
+          "title": "Reunión de personal",
+          "day": 21
         },
         {
           "kind": "lecciones",
-          "title": "Centros de matemáticas"
+          "title": "Centros de matemáticas",
+          "day": 27
         }
       ],
       "legend": {
@@ -2573,7 +2586,9 @@
       "schools": "Para escuelas",
       "pricing": "Precios",
       "login": "Iniciar sesión",
-      "getStarted": "Prueba gratis"
+      "getStarted": "Prueba gratis",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "Nuevo"
     },
     "hero": {
       "badge": "Diseñado para mentes neurodivergentes",
@@ -2643,7 +2658,8 @@
         "accessibility": "Accesibilidad",
         "security": "Seguridad",
         "trust": "Centro de confianza",
-        "helpCenter": "Centro de ayuda"
+        "helpCenter": "Centro de ayuda",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -5420,7 +5436,171 @@
         "name": "Muse",
         "subject": "Artes creativas"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — la tablet de aprendizaje con Bloqueo de Lección para niños neurodivergentes",
+        "description": "El AIVO Pad es una tablet dedicada al aprendizaje que funciona con AivoOS y trae AIVO integrado. El Bloqueo de Lección mantiene bloqueadas todas las demás apps hasta que la sesión de lección se completa. La preventa de $299 incluye un año de AIVO Pro.",
+        "keywords": "AIVO Pad, tablet de aprendizaje, Bloqueo de Lección, tablet para niños, tablet sin distracciones, tablet de educación especial, tablet kiosco, tablet escolar"
+      },
+      "breadcrumb": "AIVO Pad",
+      "hero": {
+        "badge": "Bloqueo de Lección",
+        "title": "Conoce el AIVO Pad",
+        "titleAccent": "Se abre en AIVO — y ahí se queda.",
+        "sub": "Una tablet dedicada al aprendizaje para estudiantes neurodivergentes. Cuando comienza una sesión de lección, el Pad se bloquea en AIVO: los juegos, los videos y todas las demás apps quedan fuera de alcance hasta que la sesión se completa — o hasta que un docente o padre lo desbloquea.",
+        "preorder": "Reserva · $299",
+        "preorderNote": "Resérvalo hoy: todavía no se envía nada, y te escribiremos por correo antes de enviar o cobrar cualquier cosa. Los $299 incluyen un año de AIVO Pro.",
+        "secondary": "Mira lo que trae",
+        "chips": [
+          "COPPA",
+          "FERPA",
+          "WCAG 2.1 AA",
+          "MIL-STD-810G"
+        ],
+        "mock": {
+          "greeting": "¡Hola, Jay! ¿Listo para leer?",
+          "lockPill": "Bloqueo de Lección activado",
+          "step": "Paso 2 de 6 · Combinar sonidos",
+          "note": "Todo lo demás puede esperar. Ahora mismo, solo están la lección y tú."
+        }
+      },
+      "features": {
+        "eyebrow": "Por qué AIVO Pad",
+        "title": "Hecho para aprender, no para las distracciones",
+        "sub": "Cada decisión — hardware, sistema operativo y software — sirve a un solo objetivo: una sesión serena y concentrada para un niño que la merece.",
+        "items": [
+          {
+            "title": "Bloqueo de Lección",
+            "body": "Cuando comienza una lección, el Pad se bloquea en AIVO. Los juegos, las redes sociales y todas las demás apps permanecen bloqueados hasta que la sesión se completa. Docentes y padres cuentan con un código de anulación, y un límite de tiempo por sesión siempre libera el bloqueo."
+          },
+          {
+            "title": "Sin distracciones por diseño",
+            "body": "Sin tienda de apps abierta, sin redes sociales y sin notificaciones a mitad de la lección. AivoOS viene con AIVO integrado y sin nada que compita por la atención."
+          },
+          {
+            "title": "Accesibilidad integrada",
+            "body": "Experiencia WCAG 2.1 AA desde el primer momento: lectura en voz alta, acceso por interruptores, temas con movimiento reducido y amables con lo sensorial, y apoyos compatibles con AAC."
+          },
+          {
+            "title": "Resistente para la escuela",
+            "body": "Probado contra caídas según MIL-STD-810G y resistente al polvo y las salpicaduras con IP54, con una funda a prueba de niños incluida en la caja. Hecho para mochilas, autobuses y aulas en plena actividad."
+          },
+          {
+            "title": "Batería para todo el día",
+            "body": "Una batería de 7,500 mAh rinde más de 10 horas de lecciones: toda la jornada escolar y la tarea, con una sola carga."
+          },
+          {
+            "title": "Privado por defecto",
+            "body": "Cumple con COPPA y FERPA, con cifrado por hardware. Sin anuncios ni rastreo de terceros: los datos del estudiante siguen siendo del estudiante."
+          }
+        ]
+      },
+      "specs": {
+        "eyebrow": "Por dentro",
+        "title": "Especificaciones que aguantan golpes",
+        "items": [
+          {
+            "label": "Pantalla",
+            "value": "11\" IPS · 2000 × 1200"
+          },
+          {
+            "label": "Procesador",
+            "value": "Octa-core Cortex-A78"
+          },
+          {
+            "label": "Memoria y almacenamiento",
+            "value": "8 GB de RAM · 128 GB de almacenamiento"
+          },
+          {
+            "label": "Conectividad",
+            "value": "Wi-Fi 6E · 5G/LTE opcional"
+          },
+          {
+            "label": "Batería",
+            "value": "7,500 mAh · más de 10 horas"
+          },
+          {
+            "label": "Sistema operativo",
+            "value": "AivoOS (basado en Android) · 5 años de actualizaciones de seguridad"
+          },
+          {
+            "label": "Durabilidad",
+            "value": "Caídas MIL-STD-810G · IP54"
+          },
+          {
+            "label": "En la caja",
+            "value": "AIVO Pad · funda a prueba de niños · cargador"
+          }
+        ]
+      },
+      "schools": {
+        "eyebrow": "Para escuelas y distritos",
+        "title": "Una flota que a tu equipo de TI de verdad le gustará",
+        "sub": "El AIVO Pad se conecta a la misma consola de dispositivos que los distritos ya usan para AIVO: de la inscripción a la política y a la actividad del Bloqueo de Lección.",
+        "items": [
+          {
+            "title": "Inscripción de flotas",
+            "body": "Inscribe carritos o aulas completas de una vez; cada Pad descarga su política en el primer arranque y se mantiene sincronizado."
+          },
+          {
+            "title": "Integración con MDM",
+            "body": "Funciona junto a Jamf y VMware Workspace ONE: los iPads escolares reciben el Single App Mode desde la misma consola de políticas."
+          },
+          {
+            "title": "Precios por volumen y arrendamiento",
+            "body": "Precios por volumen por puesto y opciones de arrendamiento para implementaciones distritales; contáctanos para una cotización."
+          },
+          {
+            "title": "Paneles del distrito",
+            "body": "Estado de la flota en vivo, actualizaciones OTA por fases, alertas de desviaciones de configuración, y bloqueo, localización y borrado remotos con auditoría."
+          }
+        ],
+        "cta": "Habla con nuestro equipo para escuelas"
+      },
+      "faq": {
+        "title": "Preguntas sobre el AIVO Pad, respondidas",
+        "items": [
+          {
+            "q": "¿Qué hace exactamente el Bloqueo de Lección?",
+            "a": "Cuando comienza una sesión de lección, el Pad se bloquea en la app de AIVO: el inicio, el cambio de apps y las demás apps quedan bloqueados hasta que la sesión se completa. Un docente o padre puede desbloquearlo antes con un código de acceso, los administradores pueden desbloquearlo desde la consola del distrito, y un límite de tiempo por sesión configurable siempre libera el bloqueo."
+          },
+          {
+            "q": "¿Puede mi hijo salir de una lección antes de terminar?",
+            "a": "Sí — dentro de AIVO. Un estudiante siempre puede terminar y guardar una sesión y tomar un descanso en el espacio de calma del Pad. Que el dispositivo se desbloquee en ese momento depende de tu política: desbloquear al terminar la sesión, o mantener el Pad en AIVO hasta que la lección se complete."
+          },
+          {
+            "q": "¿El Bloqueo de Lección bloquea las llamadas de emergencia?",
+            "a": "No. En el AIVO Pad, el modo de bloqueo nunca bloquea las llamadas de emergencia: esa protección se aplica a nivel del sistema operativo."
+          },
+          {
+            "q": "¿Cuándo se envía el AIVO Pad?",
+            "a": "El AIVO Pad está disponible en preventa y todavía no se envía. Reserva el tuyo y te enviaremos por correo la fecha de envío antes de cobrarte nada más allá de la reserva."
+          },
+          {
+            "q": "¿Qué incluye por $299?",
+            "a": "El AIVO Pad, una funda a prueba de niños, un cargador y un año completo de AIVO Pro para un estudiante."
+          },
+          {
+            "q": "Ya gestionamos iPads — ¿necesitamos nuevas herramientas?",
+            "a": "No. La misma consola de dispositivos de AIVO que gestiona los AIVO Pads envía perfiles de Single App Mode a los iPads gestionados mediante Jamf o Workspace ONE, así que las flotas mixtas se administran desde un solo lugar."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Reserva tu AIVO Pad",
+        "sub": "$299 · incluye un año de AIVO Pro. Únete a la lista de preventa y te escribiremos en cuanto tu Pad esté listo: todavía no se envía nada, y lo confirmaremos contigo antes de hacer cualquier cobro."
+      },
+      "teaser": {
+        "eyebrow": "Presentamos el AIVO Pad",
+        "title": "Hecho para aprender, no para las distracciones",
+        "sub": "Nuestra tablet dedicada al aprendizaje se abre en AIVO y ahí se queda. El Bloqueo de Lección mantiene todas las demás apps fuera de alcance hasta que la sesión termina.",
+        "cta": "Conoce el AIVO Pad",
+        "point1": "Bloqueo de Lección hasta que la sesión se completa",
+        "point2": "Código de anulación para docentes y padres",
+        "point3": "$299 con 1 año de AIVO Pro · en preventa"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6020,27 +6200,32 @@
         {
           "desc": "Añade y configura las escuelas de tu distrito.",
           "detail": "24 escuelas",
-          "title": "Crear escuelas"
+          "title": "Crear escuelas",
+          "done": true
         },
         {
           "desc": "Invita a administradores a tus escuelas.",
           "detail": "21 administradores",
-          "title": "Invitar a administradores escolares"
+          "title": "Invitar a administradores escolares",
+          "done": true
         },
         {
           "desc": "Conecta el SIS o importa listas.",
           "detail": "22 SIS",
-          "title": "Conceder acceso a listas"
+          "title": "Conceder acceso a listas",
+          "done": true
         },
         {
           "desc": "Personaliza la marca del distrito.",
           "detail": "Completado",
-          "title": "Configurar la marca"
+          "title": "Configurar la marca",
+          "done": true
         },
         {
           "desc": "Revisa y finaliza la configuración.",
           "detail": "Pendiente",
-          "title": "Completar la configuración del distrito"
+          "title": "Completar la configuración del distrito",
+          "done": false
         }
       ],
       "sub": "Supervisa el progreso del distrito, gestiona las escuelas y apoya a cada estudiante.",
@@ -6156,11 +6341,6 @@
     "deniedTitle": "Solo administradores de la plataforma",
     "deviceBilling": {
       "back": "Administrador del distrito",
-      "billing": {
-        "country": "País",
-        "sub": "Elige tu país: te mostramos la forma correcta de pagar, localmente.",
-        "title": "Pago"
-      },
       "bridges": {
         "drift": "{count} desviaciones de configuración detectadas",
         "title": "Puentes MDM"
@@ -6174,7 +6354,10 @@
       },
       "ota": {
         "rollbackNote": "Reversión automática si las fallas superan el 2%.",
-        "title": "OTA por fases — v4.2"
+        "title": "OTA por fases — v4.2",
+        "push": "Enviar al anillo {ring}",
+        "pushed": "OTA enviada a {count} dispositivos",
+        "pushFailed": "Falló el envío de la OTA"
       },
       "remote": {
         "cancel": "Cancelar",
@@ -6185,19 +6368,129 @@
         "title": "Acciones remotas",
         "wipe": "Borrar…",
         "wipeConfirm": "¿Borrar este dispositivo?",
-        "wipeYes": "Sí, borrar"
+        "wipeYes": "Sí, borrar",
+        "revoke": "Revocar inscripción…",
+        "revokeConfirm": "¿Revocar la inscripción de este dispositivo? Dejará de sincronizar la política y de reportar sesiones de bloqueo de inmediato, hasta que se vuelva a inscribir con un código nuevo.",
+        "revokeYes": "Sí, revocar"
       },
-      "subtitle": "Operaciones de flota de tabletas gestionadas y pago según el país.",
-      "tab": {
-        "billing": "Facturación internacional",
-        "devices": "Flota de dispositivos"
-      },
-      "title": "Dispositivos y facturación",
       "toast": {
-        "checkout": "Pago iniciado a través de {gateway}",
         "locate": "Solicitud de localización enviada",
         "lock": "Dispositivo bloqueado",
-        "wipe": "Dispositivo borrado y desasignado"
+        "wipe": "Dispositivo borrado y desasignado",
+        "revoke": "Inscripción revocada: la autenticación del dispositivo ahora se deniega por defecto"
+      },
+      "title": "Flota de dispositivos",
+      "subtitle": "AIVO Pads y iPads gestionados de este distrito: política, Bloqueo de Lección, inscripción y acciones remotas.",
+      "policy": {
+        "title": "Política del AIVO Pad",
+        "sub": "Política de dispositivos con versiones: kiosco, Bloqueo de Lección, ventanas de estudio y restricciones. Los dispositivos descargan los cambios en su próxima sincronización; el perfil de kiosco también se envía a los iPads gestionados mediante MDM.",
+        "scope": "Alcance",
+        "scopeFleet": "Predeterminado de la flota",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "Kiosco",
+        "kioskEnabled": "Modo kiosco",
+        "kioskEnabledHint": "Bloquea los dispositivos gestionados a las apps permitidas. Los iPads reciben un perfil MDM de Single App Mode; el AIVO Pad lo aplica de forma nativa.",
+        "kioskMode": "Modo",
+        "kioskModeSingle": "App única",
+        "kioskModeMulti": "Varias apps",
+        "allowedApps": "Apps permitidas",
+        "allowedAppsHint": "IDs de paquete o bundle separados por comas.",
+        "lockHome": "Bloquear el botón de inicio",
+        "blockStatusBar": "Bloquear la barra de estado",
+        "autoLaunch": "Abrir AIVO automáticamente",
+        "exitPasscode": "Código de salida",
+        "exitPasscodeHint": "Docentes y padres lo introducen para desbloquear antes de tiempo. Se verifica en el servidor; nunca se sincroniza con los dispositivos.",
+        "lessonLockTitle": "Bloqueo de Lección",
+        "lessonLockEnabled": "Bloqueo de Lección",
+        "lessonLockEnabledHint": "Cuando comienza una sesión de lección, el AIVO Pad se bloquea en la app de AIVO hasta que la sesión se completa.",
+        "lockOnSessionStart": "Bloquear cuando comienza una sesión de lección",
+        "unlockOn": "Desbloquear cuando",
+        "unlockOnLessonComplete": "Se completa la lección",
+        "unlockOnSessionEnd": "Termina la sesión (incluye salir y guardar)",
+        "allowTeacherOverride": "Permitir anulación con código docente",
+        "maxSessionMinutes": "Minutos máximos por sesión",
+        "maxSessionMinutesHint": "Mecanismo de seguridad: el bloqueo siempre se libera después de este número de minutos. Vacío = sin límite.",
+        "studyWindowsTitle": "Ventanas de estudio",
+        "studyWindowsHint": "Cuándo se pueden usar los dispositivos. Sin ventanas = sin restricción de horario.",
+        "windowStart": "Inicio",
+        "windowEnd": "Fin",
+        "windowTimezone": "Zona horaria",
+        "addWindow": "Añadir ventana",
+        "removeWindow": "Quitar",
+        "days": {
+          "mon": "Lun",
+          "tue": "Mar",
+          "wed": "Mié",
+          "thu": "Jue",
+          "fri": "Vie",
+          "sat": "Sáb",
+          "sun": "Dom"
+        },
+        "restrictionsTitle": "Restricciones del dispositivo",
+        "restrictionsHint": "Marcado = permitido en el dispositivo.",
+        "restrictCamera": "Cámara",
+        "restrictBluetooth": "Bluetooth",
+        "restrictUnknownApps": "Instalar apps desconocidas",
+        "save": "Guardar política",
+        "saved": "Política guardada: la v{version} se aplicará en la próxima sincronización de los dispositivos.",
+        "saveFailed": "No se pudo guardar la política",
+        "invalidWindow": "Las horas de la ventana de estudio deben tener formato HH:MM e incluir al menos un día."
+      },
+      "lock": {
+        "title": "Actividad del Bloqueo de Lección",
+        "sub": "Sesiones de bloqueo en toda la flota. Los desbloqueos anticipados quedan auditados.",
+        "empty": "Aún no hay sesiones de bloqueo. Aparecen cuando una lección comienza en un AIVO Pad inscrito.",
+        "colLearner": "Estudiante",
+        "colLesson": "Lección",
+        "colDevice": "Dispositivo",
+        "colState": "Estado",
+        "colStarted": "Inicio",
+        "override": "Desbloquear…",
+        "overrideConfirm": "¿Desbloquear este dispositivo ahora? El progreso guardado de la lección del estudiante se conserva.",
+        "overrideYes": "Sí, desbloquear",
+        "overridden": "Dispositivo desbloqueado",
+        "overrideFailed": "No se pudo desbloquear",
+        "state": {
+          "locked": "Bloqueado",
+          "completed": "Completado",
+          "overridden": "Anulado",
+          "expired": "Caducado"
+        }
+      },
+      "enroll": {
+        "title": "Inscripción de dispositivos",
+        "sub": "Genera un código de un solo uso; un Pad recién salido de fábrica escanea el QR de aprovisionamiento (o escribes el código en el dispositivo) y se inscribe solo.",
+        "button": "Inscribir dispositivo",
+        "nameLabel": "Nombre del dispositivo",
+        "namePlaceholder": "p. ej., iPad · Aula 22-04",
+        "poolLabel": "Grupo (opcional)",
+        "poolPlaceholder": "p. ej., rm-22",
+        "ttlLabel": "Código válido por",
+        "ttl60": "1 hora",
+        "ttl240": "4 horas",
+        "ttl1440": "24 horas",
+        "create": "Crear código",
+        "createFailed": "No se pudo crear el código de inscripción",
+        "codeTitle": "Código de inscripción de un solo uso",
+        "codeNote": "Se muestra una sola vez: solo se guarda un hash. Caduca {expires}.",
+        "qrTitle": "Payload de aprovisionamiento de Android Enterprise",
+        "qrNote": "Dispositivo restablecido de fábrica → toca 6 veces la pantalla de bienvenida → escanea este payload como QR. Establece AIVO como propietario del dispositivo (Bloqueo de Lección completo) y lo inscribe automáticamente con el código de arriba.",
+        "qrIncomplete": "La URL y el checksum de descarga del APK no están configurados (AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM): el payload lleva valores provisionales hasta que operaciones los defina.",
+        "copy": "Copiar payload",
+        "copied": "Copiado",
+        "done": "Listo",
+        "pendingTitle": "Códigos de inscripción",
+        "pendingEmpty": "Aún no hay códigos de inscripción.",
+        "cancel": "Cancelar código",
+        "cancelled": "Código de inscripción cancelado",
+        "cancelFailed": "No se pudo cancelar el código",
+        "status": {
+          "pending": "Pendiente",
+          "redeemed": "Canjeado",
+          "revoked": "Cancelado",
+          "expired": "Caducado"
+        },
+        "expires": "caduca {when}"
       }
     },
     "impersonation": {
@@ -6647,27 +6940,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "En el nivel del grado"
+          "label": "En el nivel del grado",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "Desarrollando habilidades"
+          "label": "Desarrollando habilidades",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "Necesita apoyo"
+          "label": "Necesita apoyo",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "Apoyo intensivo"
+          "label": "Apoyo intensivo",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "Avanzado"
+          "label": "Avanzado",
+          "pct": 6
         }
       ],
       "supportSub": "Estudiantes por nivel de funcionamiento.",
@@ -6858,8 +7156,7 @@
           "title": "Sarah te invitó a apoyar a Liam"
         }
       },
-      "willSee": "Podrás ver",
-      "acceptError": "No pudimos aceptar esta invitación en este momento. Inténtalo de nuevo."
+      "willSee": "Podrás ver"
     },
     "learner": {
       "calm": {

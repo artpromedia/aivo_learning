@@ -817,6 +817,23 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "AAC",
   "COPPA",
   "FERPA",
+  // Verified identical after translation (AIVO Pad / Lesson Lock merge):
+  // product + brand + certification names kept verbatim across locales,
+  // hardware-spec strings marketing convention keeps in English, fr/de
+  // homographs (Mode/Kiosk/Display/Pool are native words there), the ja
+  // "New" badge convention, and one ICU-only version template.
+  "AIVO Pad",
+  "Bluetooth",
+  "MIL-STD-810G",
+  "v{version} · {scope}",
+  '11" IPS · 2000 × 1200',
+  "Octa-core Cortex-A78",
+  "Wi-Fi 6E · optional 5G/LTE",
+  "Kiosk",
+  "Pool (optional)",
+  "Mode",
+  "Display",
+  "New",
 ];
 
 /* ============================================================================
