@@ -4417,12 +4417,8 @@
     },
     "deviceBilling": {
       "back": "District admin",
-      "title": "Devices & billing",
-      "subtitle": "Managed-tablet fleet ops and country-aware checkout.",
-      "tab": {
-        "devices": "Device fleet",
-        "billing": "International billing"
-      },
+      "title": "Device fleet",
+      "subtitle": "Managed AIVO Pads and iPads for this district: policy, Lesson Lock, enrollment, and remote actions.",
       "devices": {
         "colDevice": "Device",
         "colAssigned": "Assigned",
@@ -4455,16 +4451,10 @@
         "title": "MDM bridges",
         "drift": "{count} config drifts detected"
       },
-      "billing": {
-        "title": "Checkout",
-        "sub": "Pick your country — we show the right way to pay, locally.",
-        "country": "Country"
-      },
       "toast": {
         "lock": "Device locked",
         "locate": "Locate request sent",
         "wipe": "Device wiped + unassigned",
-        "checkout": "Checkout started via {gateway}",
         "revoke": "Enrollment revoked — device auth now fails closed"
       },
       "policy": {
@@ -7452,7 +7442,7 @@
         "titleAccent": "It opens into AIVO — and stays there.",
         "sub": "A dedicated learning tablet for neurodiverse learners. When a lesson session starts, the Pad locks to AIVO: games, videos, and every other app stay out of reach until the session is complete — or a teacher or parent unlocks it.",
         "preorder": "Pre-order · $299",
-        "preorderNote": "Coming soon — pre-order today, we'll email you before anything ships. $299 includes one year of AIVO Pro.",
+        "preorderNote": "Pre-order today — nothing ships yet, and we'll email you before anything ships or is charged. $299 includes one year of AIVO Pro.",
         "secondary": "See what's inside",
         "chips": [
           "COPPA",
