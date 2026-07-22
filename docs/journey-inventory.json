@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 168,
+    "routes": 170,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 14,
       "district_admin": 23,
       "internal": 1,
       "learner": 12,
-      "org_admin": 5,
+      "org_admin": 6,
       "parent": 36,
-      "public": 40,
+      "public": 41,
       "school_admin": 8,
       "staff": 4,
       "teacher": 14,
       "therapist": 10
     },
-    "controls": 382,
+    "controls": 396,
     "serviceWired": 285,
-    "nextLocal": 82,
+    "nextLocal": 96,
     "auditedNextLocalHandlers": 10
   },
   "routes": [
@@ -164,6 +164,104 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/transition/compliance",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/admin/devices",
+      "file": "apps/web/src/app/admin/devices/page.tsx",
+      "persona": "org_admin",
+      "controls": [
+        {
+          "name": "cancelDeviceEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/enrollments/${encodeURIComponent(id)}/cancel",
+          "auditWired": false
+        },
+        {
+          "name": "createCheckout",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/billing/checkout",
+          "auditWired": false
+        },
+        {
+          "name": "createDeviceEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/enrollments",
+          "auditWired": false
+        },
+        {
+          "name": "deviceRemoteAction",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/${encodeURIComponent(deviceId)}/action",
+          "auditWired": false
+        },
+        {
+          "name": "getCheckout",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/billing/checkout?country=${encodeURIComponent(country)}",
+          "auditWired": null
+        },
+        {
+          "name": "getDeviceFleet",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices",
+          "auditWired": false
+        },
+        {
+          "name": "getDevicePolicies",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/policies",
+          "auditWired": false
+        },
+        {
+          "name": "getLockSessions",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/lock-sessions",
+          "auditWired": false
+        },
+        {
+          "name": "listDeviceEnrollments",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/enrollments",
+          "auditWired": false
+        },
+        {
+          "name": "overrideLockSession",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/override",
+          "auditWired": false
+        },
+        {
+          "name": "pushDeviceOta",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/ota",
+          "auditWired": false
+        },
+        {
+          "name": "revokeDeviceEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/${encodeURIComponent(deviceId)}/revoke-enrollment",
+          "auditWired": false
+        },
+        {
+          "name": "updateDevicePolicy",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/policies",
           "auditWired": false
         }
       ]
@@ -891,6 +989,20 @@
           "store": "services/identity-svc",
           "path": "/api/auth/profile",
           "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/aivo-pad",
+      "file": "apps/web/src/app/(marketing)/aivo-pad/page.tsx",
+      "persona": "public",
+      "controls": [
+        {
+          "name": "submitNewsletterSignup",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/marketing/newsletter",
+          "auditWired": false
         }
       ]
     },

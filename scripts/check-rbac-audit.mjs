@@ -129,6 +129,7 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/send-verification-email",    // pre-auth email link sender
   "/api/auth/accept-invite",              // invite-token bearing pre-auth flow
   "/api/auth/discover",                   // pre-auth SSO discovery
+  "/api/devices/enroll",                  // factory-device enrollment: the one-time, high-entropy, short-TTL, single-use code IS the credential (hash-compared, 10/min/IP rate-limited, generic 403) — same class as accept-invite; the response mints the device's enrollment token exactly once
   "/api/integrations/lti/session",        // LTI launch handoff: the signed aivo_lti_session token IS the credential (verified HS256, fail-closed in prod)
   "/api/sso/saml/",                       // SAML IdP-initiated POSTs verify signatures
   "/scim/v2/",                            // SCIM uses bearer token (set in app-level hook)
@@ -595,6 +596,12 @@ const AUTH_SIGNAL_PATTERNS = [
   /\bauthGuard\b/,
   /\bauthenticate\b/,
   /\bauthenticateRequest\b/,
+  // Device-fleet surfaces (AivoOS Pads): the ENROLLED DEVICE is the principal.
+  // authenticateDevice(db, deviceId, bearerToken) hash-compares the device's
+  // enrollment token and the handlers fail closed (401 DEVICE_UNAUTHENTICATED)
+  // — same auth class as verifyBearer, with a device identity instead of a
+  // user session (apps/web/src/server/services/devices/policy.ts).
+  /\bauthenticateDevice\s*\(/,
   /\bisAuthenticated\b/,
   /\bverifyJWT\b/,
   /\bverifyToken\b/,
