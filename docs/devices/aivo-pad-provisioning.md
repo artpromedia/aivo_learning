@@ -40,7 +40,7 @@ All channels that can carry `PROVISIONING_ADMIN_EXTRAS_BUNDLE` pass:
 
 | Key | Value |
 |---|---|
-| `aivoEnrollmentCode` | One-time enrollment code minted in /admin/devices (`AIVO-XXXX-XXXX`, short-TTL, single-use, stored hashed server-side) |
+| `aivoEnrollmentCode` | One-time enrollment code minted in /admin/district/devices (`AIVO-XXXX-XXXX`, short-TTL, single-use, stored hashed server-side) |
 | `aivoApiBase` | Absolute API origin the device should enroll against (e.g. `https://app.aivolearning.com`) |
 
 The receiver/activity persist the bundle (`ProvisioningStore`); on first
@@ -71,7 +71,7 @@ POST /api/devices/enroll            (unauthenticated; 10/min/IP)
 
 ### a. Android Enterprise QR (production, off-the-shelf hardware)
 
-Minted alongside each enrollment code by the console (`/admin/devices` →
+Minted alongside each enrollment code by the district console (`/admin/district/devices` →
 "Enroll device"); payload built by `buildProvisioningPayload()`:
 
 ```json

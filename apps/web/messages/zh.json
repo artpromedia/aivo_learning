@@ -674,12 +674,12 @@
       "approveError": "我们目前无法创建虚拟大脑。请重试。",
       "approving": "正在创建虚拟大脑…",
       "cancel": "取消",
-      "changesError": "目前无法提交您的请求，请重试。",
+      "changesError": "暂时无法提交你的请求，请重试。",
       "changesRequested": "已请求修改——AIVO 会在应用前修订此档案。",
       "consentBody": "我们需要你的许可才能创建 {name} 的虚拟大脑并提供个性化 AI 辅导。AIVO 遵守 COPPA 和 FERPA 规定。我们仅使用 {name} 的数据来改善其学习体验。我们绝不出售数据。",
       "consentLabel": "我是 {name} 的父母或法定监护人。我同意创建此虚拟大脑，并同意 AIVO 的隐私政策和服务条款。",
       "consentTitle": "家长同意",
-      "contextError": "目前无法发送您的背景信息，请重试。",
+      "contextError": "暂时无法发送你的内容，请重试。",
       "contextPlaceholder": "有哪些地方我们说对了或说错了？例如“其实他很喜欢响亮、欢快的音乐。”",
       "contextSent": "说明已发送——AIVO 会将其纳入档案。",
       "denyPlaceholder": "{name} 的档案有哪些不符之处？我们会在应用任何内容前进行修订。",
@@ -715,9 +715,7 @@
       "suggestedGuide": "推荐向导",
       "superpowers": "超能力",
       "supportAreas": "支持领域",
-      "title": "认识 {name} 的虚拟大脑",
-      "contextError": "暂时无法发送你的内容，请重试。",
-      "changesError": "暂时无法提交你的请求，请重试。"
+      "title": "认识 {name} 的虚拟大脑"
     },
     "createPin": {
       "backToDashboard": "返回家长仪表板",
@@ -1243,6 +1241,17 @@
         "aboutTitle": "关于草稿板",
         "aboutBody": "用手指、触控笔或钢笔书写,也可以改用键盘输入。你的作品会自动保存,你选择的大人可以和你一起庆祝。"
       }
+    },
+    "lessonLock": {
+      "pill": "课程锁定已开启",
+      "pillA11y": "课程锁定已开启。点按可由教师解锁。",
+      "modalTitle": "教师解锁",
+      "modalBody": "课程会话进行期间，此设备将锁定在 AIVO 应用内。教师或家长可输入解锁密码提前解除锁定。",
+      "placeholder": "密码",
+      "cancel": "取消",
+      "unlock": "解锁",
+      "denied": "密码不正确。请再试一次。",
+      "offline": "解锁需要连接互联网——密码需由学校服务器验证。"
     }
   },
   "parent": {
@@ -2341,19 +2350,23 @@
       "events": [
         {
           "kind": "lessons",
-          "title": "阅读小组"
+          "title": "阅读小组",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "IEP 复审 · Liam"
+          "title": "IEP 复审 · Liam",
+          "day": 19
         },
         {
           "kind": "meetings",
-          "title": "教职工会议"
+          "title": "教职工会议",
+          "day": 21
         },
         {
           "kind": "lessons",
-          "title": "数学学习角"
+          "title": "数学学习角",
+          "day": 27
         }
       ],
       "legend": {
@@ -2573,7 +2586,9 @@
       "schools": "面向学校",
       "pricing": "定价",
       "login": "登录",
-      "getStarted": "免费试用"
+      "getStarted": "免费试用",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "新"
     },
     "hero": {
       "badge": "为神经多样性学习者打造",
@@ -2643,7 +2658,8 @@
         "accessibility": "无障碍",
         "security": "安全",
         "trust": "信任中心",
-        "helpCenter": "帮助中心"
+        "helpCenter": "帮助中心",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -5420,7 +5436,171 @@
         "name": "Muse",
         "subject": "创意艺术"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad——为神经多样性孩子打造的课程锁定学习平板",
+        "description": "AIVO Pad 是一台运行 AivoOS、内置 AIVO 的专用学习平板。课程锁定会把其他所有应用锁在门外，直到课程会话完成。$299 预购，含一年 AIVO Pro。",
+        "keywords": "AIVO Pad, 学习平板, 课程锁定, 儿童平板, 无干扰平板, 特殊教育平板, Kiosk 平板, 学校平板"
+      },
+      "breadcrumb": "AIVO Pad",
+      "hero": {
+        "badge": "课程锁定",
+        "title": "认识 AIVO Pad",
+        "titleAccent": "开机即进入 AIVO——并始终停留其中。",
+        "sub": "一台为神经多样性学习者打造的专用学习平板。课程会话开始后，Pad 会锁定在 AIVO：游戏、视频和其他所有应用都被挡在门外，直到会话完成——或由教师或家长解锁。",
+        "preorder": "预购 · $299",
+        "preorderNote": "现在即可预购——目前尚未发货，在发货或扣款之前我们都会先邮件通知您。$299 含一年 AIVO Pro。",
+        "secondary": "看看它的内在",
+        "chips": [
+          "COPPA",
+          "FERPA",
+          "WCAG 2.1 AA",
+          "MIL-STD-810G"
+        ],
+        "mock": {
+          "greeting": "你好，Jay！准备好开始阅读了吗？",
+          "lockPill": "课程锁定已开启",
+          "step": "第 2 步，共 6 步 · 词语拼读",
+          "note": "其他一切都可以等一等。现在，只有你和这节课。"
+        }
+      },
+      "features": {
+        "eyebrow": "为什么选择 AIVO Pad",
+        "title": "为学习而生，拒绝干扰",
+        "sub": "每一个选择——硬件、操作系统、软件——都服务于同一个目标：让孩子获得应有的平静而专注的学习时光。",
+        "items": [
+          {
+            "title": "课程锁定",
+            "body": "课程开始后，Pad 会锁定在 AIVO。游戏、社交媒体和其他所有应用都被锁在门外，直到会话完成。教师和家长持有解锁密码，会话时长上限也会确保锁定最终解除。"
+          },
+          {
+            "title": "从设计上杜绝干扰",
+            "body": "没有开放的应用商店，没有社交信息流，也没有课程中途的通知打扰。AivoOS 内置 AIVO，没有任何东西争夺注意力。"
+          },
+          {
+            "title": "内建无障碍",
+            "body": "开箱即达 WCAG 2.1 AA 体验：朗读、开关控制、减弱动效与感官友好主题，以及对 AAC 友好的支持。"
+          },
+          {
+            "title": "经得起校园考验",
+            "body": "通过 MIL-STD-810G 跌落测试，具备 IP54 防尘防泼溅，包装内附儿童防护壳。为书包、校车和热闹的教室而生。"
+          },
+          {
+            "title": "全天候电池",
+            "body": "7,500 mAh 电池可支撑 10+ 小时课程——一次充电，从上学到写作业全程无忧。"
+          },
+          {
+            "title": "默认即隐私",
+            "body": "符合 COPPA 与 FERPA，并配备硬件加密。无广告、无第三方跟踪——学生数据永远只属于学生。"
+          }
+        ]
+      },
+      "specs": {
+        "eyebrow": "深入内部",
+        "title": "经得起摔打的配置",
+        "items": [
+          {
+            "label": "显示屏",
+            "value": "11\" IPS · 2000 × 1200"
+          },
+          {
+            "label": "处理器",
+            "value": "八核 Cortex-A78"
+          },
+          {
+            "label": "内存与存储",
+            "value": "8 GB RAM · 128 GB 存储"
+          },
+          {
+            "label": "连接",
+            "value": "Wi-Fi 6E · 可选 5G/LTE"
+          },
+          {
+            "label": "电池",
+            "value": "7,500 mAh · 10+ 小时"
+          },
+          {
+            "label": "操作系统",
+            "value": "AivoOS（基于 Android）· 5 年安全更新"
+          },
+          {
+            "label": "耐用性",
+            "value": "MIL-STD-810G 跌落 · IP54"
+          },
+          {
+            "label": "包装内含",
+            "value": "AIVO Pad · 儿童防护壳 · 充电器"
+          }
+        ]
+      },
+      "schools": {
+        "eyebrow": "面向学校与学区",
+        "title": "一支让 IT 团队真心喜欢的设备集群",
+        "sub": "AIVO Pad 直接接入学区已在为 AIVO 使用的同一个设备控制台——从设备注册、策略到课程锁定活动，一站式管理。",
+        "items": [
+          {
+            "title": "批量注册",
+            "body": "按整车或整班一次性注册；每台 Pad 首次开机即拉取策略，并保持同步。"
+          },
+          {
+            "title": "MDM 集成",
+            "body": "可与 Jamf 和 VMware Workspace ONE 协同工作——学校 iPad 从同一个策略控制台获得单应用模式。"
+          },
+          {
+            "title": "批量定价与租赁",
+            "body": "为学区推广提供按席位的批量定价和租赁选项——欢迎联系我们获取报价。"
+          },
+          {
+            "title": "学区仪表盘",
+            "body": "实时集群状态、分阶段 OTA 更新、配置偏移告警，以及记入审计日志的远程锁定、定位与擦除。"
+          }
+        ],
+        "cta": "联系我们的学校团队"
+      },
+      "faq": {
+        "title": "AIVO Pad 常见问题解答",
+        "items": [
+          {
+            "q": "课程锁定究竟是做什么的？",
+            "a": "课程会话开始时，Pad 会锁定在 AIVO 应用内——主屏幕、应用切换和其他应用都会被阻止，直到会话完成。教师或家长可以用密码提前解锁，管理员可以从学区控制台解锁，而可配置的会话时长上限也会确保锁定最终解除。"
+          },
+          {
+            "q": "我的孩子可以提前离开课程吗？",
+            "a": "可以——在 AIVO 内部。学习者随时可以结束并保存会话，然后到 Pad 的平静空间休息一下。至于设备本身是否随之解锁，取决于您的策略选择：可以在会话结束时解锁，也可以让 Pad 一直停留在 AIVO 内，直到课程完成。"
+          },
+          {
+            "q": "课程锁定会阻止紧急呼叫吗？",
+            "a": "不会。在 AIVO Pad 上，锁定模式绝不会阻止紧急呼叫——这项保障在操作系统层面强制执行。"
+          },
+          {
+            "q": "AIVO Pad 什么时候发货？",
+            "a": "AIVO Pad 现已开放预购，但尚未发货。先预留一台，在预购款之外产生任何扣费之前，我们都会通过邮件告知您发货日期。"
+          },
+          {
+            "q": "$299 包含什么？",
+            "a": "AIVO Pad 一台、儿童防护壳、充电器，以及一位学习者整整一年的 AIVO Pro。"
+          },
+          {
+            "q": "我们已经在管理 iPad——还需要新的工具吗？",
+            "a": "不需要。管理 AIVO Pad 的同一个 AIVO 设备控制台，可以通过 Jamf 或 Workspace ONE 向托管 iPad 推送单应用模式配置档，混合设备集群在同一处即可管理。"
+          }
+        ]
+      },
+      "cta": {
+        "title": "预留您的 AIVO Pad",
+        "sub": "$299 · 含一年 AIVO Pro。加入预购名单，您的 Pad 一就绪我们就会邮件通知——目前尚未发货，任何扣款前我们都会先与您确认。"
+      },
+      "teaser": {
+        "eyebrow": "全新推出 AIVO Pad",
+        "title": "为学习而生，拒绝干扰",
+        "sub": "我们的专用学习平板打开即进入 AIVO，并始终停留其中。课程锁定会把其他所有应用挡在门外，直到会话结束。",
+        "cta": "认识 AIVO Pad",
+        "point1": "课程锁定，直到会话完成",
+        "point2": "教师与家长解锁密码",
+        "point3": "$299 含 1 年 AIVO Pro · 预购"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6020,27 +6200,32 @@
         {
           "desc": "添加并配置您学区的学校。",
           "detail": "24 所学校",
-          "title": "创建学校"
+          "title": "创建学校",
+          "done": true
         },
         {
           "desc": "邀请管理员加入您的学校。",
           "detail": "21 名管理员",
-          "title": "邀请学校管理员"
+          "title": "邀请学校管理员",
+          "done": true
         },
         {
           "desc": "连接 SIS 或导入花名册。",
           "detail": "22 个 SIS",
-          "title": "授予花名册访问权限"
+          "title": "授予花名册访问权限",
+          "done": true
         },
         {
           "desc": "自定义学区品牌。",
           "detail": "已完成",
-          "title": "配置品牌"
+          "title": "配置品牌",
+          "done": true
         },
         {
           "desc": "审核并最终确定配置。",
           "detail": "待处理",
-          "title": "完成学区设置"
+          "title": "完成学区设置",
+          "done": false
         }
       ],
       "sub": "监控学区进展、管理学校，并为每位学习者提供支持。",
@@ -6156,11 +6341,6 @@
     "deniedTitle": "仅限平台管理员",
     "deviceBilling": {
       "back": "学区管理员",
-      "billing": {
-        "country": "国家/地区",
-        "sub": "选择您所在的国家/地区——我们将为您显示当地合适的支付方式。",
-        "title": "结账"
-      },
       "bridges": {
         "drift": "检测到 {count} 处配置偏移",
         "title": "MDM 桥接"
@@ -6174,7 +6354,10 @@
       },
       "ota": {
         "rollbackNote": "若失败率超过 2%，将自动回滚。",
-        "title": "分阶段 OTA——v4.2"
+        "title": "分阶段 OTA——v4.2",
+        "push": "推送至 {ring} 环",
+        "pushed": "OTA 已推送至 {count} 台设备",
+        "pushFailed": "OTA 推送失败"
       },
       "remote": {
         "cancel": "取消",
@@ -6185,19 +6368,129 @@
         "title": "远程操作",
         "wipe": "擦除…",
         "wipeConfirm": "确定要擦除此设备吗？",
-        "wipeYes": "是，擦除"
+        "wipeYes": "是，擦除",
+        "revoke": "撤销注册…",
+        "revokeConfirm": "确定要撤销此设备的注册吗？它将立即停止同步策略和上报锁定会话，直到使用新注册码重新注册。",
+        "revokeYes": "是，撤销"
       },
-      "subtitle": "托管平板集群运维与国家/地区感知结账。",
-      "tab": {
-        "billing": "国际账单",
-        "devices": "设备集群"
-      },
-      "title": "设备与账单",
       "toast": {
-        "checkout": "已通过 {gateway} 发起结账",
         "locate": "已发送定位请求",
         "lock": "设备已锁定",
-        "wipe": "设备已擦除并取消分配"
+        "wipe": "设备已擦除并取消分配",
+        "revoke": "注册已撤销——设备认证现将默认拒绝（fail closed）"
+      },
+      "title": "设备集群",
+      "subtitle": "本学区托管的 AIVO Pad 与 iPad：策略、课程锁定、设备注册与远程操作。",
+      "policy": {
+        "title": "AIVO Pad 策略",
+        "sub": "带版本管理的设备策略——Kiosk 模式、课程锁定、学习时段与设备限制。设备将在下次同步时拉取变更；Kiosk 配置档也会通过 MDM 推送到托管的 iPad。",
+        "scope": "作用范围",
+        "scopeFleet": "集群默认",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "Kiosk 模式",
+        "kioskEnabled": "Kiosk 模式",
+        "kioskEnabledHint": "将托管设备锁定在允许的应用范围内。iPad 通过 MDM 获得单应用模式配置档；AIVO Pad 则由系统原生强制执行。",
+        "kioskMode": "模式",
+        "kioskModeSingle": "单应用",
+        "kioskModeMulti": "多应用",
+        "allowedApps": "允许的应用",
+        "allowedAppsHint": "以逗号分隔的包名 / Bundle ID。",
+        "lockHome": "锁定主屏幕按钮",
+        "blockStatusBar": "屏蔽状态栏",
+        "autoLaunch": "自动启动 AIVO",
+        "exitPasscode": "退出密码",
+        "exitPasscodeHint": "教师/家长输入此密码可提前解锁。密码在服务器端验证，绝不同步到设备。",
+        "lessonLockTitle": "课程锁定",
+        "lessonLockEnabled": "课程锁定",
+        "lessonLockEnabledHint": "课程会话开始时，AIVO Pad 会锁定在 AIVO 应用内，直到会话完成。",
+        "lockOnSessionStart": "课程会话开始时锁定",
+        "unlockOn": "解锁时机",
+        "unlockOnLessonComplete": "课程完成时",
+        "unlockOnSessionEnd": "会话结束时（含退出并保存）",
+        "allowTeacherOverride": "允许教师使用密码解锁",
+        "maxSessionMinutes": "会话时长上限（分钟）",
+        "maxSessionMinutesHint": "安全阀——达到该分钟数后锁定必定解除。留空表示不设上限。",
+        "studyWindowsTitle": "学习时段",
+        "studyWindowsHint": "设备可以使用的时间段。未设置时段即不作时间限制。",
+        "windowStart": "开始",
+        "windowEnd": "结束",
+        "windowTimezone": "时区",
+        "addWindow": "添加时段",
+        "removeWindow": "移除",
+        "days": {
+          "mon": "周一",
+          "tue": "周二",
+          "wed": "周三",
+          "thu": "周四",
+          "fri": "周五",
+          "sat": "周六",
+          "sun": "周日"
+        },
+        "restrictionsTitle": "设备限制",
+        "restrictionsHint": "勾选表示设备上允许使用。",
+        "restrictCamera": "相机",
+        "restrictBluetooth": "蓝牙",
+        "restrictUnknownApps": "安装未知来源应用",
+        "save": "保存策略",
+        "saved": "策略已保存——v{version} 将在设备下次同步时生效。",
+        "saveFailed": "无法保存策略",
+        "invalidWindow": "学习时段时间必须为 HH:MM 格式，且至少选择一天。"
+      },
+      "lock": {
+        "title": "课程锁定活动",
+        "sub": "全集群的锁定会话。提前解锁会记入审计日志。",
+        "empty": "暂无锁定会话。当已注册的 AIVO Pad 上开始课程时，会显示在这里。",
+        "colLearner": "学习者",
+        "colLesson": "课程",
+        "colDevice": "设备",
+        "colState": "状态",
+        "colStarted": "开始时间",
+        "override": "解锁…",
+        "overrideConfirm": "现在解锁此设备吗？学习者已保存的课程进度会保留。",
+        "overrideYes": "是，解锁",
+        "overridden": "设备已解锁",
+        "overrideFailed": "无法解锁",
+        "state": {
+          "locked": "已锁定",
+          "completed": "已完成",
+          "overridden": "已提前解锁",
+          "expired": "已超时"
+        }
+      },
+      "enroll": {
+        "title": "设备注册",
+        "sub": "生成一次性注册码；全新出厂的 Pad 扫描配置二维码（或直接在设备上输入注册码）即可自动完成注册。",
+        "button": "注册设备",
+        "nameLabel": "设备名称",
+        "namePlaceholder": "例如 iPad · Rm 22-04",
+        "poolLabel": "设备池（可选）",
+        "poolPlaceholder": "例如 rm-22",
+        "ttlLabel": "注册码有效期",
+        "ttl60": "1 小时",
+        "ttl240": "4 小时",
+        "ttl1440": "24 小时",
+        "create": "生成注册码",
+        "createFailed": "无法生成注册码",
+        "codeTitle": "一次性注册码",
+        "codeNote": "仅显示一次——系统只存储其哈希值。将于 {expires} 过期。",
+        "qrTitle": "Android Enterprise 配置载荷",
+        "qrNote": "将设备恢复出厂设置 → 在欢迎屏幕连点 6 次 → 将此载荷作为二维码扫描。它会将 AIVO 设为设备所有者（具备完整课程锁定能力），并使用上方注册码自动完成注册。",
+        "qrIncomplete": "尚未配置 APK 下载地址/校验和（AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM）——在运维完成设置之前，载荷中将使用占位值。",
+        "copy": "复制载荷",
+        "copied": "已复制",
+        "done": "完成",
+        "pendingTitle": "注册码",
+        "pendingEmpty": "暂无注册码。",
+        "cancel": "作废注册码",
+        "cancelled": "注册码已作废",
+        "cancelFailed": "无法作废注册码",
+        "status": {
+          "pending": "待使用",
+          "redeemed": "已使用",
+          "revoked": "已作废",
+          "expired": "已过期"
+        },
+        "expires": "{when} 过期"
       }
     },
     "impersonation": {
@@ -6647,27 +6940,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "达到年级水平"
+          "label": "达到年级水平",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "正在构建技能"
+          "label": "正在构建技能",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "需要支持"
+          "label": "需要支持",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "密集支持"
+          "label": "密集支持",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "进阶"
+          "label": "进阶",
+          "pct": 6
         }
       ],
       "supportSub": "按功能水平划分的学员。",
@@ -6815,7 +7113,7 @@
     },
     "invite": {
       "accept": "接受并加入团队",
-      "acceptError": "目前无法接受此邀请，请重试。",
+      "acceptError": "暂时无法接受此邀请，请重试。",
       "bannerSub": "点按以查看并回复",
       "decline": "拒绝",
       "doneBody": "你现在正在支持 Liam。已通知 Sarah。",
@@ -6858,8 +7156,7 @@
           "title": "Sarah 邀请你来支持 Liam"
         }
       },
-      "willSee": "你将能够查看",
-      "acceptError": "暂时无法接受此邀请，请重试。"
+      "willSee": "你将能够查看"
     },
     "learner": {
       "calm": {

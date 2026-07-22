@@ -715,9 +715,7 @@
       "suggestedGuide": "Guia sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoio",
-      "title": "Conheça o Cérebro Virtual de {name}",
-      "contextError": "Não foi possível enviar seu contexto agora — tente novamente.",
-      "changesError": "Não foi possível enviar sua solicitação agora — tente novamente."
+      "title": "Conheça o Cérebro Virtual de {name}"
     },
     "createPin": {
       "backToDashboard": "Voltar ao painel dos responsáveis",
@@ -1243,6 +1241,17 @@
         "aboutTitle": "Sobre o bloco de rascunho",
         "aboutBody": "Escreva com o dedo, uma caneta stylus ou uma caneta — ou digite. Seu trabalho é salvo automaticamente e os adultos que você escolher podem comemorar com você."
       }
+    },
+    "lessonLock": {
+      "pill": "Trava de Lição ativada",
+      "pillA11y": "A Trava de Lição está ativada. Toque para o professor destravar.",
+      "modalTitle": "Destravamento pelo professor",
+      "modalBody": "Este aparelho fica travado na AIVO enquanto a sessão de lição está ativa. Um professor ou responsável pode digitar a senha de destravamento para liberá-lo antes.",
+      "placeholder": "Senha",
+      "cancel": "Cancelar",
+      "unlock": "Destravar",
+      "denied": "Essa senha não funcionou. Tente de novo.",
+      "offline": "Para destravar é preciso ter conexão com a internet — a senha é verificada pelo servidor da escola."
     }
   },
   "parent": {
@@ -2341,19 +2350,23 @@
       "events": [
         {
           "kind": "lições",
-          "title": "Grupo de leitura"
+          "title": "Grupo de leitura",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "Revisão de IEP · Liam"
+          "title": "Revisão de IEP · Liam",
+          "day": 19
         },
         {
           "kind": "reuniões",
-          "title": "Reunião de equipe"
+          "title": "Reunião de equipe",
+          "day": 21
         },
         {
           "kind": "lições",
-          "title": "Centros de matemática"
+          "title": "Centros de matemática",
+          "day": 27
         }
       ],
       "legend": {
@@ -2573,7 +2586,9 @@
       "schools": "Para escolas",
       "pricing": "Preços",
       "login": "Entrar",
-      "getStarted": "Teste grátis"
+      "getStarted": "Teste grátis",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "Novo"
     },
     "hero": {
       "badge": "Feito para mentes neurodivergentes",
@@ -2643,7 +2658,8 @@
         "accessibility": "Acessibilidade",
         "security": "Segurança",
         "trust": "Central de Confiança",
-        "helpCenter": "Central de Ajuda"
+        "helpCenter": "Central de Ajuda",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -5420,7 +5436,171 @@
         "name": "Muse",
         "subject": "Artes Criativas"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — o tablet de aprendizagem com Trava de Lição para crianças neurodivergentes",
+        "description": "O AIVO Pad é um tablet dedicado à aprendizagem que roda o AivoOS com a AIVO integrada. A Trava de Lição mantém todos os outros apps bloqueados até a sessão de lição ser concluída. A pré-venda de $299 inclui um ano de AIVO Pro.",
+        "keywords": "AIVO Pad, tablet de aprendizagem, Trava de Lição, tablet infantil, tablet sem distrações, tablet para educação especial, tablet quiosque, tablet escolar"
+      },
+      "breadcrumb": "AIVO Pad",
+      "hero": {
+        "badge": "Trava de Lição",
+        "title": "Conheça o AIVO Pad",
+        "titleAccent": "Ele abre direto na AIVO — e permanece nela.",
+        "sub": "Um tablet dedicado à aprendizagem para alunos neurodivergentes. Quando uma sessão de lição começa, o Pad fica travado na AIVO: jogos, vídeos e todos os outros apps ficam fora de alcance até a sessão ser concluída — ou até um professor ou responsável destravá-lo.",
+        "preorder": "Pré-venda · $299",
+        "preorderNote": "Reserve na pré-venda hoje — nada é enviado ainda, e avisaremos por e-mail antes de qualquer envio ou cobrança. Os $299 incluem um ano de AIVO Pro.",
+        "secondary": "Veja o que há por dentro",
+        "chips": [
+          "COPPA",
+          "FERPA",
+          "WCAG 2.1 AA",
+          "MIL-STD-810G"
+        ],
+        "mock": {
+          "greeting": "Oi, Jay! Pronto para a leitura?",
+          "lockPill": "Trava de Lição ativada",
+          "step": "Passo 2 de 6 · Juntando sons",
+          "note": "Todo o resto pode esperar. Agora é só você e a lição."
+        }
+      },
+      "features": {
+        "eyebrow": "Por que o AIVO Pad",
+        "title": "Feito para aprender, não para distrair",
+        "sub": "Cada escolha — de hardware, de sistema e de software — serve a um único objetivo: uma sessão calma e focada para uma criança que merece isso.",
+        "items": [
+          {
+            "title": "Trava de Lição",
+            "body": "Quando uma lição começa, o Pad fica travado na AIVO. Jogos, redes sociais e todos os outros apps permanecem bloqueados até a sessão ser concluída. Professores e responsáveis têm uma senha de destravamento, e um limite de tempo da sessão sempre libera a trava."
+          },
+          {
+            "title": "Sem distrações por design",
+            "body": "Sem loja de apps aberta, sem feeds sociais, sem notificações no meio da lição. O AivoOS vem com a AIVO integrada e nada competindo pela atenção."
+          },
+          {
+            "title": "Acessibilidade integrada",
+            "body": "Experiência WCAG 2.1 AA pronta para usar: leitura em voz alta, acesso por acionadores, temas com movimento reduzido e sensorialmente acolhedores, e apoios compatíveis com AAC."
+          },
+          {
+            "title": "Resistente para a escola",
+            "body": "Testado contra quedas pela MIL-STD-810G e resistente a poeira e respingos com IP54, com uma capa à prova de crianças na caixa. Feito para mochilas, ônibus escolares e salas de aula agitadas."
+          },
+          {
+            "title": "Bateria para o dia todo",
+            "body": "Uma bateria de 7,500 mAh rende mais de 10 horas de lições — do dia letivo às tarefas de casa, com uma única carga."
+          },
+          {
+            "title": "Privado por padrão",
+            "body": "Em conformidade com COPPA e FERPA, com criptografia de hardware. Sem anúncios, sem rastreamento de terceiros — os dados dos alunos continuam sendo dos alunos."
+          }
+        ]
+      },
+      "specs": {
+        "eyebrow": "Por dentro",
+        "title": "Especificações que aguentam o tranco",
+        "items": [
+          {
+            "label": "Tela",
+            "value": "11\" IPS · 2000 × 1200"
+          },
+          {
+            "label": "Processador",
+            "value": "Octa-core Cortex-A78"
+          },
+          {
+            "label": "Memória e armazenamento",
+            "value": "8 GB de RAM · 128 GB de armazenamento"
+          },
+          {
+            "label": "Conectividade",
+            "value": "Wi-Fi 6E · 5G/LTE opcional"
+          },
+          {
+            "label": "Bateria",
+            "value": "7,500 mAh · mais de 10 horas"
+          },
+          {
+            "label": "Sistema operacional",
+            "value": "AivoOS (baseado em Android) · 5 anos de atualizações de segurança"
+          },
+          {
+            "label": "Durabilidade",
+            "value": "Quedas MIL-STD-810G · IP54"
+          },
+          {
+            "label": "Na caixa",
+            "value": "AIVO Pad · capa à prova de crianças · carregador"
+          }
+        ]
+      },
+      "schools": {
+        "eyebrow": "Para escolas e redes de ensino",
+        "title": "Uma frota que a sua equipe de TI vai aprovar de verdade",
+        "sub": "O AIVO Pad se conecta ao mesmo console de dispositivos que as redes de ensino já usam para a AIVO — do registro à política e à atividade da Trava de Lição.",
+        "items": [
+          {
+            "title": "Registro da frota",
+            "body": "Registre carrinhos ou turmas inteiras de uma vez; cada Pad baixa a sua política na primeira inicialização e permanece sincronizado."
+          },
+          {
+            "title": "Integração com MDM",
+            "body": "Funciona junto com o Jamf e o VMware Workspace ONE — os iPads da escola recebem o Modo de App Único a partir do mesmo console de políticas."
+          },
+          {
+            "title": "Preços por volume e leasing",
+            "body": "Preços por volume por licença e opções de leasing para implantações em redes de ensino — fale conosco para um orçamento."
+          },
+          {
+            "title": "Painéis da rede de ensino",
+            "body": "Status da frota ao vivo, atualizações OTA em etapas, alertas de desvio de configuração e ações auditadas de bloqueio, localização e limpeza remotos."
+          }
+        ],
+        "cta": "Fale com nossa equipe para escolas"
+      },
+      "faq": {
+        "title": "Perguntas sobre o AIVO Pad, respondidas",
+        "items": [
+          {
+            "q": "O que exatamente a Trava de Lição faz?",
+            "a": "Quando uma sessão de lição começa, o Pad fica travado no app AIVO — a tela de início, a troca de apps e os outros apps ficam bloqueados até a sessão ser concluída. Um professor ou responsável pode destravar antes com uma senha, os administradores podem destravar pelo console da rede de ensino, e um limite de tempo de sessão configurável sempre libera a trava."
+          },
+          {
+            "q": "Meu filho pode sair de uma lição antes do fim?",
+            "a": "Sim — dentro da AIVO. O aluno sempre pode encerrar e salvar uma sessão e fazer uma pausa no Espaço de Calma do Pad. Se o aparelho em si é destravado nesse momento é uma escolha da sua política: destravar ao fim da sessão ou manter o Pad na AIVO até a lição ser concluída."
+          },
+          {
+            "q": "A Trava de Lição bloqueia chamadas de emergência?",
+            "a": "Não. No AIVO Pad, o modo de trava nunca bloqueia chamadas de emergência — essa proteção é aplicada no nível do sistema operacional."
+          },
+          {
+            "q": "Quando o AIVO Pad será enviado?",
+            "a": "O AIVO Pad está disponível em pré-venda e ainda não está sendo enviado. Reserve o seu e enviaremos por e-mail a data de envio antes de qualquer cobrança além da pré-venda."
+          },
+          {
+            "q": "O que está incluído pelos $299?",
+            "a": "O AIVO Pad, uma capa à prova de crianças, um carregador e um ano completo de AIVO Pro para um aluno."
+          },
+          {
+            "q": "Já gerenciamos iPads — precisamos de novas ferramentas?",
+            "a": "Não. O mesmo console de dispositivos da AIVO que gerencia os AIVO Pads envia perfis de Modo de App Único aos iPads gerenciados via Jamf ou Workspace ONE, então frotas mistas funcionam a partir de um só lugar."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Reserve o seu AIVO Pad",
+        "sub": "$299 · inclui um ano de AIVO Pro. Entre na lista de pré-venda e avisaremos por e-mail assim que o seu Pad estiver pronto — nada é enviado ainda, e confirmaremos antes de qualquer cobrança."
+      },
+      "teaser": {
+        "eyebrow": "Apresentando o AIVO Pad",
+        "title": "Feito para aprender, não para distrair",
+        "sub": "Nosso tablet dedicado à aprendizagem abre direto na AIVO e permanece nela. A Trava de Lição mantém todos os outros apps fora de alcance até a sessão terminar.",
+        "cta": "Conheça o AIVO Pad",
+        "point1": "Trava de Lição até a sessão ser concluída",
+        "point2": "Senha de destravamento para professores e responsáveis",
+        "point3": "$299 com 1 ano de AIVO Pro · pré-venda"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6020,27 +6200,32 @@
         {
           "desc": "Adicione e configure as escolas do seu distrito.",
           "detail": "24 escolas",
-          "title": "Criar escolas"
+          "title": "Criar escolas",
+          "done": true
         },
         {
           "desc": "Convide administradores para as suas escolas.",
           "detail": "21 administradores",
-          "title": "Convidar administradores de escola"
+          "title": "Convidar administradores de escola",
+          "done": true
         },
         {
           "desc": "Conecte o SIS ou importe as turmas.",
           "detail": "22 SIS",
-          "title": "Conceder acesso ao rosteamento"
+          "title": "Conceder acesso ao rosteamento",
+          "done": true
         },
         {
           "desc": "Personalize a identidade visual do distrito.",
           "detail": "Concluído",
-          "title": "Configurar identidade visual"
+          "title": "Configurar identidade visual",
+          "done": true
         },
         {
           "desc": "Revise e finalize a configuração.",
           "detail": "Pendente",
-          "title": "Concluir a configuração do distrito"
+          "title": "Concluir a configuração do distrito",
+          "done": false
         }
       ],
       "sub": "Acompanhe o progresso do distrito, gerencie escolas e apoie cada aluno.",
@@ -6156,11 +6341,6 @@
     "deniedTitle": "Apenas administradores da plataforma",
     "deviceBilling": {
       "back": "Administrador do distrito",
-      "billing": {
-        "country": "País",
-        "sub": "Escolha seu país — mostramos a forma certa de pagar, localmente.",
-        "title": "Pagamento"
-      },
       "bridges": {
         "drift": "{count} desvios de configuração detectados",
         "title": "Pontes de MDM"
@@ -6174,7 +6354,10 @@
       },
       "ota": {
         "rollbackNote": "Reversão automática se as falhas excederem 2%.",
-        "title": "OTA em etapas — v4.2"
+        "title": "OTA em etapas — v4.2",
+        "push": "Enviar para o anel {ring}",
+        "pushed": "OTA enviada para {count} dispositivos",
+        "pushFailed": "Falha no envio da OTA"
       },
       "remote": {
         "cancel": "Cancelar",
@@ -6185,19 +6368,129 @@
         "title": "Ações remotas",
         "wipe": "Limpar…",
         "wipeConfirm": "Limpar este dispositivo?",
-        "wipeYes": "Sim, limpar"
+        "wipeYes": "Sim, limpar",
+        "revoke": "Revogar registro…",
+        "revokeConfirm": "Revogar o registro deste dispositivo? Ele deixará imediatamente de sincronizar a política e de reportar sessões de trava até ser registrado de novo com um novo código.",
+        "revokeYes": "Sim, revogar"
       },
-      "subtitle": "Operações da frota de tablets gerenciados e pagamento por país.",
-      "tab": {
-        "billing": "Faturamento internacional",
-        "devices": "Frota de dispositivos"
-      },
-      "title": "Dispositivos e faturamento",
       "toast": {
-        "checkout": "Pagamento iniciado via {gateway}",
         "locate": "Solicitação de localização enviada",
         "lock": "Dispositivo bloqueado",
-        "wipe": "Dispositivo limpo e desatribuído"
+        "wipe": "Dispositivo limpo e desatribuído",
+        "revoke": "Registro revogado — a autenticação do dispositivo agora é negada por padrão"
+      },
+      "title": "Frota de dispositivos",
+      "subtitle": "AIVO Pads e iPads gerenciados deste distrito: política, Trava de Lição, registro e ações remotas.",
+      "policy": {
+        "title": "Política do AIVO Pad",
+        "sub": "Política de dispositivos versionada — quiosque, Trava de Lição, janelas de estudo, restrições. Os dispositivos baixam as alterações na próxima sincronização; o perfil de quiosque também é enviado aos iPads gerenciados via MDM.",
+        "scope": "Escopo",
+        "scopeFleet": "Padrão da frota",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "Quiosque",
+        "kioskEnabled": "Modo quiosque",
+        "kioskEnabledHint": "Trava os dispositivos gerenciados nos apps permitidos. Os iPads recebem um perfil de Modo de App Único via MDM; o AIVO Pad aplica a trava nativamente.",
+        "kioskMode": "Modo",
+        "kioskModeSingle": "App único",
+        "kioskModeMulti": "Vários apps",
+        "allowedApps": "Apps permitidos",
+        "allowedAppsHint": "IDs de pacote/bundle separados por vírgula.",
+        "lockHome": "Travar o botão de início",
+        "blockStatusBar": "Bloquear a barra de status",
+        "autoLaunch": "Abrir a AIVO automaticamente",
+        "exitPasscode": "Senha de saída",
+        "exitPasscodeHint": "Professores e responsáveis a digitam para destravar antes da hora. Verificada no servidor; nunca sincronizada com os dispositivos.",
+        "lessonLockTitle": "Trava de Lição",
+        "lessonLockEnabled": "Trava de Lição",
+        "lessonLockEnabledHint": "Quando uma sessão de lição começa, o AIVO Pad fica travado no app AIVO até a sessão ser concluída.",
+        "lockOnSessionStart": "Travar quando uma sessão de lição começar",
+        "unlockOn": "Destravar quando",
+        "unlockOnLessonComplete": "A lição for concluída",
+        "unlockOnSessionEnd": "A sessão terminar (incl. sair e salvar)",
+        "allowTeacherOverride": "Permitir destravamento com senha do professor",
+        "maxSessionMinutes": "Minutos máximos por sessão",
+        "maxSessionMinutesHint": "Válvula de segurança — a trava sempre é liberada depois desse número de minutos. Vazio = sem limite.",
+        "studyWindowsTitle": "Janelas de estudo",
+        "studyWindowsHint": "Quando os dispositivos podem ser usados. Sem janelas = sem restrição de horário.",
+        "windowStart": "Início",
+        "windowEnd": "Fim",
+        "windowTimezone": "Fuso horário",
+        "addWindow": "Adicionar janela",
+        "removeWindow": "Remover",
+        "days": {
+          "mon": "Seg",
+          "tue": "Ter",
+          "wed": "Qua",
+          "thu": "Qui",
+          "fri": "Sex",
+          "sat": "Sáb",
+          "sun": "Dom"
+        },
+        "restrictionsTitle": "Restrições do dispositivo",
+        "restrictionsHint": "Marcado = permitido no dispositivo.",
+        "restrictCamera": "Câmera",
+        "restrictBluetooth": "Bluetooth",
+        "restrictUnknownApps": "Instalar apps desconhecidos",
+        "save": "Salvar política",
+        "saved": "Política salva — a v{version} entra em vigor na próxima sincronização dos dispositivos.",
+        "saveFailed": "Não foi possível salvar a política",
+        "invalidWindow": "Os horários da janela de estudo devem estar no formato HH:MM, com pelo menos um dia."
+      },
+      "lock": {
+        "title": "Atividade da Trava de Lição",
+        "sub": "Sessões de trava em toda a frota. Destravamentos antecipados são registrados em auditoria.",
+        "empty": "Ainda não há sessões de trava. Elas aparecem quando uma lição começa em um AIVO Pad registrado.",
+        "colLearner": "Aluno",
+        "colLesson": "Lição",
+        "colDevice": "Dispositivo",
+        "colState": "Situação",
+        "colStarted": "Início",
+        "override": "Destravar…",
+        "overrideConfirm": "Destravar este dispositivo agora? O progresso salvo da lição do aluno é mantido.",
+        "overrideYes": "Sim, destravar",
+        "overridden": "Dispositivo destravado",
+        "overrideFailed": "Não foi possível destravar",
+        "state": {
+          "locked": "Travada",
+          "completed": "Concluída",
+          "overridden": "Destravada manualmente",
+          "expired": "Expirada"
+        }
+      },
+      "enroll": {
+        "title": "Registro de dispositivos",
+        "sub": "Gere um código de uso único; um Pad recém-saído de fábrica escaneia o QR de provisionamento (ou você digita o código no aparelho) e se registra sozinho.",
+        "button": "Registrar dispositivo",
+        "nameLabel": "Nome do dispositivo",
+        "namePlaceholder": "ex.: iPad · Sala 22-04",
+        "poolLabel": "Pool (opcional)",
+        "poolPlaceholder": "ex.: sala-22",
+        "ttlLabel": "Código válido por",
+        "ttl60": "1 hora",
+        "ttl240": "4 horas",
+        "ttl1440": "24 horas",
+        "create": "Criar código",
+        "createFailed": "Não foi possível criar o código de registro",
+        "codeTitle": "Código de registro de uso único",
+        "codeNote": "Exibido uma única vez — apenas um hash fica armazenado. Expira {expires}.",
+        "qrTitle": "Payload de provisionamento do Android Enterprise",
+        "qrNote": "Dispositivo restaurado de fábrica → toque 6 vezes na tela de boas-vindas → escaneie este payload como QR. Ele define a AIVO como proprietária do dispositivo (Trava de Lição completa) e faz o registro automático com o código acima.",
+        "qrIncomplete": "URL/checksum de download do APK não configurados (AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM) — o payload leva valores provisórios até a equipe de operações defini-los.",
+        "copy": "Copiar payload",
+        "copied": "Copiado",
+        "done": "Concluído",
+        "pendingTitle": "Códigos de registro",
+        "pendingEmpty": "Ainda não há códigos de registro.",
+        "cancel": "Cancelar código",
+        "cancelled": "Código de registro cancelado",
+        "cancelFailed": "Não foi possível cancelar o código",
+        "status": {
+          "pending": "Pendente",
+          "redeemed": "Resgatado",
+          "revoked": "Cancelado",
+          "expired": "Expirado"
+        },
+        "expires": "expira {when}"
       }
     },
     "impersonation": {
@@ -6647,27 +6940,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "No nível do ano"
+          "label": "No nível do ano",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "Desenvolvendo habilidades"
+          "label": "Desenvolvendo habilidades",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "Precisa de apoio"
+          "label": "Precisa de apoio",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "Apoio intensivo"
+          "label": "Apoio intensivo",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "Avançado"
+          "label": "Avançado",
+          "pct": 6
         }
       ],
       "supportSub": "Estudantes por nível de funcionamento.",
@@ -6858,8 +7156,7 @@
           "title": "A Sarah convidou você para apoiar o Liam"
         }
       },
-      "willSee": "Você poderá ver",
-      "acceptError": "Não foi possível aceitar este convite agora — tente novamente."
+      "willSee": "Você poderá ver"
     },
     "learner": {
       "calm": {

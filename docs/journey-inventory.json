@@ -6,10 +6,10 @@
     "personas": {
       "any_authenticated": 1,
       "caregiver": 14,
-      "district_admin": 23,
+      "district_admin": 24,
       "internal": 1,
       "learner": 12,
-      "org_admin": 6,
+      "org_admin": 5,
       "parent": 36,
       "public": 41,
       "school_admin": 8,
@@ -17,9 +17,9 @@
       "teacher": 14,
       "therapist": 10
     },
-    "controls": 396,
+    "controls": 394,
     "serviceWired": 285,
-    "nextLocal": 96,
+    "nextLocal": 94,
     "auditedNextLocalHandlers": 10
   },
   "routes": [
@@ -169,104 +169,6 @@
       ]
     },
     {
-      "route": "/admin/devices",
-      "file": "apps/web/src/app/admin/devices/page.tsx",
-      "persona": "org_admin",
-      "controls": [
-        {
-          "name": "cancelDeviceEnrollment",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/enrollments/${encodeURIComponent(id)}/cancel",
-          "auditWired": false
-        },
-        {
-          "name": "createCheckout",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/billing/checkout",
-          "auditWired": false
-        },
-        {
-          "name": "createDeviceEnrollment",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/enrollments",
-          "auditWired": false
-        },
-        {
-          "name": "deviceRemoteAction",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/${encodeURIComponent(deviceId)}/action",
-          "auditWired": false
-        },
-        {
-          "name": "getCheckout",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/billing/checkout?country=${encodeURIComponent(country)}",
-          "auditWired": null
-        },
-        {
-          "name": "getDeviceFleet",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices",
-          "auditWired": false
-        },
-        {
-          "name": "getDevicePolicies",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/policies",
-          "auditWired": false
-        },
-        {
-          "name": "getLockSessions",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/lock-sessions",
-          "auditWired": false
-        },
-        {
-          "name": "listDeviceEnrollments",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/enrollments",
-          "auditWired": false
-        },
-        {
-          "name": "overrideLockSession",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/override",
-          "auditWired": false
-        },
-        {
-          "name": "pushDeviceOta",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/ota",
-          "auditWired": false
-        },
-        {
-          "name": "revokeDeviceEnrollment",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/${encodeURIComponent(deviceId)}/revoke-enrollment",
-          "auditWired": false
-        },
-        {
-          "name": "updateDevicePolicy",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/policies",
-          "auditWired": false
-        }
-      ]
-    },
-    {
       "route": "/admin/district/activity",
       "file": "apps/web/src/app/admin/district/activity/page.tsx",
       "persona": "district_admin",
@@ -396,6 +298,90 @@
           "store": "services/identity-svc",
           "path": "/api/district/curriculum/policy",
           "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/devices",
+      "file": "apps/web/src/app/admin/district/devices/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "cancelDeviceEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/enrollments/${encodeURIComponent(id)}/cancel",
+          "auditWired": false
+        },
+        {
+          "name": "createDeviceEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/enrollments",
+          "auditWired": false
+        },
+        {
+          "name": "deviceRemoteAction",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/${encodeURIComponent(deviceId)}/action",
+          "auditWired": false
+        },
+        {
+          "name": "getDeviceFleet",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices",
+          "auditWired": false
+        },
+        {
+          "name": "getDevicePolicies",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/policies",
+          "auditWired": false
+        },
+        {
+          "name": "getLockSessions",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/lock-sessions",
+          "auditWired": false
+        },
+        {
+          "name": "listDeviceEnrollments",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/enrollments",
+          "auditWired": false
+        },
+        {
+          "name": "overrideLockSession",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/lock-sessions/${encodeURIComponent(sessionId)}/override",
+          "auditWired": false
+        },
+        {
+          "name": "pushDeviceOta",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/ota",
+          "auditWired": false
+        },
+        {
+          "name": "revokeDeviceEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/${encodeURIComponent(deviceId)}/revoke-enrollment",
+          "auditWired": false
+        },
+        {
+          "name": "updateDevicePolicy",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/policies",
+          "auditWired": false
         }
       ]
     },

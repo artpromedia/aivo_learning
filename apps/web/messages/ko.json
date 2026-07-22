@@ -674,12 +674,12 @@
       "approveError": "지금 가상 브레인을 만들 수 없었습니다. 다시 시도해 주세요.",
       "approving": "가상 브레인 만드는 중…",
       "cancel": "취소",
-      "changesError": "지금은 요청을 제출할 수 없습니다. 다시 시도해 주세요.",
+      "changesError": "지금 요청을 제출할 수 없습니다. 다시 시도해 주세요.",
       "changesRequested": "변경 요청됨 — AIVO가 적용 전에 이 프로필을 수정합니다.",
       "consentBody": "{name}의 가상 브레인을 만들고 맞춤형 AI 튜터링을 제공하려면 동의가 필요합니다. AIVO는 COPPA 및 FERPA를 준수합니다. {name}의 데이터는 오직 학습 경험 개선을 위해서만 사용합니다. 데이터를 절대 판매하지 않습니다.",
       "consentLabel": "저는 {name}의 부모 또는 법적 보호자입니다. 이 가상 브레인 생성에 동의하며 AIVO의 개인정보 처리방침 및 서비스 약관에 동의합니다.",
       "consentTitle": "보호자 동의",
-      "contextError": "지금은 컨텍스트를 보낼 수 없습니다. 다시 시도해 주세요.",
+      "contextError": "지금 컨텍스트를 보낼 수 없습니다. 다시 시도해 주세요.",
       "contextPlaceholder": "맞거나 틀린 부분이 있나요? 예: '사실 그 아이는 시끄럽고 신나는 음악을 좋아해요.'",
       "contextSent": "맥락 전송됨 — AIVO가 프로필에 반영합니다.",
       "denyPlaceholder": "{name}의 프로필에서 맞지 않는 점은 무엇인가요? 적용 전에 수정하겠습니다.",
@@ -715,9 +715,7 @@
       "suggestedGuide": "추천 가이드",
       "superpowers": "강점",
       "supportAreas": "지원 영역",
-      "title": "{name}의 가상 브레인 만나기",
-      "contextError": "지금 컨텍스트를 보낼 수 없습니다. 다시 시도해 주세요.",
-      "changesError": "지금 요청을 제출할 수 없습니다. 다시 시도해 주세요."
+      "title": "{name}의 가상 브레인 만나기"
     },
     "createPin": {
       "backToDashboard": "학부모 대시보드로 돌아가기",
@@ -1243,6 +1241,17 @@
         "aboutTitle": "스케치 패드 소개",
         "aboutBody": "손가락, 스타일러스, 펜으로 쓰거나 키보드로 입력해 보세요. 작업은 자동으로 저장되고, 선택한 어른들과 함께 볼 수 있어요."
       }
+    },
+    "lessonLock": {
+      "pill": "수업 잠금 켜짐",
+      "pillA11y": "수업 잠금이 켜져 있어요. 선생님이 잠금을 해제하려면 탭하세요.",
+      "modalTitle": "교사 잠금 해제",
+      "modalBody": "수업 세션이 진행되는 동안 이 기기는 AIVO로 잠겨 있습니다. 교사 또는 학부모가 해제 비밀번호를 입력하면 조기에 잠금을 해제할 수 있습니다.",
+      "placeholder": "비밀번호",
+      "cancel": "취소",
+      "unlock": "잠금 해제",
+      "denied": "비밀번호가 올바르지 않은 것 같아요. 다시 시도해 주세요.",
+      "offline": "잠금 해제에는 인터넷 연결이 필요합니다 — 비밀번호는 학교 서버에서 확인됩니다."
     }
   },
   "parent": {
@@ -2341,19 +2350,23 @@
       "events": [
         {
           "kind": "lessons",
-          "title": "읽기 그룹"
+          "title": "읽기 그룹",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "IEP 검토 · Liam"
+          "title": "IEP 검토 · Liam",
+          "day": 19
         },
         {
           "kind": "meetings",
-          "title": "교직원 회의"
+          "title": "교직원 회의",
+          "day": 21
         },
         {
           "kind": "lessons",
-          "title": "수학 센터"
+          "title": "수학 센터",
+          "day": 27
         }
       ],
       "legend": {
@@ -2573,7 +2586,9 @@
       "schools": "학교용",
       "pricing": "요금제",
       "login": "로그인",
-      "getStarted": "무료 체험"
+      "getStarted": "무료 체험",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "신규"
     },
     "hero": {
       "badge": "신경다양성 학습자를 위해 설계",
@@ -2643,7 +2658,8 @@
         "accessibility": "접근성",
         "security": "보안",
         "trust": "신뢰 센터",
-        "helpCenter": "고객 지원 센터"
+        "helpCenter": "고객 지원 센터",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -5420,7 +5436,171 @@
         "name": "Muse",
         "subject": "창의 예술"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — 신경다양성 아이들을 위한 수업 잠금 학습 태블릿",
+        "description": "AIVO Pad는 AIVO가 기본 탑재된 AivoOS로 구동되는 전용 학습 태블릿입니다. 수업 잠금은 수업 세션이 완료될 때까지 다른 모든 앱을 잠가 둡니다. $299 사전 예약에는 AIVO Pro 1년이 포함됩니다.",
+        "keywords": "AIVO Pad, 학습 태블릿, 수업 잠금, 어린이 태블릿, 방해 없는 태블릿, 특수교육 태블릿, 키오스크 태블릿, 학교 태블릿"
+      },
+      "breadcrumb": "AIVO Pad",
+      "hero": {
+        "badge": "수업 잠금",
+        "title": "AIVO Pad를 만나보세요",
+        "titleAccent": "켜면 AIVO로 열리고 — 그대로 머뭅니다.",
+        "sub": "신경다양성 학습자를 위한 전용 학습 태블릿입니다. 수업 세션이 시작되면 AIVO Pad는 AIVO로 잠깁니다: 게임, 동영상, 그 밖의 모든 앱은 세션이 완료될 때까지 — 또는 교사나 학부모가 잠금을 해제할 때까지 — 손이 닿지 않는 곳에 머뭅니다.",
+        "preorder": "사전 예약 · $299",
+        "preorderNote": "지금 사전 예약하세요 — 아직 배송이 시작되지 않았으며, 배송이나 결제가 이루어지기 전에 이메일로 먼저 안내해 드립니다. $299에는 AIVO Pro 1년이 포함됩니다.",
+        "secondary": "구성 살펴보기",
+        "chips": [
+          "COPPA",
+          "FERPA",
+          "WCAG 2.1 AA",
+          "MIL-STD-810G"
+        ],
+        "mock": {
+          "greeting": "안녕, Jay! 읽기 할 준비 됐어?",
+          "lockPill": "수업 잠금 켜짐",
+          "step": "6단계 중 2단계 · 낱말 만들기",
+          "note": "다른 건 다 기다려도 돼. 지금은 너와 수업뿐이야."
+        }
+      },
+      "features": {
+        "eyebrow": "왜 AIVO Pad인가",
+        "title": "산만함이 아닌, 배움을 위해 만들어졌습니다",
+        "sub": "하드웨어, OS, 소프트웨어 — 모든 선택은 하나의 목표를 향합니다: 아이가 마땅히 누려야 할 차분하고 집중된 세션.",
+        "items": [
+          {
+            "title": "수업 잠금",
+            "body": "수업이 시작되면 AIVO Pad는 AIVO로 잠깁니다. 게임, 소셜 미디어, 그 밖의 모든 앱은 세션이 완료될 때까지 잠긴 상태로 유지됩니다. 교사와 학부모에게는 해제 비밀번호가 있고, 세션 시간 상한에 도달하면 잠금은 언제나 해제됩니다."
+          },
+          {
+            "title": "설계부터 방해 없는 환경",
+            "body": "열려 있는 앱 스토어도, 소셜 피드도, 수업 중 알림도 없습니다. AivoOS에는 AIVO가 기본 탑재되어 있고, 아이의 주의를 두고 경쟁하는 것은 아무것도 없습니다."
+          },
+          {
+            "title": "기본 탑재된 접근성",
+            "body": "바로 사용할 수 있는 WCAG 2.1 AA 경험: 소리 내어 읽기, 스위치 제어, 모션 감소와 감각 친화적 테마, 그리고 AAC 친화적 지원."
+          },
+          {
+            "title": "학교에서도 끄떡없는 내구성",
+            "body": "MIL-STD-810G 낙하 테스트를 통과하고 IP54 방진·생활방수를 갖췄으며, 키즈 보호 케이스가 기본 제공됩니다. 책가방, 버스, 분주한 교실을 위해 만들어졌습니다."
+          },
+          {
+            "title": "하루 종일 가는 배터리",
+            "body": "7,500 mAh 배터리로 한 번 충전에 10시간 이상 수업할 수 있습니다 — 학교 일과부터 숙제까지."
+          },
+          {
+            "title": "기본이 개인정보 보호",
+            "body": "COPPA 및 FERPA를 준수하고 하드웨어 암호화를 갖췄습니다. 광고도, 제3자 추적도 없습니다 — 학생 데이터는 학생의 것으로 남습니다."
+          }
+        ]
+      },
+      "specs": {
+        "eyebrow": "내부 들여다보기",
+        "title": "충격에도 견디는 사양",
+        "items": [
+          {
+            "label": "디스플레이",
+            "value": "11\" IPS · 2000 × 1200"
+          },
+          {
+            "label": "프로세서",
+            "value": "옥타코어 Cortex-A78"
+          },
+          {
+            "label": "메모리 및 저장 공간",
+            "value": "8 GB RAM · 128 GB 저장 공간"
+          },
+          {
+            "label": "연결성",
+            "value": "Wi-Fi 6E · 5G/LTE 옵션"
+          },
+          {
+            "label": "배터리",
+            "value": "7,500 mAh · 10시간 이상"
+          },
+          {
+            "label": "운영 체제",
+            "value": "AivoOS (Android 기반) · 5년 보안 업데이트"
+          },
+          {
+            "label": "내구성",
+            "value": "MIL-STD-810G 낙하 · IP54"
+          },
+          {
+            "label": "구성품",
+            "value": "AIVO Pad · 키즈 보호 케이스 · 충전기"
+          }
+        ]
+      },
+      "schools": {
+        "eyebrow": "학교·교육구용",
+        "title": "IT 팀이 정말로 좋아할 플릿",
+        "sub": "AIVO Pad는 교육구가 이미 AIVO에 사용하는 것과 동일한 기기 콘솔에 연결됩니다 — 등록부터 정책, 수업 잠금 활동까지.",
+        "items": [
+          {
+            "title": "플릿 등록",
+            "body": "카트나 교실 단위로 한 번에 등록하세요. 모든 AIVO Pad는 첫 부팅 시 정책을 가져오고 계속 동기화 상태를 유지합니다."
+          },
+          {
+            "title": "MDM 통합",
+            "body": "Jamf 및 VMware Workspace ONE과 함께 작동합니다 — 학교 iPad는 동일한 정책 콘솔에서 단일 앱 모드(Single App Mode)를 적용받습니다."
+          },
+          {
+            "title": "볼륨 가격 및 리스",
+            "body": "교육구 도입을 위한 좌석당 볼륨 가격과 리스 옵션을 제공합니다 — 견적은 문의해 주세요."
+          },
+          {
+            "title": "교육구 대시보드",
+            "body": "실시간 플릿 상태, 단계적 OTA 업데이트, 구성 불일치 알림, 그리고 감사 기록되는 원격 잠금·위치 찾기·초기화."
+          }
+        ],
+        "cta": "학교 팀에 문의하기"
+      },
+      "faq": {
+        "title": "AIVO Pad 관련 문의",
+        "items": [
+          {
+            "q": "수업 잠금은 정확히 어떤 기능인가요?",
+            "a": "수업 세션이 시작되면 AIVO Pad가 AIVO 앱으로 잠깁니다 — 세션이 완료될 때까지 홈 화면, 앱 전환, 다른 앱이 모두 차단됩니다. 교사나 학부모는 비밀번호로 조기에 잠금을 해제할 수 있고, 관리자는 교육구 콘솔에서 해제할 수 있으며, 설정 가능한 세션 시간 상한에 도달하면 잠금은 언제나 해제됩니다."
+          },
+          {
+            "q": "아이가 수업을 도중에 그만둘 수 있나요?",
+            "a": "네 — AIVO 안에서 가능합니다. 학습자는 언제든지 세션을 종료·저장하고 AIVO Pad의 차분한 공간에서 휴식을 취할 수 있습니다. 그때 기기 자체의 잠금이 풀릴지는 정책 선택에 달려 있습니다: 세션 종료 시 잠금을 해제하거나, 수업이 완료될 때까지 AIVO Pad를 AIVO에 머물게 할 수 있습니다."
+          },
+          {
+            "q": "수업 잠금이 긴급 전화를 차단하나요?",
+            "a": "아니요. AIVO Pad에서 잠금 모드는 긴급 전화를 절대 차단하지 않습니다 — 이 안전장치는 운영 체제 수준에서 적용됩니다."
+          },
+          {
+            "q": "AIVO Pad는 언제 배송되나요?",
+            "a": "AIVO Pad는 현재 사전 예약 중이며 아직 배송이 시작되지 않았습니다. 지금 예약하시면 사전 예약 금액 외의 어떤 금액이 청구되기 전에 배송 일정을 이메일로 알려드립니다."
+          },
+          {
+            "q": "$299에는 무엇이 포함되나요?",
+            "a": "AIVO Pad, 키즈 보호 케이스, 충전기, 그리고 학습자 1명을 위한 AIVO Pro 1년 이용권이 포함됩니다."
+          },
+          {
+            "q": "이미 iPad를 관리하고 있는데, 새로운 도구가 필요한가요?",
+            "a": "아니요. AIVO Pad를 관리하는 동일한 AIVO 기기 콘솔이 Jamf 또는 Workspace ONE을 통해 관리 대상 iPad에 단일 앱 모드(Single App Mode) 프로필을 푸시하므로, 혼합 플릿도 한곳에서 관리할 수 있습니다."
+          }
+        ]
+      },
+      "cta": {
+        "title": "AIVO Pad를 예약하세요",
+        "sub": "$299 · AIVO Pro 1년 포함. 사전 예약 명단에 등록하시면 AIVO Pad가 준비되는 즉시 이메일로 알려드립니다 — 아직 배송이 시작되지 않았으며, 어떤 금액이든 청구되기 전에 먼저 확인해 드립니다."
+      },
+      "teaser": {
+        "eyebrow": "AIVO Pad 소개",
+        "title": "산만함이 아닌, 배움을 위해 만들어졌습니다",
+        "sub": "AIVO의 전용 학습 태블릿은 켜면 AIVO로 열리고 그대로 머뭅니다. 수업 잠금은 세션이 끝날 때까지 다른 모든 앱을 손이 닿지 않는 곳에 둡니다.",
+        "cta": "AIVO Pad 만나보기",
+        "point1": "세션이 완료될 때까지 수업 잠금",
+        "point2": "교사·학부모 해제 비밀번호",
+        "point3": "$299에 AIVO Pro 1년 포함 · 사전 예약"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6020,27 +6200,32 @@
         {
           "desc": "교육구 학교를 추가하고 구성하세요.",
           "detail": "24개 학교",
-          "title": "학교 만들기"
+          "title": "학교 만들기",
+          "done": true
         },
         {
           "desc": "학교에 관리자를 초대하세요.",
           "detail": "21명의 관리자",
-          "title": "학교 관리자 초대"
+          "title": "학교 관리자 초대",
+          "done": true
         },
         {
           "desc": "SIS를 연결하거나 로스터를 가져오세요.",
           "detail": "22개 SIS",
-          "title": "로스터 접근 권한 부여"
+          "title": "로스터 접근 권한 부여",
+          "done": true
         },
         {
           "desc": "교육구 브랜딩을 맞춤 설정하세요.",
           "detail": "완료됨",
-          "title": "브랜딩 구성"
+          "title": "브랜딩 구성",
+          "done": true
         },
         {
           "desc": "구성을 검토하고 마무리하세요.",
           "detail": "대기 중",
-          "title": "교육구 설정 완료"
+          "title": "교육구 설정 완료",
+          "done": false
         }
       ],
       "sub": "교육구 진행 상황을 모니터링하고, 학교를 관리하며, 모든 학습자를 지원하세요.",
@@ -6156,11 +6341,6 @@
     "deniedTitle": "플랫폼 관리자 전용",
     "deviceBilling": {
       "back": "교육구 관리자",
-      "billing": {
-        "country": "국가",
-        "sub": "국가를 선택하세요 — 해당 지역에 맞는 결제 방식을 안내해 드립니다.",
-        "title": "결제"
-      },
       "bridges": {
         "drift": "{count}건의 구성 불일치가 감지됨",
         "title": "MDM 브리지"
@@ -6174,7 +6354,10 @@
       },
       "ota": {
         "rollbackNote": "실패율이 2%를 초과하면 자동 롤백됩니다.",
-        "title": "단계적 OTA — v4.2"
+        "title": "단계적 OTA — v4.2",
+        "push": "{ring} 링에 푸시",
+        "pushed": "{count}대의 기기에 OTA를 푸시했습니다",
+        "pushFailed": "OTA 푸시에 실패했습니다"
       },
       "remote": {
         "cancel": "취소",
@@ -6185,19 +6368,129 @@
         "title": "원격 작업",
         "wipe": "초기화…",
         "wipeConfirm": "이 기기를 초기화할까요?",
-        "wipeYes": "예, 초기화합니다"
+        "wipeYes": "예, 초기화합니다",
+        "revoke": "등록 해지…",
+        "revokeConfirm": "이 기기의 등록을 해지할까요? 새 코드로 다시 등록할 때까지 정책 동기화와 잠금 세션 보고가 즉시 중단됩니다.",
+        "revokeYes": "예, 해지합니다"
       },
-      "subtitle": "관리형 태블릿 플릿 운영과 국가별 맞춤 결제입니다.",
-      "tab": {
-        "billing": "국제 결제",
-        "devices": "기기 플릿"
-      },
-      "title": "기기 및 결제",
       "toast": {
-        "checkout": "{gateway}을(를) 통해 결제가 시작되었습니다",
         "locate": "위치 찾기 요청을 보냈습니다",
         "lock": "기기가 잠겼습니다",
-        "wipe": "기기가 초기화되고 배정이 해제되었습니다"
+        "wipe": "기기가 초기화되고 배정이 해제되었습니다",
+        "revoke": "등록이 해지되었습니다 — 기기 인증이 이제 자동으로 차단됩니다"
+      },
+      "title": "기기 플릿",
+      "subtitle": "이 교육구의 관리 대상 AIVO Pad와 iPad: 정책, 수업 잠금, 등록, 원격 작업.",
+      "policy": {
+        "title": "AIVO Pad 정책",
+        "sub": "버전 관리되는 기기 정책 — 키오스크, 수업 잠금, 학습 시간대, 제한 사항. 기기는 다음 동기화 시 변경 사항을 가져오며, 키오스크 프로필은 MDM을 통해 관리 대상 iPad에도 푸시됩니다.",
+        "scope": "범위",
+        "scopeFleet": "플릿 기본값",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "키오스크",
+        "kioskEnabled": "키오스크 모드",
+        "kioskEnabledHint": "관리 대상 기기를 허용된 앱으로 제한합니다. iPad에는 MDM 단일 앱 모드(Single App Mode) 프로필이 적용되고, AIVO Pad는 자체적으로 적용합니다.",
+        "kioskMode": "모드",
+        "kioskModeSingle": "단일 앱",
+        "kioskModeMulti": "멀티 앱",
+        "allowedApps": "허용된 앱",
+        "allowedAppsHint": "쉼표로 구분된 패키지/번들 ID.",
+        "lockHome": "홈 버튼 잠금",
+        "blockStatusBar": "상태 표시줄 차단",
+        "autoLaunch": "AIVO 자동 실행",
+        "exitPasscode": "해제 비밀번호",
+        "exitPasscodeHint": "교사/학부모가 조기 잠금 해제 시 입력합니다. 서버에서 검증되며 기기에는 절대 동기화되지 않습니다.",
+        "lessonLockTitle": "수업 잠금",
+        "lessonLockEnabled": "수업 잠금",
+        "lessonLockEnabledHint": "수업 세션이 시작되면 세션이 완료될 때까지 AIVO Pad가 AIVO 앱으로 잠깁니다.",
+        "lockOnSessionStart": "수업 세션 시작 시 잠금",
+        "unlockOn": "잠금 해제 시점",
+        "unlockOnLessonComplete": "수업 완료 시",
+        "unlockOnSessionEnd": "세션 종료 시 (나가기 및 저장 포함)",
+        "allowTeacherOverride": "교사가 비밀번호로 잠금을 해제하도록 허용",
+        "maxSessionMinutes": "최대 세션 시간(분)",
+        "maxSessionMinutesHint": "안전장치 — 설정한 시간(분)이 지나면 잠금이 항상 해제됩니다. 비워 두면 제한이 없습니다.",
+        "studyWindowsTitle": "학습 시간대",
+        "studyWindowsHint": "기기를 사용할 수 있는 시간입니다. 시간대가 없으면 일정 제한이 없습니다.",
+        "windowStart": "시작",
+        "windowEnd": "종료",
+        "windowTimezone": "표준 시간대",
+        "addWindow": "시간대 추가",
+        "removeWindow": "제거",
+        "days": {
+          "mon": "월",
+          "tue": "화",
+          "wed": "수",
+          "thu": "목",
+          "fri": "금",
+          "sat": "토",
+          "sun": "일"
+        },
+        "restrictionsTitle": "기기 제한",
+        "restrictionsHint": "체크된 항목은 기기에서 허용됩니다.",
+        "restrictCamera": "카메라",
+        "restrictBluetooth": "블루투스",
+        "restrictUnknownApps": "알 수 없는 앱 설치",
+        "save": "정책 저장",
+        "saved": "정책이 저장되었습니다 — v{version}이(가) 다음 기기 동기화 시 적용됩니다.",
+        "saveFailed": "정책을 저장하지 못했습니다",
+        "invalidWindow": "학습 시간대는 HH:MM 형식이어야 하며 요일을 하나 이상 선택해야 합니다."
+      },
+      "lock": {
+        "title": "수업 잠금 활동",
+        "sub": "플릿 전체의 잠금 세션입니다. 조기 잠금 해제는 감사 기록됩니다.",
+        "empty": "아직 잠금 세션이 없습니다. 등록된 AIVO Pad에서 수업이 시작되면 여기에 표시됩니다.",
+        "colLearner": "학습자",
+        "colLesson": "수업",
+        "colDevice": "기기",
+        "colState": "상태",
+        "colStarted": "시작 시각",
+        "override": "잠금 해제…",
+        "overrideConfirm": "지금 이 기기의 잠금을 해제할까요? 학습자의 저장된 수업 진행 상황은 유지됩니다.",
+        "overrideYes": "예, 해제합니다",
+        "overridden": "기기 잠금이 해제되었습니다",
+        "overrideFailed": "잠금을 해제하지 못했습니다",
+        "state": {
+          "locked": "잠김",
+          "completed": "완료됨",
+          "overridden": "재정의됨",
+          "expired": "만료됨"
+        }
+      },
+      "enroll": {
+        "title": "기기 등록",
+        "sub": "일회용 코드를 발급하면, 공장 초기 상태의 AIVO Pad가 프로비저닝 QR을 스캔하거나 기기에서 코드를 직접 입력해 스스로 등록합니다.",
+        "button": "기기 등록하기",
+        "nameLabel": "기기 이름",
+        "namePlaceholder": "예: iPad · Rm 22-04",
+        "poolLabel": "풀 (선택 사항)",
+        "poolPlaceholder": "예: rm-22",
+        "ttlLabel": "코드 유효 기간",
+        "ttl60": "1시간",
+        "ttl240": "4시간",
+        "ttl1440": "24시간",
+        "create": "코드 생성",
+        "createFailed": "등록 코드를 생성하지 못했습니다",
+        "codeTitle": "일회용 등록 코드",
+        "codeNote": "한 번만 표시됩니다 — 해시만 저장됩니다. 만료: {expires}.",
+        "qrTitle": "Android Enterprise 프로비저닝 페이로드",
+        "qrNote": "기기를 공장 초기화 → 시작 화면을 6번 탭 → 이 페이로드를 QR로 스캔하세요. AIVO가 기기 소유자(device owner)로 설정되어 수업 잠금이 완전하게 적용되고, 위 코드로 자동 등록됩니다.",
+        "qrIncomplete": "APK 다운로드 URL/체크섬이 구성되지 않았습니다(AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM) — 운영팀이 설정하기 전까지 페이로드에는 자리 표시자가 포함됩니다.",
+        "copy": "페이로드 복사",
+        "copied": "복사됨",
+        "done": "완료",
+        "pendingTitle": "등록 코드",
+        "pendingEmpty": "아직 등록 코드가 없습니다.",
+        "cancel": "코드 취소",
+        "cancelled": "등록 코드가 취소되었습니다",
+        "cancelFailed": "코드를 취소하지 못했습니다",
+        "status": {
+          "pending": "대기 중",
+          "redeemed": "사용됨",
+          "revoked": "취소됨",
+          "expired": "만료됨"
+        },
+        "expires": "만료: {when}"
       }
     },
     "impersonation": {
@@ -6647,27 +6940,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "학년 수준"
+          "label": "학년 수준",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "기술 습득 중"
+          "label": "기술 습득 중",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "지원 필요"
+          "label": "지원 필요",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "집중 지원"
+          "label": "집중 지원",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "심화"
+          "label": "심화",
+          "pct": 6
         }
       ],
       "supportSub": "기능 수준별 학습자입니다.",
@@ -6815,7 +7113,7 @@
     },
     "invite": {
       "accept": "수락하고 팀에 참여",
-      "acceptError": "지금은 이 초대를 수락할 수 없습니다. 다시 시도해 주세요.",
+      "acceptError": "지금 이 초대를 수락할 수 없습니다. 다시 시도해 주세요.",
       "bannerSub": "탭하여 검토하고 응답하세요",
       "decline": "거절",
       "doneBody": "이제 Liam을 지원하고 있습니다. Sarah에게 알림이 전송되었습니다.",
@@ -6858,8 +7156,7 @@
           "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
         }
       },
-      "willSee": "회원님이 볼 수 있는 항목",
-      "acceptError": "지금 이 초대를 수락할 수 없습니다. 다시 시도해 주세요."
+      "willSee": "회원님이 볼 수 있는 항목"
     },
     "learner": {
       "calm": {

@@ -11,28 +11,31 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
-import { Tabs } from "@/components/primitives/Tabs";
 import { useToast } from "@/components/primitives/Toast";
 
 /**
- * Device fleet + international billing console (/admin/devices) — the admin
- * surface PORT-NOTES.md describes, closing the S6 gap. Everything shown is
- * backed by the real backend:
+ * DISTRICT device fleet console (/admin/district/devices) — tenant-scoped
+ * fleet operations for the org-admin roles holding device:manage, mirroring
+ * how /admin/district/learners is the tenant-scoped sibling of the platform
+ * learners console. Everything shown is backed by the real tenant-scoped
+ * backend:
  *  - fleet KPIs / rows / OTA rings / bridges from GET /api/devices;
- *  - remote lock/locate/wipe via POST /api/devices/:id/action (wipe is
- *    confirm-gated; all remote actions are audited server-side);
+ *  - remote lock/locate/wipe + enrollment revocation (confirm-gated,
+ *    audited server-side);
  *  - the AIVO Pad policy editor over GET/PUT /api/devices/policies — the
- *    canonical PolicyConfig (kiosk + Lesson Lock + study windows +
+ *    canonical PolicyConfig (Lesson Lock + kiosk + study windows +
  *    restrictions); saving bumps the version devices pull on next sync;
- *  - live Lesson Lock activity from GET /api/devices/lock-sessions with the
- *    audited admin override;
- *  - the country→gateway checkout (Stripe / Razorpay / M-Pesa).
- * Copy stays honest: kiosk on iPads goes through MDM Single App Mode; the
- * AIVO Pad enforces natively; nothing here claims more than the code does.
+ *  - one-time enrollment codes + the provisioning QR payload;
+ *  - live Lesson Lock activity with the audited admin unlock.
+ *
+ * DELIBERATELY ABSENT: the cross-tenant fleet + international-billing
+ * console from the legacy DeviceBilling design — that is a PLATFORM surface
+ * (admin-separation contract) and belongs in apps/platform-admin backed by
+ * an admin-svc devices domain, which does not exist yet. Do not re-add
+ * billing/checkout UI here.
  */
-export function DeviceBilling() {
+export function DistrictDeviceConsole() {
   const t = useTranslations("admin.deviceBilling");
-  const [tab, setTab] = React.useState("devices");
 
   return (
     <div>
@@ -43,17 +46,7 @@ export function DeviceBilling() {
         </h1>
         <p className="max-w-3xl text-sm text-muted-faint">{t("subtitle")}</p>
       </div>
-      <Tabs
-        items={[
-          { id: "devices", label: t("tab.devices") },
-          { id: "billing", label: t("tab.billing") },
-        ]}
-        value={tab}
-        onValueChange={setTab}
-        aria-label={t("title")}
-        className="mb-5"
-      />
-      {tab === "devices" ? <DevicesTab /> : <BillingTab />}
+      <DevicesTab />
     </div>
   );
 }
@@ -765,73 +758,6 @@ function LockActivity({ deviceName }: { deviceName: Map<string, string> }) {
           </div>
         }
       />
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Billing tab — country → gateway checkout factory
-// ---------------------------------------------------------------------------
-
-function BillingTab() {
-  const t = useTranslations("admin.deviceBilling");
-  const tc = useTranslations("common");
-  const { toast } = useToast();
-  const [country, setCountry] = React.useState("us");
-  const res = useResult(() => api.getCheckout(country), [country]);
-  const [busy, setBusy] = React.useState(false);
-
-  const pay = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const r = await api.createCheckout(country);
-      if (r.status === "success" && r.data) {
-        toast(t("toast.checkout", { gateway: r.data.gateway }), { tone: "success" });
-      } else {
-        toast(r.error?.message ?? tc("states.errorToast"), { tone: "error" });
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (res.status === "loading") return <Loading label={tc("states.loading")} />;
-  if (res.status === "error" || !res.data) {
-    return <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
-  }
-  const opt = res.data;
-
-  return (
-    <div className="max-w-xl rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <div className="font-heading text-base font-bold text-ink">{t("billing.title")}</div>
-      <p className="mt-1 text-[13px] text-muted">{t("billing.sub")}</p>
-      <label className="mt-4 block text-[12px] font-extrabold text-muted">
-        {t("billing.country")}
-        <select value={country} onChange={(e) => setCountry(e.target.value)} className={`${inputCls} max-w-[280px]`}>
-          {opt.countries.map((c) => (
-            <option key={c.code} value={c.code}>{c.flag} {c.name}</option>
-          ))}
-        </select>
-      </label>
-      <div className="mt-4 flex items-center justify-between rounded-[14px] border border-default bg-surface/60 p-4">
-        <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-[10px] font-heading text-[11px] font-bold text-white" style={{ background: opt.gateway.bg }}>
-            {opt.gateway.mark}
-          </span>
-          <div>
-            <div className="text-sm font-bold text-ink">{opt.gateway.name}</div>
-            <div className="text-[12px] text-muted-faint">{opt.gateway.detail}</div>
-          </div>
-        </div>
-        <div className="text-right">
-          <div className="font-heading text-lg font-bold text-ink">{opt.price}</div>
-          <div className="text-[11.5px] text-muted-faint">{opt.trust}</div>
-        </div>
-      </div>
-      <div className="mt-4 flex justify-end">
-        <Button variant="primary" size="sm" disabled={busy} onClick={pay}>{opt.payLabel}</Button>
-      </div>
     </div>
   );
 }

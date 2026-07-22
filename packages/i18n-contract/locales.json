@@ -411,7 +411,19 @@
     "PIN",
     "AAC",
     "COPPA",
-    "FERPA"
+    "FERPA",
+    "AIVO Pad",
+    "Bluetooth",
+    "MIL-STD-810G",
+    "v{version} · {scope}",
+    "11\" IPS · 2000 × 1200",
+    "Octa-core Cortex-A78",
+    "Wi-Fi 6E · optional 5G/LTE",
+    "Kiosk",
+    "Pool (optional)",
+    "Mode",
+    "Display",
+    "New"
   ],
   "tutorNames": [
     "Nova",
