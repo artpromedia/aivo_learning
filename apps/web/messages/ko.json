@@ -1282,7 +1282,8 @@
           "xAlone": "x가 혼자 남았어요 — x = {value}!",
           "yourTurn": "네 차례 — 따라 쳐 보세요!"
         }
-      }
+      },
+      "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요."
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",

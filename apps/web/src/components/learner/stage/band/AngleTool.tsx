@@ -75,7 +75,9 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, onSubmit }: Angle
   React.useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const update = () => setScale(Math.max(0.1, host.clientWidth / 1280));
+    // Scale floor (ADR-002): below it the stage pans horizontally instead
+    // of shrinking touch targets under ~44px effective.
+    const update = () => setScale(Math.max(0.58, host.clientWidth / 1280));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(host);
@@ -173,11 +175,11 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, onSubmit }: Angle
   ];
 
   return (
-    <div ref={hostRef} className="w-full">
-      <div className="relative w-full overflow-hidden rounded-[22px]" style={{ aspectRatio: "1280 / 800", background: "#0B1026" }}>
+    <div ref={hostRef} className="w-full overflow-x-auto">
+      <div className="relative mx-auto overflow-hidden rounded-[22px]" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
         <div
-          className="absolute left-1/2 top-1/2 select-none"
-          style={{ width: 1280, height: 800, marginLeft: -640, marginTop: -400, transform: `scale(${scale})`, transformOrigin: "center center" }}
+          className="absolute left-0 top-0 select-none"
+          style={{ width: 1280, height: 800, transform: `scale(${scale})`, transformOrigin: "top left" }}
         >
           {/* world backdrop — the design's angle-scene sky */}
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg,#1E1B4B 0%,#3730A3 55%,#4338CA 100%)" }} />

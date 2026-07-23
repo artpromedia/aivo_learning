@@ -1282,7 +1282,8 @@
           "xAlone": "x quedó solo — ¡x = {value}!",
           "yourTurn": "Tu turno — ¡tócalo de vuelta!"
         }
-      }
+      },
+      "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte."
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",

@@ -102,6 +102,16 @@ export function StepActivity(props: StepActivityProps) {
       return <SpeakCard {...props} />;
     case "intake":
       return <IntakeCard {...props} />;
+    case "move":
+      return <MoveCard {...props} />;
+    case "manipulate":
+    case "pads":
+    case "ink":
+      // The full Learner Stage (drag manipulatives, rhythm pads, ink) is a
+      // web surface for v1 (ADR-003 §3); mobile plays scene-backed steps
+      // through the honest fallback below — same server scoring, no
+      // fabricated progress.
+      return <SceneFallbackCard {...props} />;
     default:
       return null;
   }
@@ -232,6 +242,171 @@ function ChoiceList({ step, renderProfile, phase, awaitingNext, onAnswer, unscor
           );
         })}
       </View>
+    </View>
+  );
+}
+
+/**
+ * `move` steps (design handoff): real movements, learner-paced, a tap
+ * counter and NEVER a timer. Star slots fill per tap; reaching the target
+ * submits `{ count }` — movement has no failure state.
+ */
+function MoveCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityProps) {
+  const t = useTranslations("learner.lesson");
+  const target = step.moves ?? 1;
+  const [count, setCount] = React.useState(0);
+  const submittedRef = React.useRef(false);
+  const large = Boolean(renderProfile?.largeText);
+  const tap = () => {
+    if (awaitingNext || submittedRef.current) return;
+    const next = Math.min(target, count + 1);
+    setCount(next);
+    if (next >= target) {
+      submittedRef.current = true;
+      void onAnswer({ count: next }, "tap");
+    }
+  };
+  return (
+    <View style={s.card}>
+      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      <ScanTarget onActivate={tap} label={t("moveButton")} enabled={!awaitingNext}>
+        <Pressable
+          onPress={tap}
+          disabled={awaitingNext}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("moveButton")}. ${t("a11y.moveProgress", { done: count, total: target })}`}
+          style={[s.moveBtn, awaitingNext && s.btnDisabled]}
+        >
+          <Text style={s.moveBtnText}>{t("moveButton")}</Text>
+        </Pressable>
+      </ScanTarget>
+      <View style={s.moveStars} accessibilityLabel={t("a11y.moveProgress", { done: count, total: target })}>
+        {Array.from({ length: target }, (_, i) => (
+          <View key={i} style={[s.moveStar, i < count && s.moveStarDone]}>
+            <Text style={{ fontSize: 20 }}>{i < count ? "⭐" : ""}</Text>
+          </View>
+        ))}
+      </View>
+      <Text style={s.smallStep}>{t("movePace")}</Text>
+    </View>
+  );
+}
+
+/**
+ * Scene-backed steps on mobile (manipulate / pads / ink): the fallback
+ * plays the scene's DETERMINISTIC answer directly — choice answers as
+ * chips, count answers as numeric entry, unscored scenes as an
+ * acknowledgement. The server re-evaluates the same rule; nothing here
+ * invents pedagogy or fabricates progress. Scenes whose answers need the
+ * full Stage (placement/echo/goal) say so honestly instead of dead-ending
+ * silently — authoring keeps those web-only for v1 (ADR-003).
+ */
+function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer }: StepActivityProps) {
+  const t = useTranslations("learner.lesson");
+  const scene = step.scene;
+  const answer = scene?.answer;
+  const [picked, setPicked] = React.useState<number | null>(null);
+  const [entry, setEntry] = React.useState("");
+  const large = Boolean(renderProfile?.largeText);
+  const prompt = promptFor(step, renderProfile) || scene?.prompt || "";
+  const showVerdict = awaitingNext || phase === "wrong";
+
+  if (!scene || !answer) return null;
+
+  if (answer.kind === "choice") {
+    const question = answer.question;
+    return (
+      <View style={s.card}>
+        <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
+        {question ? <Text style={s.smallStep}>{question}</Text> : null}
+        <View style={s.choiceWrap}>
+          {answer.options.map((option, i) => {
+            const isPicked = picked === i;
+            const correct = showVerdict && isPicked && option === answer.correct;
+            const wrong = showVerdict && isPicked && option !== answer.correct;
+            const pick = () => {
+              if (awaitingNext || phase === "support") return;
+              setPicked(i);
+              void onAnswer({ sceneResponse: { value: option } }, "tap");
+            };
+            return (
+              <ScanTarget key={`${step.id}-${i}`} onActivate={pick} label={String(option)} enabled={!awaitingNext && phase !== "support"}>
+                <Pressable
+                  onPress={pick}
+                  disabled={awaitingNext}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
+                  accessibilityLabel={`${option}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
+                  style={[s.choice, isPicked && s.choicePicked, correct && s.choiceCorrect, wrong && s.choiceWrong]}
+                >
+                  <Text style={[s.choiceText, large && s.largeText]}>{String(option)}</Text>
+                </Pressable>
+              </ScanTarget>
+            );
+          })}
+        </View>
+      </View>
+    );
+  }
+
+  if (answer.kind === "count" || answer.kind === "range" || answer.kind === "values") {
+    const numeric = answer.kind !== "values";
+    return (
+      <View style={s.card}>
+        <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
+        {numeric ? (
+          <>
+            <TextInput
+              value={entry}
+              onChangeText={(text) => setEntry(text.replace(/[^0-9]/g, "").slice(0, 3))}
+              keyboardType="number-pad"
+              editable={!awaitingNext}
+              accessibilityLabel={t("stage.myAnswer")}
+              style={s.sceneEntry}
+            />
+            <Pressable
+              onPress={() => {
+                if (entry === "" || awaitingNext) return;
+                void onAnswer({ sceneResponse: { value: Number.parseInt(entry, 10) } }, "tap");
+              }}
+              disabled={entry === "" || awaitingNext}
+              accessibilityRole="button"
+              style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
+            >
+              <Text style={s.primaryBtnText}>{t("stage.check")}</Text>
+            </Pressable>
+          </>
+        ) : (
+          <Text style={s.smallStep}>{t("sceneNeedsStage")}</Text>
+        )}
+      </View>
+    );
+  }
+
+  if (answer.kind === "none") {
+    return (
+      <View style={s.card}>
+        <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
+        <Pressable
+          onPress={() => {
+            if (awaitingNext) return;
+            void onAnswer({ sceneResponse: {} }, "tap");
+          }}
+          disabled={awaitingNext}
+          accessibilityRole="button"
+          style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+        >
+          <Text style={s.primaryBtnText}>{t("next")}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  // placement / echo / goal need the full Stage — say so honestly.
+  return (
+    <View style={s.card}>
+      <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
+      <Text style={s.smallStep}>{t("sceneNeedsStage")}</Text>
     </View>
   );
 }
@@ -613,6 +788,12 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: "#fff" },
   choicePicked: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   choiceCorrect: { borderColor: "#10B981", backgroundColor: "#ECFDF5" },
+  moveBtn: { alignSelf: "center", width: 130, height: 130, borderRadius: 65, backgroundColor: "#22C55E", alignItems: "center", justifyContent: "center", marginVertical: 8 },
+  moveBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 17, textAlign: "center", paddingHorizontal: 8 },
+  moveStars: { flexDirection: "row", justifyContent: "center", gap: 8, marginVertical: 10 },
+  moveStar: { width: 44, height: 44, borderRadius: 12, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
+  moveStarDone: { backgroundColor: "#F0FDF4", borderColor: "#BBF7D0" },
+  sceneEntry: { borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 14, fontSize: 22, fontWeight: "700", textAlign: "center", color: C.ink, backgroundColor: "#fff", marginBottom: 10 },
   choiceWrong: { borderColor: "#F59E0B", backgroundColor: "#FEF7E6" },
   choiceText: { fontSize: 15, fontWeight: "700", color: C.ink },
   input: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, minHeight: 64, fontSize: 15, color: C.ink, fontFamily: FONT.body, marginBottom: 10, textAlignVertical: "top" },

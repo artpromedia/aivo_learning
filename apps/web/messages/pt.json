@@ -1282,7 +1282,8 @@
           "xAlone": "x ficou sozinho — x = {value}!",
           "yourTurn": "Sua vez — toque de volta!"
         }
-      }
+      },
+      "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte."
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",

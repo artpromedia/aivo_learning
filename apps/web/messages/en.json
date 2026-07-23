@@ -2398,7 +2398,8 @@
           "xAlone": "x stands alone — x = {value}!",
           "yourTurn": "Your turn — play it back!"
         }
-      }
+      },
+      "sceneNeedsStage": "This activity plays on the big Stage — open it on a computer or bigger screen to play this part."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

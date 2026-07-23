@@ -1282,7 +1282,8 @@
           "xAlone": "x steht allein — x = {value}!",
           "yourTurn": "Du bist dran — spiel es nach!"
         }
-      }
+      },
+      "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",

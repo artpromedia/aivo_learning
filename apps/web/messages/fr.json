@@ -1282,7 +1282,8 @@
           "xAlone": "x est seul — x = {value} !",
           "yourTurn": "À toi — rejoue-le !"
         }
-      }
+      },
+      "sceneNeedsStage": "Cette activité se joue sur la grande Scène — ouvre-la sur un ordinateur ou un écran plus grand pour jouer cette partie."
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",

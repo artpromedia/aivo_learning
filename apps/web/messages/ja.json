@@ -1282,7 +1282,8 @@
           "xAlone": "xがひとりに — x = {value}!",
           "yourTurn": "きみの番 — まねして鳴らそう!"
         }
-      }
+      },
+      "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",

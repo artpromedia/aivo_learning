@@ -109,7 +109,9 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
   React.useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const update = () => setScale(fitStageScale(host.clientWidth, (host.clientWidth * 800) / 1280));
+    // Scale floor (ADR-002): under it the stage pans horizontally rather
+    // than shrinking the >=64px learner targets below usable size.
+    const update = () => setScale(Math.max(0.58, fitStageScale(host.clientWidth, (host.clientWidth * 800) / 1280)));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(host);
@@ -335,18 +337,16 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
   ];
 
   return (
-    <div ref={hostRef} className="w-full">
-      <div className="relative w-full overflow-hidden rounded-[22px]" style={{ aspectRatio: "1280 / 800", background: "#0B1026" }}>
+    <div ref={hostRef} className="w-full overflow-x-auto">
+      <div className="relative mx-auto overflow-hidden rounded-[22px]" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
         <div
           ref={stageRef}
-          className="absolute left-1/2 top-1/2 select-none"
+          className="absolute left-0 top-0 select-none"
           style={{
             width: 1280,
             height: 800,
-            marginLeft: -640,
-            marginTop: -400,
             transform: `scale(${scale})`,
-            transformOrigin: "center center",
+            transformOrigin: "top left",
           }}
           onPointerDown={(event) => {
             // Stylus auto-enters ink mode (prototype parity).
