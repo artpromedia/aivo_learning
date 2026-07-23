@@ -87,7 +87,11 @@ export interface LessonSessionView {
 
 export interface LessonSessionActions {
   start: (opts?: { resumeSessionId?: string; startFresh?: boolean }) => void;
-  answer: (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => Promise<void>;
+  answer: (
+    response: Record<string, unknown>,
+    inputMode: "tap" | "type" | "voice",
+    opts?: { hintsUsed?: number },
+  ) => Promise<void>;
   next: () => void;
   stuck: () => Promise<void>;
   anotherWay: () => Promise<void>;
@@ -302,14 +306,14 @@ export function useLessonSession(options: {
   const pendingAdvanceRef = React.useRef<{ nextIndex: number | null; completed: boolean } | null>(null);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => {
+    async (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice", opts?: { hintsUsed?: number }) => {
       if (!sessionId || !step || busyRef.current || awaitingNext) return;
       busyRef.current = true;
       try {
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
           response,
-          hintsUsed: revealedHints.length,
+          hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
           inputMode,
           clientEventId: eid(),
         });

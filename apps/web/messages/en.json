@@ -2320,7 +2320,32 @@
       },
       "hearIt": "Hear it",
       "ccLine": "CC: “{text}”",
-      "speakFallback": "I said it — tap counts too"
+      "speakFallback": "I said it — tap counts too",
+      "stage": {
+        "a11yDelete": "Delete",
+        "a11yEraser": "Eraser",
+        "a11yHelp": "Help",
+        "a11yInkClose": "Close ink mode",
+        "a11yInkColor": "Ink color {number}",
+        "a11yInkDone": "Done writing",
+        "a11yInkOpen": "Write with ink",
+        "a11yInkUndo": "Undo ink",
+        "a11yReadAloud": "Read the problem aloud",
+        "a11yTenFrame": "Ten frame: {filled} of 10 filled",
+        "a11yTheme": "{name} world",
+        "check": "Check my answer",
+        "inkBox": "Write your answer here — {tutor} reads it",
+        "inkFallback": "I couldn't quite read your writing — tap the number pad too, so I'm sure.",
+        "ladderNudge": "A nudge",
+        "ladderShowMe": "Show me",
+        "ladderStrategy": "A strategy",
+        "letsGo": "Let's go",
+        "myAnswer": "My answer",
+        "spaces": "{count} spaces",
+        "tenFrame": "Ten frame — a helper",
+        "zoneEmpty": "empty",
+        "zoneFilled": "filled"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

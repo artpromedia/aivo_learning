@@ -267,6 +267,8 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
     mode === "homework" ? t("masteryHomework") : tutor.slug === "harmony" ? t("masteryFeeling") : t("mastery");
   const revealClues = view.revealedHints.length > 0 || view.phase === "right" || view.phase === "support";
   const isSpeakStep = step.kind === "speak";
+  // Stage steps carry their own prompt card, coach and feedback treatment.
+  const isStageStep = step.kind === "manipulate";
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
     startSweep(promptText.split(/\s+/).filter(Boolean).length);
@@ -301,7 +303,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
 
       {/* visualsFirst accommodation: pictures lead, never gated behind text. */}
       {rp?.visualsFirst && visualBlock}
-      {promptText && (
+      {promptText && !isStageStep && (
         <div className="mt-4">
           <TutorPromptBubble
             tutor={tutor}
@@ -331,6 +333,8 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           soundCount={sound.count}
           soundNote={sound.note}
           onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
+          soundCue={sound.cue}
+          speak={(text) => view.readAloud(text)}
         />
       </div>
 
@@ -340,19 +344,19 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
         </p>
       )}
 
-      {(view.phase !== "idle" || view.feedback) && (
+      {(view.phase !== "idle" || view.feedback) && !isStageStep && (
         <div className="mt-4">
           <FeedbackBanner phase={view.phase} text={view.feedback} />
         </div>
       )}
 
-      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement) && (
+      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement) && !isStageStep && (
         <div className="mt-4">
           <HintPanel hints={view.revealedHints} anotherWay={view.anotherWayText} encouragement={view.encouragement} />
         </div>
       )}
 
-      {step.kind !== "welcome" && (
+      {step.kind !== "welcome" && !isStageStep && (
         <CoachDock
           tutor={tutor}
           mode={mode}

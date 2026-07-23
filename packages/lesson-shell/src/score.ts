@@ -17,6 +17,7 @@
  *
  * The functions here are pure; the runtime owns persistence.
  */
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack";
 import type { Choice, Step } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 
@@ -34,6 +35,8 @@ export interface RawAnswer {
    * every voice finds its own road.
    */
   saidAloud?: boolean;
+  /** Manipulate steps: the Stage's scene response snapshot. */
+  sceneResponse?: SceneResponse;
 }
 
 export interface ScoreInput {
@@ -122,6 +125,12 @@ function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
       // Movement has no failure state — the client submits once the
       // learner reaches the target, at their own pace, never on a timer.
       return typeof answer.count === "number" && answer.count >= (step.moves ?? 1);
+    case "manipulate": {
+      // Deterministic scene evaluation — the server re-checks what the
+      // Stage already checked; a model is never consulted.
+      if (!step.scene) return false;
+      return evaluateSceneAnswer(step.scene, answer.sceneResponse ?? {}) !== "incorrect";
+    }
     default:
       return true;
   }

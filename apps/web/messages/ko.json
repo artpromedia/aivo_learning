@@ -1204,7 +1204,32 @@
       },
       "hearIt": "들어 보기",
       "ccLine": "자막: “{text}”",
-      "speakFallback": "말했어요 — 탭도 인정돼요"
+      "speakFallback": "말했어요 — 탭도 인정돼요",
+      "stage": {
+        "a11yDelete": "지우기",
+        "a11yEraser": "지우개",
+        "a11yHelp": "도움말",
+        "a11yInkClose": "잉크 모드 닫기",
+        "a11yInkColor": "잉크 색 {number}",
+        "a11yInkDone": "다 썼어요",
+        "a11yInkOpen": "잉크로 쓰기",
+        "a11yInkUndo": "잉크 되돌리기",
+        "a11yReadAloud": "문제를 소리 내어 읽기",
+        "a11yTenFrame": "십틀: 10칸 중 {filled}칸 채움",
+        "a11yTheme": "{name} 세계",
+        "check": "내 답 확인하기",
+        "inkBox": "여기에 답을 써 보세요 — {tutor}가 읽어요",
+        "inkFallback": "글씨를 잘 읽지 못했어요 — 확실하게 숫자판도 눌러 주세요.",
+        "ladderNudge": "살짝 힌트",
+        "ladderShowMe": "보여 줘",
+        "ladderStrategy": "전략 하나",
+        "letsGo": "출발!",
+        "myAnswer": "내 답",
+        "spaces": "{count}개의 자리",
+        "tenFrame": "십틀 — 도우미",
+        "zoneEmpty": "비어 있음",
+        "zoneFilled": "채워짐"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",

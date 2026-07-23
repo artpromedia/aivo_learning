@@ -1204,7 +1204,32 @@
       },
       "hearIt": "聞いてみる",
       "ccLine": "字幕: 「{text}」",
-      "speakFallback": "言えたよ — タップでもOK"
+      "speakFallback": "言えたよ — タップでもOK",
+      "stage": {
+        "a11yDelete": "けす",
+        "a11yEraser": "けしゴム",
+        "a11yHelp": "ヘルプ",
+        "a11yInkClose": "インクモードを閉じる",
+        "a11yInkColor": "インクの色{number}",
+        "a11yInkDone": "書きおわった",
+        "a11yInkOpen": "インクで書く",
+        "a11yInkUndo": "インクを元にもどす",
+        "a11yReadAloud": "問題を読み上げる",
+        "a11yTenFrame": "10のわく:10個中{filled}個うまった",
+        "a11yTheme": "{name}のせかい",
+        "check": "答えをチェック",
+        "inkBox": "ここに答えを書いてね — {tutor}が読むよ",
+        "inkFallback": "字がうまく読めなかったよ — 数字パッドもタップしてね。",
+        "ladderNudge": "ちょっとしたコツ",
+        "ladderShowMe": "見せて",
+        "ladderStrategy": "作戦",
+        "letsGo": "スタート!",
+        "myAnswer": "わたしの答え",
+        "spaces": "{count}個のスペース",
+        "tenFrame": "10のわく — おたすけ",
+        "zoneEmpty": "あいている",
+        "zoneFilled": "うまっている"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",

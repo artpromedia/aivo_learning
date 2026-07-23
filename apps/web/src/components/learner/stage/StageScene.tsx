@@ -1,0 +1,697 @@
+"use client";
+
+/**
+ * StageScene — the Learner Stage `manipulate` renderer: a 1280×800 design
+ * space scaled to fit (ADR-002), driven entirely by the pure scene engine
+ * in `@aivo/stage-engine`. Pointer drag plus the full tap-tap alternative,
+ * keyboard/switch operable, ≥64px effective targets, read-aloud with word
+ * sweep, ink layer with the ADR-003 assessor stub, ten-frame scaffold,
+ * theme packs as data, and celebration within the motion register.
+ *
+ * Correctness: every check runs the deterministic engine locally for the
+ * feedback treatment AND submits to the server, which re-evaluates the
+ * same `evaluateSceneAnswer` rule — the client never invents pedagogy.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Volume2 } from "lucide-react";
+import type { SceneSpec, SceneVerdict } from "@aivo/content-pack";
+import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import { STAGE_MOTION } from "@aivo/brand";
+import {
+  STAGE_THEME_KEYS,
+  StubInkAssessor,
+  checkAnswer,
+  fitStageScale,
+  getThemePack,
+  helpRung,
+  initScene,
+  itemAriaLabel,
+  nearestZone,
+  padInput,
+  placeItem,
+  placedCount,
+  promptLine,
+  releaseSoft,
+  resolveMotionFlags,
+  sceneAddends,
+  selectItem,
+  setCoach,
+  switchTheme,
+  tapZone,
+  themeCopy,
+  toInstruction,
+  toWorking,
+  type InkStroke,
+  type SceneEngineState,
+} from "@aivo/stage-engine";
+import { cn } from "@/lib/cn";
+import type { StageSoundControls } from "@/lib/lesson-shell/useStageSound";
+import { FOCUS_RING } from "../lesson-shell/identity";
+import { InkLayer } from "./InkLayer";
+import { StageWorlds } from "./worlds";
+
+export interface StageSceneProps {
+  step: Step;
+  scene: SceneSpec;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  sound: Pick<StageSoundControls, "cue" | "count">;
+  onSubmit: (response: Record<string, unknown>, opts: { hintsUsed: number }) => void;
+  /** Read a line aloud (TTS). */
+  speak?: (text: string) => void;
+}
+
+const RING_COLORS = ["#A78BFA", "#67E8F9"];
+const inkAssessor = new StubInkAssessor();
+
+export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak }: StageSceneProps) {
+  const t = useTranslations("learner.lesson.stage");
+  const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
+  const [reading, setReading] = React.useState(-1);
+  const [inkOn, setInkOn] = React.useState(false);
+  const [particles, setParticles] = React.useState<Array<Record<string, string>>>([]);
+  const strokesRef = React.useRef<InkStroke[]>([]);
+  const submittedRef = React.useRef(false);
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+  const dragRef = React.useRef<{ id: string; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
+  const [hoverZone, setHoverZone] = React.useState(-1);
+  const [scale, setScale] = React.useState(0.5);
+
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = resolveMotionFlags({ prefersReducedMotion: reducedMotion, band: scene.band });
+  const pack = getThemePack(state.themeKey);
+  const prompt = promptLine(scene, pack);
+
+  // fitStage: uniform scale of the 1280×800 space to the host width.
+  React.useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const update = () => setScale(fitStageScale(host.clientWidth, (host.clientWidth * 800) / 1280));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, []);
+
+  // loading → instruction after the load beat (1.1 s, matching the prototype).
+  React.useEffect(() => {
+    const timer = setTimeout(() => setState((s) => toInstruction(s)), motion.loadingDriftEnabled ? 1100 : 200);
+    return () => clearTimeout(timer);
+  }, [motion.loadingDriftEnabled]);
+
+  // Soft-dim auto-release (1.6 s).
+  React.useEffect(() => {
+    if (!state.soft) return;
+    const timer = setTimeout(() => setState((s) => releaseSoft(s)), STAGE_MOTION.sceneDimReleaseMs);
+    return () => clearTimeout(timer);
+  }, [state.soft]);
+
+  // Keyboard: digits / Backspace / Enter while working (prototype parity).
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (state.phase !== "working" || inkOn || awaitingNext) return;
+      if (/^[0-9]$/.test(event.key)) {
+        sound.cue("tap");
+        setState((s) => padInput(s, event.key));
+      } else if (event.key === "Backspace") {
+        setState((s) => padInput(s, "del"));
+      } else if (event.key === "Enter" && state.entry !== "") {
+        runCheck();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const stagePercent = (clientX: number, clientY: number) => {
+    const rect = stageRef.current!.getBoundingClientRect();
+    return { x: ((clientX - rect.left) / rect.width) * 100, y: ((clientY - rect.top) / rect.height) * 100 };
+  };
+
+  const handlePlace = (id: string, zoneIndex: number) => {
+    const result = placeItem(state, id, zoneIndex);
+    if (result.ok) {
+      setState(result.state);
+      sound.cue("snap");
+      const order = result.order;
+      setTimeout(() => sound.count(order), 110);
+      if (result.allPlaced) {
+        // "All aboard!" — theme-pack copy, interpolated from the scene.
+        setState((s) => setCoach(s, themeCopy(pack.copy.full, sceneAddends(scene))));
+      }
+    } else {
+      sound.cue("soft");
+    }
+    setHoverZone(-1);
+  };
+
+  const itemPointerDown = (id: string, event: React.PointerEvent) => {
+    if (inkOn || state.phase !== "working" || awaitingNext) return;
+    const item = state.items.find((it) => it.id === id);
+    if (!item || item.prePlaced) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { id, startX: event.clientX, startY: event.clientY, originX: item.position.x, originY: item.position.y, moved: false };
+    sound.cue("pick");
+  };
+  const itemPointerMove = (event: React.PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    const x = drag.originX + (dx / rect.width) * 100;
+    const y = drag.originY + (dy / rect.height) * 100;
+    setState((s) => ({ ...s, items: s.items.map((it) => (it.id === drag.id ? { ...it, position: { x, y } } : it)) }));
+    const occupied = new Set(state.items.filter((it) => it.zone >= 0 && it.id !== drag.id).map((it) => it.zone));
+    setHoverZone(nearestZone(x, y, state.zones.map((z) => z.center), occupied));
+  };
+  const itemPointerUp = (id: string) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (!drag) return;
+    if (!drag.moved) {
+      // Tap: select (tap-tap alternative) or replay the count tone.
+      const item = state.items.find((it) => it.id === id);
+      if (item && item.zone >= 0) {
+        if (item.badge) sound.count(item.badge);
+        return;
+      }
+      setState((s) => selectItem(s, id));
+      sound.cue("pick");
+      return;
+    }
+    const item = state.items.find((it) => it.id === id);
+    if (!item) return;
+    const occupied = new Set(state.items.filter((it) => it.zone >= 0 && it.id !== id).map((it) => it.zone));
+    const target = nearestZone(item.position.x, item.position.y, state.zones.map((z) => z.center), occupied);
+    if (target >= 0) handlePlace(id, target);
+    else {
+      setState((s) => ({
+        ...s,
+        items: s.items.map((it) => (it.id === id ? { ...it, position: it.home, zone: -1, badge: 0 } : it)),
+      }));
+      setHoverZone(-1);
+    }
+  };
+
+  const readAloudSweep = () => {
+    speak?.(prompt);
+    const words = prompt.split(/\s+/).filter(Boolean);
+    let i = -1;
+    const interval = setInterval(() => {
+      i += 1;
+      if (i >= words.length) {
+        clearInterval(interval);
+        setReading(-1);
+        return;
+      }
+      setReading(i);
+      sound.cue("tick");
+    }, motion.readAloudWordMs);
+  };
+
+  const celebrate = (verdict: SceneVerdict, nextState: SceneEngineState) => {
+    sound.cue("win");
+    if (motion.particleCap > 0) {
+      const parts: Array<Record<string, string>> = [];
+      for (let i = 0; i < motion.particleCap; i++) {
+        parts.push({
+          e: pack.parts[i % 3],
+          dx: `${((Math.random() * 2 - 1) * 44).toFixed(0)}vw`,
+          dy: `${(-(Math.random() * 36 + 8)).toFixed(0)}vh`,
+          rot: `${((Math.random() * 2 - 1) * 220).toFixed(0)}deg`,
+          dur: `${(1.1 + Math.random() * 0.8).toFixed(2)}s`,
+          delay: `${(Math.random() * 0.35).toFixed(2)}s`,
+          fs: `${(20 + Math.random() * 26).toFixed(0)}px`,
+          left: `${(36 + Math.random() * 28).toFixed(1)}%`,
+          top: `${(42 + Math.random() * 28).toFixed(1)}%`,
+        });
+      }
+      setParticles(parts);
+    }
+    if (!submittedRef.current) {
+      submittedRef.current = true;
+      onSubmit(
+        {
+          sceneResponse: {
+            value: nextState.entry !== "" ? Number.parseInt(nextState.entry, 10) : undefined,
+            placements: nextState.items.map((it) => it.zone),
+          },
+        },
+        { hintsUsed: nextState.helpUsed },
+      );
+    }
+  };
+
+  const runCheck = () => {
+    if (awaitingNext || submittedRef.current) return;
+    // Ink-only answers go to the assessor first (ADR-003 stub → pad ask).
+    if (state.entry === "" && strokesRef.current.length > 0 && scene.answer.kind !== "placement") {
+      void inkAssessor.assess({ strokes: strokesRef.current, png: null }).then((assessment) => {
+        if (assessment.confidence < 0.5 || assessment.value == null) {
+          setState((s) => setCoach(s, t("inkFallback")));
+          sound.cue("soft");
+        }
+      });
+      return;
+    }
+    const outcome = checkAnswer(state);
+    setState(outcome.state);
+    if (outcome.verdict === "correct" || outcome.verdict === "accepted") {
+      celebrate(outcome.verdict, outcome.state);
+    } else if (outcome.verdict === "incorrect") {
+      sound.cue("soft");
+      setTimeout(() => sound.cue("chime"), 700);
+    }
+  };
+
+  const help = (rung: 0 | 1 | 2) => {
+    const result = helpRung(state, rung);
+    setState(result.state);
+    sound.cue("tap");
+    if (result.showMe) {
+      result.showMe.moves.forEach((move, i) => {
+        setTimeout(() => {
+          setState((current) => {
+            const placed = placeItem(current, move.id, move.zone);
+            if (placed.ok) {
+              sound.cue("snap");
+              return placed.state;
+            }
+            return current;
+          });
+        }, 620 * (i + 1));
+      });
+      const closing = result.showMe.closing;
+      setTimeout(() => setState((s) => setCoach(s, closing)), 620 * result.showMe.moves.length + 750);
+    }
+  };
+
+  const checkDisabled = state.entry === "" && strokesRef.current.length === 0 && scene.answer.kind !== "placement";
+  const words = prompt.split(/\s+/).filter(Boolean);
+  const helpRungs: Array<{ label: string; rung: 0 | 1 | 2 }> = [
+    { label: t("ladderNudge"), rung: 0 },
+    { label: t("ladderStrategy"), rung: 1 },
+    { label: t("ladderShowMe"), rung: 2 },
+  ];
+
+  return (
+    <div ref={hostRef} className="w-full">
+      <div className="relative w-full overflow-hidden rounded-[22px]" style={{ aspectRatio: "1280 / 800", background: "#0B1026" }}>
+        <div
+          ref={stageRef}
+          className="absolute left-1/2 top-1/2 select-none"
+          style={{
+            width: 1280,
+            height: 800,
+            marginLeft: -640,
+            marginTop: -400,
+            transform: `scale(${scale})`,
+            transformOrigin: "center center",
+          }}
+          onPointerDown={(event) => {
+            // Stylus auto-enters ink mode (prototype parity).
+            if (event.pointerType === "pen" && !inkOn && state.phase === "working") setInkOn(true);
+          }}
+        >
+          <StageWorlds activeKey={state.themeKey} crossfadeMs={motion.themeCrossfadeMs} />
+
+          {/* container panel (hero scenes) */}
+          {scene.container && (
+            <div className="absolute z-[1] rounded-[28px]" style={{ left: "44%", top: "46%", width: "44%", height: "26%", background: "rgba(255,255,255,.09)", border: "1.5px solid rgba(255,255,255,.22)" }}>
+              <div className="absolute left-5 top-3 flex items-baseline gap-2.5">
+                <span className="font-heading text-[19px] font-semibold" style={{ color: "rgba(255,255,255,.9)" }}>
+                  {scene.container.label ?? pack.container}
+                </span>
+                <span className="text-[13px] font-bold" style={{ color: "rgba(255,255,255,.55)" }}>
+                  {t("spaces", { count: state.zones.length })}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* drop zones */}
+          {state.zones.map((zone) => {
+            const eligible = hoverZone === zone.index || (state.selectedId != null && zone.filled < zone.capacity);
+            const filled = zone.filled > 0;
+            return (
+              <button
+                key={zone.index}
+                type="button"
+                aria-label={`${zone.label ?? `${pack.zoneWord} ${zone.index + 1}`} — ${filled ? t("zoneFilled") : t("zoneEmpty")}`}
+                onClick={() => {
+                  const result = tapZone(state, zone.index);
+                  if (result.ok) {
+                    setState(result.state);
+                    sound.cue("snap");
+                    setTimeout(() => sound.count(result.order), 110);
+                  }
+                }}
+                className={cn("absolute z-[2] grid place-items-center rounded-full", FOCUS_RING)}
+                style={{
+                  left: `${zone.center.x}%`,
+                  top: `${zone.center.y}%`,
+                  width: 84,
+                  height: 84,
+                  marginLeft: -42,
+                  marginTop: -42,
+                  border: eligible ? `3px solid ${pack.accent}` : filled ? "3px solid rgba(255,255,255,.25)" : "3px dashed rgba(255,255,255,.42)",
+                  background: eligible ? "rgba(255,255,255,.22)" : filled ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.05)",
+                  transform: hoverZone === zone.index ? `scale(${STAGE_MOTION.zoneEligibleScale})` : undefined,
+                  transition: "transform .18s ease, background .18s ease, border-color .18s ease",
+                }}
+              >
+                {!filled && (
+                  <span className="font-heading text-[24px] font-semibold" style={{ color: "rgba(255,255,255,.38)" }} aria-hidden>
+                    {zone.emoji ?? zone.index + 1}
+                  </span>
+                )}
+                {zone.bin && zone.label && (
+                  <span className="absolute -bottom-6 whitespace-nowrap text-[12px] font-extrabold" style={{ color: "rgba(255,255,255,.8)" }}>
+                    {zone.label}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          {/* manipulatives */}
+          {state.items.map((item) => {
+            const selected = state.selectedId === item.id;
+            const dragging = dragRef.current?.id === item.id && dragRef.current.moved;
+            return (
+              <div
+                key={item.id}
+                role="button"
+                tabIndex={item.prePlaced ? -1 : 0}
+                aria-label={itemAriaLabel(state, item.id)}
+                onPointerDown={(event) => itemPointerDown(item.id, event)}
+                onPointerMove={itemPointerMove}
+                onPointerUp={() => itemPointerUp(item.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setState((s) => selectItem(s, item.id));
+                    sound.cue("pick");
+                  }
+                }}
+                className="absolute touch-none"
+                style={{
+                  left: `${item.position.x}%`,
+                  top: `${item.position.y}%`,
+                  width: 76,
+                  height: 76,
+                  marginLeft: -38,
+                  marginTop: -38,
+                  zIndex: dragging ? 12 : 5,
+                  cursor: item.prePlaced ? "default" : "grab",
+                  transform: dragging ? `scale(${STAGE_MOTION.grabLiftScale})` : selected ? "scale(1.1)" : item.zone >= 0 ? "scale(.92)" : undefined,
+                  transition: dragging
+                    ? "none"
+                    : `left ${motion.snapSettleMs}ms cubic-bezier(0,0,.2,1), top ${motion.snapSettleMs}ms cubic-bezier(0,0,.2,1), transform .2s ease`,
+                }}
+              >
+                <span
+                  className={cn("grid h-full w-full place-items-center rounded-full text-[40px]", motion.bobEnabled && item.zone < 0 && !dragging && "motion-safe:animate-floaty")}
+                  style={{
+                    background: "radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(255,255,255,.1) 60%, rgba(15,23,42,.18))",
+                    border: `3px solid ${RING_COLORS[item.group] ?? RING_COLORS[0]}`,
+                    boxShadow: dragging
+                      ? "0 20px 32px rgba(2,6,23,.5)"
+                      : selected
+                        ? "0 0 0 4px rgba(255,255,255,.85), 0 10px 22px rgba(2,6,23,.4)"
+                        : "0 8px 16px rgba(2,6,23,.32)",
+                  }}
+                >
+                  <span aria-hidden className={cn(item.label.length > 2 && "text-[20px] font-extrabold text-white")}>{item.label}</span>
+                </span>
+                {item.badge > 0 && (
+                  <span
+                    className="absolute -right-1.5 -top-1.5 z-[2] grid size-[30px] place-items-center rounded-full border-[2.5px] border-white font-heading text-[17px] font-bold text-white motion-safe:animate-pop-in"
+                    style={{ background: "#7C3AED" }}
+                    aria-hidden
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+
+          {/* soft (incorrect) dim — auto-releases; work stays on the board */}
+          <div className="pointer-events-none absolute inset-0 z-10" style={{ background: `rgba(15,23,42,${STAGE_MOTION.sceneDimOpacity})`, opacity: state.soft ? 1 : 0, transition: `opacity ${motion.sceneDimMs}ms ease` }} aria-hidden />
+
+          {/* prompt card */}
+          {(state.phase === "working" || state.phase === "celebration") && (
+            <div className="absolute z-20 flex items-start gap-3 rounded-[22px] p-3.5 pr-4" style={{ left: 16, top: 68, maxWidth: 440, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
+              <button
+                type="button"
+                aria-label={t("a11yReadAloud")}
+                onClick={readAloudSweep}
+                className={cn("grid size-11 shrink-0 place-items-center rounded-full", FOCUS_RING)}
+                style={{ background: "#EDE9FE", color: "#7C3AED" }}
+              >
+                <Volume2 className="size-5" aria-hidden />
+              </button>
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap text-[19px] font-bold leading-relaxed text-slate-900">
+                  <span className="sr-only">{prompt}</span>
+                  <span aria-hidden>
+                    {words.map((word, i) => (
+                      <span key={`${i}-${word}`} className="rounded-[6px] px-[3px]" style={reading === i ? { background: "#DDD6FE" } : undefined}>
+                        {word}{" "}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">{scene.skill}</div>
+              </div>
+            </div>
+          )}
+
+          {/* ten-frame scaffold — arrives as a gift, fills with placement progress */}
+          {state.scaffoldOn && state.phase === "working" && (
+            <div className="absolute z-20 rounded-[20px] p-3.5 motion-safe:animate-pop-in" style={{ right: 76, bottom: 16, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
+              <div className="mb-2 flex items-center gap-1.5 text-[12.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                <span style={{ color: "#F59E0B" }} aria-hidden>✦</span>
+                {t("tenFrame")}
+              </div>
+              <div className="grid grid-cols-5 gap-1.5" role="img" aria-label={t("a11yTenFrame", { filled: placedCount(state) })}>
+                {Array.from({ length: 10 }, (_, i) => (
+                  <span key={i} className="size-[34px] rounded-[8px] border-2 border-slate-200" style={{ background: i < placedCount(state) ? "#7C3AED" : "#fff", transition: "background .3s" }} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* answer dock */}
+          {state.phase === "working" && scene.answer.kind !== "placement" && (
+            <div className="absolute z-20 flex w-[264px] flex-col gap-2.5 rounded-[24px] p-3.5" style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="whitespace-nowrap text-[12px] font-extrabold uppercase tracking-wider text-slate-500">{t("myAnswer")}</span>
+                <span className="grid h-10 min-w-[60px] place-items-center rounded-[12px] border-2 border-slate-200 bg-slate-50 px-2.5 font-heading text-[24px] font-bold text-slate-900" role="status">
+                  {state.entry === "" ? "—" : state.entry}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-label={key === "del" ? t("a11yDelete") : key}
+                    onClick={() => {
+                      sound.cue("tap");
+                      setState((s) => padInput(s, key));
+                    }}
+                    className={cn("h-[46px] rounded-[14px] border border-slate-100 bg-white font-heading text-[21px] font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                  >
+                    {key === "del" ? "⌫" : key}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                disabled={checkDisabled || awaitingNext}
+                onClick={runCheck}
+                className={cn("h-12 rounded-pill font-heading text-[18px] font-semibold text-white", FOCUS_RING)}
+                style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)", opacity: checkDisabled ? 0.55 : 1 }}
+              >
+                {t("check")}
+              </button>
+            </div>
+          )}
+
+          {/* placement scenes: check button only */}
+          {state.phase === "working" && scene.answer.kind === "placement" && (
+            <div className="absolute bottom-5 right-5 z-20">
+              <button
+                type="button"
+                disabled={awaitingNext}
+                onClick={runCheck}
+                className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
+                style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+              >
+                {t("check")}
+              </button>
+            </div>
+          )}
+
+          {/* coach */}
+          <div className="absolute bottom-4 left-4 z-20 flex items-end gap-3">
+            <div className="flex flex-col items-center gap-1">
+              <div className={cn("relative", motion.bobEnabled && "motion-safe:animate-floaty")} style={{ width: scene.band === "9-12" ? 58 : 96 }}>
+                <img src="/assets/cloud-coach.png" alt="" aria-hidden className="relative w-full" style={{ filter: "drop-shadow(0 8px 16px rgba(2,6,23,.4))" }} />
+                <span className="absolute -right-1 bottom-0 text-[22px]" aria-hidden>{tutor.emoji}</span>
+              </div>
+              <span className="font-heading text-[13px] font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>{tutor.name}</span>
+            </div>
+            <div className="mb-2.5 flex flex-col gap-2">
+              <div aria-live="polite" className="max-w-[300px] rounded-[18px_18px_18px_4px] px-3.5 py-2.5 text-[15.5px] font-bold leading-relaxed text-slate-800" style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
+                {state.coach}
+              </div>
+              {state.phase === "working" && (
+                <div className="flex gap-1.5" role="group" aria-label={t("a11yHelp")}>
+                  {helpRungs.map(({ label, rung }) => {
+                    const locked = rung > state.helpUsed;
+                    return (
+                      <button
+                        key={rung}
+                        type="button"
+                        disabled={locked && rung !== 0}
+                        onClick={() => help(rung)}
+                        className={cn("h-[34px] rounded-pill px-3 text-[13px] font-extrabold", FOCUS_RING)}
+                        style={
+                          locked && rung !== 0
+                            ? { background: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.7)", opacity: 0.45 }
+                            : { background: "#fff", color: "#5B21B6" }
+                        }
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* theme dots */}
+          <div className="absolute right-3.5 top-3 z-[32] flex gap-1.5 rounded-pill border p-1.5" style={{ background: "rgba(255,255,255,.1)", borderColor: "rgba(255,255,255,.2)", backdropFilter: "blur(6px)" }}>
+            {STAGE_THEME_KEYS.map((key) => {
+              const themePack = getThemePack(key);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={t("a11yTheme", { name: themePack.name })}
+                  aria-pressed={state.themeKey === key}
+                  onClick={() => {
+                    setState((s) => switchTheme(s, key));
+                    sound.cue("tap");
+                  }}
+                  className={cn("size-5 rounded-full", FOCUS_RING)}
+                  style={{ background: themePack.dot, border: state.themeKey === key ? "2.5px solid #fff" : "2.5px solid transparent" }}
+                />
+              );
+            })}
+          </div>
+
+          {/* ink layer + controls */}
+          <InkLayer
+            inkOn={inkOn}
+            colors={pack.ink}
+            onToggle={setInkOn}
+            onStrokes={(strokes) => {
+              strokesRef.current = strokes;
+            }}
+            answerBoxLabel={t("inkBox", { tutor: tutor.name })}
+            disabled={state.phase !== "working"}
+          />
+
+          {/* instruction overlay */}
+          {state.phase === "instruction" && (
+            <div className="absolute inset-0 z-40 grid place-items-center" style={{ background: "rgba(15,23,42,.5)", backdropFilter: "blur(5px)" }}>
+              <div className="mx-6 max-w-[620px] rounded-[28px] p-8 motion-safe:animate-pop-in" style={{ background: "rgba(255,255,255,.97)" }}>
+                <div className="mb-3 text-[13px] font-extrabold uppercase tracking-[.12em] text-primary">{pack.name} · {scene.skill}</div>
+                <div className="flex items-start gap-3.5">
+                  <button type="button" aria-label={t("a11yReadAloud")} onClick={readAloudSweep} className={cn("grid size-[52px] shrink-0 place-items-center rounded-full", FOCUS_RING)} style={{ background: "#EDE9FE", color: "#7C3AED" }}>
+                    <Volume2 className="size-6" aria-hidden />
+                  </button>
+                  <p className="font-heading text-[24px] font-semibold leading-snug text-slate-900">{prompt}</p>
+                </div>
+                <div className="mt-6 flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setState((s) => toWorking(s));
+                      sound.cue("tap");
+                    }}
+                    className={cn("h-14 rounded-pill px-8 font-heading text-[20px] font-semibold text-white", FOCUS_RING)}
+                    style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                  >
+                    {t("letsGo")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* loading */}
+          {state.phase === "loading" && (
+            <div className="absolute inset-0 z-[46] flex flex-col items-center justify-center gap-4" style={{ background: "rgba(11,16,38,.88)", backdropFilter: "blur(6px)" }}>
+              <div className="relative h-14 w-[70%] max-w-[560px]">
+                <div className="absolute left-0 right-0 top-1/2 h-0.5" style={{ background: "rgba(255,255,255,.15)" }} />
+                <span className={cn("absolute top-1/2 -translate-y-[58%] text-[40px]", motion.loadingDriftEnabled && "motion-safe:animate-slide-in-up")} aria-hidden>
+                  {pack.mover}
+                </span>
+              </div>
+              <span role="status" className="font-heading text-[21px] font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>
+                {pack.loadText}
+              </span>
+            </div>
+          )}
+
+          {/* celebration — skippable, ≤ particle cap, quiet for 9–12 */}
+          {state.phase === "celebration" && (
+            <div className="pointer-events-none absolute inset-0 z-[44]">
+              {particles.map((p, i) => (
+                <span
+                  key={i}
+                  className="absolute opacity-0"
+                  style={{
+                    left: p.left,
+                    top: p.top,
+                    fontSize: p.fs,
+                    ["--dx" as string]: p.dx,
+                    ["--dy" as string]: p.dy,
+                    ["--rot" as string]: p.rot,
+                    animation: `stageBurst ${p.dur} ease-out ${p.delay} forwards`,
+                  }}
+                  aria-hidden
+                >
+                  {p.e}
+                </span>
+              ))}
+              <style>{`@keyframes stageBurst{0%{transform:translate(0,0) scale(.4) rotate(0)}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}`}</style>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center motion-safe:animate-pop-in">
+                {scene.answer.kind !== "placement" && (
+                  <div className="font-heading text-[110px] font-bold leading-none text-white" style={{ textShadow: "0 8px 40px rgba(124,58,237,.75)" }}>
+                    {state.entry}
+                  </div>
+                )}
+                <div role="status" className="mt-1.5 font-heading text-[24px] font-semibold" style={{ color: "rgba(255,255,255,.92)" }}>
+                  {state.coach}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

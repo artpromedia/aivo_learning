@@ -18,6 +18,7 @@
  *     no timer, no failure state;
  *   - Cadence's beat echo keeps its per-pick `tones` (SPECS §4 pads).
  */
+import { getSeedScene } from "@aivo/content-pack";
 import type { LessonTemplate, Step } from "../types.js";
 
 const CHECKIN: Step = {
@@ -108,6 +109,15 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
         prompt: "Your turn: 2 + 3 = ?",
         choices: [{ t: "4" }, { t: "5", correct: true }, { t: "6" }],
         hints: ["Start at the bigger number and count on."], masteryDelta: 10,
+      },
+      {
+        // The hero Stage scene (SPECS §2) played inside the lesson: the
+        // Stage renders the vetted SceneSpec seed; correctness is the
+        // scene's own deterministic answer rule.
+        id: "s", stage: "practice", kind: "manipulate",
+        prompt: "3 astronauts are on the Moon. 2 more just landed. How many astronauts go in the cargo bay?",
+        scene: getSeedScene("add-within-5-space-01")!,
+        hints: [], masteryDelta: 10,
       },
       {
         id: "s", stage: "show", kind: "mcq",

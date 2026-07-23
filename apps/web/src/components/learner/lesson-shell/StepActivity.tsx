@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import { StageScene } from "../stage/StageScene";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { IntakePanel } from "./IntakePanel";
 import { MovePanel } from "./MovePanel";
@@ -18,7 +19,11 @@ export interface StepActivityProps {
   tutor: TutorShellIdentity;
   phase: StepPhase;
   awaitingNext: boolean;
-  onAnswer: (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => Promise<void>;
+  onAnswer: (
+    response: Record<string, unknown>,
+    inputMode: "tap" | "type" | "voice",
+    opts?: { hintsUsed?: number },
+  ) => Promise<void>;
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
@@ -27,6 +32,9 @@ export interface StepActivityProps {
   soundNote?: (freq: number) => void;
   /** Speak steps: play the modelled line (TTS of micSeed). */
   onHearModel?: () => void;
+  /** Manipulate steps: full sound controls + TTS for the Stage. */
+  soundCue?: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void;
+  speak?: (text: string) => void;
 }
 
 /**
@@ -47,6 +55,8 @@ export function StepActivity({
   soundCount,
   soundNote,
   onHearModel,
+  soundCue,
+  speak,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
 
@@ -119,6 +129,19 @@ export function StepActivity({
             if (freq != null) soundNote?.(freq);
             else soundCount?.(position + 1);
           }}
+        />
+      );
+    case "manipulate":
+      if (!step.scene) return null;
+      return (
+        <StageScene
+          step={step}
+          scene={step.scene}
+          tutor={tutor}
+          awaitingNext={awaitingNext}
+          sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n) }}
+          onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+          speak={speak}
         />
       );
     case "move":

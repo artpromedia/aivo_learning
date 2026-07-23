@@ -37,7 +37,7 @@ export interface InkAssessor {
  * so the coach warmly falls back to the number pad, exactly as designed.
  */
 export class StubInkAssessor implements InkAssessor {
-  assess(): Promise<InkAssessment> {
+  assess(_input?: { strokes: InkStroke[]; png: Blob | Uint8Array | null }): Promise<InkAssessment> {
     return Promise.resolve({ value: null, confidence: 0 });
   }
 }

@@ -1204,7 +1204,32 @@
       },
       "hearIt": "Escúchalo",
       "ccLine": "Subtítulos: “{text}”",
-      "speakFallback": "Lo dije — tocar también cuenta"
+      "speakFallback": "Lo dije — tocar también cuenta",
+      "stage": {
+        "a11yDelete": "Borrar",
+        "a11yEraser": "Borrador",
+        "a11yHelp": "Ayuda",
+        "a11yInkClose": "Cerrar modo tinta",
+        "a11yInkColor": "Color de tinta {number}",
+        "a11yInkDone": "Terminé de escribir",
+        "a11yInkOpen": "Escribir con tinta",
+        "a11yInkUndo": "Deshacer tinta",
+        "a11yReadAloud": "Leer el problema en voz alta",
+        "a11yTenFrame": "Marco de diez: {filled} de 10 llenos",
+        "a11yTheme": "Mundo {name}",
+        "check": "Comprobar mi respuesta",
+        "inkBox": "Escribe tu respuesta aquí — {tutor} la lee",
+        "inkFallback": "No pude leer bien tu letra — toca también el teclado numérico, para estar segura.",
+        "ladderNudge": "Un empujoncito",
+        "ladderShowMe": "Muéstrame",
+        "ladderStrategy": "Una estrategia",
+        "letsGo": "¡Vamos!",
+        "myAnswer": "Mi respuesta",
+        "spaces": "{count} espacios",
+        "tenFrame": "Marco de diez — un ayudante",
+        "zoneEmpty": "vacío",
+        "zoneFilled": "ocupado"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",

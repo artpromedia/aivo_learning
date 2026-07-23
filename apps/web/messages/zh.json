@@ -1204,7 +1204,32 @@
       },
       "hearIt": "听一听",
       "ccLine": "字幕:“{text}”",
-      "speakFallback": "我说过了 — 点按也算数"
+      "speakFallback": "我说过了 — 点按也算数",
+      "stage": {
+        "a11yDelete": "删除",
+        "a11yEraser": "橡皮擦",
+        "a11yHelp": "帮助",
+        "a11yInkClose": "关闭墨水模式",
+        "a11yInkColor": "墨水颜色 {number}",
+        "a11yInkDone": "写完了",
+        "a11yInkOpen": "用墨水书写",
+        "a11yInkUndo": "撤销墨迹",
+        "a11yReadAloud": "朗读题目",
+        "a11yTenFrame": "十格阵:已填 {filled}/10",
+        "a11yTheme": "{name}世界",
+        "check": "检查我的答案",
+        "inkBox": "把答案写在这里 — {tutor}会读",
+        "inkFallback": "我没看清你写的字 — 也点一下数字键盘,让我确认。",
+        "ladderNudge": "小提示",
+        "ladderShowMe": "示范给我看",
+        "ladderStrategy": "一个方法",
+        "letsGo": "出发!",
+        "myAnswer": "我的答案",
+        "spaces": "{count} 个空位",
+        "tenFrame": "十格阵 — 小帮手",
+        "zoneEmpty": "空着",
+        "zoneFilled": "已放入"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",

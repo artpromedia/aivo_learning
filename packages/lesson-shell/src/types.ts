@@ -11,6 +11,7 @@
  */
 import { z } from "zod";
 import type { TutorKey } from "@aivo/billing-entitlements";
+import { sceneSpecSchema } from "@aivo/content-pack";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -110,6 +111,12 @@ export const stepSchema = z.object({
   micLabel: z.string().optional(),
   /** Move steps: target number of movements. Learner-paced — never a timer. */
   moves: z.number().int().min(1).max(20).optional(),
+  /**
+   * Manipulate steps: the SceneSpec v1 the Stage renders. Correctness is
+   * evaluated deterministically from `scene.answer` (`evaluateSceneAnswer`)
+   * — server-side, never by the client alone and never by a model.
+   */
+  scene: sceneSpecSchema.optional(),
   /** Order/pads steps: per-item tone frequencies (Hz) played on correct picks. */
   tones: z.array(z.number()).optional(),
   /** Homework intake: subject chips. */

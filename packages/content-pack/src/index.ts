@@ -101,6 +101,15 @@ export {
 export { SEED_SCENES, findFallbackScene, getSeedScene } from "./scenes/index.js";
 
 export {
+  evaluateSceneAnswer,
+  expandedSources,
+  expandedZones,
+  isPlacementComplete,
+  type SceneResponse,
+  type SceneVerdict,
+} from "./scene-answer.js";
+
+export {
   SEEDED_PACKS,
   assertSeedRegistryValid,
   getSeededPack,

@@ -12,10 +12,10 @@
   },
   "dependencies": {
     "@aivo/billing-entitlements": "workspace:*",
+    "@aivo/content-pack": "workspace:*",
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@aivo/content-pack": "workspace:*",
     "@types/node": "^22.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",

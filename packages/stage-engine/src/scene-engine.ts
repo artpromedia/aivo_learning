@@ -1,0 +1,412 @@
+/**
+ * The `manipulate` scene engine — pure reducers for the Learner Stage
+ * (design prototype `AivoLearnerStage.dc.html`, inverted: the prototype
+ * hardcodes its scenes; this engine renders any valid SceneSpec v1 with
+ * theme packs as data).
+ *
+ * The host (React stage) owns timers, sounds, and pointer math; every
+ * state transition and every correctness decision lives here, pure and
+ * unit-tested. Incorrect answers NEVER clear the learner's work — the
+ * board, the typed answer and the placements all stay (GROUNDRULES).
+ */
+import {
+  evaluateSceneAnswer,
+  expandedSources,
+  expandedZones,
+  type SceneResponse,
+  type SceneSpec,
+  type SceneVerdict,
+} from "@aivo/content-pack";
+import { homePosition, zoneCenter, type StagePoint } from "./geometry.js";
+import { getThemePack, themeCopy, type StageThemePack } from "./theme-packs.js";
+
+export type ScenePhase = "loading" | "instruction" | "working" | "celebration" | "done";
+
+export interface SceneItem {
+  id: string;
+  /** Sprite label (emoji or word tile text). */
+  label: string;
+  category: string;
+  /** Addend-group index for ring colors (0/1) — hero scenes only. */
+  group: number;
+  home: StagePoint;
+  position: StagePoint;
+  /** Zone index the item rests in, or -1. */
+  zone: number;
+  /** 1-based placement order → count badge; 0 = none. */
+  badge: number;
+  /** Distractor items ("x" category) never need a home. */
+  distractor: boolean;
+  /** Pre-placed at scene start (Make-10 style) — not movable. */
+  prePlaced: boolean;
+}
+
+export interface SceneZoneView {
+  index: number;
+  center: StagePoint;
+  accepts: string;
+  capacity: number;
+  filled: number;
+  label?: string;
+  sublabel?: string;
+  emoji?: string;
+  bin: boolean;
+}
+
+export interface SceneEngineState {
+  scene: SceneSpec;
+  themeKey: StageThemePack["key"];
+  phase: ScenePhase;
+  paused: boolean;
+  items: SceneItem[];
+  zones: SceneZoneView[];
+  /** Tap-tap selection (item id) — the drag alternative. */
+  selectedId: string | null;
+  /** Typed answer (number pad), preserved across wrong attempts. */
+  entry: string;
+  attempts: number;
+  /** Scene dim feedback flag (host releases it after 1.6 s). */
+  soft: boolean;
+  /** Scaffold visible (arrives on first wrong answer or ladder rung ≥ 2). */
+  scaffoldOn: boolean;
+  helpUsed: number;
+  /** Latest coach line (host renders aria-live). */
+  coach: string;
+  verdict: SceneVerdict | null;
+}
+
+const clampPercent = (p: StagePoint): StagePoint => ({
+  x: Math.max(2, Math.min(98, p.x)),
+  y: Math.max(2, Math.min(98, p.y)),
+});
+
+/** Build the play state for a SceneSpec in a theme pack. */
+export function initScene(scene: SceneSpec, themeKey?: string): SceneEngineState {
+  const pack = getThemePack(themeKey ?? scene.theme);
+  const sources = scene.sources?.length
+    ? scene.sources
+    : expandedSources(scene).map((s) => ({ ...s, text: undefined, prePlaced: undefined }));
+  const zoneDefs = scene.zones?.length
+    ? scene.zones
+    : expandedZones(scene).map((z) => ({ ...z, emoji: undefined, label: undefined, sublabel: undefined, bin: undefined }));
+
+  const groups = new Map<string, number>();
+  const groupCounters = new Map<number, number>();
+  const items: SceneItem[] = sources.map((source, i) => {
+    if (!groups.has(source.category)) groups.set(source.category, groups.size);
+    const group = Math.min(1, groups.get(source.category)!);
+    const indexInGroup = groupCounters.get(group) ?? 0;
+    groupCounters.set(group, indexInGroup + 1);
+    const prePlaced = "prePlaced" in source && typeof source.prePlaced === "number" ? source.prePlaced : null;
+    const home = clampPercent(homePosition(group, indexInGroup));
+    const zone = prePlaced ?? -1;
+    return {
+      id: `it${i}`,
+      label: hasHeroSprites(scene) ? pack.sprite : source.label,
+      category: source.category,
+      group,
+      home,
+      position: zone >= 0 ? zoneCenter(zone, zoneDefs.length) : home,
+      zone,
+      badge: 0,
+      distractor: source.category === "x",
+      prePlaced: prePlaced != null,
+    };
+  });
+
+  const zones: SceneZoneView[] = zoneDefs.map((z, index) => ({
+    index,
+    center: zoneCenter(index, zoneDefs.length),
+    accepts: z.accepts,
+    capacity: z.capacity ?? 1,
+    filled: items.filter((it) => it.zone === index).length,
+    label: z.label,
+    sublabel: z.sublabel,
+    emoji: z.emoji,
+    bin: !!z.bin,
+  }));
+
+  return {
+    scene,
+    themeKey: pack.key,
+    phase: "loading",
+    paused: false,
+    items,
+    zones,
+    selectedId: null,
+    entry: "",
+    attempts: 0,
+    soft: false,
+    scaffoldOn: false,
+    helpUsed: 0,
+    coach: greetLine(scene, pack),
+    verdict: null,
+  };
+}
+
+function hasHeroSprites(scene: SceneSpec): boolean {
+  return !scene.sources?.length && (scene.manipulatives?.length ?? 0) > 0;
+}
+
+/** Addend counts for copy templates (hero scenes). */
+export function sceneAddends(scene: SceneSpec): { a: number; b: number; n: number } {
+  const groups = scene.manipulatives ?? [];
+  const a = groups[0]?.count ?? 0;
+  const b = groups[1]?.count ?? 0;
+  const n = a + b || expandedSources(scene).filter((s) => s.category !== "x").length;
+  return { a, b, n };
+}
+
+/**
+ * Scene-authored copy speaks only in its native theme; any other active
+ * pack re-voices the scene from its own templates (the prototype re-greets
+ * on every theme switch).
+ */
+function nativeCopy(scene: SceneSpec, pack: StageThemePack, authored: string | undefined): string | null {
+  return authored && scene.theme === pack.key ? authored : null;
+}
+
+export function greetLine(scene: SceneSpec, pack: StageThemePack): string {
+  return nativeCopy(scene, pack, scene.greet) ?? themeCopy(pack.copy.greet, sceneAddends(scene));
+}
+
+export function promptLine(scene: SceneSpec, pack: StageThemePack): string {
+  return nativeCopy(scene, pack, scene.prompt) ?? themeCopy(pack.copy.prompt, sceneAddends(scene));
+}
+
+export function winLine(scene: SceneSpec, pack: StageThemePack): string {
+  return nativeCopy(scene, pack, scene.win) ?? themeCopy(pack.copy.win, sceneAddends(scene));
+}
+
+export function nudgeLine(scene: SceneSpec, pack: StageThemePack): string {
+  return nativeCopy(scene, pack, scene.nudge) ?? themeCopy(pack.copy.nudge, sceneAddends(scene));
+}
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/** Count-on strategy line ("Start at 3 and count on: four… five."). */
+export function strategyLine(scene: SceneSpec): string {
+  const { a, b } = sceneAddends(scene);
+  if (a > 0 && b > 0 && a + b < NUMBER_WORDS.length) {
+    return `Start at ${a} and count on: ${NUMBER_WORDS.slice(a + 1, a + b + 1).join("… ")}.`;
+  }
+  return "Take it one piece at a time — place one, count it, then the next.";
+}
+
+export function placedCount(state: SceneEngineState): number {
+  return state.items.filter((it) => it.zone >= 0).length;
+}
+
+/** Placeable (non-distractor) item total — the "all placed" target. */
+export function placeableCount(state: SceneEngineState): number {
+  return state.items.filter((it) => !it.distractor).length;
+}
+
+function withItem(state: SceneEngineState, id: string, patch: Partial<SceneItem>): SceneEngineState {
+  return { ...state, items: state.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) };
+}
+
+function refreshZoneFill(state: SceneEngineState): SceneEngineState {
+  return {
+    ...state,
+    zones: state.zones.map((z) => ({ ...z, filled: state.items.filter((it) => it.zone === z.index).length })),
+  };
+}
+
+export type PlaceResult =
+  | { state: SceneEngineState; ok: true; order: number; allPlaced: boolean }
+  | { state: SceneEngineState; ok: false; reason: "occupied" | "rejected" | "not_working" };
+
+/**
+ * Place an item into a zone (drag drop or tap-tap). Zone-full and
+ * category rejection return `ok: false` — the host wiggles, never reds.
+ */
+export function placeItem(state: SceneEngineState, id: string, zoneIndex: number): PlaceResult {
+  if (state.phase !== "working" || state.paused) return { state, ok: false, reason: "not_working" };
+  const item = state.items.find((it) => it.id === id);
+  const zone = state.zones[zoneIndex];
+  if (!item || !zone) return { state, ok: false, reason: "rejected" };
+  if (zone.filled >= zone.capacity) return { state, ok: false, reason: "occupied" };
+  if (zone.accepts !== "*" && zone.accepts !== item.category) {
+    return { state, ok: false, reason: "rejected" };
+  }
+  const order = placedCount(state) + 1;
+  let next = withItem(state, id, {
+    zone: zoneIndex,
+    position: zone.center,
+    badge: order,
+  });
+  next = refreshZoneFill({ ...next, selectedId: null });
+  return { state: next, ok: true, order, allPlaced: placedCount(next) >= placeableCount(next) };
+}
+
+/** Return an item to its home position (missed drop). */
+export function returnHome(state: SceneEngineState, id: string): SceneEngineState {
+  const item = state.items.find((it) => it.id === id);
+  if (!item) return state;
+  return refreshZoneFill(withItem(state, id, { zone: -1, position: item.home, badge: 0 }));
+}
+
+/** Tap-tap select: pick up an unplaced item (toggles). */
+export function selectItem(state: SceneEngineState, id: string): SceneEngineState {
+  if (state.phase !== "working" || state.paused) return state;
+  const item = state.items.find((it) => it.id === id);
+  if (!item || item.zone >= 0 || item.prePlaced) return state;
+  return { ...state, selectedId: state.selectedId === id ? null : id };
+}
+
+/** Tap-tap drop: tap a zone while an item is selected. */
+export function tapZone(state: SceneEngineState, zoneIndex: number): PlaceResult {
+  if (!state.selectedId) return { state, ok: false, reason: "rejected" };
+  return placeItem(state, state.selectedId, zoneIndex);
+}
+
+/** Number-pad input; entry survives wrong answers (work stays on the board). */
+export function padInput(state: SceneEngineState, key: string): SceneEngineState {
+  if (state.phase !== "working" || state.paused) return state;
+  if (key === "del") return { ...state, entry: state.entry.slice(0, -1) };
+  if (!/^[0-9]$/.test(key) || state.entry.length >= 2) return state;
+  return { ...state, entry: state.entry + key };
+}
+
+export interface CheckOutcome {
+  state: SceneEngineState;
+  verdict: SceneVerdict | "needs_input";
+  coach: string;
+}
+
+/**
+ * Check the answer — deterministic, engine-only. Incorrect: attempts+1,
+ * soft dim, scaffold arrives per the attempt threshold, nudge then
+ * count-on strategy; the learner's work stays on the board.
+ */
+export function checkAnswer(state: SceneEngineState): CheckOutcome {
+  if (state.phase !== "working" || state.paused) {
+    return { state, verdict: "needs_input", coach: state.coach };
+  }
+  const pack = getThemePack(state.themeKey);
+  const scene = state.scene;
+
+  const response: SceneResponse = buildResponse(state);
+  if (scene.answer.kind !== "none" && scene.answer.kind !== "placement" && state.entry === "" && response.value === undefined) {
+    const coach = "Tap the number pad, or write your answer in ink.";
+    return { state: { ...state, coach }, verdict: "needs_input", coach };
+  }
+
+  const verdict = evaluateSceneAnswer(scene, response);
+  if (verdict === "correct" || verdict === "accepted") {
+    const coach = winLine(scene, pack);
+    return {
+      state: { ...state, phase: "celebration", verdict, soft: false, coach, selectedId: null },
+      verdict,
+      coach,
+    };
+  }
+  const attempts = state.attempts + 1;
+  const coach = attempts === 1 ? nudgeLine(scene, pack) : strategyLine(scene);
+  return {
+    state: { ...state, attempts, soft: true, scaffoldOn: true, verdict: "incorrect", coach },
+    verdict: "incorrect",
+    coach,
+  };
+}
+
+function buildResponse(state: SceneEngineState): SceneResponse {
+  const scene = state.scene;
+  const placements = state.items.map((it) => it.zone);
+  const value = state.entry !== "" ? Number.parseInt(state.entry, 10) : undefined;
+  if (scene.answer.kind === "placement") return { placements };
+  return { value, placements };
+}
+
+/** Host releases the soft dim after STAGE_MOTION.sceneDimReleaseMs. */
+export function releaseSoft(state: SceneEngineState): SceneEngineState {
+  return { ...state, soft: false };
+}
+
+export interface ShowMePlan {
+  state: SceneEngineState;
+  /** Items to auto-place, in order, with their target zones. */
+  moves: Array<{ id: string; zone: number }>;
+  /** Coach line to say when the walk-through finishes. */
+  closing: string;
+}
+
+/**
+ * Help ladder (nudge → strategy → show me). Rung 2 returns the show-me
+ * plan: the host animates each move ~620 ms apart via `placeItem`, then
+ * says the closing line — the learner still enters the answer themselves.
+ */
+export function helpRung(state: SceneEngineState, rung: 0 | 1 | 2): { state: SceneEngineState; showMe?: ShowMePlan } {
+  const pack = getThemePack(state.themeKey);
+  const scene = state.scene;
+  const helpUsed = Math.max(state.helpUsed, rung + 1);
+  if (rung === 0) {
+    return { state: { ...state, helpUsed, coach: nudgeLine(scene, pack) } };
+  }
+  if (rung === 1) {
+    return { state: { ...state, helpUsed, scaffoldOn: true, coach: strategyLine(scene) } };
+  }
+  const load = state.zones.map((z) => z.filled);
+  const moves: Array<{ id: string; zone: number }> = [];
+  for (const item of state.items) {
+    if (item.zone >= 0 || item.distractor) continue;
+    const target = state.zones.find(
+      (z) => load[z.index] < z.capacity && (z.accepts === "*" || z.accepts === item.category),
+    );
+    if (!target) continue;
+    load[target.index] += 1;
+    moves.push({ id: item.id, zone: target.index });
+  }
+  const n = placeableCount(state);
+  const closing = `We counted ${n} together. Tap ${n} when you're ready.`;
+  const next = { ...state, helpUsed, scaffoldOn: true };
+  return { state: next, showMe: { state: next, moves, closing } };
+}
+
+/** Phase transitions the host drives on its timers. */
+export function toInstruction(state: SceneEngineState): SceneEngineState {
+  return state.phase === "loading" ? { ...state, phase: "instruction" } : state;
+}
+export function toWorking(state: SceneEngineState): SceneEngineState {
+  return state.phase === "instruction" ? { ...state, phase: "working" } : state;
+}
+export function toDone(state: SceneEngineState): SceneEngineState {
+  return state.phase === "celebration" ? { ...state, phase: "done" } : state;
+}
+export function setPaused(state: SceneEngineState, paused: boolean): SceneEngineState {
+  return { ...state, paused };
+}
+export function setCoach(state: SceneEngineState, coach: string): SceneEngineState {
+  return { ...state, coach };
+}
+
+/** Theme switch mid-scene: same state, new pack + re-greeted coach line. */
+export function switchTheme(state: SceneEngineState, themeKey: StageThemePack["key"]): SceneEngineState {
+  if (themeKey === state.themeKey) return state;
+  const pack = getThemePack(themeKey);
+  const all = placedCount(state) >= placeableCount(state);
+  const coach =
+    state.phase === "celebration" || state.phase === "done"
+      ? winLine(state.scene, pack)
+      : all
+        ? themeCopy(pack.copy.full, sceneAddends(state.scene))
+        : greetLine(state.scene, pack);
+  const items = hasHeroSprites(state.scene)
+    ? state.items.map((it) => ({ ...it, label: pack.sprite }))
+    : state.items;
+  return { ...state, themeKey, coach, items };
+}
+
+/** Screen-reader label for an item ("astronaut two of three, in the cargo bay"). */
+export function itemAriaLabel(state: SceneEngineState, id: string): string {
+  const pack = getThemePack(state.themeKey);
+  const item = state.items.find((it) => it.id === id);
+  if (!item) return "";
+  const word = hasHeroSprites(state.scene) ? pack.word : item.label;
+  if (item.zone >= 0) {
+    return `${word} — in ${pack.zoneWord} ${item.zone + 1}${item.badge ? `, counted ${item.badge}` : ""}`;
+  }
+  if (state.selectedId === id) return `${word} — picked up, now tap a ${pack.zoneWord}`;
+  return `${word} — tap to pick up, or drag`;
+}

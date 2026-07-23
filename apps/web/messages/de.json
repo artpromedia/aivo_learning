@@ -1204,7 +1204,32 @@
       },
       "hearIt": "Anhören",
       "ccLine": "CC: „{text}“",
-      "speakFallback": "Ich hab’s gesagt — Tippen zählt auch"
+      "speakFallback": "Ich hab’s gesagt — Tippen zählt auch",
+      "stage": {
+        "a11yDelete": "Löschen",
+        "a11yEraser": "Radierer",
+        "a11yHelp": "Hilfe",
+        "a11yInkClose": "Tintenmodus schließen",
+        "a11yInkColor": "Tintenfarbe {number}",
+        "a11yInkDone": "Fertig geschrieben",
+        "a11yInkOpen": "Mit Tinte schreiben",
+        "a11yInkUndo": "Tinte rückgängig",
+        "a11yReadAloud": "Aufgabe vorlesen",
+        "a11yTenFrame": "Zehnerfeld: {filled} von 10 gefüllt",
+        "a11yTheme": "{name}-Welt",
+        "check": "Meine Antwort prüfen",
+        "inkBox": "Schreib deine Antwort hier — {tutor} liest sie",
+        "inkFallback": "Ich konnte deine Schrift nicht ganz lesen — tippe zur Sicherheit auch auf das Zahlenfeld.",
+        "ladderNudge": "Ein Anstoß",
+        "ladderShowMe": "Zeig es mir",
+        "ladderStrategy": "Eine Strategie",
+        "letsGo": "Los geht's!",
+        "myAnswer": "Meine Antwort",
+        "spaces": "{count} Plätze",
+        "tenFrame": "Zehnerfeld — ein Helfer",
+        "zoneEmpty": "leer",
+        "zoneFilled": "belegt"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",

@@ -1204,7 +1204,32 @@
       },
       "hearIt": "استمع",
       "ccLine": "ترجمة: «{text}»",
-      "speakFallback": "قلتُها — النقر يُحتسب أيضًا"
+      "speakFallback": "قلتُها — النقر يُحتسب أيضًا",
+      "stage": {
+        "a11yDelete": "حذف",
+        "a11yEraser": "ممحاة",
+        "a11yHelp": "مساعدة",
+        "a11yInkClose": "إغلاق وضع الحبر",
+        "a11yInkColor": "لون الحبر {number}",
+        "a11yInkDone": "انتهيت من الكتابة",
+        "a11yInkOpen": "الكتابة بالحبر",
+        "a11yInkUndo": "تراجع عن الحبر",
+        "a11yReadAloud": "اقرأ المسألة بصوت عالٍ",
+        "a11yTenFrame": "إطار العشرة: امتلأ {filled} من 10",
+        "a11yTheme": "عالم {name}",
+        "check": "تحقّق من إجابتي",
+        "inkBox": "اكتب إجابتك هنا — {tutor} يقرؤها",
+        "inkFallback": "لم أستطع قراءة خطك جيدًا — اضغط لوحة الأرقام أيضًا لأتأكد.",
+        "ladderNudge": "دفعة صغيرة",
+        "ladderShowMe": "أرِني",
+        "ladderStrategy": "استراتيجية",
+        "letsGo": "هيا بنا!",
+        "myAnswer": "إجابتي",
+        "spaces": "{count} أماكن",
+        "tenFrame": "إطار العشرة — مساعد",
+        "zoneEmpty": "فارغ",
+        "zoneFilled": "ممتلئ"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "أدوات الرسم",

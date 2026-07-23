@@ -1204,7 +1204,32 @@
       },
       "hearIt": "सुनो",
       "ccLine": "उपशीर्षक: “{text}”",
-      "speakFallback": "मैंने कह दिया — टैप भी गिनती में है"
+      "speakFallback": "मैंने कह दिया — टैप भी गिनती में है",
+      "stage": {
+        "a11yDelete": "मिटाओ",
+        "a11yEraser": "रबड़",
+        "a11yHelp": "मदद",
+        "a11yInkClose": "स्याही मोड बंद करो",
+        "a11yInkColor": "स्याही का रंग {number}",
+        "a11yInkDone": "लिखना पूरा",
+        "a11yInkOpen": "स्याही से लिखो",
+        "a11yInkUndo": "स्याही हटाओ",
+        "a11yReadAloud": "सवाल ज़ोर से पढ़ो",
+        "a11yTenFrame": "दस-खाना: 10 में से {filled} भरे",
+        "a11yTheme": "{name} की दुनिया",
+        "check": "मेरा उत्तर जाँचो",
+        "inkBox": "अपना उत्तर यहाँ लिखो — {tutor} पढ़ेगा",
+        "inkFallback": "तुम्हारी लिखावट ठीक से पढ़ नहीं पाई — पक्का करने के लिए नंबर पैड भी दबाओ।",
+        "ladderNudge": "हल्का इशारा",
+        "ladderShowMe": "मुझे दिखाओ",
+        "ladderStrategy": "एक तरकीब",
+        "letsGo": "चलो!",
+        "myAnswer": "मेरा उत्तर",
+        "spaces": "{count} जगहें",
+        "tenFrame": "दस-खाना — एक मददगार",
+        "zoneEmpty": "खाली",
+        "zoneFilled": "भरा हुआ"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "चित्र बनाने के उपकरण",
