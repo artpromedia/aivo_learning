@@ -31,6 +31,8 @@ export interface StepActivityProps {
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
+  /** ADR-003 §1: real mic capture on speak steps only when the flag is on. */
+  realSpeechCapture?: boolean;
   /** Optional sound cues (SPECS §4) — every cue optional by contract. */
   soundCount?: (n: number) => void;
   soundNote?: (freq: number) => void;
@@ -58,6 +60,7 @@ export function StepActivity({
   onNext,
   onExit,
   onVoiceUnsupported,
+  realSpeechCapture,
   soundCount,
   soundNote,
   onHearModel,
@@ -203,6 +206,7 @@ export function StepActivity({
           tutor={tutor}
           awaitingNext={awaitingNext}
           largeText={largeText}
+          realSpeechCapture={!!realSpeechCapture}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
           onHearModel={onHearModel}

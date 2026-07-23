@@ -44,9 +44,16 @@ export interface LessonShellClientProps {
   learnerId: string;
   tutorSlug: string;
   mode?: "lesson" | "homework";
+  /**
+   * ADR-003 §1 — the renderer's one switch for speak steps: real microphone
+   * capture only when the org enabled `stageRealSpeechCapture` (consent flow
+   * TBD). Off (default) renders the simulated recording; the tap-to-continue
+   * fallback is permanent either way.
+   */
+  realSpeechCapture?: boolean;
 }
 
-export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: LessonShellClientProps) {
+export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const router = useRouter();
   const speech = useSpeech();
@@ -330,6 +337,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           onNext={view.next}
           onExit={() => void handleExit()}
           onVoiceUnsupported={handleVoiceUnsupported}
+          realSpeechCapture={realSpeechCapture}
           soundCount={sound.count}
           soundNote={sound.note}
           onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}

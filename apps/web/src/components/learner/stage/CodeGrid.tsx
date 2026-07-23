@@ -52,7 +52,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
   const [robo, setRobo] = React.useState<[number, number]>(START);
   const [running, setRunning] = React.useState(false);
   const [hintsUsed, setHintsUsed] = React.useState(0);
-  const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<number[]>([]);
 
@@ -73,7 +73,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
     if (awaitingNext || running || plan.length === 0 || submittedRef.current) return;
     setRunning(true);
     setRobo(START);
-    setStatus(t("running"));
+    setCoachLine(t("running"));
     let position = START;
     plan.forEach((dir, i) => {
       timersRef.current.push(
@@ -91,7 +91,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
                   onSubmit({ sceneResponse: { reachedGoal: true } }, { hintsUsed });
                 } else {
                   // Bug framing: the plan needs a change — never "you failed".
-                  setStatus(scene.oops || scene.nudge || scene.prompt);
+                  setCoachLine(scene.oops || scene.nudge || scene.prompt);
                   sound.cue("soft");
                 }
               }, STAGE_MOTION.robotStepMs),
@@ -103,7 +103,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
   };
 
   const nudge = () => {
-    if (scene.nudge) setStatus(scene.nudge);
+    if (scene.nudge) setCoachLine(scene.nudge);
     setHintsUsed((h) => h + 1);
     sound.cue("tap");
   };
@@ -111,7 +111,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
   return (
     <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#111827,#1F2937)" }}>
       <p aria-live="polite" role="status" className="mb-4 text-[15px] font-bold text-white/90">
-        {status}
+        {coachLine}
       </p>
       <div className="mx-auto grid w-fit grid-cols-5 gap-1.5" role="img" aria-label={t("a11yCodeGrid", { x: GOAL[0] + 1, y: GOAL[1] + 1 })}>
         {Array.from({ length: ROWS * COLS }, (_, i) => {

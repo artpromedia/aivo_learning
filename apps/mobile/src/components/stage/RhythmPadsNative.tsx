@@ -39,7 +39,7 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
   const [playing, setPlaying] = React.useState(false);
   const [echoed, setEchoed] = React.useState<number[]>([]);
   const [hintsUsed, setHintsUsed] = React.useState(0);
-  const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
@@ -58,7 +58,7 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
             timersRef.current.push(
               setTimeout(() => {
                 setPlaying(false);
-                setStatus(t("yourTurn"));
+                setCoachLine(t("yourTurn"));
               }, BEAT_MS),
             );
           }
@@ -81,7 +81,7 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
       }
       return;
     }
-    setStatus(scene.oops || scene.nudge || scene.prompt);
+    setCoachLine(scene.oops || scene.nudge || scene.prompt);
     setEchoed([]);
     timersRef.current.push(setTimeout(playPattern, 900));
   };
@@ -89,7 +89,7 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
   return (
     <View style={r.card}>
       <Text style={r.status} accessibilityLiveRegion="polite">
-        {status}
+        {coachLine}
       </Text>
       <View style={r.progress} accessibilityElementsHidden>
         {pattern.map((pad, i) => (
@@ -124,7 +124,7 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
         </Pressable>
         <Pressable
           onPress={() => {
-            if (scene.nudge) setStatus(scene.nudge);
+            if (scene.nudge) setCoachLine(scene.nudge);
             setHintsUsed((h) => h + 1);
           }}
           accessibilityRole="button"

@@ -47,7 +47,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
   const [robo, setRobo] = React.useState<[number, number]>(START);
   const [running, setRunning] = React.useState(false);
   const [hintsUsed, setHintsUsed] = React.useState(0);
-  const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
@@ -57,7 +57,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
     if (awaitingNext || running || plan.length === 0 || submittedRef.current) return;
     setRunning(true);
     setRobo(START);
-    setStatus(t("running"));
+    setCoachLine(t("running"));
     let position = START;
     plan.forEach((dir, i) => {
       timersRef.current.push(
@@ -72,7 +72,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
                   submittedRef.current = true;
                   void onAnswer({ sceneResponse: { reachedGoal: true } }, "tap", { hintsUsed });
                 } else {
-                  setStatus(scene.oops || scene.nudge || scene.prompt);
+                  setCoachLine(scene.oops || scene.nudge || scene.prompt);
                 }
               }, STEP_MS),
             );
@@ -85,7 +85,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
   return (
     <View style={c.card}>
       <Text style={c.status} accessibilityLiveRegion="polite">
-        {status}
+        {coachLine}
       </Text>
       <View style={c.grid} accessibilityLabel={t("a11yCodeGrid", { x: GOAL[0] + 1, y: GOAL[1] + 1 })}>
         {Array.from({ length: ROWS * COLS }, (_, i) => {
@@ -141,7 +141,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
         </Pressable>
         <Pressable
           onPress={() => {
-            if (scene.nudge) setStatus(scene.nudge);
+            if (scene.nudge) setCoachLine(scene.nudge);
             setHintsUsed((h) => h + 1);
           }}
           accessibilityRole="button"

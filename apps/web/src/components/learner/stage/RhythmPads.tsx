@@ -46,7 +46,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
   const [echoed, setEchoed] = React.useState<number[]>([]);
   const [wrongPad, setWrongPad] = React.useState(-1);
   const [hintsUsed, setHintsUsed] = React.useState(0);
-  const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<number[]>([]);
 
@@ -69,7 +69,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
             timersRef.current.push(
               window.setTimeout(() => {
                 setPlaying(false);
-                setStatus(t("yourTurn"));
+                setCoachLine(t("yourTurn"));
               }, STAGE_MOTION.beatStepMs),
             );
           }
@@ -96,13 +96,13 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
     // Wrong order: gentle wiggle, oops copy, replay, reset — never red.
     setWrongPad(pad);
     window.setTimeout(() => setWrongPad(-1), STAGE_MOTION.wrongWiggleMs);
-    setStatus(scene.oops || scene.nudge || scene.prompt);
+    setCoachLine(scene.oops || scene.nudge || scene.prompt);
     setEchoed([]);
     timersRef.current.push(window.setTimeout(playPattern, 900));
   };
 
   const nudge = () => {
-    if (scene.nudge) setStatus(scene.nudge);
+    if (scene.nudge) setCoachLine(scene.nudge);
     setHintsUsed((h) => h + 1);
     sound.cue("tap");
   };
@@ -110,7 +110,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
   return (
     <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#4A044E,#701A75)" }}>
       <p aria-live="polite" role="status" className="mb-4 text-[15px] font-bold text-white/90">
-        {status}
+        {coachLine}
       </p>
       <div className="mb-4 flex items-center justify-center gap-2" aria-hidden>
         {pattern.map((pad, i) => (
