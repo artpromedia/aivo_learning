@@ -14,9 +14,9 @@ import {
   expandedSources,
   expandedZones,
   type SceneResponse,
-  type SceneSpec,
   type SceneVerdict,
-} from "@aivo/content-pack";
+} from "@aivo/content-pack/scene-answer";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { homePosition, zoneCenter, type StagePoint } from "./geometry.js";
 import { STAGE_THEME_PACKS, getThemePack, themeCopy, type StageThemePack } from "./theme-packs.js";
 

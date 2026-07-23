@@ -12,10 +12,10 @@ import {
   type SceneSpecInput,
 } from "../scene-spec.js";
 import { SEED_SCENES, findFallbackScene, getSeedScene } from "../scenes/index.js";
-import heroFixture from "../scenes/fixtures/add-within-5-space-01.json" with { type: "json" };
+import { ADD_WITHIN_5_SPACE_01 } from "../scenes/fixtures.js";
 
 /** The 3+2 astronaut scene from SPECS.md §2 — the canonical hero scene. */
-const HERO: SceneSpecInput = heroFixture as SceneSpecInput;
+const HERO: SceneSpecInput = ADD_WITHIN_5_SPACE_01;
 
 function validScene(overrides: Record<string, unknown> = {}): unknown {
   return { ...(JSON.parse(JSON.stringify(HERO)) as Record<string, unknown>), ...overrides };

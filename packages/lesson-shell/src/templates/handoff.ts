@@ -18,7 +18,7 @@
  *     no timer, no failure state;
  *   - Cadence's beat echo keeps its per-pick `tones` (SPECS §4 pads).
  */
-import { getSeedScene } from "@aivo/content-pack";
+import { getSeedScene } from "@aivo/content-pack/scenes";
 import type { LessonTemplate, Step } from "../types.js";
 
 const CHECKIN: Step = {

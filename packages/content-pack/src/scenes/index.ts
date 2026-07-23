@@ -6,8 +6,7 @@
  * (`design_handoff_learner_stage/sessions/claude-code-04-agent-wiring.md` §1).
  */
 import { validateSceneSpec, type SceneSpec } from "../scene-spec.js";
-import addWithin5Space01 from "./fixtures/add-within-5-space-01.json" with { type: "json" };
-import addWithin5Space02 from "./fixtures/add-within-5-space-02.json" with { type: "json" };
+import { ADD_WITHIN_5_SPACE_01, ADD_WITHIN_5_SPACE_02 } from "./fixtures.js";
 import { ALL_TUTORS_SCENE_INPUTS } from "./all-tutors.js";
 import { BAND_SCENE_INPUTS } from "./band.js";
 
@@ -30,8 +29,8 @@ export const BAND_SCENES: readonly SceneSpec[] = BAND_SCENE_INPUTS.map((input) =
 );
 
 export const SEED_SCENES: readonly SceneSpec[] = [
-  seed(addWithin5Space01, "add-within-5-space-01"),
-  seed(addWithin5Space02, "add-within-5-space-02"),
+  seed(ADD_WITHIN_5_SPACE_01, "add-within-5-space-01"),
+  seed(ADD_WITHIN_5_SPACE_02, "add-within-5-space-02"),
   ...ALL_TUTORS_SCENES,
   ...BAND_SCENES,
 ];

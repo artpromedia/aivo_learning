@@ -21,8 +21,16 @@
    number pad — the designed fallback. Model choice (on-device vs service)
    is deferred; nothing may block on the assessor.
 
-3. **Mobile/Expo Stage port is out of scope.** The repo's mobile app stays
-   on the legacy beat runner; no Stage work targets Expo in v1.
+3. **Mobile/Expo Stage: core port shipped, edges deferred.** (Amended —
+   originally "out of scope".) The Expo app now runs the real Stage for
+   `manipulate` scenes (`StageSceneNative`, driven by the same pure scene
+   engine as web: both dialects, tap-tap primary + drag, zones, theme
+   worlds, number pad, scaffold, help ladder, phases), plus native rhythm
+   pads and the code grid. Still web-only: the full-stage ink layer
+   (native ink scenes fall back to the unscored acknowledge card), the
+   six band interfaces (native plays their deterministic answer through
+   the fallback card), and sound cues (no native audio dependency — the
+   lights carry the beat, per the every-cue-optional contract).
 
 4. **Functioning-level variants are not yet designed.** The five
    functioning levels (incl. pre-symbolic) have no Stage designs yet. The

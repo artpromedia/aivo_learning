@@ -6,11 +6,8 @@
  * skill + theme and reports the fallback. The session never breaks on a
  * bad authored scene, and nothing unvalidated ever reaches the Stage.
  */
-import {
-  findFallbackScene,
-  validateSceneSpec,
-  type SceneSpec,
-} from "@aivo/content-pack";
+import { findFallbackScene } from "@aivo/content-pack/scenes";
+import { validateSceneSpec, type SceneSpec } from "@aivo/content-pack/scene-spec";
 
 export interface SceneAuthorQuery {
   skill: string;

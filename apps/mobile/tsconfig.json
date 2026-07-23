@@ -26,6 +26,12 @@
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
       ],
+      "@aivo/content-pack/*": [
+        "../../packages/content-pack/src/*"
+      ],
+      "@aivo/stage-engine/*": [
+        "../../packages/stage-engine/src/*"
+      ],
       "@aivo/billing-entitlements": [
         "../../packages/billing-entitlements/src/index"
       ],

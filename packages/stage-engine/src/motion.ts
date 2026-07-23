@@ -11,7 +11,7 @@
  *     surfaces as a label, level, or diagnosis (GROUNDRULES).
  */
 import { STAGE_MOTION } from "@aivo/brand";
-import type { SceneBand } from "@aivo/content-pack";
+import type { SceneBand } from "@aivo/content-pack/scene-spec";
 
 /** Adaptation motion budget (render flag from brain-svc profiles). */
 export type MotionBudget = "full" | "reduced" | "minimal";

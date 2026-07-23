@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 import type { TutorKey } from "@aivo/billing-entitlements";
-import { sceneSpecSchema } from "@aivo/content-pack";
+import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)

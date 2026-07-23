@@ -15,6 +15,9 @@ import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
+import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
+import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
 import { useTranslations } from "@mobile/i18n";
 
 // ---------------------------------------------------------------------------
@@ -76,7 +79,11 @@ export interface StepActivityProps {
   tutor: TutorShellIdentity;
   phase: StepPhase;
   awaitingNext: boolean;
-  onAnswer: (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => Promise<void>;
+  onAnswer: (
+    response: Record<string, unknown>,
+    inputMode: "tap" | "type" | "voice",
+    opts?: { hintsUsed?: number },
+  ) => Promise<void>;
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
@@ -97,6 +104,16 @@ export function StepActivity(props: StepActivityProps) {
     case "exit":
       return <ChoiceList {...props} />;
     case "order":
+      if (step.scene?.primitive === "code") {
+        return (
+          <CodeGridNative
+            scene={step.scene}
+            tutor={props.tutor}
+            awaitingNext={props.awaitingNext}
+            onAnswer={props.onAnswer}
+          />
+        );
+      }
       return <OrderPicker {...props} />;
     case "speak":
       return <SpeakCard {...props} />;
@@ -105,12 +122,36 @@ export function StepActivity(props: StepActivityProps) {
     case "move":
       return <MoveCard {...props} />;
     case "manipulate":
+      // The real Expo Stage: same pure scene engine as web. Band-interface
+      // scenes (fracline/angle/balance/…) keep the deterministic fallback
+      // card until their native ports land.
+      if (step.scene && !step.scene.bandActivity) {
+        return (
+          <StageSceneNative
+            step={step}
+            scene={step.scene}
+            tutor={props.tutor}
+            awaitingNext={props.awaitingNext}
+            onAnswer={props.onAnswer}
+          />
+        );
+      }
+      return <SceneFallbackCard {...props} />;
     case "pads":
+      if (step.scene && step.scene.answer.kind === "echo") {
+        return (
+          <RhythmPadsNative
+            scene={step.scene}
+            tutor={props.tutor}
+            awaitingNext={props.awaitingNext}
+            onAnswer={props.onAnswer}
+          />
+        );
+      }
+      return <SceneFallbackCard {...props} />;
     case "ink":
-      // The full Learner Stage (drag manipulatives, rhythm pads, ink) is a
-      // web surface for v1 (ADR-003 §3); mobile plays scene-backed steps
-      // through the honest fallback below — same server scoring, no
-      // fabricated progress.
+      // Free-draw ink stays on the acknowledge fallback natively (unscored
+      // by design); the full ink layer is a web surface for v1 (ADR-003).
       return <SceneFallbackCard {...props} />;
     default:
       return null;

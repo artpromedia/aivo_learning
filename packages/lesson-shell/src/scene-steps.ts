@@ -6,7 +6,7 @@
  * grid, ink canvas) get the full spec; correctness stays with the scene's
  * deterministic answer rule.
  */
-import type { SceneSpec } from "@aivo/content-pack";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { stepSchema, type LessonStage, type Step } from "./types.js";
 
 /** Feelings check-in cards (design AllTutors `feelings` scene). */

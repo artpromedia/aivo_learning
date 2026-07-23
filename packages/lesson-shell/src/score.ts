@@ -17,7 +17,7 @@
  *
  * The functions here are pure; the runtime owns persistence.
  */
-import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { Choice, Step } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 
