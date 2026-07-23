@@ -1,0 +1,67 @@
+name: "Ops — diagnose web-learner prod rollout"
+
+# REPLACES the one-shot hotfix-removal workflow (2026-07-22). That patch
+# succeeded (run 29968062966: assert matched, initContainers removed), but
+# the new pod STILL fails readiness with HTTP 500 — the hotfix was not the
+# only blocker. This run gathers what the firewalled local machine cannot:
+# the pod's own logs (the health route logs "[health] UNHEALTHY: <err>"
+# with the real cause — suspected: the screen-lock merge's web-local
+# drizzle migrations 0041/0042 failing against the PROD database on
+# connect), a describe, and the env wiring. Read-only; changes nothing.
+# Delete this file when production is green.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production # serialize with real deploys
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Install kubectl
+        run: |
+          set -euo pipefail
+          curl -sSfLo kubectl "https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl"
+          chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+          kubectl version --client
+
+      - name: Write kubeconfig (fail closed)
+        env:
+          KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::PRODUCTION_KUBE_CONFIG is empty."
+            exit 1
+          fi
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Diagnose web-learner (read-only)
+        run: |
+          set -uo pipefail
+          NS=aivo-prod
+          echo "=== deployment image + initContainers ==="
+          kubectl -n "${NS}" get deployment web-learner -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}initContainers: {.spec.template.spec.initContainers[*].name}{"\n"}'
+          echo "=== pods ==="
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=web-learner -o wide
+          newest="$(kubectl -n "${NS}" get pods -l app.kubernetes.io/name=web-learner --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1:].metadata.name}')"
+          echo "=== newest pod: ${newest} ==="
+          echo "=== CURRENT logs (last 120) ==="
+          kubectl -n "${NS}" logs "${newest}" --all-containers --tail=120 || true
+          echo "=== PREVIOUS logs (last 120, if restarted) ==="
+          kubectl -n "${NS}" logs "${newest}" --all-containers --previous --tail=120 || true
+          echo "=== describe (tail) ==="
+          kubectl -n "${NS}" describe pod "${newest}" | tail -n 40
+          echo "=== env of app container ==="
+          kubectl -n "${NS}" get deployment web-learner -o jsonpath='{range .spec.template.spec.containers[0].env[*]}{.name}{"\n"}{end}'
+          kubectl -n "${NS}" get deployment web-learner -o jsonpath='{range .spec.template.spec.containers[0].envFrom[*]}{.configMapRef.name}{.secretRef.name}{"\n"}{end}'
