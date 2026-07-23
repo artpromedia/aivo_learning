@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Mic, Send } from "lucide-react";
+import { Mic, Send, Volume2 } from "lucide-react";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";
@@ -13,9 +13,11 @@ export interface SpeakPanelProps {
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   largeText: boolean;
-  onAnswer: (response: Record<string, unknown>, inputMode: "type" | "voice") => void;
+  onAnswer: (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => void;
   /** Fired (once per session, guarded by the caller) when the mic is unsupported. */
   onVoiceUnsupported: () => void;
+  /** Play the modelled line (TTS of the target utterance) — model first, always. */
+  onHearModel?: () => void;
 }
 
 /**
@@ -23,7 +25,7 @@ export interface SpeakPanelProps {
  * equal-status type path. When voice is unsupported this renders the
  * tap/type note instead of a dead end and reports the fallback once.
  */
-export function SpeakPanel({ step, tutor, awaitingNext, largeText, onAnswer, onVoiceUnsupported }: SpeakPanelProps) {
+export function SpeakPanel({ step, tutor, awaitingNext, largeText, onAnswer, onVoiceUnsupported, onHearModel }: SpeakPanelProps) {
   const t = useTranslations("learner.lesson");
   const [typed, setTyped] = React.useState("");
   const [heard, setHeard] = React.useState<string | null>(null);
@@ -51,6 +53,26 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, onAnswer, onV
 
   return (
     <div className="flex flex-col items-center gap-4">
+      {/* Model first, always — with the caption (CC) line so tutor audio is never sound-only. */}
+      {step.micSeed && (
+        <div className="flex flex-col items-center gap-1.5">
+          {onHearModel && (
+            <button
+              type="button"
+              onClick={onHearModel}
+              className={cn(
+                "inline-flex min-h-[44px] items-center gap-2 rounded-pill border-2 px-5 font-heading font-semibold",
+                largeText ? "text-[16px]" : "text-[15px]",
+                FOCUS_RING,
+              )}
+              style={{ background: tutor.tint, borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }}
+            >
+              <Volume2 className="size-4" aria-hidden /> {t("hearIt")}
+            </button>
+          )}
+          <p className="text-[12px] font-extrabold text-muted">{t("ccLine", { text: step.micSeed })}</p>
+        </div>
+      )}
       {supported ? (
         <>
           <button
@@ -93,6 +115,20 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, onAnswer, onV
           <div className="mt-0.5 text-[12.5px] font-semibold text-amber-700">{t("states.voiceSub")}</div>
         </div>
       )}
+
+      {/* Tap counts too — an attestation, always available, never second-class. */}
+      <button
+        type="button"
+        disabled={awaitingNext}
+        onClick={() => onAnswer({ saidAloud: true }, "tap")}
+        className={cn(
+          "inline-flex min-h-[44px] items-center rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-ink hover:bg-surface disabled:opacity-60",
+          FOCUS_RING,
+        )}
+        style={ringStyle(tutor.color)}
+      >
+        {t("speakFallback")}
+      </button>
 
       {/* Equal-status type path — always rendered, never gated behind the mic. */}
       <form onSubmit={sendTyped} className="flex w-full items-center gap-2">

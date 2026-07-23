@@ -1179,8 +1179,32 @@
         "visualBars": "Barra {label}: {fill} de {den} partes sombreadas",
         "micButton": "Habla con tu tutor",
         "closeChat": "Cerrar el chat",
-        "exitLesson": "Salir y guardar tu lección"
-      }
+        "exitLesson": "Salir y guardar tu lección",
+        "soundToggle": "Activar o desactivar los sonidos de la lección",
+        "ladderUsed": "{rung} — ya usada",
+        "ladderLocked": "{rung} — se desbloquea después de los pasos anteriores",
+        "moveProgress": "{done} de {total} movimientos hechos"
+      },
+      "noHintPenaltyBadge": "Sin castigo por pistas — pedir ayuda es de listos",
+      "breakSaved": "Tu lugar queda guardado 7 días. El reloj nunca corre mientras descansas.",
+      "homeworkBanner": "Pensamos juntos. Tú haces el aprendizaje.",
+      "homeworkCoach": "Modo tarea: te acompaño en cada paso — el pensamiento es tuyo.",
+      "ladderHint": "Una pista",
+      "ladderStrategy": "Una estrategia",
+      "ladderShowMe": "Muéstrame",
+      "moveButton": "¡Hice uno!",
+      "movePace": "Movimientos reales, a tu ritmo. Sin cronómetro, nunca.",
+      "coach": {
+        "ready": "Una respiración y empezamos.",
+        "learn": "Llega una idea nueva — en bocados pequeños.",
+        "guided": "Este lo hacemos JUNTOS.",
+        "practice": "Todo tuyo. Estoy aquí mismo.",
+        "show": "Hora de demostrar lo que sabes. Las pistas siguen gratis.",
+        "reflect": "Última parada: ¿qué se te quedó?"
+      },
+      "hearIt": "Escúchalo",
+      "ccLine": "Subtítulos: “{text}”",
+      "speakFallback": "Lo dije — tocar también cuenta"
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",

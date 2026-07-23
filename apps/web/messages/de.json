@@ -1179,8 +1179,32 @@
         "visualBars": "Balken {label}: {fill} von {den} Teilen gefärbt",
         "micButton": "Sprich mit deinem Tutor",
         "closeChat": "Chat schließen",
-        "exitLesson": "Beenden und deine Lektion speichern"
-      }
+        "exitLesson": "Beenden und deine Lektion speichern",
+        "soundToggle": "Lektionstöne ein- oder ausschalten",
+        "ladderUsed": "{rung} — schon benutzt",
+        "ladderLocked": "{rung} — wird nach den früheren Stufen freigeschaltet",
+        "moveProgress": "{done} von {total} Bewegungen geschafft"
+      },
+      "noHintPenaltyBadge": "Keine Hinweis-Strafe — Fragen ist klug",
+      "breakSaved": "Dein Platz bleibt 7 Tage gespeichert. Die Uhr läuft nie, während du dich ausruhst.",
+      "homeworkBanner": "Wir denken zusammen. Du machst das Lernen.",
+      "homeworkCoach": "Hausaufgaben-Modus: Ich begleite jeden Schritt — das Denken bleibt bei dir.",
+      "ladderHint": "Ein Hinweis",
+      "ladderStrategy": "Eine Strategie",
+      "ladderShowMe": "Zeig es mir",
+      "moveButton": "Eine geschafft!",
+      "movePace": "Echte Bewegungen, dein Tempo. Nie ein Timer.",
+      "coach": {
+        "ready": "Einmal atmen, dann geht’s los.",
+        "learn": "Eine neue Idee kommt — in kleinen Häppchen.",
+        "guided": "Diese machen wir ZUSAMMEN.",
+        "practice": "Ganz deins. Ich bin direkt hier.",
+        "show": "Zeig-was-du-kannst-Zeit. Hinweise bleiben gratis.",
+        "reflect": "Letzte Station: Was ist hängen geblieben?"
+      },
+      "hearIt": "Anhören",
+      "ccLine": "CC: „{text}“",
+      "speakFallback": "Ich hab’s gesagt — Tippen zählt auch"
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",

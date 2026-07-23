@@ -1179,8 +1179,32 @@
         "visualBars": "Barre {label} : {fill} parties colorées sur {den}",
         "micButton": "Parle à ton tuteur",
         "closeChat": "Fermer la discussion",
-        "exitLesson": "Quitter et enregistrer ta leçon"
-      }
+        "exitLesson": "Quitter et enregistrer ta leçon",
+        "soundToggle": "Activer ou couper les sons de la leçon",
+        "ladderUsed": "{rung} — déjà utilisé",
+        "ladderLocked": "{rung} — se débloque après les étapes précédentes",
+        "moveProgress": "{done} mouvements sur {total} faits"
+      },
+      "noHintPenaltyBadge": "Pas de pénalité d’indice — demander, c’est malin",
+      "breakSaved": "Ta place est gardée 7 jours. Le chrono ne tourne jamais pendant que tu te reposes.",
+      "homeworkBanner": "On réfléchit ensemble. C’est toi qui apprends.",
+      "homeworkCoach": "Mode devoirs : je t’accompagne à chaque étape — la réflexion reste la tienne.",
+      "ladderHint": "Un indice",
+      "ladderStrategy": "Une stratégie",
+      "ladderShowMe": "Montre-moi",
+      "moveButton": "J’en ai fait un !",
+      "movePace": "De vrais mouvements, à ton rythme. Jamais de chrono.",
+      "coach": {
+        "ready": "Une respiration, puis on commence.",
+        "learn": "Une nouvelle idée arrive — par petites bouchées.",
+        "guided": "Celui-ci, on le fait ENSEMBLE.",
+        "practice": "À toi de jouer. Je suis juste là.",
+        "show": "C’est le moment de montrer ce que tu sais. Les indices restent gratuits.",
+        "reflect": "Dernier arrêt : qu’est-ce qui est resté ?"
+      },
+      "hearIt": "Écoute",
+      "ccLine": "CC : « {text} »",
+      "speakFallback": "Je l’ai dit — taper compte aussi"
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",

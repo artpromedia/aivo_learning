@@ -2295,8 +2295,32 @@
         "visualBars": "Bar {label}: {fill} of {den} parts shaded",
         "micButton": "Talk to your tutor",
         "closeChat": "Close the chat",
-        "exitLesson": "Exit and save your lesson"
-      }
+        "exitLesson": "Exit and save your lesson",
+        "soundToggle": "Turn lesson sounds on or off",
+        "ladderUsed": "{rung} — already used",
+        "ladderLocked": "{rung} — unlocks after the earlier steps",
+        "moveProgress": "{done} of {total} movements done"
+      },
+      "noHintPenaltyBadge": "No hint penalty — asking is smart",
+      "breakSaved": "Your spot is saved for 7 days. The clock never runs while you rest.",
+      "homeworkBanner": "We do the thinking together. You do the learning.",
+      "homeworkCoach": "Homework mode: I’ll coach every step — the thinking stays yours.",
+      "ladderHint": "A hint",
+      "ladderStrategy": "A strategy",
+      "ladderShowMe": "Show me",
+      "moveButton": "I did one!",
+      "movePace": "Real moves, your pace. No timer, ever.",
+      "coach": {
+        "ready": "One breath, then we begin.",
+        "learn": "New idea coming — small bites.",
+        "guided": "We do this one TOGETHER.",
+        "practice": "All yours. I’m right here.",
+        "show": "Show-what-you-know time. Hints still free.",
+        "reflect": "Last stop: what stuck?"
+      },
+      "hearIt": "Hear it",
+      "ccLine": "CC: “{text}”",
+      "speakFallback": "I said it — tap counts too"
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

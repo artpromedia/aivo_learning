@@ -168,6 +168,9 @@ importers:
       '@aivo/billing-entitlements':
         specifier: workspace:*
         version: link:../../packages/billing-entitlements
+      '@aivo/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       '@aivo/feature-flags':
         specifier: workspace:*
         version: link:../../packages/feature-flags
@@ -183,6 +186,9 @@ importers:
       '@aivo/security':
         specifier: workspace:*
         version: link:../../packages/security
+      '@aivo/stage-engine':
+        specifier: workspace:*
+        version: link:../../packages/stage-engine
       '@anthropic-ai/sdk':
         specifier: ^0.39.0
         version: 0.39.0

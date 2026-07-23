@@ -65,6 +65,8 @@ export interface LessonSessionView {
   anotherWayText: string | null;
   /** Encouragement from the stuck ladder once hints are exhausted. */
   encouragement: string | null;
+  /** Show-me rung text (the answer modelled; the learner still taps it). */
+  showMeText: string | null;
   stars: number;
   masteryStart: number;
   masteryEst: number;
@@ -147,6 +149,7 @@ export function useLessonSession(options: {
   const [revealedHints, setRevealedHints] = React.useState<string[]>([]);
   const [anotherWayText, setAnotherWayText] = React.useState<string | null>(null);
   const [encouragement, setEncouragement] = React.useState<string | null>(null);
+  const [showMeText, setShowMeText] = React.useState<string | null>(null);
   const [stars, setStars] = React.useState(0);
   const [masteryStart, setMasteryStart] = React.useState(50);
   const [masteryEst, setMasteryEst] = React.useState(50);
@@ -200,6 +203,7 @@ export function useLessonSession(options: {
     setRevealedHints([]);
     setAnotherWayText(null);
     setEncouragement(null);
+    setShowMeText(null);
     setAwaitingNext(false);
 
     void prepareLessonShell({
@@ -282,6 +286,7 @@ export function useLessonSession(options: {
     setRevealedHints([]);
     setAnotherWayText(null);
     setEncouragement(null);
+    setShowMeText(null);
     setAwaitingNext(false);
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
@@ -363,6 +368,7 @@ export function useLessonSession(options: {
       const support = result.data.support;
       setHintsUsedTotal((h) => h + (support.kind === "encourage" ? 0 : 1));
       if (support.kind === "another_way") setAnotherWayText(support.text);
+      else if (support.kind === "show_me") setShowMeText(support.text);
       else if (support.kind === "encourage") setEncouragement(support.text);
       else setRevealedHints((prev) => (prev.includes(support.text) ? prev : [...prev, support.text]));
     }
@@ -462,6 +468,7 @@ export function useLessonSession(options: {
     revealedHints,
     anotherWayText,
     encouragement,
+    showMeText,
     stars,
     masteryStart,
     masteryEst,

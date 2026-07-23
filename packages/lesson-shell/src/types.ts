@@ -108,6 +108,10 @@ export const stepSchema = z.object({
   /** Speak steps: the modelled/expected utterance (used for gentle matching). */
   micSeed: z.string().optional(),
   micLabel: z.string().optional(),
+  /** Move steps: target number of movements. Learner-paced — never a timer. */
+  moves: z.number().int().min(1).max(20).optional(),
+  /** Order/pads steps: per-item tone frequencies (Hz) played on correct picks. */
+  tones: z.array(z.number()).optional(),
   /** Homework intake: subject chips. */
   subjects: z.array(choiceSchema).optional(),
   /** Ordered scaffolds (≤3). Wrong answer #1 auto-reveals hints[0]. */

@@ -123,6 +123,11 @@ export class StageAudio {
     this.withContext((ctx) => this.tone(ctx, stageCountTone(n)));
   }
 
+  /** Single authored tone (e.g. an order step's per-pick `tones` entry). */
+  note(freq: number, dur = 0.3): void {
+    this.withContext((ctx) => this.tone(ctx, { freq, at: 0, dur, type: "sine", gain: 0.06 }));
+  }
+
   /** Rhythm pad voice (pad index into SPECS §4 pad frequencies). */
   pad(index: number): void {
     const freq = STAGE_PAD_FREQS[index % STAGE_PAD_FREQS.length];

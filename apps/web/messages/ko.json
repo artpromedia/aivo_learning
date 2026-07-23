@@ -1179,8 +1179,32 @@
         "visualBars": "막대 {label}: {den}칸 중 {fill}칸이 칠해져 있어요",
         "micButton": "튜터에게 말하기",
         "closeChat": "채팅 닫기",
-        "exitLesson": "나가고 레슨 저장하기"
-      }
+        "exitLesson": "나가고 레슨 저장하기",
+        "soundToggle": "수업 소리 켜기/끄기",
+        "ladderUsed": "{rung} — 이미 사용함",
+        "ladderLocked": "{rung} — 이전 단계 후에 열려요",
+        "moveProgress": "{total}개 중 {done}개 동작 완료"
+      },
+      "noHintPenaltyBadge": "힌트 감점 없음 — 물어보는 게 똑똑한 거예요",
+      "breakSaved": "네 자리는 7일 동안 저장돼요. 쉬는 동안 시계는 절대 가지 않아요.",
+      "homeworkBanner": "생각은 함께해요. 배움은 네 몫이에요.",
+      "homeworkCoach": "숙제 모드: 한 걸음씩 코치할게요 — 생각은 계속 네 거예요.",
+      "ladderHint": "힌트 하나",
+      "ladderStrategy": "전략 하나",
+      "ladderShowMe": "보여 줘",
+      "moveButton": "하나 했어요!",
+      "movePace": "진짜 움직임, 네 속도로. 타이머는 절대 없어요.",
+      "coach": {
+        "ready": "숨 한 번 쉬고, 시작해요.",
+        "learn": "새로운 생각이 와요 — 조금씩요.",
+        "guided": "이건 우리 함께 해요.",
+        "practice": "이제 네 차례. 바로 옆에 있을게요.",
+        "show": "실력을 보여 줄 시간! 힌트는 여전히 공짜예요.",
+        "reflect": "마지막 정거장: 무엇이 남았나요?"
+      },
+      "hearIt": "들어 보기",
+      "ccLine": "자막: “{text}”",
+      "speakFallback": "말했어요 — 탭도 인정돼요"
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",

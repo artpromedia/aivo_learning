@@ -14,13 +14,16 @@ import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
 import { cn } from "@/lib/cn";
 import { useSpeech } from "@/lib/useSpeech";
+import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { useStageSound } from "@/lib/lesson-shell/useStageSound";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { Button } from "@/components/primitives/Button";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
+import { CoachDock } from "./CoachDock";
 import { CompleteOverlay } from "./CompleteOverlay";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
@@ -61,6 +64,56 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
   const tutor = tutorOrFallback(view.tutor, tutorSlug);
   const [exiting, setExiting] = React.useState(false);
   const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
+
+  // ---- sound cues (SPECS §4) — optional by contract; muted runs fully playable
+  const sound = useStageSound();
+  const prevPhaseRef = React.useRef(view.phase);
+  React.useEffect(() => {
+    if (view.phase === prevPhaseRef.current) return;
+    prevPhaseRef.current = view.phase;
+    if (view.phase === "right" || view.phase === "accepted") sound.cue("snap");
+    else if (view.phase === "wrong") sound.cue("soft");
+    else if (view.phase === "support") sound.cue("chime");
+  }, [sound, view.phase]);
+  const winPlayedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (view.status === "complete" && !winPlayedRef.current) {
+      winPlayedRef.current = true;
+      sound.cue("win");
+    }
+  }, [sound, view.status]);
+
+  // ---- read-aloud word sweep (320 ms/word + tick, SPECS §3–4)
+  const [readingWord, setReadingWord] = React.useState(-1);
+  const sweepRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopSweep = React.useCallback(() => {
+    if (sweepRef.current) clearInterval(sweepRef.current);
+    sweepRef.current = null;
+    setReadingWord(-1);
+  }, []);
+  const startSweep = React.useCallback(
+    (wordCount: number) => {
+      stopSweep();
+      if (wordCount <= 0) return;
+      let i = -1;
+      sweepRef.current = setInterval(() => {
+        i += 1;
+        if (i >= wordCount) {
+          stopSweep();
+          return;
+        }
+        setReadingWord(i);
+        sound.cue("tick");
+      }, STAGE_MOTION.readAloudWordMs);
+    },
+    [sound, stopSweep],
+  );
+  React.useEffect(() => stopSweep, [stopSweep]);
+  // New step → any running sweep is stale.
+  const stepIdForSweep = view.step?.id;
+  React.useEffect(() => {
+    stopSweep();
+  }, [stepIdForSweep, stopSweep]);
 
   // Save the partial session, then leave. Resume is offered within 7 days.
   const handleExit = React.useCallback(async () => {
@@ -214,6 +267,14 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
     mode === "homework" ? t("masteryHomework") : tutor.slug === "harmony" ? t("masteryFeeling") : t("mastery");
   const revealClues = view.revealedHints.length > 0 || view.phase === "right" || view.phase === "support";
   const isSpeakStep = step.kind === "speak";
+  const readAloudWithSweep = (text: string) => {
+    view.readAloud(text);
+    startSweep(promptText.split(/\s+/).filter(Boolean).length);
+  };
+  // The show-me rung is only honest when the step has a determinable answer.
+  const canShowMe =
+    (step.choices ?? []).some((c) => c.correct) ||
+    ((step.kind === "order" || step.kind === "pads") && !!step.items?.length && !!step.answer?.length);
 
   const visualBlock = step.visual ? (
     <div className="mt-4">
@@ -228,6 +289,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
+        {step.isCheck && step.noHintPenalty && (
+          <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
+            {t("noHintPenaltyBadge")}
+          </span>
+        )}
         <span className="ml-auto text-[11.5px] font-extrabold text-muted-faint">
           {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
         </span>
@@ -242,7 +308,8 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
             text={promptText}
             largeText={largeText}
             autoRead={!!rp?.readAloudAuto}
-            onReadAloud={() => view.readAloud(readText)}
+            onReadAloud={() => readAloudWithSweep(readText)}
+            readingWord={readingWord}
           />
         </div>
       )}
@@ -261,6 +328,9 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           onNext={view.next}
           onExit={() => void handleExit()}
           onVoiceUnsupported={handleVoiceUnsupported}
+          soundCount={sound.count}
+          soundNote={sound.note}
+          onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
         />
       </div>
 
@@ -282,8 +352,32 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
         </div>
       )}
 
+      {step.kind !== "welcome" && (
+        <CoachDock
+          tutor={tutor}
+          mode={mode}
+          stage={step.stage}
+          showMeText={view.showMeText}
+          encouragement={view.encouragement}
+          hintsTotal={step.hints.length}
+          hintsShown={view.revealedHints.length}
+          hasAnotherWay={!!step.anotherWay}
+          anotherWayShown={!!view.anotherWayText}
+          canShowMe={canShowMe}
+          onLadder={() => void view.stuck()}
+        />
+      )}
+
       {view.awaitingNext && step.kind !== "welcome" && (
-        <ShellNextButton label={t("next")} largeText={largeText} tutorColor={tutor.color} onNext={view.next} />
+        <ShellNextButton
+          label={t("next")}
+          largeText={largeText}
+          tutorColor={tutor.color}
+          onNext={() => {
+            sound.cue("tap");
+            view.next();
+          }}
+        />
       )}
     </div>
   );
@@ -316,6 +410,8 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
         minutesLeft={minutesLeft}
         onExit={() => void handleExit()}
         exiting={exiting}
+        soundMuted={sound.muted}
+        onToggleSound={sound.toggle}
       />
 
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
@@ -338,6 +434,14 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
+            {mode === "homework" && (
+              <div
+                className="mb-3 flex items-center gap-2.5 rounded-[16px] border px-4 py-2.5 text-[13px] font-extrabold"
+                style={{ background: "#F0FDFA", borderColor: "#99F6E4", color: "#0D9488" }}
+              >
+                <span aria-hidden>🎒</span> {t("homeworkBanner")}
+              </div>
+            )}
             {canvas}
 
             {/* < 1024px: support tools as an icon row above the talk bar. */}
@@ -348,7 +452,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
                 stars={view.stars}
                 onStuck={() => void view.stuck()}
                 onAnotherWay={() => void view.anotherWay()}
-                onReadAloud={() => view.readAloud(readText)}
+                onReadAloud={() => readAloudWithSweep(readText)}
                 onBreak={() => void view.startBreak()}
                 onAskTutor={() => openChatWith(null)}
               />
@@ -372,7 +476,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
               stars={view.stars}
               onStuck={() => void view.stuck()}
               onAnotherWay={() => void view.anotherWay()}
-              onReadAloud={() => view.readAloud(readText)}
+              onReadAloud={() => readAloudWithSweep(readText)}
               onBreak={() => void view.startBreak()}
               onAskTutor={() => openChatWith(null)}
             />

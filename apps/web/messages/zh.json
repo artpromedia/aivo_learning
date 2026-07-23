@@ -1179,8 +1179,32 @@
         "visualBars": "条形{label}：{den} 份中有 {fill} 份被涂色",
         "micButton": "和你的辅导老师说话",
         "closeChat": "关闭聊天",
-        "exitLesson": "退出并保存你的课程"
-      }
+        "exitLesson": "退出并保存你的课程",
+        "soundToggle": "打开或关闭课程声音",
+        "ladderUsed": "{rung} — 已使用",
+        "ladderLocked": "{rung} — 完成前面的步骤后解锁",
+        "moveProgress": "已完成 {done} / {total} 个动作"
+      },
+      "noHintPenaltyBadge": "提示不扣分 — 会提问才聪明",
+      "breakSaved": "你的位置会保留 7 天。休息时,时钟永远不会走。",
+      "homeworkBanner": "我们一起思考。学习由你完成。",
+      "homeworkCoach": "作业模式:我会陪你走好每一步 — 思考始终是你的。",
+      "ladderHint": "一个提示",
+      "ladderStrategy": "一个方法",
+      "ladderShowMe": "示范给我看",
+      "moveButton": "我做了一个!",
+      "movePace": "真实的运动,按你的节奏。永远没有计时器。",
+      "coach": {
+        "ready": "深呼吸一次,我们开始。",
+        "learn": "新想法来了 — 一小口一小口来。",
+        "guided": "这一题我们一起做。",
+        "practice": "全交给你。我就在这里。",
+        "show": "展示实力的时间到了。提示仍然免费。",
+        "reflect": "最后一站:你记住了什么?"
+      },
+      "hearIt": "听一听",
+      "ccLine": "字幕:“{text}”",
+      "speakFallback": "我说过了 — 点按也算数"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",

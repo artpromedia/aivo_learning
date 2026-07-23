@@ -1179,8 +1179,32 @@
         "visualBars": "Barra {label}: {fill} de {den} partes pintadas",
         "micButton": "Fale com o seu tutor",
         "closeChat": "Fechar o chat",
-        "exitLesson": "Sair e salvar sua lição"
-      }
+        "exitLesson": "Sair e salvar sua lição",
+        "soundToggle": "Ligar ou desligar os sons da lição",
+        "ladderUsed": "{rung} — já usada",
+        "ladderLocked": "{rung} — desbloqueia depois das etapas anteriores",
+        "moveProgress": "{done} de {total} movimentos feitos"
+      },
+      "noHintPenaltyBadge": "Sem castigo por dicas — pedir ajuda é inteligente",
+      "breakSaved": "Seu lugar fica guardado por 7 dias. O relógio nunca corre enquanto você descansa.",
+      "homeworkBanner": "Nós pensamos juntos. Você faz o aprendizado.",
+      "homeworkCoach": "Modo lição de casa: eu te acompanho em cada passo — o pensamento continua seu.",
+      "ladderHint": "Uma dica",
+      "ladderStrategy": "Uma estratégia",
+      "ladderShowMe": "Me mostre",
+      "moveButton": "Fiz um!",
+      "movePace": "Movimentos de verdade, no seu ritmo. Sem cronômetro, nunca.",
+      "coach": {
+        "ready": "Uma respiração e começamos.",
+        "learn": "Vem uma ideia nova — em pedacinhos.",
+        "guided": "Este a gente faz JUNTOS.",
+        "practice": "Todo seu. Estou bem aqui.",
+        "show": "Hora de mostrar o que você sabe. As dicas continuam grátis.",
+        "reflect": "Última parada: o que ficou?"
+      },
+      "hearIt": "Ouça",
+      "ccLine": "Legenda: “{text}”",
+      "speakFallback": "Eu disse — tocar também conta"
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",

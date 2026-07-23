@@ -1179,8 +1179,32 @@
         "visualBars": "バー{label}:{den}このうち{fill}こに色がついているよ",
         "micButton": "チューターに話しかける",
         "closeChat": "チャットをとじる",
-        "exitLesson": "終わってレッスンを保存する"
-      }
+        "exitLesson": "終わってレッスンを保存する",
+        "soundToggle": "レッスンの音のオン・オフ",
+        "ladderUsed": "{rung} — 使用ずみ",
+        "ladderLocked": "{rung} — 前のステップのあとで使えるよ",
+        "moveProgress": "{total}回中{done}回の動きができた"
+      },
+      "noHintPenaltyBadge": "ヒントのペナルティなし — 聞くのはかしこいこと",
+      "breakSaved": "きみの場所は7日間保存されるよ。休んでいる間、時計は動かない。",
+      "homeworkBanner": "考えるのはいっしょ。学ぶのはきみ。",
+      "homeworkCoach": "宿題モード:一歩ずつコーチするよ — 考えるのはきみのまま。",
+      "ladderHint": "ヒント",
+      "ladderStrategy": "作戦",
+      "ladderShowMe": "見せて",
+      "moveButton": "1回できた!",
+      "movePace": "本当の動きを、きみのペースで。タイマーはぜったいなし。",
+      "coach": {
+        "ready": "ひと呼吸したら、はじめよう。",
+        "learn": "新しいアイデアが来るよ — 少しずつね。",
+        "guided": "これはいっしょにやろう。",
+        "practice": "きみの番。すぐそばにいるよ。",
+        "show": "力を見せる時間。ヒントはずっと無料だよ。",
+        "reflect": "さいごの駅:何が心に残った?"
+      },
+      "hearIt": "聞いてみる",
+      "ccLine": "字幕: 「{text}」",
+      "speakFallback": "言えたよ — タップでもOK"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",

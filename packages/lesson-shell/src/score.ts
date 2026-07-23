@@ -26,6 +26,14 @@ export interface RawAnswer {
   transcript?: string;
   text?: string;
   acknowledged?: boolean;
+  /** Move steps: how many movements the learner tapped in. */
+  count?: number;
+  /**
+   * Speak steps: the learner attests they said it aloud and tapped instead
+   * of recording ("I said it — tap counts too"). Tapping always counts —
+   * every voice finds its own road.
+   */
+  saidAloud?: boolean;
 }
 
 export interface ScoreInput {
@@ -99,7 +107,8 @@ function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
       if (typeof answer.choiceIndex !== "number") return false;
       return correctChoiceIndexes(step.choices).includes(answer.choiceIndex);
     }
-    case "order": {
+    case "order":
+    case "pads": {
       if (!Array.isArray(answer.order) || !step.answer) return false;
       return (
         answer.order.length === step.answer.length &&
@@ -107,7 +116,12 @@ function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
       );
     }
     case "speak":
+      if (answer.saidAloud) return true;
       return speakMatches(step, answer.transcript ?? answer.text ?? "");
+    case "move":
+      // Movement has no failure state — the client submits once the
+      // learner reaches the target, at their own pace, never on a timer.
+      return typeof answer.count === "number" && answer.count >= (step.moves ?? 1);
     default:
       return true;
   }
@@ -196,11 +210,31 @@ export function scoreAnswer(input: ScoreInput): ScoreOutcome {
 }
 
 /**
- * "I'm stuck" ladder: next hint → anotherWay → courage to guess.
- * Every reveal increments hintsUsed (the runtime records the event).
+ * The correct answer, spoken the way the design's show-me rung does. Null
+ * when the step has no determinable answer (nothing honest to show).
+ */
+function showMeText(step: Step): string | null {
+  const correctChoices = (step.choices ?? []).filter((c) => c.correct).map((c) => c.t);
+  if (correctChoices.length > 0) {
+    return `Watch me — it's “${correctChoices.join("”, “")}”. Now you tap it so your hands learn it too.`;
+  }
+  if ((step.kind === "order" || step.kind === "pads") && step.items?.length && step.answer?.length) {
+    const sequence = step.answer.map((i) => step.items![i]?.t).filter(Boolean);
+    if (sequence.length === step.answer.length) {
+      return `Watch me — the order is ${sequence.join(", ")}. Now you tap it so your hands learn it too.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * "I'm stuck" ladder (design handoff: nudge → strategy → show me):
+ * next hint → anotherWay → show-me (answer modelled, learner still taps it,
+ * help-credit rules apply) → courage to guess for steps with nothing to
+ * show. Every reveal increments hintsUsed (the runtime records the event).
  */
 export function nextStuckSupport(step: Step, hintLevel: number): {
-  kind: "hint" | "another_way" | "encourage";
+  kind: "hint" | "another_way" | "show_me" | "encourage";
   text: string;
   nextHintLevel: number;
 } {
@@ -209,6 +243,11 @@ export function nextStuckSupport(step: Step, hintLevel: number): {
   }
   if (step.anotherWay && hintLevel === step.hints.length) {
     return { kind: "another_way", text: step.anotherWay, nextHintLevel: hintLevel + 1 };
+  }
+  const rungsBeforeShowMe = step.hints.length + (step.anotherWay ? 1 : 0);
+  const show = showMeText(step);
+  if (show && hintLevel <= rungsBeforeShowMe) {
+    return { kind: "show_me", text: show, nextHintLevel: rungsBeforeShowMe + 1 };
   }
   return {
     kind: "encourage",

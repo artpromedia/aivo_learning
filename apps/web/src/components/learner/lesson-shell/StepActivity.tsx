@@ -5,6 +5,7 @@ import type { Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/less
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { IntakePanel } from "./IntakePanel";
+import { MovePanel } from "./MovePanel";
 import { OrderList } from "./OrderList";
 import { SpeakPanel } from "./SpeakPanel";
 import { TeachPanel } from "./TeachPanel";
@@ -21,6 +22,11 @@ export interface StepActivityProps {
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
+  /** Optional sound cues (SPECS §4) — every cue optional by contract. */
+  soundCount?: (n: number) => void;
+  soundNote?: (freq: number) => void;
+  /** Speak steps: play the modelled line (TTS of micSeed). */
+  onHearModel?: () => void;
 }
 
 /**
@@ -38,6 +44,9 @@ export function StepActivity({
   onNext,
   onExit,
   onVoiceUnsupported,
+  soundCount,
+  soundNote,
+  onHearModel,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
 
@@ -96,6 +105,7 @@ export function StepActivity({
         />
       );
     case "order":
+    case "pads":
       return (
         <OrderList
           step={step}
@@ -104,6 +114,22 @@ export function StepActivity({
           tutor={tutor}
           largeText={largeText}
           onSubmit={(order) => void onAnswer({ order }, "tap")}
+          onPick={(position) => {
+            const freq = step.tones?.[position];
+            if (freq != null) soundNote?.(freq);
+            else soundCount?.(position + 1);
+          }}
+        />
+      );
+    case "move":
+      return (
+        <MovePanel
+          step={step}
+          tutor={tutor}
+          largeText={largeText}
+          awaitingNext={awaitingNext}
+          onSubmit={(response) => void onAnswer(response, "tap")}
+          onTick={soundCount}
         />
       );
     case "speak":
@@ -115,6 +141,7 @@ export function StepActivity({
           largeText={largeText}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
+          onHearModel={onHearModel}
         />
       );
     case "intake":

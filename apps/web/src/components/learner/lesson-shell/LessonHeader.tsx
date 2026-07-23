@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, Shield } from "lucide-react";
+import { ChevronLeft, Shield, Volume2, VolumeX } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "./identity";
@@ -16,10 +16,13 @@ export interface LessonHeaderProps {
   minutesLeft: number | null;
   onExit: () => void;
   exiting?: boolean;
+  /** Sound-cue toggle (every cue optional; a muted run is fully playable). */
+  soundMuted?: boolean;
+  onToggleSound?: () => void;
 }
 
-/** Sticky shell header: back · tutor chip · title · stage pill · Safe Space. */
-export function LessonHeader({ tutor, lessonTitle, stageIndex, minutesLeft, onExit, exiting }: LessonHeaderProps) {
+/** Sticky shell header: back · tutor chip · title · stage pill · sound · Safe Space. */
+export function LessonHeader({ tutor, lessonTitle, stageIndex, minutesLeft, onExit, exiting, soundMuted, onToggleSound }: LessonHeaderProps) {
   const t = useTranslations("learner.lesson");
   return (
     <header className="sticky top-0 z-30 border-b border-subtle bg-white/90 backdrop-blur">
@@ -63,6 +66,18 @@ export function LessonHeader({ tutor, lessonTitle, stageIndex, minutesLeft, onEx
           >
             {t("stageOf", { current: stageIndex + 1, total: 6 })}
           </span>
+          {onToggleSound && (
+            <button
+              type="button"
+              onClick={onToggleSound}
+              aria-label={t("a11y.soundToggle")}
+              aria-pressed={!soundMuted}
+              className={cn("grid size-11 place-items-center rounded-full hover:bg-primary/5", FOCUS_RING)}
+              style={{ color: tutor.color, ...ringStyle(tutor.color) }}
+            >
+              {soundMuted ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
+            </button>
+          )}
           <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-pill bg-emerald-50 px-3 py-1 text-[11.5px] font-extrabold text-emerald-700">
             <Shield className="size-3" aria-hidden /> {t("safeSpace")}
           </span>

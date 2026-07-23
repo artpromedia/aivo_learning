@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextStuckSupport, scoreAnswer } from "../src/score.js";
-import type { Step } from "../src/types.js";
+import { stepSchema, type Step } from "../src/types.js";
 
 const GRADED = { scoringMode: "graded" as const };
 const GENTLE = { scoringMode: "gentle" as const };
@@ -89,7 +89,7 @@ describe("scoring ladder", () => {
 });
 
 describe("I'm-stuck ladder", () => {
-  it("walks hint → hint → another way → encouragement", () => {
+  it("walks hint → hint → another way → show me → encouragement", () => {
     const first = nextStuckSupport(mcq, 0);
     expect(first).toMatchObject({ kind: "hint", text: mcq.hints[0], nextHintLevel: 1 });
     const second = nextStuckSupport(mcq, 1);
@@ -97,7 +97,29 @@ describe("I'm-stuck ladder", () => {
     const third = nextStuckSupport(mcq, 2);
     expect(third).toMatchObject({ kind: "another_way", text: mcq.anotherWay });
     const fourth = nextStuckSupport(mcq, 3);
-    expect(fourth.kind).toBe("encourage");
-    expect(fourth.nextHintLevel).toBe(3);
+    expect(fourth.kind).toBe("show_me");
+    expect(fourth.text).toContain("Watch me");
+    const correct = mcq.choices!.find((c) => c.correct)!.t;
+    expect(fourth.text).toContain(correct);
+    expect(fourth.nextHintLevel).toBe(4);
+    const fifth = nextStuckSupport(mcq, 4);
+    expect(fifth.kind).toBe("encourage");
+  });
+
+  it("steps with nothing honest to show skip show-me and encourage instead", () => {
+    const speak: Step = { id: "sp9", stage: "guided", kind: "speak", prompt: "Say it", micSeed: "sun", hints: ["Stretch the sound."] };
+    const parsed = stepSchema.parse(speak);
+    expect(nextStuckSupport(parsed, 1).kind).toBe("encourage");
+  });
+
+  it("move steps count completions, never mark wrong", () => {
+    const move: Step = stepSchema.parse({
+      id: "mv1", stage: "guided", kind: "move",
+      prompt: "Do 3 frog jumps — tap after each one.", moves: 3, hints: [],
+    });
+    const done = scoreAnswer({ step: move, shell: GENTLE, answer: { count: 3 }, priorAttempts: 0, hintsUsed: 0 });
+    expect(done.result).toBe("correct");
+    expect(done.advance).toBe(true);
+    expect(done.starsDelta).toBe(1);
   });
 });

@@ -71,6 +71,7 @@ export function BreakOverlay({ onResume, onEndSave, saving }: BreakOverlayProps)
       <div className="text-center">
         <h2 className="font-heading text-2xl font-bold text-ink">{t("breakTitle")}</h2>
         <p className="mx-auto mt-2 max-w-sm text-[14.5px] font-semibold leading-relaxed text-muted">{t("breakBody")}</p>
+        <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">{t("breakSaved")}</p>
       </div>
       <div className="flex flex-col items-center gap-2.5 sm:flex-row">
         <Button variant="primary" onClick={onResume} disabled={saving}>
