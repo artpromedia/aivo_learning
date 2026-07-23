@@ -40,6 +40,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   tutorAgenticMode: "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
   adaptiveBaselineV2: "AIVO_FEATURE_ADAPTIVE_BASELINE_V2",
   generatedLessons: "AIVO_FEATURE_GENERATED_LESSONS",
+  stageRealSpeechCapture: "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -118,6 +119,11 @@ export function resolveEnterpriseFlags(
     generatedLessons: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.generatedLessons,
+      false,
+    ),
+    stageRealSpeechCapture: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.stageRealSpeechCapture,
       false,
     ),
   };
@@ -323,6 +329,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "learning-svc serves LLM-generated leveled lesson scripts (with quality-gate retry) from the generated_lesson_scripts ledger instead of only authored templates. Off → authored templates only.",
     surface: "ai",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  stageRealSpeechCapture: {
+    key: "stageRealSpeechCapture",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.stageRealSpeechCapture,
+    label: "Learner Stage real speech capture",
+    description:
+      "Speak steps on the Learner Stage record real microphone audio instead of the designed simulated recording (2.2–2.6 s + waveform). Stays OFF until the guardian consent flow ships (docs/stage-implementation/ADR-003-known-gaps.md). The tap-to-continue fallback is permanent and never gated by this flag.",
+    surface: "ux",
+    riskBand: "high",
     defaultValue: false,
   },
 };

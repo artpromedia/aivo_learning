@@ -31,6 +31,16 @@ export const STEP_KINDS = [
   "reflect",
   "exit",
   "intake",
+  // Learner Stage step kinds (design_handoff_learner_stage; SceneSpec v1
+  // in @aivo/content-pack renders through these):
+  /** Concrete manipulative scene — drag/tap-tap items into zones. */
+  "manipulate",
+  /** Full-stage ink canvas / handwriting answer (InkAssessor, ADR-003). */
+  "ink",
+  /** Learner-paced movement counter — real jumps, never a timer. */
+  "move",
+  /** Rhythm pads — hear the beat, then echo it back. */
+  "pads",
 ] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
@@ -169,7 +179,17 @@ export type Lesson = z.infer<typeof lessonSchema>;
 
 /** Step kinds that are graded by the scoring ladder. */
 export function isScoredKind(kind: StepKind): boolean {
-  return kind === "mcq" || kind === "guided" || kind === "order" || kind === "speak" || kind === "exit";
+  return (
+    kind === "mcq" ||
+    kind === "guided" ||
+    kind === "order" ||
+    kind === "speak" ||
+    kind === "exit" ||
+    // Stage manipulative scenes are checked deterministically by the
+    // stage engine and feed the same ladder; move/pads/ink stay
+    // accepted-not-graded (learner-paced, never marked wrong).
+    kind === "manipulate"
+  );
 }
 
 // ---------------------------------------------------------------------------

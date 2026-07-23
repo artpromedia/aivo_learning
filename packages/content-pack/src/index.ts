@@ -76,6 +76,31 @@ export {
 export { SEMVER_RE, compareSemver, isSemverGreater, isValidSemver } from "./semver.js";
 
 export {
+  SCENE_BANDS,
+  SCENE_PRIMITIVES,
+  SCENE_PRIMITIVE_TO_STEP_KIND,
+  SCENE_TUTORS,
+  sceneAnswerSchema,
+  sceneSpecSchema,
+  validateSceneSpec,
+  type SceneAnswer,
+  type SceneBand,
+  type SceneCode,
+  type SceneContainer,
+  type SceneManipulativeGroup,
+  type ScenePrimitive,
+  type SceneSource,
+  type SceneSpec,
+  type SceneSpecInput,
+  type SceneSpecValidation,
+  type SceneSpeech,
+  type SceneTutor,
+  type SceneZone,
+} from "./scene-spec.js";
+
+export { SEED_SCENES, findFallbackScene, getSeedScene } from "./scenes/index.js";
+
+export {
   SEEDED_PACKS,
   assertSeedRegistryValid,
   getSeededPack,

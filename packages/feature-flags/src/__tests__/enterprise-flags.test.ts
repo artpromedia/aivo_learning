@@ -48,6 +48,7 @@ describe("resolveEnterpriseFlags", () => {
       tutorAgenticMode: false,
       adaptiveBaselineV2: false,
       generatedLessons: false,
+      stageRealSpeechCapture: false,
     });
   });
 

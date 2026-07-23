@@ -1,0 +1,35 @@
+{
+  "name": "@aivo/stage-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Learner Stage engine — renders SceneSpec v1 (drag + tap-tap manipulatives, drop zones, ink, scaffolds, theme packs) with the shared motion/sound engines from the Learner Stage design handoff. Pure logic + WebAudio; no React. Correctness is decided here deterministically, never by a model (docs/stage-implementation/GROUNDRULES.md).",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aivo/brand": "workspace:*",
+    "@aivo/content-pack": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

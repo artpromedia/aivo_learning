@@ -1,0 +1,328 @@
+/**
+ * SceneSpec v1 — the canonical, runtime-validated contract for a Learner
+ * Stage scene. This is the *only* shape the Stage renders and the only
+ * shape the Scene Author agent may emit (Session 4 enforces it at the
+ * boundary: schema-validate → one auto-repair retry → vetted seed
+ * fallback).
+ *
+ * It unifies the two dialects proven in the design handoff
+ * (`design_handoff_learner_stage/`):
+ *
+ *   - SPECS.md §2 — the hero `manipulate` scene: generator-style
+ *     `manipulatives` groups + a `container` with N slots, a `choice`
+ *     answer, scaffolds and a celebration;
+ *   - the AllTutors topic dialect (`AivoStageAllTutors.dc.html`) —
+ *     explicit `sources` items with categories, `zones` with capacity
+ *     (`variant: bin | ring | tile`), and the copy block
+ *     `prompt / greet / nudge / oops / win`.
+ *
+ * Primitive values align with `StepKind` in
+ * `packages/lesson-shell/src/types.ts` (see
+ * `SCENE_PRIMITIVE_TO_STEP_KIND`); step kinds were extended only where the
+ * designs demand (`manipulate`, `ink`, `move`, `pads`).
+ *
+ * Correctness is ALWAYS decided by deterministic engine code evaluating
+ * `answer` — never by a model, never ad hoc in a component (GROUNDRULES).
+ */
+import { z } from "zod";
+
+/**
+ * Canonical tutor slugs — mirrors `TutorKey` in
+ * `@aivo/billing-entitlements` / `packages/lesson-shell/src/registry.ts`.
+ * Kept literal here so the content contract stays dependency-light; the
+ * scene-spec tests assert this list matches the shell registry.
+ */
+export const SCENE_TUTORS = [
+  "nova",
+  "sage",
+  "spark",
+  "chrono",
+  "pixel",
+  "echo",
+  "harmony",
+  "atlas",
+  "cadence",
+  "vigor",
+  "lingua",
+  "forge",
+  "compass",
+  "muse",
+] as const;
+export type SceneTutor = (typeof SCENE_TUTORS)[number];
+
+/** Grade bands with distinct Stage registers (SPECS §5). */
+export const SCENE_BANDS = ["k5", "6-8", "9-12"] as const;
+export type SceneBand = (typeof SCENE_BANDS)[number];
+
+/**
+ * Stage primitives. `manipulate` covers the AllTutors `place` family
+ * (ring / bin / tile variants); `pads` is the rhythm-pad echo; `checkin`
+ * is the feelings card (never wrong); `ink` is the open canvas; `code` is
+ * the Pixel code-grid / debug primitive.
+ */
+export const SCENE_PRIMITIVES = [
+  "manipulate",
+  "order",
+  "pads",
+  "move",
+  "speak",
+  "checkin",
+  "ink",
+  "code",
+] as const;
+export type ScenePrimitive = (typeof SCENE_PRIMITIVES)[number];
+
+/**
+ * How each primitive surfaces as a lesson step. `code` renders through
+ * Pixel's code-grid renderer but rides the `order` step contract (plan
+ * steps in sequence), matching the shell's existing Pixel lessons.
+ */
+export const SCENE_PRIMITIVE_TO_STEP_KIND: Record<ScenePrimitive, string> = {
+  manipulate: "manipulate",
+  order: "order",
+  pads: "pads",
+  move: "move",
+  speak: "speak",
+  checkin: "checkin",
+  ink: "ink",
+  code: "order",
+};
+
+/** Generator-style manipulative group (SPECS §2 hero dialect). */
+export const sceneManipulativeGroupSchema = z
+  .object({
+    /** Sprite family key resolved by the theme pack (e.g. "astronaut"). */
+    sprite: z.string().min(1),
+    /** Addend group id ("a", "b", …) — drives group chips + ring colors. */
+    group: z.string().min(1),
+    count: z.number().int().min(1).max(12),
+  })
+  .strict();
+export type SceneManipulativeGroup = z.infer<typeof sceneManipulativeGroupSchema>;
+
+/** Explicit source item (AllTutors dialect `src`). */
+export const sceneSourceSchema = z
+  .object({
+    /** Learner-visible label — an emoji sprite or a word. */
+    label: z.string().min(1),
+    /** Category the item belongs to; zones accept by category. */
+    category: z.string().min(1),
+    /** Render as a text tile rather than an emoji sprite. */
+    text: z.boolean().optional(),
+    /** Pre-placed into this zone index at scene start (Make-10 style). */
+    prePlaced: z.number().int().min(0).optional(),
+  })
+  .strict();
+export type SceneSource = z.infer<typeof sceneSourceSchema>;
+
+/** Drop zone / bin / tile slot (AllTutors dialect `slots`). */
+export const sceneZoneSchema = z
+  .object({
+    /** Category this zone accepts; `"*"` accepts any item. */
+    accepts: z.string().min(1),
+    /** Items the zone holds (bins); defaults to 1 (slots). */
+    capacity: z.number().int().min(1).optional(),
+    /** Bin face emoji (aria-hidden decoration). */
+    emoji: z.string().optional(),
+    /** Learner-visible zone label ("Triangles", "rhymes with cat"). */
+    label: z.string().optional(),
+    /** Small ordinal sublabel for tile rows ("first", "next", "last"). */
+    sublabel: z.string().optional(),
+    /** Render as a bin (stacked fill) rather than a single slot. */
+    bin: z.boolean().optional(),
+  })
+  .strict();
+export type SceneZone = z.infer<typeof sceneZoneSchema>;
+
+/** Container panel for the hero manipulate scene (SPECS §2). */
+export const sceneContainerSchema = z
+  .object({
+    /** Container art key resolved by the theme pack ("cargo-bay"). */
+    art: z.string().min(1),
+    /** Learner-visible label override; theme provides the default. */
+    label: z.string().optional(),
+    /** Number of single-capacity drop zones to lay out. */
+    slots: z.number().int().min(1).max(12),
+  })
+  .strict();
+export type SceneContainer = z.infer<typeof sceneContainerSchema>;
+
+/**
+ * The deterministic success rule. Engine code — never a model — evaluates
+ * it (GROUNDRULES; Session 4 §3).
+ */
+export const sceneAnswerSchema = z.discriminatedUnion("kind", [
+  /** Pick the correct option (number pad or choice chips). */
+  z
+    .object({
+      kind: z.literal("choice"),
+      options: z.array(z.union([z.number(), z.string()])).min(2),
+      correct: z.union([z.number(), z.string()]),
+      /** Question shown with the choices ("How many altogether?"). */
+      question: z.string().optional(),
+    })
+    .strict(),
+  /** Enter/say the target count (tap counter, numeric entry). */
+  z.object({ kind: z.literal("count"), target: z.number().int().min(0) }).strict(),
+  /** Complete when every source rests in a zone that accepts it. */
+  z.object({ kind: z.literal("placement") }).strict(),
+  /** Echo the pad pattern back in order (rhythm scenes). */
+  z
+    .object({
+      kind: z.literal("echo"),
+      /** Pad indexes, in order, the learner must play back. */
+      pattern: z.array(z.number().int().min(0)).min(1),
+    })
+    .strict(),
+  /** Deterministic simulation of the learner's plan reaches the goal. */
+  z.object({ kind: z.literal("goal") }).strict(),
+  /** Unscored: every answer advances (checkin, ink, open speak). */
+  z.object({ kind: z.literal("none") }).strict(),
+]);
+export type SceneAnswer = z.infer<typeof sceneAnswerSchema>;
+
+/** Speech-card payload (Echo/Lingua speak scenes). */
+export const sceneSpeechSchema = z
+  .object({
+    /** Target word ("sun"). */
+    word: z.string().min(1),
+    /** Target sound, learner-facing ("sss"). */
+    sound: z.string().optional(),
+    /** Sound chips shown under the word (["s","u","n"]). */
+    chips: z.array(z.string().min(1)).optional(),
+    /** Mouth-shape hint copy. */
+    hint: z.string().optional(),
+    /** Model-line synth frequencies (design prototype parity). */
+    freqs: z.array(z.number()).optional(),
+  })
+  .strict();
+export type SceneSpeech = z.infer<typeof sceneSpeechSchema>;
+
+/** Code-grid payload (Pixel `code` scenes). */
+export const sceneCodeSchema = z
+  .object({
+    /** Pre-seeded plan for debug scenes ("u","r","d","l" steps). */
+    seed: z.array(z.enum(["u", "d", "l", "r"])).optional(),
+  })
+  .strict();
+export type SceneCode = z.infer<typeof sceneCodeSchema>;
+
+/**
+ * SceneSpec v1. Field names follow SPECS §2 — the 3+2 astronaut scene in
+ * `scenes/fixtures/` round-trips through this schema byte-for-byte.
+ */
+export const sceneSpecSchema = z
+  .object({
+    sceneId: z.string().min(1),
+    tutor: z.enum(SCENE_TUTORS),
+    band: z.enum(SCENE_BANDS),
+    /** Theme pack key ("space" | "ocean" | "dinosaurs" | world keys). */
+    theme: z.string().min(1),
+    /** Standards / skill code — adult-facing, never shown raw to learners. */
+    skill: z.string().min(1),
+    /** Authoring title (adult-facing). */
+    title: z.string().optional(),
+    primitive: z.enum(SCENE_PRIMITIVES),
+    /** Manipulate layout variant (AllTutors: ring | bin | tile). */
+    variant: z.enum(["ring", "bin", "tile"]).optional(),
+
+    // ---- copy block (design-approved child-facing language) ----
+    prompt: z.string().min(1),
+    greet: z.string().optional(),
+    nudge: z.string().optional(),
+    oops: z.string().optional(),
+    win: z.string().optional(),
+
+    // ---- elements ----
+    manipulatives: z.array(sceneManipulativeGroupSchema).optional(),
+    container: sceneContainerSchema.optional(),
+    sources: z.array(sceneSourceSchema).optional(),
+    zones: z.array(sceneZoneSchema).optional(),
+    speech: sceneSpeechSchema.optional(),
+    code: sceneCodeSchema.optional(),
+
+    answer: sceneAnswerSchema,
+    /** Scaffold keys, in arrival order ("ten-frame", "count-on"). */
+    scaffolds: z.array(z.string().min(1)).default([]),
+    /** Celebration key resolved by the theme pack ("stars"). */
+    celebration: z.string().optional(),
+  })
+  .strict()
+  .superRefine((scene, ctx) => {
+    const issue = (message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+
+    if (scene.primitive === "manipulate" || scene.primitive === "order") {
+      const hero = (scene.manipulatives?.length ?? 0) > 0 && !!scene.container;
+      const explicit = (scene.sources?.length ?? 0) > 0 && (scene.zones?.length ?? 0) > 0;
+      if (!hero && !explicit) {
+        issue(
+          `${scene.primitive} scenes need manipulatives + container (hero dialect) or sources + zones (topic dialect)`,
+        );
+      }
+      if (hero && scene.container) {
+        const total = (scene.manipulatives ?? []).reduce((sum, g) => sum + g.count, 0);
+        if (total > scene.container.slots) {
+          issue(`container has ${scene.container.slots} slots but ${total} manipulatives`);
+        }
+      }
+      if (explicit && scene.zones) {
+        const capacity = scene.zones.reduce((sum, zn) => sum + (zn.capacity ?? 1), 0);
+        const placeable = (scene.sources ?? []).filter((s) => {
+          if (s.category === "x") return false; // distractors never need a home
+          return scene.zones!.some((zn) => zn.accepts === "*" || zn.accepts === s.category);
+        }).length;
+        if (placeable > capacity) {
+          issue(`zones hold ${capacity} items but ${placeable} sources must be placed`);
+        }
+      }
+    }
+    if (scene.answer.kind === "choice") {
+      const { options, correct } = scene.answer;
+      if (!options.some((o) => o === correct)) {
+        issue("choice answer: correct value must be one of options");
+      }
+    }
+    if (scene.answer.kind === "placement") {
+      const hasTargets =
+        ((scene.sources?.length ?? 0) > 0 && (scene.zones?.length ?? 0) > 0) ||
+        ((scene.manipulatives?.length ?? 0) > 0 && !!scene.container);
+      if (!hasTargets) issue("placement answer needs sources + zones (or manipulatives + container)");
+    }
+    if (scene.primitive === "speak" && !scene.speech) {
+      issue("speak scenes need a speech block");
+    }
+    if (scene.primitive === "pads" && scene.answer.kind !== "echo" && scene.answer.kind !== "none") {
+      issue("pads scenes are answered by echoing the pattern (answer.kind 'echo') or unscored");
+    }
+    if (scene.answer.kind === "goal" && scene.primitive !== "code") {
+      issue("goal answers belong to code scenes");
+    }
+  });
+
+export type SceneSpec = z.infer<typeof sceneSpecSchema>;
+/** Authoring input type (before defaults are applied). */
+export type SceneSpecInput = z.input<typeof sceneSpecSchema>;
+
+/** Result shape shared by the boundary validator (Session 4). */
+export interface SceneSpecValidation {
+  ok: boolean;
+  scene: SceneSpec | null;
+  /** Human-readable issues (path: message), empty when ok. */
+  issues: string[];
+}
+
+/**
+ * Validate an untrusted candidate (agent output, seed file, fixture).
+ * Never throws — the Session-4 boundary turns `ok: false` into one
+ * auto-repair retry, then the vetted-seed fallback.
+ */
+export function validateSceneSpec(candidate: unknown): SceneSpecValidation {
+  const parsed = sceneSpecSchema.safeParse(candidate);
+  if (parsed.success) return { ok: true, scene: parsed.data, issues: [] };
+  return {
+    ok: false,
+    scene: null,
+    issues: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
+  };
+}

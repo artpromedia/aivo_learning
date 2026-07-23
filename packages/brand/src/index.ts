@@ -1,5 +1,6 @@
 export * from "./tokens.js";
 export * from "./assets.js";
+export * from "./learner-stage.js";
 export * from "./role-themes.js";
 export * from "./playful-calm.js";
 export * from "./inclusive-warm.js";

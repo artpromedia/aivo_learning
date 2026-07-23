@@ -28,7 +28,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@aivo/skill-graphs": "workspace:*"
+    "@aivo/skill-graphs": "workspace:*",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
