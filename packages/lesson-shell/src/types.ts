@@ -435,6 +435,15 @@ export const SHELL_EVENT_TYPES = [
   "lesson_abandoned",
   "lesson_paused",
   "lesson_resumed",
+  // Learner Stage LearnerEvent stream (design handoff Session 4 §2) —
+  // persisted per session; feeds adaptation and future teacher views.
+  "stage_drag_start",
+  "stage_drop",
+  "stage_tap_count",
+  "stage_ink_strokes",
+  "stage_answer_submit",
+  "stage_idle",
+  "stage_help_request",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 

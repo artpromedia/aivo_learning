@@ -47,6 +47,29 @@ export {
   type StageThemePack,
 } from "./theme-packs.js";
 export {
+  SceneAuthorPipeline,
+  acceptAuthoredScene,
+  type AcceptedScene,
+  type SceneAuthorFn,
+  type SceneAuthorQuery,
+  type SceneBoundaryOptions,
+  type SceneRepairFn,
+} from "./agent-boundary.js";
+export {
+  applyDirective,
+  checkLearnerFacingText,
+  type AgentDirective,
+  type DirectiveOutcome,
+  type TextCheck,
+} from "./directives.js";
+export {
+  IDLE_THRESHOLD_MS,
+  IdleTracker,
+  LEARNER_EVENT_TYPES,
+  type LearnerEvent,
+  type LearnerEventType,
+} from "./events.js";
+export {
   checkAnswer,
   greetLine,
   helpRung,

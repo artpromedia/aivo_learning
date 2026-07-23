@@ -174,6 +174,21 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
       pattern: z.array(z.number().int().min(0)).min(1),
     })
     .strict(),
+  /** Land within tolerance of a target value (angle tool). */
+  z
+    .object({
+      kind: z.literal("range"),
+      target: z.number(),
+      tolerance: z.number().min(0),
+    })
+    .strict(),
+  /** Match every named value exactly (grapher m/b, coordinate x/y/area…). */
+  z
+    .object({
+      kind: z.literal("values"),
+      expected: z.record(z.string(), z.number()),
+    })
+    .strict(),
   /** Deterministic simulation of the learner's plan reaches the goal. */
   z.object({ kind: z.literal("goal") }).strict(),
   /** Unscored: every answer advances (checkin, ink, open speak). */
@@ -201,11 +216,61 @@ export type SceneSpeech = z.infer<typeof sceneSpeechSchema>;
 /** Code-grid payload (Pixel `code` scenes). */
 export const sceneCodeSchema = z
   .object({
-    /** Pre-seeded plan for debug scenes ("u","r","d","l" steps). */
+    /** Pre-seeded plan for debug scenes ("u","d","l","r" steps). */
     seed: z.array(z.enum(["u", "d", "l", "r"])).optional(),
   })
   .strict();
 export type SceneCode = z.infer<typeof sceneCodeSchema>;
+
+/**
+ * Flagship band-interface payloads (Session 3 §3; the Curriculum design
+ * file's six specialized interfaces). Each is a deterministic config the
+ * component renders and the scene `answer` evaluates against.
+ */
+export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
+  /** Fraction number line: 0..1 cut into `denominator`, find `numerator`/denominator. */
+  z
+    .object({
+      kind: z.literal("fracline"),
+      denominator: z.number().int().min(2).max(12),
+      numerator: z.number().int().min(0),
+    })
+    .strict(),
+  /** Angle tool: rotate the ray to the target degrees (± tolerance in answer). */
+  z.object({ kind: z.literal("angle"), start: z.number().optional() }).strict(),
+  /** Balance algebra: x + leftUnits = rightUnits; remove ones from both sides. */
+  z
+    .object({
+      kind: z.literal("balance"),
+      leftUnits: z.number().int().min(1),
+      rightUnits: z.number().int().min(1),
+    })
+    .strict(),
+  /** Coordinate plane: given rectangle corners, tap the missing one, then the area. */
+  z
+    .object({
+      kind: z.literal("coordplot"),
+      given: z.array(z.tuple([z.number(), z.number()])).min(3),
+      missing: z.tuple([z.number(), z.number()]),
+    })
+    .strict(),
+  /** Evidence highlighter: pick the direct-evidence sentence for the claim. */
+  z
+    .object({
+      kind: z.literal("evidence"),
+      claim: z.string().min(1),
+      sentences: z.array(z.string().min(1)).min(2),
+    })
+    .strict(),
+  /** Function grapher: adjust slope/intercept until the line hits both points. */
+  z
+    .object({
+      kind: z.literal("funcgraph"),
+      points: z.array(z.tuple([z.number(), z.number()])).length(2),
+    })
+    .strict(),
+]);
+export type SceneBandActivity = z.infer<typeof sceneBandActivitySchema>;
 
 /**
  * SceneSpec v1. Field names follow SPECS §2 — the 3+2 astronaut scene in
@@ -240,6 +305,7 @@ export const sceneSpecSchema = z
     zones: z.array(sceneZoneSchema).optional(),
     speech: sceneSpeechSchema.optional(),
     code: sceneCodeSchema.optional(),
+    bandActivity: sceneBandActivitySchema.optional(),
 
     answer: sceneAnswerSchema,
     /** Scaffold keys, in arrival order ("ten-frame", "count-on"). */
@@ -252,12 +318,12 @@ export const sceneSpecSchema = z
     const issue = (message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, message });
 
-    if (scene.primitive === "manipulate" || scene.primitive === "order") {
+    if ((scene.primitive === "manipulate" || scene.primitive === "order") && !scene.bandActivity) {
       const hero = (scene.manipulatives?.length ?? 0) > 0 && !!scene.container;
       const explicit = (scene.sources?.length ?? 0) > 0 && (scene.zones?.length ?? 0) > 0;
       if (!hero && !explicit) {
         issue(
-          `${scene.primitive} scenes need manipulatives + container (hero dialect) or sources + zones (topic dialect)`,
+          `${scene.primitive} scenes need manipulatives + container (hero dialect), sources + zones (topic dialect), or a bandActivity payload`,
         );
       }
       if (hero && scene.container) {

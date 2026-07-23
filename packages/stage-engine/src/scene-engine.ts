@@ -18,7 +18,7 @@ import {
   type SceneVerdict,
 } from "@aivo/content-pack";
 import { homePosition, zoneCenter, type StagePoint } from "./geometry.js";
-import { getThemePack, themeCopy, type StageThemePack } from "./theme-packs.js";
+import { STAGE_THEME_PACKS, getThemePack, themeCopy, type StageThemePack } from "./theme-packs.js";
 
 export type ScenePhase = "loading" | "instruction" | "working" | "celebration" | "done";
 
@@ -160,10 +160,13 @@ export function sceneAddends(scene: SceneSpec): { a: number; b: number; n: numbe
 /**
  * Scene-authored copy speaks only in its native theme; any other active
  * pack re-voices the scene from its own templates (the prototype re-greets
- * on every theme switch).
+ * on every theme switch). Scenes authored for worlds that have no swap
+ * pack (the AllTutors per-tutor worlds) always keep their copy — there is
+ * nothing to re-voice them into.
  */
 function nativeCopy(scene: SceneSpec, pack: StageThemePack, authored: string | undefined): string | null {
-  return authored && scene.theme === pack.key ? authored : null;
+  const themeIsSwappablePack = scene.theme in STAGE_THEME_PACKS;
+  return authored && (!themeIsSwappablePack || scene.theme === pack.key) ? authored : null;
 }
 
 export function greetLine(scene: SceneSpec, pack: StageThemePack): string {

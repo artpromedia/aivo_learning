@@ -7,7 +7,7 @@ import type { SceneSpec } from "./scene-spec.js";
 
 /** Learner response snapshot for a scene, by answer kind. */
 export interface SceneResponse {
-  /** choice: the picked option value. count: the entered/tapped number. */
+  /** choice: the picked option value. count/range: the entered number. */
   value?: number | string;
   /** placement: zone index each source landed in (-1 = not placed). */
   placements?: number[];
@@ -15,6 +15,8 @@ export interface SceneResponse {
   echoed?: number[];
   /** goal: whether the deterministic plan simulation reached the goal. */
   reachedGoal?: boolean;
+  /** values: the named values the learner settled on (m/b, x/y/area…). */
+  values?: Record<string, number>;
 }
 
 export type SceneVerdict = "correct" | "incorrect" | "accepted";
@@ -48,6 +50,19 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
     }
     case "goal":
       return response.reachedGoal === true ? "correct" : "incorrect";
+    case "range": {
+      const value = typeof response.value === "string" ? Number.parseFloat(response.value) : response.value;
+      if (typeof value !== "number" || Number.isNaN(value)) return "incorrect";
+      return Math.abs(value - answer.target) <= answer.tolerance ? "correct" : "incorrect";
+    }
+    case "values": {
+      const got = response.values;
+      if (!got) return "incorrect";
+      const keys = Object.keys(answer.expected);
+      return keys.length > 0 && keys.every((k) => got[k] === answer.expected[k])
+        ? "correct"
+        : "incorrect";
+    }
   }
 }
 

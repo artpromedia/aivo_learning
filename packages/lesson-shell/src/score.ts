@@ -103,6 +103,11 @@ function speakMatches(step: Step, transcript: string): boolean {
 }
 
 function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
+  // Scene-backed steps (any kind): the scene's deterministic answer rule
+  // wins whenever the renderer submitted a scene response.
+  if (step.scene && answer.sceneResponse) {
+    return evaluateSceneAnswer(step.scene, answer.sceneResponse) !== "incorrect";
+  }
   switch (step.kind) {
     case "mcq":
     case "guided":

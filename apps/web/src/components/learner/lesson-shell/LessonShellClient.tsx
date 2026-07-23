@@ -335,6 +335,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
           soundCue={sound.cue}
           speak={(text) => view.readAloud(text)}
+          onLearnerEvent={view.stageEvent}
         />
       </div>
 

@@ -81,10 +81,12 @@ export {
   SCENE_PRIMITIVE_TO_STEP_KIND,
   SCENE_TUTORS,
   sceneAnswerSchema,
+  sceneBandActivitySchema,
   sceneSpecSchema,
   validateSceneSpec,
   type SceneAnswer,
   type SceneBand,
+  type SceneBandActivity,
   type SceneCode,
   type SceneContainer,
   type SceneManipulativeGroup,
@@ -98,7 +100,7 @@ export {
   type SceneZone,
 } from "./scene-spec.js";
 
-export { SEED_SCENES, findFallbackScene, getSeedScene } from "./scenes/index.js";
+export { ALL_TUTORS_SCENES, BAND_SCENES, SEED_SCENES, findFallbackScene, getSeedScene } from "./scenes/index.js";
 
 export {
   evaluateSceneAnswer,

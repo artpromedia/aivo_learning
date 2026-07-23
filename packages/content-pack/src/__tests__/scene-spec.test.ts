@@ -185,6 +185,7 @@ describe("SceneSpec v1 — alignment + seeds", () => {
     );
     expect(findFallbackScene({ skill: "K.OA.A.2", theme: "dinosaurs" })?.skill).toBe("K.OA.A.2");
     expect(findFallbackScene({ skill: "unknown", tutor: "nova" })?.tutor).toBe("nova");
-    expect(findFallbackScene({ skill: "unknown", tutor: "sage" })).toBeNull();
+    expect(findFallbackScene({ skill: "unknown", tutor: "sage" })?.tutor).toBe("sage");
+    expect(findFallbackScene({ skill: "unknown" })).toBeNull();
   });
 });

@@ -7,4 +7,5 @@ export * from "./score.js";
 export * from "./machine.js";
 export * from "./reteach.js";
 export * from "./summary.js";
+export * from "./scene-steps.js";
 export { getTemplatesForTutor, getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "./templates/index.js";

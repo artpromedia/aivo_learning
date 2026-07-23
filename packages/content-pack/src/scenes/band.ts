@@ -1,0 +1,96 @@
+/**
+ * The six flagship band interfaces from the Curriculum design file
+ * (`design_handoff_learner_stage/designs/AivoStageCurriculum.dc.html`,
+ * `SC()`), authored as SceneSpec seeds with copy verbatim. Each renders
+ * through its `bandActivity` component (Session 3 §3) and is judged by
+ * its deterministic `answer` rule alone.
+ */
+import type { SceneSpecInput } from "../scene-spec.js";
+
+export const BAND_SCENE_INPUTS: SceneSpecInput[] = [
+  {
+    sceneId: "band-fracline", tutor: "nova", band: "k5", theme: "nova-world",
+    skill: "Fractions · Grade 3", title: "Fractions on a line",
+    primitive: "manipulate",
+    bandActivity: { kind: "fracline", denominator: 4, numerator: 3 },
+    prompt: "A number line runs from 0 to 1, cut into fourths. Tap the tick where 3/4 lives.",
+    greet: "Three of the four hops from zero. Where do you land?",
+    nudge: "Count the hops: 1/4… 2/4… 3/4. Stop there!",
+    oops: "Count your hops from 0 again — you need three of them.",
+    win: "3/4 found! Three hops of one-fourth each.",
+    answer: { kind: "count", target: 3 },
+    scaffolds: [],
+  },
+  {
+    sceneId: "band-angle", tutor: "nova", band: "k5", theme: "nova-world",
+    skill: "Measurement — angles · Grade 4", title: "Make 90°",
+    primitive: "manipulate",
+    bandActivity: { kind: "angle", start: 40 },
+    prompt: "Turn the gold ray until the two rays make a right angle — exactly 90 degrees.",
+    greet: "A right angle is a perfect corner, like a book cover. Turn the ray!",
+    nudge: "90° stands straight up from the flat ray — a perfect corner.",
+    oops: "Not square yet — check the readout against 90.",
+    win: "A perfect right angle. Corners of the world are built on this.",
+    answer: { kind: "range", target: 90, tolerance: 2 },
+    scaffolds: [],
+  },
+  {
+    sceneId: "band-balance", tutor: "nova", band: "6-8", theme: "nova-world",
+    skill: "Expressions & equations · Grade 6", title: "Balance algebra",
+    primitive: "manipulate",
+    bandActivity: { kind: "balance", leftUnits: 3, rightUnits: 7 },
+    prompt: "The scale is balanced: x + 3 = 7. Remove ones from BOTH sides until x stands alone.",
+    greet: "Whatever leaves the left pan leaves the right pan too. That is the whole game.",
+    nudge: "Tap a 1 on the left — one leaves each side, and the scale stays level.",
+    oops: "Keep it balanced — take the same amount from both sides.",
+    win: "x = 4. You solved an equation the way algebra really works.",
+    answer: { kind: "values", expected: { x: 4 } },
+    scaffolds: [],
+  },
+  {
+    sceneId: "band-coordplot", tutor: "nova", band: "6-8", theme: "nova-world",
+    skill: "Geometry — coordinates · Grade 6", title: "Coordinate plane",
+    primitive: "manipulate",
+    bandActivity: { kind: "coordplot", given: [[2, 1], [6, 1], [6, 4]], missing: [2, 4] },
+    prompt: "Three corners of a rectangle are plotted. Tap the missing corner, then find its area.",
+    greet: "A rectangle has rules: corners line up. Which point obeys both neighbors?",
+    nudge: "Same x as (2, 1). Same y as (6, 4). That crossing is your corner.",
+    oops: "Check the lines: it must sit straight above one corner and straight across from another.",
+    win: "(2, 4) placed — and 4 × 3 = 12 square units. Geometry, done properly.",
+    answer: { kind: "values", expected: { x: 2, y: 4, area: 12 } },
+    scaffolds: [],
+  },
+  {
+    sceneId: "band-evidence", tutor: "sage", band: "6-8", theme: "sage-world",
+    skill: "Reading — textual evidence · Grade 7", title: "Evidence highlighter",
+    primitive: "manipulate",
+    bandActivity: {
+      kind: "evidence",
+      claim: "Wolves helped the rivers heal.",
+      sentences: [
+        "Wolves returned to the park in 1995.",
+        "Elk stopped grazing all day at the riverbanks.",
+        "Willow roots grew back and held the banks steady.",
+        "Some visitors now travel just to hear the howls.",
+      ],
+    },
+    prompt: "Read the four sentences. Which one is direct evidence that wolves helped the rivers heal?",
+    greet: "A claim needs proof. Find the sentence that touches the river itself.",
+    nudge: "Background tells when. Evidence shows the change happening — to the riverbank.",
+    win: "Exactly — willow roots holding the banks IS the river healing. That is evidence.",
+    answer: { kind: "choice", options: [0, 1, 2, 3], correct: 2 },
+    scaffolds: [],
+  },
+  {
+    sceneId: "band-funcgraph", tutor: "nova", band: "9-12", theme: "nova-world",
+    skill: "Algebra I — linear functions", title: "Function grapher",
+    primitive: "manipulate",
+    bandActivity: { kind: "funcgraph", points: [[1, 1], [3, 5]] },
+    prompt: "Adjust slope m and intercept b until the line passes through both starred points.",
+    greet: "Two points define a line. Read their rise and run, then set m and b.",
+    nudge: "From (1, 1) to (3, 5): rise 4, run 2 — so m = 2. Then solve 1 = 2·1 + b.",
+    win: "y = 2x − 1 — through both points. That is a linear function, mastered.",
+    answer: { kind: "values", expected: { m: 2, b: -1 } },
+    scaffolds: [],
+  },
+];

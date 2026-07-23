@@ -35,6 +35,8 @@ export interface StepActivityProps {
   /** Manipulate steps: full sound controls + TTS for the Stage. */
   soundCue?: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void;
   speak?: (text: string) => void;
+  /** LearnerEvent stream sink (Session 4). */
+  onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
 
 /**
@@ -57,6 +59,7 @@ export function StepActivity({
   onHearModel,
   soundCue,
   speak,
+  onLearnerEvent,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
 
@@ -142,6 +145,7 @@ export function StepActivity({
           sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n) }}
           onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
           speak={speak}
+          onLearnerEvent={onLearnerEvent}
         />
       );
     case "move":

@@ -102,6 +102,7 @@ export interface LessonSessionActions {
   openChat: (open: boolean) => void;
   logChat: (message: string) => void;
   voiceFallback: () => void;
+  stageEvent: (type: string, payload: Record<string, string | number | boolean>) => void;
   retryCompletion: () => void;
   dismissBreakNudge: () => void;
 }
@@ -447,6 +448,20 @@ export function useLessonSession(options: {
     });
   }, [sessionId, step?.id]);
 
+  /** LearnerEvent stream sink (Session 4): stage_* events, persisted per session. */
+  const stageEvent = React.useCallback(
+    (type: string, payload: Record<string, string | number | boolean>) => {
+      if (!sessionId) return;
+      void sendLessonShellEvent(sessionId, {
+        eventType: type as never,
+        stepId: step?.id,
+        payload,
+        clientEventId: eid(),
+      });
+    },
+    [sessionId, step?.id],
+  );
+
   const start = React.useCallback((opts?: { resumeSessionId?: string; startFresh?: boolean }) => {
     startOptsRef.current = opts ?? {};
     setReloadKey((k) => k + 1);
@@ -498,6 +513,7 @@ export function useLessonSession(options: {
     openChat: setChatOpen,
     logChat,
     voiceFallback,
+    stageEvent,
     retryCompletion,
     dismissBreakNudge: () => setBreakNudge(false),
   };

@@ -19,6 +19,7 @@ import type { SceneSpec, SceneVerdict } from "@aivo/content-pack";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { STAGE_MOTION } from "@aivo/brand";
 import {
+  IdleTracker,
   STAGE_THEME_KEYS,
   StubInkAssessor,
   checkAnswer,
@@ -60,12 +61,14 @@ export interface StageSceneProps {
   onSubmit: (response: Record<string, unknown>, opts: { hintsUsed: number }) => void;
   /** Read a line aloud (TTS). */
   speak?: (text: string) => void;
+  /** LearnerEvent stream (Session 4): persisted per session by the caller. */
+  onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
 
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
 const inkAssessor = new StubInkAssessor();
 
-export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak }: StageSceneProps) {
+export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak, onLearnerEvent }: StageSceneProps) {
   const t = useTranslations("learner.lesson.stage");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   const [reading, setReading] = React.useState(-1);
@@ -78,6 +81,23 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak 
   const dragRef = React.useRef<{ id: string; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
   const [hoverZone, setHoverZone] = React.useState(-1);
   const [scale, setScale] = React.useState(0.5);
+
+  // LearnerEvent stream + idle detection (> 20 s without interaction).
+  const emitEvent = React.useCallback(
+    (type: string, payload: Record<string, string | number | boolean> = {}) => {
+      onLearnerEvent?.(type, { sceneId: scene.sceneId, ...payload });
+    },
+    [onLearnerEvent, scene.sceneId],
+  );
+  const idleRef = React.useRef<IdleTracker | null>(null);
+  if (!idleRef.current) idleRef.current = new IdleTracker(Date.now());
+  const touchIdle = React.useCallback(() => idleRef.current?.touch(Date.now()), []);
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      if (idleRef.current?.tick(Date.now())) emitEvent("stage_idle");
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [emitEvent]);
 
   const reducedMotion =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -138,6 +158,8 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak 
       sound.cue("snap");
       const order = result.order;
       setTimeout(() => sound.count(order), 110);
+      touchIdle();
+      emitEvent("stage_drop", { itemId: id, zone: zoneIndex, order });
       if (result.allPlaced) {
         // "All aboard!" — theme-pack copy, interpolated from the scene.
         setState((s) => setCoach(s, themeCopy(pack.copy.full, sceneAddends(scene))));
@@ -155,6 +177,8 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak 
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { id, startX: event.clientX, startY: event.clientY, originX: item.position.x, originY: item.position.y, moved: false };
     sound.cue("pick");
+    touchIdle();
+    emitEvent("stage_drag_start", { itemId: id });
   };
   const itemPointerMove = (event: React.PointerEvent) => {
     const drag = dragRef.current;
@@ -178,7 +202,11 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak 
       // Tap: select (tap-tap alternative) or replay the count tone.
       const item = state.items.find((it) => it.id === id);
       if (item && item.zone >= 0) {
-        if (item.badge) sound.count(item.badge);
+        if (item.badge) {
+          sound.count(item.badge);
+          touchIdle();
+          emitEvent("stage_tap_count", { itemId: id, count: item.badge });
+        }
         return;
       }
       setState((s) => selectItem(s, id));
@@ -262,6 +290,10 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak 
     }
     const outcome = checkAnswer(state);
     setState(outcome.state);
+    touchIdle();
+    if (outcome.verdict !== "needs_input") {
+      emitEvent("stage_answer_submit", { verdict: outcome.verdict, attempts: outcome.state.attempts });
+    }
     if (outcome.verdict === "correct" || outcome.verdict === "accepted") {
       celebrate(outcome.verdict, outcome.state);
     } else if (outcome.verdict === "incorrect") {
@@ -274,6 +306,8 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak 
     const result = helpRung(state, rung);
     setState(result.state);
     sound.cue("tap");
+    touchIdle();
+    emitEvent("stage_help_request", { rung });
     if (result.showMe) {
       result.showMe.moves.forEach((move, i) => {
         setTimeout(() => {
@@ -608,6 +642,8 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak 
             onToggle={setInkOn}
             onStrokes={(strokes) => {
               strokesRef.current = strokes;
+              touchIdle();
+              emitEvent("stage_ink_strokes", { strokeCount: strokes.length });
             }}
             answerBoxLabel={t("inkBox", { tutor: tutor.name })}
             disabled={state.phase !== "working"}

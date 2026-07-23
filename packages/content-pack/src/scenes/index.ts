@@ -8,6 +8,8 @@
 import { validateSceneSpec, type SceneSpec } from "../scene-spec.js";
 import addWithin5Space01 from "./fixtures/add-within-5-space-01.json" with { type: "json" };
 import addWithin5Space02 from "./fixtures/add-within-5-space-02.json" with { type: "json" };
+import { ALL_TUTORS_SCENE_INPUTS } from "./all-tutors.js";
+import { BAND_SCENE_INPUTS } from "./band.js";
 
 function seed(candidate: unknown, name: string): SceneSpec {
   const result = validateSceneSpec(candidate);
@@ -17,9 +19,21 @@ function seed(candidate: unknown, name: string): SceneSpec {
   return result.scene;
 }
 
+/** The 31 migrated AllTutors topic scenes (design copy verbatim). */
+export const ALL_TUTORS_SCENES: readonly SceneSpec[] = ALL_TUTORS_SCENE_INPUTS.map((input) =>
+  seed(input, (input as { sceneId?: string }).sceneId ?? "all-tutors"),
+);
+
+/** The six flagship band-interface scenes (Curriculum design file). */
+export const BAND_SCENES: readonly SceneSpec[] = BAND_SCENE_INPUTS.map((input) =>
+  seed(input, (input as { sceneId?: string }).sceneId ?? "band"),
+);
+
 export const SEED_SCENES: readonly SceneSpec[] = [
   seed(addWithin5Space01, "add-within-5-space-01"),
   seed(addWithin5Space02, "add-within-5-space-02"),
+  ...ALL_TUTORS_SCENES,
+  ...BAND_SCENES,
 ];
 
 export function getSeedScene(sceneId: string): SceneSpec | null {
