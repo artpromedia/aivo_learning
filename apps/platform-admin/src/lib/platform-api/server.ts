@@ -11,6 +11,7 @@ import type {
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
   CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
   CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
+  PadWaitlistView, PadWaitlistRow,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -416,6 +417,73 @@ export const getBillingRows = (): Promise<BillingRow[]> =>
       { tenant: "Riverside USD", plan: "Enterprise", mrr: 41000, seats: 12400, status: "current" },
       { tenant: "Lakeside Charter", plan: "Growth", mrr: 5400, seats: 1800, status: "past_due" },
     ]);
+
+// --- AIVO Pad waitlist ------------------------------------------------------
+
+// The unreadable snapshot: zeroed KPIs + empty lists, so a failed backend read
+// renders as "no data" rather than invented sign-ups/deposits.
+const PAD_EMPTY_VIEW: PadWaitlistView = {
+  kpis: { signups: 0, depositsHeld: 0, depositValueCents: 0, conversionPct: 0 },
+  rows: [],
+  colorMix: [],
+};
+
+/**
+ * Waitlist sign-ups + refundable reservation deposits for the AIVO Pad console.
+ * admin-svc reads the web BFF's `pad_waitlist_signups` / `pad_reservations`
+ * tables and masks every email server-side — a raw address never crosses this
+ * boundary. Rows read from the live store carry `live: true`; fixtures don't.
+ */
+export const getPadWaitlist = (): Promise<PadWaitlistView> =>
+  read<PadWaitlistView>("admin", "/api/admin-svc/pad-waitlist",
+    (w): PadWaitlistView => {
+      if (w == null) return PAD_EMPTY_VIEW;
+      return {
+        kpis: {
+          signups: num(w.kpis?.signups),
+          depositsHeld: num(w.kpis?.depositsHeld),
+          depositValueCents: num(w.kpis?.depositValueCents),
+          conversionPct: num(w.kpis?.conversionPct),
+        },
+        rows: A(w, "rows").map((r: any) => ({
+          id: str(r.id),
+          maskedEmail: str(r.maskedEmail, "—"),
+          live: Boolean(r.live),
+          country: str(r.country, "—"),
+          relationship: str(r.relationship, "—"),
+          plan: (r.plan === "deposit" ? "deposit" : "free") as PadWaitlistRow["plan"],
+          depositCents: num(r.depositCents),
+          color: str(r.color),
+          colorName: str(r.colorName, str(r.color, "—")),
+          createdAt: iso(r.createdAt),
+          status: (["held", "refunded"].includes(r.status) ? r.status : "subscribed") as PadWaitlistRow["status"],
+          reservationId: r.reservationId ? str(r.reservationId) : null,
+        })),
+        colorMix: A(w, "colorMix").map((c: any) => ({
+          color: str(c.color),
+          name: str(c.name, str(c.color, "—")),
+          count: num(c.count),
+        })),
+      };
+    },
+    () => ({
+      kpis: { signups: 6, depositsHeld: 2, depositValueCents: 17500, conversionPct: 33 },
+      rows: [
+        { id: "pw_001", maskedEmail: "sa•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "deposit", depositCents: 10000, color: "aivo-violet", colorName: "AIVO Violet", createdAt: "2026-07-18T09:20:00Z", status: "held", reservationId: "pr_001" },
+        { id: "pw_002", maskedEmail: "do•••@school.ng", live: false, country: "NG", relationship: "Educator", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-18T14:05:00Z", status: "subscribed", reservationId: null },
+        { id: "pw_003", maskedEmail: "pn•••@gmail.com", live: false, country: "IN", relationship: "Parent", plan: "deposit", depositCents: 7500, color: "orchid-purple", colorName: "Orchid Purple", createdAt: "2026-07-19T11:40:00Z", status: "held", reservationId: "pr_003" },
+        { id: "pw_004", maskedEmail: "jw•••@therapy.ie", live: false, country: "IE", relationship: "Therapist", plan: "free", depositCents: 0, color: "lavender-teal", colorName: "Lavender + Teal", createdAt: "2026-07-20T10:15:00Z", status: "subscribed", reservationId: null },
+        { id: "pw_005", maskedEmail: "mo•••@district.ke", live: false, country: "KE", relationship: "School admin", plan: "deposit", depositCents: 15000, color: "midnight-navy", colorName: "Midnight Navy", createdAt: "2026-07-21T08:30:00Z", status: "refunded", reservationId: "pr_005" },
+        { id: "pw_006", maskedEmail: "lt•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-21T16:50:00Z", status: "subscribed", reservationId: null },
+      ],
+      colorMix: [
+        { color: "aivo-violet", name: "AIVO Violet", count: 1 },
+        { color: "aivo-aqua", name: "AIVO Aqua", count: 2 },
+        { color: "midnight-navy", name: "Midnight Navy", count: 1 },
+        { color: "lavender-teal", name: "Lavender + Teal", count: 1 },
+        { color: "orchid-purple", name: "Orchid Purple", count: 1 },
+      ],
+    }));
 
 // --- Curriculum mappings (jurisdictions) ------------------------------------
 

@@ -35,9 +35,28 @@ export interface WebhookEvent {
   attribution?: WebhookAttribution;
 }
 
+export interface RefundInput {
+  gatewayRef: string;
+  amountCents: number;
+  currency: string;
+  idempotencyKey: string;
+}
+export interface RefundResult {
+  status: "succeeded" | "pending" | "failed";
+  sandbox: boolean;
+}
+
 export interface PaymentGateway {
   readonly name: string; // stripe | razorpay | mpesa
   charge(input: ChargeInput): Promise<ChargeResult>;
+  /**
+   * Refund a settled charge (AIVO Pad refundable deposits). Live only for
+   * Stripe (REST refund keyed on the PaymentIntent); Razorpay/M-Pesa ride the
+   * same sandbox seam as their charge paths until live credentials + flows
+   * land. Never claims success it didn't perform: no creds in production →
+   * failed.
+   */
+  refund(input: RefundInput): Promise<RefundResult>;
   /** Verify a webhook signature and parse it. Returns null if the signature is invalid. */
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null;
 }
@@ -151,6 +170,13 @@ function parseStripeEvent(type: string, object: Record<string, unknown>): Webhoo
     case "checkout.session.expired":
     case "checkout.session.async_payment_failed":
       return sessionId ? { gatewayRef: sessionId, status: "failed", attribution } : null;
+    // PaymentIntent-keyed charges (AIVO Pad deposits store gatewayRef = pi_…):
+    // map the intent lifecycle so their webhook route can reconcile too.
+    case "payment_intent.succeeded":
+      return sessionId ? { gatewayRef: sessionId, status: "succeeded", attribution } : null;
+    case "payment_intent.payment_failed":
+    case "payment_intent.canceled":
+      return sessionId ? { gatewayRef: sessionId, status: "failed", attribution } : null;
     default:
       return null;
   }
@@ -220,6 +246,26 @@ class StripeGateway implements PaymentGateway {
     }
     return { status: "succeeded", gatewayRef: sandboxRef("stripe"), sandbox: true };
   }
+  async refund(input: RefundInput): Promise<RefundResult> {
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (key) {
+      try {
+        const mod = (await optionalImport("stripe")) as { default: new (k: string) => { refunds: { create(args: Record<string, unknown>, opts: Record<string, unknown>): Promise<{ status: string | null }> } } };
+        const client = new mod.default(key);
+        const r = await client.refunds.create(
+          { payment_intent: input.gatewayRef, amount: input.amountCents },
+          { idempotencyKey: input.idempotencyKey },
+        );
+        return { status: r.status === "succeeded" ? "succeeded" : r.status === "failed" ? "failed" : "pending", sandbox: false };
+      } catch (err) {
+        console.error("[billing] stripe refund failed:", err);
+        if (!sandboxAllowed()) return { status: "failed", sandbox: false };
+      }
+    } else if (!sandboxAllowed()) {
+      return { status: "failed", sandbox: false };
+    }
+    return { status: "succeeded", sandbox: true };
+  }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
     // Stripe sends `Stripe-Signature: t=<ts>,v1=<hex>` (HMAC over `t.body`), not a bare hex HMAC.
     return parseWebhook(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET, { stripe: true });
@@ -236,6 +282,14 @@ class RazorpayGateway implements PaymentGateway {
     const ref = process.env.RAZORPAY_KEY_ID ? `order_${input.idempotencyKey.slice(0, 18)}` : sandboxRef("razorpay");
     return { status: "pending", gatewayRef: ref, redirectUrl: `https://checkout.razorpay.com/v1/checkout.js#${ref}`, sandbox: !process.env.RAZORPAY_KEY_ID };
   }
+  async refund(input: RefundInput): Promise<RefundResult> {
+    void input;
+    if (!process.env.RAZORPAY_KEY_ID) {
+      return sandboxAllowed() ? { status: "succeeded", sandbox: true } : { status: "failed", sandbox: false };
+    }
+    // Live Razorpay refunds ride the same deferred seam as its charge flow.
+    return { status: "pending", sandbox: false };
+  }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
     return parseWebhook(rawBody, signature, process.env.RAZORPAY_WEBHOOK_SECRET);
   }
@@ -250,6 +304,14 @@ class MpesaGateway implements PaymentGateway {
     }
     const ref = process.env.MPESA_CONSUMER_KEY ? `ws_CO_${input.idempotencyKey.slice(0, 16)}` : sandboxRef("mpesa");
     return { status: "pending", gatewayRef: ref, sandbox: !process.env.MPESA_CONSUMER_KEY };
+  }
+  async refund(input: RefundInput): Promise<RefundResult> {
+    void input;
+    if (!process.env.MPESA_CONSUMER_KEY) {
+      return sandboxAllowed() ? { status: "succeeded", sandbox: true } : { status: "failed", sandbox: false };
+    }
+    // Live Daraja B2C reversals ride the same deferred seam as the STK charge.
+    return { status: "pending", sandbox: false };
   }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
     return parseWebhook(rawBody, signature, process.env.MPESA_WEBHOOK_SECRET);

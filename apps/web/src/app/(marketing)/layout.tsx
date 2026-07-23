@@ -5,8 +5,9 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 const FOOTER: Record<string, { key: string; href: string }[]> = {
   platform: [
-    { key: "features", href: "/features" },
+    // "AIVO Pad" leads the Platform column while the launch waitlist is live.
     { key: "aivoPad", href: "/aivo-pad" },
+    { key: "features", href: "/features" },
     { key: "pricing", href: "/pricing" },
     { key: "aiTutors", href: "/tutors" },
     { key: "brainClone", href: "/virtual-brain" },

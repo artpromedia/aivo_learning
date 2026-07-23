@@ -31,6 +31,7 @@ import type {
   DeviceEnrollmentView, DeviceEnrollmentMint, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
+  PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
 import type { ReadinessReport } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
@@ -4014,3 +4015,16 @@ export const submitContactForm = (input: { name?: string; email: string; message
   call<{ success: boolean }>("/api/marketing/contact", { method: "POST", body: JSON.stringify(input) });
 export const submitNewsletterSignup = (input: { email: string; source?: string; hp?: string }) =>
   call<{ success: boolean }>("/api/marketing/newsletter", { method: "POST", body: JSON.stringify(input) });
+
+// ---------- AIVO Pad waitlist + refundable deposits (design_handoff_aivo_pad) ----------
+// Public intake persists to the BFF's own store (no session): sign-up (409 = already on the
+// list), then the optional deposit charge through the country-aware gateway adapters.
+// The reservation reads/refund are session-scoped to the caller's own email.
+export const submitPadWaitlist = (input: PadWaitlistSubmission) =>
+  call<{ ok: true; waitlistId: ID; duplicate?: boolean }>("/api/waitlist", { method: "POST", body: JSON.stringify(input) });
+export const createPadDeposit = (input: { waitlistId: ID; amount: number; preferredColor?: string }) =>
+  call<PadDepositReceipt>("/api/waitlist/deposit", { method: "POST", body: JSON.stringify(input) });
+export const getMyPadDeposits = () =>
+  call<{ deposits: PadDeposit[] }>("/api/waitlist/reservations");
+export const refundPadDeposit = (id: ID) =>
+  call<{ refunded: true }>(`/api/waitlist/reservations/${encodeURIComponent(id)}/refund`, { method: "POST" });

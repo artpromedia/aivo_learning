@@ -578,6 +578,26 @@ export function glossaryViolations(source: string, candidate: string): string[] 
  * glossary terms and breaks every locale (3,978 violations, measured).
  */
 export const IDENTICAL_ALLOWED: readonly string[] = [
+  // Verified identical after translation (added with the AIVO Pad launch):
+  // hardware/suite brand compounds, the Suite app names, an ICU-only price
+  // template, and es/de/fr/pt homographs-loanwords from the Pad surfaces.
+  "AIVO Hardware",
+  "AIVO Learning Suite",
+  "AIVO Learning Suite — Explorer, Navigator & Scholar",
+  "AIVO AI Coach",
+  "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple",
+  "Explorer",
+  "Navigator",
+  "Scholar",
+  "USB-C",
+  "{price}",
+  "Zoom",
+  "Color",
+  "Audio",
+  "Software",
+  "Item",
+  "(optional)",
+  "(minimum {amount})",
   // Verified identical after translation (added with the app-store/IAP merge):
   // universal gaming/UI acronyms, es/de homographs, a grade-band code, and a
   // points abbreviation Spanish uses as-is.

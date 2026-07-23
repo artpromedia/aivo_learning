@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 170,
+    "routes": 172,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 14,
@@ -11,15 +11,15 @@
       "learner": 12,
       "org_admin": 5,
       "parent": 36,
-      "public": 41,
+      "public": 43,
       "school_admin": 8,
       "staff": 4,
       "teacher": 14,
       "therapist": 10
     },
-    "controls": 394,
+    "controls": 397,
     "serviceWired": 285,
-    "nextLocal": 94,
+    "nextLocal": 97,
     "auditedNextLocalHandlers": 10
   },
   "routes": [
@@ -982,15 +982,34 @@
       "route": "/aivo-pad",
       "file": "apps/web/src/app/(marketing)/aivo-pad/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/aivo-pad/reserve",
+      "file": "apps/web/src/app/(marketing)/aivo-pad/reserve/page.tsx",
+      "persona": "public",
       "controls": [
         {
-          "name": "submitNewsletterSignup",
+          "name": "createPadDeposit",
           "wire": "next-local",
           "store": "web-bff",
-          "path": "/api/marketing/newsletter",
+          "path": "/api/waitlist/deposit",
+          "auditWired": false
+        },
+        {
+          "name": "submitPadWaitlist",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/waitlist",
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/aivo-pad/thank-you",
+      "file": "apps/web/src/app/(marketing)/aivo-pad/thank-you/page.tsx",
+      "persona": "public",
+      "controls": []
     },
     {
       "route": "/assessment/[learnerId]",
@@ -3080,6 +3099,13 @@
           "auditWired": null
         },
         {
+          "name": "getMyPadDeposits",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/waitlist/reservations",
+          "auditWired": false
+        },
+        {
           "name": "getNotificationPreferences",
           "wire": "service",
           "store": "services/comms-svc",
@@ -3148,6 +3174,13 @@
           "store": "services/billing-svc",
           "path": "/api/billing/subscription/resume",
           "auditWired": null
+        },
+        {
+          "name": "refundPadDeposit",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/waitlist/reservations/${encodeURIComponent(id)}/refund",
+          "auditWired": false
         },
         {
           "name": "setupTwoFactor",

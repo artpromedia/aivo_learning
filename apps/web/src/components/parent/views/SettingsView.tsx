@@ -36,6 +36,7 @@ import { PaymentFailed } from "@/components/states/Banners";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useParentLearners } from "../ParentLearnerContext";
+import { PadDepositsPanel } from "../PadDepositsPanel";
 
 type Tab = "account" | "notifications" | "privacy" | "billing" | "team" | "security";
 const TABS: Tab[] = ["account", "notifications", "privacy", "billing", "team", "security"];
@@ -612,7 +613,10 @@ function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: str
           cancellation or an ended subscription renders its card straight from
           b.status, never from in-session-only state. */}
       {view === "overview" && (
-        <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} reloadBilling={billing.reload} />
+        <>
+          <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} reloadBilling={billing.reload} />
+          <PadDepositsPanel />
+        </>
       )}
       {view === "manage" && (
         <ManagePlan

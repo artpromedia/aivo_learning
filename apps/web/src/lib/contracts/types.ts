@@ -1187,3 +1187,56 @@ export interface ContentStudioData {
   editor: ContentEditor;
   reviewQueue: ReviewItem[];
 }
+
+// ============================================================================
+// AIVO Pad waitlist + refundable deposits (design_handoff_aivo_pad). ADDITIVE.
+// Public pre-sale records keyed by email (never by tenant/learner); admin and
+// billing surfaces receive masked emails only.
+// ============================================================================
+export interface PadWaitlistSubmission {
+  productId: "aivo-pad";
+  firstName: string;
+  lastName: string;
+  email: string;
+  country: string;
+  relationship: "parent" | "educator" | "school-admin" | "therapist" | "organization" | "other";
+  organization: string;
+  preferredColor: string;
+  estimatedQuantity: string;
+  intendedUse: string;
+  comments: string;
+  marketingConsent: boolean;
+  marketingSource: string;
+  plan: "free" | "deposit";
+  /** Honeypot — rendered off-screen; humans never fill it. */
+  website?: string;
+  source: {
+    pageUrl: string; referrer: string; utmSource: string; utmMedium: string;
+    utmCampaign: string; utmContent: string; utmTerm: string;
+  };
+  timestamp: string;
+  locale: string;
+}
+export interface PadDepositReceipt {
+  reservationId: ID;
+  /** Human-facing receipt id ("RSV-…"). */
+  code: string;
+  amountCents: number;
+  currency: string;
+  gateway: string;
+  status: "held" | "pending" | "failed";
+  redirectUrl?: string;
+  sandbox: boolean;
+}
+export interface PadDeposit {
+  id: ID;
+  code: string;
+  maskedEmail: string;
+  color: string;
+  colorName: string;
+  amountCents: number;
+  currency: string;
+  gateway: string;
+  status: "created" | "held" | "refunded" | "canceled";
+  createdAt: string;
+}

@@ -155,6 +155,53 @@ export interface CouponAnalytics {
   failureReasons: { reason: string; count: number }[];
 }
 
+// --- AIVO Pad waitlist (hardware intake + refundable deposits) ----------------
+
+/**
+ * One AIVO Pad waitlist sign-up joined with its reservation (if any). Emails
+ * are ALWAYS masked server-side (`us•••@domain`) — a raw address never reaches
+ * this console. `live` distinguishes rows captured by the public site flow from
+ * seeded/fixture rows; the refund action only exists for live HELD deposits.
+ */
+export interface PadWaitlistRow {
+  id: string;
+  maskedEmail: string;
+  live: boolean;
+  country: string;
+  relationship: string;
+  plan: "free" | "deposit";
+  /** Refundable deposit amount in cents (0 for free waitlist sign-ups). */
+  depositCents: number;
+  /** Product variant id (e.g. "aivo-violet") — swatch/name mapped client-side. */
+  color: string;
+  colorName: string;
+  createdAt: string;
+  /** Free sign-up → "subscribed"; deposit lifecycle → "held" | "refunded". */
+  status: "subscribed" | "held" | "refunded";
+  /** pad_reservations id backing the deposit (refund target), if one exists. */
+  reservationId: string | null;
+}
+
+/** Sign-up count per product color variant, for the preference-mix rail. */
+export interface PadColorMixEntry {
+  color: string;
+  name: string;
+  count: number;
+}
+
+/** Full console payload from admin-svc GET /api/admin-svc/pad-waitlist. */
+export interface PadWaitlistView {
+  kpis: {
+    signups: number;
+    depositsHeld: number;
+    depositValueCents: number;
+    /** Held deposits as a % of sign-ups (rounded). */
+    conversionPct: number;
+  };
+  rows: PadWaitlistRow[];
+  colorMix: PadColorMixEntry[];
+}
+
 export interface ImpersonationRow {
   id: string;
   actor: string;

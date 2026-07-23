@@ -2200,7 +2200,27 @@
         },
         "title": "关怀团队"
       },
-      "title": "设置"
+      "title": "设置",
+      "padDeposits": {
+        "title": "AIVO Pad 订金",
+        "openPad": "打开 AIVO Pad",
+        "subtitle": "来自公开候补名单的预订订金。",
+        "note": "发货前可退款。",
+        "emptyTitle": "暂无订金",
+        "emptyBody": "在 AIVO Pad 预订页支付的订金会显示在这里。",
+        "status": {
+          "held": "已保留",
+          "refunded": "已退款",
+          "pending": "处理中",
+          "canceled": "已取消"
+        },
+        "refund": "退款",
+        "confirmTitle": "退还这笔订金？",
+        "confirmBody": "这笔 {amount} 订金（{code}）将退回至原付款方式，同时释放该预订。",
+        "confirmCancel": "保留订金",
+        "confirmYes": "退还订金",
+        "refunded": "订金已退还——款项正在退回你的付款方式。"
+      }
     },
     "shell": {
       "accessibility": "无障碍",
@@ -5439,25 +5459,31 @@
     ],
     "aivoPad": {
       "meta": {
-        "title": "AIVO Pad——为神经多样性孩子打造的课程锁定学习平板",
-        "description": "AIVO Pad 是一台运行 AivoOS、内置 AIVO 的专用学习平板。课程锁定会把其他所有应用锁在门外，直到课程会话完成。$299 预购，含一年 AIVO Pro。",
-        "keywords": "AIVO Pad, 学习平板, 课程锁定, 儿童平板, 无干扰平板, 特殊教育平板, Kiosk 平板, 学校平板"
+        "title": "AIVO Pad——更平静、更贴心的学习方式",
+        "description": "AIVO Pad 是 AIVO Learning 专为神经多样性学习者打造的学习平板：感官友好屏幕、摄像头隐私滑盖、耐用防撞边框、磁吸触控笔，并内置 AIVO Learning Suite。免费加入候补名单——或支付可退还订金优先预订。",
+        "keywords": "AIVO Pad, 学习平板, 神经多样性平板, 特殊教育平板, 感官友好平板, 儿童学习设备, AIVO Learning"
       },
       "breadcrumb": "AIVO Pad",
+      "common": {
+        "cta": "加入候补名单"
+      },
+      "announcement": {
+        "text": "成为最早体验 AIVO Pad 的用户。立即加入抢先体验名单。",
+        "dismiss": "关闭公告"
+      },
       "hero": {
-        "badge": "课程锁定",
-        "title": "认识 AIVO Pad",
-        "titleAccent": "开机即进入 AIVO——并始终停留其中。",
-        "sub": "一台为神经多样性学习者打造的专用学习平板。课程会话开始后，Pad 会锁定在 AIVO：游戏、视频和其他所有应用都被挡在门外，直到会话完成——或由教师或家长解锁。",
-        "preorder": "预购 · $299",
-        "preorderNote": "现在即可预购——目前尚未发货，在发货或扣款之前我们都会先邮件通知您。$299 含一年 AIVO Pro。",
-        "secondary": "看看它的内在",
-        "chips": [
-          "COPPA",
-          "FERPA",
-          "WCAG 2.1 AA",
-          "MIL-STD-810G"
-        ],
+        "eyebrow": "AIVO 硬件",
+        "tagline": "更平静、更贴心的学习方式。",
+        "support": "AIVO Pad 专为神经多样性学习者打造，将支持性硬件、自适应学习工具与 AIVO Learning Suite 融合为一体，带来专注的学习体验。",
+        "availability": "候补名单开放中",
+        "colorLabel": "颜色",
+        "chooseColor": "选择颜色",
+        "selectColor": "选择颜色 {name}",
+        "viewSpecs": "查看规格",
+        "trustDeposit": "免费加入——或支付 {amount} 可退还订金预订。",
+        "trustFree": "加入候补名单无需付款。",
+        "depositLine": "可选：今天支付 {amount} 起的可退还订金预订，开放订购时享受优先权。",
+        "depositCta": "支付订金预订 →",
         "mock": {
           "greeting": "你好，Jay！准备好开始阅读了吗？",
           "lockPill": "课程锁定已开启",
@@ -5465,131 +5491,587 @@
           "note": "其他一切都可以等一等。现在，只有你和这节课。"
         }
       },
-      "features": {
+      "price": {
+        "unannounced": {
+          "line": "价格即将公布。",
+          "sub": "候补名单成员将第一时间获悉——无需付款。"
+        },
+        "estimated": {
+          "line": "预计 {price} 起",
+          "sub": "预估价格——最终价格将在发布前确认。"
+        },
+        "confirmed": {
+          "line": "{price}",
+          "sub": "发布时间待公布。"
+        }
+      },
+      "gallery": {
+        "zoom": "放大",
+        "zoomAria": "放大图片",
+        "groupLabel": "产品视图",
+        "detailNote": "细节图以 Lavender + Teal 和 Charcoal 配色展示。所有图片均为量产前硬件。",
+        "lightboxLabel": "图片查看器",
+        "close": "关闭图片查看器",
+        "prev": "上一张图片",
+        "next": "下一张图片",
+        "views": {
+          "front": "{name} 正面视图",
+          "rear": "背面视图",
+          "side": "侧面视图",
+          "kickstand": "支架视图",
+          "privacy": "隐私滑盖视图",
+          "stylus": "触控笔视图",
+          "lifestyle": "使用场景视图"
+        },
+        "alts": {
+          "front": "{name} 配色的 AIVO Pad 正面四分之三视图，附磁吸触控笔",
+          "rear": "AIVO Pad 背面视图，带 AIVO 图标和提手——Lavender + Teal 配色",
+          "side": "AIVO Pad 侧面轮廓，磁吸触控笔吸附于侧边——Lavender + Teal 配色",
+          "kickstand": "AIVO Pad 展开可调节支架——Charcoal 配色",
+          "privacy": "摄像头隐私滑盖特写——Lavender + Teal 配色",
+          "stylus": "压感 AIVO 触控笔特写——Charcoal 配色",
+          "lifestyle": "一位学习者在书桌前用触控笔在 AIVO Pad 上书写"
+        }
+      },
+      "why": {
         "eyebrow": "为什么选择 AIVO Pad",
-        "title": "为学习而生，拒绝干扰",
-        "sub": "每一个选择——硬件、操作系统、软件——都服务于同一个目标：让孩子获得应有的平静而专注的学习时光。",
+        "title": "围绕学习者设计——而不是围绕设备。",
+        "sub": "大多数平板为所有人而造，也就意味着并非为谁量身打造。AIVO Pad 从神经多样性大脑真实的学习方式出发。",
         "items": [
           {
-            "title": "课程锁定",
-            "body": "课程开始后，Pad 会锁定在 AIVO。游戏、社交媒体和其他所有应用都被锁在门外，直到会话完成。教师和家长持有解锁密码，会话时长上限也会确保锁定最终解除。"
+            "title": "感官友好体验",
+            "body": "防眩光、蓝光管理的屏幕，加上平静、无杂乱的界面，减少感官过载。"
           },
           {
-            "title": "从设计上杜绝干扰",
-            "body": "没有开放的应用商店，没有社交信息流，也没有课程中途的通知打扰。AivoOS 内置 AIVO，没有任何东西争夺注意力。"
+            "title": "自适应、AI 支持的学习",
+            "body": "AI Coach 和自适应课程从每位学习者当前的水平出发，一步一步陪伴前行。"
           },
           {
-            "title": "内建无障碍",
-            "body": "开箱即达 WCAG 2.1 AA 体验：朗读、开关控制、减弱动效与感官友好主题，以及对 AAC 友好的支持。"
+            "title": "隐私优先设计",
+            "body": "物理摄像头滑盖与家庭优先的数据实践，让学习者安全又安心。"
           },
           {
-            "title": "经得起校园考验",
-            "body": "通过 MIL-STD-810G 跌落测试，具备 IP54 防尘防泼溅，包装内附儿童防护壳。为书包、校车和热闹的教室而生。"
+            "title": "经久耐用的日常硬件",
+            "body": "抗冲击防撞边框、加固边角和实体按键，从容应对真实的每一天。"
+          }
+        ]
+      },
+      "suite": {
+        "eyebrow": "AIVO Learning Suite",
+        "title": "软硬件，天生一对。",
+        "sub": "每台 AIVO Pad 都内置三款 AIVO 学习体验——正是众多家庭和学校已经在使用的同一平台。",
+        "caption": "设备端学习路径选择器",
+        "pickerAlt": "AIVO Pad 界面显示学习路径选择器，包含 Explorer、Navigator 和 Scholar",
+        "apps": [
+          {
+            "id": "explorer",
+            "name": "Explorer",
+            "body": "发现新想法，培养好奇心，在引导式探索中学习。"
+          },
+          {
+            "id": "navigator",
+            "name": "Navigator",
+            "body": "规划任务、保持条理，一步一步推进学习。"
+          },
+          {
+            "id": "scholar",
+            "name": "Scholar",
+            "body": "巩固理解、练习技能，建立学业自信。"
+          }
+        ],
+        "cta": "探索 AIVO 平台"
+      },
+      "stories": {
+        "label": "功能故事",
+        "items": [
+          {
+            "kicker": "感官友好屏幕",
+            "title": "始终平静的屏幕。",
+            "body": "防眩光涂层、蓝光管理，以及为减少感官过载而设计的界面——让注意力留在学习上，而不是屏幕上。搭配压感触控笔，从落笔第一划起就自然流畅。",
+            "points": [
+              "防眩光，呵护稚嫩双眼",
+              "平静、无杂乱的学习者界面",
+              "用 AIVO 触控笔自然书写"
+            ]
+          },
+          {
+            "kicker": "摄像头隐私滑盖",
+            "title": "看得见、摸得着的隐私。",
+            "body": "物理滑盖直接遮住摄像头——无需设置，无需猜测。关上就是关上。家庭和课堂一眼即可安心。",
+            "note": "AIVO 隐私优先设计承诺的一部分"
+          },
+          {
+            "kicker": "坚固防护",
+            "title": "背包与忙碌小手，都不在话下。",
+            "body": "抗冲击防撞边框与加固边角是设计本身的一部分，而非配件。耐用哑光表面和实体按键经得起日常跌落、课桌磕碰和治疗课程的考验。",
+            "points": [
+              "抗冲击的边缘与边角",
+              "适应任何桌面的可调节支架",
+              "轻松往返学校、家庭与治疗场所"
+            ]
+          },
+          {
+            "kicker": "磁吸触控笔",
+            "title": "随时满电，随手可取。",
+            "body": "压感 AIVO 触控笔磁吸于 AIVO Pad 侧边，一边充电一边待命。小手握持舒适，也足以胜任数学、写作和绘画的自如表达。",
+            "note": "磁吸稳固吸附并充电"
+          }
+        ],
+        "alts": {
+          "0": "一位学习者在书桌前用触控笔在 AIVO Pad 上计算 7 × 8",
+          "1": "AIVO Pad 摄像头隐私滑盖特写，Lavender + Teal 配色",
+          "2": "Charcoal 配色 AIVO Pad 背面视图，展示耐用哑光外壳和 AIVO 图标",
+          "3": "Charcoal 配色的压感 AIVO 触控笔特写"
+        }
+      },
+      "details": {
+        "title": "用心的细节，更有力的学习。",
+        "alts": {
+          "kickstand": "可调节支架细节",
+          "tactile": "实体按键细节",
+          "usbc": "USB-C 充电细节",
+          "speakers": "立体声扬声器细节"
+        }
+      },
+      "specs": {
+        "eyebrow": "规格",
+        "title": "关键规格",
+        "showAll": "显示全部规格",
+        "hideAll": "收起完整规格",
+        "chips": [
+          {
+            "title": "感官友好屏幕",
+            "sub": "防眩光 · 蓝光管理"
+          },
+          {
+            "title": "磁吸触控笔",
+            "sub": "支持压感 · 磁吸充电"
+          },
+          {
+            "title": "摄像头隐私滑盖",
+            "sub": "物理滑块 · 前后摄像头"
+          },
+          {
+            "title": "抗冲击防撞边框",
+            "sub": "加固边角 · 哑光表面"
           },
           {
             "title": "全天候电池",
-            "body": "7,500 mAh 电池可支撑 10+ 小时课程——一次充电，从上学到写作业全程无忧。"
+            "sub": "USB-C 充电"
           },
           {
-            "title": "默认即隐私",
-            "body": "符合 COPPA 与 FERPA，并配备硬件加密。无广告、无第三方跟踪——学生数据永远只属于学生。"
-          }
-        ]
-      },
-      "specs": {
-        "eyebrow": "深入内部",
-        "title": "经得起摔打的配置",
-        "items": [
-          {
-            "label": "显示屏",
-            "value": "11\" IPS · 2000 × 1200"
-          },
-          {
-            "label": "处理器",
-            "value": "八核 Cortex-A78"
-          },
-          {
-            "label": "内存与存储",
-            "value": "8 GB RAM · 128 GB 存储"
-          },
-          {
-            "label": "连接",
-            "value": "Wi-Fi 6E · 可选 5G/LTE"
-          },
-          {
-            "label": "电池",
-            "value": "7,500 mAh · 10+ 小时"
-          },
-          {
-            "label": "操作系统",
-            "value": "AivoOS（基于 Android）· 5 年安全更新"
-          },
-          {
-            "label": "耐用性",
-            "value": "MIL-STD-810G 跌落 · IP54"
-          },
-          {
-            "label": "包装内含",
-            "value": "AIVO Pad · 儿童防护壳 · 充电器"
-          }
-        ]
-      },
-      "schools": {
-        "eyebrow": "面向学校与学区",
-        "title": "一支让 IT 团队真心喜欢的设备集群",
-        "sub": "AIVO Pad 直接接入学区已在为 AIVO 使用的同一个设备控制台——从设备注册、策略到课程锁定活动，一站式管理。",
-        "items": [
-          {
-            "title": "批量注册",
-            "body": "按整车或整班一次性注册；每台 Pad 首次开机即拉取策略，并保持同步。"
-          },
-          {
-            "title": "MDM 集成",
-            "body": "可与 Jamf 和 VMware Workspace ONE 协同工作——学校 iPad 从同一个策略控制台获得单应用模式。"
-          },
-          {
-            "title": "批量定价与租赁",
-            "body": "为学区推广提供按席位的批量定价和租赁选项——欢迎联系我们获取报价。"
-          },
-          {
-            "title": "学区仪表盘",
-            "body": "实时集群状态、分阶段 OTA 更新、配置偏移告警，以及记入审计日志的远程锁定、定位与擦除。"
+            "title": "立体声扬声器",
+            "sub": "为专注学习调校"
           }
         ],
-        "cta": "联系我们的学校团队"
+        "groups": [
+          {
+            "title": "屏幕",
+            "rows": [
+              {
+                "k": "类型",
+                "v": "感官友好屏幕，防眩光涂层"
+              },
+              {
+                "k": "护眼",
+                "v": "蓝光管理，呵护稚嫩双眼"
+              },
+              {
+                "k": "触控笔支持",
+                "v": "磁吸 AIVO 触控笔，支持压感"
+              }
+            ]
+          },
+          {
+            "title": "设计与耐用性",
+            "rows": [
+              {
+                "k": "外壳",
+                "v": "抗冲击防撞边框，边角加固"
+              },
+              {
+                "k": "支架",
+                "v": "可调节，支持多种视角"
+              },
+              {
+                "k": "按键",
+                "v": "实体按键"
+              },
+              {
+                "k": "配色",
+                "v": "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple"
+              }
+            ]
+          },
+          {
+            "title": "摄像头与隐私",
+            "rows": [
+              {
+                "k": "隐私",
+                "v": "物理摄像头隐私滑盖"
+              },
+              {
+                "k": "摄像头",
+                "v": "前置与后置摄像头"
+              }
+            ]
+          },
+          {
+            "title": "电池与充电",
+            "rows": [
+              {
+                "k": "电池",
+                "v": "全天候电池，覆盖学校、治疗与家庭"
+              },
+              {
+                "k": "充电",
+                "v": "USB-C"
+              }
+            ]
+          },
+          {
+            "title": "音频",
+            "rows": [
+              {
+                "k": "扬声器",
+                "v": "为专注学习调校的立体声扬声器"
+              }
+            ]
+          },
+          {
+            "title": "无障碍",
+            "rows": [
+              {
+                "k": "显示",
+                "v": "感官友好主题与减少动态效果模式"
+              },
+              {
+                "k": "输入",
+                "v": "触控与触控笔，并可通过 AIVO Learning 获得辅助调整"
+              },
+              {
+                "k": "专注",
+                "v": "干扰管理与大脑休息（Brain Break）工具"
+              }
+            ]
+          },
+          {
+            "title": "软件",
+            "rows": [
+              {
+                "k": "学习套件",
+                "v": "内置 Explorer、Navigator 和 Scholar"
+              },
+              {
+                "k": "AI 支持",
+                "v": "AIVO AI Coach"
+              },
+              {
+                "k": "管理控制",
+                "v": "家长、教育者和管理员控制"
+              }
+            ]
+          },
+          {
+            "title": "性能与连接",
+            "rows": [],
+            "note": "处理器、内存、存储和连接性详情将在临近发布时公布。"
+          }
+        ],
+        "footnote": "处理器、内存、存储、连接性、尺寸、重量和电池数据将在发布前公布。此处仅列出已确认的信息。"
+      },
+      "pricingSection": {
+        "eyebrow": "价格与供货",
+        "title": "从第一天起就透明。",
+        "sub": "没有隐藏捆绑，没有推销压力。候补名单成员将第一时间获悉价格与供货信息。",
+        "box": {
+          "title": "包装内容",
+          "items": [
+            "AIVO Pad，附一体式防护边框",
+            "磁吸 AIVO 触控笔",
+            "AIVO Learning Suite——Explorer、Navigator 和 Scholar"
+          ],
+          "note": "充电器、线缆与随附文档将在发布前确认。"
+        },
+        "depositLink": "或支付 {amount} 可退还订金预订 →",
+        "estimateDisclaimer": "预计价格与供货情况在发布前可能有所调整。候补名单成员将在预订或购买确认前收到最终详情。",
+        "schools": {
+          "title": "学校与学区",
+          "body": "正在规划班级、项目或学区级部署？我们的团队可协助批量采购、设备管理、名册同步和实施规划。",
+          "items": [
+            "批量价格与报价",
+            "部署与设备管理支持",
+            "与 AIVO 团队共同制定实施规划"
+          ],
+          "cta": "联系 AIVO 团队"
+        }
+      },
+      "pathways": {
+        "title": "为整个支持网络而生。",
+        "cards": [
+          {
+            "title": "为家庭",
+            "body": "一台专属学习设备，帮助孩子建立专注、自信与独立——无论在餐桌旁还是沙发上。",
+            "cta": "加入候补名单"
+          },
+          {
+            "title": "为教育者",
+            "body": "统一一致的界面，支持引导式教学、练习与学习者辅导——每张课桌上都是同一个 AIVO 平台。",
+            "cta": "了解面向教育者的 AIVO"
+          },
+          {
+            "title": "为学校与学区",
+            "body": "设备管理、部署支持、批量采购与实施规划，适配任何规模的项目。",
+            "cta": "联系 AIVO 团队"
+          }
+        ],
+        "alts": {
+          "0": "一个孩子在家中沙发上使用 AIVO Pad 学习",
+          "1": "AIVO Pad 学习者仪表盘界面",
+          "2": "AIVO Pad 背面视图，带提手，Lavender + Teal 配色"
+        }
+      },
+      "waitlistBand": {
+        "title": "成为最早体验 AIVO Pad 的用户。",
+        "sub": "加入候补名单，获取发布动态、价格公告、供货信息和抢先预订资格。",
+        "yourColor": "你的颜色：{name}",
+        "changeNote": "你可以随时更改偏好的颜色。"
       },
       "faq": {
-        "title": "AIVO Pad 常见问题解答",
+        "title": "常见问题",
+        "sub": "坦诚作答——细节尚未确定时，我们会如实告诉你“确定后第一时间通知”。",
+        "priceQ": "价格是多少？",
+        "priceUnannouncedA": "价格即将公布。候补名单成员将比任何人都更早收到价格详情。",
+        "priceEstimatedA": "预计价格 {price} 起。最终价格将在发布前确认，候补名单成员第一时间获悉。",
+        "priceConfirmedA": "AIVO Pad 售价为 {price}。最终供货详情将优先告知候补名单成员。",
+        "depositQ": "预订需要支付订金吗？",
+        "depositEnabledA": "不需要——加入候补名单是免费的。如果你希望获得优先预订资格，可以选择支付可退还订金（最低 {amount}）。发货前任何时候都可全额退款。",
+        "depositDisabledA": "不需要。加入候补名单是免费的。如果之后开放可退还预订订金，候补名单成员将获得优先邀请。",
         "items": [
           {
-            "q": "课程锁定究竟是做什么的？",
-            "a": "课程会话开始时，Pad 会锁定在 AIVO 应用内——主屏幕、应用切换和其他应用都会被阻止，直到会话完成。教师或家长可以用密码提前解锁，管理员可以从学区控制台解锁，而可配置的会话时长上限也会确保锁定最终解除。"
+            "q": "AIVO Pad 何时上市？",
+            "a": "AIVO Pad 目前正在开发中。发布时间即将公布——候补名单成员将最先获悉供货信息和抢先预订资格。"
           },
           {
-            "q": "我的孩子可以提前离开课程吗？",
-            "a": "可以——在 AIVO 内部。学习者随时可以结束并保存会话，然后到 Pad 的平静空间休息一下。至于设备本身是否随之解锁，取决于您的策略选择：可以在会话结束时解锁，也可以让 Pad 一直停留在 AIVO 内，直到课程完成。"
+            "q": "加入候补名单是免费的吗？",
+            "a": "是的。加入候补名单完全免费，无需任何付款——只需留下你的联系方式和偏好即可。"
           },
           {
-            "q": "课程锁定会阻止紧急呼叫吗？",
-            "a": "不会。在 AIVO Pad 上，锁定模式绝不会阻止紧急呼叫——这项保障在操作系统层面强制执行。"
+            "q": "会有哪些配色？",
+            "a": "计划推出五种配色：AIVO Violet、AIVO Aqua、Midnight Navy、Lavender + Teal 和 Orchid Purple。你在候补名单上的配色偏好仅用于帮助我们规划，不具约束力。"
           },
           {
-            "q": "AIVO Pad 什么时候发货？",
-            "a": "AIVO Pad 现已开放预购，但尚未发货。先预留一台，在预购款之外产生任何扣费之前，我们都会通过邮件告知您发货日期。"
+            "q": "触控笔随附吗？",
+            "a": "磁吸压感 AIVO 触控笔计划随每台 AIVO Pad 一同发货。最终包装内容将在发布前确认。"
           },
           {
-            "q": "$299 包含什么？",
-            "a": "AIVO Pad 一台、儿童防护壳、充电器，以及一位学习者整整一年的 AIVO Pro。"
+            "q": "AIVO Pad 只为家庭使用设计吗？",
+            "a": "不是——它同样适用于家庭、课堂和治疗场景，并在所有场景中提供相同的 AIVO Learning 平台和成人管理控制。"
           },
           {
-            "q": "我们已经在管理 iPad——还需要新的工具吗？",
-            "a": "不需要。管理 AIVO Pad 的同一个 AIVO 设备控制台，可以通过 Jamf 或 Workspace ONE 向托管 iPad 推送单应用模式配置档，混合设备集群在同一处即可管理。"
+            "q": "学校和学区可以批量订购吗？",
+            "a": "可以。学校和学区可以借助批量采购、设备管理和实施支持来规划部署。点击“联系 AIVO 团队”即可开始沟通。"
+          },
+          {
+            "q": "内置哪些软件？",
+            "a": "内置 AIVO Learning Suite：Explorer、Navigator 和 Scholar，外加 AI Coach——并配有家长、教育者和管理员控制。"
+          },
+          {
+            "q": "摄像头隐私滑盖如何工作？",
+            "a": "物理滑盖直接滑过摄像头镜头。关闭后，摄像头即被物理遮挡——无需任何软件设置。"
+          },
+          {
+            "q": "之后可以更改偏好的颜色吗？",
+            "a": "可以。候补名单上的颜色偏好只是一个偏好——在下单前你可以随时更改。"
+          },
+          {
+            "q": "发布时将支持哪些地区？",
+            "a": "首发地区将随供货信息一同公布。候补名单会询问你所在的国家或地区，以便我们规划铺货——全球均可加入。"
           }
         ]
       },
-      "cta": {
-        "title": "预留您的 AIVO Pad",
-        "sub": "$299 · 含一年 AIVO Pro。加入预购名单，您的 Pad 一就绪我们就会邮件通知——目前尚未发货，任何扣款前我们都会先与您确认。"
+      "finalCta": {
+        "title": "AIVO Pad，为每一位学习者而生。",
+        "sub": "平静的硬件。自适应学习。一个连接家庭、学校与治疗场景的完整体验。",
+        "talk": "联系 AIVO 团队"
+      },
+      "reserve": {
+        "meta": {
+          "title": "加入 AIVO Pad 候补名单——免费加入，或支付可退还订金预订",
+          "description": "免费加入 AIVO Pad 候补名单，获取发布动态和抢先体验资格——或支付可退还订金，在开放订购时享受优先预订。"
+        },
+        "back": "返回 AIVO Pad",
+        "eyebrow": "AIVO Pad 抢先体验",
+        "heading": {
+          "waitlist": "加入 AIVO Pad 候补名单",
+          "deposit": "预订你的 AIVO Pad",
+          "payment": "确认你的订金"
+        },
+        "sub": {
+          "form": "免费加入即可获取发布动态和抢先体验资格——或支付可退还订金，在开放订购时享受优先权。加入无需付款。",
+          "payment": "就快完成了——确认你的可退还订金，锁定优先预订资格。"
+        },
+        "plans": {
+          "label": "选择加入方式",
+          "free": {
+            "title": "免费加入",
+            "body": "发布动态、价格资讯和抢先体验邀请。"
+          },
+          "deposit": {
+            "title": "支付订金预订",
+            "fromPrice": "{amount} 起",
+            "body": "开放订购时享受优先预订资格。可全额退款。"
+          }
+        },
+        "amount": {
+          "label": "订金金额",
+          "min": "（最低 {amount}）",
+          "refundNote": "发货前任何时候均可退款",
+          "customAria": "自定义订金金额（美元）"
+        },
+        "errors": {
+          "first": "请输入名字。",
+          "last": "请输入姓氏。",
+          "email": "请输入电子邮箱地址。",
+          "emailFormat": "请输入有效的电子邮箱地址，例如 you@email.com。",
+          "country": "请选择国家或地区。",
+          "relationship": "请选择你与 AIVO Pad 的关系。",
+          "consent": "请同意接收 AIVO Pad 动态，以加入候补名单。",
+          "amount": "请输入不低于 {amount} 的订金。"
+        },
+        "banners": {
+          "fixTitle": "请修正以下内容以继续：",
+          "dupTitle": "你已经在名单上了。",
+          "dupBody": "该邮箱已注册接收 AIVO Pad 动态。我们会继续向该地址发送资讯。需要帮助吗？",
+          "dupContact": "联系客服",
+          "serverTitle": "我们这边出了点问题。",
+          "serverBody": "你的信息未被保存。请稍后重试；如果问题持续出现，请联系客服。",
+          "offlineTitle": "你似乎处于离线状态。",
+          "offlineBody": "请检查网络连接后重试——尚未提交任何内容。"
+        },
+        "fields": {
+          "firstName": "名字",
+          "lastName": "姓氏",
+          "email": "电子邮箱地址",
+          "country": "国家或地区",
+          "relationship": "我是…",
+          "select": "请选择…",
+          "otherCountry": "其他",
+          "relationships": {
+            "parent": "家长或照护者",
+            "educator": "教育者",
+            "school-admin": "学校或学区管理员",
+            "therapist": "治疗师或专科人员",
+            "organization": "机构",
+            "other": "其他"
+          },
+          "color": "偏好颜色",
+          "colorNote": "已从产品页带入——你可以随时更改。",
+          "orgTitle": "关于你的学校或机构",
+          "optional": "（选填）",
+          "org": "机构或学校名称",
+          "qty": "预计设备数量",
+          "use": "预期用途",
+          "uses": {
+            "home": "家庭学习",
+            "school": "课堂 / 学校",
+            "therapy": "治疗课程",
+            "mixed": "多种场景混合"
+          },
+          "src": "你是如何了解到 AIVO Pad 的？",
+          "sources": {
+            "search": "搜索",
+            "social": "社交媒体",
+            "educator": "教育者或治疗师",
+            "friend": "亲友",
+            "school": "学校或学区",
+            "newsletter": "AIVO 邮件通讯",
+            "other": "其他"
+          },
+          "comments": "还有什么想告诉我们的吗？",
+          "commentsPlaceholder": "请勿填写孩子的姓名或任何学生信息。",
+          "consent": "我愿意接收 AIVO Pad 动态——发布资讯、价格公告和抢先体验邀请。可随时退订。"
+        },
+        "submit": {
+          "free": "加入 AIVO Pad 候补名单",
+          "deposit": "继续付款——{amount}",
+          "submitting": "提交中…"
+        },
+        "payment": {
+          "edit": "编辑信息",
+          "orderSummary": "订单摘要",
+          "item": "项目",
+          "itemName": "AIVO Pad 预订订金",
+          "color": "偏好颜色",
+          "email": "候补名单邮箱",
+          "total": "今日合计",
+          "method": "付款方式",
+          "secure": "安全",
+          "pay": "支付 {amount} 可退还订金",
+          "paying": "处理中…",
+          "refundNote": "发货前任何时候均可全额退款。结账时按你的当地货币扣款。"
+        },
+        "summary": {
+          "planFree": "免费候补名单 · $0",
+          "planDeposit": "可退还订金 · {amount}",
+          "nextTitle": "接下来会发生什么",
+          "step1Title": "我们确认你的名额",
+          "step1Body": "已列入 AIVO Pad 候补名单。",
+          "step2Title": "你最先获悉资讯",
+          "step2Body": "——价格、供货情况和发布详情。",
+          "step3FreeTitle": "抢先预订资格",
+          "step3FreeBody": "开放订购时即可使用。",
+          "step3DepositTitle": "优先预订资格",
+          "step3DepositBody": "——你的订金为你锁定队伍最前排的位置。",
+          "trustFree": "加入候补名单无需付款。",
+          "trustDeposit": "订金在发货前任何时候均可全额退款。",
+          "notBinding": "你的颜色偏好不具约束力，你也可以随时退出名单。"
+        },
+        "privacy": {
+          "text": "我们仅将你的信息用于发送 AIVO Pad 动态。我们绝不索取学生个人信息。",
+          "link": "隐私政策"
+        }
+      },
+      "thankYou": {
+        "meta": {
+          "title": "AIVO Pad——候补名单确认"
+        },
+        "waitlistTitle": "你已成功加入名单！",
+        "waitlistTitleNamed": "{first}，你已成功加入名单！",
+        "depositTitle": "你的 AIVO Pad 已预订成功！",
+        "depositTitleNamed": "{first}，你的 AIVO Pad 已预订成功！",
+        "depositLead": "你的可退还订金已为你锁定优先预订资格。",
+        "body": "我们会将产品动态、价格详情和供货信息发送至 <e>{email}</e>。你当前偏好的颜色是 <c>{color}</c>。",
+        "receipt": {
+          "title": "订金收据",
+          "heldChip": "订金已保留 · 可退款",
+          "resId": "预订编号",
+          "amount": "可退还订金",
+          "gateway": "支付渠道",
+          "note": "你的订金为你锁定优先预订资格，发货前任何时候均可全额退款。它会显示在你的 AIVO 账单中。",
+          "pendingChip": "付款处理中",
+          "pendingNote": "我们正在与支付服务商确认您的付款——如有提示，请在手机上批准。确认后，您的订金将立即显示在您的 AIVO 账单中。"
+        },
+        "actions": {
+          "viewBilling": "在账单中查看",
+          "updateColor": "更新颜色偏好",
+          "share": "分享 AIVO Pad",
+          "shareCopied": "链接已复制 ✓",
+          "return": "返回产品页",
+          "contact": "联系客服"
+        },
+        "upsell": {
+          "text": "想在开放订购时享受优先权？",
+          "cta": "支付可退还订金预订 →"
+        },
+        "empty": {
+          "title": "在找 AIVO Pad 候补名单吗？",
+          "body": "此页面用于确认新的候补名单注册和预订。看起来你还没有在此设备上加入——只需一分钟即可完成。",
+          "join": "加入候补名单",
+          "explore": "探索 AIVO Pad"
+        },
+        "footNote": "你可以随时退订 AIVO Pad 动态。订金在发货前可退款。",
+        "privacyLink": "隐私政策"
       },
       "teaser": {
         "eyebrow": "全新推出 AIVO Pad",
@@ -5598,7 +6080,7 @@
         "cta": "认识 AIVO Pad",
         "point1": "课程锁定，直到会话完成",
         "point2": "教师与家长解锁密码",
-        "point3": "$299 含 1 年 AIVO Pro · 预购"
+        "point3": "候补名单免费开放 · 可选可退还订金"
       }
     }
   },

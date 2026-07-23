@@ -17,6 +17,7 @@ export * from "./scratch_pad";
 export * from "./devices";
 export * from "./monitoring";
 export * from "./billing";
+export * from "./pad_waitlist";
 export * from "./tutor_entitlements";
 export * from "./transition";
 export * from "./residency";

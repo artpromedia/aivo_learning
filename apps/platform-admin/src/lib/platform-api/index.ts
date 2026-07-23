@@ -173,6 +173,17 @@ export const getCouponRedemptions = (code: string) =>
     () => ({ redemptions: [] }),
   );
 
+// --- AIVO Pad waitlist --------------------------------------------------------
+// Flips a HELD reservation deposit to refunded. admin-svc re-authorizes
+// (billing:manage) and hash-chains the audit event with the captured reason;
+// the row's status/refunded_at update is atomic (only a held row can flip).
+export const refundPadDeposit = (reservationId: string, reason: string) =>
+  bffMutate<{ ok?: boolean; id?: string; status?: string }>(
+    "POST",
+    `admin/api/admin-svc/pad-waitlist/reservations/${encodeURIComponent(reservationId)}/refund`,
+    { reason },
+  );
+
 // --- Learners ----------------------------------------------------------------
 export const startLearnerImpersonation = (learnerId: string, reason: string) =>
   bffMutate("POST", "identity/api/impersonation/start", { learnerId, reason });

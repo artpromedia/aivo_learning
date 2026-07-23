@@ -2226,7 +2226,27 @@
         },
         "title": "Equipe de apoio"
       },
-      "title": "Configurações"
+      "title": "Configurações",
+      "padDeposits": {
+        "title": "Depósitos do AIVO Pad",
+        "openPad": "Abrir o AIVO Pad",
+        "subtitle": "Depósitos de reserva da lista de espera pública.",
+        "note": "Reembolsável até o envio.",
+        "emptyTitle": "Nenhum depósito ainda",
+        "emptyBody": "Os depósitos feitos na página de reserva do AIVO Pad aparecem aqui.",
+        "status": {
+          "held": "Retido",
+          "refunded": "Reembolsado",
+          "pending": "Pendente",
+          "canceled": "Cancelado"
+        },
+        "refund": "Reembolsar",
+        "confirmTitle": "Reembolsar este depósito?",
+        "confirmBody": "O depósito de {amount} ({code}) volta para a forma de pagamento original, e a reserva é liberada.",
+        "confirmCancel": "Manter depósito",
+        "confirmYes": "Reembolsar depósito",
+        "refunded": "Depósito reembolsado — o dinheiro está voltando para a sua forma de pagamento."
+      }
     },
     "shell": {
       "accessibility": "Acessibilidade",
@@ -5439,25 +5459,31 @@
     ],
     "aivoPad": {
       "meta": {
-        "title": "AIVO Pad — o tablet de aprendizagem com Trava de Lição para crianças neurodivergentes",
-        "description": "O AIVO Pad é um tablet dedicado à aprendizagem que roda o AivoOS com a AIVO integrada. A Trava de Lição mantém todos os outros apps bloqueados até a sessão de lição ser concluída. A pré-venda de $299 inclui um ano de AIVO Pro.",
-        "keywords": "AIVO Pad, tablet de aprendizagem, Trava de Lição, tablet infantil, tablet sem distrações, tablet para educação especial, tablet quiosque, tablet escolar"
+        "title": "AIVO Pad — um jeito mais calmo e pessoal de aprender",
+        "description": "O AIVO Pad é o tablet do AIVO Learning criado especialmente para alunos neurodivergentes: tela sensorialmente acolhedora, obturador de privacidade da câmera, borda protetora resistente, caneta magnética e a AIVO Learning Suite integrada. Entre gratuitamente na lista de espera — ou reserve com um depósito reembolsável.",
+        "keywords": "AIVO Pad, tablet de aprendizagem, tablet para neurodivergentes, tablet para educação especial, tablet sensorialmente acolhedor, dispositivo de aprendizagem infantil, AIVO Learning"
       },
       "breadcrumb": "AIVO Pad",
+      "common": {
+        "cta": "Entrar na lista de espera"
+      },
+      "announcement": {
+        "text": "Esteja entre os primeiros a experimentar o AIVO Pad. Entre na lista de acesso antecipado.",
+        "dismiss": "Dispensar aviso"
+      },
       "hero": {
-        "badge": "Trava de Lição",
-        "title": "Conheça o AIVO Pad",
-        "titleAccent": "Ele abre direto na AIVO — e permanece nela.",
-        "sub": "Um tablet dedicado à aprendizagem para alunos neurodivergentes. Quando uma sessão de lição começa, o Pad fica travado na AIVO: jogos, vídeos e todos os outros apps ficam fora de alcance até a sessão ser concluída — ou até um professor ou responsável destravá-lo.",
-        "preorder": "Pré-venda · $299",
-        "preorderNote": "Reserve na pré-venda hoje — nada é enviado ainda, e avisaremos por e-mail antes de qualquer envio ou cobrança. Os $299 incluem um ano de AIVO Pro.",
-        "secondary": "Veja o que há por dentro",
-        "chips": [
-          "COPPA",
-          "FERPA",
-          "WCAG 2.1 AA",
-          "MIL-STD-810G"
-        ],
+        "eyebrow": "Hardware AIVO",
+        "tagline": "Um jeito mais calmo e pessoal de aprender.",
+        "support": "Criado especialmente para alunos neurodivergentes, o AIVO Pad reúne hardware acolhedor, ferramentas de aprendizagem adaptativa e a AIVO Learning Suite em uma experiência única e focada.",
+        "availability": "Lista de espera aberta",
+        "colorLabel": "Cor",
+        "chooseColor": "Escolha uma cor",
+        "selectColor": "Selecionar a cor {name}",
+        "viewSpecs": "Ver especificações",
+        "trustDeposit": "Participar é grátis — ou reserve com um depósito reembolsável de {amount}.",
+        "trustFree": "Nenhum pagamento é necessário para entrar na lista de espera.",
+        "depositLine": "Opcional: reserve hoje com um depósito reembolsável a partir de {amount} e tenha acesso prioritário quando os pedidos abrirem.",
+        "depositCta": "Reservar com depósito →",
         "mock": {
           "greeting": "Oi, Jay! Pronto para a leitura?",
           "lockPill": "Trava de Lição ativada",
@@ -5465,131 +5491,587 @@
           "note": "Todo o resto pode esperar. Agora é só você e a lição."
         }
       },
-      "features": {
+      "price": {
+        "unannounced": {
+          "line": "Os preços serão anunciados em breve.",
+          "sub": "Quem está na lista de espera fica sabendo primeiro — nenhum pagamento é necessário."
+        },
+        "estimated": {
+          "line": "Previsto a partir de {price}",
+          "sub": "Preço estimado — o preço final será confirmado antes do lançamento."
+        },
+        "confirmed": {
+          "line": "{price}",
+          "sub": "A data de lançamento será anunciada em breve."
+        }
+      },
+      "gallery": {
+        "zoom": "Zoom",
+        "zoomAria": "Ampliar imagem",
+        "groupLabel": "Vistas do produto",
+        "detailNote": "Vistas de detalhe exibidas em Lavender + Teal e Charcoal. Todas as imagens: hardware de pré-produção.",
+        "lightboxLabel": "Visualizador de imagens",
+        "close": "Fechar o visualizador de imagens",
+        "prev": "Imagem anterior",
+        "next": "Próxima imagem",
+        "views": {
+          "front": "Vista frontal em {name}",
+          "rear": "Vista traseira",
+          "side": "Vista lateral",
+          "kickstand": "Vista do suporte",
+          "privacy": "Vista do obturador de privacidade",
+          "stylus": "Vista da caneta",
+          "lifestyle": "Vista do dia a dia"
+        },
+        "alts": {
+          "front": "AIVO Pad em {name}, vista frontal em três quartos com a caneta magnética",
+          "rear": "Vista traseira do AIVO Pad com o ícone da AIVO e a alça de transporte — em Lavender + Teal",
+          "side": "Perfil lateral do AIVO Pad com a caneta magnética encaixada — em Lavender + Teal",
+          "kickstand": "AIVO Pad com o suporte ajustável aberto — em Charcoal",
+          "privacy": "Close do obturador de privacidade da câmera — em Lavender + Teal",
+          "stylus": "Close da caneta AIVO sensível à pressão — em Charcoal",
+          "lifestyle": "Um aluno escrevendo no AIVO Pad com a caneta em uma mesa"
+        }
+      },
+      "why": {
         "eyebrow": "Por que o AIVO Pad",
-        "title": "Feito para aprender, não para distrair",
-        "sub": "Cada escolha — de hardware, de sistema e de software — serve a um único objetivo: uma sessão calma e focada para uma criança que merece isso.",
+        "title": "Projetado em torno do aluno — não do aparelho.",
+        "sub": "A maioria dos tablets é feita para todo mundo, ou seja, para ninguém em particular. O AIVO Pad parte de como as mentes neurodivergentes realmente aprendem.",
         "items": [
           {
-            "title": "Trava de Lição",
-            "body": "Quando uma lição começa, o Pad fica travado na AIVO. Jogos, redes sociais e todos os outros apps permanecem bloqueados até a sessão ser concluída. Professores e responsáveis têm uma senha de destravamento, e um limite de tempo da sessão sempre libera a trava."
+            "title": "Experiência sensorialmente acolhedora",
+            "body": "Uma tela antirreflexo com controle de luz azul e uma interface calma e sem excessos reduzem a sobrecarga."
           },
           {
-            "title": "Sem distrações por design",
-            "body": "Sem loja de apps aberta, sem feeds sociais, sem notificações no meio da lição. O AivoOS vem com a AIVO integrada e nada competindo pela atenção."
+            "title": "Aprendizagem adaptativa com apoio de IA",
+            "body": "O AI Coach e as lições adaptativas encontram cada aluno onde ele está, um passo de cada vez."
           },
           {
-            "title": "Acessibilidade integrada",
-            "body": "Experiência WCAG 2.1 AA pronta para usar: leitura em voz alta, acesso por acionadores, temas com movimento reduzido e sensorialmente acolhedores, e apoios compatíveis com AAC."
+            "title": "Privacidade desde a concepção",
+            "body": "Um obturador físico na câmera e práticas de dados que colocam a família em primeiro lugar mantêm os alunos seguros e confiantes."
           },
           {
-            "title": "Resistente para a escola",
-            "body": "Testado contra quedas pela MIL-STD-810G e resistente a poeira e respingos com IP54, com uma capa à prova de crianças na caixa. Feito para mochilas, ônibus escolares e salas de aula agitadas."
+            "title": "Hardware resistente para o dia a dia",
+            "body": "Borda protetora resistente a impactos, cantos reforçados e controles táteis dão conta da rotina real."
+          }
+        ]
+      },
+      "suite": {
+        "eyebrow": "AIVO Learning Suite",
+        "title": "Hardware e software, feitos um para o outro.",
+        "sub": "Todo AIVO Pad vem com as três experiências de aprendizagem da AIVO integradas — a mesma plataforma que famílias e escolas já usam.",
+        "caption": "Seletor de trilhas de aprendizagem no aparelho",
+        "pickerAlt": "Interface do AIVO Pad mostrando o seletor de trilhas de aprendizagem com Explorer, Navigator e Scholar",
+        "apps": [
+          {
+            "id": "explorer",
+            "name": "Explorer",
+            "body": "Descubra ideias, desperte a curiosidade e aprenda por meio da exploração guiada."
+          },
+          {
+            "id": "navigator",
+            "name": "Navigator",
+            "body": "Planeje tarefas, mantenha a organização e avance na aprendizagem um passo de cada vez."
+          },
+          {
+            "id": "scholar",
+            "name": "Scholar",
+            "body": "Fortaleça a compreensão, pratique habilidades e construa confiança acadêmica."
+          }
+        ],
+        "cta": "Explorar a plataforma AIVO"
+      },
+      "stories": {
+        "label": "Histórias de recursos",
+        "items": [
+          {
+            "kicker": "Tela sensorialmente acolhedora",
+            "title": "Uma tela que permanece calma.",
+            "body": "Acabamento antirreflexo, controle de luz azul e uma interface projetada para reduzir a sobrecarga — assim a atenção vai para a atividade, não para a tela. Com a caneta sensível à pressão, escrever é natural desde o primeiro traço.",
+            "points": [
+              "Antirreflexo, suave para olhos jovens",
+              "Interface do aluno calma e sem excessos",
+              "Escrita natural com a caneta AIVO"
+            ]
+          },
+          {
+            "kicker": "Obturador de privacidade da câmera",
+            "title": "Privacidade que você vê e sente.",
+            "body": "Um obturador físico desliza sobre a câmera — sem configurações, sem dúvidas. Quando está fechado, está fechado. Famílias e salas de aula ganham confiança num relance.",
+            "note": "Parte do compromisso da AIVO com a privacidade desde a concepção"
+          },
+          {
+            "kicker": "Feito para proteger",
+            "title": "Pronto para mochilas e mãos agitadas.",
+            "body": "A borda protetora resistente a impactos com cantos reforçados faz parte do design, não é um acessório. O acabamento fosco durável e os controles táteis aguentam as quedas, as mesas e as sessões de terapia do dia a dia.",
+            "points": [
+              "Bordas e cantos resistentes a impactos",
+              "Suporte ajustável para qualquer superfície",
+              "Fácil de levar entre escola, casa e terapia"
+            ]
+          },
+          {
+            "kicker": "Caneta magnética",
+            "title": "Sempre carregada. Sempre ao alcance.",
+            "body": "A caneta AIVO sensível à pressão se encaixa magneticamente na lateral do Pad, onde carrega e fica à espera. Confortável para mãos pequenas e expressiva o bastante para matemática, escrita e desenho.",
+            "note": "Encaixe magnético seguro com carregamento"
+          }
+        ],
+        "alts": {
+          "0": "Um aluno resolvendo 7 × 8 no AIVO Pad com a caneta em uma mesa",
+          "1": "Close do obturador de privacidade da câmera do AIVO Pad, em Lavender + Teal",
+          "2": "Vista traseira do AIVO Pad em Charcoal mostrando a carcaça fosca durável e o ícone da AIVO",
+          "3": "Close da caneta AIVO sensível à pressão em Charcoal"
+        }
+      },
+      "details": {
+        "title": "Detalhes bem pensados. Aprendizagem mais forte.",
+        "alts": {
+          "kickstand": "Detalhe do suporte ajustável",
+          "tactile": "Detalhe dos controles táteis",
+          "usbc": "Detalhe do carregamento USB-C",
+          "speakers": "Detalhe dos alto-falantes estéreo"
+        }
+      },
+      "specs": {
+        "eyebrow": "Especificações",
+        "title": "Especificações principais",
+        "showAll": "Mostrar todas as especificações",
+        "hideAll": "Ocultar as especificações completas",
+        "chips": [
+          {
+            "title": "Tela sensorialmente acolhedora",
+            "sub": "Antirreflexo · controle de luz azul"
+          },
+          {
+            "title": "Caneta magnética",
+            "sub": "Sensível à pressão · encaixa e carrega"
+          },
+          {
+            "title": "Obturador de privacidade da câmera",
+            "sub": "Controle físico deslizante · câmeras frontal e traseira"
+          },
+          {
+            "title": "Borda protetora resistente a impactos",
+            "sub": "Cantos reforçados · acabamento fosco"
           },
           {
             "title": "Bateria para o dia todo",
-            "body": "Uma bateria de 7,500 mAh rende mais de 10 horas de lições — do dia letivo às tarefas de casa, com uma única carga."
+            "sub": "Carregamento USB-C"
           },
           {
-            "title": "Privado por padrão",
-            "body": "Em conformidade com COPPA e FERPA, com criptografia de hardware. Sem anúncios, sem rastreamento de terceiros — os dados dos alunos continuam sendo dos alunos."
-          }
-        ]
-      },
-      "specs": {
-        "eyebrow": "Por dentro",
-        "title": "Especificações que aguentam o tranco",
-        "items": [
-          {
-            "label": "Tela",
-            "value": "11\" IPS · 2000 × 1200"
-          },
-          {
-            "label": "Processador",
-            "value": "Octa-core Cortex-A78"
-          },
-          {
-            "label": "Memória e armazenamento",
-            "value": "8 GB de RAM · 128 GB de armazenamento"
-          },
-          {
-            "label": "Conectividade",
-            "value": "Wi-Fi 6E · 5G/LTE opcional"
-          },
-          {
-            "label": "Bateria",
-            "value": "7,500 mAh · mais de 10 horas"
-          },
-          {
-            "label": "Sistema operacional",
-            "value": "AivoOS (baseado em Android) · 5 anos de atualizações de segurança"
-          },
-          {
-            "label": "Durabilidade",
-            "value": "Quedas MIL-STD-810G · IP54"
-          },
-          {
-            "label": "Na caixa",
-            "value": "AIVO Pad · capa à prova de crianças · carregador"
-          }
-        ]
-      },
-      "schools": {
-        "eyebrow": "Para escolas e redes de ensino",
-        "title": "Uma frota que a sua equipe de TI vai aprovar de verdade",
-        "sub": "O AIVO Pad se conecta ao mesmo console de dispositivos que as redes de ensino já usam para a AIVO — do registro à política e à atividade da Trava de Lição.",
-        "items": [
-          {
-            "title": "Registro da frota",
-            "body": "Registre carrinhos ou turmas inteiras de uma vez; cada Pad baixa a sua política na primeira inicialização e permanece sincronizado."
-          },
-          {
-            "title": "Integração com MDM",
-            "body": "Funciona junto com o Jamf e o VMware Workspace ONE — os iPads da escola recebem o Modo de App Único a partir do mesmo console de políticas."
-          },
-          {
-            "title": "Preços por volume e leasing",
-            "body": "Preços por volume por licença e opções de leasing para implantações em redes de ensino — fale conosco para um orçamento."
-          },
-          {
-            "title": "Painéis da rede de ensino",
-            "body": "Status da frota ao vivo, atualizações OTA em etapas, alertas de desvio de configuração e ações auditadas de bloqueio, localização e limpeza remotos."
+            "title": "Alto-falantes estéreo",
+            "sub": "Ajustados para uma aprendizagem focada"
           }
         ],
-        "cta": "Fale com nossa equipe para escolas"
+        "groups": [
+          {
+            "title": "Tela",
+            "rows": [
+              {
+                "k": "Tipo",
+                "v": "Tela sensorialmente acolhedora com acabamento antirreflexo"
+              },
+              {
+                "k": "Conforto visual",
+                "v": "Controle de luz azul para olhos jovens"
+              },
+              {
+                "k": "Suporte a caneta",
+                "v": "Caneta magnética AIVO, sensível à pressão"
+              }
+            ]
+          },
+          {
+            "title": "Design e durabilidade",
+            "rows": [
+              {
+                "k": "Estrutura",
+                "v": "Borda protetora resistente a impactos com cantos reforçados"
+              },
+              {
+                "k": "Suporte",
+                "v": "Ajustável, com vários ângulos de visão"
+              },
+              {
+                "k": "Controles",
+                "v": "Botões táteis"
+              },
+              {
+                "k": "Cores",
+                "v": "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple"
+              }
+            ]
+          },
+          {
+            "title": "Câmera e privacidade",
+            "rows": [
+              {
+                "k": "Privacidade",
+                "v": "Obturador físico de privacidade da câmera"
+              },
+              {
+                "k": "Câmeras",
+                "v": "Câmeras frontal e traseira"
+              }
+            ]
+          },
+          {
+            "title": "Bateria e carregamento",
+            "rows": [
+              {
+                "k": "Bateria",
+                "v": "Bateria para o dia todo — escola, terapia e casa"
+              },
+              {
+                "k": "Carregamento",
+                "v": "USB-C"
+              }
+            ]
+          },
+          {
+            "title": "Áudio",
+            "rows": [
+              {
+                "k": "Alto-falantes",
+                "v": "Alto-falantes estéreo ajustados para uma aprendizagem focada"
+              }
+            ]
+          },
+          {
+            "title": "Acessibilidade",
+            "rows": [
+              {
+                "k": "Tela",
+                "v": "Temas sensorialmente acolhedores e modos de movimento reduzido"
+              },
+              {
+                "k": "Entrada",
+                "v": "Toque e caneta, com adaptações via AIVO Learning"
+              },
+              {
+                "k": "Foco",
+                "v": "Ferramentas de gerenciamento de distrações e pausas Brain Break"
+              }
+            ]
+          },
+          {
+            "title": "Software",
+            "rows": [
+              {
+                "k": "Suíte de aprendizagem",
+                "v": "Explorer, Navigator e Scholar integrados"
+              },
+              {
+                "k": "Apoio de IA",
+                "v": "AIVO AI Coach"
+              },
+              {
+                "k": "Controles",
+                "v": "Controles para responsáveis, educadores e administradores"
+              }
+            ]
+          },
+          {
+            "title": "Desempenho e conectividade",
+            "rows": [],
+            "note": "Os detalhes de processador, memória, armazenamento e conectividade serão anunciados mais perto do lançamento."
+          }
+        ],
+        "footnote": "Os números de processador, memória, armazenamento, conectividade, dimensões, peso e bateria serão publicados antes do lançamento. Somente detalhes confirmados aparecem aqui."
+      },
+      "pricingSection": {
+        "eyebrow": "Preços e disponibilidade",
+        "title": "Transparente desde o primeiro dia.",
+        "sub": "Sem pacotes escondidos, sem pressão. Quem está na lista de espera fica sabendo de preços e disponibilidade primeiro.",
+        "box": {
+          "title": "O que vem na caixa",
+          "items": [
+            "AIVO Pad com borda protetora integrada",
+            "Caneta magnética AIVO",
+            "AIVO Learning Suite — Explorer, Navigator e Scholar"
+          ],
+          "note": "Carregador, cabo e documentação serão confirmados antes do lançamento."
+        },
+        "depositLink": "Ou reserve com um depósito reembolsável de {amount} →",
+        "estimateDisclaimer": "O preço e a disponibilidade previstos podem mudar antes do lançamento. Quem está na lista de espera receberá os detalhes finais antes da confirmação de reservas ou compras.",
+        "schools": {
+          "title": "Escolas e redes de ensino",
+          "body": "Planejando uma implantação em sala de aula, em um programa ou em toda a rede de ensino? Nossa equipe ajuda com compras em volume, gestão de dispositivos, cadastro de turmas e planejamento de implementação.",
+          "items": [
+            "Preços por volume e orçamentos",
+            "Suporte a implantação e gestão de dispositivos",
+            "Planejamento de implementação com a equipe AIVO"
+          ],
+          "cta": "Falar com a equipe AIVO"
+        }
+      },
+      "pathways": {
+        "title": "Feito para toda a rede de apoio.",
+        "cards": [
+          {
+            "title": "Para famílias",
+            "body": "Um dispositivo de aprendizagem pessoal projetado para apoiar foco, confiança e autonomia — na mesa da cozinha ou no sofá.",
+            "cta": "Entrar na lista de espera"
+          },
+          {
+            "title": "Para educadores",
+            "body": "Uma interface consistente para instrução guiada, prática e apoio ao aluno — a mesma plataforma AIVO em todas as mesas.",
+            "cta": "Ver a AIVO para educadores"
+          },
+          {
+            "title": "Para escolas e redes de ensino",
+            "body": "Gestão de dispositivos, suporte à implantação, compras em volume e planejamento de implementação para programas de qualquer porte.",
+            "cta": "Falar com a equipe AIVO"
+          }
+        ],
+        "alts": {
+          "0": "Uma criança aprendendo no AIVO Pad em casa, no sofá",
+          "1": "A interface do painel do aluno no AIVO Pad",
+          "2": "Vista traseira do AIVO Pad com alça de transporte, em Lavender + Teal"
+        }
+      },
+      "waitlistBand": {
+        "title": "Esteja entre os primeiros a experimentar o AIVO Pad.",
+        "sub": "Entre na lista de espera para receber novidades do lançamento, anúncios de preços, disponibilidade e acesso antecipado às reservas.",
+        "yourColor": "Sua cor: {name}",
+        "changeNote": "Você pode mudar sua cor preferida quando quiser."
       },
       "faq": {
-        "title": "Perguntas sobre o AIVO Pad, respondidas",
+        "title": "Perguntas frequentes",
+        "sub": "Respostas honestas — e \"contamos assim que soubermos\" onde os detalhes ainda não estão definidos.",
+        "priceQ": "Quanto vai custar?",
+        "priceUnannouncedA": "Os preços serão anunciados em breve. Quem está na lista de espera recebe os detalhes de preço antes de todo mundo.",
+        "priceEstimatedA": "O preço previsto começa em {price}. O preço final será confirmado antes do lançamento, e quem está na lista de espera fica sabendo primeiro.",
+        "priceConfirmedA": "O AIVO Pad custa {price}. Os detalhes finais de disponibilidade são compartilhados primeiro com quem está na lista de espera.",
+        "depositQ": "É preciso pagar um depósito de reserva?",
+        "depositEnabledA": "Não — entrar na lista de espera é grátis. Se quiser acesso prioritário à reserva, você pode, opcionalmente, fazer um depósito reembolsável (mínimo de {amount}). Os depósitos são totalmente reembolsáveis a qualquer momento antes do envio.",
+        "depositDisabledA": "Não. Entrar na lista de espera é grátis. Se os depósitos de reserva reembolsáveis abrirem mais adiante, quem está na lista de espera será convidado primeiro.",
         "items": [
           {
-            "q": "O que exatamente a Trava de Lição faz?",
-            "a": "Quando uma sessão de lição começa, o Pad fica travado no app AIVO — a tela de início, a troca de apps e os outros apps ficam bloqueados até a sessão ser concluída. Um professor ou responsável pode destravar antes com uma senha, os administradores podem destravar pelo console da rede de ensino, e um limite de tempo de sessão configurável sempre libera a trava."
+            "q": "Quando o AIVO Pad estará disponível?",
+            "a": "O AIVO Pad está em desenvolvimento agora. A data de lançamento será anunciada em breve — quem está na lista de espera é o primeiro a saber sobre disponibilidade e acesso antecipado às reservas."
           },
           {
-            "q": "Meu filho pode sair de uma lição antes do fim?",
-            "a": "Sim — dentro da AIVO. O aluno sempre pode encerrar e salvar uma sessão e fazer uma pausa no Espaço de Calma do Pad. Se o aparelho em si é destravado nesse momento é uma escolha da sua política: destravar ao fim da sessão ou manter o Pad na AIVO até a lição ser concluída."
+            "q": "Entrar na lista de espera é grátis?",
+            "a": "Sim. Entrar na lista de espera é totalmente gratuito e não exige pagamento — apenas seus dados de contato e preferências."
           },
           {
-            "q": "A Trava de Lição bloqueia chamadas de emergência?",
-            "a": "Não. No AIVO Pad, o modo de trava nunca bloqueia chamadas de emergência — essa proteção é aplicada no nível do sistema operacional."
+            "q": "Quais cores estarão disponíveis?",
+            "a": "Cinco cores estão planejadas: AIVO Violet, AIVO Aqua, Midnight Navy, Lavender + Teal e Orchid Purple. Sua preferência de cor na lista de espera nos ajuda a planejar e não é vinculante."
           },
           {
-            "q": "Quando o AIVO Pad será enviado?",
-            "a": "O AIVO Pad está disponível em pré-venda e ainda não está sendo enviado. Reserve o seu e enviaremos por e-mail a data de envio antes de qualquer cobrança além da pré-venda."
+            "q": "A caneta está incluída?",
+            "a": "A caneta AIVO magnética e sensível à pressão foi projetada para acompanhar todo AIVO Pad. O conteúdo final da caixa será confirmado antes do lançamento."
           },
           {
-            "q": "O que está incluído pelos $299?",
-            "a": "O AIVO Pad, uma capa à prova de crianças, um carregador e um ano completo de AIVO Pro para um aluno."
+            "q": "O AIVO Pad foi projetado só para uso em casa?",
+            "a": "Não — ele foi feito igualmente para casa, sala de aula e terapia, com a mesma plataforma AIVO Learning e os mesmos controles para adultos em todos esses contextos."
           },
           {
-            "q": "Já gerenciamos iPads — precisamos de novas ferramentas?",
-            "a": "Não. O mesmo console de dispositivos da AIVO que gerencia os AIVO Pads envia perfis de Modo de App Único aos iPads gerenciados via Jamf ou Workspace ONE, então frotas mistas funcionam a partir de um só lugar."
+            "q": "Escolas e redes de ensino podem fazer pedidos em volume?",
+            "a": "Sim. Escolas e redes de ensino podem planejar implantações com compras em volume, gestão de dispositivos e suporte à implementação. Use \"Falar com a equipe AIVO\" para começar a conversa."
+          },
+          {
+            "q": "Qual software está incluído?",
+            "a": "A AIVO Learning Suite vem integrada: Explorer, Navigator e Scholar, além do AI Coach — com controles para responsáveis, educadores e administradores."
+          },
+          {
+            "q": "Como funciona o obturador de privacidade da câmera?",
+            "a": "Um obturador físico desliza sobre a lente da câmera. Quando está fechado, a câmera fica fisicamente bloqueada — nenhuma configuração de software é necessária."
+          },
+          {
+            "q": "Posso mudar minha cor preferida depois?",
+            "a": "Sim. Sua preferência de cor na lista de espera é só uma preferência — você pode mudá-la a qualquer momento antes do pedido."
+          },
+          {
+            "q": "Quais regiões terão suporte no lançamento?",
+            "a": "As regiões de lançamento serão anunciadas junto com a disponibilidade. A lista de espera pergunta seu país ou região para nos ajudar a planejar a expansão — a inscrição é aberta para o mundo todo."
           }
         ]
       },
-      "cta": {
-        "title": "Reserve o seu AIVO Pad",
-        "sub": "$299 · inclui um ano de AIVO Pro. Entre na lista de pré-venda e avisaremos por e-mail assim que o seu Pad estiver pronto — nada é enviado ainda, e confirmaremos antes de qualquer cobrança."
+      "finalCta": {
+        "title": "O AIVO Pad é feito para cada aluno.",
+        "sub": "Hardware calmo. Aprendizagem adaptativa. Uma experiência conectada para casa, escola e terapia.",
+        "talk": "Falar com a equipe AIVO"
+      },
+      "reserve": {
+        "meta": {
+          "title": "Entre na lista de espera do AIVO Pad — grátis, ou reserve com um depósito reembolsável",
+          "description": "Entre gratuitamente na lista de espera do AIVO Pad para receber novidades do lançamento e acesso antecipado — ou faça um depósito reembolsável para ter acesso prioritário à reserva quando os pedidos abrirem."
+        },
+        "back": "Voltar para o AIVO Pad",
+        "eyebrow": "Acesso antecipado ao AIVO Pad",
+        "heading": {
+          "waitlist": "Entre na lista de espera do AIVO Pad",
+          "deposit": "Reserve o seu AIVO Pad",
+          "payment": "Confirme o seu depósito"
+        },
+        "sub": {
+          "form": "Entre gratuitamente para receber novidades do lançamento e acesso antecipado — ou faça um depósito reembolsável para ter prioridade quando os pedidos abrirem. Nenhum pagamento é necessário para participar.",
+          "payment": "Quase lá — confirme seu depósito reembolsável para garantir acesso prioritário à reserva."
+        },
+        "plans": {
+          "label": "Escolha como participar",
+          "free": {
+            "title": "Participar grátis",
+            "body": "Novidades do lançamento, notícias de preços e convites de acesso antecipado."
+          },
+          "deposit": {
+            "title": "Reservar com depósito",
+            "fromPrice": "a partir de {amount}",
+            "body": "Acesso prioritário à reserva quando os pedidos abrirem. Totalmente reembolsável."
+          }
+        },
+        "amount": {
+          "label": "Valor do depósito",
+          "min": "(mínimo de {amount})",
+          "refundNote": "Reembolsável a qualquer momento antes do envio",
+          "customAria": "Valor personalizado do depósito em dólares"
+        },
+        "errors": {
+          "first": "Informe um nome.",
+          "last": "Informe um sobrenome.",
+          "email": "Informe um endereço de e-mail.",
+          "emailFormat": "Informe um endereço de e-mail válido, como voce@email.com.",
+          "country": "Selecione um país ou região.",
+          "relationship": "Selecione sua relação com o AIVO Pad.",
+          "consent": "Para entrar na lista de espera, aceite receber as novidades do AIVO Pad.",
+          "amount": "Informe um depósito de pelo menos {amount}."
+        },
+        "banners": {
+          "fixTitle": "Corrija o seguinte para continuar:",
+          "dupTitle": "Você já está na lista.",
+          "dupBody": "Este e-mail já está cadastrado para receber novidades do AIVO Pad. Continuaremos enviando as notícias para esse endereço. Precisa de ajuda?",
+          "dupContact": "Falar com o suporte",
+          "serverTitle": "Algo deu errado do nosso lado.",
+          "serverBody": "Seus dados não foram salvos. Tente novamente em instantes ou fale com o suporte se o problema continuar.",
+          "offlineTitle": "Você parece estar off-line.",
+          "offlineBody": "Verifique sua conexão e tente novamente — nada foi enviado."
+        },
+        "fields": {
+          "firstName": "Nome",
+          "lastName": "Sobrenome",
+          "email": "Endereço de e-mail",
+          "country": "País ou região",
+          "relationship": "Eu sou…",
+          "select": "Selecionar…",
+          "otherCountry": "Outro",
+          "relationships": {
+            "parent": "Pai, mãe ou responsável",
+            "educator": "Educador(a)",
+            "school-admin": "Administrador(a) de escola ou rede de ensino",
+            "therapist": "Terapeuta ou especialista",
+            "organization": "Organização",
+            "other": "Outro"
+          },
+          "color": "Cor preferida",
+          "colorNote": "Trazida da página do produto — você pode mudá-la a qualquer momento.",
+          "orgTitle": "Sobre sua escola ou organização",
+          "optional": "(opcional)",
+          "org": "Nome da organização ou escola",
+          "qty": "Número estimado de dispositivos",
+          "use": "Uso pretendido",
+          "uses": {
+            "home": "Aprendizagem em casa",
+            "school": "Sala de aula / escola",
+            "therapy": "Sessões de terapia",
+            "mixed": "Uma combinação de contextos"
+          },
+          "src": "Como você ficou sabendo do AIVO Pad?",
+          "sources": {
+            "search": "Busca",
+            "social": "Redes sociais",
+            "educator": "Educador ou terapeuta",
+            "friend": "Amigos ou família",
+            "school": "Escola ou rede de ensino",
+            "newsletter": "Newsletter da AIVO",
+            "other": "Outro"
+          },
+          "comments": "Algo que você gostaria de nos contar?",
+          "commentsPlaceholder": "Por favor, não inclua o nome do seu filho nem informações de alunos.",
+          "consent": "Quero receber novidades do AIVO Pad — notícias do lançamento, anúncios de preços e convites de acesso antecipado. Cancele quando quiser."
+        },
+        "submit": {
+          "free": "Entrar na lista de espera do AIVO Pad",
+          "deposit": "Continuar para o pagamento — {amount}",
+          "submitting": "Enviando…"
+        },
+        "payment": {
+          "edit": "Editar dados",
+          "orderSummary": "Resumo do pedido",
+          "item": "Item",
+          "itemName": "Depósito de reserva do AIVO Pad",
+          "color": "Cor preferida",
+          "email": "E-mail da lista de espera",
+          "total": "Total hoje",
+          "method": "Forma de pagamento",
+          "secure": "Seguro",
+          "pay": "Pagar depósito reembolsável de {amount}",
+          "paying": "Processando…",
+          "refundNote": "Totalmente reembolsável a qualquer momento antes do envio. Cobrado na sua moeda local no checkout."
+        },
+        "summary": {
+          "planFree": "Lista de espera gratuita · $0",
+          "planDeposit": "Depósito reembolsável · {amount}",
+          "nextTitle": "O que acontece agora",
+          "step1Title": "Confirmamos o seu lugar",
+          "step1Body": "na lista de espera do AIVO Pad.",
+          "step2Title": "Você fica sabendo primeiro",
+          "step2Body": "— preços, disponibilidade e detalhes do lançamento.",
+          "step3FreeTitle": "Acesso antecipado à reserva",
+          "step3FreeBody": "quando os pedidos abrirem.",
+          "step3DepositTitle": "Acesso prioritário à reserva",
+          "step3DepositBody": "— seu depósito garante seu lugar na frente da fila.",
+          "trustFree": "Nenhum pagamento é necessário para entrar na lista de espera.",
+          "trustDeposit": "Os depósitos são totalmente reembolsáveis a qualquer momento antes do envio.",
+          "notBinding": "Sua preferência de cor não é vinculante, e você pode sair da lista quando quiser."
+        },
+        "privacy": {
+          "text": "Usamos seus dados apenas para as novidades do AIVO Pad. Nunca pedimos informações pessoais de alunos.",
+          "link": "Política de Privacidade"
+        }
+      },
+      "thankYou": {
+        "meta": {
+          "title": "AIVO Pad — confirmação da lista de espera"
+        },
+        "waitlistTitle": "Você está na lista!",
+        "waitlistTitleNamed": "Você está na lista, {first}!",
+        "depositTitle": "Seu AIVO Pad está reservado!",
+        "depositTitleNamed": "Seu AIVO Pad está reservado, {first}!",
+        "depositLead": "Seu depósito reembolsável garante acesso prioritário à reserva.",
+        "body": "Enviaremos novidades do produto, detalhes de preços e informações de disponibilidade para <e>{email}</e>. Sua cor preferida atual é <c>{color}</c>.",
+        "receipt": {
+          "title": "Recibo do depósito",
+          "heldChip": "Depósito retido · reembolsável",
+          "resId": "ID da reserva",
+          "amount": "Depósito reembolsável",
+          "gateway": "Pago via",
+          "note": "Seu depósito garante acesso prioritário à reserva e é totalmente reembolsável a qualquer momento antes do envio. Ele aparece na sua área de cobrança da AIVO.",
+          "pendingChip": "Pagamento em processamento",
+          "pendingNote": "Estamos confirmando seu pagamento com o provedor — aprove a solicitação no seu telefone, se solicitado. Seu depósito aparecerá no seu faturamento AIVO assim que for confirmado."
+        },
+        "actions": {
+          "viewBilling": "Ver na cobrança",
+          "updateColor": "Atualizar preferência de cor",
+          "share": "Compartilhar o AIVO Pad",
+          "shareCopied": "Link copiado ✓",
+          "return": "Voltar à página do produto",
+          "contact": "Falar com o suporte"
+        },
+        "upsell": {
+          "text": "Quer prioridade quando os pedidos abrirem?",
+          "cta": "Reserve com um depósito reembolsável →"
+        },
+        "empty": {
+          "title": "Procurando a lista de espera do AIVO Pad?",
+          "body": "Esta página confirma novas inscrições e reservas na lista de espera. Parece que você ainda não se inscreveu neste dispositivo — leva só um minuto.",
+          "join": "Entrar na lista de espera",
+          "explore": "Conhecer o AIVO Pad"
+        },
+        "footNote": "Você pode cancelar as novidades do AIVO Pad a qualquer momento. Os depósitos são reembolsáveis antes do envio.",
+        "privacyLink": "Política de Privacidade"
       },
       "teaser": {
         "eyebrow": "Apresentando o AIVO Pad",
@@ -5598,7 +6080,7 @@
         "cta": "Conheça o AIVO Pad",
         "point1": "Trava de Lição até a sessão ser concluída",
         "point2": "Senha de destravamento para professores e responsáveis",
-        "point3": "$299 com 1 ano de AIVO Pro · pré-venda"
+        "point3": "Lista de espera gratuita aberta · depósito reembolsável opcional"
       }
     }
   },

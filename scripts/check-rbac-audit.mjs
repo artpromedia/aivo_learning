@@ -149,6 +149,15 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   // closed when COMMS_SVC_URL is unset, but the surface itself is pre-auth.
   "/api/marketing/contact",               // public website contact form
   "/api/marketing/newsletter",            // public website newsletter signup
+  // AIVO Pad waitlist (design_handoff_aivo_pad) — intentional pre-auth
+  // marketing intake: honeypot + per-IP rate limit + zod validation; the
+  // deposit charge references the opaque waitlistId minted by the intake
+  // (never an email), and the webhook receiver verifies PSP signatures the
+  // same way /api/billing/webhook does. Reads/refunds under
+  // /api/waitlist/reservations stay authorize()-gated.
+  "/api/waitlist/deposit/webhook",        // Stripe/Razorpay/M-Pesa deposit webhook receiver (signature-verified)
+  "/api/waitlist/deposit",                // public deposit checkout (waitlistId-scoped, rate-limited)
+  "/api/waitlist",                        // public waitlist sign-up intake
 ];
 
 // Route-path substrings indicating a route is a service-to-service surface
