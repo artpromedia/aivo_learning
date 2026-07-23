@@ -1,0 +1,158 @@
+"use client";
+
+/**
+ * CoordinatePlane — the flagship `coordplot` band interface: three
+ * rectangle corners are plotted; the learner taps grid intersections to
+ * place the missing one, then answers the area. Wrong intersection →
+ * soft treatment with the scene's oops copy; the placed work stays.
+ * Deterministic against `scene.bandActivity.coordplot` config only.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import type { SceneSpec } from "@aivo/content-pack";
+import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { cn } from "@/lib/cn";
+import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+
+export interface CoordinatePlaneProps {
+  scene: SceneSpec;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  sound: {
+    cue: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void;
+    count: (n: number) => void;
+    note: (freq: number) => void;
+  };
+  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+}
+
+const SIZE = 8; // grid runs 0..8 both axes
+const CELL = 44; // px per unit in the SVG viewBox
+
+export function CoordinatePlane({ scene, tutor, awaitingNext, sound, onSubmit }: CoordinatePlaneProps) {
+  const t = useTranslations("learner.lesson.stage.band");
+  const activity = scene.bandActivity?.kind === "coordplot" ? scene.bandActivity : null;
+  const given = React.useMemo(() => activity?.given ?? [[2, 1], [6, 1], [6, 4]], [activity]);
+  const missing = activity?.missing ?? [2, 4];
+
+  const [placed, setPlaced] = React.useState<[number, number] | null>(null);
+  const [area, setArea] = React.useState("");
+  const [hintsUsed, setHintsUsed] = React.useState(0);
+  const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  const submittedRef = React.useRef(false);
+
+  const px = (x: number) => 30 + x * CELL;
+  const py = (y: number) => 30 + (SIZE - y) * CELL;
+  const width = 60 + SIZE * CELL;
+
+  const tapPoint = (x: number, y: number) => {
+    if (awaitingNext || placed || submittedRef.current) return;
+    if (x === missing[0] && y === missing[1]) {
+      sound.cue("snap");
+      setPlaced([x, y]);
+      setStatus(t("cornerPlaced"));
+    } else {
+      sound.cue("soft");
+      setStatus(scene.oops ?? scene.nudge ?? scene.prompt);
+    }
+  };
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!placed || area.trim() === "" || awaitingNext || submittedRef.current) return;
+    submittedRef.current = true;
+    onSubmit(
+      { sceneResponse: { values: { x: placed[0], y: placed[1], area: Number.parseInt(area, 10) } } },
+      { hintsUsed },
+    );
+  };
+
+  const nudge = () => {
+    if (scene.nudge) setStatus(scene.nudge);
+    setHintsUsed((h) => h + 1);
+    sound.cue("tap");
+  };
+
+  return (
+    <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#0F172A,#1E293B)" }}>
+      <p aria-live="polite" role="status" className="mb-3 text-[14.5px] font-bold text-white/90">
+        {status}
+      </p>
+      <div className="overflow-x-auto">
+        <svg viewBox={`0 0 ${width} ${width}`} className="mx-auto block w-full max-w-[440px]" role="group" aria-label={t("a11yGrid")}>
+          {Array.from({ length: SIZE + 1 }, (_, i) => (
+            <React.Fragment key={i}>
+              <line x1={px(0)} y1={py(i)} x2={px(SIZE)} y2={py(i)} stroke="rgba(255,255,255,.18)" strokeWidth={i === 0 ? 2 : 1} />
+              <line x1={px(i)} y1={py(0)} x2={px(i)} y2={py(SIZE)} stroke="rgba(255,255,255,.18)" strokeWidth={i === 0 ? 2 : 1} />
+              <text x={px(i)} y={py(0) + 20} textAnchor="middle" fontSize="12" fill="rgba(255,255,255,.6)">{i}</text>
+              <text x={px(0) - 14} y={py(i) + 4} textAnchor="middle" fontSize="12" fill="rgba(255,255,255,.6)">{i}</text>
+            </React.Fragment>
+          ))}
+          {given.map(([x, y], i) => (
+            <g key={i}>
+              <circle cx={px(x)} cy={py(y)} r={9} fill={tutor.color} stroke="#fff" strokeWidth={2} />
+              <text x={px(x) + 12} y={py(y) - 10} fontSize="13" fontWeight="700" fill="rgba(255,255,255,.85)">({x}, {y})</text>
+            </g>
+          ))}
+          {placed && <circle cx={px(placed[0])} cy={py(placed[1])} r={9} fill="#FDE68A" stroke="#fff" strokeWidth={2} className="motion-safe:animate-pop-in" />}
+          {!placed &&
+            Array.from({ length: (SIZE + 1) * (SIZE + 1) }, (_, i) => {
+              const x = i % (SIZE + 1);
+              const y = Math.floor(i / (SIZE + 1));
+              if (given.some(([gx, gy]) => gx === x && gy === y)) return null;
+              return (
+                <circle
+                  key={i}
+                  cx={px(x)}
+                  cy={py(y)}
+                  r={16}
+                  fill="transparent"
+                  stroke="transparent"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t("a11yGridPoint", { x, y })}
+                  onClick={() => tapPoint(x, y)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      tapPoint(x, y);
+                    }
+                  }}
+                  style={{ cursor: "pointer", outline: "none" }}
+                />
+              );
+            })}
+        </svg>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-[13.5px] font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
+          {t("hint")}
+        </button>
+        {placed && (
+          <form onSubmit={submit} className="flex items-center gap-2 motion-safe:animate-pop-in">
+            <label htmlFor="coord-area" className="text-[13.5px] font-extrabold text-white/85">
+              {t("areaQuestion")}
+            </label>
+            <input
+              id="coord-area"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={area}
+              onChange={(event) => setArea(event.target.value.replace(/\D/g, "").slice(0, 3))}
+              className={cn("h-12 w-20 rounded-[12px] border-2 border-white/30 bg-white/95 text-center font-heading text-[20px] font-bold text-slate-900", FOCUS_RING)}
+              style={ringStyle(tutor.color)}
+            />
+            <button
+              type="submit"
+              disabled={awaitingNext || area.trim() === ""}
+              className={cn("h-12 rounded-pill px-6 font-heading text-[16px] font-semibold text-white disabled:opacity-60", FOCUS_RING)}
+              style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+            >
+              {t("check")}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

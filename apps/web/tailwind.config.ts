@@ -143,6 +143,11 @@ const config: Config = {
           "0%,100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-10px)" },
         },
+        wiggle: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "25%": { transform: "translateX(-7px)" },
+          "75%": { transform: "translateX(7px)" },
+        },
         "pop-in": {
           "0%": { opacity: "0", transform: "scale(0.96) translateY(6px)" },
           "100%": { opacity: "1", transform: "scale(1) translateY(0)" },
@@ -165,6 +170,7 @@ const config: Config = {
         spin: "spin 0.8s linear infinite",
         floaty: "floaty 6s ease-in-out infinite",
         "pop-in": "pop-in 200ms var(--ease-out) both",
+        wiggle: "wiggle 400ms ease both",
         "fade-in": "fade-in 200ms var(--ease-out) both",
         "pulse-soft": "pulse-soft 1.6s ease-in-out infinite",
         "slide-in-up": "slide-in-up 400ms var(--ease-out) both",

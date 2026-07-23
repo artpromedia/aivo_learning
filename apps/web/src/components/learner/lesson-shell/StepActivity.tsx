@@ -3,7 +3,11 @@
 import * as React from "react";
 import type { Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import { CodeGrid } from "../stage/CodeGrid";
+import { InkPanel } from "../stage/InkPanel";
+import { RhythmPads } from "../stage/RhythmPads";
 import { StageScene } from "../stage/StageScene";
+import { BandActivity } from "../stage/band";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { IntakePanel } from "./IntakePanel";
 import { MovePanel } from "./MovePanel";
@@ -119,6 +123,28 @@ export function StepActivity({
       );
     case "order":
     case "pads":
+      if (step.scene?.primitive === "code") {
+        return (
+          <CodeGrid
+            scene={step.scene}
+            tutor={tutor}
+            awaitingNext={awaitingNext}
+            sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
+            onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+          />
+        );
+      }
+      if (step.scene && step.scene.answer.kind === "echo") {
+        return (
+          <RhythmPads
+            scene={step.scene}
+            tutor={tutor}
+            awaitingNext={awaitingNext}
+            sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
+            onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+          />
+        );
+      }
       return (
         <OrderList
           step={step}
@@ -136,6 +162,17 @@ export function StepActivity({
       );
     case "manipulate":
       if (!step.scene) return null;
+      if (step.scene.bandActivity) {
+        return (
+          <BandActivity
+            scene={step.scene}
+            tutor={tutor}
+            awaitingNext={awaitingNext}
+            sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
+            onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+          />
+        );
+      }
       return (
         <StageScene
           step={step}
@@ -169,6 +206,17 @@ export function StepActivity({
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
           onHearModel={onHearModel}
+        />
+      );
+    case "ink":
+      if (!step.scene) return null;
+      return (
+        <InkPanel
+          scene={step.scene}
+          tutor={tutor}
+          awaitingNext={awaitingNext}
+          sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
+          onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
         />
       );
     case "intake":
