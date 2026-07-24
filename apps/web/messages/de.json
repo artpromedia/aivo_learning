@@ -11334,5 +11334,683 @@
       "life_skills_sequence": "Routinen und Abläufe",
       "reflection_journal": "Reflexionstagebuch"
     }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}, hast du Lust, mit mir ein paar Aktivitäten auszuprobieren?",
+      "assentSub": "Es gibt keine Noten und keine falschen Antworten — ich lerne nur, wie DU am liebsten arbeitest.",
+      "assentMore": "Wir probieren verschiedene Rätsel und Fragen aus. Du kannst jederzeit eine Pause machen und jederzeit aufhören — alles wird gespeichert. Die Erwachsenen in deinem Team nutzen es nur, damit das Lernen besser zu dir passt.",
+      "assentYes": "Ja, los geht's! ✨",
+      "assentTellMe": "Erzähl mir mehr",
+      "assentNotNow": "Jetzt nicht",
+      "declinedTitle": "Das ist völlig in Ordnung! 💜",
+      "declinedBody": "{name} hat „jetzt nicht“ gesagt — und das zählt. Die Entdeckungsreise wartet hier, wann immer {name} bereit ist. Es wurde nichts aufgezeichnet.",
+      "backHome": "Zurück zur Startseite",
+      "accessTitle": "Wie möchtest du am liebsten antworten?",
+      "accessSub": "Jede Art ist eine gute Art.",
+      "readAloudTitle": "Soll ich dir alles vorlesen?",
+      "readAloudAlways": "Ja, immer 🔊",
+      "readAloudOnRequest": "Nur wenn ich darum bitte",
+      "readAloudOff": "Nein danke",
+      "letsStart": "Los geht's!",
+      "readToMe": "🔊 Lies mir vor",
+      "done": "{count} geschafft",
+      "finishLater": "Später fertig machen",
+      "togetherHint": "Gemeinsame Zeit — probieren wir diese mit ein bisschen Hilfe 🤝",
+      "confirmAnswer": "Das ist meine Antwort",
+      "skipThisOne": "Diese überspringen",
+      "toastAnswer": "Alles klar — danke ✨",
+      "toastSkip": "Kein Problem — wir machen weiter ✨",
+      "welcomeBack": "Willkommen zurück, {name} — wir machen genau da weiter, wo du aufgehört hast 💜",
+      "breakTitle": "Möchtest du eine kleine Pause?",
+      "breakBody": "Atme durch, streck dich, schau aus dem Fenster — alles ist gespeichert und wartet auf dich.",
+      "breakBreather": "🫁 Kurz durchatmen",
+      "breakKeepGoing": "Weiter geht's!",
+      "breakFinishLater": "Speichern & später fertig machen",
+      "exitTitle": "Du hast es geschafft, {name}! Wie hat sich das angefühlt?",
+      "exitGreat": "Super!",
+      "exitOkay": "Okay",
+      "exitTough": "Ziemlich schwer",
+      "exitWorkedTitle": "Was hat für dich am besten funktioniert?",
+      "exitWorkedOwn": "Alleine",
+      "exitWorkedTogether": "Zusammen",
+      "exitWorkedBreaks": "Pausen",
+      "exitWorkedRead": "Vorlesen",
+      "exitNote": "Auch hier gibt es keine falsche Antwort — das hilft deinem Team nur, das Lernen an dich anzupassen.",
+      "exitDone": "Alles geschafft! ✨",
+      "exitSkip": "Diesen Teil überspringen",
+      "modeTouch": "Antworten antippen",
+      "modeKeyboard": "Maus & Tastatur",
+      "modeSpeech": "Antworten laut sagen",
+      "modePartner": "Mit einer Helferin oder einem Helfer"
+    },
+    "roleRunner": {
+      "loading": "Deine Einschätzung wird geladen…",
+      "saveExit": "Speichern & beenden",
+      "back": "Zurück",
+      "saving": "Wird gespeichert…",
+      "autosaved": "Automatisch gespeichert",
+      "saveFailed": "Speichern fehlgeschlagen — beim nächsten Schritt wird es erneut versucht",
+      "minutesLeft": "Noch etwa {count} Min. — du kannst jederzeit abschließen",
+      "saveContinue": "Speichern & weiter",
+      "submit": "Einschätzung absenden",
+      "submitting": "Wird übermittelt…",
+      "submitFailed": "Übermittlung fehlgeschlagen — deine Antworten sind gespeichert; bitte erneut versuchen.",
+      "reviewEyebrow": "Überprüfen",
+      "reviewTitle": "Überprüfen & absenden",
+      "reviewSub": "Jede Antwort ist als {provenance} gekennzeichnet — Ihre Perspektive bleibt in {name}s Profil als Ihre eigene erhalten.",
+      "edit": "Bearbeiten",
+      "needsAnswer": "Braucht eine Antwort (oder „nicht beobachtet“)",
+      "attestation": "Diese Antworten geben meine eigenen Beobachtungen von {name} wieder. Wo ich unsicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+      "sectionsNav": "Abschnitte",
+      "reviewNav": "Überprüfen & absenden",
+      "addContext": "+ Kontext hinzufügen",
+      "editContext": "± Kontext bearbeiten",
+      "hideContext": "− Kontext ausblenden",
+      "contextWhere": "Wo haben Sie das beobachtet?",
+      "contextWhen": "Wann",
+      "contextSupport": "Mit wie viel Unterstützung?",
+      "contextExample": "Ein Beispiel hilft sehr (optional)",
+      "contextExamplePlaceholder": "z. B. „~20 Minuten mit visuellem Timer und einer Erinnerung“",
+      "choose": "Auswählen…",
+      "textPlaceholder": "Hier eingeben (optional)…",
+      "submittedTitle": "Vielen Dank — übermittelt.",
+      "submittedBody": "Jede Antwort ist in {name}s Profil als {provenance} gekennzeichnet. Das Betreuungsteam prüft jede Profilrevision, bevor sich etwas ändert.",
+      "submittedBoundary": "Dies dient nur dem Unterricht — es ist keine Diagnose und kein Anspruchsnachweis.",
+      "backToDashboard": "Zurück zum Dashboard",
+      "syncSynced": "Mit dem Betreuungsteam synchronisiert",
+      "syncPending": "Synchronisierung läuft — automatische Wiederholung",
+      "syncFailed": "Synchronisierung verzögert — lokal gespeichert, wir versuchen es weiter",
+      "syncSubmitted": "Übermittelt",
+      "coachReview": "Sehen Sie alles noch einmal durch — jeder Abschnitt lässt sich bearbeiten. Mit dem Absenden fügen Sie dem Gesamtbild Ihre Perspektive hinzu.",
+      "coachDefault": "Beantworten Sie nur, was Sie selbst gesehen haben."
+    },
+    "review": {
+      "headerTitle": "{name}s Lernprofil",
+      "revision": "Revision v{version}",
+      "approve": "Revision v{version} freigeben",
+      "resynthesize": "Neu synthetisieren",
+      "legalBanner": "Dies ist ein pädagogisches Lernprofil — Evidenzgrundlage für den Unterricht. Es ist keine Diagnose, keine Anspruchsfeststellung und kein rechtliches IDEA-Dokument. Formale Entscheidungen liegen beim qualifizierten Team und dem rechtlich bevollmächtigten Elternteil.",
+      "emptyTitle": "Noch keine Profilrevision",
+      "emptyBody": "Sobald Einschätzungen und die Baseline vorliegen, kann eine synthetisierte Profilrevision für {name} erstellt und geprüft werden.",
+      "unavailableTitle": "Die Profilprüfung ist hier nicht verfügbar",
+      "unavailableBody": "Der Assessment-Dienst ist in dieser Umgebung nicht konfiguriert.",
+      "synthesizeCta": "Aus aktueller Evidenz synthetisieren",
+      "noticeSynthesized": "Neue Revision aus der aktuellsten Evidenz synthetisiert — Prüfung ausstehend.",
+      "noticeNoEvidence": "Noch keine Evidenz — zuerst werden abgeschlossene Einschätzungen, eine Baseline oder offizielle Unterlagen benötigt.",
+      "noticeSynthesizeFailed": "Eine Revision konnte gerade nicht synthetisiert werden.",
+      "noticeApproved": "Revision freigegeben — der Brain-Rebuild übernimmt sie unter elterlicher Prüfung.",
+      "noticeApproveForbidden": "Nur eine Förderpädagogik-Leitung oder ein Admin darf Profilrevisionen freigeben.",
+      "noticeApproveFailed": "Die Freigabe konnte nicht gespeichert werden.",
+      "confidence": "Konfidenz {percent} %",
+      "rangePublished": "Spanne veröffentlicht",
+      "sources": "Quellen & Syntheseregel",
+      "conflictBadge": "Konflikt — Spanne veröffentlicht",
+      "conflictNote": "Beide Beobachtungen bleiben im Datensatz — keine Quelle steht über einer anderen.",
+      "hypothesisBadge": "Hypothese — braucht Bestätigung",
+      "hypothesisTest": "Prüfen über: {method}",
+      "bySetting": "Nach Umgebung — Unterschiede sind Signal, kein Rauschen:",
+      "aacAvailable": "UK verfügbar",
+      "accommodations": "Nachteilsausgleiche",
+      "requiredNeverFaded": "Erforderlich — wird nie automatisch ausgeblendet",
+      "coverage": "Evidenzabdeckung",
+      "needsMore": "Braucht mehr Evidenz",
+      "reportedContext": "Berichteter Kontext",
+      "verifiedRecord": "Verifizierter Nachweis",
+      "unverifiedReport": "Berichtet — unverifiziert",
+      "badgeLegend": "Badge-Legende",
+      "limitations": "Einschränkungen",
+      "communication": "Kommunikation & Zugang",
+      "drawerRuleConvergent": "Konvergent/Vereinigung — Werte mit mindestens einer zitierten Quelle werden veröffentlicht; zwei unabhängige Quellen erhöhen die Konfidenz.",
+      "drawerRuleRange": "Nach Umgebung getrennt — widersprüchliche Beobachtungen bleiben pro Umgebung erhalten und werden als Spanne veröffentlicht; nichts wird gemittelt.",
+      "drawerVerification": "Verifizierung: {status}.",
+      "drawerNoRows": "Keine Ledger-Einträge für diese Aussage gefunden.",
+      "drawerDeclared": "Angegeben: {state}",
+      "close": "Schließen"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "Stärken & Interessen",
+            "title": "Beginnen Sie mit dem, was stark ist.",
+            "sub": "Stärken und Motivatoren verankern {name}s gesamtes Profil — der Unterricht baut darauf auf.",
+            "info": "Aivo beginnt jede Lektion mit einer Stärke oder einem Interesse. Wählen Sie alles, was Sie wirklich gesehen haben.",
+            "coach": "Beantworten Sie nur, was Sie selbst gesehen haben — „nicht beobachtet“ ist auch eine hilfreiche Antwort."
+          },
+          "communication": {
+            "eyebrow": "Kommunikation & Zugang",
+            "title": "Wie {name} kommuniziert & reagiert.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
+            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
+          },
+          "attention": {
+            "eyebrow": "Aufmerksamkeit & Regulation",
+            "title": "Fokus, Energie und was hilft.",
+            "sub": "Aufmerksamkeit variiert je nach Aufgabe und Umgebung — die Sicht aus Ihrer Umgebung ist ein Teil des Bildes.",
+            "info": "Unterschiedliche Antworten je nach Umgebung sind zu erwarten. Das Profil hält Beobachtungen aus Zuhause, Klasse und Therapie getrennt und zeigt die Spanne.",
+            "coach": "Ein Beispiel mit Minuten und Unterstützung („~20 Min. mit Lieblingsaktivitäten“) ist Gold wert — fügen Sie es unter „Kontext hinzufügen“ ein."
+          },
+          "home": {
+            "eyebrow": "Routinen zu Hause & Vorgeschichte",
+            "title": "Das Leben zu Hause.",
+            "sub": "Routinen, Strategien, die funktionieren, und alles, was das Team wissen sollte.",
+            "info": "Von Ihnen berichtete Diagnosen oder Leistungen werden als „von Eltern berichtet“ gekennzeichnet, bis ein offizieller Nachweis sie verifiziert. Das Teilen ist freiwillig.",
+            "coach": "Die Prioritäten der Familie steuern den Plan — das Team liest diese zuerst."
+          },
+          "communicationMode": {
+            "eyebrow": "Zugangsprofil",
+            "title": "Wie {name} die meiste Zeit kommuniziert.",
+            "sub": "Das bestimmt, wie Aivo präsentiert und zuhört — es ist nie ein Maß für Verständnis."
+          },
+          "deviceInteraction": {
+            "eyebrow": "Zugangsprofil",
+            "title": "Wie {name} mit einem Gerät arbeitet.",
+            "sub": "Damit das Üben mit der richtigen Art von Hilfe beginnt."
+          },
+          "responseMethod": {
+            "eyebrow": "Zugangsprofil",
+            "title": "Wie {name} am besten antwortet.",
+            "sub": "Jede Antwortmethode ist eine vollwertige Antwort."
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "Stärken & Interessen",
+            "title": "Beginnen Sie mit dem, was stark ist.",
+            "sub": "Stärken und Motivatoren verankern {name}s gesamtes Profil — der Unterricht baut darauf auf.",
+            "info": "Aivo beginnt jede Lektion mit einer Stärke oder einem Interesse. Wählen Sie alles, was Sie wirklich gesehen haben.",
+            "coach": "Beantworten Sie nur, was Sie selbst gesehen haben — „nicht beobachtet“ ist auch eine hilfreiche Antwort."
+          },
+          "communication": {
+            "eyebrow": "Kommunikation & Zugang",
+            "title": "Wie {name} kommuniziert & reagiert.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
+            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
+          },
+          "attention": {
+            "eyebrow": "Aufmerksamkeit & Regulation",
+            "title": "Fokus, Energie und was hilft.",
+            "sub": "Aufmerksamkeit variiert je nach Aufgabe und Umgebung — die Sicht aus Ihrer Umgebung ist ein Teil des Bildes.",
+            "info": "Unterschiedliche Antworten je nach Umgebung sind zu erwarten. Das Profil hält Beobachtungen aus Zuhause, Klasse und Therapie getrennt und zeigt die Spanne.",
+            "coach": "Ein Beispiel mit Minuten und Unterstützung („~20 Min. mit Lieblingsaktivitäten“) ist Gold wert — fügen Sie es unter „Kontext hinzufügen“ ein."
+          },
+          "routines": {
+            "eyebrow": "Tagesabläufe",
+            "title": "Ihre Zeit mit {name}.",
+            "sub": "Routinen und Kommunikation in vertrauter Umgebung — eine Sicht, die das Klassenzimmer nicht hat.",
+            "info": "Antworten von Betreuungspersonen fließen in den Unterricht ein. Sie ändern nichts daran, wer die Bildungsentscheidungen trifft.",
+            "coach": "Übergänge und Erfolge bei der Brotzeit sind echte Daten. Teilen Sie sie."
+          },
+          "communicationMode": {
+            "eyebrow": "Zugangsprofil",
+            "title": "Wie {name} die meiste Zeit kommuniziert.",
+            "sub": "Das bestimmt, wie Aivo präsentiert und zuhört — es ist nie ein Maß für Verständnis."
+          },
+          "deviceInteraction": {
+            "eyebrow": "Zugangsprofil",
+            "title": "Wie {name} mit einem Gerät arbeitet.",
+            "sub": "Damit das Üben mit der richtigen Art von Hilfe beginnt."
+          },
+          "responseMethod": {
+            "eyebrow": "Zugangsprofil",
+            "title": "Wie {name} am besten antwortet.",
+            "sub": "Jede Antwortmethode ist eine vollwertige Antwort."
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "Stärken & Interessen",
+            "title": "Beginnen Sie mit dem, was stark ist.",
+            "sub": "Stärken und Motivatoren verankern {name}s gesamtes Profil — der Unterricht baut darauf auf.",
+            "info": "Aivo beginnt jede Lektion mit einer Stärke oder einem Interesse. Wählen Sie alles, was Sie wirklich gesehen haben.",
+            "coach": "Beantworten Sie nur, was Sie selbst gesehen haben — „nicht beobachtet“ ist auch eine hilfreiche Antwort."
+          },
+          "communication": {
+            "eyebrow": "Kommunikation & Zugang",
+            "title": "Wie {name} kommuniziert & reagiert.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
+            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
+          },
+          "attention": {
+            "eyebrow": "Aufmerksamkeit & Regulation",
+            "title": "Fokus, Energie und was hilft.",
+            "sub": "Aufmerksamkeit variiert je nach Aufgabe und Umgebung — die Sicht aus Ihrer Umgebung ist ein Teil des Bildes.",
+            "info": "Unterschiedliche Antworten je nach Umgebung sind zu erwarten. Das Profil hält Beobachtungen aus Zuhause, Klasse und Therapie getrennt und zeigt die Spanne.",
+            "coach": "Ein Beispiel mit Minuten und Unterstützung („~20 Min. mit Lieblingsaktivitäten“) ist Gold wert — fügen Sie es unter „Kontext hinzufügen“ ein."
+          },
+          "classroom": {
+            "eyebrow": "Klassenzimmer & Lehrplan",
+            "title": "Teilnahme in Ihrer Klasse.",
+            "sub": "Selbstständiges Arbeiten, Gruppenteilnahme und was Sie bereits ausprobiert haben.",
+            "info": "Wenn Anwesenheit oder Stundenplan Ihre Beobachtungsmöglichkeiten eingeschränkt haben, wählen Sie „noch nicht beobachtet“ — das Profil markiert die Lücke, statt zu raten.",
+            "coach": "Ihre Liste „ausprobierte Nachteilsausgleiche“ erspart der nächsten Lehrkraft ein Semester Ausprobieren."
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "Stärken & Interessen",
+            "title": "Beginnen Sie mit dem, was stark ist.",
+            "sub": "Stärken und Motivatoren verankern {name}s gesamtes Profil — der Unterricht baut darauf auf.",
+            "info": "Aivo beginnt jede Lektion mit einer Stärke oder einem Interesse. Wählen Sie alles, was Sie wirklich gesehen haben.",
+            "coach": "Beantworten Sie nur, was Sie selbst gesehen haben — „nicht beobachtet“ ist auch eine hilfreiche Antwort."
+          },
+          "communication": {
+            "eyebrow": "Kommunikation & Zugang",
+            "title": "Wie {name} kommuniziert & reagiert.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
+            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
+          },
+          "attention": {
+            "eyebrow": "Aufmerksamkeit & Regulation",
+            "title": "Fokus, Energie und was hilft.",
+            "sub": "Aufmerksamkeit variiert je nach Aufgabe und Umgebung — die Sicht aus Ihrer Umgebung ist ein Teil des Bildes.",
+            "info": "Unterschiedliche Antworten je nach Umgebung sind zu erwarten. Das Profil hält Beobachtungen aus Zuhause, Klasse und Therapie getrennt und zeigt die Spanne.",
+            "coach": "Ein Beispiel mit Minuten und Unterstützung („~20 Min. mit Lieblingsaktivitäten“) ist Gold wert — fügen Sie es unter „Kontext hinzufügen“ ein."
+          },
+          "service": {
+            "eyebrow": "Therapiekontext",
+            "title": "Ihre Sitzungen mit {name}.",
+            "sub": "Fachrichtung, Umgebung, Reaktion auf Prompts und Ihre Empfehlungen für das Lernen.",
+            "info": "Teilen Sie, was für das Lernen relevant ist. Details formaler Testverfahren bleiben klar von informeller Beobachtung getrennt.",
+            "coach": "Notieren Sie das Prompt-Niveau, das zum Erfolg führt — genau das werden die Lektionen nachbilden."
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "Stärken",
+              "stem": "Worin ist {name} richtig gut? Wählen Sie alles, was Sie zu Hause gesehen haben."
+            },
+            "INT-01": {
+              "label": "Interessen & Motivatoren",
+              "stem": "Welche Interessen ziehen {name} zuverlässig an?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Kommunikationsformen",
+              "stem": "Wie kommuniziert {name} zu Hause mit Ihnen?"
+            },
+            "ACC-01": {
+              "label": "Antwort- & Zugangsmethoden",
+              "stem": "Welche Antwortwege funktionieren für {name} am besten?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Anhaltende Aufmerksamkeit",
+              "stem": "Zu Hause bleibt {name} bei einer selbst gewählten Aktivität 10+ Minuten dabei."
+            },
+            "REG-01": {
+              "label": "Wirksame Unterstützung",
+              "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "Routinen",
+              "stem": "{name} folgt der Morgenroutine jeden Tag mit denselben Schritten."
+            },
+            "REG-02": {
+              "label": "Strategien zu Hause",
+              "stem": "Welche Strategien funktionieren zu Hause?"
+            },
+            "PRI-01": {
+              "label": "Prioritäten der Familie",
+              "stem": "Was ist Ihrer Familie dieses Jahr am wichtigsten?"
+            },
+            "HIS-01": {
+              "label": "Berichteter Kontext (optional)",
+              "stem": "Hat {name} eines davon erhalten? Optional — immer als „von Eltern berichtet“ gekennzeichnet."
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "Kommunikationsmodus",
+              "stem": "Was beschreibt {name}s Kommunikation die meiste Zeit am besten?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "Geräteinteraktion",
+              "stem": "Wie interagiert {name} üblicherweise mit einem Tablet oder Computer?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "Antwortmethode",
+              "stem": "Wie beantwortet {name} Fragen am liebsten?"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "Stärken",
+              "stem": "Worin ist {name} richtig gut, wenn Sie zusammen sind?"
+            },
+            "INT-01": {
+              "label": "Interessen & Motivatoren",
+              "stem": "Welche Interessen ziehen {name} zuverlässig an?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Kommunikationsformen",
+              "stem": "Wie kommuniziert {name} während Ihrer gemeinsamen Zeit?"
+            },
+            "ACC-01": {
+              "label": "Antwort- & Zugangsmethoden",
+              "stem": "Welche Antwortwege funktionieren für {name} am besten?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Anhaltende Aufmerksamkeit",
+              "stem": "Während Ihrer gemeinsamen Zeit bleibt {name} 10+ Minuten bei einer Aktivität."
+            },
+            "REG-01": {
+              "label": "Wirksame Unterstützung",
+              "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "Übergänge",
+              "stem": "{name} meistert Übergänge zwischen Aktivitäten, wenn ich vorher Bescheid gebe."
+            },
+            "COM-03": {
+              "label": "Kommunikation in vertrauter Umgebung",
+              "stem": "{name} teilt mir an vertrauten Orten mit, was gebraucht wird (Worte, UK, Gesten)."
+            },
+            "REG-02": {
+              "label": "Strategien, die funktionieren",
+              "stem": "Welche Strategien funktionieren während Ihrer gemeinsamen Zeit?"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "Kommunikationsmodus",
+              "stem": "Was beschreibt {name}s Kommunikation die meiste Zeit am besten?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "Geräteinteraktion",
+              "stem": "Wie interagiert {name} üblicherweise mit einem Tablet oder Computer?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "Antwortmethode",
+              "stem": "Wie beantwortet {name} Fragen am liebsten?"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "Stärken",
+              "stem": "Wo glänzt {name} in Ihrem Klassenzimmer?"
+            },
+            "INT-01": {
+              "label": "Interessen & Motivatoren",
+              "stem": "Welche Interessen ziehen {name} zuverlässig an?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Kommunikationsformen",
+              "stem": "Wie kommuniziert {name} im Unterricht?"
+            },
+            "ACC-01": {
+              "label": "Antwort- & Zugangsmethoden",
+              "stem": "Welche Antwortwege funktionieren für {name} am besten?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Anhaltende Aufmerksamkeit",
+              "stem": "Im Unterricht bleibt {name} 10+ Minuten bei einer zugewiesenen selbstständigen Aufgabe."
+            },
+            "REG-01": {
+              "label": "Wirksame Unterstützung",
+              "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "Selbstständiges Arbeiten",
+              "stem": "{name} erledigt selbstständige Arbeit auf eigenem Niveau mit Standardanweisungen."
+            },
+            "APA-02": {
+              "label": "Gruppenteilnahme",
+              "stem": "{name} nimmt an Kleingruppenarbeit teil (jede Kommunikationsform zählt)."
+            },
+            "ACM-01": {
+              "label": "Ausprobierte Nachteilsausgleiche",
+              "stem": "Welche Nachteilsausgleiche haben Sie dieses Jahr ausprobiert?"
+            },
+            "RTI-01": {
+              "label": "Reaktion auf Unterstützung",
+              "stem": "Falls zusätzliche Unterstützung ausprobiert wurde: Wie hat {name} reagiert?"
+            },
+            "CTX-01": {
+              "label": "Unterrichtssprache",
+              "stem": "In welcher Sprache wird {name} unterrichtet?"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "Stärken",
+              "stem": "Welche Stärken zeigt {name} in Ihren Sitzungen?"
+            },
+            "INT-01": {
+              "label": "Interessen & Motivatoren",
+              "stem": "Welche Interessen ziehen {name} zuverlässig an?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Kommunikationsformen",
+              "stem": "Welche Kommunikationsformen beobachten Sie in den Sitzungen?"
+            },
+            "ACC-01": {
+              "label": "Antwort- & Zugangsmethoden",
+              "stem": "Welche Antwortwege funktionieren für {name} am besten?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Anhaltende Aufmerksamkeit",
+              "stem": "In den Sitzungen hält {name} die Aufmerksamkeit 10+ Minuten bei einer strukturierten Aufgabe."
+            },
+            "REG-01": {
+              "label": "Wirksame Unterstützung",
+              "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "Fachrichtung",
+              "stem": "Ihre Fachrichtung"
+            },
+            "SVC-02": {
+              "label": "Therapieumgebung",
+              "stem": "Wo sehen Sie {name} üblicherweise?"
+            },
+            "REG-03": {
+              "label": "Prompt-Niveau",
+              "stem": "Typisches Prompt-Niveau, damit eine neue Aufgabe gelingt:"
+            },
+            "ACM-02": {
+              "label": "Empfohlene Nachteilsausgleiche",
+              "stem": "Welche Nachteilsausgleiche empfehlen Sie für die Lernzeit?"
+            },
+            "MEAS-01": {
+              "label": "Formale Testverfahren (optional)",
+              "stem": "Falls Sie ein formales Testverfahren verwendet haben, notieren Sie es hier."
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "Rätsel lösen",
+        "remembering_details": "Details merken",
+        "making_building_things": "Dinge machen & bauen",
+        "helping_others": "Anderen helfen",
+        "big_imagination": "Große Fantasie",
+        "noticing_patterns": "Muster erkennen",
+        "physical_activity": "Körperliche Aktivität",
+        "kindness_empathy": "Freundlichkeit & Empathie",
+        "space": "Weltraum",
+        "animals": "Tiere",
+        "music": "Musik",
+        "building_lego": "Bauen & LEGO",
+        "drawing_art": "Zeichnen & Kunst",
+        "video_games": "Videospiele",
+        "sports_movement": "Sport & Bewegung",
+        "stories": "Geschichten",
+        "numbers_patterns": "Zahlen & Muster",
+        "cooking_helping": "Kochen & Helfen",
+        "spoken_words": "Gesprochene Worte",
+        "aac_device_or_app": "UK-Gerät oder -App",
+        "sign_language": "Gebärdensprache",
+        "gestures_pointing": "Gesten & Zeigen",
+        "pictures_or_symbols": "Bilder oder Symbole",
+        "typing_or_writing": "Tippen oder Schreiben",
+        "shows_me_through_behavior": "Zeigt es mir durch Verhalten",
+        "touchscreen": "Touchscreen",
+        "mouse_keyboard": "Maus & Tastatur",
+        "speaking_answers": "Antworten sprechen",
+        "switch_access": "Taster-Zugang",
+        "eye_gaze": "Augensteuerung",
+        "with_a_partner_s_help": "Mit Hilfe einer Partnerin oder eines Partners",
+        "almost_always": "Fast immer",
+        "often": "Oft",
+        "sometimes": "Manchmal",
+        "rarely": "Selten",
+        "movement_breaks": "Bewegungspausen",
+        "quiet_space": "Ruhiger Ort",
+        "visual_timer": "Visueller Timer",
+        "first_then_board": "Erst-dann-Plan",
+        "fidget_tool": "Fidget-Spielzeug",
+        "music_or_headphones": "Musik oder Kopfhörer",
+        "deep_pressure": "Tiefendruck",
+        "warning_before_changes": "Vorwarnung bei Änderungen",
+        "set_routines": "Feste Routinen",
+        "a_choice_between_two_options": "Eine Wahl zwischen zwei Möglichkeiten",
+        "countdown_warnings": "Countdown-Ankündigungen",
+        "breaks_before_hard_tasks": "Pausen vor schweren Aufgaben",
+        "praise_rewards": "Lob & Belohnungen",
+        "doing_it_together_first": "Es zuerst gemeinsam machen",
+        "reading_confidence": "Selbstvertrauen beim Lesen",
+        "enjoying_math": "Freude an Mathe",
+        "making_friends": "Freundschaften schließen",
+        "independence": "Selbstständigkeit",
+        "communication_growth": "Kommunikationsentwicklung",
+        "less_frustration": "Weniger Frustration",
+        "autism_spectrum": "Autismus-Spektrum",
+        "adhd": "ADHS",
+        "dyslexia": "Legasthenie",
+        "speech_language_services": "Logopädische Leistungen",
+        "occupational_therapy": "Ergotherapie",
+        "sensory_processing": "Sensorische Verarbeitung",
+        "anxiety": "Ängstlichkeit",
+        "prefer_not_to_say": "Keine Angabe",
+        "verbal": "Spricht in Worten & Sätzen",
+        "aac_device": "Nutzt ein UK-Gerät oder eine UK-App",
+        "limited_verbal": "Nutzt einige Worte",
+        "non_verbal": "Kommuniziert ohne gesprochene Worte",
+        "pre_symbolic": "Kommuniziert über Verhalten & Bewegung",
+        "independent": "Selbstständig",
+        "with_prompts": "Mit Erinnerungen/Prompts",
+        "guided": "Mit Schritt-für-Schritt-Anleitung",
+        "partner_assisted": "Mit Hilfe einer Partnerin oder eines Partners",
+        "hand_over_hand": "Hand-unter-Hand",
+        "typing": "Tippen",
+        "voice": "Sprechen",
+        "touch_select": "Antworten antippen",
+        "switch_scan": "Taster-Scanning",
+        "partner_response": "Über eine Partnerin oder einen Partner",
+        "extended_time": "Verlängerte Zeit",
+        "read_aloud_directions": "Vorgelesene Anweisungen",
+        "preferential_seating": "Bevorzugter Sitzplatz",
+        "chunked_assignments": "Aufgaben in Abschnitten",
+        "visual_schedule": "Visueller Plan",
+        "speech_to_text": "Sprache-zu-Text",
+        "none_yet": "Noch keine",
+        "strong_response": "Starke Reaktion",
+        "some_response": "Gewisse Reaktion",
+        "little_response_so_far": "Bisher wenig Reaktion",
+        "not_tried_yet": "Noch nicht ausprobiert",
+        "english": "Englisch",
+        "spanish": "Spanisch",
+        "bilingual": "Zweisprachig",
+        "other": "Andere",
+        "speech_language": "Logopädie",
+        "physical_therapy": "Physiotherapie",
+        "behavior_bcba": "Verhalten (BCBA)",
+        "counseling": "Beratung",
+        "school_therapy_room": "Therapieraum in der Schule",
+        "push_in_classroom": "Im Klassenzimmer (Push-in)",
+        "clinic": "Praxis",
+        "home": "Zuhause",
+        "telehealth": "Telemedizin",
+        "gesture_or_visual_cue": "Geste oder visueller Hinweis",
+        "verbal_model": "Verbales Vormachen",
+        "step_by_step_guidance": "Schritt-für-Schritt-Anleitung",
+        "hand_under_hand": "Hand-unter-Hand",
+        "read_aloud": "Vorlesen",
+        "visual_supports": "Visuelle Hilfen",
+        "reduced_choices": "Reduzierte Auswahl",
+        "aac_always_available": "UK immer verfügbar",
+        "sensory_breaks": "Sensorische Pausen"
+      },
+      "settings": {
+        "home": "Zuhause",
+        "relative_s_home": "Bei Verwandten",
+        "community_errands": "Unterwegs & Besorgungen",
+        "car_transitions": "Auto & Übergänge",
+        "my_home": "Bei mir zu Hause",
+        "learner_s_home": "Zuhause des Lernenden",
+        "after_school": "Nachmittagsbetreuung",
+        "community": "Im Alltag draußen",
+        "whole_group": "Ganze Klasse",
+        "small_group": "Kleingruppe",
+        "independent_work": "Selbstständiges Arbeiten",
+        "specials_recess": "Fachunterricht / Pause",
+        "therapy_room": "Therapieraum",
+        "push_in_classroom": "Im Klassenzimmer (Push-in)",
+        "clinic": "Praxis",
+        "home_visit": "Hausbesuch"
+      },
+      "knowledge": {
+        "not_observed": "Noch nicht beobachtet",
+        "not_applicable": "Trifft nicht zu",
+        "unsure": "Ich bin nicht sicher"
+      },
+      "when": {
+        "week": "Diese Woche",
+        "month": "Diesen Monat",
+        "3mo": "Letzte 3 Monate",
+        "older": "Länger her"
+      },
+      "support": {
+        "independent": "Alleine",
+        "reminders": "Mit Erinnerungen",
+        "steps": "Mit Schritt-für-Schritt-Hilfe",
+        "physical": "Mit körperlicher Unterstützung"
+      }
+    }
   }
 }

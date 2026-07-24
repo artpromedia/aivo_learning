@@ -41,10 +41,10 @@ const STAGE = "font-rounded flex min-h-screen flex-col bg-[#1e1b4b] text-[#f1f5f
 
 /** Response-mode choices for the access check beat (design spec §5 subset). */
 const RESPONSE_MODES = [
-  { id: "touch", label: "Tapping choices", emoji: "👆" },
-  { id: "keyboard", label: "Mouse & keyboard", emoji: "⌨️" },
-  { id: "speech", label: "Saying answers out loud", emoji: "🗣️" },
-  { id: "partner", label: "With a helper", emoji: "🤝" },
+  { id: "touch", labelKey: "modeTouch", emoji: "👆" },
+  { id: "keyboard", labelKey: "modeKeyboard", emoji: "⌨️" },
+  { id: "speech", labelKey: "modeSpeech", emoji: "🗣️" },
+  { id: "partner", labelKey: "modePartner", emoji: "🤝" },
 ];
 
 export default function AdaptiveBaselinePage() {
@@ -364,7 +364,7 @@ export default function AdaptiveBaselinePage() {
                     : "border-white/15 bg-white/[0.06] hover:border-white/35",
                 )}
               >
-                <span className="text-3xl" aria-hidden>{m.emoji}</span> {m.label}
+                <span className="text-3xl" aria-hidden>{m.emoji}</span> {t(m.labelKey)}
               </button>
             ))}
           </div>

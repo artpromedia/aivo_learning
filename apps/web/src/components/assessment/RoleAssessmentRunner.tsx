@@ -39,6 +39,7 @@ import {
   SUPPORT_OPTIONS,
   WHEN_OPTIONS,
   isConstructAnswered,
+  optSlug,
   roleInstrument,
   validateRoleSubmission,
   type AssessorRole,
@@ -72,9 +73,6 @@ const SYNC_STATUS_COPY: Record<string, { labelKey: string; tone: string }> = {
   submitted: { labelKey: "syncSubmitted", tone: "bg-emerald-50 text-emerald-700" },
 };
 
-function optLabel(q: ConstructQuestion, opt: string): string {
-  return q.optLabels?.[opt] ?? opt;
-}
 
 export function RoleAssessmentRunner({
   learnerId,
@@ -84,6 +82,7 @@ export function RoleAssessmentRunner({
   onDone,
 }: RoleAssessmentRunnerProps) {
   const t = useTranslations("assessmentEcosystem.roleRunner");
+  const ti = useTranslations("assessmentEcosystem.instrument");
   const sections = React.useMemo(() => roleInstrument(role, learnerName), [role, learnerName]);
   const totalSteps = sections.length + 1; // + review
 
@@ -273,6 +272,7 @@ export function RoleAssessmentRunner({
                 <SectionPane
                   section={section}
                   role={role}
+                  learnerName={learnerName}
                   getCell={getCell}
                   setCell={setCell}
                   ctxOpen={ctxOpen}
@@ -291,7 +291,11 @@ export function RoleAssessmentRunner({
           <div className="sticky top-24 hidden flex-col items-center gap-5 pt-2.5 lg:flex">
             <div className="relative w-[300px]">
               <div className="animate-pop-in rounded-[20px_20px_20px_4px] bg-white p-5 text-[15px] font-semibold leading-relaxed text-[#4B4364] shadow-[0_12px_30px_rgba(60,40,110,0.1)]">
-                {isReview ? t("coachReview") : (section?.coach ?? t("coachDefault"))}
+                {isReview
+                  ? t("coachReview")
+                  : section && ti(`sections.${role}.${section.key}.coach`)
+                    ? ti(`sections.${role}.${section.key}.coach`, { name: learnerName })
+                    : t("coachDefault")}
               </div>
               <img src="/assets/cloud-coach.png" alt="" className="mx-auto -mt-1.5 block h-auto w-[130px] animate-floaty" aria-hidden />
             </div>
@@ -308,7 +312,7 @@ export function RoleAssessmentRunner({
                       i + 1 === step ? "bg-primary/10 text-primary-dark" : "text-muted hover:bg-[#F4F1FB]",
                     )}
                   >
-                    <span>{sec.eyebrow}</span>
+                    <span>{ti(`sections.${role}.${sec.key}.eyebrow`, { name: learnerName })}</span>
                     <span className={cn("text-[12px]", done ? "text-emerald-600" : "text-muted-faint")}>
                       {answeredCount(sec)}/{sec.questions.length}
                     </span>
@@ -396,6 +400,7 @@ export function RoleAssessmentRunner({
 function SectionPane({
   section,
   role,
+  learnerName,
   getCell,
   setCell,
   ctxOpen,
@@ -403,24 +408,27 @@ function SectionPane({
 }: {
   section: ConstructSection;
   role: AssessorRole;
+  learnerName: string;
   getCell: (sectionKey: string, qId: string) => ConstructAnswer;
   setCell: (sectionKey: string, qId: string, patch: Partial<ConstructAnswer>) => void;
   ctxOpen: Record<string, boolean>;
   setCtxOpen: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
 }) {
+  const ti = useTranslations("assessmentEcosystem.instrument");
+  const sk = (field: string) => ti(`sections.${role}.${section.key}.${field}`, { name: learnerName });
   return (
     <div>
       <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
-        {section.eyebrow}
+        {sk("eyebrow")}
       </span>
       <h1 className="font-heading text-[36px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[44px]">
-        {section.title}
+        {sk("title")}
       </h1>
-      <p className="mb-6 mt-4 max-w-[560px] text-lg leading-relaxed text-muted">{section.sub}</p>
+      <p className="mb-6 mt-4 max-w-[560px] text-lg leading-relaxed text-muted">{sk("sub")}</p>
       {section.info && (
         <div className="mb-8 flex max-w-[620px] gap-3 rounded-[18px] bg-primary/5 p-5">
           <Info className="mt-0.5 size-[22px] shrink-0 text-primary" aria-hidden />
-          <p className="text-[15px] leading-relaxed text-[#4B4364]">{section.info}</p>
+          <p className="text-[15px] leading-relaxed text-[#4B4364]">{sk("info")}</p>
         </div>
       )}
 
@@ -430,6 +438,7 @@ function SectionPane({
           sectionKey={section.key}
           q={q}
           role={role}
+          learnerName={learnerName}
           cell={getCell(section.key, q.id)}
           setCell={(patch) => setCell(section.key, q.id, patch)}
           ctxOpen={!!ctxOpen[`${section.key}.${q.id}`]}
@@ -451,6 +460,7 @@ function ConstructCard({
   sectionKey,
   q,
   role,
+  learnerName,
   cell,
   setCell,
   ctxOpen,
@@ -459,12 +469,14 @@ function ConstructCard({
   sectionKey: string;
   q: ConstructQuestion;
   role: AssessorRole;
+  learnerName: string;
   cell: ConstructAnswer;
   setCell: (patch: Partial<ConstructAnswer>) => void;
   ctxOpen: boolean;
   toggleCtx: () => void;
 }) {
   const t = useTranslations("assessmentEcosystem.roleRunner");
+  const ti = useTranslations("assessmentEcosystem.instrument");
   const multi = q.type === "multi";
   const vals = multi ? ((cell.v as string[]) ?? []) : cell.v;
 
@@ -486,9 +498,13 @@ function ConstructCard({
         <span className="rounded-md bg-[#F4F1FB] px-2 py-0.5 font-mono text-[12px] font-bold text-primary-dark">
           {q.id}
         </span>
-        <span className="text-[13px] font-bold text-muted-faint">{q.label}</span>
+        <span className="text-[13px] font-bold text-muted-faint">
+          {ti(`q.${role}.${sectionKey}.${q.id}.label`, { name: learnerName })}
+        </span>
       </div>
-      <h3 className="font-heading text-[21px] font-semibold leading-snug text-ink">{q.stem}</h3>
+      <h3 className="font-heading text-[21px] font-semibold leading-snug text-ink">
+        {ti(`q.${role}.${sectionKey}.${q.id}.stem`, { name: learnerName })}
+      </h3>
 
       {q.type === "text" ? (
         <textarea
@@ -522,7 +538,7 @@ function ConstructCard({
                 >
                   {selected && <Check className="size-3 text-white" strokeWidth={3.5} aria-hidden />}
                 </span>
-                {optLabel(q, opt)}
+                {ti(`opts.${optSlug(opt)}`)}
               </button>
             );
           })}
@@ -546,7 +562,7 @@ function ConstructCard({
                   : "border-dashed border-[#C9BEE8] bg-white text-muted",
               )}
             >
-              {ks.label}
+              {ti(`knowledge.${ks.id}`)}
             </button>
           );
         })}
@@ -581,7 +597,7 @@ function ConstructCard({
                     selected ? "border-primary bg-[#F6F0FF] text-primary-dark" : "border-subtle bg-white text-muted",
                   )}
                 >
-                  {sl}
+                  {ti(`settings.${optSlug(sl)}`)}
                 </button>
               );
             })}
@@ -597,7 +613,7 @@ function ConstructCard({
                 <option value="">{t("choose")}</option>
                 {WHEN_OPTIONS.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {o.label}
+                    {ti(`when.${o.id}`)}
                   </option>
                 ))}
               </select>
@@ -612,7 +628,7 @@ function ConstructCard({
                 <option value="">{t("choose")}</option>
                 {SUPPORT_OPTIONS.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {o.label}
+                    {ti(`support.${o.id}`)}
                   </option>
                 ))}
               </select>
@@ -656,7 +672,9 @@ function ReviewPane({
   missing: string[];
 }) {
   const t = useTranslations("assessmentEcosystem.roleRunner");
+  const ti = useTranslations("assessmentEcosystem.instrument");
   const missingSet = new Set(missing);
+  const displayOpt = (q: ConstructQuestion, v: string) => ti(`opts.${optSlug(v)}`);
   return (
     <div>
       <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
@@ -672,7 +690,9 @@ function ReviewPane({
       {sections.map((sec, idx) => (
         <div key={sec.key} className="mb-4 rounded-[18px] border-[1.5px] border-subtle bg-white p-5">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-heading text-[18px] font-semibold text-ink">{sec.eyebrow}</h3>
+            <h3 className="font-heading text-[18px] font-semibold text-ink">
+              {ti(`sections.${role}.${sec.key}.eyebrow`, { name: learnerName })}
+            </h3>
             <button
               type="button"
               onClick={() => onEdit(idx)}
@@ -685,17 +705,19 @@ function ReviewPane({
             const cell = answers[`${sec.key}.${q.id}`] ?? {};
             const isMissing = missingSet.has(`${sec.key}.${q.id}`);
             const display = cell.k
-              ? (KNOWLEDGE_STATES.find((k) => k.id === cell.k)?.label ?? cell.k)
+              ? ti(`knowledge.${cell.k}`)
               : Array.isArray(cell.v)
-                ? cell.v.map((v) => optLabel(q, v)).join(", ")
+                ? cell.v.map((v) => displayOpt(q, v)).join(", ")
                 : cell.v
-                  ? optLabel(q, String(cell.v))
+                  ? q.type === "text"
+                    ? String(cell.v)
+                    : displayOpt(q, String(cell.v))
                   : "—";
             return (
               <div key={q.id} className="flex items-start justify-between gap-4 border-t border-subtle py-2.5 first:border-t-0">
                 <span className="flex items-center gap-2 text-[14px] font-bold text-muted">
                   <span className="rounded bg-[#F4F1FB] px-1.5 py-0.5 font-mono text-[11px] text-primary-dark">{q.id}</span>
-                  {q.label}
+                  {ti(`q.${role}.${sec.key}.${q.id}.label`, { name: learnerName })}
                 </span>
                 <span className={cn("max-w-[55%] text-right text-[14px] font-semibold", isMissing ? "text-error" : cell.k ? "italic text-muted-faint" : "text-ink")}>
                   {isMissing ? t("needsAnswer") : display}

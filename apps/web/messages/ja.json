@@ -11334,5 +11334,683 @@
       "life_skills_sequence": "ルーティンと順番",
       "reflection_journal": "ふりかえり日記"
     }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}さん、いっしょにアクティビティをやってみない？",
+      "assentSub": "成績も、まちがいもありません。あなたがどんなふうに学ぶのが好きか、知りたいだけです。",
+      "assentMore": "いろいろなパズルや質問をやってみます。休みたいときはいつでも休めて、いつでもやめられます。やったことは全部保存されます。チームの大人は、学びをあなたに合わせるためだけに使います。",
+      "assentYes": "うん、やってみる！✨",
+      "assentTellMe": "もっと教えて",
+      "assentNotNow": "今はやらない",
+      "declinedTitle": "それでぜんぜん大丈夫！💜",
+      "declinedBody": "{name}さんは「今はやらない」と言いました。それも大切な気持ちです。準備ができたら、いつでもここで待っています。何も記録されていません。",
+      "backHome": "ホームにもどる",
+      "accessTitle": "どんなふうに答えるのが好き？",
+      "accessSub": "どのやり方もすてきなやり方です。",
+      "readAloudTitle": "声に出して読んであげようか？",
+      "readAloudAlways": "うん、いつも読んで 🔊",
+      "readAloudOnRequest": "お願いしたときだけ",
+      "readAloudOff": "いらない",
+      "letsStart": "はじめよう！",
+      "readToMe": "🔊 読んで",
+      "done": "{count}こ できた",
+      "finishLater": "あとで終わらせる",
+      "togetherHint": "いっしょの時間 — 少し手伝ってもらいながらやってみよう 🤝",
+      "confirmAnswer": "これが私の答え",
+      "skipThisOne": "これはとばす",
+      "toastAnswer": "わかったよ — ありがとう ✨",
+      "toastSkip": "大丈夫 — 次にいこう ✨",
+      "welcomeBack": "おかえり、{name}さん — 前にやめたところから続けよう 💜",
+      "breakTitle": "ちょっと休憩する？",
+      "breakBody": "深呼吸したり、のびをしたり、窓の外を見たり。全部保存されて、あなたを待っています。",
+      "breakBreather": "🫁 ひと休みする",
+      "breakKeepGoing": "つづける！",
+      "breakFinishLater": "保存してあとで終わらせる",
+      "exitTitle": "やったね、{name}さん！どんな気分だった？",
+      "exitGreat": "楽しかった！",
+      "exitOkay": "ふつう",
+      "exitTough": "ちょっと大変だった",
+      "exitWorkedTitle": "どれがいちばんやりやすかった？",
+      "exitWorkedOwn": "ひとりで",
+      "exitWorkedTogether": "いっしょに",
+      "exitWorkedBreaks": "休憩",
+      "exitWorkedRead": "読み上げ",
+      "exitNote": "ここにもまちがいはありません。チームが学びをあなたに合わせるためのものです。",
+      "exitDone": "全部おわった！✨",
+      "exitSkip": "この部分をとばす",
+      "modeTouch": "タップで選ぶ",
+      "modeKeyboard": "マウスとキーボード",
+      "modeSpeech": "声に出して答える",
+      "modePartner": "手伝ってもらいながら"
+    },
+    "roleRunner": {
+      "loading": "アセスメントを読み込んでいます…",
+      "saveExit": "保存して終了",
+      "back": "もどる",
+      "saving": "保存中…",
+      "autosaved": "自動保存済み",
+      "saveFailed": "保存に失敗しました — 次のステップで再試行します",
+      "minutesLeft": "残り約{count}分 — いつでも終了できます",
+      "saveContinue": "保存して続ける",
+      "submit": "アセスメントを送信",
+      "submitting": "送信中…",
+      "submitFailed": "送信に失敗しました — 回答は保存されています。もう一度お試しください。",
+      "reviewEyebrow": "確認",
+      "reviewTitle": "確認して送信",
+      "reviewSub": "すべての回答に{provenance}のラベルが付きます。{name}さんのプロフィールの中でも、あなたの視点はあなたのものとして残ります。",
+      "edit": "編集",
+      "needsAnswer": "回答が必要です（または「観察していない」を選択）",
+      "attestation": "これらの回答は、私自身が{name}さんを観察した内容です。確信がないことや観察していないことは、推測せずにその旨を答えました。",
+      "sectionsNav": "セクション",
+      "reviewNav": "確認して送信",
+      "addContext": "+ 補足を追加",
+      "editContext": "± 補足を編集",
+      "hideContext": "− 補足を隠す",
+      "contextWhere": "どこで観察しましたか？",
+      "contextWhen": "いつ",
+      "contextSupport": "どのくらいのサポートで？",
+      "contextExample": "具体例がとても役立ちます（任意）",
+      "contextExamplePlaceholder": "例：「視覚タイマーと1回の声かけで約20分」",
+      "choose": "選択…",
+      "textPlaceholder": "ここに入力（任意）…",
+      "submittedTitle": "ありがとうございました — 送信しました。",
+      "submittedBody": "{name}さんのプロフィールでは、すべての回答に{provenance}のラベルが付きます。何かが変わる前に、ケアチームが各プロフィール改訂を確認します。",
+      "submittedBoundary": "これは指導のための情報であり、診断や適格性の記録ではありません。",
+      "backToDashboard": "ダッシュボードにもどる",
+      "syncSynced": "ケアチームに同期済み",
+      "syncPending": "同期中 — 自動的に再試行します",
+      "syncFailed": "同期が遅れています — ローカルに保存済み。再試行を続けます",
+      "syncSubmitted": "送信済み",
+      "coachReview": "全体を見直してください。どのセクションも編集できます。送信すると、あなたの視点が全体像に加わります。",
+      "coachDefault": "ご自身で見たことだけを回答してください。"
+    },
+    "review": {
+      "headerTitle": "{name}さんの学習プロフィール",
+      "revision": "改訂 v{version}",
+      "approve": "改訂 v{version} を承認",
+      "resynthesize": "再合成",
+      "legalBanner": "これは指導用の学習プロフィールであり、教えるためのエビデンス支援です。診断でも適格性判定でも、法的なIDEA記録でもありません。正式な決定は、資格を持つチームと法的に権限のある保護者が行います。",
+      "emptyTitle": "プロフィール改訂はまだありません",
+      "emptyBody": "アセスメントとベースラインがそろえば、{name}さんの合成プロフィール改訂を生成してレビューできます。",
+      "unavailableTitle": "ここではプロフィールレビューを利用できません",
+      "unavailableBody": "この環境ではアセスメントサービスが設定されていません。",
+      "synthesizeCta": "現在のエビデンスから合成",
+      "noticeSynthesized": "最新のエビデンスから新しい改訂を合成しました — レビュー待ちです。",
+      "noticeNoEvidence": "まだエビデンスがありません — 先に完了したアセスメント、ベースライン、または公式記録が必要です。",
+      "noticeSynthesizeFailed": "現在、改訂を合成できませんでした。",
+      "noticeApproved": "改訂が承認されました — ブレイン再構築は保護者のレビューのもとでこれを使用します。",
+      "noticeApproveForbidden": "プロフィール改訂を承認できるのは特別支援教育リーダーまたは管理者のみです。",
+      "noticeApproveFailed": "承認を記録できませんでした。",
+      "confidence": "確信度 {percent}%",
+      "rangePublished": "範囲を公開",
+      "sources": "情報源と合成ルール",
+      "conflictBadge": "不一致 — 範囲を公開",
+      "conflictNote": "両方の観察が記録に残ります。どの情報源も他より優先されません。",
+      "hypothesisBadge": "仮説 — 確認が必要",
+      "hypothesisTest": "確認方法：{method}",
+      "bySetting": "場面別 — 違いはノイズではなくシグナルです：",
+      "aacAvailable": "AAC利用可能",
+      "accommodations": "配慮・調整",
+      "requiredNeverFaded": "必須 — 自動的に外されることはありません",
+      "coverage": "エビデンスの網羅状況",
+      "needsMore": "さらにエビデンスが必要",
+      "reportedContext": "報告された背景情報",
+      "verifiedRecord": "確認済みの記録",
+      "unverifiedReport": "報告あり — 未確認",
+      "badgeLegend": "バッジの凡例",
+      "limitations": "制限事項",
+      "communication": "コミュニケーションとアクセス",
+      "drawerRuleConvergent": "収束／和集合 — 引用元が1つ以上ある値を公開します。独立した2つの情報源があると確信度が上がります。",
+      "drawerRuleRange": "場面別に分離 — 不一致の観察は場面ごとに保持され、範囲として公開されます。平均化はしません。",
+      "drawerVerification": "確認状況：{status}。",
+      "drawerNoRows": "このアサーションに対応する台帳の行が見つかりません。",
+      "drawerDeclared": "申告：{state}",
+      "close": "閉じる"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "強みと興味",
+            "title": "強みから始めましょう。",
+            "sub": "強みとやる気の源が{name}さんのプロフィール全体の土台です。レッスンはその上に組み立てられます。",
+            "info": "Aivoはすべてのレッスンを強みや興味から始めます。実際に見たことがあるものを選んでください。",
+            "coach": "ご自身で見たことだけを回答してください。「観察していない」も役立つ回答です。"
+          },
+          "communication": {
+            "eyebrow": "コミュニケーションとアクセス",
+            "title": "{name}さんのコミュニケーションと反応のしかた。",
+            "sub": "話し言葉、AAC、手話、ジェスチャー、行動 — どのコミュニケーション形態も等しく大切です。",
+            "info": "AACやジェスチャーは立派なコミュニケーションです。これは{name}さんの理解力について何かを意味するものでは決してありません。",
+            "coach": "あなたの場面でのコミュニケーションの様子を教えてください。場所によって違うことが多く、それこそが大切なシグナルです。"
+          },
+          "attention": {
+            "eyebrow": "注意と自己調整",
+            "title": "集中力、エネルギー、そして助けになるもの。",
+            "sub": "注意は課題や場面によって変わります。あなたの場面からの視点は、全体像の一部です。",
+            "info": "場面ごとに答えが違うのは自然なことです。プロフィールは家庭・教室・セラピーの観察を分けて保持し、その範囲を表示します。",
+            "coach": "分数とサポートを含む例（「好きな活動なら約20分」）はとても貴重です。「補足を追加」に書き添えてください。"
+          },
+          "home": {
+            "eyebrow": "家庭での日課と経緯",
+            "title": "家庭での生活。",
+            "sub": "日課、うまくいっている工夫、チームに知ってほしいこと。",
+            "info": "報告された診断やサービスは、公式記録で確認されるまで「保護者報告」とラベル付けされます。共有は任意です。",
+            "coach": "ご家族の優先事項が計画の方向を決めます。チームはまずこれを読みます。"
+          },
+          "communicationMode": {
+            "eyebrow": "アクセスプロフィール",
+            "title": "{name}さんが普段どうやってコミュニケーションするか。",
+            "sub": "これはAivoの提示と聞き取りの方法を決めるもので、理解力の指標では決してありません。"
+          },
+          "deviceInteraction": {
+            "eyebrow": "アクセスプロフィール",
+            "title": "{name}さんの端末の使い方。",
+            "sub": "練習を適切なサポートから始められるように。"
+          },
+          "responseMethod": {
+            "eyebrow": "アクセスプロフィール",
+            "title": "{name}さんがいちばん答えやすい方法。",
+            "sub": "どの回答方法も完全な回答です。"
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "強みと興味",
+            "title": "強みから始めましょう。",
+            "sub": "強みとやる気の源が{name}さんのプロフィール全体の土台です。レッスンはその上に組み立てられます。",
+            "info": "Aivoはすべてのレッスンを強みや興味から始めます。実際に見たことがあるものを選んでください。",
+            "coach": "ご自身で見たことだけを回答してください。「観察していない」も役立つ回答です。"
+          },
+          "communication": {
+            "eyebrow": "コミュニケーションとアクセス",
+            "title": "{name}さんのコミュニケーションと反応のしかた。",
+            "sub": "話し言葉、AAC、手話、ジェスチャー、行動 — どのコミュニケーション形態も等しく大切です。",
+            "info": "AACやジェスチャーは立派なコミュニケーションです。これは{name}さんの理解力について何かを意味するものでは決してありません。",
+            "coach": "あなたの場面でのコミュニケーションの様子を教えてください。場所によって違うことが多く、それこそが大切なシグナルです。"
+          },
+          "attention": {
+            "eyebrow": "注意と自己調整",
+            "title": "集中力、エネルギー、そして助けになるもの。",
+            "sub": "注意は課題や場面によって変わります。あなたの場面からの視点は、全体像の一部です。",
+            "info": "場面ごとに答えが違うのは自然なことです。プロフィールは家庭・教室・セラピーの観察を分けて保持し、その範囲を表示します。",
+            "coach": "分数とサポートを含む例（「好きな活動なら約20分」）はとても貴重です。「補足を追加」に書き添えてください。"
+          },
+          "routines": {
+            "eyebrow": "毎日の日課",
+            "title": "{name}さんと過ごす時間。",
+            "sub": "慣れた環境での日課とコミュニケーション — 教室からは見えない視点です。",
+            "info": "介護者の回答は指導の参考になります。教育上の決定権を持つ人が変わることはありません。",
+            "coach": "活動の切り替えやおやつの時間のうまくいった経験も、大切なデータです。ぜひ共有してください。"
+          },
+          "communicationMode": {
+            "eyebrow": "アクセスプロフィール",
+            "title": "{name}さんが普段どうやってコミュニケーションするか。",
+            "sub": "これはAivoの提示と聞き取りの方法を決めるもので、理解力の指標では決してありません。"
+          },
+          "deviceInteraction": {
+            "eyebrow": "アクセスプロフィール",
+            "title": "{name}さんの端末の使い方。",
+            "sub": "練習を適切なサポートから始められるように。"
+          },
+          "responseMethod": {
+            "eyebrow": "アクセスプロフィール",
+            "title": "{name}さんがいちばん答えやすい方法。",
+            "sub": "どの回答方法も完全な回答です。"
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "強みと興味",
+            "title": "強みから始めましょう。",
+            "sub": "強みとやる気の源が{name}さんのプロフィール全体の土台です。レッスンはその上に組み立てられます。",
+            "info": "Aivoはすべてのレッスンを強みや興味から始めます。実際に見たことがあるものを選んでください。",
+            "coach": "ご自身で見たことだけを回答してください。「観察していない」も役立つ回答です。"
+          },
+          "communication": {
+            "eyebrow": "コミュニケーションとアクセス",
+            "title": "{name}さんのコミュニケーションと反応のしかた。",
+            "sub": "話し言葉、AAC、手話、ジェスチャー、行動 — どのコミュニケーション形態も等しく大切です。",
+            "info": "AACやジェスチャーは立派なコミュニケーションです。これは{name}さんの理解力について何かを意味するものでは決してありません。",
+            "coach": "あなたの場面でのコミュニケーションの様子を教えてください。場所によって違うことが多く、それこそが大切なシグナルです。"
+          },
+          "attention": {
+            "eyebrow": "注意と自己調整",
+            "title": "集中力、エネルギー、そして助けになるもの。",
+            "sub": "注意は課題や場面によって変わります。あなたの場面からの視点は、全体像の一部です。",
+            "info": "場面ごとに答えが違うのは自然なことです。プロフィールは家庭・教室・セラピーの観察を分けて保持し、その範囲を表示します。",
+            "coach": "分数とサポートを含む例（「好きな活動なら約20分」）はとても貴重です。「補足を追加」に書き添えてください。"
+          },
+          "classroom": {
+            "eyebrow": "教室とカリキュラム",
+            "title": "あなたのクラスでの参加の様子。",
+            "sub": "自立課題、グループ参加、これまでに試したこと。",
+            "info": "出席や時間割の都合で観察の機会が限られていた場合は「まだ観察していない」を選んでください。プロフィールは推測せず、その空白を明示します。",
+            "coach": "あなたの「試した配慮」のリストは、次の先生の試行錯誤を1学期分減らします。"
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "強みと興味",
+            "title": "強みから始めましょう。",
+            "sub": "強みとやる気の源が{name}さんのプロフィール全体の土台です。レッスンはその上に組み立てられます。",
+            "info": "Aivoはすべてのレッスンを強みや興味から始めます。実際に見たことがあるものを選んでください。",
+            "coach": "ご自身で見たことだけを回答してください。「観察していない」も役立つ回答です。"
+          },
+          "communication": {
+            "eyebrow": "コミュニケーションとアクセス",
+            "title": "{name}さんのコミュニケーションと反応のしかた。",
+            "sub": "話し言葉、AAC、手話、ジェスチャー、行動 — どのコミュニケーション形態も等しく大切です。",
+            "info": "AACやジェスチャーは立派なコミュニケーションです。これは{name}さんの理解力について何かを意味するものでは決してありません。",
+            "coach": "あなたの場面でのコミュニケーションの様子を教えてください。場所によって違うことが多く、それこそが大切なシグナルです。"
+          },
+          "attention": {
+            "eyebrow": "注意と自己調整",
+            "title": "集中力、エネルギー、そして助けになるもの。",
+            "sub": "注意は課題や場面によって変わります。あなたの場面からの視点は、全体像の一部です。",
+            "info": "場面ごとに答えが違うのは自然なことです。プロフィールは家庭・教室・セラピーの観察を分けて保持し、その範囲を表示します。",
+            "coach": "分数とサポートを含む例（「好きな活動なら約20分」）はとても貴重です。「補足を追加」に書き添えてください。"
+          },
+          "service": {
+            "eyebrow": "サービスの背景",
+            "title": "{name}さんとのセッション。",
+            "sub": "専門分野、場面、プロンプトへの反応、学習へのおすすめ。",
+            "info": "学習に関わることを共有してください。正式な検査の詳細は、非公式な観察と明確に区別されます。",
+            "coach": "成功につながるプロンプトのレベルを記録してください。レッスンはそれを再現します。"
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "強み",
+              "stem": "{name}さんの得意なことは？家庭で見たものを選んでください。"
+            },
+            "INT-01": {
+              "label": "興味とやる気の源",
+              "stem": "{name}さんが必ず夢中になる興味は？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "コミュニケーションの形態",
+              "stem": "家庭で{name}さんはどうやってあなたとコミュニケーションしますか？"
+            },
+            "ACC-01": {
+              "label": "回答とアクセスの方法",
+              "stem": "{name}さんにいちばん合う回答方法は？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "注意の持続",
+              "stem": "家庭で、{name}さんは自分で選んだ活動を10分以上続けられます。"
+            },
+            "REG-01": {
+              "label": "効果的なサポート",
+              "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "日課",
+              "stem": "{name}さんは毎日同じ手順で朝の日課をこなします。"
+            },
+            "REG-02": {
+              "label": "家庭での工夫",
+              "stem": "家庭でうまくいく工夫は？"
+            },
+            "PRI-01": {
+              "label": "家族の優先事項",
+              "stem": "今年、ご家族にとっていちばん大切なことは？"
+            },
+            "HIS-01": {
+              "label": "報告された背景情報（任意）",
+              "stem": "{name}さんはこの中のどれかを受けたことがありますか？任意 — 常に「保護者報告」とラベル付けされます。"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "コミュニケーションモード",
+              "stem": "{name}さんの普段のコミュニケーションに最も当てはまるのは？"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "端末の操作",
+              "stem": "{name}さんは普段、タブレットやパソコンをどう操作しますか？"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "回答方法",
+              "stem": "{name}さんがいちばん楽に質問に答えられる方法は？"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "強み",
+              "stem": "いっしょにいるとき、{name}さんの得意なことは？"
+            },
+            "INT-01": {
+              "label": "興味とやる気の源",
+              "stem": "{name}さんが必ず夢中になる興味は？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "コミュニケーションの形態",
+              "stem": "いっしょに過ごす時間に、{name}さんはどうやってコミュニケーションしますか？"
+            },
+            "ACC-01": {
+              "label": "回答とアクセスの方法",
+              "stem": "{name}さんにいちばん合う回答方法は？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "注意の持続",
+              "stem": "いっしょに過ごす時間に、{name}さんは1つの活動を10分以上続けられます。"
+            },
+            "REG-01": {
+              "label": "効果的なサポート",
+              "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "切り替え",
+              "stem": "前もって知らせれば、{name}さんは活動の切り替えができます。"
+            },
+            "COM-03": {
+              "label": "慣れた環境でのコミュニケーション",
+              "stem": "慣れた場所では、{name}さんは必要なことを（言葉、AAC、ジェスチャーで）伝えてくれます。"
+            },
+            "REG-02": {
+              "label": "うまくいく工夫",
+              "stem": "いっしょに過ごす時間にうまくいく工夫は？"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "コミュニケーションモード",
+              "stem": "{name}さんの普段のコミュニケーションに最も当てはまるのは？"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "端末の操作",
+              "stem": "{name}さんは普段、タブレットやパソコンをどう操作しますか？"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "回答方法",
+              "stem": "{name}さんがいちばん楽に質問に答えられる方法は？"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "強み",
+              "stem": "あなたの教室で{name}さんが輝くのはどんなところですか？"
+            },
+            "INT-01": {
+              "label": "興味とやる気の源",
+              "stem": "{name}さんが必ず夢中になる興味は？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "コミュニケーションの形態",
+              "stem": "授業中、{name}さんはどうやってコミュニケーションしますか？"
+            },
+            "ACC-01": {
+              "label": "回答とアクセスの方法",
+              "stem": "{name}さんにいちばん合う回答方法は？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "注意の持続",
+              "stem": "授業中、{name}さんは与えられた自立課題を10分以上続けられます。"
+            },
+            "REG-01": {
+              "label": "効果的なサポート",
+              "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "自立課題",
+              "stem": "{name}さんは標準的な指示で、自分のレベルに合った自立課題を最後までやり遂げます。"
+            },
+            "APA-02": {
+              "label": "グループ参加",
+              "stem": "{name}さんは小グループ活動に参加します（コミュニケーション形態は問いません）。"
+            },
+            "ACM-01": {
+              "label": "試した配慮",
+              "stem": "今年度、どの配慮を試しましたか？"
+            },
+            "RTI-01": {
+              "label": "サポートへの反応",
+              "stem": "追加のサポートを試した場合、{name}さんの反応はどうでしたか？"
+            },
+            "CTX-01": {
+              "label": "指導言語",
+              "stem": "{name}さんはどの言語で指導を受けていますか？"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "強み",
+              "stem": "セッションで{name}さんはどんな強みを見せますか？"
+            },
+            "INT-01": {
+              "label": "興味とやる気の源",
+              "stem": "{name}さんが必ず夢中になる興味は？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "コミュニケーションの形態",
+              "stem": "セッションで観察されるコミュニケーション形態は？"
+            },
+            "ACC-01": {
+              "label": "回答とアクセスの方法",
+              "stem": "{name}さんにいちばん合う回答方法は？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "注意の持続",
+              "stem": "セッションで、{name}さんは構造化された課題に10分以上注意を持続できます。"
+            },
+            "REG-01": {
+              "label": "効果的なサポート",
+              "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "専門分野",
+              "stem": "あなたの専門分野"
+            },
+            "SVC-02": {
+              "label": "サービスの場面",
+              "stem": "普段どこで{name}さんと会いますか？"
+            },
+            "REG-03": {
+              "label": "プロンプトのレベル",
+              "stem": "新しい課題を成功させるために通常必要なプロンプトのレベル："
+            },
+            "ACM-02": {
+              "label": "推奨する配慮",
+              "stem": "学習時間にどの配慮を推奨しますか？"
+            },
+            "MEAS-01": {
+              "label": "正式な検査（任意）",
+              "stem": "正式な検査を使用した場合は、ここに記入してください。"
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "パズルを解く",
+        "remembering_details": "細かいことを覚える",
+        "making_building_things": "ものづくり",
+        "helping_others": "人を助ける",
+        "big_imagination": "豊かな想像力",
+        "noticing_patterns": "パターンに気づく",
+        "physical_activity": "体を動かすこと",
+        "kindness_empathy": "やさしさと思いやり",
+        "space": "宇宙",
+        "animals": "動物",
+        "music": "音楽",
+        "building_lego": "組み立てとレゴ",
+        "drawing_art": "お絵かきとアート",
+        "video_games": "テレビゲーム",
+        "sports_movement": "スポーツと運動",
+        "stories": "お話",
+        "numbers_patterns": "数とパターン",
+        "cooking_helping": "料理とお手伝い",
+        "spoken_words": "話し言葉",
+        "aac_device_or_app": "AAC機器・アプリ",
+        "sign_language": "手話",
+        "gestures_pointing": "ジェスチャーと指さし",
+        "pictures_or_symbols": "絵や記号",
+        "typing_or_writing": "タイピングや書字",
+        "shows_me_through_behavior": "行動で伝えてくれる",
+        "touchscreen": "タッチスクリーン",
+        "mouse_keyboard": "マウスとキーボード",
+        "speaking_answers": "口頭で答える",
+        "switch_access": "スイッチアクセス",
+        "eye_gaze": "視線入力",
+        "with_a_partner_s_help": "パートナーの助けを借りて",
+        "almost_always": "ほぼいつも",
+        "often": "よくある",
+        "sometimes": "ときどき",
+        "rarely": "まれ",
+        "movement_breaks": "運動休憩",
+        "quiet_space": "静かな場所",
+        "visual_timer": "視覚タイマー",
+        "first_then_board": "「まず・つぎに」ボード",
+        "fidget_tool": "フィジェットトイ",
+        "music_or_headphones": "音楽やヘッドホン",
+        "deep_pressure": "深部圧刺激",
+        "warning_before_changes": "変化の前の予告",
+        "set_routines": "決まった日課",
+        "a_choice_between_two_options": "2つからの選択",
+        "countdown_warnings": "カウントダウン予告",
+        "breaks_before_hard_tasks": "難しい課題の前の休憩",
+        "praise_rewards": "ほめることとごほうび",
+        "doing_it_together_first": "まずいっしょにやってみる",
+        "reading_confidence": "読みの自信",
+        "enjoying_math": "算数を楽しむ",
+        "making_friends": "友だちづくり",
+        "independence": "自立",
+        "communication_growth": "コミュニケーションの成長",
+        "less_frustration": "フラストレーションを減らす",
+        "autism_spectrum": "自閉スペクトラム症",
+        "adhd": "ADHD",
+        "dyslexia": "ディスレクシア",
+        "speech_language_services": "言語聴覚サービス",
+        "occupational_therapy": "作業療法",
+        "sensory_processing": "感覚処理",
+        "anxiety": "不安",
+        "prefer_not_to_say": "回答しない",
+        "verbal": "単語や文で話す",
+        "aac_device": "AAC機器・アプリを使う",
+        "limited_verbal": "いくつかの単語を使う",
+        "non_verbal": "話し言葉を使わずにコミュニケーションする",
+        "pre_symbolic": "行動や動きでコミュニケーションする",
+        "independent": "自立して",
+        "with_prompts": "声かけ・プロンプトがあれば",
+        "guided": "一つずつの手順ガイドがあれば",
+        "partner_assisted": "パートナーの助けを借りて",
+        "hand_over_hand": "ハンドアンダーハンド",
+        "typing": "タイピング",
+        "voice": "話す",
+        "touch_select": "タップで選ぶ",
+        "switch_scan": "スイッチスキャン",
+        "partner_response": "パートナーを介して",
+        "extended_time": "時間延長",
+        "read_aloud_directions": "指示の読み上げ",
+        "preferential_seating": "座席の配慮",
+        "chunked_assignments": "課題の分割",
+        "visual_schedule": "視覚スケジュール",
+        "speech_to_text": "音声入力",
+        "none_yet": "まだなし",
+        "strong_response": "よく反応した",
+        "some_response": "ある程度反応した",
+        "little_response_so_far": "今のところ反応は少ない",
+        "not_tried_yet": "まだ試していない",
+        "english": "英語",
+        "spanish": "スペイン語",
+        "bilingual": "バイリンガル",
+        "other": "その他",
+        "speech_language": "言語聴覚",
+        "physical_therapy": "理学療法",
+        "behavior_bcba": "行動（BCBA）",
+        "counseling": "カウンセリング",
+        "school_therapy_room": "学校のセラピールーム",
+        "push_in_classroom": "教室内支援（プッシュイン）",
+        "clinic": "クリニック",
+        "home": "家庭",
+        "telehealth": "遠隔セッション",
+        "gesture_or_visual_cue": "ジェスチャーや視覚的な合図",
+        "verbal_model": "言葉での手本",
+        "step_by_step_guidance": "一つずつの手順ガイド",
+        "hand_under_hand": "ハンドアンダーハンド",
+        "read_aloud": "読み上げ",
+        "visual_supports": "視覚支援",
+        "reduced_choices": "選択肢を減らす",
+        "aac_always_available": "AACを常に利用可能に",
+        "sensory_breaks": "感覚休憩"
+      },
+      "settings": {
+        "home": "家庭",
+        "relative_s_home": "親戚の家",
+        "community_errands": "地域や外出先",
+        "car_transitions": "車内や移動中",
+        "my_home": "自宅",
+        "learner_s_home": "学習者の自宅",
+        "after_school": "放課後",
+        "community": "地域",
+        "whole_group": "クラス全体",
+        "small_group": "小グループ",
+        "independent_work": "自立課題",
+        "specials_recess": "専科・休み時間",
+        "therapy_room": "セラピールーム",
+        "push_in_classroom": "教室内支援（プッシュイン）",
+        "clinic": "クリニック",
+        "home_visit": "家庭訪問"
+      },
+      "knowledge": {
+        "not_observed": "まだ観察していない",
+        "not_applicable": "該当しない",
+        "unsure": "わからない"
+      },
+      "when": {
+        "week": "今週",
+        "month": "今月",
+        "3mo": "過去3か月",
+        "older": "それより前"
+      },
+      "support": {
+        "independent": "自分で",
+        "reminders": "声かけがあれば",
+        "steps": "一つずつの手助けがあれば",
+        "physical": "身体的なサポートがあれば"
+      }
+    }
   }
 }

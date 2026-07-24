@@ -397,6 +397,19 @@ export const REPORTED_CONTEXT_CANONICAL: Record<string, string> = {
   Anxiety: "anxiety",
 };
 
+/**
+ * Stable slug for an option/setting label, used as the i18n key segment for
+ * its DISPLAY translation (`assessmentEcosystem.instrument.opts.<slug>`). The
+ * stored value stays the English id — evidence comparability never varies by
+ * locale; only labels translate.
+ */
+export function optSlug(label: string): string {
+  return label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
 /** Extract the plain answer value (or undefined) from a bag for one key. */
 export function constructValue(
   answers: RoleAssessmentAnswers,
