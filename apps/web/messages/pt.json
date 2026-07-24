@@ -11450,7 +11450,7 @@
       "hypothesisBadge": "Hipótese — precisa de confirmação",
       "hypothesisTest": "Testar via: {method}",
       "bySetting": "Por ambiente — diferenças são sinal, não ruído:",
-      "aacAvailable": "CAA disponível",
+      "aacAvailable": "AAC disponível",
       "accommodations": "Adaptações",
       "requiredNeverFaded": "Obrigatória — nunca removida automaticamente",
       "coverage": "Cobertura de evidências",
@@ -11481,8 +11481,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11526,8 +11526,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11571,8 +11571,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11601,8 +11601,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11728,7 +11728,7 @@
             },
             "COM-03": {
               "label": "Comunicação em ambientes familiares",
-              "stem": "{name} me informa o que precisa (palavras, CAA, gestos) em lugares familiares."
+              "stem": "{name} me informa o que precisa (palavras, AAC, gestos) em lugares familiares."
             },
             "REG-02": {
               "label": "Estratégias que funcionam",
@@ -11883,7 +11883,7 @@
         "numbers_patterns": "Números e padrões",
         "cooking_helping": "Cozinhar e ajudar",
         "spoken_words": "Palavras faladas",
-        "aac_device_or_app": "Dispositivo ou app de CAA",
+        "aac_device_or_app": "Dispositivo ou app de AAC",
         "sign_language": "Língua de sinais",
         "gestures_pointing": "Gestos e apontar",
         "pictures_or_symbols": "Figuras ou símbolos",
@@ -11928,7 +11928,7 @@
         "anxiety": "Ansiedade",
         "prefer_not_to_say": "Prefiro não dizer",
         "verbal": "Fala em palavras e frases",
-        "aac_device": "Usa um dispositivo ou app de CAA",
+        "aac_device": "Usa um dispositivo ou app de AAC",
         "limited_verbal": "Usa algumas palavras",
         "non_verbal": "Comunica-se sem palavras faladas",
         "pre_symbolic": "Comunica-se por comportamento e movimento",
@@ -11973,7 +11973,7 @@
         "read_aloud": "Leitura em voz alta",
         "visual_supports": "Apoios visuais",
         "reduced_choices": "Opções reduzidas",
-        "aac_always_available": "CAA sempre disponível",
+        "aac_always_available": "AAC sempre disponível",
         "sensory_breaks": "Pausas sensoriais"
       },
       "settings": {

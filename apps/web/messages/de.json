@@ -11450,7 +11450,7 @@
       "hypothesisBadge": "Hypothese — braucht Bestätigung",
       "hypothesisTest": "Prüfen über: {method}",
       "bySetting": "Nach Umgebung — Unterschiede sind Signal, kein Rauschen:",
-      "aacAvailable": "UK verfügbar",
+      "aacAvailable": "AAC verfügbar",
       "accommodations": "Nachteilsausgleiche",
       "requiredNeverFaded": "Erforderlich — wird nie automatisch ausgeblendet",
       "coverage": "Evidenzabdeckung",
@@ -11481,8 +11481,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11526,8 +11526,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11571,8 +11571,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11601,8 +11601,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11728,7 +11728,7 @@
             },
             "COM-03": {
               "label": "Kommunikation in vertrauter Umgebung",
-              "stem": "{name} teilt mir an vertrauten Orten mit, was gebraucht wird (Worte, UK, Gesten)."
+              "stem": "{name} teilt mir an vertrauten Orten mit, was gebraucht wird (Worte, AAC, Gesten)."
             },
             "REG-02": {
               "label": "Strategien, die funktionieren",
@@ -11883,7 +11883,7 @@
         "numbers_patterns": "Zahlen & Muster",
         "cooking_helping": "Kochen & Helfen",
         "spoken_words": "Gesprochene Worte",
-        "aac_device_or_app": "UK-Gerät oder -App",
+        "aac_device_or_app": "AAC-Gerät oder -App",
         "sign_language": "Gebärdensprache",
         "gestures_pointing": "Gesten & Zeigen",
         "pictures_or_symbols": "Bilder oder Symbole",
@@ -11928,7 +11928,7 @@
         "anxiety": "Ängstlichkeit",
         "prefer_not_to_say": "Keine Angabe",
         "verbal": "Spricht in Worten & Sätzen",
-        "aac_device": "Nutzt ein UK-Gerät oder eine UK-App",
+        "aac_device": "Nutzt ein AAC-Gerät oder eine AAC-App",
         "limited_verbal": "Nutzt einige Worte",
         "non_verbal": "Kommuniziert ohne gesprochene Worte",
         "pre_symbolic": "Kommuniziert über Verhalten & Bewegung",
@@ -11973,7 +11973,7 @@
         "read_aloud": "Vorlesen",
         "visual_supports": "Visuelle Hilfen",
         "reduced_choices": "Reduzierte Auswahl",
-        "aac_always_available": "UK immer verfügbar",
+        "aac_always_available": "AAC immer verfügbar",
         "sensory_breaks": "Sensorische Pausen"
       },
       "settings": {

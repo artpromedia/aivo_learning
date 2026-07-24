@@ -11450,7 +11450,7 @@
       "hypothesisBadge": "Hypothèse — à confirmer",
       "hypothesisTest": "À vérifier via : {method}",
       "bySetting": "Par contexte — les différences sont un signal, pas du bruit :",
-      "aacAvailable": "CAA disponible",
+      "aacAvailable": "AAC disponible",
       "accommodations": "Aménagements",
       "requiredNeverFaded": "Obligatoire — jamais retiré automatiquement",
       "coverage": "Couverture des preuves",
@@ -11481,8 +11481,8 @@
           "communication": {
             "eyebrow": "Communication et accès",
             "title": "Comment {name} communique et répond.",
-            "sub": "Toute forme de communication compte autant — parole, CAA, signes, gestes, comportement.",
-            "info": "La CAA et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
             "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
           },
           "attention": {
@@ -11526,8 +11526,8 @@
           "communication": {
             "eyebrow": "Communication et accès",
             "title": "Comment {name} communique et répond.",
-            "sub": "Toute forme de communication compte autant — parole, CAA, signes, gestes, comportement.",
-            "info": "La CAA et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
             "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
           },
           "attention": {
@@ -11571,8 +11571,8 @@
           "communication": {
             "eyebrow": "Communication et accès",
             "title": "Comment {name} communique et répond.",
-            "sub": "Toute forme de communication compte autant — parole, CAA, signes, gestes, comportement.",
-            "info": "La CAA et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
             "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
           },
           "attention": {
@@ -11601,8 +11601,8 @@
           "communication": {
             "eyebrow": "Communication et accès",
             "title": "Comment {name} communique et répond.",
-            "sub": "Toute forme de communication compte autant — parole, CAA, signes, gestes, comportement.",
-            "info": "La CAA et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
             "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
           },
           "attention": {
@@ -11728,7 +11728,7 @@
             },
             "COM-03": {
               "label": "Communication dans les lieux familiers",
-              "stem": "{name} me fait savoir ce dont il/elle a besoin (mots, CAA, gestes) dans les lieux familiers."
+              "stem": "{name} me fait savoir ce dont il/elle a besoin (mots, AAC, gestes) dans les lieux familiers."
             },
             "REG-02": {
               "label": "Stratégies qui fonctionnent",
@@ -11883,7 +11883,7 @@
         "numbers_patterns": "Nombres et régularités",
         "cooking_helping": "Cuisiner et aider",
         "spoken_words": "Mots parlés",
-        "aac_device_or_app": "Appareil ou appli de CAA",
+        "aac_device_or_app": "Appareil ou appli de AAC",
         "sign_language": "Langue des signes",
         "gestures_pointing": "Gestes et pointage",
         "pictures_or_symbols": "Images ou symboles",
@@ -11928,7 +11928,7 @@
         "anxiety": "Anxiété",
         "prefer_not_to_say": "Je préfère ne pas répondre",
         "verbal": "Parle avec des mots et des phrases",
-        "aac_device": "Utilise un appareil ou une appli de CAA",
+        "aac_device": "Utilise un appareil ou une appli de AAC",
         "limited_verbal": "Utilise quelques mots",
         "non_verbal": "Communique sans paroles",
         "pre_symbolic": "Communique par le comportement et le mouvement",
@@ -11973,7 +11973,7 @@
         "read_aloud": "Lecture à voix haute",
         "visual_supports": "Supports visuels",
         "reduced_choices": "Choix réduits",
-        "aac_always_available": "CAA toujours disponible",
+        "aac_always_available": "AAC toujours disponible",
         "sensory_breaks": "Pauses sensorielles"
       },
       "settings": {
