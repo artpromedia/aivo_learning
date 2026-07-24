@@ -35,6 +35,7 @@ import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { ParentHome } from "@mobile/screens/ParentHome";
+import { ParentIepReview } from "@mobile/screens/ParentIepReview";
 import { ParentCalendar } from "@mobile/screens/ParentCalendar";
 import { ParentReports } from "@mobile/screens/ParentReports";
 import { Messages } from "@mobile/screens/Messages";
@@ -231,6 +232,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "caregiver" && screen === "reports" ? <RoleReports /> :
     role === "caregiver" && screen === "home" ? <CaregiverHome tablet={tablet} /> :
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
+    // Parent Living-IEP review (ADR 0010): plain-language review + consent +
+    // own-row signature; server enforces consent authority + own-signature.
+    role === "parent" && screen === "iep-review" ? <ParentIepReview /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
     role === "teacher" && screen === "assignments" ? <TeacherAssignments /> :

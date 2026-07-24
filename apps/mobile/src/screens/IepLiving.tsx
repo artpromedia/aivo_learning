@@ -29,6 +29,7 @@ type Banner = { kind: "ok" | "error"; text: string } | null;
 export function IepLiving() {
   const t = useTranslations("iep");
   const tm = useTranslations("iep.mobile");
+  const tLifecycle = useTranslations("iep.lifecycle");
   const { detail, setScreen } = useApp();
   const learnerId = detail?.kind === "learner" ? detail.id : null;
   const r = useData<LivingIEP | null>(
@@ -36,6 +37,13 @@ export function IepLiving() {
     [learnerId],
     null,
   );
+  const teamR = useData<{ lifecycleState: string; currentVersionId: string } | null>(
+    () => (learnerId ? (api.getIepTeam(learnerId) as unknown as Promise<import("@mobile/shared").Result<{ lifecycleState: string; currentVersionId: string } | null>>) : present<{ lifecycleState: string; currentVersionId: string } | null>(null)),
+    [learnerId],
+    null,
+  );
+  const [gate, setGate] = React.useState<{ canActivate: boolean; checks: Array<{ key: string; label: string; passed: boolean; detail: string }> } | null>(null);
+  const [gateOpen, setGateOpen] = React.useState(false);
   const [tab, setTab] = React.useState<TabId>("plaafp");
   const [banner, setBanner] = React.useState<Banner>(null);
   const [amending, setAmending] = React.useState(false);
@@ -89,13 +97,31 @@ export function IepLiving() {
     else err(res.error?.message);
   };
 
-  const onPromote = async () => {
+  const onToggleGate = async () => {
     if (!learnerId || busy) return;
+    if (gateOpen) { setGateOpen(false); return; }
     setBusy(true);
-    const res = await api.promoteIepToActive(learnerId);
+    const res = await api.getActivationGate(learnerId);
     setBusy(false);
-    if (res.status === "success") { ok(t("toast.promoted")); r.reload(); }
-    else err(res.error?.message);
+    if (res.status === "success" && res.data) { setGate(res.data); setGateOpen(true); }
+    else err(t("activation.loadError"));
+  };
+
+  const onActivate = async () => {
+    if (!learnerId || busy || !gate?.canActivate) return;
+    setBusy(true);
+    const res = await api.activateIep(learnerId);
+    setBusy(false);
+    if (res.status === "success" && res.data?.activated) {
+      ok(t("activation.activated"));
+      setGateOpen(false);
+      r.reload();
+      teamR.reload();
+    } else {
+      const failures = res.status === "success" ? res.data?.report?.checks?.filter((c) => !c.passed) ?? [] : [];
+      if (failures.length > 0) setGate(res.data!.report as never);
+      err(res.status === "success" ? t("activation.blockedNote") : res.error?.message);
+    }
   };
 
   if (!learnerId) {
@@ -112,6 +138,14 @@ export function IepLiving() {
   if (!iep) return <PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} />;
 
   const statusKey = iep.status === "active" || iep.status === "draft" || iep.status === "archived" ? iep.status : "active";
+  // Canonical ADR-0010 lifecycle from the team read; falls back to the coarse
+  // legacy status and NEVER coerces an unknown state to Active.
+  const lifecycle = teamR.status === "success" ? teamR.data?.lifecycleState ?? null : null;
+  const lifecycleLabel = lifecycle
+    ? (["evidence_collecting","ready_for_generation","generating","generation_failed","draft","team_review","changes_requested","approval_pending","signature_pending","approved","active","amendment_proposed","amendment_review","superseded","archived"].includes(lifecycle)
+        ? tLifecycle(lifecycle as never)
+        : lifecycle.replace(/_/g, " "))
+    : null;
 
   return (
     <View>
@@ -128,7 +162,10 @@ export function IepLiving() {
         </View>
       </View>
       <View style={s.badgeRow}>
-        <Tag label={t(`statusBadge.${statusKey}`, { year: iep.schoolYear })} tone={statusKey === "active" ? "info" : statusKey === "draft" ? "warn" : undefined} />
+        <Tag
+          label={lifecycleLabel ?? t(`statusBadge.${statusKey}`, { year: iep.schoolYear })}
+          tone={(lifecycle ?? statusKey) === "active" ? "info" : lifecycle === "generation_failed" || lifecycle === "changes_requested" ? undefined : "warn"}
+        />
         <Tag label={t("reviewBadge", { n: iep.reviewInDays })} tone="warn" />
         <Tag label={`${iep.completeness.pct}%`} tone="ok" />
       </View>
@@ -142,10 +179,26 @@ export function IepLiving() {
       <View style={s.actionRow}>
         <OutlineButton label={t("exportPdf")} icon="↗" onPress={onExport} style={{ flexGrow: 1 }} />
         {statusKey === "draft" ? (
-          <OutlineButton label={t("promote")} tint={C.teal} onPress={onPromote} style={{ flexGrow: 1 }} />
+          <OutlineButton label={gateOpen ? t("activation.hide") : t("activation.checklist")} tint={C.teal} onPress={onToggleGate} style={{ flexGrow: 1 }} />
         ) : null}
         <GradientButton label={t("amend")} onPress={() => setAmending((v) => !v)} style={{ flexGrow: 1 }} />
       </View>
+
+      {gateOpen && gate ? (
+        <Card style={{ marginBottom: 14 }}>
+          <Text style={s.cardHead}>{t("activation.checklist")}</Text>
+          {gate.checks.map((c) => (
+            <Text key={c.key} style={{ fontSize: 13, lineHeight: 20, color: c.passed ? C.teal : C.slateMuted, marginBottom: 2 }}>
+              {c.passed ? "✓" : "○"} {c.label} — {c.detail}
+            </Text>
+          ))}
+          {gate.canActivate ? (
+            <GradientButton label={t("activation.activate")} onPress={onActivate} style={{ marginTop: 10 }} />
+          ) : (
+            <Text style={{ fontSize: 12.5, color: C.slateMuted, marginTop: 8 }}>{t("activation.blockedNote")}</Text>
+          )}
+        </Card>
+      ) : null}
 
       {amending ? (
         <Card style={{ marginBottom: 14 }}>
@@ -205,6 +258,7 @@ function ProposalBanner({ iep, onDone, onDiscuss, onError }: { iep: LivingIEP; o
   const [busy, setBusy] = React.useState(false);
   if (!proposal) return null;
 
+  const [recordedNote, setRecordedNote] = React.useState(false);
   const onAgree = async () => {
     if (busy) return;
     setBusy(true);
@@ -213,7 +267,10 @@ function ProposalBanner({ iep, onDone, onDiscuss, onError }: { iep: LivingIEP; o
     setBusy(false);
     if (res.status === "success" && res.data) {
       setAgreed(res.data.agreed);
-      if (res.data.applied || res.data.status === "agreed" || res.data.agreed >= proposal.needed) { setDone(true); onDone(); }
+      // Only a server-confirmed APPLY completes the banner; a recorded decision
+      // that still awaits the rest of the policy chain says so honestly.
+      if (res.data.applied) { setDone(true); onDone(); }
+      else setRecordedNote(true);
     } else onError(res.error?.message);
   };
 
@@ -230,6 +287,7 @@ function ProposalBanner({ iep, onDone, onDiscuss, onError }: { iep: LivingIEP; o
       <Text style={s.proposalEyebrow}>{t("proposal.eyebrow")}</Text>
       <Text style={s.proposalTitle}>{proposal.title}</Text>
       <Text style={s.proposalBody}>{proposal.rationale}</Text>
+      {recordedNote ? <Text style={{ fontSize: 12.5, color: C.slateMuted, marginBottom: 6 }}>{t("proposal.recorded")}</Text> : null}
       <View style={s.proposalRow}>
         <Text style={s.proposalCount}>{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</Text>
         <Pressable onPress={onAgree} disabled={busy} accessibilityRole="button" accessibilityLabel={t("proposal.agree")} style={s.miniPrimary}>

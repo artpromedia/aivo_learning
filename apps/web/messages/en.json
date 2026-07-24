@@ -8252,7 +8252,8 @@
       "notes": "Notes",
       "play": "Play",
       "access": "Access",
-      "assignments": "Assignments"
+      "assignments": "Assignments",
+      "iepReview": "IEP"
     },
     "actions": {
       "close": "Close",
@@ -10605,7 +10606,8 @@
       "eyebrow": "AIVO proposes · awaiting team agreement",
       "agreeCount": "{n} of {m} agreed",
       "agree": "Agree",
-      "discuss": "Discuss"
+      "discuss": "Discuss",
+      "recorded": "Your decision is recorded. It applies once the rest of the required approvals (like parent consent) are complete."
     },
     "agreedDone": "Team agreed — the goal target and present levels were updated and logged to the audit trail.",
     "plaafp": {
@@ -10900,6 +10902,95 @@
       "photoImport": "Add a photo or scan",
       "photoHint": "Photo import uses server-side OCR when it is configured — you can always paste the document text instead.",
       "dateHint": "Date, e.g. 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ Awaiting assessments",
+      "ready_for_generation": "◔ Evidence ready",
+      "generating": "◐ Generating",
+      "generation_failed": "⚠ Generation needs help",
+      "draft": "◑ Draft ready",
+      "team_review": "◕ Team review",
+      "changes_requested": "✎ Changes requested",
+      "approval_pending": "◕ Approvals",
+      "signature_pending": "✍ Signatures",
+      "approved": "✓ Approved",
+      "active": "● Active",
+      "amendment_proposed": "✦ Amendment proposed",
+      "amendment_review": "✦ Amendment review",
+      "superseded": "▣ Superseded",
+      "archived": "▣ Archived"
+    },
+    "activation": {
+      "checklist": "Activation checklist",
+      "hide": "Hide checklist",
+      "activate": "Activate IEP",
+      "blockedNote": "Activation is locked until every item passes. Nothing here can be skipped.",
+      "activated": "IEP activated — every review, approval, consent, and signature is on record.",
+      "loadError": "Could not load the activation checklist."
+    },
+    "parentReview": {
+      "title": "{name} · IEP review",
+      "steps": "Where we are",
+      "step1": "Gathering evidence",
+      "step2": "AIVO drafted",
+      "step3": "Team review",
+      "step4": "Signed & active",
+      "stageNote": {
+        "pre": "The care team is completing assessments. AIVO drafts only when the required evidence is in.",
+        "drafted": "AIVO combined the completed assessments into a draft. The team reviews before anything takes effect.",
+        "review": "The team (including you) is reviewing. Your consent and signature are required before this plan becomes active.",
+        "active": "This plan is active. AIVO keeps watching progress and will suggest evidence-backed updates for the team to decide."
+      },
+      "goalsTitle": "What this plan works on",
+      "goalPlain": "From {baseline} toward {target}, measured by {measure}.",
+      "supportsTitle": "Supports your child receives",
+      "servicesTitle": "Services",
+      "consentTitle": "Your consent",
+      "consentBody": "Only you, the parent or guardian, can give consent. You can withdraw it in writing at any time. Caregivers can advise but cannot consent.",
+      "consentGive": "I consent to this plan",
+      "consentDecline": "I do not consent",
+      "declineReason": "Tell the team why (this blocks activation until resolved)",
+      "consentRecorded": "Your consent is recorded. Thank you.",
+      "declineRecorded": "Your decision is recorded. The team will follow up before anything takes effect.",
+      "signTitle": "Your signature",
+      "signAffirm1": "I have reviewed this plan.",
+      "signAffirm2": "I had the chance to ask questions and request changes.",
+      "signAffirm3": "I understand a signature applies to exactly this version.",
+      "signTypedName": "Type your full legal name",
+      "signButton": "Sign this version",
+      "signRecorded": "Signed. Your signature is bound to this exact version — any change would require signing again.",
+      "signOwnOnly": "Signatures are personal. Rows belonging to other team members are shown for status only.",
+      "changeTitle": "Request a change",
+      "changeBody": "Describe what you'd like changed. Your request blocks activation until the team resolves it with you.",
+      "changeSection": "Which part?",
+      "changeSend": "Send request to the team",
+      "changeRecorded": "Request sent. The team must resolve it before this plan can activate.",
+      "recoTitle": "AIVO suggests — your consent decides",
+      "recoApprove": "Approve",
+      "recoDefer": "Ask the team first",
+      "recoDecline": "Decline",
+      "recoDecided": "Your decision is recorded.",
+      "noIep": "No IEP is on file for this learner yet. You'll be notified the moment a draft is ready to review.",
+      "pickLearner": "Choose a learner"
+    },
+    "caregiverAdvisory": {
+      "badge": "Advisory — no consent authority",
+      "observeTitle": "Share an observation",
+      "observeBody": "What you see at home helps the team. Observations go to the care team and can support future plan updates.",
+      "observeSend": "Share with the team",
+      "observeRetry": "Retry sharing",
+      "observeSent": "Shared with the care team.",
+      "tags": {
+        "routine": "Home routine",
+        "homework": "Homework",
+        "mood": "Mood",
+        "sleep": "Sleep",
+        "win": "A win"
+      },
+      "ackTitle": "Acknowledge this plan",
+      "ackBody": "Acknowledging says you've read the current plan. It is not approval and not consent — only a parent or guardian can give those.",
+      "ackButton": "I've read this plan",
+      "ackDone": "Acknowledged. Thank you for staying involved."
     }
   },
   "progress": {

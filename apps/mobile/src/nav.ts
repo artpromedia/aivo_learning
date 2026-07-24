@@ -24,6 +24,7 @@ export const NAV: Partial<Record<Role, NavItem[]>> = {
   parent: [
     { id: "home", labelKey: "home", icon: "home" },
     { id: "learners", labelKey: "learners", icon: "learners" },
+    { id: "iep-review", labelKey: "iepReview", icon: "iep" },
     { id: "progress", labelKey: "progress", icon: "progress" },
     { id: "sessions", labelKey: "sessions", icon: "sessions" },
     { id: "calendar", labelKey: "calendar", icon: "calendar" },

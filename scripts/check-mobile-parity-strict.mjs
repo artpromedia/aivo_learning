@@ -186,6 +186,13 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // reads listCalendarEvents for the active learner (parent parity) which is
   // mobile-only from the caregiver route's perspective.
   "ParentCalendar:api.listCalendarEvents",
+  // (B) ParentIepReview backs /parent/learners/[learnerId]/iep on BOTH sides:
+  // the web page is a thin server shell rendering components/iep/parent/
+  // ParentIepReview (no followed suffix, so its reads sit one hop past the
+  // follow); the mobile screen performs the exact same reads directly.
+  "ParentIepReview:api.getLivingIep",
+  "ParentIepReview:api.getIepTeam",
+  "ParentIepReview:api.listIepRecommendations",
   // (A) Resources backs parent+caregiver resources. Recommendations are read for
   // the active learner (family recommendation feed); the caregiver web route
   // reaches them through the shared caregiver surface, not this exact call.
