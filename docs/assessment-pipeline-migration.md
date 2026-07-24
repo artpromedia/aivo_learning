@@ -52,7 +52,12 @@ Rollback of any behavior = flip the flag; no schema change needed.
   `apps/web/src/server/services/assessment/store.ts` / `outbox.ts`) — optional.
 - **Caregiver rows mislabeled as parent** (canonical `parent_assessments`):
   rows synced by v1 carry `submitted_by` of the caregiver but no relationship.
-  Repair SQL (idempotent, run once after deploy):
+  The repair ships as journaled migration
+  `packages/db/drizzle/0170_parent_assessment_attribution_backfill.sql` and
+  applies automatically with the normal migration run — no manual step. Its
+  down file is a documented no-op (backfilled rows are indistinguishable from
+  app-attributed rows; 0169's down already drops the columns). For reference,
+  the two idempotent statements it runs:
 
   ```sql
   UPDATE parent_assessments pa
