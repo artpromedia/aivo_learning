@@ -77,6 +77,7 @@ export async function seed(db: Db): Promise<void> {
     { id: "ppl-reyes", tenantId: T, name: "D. Reyes, SLP", email: "d.reyes@therapy.co", role: "therapist", avatarColor: "#BE185D" },
     { id: "ppl-obi", tenantId: T, name: "K. Obi, OT", email: "k.obi@therapy.co", role: "therapist", avatarColor: "#0EA5E9" },
     { id: "ppl-okafor", tenantId: T, name: "J. Okafor", email: "okafor@oakland.k12", role: "district_admin", avatarColor: "#7C3AED" },
+    { id: "ppl-grant", tenantId: T, name: "Principal Grant", email: "grant@oakland.k12", role: "school_admin", avatarColor: "#F59E0B" },
   ]);
 
   // learners (ids match the frontend roster fixtures)

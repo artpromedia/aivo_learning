@@ -73,19 +73,24 @@ describe("exportTrace (real downloadable artifact + scope)", () => {
 });
 
 describe("recordProbe → event spine → Living-IEP loop", () => {
-  it("records a probe, advances the week, and (4 above aim) triggers an IEP proposal — never auto-applying", async () => {
-    // fresh goal + series with no open proposal
-    await db.insert(s.iepGoals).values({ id: "g-prog", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Fluency", standard: "RF.3.4", text: "Fluency", statusKind: "monitor", statusLabel: "Monitor", pct: 40, baseline: "30", target: "60%", measure: "CBM", probesLabel: "3 of 15", objectives: 1 });
+  it("records a probe, advances the week, and (4 above aim) triggers a typed recommendation — never auto-applying", async () => {
+    // fresh goal + series; the goal must live in the ACTIVE version content
+    await db.insert(s.iepGoals).values({ id: "g-prog", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Fluency", standard: "RF.3.4", text: "Fluency", statusKind: "monitor", statusLabel: "Monitor", pct: 40, baseline: "30", target: "60%", measure: "CBM", criteria: "60% across 3 probes", probesLabel: "3 of 15", objectives: 1 });
+    const { contentFromLiveTables, createVersion } = await import("../services/iep/versions");
+    const content = await contentFromLiveTables(db, T, "iep-liam");
+    await createVersion(db, { tenantId: T, profileId: "iep-liam", learnerId: "liam", content, source: "human_edit", createdByKind: "human", createdBy: "ppl-alvarez", changeSummary: "add fluency goal", status: "active" });
     await db.insert(s.cbmSeries).values({ id: "ser-prog", tenantId: T, learnerId: "liam", goalId: "g-prog", subject: "Fluency", baseline: 30, goal: 50, decisionRule: "4-point", cadence: "Weekly" });
     for (const sc of [44, 46, 48]) await db.insert(s.cbmProbes).values({ tenantId: T, seriesId: "ser-prog", week: (await db.select().from(s.cbmProbes).where(eq(s.cbmProbes.seriesId, "ser-prog"))).length + 1, score: sc, task: "probe" });
 
     const r = await recordProbe(db, teacher, "liam", { seriesId: "ser-prog", score: 52 }); // 4th, above aim
     expect(r.week).toBe(4);
 
-    const proposals = await db.select().from(s.iepProposals).where(eq(s.iepProposals.learnerId, "liam"));
-    const created = proposals.find((p) => (p.proposedChange as { goalId?: string }).goalId === "g-prog");
+    const recos = await db.select().from(s.iepRecommendations).where(eq(s.iepRecommendations.learnerId, "liam"));
+    const created = recos.find((x) => x.type === "goal_target" && JSON.stringify(x.patch).includes("g-prog"));
     expect(created).toBeTruthy();
     expect(created!.status).toBe("open"); // proposed, not applied
+    const [goal] = await db.select().from(s.iepGoals).where(eq(s.iepGoals.id, "g-prog"));
+    expect(goal.target).toBe("60%"); // untouched until the chain completes
   });
 });
 

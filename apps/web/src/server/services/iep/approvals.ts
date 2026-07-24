@@ -169,10 +169,15 @@ export async function configureTeamForProfile(
 
   // Case manager: the staff person whose name matches the learner's caseManager
   // field, else the tenant's SPED lead. School admin: the tenant's school_admin.
+  // The case manager may already be on the team via a teacher link — the
+  // case-manager role OUTRANKS it (approval + signature authority), so upgrade.
   const caseManagerPerson =
     people.find((p) => learner?.caseManager && p.name === learner.caseManager) ??
     people.find((p) => p.role === "sped_lead" || p.role === "case_manager");
-  if (caseManagerPerson) add(caseManagerPerson.id, "case_manager", ["plaafp", "goals", "services", "accommodations"]);
+  if (caseManagerPerson) {
+    desired.delete(caseManagerPerson.id);
+    add(caseManagerPerson.id, "case_manager", ["plaafp", "goals", "services", "accommodations"]);
+  }
   const schoolAdmin = people.find((p) => p.role === "school_admin" || p.role === "principal" || p.role === "lea_rep");
   if (schoolAdmin) add(schoolAdmin.id, "school_admin");
 
@@ -404,7 +409,10 @@ export async function computeApprovalState(
   const approvers = memberStates.filter((m) => m.canApprove);
   const approvedCount = approvers.filter((m) => m.reviewStatus === "approved").length;
   const declines = memberStates.filter((m) => m.reviewStatus === "declined").length;
-  const quorumMet = approvedCount >= Math.min(cfg.quorum, Math.max(approvers.length, 1));
+  // Abstentions (e.g. the version author under the self-approval ban) shrink
+  // the quorum pool — they neither approve nor block.
+  const eligibleApprovers = approvers.filter((m) => m.reviewStatus !== "abstained");
+  const quorumMet = approvedCount >= Math.min(cfg.quorum, Math.max(eligibleApprovers.length, 1));
   const unanimousMet = approvers.length > 0 && approvers.every((m) => m.reviewStatus === "approved" || m.reviewStatus === "abstained");
   const approversComplete = (cfg.unanimous ? unanimousMet : quorumMet) && approvers.length > 0;
 

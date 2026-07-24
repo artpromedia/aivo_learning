@@ -23,8 +23,9 @@ describe("getLivingIep (computed assembly)", () => {
     expect(iep!.learnerName).toBe("Liam Hill");
     expect(iep!.goals.length).toBe(3);
     expect(iep!.proposal).toBeTruthy();
-    expect(iep!.proposal!.needed).toBe(3);
-    expect(iep!.proposal!.agreed).toBe(1); // one seeded vote
+    // ADR 0010: staff approval + parent consent (the seeded rec is material).
+    expect(iep!.proposal!.needed).toBe(2);
+    expect(iep!.proposal!.agreed).toBe(1); // one seeded staff approval
     // service delivery % is computed from delivery rows, not echoed
     expect(iep!.serviceSummary.minutesPerWeek).toBe(420);
     expect(iep!.services.every((x) => x.deliveredPct >= 0 && x.deliveredPct <= 100)).toBe(true);
@@ -49,42 +50,57 @@ describe("getLivingIep (computed assembly)", () => {
   });
 });
 
-describe("N-of-M team-agreement state machine", () => {
-  it("applies the proposal when distinct agree votes reach N, updating the goal + revision", async () => {
-    const r1 = await agreeProposal(db, parentSarah, "liam", "prop-1"); // 2nd distinct voter
-    expect(r1.applied).toBe(false);
-    expect(r1.agreed).toBe(2);
-    const r2 = await agreeProposal(db, { id: "ppl-okafor", role: "district_admin", tenantId: T }, "liam", "prop-1"); // 3rd → applies
+describe("policy-routed recommendation approval (ADR 0010 — replaces N-of-M auto-apply)", () => {
+  it("applies the recommendation via the atomic saga once the parent's approval completes the chain", async () => {
+    // The seed records the staff (case manager) approval; the parent's approval
+    // completes the required chain (staff + consent-holder) and the saga applies
+    // the typed patch as a NEW immutable amendment version — never in place.
+    const r2 = await agreeProposal(db, parentSarah, "liam", "prop-1");
     expect(r2.applied).toBe(true);
     expect(r2.status).toBe("applied");
 
     const [goal] = await db.select().from(s.iepGoals).where(eq(s.iepGoals.id, "g1"));
-    expect(goal.target).toBe("85%"); // proposedChange applied
-    const revs = await db.select().from(s.iepRevisions).where(eq(s.iepRevisions.proposalId, "prop-1"));
-    expect(revs.length).toBe(1);
+    expect(goal.target).toBe("85%"); // typed patch projected to the live tables
+    // An immutable amendment version exists with the change.
+    const versions = await db.select().from(s.iepVersions).where(eq(s.iepVersions.profileId, "iep-liam"));
+    const amendment = versions.find((v) => v.source === "amendment");
+    expect(amendment).toBeTruthy();
+    const content = amendment!.content as { goals: Array<{ id?: string; target: string }> };
+    expect(content.goals.find((g) => g.id === "g1")!.target).toBe("85%");
+    // The saga completed and the recommendation is marked applied.
+    const [saga] = await db.select().from(s.iepApplySagas).where(eq(s.iepApplySagas.recommendationId, "prop-1"));
+    expect(saga.state).toBe("completed");
+    const [reco] = await db.select().from(s.iepRecommendations).where(eq(s.iepRecommendations.id, "prop-1"));
+    expect(reco.status).toBe("applied");
   });
 
-  it("is idempotent per actor (re-voting does not double-count)", async () => {
-    const before = await agreeProposal(db, parentSarah, "liam", "prop-1");
-    const after = await agreeProposal(db, parentSarah, "liam", "prop-1");
-    expect(after.agreed).toBe(before.agreed);
+  it("a decided recommendation cannot be re-decided", async () => {
+    await expect(agreeProposal(db, parentSarah, "liam", "prop-1")).rejects.toThrow("recommendation_not_decidable");
   });
 });
 
-describe("dynamic-update engine (the living loop)", () => {
-  it("generates a proposal from 4 probes above the aim line — never auto-applying", async () => {
-    // a fresh math goal + series with no open proposal
-    await db.insert(s.iepGoals).values({ id: "g-math", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Math", standard: "CCSS.3.OA", text: "Subtraction with regrouping", statusKind: "monitor", statusLabel: "Monitor", pct: 45, baseline: "20%", target: "40%", measure: "Work samples", probesLabel: "4 of 12", objectives: 2 });
+describe("Main Brain recommendation engine (the living loop)", () => {
+  it("generates a typed-patch recommendation from 4 probes above the aim line — never auto-applying", async () => {
+    // a fresh math goal + series; the goal must live in the ACTIVE version content
+    await db.insert(s.iepGoals).values({ id: "g-math", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Math", standard: "CCSS.3.OA", text: "Subtraction with regrouping", statusKind: "monitor", statusLabel: "Monitor", pct: 45, baseline: "20%", target: "40%", measure: "Work samples", criteria: "40% across 3 probes", probesLabel: "4 of 12", objectives: 2 });
+    const { contentFromLiveTables, createVersion } = await import("../services/iep/versions");
+    const content = await contentFromLiveTables(db, T, "iep-liam");
+    await createVersion(db, { tenantId: T, profileId: "iep-liam", learnerId: "liam", content, source: "human_edit", createdByKind: "human", createdBy: "ppl-alvarez", changeSummary: "add math goal", status: "active" });
     await db.insert(s.cbmSeries).values({ id: "s-math", tenantId: T, learnerId: "liam", goalId: "g-math", subject: "Math", baseline: 20, goal: 40, instrument: "CBM-M", cadence: "Weekly", decisionRule: "4-point" });
     const above = [30, 35, 38, 42];
     await db.insert(s.cbmProbes).values(above.map((score, i) => ({ tenantId: T, seriesId: "s-math", week: i + 1, task: "math probe", score })));
 
     await publish(db, { type: EVENTS.PROBE_RECORDED, tenantId: T, subjectId: "liam", source: "test", payload: { learnerId: "liam", seriesId: "s-math", subject: "Math", score: 42, week: 4 } });
 
-    const proposals = await db.select().from(s.iepProposals).where(eq(s.iepProposals.learnerId, "liam"));
-    const created = proposals.find((p) => (p.proposedChange as { goalId?: string }).goalId === "g-math");
+    const recos = await db.select().from(s.iepRecommendations).where(eq(s.iepRecommendations.learnerId, "liam"));
+    const created = recos.find((r) => r.type === "goal_target" && JSON.stringify(r.patch).includes("g-math"));
     expect(created).toBeTruthy();
     expect(created!.status).toBe("open"); // proposed, NOT auto-applied
-    expect(created!.needed).toBe(3);
+    // The live goal is untouched until the approval chain completes.
+    const [goal] = await db.select().from(s.iepGoals).where(eq(s.iepGoals.id, "g-math"));
+    expect(goal.target).toBe("40%");
+    // Evidence references + worded sufficiency travel with the recommendation.
+    expect((created!.evidenceRefs as unknown[]).length).toBeGreaterThan(0);
+    expect(created!.sufficiencyText.length).toBeGreaterThan(10);
   });
 });

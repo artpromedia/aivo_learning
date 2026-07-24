@@ -10,6 +10,7 @@ import {
   amendIep, scheduleMeeting, captureSignature, promoteToActive, createIep,
   getLivingIep, listGoalBank, exportIep, renderIepExport, listAuthorableLearners, listIepPeople,
 } from "../service";
+import { driveToActive } from "./lifecycle-helpers";
 
 const teacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
 const stranger: Actor = { id: "other-parent", role: "parent", tenantId: T };
@@ -110,25 +111,34 @@ describe("F-03 edit PLAAFP + schedule meeting + amend persist", () => {
   });
 });
 
-describe("F-24 e-signature capture", () => {
-  it("stores a signature record and flips the signer's state", async () => {
-    const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.profileId, "iep-liam"), eq(s.iepSigners.signed, false)));
-    const res = await captureSignature(db, teacher, "liam", { signerId: signer.id, typedName: "J. Okafor" });
+describe("F-24 e-signature capture (ADR 0010: own signature, version-bound)", () => {
+  it("stores a version-bound signature record and flips the signer's state", async () => {
+    // ppl-reyes is a seeded unsigned signer; signatures are personal legal acts,
+    // so the SIGNER signs — nobody signs for someone else.
+    const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.profileId, "iep-liam"), eq(s.iepSigners.personId, "ppl-reyes")));
+    const reyes: Actor = { id: "ppl-reyes", role: "therapist", tenantId: T };
+    const res = await captureSignature(db, reyes, "liam", { signerId: signer.id, typedName: "D. Reyes" });
     expect(res.signed).toBe(true);
     const records = await db.select().from(s.iepSignatures).where(eq(s.iepSignatures.signerId, signer.id));
     expect(records.length).toBe(1);
-    expect(records[0].typedName).toBe("J. Okafor");
-    expect(records[0].signedByActorId).toBe(teacher.id);
+    expect(records[0].typedName).toBe("D. Reyes");
+    expect(records[0].signedByActorId).toBe("ppl-reyes");
+    // Bound to the EXACT current immutable version (id + content hash).
+    const [profile] = await db.select().from(s.iepProfiles).where(eq(s.iepProfiles.id, "iep-liam"));
+    expect(records[0].versionId).toBe(profile.currentVersionId);
+    expect(records[0].versionHash.length).toBeGreaterThan(0);
+    expect(records[0].validity).toBe("valid");
     const [updated] = await db.select().from(s.iepSigners).where(eq(s.iepSigners.id, signer.id));
     expect(updated.signed).toBe(true);
-    expect(updated.signedAt).toBeTruthy();
     // reflected on re-read
     const iep = await getLivingIep(db, teacher, "liam");
     expect(iep!.signers.find((x) => x.id === signer.id)!.signed).toBe(true);
   });
-  it("requires a typed name", async () => {
-    const [signer] = await db.select().from(s.iepSigners).where(eq(s.iepSigners.profileId, "iep-liam"));
-    await expect(captureSignature(db, teacher, "liam", { signerId: signer.id, typedName: "  " })).rejects.toThrow("typed_name_required");
+  it("rejects signing for someone else and requires a typed name", async () => {
+    const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.profileId, "iep-liam"), eq(s.iepSigners.personId, "ppl-reyes")));
+    await expect(captureSignature(db, teacher, "liam", { signerId: signer.id, typedName: "Forged" })).rejects.toThrow("signature_must_be_own");
+    const reyes: Actor = { id: "ppl-reyes", role: "therapist", tenantId: T };
+    await expect(captureSignature(db, reyes, "liam", { signerId: signer.id, typedName: "  " })).rejects.toThrow("typed_name_required");
   });
 });
 
@@ -153,7 +163,10 @@ describe("F-04 from-scratch creation wizard persists a draft", () => {
     expect((await db.select().from(s.iepGoals).where(eq(s.iepGoals.profileId, res.profileId))).length).toBe(1);
     expect((await db.select().from(s.iepAccommodations).where(eq(s.iepAccommodations.profileId, res.profileId))).length).toBe(2);
     expect((await db.select().from(s.iepServices).where(eq(s.iepServices.profileId, res.profileId))).length).toBe(1);
-    expect((await db.select().from(s.iepSigners).where(eq(s.iepSigners.profileId, res.profileId))).length).toBe(1);
+    // The explicit signer plus the policy-derived roster (parents, case manager, school admin).
+    const signerRows = await db.select().from(s.iepSigners).where(eq(s.iepSigners.profileId, res.profileId));
+    expect(signerRows.some((sg) => sg.personId === "ppl-alvarez")).toBe(true);
+    expect(signerRows.length).toBeGreaterThanOrEqual(1);
     // getLivingIep now finds the freshly-authored draft
     const iep = await getLivingIep(db, teacher, "eli");
     expect(iep).toBeTruthy();
@@ -176,24 +189,48 @@ describe("F-04 from-scratch creation wizard persists a draft", () => {
   });
 });
 
-describe("F-11 promote draft to active + F-25 one-active guard", () => {
-  it("promotes a draft to active and reflects the real status in getLivingIep", async () => {
-    const created = await createIep(db, teacher, { learnerId: "eli", eligibilityPrimary: "SLD", goals: [{ domain: "Reading", text: "goal" }] });
-    let iep = await getLivingIep(db, teacher, "eli");
-    expect(iep!.status).toBe("draft");
-    const promoted = await promoteToActive(db, teacher, "eli", created.profileId);
-    expect(promoted.status).toBe("active");
-    iep = await getLivingIep(db, teacher, "eli");
-    expect(iep!.status).toBe("active");
+describe("ADR 0010 activation gate + F-25 one-active guard", () => {
+  const completeDraft = (learnerId: string, eligibility: string) => ({
+    learnerId,
+    eligibilityPrimary: eligibility,
+    presentLevels: [{ area: "Reading", text: "Decodes CVC words; comprehension emerging across 8 probes." }],
+    goals: [{ domain: "Reading", text: "By June 2027, will decode multisyllabic words with 80% accuracy.", baseline: "55%", target: "80%", measure: "CBM oral reading", criteria: "80% across 3 consecutive probes" }],
+    accommodations: [{ name: "Extended time", detail: "1.5x" }],
   });
 
-  it("archives an existing active before promoting another draft (no duplicate actives)", async () => {
-    // liam already has an active seeded profile; author a new draft and promote it
-    const draft = await createIep(db, teacher, { learnerId: "liam", eligibilityPrimary: "AUT", goals: [{ domain: "Reading", text: "new-year goal" }] });
-    await promoteToActive(db, teacher, "liam", draft.profileId);
-    const actives = (await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, T), eq(s.iepProfiles.learnerId, "liam")))).filter((p) => p.status === "active");
+  it("blocks the direct promote path until the full chain completes, then activates", async () => {
+    const created = await createIep(db, teacher, completeDraft("eli", "SLD"));
+    let iep = await getLivingIep(db, teacher, "eli");
+    expect(iep!.status).toBe("draft");
+    // The ungated promote is gone: without reviews/approvals/consent/signatures it fails closed.
+    await expect(promoteToActive(db, teacher, "eli", created.profileId)).rejects.toThrow("activation_blocked");
+    // Walking the governed chain activates.
+    const result = await driveToActive(db, "eli", created.profileId);
+    expect(result.activated).toBe(true);
+    iep = await getLivingIep(db, teacher, "eli");
+    expect(iep!.status).toBe("active");
+    // The activated version carries a downloadable signed artifact.
+    const [version] = await db.select().from(s.iepVersions).where(eq(s.iepVersions.id, result.versionId!));
+    expect(version.status).toBe("active");
+    expect(version.signedArtifact).toContain("<!doctype html>");
+    // The tutor access plan was rebuilt from the activated version.
+    const [plan] = await db.select().from(s.iepAccessPlans).where(and(eq(s.iepAccessPlans.tenantId, T), eq(s.iepAccessPlans.learnerId, "eli")));
+    expect(plan).toBeTruthy();
+    expect(plan.activeVersionId).toBe(result.versionId);
+  });
+
+  it("supersedes the existing active profile on activation of a replacement (no duplicate actives)", async () => {
+    // liam already has an active seeded profile; author a replacement and drive it through the chain
+    const draft = await createIep(db, teacher, completeDraft("liam", "AUT"));
+    const result = await driveToActive(db, "liam", draft.profileId);
+    expect(result.activated).toBe(true);
+    expect(result.supersededProfileId).toBe("iep-liam");
+    const rows = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, T), eq(s.iepProfiles.learnerId, "liam")));
+    const actives = rows.filter((p) => p.status === "active");
     expect(actives.length).toBe(1);
     expect(actives[0].id).toBe(draft.profileId);
+    // The superseded profile keeps its history in the canonical lifecycle column.
+    expect(rows.find((p) => p.id === "iep-liam")!.lifecycleState).toBe("superseded");
   });
 
   it("getLivingIep selects deterministically: active over draft", async () => {

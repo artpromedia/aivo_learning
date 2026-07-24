@@ -295,16 +295,28 @@ export async function amendIep(db: Db, actor: Actor, learnerId: string, summary:
   return { amended: true as const, pwnUrl: pwn.url };
 }
 
-export interface ScheduleMeetingInput { title: string; scheduledFor: string; detail?: string }
+export interface ScheduleMeetingInput { title: string; scheduledFor: string; detail?: string; profileId?: string }
 
-/** Schedule a real IEP meeting row (persisted; appears on reload in the Meetings tab). */
+/** Schedule a real IEP meeting row (persisted; appears on reload in the Meetings tab).
+ *  `profileId` targets a specific workflow profile (e.g. a replacement draft while an
+ *  older IEP is still active); default is the living-profile precedence. */
 export async function scheduleMeeting(db: Db, actor: Actor, learnerId: string, input: ScheduleMeetingInput) {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const title = input.title?.trim();
   if (!title) throw new Error("meeting_title_required");
   const when = new Date(input.scheduledFor);
   if (Number.isNaN(when.getTime())) throw new Error("meeting_date_invalid");
-  const profile = await requireProfile(db, actor, learnerId);
+  let profile: s.IepProfile;
+  if (input.profileId) {
+    const [explicit] = await db
+      .select()
+      .from(s.iepProfiles)
+      .where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.id, input.profileId)));
+    if (!explicit || explicit.learnerId !== learnerId) throw new Error("iep_not_found");
+    profile = explicit;
+  } else {
+    profile = await requireProfile(db, actor, learnerId);
+  }
   const tagKind = when.getTime() >= Date.now() ? "upcoming" : "complete";
   const [row] = await db.insert(s.iepMeetings).values({ tenantId: actor.tenantId, profileId: profile.id, title, detail: input.detail?.trim() ?? "", scheduledFor: when, tagKind }).returning();
   await bumpProfile(db, actor.tenantId, profile.id, "meeting scheduled by team");
@@ -331,9 +343,16 @@ export async function captureSignature(
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const typedName = input.typedName?.trim();
   if (!typedName) throw new Error("typed_name_required");
-  const profile = await requireProfile(db, actor, learnerId);
-  const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.tenantId, actor.tenantId), eq(s.iepSigners.id, input.signerId), eq(s.iepSigners.profileId, profile.id)));
+  // Resolve the profile FROM the signer row (not the "living" precedence):
+  // signing a replacement draft while an older IEP is still active must bind
+  // to the draft the roster row belongs to, never the old active document.
+  const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.tenantId, actor.tenantId), eq(s.iepSigners.id, input.signerId)));
   if (!signer) throw new Error("signer_not_found");
+  const [profile] = await db
+    .select()
+    .from(s.iepProfiles)
+    .where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.id, signer.profileId)));
+  if (!profile || profile.learnerId !== learnerId) throw new Error("signer_not_found");
   if (signer.personId !== actor.id) throw new Error("signature_must_be_own");
 
   // Bind to the exact immutable version being signed.
