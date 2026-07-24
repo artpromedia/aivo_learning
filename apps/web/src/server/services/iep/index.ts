@@ -18,4 +18,5 @@ export * from "./notify";
 export * from "./accessPlan";
 export * from "./orchestrator";
 export { runIepWorkerPass, registerIepWorker } from "./worker";
+export { getIepMetrics, registerIepMetrics } from "./metrics";
 export * from "./analytics";

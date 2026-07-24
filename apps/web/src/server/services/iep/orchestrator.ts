@@ -26,6 +26,7 @@ import { draftIep, type IepDraftDocument } from "./drafter";
 import { createVersion, projectVersionToLiveTables, type IepVersionContent } from "./versions";
 import { configureTeamForProfile } from "./approvals";
 import { createTask, queueNotifications } from "./notify";
+import { recordGenerationOutcome, bumpIepMetric } from "./metrics";
 
 const CONSUMER_ID = "iep-generation-orchestrator";
 export const GENERATION_MAX_ATTEMPTS = 3;
@@ -339,6 +340,7 @@ export async function runGeneration(
       subjectId: learnerId,
       details: { generationId: generation.id, model: result.model, grounded: result.grounded, evidenceSetVersion: payload.evidenceSetVersion },
     });
+    recordGenerationOutcome(true, result.latencyMs);
     await publish(db, {
       type: EVENTS.IEP_GENERATION_SUCCEEDED,
       tenantId,
@@ -356,6 +358,7 @@ export async function runGeneration(
 
     return { status: "succeeded", generationId: generation.id, versionId: version.id };
   } catch (err) {
+    recordGenerationOutcome(false, 0);
     const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
     const exhausted = generation.attempts >= generation.maxAttempts;
     await db

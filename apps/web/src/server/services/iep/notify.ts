@@ -18,6 +18,7 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
+import { bumpIepMetric } from "./metrics";
 
 export type IepTaskKind =
   | "missing_assessment"
@@ -214,6 +215,7 @@ export async function deliverPendingNotifications(db: Db, limit = 50): Promise<{
         .where(eq(s.iepNotificationOutbox.id, row.id));
       delivered += 1;
     } catch (err) {
+      bumpIepMetric("notificationFailures");
       const attempts = row.attempts + 1;
       const exhausted = attempts >= MAX_DELIVERY_ATTEMPTS;
       await db

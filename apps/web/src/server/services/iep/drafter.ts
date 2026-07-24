@@ -23,6 +23,7 @@
 import { z } from "zod";
 import { generate } from "../../brain/llm";
 import { IEP_PROMPT_VERSION, type EvidenceSnapshotPayload } from "./snapshot";
+import { bumpIepMetric } from "./metrics";
 
 /* ── strict output schema ──────────────────────────────────────────────────── */
 
@@ -591,10 +592,12 @@ export async function draftIep(snapshot: EvidenceSnapshotPayload, opts: DraftOpt
         document = parsed.data;
         qualityGate = gate;
       } else {
+        bumpIepMetric("draftValidationFailures");
         gateNotes.push(...gate.failures);
         qualityGate = { passed: false, failures: gate.failures };
       }
     } else {
+      bumpIepMetric("draftValidationFailures");
       const failures = parsed.error.issues.slice(0, 12).map((i) => `${i.path.join(".")}: ${i.message}`);
       gateNotes.push(...failures);
       qualityGate = { passed: false, failures };

@@ -14,10 +14,12 @@
 import { registerReadinessEngine } from "./readiness";
 import { registerGenerationOrchestrator } from "./orchestrator";
 import { registerRecommendationEngine } from "./recommendations";
+import { registerIepMetrics } from "./metrics";
 
 /** Wire the IEP engines into the event spine. Idempotent-safe to call once at bootstrap. */
 export function registerIepEngine(): void {
   registerReadinessEngine();
   registerGenerationOrchestrator();
   registerRecommendationEngine();
+  registerIepMetrics();
 }

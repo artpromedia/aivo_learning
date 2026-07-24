@@ -25,6 +25,7 @@ import { createVersion, projectVersionToLiveTables, getVersion, type IepVersionC
 import { applyPatchToContent, applyProfileOps, patchSchema, type Patch, type PatchOp } from "./patches";
 import { rebuildAccessPlan } from "./accessPlan";
 import { completeTasks, createTask, queueNotifications } from "./notify";
+import { bumpIepMetric } from "./metrics";
 
 type SagaState =
   | "pending"
@@ -365,6 +366,7 @@ async function runSaga(db: Db, tenantId: string, sagaId: string, actorId: string
 
     return { sagaId, state, amendmentVersionId: amendmentVersionId || undefined };
   } catch (err) {
+    bumpIepMetric("sagaFailures");
     const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
     await db.update(s.iepApplySagas).set({ state: "failed", error: message, updatedAt: new Date() }).where(eq(s.iepApplySagas.id, sagaId));
 
