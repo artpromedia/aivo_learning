@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
   ChevronLeft, Download, PenLine, Brain, Check, TrendingUp, Plus, Search, X,
-  BookOpen, Calculator, MessageCircle, Heart, AlertTriangle, ShieldCheck, Lock, CheckCircle2,
+  BookOpen, Calculator, MessageCircle, Heart, AlertTriangle, ShieldCheck, Lock, ClipboardCheck,
 } from "lucide-react";
 import * as api from "@/lib/api";
+import type { IepGateCheck, IepTeamMemberState } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { apiUrl } from "@/lib/api/wire/base";
 import { useFocusTrap, focusTrapDialogProps } from "@/lib/a11y/useFocusTrap";
@@ -22,9 +23,17 @@ import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { LifecyclePill, PRE_DRAFT_STATES } from "./lifecycle";
+import { ActivationPanel } from "./ActivationPanel";
+import { TeamReviewTab } from "./TeamReviewTab";
+import { VersionsTab } from "./VersionsTab";
+import { SectionComments } from "./SectionComments";
 
-const TABS = ["plaafp", "goals", "accom", "services", "meetings", "sign"] as const;
+const TABS = ["plaafp", "goals", "accom", "services", "meetings", "team", "versions", "sign"] as const;
 type Tab = (typeof TABS)[number];
+// The ADR 0010 tabs are new vocabulary with no legacy message keys — literal
+// labels, like the codebase's other post-i18n staff surfaces.
+const NEW_TAB_LABELS: Partial<Record<Tab, string>> = { team: "Team review", versions: "Versions" };
 
 const PLAAFP_ICON: Record<IEPPlaafpIcon, React.ComponentType<{ className?: string }>> = {
   reading: BookOpen, math: Calculator, speech: MessageCircle, social: Heart,
@@ -46,15 +55,23 @@ export function LivingIEP({
   learnerId,
   backHref = "/teacher/iep",
   readOnly = false,
+  currentUserId,
 }: {
   learnerId: string;
   backHref?: string;
   readOnly?: boolean;
+  /** The signed-in person id — signatures are personal legal acts, so the Sign affordance renders only on the caller's own row. */
+  currentUserId?: string;
 }) {
   const t = useTranslations("iep");
   const tc = useTranslations("common");
   const { toast } = useToast();
   const r = useResult(() => api.getLivingIep(learnerId), [learnerId]);
+  // ADR 0010: lifecycle state + current version + server-computed approval
+  // chain, and the activation-gate report (also feeds the meetings compliance
+  // card — never hardcoded).
+  const team = useResult(() => api.getIepTeam(learnerId), [learnerId]);
+  const gate = useResult(() => api.getActivationGate(learnerId), [learnerId]);
   // Stamp the learner's persisted reading preferences (dyslexia-friendly font,
   // larger text, looser spacing) — sourced from the shared accessibility
   // contract — onto the IEP shell so the record renders the way the learner
@@ -64,6 +81,10 @@ export function LivingIEP({
   const [amending, setAmending] = React.useState(false);
   const [amendText, setAmendText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  // Persisting mutations refresh the record AND the lifecycle/gate read models.
+  const reloadAll = React.useCallback(() => {
+    r.reload(); team.reload(); gate.reload();
+  }, [r.reload, team.reload, gate.reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Every successful child-record read hits the append-only audit log (Phase E).
   React.useEffect(() => {
@@ -88,7 +109,13 @@ export function LivingIEP({
     );
   }
   const iep = r.data;
-  const statusKey = iep.status === "active" || iep.status === "draft" || iep.status === "archived" ? iep.status : "active";
+  // Lifecycle truth comes from the ADR 0010 read model; the legacy 3-value
+  // status is only a fallback while it loads. Unknown states render verbatim —
+  // never coerced to Active.
+  const lifecycleState = (team.status === "success" ? team.data?.lifecycleState : undefined) ?? iep.status;
+  const versionId = (team.status === "success" ? team.data?.currentVersionId : undefined) || null;
+  const approval = team.status === "success" ? (team.data?.approval ?? null) : null;
+  const gateReport = gate.status === "success" ? (gate.data ?? null) : null;
 
   const onExport = async () => {
     const res = await api.exportIep(iep.learnerId);
@@ -109,23 +136,15 @@ export function LivingIEP({
     if (res.status === "success") {
       toast(t("toast.amendStarted"), { tone: "success" });
       setAmending(false); setAmendText("");
-      r.reload();
+      reloadAll();
     } else {
       toast(t("toast.saveError"), { tone: "error" });
     }
   };
 
-  const onPromote = async () => {
-    setBusy(true);
-    const res = await api.promoteIepToActive(iep.learnerId);
-    setBusy(false);
-    if (res.status === "success") { toast(t("toast.promoted"), { tone: "success" }); r.reload(); }
-    else toast(t("toast.saveError"), { tone: "error" });
-  };
-
   return (
     <ReadOnlyCtx.Provider value={readOnly}>
-    <ReloadCtx.Provider value={r.reload}>
+    <ReloadCtx.Provider value={reloadAll}>
     <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8" style={readingPrefVars as React.CSSProperties}>
       {/* ===== header ===== */}
       <header className="border-b border-[#ECECF3] bg-white">
@@ -138,7 +157,7 @@ export function LivingIEP({
             <div className="min-w-[200px] flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-heading text-2xl font-bold text-[#0F172A]">{iep.learnerName} · {t("iepSuffix")}</h1>
-                <span className={cn("rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", statusKey === "active" ? "bg-[#F3EEFE] text-primary" : statusKey === "draft" ? "bg-[#FEF7E6] text-[#B45309]" : "bg-[#F1F5F9] text-[#64748B]")}>{t(`statusBadge.${statusKey}`, { year: iep.schoolYear })}</span>
+                <LifecyclePill state={lifecycleState} />
                 <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-[3px] text-[11px] font-extrabold text-[#B45309]">{t("reviewBadge", { n: iep.reviewInDays })}</span>
                 {readOnly && <span className="inline-flex items-center gap-1 rounded-pill bg-[#F1F5F9] px-2.5 py-[3px] text-[11px] font-extrabold text-[#64748B]"><Lock className="size-3" aria-hidden /> {t("readOnly")}</span>}
               </div>
@@ -151,10 +170,10 @@ export function LivingIEP({
               <button type="button" onClick={() => void onExport()} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <Download className="size-[15px]" aria-hidden /> {t("exportPdf")}
               </button>
-              {!readOnly && statusKey === "draft" && (
-                <button type="button" disabled={busy} onClick={() => void onPromote()} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-emerald-300 bg-emerald-50 px-4 py-2.5 text-[13px] font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                  <CheckCircle2 className="size-[15px]" aria-hidden /> {t("promote")}
-                </button>
+              {PRE_DRAFT_STATES.has(lifecycleState) && (
+                <Link href={`/learners/${iep.learnerId}/iep/readiness`} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  <ClipboardCheck className="size-[15px]" aria-hidden /> Readiness &amp; generation
+                </Link>
               )}
               {!readOnly && (
                 <button type="button" onClick={() => setAmending(true)} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
@@ -169,7 +188,7 @@ export function LivingIEP({
               <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
                 className={cn("shrink-0 whitespace-nowrap rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   tab === id ? "bg-primary text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>
-                {t(`tabs.${id}`)}
+                {NEW_TAB_LABELS[id] ?? t(`tabs.${id}`)}
               </button>
             ))}
           </div>
@@ -178,12 +197,23 @@ export function LivingIEP({
 
       <main className="mx-auto max-w-[1280px] px-7 pb-16 pt-6">
         <LivingBanner iep={iep} onDiscuss={() => setTab("meetings")} />
-        {tab === "plaafp" && <PlaafpTab iep={iep} />}
-        {tab === "goals" && <GoalsTab iep={iep} />}
-        {tab === "accom" && <AccomTab iep={iep} />}
-        {tab === "services" && <ServicesTab iep={iep} />}
-        {tab === "meetings" && <MeetingsTab iep={iep} />}
-        {tab === "sign" && <SignTab iep={iep} />}
+        {tab === "plaafp" && <PlaafpTab iep={iep} versionId={versionId} />}
+        {tab === "goals" && <GoalsTab iep={iep} versionId={versionId} />}
+        {tab === "accom" && <AccomTab iep={iep} versionId={versionId} />}
+        {tab === "services" && <ServicesTab iep={iep} versionId={versionId} />}
+        {tab === "meetings" && <MeetingsTab iep={iep} gateChecks={gateReport?.checks} />}
+        {tab === "team" && (
+          team.status === "loading" ? <Loading label={tc("states.loading")} />
+          : team.status === "error" ? <ErrorState title={t("states.errorTitle")} onRetry={team.reload} retryLabel={tc("actions.tryAgain")} />
+          : <TeamReviewTab learnerId={iep.learnerId} versionId={versionId} approval={approval} readOnly={readOnly} onChanged={reloadAll} />
+        )}
+        {tab === "versions" && <VersionsTab learnerId={iep.learnerId} />}
+        {tab === "sign" && (
+          <SignTab iep={iep} currentUserId={currentUserId} teamMembers={approval?.members}
+            activation={!readOnly && (
+              <ActivationPanel learnerId={iep.learnerId} gate={gateReport} loading={gate.status === "loading"} onActivated={reloadAll} />
+            )} />
+        )}
       </main>
 
       <Modal open={amending} onClose={() => setAmending(false)} title={t("amend")}
@@ -274,9 +304,10 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
 }
 
 /* ============================ tab: PLAAFP ============================ */
-function PlaafpTab({ iep }: { iep: LivingIEPData }) {
+function PlaafpTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | null }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
+  const readOnly = useReadOnly();
   const reload = useReload();
   const [editing, setEditing] = React.useState<IEPPlaafpArea | null>(null);
   const [text, setText] = React.useState("");
@@ -300,6 +331,7 @@ function PlaafpTab({ iep }: { iep: LivingIEPData }) {
           <p className="text-[13px] leading-relaxed text-[#3730A3]">{t("plaafp.banner")}</p>
         </div>
         {iep.plaafp.map((p) => <PlaafpCard key={p.id} p={p} onEdit={() => openEdit(p)} />)}
+        <SectionComments learnerId={iep.learnerId} versionId={versionId} sectionKey="plaafp" readOnly={readOnly} onRecordChanged={reload} />
       </div>
       <div className="flex flex-col gap-3.5 lg:sticky lg:top-[150px]">
         <Card>
@@ -356,7 +388,7 @@ function PlaafpCard({ p, onEdit }: { p: IEPPlaafpArea; onEdit: () => void }) {
 }
 
 /* ============================ tab: GOALS + bank drawer ============================ */
-function GoalsTab({ iep }: { iep: LivingIEPData }) {
+function GoalsTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | null }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
@@ -364,13 +396,15 @@ function GoalsTab({ iep }: { iep: LivingIEPData }) {
   const [bankOpen, setBankOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
-  const addSuggested = async () => {
+  // A blank measurable-goal scaffold the teacher edits afterwards. Honest
+  // labelling: this is a static template, NOT an AI suggestion.
+  const addFromTemplate = async () => {
     const first = iep.learnerName.split(" ")[0];
     setBusy(true);
     const res = await api.addIepGoal(iep.learnerId, {
-      domain: t("banner.title"),
-      standard: "AIVO",
-      text: `Given targeted support, ${first} will make measurable progress toward this AIVO-suggested goal, demonstrating mastery across 3 of 4 consecutive probes.`,
+      domain: "General",
+      standard: "Template",
+      text: `Given targeted support, ${first} will make measurable progress toward this goal, demonstrating mastery across 3 of 4 consecutive probes.`,
     });
     setBusy(false);
     if (res.status === "success") { toast(t("toast.goalAdded"), { tone: "success" }); reload(); }
@@ -383,8 +417,8 @@ function GoalsTab({ iep }: { iep: LivingIEPData }) {
         <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.title")}</div>
         {!readOnly && (
           <div className="flex flex-wrap gap-2.5">
-            <button type="button" disabled={busy} onClick={() => void addSuggested()} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-              <Brain className="size-[15px]" aria-hidden /> {t("goals.addSuggested")}
+            <button type="button" disabled={busy} onClick={() => void addFromTemplate()} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Plus className="size-[15px]" aria-hidden /> Add goal from template
             </button>
             <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <Plus className="size-[15px]" aria-hidden /> {t("goals.addFromBank")}
@@ -393,13 +427,14 @@ function GoalsTab({ iep }: { iep: LivingIEPData }) {
         )}
       </div>
       <div className="flex flex-col gap-3">
-        {iep.goals.map((g) => <GoalCard key={g.id} g={g} learnerId={iep.learnerId} />)}
+        {iep.goals.map((g) => <GoalCard key={g.id} g={g} learnerId={iep.learnerId} versionId={versionId} />)}
       </div>
+      <SectionComments learnerId={iep.learnerId} versionId={versionId} sectionKey="goals" readOnly={readOnly} onRecordChanged={reload} />
       {bankOpen && <GoalBankDrawer learnerId={iep.learnerId} onClose={() => setBankOpen(false)} onAdded={reload} />}
     </>
   );
 }
-function GoalCard({ g, learnerId }: { g: IEPGoalDetail; learnerId: string }) {
+function GoalCard({ g, learnerId, versionId }: { g: IEPGoalDetail; learnerId: string; versionId: string | null }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
@@ -408,6 +443,7 @@ function GoalCard({ g, learnerId }: { g: IEPGoalDetail; learnerId: string }) {
   const [logging, setLogging] = React.useState(false);
   const [viewingObj, setViewingObj] = React.useState(false);
   const [reporting, setReporting] = React.useState(false);
+  const [suggesting, setSuggesting] = React.useState(false);
   const [score, setScore] = React.useState("");
   const [note, setNote] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -452,7 +488,11 @@ function GoalCard({ g, learnerId }: { g: IEPGoalDetail; learnerId: string }) {
           <MiniBtn label={t("goals.logProgress")} onClick={() => setLogging(true)} />
           <MiniBtn label={t("goals.viewObjectives", { n: g.objectives })} onClick={() => setViewingObj(true)} />
           <MiniBtn label={t("goals.progressReport")} onClick={() => setReporting(true)} />
+          {versionId && <MiniBtn label="Suggest edit" onClick={() => setSuggesting(true)} />}
         </div>
+      )}
+      {suggesting && versionId && (
+        <SuggestGoalEditModal g={g} learnerId={learnerId} versionId={versionId} onClose={() => setSuggesting(false)} />
       )}
       <Modal open={logging} onClose={() => setLogging(false)} title={t("goals.logProgress")}
         footer={<button type="button" disabled={busy || score.trim() === ""} onClick={() => void onLog()} className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">{t("goals.logProgress")}</button>}>
@@ -474,11 +514,97 @@ function GoalCard({ g, learnerId }: { g: IEPGoalDetail; learnerId: string }) {
     </div>
   );
 }
+/** Structured-field suggested edit (ADR 0010): posts a typed set_goal_field
+ *  patch as a suggest_edit comment — a reviewer accepts it into a NEW immutable
+ *  version; nothing changes until then. */
+const SUGGESTABLE_GOAL_FIELDS = [
+  { field: "target", label: "Target" },
+  { field: "text", label: "Goal text" },
+  { field: "baseline", label: "Baseline" },
+  { field: "measure", label: "Measure" },
+  { field: "criteria", label: "Criteria" },
+] as const;
+type SuggestableGoalField = (typeof SUGGESTABLE_GOAL_FIELDS)[number]["field"];
+
+function SuggestGoalEditModal({ g, learnerId, versionId, onClose }: { g: IEPGoalDetail; learnerId: string; versionId: string; onClose: () => void }) {
+  const { toast } = useToast();
+  const reload = useReload();
+  const [field, setField] = React.useState<SuggestableGoalField>("target");
+  const [to, setTo] = React.useState("");
+  const [why, setWhy] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  // The current live value doubles as the patch's optimistic `from` — the
+  // criteria field is not part of the goal read model, so it carries no `from`.
+  const currentOf: Partial<Record<SuggestableGoalField, string>> = {
+    text: g.text, baseline: g.baseline, target: g.target, measure: g.measure,
+  };
+  const current = currentOf[field];
+
+  const submit = async () => {
+    if (!to.trim() || !why.trim()) return;
+    setBusy(true);
+    const res = await api.addIepComment(learnerId, {
+      versionId,
+      sectionKey: "goals",
+      itemRef: g.id,
+      kind: "suggest_edit",
+      body: why.trim(),
+      suggestedPatch: [{ op: "set_goal_field", goalId: g.id, field, ...(current !== undefined ? { from: current } : {}), to: to.trim() }],
+    });
+    setBusy(false);
+    if (res.status === "success") { toast("Suggested edit posted for review.", { tone: "success" }); onClose(); reload(); }
+    else toast(res.error?.message ?? "The suggestion could not be posted.", { tone: "error" });
+  };
+
+  return (
+    <Modal open onClose={onClose} title="Suggest an edit"
+      description={`${g.domain} · ${g.standard} — the change applies only when a reviewer accepts it as a new version.`}
+      footer={
+        <button type="button" disabled={busy || !to.trim() || !why.trim()} onClick={() => void submit()}
+          className="w-full rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">
+          Post suggested edit
+        </button>
+      }>
+      <div className="flex flex-col gap-3">
+        <label className="block">
+          <span className="mb-1 block text-xs font-bold text-muted-faint">Field</span>
+          <select value={field} onChange={(e) => { setField(e.target.value as SuggestableGoalField); setTo(""); }}
+            className="h-11 w-full rounded-[10px] border border-subtle bg-surface px-3 text-[13px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            {SUGGESTABLE_GOAL_FIELDS.map((f) => <option key={f.field} value={f.field}>{f.label}</option>)}
+          </select>
+        </label>
+        {current !== undefined && (
+          <div className="rounded-[10px] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#64748B]">
+            <b className="text-[#1E293B]">Current:</b> {current || "—"}
+          </div>
+        )}
+        <label className="block">
+          <span className="mb-1 block text-xs font-bold text-muted-faint">Proposed value</span>
+          <textarea rows={2} value={to} onChange={(e) => setTo(e.target.value)}
+            className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs font-bold text-muted-faint">Why (shared with the team)</span>
+          <textarea rows={2} value={why} onChange={(e) => setWhy(e.target.value)}
+            className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        </label>
+      </div>
+    </Modal>
+  );
+}
+
 function GoalBankDrawer({ learnerId, onClose, onAdded }: { learnerId: string; onClose: () => void; onAdded: () => void }) {
   const t = useTranslations("iep");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const bank = useResult(() => api.listGoalBank(), []);
+  // Real server-side search: the input drives listGoalBank(query) (debounced).
+  const [query, setQuery] = React.useState("");
+  const [debounced, setDebounced] = React.useState("");
+  React.useEffect(() => {
+    const timer = setTimeout(() => setDebounced(query.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+  const bank = useResult(() => api.listGoalBank(debounced || undefined), [debounced]);
   const [added, setAdded] = React.useState<Set<string>>(new Set());
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const add = async (b: GoalBankItem) => {
@@ -505,9 +631,12 @@ function GoalBankDrawer({ learnerId, onClose, onAdded }: { learnerId: string; on
             <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.bankTitle")}</div>
             <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-[9px] bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]"><X className="size-4" aria-hidden /></button>
           </div>
-          <div className="mt-3 flex items-center gap-2 rounded-[11px] border border-[#EEF0F4] bg-[#F8FAFC] px-3 py-2.5 text-[13px] text-[#94A3B8]">
-            <Search className="size-[15px]" aria-hidden /> {t("goals.bankSearch")}
-          </div>
+          <label className="mt-3 flex items-center gap-2 rounded-[11px] border border-[#EEF0F4] bg-[#F8FAFC] px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+            <Search className="size-[15px] shrink-0 text-[#94A3B8]" aria-hidden />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("goals.bankSearch")} aria-label={t("goals.bankSearch")}
+              className="w-full bg-transparent text-[13px] text-[#1E293B] outline-none placeholder:text-[#94A3B8]" />
+          </label>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {bank.status === "loading" && <Loading label={tc("states.loading")} />}
@@ -535,7 +664,7 @@ function GoalBankDrawer({ learnerId, onClose, onAdded }: { learnerId: string; on
 }
 
 /* ============================ tab: ACCOMMODATIONS ============================ */
-function AccomTab({ iep }: { iep: LivingIEPData }) {
+function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | null }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
@@ -595,6 +724,9 @@ function AccomTab({ iep }: { iep: LivingIEPData }) {
           <p className="text-[12.5px] leading-relaxed text-[#8A6A2C]">{t("accom.stateNote")}</p>
         </div>
       </div>
+      <div className="lg:col-span-2">
+        <SectionComments learnerId={iep.learnerId} versionId={versionId} sectionKey="accommodations" readOnly={readOnly} onRecordChanged={reload} />
+      </div>
     </div>
   );
 }
@@ -637,8 +769,10 @@ function AccomRow({ a, learnerId }: { a: IEPAccommodation; learnerId: string }) 
 }
 
 /* ============================ tab: SERVICES ============================ */
-function ServicesTab({ iep }: { iep: LivingIEPData }) {
+function ServicesTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | null }) {
   const t = useTranslations("iep");
+  const readOnly = useReadOnly();
+  const reload = useReload();
   const s = iep.serviceSummary;
   return (
     <>
@@ -663,6 +797,7 @@ function ServicesTab({ iep }: { iep: LivingIEPData }) {
           </div>
         ))}
       </Card>
+      <SectionComments learnerId={iep.learnerId} versionId={versionId} sectionKey="services" readOnly={readOnly} onRecordChanged={reload} />
     </>
   );
 }
@@ -671,11 +806,14 @@ function ServicesTab({ iep }: { iep: LivingIEPData }) {
 const MTAG: Record<string, string> = {
   upcoming: "text-[#6D28D9] bg-[#F3EEFE]", complete: "text-emerald-700 bg-[#ECFDF5]", archived: "text-[#64748B] bg-[#F1F5F9]",
 };
-function MeetingsTab({ iep }: { iep: LivingIEPData }) {
+function MeetingsTab({ iep, gateChecks }: { iep: LivingIEPData; gateChecks: IepGateCheck[] | undefined }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
   const reload = useReload();
+  // Meeting-adjacent compliance derives from the REAL activation-gate report —
+  // never a hardcoded checklist.
+  const compliance = (gateChecks ?? []).filter((c) => ["meeting_recorded", "signatures_valid", "consent_recorded"].includes(c.key));
   const [scheduling, setScheduling] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [date, setDate] = React.useState("");
@@ -725,14 +863,14 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
             <button type="button" onClick={() => void onPwn()} className="w-full rounded-[10px] border border-[#DDD6FE] bg-white py-2.5 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.pwnCta")}</button>
           </Card>
         )}
-        <Card>
-          <CardTitle>{t("meetings.complianceTitle")}</CardTitle>
-          <div className="flex flex-col gap-2.5 text-[12.5px]">
-            <Compliance ok label={t("meetings.c1")} />
-            <Compliance ok label={t("meetings.c2")} />
-            <Compliance label={t("meetings.c3")} />
-          </div>
-        </Card>
+        {compliance.length > 0 && (
+          <Card>
+            <CardTitle>{t("meetings.complianceTitle")}</CardTitle>
+            <div className="flex flex-col gap-2.5 text-[12.5px]">
+              {compliance.map((c) => <Compliance key={c.key} ok={c.passed} label={c.label} detail={c.detail} />)}
+            </div>
+          </Card>
+        )}
       </div>
 
       <Modal open={scheduling} onClose={() => setScheduling(false)} title={t("meetings.schedule")}
@@ -745,21 +883,34 @@ function MeetingsTab({ iep }: { iep: LivingIEPData }) {
     </div>
   );
 }
-function Compliance({ ok, label }: { ok?: boolean; label: string }) {
+function Compliance({ ok, label, detail }: { ok?: boolean; label: string; detail?: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-extrabold", ok ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")}>
+    <div className="flex items-start gap-2">
+      <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-extrabold", ok ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")}>
         {ok ? <Check className="size-3" strokeWidth={3} aria-hidden /> : "!"}
       </span>
-      <span className="text-[#475569]">{label}</span>
+      <span className="text-[#475569]">
+        {label}
+        {detail && <span className="block text-[11.5px] text-[#94A3B8]">{detail}</span>}
+      </span>
     </div>
   );
 }
 
 /* ============================ tab: SIGNATURES ============================ */
-function SignTab({ iep }: { iep: LivingIEPData }) {
+function SignTab({ iep, currentUserId, teamMembers, activation }: {
+  iep: LivingIEPData;
+  currentUserId?: string;
+  teamMembers: IepTeamMemberState[] | undefined;
+  activation: React.ReactNode;
+}) {
   const t = useTranslations("iep");
   const signedCount = iep.signers.filter((s) => s.signed).length;
+  // Signatures are personal legal acts (the server rejects signing for anyone
+  // else): the caller's own roster row is identified through the team read
+  // model — the signer contract carries no personId, and both rows render the
+  // same people-directory name.
+  const myName = currentUserId ? teamMembers?.find((m) => m.personId === currentUserId)?.name : undefined;
   return (
     <div className="max-w-[760px]">
       <Card className="mb-4">
@@ -768,16 +919,17 @@ function SignTab({ iep }: { iep: LivingIEPData }) {
           <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-1 text-[11px] font-extrabold text-[#B45309]">{t("sign.count", { signed: signedCount, total: iep.signers.length })}</span>
         </div>
         <p className="mb-4 text-[13px] text-[#94A3B8]">{t("sign.body")}</p>
-        {iep.signers.map((s) => <SignerRow key={s.id} s={s} learnerId={iep.learnerId} />)}
+        {iep.signers.map((s) => <SignerRow key={s.id} s={s} learnerId={iep.learnerId} mine={myName !== undefined && s.name === myName} />)}
       </Card>
-      <div className="flex items-center gap-3 rounded-[14px] border border-[#DBEAFE] bg-[#EFF6FF] px-[18px] py-[15px]">
+      <div className="mb-4 flex items-center gap-3 rounded-[14px] border border-[#DBEAFE] bg-[#EFF6FF] px-[18px] py-[15px]">
         <Lock className="size-5 shrink-0 text-[#2563EB]" aria-hidden />
         <div className="text-[12.5px] leading-relaxed text-[#1E40AF]">{t("sign.legal", { langs: iep.signLangs })}</div>
       </div>
+      {activation}
     </div>
   );
 }
-function SignerRow({ s, learnerId }: { s: IEPSigner; learnerId: string }) {
+function SignerRow({ s, learnerId, mine }: { s: IEPSigner; learnerId: string; mine: boolean }) {
   const t = useTranslations("iep");
   const { toast } = useToast();
   const readOnly = useReadOnly();
@@ -791,8 +943,16 @@ function SignerRow({ s, learnerId }: { s: IEPSigner; learnerId: string }) {
     setBusy(true);
     const res = await api.captureIepSignature(learnerId, s.id, typedName.trim(), t("sign.consent"));
     setBusy(false);
-    if (res.status === "success") { toast(t("toast.sigRequested"), { tone: "success" }); setSigning(false); reload(); }
-    else toast(t("toast.saveError"), { tone: "error" });
+    if (res.status === "success") { toast(t("sign.signed"), { tone: "success" }); setSigning(false); reload(); }
+    else toast(res.error?.message ?? t("toast.saveError"), { tone: "error" });
+  };
+
+  const onRequest = async () => {
+    setBusy(true);
+    const res = await api.requestSignature(learnerId, s.id);
+    setBusy(false);
+    if (res.status === "success") toast(t("toast.sigRequested"), { tone: "success" });
+    else toast(res.error?.message ?? t("toast.saveError"), { tone: "error" });
   };
 
   return (
@@ -807,11 +967,18 @@ function SignerRow({ s, learnerId }: { s: IEPSigner; learnerId: string }) {
           <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-600"><Check className="size-3.5" strokeWidth={2.4} aria-hidden /> {t("sign.signed")}</div>
           <div className="text-[11px] text-[#94A3B8]">{s.date}</div>
         </div>
+      ) : mine ? (
+        // Only the caller's OWN row gets a sign affordance — the server rejects
+        // signatures captured for anyone else.
+        <button type="button" onClick={() => setSigning(true)}
+          className="rounded-[9px] bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          {t("sign.sign")}
+        </button>
       ) : readOnly ? (
         <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#B45309]">{t("sign.pending")}</span>
       ) : (
-        <button type="button" onClick={() => setSigning(true)}
-          className="rounded-[9px] bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <button type="button" disabled={busy} onClick={() => void onRequest()}
+          className="rounded-[9px] border border-[#DDD6FE] bg-white px-4 py-2 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
           {t("sign.request")}
         </button>
       )}
