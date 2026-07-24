@@ -18,7 +18,7 @@
  */
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   startAdaptiveBaseline,
@@ -28,6 +28,17 @@ import {
 } from "@/lib/api/baseline-new";
 
 const SHELL = "font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-[#1C1733]";
+// The learner-facing item beats run on the calm dark stage (design handoff
+// `AivoBaselineStage`): no correctness reveal, no timers, no XP.
+const STAGE = "font-rounded flex min-h-screen flex-col bg-[#1e1b4b] text-[#f1f5f9]";
+
+/** Response-mode choices for the access check beat (design spec §5 subset). */
+const RESPONSE_MODES = [
+  { id: "touch", label: "Tapping choices", emoji: "👆" },
+  { id: "keyboard", label: "Mouse & keyboard", emoji: "⌨️" },
+  { id: "speech", label: "Saying answers out loud", emoji: "🗣️" },
+  { id: "partner", label: "With a helper", emoji: "🤝" },
+];
 
 export default function AdaptiveBaselinePage() {
   const router = useRouter();
@@ -39,14 +50,34 @@ export default function AdaptiveBaselinePage() {
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [answered, setAnswered] = React.useState(0);
   const [phase, setPhase] = React.useState<
-    "intro" | "loading" | "item" | "finalizing" | "finalizeError" | "done" | "error"
+    "intro" | "assent" | "access" | "loading" | "item" | "finalizing" | "finalizeError" | "done" | "declined" | "error"
   >("intro");
   const [busy, setBusy] = React.useState(false);
+  const [assentInfo, setAssentInfo] = React.useState(false);
+  const [responseMode, setResponseMode] = React.useState<string | null>(null);
+  const [readAloud, setReadAloud] = React.useState<"always" | "onRequest" | "off">("onRequest");
+  // Confirm-before-commit: a choice is SELECTED first, then committed with
+  // "That's my answer ✓" — no accidental submits, no correctness reveal.
+  const [pendingChoice, setPendingChoice] = React.useState<string | null>(null);
+  const [toast, setToast] = React.useState(false);
   const shownAt = React.useRef<number>(0);
   // True once the server flips the run into the supported-retest phase — the
   // item on screen was served WITH support and its answer must carry
   // supported:true (the server 409s a mismatched marker).
   const inRetest = React.useRef(false);
+
+  const speak = React.useCallback(
+    (text: string) => {
+      if (readAloud === "off" || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      } catch {
+        /* read-aloud is best-effort */
+      }
+    },
+    [readAloud],
+  );
 
   async function start() {
     if (!learnerId) {
@@ -113,8 +144,9 @@ export default function AdaptiveBaselinePage() {
     setPhase("done");
   }
 
-  async function pick(choiceId: string) {
-    if (busy || !item || !sessionId) return;
+  async function commit() {
+    const choiceId = pendingChoice;
+    if (busy || !item || !sessionId || !choiceId) return;
     setBusy(true);
     const r = await respondAdaptiveBaseline(
       learnerId,
@@ -129,6 +161,10 @@ export default function AdaptiveBaselinePage() {
       setPhase("error");
       return;
     }
+    // Neutral acknowledgement only — never correct/incorrect during the core.
+    setToast(true);
+    setTimeout(() => setToast(false), 1400);
+    setPendingChoice(null);
     // The phase AFTER this answer governs how the NEXT item must be answered.
     inRetest.current = r.data.phase === "supported_retest";
     setAnswered(r.data.itemsAnswered);
@@ -137,6 +173,7 @@ export default function AdaptiveBaselinePage() {
     } else {
       setItem(r.data.item);
       shownAt.current = Date.now();
+      if (readAloud === "always" && r.data.item.prompt) speak(r.data.item.prompt);
     }
   }
 
@@ -155,7 +192,7 @@ export default function AdaptiveBaselinePage() {
           </p>
           <button
             type="button"
-            onClick={start}
+            onClick={() => setPhase("assent")}
             className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Start {name}’s discovery <ArrowRight className="size-5" aria-hidden />
@@ -166,6 +203,139 @@ export default function AdaptiveBaselinePage() {
             className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
             Save and come back later
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Assent beat (design `AivoBaselineStage`): the learner's own yes.
+  // "Not now" is a SAFE EXIT — celebrated, never penalized, nothing recorded.
+  if (phase === "assent" || phase === "declined") {
+    if (phase === "declined") {
+      return (
+        <div className={cn(STAGE, "items-center justify-center px-6 text-center")}>
+          <div className="max-w-[560px] rounded-[28px] border border-white/15 bg-white/[0.07] p-9 backdrop-blur-md">
+            <h1 className="font-heading text-[30px] font-bold">That&apos;s completely okay! 💜</h1>
+            <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#c7c3e6]">
+              {name} said &quot;not now&quot; — and that counts. The discovery will be here whenever{" "}
+              {name} feels ready. Nothing was recorded.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.push("/parent/home")}
+              className="mt-7 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#9333EA] px-8 py-4 font-heading text-lg font-semibold text-white shadow-[0_10px_30px_rgba(124,58,237,0.45)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+            >
+              Back home
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className={cn(STAGE, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[640px] rounded-[28px] border border-white/15 bg-white/[0.07] p-9 backdrop-blur-md">
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+          <h1 className="font-heading text-[clamp(26px,4vw,38px)] font-semibold">
+            {name}, want to explore some activities with me?
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#c7c3e6]">
+            There are no grades and no wrong answers — I&apos;m just learning how YOU like to work.
+          </p>
+          {assentInfo && (
+            <p className="mx-auto mt-3 max-w-md rounded-[18px] bg-white/10 p-4 text-[15px] leading-relaxed text-[#dcd9f2]">
+              We&apos;ll try different kinds of puzzles and questions. You can take a break whenever you
+              want, and stop any time — everything you do is saved. Grown-ups on your team use it only
+              to make learning fit you better.
+            </p>
+          )}
+          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <button
+              type="button"
+              onClick={() => setPhase("access")}
+              className="min-h-[56px] rounded-full bg-gradient-to-r from-[#7C3AED] to-[#9333EA] px-8 font-heading text-xl font-semibold text-white shadow-[0_10px_30px_rgba(124,58,237,0.45)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+            >
+              Yes, let&apos;s go! ✨
+            </button>
+            <button
+              type="button"
+              onClick={() => setAssentInfo((v) => !v)}
+              className="min-h-[56px] rounded-full border border-white/25 px-6 font-bold text-[#dcd9f2] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+            >
+              Tell me more
+            </button>
+            <button
+              type="button"
+              onClick={() => setPhase("declined")}
+              className="min-h-[56px] rounded-full border border-white/25 px-6 font-bold text-[#dcd9f2] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Access check beat: how the learner wants to answer + read-aloud.
+  // Drives PRESENTATION only — never an ability signal (ADR 0009 §4).
+  if (phase === "access") {
+    return (
+      <div className={cn(STAGE, "items-center justify-center px-6 text-center")}>
+        <div className="w-full max-w-[720px] rounded-[28px] border border-white/15 bg-white/[0.07] p-9 backdrop-blur-md">
+          <h1 className="font-heading text-[clamp(24px,3.5vw,34px)] font-semibold">How do you like to answer?</h1>
+          <p className="mt-2 text-lg text-[#c7c3e6]">Every way is a great way.</p>
+          <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            {RESPONSE_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={responseMode === m.id}
+                onClick={() => setResponseMode(m.id)}
+                className={cn(
+                  "flex min-h-[76px] items-center gap-4 rounded-[20px] border-[3px] p-4 text-left text-xl font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
+                  responseMode === m.id
+                    ? "border-[#a78bfa] bg-[rgba(124,58,237,0.4)]"
+                    : "border-white/15 bg-white/[0.06] hover:border-white/35",
+                )}
+              >
+                <span className="text-3xl" aria-hidden>{m.emoji}</span> {m.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-7 font-heading text-xl font-semibold">Want me to read things out loud?</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-3">
+            {([
+              ["always", "Yes, always 🔊"],
+              ["onRequest", "Only when I ask"],
+              ["off", "No thanks"],
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={readAloud === id}
+                onClick={() => setReadAloud(id)}
+                className={cn(
+                  "min-h-[56px] rounded-full border-[3px] px-6 text-lg font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
+                  readAloud === id ? "border-[#a78bfa] bg-[rgba(124,58,237,0.4)]" : "border-white/15 bg-white/[0.06]",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={!responseMode}
+            onClick={start}
+            className={cn(
+              "mt-8 min-h-[56px] rounded-full px-9 font-heading text-xl font-semibold text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
+              responseMode
+                ? "bg-gradient-to-r from-[#7C3AED] to-[#9333EA] shadow-[0_10px_30px_rgba(124,58,237,0.45)]"
+                : "cursor-not-allowed bg-white/15 text-[#8f89b3]",
+            )}
+          >
+            Let&apos;s start! <ArrowRight className="ml-1 inline size-5" aria-hidden />
           </button>
         </div>
       </div>
@@ -248,35 +418,92 @@ export default function AdaptiveBaselinePage() {
     );
   }
 
-  // phase === "item"
+  // phase === "item" — the calm dark stage (design `AivoBaselineStage`):
+  // no correctness reveal, no timers, confirm-before-commit, neutral toast,
+  // the amber TOGETHER hint during the supported retest.
   return (
-    <div className={SHELL}>
+    <div className={STAGE}>
       <header className="flex items-center justify-between px-6 py-5 sm:px-8">
-        <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-teal-600 shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
-          Discovery
+        <span className="flex items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-[#dcd9f2]">
+          <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
         </span>
-        <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-primary shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
-          {answered} answered
-        </span>
+        <div className="flex items-center gap-2.5">
+          {readAloud !== "off" && item?.prompt && (
+            <button
+              type="button"
+              onClick={() => speak(item.prompt)}
+              className="rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-[#dcd9f2] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+            >
+              🔊 Read to me
+            </button>
+          )}
+          <span className="rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-[#dcd9f2]">
+            {answered} done
+          </span>
+          <button
+            type="button"
+            onClick={() => router.push("/parent/home")}
+            className="rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-[#dcd9f2] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+          >
+            Finish later
+          </button>
+        </div>
       </header>
       <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
-        <div className="w-full max-w-[680px]">
-          <div className="rounded-[22px] bg-white px-7 py-6 shadow-[0_16px_40px_rgba(60,40,110,0.12)]">
-            <div className="font-heading text-[23px] font-semibold leading-snug">{item?.prompt}</div>
-          </div>
-          <div className="mt-5 flex flex-col gap-4">
-            {item?.choices.map((c) => (
+        <div className="w-full max-w-[840px]">
+          {inRetest.current && (
+            <p className="mb-3 text-center text-sm font-extrabold uppercase tracking-[0.18em] text-amber-300">
+              Together time — let&apos;s try these with a little help 🤝
+            </p>
+          )}
+          <div className="rounded-[28px] border border-white/[0.16] bg-white/[0.07] p-[clamp(18px,3vw,34px)] backdrop-blur-[8px]">
+            <div className="font-heading text-[clamp(23px,3.4vw,38px)] font-semibold leading-snug">
+              {item?.prompt}
+            </div>
+            <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              {item?.choices.map((c) => {
+                const selected = pendingChoice === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={selected}
+                    onClick={() => setPendingChoice(selected ? null : c.id)}
+                    className={cn(
+                      "flex min-h-[110px] w-full items-center rounded-[20px] border-[3px] p-5 text-left text-2xl font-semibold transition-all disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
+                      selected
+                        ? "border-[#a78bfa] bg-[rgba(124,58,237,0.4)]"
+                        : "border-white/15 bg-white/[0.06] hover:border-white/35",
+                    )}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <button
-                key={c.id}
                 type="button"
-                disabled={busy}
-                onClick={() => pick(c.id)}
-                className="flex w-full items-center rounded-[22px] border-2 border-[#EFEAFA] bg-white p-5 text-left text-2xl font-semibold shadow-[0_8px_22px_rgba(60,40,110,0.07)] transition-all hover:border-primary-light disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                style={{ minHeight: 80 }}
+                disabled={!pendingChoice || busy}
+                onClick={commit}
+                className={cn(
+                  "min-h-[56px] rounded-full px-9 font-heading text-xl font-semibold text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
+                  pendingChoice && !busy
+                    ? "bg-gradient-to-r from-[#7C3AED] to-[#9333EA] shadow-[0_10px_30px_rgba(124,58,237,0.45)]"
+                    : "cursor-not-allowed bg-white/15 text-[#8f89b3]",
+                )}
               >
-                {c.label}
+                That&apos;s my answer <Check className="ml-1 inline size-5" aria-hidden />
               </button>
-            ))}
+            </div>
+          </div>
+          <div aria-live="polite" className="mt-4 h-7 text-center">
+            {toast && (
+              <span className="rounded-full bg-white/15 px-5 py-1.5 text-[15px] font-bold text-[#dcd9f2]">
+                Got it — thank you ✨
+              </span>
+            )}
           </div>
         </div>
       </main>

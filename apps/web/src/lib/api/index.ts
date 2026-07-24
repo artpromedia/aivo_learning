@@ -792,6 +792,14 @@ export const getOrCreateParentAssessment = (id: ID) =>
   call<ParentAssessment>(`/api/assessments/${encodeURIComponent(id)}`);
 export const patchAssessmentSection = (id: ID, section: string, data: unknown) =>
   call<{ saved: true }>(`/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}`, { method: "PATCH", body: JSON.stringify(data) });
+// Explicit final submission (ADR 0009 §3): atomic submitted=true + durable
+// role-aware canonical sync via the transactional outbox. Returns the visible
+// status: draft | submitted | sync_pending | synced | sync_failed.
+export const submitAssessment = (id: ID, body?: { relationship?: string; locale?: string }) =>
+  call<ParentAssessment & { syncStatus: string; syncError: string | null }>(
+    `/api/assessments/${encodeURIComponent(id)}/submit`,
+    { method: "POST", body: JSON.stringify(body ?? {}) },
+  );
 
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>

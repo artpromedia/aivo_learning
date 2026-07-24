@@ -60,6 +60,16 @@ export default function AssessmentPage() {
       saveExitHref="/parent/home"
       finalCtaKey="startDiscovery"
       onComplete={async () => {
+        // Explicit final submission (ADR 0009 §3): atomically sets
+        // submitted=true and enqueues the durable role-aware canonical sync.
+        // Best-effort here — an incomplete/failed submit never blocks the
+        // baseline handoff; the parent can re-submit from their dashboard and
+        // the visible sync status stays honest.
+        try {
+          await api.submitAssessment(learnerId, { relationship: "parent" });
+        } catch {
+          /* submission is retryable; the draft is already saved */
+        }
         // Topology-aware baseline routing: the adaptive runner hard-requires
         // assessment-svc. Ask the server (the same signal behind the BFF's
         // SERVICE_UNCONFIGURED envelope) BEFORE routing; when the service is
