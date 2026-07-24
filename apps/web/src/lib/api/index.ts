@@ -3593,9 +3593,183 @@ export const scheduleIepMeeting = (learnerId: ID, input: { title: string; schedu
 /** Capture a REAL e-signature (F-24): stores a signature record + signer + typed name + timestamp. */
 export const captureIepSignature = (learnerId: ID, signerId: ID, typedName: string, consentStatement?: string) =>
   call<{ signatureId: ID; signerId: ID; signed: true; signedAt: string }>(`/api/iep/${encodeURIComponent(learnerId)}/signature`, { method: "POST", body: JSON.stringify({ signerId, typedName, consentStatement }) });
-/** Promote a DRAFT IEP to ACTIVE (F-11) — archives any prior active profile first. */
+/**
+ * @deprecated ADR 0010 — the direct promote path now delegates to the server-enforced
+ * activation gate and FAILS CLOSED unless every review/approval/consent/signature/
+ * compliance condition holds. Use `getActivationGate` + `activateIep` instead.
+ */
 export const promoteIepToActive = (learnerId: ID, profileId?: ID) =>
   call<{ profileId: ID; status: "active"; alreadyActive: boolean }>(`/api/iep/${encodeURIComponent(learnerId)}/promote`, { method: "POST", body: JSON.stringify({ profileId }) });
+
+// ---------- ADR 0010 — automated IEP lifecycle (readiness → generation → review → activation → recommendations) ----------
+
+export interface IepReadinessRequirement {
+  evidenceType: string; required: boolean;
+  status: "pending" | "in_progress" | "complete" | "stale" | "waived" | "not_applicable";
+  responsibleRole: string; responsiblePersonId: string;
+  sourceKind: string; sourceId: string;
+  submittedVersion: number | null; submittedAt: string | null; expiresAt: string | null;
+  waived: boolean; waiverReason: string;
+}
+export interface IepReadinessReport {
+  learnerId: ID; profileId: ID; lifecycleState: string;
+  policy: { id: string; name: string; version: number };
+  requirements: IepReadinessRequirement[];
+  readinessPct: number; blocking: string[]; ready: boolean;
+  evidenceSnapshotId?: string; evidenceSetVersion?: number;
+}
+/** The evidence-readiness checklist (idempotent read; null = no workflow opened yet). */
+export const getIepReadiness = (learnerId: ID) =>
+  call<IepReadinessReport | null>(`/api/iep/${encodeURIComponent(learnerId)}/readiness`);
+/** Force a readiness re-evaluation (staff; opens the workflow head when missing). */
+export const evaluateIepReadiness = (learnerId: ID) =>
+  call<IepReadinessReport | null>(`/api/iep/${encodeURIComponent(learnerId)}/readiness`, { method: "POST", body: "{}" });
+/** Waive (or revoke a waiver on) an evidence requirement — staff, reason required, audited. */
+export const waiveIepRequirement = (learnerId: ID, evidenceType: string, reason: string, revoke?: boolean) =>
+  call<IepReadinessReport | null>(`/api/iep/${encodeURIComponent(learnerId)}/readiness/waive`, { method: "POST", body: JSON.stringify({ evidenceType, reason, revoke }) });
+
+export interface IepGenerationAttempt {
+  id: ID; status: "queued" | "running" | "succeeded" | "failed" | "dead_letter";
+  attempts: number; maxAttempts: number; model: string; promptVersion: string;
+  latencyMs: number; correlationRef: string; error: string; resultVersionId: string;
+  startedAt: string | null; completedAt: string | null; createdAt: string;
+}
+/** Latest AI-generation attempts (pipeline status + GEN-XXXX-XX failure refs). */
+export const listIepGenerations = (learnerId: ID) =>
+  call<IepGenerationAttempt[]>(`/api/iep/${encodeURIComponent(learnerId)}/generation`);
+/** Retry a failed generation (staff action from the failure card). */
+export const retryIepGeneration = (learnerId: ID, generationId?: ID) =>
+  call<{ status: string; generationId?: ID; versionId?: ID; correlationRef?: string; error?: string }>(`/api/iep/${encodeURIComponent(learnerId)}/generation`, { method: "POST", body: JSON.stringify({ generationId }) });
+
+export interface IepVersionSummary {
+  id: ID; versionNumber: number; versionHash: string; source: string; status: string;
+  createdByKind: string; createdBy: string; changeSummary: string; evidenceSnapshotId: string;
+  hasArtifact: boolean; activatedAt: string | null; supersededAt: string | null; createdAt: string;
+}
+/** The immutable version timeline (v0 = the untouched AI draft). */
+export const listIepVersions = (learnerId: ID) =>
+  call<IepVersionSummary[]>(`/api/iep/${encodeURIComponent(learnerId)}/versions`);
+/** Full immutable version content (for review + version compare). */
+export const getIepVersion = (learnerId: ID, versionId: ID) =>
+  call<(IepVersionSummary & { parentVersionId: string; aiMeta: Record<string, unknown>; content: Record<string, unknown> }) | null>(`/api/iep/${encodeURIComponent(learnerId)}/versions/${encodeURIComponent(versionId)}`);
+/** Same-origin URL for the immutable signed activation artifact. */
+export const iepArtifactUrl = (learnerId: ID, versionId: ID) =>
+  `/api/iep/${encodeURIComponent(learnerId)}/artifact/${encodeURIComponent(versionId)}`;
+
+export interface IepComment {
+  id: ID; profileId: ID; versionId: string; learnerId: ID; sectionKey: string; itemRef: string;
+  authorId: string; authorRole: string;
+  kind: "comment" | "suggest_edit" | "request_clarification" | "change_request";
+  body: string; suggestedPatch: Record<string, unknown>;
+  status: "open" | "resolved" | "accepted" | "rejected" | "withdrawn";
+  blocking: boolean; parentId: string; resolvedBy: string; resolutionNote: string;
+  resolvedAt: string | null; createdAt: string;
+}
+/** Threaded, version-scoped review discussion for a learner's IEP. */
+export const listIepComments = (learnerId: ID, filter?: { versionId?: ID; sectionKey?: string }) => {
+  const qs = new URLSearchParams();
+  if (filter?.versionId) qs.set("versionId", filter.versionId);
+  if (filter?.sectionKey) qs.set("sectionKey", filter.sectionKey);
+  const q = qs.toString();
+  return call<IepComment[]>(`/api/iep/${encodeURIComponent(learnerId)}/comments${q ? `?${q}` : ""}`);
+};
+/** Add a comment / suggested edit (typed patch) / clarification request / BLOCKING change request. */
+export const addIepComment = (learnerId: ID, input: { versionId: ID; sectionKey: string; itemRef?: string; kind?: IepComment["kind"]; body: string; suggestedPatch?: unknown; parentId?: ID }) =>
+  call<IepComment>(`/api/iep/${encodeURIComponent(learnerId)}/comments`, { method: "POST", body: JSON.stringify(input) });
+/** accept (applies the typed patch as a NEW immutable version) | reject | resolve. */
+export const actOnIepComment = (learnerId: ID, commentId: ID, action: "accept" | "reject" | "resolve", note?: string) =>
+  call<Record<string, unknown>>(`/api/iep/${encodeURIComponent(learnerId)}/comments/${encodeURIComponent(commentId)}`, { method: "POST", body: JSON.stringify({ action, note }) });
+/** Mark a section reviewed for a version (per-reviewer, idempotent). */
+export const markIepSectionReviewed = (learnerId: ID, versionId: ID, sectionKey: string) =>
+  call<{ versionId: ID; sectionKey: string; reviewedSections: string[] }>(`/api/iep/${encodeURIComponent(learnerId)}/review`, { method: "POST", body: JSON.stringify({ versionId, sectionKey }) });
+
+export interface IepTeamMemberState {
+  personId: string; name: string; avatarColor: string; role: string; advisory: boolean;
+  canReview: boolean; canApprove: boolean; canConsent: boolean; signatureRequired: boolean;
+  reviewStatus: string; consent: string; signed: boolean; active: boolean;
+}
+export interface IepApprovalState {
+  versionId: ID; policy: { id: string; name: string; version: number };
+  members: IepTeamMemberState[];
+  reviewersComplete: boolean; approversComplete: boolean; quorumMet: boolean; unanimousMet: boolean;
+  consentComplete: boolean; signaturesComplete: boolean;
+  openBlockingDiscussions: number; declines: number; approvalsSatisfied: boolean;
+}
+/** Team roster + SERVER-computed approval state for the current version. */
+export const getIepTeam = (learnerId: ID) =>
+  call<{ profileId: ID; lifecycleState: string; currentVersionId: string; approval: IepApprovalState | null }>(`/api/iep/${encodeURIComponent(learnerId)}/team`);
+/** Record a review / approval / consent / acknowledgement decision on an exact version. */
+export const recordIepDecision = (learnerId: ID, input: { versionId: ID; authority: "review" | "approval" | "consent" | "acknowledgement"; decision: string; reason?: string }) =>
+  call<{ decisionId: ID; advanced: { from: string; to: string } | null }>(`/api/iep/${encodeURIComponent(learnerId)}/decision`, { method: "POST", body: JSON.stringify(input) });
+
+export interface IepGateCheck { key: string; label: string; passed: boolean; detail: string }
+export interface IepActivationGateReport { canActivate: boolean; checks: IepGateCheck[]; approval?: IepApprovalState; versionId?: ID }
+/** The activation-gate report — every check, no side effects (the UI checklist). */
+export const getActivationGate = (learnerId: ID, profileId?: ID) =>
+  call<IepActivationGateReport>(`/api/iep/${encodeURIComponent(learnerId)}/activate${profileId ? `?profileId=${encodeURIComponent(profileId)}` : ""}`);
+/** The ONLY path from approved → active. Fails closed with the gate report. */
+export const activateIep = (learnerId: ID, profileId?: ID) =>
+  call<{ activated: boolean; profileId?: ID; versionId?: ID; supersededProfileId?: ID; report: IepActivationGateReport }>(`/api/iep/${encodeURIComponent(learnerId)}/activate`, { method: "POST", body: JSON.stringify({ profileId }) });
+
+export interface IepLifecycleTransition {
+  id: ID; from: string; to: string; actorId: string; actorRole: string; reason: string;
+  versionId: string; correlationId: string; createdAt: string;
+}
+/** The lifecycle transition history (team activity timeline). */
+export const getIepTimeline = (learnerId: ID) =>
+  call<IepLifecycleTransition[]>(`/api/iep/${encodeURIComponent(learnerId)}/timeline`);
+
+export interface IepRecommendationRecord {
+  id: ID; learnerId: ID; profileId: ID; baseVersionId: string; type: string;
+  urgency: string; materiality: string; title: string; rationale: string;
+  sufficiencyText: string; confidence: number; patch: unknown[]; affects: string;
+  requires: { amendment?: boolean; meeting?: boolean; consent?: boolean; signature?: boolean; pwn?: boolean };
+  evidenceRefs: Array<{ kind: string; sourceId: string; note?: string }>;
+  impactedRoles: string[]; status: string; decidedBy: string; decidedAt: string | null;
+  decisionNote: string; expiresAt: string | null; modelVersion: string; policyVersion: string;
+  createdAt: string;
+}
+/** The Main Brain recommendation inbox (relationship-scoped). */
+export const listIepRecommendations = (filter?: { learnerId?: ID; status?: string }) => {
+  const qs = new URLSearchParams();
+  if (filter?.learnerId) qs.set("learnerId", filter.learnerId);
+  if (filter?.status) qs.set("status", filter.status);
+  const q = qs.toString();
+  return call<IepRecommendationRecord[]>(`/api/iep/recommendations${q ? `?${q}` : ""}`);
+};
+/** Recommendation detail + current-vs-proposed impact preview (pure patch application). */
+export const getIepRecommendation = (recommendationId: ID) =>
+  call<{ recommendation: IepRecommendationRecord; impact: { current: Record<string, unknown> | null; proposed: Record<string, unknown> | null; stale: boolean }; decisions: Array<{ personId: string; personRole: string; decision: string; note: string; createdAt: string }> }>(`/api/iep/recommendations/${encodeURIComponent(recommendationId)}`);
+/** Decide a recommendation: approve | modify | defer | reject | request_evidence (policy-routed; approval may start the atomic apply saga). */
+export const decideIepRecommendation = (recommendationId: ID, decision: "approve" | "modify" | "defer" | "reject" | "request_evidence", note?: string, modifiedPatch?: unknown) =>
+  call<{ recommendationId: ID; status: string; applied: boolean; awaiting: string[] }>(`/api/iep/recommendations/${encodeURIComponent(recommendationId)}`, { method: "POST", body: JSON.stringify({ decision, note, modifiedPatch }) });
+
+export interface IepTask {
+  id: ID; assigneeId: string; assigneeRole: string; learnerId: ID; profileId: string;
+  versionId: string; sectionKey: string; kind: string; title: string; body: string;
+  deepLink: string; dueAt: string | null; status: string; createdAt: string;
+}
+/** The caller's own deep-linked IEP task inbox. */
+export const listIepTasks = (status?: string) =>
+  call<IepTask[]>(`/api/iep/tasks${status ? `?status=${encodeURIComponent(status)}` : ""}`);
+/** Complete or dismiss the caller's OWN task. */
+export const actOnIepTask = (taskId: ID, action: "complete" | "dismiss") =>
+  call<{ id: ID; status: string }>(`/api/iep/tasks/${encodeURIComponent(taskId)}`, { method: "POST", body: JSON.stringify({ action }) });
+
+export interface IepNotification {
+  id: ID; kind: string; subject: string; body: string; deepLink: string;
+  status: string; readAt: string | null; createdAt: string; learnerId: string;
+}
+/** The caller's in-app IEP notifications. */
+export const listIepNotifications = () => call<IepNotification[]>(`/api/iep/notifications`);
+export const markIepNotificationRead = (notificationId: ID) =>
+  call<{ read: boolean }>(`/api/iep/notifications/${encodeURIComponent(notificationId)}`, { method: "POST", body: "{}" });
+
+/** Admin lifecycle analytics (platform/district/school oversight; aggregates only). */
+export const getIepAdminAnalytics = () => call<Record<string, unknown>>(`/api/iep/admin/analytics`);
+/** The tutor access plan built from the ACTIVE version. */
+export const getIepAccessPlan = (learnerId: ID) =>
+  call<Record<string, unknown> | null>(`/api/iep/${encodeURIComponent(learnerId)}/access-plan`);
 
 // ---------- from-scratch IEP creation wizard (F-04) ----------
 export interface AuthorableLearner { id: ID; name: string; grade: string; avatarColor: string; initials: string; hasIep: boolean; hasActive: boolean; hasDraft: boolean; }
@@ -3604,9 +3778,9 @@ export interface CreateIepDraftInput {
   learnerId: ID; schoolYear?: string; reviewDate?: string; reevalDue?: string;
   eligibilityPrimary?: string; eligibilitySecondary?: string; signLangs?: string;
   presentLevels?: Array<{ area: string; icon?: string; text: string }>;
-  goals?: Array<{ domain: string; standard?: string; text: string; baseline?: string; target?: string; measure?: string }>;
+  goals?: Array<{ domain: string; standard?: string; text: string; baseline?: string; target?: string; measure?: string; criteria?: string; reviewCadence?: string; responsible?: string }>;
   accommodations?: Array<{ name: string; detail?: string; kind?: "accommodation" | "modification" }>;
-  services?: Array<{ name: string; freq?: string; setting?: string; providerName?: string; minutesPerWeek?: number }>;
+  services?: Array<{ name: string; freq?: string; setting?: string; providerId?: string; providerName?: string; minutesPerWeek?: number }>;
   signers?: Array<{ personId: string; role: string; required?: boolean }>;
 }
 /** Roster for the wizard's "select learner" step (who can have an IEP authored). */
