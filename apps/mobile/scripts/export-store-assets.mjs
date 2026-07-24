@@ -27,9 +27,10 @@ const ASSETS = path.join(ROOT, "assets");
 
 const DSF = 5; // render at 5× CSS px, then downscale to exact native size
 
-// file → selector → native store size. Play phone reuses the iOS 6.7" set per the spec.
+// File, selector, and native dimensions for each store listing slot.
 const JOBS = [
   { file: "appstore/AppStore-Phone.html",   sel: ".panel",        w: 1290, h: 2796, prefix: "ios-iphone-6_7" },
+  { file: "playstore/PlayStore-Phone.html", sel: ".panel",        w: 1080, h: 1920, prefix: "play-phone" },
   { file: "appstore/AppStore-Tablet.html",  sel: ".tpanel",       w: 2732, h: 2048, prefix: "ios-ipad-12_9" },
   { file: "playstore/PlayStore-Tablet.html", sel: ".tpanel",      w: 2560, h: 1600, prefix: "play-tablet-10" },
   { file: "playstore/PlayStore-Phone.html", sel: "#aivo-feature", w: 1024, h: 500,  prefix: "play-feature", flatten: true },
@@ -82,7 +83,7 @@ async function run() {
   // Store icons — reuse the generated app assets at their store names.
   copyFileSync(path.join(ASSETS, "icon.png"), path.join(OUT, "ios-app-icon-1024.png"));
   copyFileSync(path.join(ASSETS, "favicon.png"), path.join(OUT, "play-app-icon-512.png"));
-  console.log(`\n✓ ${total} screenshots + feature graphic + 2 icons → ${path.relative(ROOT, OUT)}/`);
+  console.log(`\n✓ ${total} rendered listing graphics + 2 icons → ${path.relative(ROOT, OUT)}/`);
 }
 
-run().catch((e) => { console.error(e); process.exit(1); });
+await run();

@@ -19,7 +19,8 @@ run `npx playwright install chromium` once.
 
 | File | Size | Store slot |
 | --- | --- | --- |
-| `ios-iphone-6_7-01..08.png` | 1290 × 2796 | App Store — iPhone 6.7" (required) · also reused for Play phone |
+| `ios-iphone-6_7-01..08.png` | 1290 × 2796 | App Store — iPhone 6.7" (required) |
+| `play-phone-01..08.png` | 1080 × 1920 | Play — phone screenshots (required) |
 | `ios-ipad-12_9-01..06.png` | 2732 × 2048 | App Store — iPad 12.9" landscape |
 | `play-tablet-10-01..06.png` | 2560 × 1600 | Play — 10" tablet landscape |
 | `play-feature.png` | 1024 × 500 | Play — feature graphic (required) |
