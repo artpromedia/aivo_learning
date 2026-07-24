@@ -290,3 +290,95 @@ def validate_iep_draft(raw: dict[str, Any]) -> tuple[IepDraftPayload | None, lis
         return None, ["unknown accommodation types: " + ", ".join(bad_accoms)]
 
     return payload, []
+
+
+# ── ADR 0010 — evidence-snapshot contract ──────────────────────────
+
+
+def build_iep_draft_prompt_from_snapshot(snapshot: dict[str, Any]) -> tuple[str, str]:
+    """Prompt pair for the immutable evidence-snapshot contract (ADR 0010).
+
+    The snapshot is the web BFF's frozen ``EvidenceSnapshotPayload``: role
+    assessments with ids + submission versions, the learner baseline with
+    per-domain scores, learning-profile and existing-IEP versions, field
+    provenance, and evidence that is missing / waived / conflicting. Rules
+    mirror the web drafter: decision support only, never state eligibility /
+    diagnosis / placement, conflicts stay ranges, every recommendation cites
+    snapshot source ids.
+    """
+
+    learner = snapshot.get("learner") or {}
+    baseline = snapshot.get("baseline") or {}
+    domain_scores = baseline.get("domainScores") or {}
+    assessments = snapshot.get("assessments") or []
+    existing = snapshot.get("existingIep")
+    conflicts = snapshot.get("conflicts") or []
+    missing = snapshot.get("missingEvidence") or []
+
+    score_lines = [
+        f"  - {subj}: {row.get('correct', '?')}/{row.get('total', '?')} correct"
+        for subj, row in domain_scores.items()
+        if isinstance(row, dict)
+    ] or ["  - (no per-domain baseline scores in the snapshot)"]
+    assessment_lines = [
+        f"  - {a.get('respondentRole', '?')} (id {a.get('id', '?')}, submission v{a.get('submissionVersion', '?')}): "
+        + ", ".join(f"{k}={v!r}" for k, v in list((a.get("responses") or {}).items())[:12])
+        for a in assessments
+        if isinstance(a, dict)
+    ] or ["  - (no completed team assessments)"]
+    conflict_lines = [
+        f"  - {c.get('field', '?')}: " + "; ".join(
+            f"{v.get('role', '?')} reported {v.get('value')!r}" for v in (c.get("values") or []) if isinstance(v, dict)
+        )
+        for c in conflicts
+        if isinstance(c, dict)
+    ]
+    missing_lines = [
+        f"  - {m.get('evidenceType', '?')}: {m.get('status', '?')}" for m in missing if isinstance(m, dict)
+    ]
+    existing_block = ""
+    if isinstance(existing, dict):
+        existing_block = (
+            "\n## Existing IEP (version "
+            + str(existing.get("versionNumber"))
+            + ")\n"
+            + "\n".join(
+                f"  - goal {g.get('id', '?')} [{g.get('domain', '?')}]: {g.get('text', '')[:160]}"
+                for g in (existing.get("goals") or [])
+                if isinstance(g, dict)
+            )
+        )
+
+    system_prompt = f"""You are AIVO's IEP drafter operating on a FROZEN evidence snapshot.
+You are decision-SUPPORT, not the decision. Hard rules:
+- Never state or imply eligibility, a diagnosis, or a placement decision.
+- Conflicting evidence is presented as a conditioned range and flagged for
+  the team — never averaged, never silently resolved.
+- Every goal, accommodation, and service must cite snapshot source ids in
+  its evidence list; omit anything you cannot justify from the snapshot.
+- Anything uncertain belongs in risks[] for the human team.
+
+## Learner
+- Grade: {learner.get('grade', 'unspecified')} · Functioning level: {learner.get('functioningLevel', 'unspecified')}
+
+## Baseline domain scores
+{chr(10).join(score_lines)}
+
+## Team assessments (frozen submissions)
+{chr(10).join(assessment_lines)}
+{existing_block}
+
+## Conflicting evidence (present as ranges; list in risks[])
+{chr(10).join(conflict_lines) if conflict_lines else '  - none recorded'}
+
+## Missing / waived evidence (acknowledge in risks[])
+{chr(10).join(missing_lines) if missing_lines else '  - none recorded'}
+
+## Output rules
+Return ONE JSON object exactly matching the schema in the user prompt. No code fences."""
+
+    # The output schema is identical to the legacy path — reuse its user prompt.
+    _, user_prompt = build_iep_draft_prompt(
+        parent_assessment={}, learning_profile=None, domain_scores=None, iep_context=None
+    )
+    return system_prompt, user_prompt

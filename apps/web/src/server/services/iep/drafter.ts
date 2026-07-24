@@ -490,19 +490,33 @@ function tryParse(text: string): unknown | null {
 
 /* ── external service path ─────────────────────────────────────────────────── */
 
-async function callExternalDrafter(snapshot: EvidenceSnapshotPayload, timeoutMs: number): Promise<{ raw: unknown; model: string } | null> {
+async function callExternalDrafter(
+  snapshot: EvidenceSnapshotPayload,
+  timeoutMs: number,
+  opts: { tenantId: string; learnerId: string },
+): Promise<{ raw: unknown; model: string } | null> {
   const base = process.env.AI_SVC_URL;
   if (!base) return null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    // ai-svc's IEPDraftRequest contract (services/ai-svc routes/generate.py):
+    // snake_case fields, X-Internal-Auth shared-token header. tenant_id
+    // engages the per-tenant budget cap and tenant-scoped audit row.
     const res = await fetch(`${base.replace(/\/$/, "")}/api/ai/iep/draft`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        ...(process.env.AI_SVC_TOKEN ? { authorization: `Bearer ${process.env.AI_SVC_TOKEN}` } : {}),
+        ...(process.env.AI_SVC_TOKEN
+          ? { "x-internal-auth": process.env.AI_SVC_TOKEN, authorization: `Bearer ${process.env.AI_SVC_TOKEN}` }
+          : {}),
       },
-      body: JSON.stringify({ snapshot, promptVersion: IEP_PROMPT_VERSION }),
+      body: JSON.stringify({
+        snapshot,
+        prompt_version: IEP_PROMPT_VERSION,
+        tenant_id: opts.tenantId,
+        learner_id: opts.learnerId,
+      }),
       signal: controller.signal,
     });
     if (!res.ok) throw new Error(`ai-svc draft returned ${res.status}`);
@@ -538,7 +552,7 @@ export async function draftIep(snapshot: EvidenceSnapshotPayload, opts: DraftOpt
   let model = "";
   let grounded = false;
   try {
-    const external = await callExternalDrafter(snapshot, timeoutMs);
+    const external = await callExternalDrafter(snapshot, timeoutMs, { tenantId: opts.tenantId, learnerId: opts.learnerId });
     if (external) {
       candidate = external.raw;
       model = external.model;

@@ -1,3 +1,4 @@
+import asyncio
 import hmac
 import json
 import logging
@@ -23,8 +24,10 @@ from ..services.iep_drafter import (
     IepDraftGoal,
     IepDraftPayload,
     build_iep_draft_prompt,
+    build_iep_draft_prompt_from_snapshot,
     validate_iep_draft,
 )
+from ..services.injection_guard import detect_prompt_injection
 from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..services.quality_gate import run_quality_gate
@@ -1050,9 +1053,11 @@ Rules:
 
 
 class IEPDraftRequest(BaseModel):
-    parent_assessment: dict
+    parent_assessment: dict | None = None
     """The full parent assessment payload (same shape as the baseline
-    request) — strengths, challenges, functioning level, diagnoses."""
+    request) — strengths, challenges, functioning level, diagnoses.
+    Optional since ADR 0010: snapshot-contract callers send `snapshot`
+    instead. The handler rejects requests carrying neither."""
     learning_profile: dict | None = None
     """Derived profile from the completed adaptive baseline:
     thetaPlacement, modalityFit, processingSpeedMs, frustrationRate,
@@ -1067,6 +1072,16 @@ class IEPDraftRequest(BaseModel):
     drafts."""
     learner_id: str | None = None
     """Logged in the audit row only — not part of the prompt."""
+    snapshot: dict | None = None
+    """ADR 0010 — the immutable EvidenceSnapshotPayload from the web BFF.
+    When present it supersedes the legacy fields: the prompt is built from
+    the frozen snapshot so the draft is replayable against exactly what the
+    team reviewed."""
+    prompt_version: str | None = None
+    """Caller-pinned prompt version (recorded; the registry version is used
+    when unset)."""
+    tenant_id: str | None = None
+    """Enables the per-tenant budget cap + tenant-scoped audit."""
 
 
 class IEPDraftResponse(BaseModel):
@@ -1074,6 +1089,7 @@ class IEPDraftResponse(BaseModel):
     model: str
     prompt_tokens: int
     completion_tokens: int
+    promptVersion: str = ""
 
 
 @router.post("/iep/draft", response_model=IEPDraftResponse)
@@ -1085,6 +1101,12 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     surfaces it in the teacher / parent review queue. The IEP is never
     activated without human sign-off.
     """
+    if req.snapshot is None and req.parent_assessment is None:
+        raise HTTPException(
+            status_code=422,
+            detail="either snapshot (ADR 0010 contract) or parent_assessment (legacy) is required",
+        )
+
     # AI_MOCK short-circuit: return a deterministic, schema-valid draft without
     # an outbound LLM call. Used by the local IEP full-loop compose stack and
     # the offline integration smoke gate so they never depend on live model
@@ -1136,25 +1158,47 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             model="mock-iep-drafter",
             prompt_tokens=0,
             completion_tokens=0,
+            promptVersion=req.prompt_version or prompt_version("iep_draft"),
         )
 
-    system_prompt, user_prompt = build_iep_draft_prompt(
-        parent_assessment=req.parent_assessment or {},
-        learning_profile=req.learning_profile,
-        domain_scores=req.domain_scores,
-        iep_context=req.iep,
-    )
+    # Prompt-injection screen over caller-supplied free text (parent-reported
+    # strings and snapshot narratives are interpolated into the prompt).
+    free_text = json.dumps(req.snapshot or req.parent_assessment or {}, ensure_ascii=False)
+    injection_hits = detect_prompt_injection(free_text[:20000])
+    if injection_hits:
+        raise HTTPException(
+            status_code=422,
+            detail={"message": "input flagged by the prompt-injection screen", "markers": injection_hits[:5]},
+        )
 
+    pv = req.prompt_version or prompt_version("iep_draft")
+    if req.snapshot:
+        system_prompt, user_prompt = build_iep_draft_prompt_from_snapshot(req.snapshot)
+    else:
+        system_prompt, user_prompt = build_iep_draft_prompt(
+            parent_assessment=req.parent_assessment or {},
+            learning_profile=req.learning_profile,
+            domain_scores=req.domain_scores,
+            iep_context=req.iep,
+        )
+
+    timeout_s = max(5.0, float(os.environ.get("AI_IEP_DRAFT_TIMEOUT_MS", "60000")) / 1000.0)
     try:
-        result = await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            max_tokens=3500,
-            temperature=0.5,
-            response_format={"type": "json_object"},
+        result = await asyncio.wait_for(
+            generate_completion(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_tokens=3500,
+                temperature=0.5,
+                tenant_id=req.tenant_id,
+                response_format={"type": "json_object"},
+            ),
+            timeout=timeout_s,
         )
     except BudgetExceeded as e:
         raise HTTPException(status_code=429, detail=str(e)) from e
+    except TimeoutError as e:
+        raise HTTPException(status_code=504, detail=f"IEP draft timed out after {timeout_s:.0f}s") from e
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"LLM IEP draft failed: {e!s}") from e
 
@@ -1181,12 +1225,16 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             + "\n".join(f"- {e}" for e in errors[:20])
         )
         try:
-            result = await generate_completion(
-                system_prompt=system_prompt,
-                user_prompt=user_prompt + repair,
-                max_tokens=3500,
-                temperature=0.4,
-                response_format={"type": "json_object"},
+            result = await asyncio.wait_for(
+                generate_completion(
+                    system_prompt=system_prompt,
+                    user_prompt=user_prompt + repair,
+                    max_tokens=3500,
+                    temperature=0.4,
+                    tenant_id=req.tenant_id,
+                    response_format={"type": "json_object"},
+                ),
+                timeout=timeout_s,
             )
             raw = (result.get("content") or "").strip()
             if raw.startswith("```"):
@@ -1224,9 +1272,24 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     if rai_result:
         draft_dict["_responsibleAi"] = rai_result
 
+    await emit_ai_audit(
+        event_type="AI_IEP_DRAFT_GENERATED",
+        tenant_id=req.tenant_id,
+        learner_id=req.learner_id,
+        resource_type="iep_draft",
+        details={
+            "model": result.get("model", "unknown"),
+            "promptVersion": pv,
+            "snapshotContract": bool(req.snapshot),
+            "promptTokens": result.get("prompt_tokens", 0),
+            "completionTokens": result.get("completion_tokens", 0),
+        },
+    )
+
     return IEPDraftResponse(
         draft=draft_dict,
         model=result.get("model", "unknown"),
         prompt_tokens=result.get("prompt_tokens", 0),
         completion_tokens=result.get("completion_tokens", 0),
+        promptVersion=pv,
     )
