@@ -575,6 +575,8 @@ test(
           decision: "eligible",
           categories: ["autism", "totally_made_up_category", "specific_learning_disability"],
           rationale: "OK",
+          participants: [{ name: "Dana Reyes", role: "school_psychologist" }],
+          parentParticipation: { participated: true },
         },
       });
       assert.equal(res.statusCode, 200, res.body);
@@ -653,21 +655,25 @@ test(
 );
 
 test(
-  "POST /api/iep/evaluations/:id/suggest: persists the AI suggestion when the AI service responds",
+  "POST /api/iep/evaluations/:id/suggest: persists the evidence summary and strips eligibility-shaped fields",
   { skip: SKIP },
   async () => {
     const { app, db } = await bootstrap();
     const f = await seed(db);
     const originalFetch = globalThis.fetch;
-    const fakeSuggestion = {
+    // A stale/misconfigured ai-svc might still return eligibility-shaped
+    // fields alongside the summary — the route must strip them before
+    // persisting (ADR 0009 §7: no AI eligibility determinations, ever).
+    const fakeSummary = {
+      evidence_summary: "Observations describe reading fluency below grade band.",
+      missing_assessment_areas: ["speech_language"],
       eligible_likely: true,
       suggested_categories: ["specific_learning_disability"],
-      rationale: "fake AI rationale",
       confidence: 0.82,
     };
     globalThis.fetch = (async (url: any) => {
-      if (String(url).includes("/api/ai/eligibility-suggest")) {
-        return new Response(JSON.stringify(fakeSuggestion), {
+      if (String(url).includes("/api/ai/evaluation-evidence-summary")) {
+        return new Response(JSON.stringify(fakeSummary), {
           status: 200,
           headers: { "content-type": "application/json" },
         });
@@ -686,7 +692,12 @@ test(
         headers: { Authorization: `Bearer ${token}` },
       });
       assert.equal(res.statusCode, 200, res.body);
-      assert.deepEqual(res.json().aiSuggestion, fakeSuggestion);
+      const stored = res.json().aiEvidenceSummary;
+      assert.equal(stored.evidence_summary, fakeSummary.evidence_summary);
+      assert.deepEqual(stored.missing_assessment_areas, ["speech_language"]);
+      assert.equal(stored.eligible_likely, undefined, "eligibility flag must never persist");
+      assert.equal(stored.suggested_categories, undefined, "categories must never persist");
+      assert.equal(stored.confidence, undefined, "confidence must never persist");
     } finally {
       globalThis.fetch = originalFetch;
       await cleanup(db, f);
