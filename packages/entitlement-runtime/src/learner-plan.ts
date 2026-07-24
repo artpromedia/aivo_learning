@@ -3,17 +3,22 @@
  *
  * One implementation, shared by learning-svc, tutor-svc, and billing-svc so
  * every service answers "what plan is this learner on?" identically:
- *   per-learner assignment → tenant subscription → Free.
+ *   per-learner assignment → tenant subscription (single-learner tenants
+ *   only) → Free.
  *
- * A learner with NO assignment and NO tenant subscription row is on the
- * Free plan (Sage + Nova, 60 pooled minutes/week) — absence of billing
- * records is the Free tier, never "no access".
+ * Subscriptions are strictly PER LEARNER: one subscription covers exactly
+ * one learner, never two, and a parent may hold any number of per-learner
+ * subscriptions. A learner with NO assignment and NO applicable tenant
+ * subscription row is on the Free plan (Sage + Nova, 60 pooled
+ * minutes/week) — absence of billing records is the Free tier, never
+ * "no access".
  */
 
 import { and, desc, eq } from "drizzle-orm";
 import {
   learnerPlanAssignments,
   learnerSubjectSelections,
+  learners,
   subscriptions,
 } from "@aivo/db";
 import {
@@ -102,13 +107,30 @@ export async function loadLearnerPlan(
     };
   }
 
+  // Tenant fallback (legacy/grandfathered) — but never in a way that lets
+  // ONE subscription cover TWO learners. Subscriptions are strictly per
+  // learner, so the fallback only applies while sharing is structurally
+  // impossible: 0 learner rows for the tenant (district/pilot rosters that
+  // live elsewhere), or exactly 1 and it is this learner. With 2+ learners,
+  // unassigned learners resolve to Free instead of sharing one payment.
+  // Mirrors billing-svc's loadLearnerEffectivePlan — keep the two in sync.
   if (tenantId) {
-    const [sub] = await db
-      .select()
-      .from(subscriptions)
-      .where(eq(subscriptions.tenantId, tenantId))
-      .orderBy(desc(subscriptions.updatedAt))
-      .limit(1);
+    const tenantLearners = await db
+      .select({ id: learners.id })
+      .from(learners)
+      .where(eq(learners.tenantId, tenantId))
+      .limit(2);
+    const fallbackAllowed =
+      tenantLearners.length === 0 ||
+      (tenantLearners.length === 1 && tenantLearners[0].id === learnerId);
+    const [sub] = fallbackAllowed
+      ? await db
+          .select()
+          .from(subscriptions)
+          .where(eq(subscriptions.tenantId, tenantId))
+          .orderBy(desc(subscriptions.updatedAt))
+          .limit(1)
+      : [undefined];
     if (sub) {
       const norm = normalizeStoredPlan(sub.plan);
       return {

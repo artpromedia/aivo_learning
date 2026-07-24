@@ -479,10 +479,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
           return reply.status(400).send({ error: "Could not resolve provisioning context" });
         }
 
-        // Sprint task #12 — licensing seat enforcement.
-        //   * B2C_PARENT_PAY tenants: capped at 1 learner per parent.
+        // Licensing enforcement.
+        //   * B2C_PARENT_PAY tenants: NO learner cap. Subscriptions are
+        //     strictly per learner (one subscription ↔ one learner, never
+        //     two), so a parent may add any number of learners — each starts
+        //     on Free and gets its own subscription when the parent buys a
+        //     plan for that specific learner. Adding a learner is never
+        //     gated on any other learner's plan.
         //   * B2B_SEAT_LICENSED tenants: capped by tenants.seat_limit
-        //     (NULL = unlimited).
+        //     (NULL = unlimited); one seat maps to one learner.
         // We read the tenant licensing tier inside the handler instead of
         // caching so a tier upgrade takes effect on the next request.
         const [tenantRow] = await db
@@ -497,20 +502,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         const tier =
           tenantRow?.licensingTier ||
           (tenantRow?.type === "B2C_FAMILY" ? "B2C_PARENT_PAY" : "B2B_SEAT_LICENSED");
-        if (tier === "B2C_PARENT_PAY") {
-          const existingForParent = await db
-            .select({ id: learners.id })
-            .from(learners)
-            .where(eq(learners.parentId, parentUserId))
-            .limit(2);
-          if (existingForParent.length >= 1) {
-            return reply.status(409).send({
-              error:
-                "B2C accounts are limited to one learner. Upgrade to a school plan to add more.",
-              licensingTier: tier,
-            });
-          }
-        } else if (tier === "B2B_SEAT_LICENSED" && typeof tenantRow?.seatLimit === "number") {
+        if (tier === "B2B_SEAT_LICENSED" && typeof tenantRow?.seatLimit === "number") {
           const tenantLearners = await db
             .select({ id: learners.id })
             .from(learners)

@@ -336,8 +336,8 @@
       "createError": "No se pudo añadir al estudiante; inténtalo de nuevo.",
       "creating": "Añadiendo…",
       "choosePlan": "Elige tu plan",
-      "limitReached": "Se ha alcanzado el límite de estudiantes de tu plan, así que no pudimos añadir a {name}.",
-      "limitUpgradeCta": "Ver opciones de plan para añadir más estudiantes"
+      "limitReached": "Se alcanzó el límite de plazas del contrato de esta cuenta, así que no pudimos añadir a {name}. Las plazas provienen del contrato de tu escuela o distrito — una plaza por estudiante.",
+      "limitUpgradeCta": "Contacta al administrador de tu escuela o distrito para añadir plazas"
     },
     "assessment": {
       "sections": {
@@ -3197,7 +3197,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Cuánto cuesta AIVO?",
-        "a": "AIVO Free cuesta $0 para siempre: un estudiante, 2 tutores — Sage (lengua y literatura en inglés) y Nova (matemáticas) — y 60 minutos de aprendizaje compartidos por semana, sin tarjeta de crédito nunca. AIVO Pro cuesta $39.99 por estudiante al mes, con lengua y matemáticas ilimitadas más 2 asignaturas adicionales que tú eliges, para hasta 3 estudiantes. AIVO Premium cuesta $59.99 por estudiante al mes, con las 16 asignaturas y los 14 tutores de IA, para hasta 5 estudiantes. Pro y Premium empiezan con una prueba gratis de 30 días: se requiere tarjeta desde el inicio, pero no se cobra hasta que termina la prueba, y el plan pasa a ser de pago al finalizar salvo que canceles antes. Las escuelas y los distritos tienen precios Enterprise a medida.",
+        "a": "AIVO Free es $0 para siempre: 2 tutores — Sage (Lengua y Literatura) y Nova (Matemáticas) — y 60 minutos semanales combinados de aprendizaje, sin tarjeta de crédito nunca. AIVO Pro cuesta $39.99 por estudiante al mes con ELA y Matemáticas ilimitadas más 2 materias adicionales a tu elección. AIVO Premium cuesta $59.99 por estudiante al mes con las 16 materias y los 14 tutores de IA. Todos los planes son por estudiante: cada estudiante tiene su propia suscripción y puedes añadir tantos estudiantes como quieras. Pro y Premium comienzan con una prueba gratuita de 30 días — se requiere una tarjeta desde el inicio pero no se cobra hasta que termina la prueba, y el plan pasa a ser de pago al finalizar la prueba salvo que canceles antes. Escuelas y distritos reciben precios Enterprise personalizados.",
         "facts": [
           "Free: 2 tutores (Sage y Nova), 60 min/semana — sin tarjeta, nunca",
           "Pro: $39.99/estudiante/mes — lengua y matemáticas ilimitadas, más 2 asignaturas que eliges",
@@ -3303,7 +3303,7 @@
           },
           {
             "q": "¿Cuántos niños pueden usar un plan?",
-            "a": "Free cubre 1 estudiante. Pro cubre hasta 3 estudiantes y Premium hasta 5 — ambos se facturan por estudiante. Las escuelas y los distritos tienen plazas por contrato con Enterprise."
+            "a": "Exactamente uno: cada suscripción cubre a un solo estudiante, y ninguna suscripción se comparte nunca entre dos estudiantes. Puedes añadir tantos estudiantes como quieras: cada nuevo estudiante empieza en Free, y eliges un plan para cada estudiante por separado (por ejemplo, un hijo en Premium y otro en Free). Escuelas y distritos reciben plazas por contrato bajo Enterprise — también una plaza por estudiante."
           },
           {
             "q": "¿Ofrecéis precios para escuelas y distritos?",

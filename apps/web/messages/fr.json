@@ -336,8 +336,8 @@
       "createError": "Impossible d’ajouter l’apprenant — veuillez réessayer.",
       "creating": "Ajout en cours…",
       "choosePlan": "Choisissez votre forfait",
-      "limitReached": "La limite d’apprenants de votre forfait est atteinte, nous n’avons donc pas pu ajouter {name}.",
-      "limitUpgradeCta": "Voir les forfaits pour ajouter plus d’apprenants"
+      "limitReached": "La limite de places du contrat de ce compte est atteinte, nous n'avons donc pas pu ajouter {name}. Les places proviennent du contrat de votre école ou district — une place par apprenant.",
+      "limitUpgradeCta": "Contactez l'administrateur de votre école ou district pour ajouter des places"
     },
     "assessment": {
       "sections": {
@@ -3197,7 +3197,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Combien coûte AIVO ?",
-        "a": "AIVO Free est à 0 $ pour toujours : un apprenant, 2 tuteurs — Sage (langue et littérature anglaises) et Nova (maths) — et 60 minutes d’apprentissage mutualisées par semaine, sans carte bancaire, jamais. AIVO Pro est à 39,99 $ par apprenant et par mois, avec l’anglais et les maths en illimité plus 2 matières supplémentaires de votre choix, pour 3 apprenants maximum. AIVO Premium est à 59,99 $ par apprenant et par mois, avec les 16 matières et les 14 tuteurs IA, pour 5 apprenants maximum. Pro et Premium démarrent par un essai gratuit de 30 jours : une carte est requise dès le départ mais n’est pas débitée avant la fin de l’essai, et le forfait devient payant à la fin de l’essai sauf annulation de votre part. Les écoles et les districts bénéficient d’une tarification Enterprise sur mesure.",
+        "a": "AIVO Free est à 0 $ pour toujours : 2 tuteurs — Sage (Lettres) et Nova (Maths) — et 60 minutes d'apprentissage mutualisées par semaine, sans jamais de carte bancaire. AIVO Pro coûte 39,99 $ par apprenant et par mois avec ELA + Maths en illimité plus 2 matières supplémentaires au choix. AIVO Premium coûte 59,99 $ par apprenant et par mois avec les 16 matières et les 14 tuteurs IA. Chaque formule est par apprenant : chaque apprenant a son propre abonnement, et vous pouvez ajouter autant d'apprenants que vous le souhaitez. Pro et Premium commencent par un essai gratuit de 30 jours — une carte est demandée dès le départ mais n'est débitée qu'à la fin de l'essai, et la formule devient payante à la fin de l'essai sauf annulation préalable. Les écoles et les districts bénéficient d'une tarification Enterprise sur mesure.",
         "facts": [
           "Free : 2 tuteurs (Sage et Nova), 60 min/semaine — sans carte, jamais",
           "Pro : 39,99 $/apprenant/mois — anglais et maths en illimité, plus 2 matières au choix",
@@ -3303,7 +3303,7 @@
           },
           {
             "q": "Combien d’enfants peuvent utiliser un forfait ?",
-            "a": "Free couvre 1 apprenant. Pro couvre jusqu’à 3 apprenants et Premium jusqu’à 5 — tous deux facturés par apprenant. Les écoles et les districts disposent de places par contrat avec Enterprise."
+            "a": "Un seul : chaque abonnement couvre un seul apprenant, et aucun abonnement n'est jamais partagé entre deux apprenants. Vous pouvez ajouter autant d'apprenants que vous le souhaitez : chaque nouvel apprenant commence en Free, et vous choisissez une formule pour chaque apprenant individuellement (par exemple, un enfant en Premium et un autre en Free). Les écoles et les districts disposent de places contractuelles sous Enterprise — là aussi, une place par apprenant."
           },
           {
             "q": "Proposez-vous des tarifs pour les écoles et les districts ?",

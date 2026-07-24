@@ -4,10 +4,19 @@
  * Consumer subscriptions are assigned to LEARNERS: a Stripe subscription
  * carries `aivo_learner_id` metadata, and this module reconciles a
  * `learner_plan_assignments` row (plus `learner_subject_selections` for
- * Pro) from the webhook. The read path (`loadLearnerEffectivePlan`)
- * prefers the per-learner assignment and falls back to the tenant
- * subscription for grandfathered customers, so nobody loses access during
- * rollout.
+ * Pro) from the webhook.
+ *
+ * The billing model is strictly PER LEARNER:
+ *   1. every subscription covers exactly ONE learner — never two;
+ *   2. a parent may add any number of learners, each with its own
+ *      independent subscription (a new learner starts on Free);
+ *   3. one Stripe subscription item maps to one learner, enforced both here
+ *      (reconcile guard) and by the partial-unique DB index.
+ *
+ * The read path (`loadLearnerEffectivePlan`) prefers the per-learner
+ * assignment; the legacy tenant-subscription fallback survives ONLY for
+ * single-learner tenants (grandfathered customers keep access, but one
+ * tenant subscription can never fan out to several learners).
  */
 
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -76,6 +85,36 @@ export async function reconcileLearnerAssignment(
   const norm = normalizeStoredPlan(input.plan);
   const planId = norm.planId;
   const status = assignmentStatusFromStripe(input.stripeStatus);
+
+  // One subscription ↔ one learner, structurally. A Stripe subscription item
+  // must never grant access to two learners; if this item is already live on
+  // a DIFFERENT learner, the webhook payload is wrong (or tampered) — fail
+  // loud so the event dead-letters and a human sees it, instead of silently
+  // double-granting one payment. The partial-unique DB index
+  // (learner_plan_assignments_item_active_unique) backstops this under
+  // concurrency.
+  if (input.subscriptionItemId && ACTIVE_ASSIGNMENT_STATUSES.includes(status)) {
+    const [holder] = await db
+      .select({
+        id: learnerPlanAssignments.id,
+        learnerId: learnerPlanAssignments.learnerId,
+      })
+      .from(learnerPlanAssignments)
+      .where(
+        and(
+          eq(learnerPlanAssignments.subscriptionItemId, input.subscriptionItemId),
+          inArray(learnerPlanAssignments.status, ACTIVE_ASSIGNMENT_STATUSES),
+        ),
+      )
+      .limit(1);
+    if (holder && holder.learnerId !== input.learnerId) {
+      throw new Error(
+        `subscription item ${input.subscriptionItemId} is already assigned to learner ` +
+          `${holder.learnerId}; refusing to assign it to ${input.learnerId} — ` +
+          `one subscription covers exactly one learner`,
+      );
+    }
+  }
 
   // Resolve our subscription row id (best-effort) by item, then by learner.
   let subscriptionId: string | null = null;
@@ -293,14 +332,34 @@ export async function loadLearnerEffectivePlan(
     };
   }
 
-  // Fall back to the tenant subscription (legacy/grandfathered).
+  // Fall back to the tenant subscription (legacy/grandfathered) — but never
+  // in a way that lets ONE subscription cover TWO learners. Subscriptions
+  // are strictly per learner, so the fallback only applies while sharing is
+  // structurally impossible:
+  //   • 0 learner rows (district/pilot tenants whose roster lives elsewhere;
+  //     enterprise seat assignments govern those learners individually), or
+  //   • exactly 1 learner row AND it is this learner — the subscription
+  //     unambiguously belongs to them, so grandfathered access survives.
+  // With 2+ learners the tenant row can no longer answer "whose subscription
+  // is this?", so every learner without a per-learner assignment resolves to
+  // Free instead of all of them sharing one payment.
   if (tenantId) {
-    const [sub] = await db
-      .select()
-      .from(subscriptions)
-      .where(eq(subscriptions.tenantId, tenantId))
-      .orderBy(desc(subscriptions.updatedAt))
-      .limit(1);
+    const tenantLearners = await db
+      .select({ id: learners.id })
+      .from(learners)
+      .where(eq(learners.tenantId, tenantId))
+      .limit(2);
+    const fallbackAllowed =
+      tenantLearners.length === 0 ||
+      (tenantLearners.length === 1 && tenantLearners[0].id === learnerId);
+    const [sub] = fallbackAllowed
+      ? await db
+          .select()
+          .from(subscriptions)
+          .where(eq(subscriptions.tenantId, tenantId))
+          .orderBy(desc(subscriptions.updatedAt))
+          .limit(1)
+      : [undefined];
     if (sub) {
       const norm = normalizeStoredPlan(sub.plan);
       // A subscription past its period end no longer grants access, even if

@@ -370,8 +370,8 @@
       "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 30-day free trial. Then a short, calm assessment builds a just-right starting plan.",
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
-      "limitReached": "Your plan’s learner limit has been reached, so we couldn’t add {name}.",
-      "limitUpgradeCta": "See plan options to add more learners"
+      "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
+      "limitUpgradeCta": "Contact your school or district administrator to add seats"
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",
@@ -6631,7 +6631,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How much does AIVO cost?",
-        "a": "AIVO Free is $0 forever: one learner, 2 tutors — Sage (English Language Arts) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core ELA + Math plus 2 additional subjects you choose, for up to 3 learners. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors, for up to 5 learners. Pro and Premium start with a 30-day free trial — a card is required up front but is not charged until the trial ends, and the plan converts to paid at trial end unless you cancel first. Schools and districts get custom Enterprise pricing.",
+        "a": "AIVO Free is $0 forever: 2 tutors — Sage (English Language Arts) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core ELA + Math plus 2 additional subjects you choose. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a 30-day free trial — a card is required up front but is not charged until the trial ends, and the plan converts to paid at trial end unless you cancel first. Schools and districts get custom Enterprise pricing.",
         "facts": [
           "Free: 2 tutors (Sage & Nova), 60 min/week — no card, ever",
           "Pro: $39.99/learner/mo — unlimited ELA + Math, plus 2 subjects you choose",
@@ -6737,7 +6737,7 @@
           },
           {
             "q": "How many children can use one plan?",
-            "a": "Free covers 1 learner. Pro covers up to 3 learners and Premium up to 5 — both are billed per learner. Schools and districts get contract-based seats under Enterprise."
+            "a": "Exactly one — every subscription covers a single learner, and no subscription is ever shared between two learners. You can add as many learners as you like: each new learner starts on Free, and you pick a plan for each learner individually (for example, one child on Premium and another on Free). Schools and districts get contract-based seats under Enterprise — also one seat per learner."
           },
           {
             "q": "Do you offer school and district pricing?",

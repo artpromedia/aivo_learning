@@ -195,6 +195,57 @@ test("provisioning enforces the tenant seat cap (409 at the limit)", { skip: SKI
 });
 
 test(
+  "a B2C parent may add any number of learners — subscriptions are per learner, so there is no family cap",
+  { skip: SKIP },
+  async (t) => {
+    if (SKIP) return t.skip("DATABASE_URL not set");
+    const { app, db } = await setup();
+    const { tenants, users, learners } = await import("@aivo/db");
+    const { signJWT } = await import("@aivo/security");
+    const { eq } = await import("drizzle-orm");
+    const stamp = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `Per-Learner Family ${stamp}`, type: "B2C_FAMILY" } as any)
+      .returning();
+    const [parent] = await db
+      .insert(users)
+      .values({
+        email: `per-learner-${stamp}@example.test`,
+        name: "Per-Learner Parent",
+        role: "PARENT",
+        tenantId: tenant.id,
+        passwordHash: PW,
+      } as any)
+      .returning();
+    const parentToken = await signJWT({
+      sub: parent.id,
+      role: "PARENT",
+      tenantId: tenant.id,
+      email: parent.email,
+      name: parent.name,
+    } as any);
+
+    // Three learners in a row — each will carry its OWN subscription; adding a
+    // learner is never gated on any other learner's plan. (Previously the
+    // second add 409'd with "limited to one learner".)
+    for (const name of ["Kid One", "Kid Two", "Kid Three"]) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/users/learners",
+        headers: { authorization: `Bearer ${parentToken}` },
+        payload: { name, country: "US" },
+      });
+      assert.equal(res.statusCode, 200, `${name}: ${res.body}`);
+    }
+
+    const rows = await db.select().from(learners).where(eq(learners.parentId, parent.id));
+    assert.equal(rows.length, 3);
+  },
+);
+
+test(
   "a teacher provisions a learner; auto-linked to caseload + school defaulted from the teacher",
   { skip: SKIP },
   async (t) => {

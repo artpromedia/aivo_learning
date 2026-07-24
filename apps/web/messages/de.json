@@ -336,8 +336,8 @@
       "createError": "Lernende:r konnte nicht hinzugefügt werden – bitte versuche es erneut.",
       "creating": "Wird hinzugefügt…",
       "choosePlan": "Tarif auswählen",
-      "limitReached": "Die Lernenden-Obergrenze Ihres Tarifs ist erreicht, daher konnten wir {name} nicht hinzufügen.",
-      "limitUpgradeCta": "Tarifoptionen für weitere Lernende ansehen"
+      "limitReached": "Das Sitzplatz-Limit des Vertrags dieses Kontos ist erreicht, daher konnten wir {name} nicht hinzufügen. Die Plätze stammen aus dem Vertrag Ihrer Schule bzw. Ihres Bezirks — ein Platz pro Lernendem.",
+      "limitUpgradeCta": "Wenden Sie sich an die Verwaltung Ihrer Schule bzw. Ihres Bezirks, um Plätze hinzuzufügen"
     },
     "assessment": {
       "sections": {
@@ -3197,7 +3197,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was kostet AIVO?",
-        "a": "AIVO Free kostet $0 — für immer: ein:e Lernende:r, 2 Tutoren — Sage (englische Sprache und Literatur) und Nova (Mathe) — und 60 gemeinsame Lernminuten pro Woche, ganz ohne Kreditkarte. AIVO Pro kostet $39.99 pro Lernende:r und Monat, mit unbegrenztem Englisch- und Mathe-Lernen plus 2 zusätzlichen Fächern Ihrer Wahl, für bis zu 3 Lernende. AIVO Premium kostet $59.99 pro Lernende:r und Monat, mit allen 16 Fächern und allen 14 KI-Tutoren, für bis zu 5 Lernende. Pro und Premium starten mit einer 30-tägigen kostenlosen Testphase: Eine Karte ist von Anfang an erforderlich, wird aber erst nach Ende der Testphase belastet; der Tarif geht danach automatisch in ein Bezahlabo über, sofern Sie nicht vorher kündigen. Schulen und Schulbezirke erhalten individuelle Enterprise-Preise.",
+        "a": "AIVO Free kostet für immer 0 $: 2 Tutoren — Sage (Sprache & Literatur) und Nova (Mathe) — und 60 gebündelte Lernminuten pro Woche, ganz ohne Kreditkarte. AIVO Pro kostet 39,99 $ pro Lernendem und Monat mit unbegrenztem ELA + Mathe plus 2 zusätzlichen Fächern Ihrer Wahl. AIVO Premium kostet 59,99 $ pro Lernendem und Monat mit allen 16 Fächern und allen 14 KI-Tutoren. Jeder Plan gilt pro Lernendem: Jeder Lernende hat sein eigenes Abonnement, und Sie können beliebig viele Lernende hinzufügen. Pro und Premium starten mit einer 30-tägigen kostenlosen Testphase — eine Karte wird vorab benötigt, aber erst nach Ende der Testphase belastet; der Plan wird nach der Testphase kostenpflichtig, sofern Sie nicht vorher kündigen. Schulen und Bezirke erhalten individuelle Enterprise-Preise.",
         "facts": [
           "Free: 2 Tutoren (Sage & Nova), 60 Min./Woche — ohne Karte, für immer",
           "Pro: $39.99/Lernende:r/Monat — Englisch und Mathe unbegrenzt, plus 2 Fächer Ihrer Wahl",
@@ -3303,7 +3303,7 @@
           },
           {
             "q": "Wie viele Kinder können einen Tarif nutzen?",
-            "a": "Free umfasst 1 Lernende:n. Pro umfasst bis zu 3 Lernende und Premium bis zu 5 — beide werden pro Lernende:r abgerechnet. Schulen und Schulbezirke erhalten Vertragsplätze über Enterprise."
+            "a": "Genau eines: Jedes Abonnement gilt für einen einzigen Lernenden, und kein Abonnement wird jemals von zwei Lernenden geteilt. Sie können beliebig viele Lernende hinzufügen: Jeder neue Lernende startet mit Free, und Sie wählen für jeden Lernenden einzeln einen Plan (zum Beispiel ein Kind auf Premium und ein anderes auf Free). Schulen und Bezirke erhalten vertragsbasierte Plätze unter Enterprise — ebenfalls ein Platz pro Lernendem."
           },
           {
             "q": "Gibt es Preise für Schulen und Schulbezirke?",

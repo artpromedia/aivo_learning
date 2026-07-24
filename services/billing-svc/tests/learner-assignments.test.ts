@@ -112,3 +112,140 @@ test("tenant subscription with a future current_period_end stays active", { skip
     await closeDb(db);
   }
 });
+
+// ── strictly per-learner subscriptions (DB-backed) ───────────────────────────
+// One subscription covers exactly ONE learner, never two; a parent may add
+// any number of learners, each with its own subscription.
+
+async function seedFamily(learnerCount: number) {
+  const { createDb, tenants, users, learners } = await import("@aivo/db");
+  const { sql } = await import("drizzle-orm");
+  const db = createDb(process.env.DATABASE_URL!);
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [tenant] = await db
+    .insert(tenants)
+    .values({ name: `Per-Learner Fam ${stamp}`, type: "B2C_FAMILY" } as any)
+    .returning();
+  const [parent] = await db
+    .insert(users)
+    .values({
+      tenantId: tenant.id,
+      email: `per-learner-parent-${stamp}@aivo.dev`,
+      name: "Per-Learner Parent",
+      role: "PARENT",
+      passwordHash:
+        "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    } as any)
+    .returning();
+  const learnerIds: string[] = [];
+  for (let i = 0; i < learnerCount; i++) {
+    const [child] = await db
+      .insert(users)
+      .values({ tenantId: tenant.id, name: `Kid ${i} ${stamp}`, role: "LEARNER" } as any)
+      .returning();
+    const [row] = await db
+      .insert(learners)
+      .values({
+        tenantId: tenant.id,
+        userId: child.id,
+        parentId: parent.id,
+        name: `Kid ${i} ${stamp}`,
+      } as any)
+      .returning();
+    learnerIds.push(row.id as string);
+  }
+  // One ACTIVE tenant-level subscription (the legacy shape being fenced off).
+  const periodEnd = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+  await db.execute(sql`
+    INSERT INTO subscriptions (tenant_id, user_id, plan, status, current_period_end, metadata)
+    VALUES (${tenant.id}, ${parent.id}, 'premium', 'ACTIVE', ${periodEnd}, '{}')
+  `);
+  return { db, tenantId: tenant.id as string, parentId: parent.id as string, learnerIds };
+}
+
+test(
+  "a tenant subscription never covers two learners — multi-learner tenants resolve unassigned learners to Free",
+  { skip: SKIP_DB },
+  async () => {
+    const { loadLearnerEffectivePlan } = await import("../src/lib/learner-assignments.js");
+    const { closeDb } = await import("@aivo/db");
+    const { db, tenantId, learnerIds } = await seedFamily(2);
+    try {
+      for (const learnerId of learnerIds) {
+        const effective = await loadLearnerEffectivePlan(db, learnerId, tenantId);
+        assert.equal(
+          effective.source,
+          "none",
+          "with 2 learners the tenant subscription must not fan out to either of them",
+        );
+        assert.equal(effective.planId, "free");
+      }
+    } finally {
+      await closeDb(db);
+    }
+  },
+);
+
+test(
+  "a single-learner tenant keeps the grandfathered tenant subscription (sharing is impossible)",
+  { skip: SKIP_DB },
+  async () => {
+    const { loadLearnerEffectivePlan } = await import("../src/lib/learner-assignments.js");
+    const { closeDb } = await import("@aivo/db");
+    const { db, tenantId, learnerIds } = await seedFamily(1);
+    try {
+      const effective = await loadLearnerEffectivePlan(db, learnerIds[0], tenantId);
+      assert.equal(effective.source, "tenant");
+      assert.equal(effective.planId, "premium");
+      assert.equal(effective.status, "active");
+    } finally {
+      await closeDb(db);
+    }
+  },
+);
+
+test(
+  "reconcile refuses to attach one subscription item to a second learner",
+  { skip: SKIP_DB },
+  async () => {
+    const { reconcileLearnerAssignment, loadLearnerEffectivePlan } = await import(
+      "../src/lib/learner-assignments.js"
+    );
+    const { closeDb } = await import("@aivo/db");
+    const { db, tenantId, parentId, learnerIds } = await seedFamily(2);
+    const itemId = `si_test_${Date.now()}_${Math.random().toString(16).slice(2, 8)}`;
+    const base = {
+      tenantId,
+      accountOwnerId: parentId,
+      plan: "premium",
+      stripeStatus: "active",
+      subscriptionItemId: itemId,
+      currentPeriodStart: new Date(),
+      currentPeriodEnd: new Date(Date.now() + 30 * 24 * 3600 * 1000),
+      cancelAtPeriodEnd: false,
+    };
+    try {
+      const first = await reconcileLearnerAssignment(db, { ...base, learnerId: learnerIds[0] });
+      assert.ok(first, "first learner takes the subscription item");
+
+      await assert.rejects(
+        () => reconcileLearnerAssignment(db, { ...base, learnerId: learnerIds[1] }),
+        /one subscription covers exactly one learner/,
+        "the same item must never grant access to a second learner",
+      );
+
+      // The paid learner has the plan; the sibling stays Free.
+      const paid = await loadLearnerEffectivePlan(db, learnerIds[0], tenantId);
+      assert.equal(paid.source, "assignment");
+      assert.equal(paid.planId, "premium");
+      const sibling = await loadLearnerEffectivePlan(db, learnerIds[1], tenantId);
+      assert.equal(sibling.planId, "free");
+
+      // Re-reconciling the SAME learner with the same item stays idempotent.
+      const again = await reconcileLearnerAssignment(db, { ...base, learnerId: learnerIds[0] });
+      assert.ok(again);
+    } finally {
+      await closeDb(db);
+    }
+  },
+);

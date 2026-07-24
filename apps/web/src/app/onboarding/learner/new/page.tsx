@@ -32,8 +32,10 @@ export default function AddLearnerPage() {
   const [touched, setTouched] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [learnerId, setLearnerId] = React.useState<string | null>(null);
-  // "generic" = create failed; "limit" = the plan's learner cap was reached
-  // (409 LEARNER_LIMIT) — a different, actionable situation, not an outage.
+  // "generic" = create failed; "limit" = a seat-licensed (school/district)
+  // contract's seat limit was reached (409 LEARNER_LIMIT). Family accounts
+  // never hit this — subscriptions are per learner, so parents can add as
+  // many learners as they like.
   const [submitError, setSubmitError] = React.useState<null | "generic" | "limit">(null);
 
   const canSubmit = name.trim().length > 0;
