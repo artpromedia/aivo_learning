@@ -24,10 +24,19 @@ esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TIMEOUT="${SECRETS_INFRA_TIMEOUT:-300s}"
 
+# Chart versions pinned to the SAME versions as the terraform equivalent
+# (infra/terraform/envs/shared + modules/external-secrets) so both paths
+# install identical bits. ESO must stay on a version that serves
+# external-secrets.io/v1beta1 (the API every manifest in this repo uses).
+ESO_CHART_VERSION="${ESO_CHART_VERSION:-0.10.5}"
+VAULT_CHART_VERSION="${VAULT_CHART_VERSION:-0.28.1}"
+RELOADER_CHART_VERSION="${RELOADER_CHART_VERSION:-1.1.0}"
+
 echo "==> [1/5] External Secrets Operator (CRDs included)"
 helm repo add external-secrets https://charts.external-secrets.io --force-update >/dev/null
 helm upgrade --install external-secrets external-secrets/external-secrets \
   --namespace external-secrets --create-namespace \
+  --version "$ESO_CHART_VERSION" \
   -f "$ROOT/infra/helm/external-secrets/values.yaml" \
   --wait --timeout "$TIMEOUT"
 kubectl -n external-secrets rollout status deploy/external-secrets-webhook --timeout="$TIMEOUT"
@@ -36,6 +45,7 @@ echo "==> [2/5] HashiCorp Vault (HA raft)"
 helm repo add hashicorp https://helm.releases.hashicorp.com --force-update >/dev/null
 helm upgrade --install vault hashicorp/vault \
   --namespace vault --create-namespace \
+  --version "$VAULT_CHART_VERSION" \
   -f "$ROOT/infra/helm/vault/values.yaml" \
   --wait --timeout "$TIMEOUT" || {
     # `helm --wait` fails while Vault pods sit sealed/uninitialized (Ready
@@ -50,6 +60,7 @@ echo "==> [3/5] Stakater Reloader (secret-rotation restarts)"
 helm repo add stakater https://stakater.github.io/stakater-charts --force-update >/dev/null
 helm upgrade --install reloader stakater/reloader \
   --namespace external-secrets \
+  --version "$RELOADER_CHART_VERSION" \
   --set reloader.reloadOnCreate=true \
   --wait --timeout "$TIMEOUT"
 
@@ -61,9 +72,10 @@ echo "  - waiting for ClusterSecretStore k8s-secret-store to report Ready"
 kubectl wait clustersecretstore/k8s-secret-store \
   --for=condition=Ready=True --timeout="$TIMEOUT"
 
-# Probe: sync a real, required key end to end into a throwaway Secret. The
-# database-url key must exist for the target environment — its absence is a
-# deploy blocker, not a warning.
+# Probe: sync a real, required key end to end into a throwaway Secret. Per
+# the authoritative KV layout (infra/vault/README.md) DATABASE_URL lives in
+# the `<env-prefix>/platform` document — its absence is a deploy blocker,
+# not a warning.
 PROBE_NS="external-secrets"
 PROBE_NAME="secrets-infra-probe-$ENVIRONMENT"
 cat <<EOF | kubectl apply -f -
@@ -83,13 +95,14 @@ spec:
   data:
     - secretKey: DATABASE_URL
       remoteRef:
-        key: $VAULT_PREFIX/database-url
+        key: $VAULT_PREFIX/platform
+        property: DATABASE_URL
 EOF
 echo "  - waiting for probe ExternalSecret to reach SecretSynced=True"
 if ! kubectl -n "$PROBE_NS" wait externalsecret/"$PROBE_NAME" \
   --for=condition=Ready=True --timeout="$TIMEOUT"; then
-  echo "FATAL: probe ExternalSecret did not sync. The Vault key" >&2
-  echo "       $VAULT_PREFIX/database-url is missing or ESO auth is broken." >&2
+  echo "FATAL: probe ExternalSecret did not sync. The Vault field" >&2
+  echo "       $VAULT_PREFIX/platform DATABASE_URL is missing or ESO auth is broken." >&2
   echo "       Deployment MUST NOT proceed." >&2
   kubectl -n "$PROBE_NS" describe externalsecret "$PROBE_NAME" >&2 || true
   exit 1
