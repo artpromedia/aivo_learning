@@ -40,8 +40,33 @@ export const learnerAdaptiveProfiles = pgTable(
     prerequisiteGaps: jsonb("prerequisite_gaps").notNull().default([]),
     /** EvidenceSource[] — where this version's facts came from. */
     evidenceProvenance: jsonb("evidence_provenance").notNull().default([]),
-    /** What produced this revision: baseline | lesson_evidence | adult_edit | rebuild. */
+    /** What produced this revision: baseline | lesson_evidence | adult_edit | rebuild | evidence_synthesis. */
     revisionReason: text("revision_reason").notNull().default("baseline"),
+    /**
+     * ADR 0009 — evidence-synthesis extensions. Baseline-only revisions leave
+     * these at their defaults; synthesized revisions pin their inputs and
+     * carry field-level provenance + the review gate.
+     */
+    bundleSnapshotId: uuid("bundle_snapshot_id"),
+    /** profile-synthesizer version that produced this revision (replayable). */
+    synthesisVersion: text("synthesis_version"),
+    /**
+     * Field-path → { evidenceIds, evidenceKinds, sourceRoles, settings,
+     * confidence, contradiction, verification } (FieldProvenance in
+     * @aivo/pedagogy). Every synthesized assertion cites evidence ids here.
+     */
+    fieldProvenance: jsonb("field_provenance").notNull().default({}),
+    /**
+     * SynthesizedProfileExtras (@aivo/pedagogy): communicationProfile,
+     * strengths, interests, regulation supports, learner voice,
+     * contradictions, missing evidence, evidence sufficiency, limitations.
+     */
+    synthesisProfile: jsonb("synthesis_profile").notNull().default({}),
+    /** pending_review | approved | superseded. Baseline-only rows default approved (legacy behavior). */
+    reviewStatus: text("review_status").notNull().default("approved"),
+    reviewedBy: uuid("reviewed_by"),
+    reviewedAt: timestamp("reviewed_at"),
+    reviewNote: text("review_note"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({

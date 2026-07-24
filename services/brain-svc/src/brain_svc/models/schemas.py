@@ -25,6 +25,26 @@ class ParentAssessmentData(BaseModel):
     attentionSpan: str | None = None
     diagnoses: list = []
     responses: dict = {}
+    # ADR 0009 §3 — attribution. "parent" | "caregiver" | free-form
+    # relationship label. NEVER implies education-decision authority.
+    submitterRelationship: str | None = None
+
+
+class InformantAssessmentData(BaseModel):
+    """A teacher/therapist/caregiver contribution carried ON the clone
+    request (ADR 0009 §6) instead of the brain_insights side-channel."""
+
+    role: str  # teacher | therapist | caregiver
+    contributor_id: str | None = None
+    relationship: str | None = None
+    discipline: str | None = None  # therapists: speech | occupational | ...
+    strengths: list = []
+    challenges: list = []
+    accommodations: list = []
+    regulation_strategies: list = []
+    observations: str | None = None
+    source_assessment_id: str | None = None
+
 
 class BrainCloneRequest(BaseModel):
     learner_id: str
@@ -35,6 +55,16 @@ class BrainCloneRequest(BaseModel):
     iep_profile_id: str | None = None
     discovery_results: DiscoveryResults | None = None
     parent_assessment_data: ParentAssessmentData | None = None
+    # ADR 0009 §6 — the PRIMARY clone input: a human-approved
+    # learner-adaptive-profile revision (id + version + pinned evidence
+    # bundle). When present, the clone records it on brain_states and folds
+    # the revision's contents rather than re-deriving from raw signals.
+    learning_profile_revision_id: str | None = None
+    learning_profile_version: int | None = None
+    bundle_snapshot_id: str | None = None
+    # Multi-informant contributions travel ON the contract (not a DB
+    # side-channel): teacher/therapist/caregiver evidence, role-tagged.
+    informant_assessments: list[InformantAssessmentData] = []
 
 class BrainStateResponse(BaseModel):
     id: str

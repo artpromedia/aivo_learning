@@ -119,14 +119,23 @@ export interface SubmitServerInput {
   session: ServerSession;
   snapshot: BankSnapshot;
   servedActivityId: string;
-  /** Raw learner response (choice token / object). NEVER a correctness flag. */
-  response: unknown;
+  /**
+   * Raw learner response (choice token / object). NEVER a correctness flag.
+   * May be omitted when `skipped` is true.
+   */
+  response?: unknown;
   /**
    * Marker that this answers a supported-retest serving. Must MATCH the
    * session's phase — a client cannot replay a retest answer into the θ
    * estimate, nor sneak an independent answer once θ is frozen.
    */
   supported?: boolean;
+  /**
+   * "Skip this one" (ADR 0009 §4): the item is recorded served-but-skipped
+   * (never re-served, MAX cap still applies) with ZERO measurement effect —
+   * no θ update, no accuracy, no frustration, no retest-miss, no confidence.
+   */
+  skipped?: boolean;
   responseTimeMs?: number;
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
@@ -140,6 +149,8 @@ export type SubmitServerResult =
       done: boolean;
       /** Server-scored outcome — surfaced for telemetry, not trusted from input. */
       correct: boolean;
+      /** True when this serving was recorded as an explicit skip. */
+      skipped: boolean;
       theta: number;
       itemsAnswered: number;
       /** Dynamic-assessment phase AFTER this answer. */
@@ -165,17 +176,21 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
   const item = resolveItem(input.snapshot, input.servedActivityId);
   if (!item) return { ok: false, reason: "unknown_item" };
 
-  // Server scores against the held key. The client cannot mark itself correct.
-  const correct = scoreResponse(item, input.response);
+  const skipped = Boolean(input.skipped);
+  // Server scores against the held key. The client cannot mark itself
+  // correct. A skip is never scored — there is nothing to score.
+  const correct = skipped ? false : scoreResponse(item, input.response);
 
   if (inRetest) {
     // Supported retest: record in the separate ledger with the support the
-    // server actually served. θ is NEVER updated here.
+    // server actually served. θ is NEVER updated here. A skipped retest
+    // serving leaves the queue without becoming an attempt.
     const outcome = respondToRetest({
       session: input.session.run,
       itemId: input.servedActivityId,
       correctWithSupport: correct,
       promptType: supportForItem(item).promptType,
+      skipped,
     });
     if (!outcome.ok) return { ok: false, reason: outcome.reason };
     return {
@@ -189,6 +204,7 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
       item: renderSafe(input.snapshot, outcome.nextItemId, { withSupport: true }),
       done: outcome.done,
       correct,
+      skipped,
       theta: input.session.run.state.theta, // frozen
       itemsAnswered: input.session.itemsAnswered,
       phase: outcome.session.phase,
@@ -203,17 +219,20 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
     responseTimeMs: input.responseTimeMs,
     affect: input.affect,
     consumedModality: input.consumedModality,
+    skipped,
     enableSupportedRetest: true,
   });
   if (!outcome.ok) return { ok: false, reason: outcome.reason };
 
   const phase = outcome.session.phase;
+  // itemsAnswered = SCORED θ-evidence volume; a skip doesn't add to it.
+  const itemsAnswered = input.session.itemsAnswered + (skipped ? 0 : 1);
   return {
     ok: true,
     session: {
       run: outcome.session,
       bankRef: input.session.bankRef,
-      itemsAnswered: input.session.itemsAnswered + 1,
+      itemsAnswered,
     },
     // When the independent run just ended into the retest pass, the next
     // serving IS a retest item — decorate it with its support prompt.
@@ -222,9 +241,43 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
     }),
     done: phase === "done",
     correct,
+    skipped,
     theta: outcome.theta,
-    itemsAnswered: input.session.itemsAnswered + 1,
+    itemsAnswered,
     phase,
+  };
+}
+
+export interface ResumeServerResult {
+  session: ServerSession;
+  item: RenderSafeItem | null;
+  done: boolean;
+  itemsAnswered: number;
+  phase: RunPhase;
+}
+
+/**
+ * Resume an in-progress session (ADR 0009 §4: early stop keeps data — a
+ * learner who chose "Finish later" picks up exactly where they left off).
+ * Re-verifies the pinned snapshot and re-serves the item last handed out
+ * (with its support prompt when the session is mid-retest). No state
+ * mutation — resuming is a pure read.
+ */
+export function resumeServerSession(input: {
+  session: ServerSession;
+  snapshot: BankSnapshot;
+}): ResumeServerResult {
+  verifySnapshot(input.snapshot, input.session.bankRef);
+  const run = input.session.run;
+  const item = renderSafe(input.snapshot, run.lastServedItemId, {
+    withSupport: run.phase === "supported_retest",
+  });
+  return {
+    session: input.session,
+    item,
+    done: run.phase === "done" || item === null,
+    itemsAnswered: input.session.itemsAnswered,
+    phase: run.phase,
   };
 }
 

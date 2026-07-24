@@ -35,11 +35,25 @@ export interface ChapterResult {
 
 export interface DerivedProfile {
   thetaPlacement: number;
+  /**
+   * ADR 0009 §4: chapters carry NO modality metadata, so subject→modality
+   * inference is removed — a chapter's subject says nothing about how the
+   * learner processes information. This stays [] unless real modality
+   * telemetry exists (see surfaceSignalSummary.inputModeFit for the
+   * evidence-backed input-mode equivalent).
+   */
   modalityFit: Array<{ modality: Modality; accuracy: number; n: number }>;
   processingSpeedMs: number;
   frustrationRate: number;
   attentionRunLength: number;
   frustrationTolerance: "low" | "moderate" | "high";
+  /**
+   * True only when EXPLICIT frustration/disengagement telemetry was supplied.
+   * When false, frustrationRate/attentionRunLength are neutral defaults and
+   * must not be read as observations (ADR 0009 §4 — accuracy is not
+   * frustration).
+   */
+  frustrationSignalExplicit: boolean;
   itemsAdministered: number;
   /**
    * Optional process-aware extension. Populated when the client sends
@@ -59,23 +73,13 @@ export interface DerivedProfile {
   supportNeeds: string[];
 }
 
-/**
- * Each Discovery chapter has an intrinsic dominant delivery modality.
- * The mapping is intentionally simple: it is calibrated against how
- * each chapter is presented to the learner, not how the underlying
- * subject is taught in school.
- */
-const DOMAIN_TO_MODALITY: Record<string, Modality> = {
-  ela: "reading",
-  math: "visual",
-  science: "kinesthetic",
-  sel: "auditory",
-  speech: "auditory",
-  executive_function: "visual",
-  life_skills: "kinesthetic",
-};
-
-const MODALITY_ORDER: Modality[] = ["visual", "auditory", "kinesthetic", "reading"];
+// RETIRED (ADR 0009 §4): the DOMAIN_TO_MODALITY table asserted that e.g.
+// every math chapter measures "visual" processing and every science chapter
+// "kinesthetic" — a hard-coded inference with no evidential basis that then
+// drove visual-support levels downstream. Modality claims now require real
+// telemetry (surface input-mode fit) or adult/therapist evidence, and land
+// as HYPOTHESES in the synthesized profile, never as stable learning-style
+// facts.
 
 /** Minimum chapter items before a per-subject θ is trustworthy. */
 const SUBJECT_THETA_MIN_ITEMS = 4;
@@ -138,26 +142,10 @@ export function deriveLearningProfile(
   }
 
   // ---- modality fit ----------------------------------------------------
-  const buckets = new Map<Modality, { correct: number; n: number }>();
-  for (const ch of chapters) {
-    const modality = DOMAIN_TO_MODALITY[ch.domain] ?? "visual";
-    const cur = buckets.get(modality) ?? { correct: 0, n: 0 };
-    cur.correct += ch.correct || 0;
-    cur.n += ch.total || 0;
-    buckets.set(modality, cur);
-  }
-  const modalityFit = [...buckets.entries()]
-    .filter(([, b]) => b.n > 0)
-    .map(([modality, b]) => ({
-      modality,
-      accuracy: b.correct / b.n,
-      n: b.n,
-    }));
-  modalityFit.sort((a, b) => {
-    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
-    if (b.n !== a.n) return b.n - a.n;
-    return MODALITY_ORDER.indexOf(a.modality) - MODALITY_ORDER.indexOf(b.modality);
-  });
+  // No inference: chapters carry no modality metadata, so no modality claim
+  // is derivable from them (ADR 0009 §4). Real input-mode evidence lives in
+  // surfaceSignalSummary.inputModeFit.
+  const modalityFit: Array<{ modality: Modality; accuracy: number; n: number }> = [];
 
   // ---- processing speed (median latency) -------------------------------
   // Prefer per-item latencies when available; fall back to the per-
@@ -183,27 +171,32 @@ export function deriveLearningProfile(
   }
 
   // ---- frustration rate / attention run length -------------------------
-  // We use chapter-level frustration rates if supplied; otherwise fall
-  // back to a low-accuracy proxy (a chapter with <40% accuracy is
-  // classified as having shown frustration).
+  // EXPLICIT signals only (ADR 0009 §4): a wrong answer is a wrong answer,
+  // not frustration — the old <40%-accuracy proxy converted struggling on
+  // hard content into a behavioral claim. Without explicit telemetry the
+  // fields stay neutral and frustrationSignalExplicit=false tells consumers
+  // these are defaults, not observations.
+  const explicitRates = chapters.filter((ch) => typeof ch.frustrationRate === "number");
+  const frustrationSignalExplicit = explicitRates.length > 0;
   let chaptersWithFrustration = 0;
   let attentionRunLength = chapters.length;
-  for (let i = 0; i < chapters.length; i++) {
-    const ch = chapters[i];
-    const fr =
-      typeof ch.frustrationRate === "number"
-        ? ch.frustrationRate
-        : ch.total > 0 && ch.correct / ch.total < 0.4
-          ? 1
-          : 0;
-    if (fr >= 0.5) {
-      chaptersWithFrustration += 1;
-      if (attentionRunLength === chapters.length) attentionRunLength = i;
+  if (frustrationSignalExplicit) {
+    for (let i = 0; i < chapters.length; i++) {
+      const fr = typeof chapters[i].frustrationRate === "number" ? chapters[i].frustrationRate! : 0;
+      if (fr >= 0.5) {
+        chaptersWithFrustration += 1;
+        if (attentionRunLength === chapters.length) attentionRunLength = i;
+      }
     }
   }
   const frustrationRate = chapters.length === 0 ? 0 : chaptersWithFrustration / chapters.length;
-  const frustrationTolerance: DerivedProfile["frustrationTolerance"] =
-    frustrationRate >= 0.4 ? "low" : frustrationRate >= 0.15 ? "moderate" : "high";
+  const frustrationTolerance: DerivedProfile["frustrationTolerance"] = !frustrationSignalExplicit
+    ? "moderate"
+    : frustrationRate >= 0.4
+      ? "low"
+      : frustrationRate >= 0.15
+        ? "moderate"
+        : "high";
 
   const surfaceSignalSummary =
     surfaceSignals.length > 0 ? summariseSurfaceSignals(surfaceSignals) : undefined;
@@ -215,6 +208,7 @@ export function deriveLearningProfile(
     frustrationRate,
     attentionRunLength,
     frustrationTolerance,
+    frustrationSignalExplicit,
     itemsAdministered: totalItems,
     surfaceSignalSummary,
     inputModeFit: surfaceSignalSummary?.inputModeFit ?? [],

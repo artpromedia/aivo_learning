@@ -59,6 +59,14 @@ export const brainStates = pgTable("brain_states", {
   xaiExplanation: jsonb("xai_explanation").default({}),
   parentNotes: text("parent_notes"),
   version: integer("version").default(1),
+  /**
+   * ADR 0009 §6 — the approved learner_adaptive_profiles revision this brain
+   * state was built from (id + version + pinned evidence bundle). The clone
+   * pipeline consumes profile revisions, not raw assessment ids.
+   */
+  learningProfileRevisionId: uuid("learning_profile_revision_id"),
+  learningProfileVersion: integer("learning_profile_version"),
+  bundleSnapshotId: uuid("bundle_snapshot_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

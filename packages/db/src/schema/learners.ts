@@ -202,9 +202,31 @@ export const iepEvaluations = pgTable("iep_evaluations", {
   observations: text("observations"),
   parentInput: text("parent_input"),
   aiSuggestion: jsonb("ai_suggestion"),
+  /**
+   * ADR 0009 §7 — the safe AI evidence support (neutral summary, missing
+   * areas, contradictions, questions for the team). Structurally incapable of
+   * carrying eligibility/category/probability; replaces aiSuggestion writes.
+   */
+  aiEvidenceSummary: jsonb("ai_evidence_summary"),
   decisionEligible: varchar("decision_eligible", { length: 20 }),
   decisionCategories: jsonb("decision_categories").default([]),
   decisionRationale: text("decision_rationale"),
+  /**
+   * ADR 0009 §7 — the qualified-team decision record. Formal IDEA categories
+   * may only be written through this workflow (or verified imported records).
+   */
+  /** [{userId, name, role, qualifications, present}] */
+  participants: jsonb("participants").default([]),
+  /** {verifiedDecisionMakerUserId, participated, mode, attempts: [...]} */
+  parentParticipation: jsonb("parent_participation").default({}),
+  /** [{assessmentRef, kind, administeredBy, administrationValidity, notes}] */
+  assessmentsReviewed: jsonb("assessments_reviewed").default([]),
+  /** {limitedEnglishProficiency, lackOfInstruction, cultural, environmental, checksComplete} */
+  exclusionaryFactors: jsonb("exclusionary_factors").default({}),
+  /** [{userId, role, position: "concur"|"dissent", statement, signedAt}] */
+  concurrence: jsonb("concurrence").default([]),
+  /** Monotonic immutable report version — bumped on each recorded decision. */
+  evaluationReportVersion: integer("evaluation_report_version"),
   decidedAt: timestamp("decided_at"),
   decidedByUserId: uuid("decided_by_user_id").references(() => users.id),
   submittedAt: timestamp("submitted_at"),

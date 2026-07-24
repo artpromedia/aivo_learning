@@ -23,6 +23,7 @@ import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { syncBrainApprovalToFamilySvc } from "./approvalSync";
+import { cloneFieldsFromRevision, fetchApprovedProfileRevision } from "./profileRevision";
 
 /** Only an approved/amended clone may teach — mirrors the orchestrator teach gate. */
 const TEACH_READY = new Set(["approved", "amended"]);
@@ -56,7 +57,14 @@ export async function getBrainCloneState(db: Db, actor: Actor, learnerId: string
   return toState(learnerId, row);
 }
 
-/** Regenerate the clone → returns it to review (teach gate CLOSES). Never silently applies. */
+/**
+ * Regenerate the clone → returns it to review (teach gate CLOSES). Never
+ * silently applies. ADR 0009 §6: regeneration RE-DERIVES the clone's profile
+ * contents from the latest APPROVED learner-adaptive-profile revision (when
+ * one exists) — accommodations, sensory/access supports, evidence-coverage
+ * confidence, and the revision pin — so an approved revision change actually
+ * flows into the brain instead of only flipping status/version.
+ */
 export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: string, note?: string): Promise<BrainCloneState> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const row = await loadClone(db, actor, learnerId);
@@ -64,18 +72,40 @@ export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: stri
 
   const parentNote = (note ?? "").trim().slice(0, 2000) || undefined;
   const version = row.version + 1;
+
+  // Consume the approved revision's contents (null → keep existing fields).
+  const revision = await fetchApprovedProfileRevision(learnerId);
+  const revisionFields = revision ? cloneFieldsFromRevision(revision) : null;
+  const refreshed = revisionFields
+    ? {
+        accommodations: revisionFields.accommodations,
+        sensoryProfile: revisionFields.sensoryProfile,
+        confidence: revisionFields.confidence,
+        learningProfileRevisionId: revisionFields.learningProfileRevisionId,
+        learningProfileVersion: revisionFields.learningProfileVersion,
+        bundleSnapshotId: revisionFields.bundleSnapshotId,
+      }
+    : {};
+
   await db
     .update(s.brainStates)
-    .set({ approvalStatus: "pending_parent_review", version, updatedAt: new Date() })
+    .set({ approvalStatus: "pending_parent_review", version, ...refreshed, updatedAt: new Date() })
     .where(eq(s.brainStates.id, row.id));
   // append-only version history so the prior generation is recoverable / auditable.
   // A parent adjustment note is persisted here (durable, not discarded) so the
   // regenerating review can act on the parent's input.
   await db.insert(s.brainStateSnapshots).values({
     tenantId: actor.tenantId, learnerId, trigger: parentNote ? "parent_adjustment" : "rebaseline",
-    snapshot: { ...row, version, approvalStatus: "pending_parent_review", ...(parentNote ? { parentNote } : {}) },
+    snapshot: { ...row, version, approvalStatus: "pending_parent_review", ...refreshed, ...(parentNote ? { parentNote } : {}) },
   });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "regenerate_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId, ...(parentNote ? { details: { hasParentNote: true } } : {}) });
+  await appendAudit(db, {
+    tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "regenerate_brain_clone",
+    resource: `brain/${learnerId}`, subjectId: learnerId,
+    details: {
+      ...(parentNote ? { hasParentNote: true } : {}),
+      ...(revisionFields ? { learningProfileRevisionId: revisionFields.learningProfileRevisionId, learningProfileVersion: revisionFields.learningProfileVersion } : {}),
+    },
+  });
   await publish(db, { type: EVENTS.CLONE_REGENERATED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "pending_parent_review", version } });
 
   return { learnerId, approvalStatus: "pending_parent_review", version, inReview: true };

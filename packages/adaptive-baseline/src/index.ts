@@ -90,6 +90,15 @@ export interface ItemResponse {
   affect?: readonly AffectSignal[];
   /** Modality the learner actually consumed (chosen by client). */
   consumedModality?: Modality;
+  /**
+   * True when the learner explicitly SKIPPED the item ("Skip this one",
+   * ADR 0009 §4). A skip is a self-regulation move, never a wrong answer:
+   * it is excluded from θ, Fisher information, subject θs, accuracy,
+   * frustration streaks, and the supported-retest "missed" pool. It stays
+   * in `administered` only so the item is never re-served and the MAX_ITEMS
+   * safety cap still bounds the session.
+   */
+  skipped?: boolean;
 }
 
 export interface BaselineState {
@@ -198,6 +207,9 @@ export function assessFrustration(state: BaselineState): FrustrationRead {
   let streak = 0;
   for (let i = state.administered.length - 1; i >= 0; i--) {
     const r = state.administered[i]!;
+    // A skip is self-regulation, never a struggle signal (ADR 0009 §4) —
+    // look past it without counting it toward or breaking the streak.
+    if (r.skipped) continue;
     const affectStruggle =
       r.affect?.some((a) => a === "frustration" || a === "disengagement") ?? false;
     if (!r.correct || affectStruggle) streak += 1;
@@ -282,7 +294,12 @@ export interface PickOptions {
   subjectBalance?: SubjectBalanceOptions;
 }
 
-/** Administered-item counts per bank subjectId. */
+/**
+ * SCORED-item counts per bank subjectId. Skips are excluded — a skipped
+ * reading item measured nothing, so it cannot satisfy the subject's
+ * coverage floor (the exhaustion check in `coreSubjectsCovered` still
+ * releases the hold once a subject's unserved pool is empty).
+ */
 function subjectCounts(
   state: BaselineState,
   bank: readonly BaselineItem[],
@@ -290,6 +307,7 @@ function subjectCounts(
   const itemById = new Map(bank.map((it) => [it.id, it]));
   const counts = new Map<string, number>();
   for (const r of state.administered) {
+    if (r.skipped) continue;
     const subject = itemById.get(r.itemId)?.subjectId;
     if (!subject) continue;
     counts.set(subject, (counts.get(subject) ?? 0) + 1);
@@ -395,6 +413,38 @@ export function recordResponse(input: RecordResponseInput): BaselineState {
   };
 }
 
+export interface RecordSkipInput {
+  state: BaselineState;
+  item: BaselineItem;
+  /** Time the learner spent before choosing to skip, ms. */
+  responseTimeMs?: number;
+}
+
+/**
+ * Record an explicit SKIP (ADR 0009 §4). θ, Fisher information, and skill
+ * coverage are all untouched — a skip carries zero ability information and
+ * must never read as an incorrect answer. The item lands in `administered`
+ * flagged `skipped:true` purely so the selector never re-serves it and the
+ * MAX_ITEMS cap still bounds a skip-everything session.
+ *
+ * Returns a *new* state — the input is not mutated.
+ */
+export function recordSkip(input: RecordSkipInput): BaselineState {
+  const { state, item } = input;
+  return {
+    theta: state.theta,
+    infoSum: state.infoSum,
+    administered: [
+      ...state.administered,
+      { itemId: item.id, correct: false, skipped: true, responseTimeMs: input.responseTimeMs ?? 0 },
+    ],
+    // Skill NOT marked covered: the skill was never measured, so the
+    // selector may still serve a different item for it.
+    coveredSkills: state.coveredSkills,
+    readingDifficulty: state.readingDifficulty,
+  };
+}
+
 export interface StopDecision {
   stop: boolean;
   reason:
@@ -460,6 +510,11 @@ export function placementOffset(theta: number, boundaries: readonly number[]): n
  *   - ≥ MIN_ITEMS AND SE(θ) ≤ SE_STOP.
  */
 export function shouldStop(state: BaselineState, opts: StopOptions = {}): StopDecision {
+  // `n` counts every SERVED item including skips: the MAX_ITEMS hard cap is
+  // a fatigue bound (a skip still cost the learner a serving), and a
+  // skip-everything session must still end. Skips contribute no Fisher
+  // information, so the SE/placement early-stops naturally cannot fire off
+  // skipped items alone.
   const n = state.administered.length;
   const se = state.infoSum > 0 ? 1 / Math.sqrt(state.infoSum) : Infinity;
   if (n >= MAX_ITEMS) return { stop: true, reason: "max_items", se };
@@ -528,10 +583,13 @@ export function buildLearningProfile(
   bank: readonly BaselineItem[],
 ): LearningProfile {
   const itemById = new Map(bank.map((it) => [it.id, it]));
+  // Skips carry no measurement — every profile statistic reads scored
+  // responses only (ADR 0009 §4: a skip is never a negative signal).
+  const scored = state.administered.filter((r) => !r.skipped);
 
   // ---- modality fit -----------------------------------------------------
   const buckets = new Map<Modality, { correct: number; n: number }>();
-  for (const r of state.administered) {
+  for (const r of scored) {
     const it = itemById.get(r.itemId);
     if (!it) continue;
     // Default to all delivered modalities if the client did not supply
@@ -557,7 +615,7 @@ export function buildLearningProfile(
   });
 
   // ---- processing speed (median over correct items) ---------------------
-  const correctTimes = state.administered
+  const correctTimes = scored
     .filter((r) => r.correct)
     .map((r) => r.responseTimeMs)
     .sort((a, b) => a - b);
@@ -572,19 +630,18 @@ export function buildLearningProfile(
 
   // ---- frustration rate + run-length ------------------------------------
   let frustrationCount = 0;
-  let attentionRunLength = state.administered.length;
-  for (let i = 0; i < state.administered.length; i++) {
-    const r = state.administered[i];
+  let attentionRunLength = scored.length;
+  for (let i = 0; i < scored.length; i++) {
+    const r = scored[i];
     const fired = r.affect?.some((a) => a === "frustration" || a === "disengagement");
     if (fired) {
       frustrationCount += 1;
-      if (attentionRunLength === state.administered.length) {
+      if (attentionRunLength === scored.length) {
         attentionRunLength = i;
       }
     }
   }
-  const frustrationRate =
-    state.administered.length === 0 ? 0 : frustrationCount / state.administered.length;
+  const frustrationRate = scored.length === 0 ? 0 : frustrationCount / scored.length;
 
   const frustrationTolerance: LearningProfile["frustrationTolerance"] =
     frustrationRate >= 0.4 ? "low" : frustrationRate >= 0.15 ? "moderate" : "high";
@@ -602,15 +659,20 @@ export function buildLearningProfile(
 /** Final result returned to the host — placement + profile. */
 export interface BaselineResult {
   finalTheta: number;
+  /** SCORED responses only — the actual measurement volume behind θ. */
   itemsAdministered: number;
+  /** Items the learner explicitly skipped (served, never scored). */
+  itemsSkipped: number;
   profile: LearningProfile;
 }
 
 /** Convenience: end the assessment and produce the final result. */
 export function finalize(state: BaselineState, bank: readonly BaselineItem[]): BaselineResult {
+  const skipped = state.administered.filter((r) => r.skipped).length;
   return {
     finalTheta: state.theta,
-    itemsAdministered: state.administered.length,
+    itemsAdministered: state.administered.length - skipped,
+    itemsSkipped: skipped,
     profile: buildLearningProfile(state, bank),
   };
 }
@@ -632,6 +694,7 @@ export function replayThetaTrajectory(
   let theta = opts.priorTheta ?? 0;
   const out: Array<{ itemId: string; correct: boolean; thetaBefore: number }> = [];
   for (const r of administered) {
+    if (r.skipped) continue; // skips never moved θ live — replay must match
     const item = itemById.get(r.itemId);
     if (!item) continue; // bank drifted since the session — skip, never guess
     out.push({ itemId: r.itemId, correct: r.correct, thetaBefore: theta });
@@ -696,7 +759,9 @@ export function pickRetestItems(
   const missed: BaselineItem[] = [];
   const seen = new Set<string>();
   for (const r of state.administered) {
-    if (r.correct || seen.has(r.itemId)) continue;
+    // Skipped ≠ missed: the learner never attempted it, so there is no
+    // "can't yet" signal to retest with support.
+    if (r.correct || r.skipped || seen.has(r.itemId)) continue;
     seen.add(r.itemId);
     const item = itemById.get(r.itemId);
     if (item) missed.push(item); // bank drifted → skip, never guess
@@ -760,6 +825,7 @@ export function estimateSubjectThetas(
   const itemById = new Map(bank.map((it) => [it.id, it]));
   const perSubject = new Map<string, { theta: number; n: number }>();
   for (const response of state.administered) {
+    if (response.skipped) continue; // skips carry zero ability information
     const item = itemById.get(response.itemId);
     const subject = item?.subjectId;
     if (!item || !subject) continue;

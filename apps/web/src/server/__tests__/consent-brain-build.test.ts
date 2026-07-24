@@ -86,9 +86,12 @@ describe("baseline → consent → brain build ordering", () => {
     expect(built[0].approvalStatus).toBe("pending_parent_review");
     // 3/4 = 75% → STANDARD via the shared functioning-level mapping.
     expect(built[0].functioningLevel).toBe("STANDARD");
-    // Provenance recorded: which baseline the profile came from + evidence coverage.
+    // Provenance recorded: which baseline the profile came from. Confidence
+    // is NULL — unknown — until an approved profile revision supplies a real
+    // per-domain evidence-sufficiency measure (ADR 0009 §2 retired the
+    // binary (baseline + anyAssessment)/2 coverage score).
     expect(built[0].sourceBaselineId).toBe(baselineId);
-    expect(built[0].confidence).toBe(0.5); // baseline present, no submitted assessment yet
+    expect(built[0].confidence).toBeNull();
 
     // The real brain.cloned announcement went out on the spine.
     const cloned = await db
@@ -116,7 +119,7 @@ describe("baseline → consent → brain build ordering", () => {
     expect(built[0].sourceBaselineId).toBe(baselineId);
   });
 
-  it("counts a submitted assessment into provenance confidence", async () => {
+  it("records submitted-assessment ids as provenance without fabricating confidence", async () => {
     await db.insert(s.learnerAssessments).values({
       tenantId: T,
       learnerId: LEARNER,
@@ -130,8 +133,10 @@ describe("baseline → consent → brain build ordering", () => {
 
     const built = await clones();
     expect(built).toHaveLength(1);
-    expect(built[0].confidence).toBe(1); // both evidence sources present
+    // Ids are provenance; confidence stays null until an approved profile
+    // revision provides evidence sufficiency (no binary presence average).
     expect(built[0].sourceAssessmentIds as string[]).toHaveLength(1);
+    expect(built[0].confidence).toBeNull();
   });
 
   it("direct buildCloneForConsentedLearner returns null without a baseline and stays consent-gated", async () => {

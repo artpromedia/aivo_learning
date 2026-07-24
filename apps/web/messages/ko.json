@@ -11334,5 +11334,683 @@
       "life_skills_sequence": "루틴과 순서",
       "reflection_journal": "성찰 일기"
     }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}, 나랑 같이 활동을 해 볼래?",
+      "assentSub": "점수도 없고 틀린 답도 없어요. 그냥 네가 어떻게 배우는 걸 좋아하는지 알아가는 중이에요.",
+      "assentMore": "여러 가지 퍼즐과 질문을 해 볼 거예요. 쉬고 싶을 때 언제든 쉬고, 언제든 그만할 수 있어요. 한 것은 모두 저장돼요. 팀의 어른들은 학습을 너에게 더 잘 맞추기 위해서만 사용해요.",
+      "assentYes": "좋아, 시작하자! ✨",
+      "assentTellMe": "더 알려 줘",
+      "assentNotNow": "지금은 안 할래",
+      "declinedTitle": "그래도 괜찮아! 💜",
+      "declinedBody": "{name}이(가) “지금은 안 할래”라고 했어요. 그것도 소중한 대답이에요. {name}이(가) 준비되면 탐험은 언제든 여기 있어요. 아무것도 기록되지 않았어요.",
+      "backHome": "처음으로",
+      "accessTitle": "어떻게 대답하는 게 좋아?",
+      "accessSub": "어떤 방법이든 다 좋은 방법이에요.",
+      "readAloudTitle": "소리 내서 읽어 줄까?",
+      "readAloudAlways": "응, 항상 🔊",
+      "readAloudOnRequest": "내가 부탁할 때만",
+      "readAloudOff": "괜찮아",
+      "letsStart": "시작하자!",
+      "readToMe": "🔊 읽어 줘",
+      "done": "{count}개 완료",
+      "finishLater": "나중에 끝내기",
+      "togetherHint": "함께하는 시간 — 조금 도움을 받으면서 해 보자 🤝",
+      "confirmAnswer": "이게 내 답이야",
+      "skipThisOne": "이건 건너뛰기",
+      "toastAnswer": "알겠어 — 고마워 ✨",
+      "toastSkip": "괜찮아 — 다음으로 가자 ✨",
+      "welcomeBack": "다시 만나서 반가워, {name} — 멈췄던 곳에서 바로 이어서 하자 💜",
+      "breakTitle": "잠깐 쉴래?",
+      "breakBody": "숨을 쉬고, 기지개를 켜고, 창밖을 봐요. 모든 게 저장되어 너를 기다리고 있어요.",
+      "breakBreather": "🫁 한숨 돌리기",
+      "breakKeepGoing": "계속하기!",
+      "breakFinishLater": "저장하고 나중에 끝내기",
+      "exitTitle": "해냈어, {name}! 기분이 어땠어?",
+      "exitGreat": "좋았어!",
+      "exitOkay": "괜찮았어",
+      "exitTough": "좀 힘들었어",
+      "exitWorkedTitle": "어떤 게 제일 잘 맞았어?",
+      "exitWorkedOwn": "혼자서",
+      "exitWorkedTogether": "같이",
+      "exitWorkedBreaks": "쉬는 시간",
+      "exitWorkedRead": "읽어 주기",
+      "exitNote": "여기에도 틀린 답은 없어요. 팀이 학습을 너에게 맞추는 데 도움이 될 뿐이에요.",
+      "exitDone": "다 끝났어! ✨",
+      "exitSkip": "이 부분 건너뛰기",
+      "modeTouch": "선택지 탭하기",
+      "modeKeyboard": "마우스와 키보드",
+      "modeSpeech": "소리 내서 답하기",
+      "modePartner": "도와주는 사람과 함께"
+    },
+    "roleRunner": {
+      "loading": "평가를 불러오는 중…",
+      "saveExit": "저장하고 나가기",
+      "back": "뒤로",
+      "saving": "저장 중…",
+      "autosaved": "자동 저장됨",
+      "saveFailed": "저장 실패 — 다음 단계에서 다시 시도합니다",
+      "minutesLeft": "약 {count}분 남음 — 언제든 마칠 수 있어요",
+      "saveContinue": "저장하고 계속하기",
+      "submit": "평가 제출",
+      "submitting": "제출 중…",
+      "submitFailed": "제출에 실패했어요. 답변은 저장되어 있으니 다시 시도해 주세요.",
+      "reviewEyebrow": "검토",
+      "reviewTitle": "검토 후 제출",
+      "reviewSub": "모든 답변에는 {provenance} 라벨이 붙습니다. {name}의 프로필에서도 당신의 관점은 당신의 것으로 남습니다.",
+      "edit": "수정",
+      "needsAnswer": "답변이 필요합니다 (또는 “관찰하지 못함” 선택)",
+      "attestation": "이 답변들은 제가 직접 {name}을(를) 관찰한 내용입니다. 확실하지 않거나 관찰하지 못한 부분은 추측하지 않고 그렇게 밝혔습니다.",
+      "sectionsNav": "섹션",
+      "reviewNav": "검토 후 제출",
+      "addContext": "+ 맥락 추가",
+      "editContext": "± 맥락 수정",
+      "hideContext": "− 맥락 숨기기",
+      "contextWhere": "어디에서 관찰하셨나요?",
+      "contextWhen": "언제",
+      "contextSupport": "얼마나 많은 지원이 필요했나요?",
+      "contextExample": "예시가 큰 도움이 됩니다 (선택)",
+      "contextExamplePlaceholder": "예: “시각 타이머와 한 번의 상기로 약 20분”",
+      "choose": "선택…",
+      "textPlaceholder": "여기에 입력 (선택)…",
+      "submittedTitle": "감사합니다 — 제출되었습니다.",
+      "submittedBody": "{name}의 프로필에서 모든 답변에는 {provenance} 라벨이 붙습니다. 케어 팀은 변경이 이루어지기 전에 각 프로필 개정을 검토합니다.",
+      "submittedBoundary": "이것은 교육 참고용일 뿐, 진단이나 자격 판정 기록이 아닙니다.",
+      "backToDashboard": "대시보드로 돌아가기",
+      "syncSynced": "케어 팀과 동기화됨",
+      "syncPending": "동기화 중 — 자동으로 재시도합니다",
+      "syncFailed": "동기화 지연 — 로컬에 저장되었으며 계속 재시도합니다",
+      "syncSubmitted": "제출됨",
+      "coachReview": "전체를 살펴보세요. 어느 섹션이든 수정할 수 있습니다. 제출하면 당신의 관점이 전체 그림에 더해집니다.",
+      "coachDefault": "직접 본 것만 답해 주세요."
+    },
+    "review": {
+      "headerTitle": "{name}의 학습 프로필",
+      "revision": "개정 v{version}",
+      "approve": "개정 v{version} 승인",
+      "resynthesize": "다시 합성",
+      "legalBanner": "이것은 교육용 학습 프로필로, 교육을 위한 근거 자료입니다. 진단도, 자격 판정도, 법적 IDEA 기록도 아닙니다. 공식 결정은 자격을 갖춘 팀과 법적 권한이 있는 보호자의 몫입니다.",
+      "emptyTitle": "아직 프로필 개정이 없습니다",
+      "emptyBody": "평가와 기초선이 완료되면 {name}의 합성 프로필 개정을 생성하고 검토할 수 있습니다.",
+      "unavailableTitle": "여기에서는 프로필 검토를 사용할 수 없습니다",
+      "unavailableBody": "이 환경에는 평가 서비스가 구성되어 있지 않습니다.",
+      "synthesizeCta": "현재 근거로 합성",
+      "noticeSynthesized": "최신 근거로 새 개정이 합성되었습니다 — 검토 대기 중.",
+      "noticeNoEvidence": "아직 근거가 없습니다. 먼저 완료된 평가, 기초선 또는 공식 기록이 필요합니다.",
+      "noticeSynthesizeFailed": "지금은 개정을 합성할 수 없습니다.",
+      "noticeApproved": "개정이 승인되었습니다. 브레인 재구축이 보호자 검토 하에 이를 사용합니다.",
+      "noticeApproveForbidden": "특수교육 책임자 또는 관리자만 프로필 개정을 승인할 수 있습니다.",
+      "noticeApproveFailed": "승인을 기록할 수 없습니다.",
+      "confidence": "신뢰도 {percent}%",
+      "rangePublished": "범위 게시됨",
+      "sources": "출처 및 합성 규칙",
+      "conflictBadge": "불일치 — 범위 게시됨",
+      "conflictNote": "두 관찰 모두 기록에 남습니다. 어떤 출처도 다른 출처보다 우선하지 않습니다.",
+      "hypothesisBadge": "가설 — 확인 필요",
+      "hypothesisTest": "확인 방법: {method}",
+      "bySetting": "환경별 — 차이는 소음이 아니라 신호입니다:",
+      "aacAvailable": "AAC 사용 가능",
+      "accommodations": "편의 지원",
+      "requiredNeverFaded": "필수 — 자동으로 제거되지 않음",
+      "coverage": "근거 범위",
+      "needsMore": "더 많은 근거 필요",
+      "reportedContext": "보고된 맥락",
+      "verifiedRecord": "확인된 기록",
+      "unverifiedReport": "보고됨 — 미확인",
+      "badgeLegend": "배지 범례",
+      "limitations": "제한 사항",
+      "communication": "의사소통 및 접근",
+      "drawerRuleConvergent": "수렴/합집합 — 인용된 출처가 하나 이상인 값만 게시되며, 독립적인 두 출처가 있으면 신뢰도가 높아집니다.",
+      "drawerRuleRange": "환경별 분리 — 상충하는 관찰은 환경별로 유지되고 범위로 게시됩니다. 평균을 내지 않습니다.",
+      "drawerVerification": "확인 상태: {status}.",
+      "drawerNoRows": "이 주장에 대한 원장 기록을 찾을 수 없습니다.",
+      "drawerDeclared": "신고됨: {state}",
+      "close": "닫기"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "home": {
+            "eyebrow": "가정의 일과와 이력",
+            "title": "가정에서의 생활.",
+            "sub": "일과, 효과 있는 전략, 그리고 팀이 알았으면 하는 모든 것.",
+            "info": "보고하신 진단이나 서비스는 공식 기록으로 확인될 때까지 “보호자 보고”로 표시됩니다. 공유는 선택입니다.",
+            "coach": "가족의 우선순위가 계획의 방향을 정합니다. 팀은 이것을 가장 먼저 읽습니다."
+          },
+          "communicationMode": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 대부분의 시간에 의사소통하는 방법.",
+            "sub": "이것은 Aivo가 제시하고 듣는 방식을 정할 뿐, 이해 능력의 척도가 아닙니다."
+          },
+          "deviceInteraction": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 기기를 사용하는 방법.",
+            "sub": "연습이 알맞은 도움과 함께 시작되도록."
+          },
+          "responseMethod": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 가장 잘 답하는 방법.",
+            "sub": "어떤 응답 방법이든 온전한 답변입니다."
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "routines": {
+            "eyebrow": "일상 일과",
+            "title": "{name}과(와) 함께하는 시간.",
+            "sub": "익숙한 환경에서의 일과와 의사소통 — 교실에서는 볼 수 없는 시각입니다.",
+            "info": "돌봄 제공자의 답변은 교육에 참고됩니다. 교육 결정 권한을 가진 사람이 바뀌지는 않습니다.",
+            "coach": "전환과 간식 시간의 성공도 진짜 데이터입니다. 공유해 주세요."
+          },
+          "communicationMode": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 대부분의 시간에 의사소통하는 방법.",
+            "sub": "이것은 Aivo가 제시하고 듣는 방식을 정할 뿐, 이해 능력의 척도가 아닙니다."
+          },
+          "deviceInteraction": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 기기를 사용하는 방법.",
+            "sub": "연습이 알맞은 도움과 함께 시작되도록."
+          },
+          "responseMethod": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 가장 잘 답하는 방법.",
+            "sub": "어떤 응답 방법이든 온전한 답변입니다."
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "classroom": {
+            "eyebrow": "교실과 교육과정",
+            "title": "당신의 수업에서의 참여.",
+            "sub": "독립 과제, 모둠 참여, 그리고 이미 시도해 본 것.",
+            "info": "출석이나 시간표 때문에 관찰 기회가 제한되었다면 “아직 관찰하지 못함”을 선택하세요. 프로필은 추측하는 대신 그 공백을 표시합니다.",
+            "coach": "당신의 “시도한 편의 지원” 목록은 다음 교사의 한 학기 시행착오를 줄여 줍니다."
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "service": {
+            "eyebrow": "서비스 맥락",
+            "title": "{name}과(와)의 세션.",
+            "sub": "전문 분야, 환경, 촉진에 대한 반응, 그리고 학습에 대한 권고.",
+            "info": "학습에 해당하는 것을 공유해 주세요. 공식 검사의 세부 내용은 비공식 관찰과 명확히 구분됩니다.",
+            "coach": "성공으로 이어지는 촉진 수준을 기록해 주세요. 수업이 그것을 재현합니다."
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "{name}이(가) 잘하는 것은 무엇인가요? 가정에서 본 것이면 무엇이든 선택하세요."
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "가정에서 {name}이(가) 어떻게 당신과 의사소통하나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "가정에서 {name}은(는) 스스로 고른 활동을 10분 이상 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "일과",
+              "stem": "{name}은(는) 매일 같은 순서로 아침 일과를 따릅니다."
+            },
+            "REG-02": {
+              "label": "가정에서의 전략",
+              "stem": "가정에서 어떤 전략이 효과가 있나요?"
+            },
+            "PRI-01": {
+              "label": "가족의 우선순위",
+              "stem": "올해 가족에게 가장 중요한 것은 무엇인가요?"
+            },
+            "HIS-01": {
+              "label": "보고된 맥락 (선택)",
+              "stem": "{name}이(가) 다음 중 받은 것이 있나요? 선택 사항 — 항상 “보호자 보고”로 표시됩니다."
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "의사소통 방식",
+              "stem": "{name}의 평소 의사소통을 가장 잘 설명하는 것은 무엇인가요?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "기기 사용",
+              "stem": "{name}은(는) 평소 태블릿이나 컴퓨터를 어떻게 사용하나요?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "응답 방법",
+              "stem": "{name}은(는) 어떤 방법으로 질문에 가장 편하게 답하나요?"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "함께 있을 때 {name}이(가) 잘하는 것은 무엇인가요?"
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "함께하는 시간에 {name}은(는) 어떻게 의사소통하나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "함께하는 시간에 {name}은(는) 한 가지 활동을 10분 이상 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "전환",
+              "stem": "미리 알려 주면 {name}은(는) 활동 간 전환을 해냅니다."
+            },
+            "COM-03": {
+              "label": "익숙한 환경에서의 의사소통",
+              "stem": "익숙한 장소에서 {name}은(는) 필요한 것을 (말, AAC, 몸짓으로) 알려 줍니다."
+            },
+            "REG-02": {
+              "label": "효과 있는 전략",
+              "stem": "함께하는 시간에 어떤 전략이 효과가 있나요?"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "의사소통 방식",
+              "stem": "{name}의 평소 의사소통을 가장 잘 설명하는 것은 무엇인가요?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "기기 사용",
+              "stem": "{name}은(는) 평소 태블릿이나 컴퓨터를 어떻게 사용하나요?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "응답 방법",
+              "stem": "{name}은(는) 어떤 방법으로 질문에 가장 편하게 답하나요?"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "당신의 교실에서 {name}이(가) 빛나는 부분은 어디인가요?"
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "수업 중에 {name}은(는) 어떻게 의사소통하나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "수업 중에 {name}은(는) 주어진 독립 과제를 10분 이상 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "독립 과제",
+              "stem": "{name}은(는) 표준적인 지시만으로 자기 수준에 맞는 독립 과제를 완수합니다."
+            },
+            "APA-02": {
+              "label": "모둠 참여",
+              "stem": "{name}은(는) 소집단 활동에 참여합니다 (어떤 의사소통 형태든 인정됩니다)."
+            },
+            "ACM-01": {
+              "label": "시도한 편의 지원",
+              "stem": "올해 어떤 편의 지원을 시도해 보셨나요?"
+            },
+            "RTI-01": {
+              "label": "지원에 대한 반응",
+              "stem": "추가 지원을 시도했다면 {name}은(는) 어떻게 반응했나요?"
+            },
+            "CTX-01": {
+              "label": "수업 언어",
+              "stem": "{name}은(는) 어떤 언어로 수업을 받나요?"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "세션에서 {name}이(가) 보여주는 강점은 무엇인가요?"
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "세션에서 어떤 의사소통 형태를 관찰하시나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "세션에서 {name}은(는) 구조화된 과제에 10분 이상 주의를 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "전문 분야",
+              "stem": "당신의 전문 분야"
+            },
+            "SVC-02": {
+              "label": "서비스 환경",
+              "stem": "보통 어디에서 {name}을(를) 만나시나요?"
+            },
+            "REG-03": {
+              "label": "촉진 수준",
+              "stem": "새 과제를 성공시키기 위해 보통 필요한 촉진 수준:"
+            },
+            "ACM-02": {
+              "label": "권장 편의 지원",
+              "stem": "학습 시간에 어떤 편의 지원을 권장하시나요?"
+            },
+            "MEAS-01": {
+              "label": "공식 검사 (선택)",
+              "stem": "공식 검사 도구를 사용했다면 여기에 기록해 주세요."
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "퍼즐 풀기",
+        "remembering_details": "세부 사항 기억하기",
+        "making_building_things": "만들기와 조립",
+        "helping_others": "다른 사람 돕기",
+        "big_imagination": "풍부한 상상력",
+        "noticing_patterns": "패턴 알아차리기",
+        "physical_activity": "신체 활동",
+        "kindness_empathy": "친절과 공감",
+        "space": "우주",
+        "animals": "동물",
+        "music": "음악",
+        "building_lego": "조립과 레고",
+        "drawing_art": "그리기와 미술",
+        "video_games": "비디오 게임",
+        "sports_movement": "스포츠와 움직임",
+        "stories": "이야기",
+        "numbers_patterns": "숫자와 패턴",
+        "cooking_helping": "요리와 돕기",
+        "spoken_words": "말",
+        "aac_device_or_app": "AAC 기기 또는 앱",
+        "sign_language": "수어",
+        "gestures_pointing": "몸짓과 가리키기",
+        "pictures_or_symbols": "그림이나 상징",
+        "typing_or_writing": "타자나 쓰기",
+        "shows_me_through_behavior": "행동으로 보여 줌",
+        "touchscreen": "터치스크린",
+        "mouse_keyboard": "마우스와 키보드",
+        "speaking_answers": "말로 답하기",
+        "switch_access": "스위치 접근",
+        "eye_gaze": "시선 추적",
+        "with_a_partner_s_help": "파트너의 도움으로",
+        "almost_always": "거의 항상",
+        "often": "자주",
+        "sometimes": "가끔",
+        "rarely": "드물게",
+        "movement_breaks": "움직임 휴식",
+        "quiet_space": "조용한 공간",
+        "visual_timer": "시각 타이머",
+        "first_then_board": "“먼저-다음” 보드",
+        "fidget_tool": "피젯 토이",
+        "music_or_headphones": "음악이나 헤드폰",
+        "deep_pressure": "심부 압박",
+        "warning_before_changes": "변화 전 예고",
+        "set_routines": "정해진 일과",
+        "a_choice_between_two_options": "둘 중 하나 고르기",
+        "countdown_warnings": "카운트다운 예고",
+        "breaks_before_hard_tasks": "어려운 과제 전 휴식",
+        "praise_rewards": "칭찬과 보상",
+        "doing_it_together_first": "먼저 같이 해 보기",
+        "reading_confidence": "읽기 자신감",
+        "enjoying_math": "수학 즐기기",
+        "making_friends": "친구 사귀기",
+        "independence": "자립",
+        "communication_growth": "의사소통 성장",
+        "less_frustration": "좌절 줄이기",
+        "autism_spectrum": "자폐 스펙트럼",
+        "adhd": "ADHD",
+        "dyslexia": "난독증",
+        "speech_language_services": "언어치료 서비스",
+        "occupational_therapy": "작업치료",
+        "sensory_processing": "감각 처리",
+        "anxiety": "불안",
+        "prefer_not_to_say": "답하지 않음",
+        "verbal": "단어와 문장으로 말함",
+        "aac_device": "AAC 기기나 앱을 사용함",
+        "limited_verbal": "몇몇 단어를 사용함",
+        "non_verbal": "말 없이 의사소통함",
+        "pre_symbolic": "행동과 움직임으로 의사소통함",
+        "independent": "독립적으로",
+        "with_prompts": "상기/촉진이 있으면",
+        "guided": "단계별 안내가 있으면",
+        "partner_assisted": "파트너의 도움으로",
+        "hand_over_hand": "핸드 언더 핸드",
+        "typing": "타자",
+        "voice": "말하기",
+        "touch_select": "선택지 탭하기",
+        "switch_scan": "스위치 스캐닝",
+        "partner_response": "파트너를 통해",
+        "extended_time": "시간 연장",
+        "read_aloud_directions": "지시문 읽어 주기",
+        "preferential_seating": "우선 좌석 배치",
+        "chunked_assignments": "과제 나누기",
+        "visual_schedule": "시각 일정표",
+        "speech_to_text": "음성-텍스트 변환",
+        "none_yet": "아직 없음",
+        "strong_response": "반응이 좋았음",
+        "some_response": "어느 정도 반응했음",
+        "little_response_so_far": "아직 반응이 적음",
+        "not_tried_yet": "아직 시도하지 않음",
+        "english": "영어",
+        "spanish": "스페인어",
+        "bilingual": "이중 언어",
+        "other": "기타",
+        "speech_language": "언어치료",
+        "physical_therapy": "물리치료",
+        "behavior_bcba": "행동 분석 (BCBA)",
+        "counseling": "상담",
+        "school_therapy_room": "학교 치료실",
+        "push_in_classroom": "교실 내 지원 (푸시인)",
+        "clinic": "클리닉",
+        "home": "가정",
+        "telehealth": "원격 치료",
+        "gesture_or_visual_cue": "몸짓이나 시각 단서",
+        "verbal_model": "말로 시범 보이기",
+        "step_by_step_guidance": "단계별 안내",
+        "hand_under_hand": "핸드 언더 핸드",
+        "read_aloud": "읽어 주기",
+        "visual_supports": "시각 지원",
+        "reduced_choices": "선택지 줄이기",
+        "aac_always_available": "AAC 상시 제공",
+        "sensory_breaks": "감각 휴식"
+      },
+      "settings": {
+        "home": "가정",
+        "relative_s_home": "친척 집",
+        "community_errands": "지역사회와 외출",
+        "car_transitions": "차 안과 이동 중",
+        "my_home": "우리 집",
+        "learner_s_home": "학습자의 집",
+        "after_school": "방과 후",
+        "community": "지역사회",
+        "whole_group": "학급 전체",
+        "small_group": "소집단",
+        "independent_work": "독립 과제",
+        "specials_recess": "특별 활동 / 쉬는 시간",
+        "therapy_room": "치료실",
+        "push_in_classroom": "교실 내 지원 (푸시인)",
+        "clinic": "클리닉",
+        "home_visit": "가정 방문"
+      },
+      "knowledge": {
+        "not_observed": "아직 관찰하지 못함",
+        "not_applicable": "해당 없음",
+        "unsure": "잘 모르겠음"
+      },
+      "when": {
+        "week": "이번 주",
+        "month": "이번 달",
+        "3mo": "지난 3개월",
+        "older": "더 오래전"
+      },
+      "support": {
+        "independent": "스스로",
+        "reminders": "상기시켜 주면",
+        "steps": "단계별 도움이 있으면",
+        "physical": "신체적 지원이 있으면"
+      }
+    }
   }
 }

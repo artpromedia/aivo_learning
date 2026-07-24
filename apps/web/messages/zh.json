@@ -11334,5 +11334,683 @@
       "life_skills_sequence": "日常与顺序",
       "reflection_journal": "反思日记"
     }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}，想和我一起探索一些活动吗？",
+      "assentSub": "没有分数，也没有错误答案——我只是在了解你喜欢怎样学习。",
+      "assentMore": "我们会尝试不同类型的谜题和问题。你随时可以休息，也随时可以停下——你做的一切都会保存。团队里的大人只会用它来让学习更适合你。",
+      "assentYes": "好，出发吧！✨",
+      "assentTellMe": "再多讲讲",
+      "assentNotNow": "现在不要",
+      "declinedTitle": "完全没问题！💜",
+      "declinedBody": "{name}说了“现在不要”——这也很重要。等{name}准备好了，探索之旅随时都在。什么都没有被记录。",
+      "backHome": "返回首页",
+      "accessTitle": "你喜欢用什么方式回答？",
+      "accessSub": "每种方式都很棒。",
+      "readAloudTitle": "要我把内容读出来吗？",
+      "readAloudAlways": "好，一直读 🔊",
+      "readAloudOnRequest": "我需要时再读",
+      "readAloudOff": "不用了",
+      "letsStart": "开始吧！",
+      "readToMe": "🔊 读给我听",
+      "done": "已完成 {count} 个",
+      "finishLater": "稍后完成",
+      "togetherHint": "一起做的时间——我们在小小帮助下试试这些 🤝",
+      "confirmAnswer": "这就是我的答案",
+      "skipThisOne": "跳过这一题",
+      "toastAnswer": "收到——谢谢 ✨",
+      "toastSkip": "没关系——我们继续 ✨",
+      "welcomeBack": "欢迎回来，{name}——从你上次停下的地方继续 💜",
+      "breakTitle": "想休息一下吗？",
+      "breakBody": "深呼吸、伸伸懒腰、看看窗外——一切都已保存，等着你回来。",
+      "breakBreather": "🫁 喘口气",
+      "breakKeepGoing": "继续加油！",
+      "breakFinishLater": "保存并稍后完成",
+      "exitTitle": "你做到了，{name}！感觉怎么样？",
+      "exitGreat": "很棒！",
+      "exitOkay": "还行",
+      "exitTough": "有点难",
+      "exitWorkedTitle": "哪种方式对你最有用？",
+      "exitWorkedOwn": "自己做",
+      "exitWorkedTogether": "一起做",
+      "exitWorkedBreaks": "休息",
+      "exitWorkedRead": "读给我听",
+      "exitNote": "这里也没有错误答案——这只是帮助你的团队让学习更适合你。",
+      "exitDone": "全部完成！✨",
+      "exitSkip": "跳过这部分",
+      "modeTouch": "点选答案",
+      "modeKeyboard": "鼠标和键盘",
+      "modeSpeech": "说出答案",
+      "modePartner": "有人帮忙"
+    },
+    "roleRunner": {
+      "loading": "正在加载你的评估…",
+      "saveExit": "保存并退出",
+      "back": "返回",
+      "saving": "保存中…",
+      "autosaved": "已自动保存",
+      "saveFailed": "保存失败——下一步时将重试",
+      "minutesLeft": "还剩约 {count} 分钟——随时可以完成",
+      "saveContinue": "保存并继续",
+      "submit": "提交评估",
+      "submitting": "提交中…",
+      "submitFailed": "提交失败——你的答案已保存；请重试。",
+      "reviewEyebrow": "检查",
+      "reviewTitle": "检查并提交",
+      "reviewSub": "每个答案都标注为{provenance}——在{name}的档案中，你的视角始终属于你。",
+      "edit": "编辑",
+      "needsAnswer": "需要回答（或选择“未观察到”）",
+      "attestation": "这些答案反映的是我本人对{name}的观察。我不确定或没有观察到的地方，我如实说明而不是猜测。",
+      "sectionsNav": "部分",
+      "reviewNav": "检查并提交",
+      "addContext": "+ 添加背景",
+      "editContext": "± 编辑背景",
+      "hideContext": "− 隐藏背景",
+      "contextWhere": "你在哪里观察到的？",
+      "contextWhen": "何时",
+      "contextSupport": "需要多少支持？",
+      "contextExample": "举个例子很有帮助（可选）",
+      "contextExamplePlaceholder": "例如“用可视计时器和一次提醒，坚持约 20 分钟”",
+      "choose": "请选择…",
+      "textPlaceholder": "在此输入（可选）…",
+      "submittedTitle": "谢谢——已提交。",
+      "submittedBody": "在{name}的档案中，每个答案都标注为{provenance}。护理团队会先审核每次档案修订，然后才会有任何变化。",
+      "submittedBoundary": "这仅用于指导教学——不是诊断，也不是资格认定记录。",
+      "backToDashboard": "返回仪表板",
+      "syncSynced": "已同步给护理团队",
+      "syncPending": "同步中——会自动重试",
+      "syncFailed": "同步延迟——已本地保存，我们会继续重试",
+      "syncSubmitted": "已提交",
+      "coachReview": "请通读所有内容——每个部分都可以编辑。提交后，你的视角将加入整体画面。",
+      "coachDefault": "只回答你亲眼看到的。"
+    },
+    "review": {
+      "headerTitle": "{name}的学习档案",
+      "revision": "修订 v{version}",
+      "approve": "批准修订 v{version}",
+      "resynthesize": "重新合成",
+      "legalBanner": "这是一份教学用学习档案——为教学提供证据支持。它不是诊断、资格认定，也不是具有法律效力的 IDEA 记录。正式决定由具备资质的团队和拥有合法授权的家长做出。",
+      "emptyTitle": "还没有档案修订",
+      "emptyBody": "评估和基线完成后，即可为{name}生成并审核合成的档案修订。",
+      "unavailableTitle": "此处无法进行档案审核",
+      "unavailableBody": "此环境未配置评估服务。",
+      "synthesizeCta": "根据当前证据合成",
+      "noticeSynthesized": "已根据最新证据合成新修订——待审核。",
+      "noticeNoEvidence": "还没有证据——需要先完成评估、基线或官方记录。",
+      "noticeSynthesizeFailed": "现在无法合成修订。",
+      "noticeApproved": "修订已批准——大脑重建将在家长监督下使用它。",
+      "noticeApproveForbidden": "只有特殊教育负责人或管理员才能批准档案修订。",
+      "noticeApproveFailed": "无法记录此次批准。",
+      "confidence": "置信度 {percent}%",
+      "rangePublished": "已发布范围",
+      "sources": "来源与合成规则",
+      "conflictBadge": "存在冲突——已发布范围",
+      "conflictNote": "两条观察都保留在记录中——任何来源都不高于另一个。",
+      "hypothesisBadge": "假设——需要确认",
+      "hypothesisTest": "验证方式：{method}",
+      "bySetting": "按场景区分——差异是信号，不是噪音：",
+      "aacAvailable": "AAC 可用",
+      "accommodations": "调整措施",
+      "requiredNeverFaded": "必需——绝不自动淡出",
+      "coverage": "证据覆盖",
+      "needsMore": "需要更多证据",
+      "reportedContext": "报告的背景",
+      "verifiedRecord": "已验证记录",
+      "unverifiedReport": "已报告——未验证",
+      "badgeLegend": "标签图例",
+      "limitations": "局限性",
+      "communication": "沟通与辅助方式",
+      "drawerRuleConvergent": "收敛/并集——至少有一个引用来源的值才会发布；两个独立来源会提高置信度。",
+      "drawerRuleRange": "按场景分开——冲突的观察按场景保留并以范围形式发布；不做任何平均。",
+      "drawerVerification": "验证状态：{status}。",
+      "drawerNoRows": "未找到与此断言相关的台账记录。",
+      "drawerDeclared": "声明：{state}",
+      "close": "关闭"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "home": {
+            "eyebrow": "家庭日常与历史",
+            "title": "家里的生活。",
+            "sub": "日常安排、有效的策略，以及任何你想让团队知道的事。",
+            "info": "你报告的诊断或服务会标注为“家长报告”，直到官方记录验证为止。分享是可选的。",
+            "coach": "家庭的优先事项引导计划方向——团队会最先阅读这些内容。"
+          },
+          "communicationMode": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}大多数时候如何沟通。",
+            "sub": "这决定 Aivo 如何呈现和倾听——绝不是对理解能力的衡量。"
+          },
+          "deviceInteraction": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}如何使用设备。",
+            "sub": "让练习从合适的帮助开始。"
+          },
+          "responseMethod": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}用什么方式回答最好。",
+            "sub": "每种回答方式都是完整的回答。"
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "routines": {
+            "eyebrow": "日常安排",
+            "title": "你和{name}在一起的时间。",
+            "sub": "熟悉环境中的日常与沟通——课堂看不到的视角。",
+            "info": "照护者的回答为教学提供参考，不会改变教育决定权的归属。",
+            "coach": "活动转换和点心时间的小胜利都是真实数据。请分享它们。"
+          },
+          "communicationMode": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}大多数时候如何沟通。",
+            "sub": "这决定 Aivo 如何呈现和倾听——绝不是对理解能力的衡量。"
+          },
+          "deviceInteraction": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}如何使用设备。",
+            "sub": "让练习从合适的帮助开始。"
+          },
+          "responseMethod": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}用什么方式回答最好。",
+            "sub": "每种回答方式都是完整的回答。"
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "classroom": {
+            "eyebrow": "课堂与课程",
+            "title": "在你课堂上的参与情况。",
+            "sub": "独立作业、小组参与，以及你已经尝试过的方法。",
+            "info": "如果出勤或课表限制了你的观察机会，请选择“尚未观察到”——档案会标记这一空缺，而不是猜测。",
+            "coach": "你的“已尝试的调整措施”清单能为下一位老师省去一个学期的反复摸索。"
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "service": {
+            "eyebrow": "服务背景",
+            "title": "你与{name}的治疗课。",
+            "sub": "专业领域、场景、对提示的反应，以及你对学习的建议。",
+            "info": "请分享与学习相关的内容。正式测评的细节与非正式观察会清楚地分开。",
+            "coach": "请记录能带来成功的提示级别——课程将复制这一点。"
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "{name}擅长什么？选择你在家里见到过的任何方面。"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "{name}在家里如何与你沟通？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "在家里，{name}能在自己选择的活动上坚持 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "日常规律",
+              "stem": "{name}每天按相同步骤完成早晨的日常安排。"
+            },
+            "REG-02": {
+              "label": "家里的策略",
+              "stem": "哪些策略在家里有效？"
+            },
+            "PRI-01": {
+              "label": "家庭优先事项",
+              "stem": "今年对你们家最重要的是什么？"
+            },
+            "HIS-01": {
+              "label": "报告的背景（可选）",
+              "stem": "{name}是否接受过以下任何一项？可选——始终标注为“家长报告”。"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "沟通模式",
+              "stem": "哪项最能描述{name}大多数时候的沟通方式？"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "设备交互",
+              "stem": "{name}通常如何使用平板或电脑？"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "回答方式",
+              "stem": "{name}用哪种方式回答问题最自在？"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "你们在一起时，{name}擅长什么？"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "你们在一起时，{name}如何沟通？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "你们在一起时，{name}能在一项活动上坚持 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "活动转换",
+              "stem": "我提前打招呼时，{name}能顺利完成活动之间的转换。"
+            },
+            "COM-03": {
+              "label": "熟悉环境中的沟通",
+              "stem": "在熟悉的地方，{name}能让我知道自己需要什么（言语、AAC、手势）。"
+            },
+            "REG-02": {
+              "label": "有效的策略",
+              "stem": "你们在一起时哪些策略有效？"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "沟通模式",
+              "stem": "哪项最能描述{name}大多数时候的沟通方式？"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "设备交互",
+              "stem": "{name}通常如何使用平板或电脑？"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "回答方式",
+              "stem": "{name}用哪种方式回答问题最自在？"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "{name}在你的课堂上哪些方面表现出色？"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "{name}在课堂上如何沟通？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "在课堂上，{name}能在指定的独立任务上坚持 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "独立作业",
+              "stem": "{name}能按标准指令完成符合自身水平的独立作业。"
+            },
+            "APA-02": {
+              "label": "小组参与",
+              "stem": "{name}会参与小组活动（任何沟通形式都算）。"
+            },
+            "ACM-01": {
+              "label": "已尝试的调整措施",
+              "stem": "今年你尝试过哪些调整措施？"
+            },
+            "RTI-01": {
+              "label": "对支持的反应",
+              "stem": "如果尝试过额外支持，{name}的反应如何？"
+            },
+            "CTX-01": {
+              "label": "教学语言",
+              "stem": "{name}接受哪种语言的教学？"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "{name}在你的治疗课中展现出哪些优势？"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "你在治疗课中观察到哪些沟通形式？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "在治疗课中，{name}能对结构化任务保持注意 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "专业领域",
+              "stem": "你的专业领域"
+            },
+            "SVC-02": {
+              "label": "服务场景",
+              "stem": "你通常在哪里见到{name}？"
+            },
+            "REG-03": {
+              "label": "提示级别",
+              "stem": "完成新任务通常需要的提示级别："
+            },
+            "ACM-02": {
+              "label": "建议的调整措施",
+              "stem": "你建议在学习时间使用哪些调整措施？"
+            },
+            "MEAS-01": {
+              "label": "正式测评（可选）",
+              "stem": "如果你使用了正式测评工具，请在此注明。"
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "解谜",
+        "remembering_details": "记住细节",
+        "making_building_things": "制作与搭建",
+        "helping_others": "帮助他人",
+        "big_imagination": "想象力丰富",
+        "noticing_patterns": "发现规律",
+        "physical_activity": "体育活动",
+        "kindness_empathy": "善良与同理心",
+        "space": "太空",
+        "animals": "动物",
+        "music": "音乐",
+        "building_lego": "搭建与乐高",
+        "drawing_art": "绘画与艺术",
+        "video_games": "电子游戏",
+        "sports_movement": "运动与活动",
+        "stories": "故事",
+        "numbers_patterns": "数字与规律",
+        "cooking_helping": "烹饪与帮忙",
+        "spoken_words": "口语",
+        "aac_device_or_app": "AAC 设备或应用",
+        "sign_language": "手语",
+        "gestures_pointing": "手势与指点",
+        "pictures_or_symbols": "图片或符号",
+        "typing_or_writing": "打字或书写",
+        "shows_me_through_behavior": "通过行为表达",
+        "touchscreen": "触摸屏",
+        "mouse_keyboard": "鼠标和键盘",
+        "speaking_answers": "口头回答",
+        "switch_access": "开关控制",
+        "eye_gaze": "眼动追踪",
+        "with_a_partner_s_help": "在同伴帮助下",
+        "almost_always": "几乎总是",
+        "often": "经常",
+        "sometimes": "有时",
+        "rarely": "很少",
+        "movement_breaks": "活动休息",
+        "quiet_space": "安静空间",
+        "visual_timer": "可视计时器",
+        "first_then_board": "“先做–再做”提示板",
+        "fidget_tool": "解压玩具",
+        "music_or_headphones": "音乐或耳机",
+        "deep_pressure": "深压觉",
+        "warning_before_changes": "变化前预告",
+        "set_routines": "固定日程",
+        "a_choice_between_two_options": "二选一",
+        "countdown_warnings": "倒计时提醒",
+        "breaks_before_hard_tasks": "难任务前先休息",
+        "praise_rewards": "表扬与奖励",
+        "doing_it_together_first": "先一起做一遍",
+        "reading_confidence": "阅读自信",
+        "enjoying_math": "喜欢数学",
+        "making_friends": "交朋友",
+        "independence": "独立性",
+        "communication_growth": "沟通能力成长",
+        "less_frustration": "减少挫败感",
+        "autism_spectrum": "自闭症谱系",
+        "adhd": "多动症（ADHD）",
+        "dyslexia": "读写障碍",
+        "speech_language_services": "言语语言服务",
+        "occupational_therapy": "作业治疗",
+        "sensory_processing": "感觉统合",
+        "anxiety": "焦虑",
+        "prefer_not_to_say": "不愿透露",
+        "verbal": "用词语和句子说话",
+        "aac_device": "使用 AAC 设备或应用",
+        "limited_verbal": "会用一些词语",
+        "non_verbal": "不用口语进行沟通",
+        "pre_symbolic": "通过行为和动作沟通",
+        "independent": "独立完成",
+        "with_prompts": "需要提醒/提示",
+        "guided": "需要逐步指导",
+        "partner_assisted": "在同伴帮助下",
+        "hand_over_hand": "手把手辅助",
+        "typing": "打字",
+        "voice": "说话",
+        "touch_select": "点选答案",
+        "switch_scan": "开关扫描",
+        "partner_response": "通过同伴",
+        "extended_time": "延长时间",
+        "read_aloud_directions": "朗读指令",
+        "preferential_seating": "优先座位",
+        "chunked_assignments": "分段作业",
+        "visual_schedule": "可视日程表",
+        "speech_to_text": "语音转文字",
+        "none_yet": "暂无",
+        "strong_response": "反应良好",
+        "some_response": "有一些反应",
+        "little_response_so_far": "目前反应不大",
+        "not_tried_yet": "尚未尝试",
+        "english": "英语",
+        "spanish": "西班牙语",
+        "bilingual": "双语",
+        "other": "其他",
+        "speech_language": "言语语言治疗",
+        "physical_therapy": "物理治疗",
+        "behavior_bcba": "行为分析（BCBA）",
+        "counseling": "心理咨询",
+        "school_therapy_room": "学校治疗室",
+        "push_in_classroom": "入班支持",
+        "clinic": "诊所",
+        "home": "家里",
+        "telehealth": "远程医疗",
+        "gesture_or_visual_cue": "手势或视觉提示",
+        "verbal_model": "口头示范",
+        "step_by_step_guidance": "逐步指导",
+        "hand_under_hand": "手把手辅助",
+        "read_aloud": "朗读",
+        "visual_supports": "视觉支持",
+        "reduced_choices": "减少选项",
+        "aac_always_available": "AAC 始终可用",
+        "sensory_breaks": "感官休息"
+      },
+      "settings": {
+        "home": "家里",
+        "relative_s_home": "亲戚家",
+        "community_errands": "社区与外出办事",
+        "car_transitions": "车上与转换时",
+        "my_home": "我家",
+        "learner_s_home": "学习者家中",
+        "after_school": "课后",
+        "community": "社区",
+        "whole_group": "全班",
+        "small_group": "小组",
+        "independent_work": "独立作业",
+        "specials_recess": "专项课 / 课间",
+        "therapy_room": "治疗室",
+        "push_in_classroom": "入班支持",
+        "clinic": "诊所",
+        "home_visit": "家访"
+      },
+      "knowledge": {
+        "not_observed": "尚未观察到",
+        "not_applicable": "不适用",
+        "unsure": "我不确定"
+      },
+      "when": {
+        "week": "本周",
+        "month": "本月",
+        "3mo": "过去 3 个月",
+        "older": "更早以前"
+      },
+      "support": {
+        "independent": "独立完成",
+        "reminders": "需要提醒",
+        "steps": "需要逐步帮助",
+        "physical": "需要肢体协助"
+      }
+    }
   }
 }

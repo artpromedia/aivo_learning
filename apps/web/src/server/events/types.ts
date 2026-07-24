@@ -31,6 +31,9 @@ export const EVENTS = {
   SURFACE_SUBMITTED: "learner.surface.submitted",
   // PRD event chains (Wave 2/3): the canonical pipelines the spine must carry end-to-end.
   ASSESSMENT_BASELINE_COMPLETED: "assessment.baseline.completed",
+  // ADR 0009 §3 — an assessor explicitly submitted their assessment (atomic
+  // submitted=true + outbox enqueue). Distinct from section autosaves.
+  ASSESSMENT_SUBMITTED: "assessment.submitted",
   BRAIN_CLONED: "brain.cloned",
   HOMEWORK_SESSION_COMPLETED: "homework.session.completed",
   TUTOR_ADDON_ACTIVATED: "tutor.addon.activated",
@@ -69,6 +72,18 @@ export interface DecisionTracedPayload { learnerId: string; traceId: string; sub
 export interface CloneReviewedPayload { learnerId: string; approvalStatus: string; version: number; }
 
 /** assessment.baseline.completed — discovery baseline finished; drives clone readiness + seeding. */
+/** assessment.submitted — explicit final submission of a role-tagged assessment. */
+export interface AssessmentSubmittedPayload {
+  learnerId: string;
+  assessmentId: string;
+  respondentId: string;
+  respondentRole: string;
+  respondentRelationship: string | null;
+  submissionVersion: number;
+  instrumentVersion: string | null;
+  [key: string]: unknown;
+}
+
 export interface AssessmentBaselineCompletedPayload {
   learnerId: string;
   baselineId: string;

@@ -44,6 +44,10 @@ export interface StartBaselineResult {
   bank: { bankId: string; bankVersion: string };
   item: RenderItem | null;
   done: boolean;
+  /** True when an in-progress session was resumed instead of opened fresh. */
+  resumed?: boolean;
+  itemsAnswered?: number;
+  phase?: BaselinePhase;
 }
 /** Dynamic-assessment phase of the run (server-owned). After a respond flips
  * this to "supported_retest", every later respond MUST carry supported:true —
@@ -53,6 +57,8 @@ export interface RespondBaselineResult {
   item: RenderItem | null;
   done: boolean;
   itemsAnswered: number;
+  /** True when this serving was recorded as an explicit skip. */
+  skipped?: boolean;
   /** Phase AFTER this answer — the next item is served under it. */
   phase?: BaselinePhase;
 }
@@ -61,6 +67,12 @@ export interface FinalizeBaselineResult {
   thetaPlacement: number;
   subjectThetas: Record<string, number> | null;
   itemsAdministered: number;
+}
+/** Learner exit ticket (self-report) + break telemetry — never scored. */
+export interface BaselineExitTicket {
+  feeling?: "great" | "okay" | "tough";
+  workedBest?: string[];
+  breaksTaken?: number;
 }
 
 export const startAdaptiveBaseline = (learnerId: ID, input?: { gradeBand?: string; readingDifficulty?: boolean }) =>
@@ -92,11 +104,31 @@ export const respondAdaptiveBaseline = (
     () => unavailable<RespondBaselineResult>(),
   );
 
-export const finalizeAdaptiveBaseline = (learnerId: ID, sessionId: string) =>
+/** "Skip this one" (ADR 0009 §4): served-but-skipped, ZERO measurement effect. */
+export const skipAdaptiveBaselineItem = (
+  learnerId: ID,
+  sessionId: string,
+  servedActivityId: string,
+  responseTimeMs?: number,
+  /** MUST be true when skipping an item served in the supported_retest phase. */
+  supported?: boolean,
+) =>
+  viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
+    "assessment",
+    `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
+    {
+      method: "POST",
+      body: { sessionId, servedActivityId, skipped: true, responseTimeMs, ...(supported ? { supported: true } : {}) },
+    },
+    (w) => w,
+    () => unavailable<RespondBaselineResult>(),
+  );
+
+export const finalizeAdaptiveBaseline = (learnerId: ID, sessionId: string, exitTicket?: BaselineExitTicket) =>
   viaServiceWrite<FinalizeBaselineResult, FinalizeBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/finalize`,
-    { method: "POST", body: { sessionId } },
+    { method: "POST", body: { sessionId, ...(exitTicket ? { exitTicket } : {}) } },
     (w) => w,
     () => unavailable<FinalizeBaselineResult>(),
   );
