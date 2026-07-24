@@ -29,6 +29,8 @@ const activityIcon = (kind: ActivityEvent["kind"]) =>
   kind === "iep" ? "IEP" :
   "AI";
 
+import { CaregiverIepAdvisory } from "@mobile/screens/CaregiverIepAdvisory";
+
 export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const tc = useTranslations("common");
   const tx = useTranslations("mobile.caregiverExtras");
@@ -123,6 +125,11 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
+
+      {/* ADR 0010: advisory IEP participation — observation composer +
+          acknowledge (explicitly NOT approval/consent; no such controls exist
+          for the caregiver role). */}
+      {learnerId ? <CaregiverIepAdvisory learnerId={learnerId} /> : null}
 
       {/* No ACCEPTED grants → no learner and no fabricated one: the honest
           state tells the caregiver how access actually works. */}

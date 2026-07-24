@@ -1,0 +1,8 @@
+# This package is intentionally OUTSIDE the repo-root pnpm workspace (see
+# README) so the root lockfile and `pnpm install --frozen-lockfile` gate stay
+# untouched. Declaring an EMPTY workspace here stops pnpm from walking up to
+# the root pnpm-workspace.yaml: without it, `pnpm install` run from e2e/
+# installs the workspace instead, leaves e2e/node_modules absent, and the next
+# `playwright test` dies with MODULE_NOT_FOUND on its own config. CI uses
+# `npm install` here, which was never affected.
+packages: []

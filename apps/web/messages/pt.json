@@ -7645,6 +7645,28 @@
       "i14Engaged": "Engajados (ensino superior, emprego ou outro)",
       "i14HigherEd": "No ensino superior",
       "i14Employed": "Empregados competitivamente"
+    },
+    "iepOps": {
+      "title": "Operações do ciclo de vida do IEP",
+      "sub": "Fluxo ao vivo de evidências, geração, revisão, assinaturas e recomendações — apenas agregados.",
+      "openRecommendations": "Abrir caixa de recomendações",
+      "platformPrivacyBanner": "A visão da plataforma mostra apenas agregados. Os registros de cada criança exigem um vínculo autorizado ativo e todo acesso é auditado.",
+      "alertsTitle": "Precisa de atenção",
+      "alertGenerationDeadLetter": "geração(ões) esgotaram as tentativas e precisam de ajuda humana",
+      "alertSagaFailed": "saga(s) de aplicação de aditamento falharam ou foram compensadas",
+      "alertNotificationsFailed": "notificação(ões) não puderam ser entregues",
+      "alertReviewsOverdue": "IEP ativo(s) com a revisão anual vencida",
+      "alertReadinessBlocked": "estudante(s) bloqueados por evidências obrigatórias",
+      "kpiReadiness": "Prontidão média das evidências",
+      "kpiGeneration": "Gerações bem-sucedidas",
+      "kpiRecommendationsOpen": "Recomendações aguardando decisão",
+      "kpiRecommendationsApplied": "Recomendações aplicadas",
+      "kpiSignaturesAwaiting": "Assinaturas pendentes",
+      "kpiDueSoon": "Revisões nos próximos 30 dias",
+      "kpiEvidenceToDraft": "Dias médios evidência → rascunho",
+      "kpiDraftToActive": "Dias médios rascunho → ativo",
+      "funnelTitle": "Fluxo do ciclo de vida",
+      "materialityNote": "Recomendações por relevância: {material} substanciais, {minor} menores. Mudanças substanciais exigem consentimento conforme a política do distrito."
     }
   },
   "mobile": {
@@ -7676,7 +7698,8 @@
       "syllabus": "Plano de ensino",
       "tasks": "Tarefas",
       "tips": "Dicas",
-      "tutor": "Tutor"
+      "tutor": "Tutor",
+      "iepReview": "IEP"
     },
     "actions": {
       "close": "Fechar",
@@ -10718,7 +10741,8 @@
       "agree": "Concordar",
       "agreeCount": "{n} de {m} concordaram",
       "discuss": "Discutir",
-      "eyebrow": "A AIVO propõe · aguardando o acordo da equipe"
+      "eyebrow": "A AIVO propõe · aguardando o acordo da equipe",
+      "recorded": "Sua decisão está registrada. Ela se aplica assim que as demais aprovações necessárias forem concluídas (como o consentimento da família)."
     },
     "readOnly": "Somente visualização",
     "reviewBadge": "Revisão anual em {n} dias",
@@ -10903,6 +10927,95 @@
       "photoImport": "Adicionar uma foto ou digitalização",
       "photoHint": "A importação por foto usa OCR no servidor quando configurado — você sempre pode colar o texto do documento.",
       "dateHint": "Data, p. ex. 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ Aguardando avaliações",
+      "ready_for_generation": "◔ Evidências prontas",
+      "generating": "◐ Gerando",
+      "generation_failed": "⚠ A geração precisa de ajuda",
+      "draft": "◑ Rascunho pronto",
+      "team_review": "◕ Revisão da equipe",
+      "changes_requested": "✎ Mudanças solicitadas",
+      "approval_pending": "◕ Aprovações",
+      "signature_pending": "✍ Assinaturas",
+      "approved": "✓ Aprovado",
+      "active": "● Ativo",
+      "amendment_proposed": "✦ Aditamento proposto",
+      "amendment_review": "✦ Revisão do aditamento",
+      "superseded": "▣ Substituído",
+      "archived": "▣ Arquivado"
+    },
+    "activation": {
+      "checklist": "Lista de verificação de ativação",
+      "hide": "Ocultar a lista",
+      "activate": "Ativar o IEP",
+      "blockedNote": "A ativação fica bloqueada até que todos os itens sejam cumpridos. Nada aqui pode ser pulado.",
+      "activated": "IEP ativado — cada revisão, aprovação, consentimento e assinatura fica registrada.",
+      "loadError": "Não foi possível carregar a lista de verificação de ativação."
+    },
+    "parentReview": {
+      "title": "{name} · Revisão do IEP",
+      "steps": "Onde estamos",
+      "step1": "Reunindo evidências",
+      "step2": "AIVO redigiu",
+      "step3": "Revisão da equipe",
+      "step4": "Assinado e ativo",
+      "stageNote": {
+        "pre": "A equipe está concluindo as avaliações. A AIVO só redige quando as evidências obrigatórias estão completas.",
+        "drafted": "A AIVO combinou as avaliações concluídas em um rascunho. A equipe revisa antes que qualquer coisa entre em vigor.",
+        "review": "A equipe, incluindo você, está revisando. Seu consentimento e sua assinatura são necessários antes que este plano fique ativo.",
+        "active": "Este plano está ativo. A AIVO continua acompanhando o progresso e vai sugerir atualizações baseadas em evidências para a equipe decidir."
+      },
+      "goalsTitle": "No que este plano trabalha",
+      "goalPlain": "De {baseline} rumo a {target}, medido por {measure}.",
+      "supportsTitle": "Apoios que seu filho ou sua filha recebe",
+      "servicesTitle": "Serviços",
+      "consentTitle": "Seu consentimento",
+      "consentBody": "Somente você, mãe, pai ou responsável legal, pode dar o consentimento. Você pode retirá-lo por escrito a qualquer momento. Cuidadores podem aconselhar, mas não consentir.",
+      "consentGive": "Eu consinto com este plano",
+      "consentDecline": "Eu não consinto",
+      "declineReason": "Explique à equipe o motivo (isso bloqueia a ativação até ser resolvido)",
+      "consentRecorded": "Seu consentimento está registrado. Obrigado.",
+      "declineRecorded": "Sua decisão está registrada. A equipe entrará em contato antes que qualquer coisa entre em vigor.",
+      "signTitle": "Sua assinatura",
+      "signAffirm1": "Eu revisei este plano.",
+      "signAffirm2": "Tive a oportunidade de tirar dúvidas e pedir mudanças.",
+      "signAffirm3": "Entendo que a assinatura vale exatamente para esta versão.",
+      "signTypedName": "Digite seu nome legal completo",
+      "signButton": "Assinar esta versão",
+      "signRecorded": "Assinado. Sua assinatura fica vinculada exatamente a esta versão — qualquer mudança exigiria assinar de novo.",
+      "signOwnOnly": "As assinaturas são pessoais. As linhas de outras pessoas da equipe aparecem apenas como status.",
+      "changeTitle": "Solicitar uma mudança",
+      "changeBody": "Descreva o que você gostaria de mudar. Seu pedido bloqueia a ativação até que a equipe o resolva com você.",
+      "changeSection": "Qual parte?",
+      "changeSend": "Enviar o pedido à equipe",
+      "changeRecorded": "Pedido enviado. A equipe precisa resolvê-lo antes que este plano possa ser ativado.",
+      "recoTitle": "A AIVO sugere — seu consentimento decide",
+      "recoApprove": "Aprovar",
+      "recoDefer": "Falar antes com a equipe",
+      "recoDecline": "Recusar",
+      "recoDecided": "Sua decisão está registrada.",
+      "noIep": "Ainda não há nenhum IEP registrado para este estudante. Avisaremos assim que houver um rascunho pronto para revisão.",
+      "pickLearner": "Escolha um estudante"
+    },
+    "caregiverAdvisory": {
+      "badge": "Consultivo — sem autoridade de consentimento",
+      "observeTitle": "Compartilhe uma observação",
+      "observeBody": "O que você vê em casa ajuda a equipe. As observações chegam à equipe de apoio e podem embasar futuras atualizações do plano.",
+      "observeSend": "Compartilhar com a equipe",
+      "observeRetry": "Tentar compartilhar de novo",
+      "observeSent": "Compartilhado com a equipe de apoio.",
+      "tags": {
+        "routine": "Rotina em casa",
+        "homework": "Lição de casa",
+        "mood": "Humor",
+        "sleep": "Sono",
+        "win": "Uma conquista"
+      },
+      "ackTitle": "Confirmar leitura deste plano",
+      "ackBody": "Confirmar indica que você leu o plano atual. Não é aprovação nem consentimento — somente mãe, pai ou responsável legal pode dá-los.",
+      "ackButton": "Eu li este plano",
+      "ackDone": "Confirmado. Obrigado por continuar participando."
     }
   },
   "integrations": {
@@ -11450,7 +11563,7 @@
       "hypothesisBadge": "Hipótese — precisa de confirmação",
       "hypothesisTest": "Testar via: {method}",
       "bySetting": "Por ambiente — diferenças são sinal, não ruído:",
-      "aacAvailable": "CAA disponível",
+      "aacAvailable": "AAC disponível",
       "accommodations": "Adaptações",
       "requiredNeverFaded": "Obrigatória — nunca removida automaticamente",
       "coverage": "Cobertura de evidências",
@@ -11481,8 +11594,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11526,8 +11639,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11571,8 +11684,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11601,8 +11714,8 @@
           "communication": {
             "eyebrow": "Comunicação e acesso",
             "title": "Como {name} se comunica e responde.",
-            "sub": "Toda forma de comunicação conta igualmente — fala, CAA, sinais, gestos, comportamento.",
-            "info": "CAA e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
+            "sub": "Toda forma de comunicação conta igualmente — fala, AAC, sinais, gestos, comportamento.",
+            "info": "AAC e gestos são comunicação, ponto final. Isso nunca implica nada sobre o que {name} compreende.",
             "coach": "Descreva como a comunicação acontece no SEU ambiente — ela costuma variar por lugar, e esse é exatamente o sinal."
           },
           "attention": {
@@ -11728,7 +11841,7 @@
             },
             "COM-03": {
               "label": "Comunicação em ambientes familiares",
-              "stem": "{name} me informa o que precisa (palavras, CAA, gestos) em lugares familiares."
+              "stem": "{name} me informa o que precisa (palavras, AAC, gestos) em lugares familiares."
             },
             "REG-02": {
               "label": "Estratégias que funcionam",
@@ -11883,7 +11996,7 @@
         "numbers_patterns": "Números e padrões",
         "cooking_helping": "Cozinhar e ajudar",
         "spoken_words": "Palavras faladas",
-        "aac_device_or_app": "Dispositivo ou app de CAA",
+        "aac_device_or_app": "Dispositivo ou app de AAC",
         "sign_language": "Língua de sinais",
         "gestures_pointing": "Gestos e apontar",
         "pictures_or_symbols": "Figuras ou símbolos",
@@ -11928,7 +12041,7 @@
         "anxiety": "Ansiedade",
         "prefer_not_to_say": "Prefiro não dizer",
         "verbal": "Fala em palavras e frases",
-        "aac_device": "Usa um dispositivo ou app de CAA",
+        "aac_device": "Usa um dispositivo ou app de AAC",
         "limited_verbal": "Usa algumas palavras",
         "non_verbal": "Comunica-se sem palavras faladas",
         "pre_symbolic": "Comunica-se por comportamento e movimento",
@@ -11973,7 +12086,7 @@
         "read_aloud": "Leitura em voz alta",
         "visual_supports": "Apoios visuais",
         "reduced_choices": "Opções reduzidas",
-        "aac_always_available": "CAA sempre disponível",
+        "aac_always_available": "AAC sempre disponível",
         "sensory_breaks": "Pausas sensoriais"
       },
       "settings": {

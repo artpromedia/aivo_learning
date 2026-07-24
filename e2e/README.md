@@ -17,10 +17,12 @@ Black-box tests for `apps/web` in three Playwright projects:
 
 ## Why standalone
 
-This package is **deliberately outside the pnpm workspace** (`pnpm-workspace.yaml` only globs
-`apps/web`, `packages/*`, `services/*`). It has its own `package.json`/lockfile so the root
-`pnpm install --frozen-lockfile` CI gate is never touched. The `api` project needs no browser
-binaries; `ui-chromium` needs Chromium (`npx playwright install chromium`).
+This package is **deliberately outside the pnpm workspace** (the root `pnpm-workspace.yaml` only
+globs `apps/web`, `packages/*`, `services/*`). It has its own `package.json`/lockfile so the root
+`pnpm install --frozen-lockfile` CI gate is never touched. The empty `pnpm-workspace.yaml` here is
+what makes that work in both directions: it stops `pnpm install` run from `e2e/` from walking up
+to the repo root and installing the workspace instead of this package. The `api` project needs no
+browser binaries; `ui-chromium` needs Chromium (`npx playwright install chromium`).
 
 ## Run
 
@@ -42,6 +44,14 @@ Override the server command (e.g. to test a production build):
 
 ```bash
 E2E_WEB_CMD="pnpm --filter @aivo/web build && pnpm --filter @aivo/web start" npx playwright test
+```
+
+On a runner that **pre-provisions browsers** (sandbox / air-gapped, downloads disabled), the
+build Playwright wants may not be the one on disk and every browser project dies at launch with
+`Executable doesn't exist at …`. Point it at the installed binary instead of downloading:
+
+```bash
+E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --project=ui-chromium
 ```
 
 The server auto-migrates + seeds the demo tenant (`tenant-demo`) on first request, so the seeded

@@ -6,6 +6,7 @@ import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../../../core/rbac";
 import { _resetSubscribers } from "../../../events/bus";
 import { createIep, promoteToActive } from "../service";
+import { driveToActive } from "./lifecycle-helpers";
 import { createIngestion, decideItem, finalizeDraft } from "../ingestion";
 import {
   getDistrictIepSummary,
@@ -64,14 +65,16 @@ describe("F-14 district compliance reads the LOCAL iep_* tables", () => {
     expect(row!.disabilityCategory).toBe("Specific Learning Disability");
   });
 
-  it("promoting the authored draft moves it into active + finalisedThisMonth", async () => {
-    await createIep(db, teacher, {
+  it("activating the authored draft via the governed chain moves it into active + finalisedThisMonth", async () => {
+    const created = await createIep(db, teacher, {
       learnerId: "noah",
       eligibilityPrimary: "Autism",
-      goals: [{ domain: "Social", text: "By May 2027, Noah will initiate a peer greeting in 4 of 5 opportunities." }],
+      presentLevels: [{ area: "Social", text: "Initiates peer greetings with prompting in 2 of 5 opportunities." }],
+      goals: [{ domain: "Social", text: "By May 2027, Noah will initiate a peer greeting in 4 of 5 opportunities.", baseline: "2 of 5", target: "4 of 5", measure: "Structured observation", criteria: "4 of 5 across 3 weeks" }],
+      accommodations: [{ name: "Visual schedule" }],
     });
     const beforePromote = await getDistrictIepSummary(db, admin);
-    await promoteToActive(db, teacher, "noah");
+    await driveToActive(db, "noah", created.profileId);
     const after = await getDistrictIepSummary(db, admin);
 
     expect(after.active).toBe(beforePromote.active + 1);

@@ -72,6 +72,7 @@ const STUB_UNAVAILABLE_ALLOW = new Set([
 // `${Date.now()}` id, it is classified — and flagged — normally).
 const PURE_HELPER_ALLOW = new Set([
   "normalizeDistrictSettings", // fills DistrictSettings wire defaults; getDistrictSettings (a real viaService method) calls it
+  "iepArtifactUrl", // pure same-origin URL builder for the signed-artifact download <a href> (the GET route streams the attachment; an anchor, not a fetch)
 ]);
 
 // Allowlist: paths where a Next route handler is intentionally not present

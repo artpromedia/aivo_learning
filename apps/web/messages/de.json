@@ -7645,6 +7645,28 @@
       "i14Engaged": "Beteiligt (Hochschule, Beschäftigung oder Sonstiges)",
       "i14HigherEd": "In Hochschulbildung",
       "i14Employed": "Wettbewerbsfähig beschäftigt"
+    },
+    "iepOps": {
+      "title": "IEP-Lebenszyklus-Betrieb",
+      "sub": "Live-Pipeline über Nachweise, Generierung, Prüfung, Unterschriften und Empfehlungen — ausschließlich Aggregate.",
+      "openRecommendations": "Empfehlungs-Posteingang öffnen",
+      "platformPrivacyBanner": "Die Plattformansicht zeigt ausschließlich Aggregate. Datensätze einzelner Kinder erfordern eine aktive autorisierte Beziehung, und jeder Zugriff wird protokolliert.",
+      "alertsTitle": "Erfordert Aufmerksamkeit",
+      "alertGenerationDeadLetter": "Generierung(en) haben alle Wiederholungen aufgebraucht und brauchen menschliche Hilfe",
+      "alertSagaFailed": "Saga(s) zur Übernahme von Änderungen fehlgeschlagen oder kompensiert",
+      "alertNotificationsFailed": "Benachrichtigung(en) konnten nicht zugestellt werden",
+      "alertReviewsOverdue": "aktive(r) IEP mit überfälliger Jahresüberprüfung",
+      "alertReadinessBlocked": "Lernende(r) wegen fehlender Pflichtnachweise blockiert",
+      "kpiReadiness": "Durchschnittliche Nachweisvollständigkeit",
+      "kpiGeneration": "Erfolgreiche Generierungen",
+      "kpiRecommendationsOpen": "Empfehlungen ohne Entscheidung",
+      "kpiRecommendationsApplied": "Übernommene Empfehlungen",
+      "kpiSignaturesAwaiting": "Ausstehende Unterschriften",
+      "kpiDueSoon": "Überprüfungen in 30 Tagen fällig",
+      "kpiEvidenceToDraft": "Ø Tage Nachweise → Entwurf",
+      "kpiDraftToActive": "Ø Tage Entwurf → aktiv",
+      "funnelTitle": "Lebenszyklus-Pipeline",
+      "materialityNote": "Empfehlungen nach Tragweite: {material} wesentlich, {minor} geringfügig. Wesentliche Änderungen erfordern laut Bezirksrichtlinie eine Einwilligung."
     }
   },
   "mobile": {
@@ -7676,7 +7698,8 @@
       "syllabus": "Lehrplan",
       "tasks": "Aufgaben",
       "tips": "Tipps",
-      "tutor": "Tutor"
+      "tutor": "Tutor",
+      "iepReview": "IEP"
     },
     "actions": {
       "close": "Schließen",
@@ -10718,7 +10741,8 @@
       "agree": "Zustimmen",
       "agreeCount": "{n} von {m} zugestimmt",
       "discuss": "Besprechen",
-      "eyebrow": "AIVO schlägt vor · Zustimmung des Teams ausstehend"
+      "eyebrow": "AIVO schlägt vor · Zustimmung des Teams ausstehend",
+      "recorded": "Ihre Entscheidung ist festgehalten. Sie greift, sobald die übrigen erforderlichen Freigaben vorliegen (etwa die Einwilligung der Eltern)."
     },
     "readOnly": "Nur ansehen",
     "reviewBadge": "Jahresüberprüfung in {n} Tagen",
@@ -10903,6 +10927,95 @@
       "photoImport": "Foto oder Scan hinzufügen",
       "photoHint": "Der Foto-Import nutzt serverseitige OCR, sofern konfiguriert — alternativ kann der Dokumenttext eingefügt werden.",
       "dateHint": "Datum, z. B. 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ Warten auf Erhebungen",
+      "ready_for_generation": "◔ Nachweise vollständig",
+      "generating": "◐ Wird generiert",
+      "generation_failed": "⚠ Generierung braucht Hilfe",
+      "draft": "◑ Entwurf bereit",
+      "team_review": "◕ Team-Prüfung",
+      "changes_requested": "✎ Änderungen erbeten",
+      "approval_pending": "◕ Freigaben",
+      "signature_pending": "✍ Unterschriften",
+      "approved": "✓ Freigegeben",
+      "active": "● Aktiv",
+      "amendment_proposed": "✦ Änderung vorgeschlagen",
+      "amendment_review": "✦ Änderungsprüfung",
+      "superseded": "▣ Ersetzt",
+      "archived": "▣ Archiviert"
+    },
+    "activation": {
+      "checklist": "Checkliste zur Aktivierung",
+      "hide": "Checkliste ausblenden",
+      "activate": "IEP aktivieren",
+      "blockedNote": "Die Aktivierung bleibt gesperrt, bis jeder Punkt erfüllt ist. Nichts davon lässt sich überspringen.",
+      "activated": "IEP aktiviert — jede Prüfung, Freigabe, Einwilligung und Unterschrift ist dokumentiert.",
+      "loadError": "Die Checkliste zur Aktivierung konnte nicht geladen werden."
+    },
+    "parentReview": {
+      "title": "{name} · IEP-Durchsicht",
+      "steps": "Wo wir stehen",
+      "step1": "Nachweise sammeln",
+      "step2": "AIVO hat entworfen",
+      "step3": "Team-Prüfung",
+      "step4": "Unterschrieben & aktiv",
+      "stageNote": {
+        "pre": "Das Team schließt die Erhebungen ab. AIVO entwirft erst, wenn die erforderlichen Nachweise vorliegen.",
+        "drafted": "AIVO hat die abgeschlossenen Erhebungen zu einem Entwurf zusammengeführt. Das Team prüft ihn, bevor irgendetwas gilt.",
+        "review": "Das Team prüft gerade — Sie eingeschlossen. Ihre Einwilligung und Ihre Unterschrift sind nötig, bevor dieser Plan aktiv wird.",
+        "active": "Dieser Plan ist aktiv. AIVO beobachtet die Fortschritte weiter und schlägt dem Team belegte Aktualisierungen zur Entscheidung vor."
+      },
+      "goalsTitle": "Woran dieser Plan arbeitet",
+      "goalPlain": "Von {baseline} in Richtung {target}, gemessen an {measure}.",
+      "supportsTitle": "Unterstützung, die Ihr Kind erhält",
+      "servicesTitle": "Leistungen",
+      "consentTitle": "Ihre Einwilligung",
+      "consentBody": "Nur Sie als Elternteil oder gesetzliche Vertretung können einwilligen. Sie können die Einwilligung jederzeit schriftlich widerrufen. Betreuungspersonen können beraten, aber nicht einwilligen.",
+      "consentGive": "Ich willige in diesen Plan ein",
+      "consentDecline": "Ich willige nicht ein",
+      "declineReason": "Sagen Sie dem Team warum (das blockiert die Aktivierung bis zur Klärung)",
+      "consentRecorded": "Ihre Einwilligung ist festgehalten. Vielen Dank.",
+      "declineRecorded": "Ihre Entscheidung ist festgehalten. Das Team meldet sich, bevor irgendetwas gilt.",
+      "signTitle": "Ihre Unterschrift",
+      "signAffirm1": "Ich habe diesen Plan durchgesehen.",
+      "signAffirm2": "Ich konnte Fragen stellen und Änderungen erbitten.",
+      "signAffirm3": "Mir ist klar, dass eine Unterschrift genau für diese Fassung gilt.",
+      "signTypedName": "Geben Sie Ihren vollständigen amtlichen Namen ein",
+      "signButton": "Diese Fassung unterschreiben",
+      "signRecorded": "Unterschrieben. Ihre Unterschrift ist an genau diese Fassung gebunden — jede Änderung würde eine erneute Unterschrift erfordern.",
+      "signOwnOnly": "Unterschriften sind persönlich. Zeilen anderer Teammitglieder werden nur als Status angezeigt.",
+      "changeTitle": "Änderung anfragen",
+      "changeBody": "Beschreiben Sie, was geändert werden soll. Ihre Anfrage blockiert die Aktivierung, bis das Team sie mit Ihnen klärt.",
+      "changeSection": "Welcher Teil?",
+      "changeSend": "Anfrage an das Team senden",
+      "changeRecorded": "Anfrage gesendet. Das Team muss sie klären, bevor dieser Plan aktiviert werden kann.",
+      "recoTitle": "AIVO schlägt vor — Ihre Einwilligung entscheidet",
+      "recoApprove": "Zustimmen",
+      "recoDefer": "Erst mit dem Team sprechen",
+      "recoDecline": "Ablehnen",
+      "recoDecided": "Ihre Entscheidung ist festgehalten.",
+      "noIep": "Für diese lernende Person liegt noch kein IEP vor. Sie werden benachrichtigt, sobald ein Entwurf zur Durchsicht bereitsteht.",
+      "pickLearner": "Lernende Person auswählen"
+    },
+    "caregiverAdvisory": {
+      "badge": "Beratend — keine Einwilligungsbefugnis",
+      "observeTitle": "Eine Beobachtung teilen",
+      "observeBody": "Was Sie zu Hause sehen, hilft dem Team. Beobachtungen gehen an das Betreuungsteam und können künftige Planänderungen stützen.",
+      "observeSend": "Mit dem Team teilen",
+      "observeRetry": "Teilen erneut versuchen",
+      "observeSent": "Mit dem Betreuungsteam geteilt.",
+      "tags": {
+        "routine": "Alltag zu Hause",
+        "homework": "Hausaufgaben",
+        "mood": "Stimmung",
+        "sleep": "Schlaf",
+        "win": "Ein Erfolg"
+      },
+      "ackTitle": "Kenntnisnahme des Plans",
+      "ackBody": "Die Kenntnisnahme besagt, dass Sie den aktuellen Plan gelesen haben. Sie ist weder Freigabe noch Einwilligung — die können nur Eltern oder gesetzliche Vertretungen erteilen.",
+      "ackButton": "Ich habe diesen Plan gelesen",
+      "ackDone": "Kenntnisnahme erfasst. Danke, dass Sie sich einbringen."
     }
   },
   "integrations": {
@@ -11450,7 +11563,7 @@
       "hypothesisBadge": "Hypothese — braucht Bestätigung",
       "hypothesisTest": "Prüfen über: {method}",
       "bySetting": "Nach Umgebung — Unterschiede sind Signal, kein Rauschen:",
-      "aacAvailable": "UK verfügbar",
+      "aacAvailable": "AAC verfügbar",
       "accommodations": "Nachteilsausgleiche",
       "requiredNeverFaded": "Erforderlich — wird nie automatisch ausgeblendet",
       "coverage": "Evidenzabdeckung",
@@ -11481,8 +11594,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11526,8 +11639,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11571,8 +11684,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11601,8 +11714,8 @@
           "communication": {
             "eyebrow": "Kommunikation & Zugang",
             "title": "Wie {name} kommuniziert & reagiert.",
-            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, UK, Gebärden, Gestik, Verhalten.",
-            "info": "UK und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
+            "sub": "Jede Kommunikationsform zählt gleich — gesprochen, AAC, Gebärden, Gestik, Verhalten.",
+            "info": "AAC und Gestik sind Kommunikation, Punkt. Das sagt nie etwas darüber aus, was {name} versteht.",
             "coach": "Beschreiben Sie, wie Kommunikation in IHRER Umgebung aussieht — sie unterscheidet sich oft je nach Ort, und genau das ist das Signal."
           },
           "attention": {
@@ -11728,7 +11841,7 @@
             },
             "COM-03": {
               "label": "Kommunikation in vertrauter Umgebung",
-              "stem": "{name} teilt mir an vertrauten Orten mit, was gebraucht wird (Worte, UK, Gesten)."
+              "stem": "{name} teilt mir an vertrauten Orten mit, was gebraucht wird (Worte, AAC, Gesten)."
             },
             "REG-02": {
               "label": "Strategien, die funktionieren",
@@ -11883,7 +11996,7 @@
         "numbers_patterns": "Zahlen & Muster",
         "cooking_helping": "Kochen & Helfen",
         "spoken_words": "Gesprochene Worte",
-        "aac_device_or_app": "UK-Gerät oder -App",
+        "aac_device_or_app": "AAC-Gerät oder -App",
         "sign_language": "Gebärdensprache",
         "gestures_pointing": "Gesten & Zeigen",
         "pictures_or_symbols": "Bilder oder Symbole",
@@ -11928,7 +12041,7 @@
         "anxiety": "Ängstlichkeit",
         "prefer_not_to_say": "Keine Angabe",
         "verbal": "Spricht in Worten & Sätzen",
-        "aac_device": "Nutzt ein UK-Gerät oder eine UK-App",
+        "aac_device": "Nutzt ein AAC-Gerät oder eine AAC-App",
         "limited_verbal": "Nutzt einige Worte",
         "non_verbal": "Kommuniziert ohne gesprochene Worte",
         "pre_symbolic": "Kommuniziert über Verhalten & Bewegung",
@@ -11973,7 +12086,7 @@
         "read_aloud": "Vorlesen",
         "visual_supports": "Visuelle Hilfen",
         "reduced_choices": "Reduzierte Auswahl",
-        "aac_always_available": "UK immer verfügbar",
+        "aac_always_available": "AAC immer verfügbar",
         "sensory_breaks": "Sensorische Pausen"
       },
       "settings": {

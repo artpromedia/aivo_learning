@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 173,
+    "routes": 176,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 14,
@@ -13,14 +13,14 @@
       "parent": 36,
       "public": 43,
       "school_admin": 8,
-      "staff": 5,
+      "staff": 8,
       "teacher": 14,
       "therapist": 10
     },
-    "controls": 399,
-    "serviceWired": 285,
-    "nextLocal": 99,
-    "auditedNextLocalHandlers": 12
+    "controls": 443,
+    "serviceWired": 286,
+    "nextLocal": 135,
+    "auditedNextLocalHandlers": 16
   },
   "routes": [
     {
@@ -424,6 +424,13 @@
           "store": "web-bff",
           "path": "/api/iep/district/summary",
           "auditWired": false
+        },
+        {
+          "name": "getIepAdminAnalytics",
+          "wire": "none",
+          "store": null,
+          "path": "/api/iep/admin/analytics",
+          "auditWired": null
         }
       ]
     },
@@ -1181,11 +1188,32 @@
       "persona": "caregiver",
       "controls": [
         {
+          "name": "actOnIepTask",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/tasks/${encodeURIComponent(taskId)}",
+          "auditWired": true
+        },
+        {
+          "name": "createObservation",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/observations",
+          "auditWired": null
+        },
+        {
           "name": "getIEPForLearner",
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
           "auditWired": null
+        },
+        {
+          "name": "getIepTeam",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/team",
+          "auditWired": false
         },
         {
           "name": "getMasteryMap",
@@ -1209,6 +1237,27 @@
           "auditWired": null
         },
         {
+          "name": "listIepNotifications",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/notifications",
+          "auditWired": false
+        },
+        {
+          "name": "listIepTasks",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/tasks${status",
+          "auditWired": false
+        },
+        {
+          "name": "listObservations",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/observations?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
           "name": "listReports",
           "wire": "service",
           "store": "services/family-svc",
@@ -1221,6 +1270,20 @@
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
           "auditWired": null
+        },
+        {
+          "name": "markIepNotificationRead",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/notifications/${encodeURIComponent(notificationId)}",
+          "auditWired": true
+        },
+        {
+          "name": "recordIepDecision",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/decision",
+          "auditWired": false
         },
         {
           "name": "updateNotificationPreferences",
@@ -1651,6 +1714,69 @@
       "controls": []
     },
     {
+      "route": "/iep/recommendations",
+      "file": "apps/web/src/app/(staff)/iep/recommendations/page.tsx",
+      "persona": "staff",
+      "controls": [
+        {
+          "name": "decideIepRecommendation",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/recommendations/${encodeURIComponent(recommendationId)}",
+          "auditWired": false
+        },
+        {
+          "name": "getIepRecommendation",
+          "wire": "none",
+          "store": null,
+          "path": "/api/iep/recommendations/${encodeURIComponent(recommendationId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listAuthorableLearners",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/authorable-learners",
+          "auditWired": false
+        },
+        {
+          "name": "listIepRecommendations",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/recommendations${q",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/iep/tasks",
+      "file": "apps/web/src/app/(staff)/iep/tasks/page.tsx",
+      "persona": "staff",
+      "controls": [
+        {
+          "name": "actOnIepTask",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/tasks/${encodeURIComponent(taskId)}",
+          "auditWired": true
+        },
+        {
+          "name": "listAuthorableLearners",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/authorable-learners",
+          "auditWired": false
+        },
+        {
+          "name": "listIepTasks",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/tasks${status",
+          "auditWired": false
+        }
+      ]
+    },
+    {
       "route": "/invite/[token]",
       "file": "apps/web/src/app/invite/[token]/page.tsx",
       "persona": "public",
@@ -1905,10 +2031,31 @@
       "persona": "staff",
       "controls": [
         {
+          "name": "actOnIepComment",
+          "wire": "none",
+          "store": null,
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/comments/${encodeURIComponent(commentId)}",
+          "auditWired": null
+        },
+        {
+          "name": "activateIep",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/activate",
+          "auditWired": false
+        },
+        {
           "name": "addIepAccommodation",
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(learnerId)}/accommodation",
+          "auditWired": false
+        },
+        {
+          "name": "addIepComment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/comments",
           "auditWired": false
         },
         {
@@ -1968,11 +2115,39 @@
           "auditWired": false
         },
         {
+          "name": "getActivationGate",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/activate${profileId",
+          "auditWired": null
+        },
+        {
+          "name": "getIepTeam",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/team",
+          "auditWired": false
+        },
+        {
+          "name": "getIepVersion",
+          "wire": "none",
+          "store": null,
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/versions/${encodeURIComponent(versionId)}",
+          "auditWired": null
+        },
+        {
           "name": "getLivingIep",
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(id)}",
           "auditWired": false
+        },
+        {
+          "name": "iepArtifactUrl",
+          "wire": "none",
+          "store": null,
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/artifact/${encodeURIComponent(versionId)}",
+          "auditWired": null
         },
         {
           "name": "listGoalBank",
@@ -1982,6 +2157,20 @@
           "auditWired": null
         },
         {
+          "name": "listIepComments",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/comments${q",
+          "auditWired": null
+        },
+        {
+          "name": "listIepVersions",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/versions",
+          "auditWired": false
+        },
+        {
           "name": "logIepGoalProgress",
           "wire": "next-local",
           "store": "web-bff",
@@ -1989,10 +2178,24 @@
           "auditWired": false
         },
         {
-          "name": "promoteIepToActive",
+          "name": "markIepSectionReviewed",
           "wire": "next-local",
           "store": "web-bff",
-          "path": "/api/iep/${encodeURIComponent(learnerId)}/promote",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/review",
+          "auditWired": false
+        },
+        {
+          "name": "recordIepDecision",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/decision",
+          "auditWired": false
+        },
+        {
+          "name": "requestSignature",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(iepId)}/signature",
           "auditWired": false
         },
         {
@@ -2063,6 +2266,48 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
+          "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/learners/[learnerId]/iep/readiness",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/readiness/page.tsx",
+      "persona": "staff",
+      "controls": [
+        {
+          "name": "evaluateIepReadiness",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": false
+        },
+        {
+          "name": "getIepReadiness",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": false
+        },
+        {
+          "name": "listIepGenerations",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/generation",
+          "auditWired": false
+        },
+        {
+          "name": "retryIepGeneration",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/generation",
+          "auditWired": false
+        },
+        {
+          "name": "waiveIepRequirement",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/readiness/waive",
           "auditWired": false
         }
       ]
@@ -2688,18 +2933,102 @@
       "persona": "parent",
       "controls": [
         {
-          "name": "getIEPForLearner",
+          "name": "addIepComment",
           "wire": "next-local",
           "store": "web-bff",
-          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/comments",
+          "auditWired": false
+        },
+        {
+          "name": "captureIepSignature",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/signature",
+          "auditWired": false
+        },
+        {
+          "name": "decideIepRecommendation",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/recommendations/${encodeURIComponent(recommendationId)}",
+          "auditWired": false
+        },
+        {
+          "name": "exportIep",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(iepId)}/export",
+          "auditWired": false
+        },
+        {
+          "name": "getIepRecommendation",
+          "wire": "none",
+          "store": null,
+          "path": "/api/iep/recommendations/${encodeURIComponent(recommendationId)}",
           "auditWired": null
         },
         {
-          "name": "getLearner",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "name": "getIepTeam",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/team",
+          "auditWired": false
+        },
+        {
+          "name": "getLivingIep",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(id)}",
+          "auditWired": false
+        },
+        {
+          "name": "iepArtifactUrl",
+          "wire": "none",
+          "store": null,
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/artifact/${encodeURIComponent(versionId)}",
           "auditWired": null
+        },
+        {
+          "name": "listIepComments",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/comments${q",
+          "auditWired": null
+        },
+        {
+          "name": "listIepNotifications",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/notifications",
+          "auditWired": false
+        },
+        {
+          "name": "listIepRecommendations",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/recommendations${q",
+          "auditWired": false
+        },
+        {
+          "name": "listIepVersions",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/versions",
+          "auditWired": false
+        },
+        {
+          "name": "markIepNotificationRead",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/notifications/${encodeURIComponent(notificationId)}",
+          "auditWired": true
+        },
+        {
+          "name": "recordIepDecision",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/decision",
+          "auditWired": false
         }
       ]
     },

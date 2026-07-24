@@ -7645,6 +7645,28 @@
       "i14Engaged": "参加あり（高等教育・雇用・その他）",
       "i14HigherEd": "高等教育に在籍",
       "i14Employed": "競争的雇用"
+    },
+    "iepOps": {
+      "title": "IEP ライフサイクル運用",
+      "sub": "エビデンス・生成・レビュー・署名・提案の進行状況をリアルタイムで表示します（集計値のみ）。",
+      "openRecommendations": "提案の受信箱を開く",
+      "platformPrivacyBanner": "プラットフォーム表示は集計値のみです。個々の子どもの記録を見るには有効な認可関係が必要で、すべてのアクセスが監査されます。",
+      "alertsTitle": "対応が必要",
+      "alertGenerationDeadLetter": "件の生成が再試行を使い切り、人の対応が必要です",
+      "alertSagaFailed": "件の修正適用処理が失敗、または取り消されました",
+      "alertNotificationsFailed": "件の通知を配信できませんでした",
+      "alertReviewsOverdue": "件の有効な IEP が年次レビュー期限を過ぎています",
+      "alertReadinessBlocked": "名の学習者が必須エビデンス不足で停止しています",
+      "kpiReadiness": "エビデンス充足度の平均",
+      "kpiGeneration": "生成の成功数",
+      "kpiRecommendationsOpen": "判断待ちの提案",
+      "kpiRecommendationsApplied": "適用済みの提案",
+      "kpiSignaturesAwaiting": "未署名",
+      "kpiDueSoon": "30 日以内が期限のレビュー",
+      "kpiEvidenceToDraft": "エビデンス → 草案の平均日数",
+      "kpiDraftToActive": "草案 → 有効化の平均日数",
+      "funnelTitle": "ライフサイクルの流れ",
+      "materialityNote": "重要度別の提案：重要 {material} 件、軽微 {minor} 件。学区の方針により、重要な変更には同意が必要です。"
     }
   },
   "mobile": {
@@ -7676,7 +7698,8 @@
       "syllabus": "シラバス",
       "tasks": "タスク",
       "tips": "ヒント",
-      "tutor": "チューター"
+      "tutor": "チューター",
+      "iepReview": "IEP"
     },
     "actions": {
       "close": "閉じる",
@@ -10718,7 +10741,8 @@
       "agree": "同意する",
       "agreeCount": "{m}人中{n}人が同意",
       "discuss": "話し合う",
-      "eyebrow": "AIVOが提案 · チームの合意待ち"
+      "eyebrow": "AIVOが提案 · チームの合意待ち",
+      "recorded": "ご判断を記録しました。保護者の同意など、残りの必要な承認がそろった時点で適用されます。"
     },
     "readOnly": "閲覧のみ",
     "reviewBadge": "あと{n}日で年次レビュー",
@@ -10903,6 +10927,95 @@
       "photoImport": "写真またはスキャンを追加",
       "photoHint": "写真の取り込みはサーバー側のOCRが設定されている場合に利用できます。文書のテキストを貼り付けることもできます。",
       "dateHint": "日付（例: 2026-05-20）"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ 評価を待機中",
+      "ready_for_generation": "◔ エビデンスがそろいました",
+      "generating": "◐ 生成中",
+      "generation_failed": "⚠ 生成に対応が必要です",
+      "draft": "◑ 草案ができました",
+      "team_review": "◕ チームレビュー",
+      "changes_requested": "✎ 修正依頼あり",
+      "approval_pending": "◕ 承認待ち",
+      "signature_pending": "✍ 署名待ち",
+      "approved": "✓ 承認済み",
+      "active": "● 有効",
+      "amendment_proposed": "✦ 修正案あり",
+      "amendment_review": "✦ 修正案のレビュー",
+      "superseded": "▣ 置き換え済み",
+      "archived": "▣ アーカイブ済み"
+    },
+    "activation": {
+      "checklist": "有効化チェックリスト",
+      "hide": "チェックリストを隠す",
+      "activate": "IEP を有効にする",
+      "blockedNote": "すべての項目を満たすまで有効化はロックされます。ここに省略できる項目はありません。",
+      "activated": "IEP を有効にしました。レビュー・承認・同意・署名のすべてが記録されています。",
+      "loadError": "有効化チェックリストを読み込めませんでした。"
+    },
+    "parentReview": {
+      "title": "{name} · IEP のご確認",
+      "steps": "現在の段階",
+      "step1": "エビデンスの収集",
+      "step2": "AIVO が起草",
+      "step3": "チームレビュー",
+      "step4": "署名済み・有効",
+      "stageNote": {
+        "pre": "支援チームが評価を進めています。AIVO は必要なエビデンスがそろってから起草します。",
+        "drafted": "AIVO が完了した評価をまとめて草案を作成しました。内容が効力を持つ前に、チームが必ず確認します。",
+        "review": "保護者のあなたを含むチームで確認を進めています。この計画が有効になるには、あなたの同意と署名が必要です。",
+        "active": "この計画は有効です。AIVO は引き続き経過を見守り、根拠のある更新案をチームの判断のために提示します。"
+      },
+      "goalsTitle": "この計画で取り組むこと",
+      "goalPlain": "{baseline} から {target} を目指し、{measure} で測ります。",
+      "supportsTitle": "お子さんが受けられる支援",
+      "servicesTitle": "サービス",
+      "consentTitle": "あなたの同意",
+      "consentBody": "同意できるのは保護者または法定後見人であるあなただけです。書面でいつでも撤回できます。介助者は助言はできますが、同意はできません。",
+      "consentGive": "この計画に同意します",
+      "consentDecline": "同意しません",
+      "declineReason": "理由をチームにお知らせください（解決するまで有効化は保留されます）",
+      "consentRecorded": "同意を記録しました。ありがとうございます。",
+      "declineRecorded": "ご判断を記録しました。内容が効力を持つ前に、チームからご連絡します。",
+      "signTitle": "あなたの署名",
+      "signAffirm1": "この計画を確認しました。",
+      "signAffirm2": "質問し、修正を依頼する機会がありました。",
+      "signAffirm3": "署名がこの版だけに適用されることを理解しています。",
+      "signTypedName": "戸籍上のお名前をフルネームで入力してください",
+      "signButton": "この版に署名する",
+      "signRecorded": "署名しました。署名はこの版そのものに結び付いており、内容が変われば署名し直しが必要です。",
+      "signOwnOnly": "署名は本人だけが行えます。他のチームメンバーの行は状況の表示のみです。",
+      "changeTitle": "修正を依頼する",
+      "changeBody": "変更してほしい点をお書きください。チームがあなたと解決するまで、この依頼により有効化は保留されます。",
+      "changeSection": "どの部分ですか？",
+      "changeSend": "チームに依頼を送る",
+      "changeRecorded": "依頼を送信しました。チームが対応するまで、この計画は有効になりません。",
+      "recoTitle": "AIVO からの提案 — 決めるのはあなたの同意です",
+      "recoApprove": "承認する",
+      "recoDefer": "まずチームに相談する",
+      "recoDecline": "断る",
+      "recoDecided": "ご判断を記録しました。",
+      "noIep": "この学習者の IEP はまだ登録されていません。草案が確認できる状態になり次第お知らせします。",
+      "pickLearner": "学習者を選んでください"
+    },
+    "caregiverAdvisory": {
+      "badge": "助言のみ — 同意の権限はありません",
+      "observeTitle": "気づいたことを共有する",
+      "observeBody": "ご家庭での様子はチームの助けになります。共有された内容は支援チームに届き、今後の計画更新の根拠になります。",
+      "observeSend": "チームに共有する",
+      "observeRetry": "共有をやり直す",
+      "observeSent": "支援チームに共有しました。",
+      "tags": {
+        "routine": "家庭での習慣",
+        "homework": "宿題",
+        "mood": "気分",
+        "sleep": "睡眠",
+        "win": "うまくいったこと"
+      },
+      "ackTitle": "この計画を確認したことを伝える",
+      "ackBody": "これは現在の計画を読んだという確認です。承認でも同意でもありません。承認や同意ができるのは保護者または法定後見人だけです。",
+      "ackButton": "この計画を読みました",
+      "ackDone": "確認を記録しました。引き続きよろしくお願いします。"
     }
   },
   "integrations": {

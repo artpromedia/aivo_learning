@@ -57,7 +57,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // rows both web tabs read via listLessonRuns).
     "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail" },
-    "learners/[learnerId]/iep": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
     "learners/[learnerId]/team": { mobileScreen: "care-team", component: "CareTeam" },
     "learners/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },

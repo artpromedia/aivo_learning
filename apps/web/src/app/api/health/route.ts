@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { ok, fail } from "@/server/core/http";
 import { getMetrics } from "@/server/core/observability";
+import { getIepMetrics } from "@/server/services/iep/metrics";
 import { getCacheStats } from "@/server/core/cache";
 import { getDb } from "@/server/db/client";
 
@@ -24,7 +25,7 @@ export async function GET() {
   try {
     const db = await getDb();
     await db.execute(sql`select 1`);
-    return ok({ status: "ok", db: "ok", sha: gitSha, uptimeMs: Date.now() - startedAt, metrics: getMetrics(), cache: getCacheStats(), time: new Date().toISOString() });
+    return ok({ status: "ok", db: "ok", sha: gitSha, uptimeMs: Date.now() - startedAt, metrics: getMetrics(), iep: getIepMetrics(), cache: getCacheStats(), time: new Date().toISOString() });
   } catch (err) {
     // Probes only surface the status code, not the body — without this log a
     // 503ing pod gives operators zero signal about WHY (e.g. which migration

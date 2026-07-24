@@ -17,7 +17,24 @@ export const iepProfiles = pgTable(
     id: pk(),
     tenantId: tenantCol(),
     learnerId: text("learner_id").notNull(),
-    status: text("status").notNull().default("active"), // active | draft | archived
+    /**
+     * Legacy coarse status (active | draft | archived). As of ADR 0010 this is a
+     * DERIVED projection of `lifecycleState` via `statusForLifecycle()`
+     * (services/iep/lifecycle.ts) — kept for existing readers, never written
+     * independently of a lifecycle transition.
+     */
+    status: text("status").notNull().default("active"),
+    /**
+     * Canonical lifecycle state (ADR 0010): evidence_collecting |
+     * ready_for_generation | generating | generation_failed | draft |
+     * team_review | changes_requested | approval_pending | signature_pending |
+     * approved | active | amendment_proposed | amendment_review | superseded |
+     * archived. All writes go through services/iep/lifecycle.ts `transition()`,
+     * which rejects illegal moves and appends iep_lifecycle_transitions.
+     */
+    lifecycleState: text("lifecycle_state").notNull().default("draft"),
+    /** The immutable iep_versions row currently representing this profile's live document. */
+    currentVersionId: text("current_version_id").notNull().default(""),
     schoolYear: text("school_year").notNull().default("2025–2026"),
     reviewDate: timestamp("review_date", { withTimezone: true }).notNull(),
     reevalDue: text("reeval_due").notNull().default(""),
@@ -78,6 +95,10 @@ export const iepGoals = pgTable(
     baseline: text("baseline").notNull().default(""),
     target: text("target").notNull().default(""),
     measure: text("measure").notNull().default(""),
+    /** ADR 0010 — structured-goal fields (success criteria, review cadence, responsible party). */
+    criteria: text("criteria").notNull().default(""),
+    reviewCadence: text("review_cadence").notNull().default("quarterly"),
+    responsible: text("responsible").notNull().default(""),
     probesLabel: text("probes_label").notNull().default(""),
     objectives: integer("objectives").notNull().default(0),
     createdAt: createdAt(),
@@ -332,6 +353,18 @@ export const iepSignatures = pgTable(
     ipHash: text("ip_hash").notNull().default(""),
     consentStatement: text("consent_statement").notNull().default(""),
     signedByActorId: text("signed_by_actor_id").notNull().default(""),
+    /**
+     * ADR 0010 — the EXACT immutable version this signature binds to. The
+     * activation gate only counts signatures whose `version_hash` matches the
+     * version being activated: a signature for an older version can never
+     * satisfy a newer one. Blank on pre-ADR-0010 rows (legacy signatures).
+     */
+    versionId: text("version_id").notNull().default(""),
+    versionHash: text("version_hash").notNull().default(""),
+    /** valid | voided — voided when the content changed after signing (record preserved). */
+    validity: text("validity").notNull().default("valid"),
+    voidedReason: text("voided_reason").notNull().default(""),
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
     signedAt: timestamp("signed_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
   },

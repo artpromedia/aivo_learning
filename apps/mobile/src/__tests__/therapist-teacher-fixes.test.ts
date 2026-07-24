@@ -106,10 +106,14 @@ test("native IEP screens are registered and reachable for teacher + therapist", 
     "api.getLivingIep(", "api.editIepPlaafp(", "api.addIepGoal(", "api.logIepGoalProgress(",
     "api.getIepGoalTimeline(", "api.listGoalBank(", "api.addIepAccommodation(", "api.toggleIepAccommodation(",
     "api.scheduleIepMeeting(", "api.generatePwn(", "api.captureIepSignature(", "api.agreeProposal(",
-    "api.amendIep(", "api.promoteIepToActive(", "api.exportIep(",
+    // ADR 0010: activation goes through the server-enforced gate — the
+    // checklist read + the gated activate command replace the direct promote.
+    "api.amendIep(", "api.getActivationGate(", "api.activateIep(", "api.exportIep(",
   ]) {
     assert.ok(living.includes(call), `IepLiving must call ${call}...)`);
   }
+  // The ungated promote path is retired from the surface entirely.
+  assert.ok(!living.includes("api.promoteIepToActive("), "IepLiving must not call the retired promote path");
   // The wizard persists a durable server draft (save + submit are the same
   // real write) and mirrors the in-progress form to the device store.
   const create = screen("IepCreate.tsx");

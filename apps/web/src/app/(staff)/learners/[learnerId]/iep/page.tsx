@@ -12,5 +12,7 @@ export default async function StaffIepPage({ params }: { params: Promise<{ learn
   const { learnerId } = await params;
   const user = await getCurrentUser();
   const role = user?.role ?? "teacher";
-  return <LivingIEP learnerId={learnerId} backHref={BACK[role] ?? "/teacher/iep"} readOnly={role === "parent"} />;
+  // currentUserId scopes the signature affordance to the caller's own signer
+  // row (signatures are personal legal acts — ADR 0010).
+  return <LivingIEP learnerId={learnerId} backHref={BACK[role] ?? "/teacher/iep"} readOnly={role === "parent"} currentUserId={user?.id} />;
 }
