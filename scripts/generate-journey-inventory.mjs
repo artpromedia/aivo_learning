@@ -67,6 +67,7 @@ const SEGMENT_PERSONAS = {
   teacher: "teacher",
   therapist: "therapist",
   assessment: "any_authenticated",
+  "profile-review": "staff",
   legal: "public",
   invite: "public",
   "accept-invite": "public",

@@ -37,12 +37,15 @@ for (const role of ASSESSOR_ROLES) {
   sections[role] = {};
   q[role] = {};
   for (const sec of inst) {
+    // info/coach keys exist only for sections that have the copy — the runner
+    // gates on the registry section object, and the i18n audit counts every
+    // en key as translatable, so empty strings must not be emitted.
     sections[role][sec.key] = {
       eyebrow: sec.eyebrow,
       title: sec.title,
       sub: sec.sub,
-      info: sec.info ?? "",
-      coach: sec.coach ?? "",
+      ...(sec.info ? { info: sec.info } : {}),
+      ...(sec.coach ? { coach: sec.coach } : {}),
     };
     q[role][sec.key] = {};
     for (const question of sec.questions) {
@@ -63,9 +66,10 @@ for (const w of WHEN_OPTIONS) when[w.id] = w.label;
 const support: Record<string, string> = {};
 for (const s of SUPPORT_OPTIONS) support[s.id] = s.label;
 
+// No _meta key inside the catalog: the i18n audit treats every nested en key
+// as user copy that must exist in all locales. This header comment is the
+// documentation instead.
 const catalog = {
-  _meta:
-    "GENERATED from src/lib/assessment/constructs.ts by scripts/generate-instrument-catalog.ts — do not hand-edit the en entries; regenerate after instrument changes. Option/construct IDS never translate (stored values stay comparable across locales); these are DISPLAY strings only.",
   sections,
   q,
   opts,

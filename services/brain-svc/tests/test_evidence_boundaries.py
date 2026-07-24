@@ -19,13 +19,13 @@ from brain_svc.services.clone_pipeline import (
 
 
 def _parent(**kwargs) -> ParentAssessmentData:
-    base = dict(
-        communicationMode="verbal",
-        deviceInteraction="independent",
-        responseMethod="typing",
-        diagnoses=["autism_spectrum", "adhd"],
-        responses={},
-    )
+    base = {
+        "communicationMode": "verbal",
+        "deviceInteraction": "independent",
+        "responseMethod": "typing",
+        "diagnoses": ["autism_spectrum", "adhd"],
+        "responses": {},
+    }
     base.update(kwargs)
     return ParentAssessmentData(**base)
 

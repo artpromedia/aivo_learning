@@ -11402,7 +11402,7 @@
       "edit": "Modifier",
       "needsAnswer": "Réponse requise (ou « non observé »)",
       "attestation": "Ces réponses reflètent mes propres observations de {name}. Quand je n'étais pas sûr(e) ou que je n'avais pas observé quelque chose, je l'ai indiqué plutôt que de deviner.",
-      "sectionsNav": "Sections",
+      "sectionsNav": "Rubriques",
       "reviewNav": "Relire et envoyer",
       "addContext": "+ Ajouter du contexte",
       "editContext": "± Modifier le contexte",
@@ -11841,8 +11841,8 @@
           },
           "service": {
             "SVC-01": {
-              "label": "Discipline",
-              "stem": "Votre discipline"
+              "label": "Spécialité",
+              "stem": "Votre spécialité"
             },
             "SVC-02": {
               "label": "Lieu du suivi",

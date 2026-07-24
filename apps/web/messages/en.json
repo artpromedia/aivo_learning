@@ -11334,7 +11334,6 @@
     }
   },
   "assessmentEcosystem": {
-    "_meta": "ADR 0009 / design handoff `design_handoff_assessments`: chrome copy for the role-aware adult runner, the learner baseline beats, and the care-team profile review. Instrument STEMS/OPTIONS deliberately live in code (lib/assessment/constructs.ts) as versioned instrument data — translating them is an instrument-version change, not a UI string change.",
     "baseline": {
       "assentTitle": "{name}, want to explore some activities with me?",
       "assentSub": "There are no grades and no wrong answers — I'm just learning how YOU like to work.",
@@ -11468,7 +11467,6 @@
       "close": "Close"
     },
     "instrument": {
-      "_meta": "GENERATED from src/lib/assessment/constructs.ts by scripts/generate-instrument-catalog.ts — do not hand-edit the en entries; regenerate after instrument changes. Option/construct IDS never translate (stored values stay comparable across locales); these are DISPLAY strings only.",
       "sections": {
         "parent": {
           "strengths": {
@@ -11502,23 +11500,17 @@
           "communicationMode": {
             "eyebrow": "Access profile",
             "title": "How {name} communicates most of the time.",
-            "sub": "This chooses how Aivo presents and listens — it is never a measure of understanding.",
-            "info": "",
-            "coach": ""
+            "sub": "This chooses how Aivo presents and listens — it is never a measure of understanding."
           },
           "deviceInteraction": {
             "eyebrow": "Access profile",
             "title": "How {name} works with a device.",
-            "sub": "So practice starts with the right kind of help.",
-            "info": "",
-            "coach": ""
+            "sub": "So practice starts with the right kind of help."
           },
           "responseMethod": {
             "eyebrow": "Access profile",
             "title": "How {name} answers best.",
-            "sub": "Every response method is a full answer.",
-            "info": "",
-            "coach": ""
+            "sub": "Every response method is a full answer."
           }
         },
         "caregiver": {
@@ -11553,23 +11545,17 @@
           "communicationMode": {
             "eyebrow": "Access profile",
             "title": "How {name} communicates most of the time.",
-            "sub": "This chooses how Aivo presents and listens — it is never a measure of understanding.",
-            "info": "",
-            "coach": ""
+            "sub": "This chooses how Aivo presents and listens — it is never a measure of understanding."
           },
           "deviceInteraction": {
             "eyebrow": "Access profile",
             "title": "How {name} works with a device.",
-            "sub": "So practice starts with the right kind of help.",
-            "info": "",
-            "coach": ""
+            "sub": "So practice starts with the right kind of help."
           },
           "responseMethod": {
             "eyebrow": "Access profile",
             "title": "How {name} answers best.",
-            "sub": "Every response method is a full answer.",
-            "info": "",
-            "coach": ""
+            "sub": "Every response method is a full answer."
           }
         },
         "teacher": {

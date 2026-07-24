@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 172,
+    "routes": 173,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 14,
@@ -13,14 +13,14 @@
       "parent": 36,
       "public": 43,
       "school_admin": 8,
-      "staff": 4,
+      "staff": 5,
       "teacher": 14,
       "therapist": 10
     },
-    "controls": 397,
+    "controls": 399,
     "serviceWired": 285,
-    "nextLocal": 97,
-    "auditedNextLocalHandlers": 10
+    "nextLocal": 99,
+    "auditedNextLocalHandlers": 12
   },
   "routes": [
     {
@@ -1028,6 +1028,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
+          "auditWired": true
+        },
+        {
+          "name": "submitAssessment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/assessments/${encodeURIComponent(id)}/submit",
           "auditWired": true
         }
       ]
@@ -2158,6 +2165,13 @@
           "store": "web-bff",
           "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
           "auditWired": true
+        },
+        {
+          "name": "submitAssessment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/assessments/${encodeURIComponent(id)}/submit",
+          "auditWired": true
         }
       ]
     },
@@ -3243,6 +3257,12 @@
       "route": "/privacy",
       "file": "apps/web/src/app/(marketing)/privacy/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/profile-review/[learnerId]",
+      "file": "apps/web/src/app/profile-review/[learnerId]/page.tsx",
+      "persona": "staff",
       "controls": []
     },
     {

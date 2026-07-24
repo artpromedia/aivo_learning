@@ -293,7 +293,7 @@ export function RoleAssessmentRunner({
               <div className="animate-pop-in rounded-[20px_20px_20px_4px] bg-white p-5 text-[15px] font-semibold leading-relaxed text-[#4B4364] shadow-[0_12px_30px_rgba(60,40,110,0.1)]">
                 {isReview
                   ? t("coachReview")
-                  : section && ti(`sections.${role}.${section.key}.coach`)
+                  : section?.coach
                     ? ti(`sections.${role}.${section.key}.coach`, { name: learnerName })
                     : t("coachDefault")}
               </div>

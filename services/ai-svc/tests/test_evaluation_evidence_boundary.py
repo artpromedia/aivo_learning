@@ -10,10 +10,10 @@ import pytest
 from fastapi import HTTPException
 
 from ai_svc.routes.generate import (
+    EligibilitySuggestRequest,
     EvaluationEvidenceSummaryResponse,
     _assert_no_eligibility_language,
     eligibility_suggest_gone,
-    EligibilitySuggestRequest,
 )
 
 
