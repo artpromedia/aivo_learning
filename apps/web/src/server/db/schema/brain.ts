@@ -39,6 +39,13 @@ export const brainStates = pgTable(
     sourceAssessmentIds: jsonb("source_assessment_ids"),
     sourceBaselineId: text("source_baseline_id"),
     confidence: real("confidence"),
+    // ── ADR 0009 §6 — profile-revision pinning (nullable, additive) ────────
+    // The approved learner-adaptive-profile revision this brain state was
+    // built from. The clone consumes the synthesized revision (contents +
+    // field provenance), not bare assessment ids.
+    learningProfileRevisionId: text("learning_profile_revision_id"),
+    learningProfileVersion: integer("learning_profile_version"),
+    bundleSnapshotId: text("bundle_snapshot_id"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

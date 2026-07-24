@@ -41,6 +41,8 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   adaptiveBaselineV2: "AIVO_FEATURE_ADAPTIVE_BASELINE_V2",
   generatedLessons: "AIVO_FEATURE_GENERATED_LESSONS",
   stageRealSpeechCapture: "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
+  legacyClientBaseline: "AIVO_FEATURE_LEGACY_CLIENT_BASELINE",
+  evidenceProfileSynthesis: "AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -125,6 +127,16 @@ export function resolveEnterpriseFlags(
       source,
       ENTERPRISE_FLAG_ENV_VARS.stageRealSpeechCapture,
       false,
+    ),
+    legacyClientBaseline: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.legacyClientBaseline,
+      false,
+    ),
+    evidenceProfileSynthesis: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.evidenceProfileSynthesis,
+      true,
     ),
   };
 }
@@ -340,6 +352,26 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     surface: "ux",
     riskBand: "high",
     defaultValue: false,
+  },
+  legacyClientBaseline: {
+    key: "legacyClientBaseline",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.legacyClientBaseline,
+    label: "Legacy client-authoritative baseline",
+    description:
+      "Re-enables the retired /api/assessments/adaptive-baseline/* routes (client-supplied item bank + client-scored correctness). OFF → the routes return 410 Gone and the server-authoritative /api/baseline/* path is the only baseline (ADR 0009 §5). Exists solely as a migration-window escape hatch.",
+    surface: "enterprise",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  evidenceProfileSynthesis: {
+    key: "evidenceProfileSynthesis",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.evidenceProfileSynthesis,
+    label: "Evidence-ledger profile synthesis",
+    description:
+      "assessment-svc materialises the assessment_evidence ledger + bundle snapshots and serves synthesized learner-adaptive-profile revisions with field-level provenance and human review (ADR 0009 §§1–3). Off → submissions still persist, but no synthesis runs.",
+    surface: "ai",
+    riskBand: "medium",
+    defaultValue: true,
   },
 };
 

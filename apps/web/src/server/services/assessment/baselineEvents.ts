@@ -29,16 +29,30 @@ const READINESS_SUBJECT = "Brain Clone Readiness";
 const CONSUMER_ID = "assessment-baseline-readiness";
 
 /**
- * Map a baseline percentage onto the brain_states functioning-level taxonomy.
- * Single source of truth for both the baseline-completion route and the
- * consent-time clone build (buildCloneForConsentedLearner).
+ * @deprecated RETIRED (ADR 0009 §4): baseline accuracy is a PLACEMENT signal,
+ * never a "functioning level" — the old mapping graded children into
+ * ADVANCED/STANDARD/SUPPORTED from a quiz percentage, and "ADVANCED" doesn't
+ * even exist in the functioning_level enum (the mismatch corrupted every
+ * downstream consumer that treats unknown values as high-support). The
+ * learner's access-compat level lives on the learner row (populated by the
+ * parent access intake); placements live in the adaptive profile. This shim
+ * keeps old callers compiling and always returns the neutral default.
  */
-export function functioningLevelFromBaseline(score: number, total: number): string {
-  if (total <= 0) return "STANDARD";
-  const pct = score / total;
-  if (pct >= 0.85) return "ADVANCED";
-  if (pct >= 0.5) return "STANDARD";
-  return "SUPPORTED";
+export function functioningLevelFromBaseline(_score: number, _total: number): string {
+  return "STANDARD";
+}
+
+/**
+ * The honest replacement: the learner row's access-compat functioning level
+ * (communication/access proxy — never derived from scores). Falls back to
+ * STANDARD when the learner row is missing.
+ */
+export async function accessCompatLevelForLearner(db: Db, tenantId: string, learnerId: string): Promise<string> {
+  const [row] = await db
+    .select({ functioningLevel: s.learners.functioningLevel })
+    .from(s.learners)
+    .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
+  return row?.functioningLevel ?? "STANDARD";
 }
 
 export interface PublishBaselineCompletedInput {
@@ -226,7 +240,8 @@ export async function buildCloneForConsentedLearner(
   return buildCloneIfReady(db, {
     tenantId: input.tenantId,
     learnerId: input.learnerId,
-    functioningLevel: functioningLevelFromBaseline(baseline.score, baseline.total),
+    // Access-compat level from the learner row — never from the quiz score.
+    functioningLevel: await accessCompatLevelForLearner(db, input.tenantId, input.learnerId),
     source: input.source ?? "consent-granted",
     sourceBaselineId: baseline.id,
   });

@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { canAssess, saveSection } from "@/server/services/assessment/store";
-import { syncParentAssessmentToService } from "@/server/services/assessment/sync";
-import { getSession } from "@/lib/auth/session";
 import { appendAudit } from "@/server/core/audit";
 
 export const runtime = "nodejs";
@@ -50,17 +48,10 @@ export async function PATCH(
       /* best-effort audit — never fail the learner's save on an audit hiccup */
     }
 
-    // Best-effort bridge to the canonical assessment-svc store so the insight
-    // engine + baseline see these answers. No-op in PGlite mode or until the
-    // canonical communication fields are present; never blocks the save.
-    try {
-      const session = await getSession();
-      if (session) {
-        await syncParentAssessmentToService({ session, learnerId, answers: saved.answers });
-      }
-    } catch {
-      /* best-effort — a sync failure must not fail the learner's save */
-    }
-    return ok({ saved: true });
+    // Canonical delivery happens at SUBMIT time via the transactional outbox
+    // (POST /api/assessments/:learnerId/submit → services/assessment/outbox),
+    // routed by the caller's actual role with durable retries — the v1
+    // best-effort per-section parent-only sync is gone (ADR 0009 §3).
+    return ok({ saved: true, submitted: saved.submitted, syncStatus: saved.syncStatus });
   });
 }

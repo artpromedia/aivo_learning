@@ -24,6 +24,7 @@ import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { subscribeDurable } from "../../events/durable";
 import { EVENTS, type BrainClonedPayload } from "../../events/types";
+import { cloneFieldsFromRevision, fetchApprovedProfileRevision } from "./profileRevision";
 
 /** Stable trace id for a learner's initial-clone decision trace — keeps the seed idempotent. */
 export function initialCloneTraceId(learnerId: string): string {
@@ -49,6 +50,10 @@ export interface CreateBrainCloneInput {
   sourceAssessmentIds?: string[] | null;
   /** 0..1 evidence coverage at build time (see resolveCloneProvenance). */
   confidence?: number | null;
+  // ── ADR 0009 §6 — the approved profile revision this clone consumed.
+  learningProfileRevisionId?: string | null;
+  learningProfileVersion?: number | null;
+  bundleSnapshotId?: string | null;
 }
 
 export interface BrainCloneCreated {
@@ -71,14 +76,18 @@ export interface BuildCloneIfReadyInput {
 
 /**
  * Provenance for a clone build: the submitted learner_assessments ids for the
- * learner plus a 0..1 evidence-coverage score — the fraction of the two
- * pre-build evidence sources (discovery baseline, ≥1 submitted assessment)
- * present at build time. Deterministic and re-derivable; never fabricated.
+ * learner. Deterministic and re-derivable; never fabricated.
+ *
+ * NOTE (ADR 0009 §2): the old `(baseline present + any assessment)/2`
+ * coverage score is RETIRED — a binary presence average is not confidence.
+ * Confidence now comes from the approved profile revision's per-domain
+ * evidence sufficiency (profileRevision.ts#cloneFieldsFromRevision) and is
+ * null when no revision exists — unknown, not fabricated.
  */
 async function resolveCloneProvenance(
   db: Db,
-  input: { tenantId: string; learnerId: string; sourceBaselineId?: string | null },
-): Promise<{ sourceAssessmentIds: string[]; confidence: number }> {
+  input: { tenantId: string; learnerId: string },
+): Promise<{ sourceAssessmentIds: string[] }> {
   const rows = await db
     .select({ id: s.learnerAssessments.id })
     .from(s.learnerAssessments)
@@ -89,10 +98,7 @@ async function resolveCloneProvenance(
         eq(s.learnerAssessments.submitted, true),
       ),
     );
-  const sourceAssessmentIds = rows.map((r) => r.id);
-  const confidence =
-    ((input.sourceBaselineId ? 1 : 0) + (sourceAssessmentIds.length > 0 ? 1 : 0)) / 2;
-  return { sourceAssessmentIds, confidence };
+  return { sourceAssessmentIds: rows.map((r) => r.id) };
 }
 
 /**
@@ -134,15 +140,28 @@ export async function buildCloneIfReady(db: Db, input: BuildCloneIfReadyInput): 
   if (!consent) return null; // COPPA gate: no active consent → do not instantiate a child's Brain
 
   const provenance = await resolveCloneProvenance(db, input);
+
+  // ADR 0009 §6 — the PRIMARY clone input is the approved profile revision:
+  // synthesized contents (access profile, required accommodations, regulation
+  // supports) with field-level provenance. Falls back to legacy local inputs
+  // when assessment-svc is unconfigured or no revision is approved yet.
+  const revision = await fetchApprovedProfileRevision(input.learnerId);
+  const revisionFields = revision ? cloneFieldsFromRevision(revision) : null;
+
   return createBrainClone(db, {
     tenantId: input.tenantId,
     learnerId: input.learnerId,
     functioningLevel: input.functioningLevel,
     masteryLevels: input.masteryLevels,
+    accommodations: revisionFields?.accommodations,
+    sensoryProfile: revisionFields?.sensoryProfile,
     source: input.source ?? "baseline-readiness",
     sourceBaselineId: input.sourceBaselineId ?? null,
     sourceAssessmentIds: provenance.sourceAssessmentIds,
-    confidence: provenance.confidence,
+    confidence: revisionFields?.confidence ?? null,
+    learningProfileRevisionId: revisionFields?.learningProfileRevisionId ?? null,
+    learningProfileVersion: revisionFields?.learningProfileVersion ?? null,
+    bundleSnapshotId: revisionFields?.bundleSnapshotId ?? null,
   });
 }
 
@@ -174,6 +193,10 @@ export async function createBrainClone(db: Db, input: CreateBrainCloneInput): Pr
       sourceBaselineId: input.sourceBaselineId ?? null,
       sourceAssessmentIds: input.sourceAssessmentIds ?? null,
       confidence: input.confidence ?? null,
+      // ADR 0009 §6 — pin the approved profile revision the clone consumed.
+      learningProfileRevisionId: input.learningProfileRevisionId ?? null,
+      learningProfileVersion: input.learningProfileVersion ?? null,
+      bundleSnapshotId: input.bundleSnapshotId ?? null,
     })
     .returning();
 

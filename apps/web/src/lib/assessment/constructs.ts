@@ -1,0 +1,409 @@
+/**
+ * Shared construct registry + role instruments (ADR 0009, design handoff
+ * SPECS §1). Constructs are the semantic spine: every prompt — any adult role,
+ * and the learner baseline — stores to one construct ID, so evidence from
+ * different respondents is COMPARABLE without being IDENTICAL. Consistency =
+ * shared constructs + comparable response semantics, NOT identical wording:
+ * each construct carries role-specific stems.
+ *
+ * First-class knowledge states ("not yet observed" / "doesn't apply" /
+ * "I'm not sure") clear the value and are preserved as declared-missing-data
+ * evidence — an adult is never forced to guess outside their direct knowledge.
+ *
+ * Dependency-free (no React/lucide) so mobile can import it, mirroring
+ * ./instrument.ts. Persisted keys keep the repo scheme
+ * `${sectionKey}.${questionId}` (see ./instrument answerKey).
+ */
+
+export const ROLE_INSTRUMENT_VERSION = "role-instrument/1.0.0";
+
+export type AssessorRole = "parent" | "caregiver" | "teacher" | "therapist";
+
+export const ASSESSOR_ROLES: AssessorRole[] = ["parent", "caregiver", "teacher", "therapist"];
+
+/** Response semantics shared across roles (comparable, not identical). */
+export type ResponseSemantics = "freq" | "multi" | "single" | "text";
+
+/** The declared-missing-data states. Selecting one clears the value. */
+export type KnowledgeState = "not_observed" | "not_applicable" | "unsure";
+
+export const KNOWLEDGE_STATES: Array<{ id: KnowledgeState; label: string }> = [
+  { id: "not_observed", label: "Not yet observed" },
+  { id: "not_applicable", label: "Doesn't apply" },
+  { id: "unsure", label: "I'm not sure" },
+];
+
+/** Shared frequency scale — one vocabulary for every informant. */
+export const FREQ_SCALE = ["almost_always", "often", "sometimes", "rarely"] as const;
+export const FREQ_LABELS: Record<string, string> = {
+  almost_always: "Almost always",
+  often: "Often",
+  sometimes: "Sometimes",
+  rarely: "Rarely",
+};
+
+/**
+ * One answer cell. `v` is the response value; `k` a knowledge state (mutually
+ * exclusive with `v`); the rest is per-answer evidence context.
+ */
+export interface ConstructAnswer {
+  v?: string | string[] | null;
+  k?: KnowledgeState | null;
+  /** Observation settings (role-specific chip set). */
+  settings?: string[];
+  /** Observation recency: week | month | 3mo | older. */
+  when?: string;
+  /** Support level during the observation: independent | reminders | steps | physical. */
+  support?: string;
+  /** Optional narrative example. */
+  example?: string;
+}
+
+export type RoleAssessmentAnswers = Record<string, ConstructAnswer>;
+
+export interface ConstructQuestion {
+  /** Construct-registry id — the cross-role join key (e.g. "EF-01"). */
+  id: string;
+  label: string;
+  type: ResponseSemantics;
+  /** Role-worded stem. `{name}` interpolates the learner's first name. */
+  stem: string;
+  opts?: string[];
+  /** Free-text option labels (when opts are ids, labels resolve elsewhere). */
+  optLabels?: Record<string, string>;
+  /** Domain the construct rolls up to in the profile. */
+  domain: string;
+  /** When false the question may be left blank without a knowledge state. */
+  optional?: boolean;
+}
+
+export interface ConstructSection {
+  key: string;
+  eyebrow: string;
+  title: string;
+  sub: string;
+  info?: string;
+  coach?: string;
+  questions: ConstructQuestion[];
+}
+
+/** Observation-setting chips per role (design SPECS: role context modules). */
+export const SETTINGS_BY_ROLE: Record<AssessorRole, string[]> = {
+  parent: ["Home", "Relative's home", "Community & errands", "Car & transitions"],
+  caregiver: ["My home", "Learner's home", "After-school", "Community"],
+  teacher: ["Whole group", "Small group", "Independent work", "Specials / recess"],
+  therapist: ["Therapy room", "Push-in classroom", "Clinic", "Home visit"],
+};
+
+export const WHEN_OPTIONS = [
+  { id: "week", label: "This week" },
+  { id: "month", label: "This month" },
+  { id: "3mo", label: "Past 3 months" },
+  { id: "older", label: "Longer ago" },
+];
+
+export const SUPPORT_OPTIONS = [
+  { id: "independent", label: "On their own" },
+  { id: "reminders", label: "With reminders" },
+  { id: "steps", label: "With step-by-step help" },
+  { id: "physical", label: "With physical support" },
+];
+
+const n = (stem: string, name: string) => stem.replaceAll("{name}", name);
+
+/**
+ * Core constructs — asked of EVERY adult role with role-specific stems.
+ * Construct ids (STR/INT/COM/ACC/EF/REG) are the profile join keys.
+ */
+function coreSections(role: AssessorRole, name: string): ConstructSection[] {
+  const stem = (m: Partial<Record<AssessorRole | "any", string>>) => n(m[role] ?? m.any ?? "", name);
+  return [
+    {
+      key: "strengths",
+      eyebrow: "Strengths & interests",
+      title: "Start with what's strong.",
+      sub: n("Strengths and motivators anchor {name}'s whole profile — lessons are built on them.", name),
+      info: "Aivo opens every lesson from a strength or interest. Pick anything you've genuinely seen.",
+      coach: "Only answer what you've seen yourself — “not observed” is a helpful answer too.",
+      questions: [
+        {
+          id: "STR-01", label: "Strengths", type: "multi", domain: "strengths",
+          stem: stem({
+            parent: "What is {name} great at? Pick anything you've seen at home.",
+            caregiver: "What is {name} great at when you're together?",
+            teacher: "Where does {name} shine in your classroom?",
+            therapist: "What strengths does {name} show in your sessions?",
+          }),
+          opts: ["Solving puzzles", "Remembering details", "Making & building things", "Helping others", "Big imagination", "Noticing patterns", "Physical activity", "Kindness & empathy"],
+        },
+        {
+          id: "INT-01", label: "Interests & motivators", type: "multi", domain: "interests",
+          stem: stem({ any: "Which interests reliably pull {name} in?" }),
+          opts: ["Space", "Animals", "Music", "Building & LEGO", "Drawing & art", "Video games", "Sports & movement", "Stories", "Numbers & patterns", "Cooking & helping"],
+        },
+      ],
+    },
+    {
+      key: "communication",
+      eyebrow: "Communication & access",
+      title: n("How {name} communicates & responds.", name),
+      sub: "Every communication form counts equally — spoken, AAC, sign, gesture, behavior.",
+      info: n("AAC and gesture are communication, full stop. This never implies anything about what {name} understands.", name),
+      coach: "Describe what communication looks like in YOUR setting — it often differs by place, and that's exactly the signal.",
+      questions: [
+        {
+          id: "COM-01", label: "Communication forms", type: "multi", domain: "communication",
+          stem: stem({
+            parent: "How does {name} communicate with you at home?",
+            caregiver: "How does {name} communicate during your time together?",
+            teacher: "How does {name} communicate in class?",
+            therapist: "Which communication forms do you observe in sessions?",
+          }),
+          opts: ["Spoken words", "AAC device or app", "Sign language", "Gestures & pointing", "Pictures or symbols", "Typing or writing", "Shows me through behavior"],
+        },
+        {
+          id: "ACC-01", label: "Response & access methods", type: "multi", domain: "access",
+          stem: stem({ any: "Which ways of responding work best for {name}?" }),
+          opts: ["Touchscreen", "Mouse & keyboard", "Speaking answers", "Switch access", "Eye gaze", "With a partner's help"],
+        },
+      ],
+    },
+    {
+      key: "attention",
+      eyebrow: "Attention & regulation",
+      title: "Focus, energy, and what helps.",
+      sub: "Attention varies by task and setting — your setting's view is one piece of the picture.",
+      info: "Different answers across settings are expected. The profile keeps home, class, and therapy observations separate and shows the range.",
+      coach: "An example with minutes and supports (“~20 min with preferred activities”) is gold — add it under “Add context.”",
+      questions: [
+        {
+          id: "EF-01", label: "Sustained attention", type: "freq", domain: "attention",
+          stem: stem({
+            parent: "At home, {name} stays with an activity they chose for 10+ minutes.",
+            caregiver: "During your time together, {name} stays with one activity for 10+ minutes.",
+            teacher: "In class, {name} stays with an assigned independent task for 10+ minutes.",
+            therapist: "In sessions, {name} sustains attention to a structured task for 10+ minutes.",
+          }),
+          opts: [...FREQ_SCALE],
+          optLabels: FREQ_LABELS,
+        },
+        {
+          id: "REG-01", label: "Effective supports", type: "multi", domain: "regulation",
+          stem: stem({ any: "Which supports actually help {name} settle and re-focus?" }),
+          opts: ["Movement breaks", "Quiet space", "Visual timer", "First–then board", "Fidget tool", "Music or headphones", "Deep pressure", "Warning before changes"],
+        },
+      ],
+    },
+  ];
+}
+
+/** Role modules — questions only that role can meaningfully answer. */
+function roleModuleSections(role: AssessorRole, name: string): ConstructSection[] {
+  switch (role) {
+    case "parent":
+      return [
+        {
+          key: "home",
+          eyebrow: "Home routines & history",
+          title: "Life at home.",
+          sub: "Routines, strategies that work, and anything you'd like the team to know.",
+          info: "Diagnoses or services you report are labeled “parent reported” until an official record verifies them. Sharing is optional.",
+          coach: "Family priorities steer the plan — the team reads these first.",
+          questions: [
+            { id: "ADL-01", label: "Routines", type: "freq", domain: "adaptive", stem: n("{name} follows their morning routine with the same steps each day.", name), opts: [...FREQ_SCALE], optLabels: FREQ_LABELS },
+            { id: "REG-02", label: "Strategies at home", type: "multi", domain: "regulation", stem: "Which strategies work at home?", opts: ["Set routines", "A choice between two options", "Countdown warnings", "Breaks before hard tasks", "Praise & rewards", "Doing it together first"] },
+            { id: "PRI-01", label: "Family priorities", type: "multi", domain: "priorities", stem: "What matters most to your family this year?", opts: ["Reading confidence", "Enjoying math", "Making friends", "Independence", "Communication growth", "Less frustration"] },
+            { id: "HIS-01", label: "Reported context (optional)", type: "multi", domain: "reported_history", optional: true, stem: n("Has {name} received any of these? Optional — always labeled “parent reported.”", name), opts: ["Autism spectrum", "ADHD", "Dyslexia", "Speech-language services", "Occupational therapy", "Sensory processing", "Anxiety", "Prefer not to say"] },
+          ],
+        },
+      ];
+    case "caregiver":
+      return [
+        {
+          key: "routines",
+          eyebrow: "Daily routines",
+          title: n("Your time with {name}.", name),
+          sub: "Familiar-setting routines and communication — a view the classroom can't see.",
+          info: "Caregiver answers inform teaching. They don't change who holds educational decision authority.",
+          coach: "Transitions and snack-time wins are real data. Share them.",
+          questions: [
+            { id: "ADL-02", label: "Transitions", type: "freq", domain: "adaptive", stem: n("{name} manages transitions between activities when I give a heads-up.", name), opts: [...FREQ_SCALE], optLabels: FREQ_LABELS },
+            { id: "COM-03", label: "Communication in familiar settings", type: "freq", domain: "communication", stem: n("{name} lets me know what they need (words, AAC, gestures) in familiar places.", name), opts: [...FREQ_SCALE], optLabels: FREQ_LABELS },
+            { id: "REG-02", label: "Strategies that work", type: "multi", domain: "regulation", stem: "Which strategies work during your time together?", opts: ["Set routines", "A choice between two options", "Countdown warnings", "Breaks before hard tasks", "Praise & rewards", "Doing it together first"] },
+          ],
+        },
+      ];
+    case "teacher":
+      return [
+        {
+          key: "classroom",
+          eyebrow: "Classroom & curriculum",
+          title: "Participation in your class.",
+          sub: "Independent work, group participation, and what you've already tried.",
+          info: "If attendance or schedule limited your chance to observe, say “not yet observed” — the profile flags the gap instead of guessing.",
+          coach: "Your “accommodations tried” list saves the next teacher a semester of trial and error.",
+          questions: [
+            { id: "APA-01", label: "Independent work", type: "freq", domain: "academic_participation", stem: n("{name} completes independent work at their level with standard directions.", name), opts: [...FREQ_SCALE], optLabels: FREQ_LABELS },
+            { id: "APA-02", label: "Group participation", type: "freq", domain: "academic_participation", stem: n("{name} participates in small-group work (any communication form counts).", name), opts: [...FREQ_SCALE], optLabels: FREQ_LABELS },
+            { id: "ACM-01", label: "Accommodations tried", type: "multi", domain: "accommodations", stem: "Which accommodations have you tried this year?", opts: ["Extended time", "Read-aloud directions", "Preferential seating", "Chunked assignments", "Visual schedule", "Movement breaks", "Speech-to-text", "None yet"] },
+            { id: "RTI-01", label: "Response to support", type: "single", domain: "response_to_support", stem: n("If extra support was tried, how did {name} respond?", name), opts: ["Strong response", "Some response", "Little response so far", "Not tried yet"] },
+            { id: "CTX-01", label: "Language of instruction", type: "single", domain: "context", stem: n("What language is {name} instructed in?", name), opts: ["English", "Spanish", "Bilingual", "Other"] },
+          ],
+        },
+      ];
+    case "therapist":
+      return [
+        {
+          key: "service",
+          eyebrow: "Service context",
+          title: n("Your sessions with {name}.", name),
+          sub: "Discipline, setting, prompting response, and what you recommend for learning.",
+          info: "Share what applies to learning. Formal measure details stay clearly separated from informal observation.",
+          coach: "Note the prompting level that gets success — that's what lessons will replicate.",
+          questions: [
+            { id: "SVC-01", label: "Discipline", type: "single", domain: "service", stem: "Your discipline", opts: ["Speech-language", "Occupational therapy", "Physical therapy", "Behavior (BCBA)", "Counseling", "Other"] },
+            { id: "SVC-02", label: "Service setting", type: "single", domain: "service", stem: n("Where do you usually see {name}?", name), opts: ["School therapy room", "Push-in classroom", "Clinic", "Home", "Telehealth"] },
+            { id: "REG-03", label: "Prompting level", type: "single", domain: "prompting", stem: "Typical prompting level for a new task to succeed:", opts: ["Independent", "Gesture or visual cue", "Verbal model", "Step-by-step guidance", "Hand-under-hand"] },
+            { id: "ACM-02", label: "Recommended accommodations", type: "multi", domain: "accommodations", stem: "Which accommodations do you recommend for learning time?", opts: ["Extended time", "Read-aloud", "Visual supports", "Movement breaks", "Reduced choices", "AAC always available", "Sensory breaks"] },
+            { id: "MEAS-01", label: "Formal measures (optional)", type: "text", domain: "service", optional: true, stem: "If you used a formal instrument, note it here." },
+          ],
+        },
+      ];
+  }
+}
+
+/**
+ * Access & communication intake (canonical enums) — parent/caregiver only.
+ * These are the three fields assessment-svc's canonical parent model requires
+ * (communicationMode / deviceInteraction / responseMethod) plus reported
+ * diagnoses; option ids ARE the canonical enum values (see
+ * services/assessment-svc canonical-assessment.ts). They drive HOW the
+ * baseline is presented — never an ability estimate.
+ */
+function accessIntakeSections(name: string): ConstructSection[] {
+  return [
+    {
+      key: "communicationMode",
+      eyebrow: "Access profile",
+      title: n("How {name} communicates most of the time.", name),
+      sub: "This chooses how Aivo presents and listens — it is never a measure of understanding.",
+      questions: [
+        { id: "mode", label: "Communication mode", type: "single", domain: "communication",
+          stem: n("Which best describes {name}'s communication most of the time?", name),
+          opts: ["verbal", "aac_device", "sign_language", "limited_verbal", "non_verbal", "pre_symbolic"],
+          optLabels: { verbal: "Speaks in words & sentences", aac_device: "Uses an AAC device or app", sign_language: "Uses sign language", limited_verbal: "Uses some words", non_verbal: "Communicates without spoken words", pre_symbolic: "Communicates through behavior & movement" } },
+      ],
+    },
+    {
+      key: "deviceInteraction",
+      eyebrow: "Access profile",
+      title: n("How {name} works with a device.", name),
+      sub: "So practice starts with the right kind of help.",
+      questions: [
+        { id: "mode", label: "Device interaction", type: "single", domain: "access",
+          stem: n("How does {name} usually interact with a tablet or computer?", name),
+          opts: ["independent", "with_prompts", "guided", "switch_access", "eye_gaze", "partner_assisted", "hand_over_hand"],
+          optLabels: { independent: "On their own", with_prompts: "With reminders/prompts", guided: "With step-by-step guidance", switch_access: "With a switch", eye_gaze: "With eye gaze", partner_assisted: "With a partner's help", hand_over_hand: "Hand-under-hand" } },
+      ],
+    },
+    {
+      key: "responseMethod",
+      eyebrow: "Access profile",
+      title: n("How {name} answers best.", name),
+      sub: "Every response method is a full answer.",
+      questions: [
+        { id: "method", label: "Response method", type: "single", domain: "access",
+          stem: n("How does {name} answer questions most comfortably?", name),
+          opts: ["typing", "voice", "touch_select", "switch_scan", "eye_gaze", "partner_response"],
+          optLabels: { typing: "Typing", voice: "Speaking", touch_select: "Tapping choices", switch_scan: "Switch scanning", eye_gaze: "Eye gaze", partner_response: "Through a partner" } },
+      ],
+    },
+  ];
+}
+
+/**
+ * The role instrument: core constructs (role stems) + role module (+ access
+ * intake for parent/caregiver). Same construct ids across roles; different
+ * wording; comparable semantics.
+ */
+export function roleInstrument(role: AssessorRole, learnerName = "your learner"): ConstructSection[] {
+  const core = coreSections(role, learnerName);
+  const mods = roleModuleSections(role, learnerName);
+  const access = role === "parent" || role === "caregiver" ? accessIntakeSections(learnerName) : [];
+  return [...core, ...mods, ...access];
+}
+
+/** Provenance labels per role (fixed badge vocabulary, design README). */
+export const ROLE_PROVENANCE: Record<AssessorRole, string> = {
+  parent: "Parent reported",
+  caregiver: "Caregiver reported",
+  teacher: "Teacher observed",
+  therapist: "Therapist observed",
+};
+
+/** True when a question is answered OR explicitly knowledge-marked. */
+export function isConstructAnswered(q: ConstructQuestion, a: ConstructAnswer | undefined): boolean {
+  if (!a) return false;
+  if (a.k) return true;
+  if (q.type === "multi") return Array.isArray(a.v) && a.v.length > 0;
+  return typeof a.v === "string" && a.v.trim().length > 0;
+}
+
+export interface SubmissionValidation {
+  complete: boolean;
+  /** `${sectionKey}.${questionId}` of every unanswered required question. */
+  missing: string[];
+}
+
+/**
+ * Submission gate: every non-optional question must be answered or carry an
+ * explicit knowledge state. “Not observed / doesn't apply / unsure” are
+ * complete answers — nobody is forced to guess.
+ */
+export function validateRoleSubmission(
+  role: AssessorRole,
+  answers: RoleAssessmentAnswers,
+  learnerName = "",
+): SubmissionValidation {
+  const missing: string[] = [];
+  for (const section of roleInstrument(role, learnerName || "the learner")) {
+    for (const q of section.questions) {
+      if (q.optional) continue;
+      const a = answers[`${section.key}.${q.id}`];
+      if (!isConstructAnswered(q, a)) missing.push(`${section.key}.${q.id}`);
+    }
+  }
+  return { complete: missing.length === 0, missing };
+}
+
+/** Design SVC-01 label → canonical therapy discipline enum. */
+export const THERAPY_DISCIPLINE_CANONICAL: Record<string, string> = {
+  "Speech-language": "speech",
+  "Occupational therapy": "occupational",
+  "Physical therapy": "physical",
+  "Behavior (BCBA)": "behavioral",
+  Counseling: "other",
+  Other: "other",
+};
+
+/** HIS-01 reported-context label → canonical diagnosis id (reported, unverified). */
+export const REPORTED_CONTEXT_CANONICAL: Record<string, string> = {
+  "Autism spectrum": "autism_spectrum",
+  ADHD: "adhd",
+  Dyslexia: "dyslexia",
+  "Speech-language services": "speech_language",
+  "Occupational therapy": "occupational_therapy_history",
+  "Sensory processing": "sensory_processing",
+  Anxiety: "anxiety",
+};
+
+/** Extract the plain answer value (or undefined) from a bag for one key. */
+export function constructValue(
+  answers: RoleAssessmentAnswers,
+  sectionKey: string,
+  questionId: string,
+): string | string[] | undefined {
+  const a = answers[`${sectionKey}.${questionId}`];
+  if (!a || a.k || a.v == null) return undefined;
+  return a.v;
+}

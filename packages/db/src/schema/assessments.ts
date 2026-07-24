@@ -60,6 +60,28 @@ export const parentAssessments = pgTable("parent_assessments", {
   // parent from co-parent submissions and surface BOTH perspectives to
   // the LLM rather than letting last-write-wins silently drop one.
   submittedBy: uuid("submitted_by").references(() => users.id),
+  /**
+   * Explicit relationship attribution (ADR 0009): parent | caregiver |
+   * guardian | grandparent | other. A caregiver submission is recorded AS a
+   * caregiver submission — never silently promoted to "parent".
+   */
+  submitterRelationship: varchar("submitter_relationship", { length: 30 }),
+  /**
+   * True only when the submitter is the learner's verified education
+   * decision-maker (learners.parentId). Caregiver role NEVER implies this.
+   */
+  verifiedEducationDecisionAuthority: boolean("verified_education_decision_authority")
+    .default(false)
+    .notNull(),
+  /** web | mobile | service — where the submission originated. */
+  sourcePlatform: varchar("source_platform", { length: 30 }),
+  /**
+   * Client-generated idempotency key (`${localAssessmentId}:${submissionVersion}`)
+   * — duplicate outbox deliveries upsert onto the same canonical row.
+   */
+  clientAssessmentId: varchar("client_assessment_id", { length: 160 }),
+  instrumentVersion: varchar("instrument_version", { length: 60 }),
+  locale: varchar("locale", { length: 20 }),
   communicationMode: varchar("communication_mode", { length: 50 }),
   deviceInteraction: varchar("device_interaction", { length: 50 }),
   responseMethod: varchar("response_method", { length: 50 }),
@@ -102,6 +124,11 @@ export const teacherAssessments = pgTable("teacher_assessments", {
   recommendedFocusAreas: jsonb("recommended_focus_areas").default([]),
   /** Free-form additional answers — same shape as parentAssessments.responses. */
   responses: jsonb("responses").default({}),
+  /** Idempotency key from the submitting client (ADR 0009). */
+  clientAssessmentId: varchar("client_assessment_id", { length: 160 }),
+  instrumentVersion: varchar("instrument_version", { length: 60 }),
+  sourcePlatform: varchar("source_platform", { length: 30 }),
+  locale: varchar("locale", { length: 20 }),
   completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -133,6 +160,11 @@ export const therapistAssessments = pgTable("therapist_assessments", {
   recommendedAccommodations: jsonb("recommended_accommodations").default([]),
   observations: text("observations"),
   responses: jsonb("responses").default({}),
+  /** Idempotency key from the submitting client (ADR 0009). */
+  clientAssessmentId: varchar("client_assessment_id", { length: 160 }),
+  instrumentVersion: varchar("instrument_version", { length: 60 }),
+  sourcePlatform: varchar("source_platform", { length: 30 }),
+  locale: varchar("locale", { length: 20 }),
   completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

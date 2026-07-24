@@ -137,17 +137,22 @@ test("reading difficulty ⇒ read-aloud + audio; but AAC/sensory are NEVER infer
   assert.equal(access.responseMode, "touch");
 });
 
-test("low frustration tolerance narrows choices; short attention shortens chunks", () => {
+test("frustration/attention proxies NEVER shape access defaults (ADR 0009 §4)", () => {
+  // The old writer narrowed choiceCountMax from frustrationTolerance and
+  // shortened chunks / minted an endurance figure from attentionRunLength —
+  // behavioral claims built on accuracy. Access dimensions now stay at
+  // neutral defaults here; adult/therapist EVIDENCE refines them in the
+  // synthesized revision with citations.
   const row = composeAdaptiveProfileRow(
     inputWith({
       result: resultWith({ frustrationTolerance: "low", attentionRunLength: 3 }),
     }),
   )!;
   const access = row.accessProfile as Record<string, unknown>;
-  assert.equal(access.choiceCountMax, 3);
-  assert.equal(access.instructionChunkSize, "short");
+  assert.equal(access.choiceCountMax, 4);
+  assert.equal(access.instructionChunkSize, "medium");
   const cognitive = row.cognitiveProfile as Record<string, unknown>;
-  assert.equal(cognitive.attentionEnduranceMinutes, 5); // clamped floor
+  assert.equal(cognitive.attentionEnduranceMinutes, 15); // neutral default
 });
 
 test("slow processing raises the time multiplier", () => {

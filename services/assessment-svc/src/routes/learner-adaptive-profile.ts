@@ -1,0 +1,384 @@
+/**
+ * Learner-adaptive-profile revisions (ADR 0009 §§2–3) — the HTTP surface over
+ * the evidence ledger + deterministic synthesizer:
+ *
+ *   POST /api/assessments/learner/:learnerId/profile/synthesize
+ *        materialize evidence → snapshot bundle → append pending_review revision
+ *   GET  /api/assessments/learner/:learnerId/profile/revisions[?status=]
+ *   GET  /api/assessments/learner/:learnerId/profile/revisions/latest?status=approved
+ *   POST /api/assessments/learner/:learnerId/profile/revisions/:revisionId/review
+ *        { action: "approve" | "reject", note? } — ROLE-GATED human review
+ *   GET  /api/assessments/learner/:learnerId/profile/evidence[?constructId=]
+ *
+ * Access: canAccessLearner (fail-closed, relationship-scoped). Review is
+ * restricted to SPED_LEAD / SCHOOL_ADMIN / DISTRICT_ADMIN / PLATFORM_ADMIN —
+ * a synthesized revision never becomes brain input without a human approval.
+ * Feature-gated by AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS.
+ */
+import { FastifyInstance } from "fastify";
+import { and, desc, eq } from "drizzle-orm";
+import { assessmentBundleSnapshots, assessmentEvidence, learnerAdaptiveProfiles, learners } from "@aivo/db";
+import { verifyJWT } from "@aivo/security";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { canAccessLearner } from "../lib/learner-access.js";
+import { emitAssessmentAudit } from "../lib/audit.js";
+import { runProfileSynthesis } from "../services/evidence-ledger.js";
+
+const REVIEWER_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"]);
+
+async function authenticate(req: any, reply: any): Promise<any | null> {
+  const serviceToken = req.headers["x-service-token"];
+  const expected = process.env.INTERNAL_SERVICE_TOKEN;
+  if (serviceToken && expected && serviceToken === expected) {
+    return { sub: `service:${req.headers["x-internal-service"] || "unknown"}`, role: "SERVICE", tenantId: "*" };
+  }
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ")) {
+    reply.code(401).send({ error: "Authentication required" });
+    return null;
+  }
+  try {
+    return await verifyJWT(auth.slice(7));
+  } catch {
+    reply.code(401).send({ error: "Invalid token" });
+    return null;
+  }
+}
+
+async function loadLearner(db: any, learnerId: string): Promise<any | null> {
+  const [row] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+  if (row) return row;
+  const [byUser] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
+  return byUser ?? null;
+}
+
+async function authorizeLearner(db: any, claims: any, learnerId: string, reply: any): Promise<any | null> {
+  const learner = await loadLearner(db, learnerId);
+  if (!learner) {
+    reply.status(404).send({ error: "Learner not found" });
+    return null;
+  }
+  if (String(claims.role).toUpperCase() === "SERVICE") return learner;
+  const allowed = await canAccessLearner(db, claims, learner);
+  if (!allowed) {
+    reply.status(403).send({ error: "Forbidden" });
+    return null;
+  }
+  return learner;
+}
+
+function revisionSummary(row: any) {
+  return {
+    id: row.id,
+    profileVersion: row.profileVersion,
+    revisionReason: row.revisionReason,
+    reviewStatus: row.reviewStatus,
+    synthesisVersion: row.synthesisVersion,
+    bundleSnapshotId: row.bundleSnapshotId,
+    reviewedBy: row.reviewedBy,
+    reviewedAt: row.reviewedAt,
+    createdAt: row.createdAt,
+  };
+}
+
+export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance) {
+  app.addHook("onRequest", async (req, reply) => {
+    if (!req.url.includes("/profile/")) return;
+    if (!req.url.startsWith("/api/assessments/learner/")) return;
+    const flags = resolveEnterpriseFlags(process.env);
+    if (!flags.evidenceProfileSynthesis) {
+      return reply.status(503).send({ error: "feature_disabled", feature: "evidenceProfileSynthesis" });
+    }
+  });
+
+  app.post(
+    "/api/assessments/learner/:learnerId/profile/synthesize",
+    {
+      schema: {
+        tags: ["Learner Profile Revisions"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const claims = await authenticate(req, reply);
+      if (!claims) return;
+      const db = (app as any).db;
+      const { learnerId } = req.params as { learnerId: string };
+      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      if (!learner) return;
+
+      const result = await runProfileSynthesis(db, {
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        requestedBy: claims.sub ?? null,
+      });
+      if ("error" in result) {
+        return reply.status(409).send({
+          error: "no_evidence",
+          message:
+            "No completed assessments, baseline, or official records exist to synthesize from. Nothing was fabricated.",
+        });
+      }
+
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: "PROFILE_REVISION_SYNTHESIZED",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        resourceId: result.revision.id,
+        resourceType: "learner_adaptive_profile",
+        details: {
+          profileVersion: result.revision.profileVersion,
+          bundleSnapshotId: result.snapshot.id,
+          evidenceCount: result.evidenceCount,
+          contributors: result.contributorSummary.length,
+        },
+      });
+
+      return reply.send({
+        revision: revisionSummary(result.revision),
+        bundleSnapshotId: result.snapshot.id,
+        evidenceCount: result.evidenceCount,
+      });
+    },
+  );
+
+  app.get(
+    "/api/assessments/learner/:learnerId/profile/revisions",
+    {
+      schema: {
+        tags: ["Learner Profile Revisions"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+        querystring: {
+          type: "object",
+          properties: {
+            status: { type: "string", enum: ["pending_review", "approved", "superseded"] },
+            limit: { type: "integer", minimum: 1, maximum: 50 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const claims = await authenticate(req, reply);
+      if (!claims) return;
+      const db = (app as any).db;
+      const { learnerId } = req.params as { learnerId: string };
+      const { status, limit } = req.query as { status?: string; limit?: number };
+      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      if (!learner) return;
+
+      const where = status
+        ? and(eq(learnerAdaptiveProfiles.learnerId, learner.id), eq(learnerAdaptiveProfiles.reviewStatus, status))
+        : eq(learnerAdaptiveProfiles.learnerId, learner.id);
+      const rows = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(where)
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(limit ?? 20);
+      return reply.send({ revisions: rows.map(revisionSummary) });
+    },
+  );
+
+  app.get(
+    "/api/assessments/learner/:learnerId/profile/revisions/latest",
+    {
+      schema: {
+        tags: ["Learner Profile Revisions"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+        querystring: {
+          type: "object",
+          properties: {
+            status: { type: "string", enum: ["pending_review", "approved", "any"] },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const claims = await authenticate(req, reply);
+      if (!claims) return;
+      const db = (app as any).db;
+      const { learnerId } = req.params as { learnerId: string };
+      const { status } = req.query as { status?: string };
+      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      if (!learner) return;
+
+      const wanted = status ?? "approved";
+      const where =
+        wanted === "any"
+          ? eq(learnerAdaptiveProfiles.learnerId, learner.id)
+          : and(
+              eq(learnerAdaptiveProfiles.learnerId, learner.id),
+              eq(learnerAdaptiveProfiles.reviewStatus, wanted),
+            );
+      const [row] = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(where)
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+      if (!row) return reply.status(404).send({ error: "no_revision", status: wanted });
+
+      let snapshot = null;
+      if (row.bundleSnapshotId) {
+        const [snap] = await db
+          .select()
+          .from(assessmentBundleSnapshots)
+          .where(eq(assessmentBundleSnapshots.id, row.bundleSnapshotId))
+          .limit(1);
+        snapshot = snap ?? null;
+      }
+      return reply.send({ revision: row, bundleSnapshot: snapshot });
+    },
+  );
+
+  app.post(
+    "/api/assessments/learner/:learnerId/profile/revisions/:revisionId/review",
+    {
+      schema: {
+        tags: ["Learner Profile Revisions"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId", "revisionId"],
+          properties: { learnerId: { type: "string" }, revisionId: { type: "string" } },
+        },
+        body: {
+          type: "object",
+          required: ["action"],
+          properties: {
+            action: { type: "string", enum: ["approve", "reject"] },
+            note: { type: "string", maxLength: 2000 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const claims = await authenticate(req, reply);
+      if (!claims) return;
+      const db = (app as any).db;
+      const { learnerId, revisionId } = req.params as { learnerId: string; revisionId: string };
+      const body = req.body as { action: "approve" | "reject"; note?: string };
+
+      // Review is a HUMAN, role-gated act — the service identity may
+      // synthesize but never approve.
+      const role = String(claims.role ?? "").toUpperCase();
+      if (!REVIEWER_ROLES.has(role)) {
+        return reply
+          .status(403)
+          .send({ error: "Only a SPED lead or admin may review profile revisions" });
+      }
+      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      if (!learner) return;
+
+      const [revision] = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(
+          and(eq(learnerAdaptiveProfiles.id, revisionId), eq(learnerAdaptiveProfiles.learnerId, learner.id)),
+        )
+        .limit(1);
+      if (!revision) return reply.status(404).send({ error: "Revision not found" });
+      if (revision.reviewStatus !== "pending_review") {
+        return reply.status(409).send({ error: "already_reviewed", reviewStatus: revision.reviewStatus });
+      }
+
+      const now = new Date();
+      if (body.action === "approve") {
+        // Supersede older approved synthesis revisions — history stays intact,
+        // consumers read exactly one approved head.
+        await db
+          .update(learnerAdaptiveProfiles)
+          .set({ reviewStatus: "superseded" })
+          .where(
+            and(
+              eq(learnerAdaptiveProfiles.learnerId, learner.id),
+              eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+              eq(learnerAdaptiveProfiles.revisionReason, "evidence_synthesis"),
+            ),
+          );
+      }
+      const [updated] = await db
+        .update(learnerAdaptiveProfiles)
+        .set({
+          reviewStatus: body.action === "approve" ? "approved" : "superseded",
+          reviewedBy: claims.sub ?? null,
+          reviewedAt: now,
+          reviewNote: body.note ?? null,
+        })
+        .where(eq(learnerAdaptiveProfiles.id, revisionId))
+        .returning();
+
+      await emitAssessmentAudit({
+        db,
+        request: req as any,
+        eventType: body.action === "approve" ? "PROFILE_REVISION_APPROVED" : "PROFILE_REVISION_REJECTED",
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        resourceId: revisionId,
+        resourceType: "learner_adaptive_profile",
+        details: { profileVersion: revision.profileVersion, action: body.action, note: body.note ?? null },
+      });
+
+      return reply.send({ revision: revisionSummary(updated) });
+    },
+  );
+
+  app.get(
+    "/api/assessments/learner/:learnerId/profile/evidence",
+    {
+      schema: {
+        tags: ["Learner Profile Revisions"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+        querystring: {
+          type: "object",
+          properties: {
+            constructId: { type: "string", maxLength: 60 },
+            limit: { type: "integer", minimum: 1, maximum: 500 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const claims = await authenticate(req, reply);
+      if (!claims) return;
+      const db = (app as any).db;
+      const { learnerId } = req.params as { learnerId: string };
+      const { constructId, limit } = req.query as { constructId?: string; limit?: number };
+      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      if (!learner) return;
+
+      const where = constructId
+        ? and(eq(assessmentEvidence.learnerId, learner.id), eq(assessmentEvidence.constructId, constructId))
+        : eq(assessmentEvidence.learnerId, learner.id);
+      const rows = await db
+        .select()
+        .from(assessmentEvidence)
+        .where(where)
+        .orderBy(desc(assessmentEvidence.createdAt))
+        .limit(limit ?? 200);
+      return reply.send({ evidence: rows });
+    },
+  );
+}

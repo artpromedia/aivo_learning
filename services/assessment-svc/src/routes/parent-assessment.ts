@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import { parentAssessments, learners, learnerFunctioningLevels, learnerCaregivers } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
-import { determineFunctioningLevel } from "../services/level-router.js";
+import { deriveLegacyAccessCompatLevel } from "../services/legacy-functioning-level.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   normalizeToCanonical,
@@ -151,6 +151,11 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
             // Optional already-canonical section payload (web/mobile parity).
             sections: { type: "object" },
             sourcePlatform: { type: "string" },
+            // ADR 0009 §3 — attribution + idempotency metadata.
+            submitterRelationship: { type: "string", maxLength: 30 },
+            clientAssessmentId: { type: "string", maxLength: 160 },
+            instrumentVersion: { type: "string", maxLength: 60 },
+            locale: { type: "string", maxLength: 20 },
           },
         },
       },
@@ -173,11 +178,36 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
       // Tenant must follow the learner, not the submitter — caregivers may
       // belong to a different tenant than the learner's primary parent.
       const [learnerRow] = await db
-        .select({ tenantId: learners.tenantId })
+        .select({ tenantId: learners.tenantId, parentId: learners.parentId })
         .from(learners)
         .where(eq(learners.id, body.learnerId))
         .limit(1);
       const learnerTenantId = learnerRow?.tenantId || user.tenantId;
+
+      // Attribution (ADR 0009 §3): the verified-education-decision-authority
+      // flag is STRICTLY "submitter is learners.parentId". A caregiver's
+      // stated relationship is preserved as attribution, but the caregiver
+      // role NEVER implies decision authority.
+      const isPrimaryParent = learnerRow?.parentId === submitterId;
+      const submitterRelationship: string =
+        typeof body.submitterRelationship === "string" && body.submitterRelationship.trim()
+          ? body.submitterRelationship.trim()
+          : isPrimaryParent
+            ? "parent"
+            : "caregiver";
+
+      // Idempotent replay: the same clientAssessmentId returns the existing
+      // canonical row instead of appending a duplicate (outbox retries).
+      if (typeof body.clientAssessmentId === "string" && body.clientAssessmentId) {
+        const [existing] = await db
+          .select({ id: parentAssessments.id, completedAt: parentAssessments.completedAt })
+          .from(parentAssessments)
+          .where(eq(parentAssessments.clientAssessmentId, body.clientAssessmentId))
+          .limit(1);
+        if (existing) {
+          return { assessment: existing, idempotent: true };
+        }
+      }
 
       // Normalize the submission into the ONE canonical model and validate it.
       // Persistence stores the flat legacy keys AND the versioned canonical
@@ -211,6 +241,12 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           tenantId: learnerTenantId,
           learnerId: body.learnerId,
           submittedBy: submitterId,
+          submitterRelationship,
+          verifiedEducationDecisionAuthority: isPrimaryParent,
+          sourcePlatform: body.sourcePlatform ?? "service",
+          clientAssessmentId: body.clientAssessmentId ?? null,
+          instrumentVersion: body.instrumentVersion ?? null,
+          locale: body.locale ?? null,
           communicationMode: body.communicationMode,
           deviceInteraction: body.deviceInteraction,
           responseMethod: body.responseMethod,
@@ -221,7 +257,11 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         })
         .returning();
 
-      const level = determineFunctioningLevel({
+      // DEPRECATED access-compat adapter (ADR 0009 §4): keeps the legacy
+      // learners.functioningLevel populated for consumers that still read it
+      // (stage say-guard, pedagogy choice caps). It is a communication/access
+      // proxy ONLY — never an ability or cognitive-capacity classification.
+      const level = deriveLegacyAccessCompatLevel({
         communicationMode: body.communicationMode,
         deviceInteraction: body.deviceInteraction,
         responseMethod: body.responseMethod,
@@ -236,7 +276,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
       await db.insert(learnerFunctioningLevels).values({
         learnerId: body.learnerId,
         level: level.level,
-        determinedBy: "parent_assessment",
+        determinedBy: "parent_assessment_access_compat",
         parentSignals: {
           communicationMode: body.communicationMode,
           deviceInteraction: body.deviceInteraction,
@@ -254,6 +294,8 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         resourceId: assessment.id,
         details: {
           submittedBy: submitterId,
+          submitterRelationship,
+          verifiedEducationDecisionAuthority: isPrimaryParent,
           functioningLevel: level.level,
           confidence: level.confidence,
           diagnosisCount: (body.diagnoses ?? []).length,

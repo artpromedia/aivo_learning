@@ -228,6 +228,46 @@ def _fold_collaborator_insights(insights: list, accommodations: list, tutors: li
             })
     return accommodations, tutors
 
+
+def _fold_informant_assessments(informants: list, accommodations: list, xai_explanation: dict):
+    """ADR 0009 §6 — fold role-tagged teacher/therapist/caregiver contributions
+    carried ON the clone request (InformantAssessmentData) into accommodations
+    + the XAI record. Contract-first: unlike the brain_insights side-channel,
+    these arrive attributed (role, discipline, relationship) and each folded
+    accommodation cites its contributor. Therapist recommendations are pinned
+    non-removable (clinician-flagged); teacher/caregiver ones stay removable.
+    Adult input NEVER touches mastery_levels — accommodations/supports only.
+    """
+    accommodations = list(accommodations)
+    acc_decisions = xai_explanation.setdefault("accommodation_decisions", [])
+    seen_acc = {d.get("accommodation") for d in acc_decisions}
+    for inf in informants or []:
+        role = (getattr(inf, "role", None) or "informant").strip().lower()
+        removable = role != "therapist"
+        recommended = list(getattr(inf, "accommodations", None) or [])
+        recommended += list(getattr(inf, "regulation_strategies", None) or [])
+        for acc in recommended:
+            if not isinstance(acc, str) or not acc.strip():
+                continue
+            if acc not in accommodations:
+                accommodations.append(acc)
+            if acc not in seen_acc:
+                seen_acc.add(acc)
+                acc_decisions.append({
+                    "accommodation": acc,
+                    "display_label": acc,
+                    "reasoning": f"Recommended by {role}"
+                    + (f" ({inf.discipline})" if getattr(inf, "discipline", None) else ""),
+                    "source": f"informant:{role}",
+                    "source_assessment_id": getattr(inf, "source_assessment_id", None),
+                    "removable": removable,
+                })
+            elif not removable:
+                for d in acc_decisions:
+                    if d.get("accommodation") == acc:
+                        d["removable"] = False
+    return accommodations
+
 def _compute_mastery_from_discovery(discovery_results, template_mastery: dict) -> dict:
     mastery = dict(template_mastery)
     for ch in discovery_results.chapterResults:
@@ -449,17 +489,31 @@ def _build_initial_episodic(discovery_results, parent_data) -> list:
 
 
 def _build_iep_profile(parent_data, functioning_level: str, accommodations: list) -> dict:
-    """P6 — backfill the IEP profile from intake instead of leaving it empty. Diagnoses become
-    disability categories; the seeded accommodations + functioning level are recorded so downstream
-    IEP surfaces have real structure from day one. Empty only when there is genuinely no intake."""
+    """Backfill the IEP profile shell from intake — WITHOUT converting reported
+    diagnoses into disability categories (ADR 0009 rule C). A parent-reported
+    diagnosis is context the team should see, not a legally operative IDEA
+    category: it stays in `reportedContext` tagged unverified until a verified
+    official record or the qualified-team evaluation workflow writes
+    `disabilityCategories`. Only those two paths may ever populate it."""
     if not parent_data:
         return {}
     diagnoses = list(getattr(parent_data, "diagnoses", None) or [])
+    relationship = getattr(parent_data, "submitterRelationship", None) or "parent"
     accommodations = list(accommodations or [])
     if not diagnoses and not accommodations:
         return {}
     return {
-        "disabilityCategories": diagnoses,
+        # Formal categories come ONLY from verified records / the qualified
+        # team — never from intake (defect #10).
+        "disabilityCategories": [],
+        "reportedContext": [
+            {
+                "label": d,
+                "reportedByRole": relationship,
+                "verificationStatus": "unverified_report",
+            }
+            for d in diagnoses
+        ],
         "accommodations": accommodations,
         "functioningLevel": functioning_level,
         "source": "parent_intake",
@@ -630,6 +684,19 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
             f" Incorporated {len(collaborator_insights)} collaborator insight(s)."
         )
 
+    # ADR 0009 §6 — role-tagged informant contributions carried ON the request
+    # (teacher/therapist/caregiver). Contract-first; supports only, never theta.
+    if request.informant_assessments:
+        active_accommodations = _fold_informant_assessments(
+            request.informant_assessments, active_accommodations, xai_explanation
+        )
+        xai_explanation["rai_compliance"]["data_sources"].append(
+            "Role-tagged informant assessments (teacher/therapist/caregiver)"
+        )
+        xai_explanation["summary"] += (
+            f" Incorporated {len(request.informant_assessments)} informant assessment(s)."
+        )
+
     visual_identity = _compute_visual_identity(mastery_levels, request.discovery_results)
 
     brain_data = {
@@ -649,6 +716,10 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
         "functional_curriculum": template.get("functional_curriculum", {}),
         "episodic_memory": episodic_memory,
         "visual_identity": visual_identity,
+        # ADR 0009 §6 — profile-revision pin, carried into every snapshot.
+        "learning_profile_revision_id": request.learning_profile_revision_id,
+        "learning_profile_version": request.learning_profile_version,
+        "bundle_snapshot_id": request.bundle_snapshot_id,
     }
 
     db.execute(
@@ -657,9 +728,11 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
              functioning_level_profile, iep_profile, sensory_profile,
              active_accommodations, curriculum_alignment, active_tutors,
              functional_curriculum, episodic_memory, visual_identity,
-             approval_status, xai_explanation, version, created_at, updated_at)
+             approval_status, xai_explanation, version,
+             learning_profile_revision_id, learning_profile_version, bundle_snapshot_id,
+             created_at, updated_at)
             VALUES (:id, :tid, :lid, :ml, :ds, :flp, :ip, :sp, :aa, :ca, :at, :fc, :em, :vi,
-                    'pending_parent_review', :xai, 1, :now, :now)"""),
+                    'pending_parent_review', :xai, 1, :lpr, :lpv, :bsid, :now, :now)"""),
         {
             "id": brain_state_id,
             "tid": request.tenant_id,
@@ -676,6 +749,10 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
             "em": json.dumps(brain_data["episodic_memory"]),
             "vi": json.dumps(visual_identity),
             "xai": json.dumps(xai_explanation),
+            # ADR 0009 §6 — pin the approved profile revision consumed.
+            "lpr": request.learning_profile_revision_id,
+            "lpv": request.learning_profile_version,
+            "bsid": request.bundle_snapshot_id,
             "now": now,
         }
     )
@@ -726,4 +803,8 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
         "active_tutors": brain_data["active_tutors"],
         "active_accommodations": brain_data["active_accommodations"],
         "visual_identity": visual_identity,
+        # ADR 0009 §6 — the approved profile revision this clone consumed.
+        "learning_profile_revision_id": request.learning_profile_revision_id,
+        "learning_profile_version": request.learning_profile_version,
+        "bundle_snapshot_id": request.bundle_snapshot_id,
     }

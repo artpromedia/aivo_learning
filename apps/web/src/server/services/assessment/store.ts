@@ -4,7 +4,7 @@
  * PATCH (save-section) routes so the same instrument is served to whichever
  * authenticated role (parent / caregiver / teacher / therapist) is providing it.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { learnerAssessments } from "@/server/db/schema";
 import type { Actor } from "@/server/core/rbac";
@@ -16,6 +16,14 @@ export interface AssessmentDto {
   answers: Record<string, unknown>;
   completedSections: string[];
   submitted: boolean;
+  submittedAt: string | null;
+  submissionVersion: number;
+  /** draft | submitted | sync_pending | synced | sync_failed (ADR 0009 §3). */
+  syncStatus: string;
+  syncError: string | null;
+  respondentRole: string;
+  respondentRelationship: string | null;
+  instrumentVersion: string | null;
 }
 
 const ASSESSOR_ROLES = new Set(["parent", "caregiver", "teacher", "therapist"]);
@@ -39,11 +47,24 @@ export async function canAssess(db: Db, actor: Actor, learnerId: string): Promis
 }
 
 function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {
+  const submitted = row.submitted;
+  const syncStatus = !submitted
+    ? "draft"
+    : row.syncStatus === "draft"
+      ? "submitted"
+      : row.syncStatus;
   return {
     learnerId: row.learnerId,
     answers: (row.responses as Record<string, unknown>) ?? {},
     completedSections: (row.completedSections as string[]) ?? [],
-    submitted: row.submitted,
+    submitted,
+    submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null,
+    submissionVersion: row.submissionVersion,
+    syncStatus,
+    syncError: row.syncError,
+    respondentRole: row.respondentRole,
+    respondentRelationship: row.respondentRelationship,
+    instrumentVersion: row.instrumentVersion,
   };
 }
 
@@ -65,6 +86,49 @@ export async function getOrCreateAssessment(db: Db, actor: Actor, learnerId: str
     })
     .returning();
   return toDto(created);
+}
+
+/**
+ * The explicit final-submission transition (ADR 0009 §3). Atomically flips
+ * submitted/submittedAt, bumps submissionVersion, records relationship +
+ * instrument metadata, and moves syncStatus to sync_pending. MUST be called
+ * inside the same transaction that enqueues the outbox row.
+ */
+const sqlIncrement = () => sql`${learnerAssessments.submissionVersion} + 1`;
+
+export async function markSubmitted(
+  tx: Db,
+  args: {
+    learnerId: string;
+    respondentId: string;
+    relationship?: string | null;
+    instrumentVersion?: string | null;
+    locale?: string | null;
+    now?: Date;
+  },
+): Promise<typeof learnerAssessments.$inferSelect> {
+  const now = args.now ?? new Date();
+  const [updated] = await tx
+    .update(learnerAssessments)
+    .set({
+      submitted: true,
+      submittedAt: now,
+      submissionVersion: sqlIncrement(),
+      syncStatus: "sync_pending",
+      syncError: null,
+      ...(args.relationship !== undefined ? { respondentRelationship: args.relationship } : {}),
+      ...(args.instrumentVersion !== undefined ? { instrumentVersion: args.instrumentVersion } : {}),
+      ...(args.locale !== undefined ? { locale: args.locale } : {}),
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(learnerAssessments.learnerId, args.learnerId),
+        eq(learnerAssessments.respondentId, args.respondentId),
+      ),
+    )
+    .returning();
+  return updated;
 }
 
 /** Merge one section's answers into the caller's assessment; tracks completed sections. */

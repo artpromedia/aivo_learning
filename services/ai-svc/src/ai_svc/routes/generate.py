@@ -2,6 +2,7 @@ import hmac
 import json
 import logging
 import os
+import re
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
@@ -774,39 +775,112 @@ class EligibilitySuggestRequest(BaseModel):
     parent_input: str = ""
 
 
-class EligibilitySuggestResponse(BaseModel):
-    eligible_likely: bool
-    suggested_categories: list
-    rationale: str
-    recommended_next_steps: list
-    confidence: int
+@router.post("/eligibility-suggest")
+async def eligibility_suggest_gone(_request: EligibilitySuggestRequest):
+    """RETIRED (ADR 0009 §7). The AI eligibility suggestion returned
+    `eligible_likely` + IDEA disability categories + a confidence score — a
+    de-facto autonomous eligibility recommendation built on an insufficient
+    evidence set. Eligibility and diagnosis are reserved for the qualified
+    team and the legally authorized parent. Use
+    POST /api/ai/evaluation-evidence-summary for the safe evidence support."""
+    raise HTTPException(
+        status_code=410,
+        detail={
+            "error": "gone",
+            "message": (
+                "AI eligibility suggestion is retired: eligibility, disability "
+                "categories, and diagnosis are qualified-team decisions. Use "
+                "/api/ai/evaluation-evidence-summary for neutral evidence support."
+            ),
+            "replacement": "/api/ai/evaluation-evidence-summary",
+        },
+    )
+
+
+class EvaluationEvidenceSummaryRequest(BaseModel):
+    referral_reason: str = ""
+    assessment_areas: list = []
+    observations: str = ""
+    parent_input: str = ""
+
+
+class EvaluationEvidenceSummaryResponse(BaseModel):
+    """The SAFE evaluation-support shape (ADR 0009 §7): structurally incapable
+    of carrying eligibility, likely categories, probabilities, diagnoses, or
+    placement recommendations — no such fields exist."""
+
+    evidence_summary: str
+    missing_assessment_areas: list
+    contradictions: list
+    exclusionary_factor_checks_incomplete: list
+    questions_for_team: list
+    evidence_matrix: list
+    parent_summary: str
     model: str
 
 
-@router.post("/eligibility-suggest", response_model=EligibilitySuggestResponse)
-async def eligibility_suggest(request: EligibilitySuggestRequest):
+# Deterministic output guard: the summary must never smuggle an eligibility
+# determination or category label through narrative text. If the model tries,
+# the response is REFUSED (fail closed), never partially served.
+_FORBIDDEN_ELIGIBILITY_RE = re.compile(
+    r"\b("
+    r"eligib(?:le|ility)\s+(?:is|was|likely|unlikely|determin|recommend)"
+    r"|(?:is|not|likely|probably)\s+eligible"
+    r"|meets?\s+(?:the\s+)?criteria\s+for"
+    r"|qualif(?:ies|y)\s+(?:for|under)"
+    r"|diagnos(?:is|ed|tic)\s+of"
+    r"|specific\s+learning\s+disability"
+    r"|other\s+health\s+impairment"
+    r"|emotional\s+disturbance"
+    r"|intellectual\s+disability"
+    r"|traumatic\s+brain\s+injury"
+    r"|recommend(?:ed|s)?\s+placement"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _assert_no_eligibility_language(*texts: str) -> None:
+    for t in texts:
+        if t and _FORBIDDEN_ELIGIBILITY_RE.search(t):
+            logger.error("evaluation-evidence-summary guard tripped: eligibility/diagnosis language in output")
+            raise HTTPException(
+                status_code=502,
+                detail="AI output contained eligibility/diagnosis language and was refused (safety guard)",
+            )
+
+
+@router.post("/evaluation-evidence-summary", response_model=EvaluationEvidenceSummaryResponse)
+async def evaluation_evidence_summary(request: EvaluationEvidenceSummaryRequest):
     """
-    Suggest IDEA disability categories based on a teacher-led evaluation.
-    Returns a JSON recommendation. The actual eligibility decision is always
-    made by the IEP team — this endpoint is decision-support only.
+    Neutral evidence support for a formal evaluation (ADR 0009 §7). May return
+    ONLY: an evidence summary, missing assessment areas, contradictions,
+    incomplete exclusionary-factor checks, questions for the team, a draft
+    evidence matrix, and a parent-facing plain-language summary. It must NEVER
+    return eligible/not-eligible, a likely disability category, a probability,
+    a diagnosis, or a placement — the response model has no such fields and a
+    deterministic guard refuses narrative leakage.
     """
-    system_prompt = """You are a special education evaluator helping an IEP team
-synthesize evaluation data into a draft eligibility recommendation under IDEA.
-You DO NOT make the final decision; you produce a structured suggestion the team
-will review.
+    system_prompt = """You are an evidence organizer supporting a special-education
+evaluation TEAM. You never determine eligibility, never name or suggest a
+disability category, never diagnose, never estimate probabilities, and never
+recommend placement — those are decisions reserved for the qualified team and
+the legally authorized parent. You only organize what is present, what is
+missing, and what conflicts.
 
 Return ONLY valid JSON with this exact shape:
 {
-  "eligible_likely": true|false,
-  "suggested_categories": ["autism" | "specific_learning_disability" | "speech_language_impairment" | "other_health_impairment" | "emotional_disturbance" | "intellectual_disability" | "developmental_delay" | "hearing_impairment" | "visual_impairment" | "orthopedic_impairment" | "traumatic_brain_injury" | "multiple_disabilities" | "deaf_blindness" | "deafness"],
-  "rationale": "2-4 sentence rationale citing the strongest evidence from the evaluation areas and observations.",
-  "recommended_next_steps": ["short action item", "another action item"],
-  "confidence": 0-100
+  "evidence_summary": "3-6 neutral sentences describing what the submitted evidence shows, citing which source each statement comes from. No eligibility or category language.",
+  "missing_assessment_areas": ["assessment areas with no or thin evidence"],
+  "contradictions": ["places where two sources conflict, stated neutrally with both sides"],
+  "exclusionary_factor_checks_incomplete": ["exclusionary factors (lack of instruction, limited English proficiency, environmental/cultural/economic factors, vision/hearing screening) not yet documented"],
+  "questions_for_team": ["specific questions the team should resolve"],
+  "evidence_matrix": [{"area": "assessment area", "sources": ["source names"], "coverage": "documented" | "partial" | "missing"}],
+  "parent_summary": "2-4 plain-language sentences for the parent describing what information has been gathered and what happens next. No eligibility or category language."
 }
 
-Be conservative. If evidence is thin, set eligible_likely=false and recommend
-additional assessments in next_steps. Do not invent findings that are not in
-the input. Use IDEA category labels exactly as listed above.
+If evidence is thin, say so in missing_assessment_areas — do not fill gaps with
+inference. Do not invent findings that are not in the input.
 """
 
     areas_str = json.dumps(request.assessment_areas, ensure_ascii=False)[:4000]
@@ -827,11 +901,11 @@ Parent input:
         result = await generate_completion(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
-            max_tokens=900,
+            max_tokens=1100,
         )
     except Exception as e:
-        logger.error(f"Eligibility suggest LLM error: {e}")
-        raise HTTPException(status_code=502, detail="AI service unavailable for eligibility suggestion") from e
+        logger.error(f"Evaluation evidence summary LLM error: {e}")
+        raise HTTPException(status_code=502, detail="AI service unavailable for evaluation evidence summary") from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -842,41 +916,37 @@ Parent input:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse eligibility JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for eligibility suggestion") from err
+        logger.error(f"Failed to parse evidence-summary JSON: {raw[:200]}")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for evaluation evidence summary") from err
 
-    confidence = parsed.get("confidence", 0)
-    try:
-        confidence = max(0, min(100, int(confidence)))
-    except (TypeError, ValueError):
-        confidence = 0
+    def str_list(key: str) -> list:
+        val = parsed.get(key) or []
+        if not isinstance(val, list):
+            return []
+        return [str(v) for v in val if isinstance(v, (str, int))]
 
-    raw_eligible = parsed.get("eligible_likely", False)
-    if isinstance(raw_eligible, bool):
-        eligible_likely = raw_eligible
-    elif isinstance(raw_eligible, str):
-        eligible_likely = raw_eligible.strip().lower() in ("true", "yes", "1")
-    elif isinstance(raw_eligible, (int, float)):
-        eligible_likely = bool(raw_eligible)
-    else:
-        eligible_likely = False
+    matrix = parsed.get("evidence_matrix") or []
+    if not isinstance(matrix, list):
+        matrix = []
+    matrix = [m for m in matrix if isinstance(m, dict)]
 
-    cats = parsed.get("suggested_categories") or []
-    if not isinstance(cats, list):
-        cats = []
-    cats = [str(c) for c in cats if isinstance(c, (str, int))]
+    evidence_summary = str(parsed.get("evidence_summary", ""))
+    parent_summary = str(parsed.get("parent_summary", ""))
+    contradictions = str_list("contradictions")
+    questions = str_list("questions_for_team")
 
-    next_steps = parsed.get("recommended_next_steps") or []
-    if not isinstance(next_steps, list):
-        next_steps = []
-    next_steps = [str(s) for s in next_steps if isinstance(s, (str, int))]
+    # Fail-closed guard: refuse any output that smuggles eligibility/diagnosis
+    # language through the narrative fields.
+    _assert_no_eligibility_language(evidence_summary, parent_summary, *contradictions, *questions)
 
-    return EligibilitySuggestResponse(
-        eligible_likely=eligible_likely,
-        suggested_categories=cats,
-        rationale=str(parsed.get("rationale", "")),
-        recommended_next_steps=next_steps,
-        confidence=confidence,
+    return EvaluationEvidenceSummaryResponse(
+        evidence_summary=evidence_summary,
+        missing_assessment_areas=str_list("missing_assessment_areas"),
+        contradictions=contradictions,
+        exclusionary_factor_checks_incomplete=str_list("exclusionary_factor_checks_incomplete"),
+        questions_for_team=questions,
+        evidence_matrix=matrix,
+        parent_summary=parent_summary,
         model=result["model"],
     )
 
