@@ -47,6 +47,36 @@ export const EVENTS = {
   // Emitted when model-generated content fails the deterministic quality gate (gap C). The unsafe
   // content is NEVER served — generation falls back to grounded/canned content; this records why.
   CONTENT_QUALITY_FAILED: "content.quality.failed",
+  // ── ADR 0010 — automated IEP lifecycle ────────────────────────────────────
+  // Every lifecycle transition (the timeline spine; payload carries from/to/actor/reason).
+  IEP_LIFECYCLE_TRANSITIONED: "iep.lifecycle.transitioned",
+  // Readiness completed for an evidence-set version — the durable trigger the
+  // generation orchestrator consumes. Exactly one per (learner, evidenceSetVersion).
+  IEP_EVIDENCE_READY: "iep.evidence.ready",
+  // Generation attempt lifecycle (observability + failure-intervention tasks).
+  IEP_GENERATION_STARTED: "iep.generation.started",
+  IEP_GENERATION_SUCCEEDED: "iep.generation.succeeded",
+  IEP_GENERATION_FAILED: "iep.generation.failed",
+  // An AI draft version was persisted and entered team review.
+  IEP_DRAFT_CREATED: "iep.draft.created",
+  // Review workflow signals.
+  IEP_CHANGES_REQUESTED: "iep.review.changes_requested",
+  IEP_APPROVAL_RECORDED: "iep.approval.recorded",
+  IEP_CONSENT_RECORDED: "iep.consent.recorded",
+  // Activation (policy-gated) + supersession.
+  IEP_ACTIVATED: "iep.activated",
+  // Main Brain recommendation lifecycle — proposals only, never auto-apply.
+  IEP_RECOMMENDATION_CREATED: "iep.recommendation.created",
+  IEP_RECOMMENDATION_DECIDED: "iep.recommendation.decided",
+  IEP_RECOMMENDATION_APPLIED: "iep.recommendation.applied",
+  IEP_RECOMMENDATION_EXPIRED: "iep.recommendation.expired",
+  // Amendment versions (from approved recommendations or team-initiated changes).
+  IEP_AMENDMENT_PROPOSED: "iep.amendment.proposed",
+  IEP_AMENDMENT_APPLIED: "iep.amendment.applied",
+  // Learning-profile + access-plan updates driven by the apply saga.
+  IEP_ACCESS_PLAN_REBUILT: "iep.access_plan.rebuilt",
+  // Task + notification fan-out (consumed by the outbox delivery worker).
+  IEP_TASK_CREATED: "iep.task.created",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -136,6 +166,34 @@ export interface BillingPlanLifecyclePayload {
   selectedSubjects?: string[];
   source?: string;
 }
+/** iep.evidence.ready — the readiness evaluator found the required evidence set complete. */
+export interface IepEvidenceReadyPayload {
+  learnerId: string;
+  profileId: string;
+  evidenceSetVersion: number;
+  evidenceSnapshotId: string;
+  snapshotHash: string;
+  policyId: string;
+  policyVersion: number;
+  correlationId: string;
+  [key: string]: unknown;
+}
+
+/** iep.lifecycle.transitioned — canonical state-machine move (ADR 0010). */
+export interface IepLifecycleTransitionedPayload {
+  profileId: string;
+  learnerId: string;
+  from: string;
+  to: string;
+  actorId: string;
+  reason: string;
+  versionId: string;
+  evidenceSnapshotId: string;
+  correlationId: string;
+  transitionId: string;
+  [key: string]: unknown;
+}
+
 /** content.quality.failed — model output rejected by the quality gate; never includes the text/PII. */
 export interface ContentQualityFailedPayload {
   learnerId?: string;

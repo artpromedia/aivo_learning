@@ -5,6 +5,7 @@
  */
 import type { Db } from "./db/client";
 import { registerIepEngine } from "./services/iep/engine";
+import { registerIepWorker } from "./services/iep/worker";
 import { registerProgressSync } from "./services/iep/progressSync";
 import { registerAnalyticsEgress } from "./services/integrations/egress";
 import { registerSafetyNotifier } from "./services/safety/notify";
@@ -21,6 +22,9 @@ let registered = false;
 export function bootstrapSubscribers(): void {
   if (registered) return;
   registerIepEngine();
+  // ADR 0010 — queue worker: notification delivery, generation retries,
+  // recommendation expiry, saga resume, assessment-outbox drain.
+  registerIepWorker(async () => (await import("./db/client")).getDb());
   registerProgressSync();
   registerAnalyticsEgress();
   registerSafetyNotifier();

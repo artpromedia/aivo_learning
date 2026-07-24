@@ -6,6 +6,7 @@ export * from "./events";
 export * from "./event_consumers";
 export * from "./brain";
 export * from "./iep";
+export * from "./iep_lifecycle";
 export * from "./progress";
 export * from "./integrations";
 export * from "./trust";
