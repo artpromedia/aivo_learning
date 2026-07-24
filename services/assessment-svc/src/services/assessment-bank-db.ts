@@ -139,7 +139,7 @@ export async function buildBaselineSnapshotFromDb(
   if (!bank) {
     if (isProdLike()) {
       throw new Error(
-        "assessment-svc: no frozen assessment bank found — refusing to serve a baseline from synthetic content in production. Import a curriculum-reviewed bank (scripts/import-assessment-bank.mjs).",
+        "assessment-svc: no frozen assessment bank found — refusing to serve a baseline from synthetic content in production. Import a curriculum-reviewed bank (pnpm assessment:bank:import).",
       );
     }
     return null;

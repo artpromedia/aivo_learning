@@ -90,7 +90,7 @@
     "readiness:report": "node scripts/ci/generate-readiness-report.mjs",
     "readiness:ops-report": "node scripts/ci/generate-operational-readiness-report.mjs",
     "credentials:validate": "node scripts/ci/validate-runtime-credentials.mjs",
-    "assessment:bank:import": "node scripts/import-assessment-bank.mjs packages/item-bank/data/assessment-bank-v1.json",
+    "assessment:bank:import": "pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts ../item-bank/data/assessment-bank-v1.json",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
     "ports:contract": "node scripts/check-service-port-contract.mjs",
