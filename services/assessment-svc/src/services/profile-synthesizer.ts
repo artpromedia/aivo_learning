@@ -509,6 +509,33 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
     }
   }
 
+  // ---- Learner voice (self-report — developmentally appropriate) ----------
+  const voiceEv = answered(cmap.get("VOICE-EXIT"));
+  const learnerVoice = voiceEv.flatMap((e) => {
+    const v = (e.value ?? {}) as { feeling?: string | null; workedBest?: string[] };
+    const entries: Array<Record<string, unknown>> = [];
+    if (v.feeling) {
+      entries.push({
+        constructId: "VOICE-EXIT",
+        quoteOrChoice: `How it felt: ${v.feeling}`,
+        capturedVia: "exit_ticket",
+        evidenceIds: [e.id],
+      });
+    }
+    for (const w of v.workedBest ?? []) {
+      entries.push({
+        constructId: "VOICE-EXIT",
+        quoteOrChoice: `What worked best: ${w}`,
+        capturedVia: "choice",
+        evidenceIds: [e.id],
+      });
+    }
+    return entries;
+  });
+  if (voiceEv.length) {
+    fieldProvenance["synthesisProfile.learnerVoice"] = provenance(voiceEv, "reported");
+  }
+
   // ---- Contributor summary for provenance ---------------------------------
   const contributors = new Map<string, { role: ContributorRole; count: number }>();
   for (const e of input.evidence) {
@@ -531,7 +558,7 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
     sensoryAccessNeeds,
     contextualBarriers,
     hypotheses,
-    learnerVoice: [] as unknown[],
+    learnerVoice,
     contradictions,
     missingEvidence,
     evidenceSufficiency,

@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import {
+  adaptiveBaselineSessions,
   assessmentBundleSnapshots,
   assessmentEvidence,
   iepProfiles,
@@ -49,6 +50,8 @@ interface SelectedSources {
   iepRows: any[];
   learnerProfileRow: any | null;
   baselineRevision: any | null;
+  /** Latest FINALIZED baseline session (exit ticket + break telemetry). */
+  baselineSessionRow: any | null;
   enrolledGrade: string | null;
 }
 
@@ -121,6 +124,13 @@ export async function selectBundleSources(
     .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
     .limit(1);
 
+  const [baselineSessionRow] = await db
+    .select()
+    .from(adaptiveBaselineSessions)
+    .where(and(eq(adaptiveBaselineSessions.learnerId, learnerId), isNotNull(adaptiveBaselineSessions.finalizedAt)))
+    .orderBy(desc(adaptiveBaselineSessions.finalizedAt))
+    .limit(1);
+
   const [learnerRow] = await db
     .select({ gradeLevel: learners.gradeLevel })
     .from(learners)
@@ -134,6 +144,7 @@ export async function selectBundleSources(
     iepRows,
     learnerProfileRow: learnerProfileRow ?? null,
     baselineRevision: baselineRevision ?? null,
+    baselineSessionRow: baselineSessionRow ?? null,
     enrolledGrade: learnerRow?.gradeLevel ?? null,
   };
 }
@@ -165,6 +176,7 @@ export async function materializeEvidence(
   const baselineExtracted = extractBaselineEvidence({
     adaptiveProfileRow: sources.baselineRevision,
     learnerProfileRow: sources.learnerProfileRow,
+    baselineSessionRow: sources.baselineSessionRow,
   });
   for (const e of baselineExtracted) {
     const list = extractedBySource.get(e.sourceAssessmentId) ?? [];

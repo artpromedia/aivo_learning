@@ -16,6 +16,7 @@
  * assessment-svc) an honest "not available" card renders instead.
  */
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -105,6 +106,7 @@ export function ProfileReviewClient({
   learnerName: string;
   viewerRole: string;
 }) {
+  const t = useTranslations("assessmentEcosystem.review");
   const [state, setState] = React.useState<
     | { phase: "loading" }
     | { phase: "unavailable" }
@@ -141,15 +143,15 @@ export function ProfileReviewClient({
     try {
       const res = await fetch(bff(learnerId, "/synthesize"), { method: "POST" });
       if (res.ok) {
-        setNotice("New revision synthesized from the latest evidence — pending review.");
+        setNotice(t("noticeSynthesized"));
         await load();
       } else if (res.status === 409) {
-        setNotice("No evidence yet — completed assessments, a baseline, or official records are needed first.");
+        setNotice(t("noticeNoEvidence"));
       } else {
-        setNotice("Couldn't synthesize a revision right now.");
+        setNotice(t("noticeSynthesizeFailed"));
       }
     } catch {
-      setNotice("Couldn't synthesize a revision right now.");
+      setNotice(t("noticeSynthesizeFailed"));
     } finally {
       setActing(null);
     }
@@ -165,15 +167,15 @@ export function ProfileReviewClient({
         body: JSON.stringify({ action: "approve" }),
       });
       if (res.ok) {
-        setNotice("Revision approved — the brain rebuild will consume it under parent review.");
+        setNotice(t("noticeApproved"));
         await load();
       } else if (res.status === 403) {
-        setNotice("Only a SPED lead or admin may approve profile revisions.");
+        setNotice(t("noticeApproveForbidden"));
       } else {
-        setNotice("Couldn't record the approval.");
+        setNotice(t("noticeApproveFailed"));
       }
     } catch {
-      setNotice("Couldn't record the approval.");
+      setNotice(t("noticeApproveFailed"));
     } finally {
       setActing(null);
     }
@@ -210,12 +212,12 @@ export function ProfileReviewClient({
         <div className="w-full max-w-[520px] rounded-[26px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.2)]">
           <Scale className="mx-auto mb-3 size-10 text-primary" aria-hidden />
           <h1 className="font-heading text-[24px] font-bold">
-            {state.phase === "empty" ? "No profile revision yet" : "Profile review isn't available here"}
+            {state.phase === "empty" ? t("emptyTitle") : t("unavailableTitle")}
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
             {state.phase === "empty"
-              ? `Once assessments and the baseline are in, a synthesized profile revision for ${learnerName} can be generated and reviewed.`
-              : "The assessment service isn't configured in this environment."}
+              ? t("emptyBody", { name: learnerName })
+              : t("unavailableBody")}
           </p>
           {state.phase === "empty" && (
             <button
@@ -225,7 +227,7 @@ export function ProfileReviewClient({
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-6 py-3 text-[15px] font-bold text-white shadow-purple"
             >
               {acting === "synthesize" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCcw className="size-4" aria-hidden />}
-              Synthesize from current evidence
+              {t("synthesizeCta")}
             </button>
           )}
           {notice && <p className="mt-4 text-[14px] font-semibold text-muted">{notice}</p>}
@@ -267,7 +269,7 @@ export function ProfileReviewClient({
           <h3 className="font-heading text-[18px] font-semibold text-ink">{opts.title}</h3>
           {prov && (
             <span className="shrink-0 text-[13px] font-bold text-muted-faint">
-              confidence {(prov.confidence * 100).toFixed(0)}%
+              {t("confidence", { percent: (prov.confidence * 100).toFixed(0) })}
             </span>
           )}
         </div>
@@ -275,7 +277,7 @@ export function ProfileReviewClient({
           {(prov?.sourceRoles ?? []).map((r, i) => badge(r, i))}
           {prov?.contradiction === "range_published" && (
             <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[12px] font-bold text-orange-700">
-              Range published
+              {t("rangePublished")}
             </span>
           )}
         </div>
@@ -291,7 +293,7 @@ export function ProfileReviewClient({
           onClick={() => openDrawer(opts.title, opts.provKey, opts.constructIds)}
           className="mt-3 flex items-center gap-1 text-[14px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          Sources &amp; synthesis rule <ChevronRight className="size-4" aria-hidden />
+          {t("sources")} <ChevronRight className="size-4" aria-hidden />
         </button>
       </div>
     );
@@ -304,8 +306,8 @@ export function ProfileReviewClient({
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-6 py-4 sm:px-9">
           <div>
             <h1 className="font-heading text-[24px] font-bold">
-              {learnerName}&apos;s learning profile{" "}
-              <span className="text-muted-faint">· revision v{revision.profileVersion}</span>
+              {t("headerTitle", { name: learnerName })}{" "}
+              <span className="text-muted-faint">· {t("revision", { version: revision.profileVersion })}</span>
             </h1>
             <p className="text-[13.5px] font-semibold text-muted">
               {new Date(revision.createdAt).toLocaleDateString()} · {revision.revisionReason} ·{" "}
@@ -328,7 +330,7 @@ export function ProfileReviewClient({
               className="flex items-center gap-2 rounded-full border-[1.5px] border-subtle bg-white px-4 py-2.5 text-[14px] font-bold text-muted"
             >
               {acting === "synthesize" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCcw className="size-4" aria-hidden />}
-              Re-synthesize
+              {t("resynthesize")}
             </button>
             {canApprove && (
               <button
@@ -338,7 +340,7 @@ export function ProfileReviewClient({
                 className="flex items-center gap-2 rounded-full bg-gradient-primary px-5 py-2.5 text-[15px] font-bold text-white shadow-purple"
               >
                 {acting === "approve" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <CheckCircle2 className="size-4" aria-hidden />}
-                Approve revision v{revision.profileVersion}
+                {t("approve", { version: revision.profileVersion })}
               </button>
             )}
           </div>
@@ -350,9 +352,7 @@ export function ProfileReviewClient({
         <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-amber-200 bg-amber-50 p-4">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden />
           <p className="text-[14px] leading-relaxed text-amber-900">
-            This is an <b>instructional learning profile</b> — evidence support for teaching. It is not a
-            diagnosis, an eligibility determination, or a legal IDEA record. Formal decisions belong to the
-            qualified team and the legally authorized parent.
+            {t("legalBanner")}
           </p>
         </div>
         {notice && <p className="mb-4 text-[14px] font-bold text-primary">{notice}</p>}
@@ -364,18 +364,18 @@ export function ProfileReviewClient({
             {assertionCard({ title: "Interests & motivators", provKey: "synthesisProfile.interestsAndMotivators", constructIds: ["INT-01"], items: sp.interestsAndMotivators ?? [] })}
             {sp.communicationProfile && (
               <div className="mb-4 rounded-[20px] border-[1.5px] border-subtle bg-white p-5">
-                <h3 className="mb-2 font-heading text-[18px] font-semibold">Communication &amp; access</h3>
+                <h3 className="mb-2 font-heading text-[18px] font-semibold">{t("communication")}</h3>
                 <div className="mb-3 flex flex-wrap gap-2">
                   {sp.communicationProfile.expressiveForms.map((f) => (
                     <span key={f} className="rounded-full bg-[#F4F1FB] px-3.5 py-1.5 text-[14px] font-semibold text-[#4B4364]">{f}</span>
                   ))}
                   {sp.communicationProfile.aacAvailable && (
-                    <span className="rounded-full bg-violet-50 px-3.5 py-1.5 text-[14px] font-bold text-violet-700">AAC available</span>
+                    <span className="rounded-full bg-violet-50 px-3.5 py-1.5 text-[14px] font-bold text-violet-700">{t("aacAvailable")}</span>
                   )}
                 </div>
                 {sp.communicationProfile.bySetting.length > 1 && (
                   <div className="rounded-[14px] bg-[#FBFAFE] p-3.5">
-                    <p className="mb-2 text-[13px] font-bold text-muted">By setting — differences are signal, not noise:</p>
+                    <p className="mb-2 text-[13px] font-bold text-muted">{t("bySetting")}</p>
                     {sp.communicationProfile.bySetting.map((s, i) => (
                       <div key={i} className="flex items-center gap-2 py-1 text-[14px]">
                         {badge(s.sourceRole, i)}
@@ -390,7 +390,7 @@ export function ProfileReviewClient({
                   onClick={() => openDrawer("Communication & access", "synthesisProfile.communicationProfile", ["COM-01", "COM-MODE", "ACC-RESPONSE"])}
                   className="mt-3 flex items-center gap-1 text-[14px] font-bold text-primary"
                 >
-                  Sources &amp; synthesis rule <ChevronRight className="size-4" aria-hidden />
+                  {t("sources")} <ChevronRight className="size-4" aria-hidden />
                 </button>
               </div>
             )}
@@ -399,14 +399,14 @@ export function ProfileReviewClient({
 
             {(revision.accommodations ?? []).length > 0 && (
               <div className="mb-4 rounded-[20px] border-[1.5px] border-subtle bg-white p-5">
-                <h3 className="mb-3 font-heading text-[18px] font-semibold">Accommodations</h3>
+                <h3 className="mb-3 font-heading text-[18px] font-semibold">{t("accommodations")}</h3>
                 {revision.accommodations.map((a) => (
                   <div key={a.accommodation} className="flex items-center justify-between gap-3 border-t border-subtle py-2 first:border-t-0">
                     <span className="text-[14.5px] font-semibold text-[#4B4364]">{a.accommodation}</span>
                     <span className="flex items-center gap-1.5">
                       {badge(a.source === "iep" ? "official" : a.source, a.accommodation)}
                       {a.required && (
-                        <span className="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-white">Required — never auto-faded</span>
+                        <span className="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-white">{t("requiredNeverFaded")}</span>
                       )}
                     </span>
                   </div>
@@ -417,7 +417,7 @@ export function ProfileReviewClient({
             {(sp.contradictions ?? []).map((c, i) => (
               <div key={i} className="mb-4 rounded-[20px] border-[1.5px] border-[#FED7AA] bg-white p-5">
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[12px] font-bold text-orange-700">Conflict — range published</span>
+                  <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[12px] font-bold text-orange-700">{t("conflictBadge")}</span>
                   <span className="font-mono text-[12px] font-bold text-muted-faint">{c.constructId}</span>
                 </div>
                 <p className="mb-3 text-[15px] leading-relaxed text-[#4B4364]">{c.summary}</p>
@@ -429,16 +429,16 @@ export function ProfileReviewClient({
                   </div>
                 ))}
                 <p className="mt-2 text-[13px] font-semibold italic text-muted-faint">
-                  Both observations stay in the record — no source outranks another.
+                  {t("conflictNote")}
                 </p>
               </div>
             ))}
 
             {(sp.hypotheses ?? []).map((h, i) => (
               <div key={i} className="mb-4 rounded-[20px] border-[1.5px] border-[#C7D2FE] bg-white p-5">
-                <span className="mb-2 inline-block rounded-full bg-indigo-50 px-2.5 py-1 text-[12px] font-bold text-indigo-700">Hypothesis — needs confirmation</span>
+                <span className="mb-2 inline-block rounded-full bg-indigo-50 px-2.5 py-1 text-[12px] font-bold text-indigo-700">{t("hypothesisBadge")}</span>
                 <p className="text-[15px] leading-relaxed text-[#4B4364]">{h.text}</p>
-                <p className="mt-1.5 text-[13px] font-semibold text-muted-faint">Test via: {h.testVia}</p>
+                <p className="mt-1.5 text-[13px] font-semibold text-muted-faint">{t("hypothesisTest", { method: h.testVia })}</p>
               </div>
             ))}
           </div>
@@ -446,7 +446,7 @@ export function ProfileReviewClient({
           {/* ── right rail ── */}
           <aside className="flex flex-col gap-4">
             <div className="rounded-[20px] bg-white p-5 shadow-[0_10px_28px_rgba(60,40,110,0.06)]">
-              <h4 className="mb-3 font-heading text-[16px] font-semibold">Evidence coverage</h4>
+              <h4 className="mb-3 font-heading text-[16px] font-semibold">{t("coverage")}</h4>
               {(sp.evidenceSufficiency ?? []).map((s2) => (
                 <div key={s2.domain} className="mb-2.5">
                   <div className="mb-1 flex items-center justify-between text-[13px] font-bold">
@@ -473,7 +473,7 @@ export function ProfileReviewClient({
 
             {(sp.missingEvidence ?? []).length > 0 && (
               <div className="rounded-[20px] border-[1.5px] border-dashed border-[#CBD5E1] bg-white p-5">
-                <h4 className="mb-2 font-heading text-[16px] font-semibold text-[#94A3B8]">Needs more evidence</h4>
+                <h4 className="mb-2 font-heading text-[16px] font-semibold text-[#94A3B8]">{t("needsMore")}</h4>
                 {(sp.missingEvidence ?? []).slice(0, 8).map((m, i) => (
                   <p key={i} className="py-1 text-[13.5px] font-semibold text-muted">
                     <span className="font-mono text-[12px] text-muted-faint">{m.constructId}</span>{" "}
@@ -485,7 +485,7 @@ export function ProfileReviewClient({
 
             {(sp.reportedContext ?? []).length > 0 && (
               <div className="rounded-[20px] bg-white p-5 shadow-[0_10px_28px_rgba(60,40,110,0.06)]">
-                <h4 className="mb-2 font-heading text-[16px] font-semibold">Reported context</h4>
+                <h4 className="mb-2 font-heading text-[16px] font-semibold">{t("reportedContext")}</h4>
                 {(sp.reportedContext ?? []).map((r, i) => (
                   <div key={i} className="flex items-center justify-between gap-2 py-1.5">
                     <span className="text-[13.5px] font-semibold text-[#4B4364]">{r.label}</span>
@@ -495,7 +495,7 @@ export function ProfileReviewClient({
                         r.verificationStatus === "verified_official" ? "bg-slate-100 text-slate-700" : "bg-pink-50 text-pink-700",
                       )}
                     >
-                      {r.verificationStatus === "verified_official" ? "Verified record" : "Reported — unverified"}
+                      {r.verificationStatus === "verified_official" ? t("verifiedRecord") : t("unverifiedReport")}
                     </span>
                   </div>
                 ))}
@@ -503,7 +503,7 @@ export function ProfileReviewClient({
             )}
 
             <div className="rounded-[20px] bg-white p-5 shadow-[0_10px_28px_rgba(60,40,110,0.06)]">
-              <h4 className="mb-2 font-heading text-[16px] font-semibold">Badge legend</h4>
+              <h4 className="mb-2 font-heading text-[16px] font-semibold">{t("badgeLegend")}</h4>
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(BADGES).map(([k, b]) => (
                   <span key={k} className="rounded-full px-2.5 py-1 text-[12px] font-bold" style={{ background: b.bg, color: b.fg }}>
@@ -511,14 +511,14 @@ export function ProfileReviewClient({
                   </span>
                 ))}
                 <span className="rounded-full border-[1.5px] border-dashed border-[#CBD5E1] bg-white px-2.5 py-1 text-[12px] font-bold text-[#94A3B8]">
-                  Needs more evidence
+                  {t("needsMore")}
                 </span>
               </div>
             </div>
 
             {(sp.limitations ?? []).length > 0 && (
               <div className="rounded-[20px] bg-white p-5 shadow-[0_10px_28px_rgba(60,40,110,0.06)]">
-                <h4 className="mb-2 font-heading text-[16px] font-semibold">Limitations</h4>
+                <h4 className="mb-2 font-heading text-[16px] font-semibold">{t("limitations")}</h4>
                 {(sp.limitations ?? []).map((l, i) => (
                   <p key={i} className="py-1 text-[13px] leading-relaxed text-muted">{l}</p>
                 ))}
@@ -539,23 +539,22 @@ export function ProfileReviewClient({
           >
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-heading text-[20px] font-bold">{drawer.title}</h3>
-              <button type="button" onClick={() => setDrawer(null)} aria-label="Close" className="rounded-full p-2 hover:bg-[#F4F1FB]">
+              <button type="button" onClick={() => setDrawer(null)} aria-label={t("close")} className="rounded-full p-2 hover:bg-[#F4F1FB]">
                 <X className="size-5" aria-hidden />
               </button>
             </div>
             {state.phase === "ready" && state.revision.fieldProvenance[drawer.provKey] && (
               <div className="mb-4 rounded-[14px] bg-[#FBFAFE] p-4 text-[14px] leading-relaxed text-[#4B4364]">
-                <b>Synthesis rule:</b>{" "}
                 {state.revision.fieldProvenance[drawer.provKey].contradiction === "range_published"
-                  ? "Setting-separated — conflicting observations stay per-setting and publish as a range; nothing is averaged."
-                  : "Convergent/union — values with at least one cited source publish; two independent sources raise confidence."}{" "}
-                Verification: {state.revision.fieldProvenance[drawer.provKey].verification}.
+                  ? t("drawerRuleRange")
+                  : t("drawerRuleConvergent")}{" "}
+                {t("drawerVerification", { status: state.revision.fieldProvenance[drawer.provKey].verification })}
               </div>
             )}
             {drawer.evidence === null ? (
               <Loader2 className="mx-auto my-8 size-6 animate-spin text-primary" aria-label="Loading evidence" />
             ) : drawer.evidence.length === 0 ? (
-              <p className="text-[14px] font-semibold text-muted">No ledger rows found for this assertion.</p>
+              <p className="text-[14px] font-semibold text-muted">{t("drawerNoRows")}</p>
             ) : (
               drawer.evidence.map((e) => {
                 const b = BADGES[e.contributorRole] ?? BADGES.system;
@@ -571,7 +570,7 @@ export function ProfileReviewClient({
                     </div>
                     <p className="text-[14.5px] font-semibold text-[#4B4364]">
                       {e.knowledgeState
-                        ? `Declared: ${e.knowledgeState.replaceAll("_", " ")}`
+                        ? t("drawerDeclared", { state: e.knowledgeState.replaceAll("_", " ") })
                         : Array.isArray(e.value)
                           ? (e.value as string[]).join(", ")
                           : typeof e.value === "object"

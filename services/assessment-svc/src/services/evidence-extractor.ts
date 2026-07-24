@@ -355,6 +355,16 @@ export interface BaselineSourceInput {
     itemsAdministered?: number | null;
     baselineCompletedAt?: Date | string | null;
   } | null;
+  /**
+   * Latest FINALIZED adaptive_baseline_sessions row — carries the learner's
+   * exit ticket (self-report) and break telemetry in its state jsonb.
+   */
+  baselineSessionRow?: {
+    id: string;
+    state?: {
+      exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
+    } | null;
+  } | null;
 }
 
 export function extractBaselineEvidence(input: BaselineSourceInput): ExtractedEvidence[] {
@@ -415,6 +425,44 @@ export function extractBaselineEvidence(input: BaselineSourceInput): ExtractedEv
       },
       itemId: "learner_profiles.processing",
     });
+  }
+
+  // Learner voice + neutral break telemetry from the exit ticket. The
+  // learner's own words are SELF-REPORT evidence (developmentally-appropriate
+  // voice in the profile); breaks are regulation telemetry and NEVER a
+  // negative signal (ADR 0009 §2, design SPECS §2).
+  const session = input.baselineSessionRow;
+  const ticket = session?.state?.exitTicket;
+  if (session && ticket) {
+    if (ticket.feeling || (ticket.workedBest?.length ?? 0) > 0) {
+      out.push({
+        sourceAssessmentId: `${session.id}:exit-ticket`,
+        sourceKind: "baseline_exit_ticket",
+        contributorId: null,
+        contributorRole: "learner",
+        evidenceKind: "self_report",
+        constructId: "VOICE-EXIT",
+        domain: "learner_voice",
+        value: {
+          feeling: ticket.feeling ?? null,
+          workedBest: ticket.workedBest ?? [],
+        },
+        itemId: "exitTicket",
+      });
+    }
+    if (typeof ticket.breaksTaken === "number" && ticket.breaksTaken > 0) {
+      out.push({
+        sourceAssessmentId: `${session.id}:breaks`,
+        sourceKind: "baseline_session_telemetry",
+        contributorId: null,
+        contributorRole: "system",
+        evidenceKind: "direct_task",
+        constructId: "REG-BREAKS",
+        domain: "regulation",
+        value: { breaksTaken: ticket.breaksTaken },
+        itemId: "breaksTaken",
+      });
+    }
   }
   return out;
 }

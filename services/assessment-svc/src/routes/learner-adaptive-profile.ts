@@ -67,6 +67,37 @@ async function authorizeLearner(db: any, claims: any, learnerId: string, reply: 
   return learner;
 }
 
+/**
+ * Dual-read comparison (ADR 0009 migration §5): the synthesized revision must
+ * carry IDENTICAL academic placements to the baseline-derived revision —
+ * rule A means adult evidence can never move them, so any diff is a bug.
+ * Pure; exported for tests.
+ */
+export function comparePlacements(
+  baseline: Record<string, any> | null | undefined,
+  synthesized: Record<string, any> | null | undefined,
+): { consistent: boolean; diffs: Array<Record<string, unknown>> } {
+  const a = baseline ?? {};
+  const b = synthesized ?? {};
+  const diffs: Array<Record<string, unknown>> = [];
+  const subjects = new Set([...Object.keys(a), ...Object.keys(b)]);
+  const FIELDS = ["targetGrade", "currentIndependentLevel", "currentSupportedLevel", "currentInstructionalLevel"];
+  for (const subject of subjects) {
+    const pa = a[subject];
+    const pb = b[subject];
+    if (!pa || !pb) {
+      diffs.push({ subject, missingIn: pa ? "synthesized" : "baseline" });
+      continue;
+    }
+    for (const f of FIELDS) {
+      if (pa[f] !== pb[f]) {
+        diffs.push({ subject, field: f, baseline: pa[f], synthesized: pb[f] });
+      }
+    }
+  }
+  return { consistent: diffs.length === 0, diffs };
+}
+
 function revisionSummary(row: any) {
   return {
     id: row.id,
@@ -337,6 +368,78 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       });
 
       return reply.send({ revision: revisionSummary(updated) });
+    },
+  );
+
+  app.get(
+    "/api/assessments/learner/:learnerId/profile/dual-read",
+    {
+      schema: {
+        tags: ["Learner Profile Revisions"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const claims = await authenticate(req, reply);
+      if (!claims) return;
+      const db = (app as any).db;
+      const { learnerId } = req.params as { learnerId: string };
+      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      if (!learner) return;
+
+      const [baselineRev] = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(
+          and(
+            eq(learnerAdaptiveProfiles.learnerId, learner.id),
+            eq(learnerAdaptiveProfiles.revisionReason, "baseline"),
+          ),
+        )
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+      const [synthRev] = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(
+          and(
+            eq(learnerAdaptiveProfiles.learnerId, learner.id),
+            eq(learnerAdaptiveProfiles.revisionReason, "evidence_synthesis"),
+          ),
+        )
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+
+      if (!baselineRev || !synthRev) {
+        return reply.send({
+          comparable: false,
+          reason: !baselineRev ? "no_baseline_revision" : "no_synthesized_revision",
+        });
+      }
+
+      const comparison = comparePlacements(
+        baselineRev.academicPlacements as Record<string, any>,
+        synthRev.academicPlacements as Record<string, any>,
+      );
+      if (!comparison.consistent) {
+        // Rule A violated somewhere — this is the rollout alarm signal.
+        req.log?.error?.(
+          { learnerId: learner.id, diffs: comparison.diffs },
+          "dual_read_placement_mismatch",
+        );
+      }
+      return reply.send({
+        comparable: true,
+        consistent: comparison.consistent,
+        placementDiffs: comparison.diffs,
+        baselineRevision: { id: baselineRev.id, profileVersion: baselineRev.profileVersion },
+        synthesizedRevision: { id: synthRev.id, profileVersion: synthRev.profileVersion },
+      });
     },
   );
 

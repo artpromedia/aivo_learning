@@ -15,6 +15,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   Check,
@@ -64,11 +65,11 @@ const ROLE_BADGE_TINT: Record<AssessorRole, string> = {
   therapist: "bg-emerald-50 text-emerald-700",
 };
 
-const SYNC_STATUS_COPY: Record<string, { label: string; tone: string }> = {
-  synced: { label: "Synced to the care team", tone: "bg-emerald-50 text-emerald-700" },
-  sync_pending: { label: "Syncing — retries automatically", tone: "bg-amber-50 text-amber-700" },
-  sync_failed: { label: "Sync delayed — saved locally, we'll keep retrying", tone: "bg-red-50 text-red-700" },
-  submitted: { label: "Submitted", tone: "bg-emerald-50 text-emerald-700" },
+const SYNC_STATUS_COPY: Record<string, { labelKey: string; tone: string }> = {
+  synced: { labelKey: "syncSynced", tone: "bg-emerald-50 text-emerald-700" },
+  sync_pending: { labelKey: "syncPending", tone: "bg-amber-50 text-amber-700" },
+  sync_failed: { labelKey: "syncFailed", tone: "bg-red-50 text-red-700" },
+  submitted: { labelKey: "syncSubmitted", tone: "bg-emerald-50 text-emerald-700" },
 };
 
 function optLabel(q: ConstructQuestion, opt: string): string {
@@ -82,6 +83,7 @@ export function RoleAssessmentRunner({
   saveExitHref,
   onDone,
 }: RoleAssessmentRunnerProps) {
+  const t = useTranslations("assessmentEcosystem.roleRunner");
   const sections = React.useMemo(() => roleInstrument(role, learnerName), [role, learnerName]);
   const totalSteps = sections.length + 1; // + review
 
@@ -175,7 +177,7 @@ export function RoleAssessmentRunner({
   if (loaded.status === "loading") {
     return (
       <div className="grid min-h-[60vh] place-items-center px-6">
-        <Loading label="Loading your assessment…" />
+        <Loading label={t("loading")} />
       </div>
     );
   }
@@ -198,27 +200,26 @@ export function RoleAssessmentRunner({
           <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
             <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
           </div>
-          <h1 className="font-heading text-[26px] font-bold text-ink">Thank you — submitted.</h1>
+          <h1 className="font-heading text-[26px] font-bold text-ink">{t("submittedTitle")}</h1>
           <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
-            Every answer is labeled <b>{ROLE_PROVENANCE[role]}</b> in {learnerName}&apos;s profile. The
-            care team reviews each profile revision before anything changes.
+            {t("submittedBody", { provenance: ROLE_PROVENANCE[role], name: learnerName })}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-bold", status.tone)}>
-              <CloudUpload className="size-4" aria-hidden /> {status.label}
+              <CloudUpload className="size-4" aria-hidden /> {t(status.labelKey)}
             </span>
             <span className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-bold", ROLE_BADGE_TINT[role])}>
               {ROLE_PROVENANCE[role]}
             </span>
           </div>
           <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-muted-faint">
-            This informs teaching only — it is <b>not</b> a diagnosis or eligibility record.
+            {t("submittedBoundary")}
           </p>
           <Link
             href={saveExitHref}
             className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            Back to dashboard <ArrowRight className="size-[18px]" aria-hidden />
+            {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
           </Link>
         </div>
       </div>
@@ -247,7 +248,7 @@ export function RoleAssessmentRunner({
             ))}
           </div>
           <Link href={saveExitHref} className="text-[15px] font-bold text-muted">
-            Save &amp; exit
+            {t("saveExit")}
           </Link>
         </div>
       </header>
@@ -281,7 +282,7 @@ export function RoleAssessmentRunner({
             )}
             {submitState.phase === "error" && (
               <p className="mt-4 flex items-center gap-2 text-[15px] font-bold text-error">
-                <ShieldAlert className="size-[18px]" aria-hidden /> Submission failed — your answers are saved; try again.
+                <ShieldAlert className="size-[18px]" aria-hidden /> {t("submitFailed")}
               </p>
             )}
           </div>
@@ -290,13 +291,11 @@ export function RoleAssessmentRunner({
           <div className="sticky top-24 hidden flex-col items-center gap-5 pt-2.5 lg:flex">
             <div className="relative w-[300px]">
               <div className="animate-pop-in rounded-[20px_20px_20px_4px] bg-white p-5 text-[15px] font-semibold leading-relaxed text-[#4B4364] shadow-[0_12px_30px_rgba(60,40,110,0.1)]">
-                {isReview
-                  ? "Look everything over — you can edit any section. Submitting adds your perspective to the whole picture."
-                  : (section?.coach ?? "Only answer what you've seen yourself.")}
+                {isReview ? t("coachReview") : (section?.coach ?? t("coachDefault"))}
               </div>
               <img src="/assets/cloud-coach.png" alt="" className="mx-auto -mt-1.5 block h-auto w-[130px] animate-floaty" aria-hidden />
             </div>
-            <nav className="w-[300px] rounded-[20px] bg-white p-4 shadow-[0_12px_30px_rgba(60,40,110,0.07)]" aria-label="Sections">
+            <nav className="w-[300px] rounded-[20px] bg-white p-4 shadow-[0_12px_30px_rgba(60,40,110,0.07)]" aria-label={t("sectionsNav")}>
               {sections.map((sec, i) => {
                 const done = answeredCount(sec) === sec.questions.length;
                 return (
@@ -324,7 +323,7 @@ export function RoleAssessmentRunner({
                   isReview ? "bg-primary/10 text-primary-dark" : "text-muted hover:bg-[#F4F1FB]",
                 )}
               >
-                <span>Review &amp; submit</span>
+                <span>{t("reviewNav")}</span>
               </button>
             </nav>
           </div>
@@ -339,22 +338,22 @@ export function RoleAssessmentRunner({
             onClick={() => setStep((s) => Math.max(1, s - 1))}
             className={cn("flex items-center gap-2 text-base font-bold text-muted", step === 1 && "invisible")}
           >
-            <ChevronLeft className="size-[18px]" aria-hidden /> Back
+            <ChevronLeft className="size-[18px]" aria-hidden /> {t("back")}
           </button>
           <div aria-live="polite" className="flex items-center gap-3 text-sm font-bold">
             {saveState === "saving" ? (
               <span className="flex items-center gap-1.5 text-muted">
-                <Loader2 className="size-4 animate-spin" aria-hidden /> Saving…
+                <Loader2 className="size-4 animate-spin" aria-hidden /> {t("saving")}
               </span>
             ) : saveState === "saved" ? (
               <span className="flex items-center gap-1.5 text-green-600">
-                <CheckCircle2 className="size-[17px]" aria-hidden /> Autosaved
+                <CheckCircle2 className="size-[17px]" aria-hidden /> {t("autosaved")}
               </span>
             ) : saveState === "error" ? (
-              <span className="text-error">Save failed — retrying on next step</span>
+              <span className="text-error">{t("saveFailed")}</span>
             ) : null}
             <span className="hidden text-muted-faint sm:inline">
-              About {Math.max(1, totalSteps - step)} min left — finish anytime
+              {t("minutesLeft", { count: Math.max(1, totalSteps - step) })}
             </span>
           </div>
           {isReview ? (
@@ -369,11 +368,11 @@ export function RoleAssessmentRunner({
             >
               {submitState.phase === "submitting" ? (
                 <>
-                  <Loader2 className="size-[19px] animate-spin" aria-hidden /> Submitting…
+                  <Loader2 className="size-[19px] animate-spin" aria-hidden /> {t("submitting")}
                 </>
               ) : (
                 <>
-                  Submit assessment <ArrowRight className="size-[19px]" aria-hidden />
+                  {t("submit")} <ArrowRight className="size-[19px]" aria-hidden />
                 </>
               )}
             </button>
@@ -383,7 +382,7 @@ export function RoleAssessmentRunner({
               onClick={advance}
               className="flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-3.5 text-[17px] font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              Save &amp; continue <ArrowRight className="size-[19px]" aria-hidden />
+              {t("saveContinue")} <ArrowRight className="size-[19px]" aria-hidden />
             </button>
           )}
         </div>
@@ -465,6 +464,7 @@ function ConstructCard({
   ctxOpen: boolean;
   toggleCtx: () => void;
 }) {
+  const t = useTranslations("assessmentEcosystem.roleRunner");
   const multi = q.type === "multi";
   const vals = multi ? ((cell.v as string[]) ?? []) : cell.v;
 
@@ -496,7 +496,7 @@ function ConstructCard({
           onChange={(e) => setCell({ v: e.target.value, k: null })}
           rows={3}
           className="mt-4 w-full rounded-[14px] border-[1.5px] border-subtle bg-[#FBFAFE] p-3.5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          placeholder="Type here (optional)…"
+          placeholder={t("textPlaceholder")}
         />
       ) : (
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -559,11 +559,11 @@ function ConstructCard({
         aria-expanded={ctxOpen}
         className="mt-3.5 text-[14px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        {ctxOpen ? "− Hide context" : hasContext ? "± Edit context" : "+ Add context"}
+        {ctxOpen ? t("hideContext") : hasContext ? t("editContext") : t("addContext")}
       </button>
       {ctxOpen && (
         <div className="mt-3 rounded-[16px] bg-[#FBFAFE] p-4">
-          <p className="mb-2 text-[13px] font-bold text-muted">Where did you observe this?</p>
+          <p className="mb-2 text-[13px] font-bold text-muted">{t("contextWhere")}</p>
           <div className="mb-3 flex flex-wrap gap-2">
             {SETTINGS_BY_ROLE[role].map((sl) => {
               const cur = cell.settings ?? [];
@@ -588,13 +588,13 @@ function ConstructCard({
           </div>
           <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="text-[13px] font-bold text-muted">
-              When
+              {t("contextWhen")}
               <select
                 value={cell.when ?? ""}
                 onChange={(e) => setCell({ when: e.target.value })}
                 className="mt-1 w-full rounded-[12px] border-[1.5px] border-subtle bg-white p-2.5 text-[14px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <option value="">Choose…</option>
+                <option value="">{t("choose")}</option>
                 {WHEN_OPTIONS.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.label}
@@ -603,13 +603,13 @@ function ConstructCard({
               </select>
             </label>
             <label className="text-[13px] font-bold text-muted">
-              With how much support?
+              {t("contextSupport")}
               <select
                 value={cell.support ?? ""}
                 onChange={(e) => setCell({ support: e.target.value })}
                 className="mt-1 w-full rounded-[12px] border-[1.5px] border-subtle bg-white p-2.5 text-[14px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <option value="">Choose…</option>
+                <option value="">{t("choose")}</option>
                 {SUPPORT_OPTIONS.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.label}
@@ -619,13 +619,13 @@ function ConstructCard({
             </label>
           </div>
           <label className="block text-[13px] font-bold text-muted">
-            An example helps a lot (optional)
+            {t("contextExample")}
             <textarea
               value={cell.example ?? ""}
               onChange={(e) => setCell({ example: e.target.value })}
               rows={2}
               className="mt-1 w-full rounded-[12px] border-[1.5px] border-subtle bg-white p-2.5 text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              placeholder='e.g. "~20 minutes with a visual timer and one reminder"'
+              placeholder={t("contextExamplePlaceholder")}
             />
           </label>
         </div>
@@ -655,18 +655,18 @@ function ReviewPane({
   onEdit: (sectionIndex: number) => void;
   missing: string[];
 }) {
+  const t = useTranslations("assessmentEcosystem.roleRunner");
   const missingSet = new Set(missing);
   return (
     <div>
       <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
-        Review
+        {t("reviewEyebrow")}
       </span>
       <h1 className="font-heading text-[36px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[44px]">
-        Review &amp; submit
+        {t("reviewTitle")}
       </h1>
       <p className="mb-7 mt-4 max-w-[560px] text-lg leading-relaxed text-muted">
-        Every answer is labeled <b>{ROLE_PROVENANCE[role]}</b> — your perspective stays yours in{" "}
-        {learnerName}&apos;s profile.
+        {t("reviewSub", { provenance: ROLE_PROVENANCE[role], name: learnerName })}
       </p>
 
       {sections.map((sec, idx) => (
@@ -678,7 +678,7 @@ function ReviewPane({
               onClick={() => onEdit(idx)}
               className="flex items-center gap-1.5 text-[14px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Pencil className="size-3.5" aria-hidden /> Edit
+              <Pencil className="size-3.5" aria-hidden /> {t("edit")}
             </button>
           </div>
           {sec.questions.map((q) => {
@@ -698,7 +698,7 @@ function ReviewPane({
                   {q.label}
                 </span>
                 <span className={cn("max-w-[55%] text-right text-[14px] font-semibold", isMissing ? "text-error" : cell.k ? "italic text-muted-faint" : "text-ink")}>
-                  {isMissing ? "Needs an answer (or “not observed”)" : display}
+                  {isMissing ? t("needsAnswer") : display}
                 </span>
               </div>
             );
@@ -715,8 +715,7 @@ function ReviewPane({
           className="mt-0.5 size-[22px] accent-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />
         <span className="text-[15px] leading-relaxed text-[#4B4364]">
-          These answers reflect my own observations of {learnerName}. Where I wasn&apos;t sure or
-          didn&apos;t observe something, I said so rather than guessing.
+          {t("attestation", { name: learnerName })}
         </span>
       </label>
     </div>

@@ -23,6 +23,7 @@ import {
   pickNextItem,
   pickRetestItems,
   recordResponse,
+  recordSkip,
   shouldStop,
   summarizeSupportedRetest,
   finalize,
@@ -200,6 +201,13 @@ export interface RespondInput {
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
   /**
+   * True when the learner explicitly skipped the served item (ADR 0009 §4).
+   * The skip is recorded (item never re-served, MAX cap still applies) but
+   * θ, subject θs, accuracy, and frustration are untouched — a skip is
+   * self-regulation, never a wrong answer. `correct` is ignored.
+   */
+  skipped?: boolean;
+  /**
    * Opt-in to the dynamic-assessment pass: when the stop rule fires and the
    * learner missed items near θ, the session enters "supported_retest"
    * instead of finishing. Off by default so legacy callers (the client-bank
@@ -237,14 +245,21 @@ export function respondToItem(input: RespondInput): RespondResult {
     return { ok: false, reason: "duplicate_item" };
   }
 
-  const response: ItemResponse = {
-    itemId,
-    correct: input.correct,
-    responseTimeMs: input.responseTimeMs ?? 0,
-    ...(input.affect ? { affect: input.affect } : {}),
-    ...(input.consumedModality ? { consumedModality: input.consumedModality } : {}),
-  };
-  const state = recordResponse({ state: session.state, item, response });
+  let state;
+  if (input.skipped) {
+    // Explicit skip: recorded so the item is never re-served, but θ /
+    // info / coverage stay untouched (recordSkip's purity contract).
+    state = recordSkip({ state: session.state, item, responseTimeMs: input.responseTimeMs });
+  } else {
+    const response: ItemResponse = {
+      itemId,
+      correct: input.correct,
+      responseTimeMs: input.responseTimeMs ?? 0,
+      ...(input.affect ? { affect: input.affect } : {}),
+      ...(input.consumedModality ? { consumedModality: input.consumedModality } : {}),
+    };
+    state = recordResponse({ state: session.state, item, response });
+  }
   const opts = runOptions(state, bank);
   const stop = shouldStop(state, opts.stop);
 
@@ -301,6 +316,12 @@ export interface RetestRespondInput {
   correctWithSupport: boolean;
   /** The support the server actually served with the item. */
   promptType: SupportPromptType;
+  /**
+   * The learner skipped this supported serving. The item leaves the queue
+   * but NO SupportedRetestRecord is written — a skipped retest is not an
+   * attempt, so it can neither help nor hurt the support-boost signal.
+   */
+  skipped?: boolean;
 }
 
 export type RetestRespondResult =
@@ -327,10 +348,12 @@ export function respondToRetest(input: RetestRespondInput): RetestRespondResult 
     return { ok: false, reason: "duplicate_item" };
   }
 
-  const supportedRetest: SupportedRetestRecord[] = [
-    ...session.supportedRetest,
-    { itemId, correctWithSupport: input.correctWithSupport, promptType: input.promptType },
-  ];
+  const supportedRetest: SupportedRetestRecord[] = input.skipped
+    ? session.supportedRetest // skip = no attempt; the boost signal is untouched
+    : [
+        ...session.supportedRetest,
+        { itemId, correctWithSupport: input.correctWithSupport, promptType: input.promptType },
+      ];
   const retestQueue = session.retestQueue.filter((id) => id !== itemId);
   const nextItemId = retestQueue[0] ?? null;
   return {
@@ -373,8 +396,9 @@ export function summarizeRetestBySubject(
 }
 
 /**
- * Independently-administered item counts per CANONICAL subject key — the
- * evidence volume behind each subject's placement confidence.
+ * Independently-SCORED item counts per CANONICAL subject key — the evidence
+ * volume behind each subject's placement confidence. Skips are excluded: a
+ * skipped serving measured nothing and must not inflate confidence.
  */
 export function administeredCountsBySubject(
   session: RunSession,
@@ -383,6 +407,7 @@ export function administeredCountsBySubject(
   const itemById = new Map(bank.map((it) => [it.id, it]));
   const out: Record<string, number> = {};
   for (const r of session.state.administered) {
+    if (r.skipped) continue;
     const key = canonicalSubjectKey(itemById.get(r.itemId)?.subjectId ?? null);
     if (!key) continue;
     out[key] = (out[key] ?? 0) + 1;
