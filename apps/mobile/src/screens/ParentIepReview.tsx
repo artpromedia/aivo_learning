@@ -4,7 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { LivingIEP, Learner, Result } from "@mobile/shared";
 import type { IepApprovalState, IepRecommendationRecord } from "@/lib/api";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
 import { Avatar, Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
@@ -32,8 +32,12 @@ export function ParentIepReview() {
   const t = useTranslations("iep.parentReview");
   const tl = useTranslations("iep.lifecycle");
   const tc = useTranslations("mobile");
-  const { currentUser, detail, setDetail } = useApp();
-  const parentId = currentUser?.userId ?? "";
+  const { detail, setDetail } = useApp();
+  // Fail closed: an empty id must never reach listLearnersForParent (it would
+  // ask the server for "the roster of nobody") and must never be compared
+  // against team member ids, where "" could match a malformed row and expose
+  // another guardian's consent/signature actions as the parent's own.
+  const parentId = useSessionUserId();
   const learnerId = detail?.kind === "learner" ? detail.id : null;
 
   const roster = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);

@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { authorize, ok, fail, guard } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { NextResponse } from "next/server";
@@ -25,8 +26,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ taskId:
         updatedAt: new Date(),
       })
       .where(and(eq(s.iepTasks.tenantId, auth.actor.tenantId), eq(s.iepTasks.id, taskId), eq(s.iepTasks.assigneeId, auth.actor.id), eq(s.iepTasks.status, "open")))
-      .returning({ id: s.iepTasks.id, status: s.iepTasks.status });
+      .returning({ id: s.iepTasks.id, status: s.iepTasks.status, kind: s.iepTasks.kind, learnerId: s.iepTasks.learnerId, profileId: s.iepTasks.profileId });
     if (rows.length === 0) return fail("NOT_FOUND", "Task not found or not yours", 404);
-    return ok(rows[0]);
+    // A dismissed review/consent/signature task is a governance decision — the
+    // reviewer chose not to act — so it belongs on the hash-chained trail
+    // alongside the decisions themselves, not only in the task row.
+    await appendAudit(db, {
+      tenantId: auth.actor.tenantId,
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: body.action === "complete" ? "iep_task_completed" : "iep_task_dismissed",
+      resource: `iep_task/${rows[0].id}`,
+      subjectId: rows[0].learnerId,
+      details: { kind: rows[0].kind, profileId: rows[0].profileId },
+    });
+    return ok({ id: rows[0].id, status: rows[0].status });
   });
 }

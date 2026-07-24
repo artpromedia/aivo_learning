@@ -7645,6 +7645,28 @@
       "i14Engaged": "有参与（高等教育、就业或其他）",
       "i14HigherEd": "就读高等教育",
       "i14Employed": "竞争性就业"
+    },
+    "iepOps": {
+      "title": "IEP 生命周期运营",
+      "sub": "证据、生成、审阅、签署与建议的实时流程——仅显示汇总数据。",
+      "openRecommendations": "打开建议收件箱",
+      "platformPrivacyBanner": "平台视图仅显示汇总数据。查看单个儿童的记录需要有效的授权关系，且每次访问都会被审计。",
+      "alertsTitle": "需要处理",
+      "alertGenerationDeadLetter": "项生成已用尽重试次数，需要人工介入",
+      "alertSagaFailed": "项修订应用流程失败或已回滚",
+      "alertNotificationsFailed": "条通知发送失败",
+      "alertReviewsOverdue": "份生效中的 IEP 已超过年度复审日期",
+      "alertReadinessBlocked": "名学习者因缺少必需证据而受阻",
+      "kpiReadiness": "证据就绪度均值",
+      "kpiGeneration": "生成成功数",
+      "kpiRecommendationsOpen": "待决定的建议",
+      "kpiRecommendationsApplied": "已采纳的建议",
+      "kpiSignaturesAwaiting": "待签署",
+      "kpiDueSoon": "30 天内到期的复审",
+      "kpiEvidenceToDraft": "证据 → 草案平均天数",
+      "kpiDraftToActive": "草案 → 生效平均天数",
+      "funnelTitle": "生命周期流程",
+      "materialityNote": "按影响程度划分的建议：{material} 项重大，{minor} 项轻微。按学区政策，重大变更需要征得同意。"
     }
   },
   "mobile": {
@@ -7676,7 +7698,8 @@
       "syllabus": "教学大纲",
       "tasks": "任务",
       "tips": "小贴士",
-      "tutor": "辅导老师"
+      "tutor": "辅导老师",
+      "iepReview": "IEP"
     },
     "actions": {
       "close": "关闭",
@@ -10718,7 +10741,8 @@
       "agree": "同意",
       "agreeCount": "{m} 人中已有 {n} 人同意",
       "discuss": "讨论",
-      "eyebrow": "AIVO 提议 · 等待团队同意"
+      "eyebrow": "AIVO 提议 · 等待团队同意",
+      "recorded": "您的决定已记录。待其余必需的批准（例如家长同意）完成后即会生效。"
     },
     "readOnly": "仅查看",
     "reviewBadge": "{n} 天后进行年度复审",
@@ -10903,6 +10927,95 @@
       "photoImport": "添加照片或扫描件",
       "photoHint": "照片导入在服务器配置 OCR 后可用——你也可以直接粘贴文档文本。",
       "dateHint": "日期，例如 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ 等待评估",
+      "ready_for_generation": "◔ 证据齐备",
+      "generating": "◐ 生成中",
+      "generation_failed": "⚠ 生成需要人工处理",
+      "draft": "◑ 草案已就绪",
+      "team_review": "◕ 团队审阅",
+      "changes_requested": "✎ 已请求修改",
+      "approval_pending": "◕ 待批准",
+      "signature_pending": "✍ 待签署",
+      "approved": "✓ 已批准",
+      "active": "● 生效中",
+      "amendment_proposed": "✦ 已提出修订",
+      "amendment_review": "✦ 修订审阅",
+      "superseded": "▣ 已被取代",
+      "archived": "▣ 已归档"
+    },
+    "activation": {
+      "checklist": "生效检查清单",
+      "hide": "隐藏清单",
+      "activate": "启用 IEP",
+      "blockedNote": "在每一项都通过之前，启用始终处于锁定状态。这里没有任何一项可以跳过。",
+      "activated": "IEP 已启用——每一次审阅、批准、同意和签署都已存档。",
+      "loadError": "无法加载生效检查清单。"
+    },
+    "parentReview": {
+      "title": "{name} · IEP 审阅",
+      "steps": "当前进度",
+      "step1": "收集证据",
+      "step2": "AIVO 已起草",
+      "step3": "团队审阅",
+      "step4": "已签署并生效",
+      "stageNote": {
+        "pre": "支持团队正在完成评估。只有必需的证据齐备后，AIVO 才会起草。",
+        "drafted": "AIVO 已将完成的各项评估整合成草案。在任何内容生效之前，团队都会先行审阅。",
+        "review": "团队（包括您在内）正在审阅。此计划生效前需要您的同意和签署。",
+        "active": "此计划已生效。AIVO 会持续关注进展，并提出有证据支持的更新建议，交由团队决定。"
+      },
+      "goalsTitle": "此计划要解决的方面",
+      "goalPlain": "从 {baseline} 提升到 {target}，以 {measure} 衡量。",
+      "supportsTitle": "孩子获得的支持",
+      "servicesTitle": "服务",
+      "consentTitle": "您的同意",
+      "consentBody": "只有身为家长或法定监护人的您才能表示同意。您可以随时以书面形式撤回。照护者可以提供意见，但不能代为同意。",
+      "consentGive": "我同意此计划",
+      "consentDecline": "我不同意",
+      "declineReason": "请告诉团队原因（在解决之前，这会阻止计划生效）",
+      "consentRecorded": "您的同意已记录，谢谢。",
+      "declineRecorded": "您的决定已记录。在任何内容生效之前，团队会先与您联系。",
+      "signTitle": "您的签名",
+      "signAffirm1": "我已审阅此计划。",
+      "signAffirm2": "我有机会提出疑问并请求修改。",
+      "signAffirm3": "我理解签名仅适用于此特定版本。",
+      "signTypedName": "请输入您的法定全名",
+      "signButton": "签署此版本",
+      "signRecorded": "已签署。您的签名与此特定版本绑定——任何改动都需要重新签署。",
+      "signOwnOnly": "签名具有专属性。其他团队成员的条目仅显示状态。",
+      "changeTitle": "请求修改",
+      "changeBody": "请说明您希望修改的内容。在团队与您共同解决之前，您的请求会阻止计划生效。",
+      "changeSection": "涉及哪一部分？",
+      "changeSend": "将请求发送给团队",
+      "changeRecorded": "请求已发送。团队必须先解决该请求，此计划才能生效。",
+      "recoTitle": "AIVO 提出建议——由您的同意决定",
+      "recoApprove": "同意",
+      "recoDefer": "先咨询团队",
+      "recoDecline": "拒绝",
+      "recoDecided": "您的决定已记录。",
+      "noIep": "该学习者尚无 IEP 记录。草案一旦可供审阅，我们会立即通知您。",
+      "pickLearner": "选择一位学习者"
+    },
+    "caregiverAdvisory": {
+      "badge": "仅供参考——无同意权",
+      "observeTitle": "分享一条观察",
+      "observeBody": "您在家中的观察对团队很有帮助。观察内容会送达支持团队，并可作为今后更新计划的依据。",
+      "observeSend": "分享给团队",
+      "observeRetry": "重新分享",
+      "observeSent": "已分享给支持团队。",
+      "tags": {
+        "routine": "居家作息",
+        "homework": "家庭作业",
+        "mood": "情绪",
+        "sleep": "睡眠",
+        "win": "一次进步"
+      },
+      "ackTitle": "确认已阅读此计划",
+      "ackBody": "确认表示您已阅读当前计划。这既不是批准，也不是同意——只有家长或法定监护人才能给出。",
+      "ackButton": "我已阅读此计划",
+      "ackDone": "已确认。感谢您的持续参与。"
     }
   },
   "integrations": {
