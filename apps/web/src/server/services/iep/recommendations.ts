@@ -417,6 +417,7 @@ export async function decideRecommendation(db: Db, actor: Actor, learnerId: stri
   const requires = (reco.requires ?? {}) as { consent?: boolean; meeting?: boolean; signature?: boolean };
   let status = reco.status;
   let applied = false;
+  let sagaRan = false;
   let awaiting: string[] = [];
 
   switch (input.decision) {
@@ -468,7 +469,15 @@ export async function decideRecommendation(db: Db, actor: Actor, learnerId: stri
           .where(eq(s.iepRecommendations.id, reco.id));
         const saga = await startApplySaga(db, actor.tenantId, reco.id, actor.id);
         applied = saga.state === "completed";
-        status = applied ? "applied" : status;
+        // The saga owns the terminal status (applied | superseded |
+        // approved-awaiting-signatures | approved-retryable) — read it back
+        // rather than overwriting what the saga journaled.
+        const [fresh] = await db
+          .select({ status: s.iepRecommendations.status })
+          .from(s.iepRecommendations)
+          .where(eq(s.iepRecommendations.id, reco.id));
+        status = fresh?.status ?? status;
+        sagaRan = true;
       } else {
         // Partial chain: keep open, record progress for the inbox UI.
         status = "open";
@@ -477,7 +486,7 @@ export async function decideRecommendation(db: Db, actor: Actor, learnerId: stri
     }
   }
 
-  if (!applied && status !== reco.status) {
+  if (!sagaRan && !applied && status !== reco.status) {
     await db
       .update(s.iepRecommendations)
       .set({ status, decidedBy: actor.id, decidedAt: new Date(), decisionNote: input.note?.trim() ?? "", updatedAt: new Date() })

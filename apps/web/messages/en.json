@@ -4691,6 +4691,28 @@
         },
         "expires": "expires {when}"
       }
+    },
+    "iepOps": {
+      "title": "IEP lifecycle operations",
+      "sub": "Live pipeline across evidence, generation, review, signatures, and recommendations — aggregates only.",
+      "openRecommendations": "Open recommendation inbox",
+      "platformPrivacyBanner": "Platform view shows aggregates only. Child-level records require an active authorized relationship and every access is audited.",
+      "alertsTitle": "Needs attention",
+      "alertGenerationDeadLetter": "generation(s) exhausted retries and need human help",
+      "alertSagaFailed": "amendment apply saga(s) failed or compensated",
+      "alertNotificationsFailed": "notification(s) failed delivery",
+      "alertReviewsOverdue": "active IEP(s) past their annual review date",
+      "alertReadinessBlocked": "learner(s) blocked on required evidence",
+      "kpiReadiness": "Avg evidence readiness",
+      "kpiGeneration": "Generations succeeded",
+      "kpiRecommendationsOpen": "Recommendations awaiting decision",
+      "kpiRecommendationsApplied": "Recommendations applied",
+      "kpiSignaturesAwaiting": "Signatures outstanding",
+      "kpiDueSoon": "Reviews due in 30 days",
+      "kpiEvidenceToDraft": "Avg days evidence → draft",
+      "kpiDraftToActive": "Avg days draft → active",
+      "funnelTitle": "Lifecycle pipeline",
+      "materialityNote": "Recommendations by materiality: {material} material, {minor} minor. Material changes require consent per the district policy."
     }
   },
   "marketing": {
