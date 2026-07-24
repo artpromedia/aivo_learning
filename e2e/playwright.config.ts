@@ -28,6 +28,21 @@ const EXTERNAL_BASE = process.env.E2E_BASE_URL; // deployed target — no local 
 const baseURL = EXTERNAL_BASE ?? `http://127.0.0.1:${PORT}`;
 const repoRoot = path.join(__dirname, "..");
 
+/**
+ * Browser-provisioning escape hatch. CI runs `npx playwright install chromium`,
+ * which downloads exactly the build the resolved @playwright/test expects. But
+ * sandboxes and air-gapped runners pre-provision a FIXED browser set (with
+ * downloads disabled), and Playwright then aborts at launch — "Executable
+ * doesn't exist at …chromium_headless_shell-<build>" — before any test logic
+ * runs, which reads as four red UI specs that have nothing to do with the app.
+ * Point E2E_CHROMIUM_PATH at the pre-installed binary to use it instead. Unset
+ * (CI, local dev) keeps Playwright's own resolution untouched.
+ */
+const chromiumExecutable = process.env.E2E_CHROMIUM_PATH;
+const browserLaunch = chromiumExecutable
+  ? { launchOptions: { executablePath: chromiumExecutable } }
+  : {};
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: false,
@@ -56,6 +71,7 @@ export default defineConfig({
         // multipart/form posts the browser makes.
         extraHTTPHeaders: {},
         screenshot: "only-on-failure",
+        ...browserLaunch,
       },
     },
     // Exact-SHA staging journeys (WS7). Read-only against a deployed target.
@@ -66,6 +82,7 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},
         screenshot: "only-on-failure",
+        ...browserLaunch,
       },
     },
   ],
