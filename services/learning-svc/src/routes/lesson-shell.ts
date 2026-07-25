@@ -1384,7 +1384,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             observedStateVersion: checkpointRow?.version ?? null,
             inputMode: dominantInputMode,
             responseLatencyMs: meanLatencyMs,
-            sourceSurface: "lesson_shell",
+            // Producing surface from the client's build-time marker
+            // (forwarded by the BFF) — mobile evidence stays attributable.
+            sourceSurface:
+              request.headers["x-aivo-surface"] === "mobile"
+                ? "mobile_lesson_shell"
+                : "lesson_shell",
             modelVersion: planRow.plannerVersion ?? null,
           });
           const endRung = Object.values(

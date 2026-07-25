@@ -125,6 +125,20 @@ jobs:
       - name: Adaptive no-bypass gate (core promise wiring)
         run: pnpm adaptive:no-bypass
 
+      # ADR 0011: the Main Brain closed-loop invariants — durable
+      # authenticated evidence hops, no client-supplied actorRole,
+      # relationship-scoped reads, service≠platform_admin, exhaustive
+      # receipted effects, one recommendation writer, no process-local
+      # corroboration state, multi-session regression rules, version-stamped
+      # evidence, suppressed tenant/school-scoped aggregates.
+      - name: Main Brain closed-loop invariants gate
+        run: pnpm main-brain:invariants
+
+      # ADR 0011 Phase 13: a model/agent production flag is valid only with
+      # a passing scorecard for the exact served model version.
+      - name: Model scorecard binding gate
+        run: pnpm model:scorecards
+
       # Every Node service must bind process.env.PORT (the chart injects
       # PORT=3000 and probes :3000). A service that reads only its own
       # <SVC>_PORT var binds the wrong port and crash-loops the whole backend

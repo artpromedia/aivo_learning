@@ -47,6 +47,8 @@ import { registerStaffSchoolImportRoutes } from "./routes/staff-school-import.js
 import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
+import { registerDistrictAdaptiveRoutes } from "./routes/district-adaptive.js";
+import { refreshDistrictAdaptiveDaily } from "./lib/district-adaptive-rollup.js";
 import { registerReportRoutes } from "./routes/reports.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
 import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
@@ -158,6 +160,7 @@ export async function buildApp(
     if (districtMode) {
       registerDistrictOverviewRoutes(ent, db);
       registerSchoolOverviewRoutes(ent, db);
+      registerDistrictAdaptiveRoutes(ent, db);
     }
     registerClassroomRoutes(ent, db);
     registerLearnerImportRoutes(ent, db);
@@ -244,6 +247,20 @@ async function start() {
     log: logger,
     run: () => runMemoryExpiryOnce(db),
   });
+  // ADR 0011 Phase 11: materialize the district/school adaptive posture
+  // read model (aggregate counts only; district rows reconcile to school
+  // rows by construction). Hourly, fleet-safe.
+  const adaptiveRollupHandle = startSafeCron({
+    jobName: "admin.district-adaptive-rollup",
+    periodMs: 60 * 60 * 1000,
+    ledger,
+    lock,
+    log: logger,
+    run: async () => {
+      const result = await refreshDistrictAdaptiveDaily(db);
+      return { status: "ok", sent: result.tenants };
+    },
+  });
   // Remediation Sprint 06: the Sunday-night Creator — pre-generates each
   // active learner's next playable lesson via web-v2's internal route.
   // WeeklySchedule (not period) so it fires exactly once, Sunday 23:00 UTC.
@@ -261,6 +278,7 @@ async function start() {
   handles["admin.audit-retention"] = retentionHandle;
   handles["curriculum.pacing-advance"] = pacingAdvanceHandle;
   handles["tutor.memory-expiry"] = memoryExpiryHandle;
+  handles["admin.district-adaptive-rollup"] = adaptiveRollupHandle;
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`AIVO Admin Service listening on port ${PORT}`);

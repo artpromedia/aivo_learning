@@ -33,6 +33,22 @@ let authHeaderProvider: () => AuthHeaders = () => ({});
 export function setAuthHeaderProvider(provider: () => AuthHeaders): void {
   authHeaderProvider = provider;
 }
+
+/**
+ * Producing surface for evidence provenance (ADR 0011 Phase 12). Expo
+ * inlines EXPO_PUBLIC_API_URL at build time, so its presence is a reliable
+ * build-time marker for the React Native app; web builds never set it.
+ * Travels as `x-aivo-surface` on every data-layer call so mobile-originated
+ * lesson evidence is attributable (`mobile_lesson_shell` vs `lesson_shell`).
+ */
+export const CLIENT_SURFACE: "mobile" | "web" = (() => {
+  try {
+    return typeof process !== "undefined" && process.env.EXPO_PUBLIC_API_URL ? "mobile" : "web";
+  } catch {
+    return "web";
+  }
+})();
+
 export function authHeaders(): AuthHeaders {
-  return authHeaderProvider();
+  return { "x-aivo-surface": CLIENT_SURFACE, ...authHeaderProvider() };
 }

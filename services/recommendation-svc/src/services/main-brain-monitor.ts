@@ -54,6 +54,7 @@ import {
   dedupeAgainstPending,
 } from "./progression-candidates.js";
 import { notifyCareTeamOfPending } from "./recommendation-notifier.js";
+import { monitorAgentMode, runMonitorAgent } from "./monitor-agent.js";
 import type { LearnerSignal } from "./recommendation-evidence-builder.js";
 import type { RecommendationStore } from "./recommendation-store.js";
 
@@ -384,6 +385,81 @@ export async function evaluateLearner(
     trigger: "monitor",
   });
   result.checkpointVersion = cpVersion;
+
+  // Bounded agent synthesis (Phase 6): flag- and scorecard-gated, shadow
+  // by default, NEVER authoritative — validated proposals attach as
+  // annotations on the finding's explanation; an unavailable or invalid
+  // agent changes nothing (the deterministic result above stands).
+  if (monitorAgentMode() !== "off" && result.created > 0) {
+    try {
+      const currentFindings = await db
+        .select()
+        .from(mainBrainFindings)
+        .where(
+          and(eq(mainBrainFindings.learnerId, learnerId), eq(mainBrainFindings.status, "open")),
+        );
+      const priorRecs = await store.listByLearner(learnerId);
+      const agentResult = await runMonitorAgent(db, log, {
+        learnerId,
+        tenantId: learner.tenantId,
+        governedProfile: null,
+        observedSkillStates: Object.fromEntries(
+          windows.map((w) => [
+            w.skillId,
+            { p: w.p, n: w.nObs, trend: w.trend, barrier: w.accessBarrierCount },
+          ]),
+        ),
+        accessPlan: null,
+        activeRelationships: [],
+        openFindings: currentFindings.map((f) => ({
+          id: f.id,
+          findingType: f.findingType,
+          subjectKey: f.subjectKey,
+          skillId: f.skillId,
+          confidence: f.confidence,
+        })),
+        previousRecommendations: priorRecs
+          .slice(0, 20)
+          .map((r) => ({ id: r.id, type: r.type, status: r.status })),
+        observations: [],
+        allowedEvidenceIds: currentFindings.map((f) => f.id),
+      });
+      if (agentResult.mode === "active") {
+        for (const proposal of agentResult.proposals) {
+          const target = currentFindings.find(
+            (f) =>
+              f.subjectKey === proposal.subjectKey &&
+              (proposal.skillId == null || f.skillId === proposal.skillId),
+          );
+          if (!target) continue;
+          await db
+            .update(mainBrainFindings)
+            .set({
+              explanation: {
+                ...(target.explanation as Record<string, unknown>),
+                agentAnnotation: {
+                  findingType: proposal.findingType,
+                  explanation: proposal.explanation,
+                  conflicts: proposal.conflicts,
+                  possibleContributingFactors: proposal.possibleContributingFactors,
+                  proposedAction: proposal.proposedAction,
+                  modelVersion: proposal.modelVersion,
+                  promptVersion: proposal.promptVersion,
+                },
+              },
+              promptVersion: proposal.promptVersion,
+              updatedAt: now,
+            })
+            .where(eq(mainBrainFindings.id, target.id));
+        }
+      }
+    } catch (err) {
+      log.warn(
+        { err: err instanceof Error ? err.message : String(err), learnerId },
+        "[main-brain-monitor] agent synthesis failed (deterministic result stands)",
+      );
+    }
+  }
 
   // Derive recommendations from actionable monitor signals + rebaseline
   // policy, deduped against open rows exactly like the /candidates route.
