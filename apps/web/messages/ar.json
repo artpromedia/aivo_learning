@@ -8009,7 +8009,8 @@
       "notifications": "المستجدّات",
       "team": "فريق الرعاية",
       "privacy": "الخصوصية",
-      "sectionUtility": "المزيد"
+      "sectionUtility": "المزيد",
+      "brain": "العقل الرئيسي"
     },
     "actions": {
       "close": "إغلاق",
@@ -10307,6 +10308,47 @@
         "title": "التقويم",
         "sub": "جدول جلساتك، مُجمّع حسب اليوم.",
         "pastSuffix": " · سابق"
+      },
+      "brainInsights": {
+        "title": "رؤى التعلّم",
+        "titleFor": "رؤى تعلّم {name}",
+        "subtitle": "ما تُظهره الأدلة، ومن أين جاءت بالضبط.",
+        "pickTitle": "اختر متعلمًا أولًا",
+        "pickBody": "افتح متعلمًا من قائمتك أو من الشاشة الرئيسية لعرض رؤى تعلّمه.",
+        "findingsTitle": "الملاحظات",
+        "noFindingsTitle": "لا توجد أدلة كافية لتسجيل ملاحظة",
+        "noFindingsBody": "لا توجد بعد أدلة حديثة كافية لدعم أي ملاحظة. وهذا يختلف عن «لا توجد مخاوف» — بل يعني أن الأمر يحتاج إلى مزيد من جلسات التدريب قبل أن تتمكن الأدلة من قول أي شيء في أي من الاتجاهين.",
+        "evidenceTitle": "أدلة المهارات الحديثة",
+        "noEvidenceTitle": "لا توجد أدلة تدريب بعد",
+        "noEvidenceBody": "لم تُسجَّل بعد أي أدلة من الدروس. تظهر الأدلة هنا بعد جلسات التدريب.",
+        "showResolved": "إظهار الملاحظات المُنتهية",
+        "hideResolved": "إخفاء الملاحظات المُنتهية",
+        "period": "النافذة {period}",
+        "confHigh": "ثقة عالية",
+        "confModerate": "ثقة متوسطة",
+        "confEarly": "إشارة مبكّرة — فسّرها بحذر",
+        "resolved": "مُنتهية: {reason}",
+        "provenance": "الطريقة {model} · السياسة {policy}",
+        "freshness_fresh": "أدلة حديثة",
+        "freshness_aging": "أدلة بدأت تتقادم",
+        "freshness_stale": "أدلة قديمة",
+        "bridge": "مهارة داعمة",
+        "correctOf": "{correct}/{attempted} صحيحة",
+        "supportRung": "درجة الدعم {level}",
+        "hints": "التلميحات {hints}",
+        "input": "طريقة الإدخال {mode}"
+      },
+      "parentBrain": {
+        "title": "العقل الرئيسي",
+        "subtitle": "مهامك، إضافةً إلى ما تُظهره أدلة تعلّم طفلك.",
+        "tasksTitle": "مهامك",
+        "counts": "{unread} غير مقروء · {escalated} بحاجة إلى متابعة",
+        "noTasks": "لا توجد مهام مفتوحة الآن. تظهر المهام الجديدة هنا عندما يحتاج شيء إلى مراجعتك.",
+        "escalated": "تحتاج إلى متابعة",
+        "priorityHigh": "أولوية عالية",
+        "deliveryFailed": "فشل الإرسال — معروضة هنا كي لا تضيع",
+        "open": "فتح",
+        "markDone": "تحديد كمنجَزة"
       }
     },
     "roleName": {
@@ -10624,6 +10666,132 @@
         "pipeline": "مسار التحسين"
       },
       "title": "دماغ AIVO"
+    },
+    "states": {
+      "mastered_independent": "أُتقنت باستقلالية",
+      "mastered_with_support": "أُتقنت بدعم",
+      "emerging": "ناشئة",
+      "prerequisite_gap": "نقص في لبنة أساسية",
+      "access_barrier": "عائق في الوصول",
+      "not_assessed": "لم تُقيَّم بعد"
+    },
+    "findings": {
+      "title": "ما يلاحظه AIVO",
+      "resolved": "مُنتهية",
+      "period": "الفترة {window}",
+      "evidence": "الأدلة: {level}",
+      "provenance": "التحليل {model} · السياسة {policy}",
+      "resolvedBecause": "مُنتهية: {reason}",
+      "types": {
+        "progressing": "إحراز تقدّم",
+        "mastered_independent": "أُتقنت باستقلالية",
+        "mastered_with_support": "أُتقنت بدعم",
+        "plateau": "التقدّم أصبح ثابتًا",
+        "volatile": "نتائج متذبذبة",
+        "sustained_regression": "تراجع مستمر",
+        "access_barrier": "عائق في الوصول",
+        "prerequisite_gap": "نقص في لبنة أساسية",
+        "stale_evidence": "الأدلة لم تعد حديثة",
+        "rebaseline_due": "حان موعد المراجعة الدورية",
+        "insufficient_evidence": "ما زال جمع الأدلة جاريًا",
+        "not_assessed": "لم تُقيَّم بعد"
+      }
+    },
+    "freshness": {
+      "noEvidence": "لا توجد أدلة بعد",
+      "current": "محدَّثة (منذ {rel})",
+      "lastUpdated": "آخر تحديث منذ {rel}",
+      "stale": "منذ {rel} وقد لا تكون حديثة"
+    },
+    "honest": {
+      "theLearner": "هذا المتعلم",
+      "insufficientEvidence": "ما زال جمع الأدلة جاريًا — يحتاج {name} إلى بضع جلسات تدريب إضافية قبل أن يستطيع AIVO قول شيء.",
+      "monitoringOff": "لم يُفعَّل بعد تتبّع التقدّم الإضافي من AIVO لدى {name}. ومع ذلك تُسجَّل أدلة الدروس كالمعتاد.",
+      "modelNotCertified": "التحليل المتقدّم من AIVO غير متاح بعد. ما تراه هنا مصدره أدلة الدروس المُتحقَّق منها.",
+      "unavailable": "تعذّر تحميل هذا الآن. لم يضِع شيء — حاول مرة أخرى بعد قليل.",
+      "partial": "بعض الأقسام حُدِّثت أحدث من غيرها.",
+      "retry": "حاول مرة أخرى",
+      "suppressed": "غير معروض",
+      "suppressedTitle": "غير معروض حمايةً لخصوصية المتعلمين"
+    },
+    "confidence": {
+      "high": "AIVO واثق من هذا ({pct}٪)",
+      "moderate": "ثقة AIVO متوسطة ({pct}٪)",
+      "early": "إشارة مبكّرة — مزيد من الأدلة سيوضّحها أكثر ({pct}٪)"
+    },
+    "evidence": {
+      "title": "الأدلة وراء الاستنتاجات",
+      "colSkill": "المهارة",
+      "colOutcome": "النتيجة",
+      "colCorrect": "صحيحة",
+      "colSupport": "الدعم",
+      "colHints": "التلميحات",
+      "colInput": "الإدخال",
+      "colProfileVersion": "الملف الشخصي",
+      "colWhen": "متى",
+      "bridge": "لبنة أساسية",
+      "rung": "الدرجة {rung}"
+    },
+    "tasks": {
+      "title": "مهامك",
+      "escalated": "{count} في الانتظار منذ فترة",
+      "empty": "لا شيء يحتاج انتباهك الآن.",
+      "open": "فتح",
+      "markDone": "تمّ",
+      "deliveryFailed": "فشل إرسال الإشعار — المهمة ما زالت هنا",
+      "kinds": {
+        "recommendation_ready_for_review": "راجع التغيير المقترح",
+        "recommendation_applied": "تم تطبيق التغيير",
+        "recommendation_failed": "تعذّر تطبيق التغيير",
+        "recommendation_declined": "تم تسجيل القرار",
+        "recommendation_decided": "تم تسجيل القرار",
+        "teacher_review_request": "طُلبت مراجعة صفّية"
+      }
+    },
+    "parent": {
+      "title": "العقل الرئيسي",
+      "subtitle": "كيف يتكيّف AIVO، وما الذي يلاحظه، وما ينتظر ردّك. لا يتغيّر شيء دون موافقتك."
+    },
+    "teacher": {
+      "title": "التعلّم التكيّفي",
+      "subtitle": "المعايير المستهدفة، والإتقان بدعم ودونه، ونقص اللبنات الأساسية، وطلبات المراجعة لهذا الطالب."
+    },
+    "therapist": {
+      "title": "الوصول وأشكال الدعم",
+      "subtitle": "عوائق الوصول، ومدى الاستجابة للدعم، والملاحظات المتعلقة بالخدمات التي تقدّمها."
+    },
+    "caregiver": {
+      "title": "مستجدّات التعلّم",
+      "subtitle": "المستجدّات والمهام المشتركة معك. أما القرارات فتبقى لولي الأمر."
+    },
+    "district": {
+      "title": "وضع التعلّم التكيّفي",
+      "subtitle": "أعداد مجمّعة يومية. لا تُعرض الخانات التي تقل عن {threshold} متعلمين حمايةً للخصوصية.",
+      "fresh": "محدَّث · {time}",
+      "delayed": "التحديثات تستغرق وقتًا أطول من المعتاد. تُعرض معلومات من {time}.",
+      "districtTotals": "إجماليات المنطقة التعليمية · {day}",
+      "bySchool": "حسب المدرسة",
+      "school": "المدرسة",
+      "noSchools": "لا توجد بعد صفوف على مستوى المدارس لهذا اليوم.",
+      "reconciliationNote": "إجماليات المنطقة التعليمية تساوي صفوف المدارس زائدًا المتعلمين غير المنسوبين إلى مدرسة، ضمن النوافذ الزمنية نفسها.",
+      "metrics": {
+        "learnersTotal": "المتعلمون",
+        "withEvidence": "لديهم أدلة",
+        "evidenceFresh": "أدلة حديثة",
+        "evidenceStale": "أدلة قديمة",
+        "progressing": "يُحرزون تقدّمًا",
+        "independentMastery": "إتقان باستقلالية",
+        "supportedMastery": "إتقان بدعم",
+        "plateau": "ثبات التقدّم",
+        "sustainedRegression": "تراجع مستمر",
+        "accessBarrier": "عوائق الوصول",
+        "prerequisiteGap": "نقص في اللبنات الأساسية",
+        "recsPending": "اقتراحات معلّقة",
+        "recsApplied": "مُطبَّقة",
+        "recsFailed": "فشل التطبيق",
+        "rebaselines": "طلبات المراجعة الدورية",
+        "modelCoverage": "تغطية النموذج"
+      }
     }
   },
   "caregiver": {
@@ -10724,7 +10892,8 @@
       "reports": "التقارير",
       "resources": "نصائح",
       "sessions": "الجلسات",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "brain": "العقل الرئيسي"
     },
     "noAccessBody": "اطلب من ولي الأمر الداعي إرسال دعوة إليك، ثم عد إلى هنا.",
     "noAccessTitle": "ليس لديك أي دعوات مقدّم رعاية بعد",
