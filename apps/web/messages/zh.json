@@ -8009,7 +8009,8 @@
       "notifications": "动态",
       "team": "关怀团队",
       "privacy": "隐私",
-      "sectionUtility": "更多"
+      "sectionUtility": "更多",
+      "brain": "核心大脑"
     },
     "actions": {
       "close": "关闭",
@@ -10307,6 +10308,47 @@
         "title": "日历",
         "sub": "你的课程安排，按天分组。",
         "pastSuffix": " · 已过"
+      },
+      "brainInsights": {
+        "title": "学习洞察",
+        "titleFor": "{name} 的学习洞察",
+        "subtitle": "证据显示了什么，以及这些证据具体来自哪里。",
+        "pickTitle": "请先选择一位学员",
+        "pickBody": "从名单或主页中打开一位学员，即可查看其学习洞察。",
+        "findingsTitle": "发现",
+        "noFindingsTitle": "证据不足，暂时无法得出发现",
+        "noFindingsBody": "目前的近期证据还不足以支持任何发现。这与“没有问题”并不相同 — 它意味着还需要更多练习，证据才能说明任何一个方向的情况。",
+        "evidenceTitle": "近期技能证据",
+        "noEvidenceTitle": "尚无练习证据",
+        "noEvidenceBody": "尚未记录任何课程证据。完成练习后，证据会显示在这里。",
+        "showResolved": "显示已解决的发现",
+        "hideResolved": "隐藏已解决的发现",
+        "period": "时间窗口 {period}",
+        "confHigh": "高置信度",
+        "confModerate": "中等置信度",
+        "confEarly": "早期信号 — 解读时请谨慎",
+        "resolved": "已解决：{reason}",
+        "provenance": "方法 {model} · 策略 {policy}",
+        "freshness_fresh": "证据较新",
+        "freshness_aging": "证据渐旧",
+        "freshness_stale": "证据过时",
+        "bridge": "基础技能",
+        "correctOf": "{attempted} 题中答对 {correct} 题",
+        "supportRung": "支持梯级 {level}",
+        "hints": "提示 {hints}",
+        "input": "输入方式 {mode}"
+      },
+      "parentBrain": {
+        "title": "核心大脑",
+        "subtitle": "您的任务，以及孩子的学习证据显示了什么。",
+        "tasksTitle": "您的任务",
+        "counts": "{unread} 项未读 · {escalated} 项等待较久",
+        "noTasks": "当前没有待办任务。当有内容需要您审核时，新任务会显示在这里。",
+        "escalated": "需要关注",
+        "priorityHigh": "高优先级",
+        "deliveryFailed": "推送失败 — 在此显示，以免遗漏",
+        "open": "打开",
+        "markDone": "标记为完成"
       }
     },
     "roleName": {
@@ -10624,6 +10666,132 @@
         "pipeline": "改进流水线"
       },
       "title": "AIVO 大脑"
+    },
+    "states": {
+      "mastered_independent": "独立掌握",
+      "mastered_with_support": "在支持下掌握",
+      "emerging": "初步形成",
+      "prerequisite_gap": "基础技能缺口",
+      "access_barrier": "可及性障碍",
+      "not_assessed": "尚未评估"
+    },
+    "findings": {
+      "title": "AIVO 注意到的情况",
+      "resolved": "已解决",
+      "period": "周期 {window}",
+      "evidence": "证据：{level}",
+      "provenance": "分析 {model} · 策略 {policy}",
+      "resolvedBecause": "已解决：{reason}",
+      "types": {
+        "progressing": "正在进步",
+        "mastered_independent": "独立掌握",
+        "mastered_with_support": "在支持下掌握",
+        "plateau": "进展已趋于平缓",
+        "volatile": "结果起伏不定",
+        "sustained_regression": "持续下滑",
+        "access_barrier": "可及性障碍",
+        "prerequisite_gap": "基础技能缺口",
+        "stale_evidence": "证据已过时",
+        "rebaseline_due": "复查时间已到",
+        "insufficient_evidence": "仍在收集证据",
+        "not_assessed": "尚未评估"
+      }
+    },
+    "freshness": {
+      "noEvidence": "尚无证据",
+      "current": "已是最新（{rel}前）",
+      "lastUpdated": "上次更新于 {rel}前",
+      "stale": "来自 {rel}前，可能已经过时"
+    },
+    "honest": {
+      "theLearner": "这位学员",
+      "insufficientEvidence": "仍在收集证据 — {name} 还需要多做几次练习，AIVO 才能给出判断。",
+      "monitoringOff": "AIVO 的额外进度监测尚未为 {name} 开启。课程证据仍会照常记录。",
+      "modelNotCertified": "AIVO 的进阶分析暂不可用。您在此看到的内容来自已核实的课程证据。",
+      "unavailable": "暂时无法加载此内容。数据不会丢失 — 请稍后重试。",
+      "partial": "部分板块的更新时间比其他板块更近。",
+      "retry": "重试",
+      "suppressed": "不予显示",
+      "suppressedTitle": "为保护学员隐私，此处不予显示"
+    },
+    "confidence": {
+      "high": "AIVO 对此有较高把握（{pct}%）",
+      "moderate": "AIVO 对此有中等把握（{pct}%）",
+      "early": "这是一个早期信号 — 更多证据会让判断更清晰（{pct}%）"
+    },
+    "evidence": {
+      "title": "结论背后的证据",
+      "colSkill": "技能",
+      "colOutcome": "结果",
+      "colCorrect": "答对",
+      "colSupport": "支持",
+      "colHints": "提示",
+      "colInput": "输入方式",
+      "colProfileVersion": "画像",
+      "colWhen": "时间",
+      "bridge": "基础技能",
+      "rung": "梯级 {rung}"
+    },
+    "tasks": {
+      "title": "您的任务",
+      "escalated": "{count} 项已等待较久",
+      "empty": "当前没有需要您关注的事项。",
+      "open": "打开",
+      "markDone": "完成",
+      "deliveryFailed": "通知推送失败 — 该任务仍保留在此",
+      "kinds": {
+        "recommendation_ready_for_review": "审核建议的调整",
+        "recommendation_applied": "调整已应用",
+        "recommendation_failed": "调整未能应用",
+        "recommendation_declined": "决定已记录",
+        "recommendation_decided": "决定已记录",
+        "teacher_review_request": "已请求课堂审核"
+      }
+    },
+    "parent": {
+      "title": "核心大脑",
+      "subtitle": "AIVO 如何调整教学、注意到了什么，以及有哪些事项在等您处理。未经您批准，不会做任何更改。"
+    },
+    "teacher": {
+      "title": "自适应学习",
+      "subtitle": "该学生的目标标准、在支持下掌握与独立掌握的情况、基础技能缺口，以及审核请求。"
+    },
+    "therapist": {
+      "title": "可及性与支持",
+      "subtitle": "可及性障碍、对支持的反应，以及与您的服务提供相关的发现。"
+    },
+    "caregiver": {
+      "title": "学习动态",
+      "subtitle": "与您共享的动态和任务。决定权仍归家长。"
+    },
+    "district": {
+      "title": "自适应学习总体状况",
+      "subtitle": "每日汇总数据。为保护隐私，学员人数少于 {threshold} 的单元格不予显示。",
+      "fresh": "已是最新 · {time}",
+      "delayed": "本次更新比平时慢一些。当前显示的是 {time} 的数据。",
+      "districtTotals": "学区总计 · {day}",
+      "bySchool": "按学校查看",
+      "school": "学校",
+      "noSchools": "这一天尚无按学校统计的数据行。",
+      "reconciliationNote": "在相同的时间窗口内，学区总计等于各学校行加上未分配学校的学员。",
+      "metrics": {
+        "learnersTotal": "学员人数",
+        "withEvidence": "已有证据",
+        "evidenceFresh": "证据较新",
+        "evidenceStale": "证据过时",
+        "progressing": "正在进步",
+        "independentMastery": "独立掌握",
+        "supportedMastery": "在支持下掌握",
+        "plateau": "进展平缓",
+        "sustainedRegression": "持续下滑",
+        "accessBarrier": "可及性障碍",
+        "prerequisiteGap": "基础技能缺口",
+        "recsPending": "待审核的建议",
+        "recsApplied": "已应用",
+        "recsFailed": "未能应用",
+        "rebaselines": "已请求的复查",
+        "modelCoverage": "模型覆盖率"
+      }
     }
   },
   "caregiver": {
@@ -10724,7 +10892,8 @@
       "reports": "报告",
       "resources": "小贴士",
       "sessions": "会话",
-      "settings": "设置"
+      "settings": "设置",
+      "brain": "核心大脑"
     },
     "noAccessBody": "请发出邀请的家长向您发送邀请，然后再回到此处。",
     "noAccessTitle": "您目前还没有任何照护者邀请",

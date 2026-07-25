@@ -15,10 +15,8 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Building2, Clock } from "lucide-react";
 import { useResult } from "@/lib/api/useResult";
-import {
-  getDistrictAdaptiveDaily,
-  type DistrictAdaptiveRow,
-} from "@/lib/api/main-brain";
+import { getDistrictAdaptiveDaily } from "@/lib/api";
+import type { DistrictAdaptiveRow } from "@/lib/api/main-brain";
 import { Card } from "@/components/primitives/Card";
 import { HonestState, MetricCell } from "@/components/brain/state-kit";
 

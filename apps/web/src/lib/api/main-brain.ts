@@ -7,16 +7,13 @@
  *   BD-12  GET /api/comms/tasks · POST /:id/read · /:id/complete (comms-svc)
  *          GET /api/admin-svc/district/:tenantId/adaptive-daily (admin-svc)
  *
- * All reads go through the BFF; every value rendered from these wires is
- * server-derived — no invented fields, no client-side identity.
+ * This module is the TYPED CONTRACT only. The call implementations live in
+ * `lib/api/index.ts` alongside every other api.* function (one audited
+ * surface, one dispatch convention), and both web and mobile consume them
+ * through the shared `api` namespace. All reads go through the BFF; every
+ * value rendered from these wires is server-derived — no invented fields,
+ * no client-side identity.
  */
-import type { Result } from "@/lib/contracts/types";
-import { viaService, viaServiceWrite } from "./wire/transport";
-
-function ok<T>(data: T): Promise<Result<T>> {
-  return Promise.resolve({ status: "success", data });
-}
-
 // ── BD-01 findings ──────────────────────────────────────────────────────────
 
 export type FindingType =
@@ -55,17 +52,6 @@ export interface MainBrainFinding {
   resolvedReason: string | null;
 }
 
-export function listFindings(
-  learnerId: string,
-  status: "open" | "all" = "open",
-): Promise<Result<MainBrainFinding[]>> {
-  return viaService<{ findings?: MainBrainFinding[] }, MainBrainFinding[]>(
-    "recommendations",
-    `/api/findings/learner/${encodeURIComponent(learnerId)}?status=${status}`,
-    (w) => (Array.isArray(w?.findings) ? w.findings : []),
-    () => ok<MainBrainFinding[]>([]),
-  );
-}
 
 // ── BD-02 mastery evidence ─────────────────────────────────────────────────
 
@@ -91,22 +77,6 @@ export interface MasteryEvidenceRow {
   createdAt: string | null;
 }
 
-export function listMasteryEvidence(
-  learnerId: string,
-  opts: { subject?: string; skill?: string; limit?: number } = {},
-): Promise<Result<MasteryEvidenceRow[]>> {
-  const params = new URLSearchParams();
-  if (opts.subject) params.set("subject", opts.subject);
-  if (opts.skill) params.set("skill", opts.skill);
-  if (opts.limit) params.set("limit", String(opts.limit));
-  const qs = params.toString();
-  return viaService<{ evidence?: MasteryEvidenceRow[] }, MasteryEvidenceRow[]>(
-    "learning",
-    `/api/learning/learners/${encodeURIComponent(learnerId)}/mastery-evidence${qs ? `?${qs}` : ""}`,
-    (w) => (Array.isArray(w?.evidence) ? w.evidence : []),
-    () => ok<MasteryEvidenceRow[]>([]),
-  );
-}
 
 // ── BD-12 task center ──────────────────────────────────────────────────────
 
@@ -135,36 +105,8 @@ export interface TaskCenter {
   escalatedCount: number;
 }
 
-export function listBrainTasks(
-  status: "active" | "all" | "completed" = "active",
-): Promise<Result<TaskCenter | null>> {
-  return viaService<TaskCenter, TaskCenter | null>(
-    "comms",
-    `/api/comms/tasks?status=${status}`,
-    (w) => (w && Array.isArray(w.tasks) ? w : null),
-    () => ok<TaskCenter | null>(null),
-  );
-}
 
-export function markBrainTaskRead(taskId: string): Promise<Result<{ id: string } | null>> {
-  return viaServiceWrite<{ id?: string }, { id: string } | null>(
-    "comms",
-    `/api/comms/tasks/${encodeURIComponent(taskId)}/read`,
-    { method: "POST", body: {} },
-    (w) => (w?.id ? { id: w.id } : null),
-    () => ok<{ id: string } | null>(null),
-  );
-}
 
-export function completeBrainTask(taskId: string): Promise<Result<{ id: string } | null>> {
-  return viaServiceWrite<{ id?: string }, { id: string } | null>(
-    "comms",
-    `/api/comms/tasks/${encodeURIComponent(taskId)}/complete`,
-    { method: "POST", body: {} },
-    (w) => (w?.id ? { id: w.id } : null),
-    () => ok<{ id: string } | null>(null),
-  );
-}
 
 // ── District adaptive read model (BD-03, served suppressed) ────────────────
 
@@ -203,14 +145,3 @@ export interface DistrictAdaptiveDaily {
   rows: DistrictAdaptiveRow[];
 }
 
-export function getDistrictAdaptiveDaily(
-  tenantId: string,
-  days = 30,
-): Promise<Result<DistrictAdaptiveDaily | null>> {
-  return viaService<DistrictAdaptiveDaily, DistrictAdaptiveDaily | null>(
-    "admin",
-    `/api/admin-svc/district/${encodeURIComponent(tenantId)}/adaptive-daily?days=${days}`,
-    (w) => (w && Array.isArray(w.rows) ? w : null),
-    () => ok<DistrictAdaptiveDaily | null>(null),
-  );
-}

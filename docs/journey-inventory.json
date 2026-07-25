@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 183,
+    "routes": 188,
     "personas": {
       "any_authenticated": 1,
-      "caregiver": 14,
-      "district_admin": 27,
+      "caregiver": 15,
+      "district_admin": 28,
       "internal": 1,
       "learner": 12,
       "org_admin": 5,
-      "parent": 37,
+      "parent": 38,
       "public": 43,
       "school_admin": 11,
       "staff": 8,
-      "teacher": 14,
-      "therapist": 10
+      "teacher": 15,
+      "therapist": 11
     },
-    "controls": 466,
-    "serviceWired": 309,
+    "controls": 467,
+    "serviceWired": 310,
     "nextLocal": 135,
     "auditedNextLocalHandlers": 16
   },
@@ -181,6 +181,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/district/adaptive",
+      "file": "apps/web/src/app/admin/district/adaptive/page.tsx",
+      "persona": "district_admin",
+      "controls": []
     },
     {
       "route": "/admin/district/admins",
@@ -1267,6 +1273,20 @@
           "wire": "service",
           "store": "services/comms-svc",
           "path": "/api/comms/preferences/${encodeURIComponent(userId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/caregiver/brain",
+      "file": "apps/web/src/app/caregiver/brain/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         }
       ]
@@ -2961,6 +2981,12 @@
       ]
     },
     {
+      "route": "/parent/learners/[learnerId]/brain",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/brain-clone-watch",
       "file": "apps/web/src/app/parent/learners/[learnerId]/brain-clone-watch/page.tsx",
       "persona": "parent",
@@ -4231,6 +4257,12 @@
       ]
     },
     {
+      "route": "/teacher/students/[learnerId]/adaptive",
+      "file": "apps/web/src/app/teacher/students/[learnerId]/adaptive/page.tsx",
+      "persona": "teacher",
+      "controls": []
+    },
+    {
       "route": "/teacher/students/[learnerId]/work",
       "file": "apps/web/src/app/teacher/students/[learnerId]/work/page.tsx",
       "persona": "teacher",
@@ -4330,6 +4362,12 @@
     {
       "route": "/therapist/clients",
       "file": "apps/web/src/app/therapist/clients/page.tsx",
+      "persona": "therapist",
+      "controls": []
+    },
+    {
+      "route": "/therapist/clients/[learnerId]/adaptive",
+      "file": "apps/web/src/app/therapist/clients/[learnerId]/adaptive/page.tsx",
       "persona": "therapist",
       "controls": []
     },

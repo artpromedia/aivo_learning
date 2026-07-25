@@ -180,15 +180,57 @@ pass on the role-facing surfaces:
   audience scoping, durable idempotent transitions, and escalation/expiry
   sweep (comms-svc) — all on real Postgres.
 
+### Mobile parity + platform-gate reconciliation (Stage 3)
+
+Merging Stage 2 to `main` ran the full release gate, which surfaced work the
+service-level suites could not see. All of it is closed:
+
+- **Mobile Main Brain screens (MB-11, partial)**: `BrainInsights` (findings +
+  evidence, shared by teacher and therapist) and `ParentBrain` (task center +
+  insights, shared by parent and caregiver) ship as native screens, wired into
+  `App.tsx`, the nav registry, and `routeParity.ts` for all four adult roles.
+  Web and mobile call the *same* `api.*` functions, so read parity is
+  structural rather than asserted. The strict mobile↔web parity audit is back
+  to zero open findings.
+- **One audited API surface**: the Main Brain calls now live in
+  `apps/web/src/lib/api/index.ts` beside every other `api.*` function, with
+  `lib/api/main-brain.ts` reduced to the typed wire contract. Moving them
+  under the audited surface immediately caught two real defects the separate
+  module had hidden — an unregistered `viaService` key and a service path the
+  contract checker could not verify — plus it replaced the earlier
+  empty-list fallbacks with explicit `unavailable<>` envelopes, so a failed
+  task write can no longer look like success on the client.
+- **Audit trail**: task read/complete transitions now append
+  `NOTIFICATION_TASK_READ` / `NOTIFICATION_TASK_COMPLETED` to the hash-chained
+  event log — acknowledgment gates the 72h escalation sweep, so it belongs in
+  the record.
+- **Flag manifest**: `AIVO_FEATURE_MONITOR_AGENTIC_MODE` is registered in the
+  canonical manifest (`ENTERPRISE_FLAG_ENV_VARS` + `ENTERPRISE_FLAG_META`,
+  risk band `high`, default OFF), `.env.example`, and the k8s configmap, so
+  operators can see the kill switch they own.
+- **brain-svc typing**: `drain_once_sync` returns `dict[str, Any]` (it carries
+  both a count and the claimed rows); the suppressed `type: ignore` comments
+  are gone and mypy is clean on 39 files.
+- **Localization**: the 135 new `brain.*` / `mobile.pages.brain*` keys are
+  translated into all nine supported locales with ICU placeholders and the
+  glossary (AIVO, IEP, …) preserved. The honest-state hedging survives
+  translation by design — e.g. the "not enough evidence" string explicitly
+  contrasts itself with "no concerns" in every language.
+- **Stale auditor map**: `scripts/check-prod-surface-contract.mjs` was missing
+  `recommendations` and `governance` in its service-key→directory map, so
+  those services' frontend calls were silently unaudited. Both are registered
+  now (neither surfaced further findings).
+
 ## Residual risks / follow-ups (honest list)
 
 1. **Platform-admin consoles (MB-10)**: monitor-agent scorecard review,
    dead-letter/backlog operations UI, and threshold-registry editing are
    API-complete but have no console; operators use the internal endpoints.
-2. **Learner surface + mobile parity screens (MB-11)**: the learner “How
-   AIVO is helping me” view (RenderProfile + `learnerFacingSummary` only)
-   and the mobile ports of the new role panels are not yet built. The
-   learner leak-audit CI gate is already armed for their strings.
+2. **Learner surface (MB-11, remainder)**: the learner “How AIVO is helping
+   me” view (RenderProfile + `learnerFacingSummary` only) is not yet built —
+   the learner leak-audit CI gate is already armed for its strings. The
+   adult mobile screens shipped in Stage 3; the district posture board stays
+   web-only by design (aggregate console, not a phone surface).
 3. **A11y/l10n/visual-regression hardening (MB-12)**: handoff gates 4–5
    (chart-without-table lint, analytics payload schema) are not yet wired —
    no Main Brain chart or analytics payload ships yet, so there is nothing

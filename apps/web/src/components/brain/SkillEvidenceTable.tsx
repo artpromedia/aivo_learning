@@ -13,7 +13,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Table2 } from "lucide-react";
 import { useResult } from "@/lib/api/useResult";
-import { listMasteryEvidence } from "@/lib/api/main-brain";
+import { listMasteryEvidence } from "@/lib/api";
 import { Card } from "@/components/primitives/Card";
 import {
   EvidenceFreshnessBadge,

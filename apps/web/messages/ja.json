@@ -8009,7 +8009,8 @@
       "notifications": "お知らせ",
       "team": "ケアチーム",
       "privacy": "プライバシー",
-      "sectionUtility": "その他"
+      "sectionUtility": "その他",
+      "brain": "メインブレイン"
     },
     "actions": {
       "close": "閉じる",
@@ -10307,6 +10308,47 @@
         "title": "カレンダー",
         "sub": "セッションのスケジュールを日ごとにまとめて表示します。",
         "pastSuffix": " · 過去"
+      },
+      "brainInsights": {
+        "title": "学びからわかること",
+        "titleFor": "{name}さんの学びからわかること",
+        "subtitle": "エビデンスからわかること、そしてその出どころ。",
+        "pickTitle": "まず学習者を選んでください",
+        "pickBody": "名簿またはホーム画面から学習者を開くと、その学習者の学びからわかることを表示します。",
+        "findingsTitle": "気づき",
+        "noFindingsTitle": "気づきを示すにはエビデンスが足りません",
+        "noFindingsBody": "気づきの裏づけとなる最近のエビデンスが、まだ足りていません。これは「問題なし」という意味ではありません。エビデンスがどちらとも言えるようになるまでには、練習セッションがもっと必要だということです。",
+        "evidenceTitle": "最近のスキルのエビデンス",
+        "noEvidenceTitle": "練習のエビデンスはまだありません",
+        "noEvidenceBody": "レッスンのエビデンスはまだ記録されていません。練習セッションのあとに、ここにエビデンスが表示されます。",
+        "showResolved": "解消した気づきを表示",
+        "hideResolved": "解消した気づきを非表示",
+        "period": "対象期間 {period}",
+        "confHigh": "確信度：高",
+        "confModerate": "確信度：中",
+        "confEarly": "初期のサイン — 解釈には注意が必要です",
+        "resolved": "解消：{reason}",
+        "provenance": "手法 {model} · ポリシー {policy}",
+        "freshness_fresh": "エビデンスは新しい",
+        "freshness_aging": "エビデンスはやや古い",
+        "freshness_stale": "エビデンスは古い",
+        "bridge": "橋渡しのスキル",
+        "correctOf": "{attempted}問中{correct}問正解",
+        "supportRung": "支援ステップ{level}",
+        "hints": "ヒント {hints}",
+        "input": "入力方法 {mode}"
+      },
+      "parentBrain": {
+        "title": "メインブレイン",
+        "subtitle": "あなたのタスクと、お子さまの学習エビデンスからわかること。",
+        "tasksTitle": "あなたのタスク",
+        "counts": "未読 {unread}件 · 要対応 {escalated}件",
+        "noTasks": "いま対応が必要なタスクはありません。確認が必要なことが出てきたら、ここに新しいタスクが表示されます。",
+        "escalated": "要対応",
+        "priorityHigh": "優先度：高",
+        "deliveryFailed": "通知の送信に失敗しました — 見落とさないよう、ここに表示しています",
+        "open": "開く",
+        "markDone": "完了にする"
       }
     },
     "roleName": {
@@ -10624,6 +10666,132 @@
         "pipeline": "改善パイプライン"
       },
       "title": "AIVO Brain"
+    },
+    "states": {
+      "mastered_independent": "自力で習得",
+      "mastered_with_support": "サポート付きで習得",
+      "emerging": "定着しはじめ",
+      "prerequisite_gap": "土台のスキルの抜け",
+      "access_barrier": "アクセスの障壁",
+      "not_assessed": "まだ評価していません"
+    },
+    "findings": {
+      "title": "AIVO が気づいていること",
+      "resolved": "解消ずみ",
+      "period": "対象期間 {window}",
+      "evidence": "エビデンス：{level}",
+      "provenance": "分析 {model} · ポリシー {policy}",
+      "resolvedBecause": "解消：{reason}",
+      "types": {
+        "progressing": "前に進んでいます",
+        "mastered_independent": "自力で習得",
+        "mastered_with_support": "サポート付きで習得",
+        "plateau": "伸びが横ばいです",
+        "volatile": "結果に浮き沈みがあります",
+        "sustained_regression": "継続的な低下",
+        "access_barrier": "アクセスの障壁",
+        "prerequisite_gap": "土台のスキルの抜け",
+        "stale_evidence": "エビデンスが古くなっています",
+        "rebaseline_due": "確認の時期です",
+        "insufficient_evidence": "エビデンスを集めているところです",
+        "not_assessed": "まだ評価していません"
+      }
+    },
+    "freshness": {
+      "noEvidence": "エビデンスはまだありません",
+      "current": "最新です（{rel}前）",
+      "lastUpdated": "最終更新は{rel}前",
+      "stale": "{rel}前の情報のため、古くなっている可能性があります"
+    },
+    "honest": {
+      "theLearner": "この学習者",
+      "insufficientEvidence": "エビデンスを集めているところです — AIVO が判断できるようになるには、{name}さんの練習セッションがあと数回必要です。",
+      "monitoringOff": "{name}さんについては、AIVO の追加の進捗モニタリングがまだオンになっていません。レッスンのエビデンスは引き続き記録されています。",
+      "modelNotCertified": "AIVO の高度な分析はまだ利用できません。ここに表示されているのは、確認ずみのレッスンのエビデンスにもとづく内容です。",
+      "unavailable": "いまこれを読み込めません。失われるものはありません — しばらくしてからもう一度お試しください。",
+      "partial": "セクションによって、更新されたタイミングが異なります。",
+      "retry": "もう一度試す",
+      "suppressed": "非表示",
+      "suppressedTitle": "学習者のプライバシー保護のため非表示"
+    },
+    "confidence": {
+      "high": "AIVO はこれに高い確信をもっています（{pct}%）",
+      "moderate": "AIVO の確信度は中くらいです（{pct}%）",
+      "early": "初期のサインです — エビデンスが増えれば、より確かになります（{pct}%）"
+    },
+    "evidence": {
+      "title": "結論のもとになったエビデンス",
+      "colSkill": "スキル",
+      "colOutcome": "結果",
+      "colCorrect": "正解数",
+      "colSupport": "サポート",
+      "colHints": "ヒント",
+      "colInput": "入力方法",
+      "colProfileVersion": "プロフィール",
+      "colWhen": "日時",
+      "bridge": "土台のスキル",
+      "rung": "支援ステップ{rung}"
+    },
+    "tasks": {
+      "title": "あなたのタスク",
+      "escalated": "{count}件が長くお待たせしています",
+      "empty": "いま対応が必要なことはありません。",
+      "open": "開く",
+      "markDone": "完了",
+      "deliveryFailed": "通知の送信に失敗しました — タスクはここに残っています",
+      "kinds": {
+        "recommendation_ready_for_review": "提案された変更を確認",
+        "recommendation_applied": "変更を適用しました",
+        "recommendation_failed": "変更を適用できませんでした",
+        "recommendation_declined": "判断を記録しました",
+        "recommendation_decided": "判断を記録しました",
+        "teacher_review_request": "教室での確認を依頼しました"
+      }
+    },
+    "parent": {
+      "title": "メインブレイン",
+      "subtitle": "AIVO がどのように調整しているか、何に気づいているか、そしてあなたを待っていること。あなたの承認なしに変更されることはありません。"
+    },
+    "teacher": {
+      "title": "アダプティブ学習",
+      "subtitle": "この生徒の目標スタンダード、サポートありとサポートなしの習得状況、土台のスキルの抜け、そして確認の依頼。"
+    },
+    "therapist": {
+      "title": "アクセスとサポート",
+      "subtitle": "アクセスの障壁、サポートへの反応、そしてあなたのサービス提供に関わる気づき。"
+    },
+    "caregiver": {
+      "title": "学びのお知らせ",
+      "subtitle": "あなたに共有されている更新とタスクです。判断は保護者が行います。"
+    },
+    "district": {
+      "title": "アダプティブ学習の状況",
+      "subtitle": "日ごとの集計値です。学習者が{threshold}人未満のセルは、プライバシー保護のため表示されません。",
+      "fresh": "最新です · {time}",
+      "delayed": "更新にいつもより時間がかかっています。{time}時点の情報を表示しています。",
+      "districtTotals": "学区全体の合計 · {day}",
+      "bySchool": "学校別",
+      "school": "学校",
+      "noSchools": "この日の学校別のデータはまだありません。",
+      "reconciliationNote": "学区全体の合計は、同じ期間における学校別の行の合計に、学校が割り当てられていない学習者を加えた数と一致します。",
+      "metrics": {
+        "learnersTotal": "学習者数",
+        "withEvidence": "エビデンスあり",
+        "evidenceFresh": "エビデンスは新しい",
+        "evidenceStale": "エビデンスは古い",
+        "progressing": "前進中",
+        "independentMastery": "自力での習得",
+        "supportedMastery": "サポート付きでの習得",
+        "plateau": "伸びが横ばい",
+        "sustainedRegression": "継続的な低下",
+        "accessBarrier": "アクセスの障壁",
+        "prerequisiteGap": "土台のスキルの抜け",
+        "recsPending": "保留中の提案",
+        "recsApplied": "適用ずみ",
+        "recsFailed": "失敗",
+        "rebaselines": "確認の依頼",
+        "modelCoverage": "モデルのカバー率"
+      }
     }
   },
   "caregiver": {
@@ -10724,7 +10892,8 @@
       "reports": "レポート",
       "resources": "ヒント",
       "sessions": "セッション",
-      "settings": "設定"
+      "settings": "設定",
+      "brain": "メインブレイン"
     },
     "noAccessBody": "招待してくれる保護者に招待を送ってもらってから、ここに戻ってきてください。",
     "noAccessTitle": "養育者の招待はまだありません",

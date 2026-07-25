@@ -125,7 +125,7 @@ async def _deliver_row(row: dict[str, Any]) -> tuple[bool, str | None, bool]:
         return False, str(exc), True
 
 
-def drain_once_sync(db: Session, batch_size: int = 25) -> dict[str, int]:
+def drain_once_sync(db: Session, batch_size: int = 25) -> dict[str, Any]:
     """Claim due rows FOR UPDATE SKIP LOCKED (call from an async wrapper)."""
     rows = db.execute(
         text(
@@ -154,7 +154,7 @@ def drain_once_sync(db: Session, batch_size: int = 25) -> dict[str, int]:
             {"ids": [r["id"] for r in claimed]},
         )
     db.commit()
-    return {"claimed": len(claimed), "rows": claimed}  # type: ignore[dict-item]
+    return {"claimed": len(claimed), "rows": claimed}
 
 
 async def drain_adaptive_outbox_once(session_factory, batch_size: int = 25) -> dict[str, int]:
@@ -163,7 +163,7 @@ async def drain_adaptive_outbox_once(session_factory, batch_size: int = 25) -> d
     db: Session = session_factory()
     try:
         result = drain_once_sync(db, batch_size)
-        rows = result.pop("rows", [])  # type: ignore[assignment]
+        rows: list[dict[str, Any]] = result.pop("rows", [])
         stats["claimed"] = len(rows)
         for row in rows:
             ok, error, retryable = await _deliver_row(row)

@@ -35,6 +35,13 @@ import type {
 } from "../contracts/types";
 import type { ReadinessReport } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
+export type {
+  MainBrainFinding, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
+  DistrictAdaptiveDaily, DistrictAdaptiveRow,
+} from "./main-brain";
+import type {
+  MainBrainFinding, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
+} from "./main-brain";
 import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
@@ -4210,3 +4217,66 @@ export const getMyPadDeposits = () =>
   call<{ deposits: PadDeposit[] }>("/api/waitlist/reservations");
 export const refundPadDeposit = (id: ID) =>
   call<{ refunded: true }>(`/api/waitlist/reservations/${encodeURIComponent(id)}/refund`, { method: "POST" });
+
+// ---------- Main Brain role surfaces (design handoff BD-01/BD-02/BD-12) ----------
+// Wire shapes live in ./main-brain (typed contract); the dispatch lives here
+// with every other api.* function, so web and mobile share one implementation
+// and one audited surface. Every one of these is a real service call: on
+// service failure the transport surfaces the error envelope — an empty list is
+// only ever returned for a genuinely empty 200, never as a fallback.
+export const listFindings = (learnerId: ID, status: "open" | "all" = "open") =>
+  viaService<{ findings?: MainBrainFinding[] }, MainBrainFinding[]>(
+    "recommendations",
+    `/api/findings/learner/${encodeURIComponent(learnerId)}?status=${status}`,
+    (w) => (Array.isArray(w?.findings) ? w.findings : []),
+    () => unavailable<MainBrainFinding[]>(
+      "RECOMMENDATION_SERVICE_UNAVAILABLE", "Findings are unavailable right now.", "AIVO-REC-503"));
+
+export const listMasteryEvidence = (
+  learnerId: ID,
+  opts: { subject?: string; skill?: string; limit?: number } = {},
+) => {
+  const params = new URLSearchParams();
+  if (opts.subject) params.set("subject", opts.subject);
+  if (opts.skill) params.set("skill", opts.skill);
+  if (opts.limit) params.set("limit", String(opts.limit));
+  const suffix = params.toString() ? `?${params.toString()}` : "";
+  return viaService<{ evidence?: MasteryEvidenceRow[] }, MasteryEvidenceRow[]>(
+    "learning",
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/mastery-evidence${suffix}`,
+    (w) => (Array.isArray(w?.evidence) ? w.evidence : []),
+    () => unavailable<MasteryEvidenceRow[]>(
+      "LEARNING_SERVICE_UNAVAILABLE", "Skill evidence is unavailable right now.", "AIVO-LEARN-503"));
+};
+
+export const listBrainTasks = (status: "active" | "all" | "completed" = "active") =>
+  viaService<TaskCenter, TaskCenter | null>(
+    "comms",
+    `/api/comms/tasks?status=${status}`,
+    (w) => (w && Array.isArray(w.tasks) ? w : null),
+    () => unavailable<TaskCenter | null>(
+      "COMMS_SERVICE_UNAVAILABLE", "Your tasks are unavailable right now.", "AIVO-COMMS-503"));
+
+export const markBrainTaskRead = (taskId: ID) =>
+  viaServiceWrite<{ id?: string }, { id: string } | null>(
+    "comms", `/api/comms/tasks/${encodeURIComponent(taskId)}/read`, { method: "POST", body: {} },
+    (w) => (w?.id ? { id: w.id } : null),
+    // A task marked read locally but not server-side would silently defeat the
+    // escalation sweep, so a failed write must surface as a failure.
+    () => unavailable<{ id: string } | null>(
+      "COMMS_SERVICE_UNAVAILABLE", "Could not mark the task as read.", "AIVO-COMMS-503"));
+
+export const completeBrainTask = (taskId: ID) =>
+  viaServiceWrite<{ id?: string }, { id: string } | null>(
+    "comms", `/api/comms/tasks/${encodeURIComponent(taskId)}/complete`, { method: "POST", body: {} },
+    (w) => (w?.id ? { id: w.id } : null),
+    () => unavailable<{ id: string } | null>(
+      "COMMS_SERVICE_UNAVAILABLE", "Could not complete the task.", "AIVO-COMMS-503"));
+
+export const getDistrictAdaptiveDaily = (tenantId: string, days = 30) =>
+  viaService<DistrictAdaptiveDaily, DistrictAdaptiveDaily | null>(
+    "admin",
+    `/api/admin-svc/district/${encodeURIComponent(tenantId)}/adaptive-daily?days=${days}`,
+    (w) => (w && Array.isArray(w.rows) ? w : null),
+    () => unavailable<DistrictAdaptiveDaily | null>(
+      "ADMIN_SERVICE_UNAVAILABLE", "District figures are unavailable right now.", "AIVO-ADMIN-503"));
