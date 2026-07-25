@@ -33,7 +33,7 @@
 | Process-local corroboration/dedup | **Closed.** `observation_corroborations` (idempotent, expiring) + the store's open-state dedup unique index; the in-process latch is gone (CI-gated) |
 | Ordinary NATS where durable needed | **Closed for state-changing hops.** Transactional outbox is the durable record on every state-changing hop (TS + Python producers, `FOR UPDATE SKIP LOCKED` drains, backoff, DLQ, replay, backlog readiness endpoints); bus publishes are notifications on top |
 | V2 notifications resolve only the guardian | **Closed.** Care-team fan-out (guardian + co-parent seats + delegated teacher/caregiver/therapist relationships) recorded as durable `notification_tasks` rows (dedupe, priority, escalation columns, lifecycle states) before channel delivery; failure marks the task, never erases it |
-| Teacher/therapist/caregiver/school/district adaptive reporting incomplete | **Partially closed.** Server side is complete: `district_adaptive_daily` read model + tenant/school-scoped, small-cell-suppressed API; audience-keyed explanations persisted on every finding; teacher/therapist summaries on recommendations. Remaining UI panels are listed under Residual risks |
+| Teacher/therapist/caregiver/school/district adaptive reporting incomplete | **Closed for customer roles.** Server side: `district_adaptive_daily` read model + tenant/school-scoped, small-cell-suppressed API; audience-keyed explanations persisted on every finding; BD-01 findings read, BD-02 evidence read, BD-12 task-center APIs. UI: parent, teacher, therapist, caregiver, and district panels shipped on the shared honest-state kit (see “Design-handoff delivery” below). Platform-admin consoles and the learner surface remain under Residual risks (MB-10/MB-11) |
 | KT model staging-canary not production-certified | **Closed as a gate.** Real calibration pipeline (Brier/log-loss/ECE/AUC one-step-ahead replay with temporal holdout; supported excluded from scoring, barriers excluded entirely) + threshold registry + `model_scorecards` table + CI gate binding production flags to passing scorecards for the exact served version. The flag stays OFF until a real-data scorecard passes — by design |
 | Mobile does not produce parity evidence | **Closed structurally.** Mobile runs the SAME lesson-shell path (shared hook → learning-svc), so the evidence contract is shared; the version-stamping fixes apply to both surfaces, and `x-aivo-surface` (Expo build-time marker) makes mobile evidence attributable (`mobile_lesson_shell`) |
 
@@ -130,27 +130,85 @@ keys, monitor re-evaluation idempotency, JetStream-independent durable record,
 observation-window persistence across restarts, cross-tenant denial — each has
 a dedicated test.
 
+## Design-handoff delivery (Stage 2)
+
+The AivoLMS Main Brain design package (docs/brain-ui-design in the handoff
+zip; build order MB-00→MB-12, wires BD-01…BD-16) drove a second delivery
+pass on the role-facing surfaces:
+
+- **New read wires** (all relationship-scoped through the canonical
+  resolver, never same-tenant):
+  - **BD-01** `GET /api/findings/learner/:learnerId` (recommendation-svc):
+    audience-projected findings — parent/caregiver get the plain-language
+    explanation without the professional trend payload; teacher/therapist
+    get trend + windows; every row carries model/policy provenance.
+  - **BD-02** `GET /api/learning/learners/:learnerId/mastery-evidence`
+    (learning-svc): immutable evidence rows with support level, bridge-skill
+    marker (`standardCode === null`), input mode, hints, latency, and the
+    exact `profileVersion`/`observedStateVersion` stamps.
+  - **BD-12** `GET/POST /api/comms/tasks…` (comms-svc): the durable task
+    center — audience-scoped list with unread/escalated counts, owner-only
+    idempotent read/complete transitions (never deleted), plus the hourly
+    `comms.task-escalation` sweep (advisory-locked) that stamps
+    `escalated_at` on unread high-priority tasks older than 72h and expires
+    past-due informational tasks. This closes the “escalation sweep not
+    scheduled” residual from Stage 1.
+- **Shared honest-state kit** (`apps/web/src/components/brain/state-kit.tsx`):
+  six-state chips (icon + label, never color-only), evidence freshness
+  badges (fresh <24h / aging <7d / stale ≥7d), designed honest states
+  (insufficient evidence ≠ “no concerns”; monitoring off; model not
+  certified; unavailable; partial), privacy-suppressed cells, and
+  `MetricCell` which renders “—” for missing values — an unavailable metric
+  is never rendered as zero.
+- **Role panels**: parent (`/parent/learners/[id]/brain`), teacher
+  (`/teacher/students/[id]/adaptive`), therapist
+  (`/therapist/clients/[id]/adaptive`), caregiver (`/caregiver/brain`,
+  parent-approved scope only), and district (`/admin/district/adaptive`,
+  reading only the suppressed read model; the browser addresses its own
+  tenant as `current`, resolved server-side from verified claims).
+- **i18n**: full `brain.*` namespace added to the English catalog (the
+  crowdin pipeline machine-translates the other locales as usual).
+- **CI gates** (handoff doc 22 §CI, added to
+  `scripts/check-main-brain-invariants.mjs`): forbidden internal jargon
+  (`JetStream|BKT|DKT|canary|AIVO_[A-Z_]+`) in the Main Brain customer
+  bundles and surfaces; no editable identity fields
+  (`name="actorRole|tenantId|schoolId"`) anywhere in the apps; a
+  learner-string leak audit (clinical/eligibility/risk vocabulary) armed
+  over `brain.learner*` namespaces for when MB-11 ships.
+- **Tests**: BD-01 relationship/audience projection (recommendation-svc
+  E2E), BD-02 scoping + filter + cross-tenant denial (learning-svc), BD-12
+  audience scoping, durable idempotent transitions, and escalation/expiry
+  sweep (comms-svc) — all on real Postgres.
+
 ## Residual risks / follow-ups (honest list)
 
-1. **Role-facing UI panels**: teacher/therapist/caregiver/school/district
-   adaptive dashboards and the parent finding-drill-down cards consume
-   already-persisted, already-authorized data but are not yet rendered
-   (server contracts complete; the audit's R12-class gap remains at the UI
-   layer).
-2. **Model activation**: `AIVO_MASTERY_MODEL_ENABLED` and both agentic flags
+1. **Platform-admin consoles (MB-10)**: monitor-agent scorecard review,
+   dead-letter/backlog operations UI, and threshold-registry editing are
+   API-complete but have no console; operators use the internal endpoints.
+2. **Learner surface + mobile parity screens (MB-11)**: the learner “How
+   AIVO is helping me” view (RenderProfile + `learnerFacingSummary` only)
+   and the mobile ports of the new role panels are not yet built. The
+   learner leak-audit CI gate is already armed for their strings.
+3. **A11y/l10n/visual-regression hardening (MB-12)**: handoff gates 4–5
+   (chart-without-table lint, analytics payload schema) are not yet wired —
+   no Main Brain chart or analytics payload ships yet, so there is nothing
+   for them to bind to honestly; add them with the first chart. Two
+   pre-existing strings outside the Main Brain surface match the
+   forbidden-term regex (the ops provisioning `qrIncomplete` env-var hint
+   and the StandardsProgress professional “BKT” label) and are excluded
+   from gate scope rather than silently grandfathered — widening the gate
+   catalog-wide is part of this item.
+4. **Model activation**: `AIVO_MASTERY_MODEL_ENABLED` and both agentic flags
    remain OFF. Correct next step: run the calibration replay against
    production-scale observation data, commit the scorecard, then canary —
    the gates enforce this order.
-3. **`data-governance-svc`** consent/DSAR routes still prefer body-supplied
+5. **`data-governance-svc`** consent/DSAR routes still prefer body-supplied
    actor attribution (`body.actorRole ?? actor.actorRole`) — outside the
    recommendation scope this initiative hardened, same class of smell.
-4. **JetStream in services/**: the durable record is the Postgres outbox;
+6. **JetStream in services/**: the durable record is the Postgres outbox;
    bus fan-out still rides the core-NATS realtime bus. Migrating fan-out to
    the web stack's JetStream transport is a contained follow-up.
-5. **Notification escalation timers** (digest windows, overdue escalation
-   sweeps) have columns + dedupe live; the escalation sweep job is not yet
-   scheduled.
-6. Legacy `brain_recommendations` readers (family-svc dashboard, data-export)
+7. Legacy `brain_recommendations` readers (family-svc dashboard, data-export)
    still read the mirror; they see supersession markers but haven't been
    repointed to v2 reads.
 

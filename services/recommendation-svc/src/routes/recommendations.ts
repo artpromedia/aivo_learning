@@ -228,6 +228,76 @@ export function registerRecommendationRoutes(
     },
   );
 
+  // BD-01 (Main Brain design handoff): findings read model. Relationship-
+  // scoped like every learner read; each finding carries ONE audience-
+  // appropriate explanation string (parent/teacher/therapist projection —
+  // never the whole audience map to a narrower role), the full trend used,
+  // period, confidence, and model/policy versions. Never invents rows: an
+  // empty list is the honest "no findings sections" state, not "no
+  // concerns".
+  app.get<{ Params: { learnerId: string }; Querystring: { status?: string; limit?: string } }>(
+    "/api/findings/learner/:learnerId",
+    async (request, reply) => {
+      const scope = await requireLearnerScope(request, reply, request.params.learnerId);
+      if (!scope) return;
+      if (!db) return { findings: [] };
+      const { mainBrainFindings } = await import("@aivo/db");
+      const { and, desc, eq } = await import("drizzle-orm");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const dbAny = db as any;
+      const status = request.query?.status ?? "open";
+      const max = Math.min(100, Math.max(1, Number(request.query?.limit ?? 25) || 25));
+      const rows = await dbAny
+        .select()
+        .from(mainBrainFindings)
+        .where(
+          and(
+            eq(mainBrainFindings.learnerId, request.params.learnerId),
+            ...(status === "all" ? [] : [eq(mainBrainFindings.status, status)]),
+          ),
+        )
+        .orderBy(desc(mainBrainFindings.createdAt))
+        .limit(max);
+      const audienceKey =
+        scope.relationship === "teacher" ||
+        scope.relationship === "school_admin" ||
+        scope.relationship === "sped_lead"
+          ? "teacher"
+          : scope.relationship === "therapist"
+            ? "therapist"
+            : scope.relationship === "self"
+              ? "learner"
+              : "parent"; // guardians, caregivers, platform support
+      const fullTrend = scope.relationship !== "caregiver" && scope.relationship !== "self";
+      return {
+        findings: rows.map((f: Record<string, unknown>) => {
+          const explanation = (f.explanation ?? {}) as Record<string, string>;
+          return {
+            id: f.id,
+            findingType: f.findingType,
+            status: f.status,
+            subjectKey: f.subjectKey,
+            skillId: f.skillId,
+            severity: f.severity,
+            confidence: f.confidence,
+            evidenceSufficiency: f.evidenceSufficiency,
+            explanation:
+              explanation[audienceKey] ?? explanation.parent ?? "",
+            ...(fullTrend ? { trend: f.trend } : {}),
+            windowStart: f.windowStart,
+            windowEnd: f.windowEnd,
+            iepRelevant: f.iepRelevant,
+            modelVersion: f.modelVersion,
+            policyVersion: f.policyVersion,
+            createdAt: f.createdAt,
+            resolvedAt: f.resolvedAt,
+            resolvedReason: f.resolvedReason,
+          };
+        }),
+      };
+    },
+  );
+
   /**
    * Shared decision guard: verified role must be a decision role, must hold
    * the matching ACTIVE relationship, and must pass the tenant approval

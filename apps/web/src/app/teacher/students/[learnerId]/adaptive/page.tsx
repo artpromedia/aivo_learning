@@ -1,0 +1,41 @@
+"use client";
+
+/**
+ * Teacher adaptive panel (design handoff MB-04 — board T1).
+ *
+ * The six concepts the audit's R12 demanded, from the same relationship-
+ * scoped reads the parent surface uses — the server projects teacher-facing
+ * explanation strings and enforces the teacher's roster relationship
+ * (403 without an active link):
+ *   target standard + presented level (explainability feed's teacher rows),
+ *   findings (teacher projection), independent-vs-supported mastery and
+ *   prerequisite gaps + scaffold level (evidence table), and the durable
+ *   review tasks assigned to this teacher.
+ */
+import * as React from "react";
+import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { GraduationCap } from "lucide-react";
+import { FindingsFeed } from "@/components/brain/FindingsFeed";
+import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
+import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
+
+export default function TeacherAdaptivePage() {
+  const { learnerId } = useParams<{ learnerId: string }>();
+  const t = useTranslations("brain.teacher");
+  if (!learnerId) return null;
+  return (
+    <div className="mx-auto max-w-3xl space-y-4 p-4">
+      <header className="flex items-center gap-2">
+        <GraduationCap className="h-5 w-5 text-primary" aria-hidden />
+        <div>
+          <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
+          <p className="text-[12px] text-muted">{t("subtitle")}</p>
+        </div>
+      </header>
+      <TaskCenterCard />
+      <FindingsFeed learnerId={learnerId} includeResolved />
+      <SkillEvidenceTable learnerId={learnerId} limit={40} />
+    </div>
+  );
+}

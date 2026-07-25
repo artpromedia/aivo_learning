@@ -13,7 +13,7 @@
  * path, brain-svc regression-mapping, mastery-svc support/barrier tests).
  */
 import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -219,6 +219,74 @@ mustContain(
   ["forbidden_cross_tenant", "no_school_assignment", '"delayed"'],
   "aggregate serving must be tenant/school scoped and render degraded as delayed, never zero",
 );
+
+// ── 12. Design-handoff surface gates (doc 22 §CI) ──────────────────────────
+// 12a. No internal jargon in Main Brain customer bundles. Infra terms,
+// model acronyms, and env-flag names must never render to families or
+// school staff. Scope: the `brain` message namespace in every locale +
+// the brain components/pages. (Two pre-existing strings outside the Main
+// Brain surface — the ops provisioning `qrIncomplete` env-var hint and the
+// StandardsProgress professional "BKT" label — are tracked as MB-12
+// residual hardening, not silently grandfathered into this scope.)
+const FORBIDDEN_CUSTOMER_TERMS = /JetStream|\bBKT\b|\bDKT\b|canary|AIVO_[A-Z_]+/;
+for (const file of readdirSync(path.join(ROOT, "apps/web/messages")).filter((f) =>
+  f.endsWith(".json"),
+)) {
+  const catalog = JSON.parse(
+    readFileSync(path.join(ROOT, "apps/web/messages", file), "utf8"),
+  );
+  if (catalog.brain && FORBIDDEN_CUSTOMER_TERMS.test(JSON.stringify(catalog.brain))) {
+    failures.push(
+      `apps/web/messages/${file}: \`brain\` namespace leaks internal jargon (JetStream/BKT/DKT/canary/AIVO_* flag names) into customer-facing text`,
+    );
+  }
+}
+const brainSurfaceLeaks = gitGrep("JetStream|\\bBKT\\b|\\bDKT\\b|canary|AIVO_[A-Z_]+", [
+  "apps/web/src/components/brain/",
+  "apps/web/src/lib/api/main-brain.ts",
+  "apps/web/src/app/parent/learners/",
+  "apps/web/src/app/teacher/students/",
+  "apps/web/src/app/therapist/clients/",
+  "apps/web/src/app/caregiver/brain/",
+  "apps/web/src/app/admin/district/adaptive/",
+]);
+if (brainSurfaceLeaks.length > 0) {
+  failures.push(
+    `internal jargon in Main Brain customer surfaces:\n  ${brainSurfaceLeaks.join("\n  ")}`,
+  );
+}
+
+// 12b. No editable identity/authority fields anywhere in the apps: a form
+// input named after an identity claim is a forged-authority vector even
+// when the server ignores it.
+const editableIdentity = gitGrep('name=["\'](actorRole|tenantId|schoolId)["\']', ["apps/"]);
+if (editableIdentity.length > 0) {
+  failures.push(
+    `editable identity fields in app form inputs:\n  ${editableIdentity.join("\n  ")}`,
+  );
+}
+
+// 12c. Learner-surface leak audit: any learner-facing string under the
+// `brain` namespace must never carry clinical/eligibility/risk vocabulary.
+// (No learner brain surface ships yet — MB-11 — but the gate is armed so
+// the first learner string added is audited, not trusted.)
+const LEARNER_LEAK = /diagnos|\biep\b|functioning|percentile|risk score|regression/i;
+for (const file of readdirSync(path.join(ROOT, "apps/web/messages")).filter((f) =>
+  f.endsWith(".json"),
+)) {
+  const catalog = JSON.parse(
+    readFileSync(path.join(ROOT, "apps/web/messages", file), "utf8"),
+  );
+  const brain = catalog.brain ?? {};
+  for (const [key, value] of Object.entries(brain)) {
+    if (!/learner/i.test(key)) continue;
+    if (LEARNER_LEAK.test(JSON.stringify(value))) {
+      failures.push(
+        `apps/web/messages/${file}: brain.${key} leaks clinical/risk vocabulary into a learner-facing string`,
+      );
+    }
+  }
+}
 
 // ── Report ─────────────────────────────────────────────────────────────────
 if (failures.length > 0) {

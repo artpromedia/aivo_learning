@@ -50,7 +50,11 @@ export function registerDistrictAdaptiveRoutes(app: FastifyInstance, db: Databas
     } catch {
       return reply.code(401).send({ error: "invalid_token" });
     }
-    const { tenantId } = req.params;
+    // "current" resolves to the caller's OWN tenant from the verified
+    // claims — the browser never supplies a tenant id it could edit.
+    const tenantId =
+      req.params.tenantId === "current" ? claims.tenantId : req.params.tenantId;
+    if (!tenantId) return reply.code(400).send({ error: "tenant_unresolvable" });
     const isDistrict = DISTRICT_ROLES.has(claims.role);
     const isSchool = SCHOOL_ROLES.has(claims.role);
     if (!isDistrict && !isSchool) {

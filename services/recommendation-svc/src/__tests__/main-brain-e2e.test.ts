@@ -483,6 +483,44 @@ describeDb("Main Brain closed loop (Postgres)", () => {
     expect(abilityRecsForSkill.length).toBe(0);
   });
 
+  it("BD-01: findings read is relationship-scoped and audience-projected", async () => {
+    // Parent (guardian) read: parent-projected explanation + full trend.
+    const asParent = await app.inject({
+      method: "GET",
+      url: `/api/findings/learner/${learnerId}?status=all`,
+      headers: parentHeaders(),
+    });
+    expect(asParent.statusCode).toBe(200);
+    const parentFindings = (asParent.json() as { findings: Array<Record<string, unknown>> })
+      .findings;
+    expect(parentFindings.length).toBeGreaterThanOrEqual(2);
+    const regression = parentFindings.find(
+      (f) => f.findingType === "sustained_regression",
+    )!;
+    expect(regression).toBeDefined();
+    expect(typeof regression.explanation).toBe("string");
+    expect(String(regression.explanation)).toContain("not just one");
+    expect(regression.trend).toBeDefined();
+    expect(regression.modelVersion).toBeTruthy();
+
+    // A same-tenant stranger is denied the findings read too.
+    const strangerId = randomUUID();
+    await db.insert(users).values({
+      id: strangerId,
+      tenantId,
+      name: "Findings Stranger",
+      role: "PARENT",
+      email: `fstranger-${strangerId}@test.local`,
+    });
+    const asStranger = await app.inject({
+      method: "GET",
+      url: `/api/findings/learner/${learnerId}`,
+      headers: { "x-actor-id": strangerId, "x-actor-role": "parent", "x-tenant-id": tenantId },
+    });
+    expect(asStranger.statusCode).toBe(403);
+    await db.delete(users).where(eq(users.id, strangerId));
+  });
+
   it("cross-tenant and unrelated same-tenant actors are denied", async () => {
     const recs = await store.listByLearner(learnerId);
     const anyRec = recs[0];

@@ -302,3 +302,55 @@ test("scoping: a stranger tenant's token gets 403; unknown learner 404; no token
   });
   assert.equal(anon.statusCode, 401);
 });
+
+test("mastery-evidence (BD-02): scoped rows with support/bridge/version fields; filters honored", { skip: SKIP }, async () => {
+  const { adaptiveMasteryEvidence } = await import("@aivo/db");
+  const fam = await seedFamily();
+  const stranger = await seedFamily();
+  const sessionId = randomUUID();
+  await db.insert(adaptiveMasteryEvidence).values([
+    {
+      tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: sessionId,
+      subjectKey: "math", skillId: "math.b1", standardCode: null, targetGrade: "3",
+      supportLevel: 2, attempted: 4, correct: 3, hintsUsed: 2, inputMode: "voice",
+      outcome: "mastered_with_support", profileVersion: 2, observedStateVersion: 5,
+      sourceSurface: "mobile_lesson_shell",
+    },
+    {
+      tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: sessionId,
+      subjectKey: "reading", skillId: "reading.s1", standardCode: "AIVO.ELA.3.1",
+      targetGrade: "3", supportLevel: 0, attempted: 5, correct: 5,
+      outcome: "mastered_independent",
+    },
+  ]);
+
+  const all = await get(fam, `/api/learning/learners/${fam.learnerId}/mastery-evidence`);
+  assert.equal(all.status, 200);
+  assert.equal(all.body.evidence.length, 2);
+  const bridge = all.body.evidence.find((r: any) => r.skillId === "math.b1");
+  // The full evidence contract travels: bridge flag, support rung, REAL
+  // hints, captured input mode, and the exact versions that shaped it.
+  assert.equal(bridge.isBridgeSkill, true);
+  assert.equal(bridge.supportLevel, 2);
+  assert.equal(bridge.hintsUsed, 2);
+  assert.equal(bridge.inputMode, "voice");
+  assert.equal(bridge.profileVersion, 2);
+  assert.equal(bridge.observedStateVersion, 5);
+  assert.equal(bridge.sourceSurface, "mobile_lesson_shell");
+
+  const filtered = await get(
+    fam,
+    `/api/learning/learners/${fam.learnerId}/mastery-evidence?subject=reading`,
+  );
+  assert.equal(filtered.status, 200);
+  assert.equal(filtered.body.evidence.length, 1);
+  assert.equal(filtered.body.evidence[0].isBridgeSkill, false);
+
+  // Learner-scoped like every adaptive read: cross-tenant token → 403.
+  const forbidden = await get(
+    fam,
+    `/api/learning/learners/${fam.learnerId}/mastery-evidence`,
+    stranger.parentToken,
+  );
+  assert.equal(forbidden.status, 403);
+});
