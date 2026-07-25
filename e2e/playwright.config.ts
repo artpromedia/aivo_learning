@@ -59,7 +59,7 @@ export default defineConfig({
   },
   projects: [
     // Non-browser project: specs use the APIRequestContext only.
-    { name: "api", testIgnore: [/tests[\\/]ui[\\/]/, /tests[\\/]staging[\\/]/] },
+    { name: "api", testIgnore: [/tests[\\/]ui[\\/]/, /tests[\\/]staging[\\/]/, /tests[\\/]plane[\\/]/] },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the
     // api project never needs browser binaries.
     {
