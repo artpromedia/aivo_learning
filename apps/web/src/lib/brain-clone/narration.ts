@@ -76,12 +76,12 @@ function capitalize(s: string): string {
 export function twoBrainDescription(firstName: string): string {
   const name = firstName.trim() || "your learner";
   return (
-    `On the left is the AIVO Learning Brain—the complete teaching foundation shared by every AIVO ` +
-    `tutor. On the right is ${name}'s AIVO Learning Brain, which begins as a dim outline and gains its ` +
+    `On the left is the AIVO Main Brain—the shared teaching foundation used by every AIVO ` +
+    `tutor. On the right is ${name}'s Learning Brain, which begins as a dim outline and gains its ` +
     `own colors and connections as AIVO personalizes the foundation. Information moves from left to ` +
-    `right: AIVO copies its teaching framework into ${name}'s learning model and adjusts it to fit the ` +
-    `evidence you provided. ${name}'s brain becomes visibly distinct—this is an educational learning ` +
-    `model, not a copy of a biological brain.`
+    `right: AIVO synthesizes a learning profile for ${name} from the evidence you authorized and ` +
+    `adjusts it to fit. ${name}'s Learning Brain becomes visibly distinct—this is an educational ` +
+    `learning profile, not a copy of a biological brain.`
   );
 }
 

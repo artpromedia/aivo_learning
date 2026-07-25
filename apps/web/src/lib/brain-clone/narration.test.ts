@@ -25,7 +25,8 @@ describe("brain-clone narration (prompt §13)", () => {
 
   it("the two-brain description names both brains and the left-to-right direction", () => {
     const d = twoBrainDescription("Mia");
-    expect(d).toMatch(/AIVO Learning Brain/);
+    expect(d).toMatch(/AIVO Main Brain/);
+    expect(d).toMatch(/Mia's Learning Brain/);
     expect(d).toMatch(/left/i);
     expect(d).toMatch(/right/i);
     expect(d).toMatch(/left to right/i);

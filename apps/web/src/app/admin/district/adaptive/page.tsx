@@ -19,6 +19,7 @@ import { getDistrictAdaptiveDaily } from "@/lib/api";
 import type { DistrictAdaptiveRow } from "@/lib/api/main-brain";
 import { Card } from "@/components/primitives/Card";
 import { HonestState, MetricCell } from "@/components/brain/state-kit";
+import { DistrictBrainStatusCard } from "@/components/brain-clone/DistrictBrainStatus";
 
 const METRICS: Array<{ key: keyof DistrictAdaptiveRow; labelKey: string }> = [
   { key: "learnersWithEvidence", labelKey: "withEvidence" },
@@ -88,6 +89,9 @@ export default function DistrictAdaptivePage() {
               })}
         </span>
       </header>
+
+      {/* R3 — Learning Brain aggregate (design doc 04 §3; wire BC-07). Counts only, no contents. */}
+      <DistrictBrainStatusCard />
 
       {district === null ? (
         <HonestState kind="insufficientEvidence" />

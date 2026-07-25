@@ -13,3 +13,6 @@ export * from "./readiness";
 export * from "./storyboard";
 export * from "./narration";
 export * from "./adapt";
+export * from "./insight-groups";
+export * from "./changes";
+export * from "./team";

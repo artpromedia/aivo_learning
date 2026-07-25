@@ -56,7 +56,7 @@ describe("brain-clone language truthfulness (prompt §1)", () => {
     const replay = openingCopy("Sam", "replay");
     const live = openingCopy("Sam", "live");
     expect(replay.title).toMatch(/^How AIVO built/);
-    expect(live.title).toMatch(/^Building/);
+    expect(live.title).toMatch(/^Creating/); // doc 11: "Building {name}'s AIVO learning brain" → "Creating {label}"
     // Neither claims a percentage or ongoing computation in replay.
     expect(checkCopy(replay.title + " " + replay.body).ok).toBe(true);
     expect(replay.body).not.toMatch(/%/);

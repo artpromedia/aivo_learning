@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BrainCircuit } from "lucide-react";
 import * as api from "@/lib/api";
@@ -13,6 +13,15 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { useToast } from "@/components/primitives/Toast";
+import { BrainProfileSummary } from "@/components/brain-clone/BrainProfileSummary";
+import { BrainChangeSummary } from "@/components/brain-clone/BrainChangeSummary";
+import { signatureForLearner } from "@/components/brain-clone/brain-visual";
+import {
+  learnerLabel,
+  orderDecisions,
+  profileToDecisions,
+  type BrainProfileChangeRecord,
+} from "@/lib/brain-clone";
 
 const SUBJ_TONE: Record<string, string> = {
   ela: "bg-sky-50 text-sky-600", math: "bg-emerald-50 text-emerald-600",
@@ -38,6 +47,9 @@ function Row({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
 
 export default function BrainProfileTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const highlightChangeId = searchParams?.get("change") ?? undefined;
   const t = useTranslations("parent.learnerProfile.brain");
   const ts = useTranslations("tutors.subjects");
   const tm = useTranslations("common.mastery");
@@ -47,10 +59,23 @@ export default function BrainProfileTab() {
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  const readiness = useResult(() => api.getBrainCloneReadiness(learnerId), [learnerId]);
+  const cloneState = useResult(() => api.getBrainCloneState(learnerId), [learnerId]);
+  // S3 change feed (BC-04). Until the wire is served this errors — we then render the honest
+  // "not available yet" note (deep link only) instead of fabricating change history.
+  const changes = useResult(() => api.listBrainProfileChanges(learnerId), [learnerId]);
+  const [ackedIds, setAckedIds] = React.useState<Record<string, string>>({});
+  const [ackPendingId, setAckPendingId] = React.useState<string | null>(null);
   const [regenOpen, setRegenOpen] = React.useState(false);
   const [adjustOpen, setAdjustOpen] = React.useState(false);
   const [note, setNote] = React.useState("");
   const [saving, setSaving] = React.useState(false);
+
+  // Deep link (?change=:id): bring the referenced change into view once the feed renders.
+  React.useEffect(() => {
+    if (!highlightChangeId || changes.status !== "success") return;
+    document.getElementById(`bc-change-${highlightChangeId}`)?.scrollIntoView({ block: "center" });
+  }, [highlightChangeId, changes.status]);
 
   if (brain.status === "loading" || mastery.status === "loading") return <Loading label={tc("states.loading")} />;
   if (brain.status === "error" || !brain.data || !mastery.data) {
@@ -93,8 +118,73 @@ export default function BrainProfileTab() {
     }
   };
 
+  // RE1 embed inputs — real values only; readiness status wins, profile status is the fallback.
+  const signature = signatureForLearner(learnerId);
+  const label = learnerLabel(name);
+  const cloneStatus =
+    readiness.data?.status ??
+    (b.status === "approved" ? "approved" : b.status === "pending_review" ? "review_required" : "ready_to_build");
+  const hasIep = readiness.data?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false;
+  const topInsights = orderDecisions(profileToDecisions(b, { hasIep })).filter(
+    (d) => !d.provenance.needsMoreEvidence,
+  );
+
+  // S3 rows with optimistic acks applied (rolled back on API failure).
+  const changeRows: BrainProfileChangeRecord[] = (changes.data ?? []).map((c) =>
+    ackedIds[c.id] && !c.ackedAt ? { ...c, ackedAt: ackedIds[c.id] } : c,
+  );
+  const ackChange = async (changeId: string) => {
+    setAckPendingId(changeId);
+    setAckedIds((m) => ({ ...m, [changeId]: new Date().toISOString() }));
+    const r = await api.ackBrainProfileChange(learnerId, changeId);
+    setAckPendingId(null);
+    if (r.status === "success") {
+      changes.reload();
+    } else {
+      setAckedIds((m) => {
+        const { [changeId]: _dropped, ...rest } = m;
+        return rest;
+      });
+      toast(tc("states.errorTitle"), { tone: "error" });
+    }
+  };
+
   return (
     <div className="space-y-4">
+      {/* RE1 — Learning Brain summary embed (design handoff; sits above the existing cards) */}
+      <BrainProfileSummary
+        learnerFirstName={name}
+        learnerLabel={label}
+        status={cloneStatus}
+        revision={cloneState.data?.version}
+        visualSignature={signature}
+        topInsights={topInsights}
+        onSeeAll={() => router.push(`/parent/learners/${learnerId}/brain-clone-watch`)}
+        onReplay={() => router.push(`/parent/learners/${learnerId}/brain-clone-watch`)}
+      />
+
+      {/* S3 — profile changes + acknowledgement (renders only from a real served feed; a deep link
+          without one gets an honest explanatory note instead of fabricated rows) */}
+      {changes.status === "success" && (changeRows.length > 0 || highlightChangeId) && (
+        <BrainChangeSummary
+          learnerFirstName={name}
+          changes={changeRows}
+          approvedRevision={
+            cloneState.data && !cloneState.data.inReview ? cloneState.data.version : undefined
+          }
+          onAck={ackChange}
+          ackPendingId={ackPendingId}
+          onOpenIep={() => router.push(`/parent/learners/${learnerId}/iep`)}
+          highlightChangeId={highlightChangeId}
+        />
+      )}
+      {changes.status === "error" && highlightChangeId && (
+        <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">
+          Change history isn&apos;t available yet — nothing about {name}&apos;s lessons changed
+          without your approval.
+        </p>
+      )}
+
       {/* persona */}
       <div className="flex flex-wrap items-start gap-4 rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-[#F3EEFE] to-[#FBF4EA] p-[22px]">
         <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-white shadow-card">
