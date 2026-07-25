@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Sparkline } from "@/components/ui/charts";
+import { FreshnessBadge, SourceLine, type Freshness } from "@/components/ui/FreshnessBadge";
 
 /**
  * Colorful, clickable KPI card for the operational dashboard (§8). Each card is
@@ -44,9 +45,23 @@ export interface KpiCardProps {
    * shown as a real number (e.g. a fabricated 0).
    */
   unavailable?: boolean;
+  /**
+   * Honest-data labelling (design §B): where the number came from, when it was
+   * read, and how much to trust it. When `source` is set, the card renders the
+   * source + updated line; `freshness` adds the trust badge; `methodology`
+   * explains derived figures. `unavailable: true` implies freshness
+   * "unavailable" without repeating it.
+   */
+  source?: string;
+  updated?: string;
+  freshness?: Freshness;
+  methodology?: string;
 }
 
-export function KpiCard({ label, value, tone = "slate", href, icon, spark, deltaPct, caption, alert, unavailable }: KpiCardProps) {
+export function KpiCard({
+  label, value, tone = "slate", href, icon, spark, deltaPct, caption, alert, unavailable,
+  source, updated, freshness, methodology,
+}: KpiCardProps) {
   const t = TONES[tone];
   const body = (
     <>
@@ -78,6 +93,14 @@ export function KpiCard({ label, value, tone = "slate", href, icon, spark, delta
         <div className={cn("mt-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold", deltaPct >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>
           {deltaPct >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
           {Math.abs(deltaPct)}%
+        </div>
+      ) : null}
+      {source || freshness || unavailable ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-plane-100 pt-1.5">
+          {freshness || unavailable ? (
+            <FreshnessBadge freshness={unavailable ? "unavailable" : freshness!} asOf={updated} />
+          ) : null}
+          {source && updated ? <SourceLine source={source} updated={updated} methodology={methodology} /> : null}
         </div>
       ) : null}
     </>

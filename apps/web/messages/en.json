@@ -4755,6 +4755,126 @@
       "kpiDraftToActive": "Avg days draft → active",
       "funnelTitle": "Lifecycle pipeline",
       "materialityNote": "Recommendations by materiality: {material} material, {minor} minor. Material changes require consent per the district policy."
+    },
+    "permission": {
+      "readOnlyBody": "You have read-only access · granted by {grantor} · {date}",
+      "readOnlyDisclosure": "What could Manage do?",
+      "narrowedChip": "Custom access",
+      "narrowedBody": "Your grant removes {count, plural, one {# console} other {# consoles}} from the standard role.",
+      "revokedTitle": "Your access changed",
+      "revokedBody": "This console is no longer part of your access, so its contents have been cleared from this page. Request renewal if you still need it.",
+      "revokedAction": "Request renewal",
+      "expiredTitle": "This access has expired",
+      "changedTitle": "Your permissions changed while this page was open",
+      "changedBody": "The server refused an action this page had already offered. Controls are disabled until you reload with your current access.",
+      "changedAction": "Reload with current access",
+      "deniedRole": "This area belongs to {role}. Your role doesn't include it.",
+      "askContact": "Ask {name}"
+    },
+    "freshness": {
+      "live": "Live",
+      "stale": "As of {asOf}",
+      "partial": "Partial — {missing} unavailable",
+      "estimated": "Estimated",
+      "unavailable": "Unavailable",
+      "unavailableHint": "This figure could not be read. It is not zero.",
+      "retry": "Retry",
+      "source": "Source: {service}",
+      "updated": "Updated {when}",
+      "methodology": "How this is calculated"
+    },
+    "stepUp": {
+      "required": "Verification required",
+      "chip": "Verified · {minutes}m left",
+      "dialogTitle": "Verify to {action}",
+      "dialogBody": "This is a high-risk change. Verification covers {scope} for five minutes and is recorded with the action.",
+      "expiredMidFlow": "Your verification expired. Verify again — your entries were kept.",
+      "passkey": "Use passkey",
+      "totp": "Use authenticator code",
+      "reasonLabel": "Reason (recorded)",
+      "ticketLabel": "Ticket or case reference",
+      "cancel": "Cancel",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "failed": "Verification didn't complete. Try again."
+    },
+    "receipt": {
+      "title": "Operation record",
+      "operationId": "Operation",
+      "action": "Action",
+      "resource": "Resource",
+      "scope": "Scope",
+      "actor": "Performed by",
+      "onBehalfOf": "Performed by AIVO support acting as {name}",
+      "reason": "Reason",
+      "reference": "Reference",
+      "before": "Before",
+      "after": "After",
+      "result": "Result",
+      "at": "When",
+      "job": "Background job",
+      "followUp": "Next step",
+      "rollback": "Roll back",
+      "notReversible": "Not reversible — {why}",
+      "partialTable": "Per-item results",
+      "copyId": "Copy operation ID",
+      "resultOk": "Completed",
+      "resultBlocked": "Blocked",
+      "resultError": "Failed",
+      "resultPartial": "Partly completed",
+      "auditPending": "Recording…",
+      "auditConfirmed": "Recorded · {ref}",
+      "auditDelayed": "Recorded locally; delivery to the audit log is delayed and will retry.",
+      "auditFailed": "Recording failed — contact support before repeating this action."
+    },
+    "export": {
+      "title": "Export data",
+      "open": "Export…",
+      "stepDataset": "Dataset",
+      "stepScope": "Scope",
+      "stepFields": "Fields",
+      "stepFilters": "Filters",
+      "stepEstimate": "Estimate",
+      "stepReason": "Reason",
+      "stepReference": "Reference",
+      "stepHandling": "Handling",
+      "stepVerify": "Verify",
+      "stepSubmit": "Submit",
+      "fieldRemoved": "Removed by {policy}",
+      "estimate": "About {rows, number} rows",
+      "estimateOverThreshold": "This is above the review threshold of {threshold, number} rows — narrow the scope, or the export will be held for review.",
+      "retentionAck": "I understand this file contains regulated data, expires automatically, and that every download is recorded.",
+      "reasonRequired": "A reason is required for every export.",
+      "referenceRequired": "This dataset requires a reference.",
+      "blockedBy": "Blocked by {policy}.",
+      "submit": "Request export",
+      "submitted": "Export requested",
+      "back": "Back",
+      "next": "Next",
+      "jobQueued": "Queued",
+      "jobGenerating": "Generating",
+      "jobReady": "Ready",
+      "jobFailed": "Failed",
+      "jobExpired": "Expired",
+      "jobCancelled": "Cancelled",
+      "jobAwaitingReview": "Awaiting review",
+      "downloadExpires": "Download link expires in {minutes, number} minutes",
+      "downloadAudited": "Each download is recorded.",
+      "download": "Download",
+      "reRequest": "Request again",
+      "cancel": "Cancel job",
+      "retryJob": "Retry",
+      "rows": "{count, number} rows",
+      "requestedBy": "Requested by {name}",
+      "historyTitle": "Export history",
+      "historyEmpty": "No exports yet. Exports you request appear here with their status and download history.",
+      "consoleTitle": "Reports & exports",
+      "consoleSubtitle": "Every export is an audited background job with policy-checked fields, a required reason, and a short-lived download link."
+    },
+    "orgKind": {
+      "district": "School district",
+      "nonprofit": "Nonprofit organization",
+      "foundation": "Foundation"
     }
   },
   "marketing": {
@@ -12257,6 +12377,31 @@
     },
     "restricted": {
       "body": "This part hasn't been shared with you."
+    }
+  },
+  "org": {
+    "term": {
+      "district": {
+        "units": "Schools",
+        "unit": "School",
+        "org": "District",
+        "office": "Superintendent's office",
+        "unitAdmin": "School Admin"
+      },
+      "nonprofit": {
+        "units": "Programs",
+        "unit": "Program",
+        "org": "Organization",
+        "office": "Program office",
+        "unitAdmin": "Program Admin"
+      },
+      "foundation": {
+        "units": "Programs",
+        "unit": "Program",
+        "org": "Foundation",
+        "office": "Grants office",
+        "unitAdmin": "Program Admin"
+      }
     }
   }
 }

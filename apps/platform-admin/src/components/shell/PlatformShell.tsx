@@ -7,6 +7,7 @@ import { canManage } from "@/lib/rbac/roles";
 import { PALETTE_ACTIONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 import type { PlatformSessionView } from "@/lib/auth/console";
 import type { PlatformNotification } from "./NotificationsMenu";
+import { COPY } from "@/copy";
 
 /**
  * The control-plane chrome: mandatory red internal-use banner, role-filtered
@@ -43,12 +44,16 @@ export function PlatformShell({
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-plane-100">
+      {/* The band's claim is one the system can keep: actions are RECORDED, and
+          each action's receipt carries the true delivery status (pending /
+          confirmed / delayed / failed). The old "Every action is audited" was
+          written when emission was fire-and-forget — an overclaim (D3). */}
       <div className="flex shrink-0 items-center gap-2 bg-internal px-[18px] py-1.5 text-[12px] font-bold tracking-[0.02em] text-white">
         <ShieldAlert className="h-3.5 w-3.5" />
         <span className="opacity-95">
-          AIVO INTERNAL CONTROL PLANE — authorized platform staff only. Every action is audited.
+          {COPY.banner.label} — {COPY.banner.body}
         </span>
-        <span className="ml-auto font-semibold tracking-[0.04em] opacity-85">SOC 2 · FERPA · COPPA</span>
+        <span className="ml-auto font-semibold tracking-[0.04em] opacity-85">{COPY.banner.frameworks}</span>
       </div>
 
       <div className="flex min-h-0 flex-1">
