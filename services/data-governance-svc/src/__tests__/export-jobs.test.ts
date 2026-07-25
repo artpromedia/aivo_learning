@@ -8,7 +8,7 @@
  *              VERIFIED step-up), queued → generating → ready with a real
  *              CSV artifact, or failed 'generator_unavailable' — never a
  *              fake file
- *   estimate → real count for table-backed datasets, 501 otherwise
+ *   estimate → real count for table-backed datasets, 422 generator_unavailable otherwise
  *   cancel/retry → status-gated lifecycle
  *   download-sign → expiring token; the public download appends { at, by }
  *
@@ -360,7 +360,7 @@ describe("customer surface /api/governance/org/exports", () => {
     await app.close();
   });
 
-  it("estimate returns a real count for table-backed datasets and 501 otherwise", async () => {
+  it("estimate returns a real count for table-backed datasets and 422 otherwise", async () => {
     const app = await makeApp(fakeDb());
     const staff = await app.inject({
       method: "POST",
@@ -382,8 +382,8 @@ describe("customer surface /api/governance/org/exports", () => {
       headers: DA,
       payload: { dataset: "org.compliance", fields: [], filters: "" },
     });
-    expect(compliance.statusCode).toBe(501);
-    expect(compliance.json().error).toBe("estimate unavailable");
+    expect(compliance.statusCode).toBe(422);
+    expect(compliance.json().error).toBe("generator_unavailable");
     await app.close();
   });
 
@@ -629,7 +629,7 @@ describe("platform surface /api/governance/exports", () => {
     await app.close();
   });
 
-  it("datasets without an honest source fail the job and 501 the estimate", async () => {
+  it("datasets without an honest source fail the job and 422 the estimate", async () => {
     const app = await makeApp(fakeDb());
     const created = await app.inject({
       method: "POST",
@@ -654,7 +654,7 @@ describe("platform surface /api/governance/exports", () => {
       headers: PA,
       payload: { dataset: "platform.learners", fields: [], filters: "" },
     });
-    expect(estimate.statusCode).toBe(501);
+    expect(estimate.statusCode).toBe(422);
     const audit = await app.inject({
       method: "POST",
       url: "/api/governance/exports/estimate",

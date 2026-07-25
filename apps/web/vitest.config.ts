@@ -8,7 +8,11 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/server/**/*.test.ts", "src/i18n/**/*.test.ts", "src/lib/**/*.test.ts", "src/components/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
-    testTimeout: 20000,
-    hookTimeout: 20000,
+    // DB-backed suites boot a fresh PGlite + full migration chain + seed in
+    // their beforeEach; under CI worker contention that setup alone can pass
+    // 20s (run #933's single failure was exactly this hook timing out), so
+    // the ceilings are sized for the loaded case, not the local one.
+    testTimeout: 60000,
+    hookTimeout: 60000,
   },
 });

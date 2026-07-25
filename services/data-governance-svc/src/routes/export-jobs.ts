@@ -39,6 +39,7 @@ import { actorOf, isPlatformAdmin, isDistrictAdmin, type Actor } from "./context
 import { putArtifact, readArtifact } from "../lib/export-storage.js";
 import { hashToken, mintDownloadToken, tokenMatches } from "../services/export-artifact-store.js";
 import { exportJobStore, type ExportJobRecord } from "../services/export-job-store.js";
+import { startExportWorker, type ExportWorkerHandle } from "../services/export-worker.js";
 
 /** Artifacts expire 7 days after generation; re-request is the only path after. */
 const ARTIFACT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -258,7 +259,9 @@ async function countDatasetRows(
 
 async function runGeneration(db: any, jobId: string): Promise<void> {
   const job = await exportJobStore.getById(jobId);
-  if (!job || job.status !== "queued") return;
+  // The worker's claim has already moved the row queued → generating; a job
+  // cancelled between claim and load shows as cancelled here and is skipped.
+  if (!job || (job.status !== "queued" && job.status !== "generating")) return;
   await exportJobStore.update(jobId, { status: "generating" });
   try {
     const spec = TABLE_DATASETS[job.dataset as ExportDatasetId];
@@ -449,15 +452,24 @@ interface CreateBody {
 // ── Route registration ──────────────────────────────────────────────────────
 
 export function registerExportJobRoutes(app: FastifyInstance, db?: any): void {
+  // The durable queue's consumer: claims queued rows and generates. Routes
+  // wake it after every enqueue so tests and interactive use stay snappy;
+  // the poll interval only matters for crash recovery and cross-replica work.
+  const worker = startExportWorker((jobId) => runGeneration(db, jobId));
+  app.addHook("onClose", async () => {
+    await worker.stop();
+  });
   registerSurface(app, db, {
     base: "/api/governance/org/exports",
     surface: "customer",
     guard: requireCustomerExporter,
+    worker,
   });
   registerSurface(app, db, {
     base: "/api/governance/exports",
     surface: "platform",
     guard: requirePlatformExporter,
+    worker,
   });
 
   // ── Token-authorized download (auth-exempt via skipPaths) ─────────────────
@@ -519,9 +531,10 @@ function registerSurface(
     base: string;
     surface: "platform" | "customer";
     guard: (request: FastifyRequest, reply: FastifyReply) => ExporterContext | null;
+    worker: ExportWorkerHandle;
   },
 ): void {
-  const { base, surface, guard } = opts;
+  const { base, surface, guard, worker } = opts;
 
   /** Scope + permission check for per-job actions. Missing/out-of-scope ⇒ 404. */
   async function loadScopedJob(
@@ -633,7 +646,7 @@ function registerSurface(
       metadata: { dataset: policy.dataset, reference, policyFlagged: flagged },
     });
     if (job.status === "queued") {
-      setImmediate(() => void runGeneration(db, job.id));
+      worker.wake();
     }
     return reply.code(201).send({ id: job.id });
   });
@@ -645,8 +658,15 @@ function registerSurface(
     if (!policy) return;
     try {
       return { rows: await countDatasetRows(db, policy.dataset, ctx.tenantId) };
-    } catch {
-      return reply.code(501).send({ error: "estimate unavailable" });
+    } catch (error) {
+      if (error instanceof GeneratorUnavailableError) {
+        // Deterministic: this dataset has no honest row source, same class a
+        // submitted job would fail with. Never invent a number.
+        return reply.code(422).send({ error: "generator_unavailable" });
+      }
+      // The count query itself failed (DB unreachable / transient): the
+      // estimate is implemented but its source is down right now.
+      return reply.code(503).send({ error: "estimate temporarily unavailable" });
     }
   });
 
@@ -693,7 +713,7 @@ function registerSurface(
       resourceId: job.id,
       metadata: { dataset: job.dataset },
     });
-    setImmediate(() => void runGeneration(db, job.id));
+    worker.wake();
     return { ok: true };
   });
 
