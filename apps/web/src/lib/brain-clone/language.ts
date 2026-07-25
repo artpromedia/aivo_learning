@@ -28,41 +28,67 @@ export const PROFILE_CAN_CHANGE =
 
 /** Static, reusable parent-facing copy blocks (prompt §18). `{name}` is replaced with first name. */
 export const COPY = {
-  sourceBrainLabel: "AIVO Learning Brain",
-  sourceBrainSub: "The teaching foundation shared by every AIVO tutor.",
-  learnerBrainLabel: "{name}'s AIVO Learning Brain",
+  sourceBrainLabel: "AIVO Main Brain",
+  sourceBrainSub: "The shared teaching foundation",
+  learnerBrainLabel: "{name}'s Learning Brain",
+  learnerBrainSubForming: "Becoming personalized",
+  learnerBrainSubDone: "Personalized & distinct",
   learnerBrainSub:
-    "A personalized version shaped by {name}'s strengths, starting points, communication, " +
+    "A personalized profile shaped by {name}'s strengths, starting points, communication, " +
     "interests, and supports.",
+  /** The stream microlabel — design doc 11 §vocabulary (replaces "copies & personalizes →"). */
+  streamCaption: "synthesizes & personalizes →",
   transferTitle: "Personalizing the foundation",
   transferBody:
-    "AIVO is copying its teaching framework into {name}'s learning model and adjusting it to fit the " +
-    "evidence you provided.",
+    "AIVO is synthesizing its teaching foundation into a learning profile for {name} and adjusting " +
+    "it to fit the evidence you provided.",
   completionTitle: "{name}'s learning brain is ready",
   completionBody:
     "Review what AIVO learned and how it will change lessons before approving it.",
 } as const;
 
 /**
+ * The learner-brain label ("{name}'s Learning Brain"). Locales without possessive clitics use the
+ * `Learning Brain for {name}` pattern via i18n (design doc 10 §label) — this is the en default.
+ */
+export function learnerLabel(firstName: string): string {
+  const name = firstName.trim() || "your learner";
+  return `${name}'s Learning Brain`;
+}
+
+/** Canonical helper line under the hero title (design doc 11 §canonical). */
+export function helperSynthesis(firstName: string): string {
+  const name = firstName.trim() || "your learner";
+  return (
+    `AIVO is combining assessment results, support needs, and learning evidence to create a ` +
+    `learning profile just for ${name} — nothing is copied from anyone.`
+  );
+}
+
+/**
  * Opening copy. In live mode the build is genuinely running; in replay mode the profile already
  * exists and we explain how it was built — never implying live computation (prompt §7).
+ * `ready` marks a completed build awaiting review ("{label} is ready to review", doc 11).
  */
-export function openingCopy(firstName: string, mode: WatchMode): { title: string; body: string } {
+export function openingCopy(
+  firstName: string,
+  mode: WatchMode,
+  opts: { ready?: boolean } = {},
+): { title: string; body: string } {
   const name = firstName.trim() || "your learner";
+  const label = learnerLabel(firstName);
   if (mode === "replay") {
+    if (opts.ready) {
+      return { title: `${label} is ready to review`, body: helperSynthesis(name) };
+    }
     return {
-      title: `How AIVO built ${name}'s learning brain`,
+      title: `How AIVO built ${label}`,
       body:
         `Here's how AIVO used the assessments and support information you authorized to create a ` +
         `learning profile for ${name}. This is an educational model—not a copy of their biological brain.`,
     };
   }
-  return {
-    title: `Building ${name}'s AIVO learning brain`,
-    body:
-      `AIVO is using the assessments and support information you authorized to create a learning ` +
-      `profile for ${name}. This is an educational model—not a copy of their biological brain.`,
-  };
+  return { title: `Creating ${label}`, body: helperSynthesis(name) };
 }
 
 /** Replace `{name}` placeholders with the learner's first name (falls back to "your learner"). */
@@ -111,15 +137,36 @@ export const FABRICATED_PROGRESS_PATTERNS: { id: string; pattern: RegExp }[] = [
   { id: "model_percent", pattern: /\b\d{1,3}\s?%\s*(complete|processed|computed|trained|analy(s|z)ed)\b/i },
 ];
 
+/**
+ * Vocabulary banned in parent-facing copy (design doc 11 §vocabulary): clone, copy/copies,
+ * replicate, scan, extract, upload, mind-modeling. "Brain Clone" stays an internal/code name only.
+ * Negated uses remain allowed ("nothing is copied from anyone", "not a copy of their biological
+ * brain") so the disclosures can state clearly what AIVO does NOT do. "switch scanning" is a real
+ * access support name and is exempt.
+ */
+export const BANNED_VOCABULARY_PATTERNS: { id: string; pattern: RegExp }[] = [
+  { id: "clone", pattern: /\bclon(e[sd]?|ing)\b/i },
+  { id: "copy", pattern: /\bcop(y|ies|ied|ying)\b/i },
+  { id: "replicate", pattern: /\breplicat\w+\b/i },
+  { id: "scan", pattern: /(?<!switch[ -])\bscan(s|ned|ning)?\b/i },
+  { id: "extract", pattern: /\bextract\w*\b/i },
+  { id: "upload", pattern: /\bupload\w*\b/i },
+  { id: "mind_model", pattern: /\b(their|your) (child'?s )?mind\b/i },
+];
+
 export interface CopyCheck {
   ok: boolean;
-  violations: { id: string; category: "forbidden" | "stigmatizing" | "fabricated_progress"; match: string }[];
+  violations: {
+    id: string;
+    category: "forbidden" | "stigmatizing" | "fabricated_progress" | "banned_vocabulary";
+    match: string;
+  }[];
 }
 
-/** Allow explicit negations like "not a copy of their biological brain" / "is not a diagnosis". */
+/** Allow explicit negations like "not a copy of their biological brain" / "nothing is copied". */
 function isNegated(text: string, index: number): boolean {
   const before = text.slice(Math.max(0, index - 28), index).toLowerCase();
-  return /\b(not|never|isn'?t|aren'?t|no)\b[^.]*$/.test(before);
+  return /\b(not|never|isn'?t|aren'?t|no|nothing)\b[^.]*$/.test(before);
 }
 
 function scan(
@@ -148,6 +195,7 @@ export function checkCopy(text: string): CopyCheck {
     ...scan(text, FORBIDDEN_PATTERNS, "forbidden", true),
     ...scan(text, STIGMATIZING_PATTERNS, "stigmatizing", false),
     ...scan(text, FABRICATED_PROGRESS_PATTERNS, "fabricated_progress", false),
+    ...scan(text, BANNED_VOCABULARY_PATTERNS, "banned_vocabulary", true),
   ];
   return { ok: violations.length === 0, violations };
 }
@@ -164,12 +212,18 @@ export function assertTruthfulCopy(text: string): void {
 
 /** Every static copy string this module exports — used by tests to prove the whole catalog is clean. */
 export function allStaticCopy(): string[] {
-  const opening = [openingCopy("Sam", "live"), openingCopy("Sam", "replay")];
+  const opening = [
+    openingCopy("Sam", "live"),
+    openingCopy("Sam", "replay"),
+    openingCopy("Sam", "replay", { ready: true }),
+  ];
   return [
     DISCLOSURE,
     PRIVACY_NOTE,
     PROFILE_CAN_CHANGE,
     ...Object.values(COPY).map((t) => withName(t, "Sam")),
     ...opening.flatMap((o) => [o.title, o.body]),
+    learnerLabel("Sam"),
+    helperSynthesis("Sam"),
   ];
 }

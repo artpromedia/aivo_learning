@@ -92,6 +92,27 @@
   }
 }
 
+/* =========================================================================
+   Brain Clone visual kit motion (design doc 05 — calm, premium, subtle).
+   Motion is decoration on top of truth: removing every animation loses zero
+   information. All loops are killed by the global reduced-motion block below
+   AND by the components' `reducedMotion` prop (belt and braces).
+   ========================================================================= */
+@keyframes bc-orbit { to { transform: rotate(360deg); } }
+@keyframes bc-orbit-rev { to { transform: rotate(-360deg); } }
+@keyframes bc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes bc-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.75; } }
+@keyframes bc-dash { to { stroke-dashoffset: -36; } }
+@keyframes bc-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes bc-travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes bc-shimmer { 0% { background-position: -80px 0; } 100% { background-position: 160px 0; } }
+.bc-fade-up { animation: bc-fade-up 320ms var(--ease-out, ease-out) both; }
+
 /* onboarding answer card lift + shake */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
