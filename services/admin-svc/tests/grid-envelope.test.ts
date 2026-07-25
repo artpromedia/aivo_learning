@@ -277,3 +277,66 @@ test("support tickets: envelope + back-compat tickets key, q search, tab filter,
     await teardown(app, db);
   }
 });
+
+test("keysetEnvelope: cursor structure, offset arithmetic, sort-signature voiding", async () => {
+  const { keysetEnvelope } = await import("../src/routes/platform.js");
+  const { decodeCursor } = await import("../src/routes/audit.js");
+
+  // Fluent-chain fake: row query (has .limit) returns the dataset slice the
+  // comparator WOULD produce for a forward scan; count query returns total.
+  // Comparator semantics belong to drizzle — this pins the hand-rolled parts:
+  // cursor contents, page-start offsets, prev/next minting, signature checks.
+  const data = Array.from({ length: 7 }, (_, i) => ({
+    id: `id-${i}`, name: `Name ${i}`, createdAt: new Date(2026, 0, i + 1),
+  }));
+  let sliceStart = 0;
+  const makeDb = () => ({
+    select(projection?: unknown) {
+      const isCount = projection && Object.keys(projection as object).includes("n");
+      const chain: any = {
+        from: () => chain,
+        where: () => chain,
+        orderBy: () => chain,
+        limit: (n: number) => Promise.resolve(data.slice(sliceStart, sliceStart + n)),
+        then: (resolve: (v: unknown) => void) =>
+          resolve(isCount ? [{ n: data.length }] : data.slice(sliceStart)),
+      };
+      return chain;
+    },
+  });
+  const spec = {
+    sortable: { name: { fake: "name" }, created: { fake: "createdAt" } },
+    idColumn: { fake: "id" },
+    searchColumn: { fake: "name" },
+  };
+
+  // Page 1: no cursor → offset 1, next cursor carries the boundary + offset 4.
+  const p1 = (await keysetEnvelope(makeDb(), {}, undefined, spec as any, { size: "3" })) as any;
+  assert.equal(p1.offset, 1);
+  assert.equal(p1.total, 7);
+  assert.equal(p1.prevCursor, null);
+  assert.equal(p1.rows.length, 3);
+  const c1 = decodeCursor(p1.nextCursor) as any;
+  assert.deepEqual(
+    { v: c1.v, id: c1.id, d: c1.d, o: c1.o, s: c1.s },
+    { v: "Name 2", id: "id-2", d: "n", o: 4, s: "name:asc" },
+  );
+
+  // Page 2 via the minted cursor: offset advances; prev cursor points back.
+  sliceStart = 3;
+  const p2 = (await keysetEnvelope(makeDb(), {}, undefined, spec as any, {
+    size: "3", cursor: p1.nextCursor,
+  })) as any;
+  assert.equal(p2.offset, 4);
+  const prev = decodeCursor(p2.prevCursor) as any;
+  assert.equal(prev.d, "p");
+  assert.equal(prev.o, 1);
+
+  // A cursor minted under one sort is VOID under another (falls back to page 1).
+  sliceStart = 0;
+  const resorted = (await keysetEnvelope(makeDb(), {}, undefined, spec as any, {
+    size: "3", cursor: p1.nextCursor, sort: "created:desc",
+  })) as any;
+  assert.equal(resorted.offset, 1);
+  assert.equal(resorted.prevCursor, null);
+});

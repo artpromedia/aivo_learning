@@ -196,9 +196,14 @@ const ORG_FIELDS: Partial<Record<ExportDatasetId, { key: string; labelKey: strin
     { key: "control", labelKey: "control" }, { key: "status", labelKey: "status" },
     { key: "evidenceDate", labelKey: "evidenceDate" },
   ],
+  // Mirrors the generator's honest column set (data-governance-svc
+  // TABLE_DATASETS["sped.caseload"]). Consent is absent on both sides until a
+  // learner-resolvable consent source exists — an unproducible checkbox is an
+  // inert control.
   "sped.caseload": [
-    { key: "learner", labelKey: "name" }, { key: "reviewDue", labelKey: "reviewDue" },
-    { key: "team", labelKey: "team" }, { key: "consent", labelKey: "consent" },
+    { key: "learner", labelKey: "name" }, { key: "grade", labelKey: "grade" },
+    { key: "school", labelKey: "school" }, { key: "reviewDue", labelKey: "reviewDue" },
+    { key: "team", labelKey: "team" },
   ],
 };
 

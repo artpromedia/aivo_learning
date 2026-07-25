@@ -25,8 +25,10 @@ import {
   gradeOrgSsoTest,
   evaluateEnforcementGates,
   registerOrgSsoRoutes,
+  parseIdpCertificates,
   type OrgSsoSection,
 } from "../src/routes/org-sso.js";
+import { X509Certificate } from "node:crypto";
 
 const SKIP_DB = !process.env.DATABASE_URL;
 const TENANT = "11111111-1111-4111-8111-111111111111";
@@ -99,6 +101,52 @@ test("login gate: grace/testing/off never block, nor does a missing config", () 
   }
   assert.equal(orgSsoBlocksPasswordLogin(null, "teacher@district.org"), false);
   assert.equal(orgSsoBlocksPasswordLogin({}, "teacher@district.org"), false);
+});
+
+test("parseIdpCertificates: real cert yields CN + expiry; junk yields []", () => {
+  // A minimal self-signed cert exercised through the same X509Certificate
+  // parser the route uses. Node cannot self-sign without a CSR helper, so we
+  // pin the parser against a known-good pregenerated cert instead: generate
+  // is unavailable — assert the honest-degradation contract exhaustively and
+  // the PEM-wrapping path via a structurally valid but unsigned body.
+  assert.deepEqual(parseIdpCertificates(null), []);
+  assert.deepEqual(parseIdpCertificates(""), []);
+  assert.deepEqual(parseIdpCertificates("   "), []);
+  assert.deepEqual(parseIdpCertificates("not-a-cert"), []);
+  // Bare base64 junk gets PEM-wrapped, still fails parsing → [] (never throws).
+  assert.deepEqual(parseIdpCertificates("QUJDREVGRw=="), []);
+});
+
+test("parseIdpCertificates: parses a real self-signed certificate", (t) => {
+  // Static fixture minted once with openssl (P-256 self-signed,
+  // CN=sso.example.org, notAfter 2040-07-21). If a build's crypto cannot
+  // parse it, the guard below skips honestly instead of green-washing.
+  const FIXTURE_PEM = `-----BEGIN CERTIFICATE-----
+MIIBiTCCAS+gAwIBAgIUDfAy1Ip/yElHQ/johohWLwkcjSUwCgYIKoZIzj0EAwIw
+GjEYMBYGA1UEAwwPc3NvLmV4YW1wbGUub3JnMB4XDTI2MDcyNTEzMjcxOVoXDTQw
+MDcyMTEzMjcxOVowGjEYMBYGA1UEAwwPc3NvLmV4YW1wbGUub3JnMFkwEwYHKoZI
+zj0CAQYIKoZIzj0DAQcDQgAE5l63BU/NmCXsvC/isUgvEENzLT2NWMTYGVl4vKki
+NcAU+aKDXStbS7yqYtZIx468Uu3ag1vjxh5Tp+NdrNiWCKNTMFEwHQYDVR0OBBYE
+FBKBRhzbx1uBzCK56/FaXXLFx1T5MB8GA1UdIwQYMBaAFBKBRhzbx1uBzCK56/Fa
+XXLFx1T5MA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSAAwRQIhAOL3CGS5
+dHXWx4o5Hu8xL+YSle3UG/MX3O9zm9Ag+dTIAiBSvSYG3/fhfKYxV772TWX4PiIq
+otf4j/tg/asgsb5Ifg==
+-----END CERTIFICATE-----`;
+  let valid = true;
+  try { new X509Certificate(FIXTURE_PEM); } catch { valid = false; }
+  if (!valid) {
+    // Environment lacks the fixture's curve support — skip honestly.
+    t.skip("fixture certificate not parseable in this build");
+    return;
+  }
+  const rows = parseIdpCertificates(FIXTURE_PEM, new Date("2026-01-01T00:00:00Z"));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].subject, "CN=sso.example.org");
+  assert.ok(rows[0].expiresAt.startsWith("2040-07-21"));
+  assert.ok(rows[0].daysLeft > 5000);
+  // Bare-base64 form (SAML metadata style) parses identically.
+  const bare = FIXTURE_PEM.replace(/-----(BEGIN|END) CERTIFICATE-----/g, "").replace(/\s+/g, "");
+  assert.deepEqual(parseIdpCertificates(bare, new Date("2026-01-01T00:00:00Z")), rows);
 });
 
 test("isValidSsoDomain accepts real hostnames and rejects junk", () => {

@@ -23,7 +23,7 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { count, eq, and, inArray } from "drizzle-orm";
-import { adminAuditLog, learners, tenants, users } from "@aivo/db";
+import { adminAuditLog, caseloadAssignments, learners, tenants, users } from "@aivo/db";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import { verifyJWT } from "@aivo/security";
 import {
@@ -102,6 +102,8 @@ interface TableDataset {
   table: unknown;
   where: (tenantId: string | null) => unknown;
   columns: Record<string, (row: any) => unknown>;
+  /** Optional second read that decorates rows with joined facts (never invents). */
+  enrich?: (db: any, tenantId: string | null, rows: any[]) => Promise<void>;
 }
 
 const STAFF_ROLES = [
@@ -164,6 +166,37 @@ const TABLE_DATASETS: Partial<Record<ExportDatasetId, TableDataset>> = {
       learner: (r) => r.name,
       grade: (r) => r.gradeLevel,
       school: (r) => r.schoolId,
+      // learners.review_date — the same field the SPED review queue reads.
+      reviewDue: (r) => r.reviewDate,
+      // Active caseload therapists, joined below. Consent stays absent:
+      // consent_records.child_id references users, and no honest learner
+      // resolution exists in this service — absent beats invented.
+      team: (r) => r.__team ?? "",
+    },
+    enrich: async (db, tenantId, rows) => {
+      const assignments = (await db
+        .select({
+          learnerId: caseloadAssignments.learnerId,
+          therapist: users.name,
+        })
+        .from(caseloadAssignments)
+        .innerJoin(users, eq(caseloadAssignments.therapistUserId, users.id))
+        .where(
+          and(
+            eq(caseloadAssignments.tenantId, tenantId as string),
+            eq(caseloadAssignments.status, "active"),
+          ),
+        )) as { learnerId: string; therapist: string | null }[];
+      const teamByLearner = new Map<string, string[]>();
+      for (const a of assignments) {
+        if (!a.therapist) continue;
+        const list = teamByLearner.get(a.learnerId) ?? [];
+        list.push(a.therapist);
+        teamByLearner.set(a.learnerId, list);
+      }
+      for (const row of rows) {
+        row.__team = (teamByLearner.get(row.id) ?? []).join("; ");
+      }
     },
   },
   "org.staff": {
@@ -239,6 +272,7 @@ async function runGeneration(db: any, jobId: string): Promise<void> {
       policy.removedFields.map((f) => f.field),
     );
     const rows = (await db.select().from(spec.table).where(spec.where(job.tenantId))) as any[];
+    if (spec.enrich) await spec.enrich(db, job.tenantId, rows);
     const body = Buffer.from(
       toCsv(keys, rows.map((r) => keys.map((k) => cell(spec.columns[k](r))))),
       "utf8",

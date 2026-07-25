@@ -30,6 +30,7 @@ import { users, districtSettings, districtActivityLog, appendAudit } from "@aivo
 import { verifyJWT, encryptSecret, type StepUpJWT } from "@aivo/security";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { discoverOidc, discoveryUrlFor } from "../services/oidc-rp.js";
+import { decryptSsoConfig, type StoredSsoConfig } from "@aivo/sso";
 
 // ---------------------------------------------------------------------------
 // Stored shape of sso_config.org (owned by this module; secrets never live
@@ -277,6 +278,57 @@ export function gradeOrgSsoTest(
 /** Roles whose password logins an enforcement flip affects. */
 const AFFECTED_STAFF_ROLES = ["TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN", "SPED_LEAD"] as const;
 
+/**
+ * Parse the stored IdP signing certificate into the console's
+ * { subject, expiresAt, daysLeft } row using Node's built-in X509Certificate.
+ * SAML metadata often carries the cert as bare base64, so a missing PEM
+ * wrapper is added before parsing. Anything undecryptable/unparseable returns
+ * [] — the console's honest "no certificate metadata" state — never a guess.
+ */
+export function parseIdpCertificates(
+  pemOrBase64: string | null | undefined,
+  now: Date = new Date(),
+): { subject: string; expiresAt: string; daysLeft: number }[] {
+  if (!pemOrBase64 || !pemOrBase64.trim()) return [];
+  try {
+    const raw = pemOrBase64.trim();
+    const pem = raw.includes("BEGIN CERTIFICATE")
+      ? raw
+      : `-----BEGIN CERTIFICATE-----\n${raw.replace(/\s+/g, "").replace(/(.{64})/g, "$1\n").trim()}\n-----END CERTIFICATE-----`;
+    const cert = new crypto.X509Certificate(pem);
+    const expires = new Date(cert.validTo);
+    if (Number.isNaN(expires.getTime())) return [];
+    // The full DN is newline-separated; the CN alone is what an admin scans for.
+    const cn = cert.subject
+      .split("\n")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith("CN="));
+    return [
+      {
+        subject: cn ?? cert.subject.split("\n")[0] ?? "certificate",
+        expiresAt: expires.toISOString(),
+        daysLeft: Math.floor((expires.getTime() - now.getTime()) / 86_400_000),
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Certificate rows for the stored config: decrypt with the SAME @aivo/sso
+ * envelope the SAML runtime uses, then parse. Decryption failure (missing key
+ * env, tampered envelope) degrades to [] like parse failure does.
+ */
+function certificatesOf(stored: StoredSsoConfig): ReturnType<typeof parseIdpCertificates> {
+  if (!stored?.idpCertEnvelope) return [];
+  try {
+    return parseIdpCertificates(decryptSsoConfig(stored).idpCert);
+  } catch {
+    return [];
+  }
+}
+
 /** Mirrors routes/sso.ts publicBaseUrl so entityId/acsUrl here always match
  *  the SP metadata that route actually serves. */
 function publicBaseUrl(req: any): string {
@@ -446,9 +498,9 @@ export async function registerOrgSsoRoutes(app: FastifyInstance) {
         metadataUrl,
         entityId,
         acsUrl,
-        // No X.509 parsing exists yet, so an empty list is the honest
-        // answer — a fabricated subject/expiry would be worse than none.
-        certificates: [],
+        // Real X.509 metadata from the stored IdP signing cert; anything
+        // undecryptable/unparseable yields [] — never a fabricated expiry.
+        certificates: certificatesOf(stored),
         domains: org.domains.map((d) => ({
           domain: d.domain,
           verified: d.verified,

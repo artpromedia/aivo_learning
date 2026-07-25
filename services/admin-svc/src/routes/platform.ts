@@ -15,7 +15,7 @@ import { FastifyInstance, FastifyReply } from "fastify";
 import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
-import { asc, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, ilike, lt, or, sql } from "drizzle-orm";
 import { requirePermission } from "../lib/permissions.js";
 import { computeTrialConversion } from "../lib/trial-conversion.js";
 import { testFaultEnabled } from "./test-helpers.js";
@@ -143,6 +143,8 @@ async function proxyToIdentity(req: any, reply: FastifyReply, downstreamPath: st
  * the cursor's INTERNALS are offset-shaped, and the moment identity-svc gains
  * keyset paging this translation swaps without the grid noticing.
  */
+// Kept for offset-paged upstreams that still proxy verbatim (billing/coupons
+// could adopt it); the learners/tenants lists now use keysetEnvelope locally.
 export function identityPageToEnvelope(
   json: Record<string, unknown>,
   key: "learners" | "tenants",
@@ -168,51 +170,128 @@ export function identityPageToEnvelope(
   };
 }
 
+
 /**
- * List proxy with grid-param translation: cursor/size/q (grid) or
- * page/pageSize/search (legacy passthrough) → identity-svc's offset params;
- * the downstream page is re-emitted as the cursor envelope above.
+ * TRUE keyset pagination over a local drizzle table (packet A3's real fix for
+ * the learners/tenants lists — the identity proxy's cursor was offset-backed).
+ * The cursor pins (sort value, id, direction, page-start offset): stable under
+ * concurrent inserts, no OFFSET scans, exact tie-breaks on id. `offset` in the
+ * envelope is carried incrementally so "51–100 of N" stays truthful while
+ * browsing; like every offset display it can drift if rows land mid-browse.
  */
-async function proxyIdentityListEnvelope(
-  req: any,
-  reply: FastifyReply,
-  downstreamPath: string,
-  key: "learners" | "tenants",
-) {
-  const q = (req.query ?? {}) as Record<string, string | undefined>;
-  const cur = decodeCursor<{ page?: number }>(q.cursor);
-  const page = Math.max(1, Number(cur?.page ?? q.page ?? 1) || 1);
-  const size = Math.max(1, Math.min(200, Number(q.size ?? q.pageSize ?? 50) || 50));
-  const search = q.q ?? q.search;
-
-  const url = new URL(downstreamPath, IDENTITY_URL);
-  url.searchParams.set("page", String(page));
-  url.searchParams.set("pageSize", String(size));
-  if (search) url.searchParams.set("search", search);
-  // Grid sort is "column:dir"; legacy callers pass sort= and order= apart.
-  const sortRaw = q.sort ?? "";
-  const [sortCol, sortDir] = sortRaw.includes(":") ? sortRaw.split(":") : [sortRaw, q.order ?? ""];
-  if (sortCol) url.searchParams.set("sort", sortCol);
-  if (sortDir === "asc" || sortDir === "desc") url.searchParams.set("order", sortDir);
-
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      headers: { authorization: req.headers.authorization },
-      signal: AbortSignal.timeout(8000),
-    });
-  } catch (e: any) {
-    req.log?.error({ err: e?.message, downstreamPath }, "identity-svc proxy failed");
-    return reply.status(502).send({ error: "Upstream identity-svc unavailable" });
-  }
-  const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!res.ok || json === null) {
-    return reply
-      .status(res.ok ? 502 : res.status)
-      .send(json ?? { error: "Upstream identity-svc returned an unreadable response" });
-  }
-  return identityPageToEnvelope(json, key, page, size);
+interface KeysetSpec {
+  /** Whitelisted sort columns; the FIRST entry is the default sort. */
+  sortable: Record<string, any>;
+  idColumn: any;
+  searchColumn: any;
 }
+
+interface KeysetCursor extends Record<string, unknown> {
+  /** Last sort value on the boundary row (ISO string for dates). */
+  v: string | null;
+  id: string;
+  /** 'n' = forward from the boundary, 'p' = backward. */
+  d: "n" | "p";
+  /** Offset (1-based) of the FIRST row of the target page. */
+  o: number;
+  /** Sort key + dir the cursor was minted under — a changed sort voids it. */
+  s: string;
+}
+
+export async function keysetEnvelope(
+  db: any,
+  table: any,
+  baseWhere: unknown,
+  spec: KeysetSpec,
+  q: Record<string, string | undefined>,
+): Promise<Record<string, unknown>> {
+  const size = Math.max(1, Math.min(200, Number(q.size ?? q.pageSize ?? 50) || 50));
+  const sortRaw = q.sort ?? "";
+  const [sortColRaw, sortDirRaw] = sortRaw.includes(":") ? sortRaw.split(":") : [sortRaw, q.order];
+  const sortKey = spec.sortable[sortColRaw ?? ""] ? (sortColRaw as string) : Object.keys(spec.sortable)[0];
+  const dir: "asc" | "desc" = sortDirRaw === "desc" ? "desc" : "asc";
+  const sortCol = spec.sortable[sortKey];
+  const sortSig = `${sortKey}:${dir}`;
+
+  const search = (q.q ?? q.search ?? "").trim();
+  const searchWhere = search ? ilike(spec.searchColumn, `%${search}%`) : undefined;
+  const scoped = [baseWhere, searchWhere].filter(Boolean);
+
+  const cur = decodeCursor<KeysetCursor>(q.cursor);
+  const cursor = cur && cur.s === sortSig ? cur : null;
+
+  // Boundary comparison: rows strictly beyond (v, id) in the effective
+  // direction. 'p' cursors scan backwards then flip, so page order is stable.
+  const forward = cursor?.d !== "p";
+  const effDir: "asc" | "desc" = forward === (dir === "asc") ? "asc" : "desc";
+  const cmp = effDir === "asc" ? gt : lt;
+  let boundary: unknown;
+  if (cursor) {
+    const v = cursor.v;
+    boundary = v === null
+      ? cmp(spec.idColumn, cursor.id)
+      : or(cmp(sortCol, v), and(eq(sortCol, v), cmp(spec.idColumn, cursor.id)));
+  }
+  const where = [...scoped, boundary].filter(Boolean);
+
+  const orderBy = effDir === "asc" ? [asc(sortCol), asc(spec.idColumn)] : [desc(sortCol), desc(spec.idColumn)];
+  let rows = (await db
+    .select()
+    .from(table)
+    .where(where.length > 1 ? and(...(where as any[])) : (where[0] as any))
+    .orderBy(...orderBy)
+    .limit(size + 1)) as any[];
+  const hasMore = rows.length > size;
+  rows = rows.slice(0, size);
+  if (!forward) rows.reverse();
+
+  const [totalRow] = await db
+    .select({ n: count() })
+    .from(table)
+    .where(scoped.length > 1 ? and(...(scoped as any[])) : (scoped[0] as any));
+  const total = Number(totalRow?.n ?? 0);
+
+  const offset = cursor ? Math.max(1, cursor.o) : 1;
+  const sortValOf = (row: any) => {
+    const v = row[sortKey === "id" ? "id" : sortKeyField(spec, sortKey)];
+    if (v == null) return null;
+    return v instanceof Date ? v.toISOString() : String(v);
+  };
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  const hasNext = forward ? hasMore : true; // arriving backwards ⇒ a next page existed
+  const hasPrev = forward ? cursor !== null : hasMore || offset > 1;
+
+  return {
+    rows,
+    nextCursor: rows.length && hasNext
+      ? encodeCursor({ v: sortValOf(last), id: last.id, d: "n", o: offset + rows.length, s: sortSig } satisfies KeysetCursor)
+      : null,
+    prevCursor: rows.length && hasPrev && offset > 1
+      ? encodeCursor({ v: sortValOf(first), id: first.id, d: "p", o: Math.max(1, offset - size), s: sortSig } satisfies KeysetCursor)
+      : null,
+    total,
+    offset,
+    hiddenColumns: [],
+    missingSources: [],
+    asOf: new Date().toISOString(),
+  };
+}
+
+/** The row field a sort key reads (sortable maps key → column; rows carry the drizzle field name). */
+function sortKeyField(spec: KeysetSpec, key: string): string {
+  return SORT_FIELD_BY_KEY[key] ?? key;
+}
+const SORT_FIELD_BY_KEY: Record<string, string> = {
+  name: "name",
+  grade: "gradeLevel",
+  level: "functioningLevel",
+  enrollment: "createdAt",
+  created: "createdAt",
+  seats: "seatLimit",
+  status: "status",
+  type: "type",
+};
 
 function normalizeBillingStatus(value: string | null | undefined): string {
   switch ((value ?? "").toLowerCase()) {
@@ -769,7 +848,36 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       schema: getAdminSvcLearnersSchema,
       preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead),
     },
-    async (req, reply) => proxyIdentityListEnvelope(req, reply, "/api/admin/learners", "learners"),
+    async (req: any) => {
+      // Local drizzle read with a TRUE keyset cursor — the identity proxy's
+      // page-number cursor is gone. Row shape keeps the wire fields the
+      // console adapter reads (grade/tenantName aliases included).
+      const env = await keysetEnvelope(
+        db,
+        learners,
+        undefined,
+        { sortable: { name: learners.name, grade: learners.gradeLevel, level: learners.functioningLevel, enrollment: learners.createdAt }, idColumn: learners.id, searchColumn: learners.name },
+        (req.query ?? {}) as Record<string, string | undefined>,
+      );
+      const tenantNames = new Map<string, string>();
+      const ids = [...new Set((env.rows as any[]).map((r) => r.tenantId).filter(Boolean))];
+      if (ids.length) {
+        const trows = await db.select({ id: tenants.id, name: tenants.name }).from(tenants)
+          .where(sql`${tenants.id} in ${ids}`);
+        for (const t of trows as any[]) tenantNames.set(t.id, t.name);
+      }
+      env.rows = (env.rows as any[]).map((r) => ({
+        id: r.id,
+        name: r.name,
+        grade: r.gradeLevel,
+        functioningLevel: r.functioningLevel,
+        level: r.functioningLevel,
+        tenantId: r.tenantId,
+        tenantName: tenantNames.get(r.tenantId) ?? null,
+        createdAt: r.createdAt,
+      }));
+      return env;
+    },
   );
   app.get(
     "/api/admin-svc/learners/:id",
@@ -1256,7 +1364,25 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       schema: getAdminSvcTenantsSchema,
       preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead),
     },
-    async (req, reply) => proxyIdentityListEnvelope(req, reply, "/api/admin/tenants", "tenants"),
+    async (req: any) => {
+      const env = await keysetEnvelope(
+        db,
+        tenants,
+        undefined,
+        { sortable: { name: tenants.name, created: tenants.createdAt, seats: tenants.seatLimit, status: tenants.status, type: tenants.type }, idColumn: tenants.id, searchColumn: tenants.name },
+        (req.query ?? {}) as Record<string, string | undefined>,
+      );
+      env.rows = (env.rows as any[]).map((r) => ({
+        id: r.id,
+        name: r.name,
+        type: r.type,
+        plan: r.licensingTier,
+        seats: r.seatLimit,
+        status: r.status,
+        createdAt: r.createdAt,
+      }));
+      return env;
+    },
   );
   app.get(
     "/api/admin-svc/tenants/export.csv",
