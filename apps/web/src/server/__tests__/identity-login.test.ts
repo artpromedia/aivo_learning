@@ -34,6 +34,24 @@ describe("loginWithIdentity", () => {
     expect(r).toEqual({ ok: true, userId: "u1", role: "parent", tenantId: "11111111-1111-1111-1111-111111111111", accessToken: "jwt.abc.def" });
   });
 
+  it("normalizes email casing and whitespace before password login", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({
+        user: { id: "u1", role: "PARENT", tenantId: "11111111-1111-1111-1111-111111111111" },
+        accessToken: "jwt.abc.def",
+      }), { status: 200 }),
+    );
+
+    await loginWithIdentity("http://id", "  Parent@Example.COM  ", "pw", f);
+
+    expect(f).toHaveBeenCalledWith(
+      "http://id/api/auth/login",
+      expect.objectContaining({
+        body: JSON.stringify({ email: "parent@example.com", password: "pw" }),
+      }),
+    );
+  });
+
   it("carries the user's display name so the session never greets by email", async () => {
     const f = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({
