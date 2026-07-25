@@ -3,6 +3,8 @@ import { View, Text, Pressable, ScrollView, TextInput, StyleSheet } from "react-
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
+import type { BrainCloneState } from "@/lib/api";
+import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
@@ -46,6 +48,11 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   // Web parity (/parent/learners/[learnerId]): the learner profile also reads the
   // recent lesson history to show what the learner has been working on.
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(id), [id], []);
+  // Web parity (brain-profile tab): Learning Brain review status + revision + the recorded
+  // profile-change feed render on the brain tab — same reads as the web page.
+  const brainReadiness = useData<ReadinessReport | null>(() => api.getBrainCloneReadiness(id), [id], null);
+  const brainClone = useData<BrainCloneState | null>(() => api.getBrainCloneState(id), [id], null);
+  const brainChanges = useData<BrainProfileChangeRecord[]>(() => api.listBrainProfileChanges(id), [id], []);
 
   // Honest guard: reached without a learner in context (bare deep link or a
   // stale detail ref) — ask for a selection instead of showing anyone's data.
@@ -106,7 +113,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       <RecentLessons runs={runs.data} />
                     </>
                   ) :
-                  tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} /> :
+                  tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} readiness={brainReadiness.data} clone={brainClone.data} changes={brainChanges.data ?? []} /> :
                   role === "teacher" ? (
                     <View style={{ gap: 14 }}>
                       <InviteParentCard learnerId={id} name={learner!.firstName} />
@@ -368,12 +375,57 @@ function RecentLessons({ runs }: { runs?: LessonRun[] }) {
   );
 }
 
-function Brain({ brain, name }: { brain?: BrainProfile; name: string }) {
+function Brain({
+  brain,
+  name,
+  readiness,
+  clone,
+  changes,
+}: {
+  brain?: BrainProfile;
+  name: string;
+  readiness?: ReadinessReport | null;
+  clone?: BrainCloneState | null;
+  changes: BrainProfileChangeRecord[];
+}) {
   const { setScreen } = useApp();
   const t = useTranslations("mobile.pages.learnerDetail");
+  const tb = useTranslations("mobile.pages.brainCloneWatch");
   if (!brain) return null;
+
+  // Review-state line composed from existing translated strings (web brain-profile parity):
+  // approved / waiting-for-review / synthesizing / inputs-needed, from the durable status.
+  const status = readiness?.status;
+  const inFlight =
+    status != null &&
+    ["queued", "collecting_evidence", "validating_evidence", "resolving_conflicts", "identifying_strengths",
+      "estimating_starting_points", "selecting_supports", "configuring_tutors", "generating_profile"].includes(status);
+  const approved = status === "approved" || status === "amended" || (!status && clone && !clone.inReview);
+  const waiting = status === "review_required" || (!status && Boolean(clone?.inReview));
+  const statusLine = approved
+    ? tb("brainApproved", { name })
+    : waiting
+      ? tb("brainReadyReview", { name })
+      : inFlight
+        ? tb("buildingBrain", { name })
+        : status === "awaiting_required_inputs"
+          ? tb("thingsNeeded")
+          : null;
+
   return (
     <View style={{ gap: 14 }}>
+      {statusLine && (
+        <Card>
+          <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <Text style={s.cardHead}>{statusLine}</Text>
+            {clone != null && <Tag label={`v${clone.version}`} />}
+          </View>
+          {/* recorded profile changes — server-composed summaries of real durable events */}
+          {changes.map((c) => (
+            <Text key={c.id} style={s.brainItem}>• {c.summary}</Text>
+          ))}
+        </Card>
+      )}
       <GradientButton label={t("watchBrain", { name })} onPress={() => setScreen("brain-clone-watch")} />
       <View style={s.brainGrid}>
         <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>

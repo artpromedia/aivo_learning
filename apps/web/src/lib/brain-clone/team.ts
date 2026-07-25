@@ -48,12 +48,16 @@ export interface TeamBrainSummary {
   };
 }
 
-/** District/school aggregate (R3) — counts only, tenant-scoped (BC-07). */
+/**
+ * District/school aggregate (R3) — counts only, tenant-scoped (BC-07).
+ * A `null` metric means the durable store doesn't track it yet — the UI renders "—",
+ * never a fabricated zero (the district adaptive-page rule).
+ */
 export interface DistrictBrainStatusCounts {
   approvedActive: number;
   waitingOnFamilyReview: number;
-  needsMoreEvidence: number;
-  failedBuilds: number;
+  needsMoreEvidence: number | null;
+  failedBuilds: number | null;
 }
 
 /** Audited per-learner drill-down status line (R3) — status only, no insight contents. */

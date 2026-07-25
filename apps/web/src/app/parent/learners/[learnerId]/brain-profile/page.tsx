@@ -163,8 +163,8 @@ export default function BrainProfileTab() {
         onReplay={() => router.push(`/parent/learners/${learnerId}/brain-clone-watch`)}
       />
 
-      {/* S3 — profile changes + acknowledgement (renders only from a real feed; deep links get an
-          honest "not available yet" note while the BC-04 wire is pending) */}
+      {/* S3 — profile changes + acknowledgement (renders only from a real served feed; a deep link
+          without one gets an honest explanatory note instead of fabricated rows) */}
       {changes.status === "success" && (changeRows.length > 0 || highlightChangeId) && (
         <BrainChangeSummary
           learnerFirstName={name}

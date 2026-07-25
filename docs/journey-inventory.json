@@ -17,10 +17,10 @@
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 467,
+    "controls": 478,
     "serviceWired": 310,
-    "nextLocal": 135,
-    "auditedNextLocalHandlers": 16
+    "nextLocal": 146,
+    "auditedNextLocalHandlers": 22
   },
   "routes": [
     {
@@ -186,7 +186,22 @@
       "route": "/admin/district/adaptive",
       "file": "apps/web/src/app/admin/district/adaptive/page.tsx",
       "persona": "district_admin",
-      "controls": []
+      "controls": [
+        {
+          "name": "getDistrictBrainStatusCounts",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/admin/brain-status",
+          "auditWired": true
+        },
+        {
+          "name": "getDistrictLearnerBrainStatus",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/admin/learners/${encodeURIComponent(id)}/brain-status",
+          "auditWired": true
+        }
+      ]
     },
     {
       "route": "/admin/district/admins",
@@ -508,11 +523,25 @@
       "persona": "district_admin",
       "controls": [
         {
+          "name": "getDistrictBrainStatusCounts",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/admin/brain-status",
+          "auditWired": true
+        },
+        {
           "name": "getDistrictLearner",
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/district/learners/${encodeURIComponent(id)}",
           "auditWired": null
+        },
+        {
+          "name": "getDistrictLearnerBrainStatus",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/admin/learners/${encodeURIComponent(id)}/brain-status",
+          "auditWired": true
         },
         {
           "name": "overrideLearnerCurriculum",
@@ -3006,6 +3035,13 @@
           "auditWired": false
         },
         {
+          "name": "getBrainCloneState",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/clone",
+          "auditWired": false
+        },
+        {
           "name": "getBrainProfile",
           "wire": "service",
           "store": "services/family-svc",
@@ -3034,6 +3070,27 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "ackBrainProfileChange",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/changes/${encodeURIComponent(changeId)}/ack",
+          "auditWired": true
+        },
+        {
+          "name": "getBrainCloneReadiness",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/readiness",
+          "auditWired": false
+        },
+        {
+          "name": "getBrainCloneState",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/clone",
+          "auditWired": false
+        },
+        {
           "name": "getBrainProfile",
           "wire": "service",
           "store": "services/family-svc",
@@ -3053,6 +3110,13 @@
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
           "auditWired": null
+        },
+        {
+          "name": "listBrainProfileChanges",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/changes",
+          "auditWired": true
         },
         {
           "name": "regenerateBrainClone",
@@ -4260,7 +4324,15 @@
       "route": "/teacher/students/[learnerId]/adaptive",
       "file": "apps/web/src/app/teacher/students/[learnerId]/adaptive/page.tsx",
       "persona": "teacher",
-      "controls": []
+      "controls": [
+        {
+          "name": "getTeamBrainSummary",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/team/learners/${encodeURIComponent(id)}/brain-summary?role=${encodeURIComponent(role)}",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/teacher/students/[learnerId]/work",
@@ -4369,7 +4441,15 @@
       "route": "/therapist/clients/[learnerId]/adaptive",
       "file": "apps/web/src/app/therapist/clients/[learnerId]/adaptive/page.tsx",
       "persona": "therapist",
-      "controls": []
+      "controls": [
+        {
+          "name": "getTeamBrainSummary",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/team/learners/${encodeURIComponent(id)}/brain-summary?role=${encodeURIComponent(role)}",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/therapist/goals",

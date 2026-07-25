@@ -28,6 +28,7 @@ import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { useToast } from "@/components/primitives/Toast";
+import { openHelp } from "@/lib/help";
 import {
   buildStoryboard,
   modeForStatus,
@@ -329,7 +330,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
             readiness.reload();
           } else toast("Could not start a rebuild", { tone: "error" });
         }}
-        onHelp={() => router.push(`/help`)}
+        onHelp={openHelp}
         onBack={() => router.push(`/parent/learners/${learnerId}`)}
       />
     );

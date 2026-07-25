@@ -37,7 +37,8 @@ export function DistrictBrainStatusCard() {
           ).map(([k, v]) => (
             <div key={k} className="rounded-[10px] border border-subtle bg-surface px-2.5 py-2">
               <dt className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">{k}</dt>
-              <dd className="mt-0.5 text-[18px] font-extrabold text-ink">{v}</dd>
+              {/* null = the durable store doesn't track this metric — "—", never a fabricated 0 */}
+              <dd className="mt-0.5 text-[18px] font-extrabold text-ink">{v ?? "—"}</dd>
             </div>
           ))}
         </dl>
