@@ -25,6 +25,10 @@ export const SERVICE_ENV: Record<string, string> = {
   research: "RESEARCH_SVC_URL",
   status: "STATUS_PAGE_SVC_URL",
   reports: "REPORTS_SVC_URL",
+  // Org-scoped export jobs + retention (admin remediation packet A6). The
+  // district Reports & exports console rides this; data-governance-svc owns
+  // generation, policy enforcement and signed downloads.
+  governance: "DATA_GOVERNANCE_SVC_URL",
 };
 
 export type ServiceKey = keyof typeof SERVICE_ENV;

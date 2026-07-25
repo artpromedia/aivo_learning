@@ -79,7 +79,13 @@ export type StepUpScope =
   | "district:create"
   | "district:admin-mgmt"
   | "pilot:create"
-  | "account:link";
+  | "account:link"
+  // Customer-side org identity administration (admin enterprise design 03/09,
+  // packets A7/A8): SSO enforcement/rollback and SCIM token issue/rotate/
+  // revoke are high-risk org operations with their own scopes, so a grant
+  // minted to enforce SSO cannot be replayed to mint a SCIM token.
+  | "org:sso"
+  | "org:scim";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -105,6 +111,8 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "district:admin-mgmt",
   "pilot:create",
   "account:link",
+  "org:sso",
+  "org:scim",
 ] as const;
 
 /**

@@ -34,6 +34,9 @@ import {
   Star,
   Gamepad2,
   Lock,
+  FileDown,
+  KeyRound,
+  RefreshCcw,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -142,6 +145,12 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.invitations", href: "/admin/district/invitations", icon: Mail, roles: ["district_admin"] },
     { key: "admin.nav.provisioning", href: "/admin/district/provisioning", icon: Send, roles: ["district_admin"] },
     { key: "admin.nav.usage", href: "/admin/district/usage", icon: Gauge, roles: ["district_admin"] },
+    // ★Data & integrations consoles (admin enterprise design, packets A6–A8).
+    // Reports & exports is the async, policy-checked export workflow; SSO and
+    // SCIM are the org identity consoles. District/sponsor admins only.
+    { key: "admin.nav.exports", href: "/admin/district/exports", icon: FileDown, roles: ["district_admin"] },
+    { key: "admin.nav.sso", href: "/admin/district/sso", icon: KeyRound, roles: ["district_admin"] },
+    { key: "admin.nav.scim", href: "/admin/district/scim", icon: RefreshCcw, roles: ["district_admin"] },
     { key: "admin.nav.districtSettings", href: "/admin/district/settings", icon: Settings, roles: ["district_admin"] },
     // School-admin console (scoped to the caller's school by the backend).
     // Items shared by school_admin + sped_lead surface the SPED workspace too;
