@@ -1,12 +1,24 @@
 import * as React from "react";
 // Aliased: this file's context-state interface is already named AppState.
 import { AppState as RNAppState } from "react-native";
+import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
 import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 
 export type Scenario = "populated" | "empty" | "error";
+
+/**
+ * The guardian's learner choice survives app restarts.
+ *
+ * It used to be plain state: a parent of two children picked their second
+ * child, backgrounded the app, came back, and was silently reading the first
+ * child's sessions again. Stored per user so two guardians sharing a device
+ * never inherit each other's selection, and re-checked against the server's
+ * authorized list on every scoped read.
+ */
+const activeLearnerKey = (userId: string) => `aivo.activeLearner.${userId}`;
 
 /** A detail target (e.g. the learner whose profile is open), set when drilling in from a roster. */
 export interface DetailRef { kind: "learner"; id: string; title: string }
@@ -65,7 +77,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [screen, setScreen] = React.useState("home");
   const [detail, setDetail] = React.useState<DetailRef | null>(null);
   const [stageTutor, setStageTutor] = React.useState("sage");
-  const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
+  const [activeLearnerId, setActiveLearnerIdState] = React.useState<string | null>(null);
   const [scenario, setScenario] = React.useState<Scenario>("populated");
   const [pendingInviteToken, setPendingInviteToken] = React.useState<string | null>(null);
   const [pendingResetToken, setPendingResetToken] = React.useState<string | null>(null);
@@ -78,6 +90,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     return () => { alive = false; };
   }, []);
+
+  // Restore the persisted learner selection once we know who is signed in.
+  React.useEffect(() => {
+    const userId = currentUser?.userId;
+    if (!userId) return;
+    let alive = true;
+    void SecureStore.getItemAsync(activeLearnerKey(userId))
+      .then((stored) => {
+        if (alive && stored) setActiveLearnerIdState(stored);
+      })
+      .catch(() => {
+        /* storage unavailable — selection stays session-only, which still works */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [currentUser?.userId]);
+
+  const setActiveLearnerId = React.useCallback(
+    (id: string | null) => {
+      setActiveLearnerIdState(id);
+      const userId = currentUser?.userId;
+      if (!userId) return;
+      const write = id
+        ? SecureStore.setItemAsync(activeLearnerKey(userId), id)
+        : SecureStore.deleteItemAsync(activeLearnerKey(userId));
+      void write.catch(() => {
+        /* selection still applies for this session */
+      });
+    },
+    [currentUser?.userId],
+  );
 
   // Keep the access token alive across foreground transitions: tokens expire
   // in 15m (2h for learners) and a phone routinely sleeps longer than that.
@@ -125,7 +169,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // surfaced to the screen so PIN verification is never bypassed.
     return res;
   }, []);
-  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); setActiveLearnerId(null); }, []);
+  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); setActiveLearnerIdState(null); }, []);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
     const r = await authAcceptInvite(token, password);
@@ -152,12 +196,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const switchRole = React.useCallback(async (r: Role) => {
     if (r === authRole) return;
     const ok = await authSetActiveRole(r, availableRoles);
-    if (ok) { setDetail(null); setActiveLearnerId(null); setAuthRole(r); setScreen("home"); }
+    if (ok) { setDetail(null); setActiveLearnerIdState(null); setAuthRole(r); setScreen("home"); }
   }, [authRole, availableRoles]);
 
   const value = React.useMemo<AppState>(
     () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, activeLearnerId, scenario],
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
