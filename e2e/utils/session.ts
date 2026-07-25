@@ -20,7 +20,8 @@ export type Role =
   | "learner"
   | "platform_admin"
   | "district_admin"
-  | "school_admin";
+  | "school_admin"
+  | "sped_lead";
 
 /** Seeded users (apps/web/src/server/db/seed.ts) — userId paired with its role. */
 export const SEEDED: Record<Role, string> = {
@@ -32,6 +33,9 @@ export const SEEDED: Record<Role, string> = {
   district_admin: "ppl-okafor",
   platform_admin: "admin-e2e",
   school_admin: "school-e2e",
+  // Sessions are minted, not seeded (same as tenant-b actors): the admin
+  // journeys assert role gates + chrome, which read the SIGNED session role.
+  sped_lead: "sped-e2e",
 };
 
 /** Mirrors apps/web/src/lib/auth/cookie-crypto.ts DEV_SECRET + placeholder handling. */
