@@ -6,11 +6,13 @@ import { installAuditing } from "@aivo/audit-client";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth, DEFAULT_PUBLIC_PATHS } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { registerExportRoutes } from "./routes/exports.js";
+import { registerExportJobRoutes } from "./routes/export-jobs.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { initDeletionStoreFromDb, registerDeletionRoutes } from "./routes/deletion-requests.js";
 import { initDpaStoreFromDb, registerDpaRoutes } from "./routes/dpa.js";
 import { initDsarStoreFromDb } from "./services/dsar-store.js";
 import { initExportArtifactStoreFromDb } from "./services/export-artifact-store.js";
+import { initExportJobStoreFromDb } from "./services/export-job-store.js";
 import { initCatalogStoreFromDb } from "./services/catalog-store.js";
 import { registerRetentionRoutes } from "./routes/retention.js";
 import { registerDsarRoutes } from "./routes/dsar/index.js";
@@ -47,7 +49,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       sourceService: "data-governance-svc",
       // The internal reporting read enforces INTERNAL_SERVICE_TOKEN itself
       // (fail-closed 503 when unset) — service-to-service only.
-      skipPaths: [...DEFAULT_PUBLIC_PATHS, "/api/internal/reports/dsar", "/exports/download"],
+      // Both download routes are token-authenticated, not header-authenticated.
+      skipPaths: [
+        ...DEFAULT_PUBLIC_PATHS,
+        "/api/internal/reports/dsar",
+        "/exports/download",
+        "/api/governance/exports/download",
+      ],
     });
   }
 
@@ -58,10 +66,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   initDpaStoreFromDb(db);
   initDsarStoreFromDb(db);
   initExportArtifactStoreFromDb(db);
+  initExportJobStoreFromDb(db);
   initCatalogStoreFromDb(db);
   initDeletionStoreFromDb(db);
 
   registerExportRoutes(app, db);
+  registerExportJobRoutes(app, db);
   registerInternalReportsRoutes(app, db);
   registerDeletionRoutes(app, db);
   registerDpaRoutes(app);

@@ -1,0 +1,703 @@
+/**
+ * Policy-checked export jobs for both admin surfaces (packet A6).
+ *
+ * Customer surface (tenant-pinned via the verified enterprise context):
+ *   GET  /api/governance/org/exports                   → { jobs }
+ *   POST /api/governance/org/exports                   → 201 { id }
+ *   POST /api/governance/org/exports/estimate          → { rows }
+ *   POST /api/governance/org/exports/:id/cancel        → { ok }
+ *   POST /api/governance/org/exports/:id/retry         → { ok }
+ *   POST /api/governance/org/exports/:id/download-sign → { url }
+ *
+ * Platform surface (same six routes at /api/governance/exports, tenant_id
+ * NULL) plus the token-authenticated public download:
+ *   GET  /api/governance/exports/download?job=..&token=..
+ *
+ * The policy matrix (@aivo/admin-contracts/export-policy) is re-derived
+ * SERVER-side on every create/estimate — the client's copy of the matrix
+ * explains, it never authorizes. Step-up is a VERIFIED `data:export` grant
+ * (signature-checked JWT), never a client boolean. Generators emit only rows
+ * that exist in @aivo/db; a dataset without an honest source fails the job
+ * with error_class 'generator_unavailable' instead of inventing a file.
+ */
+import { createHash } from "node:crypto";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { count, eq, and, inArray } from "drizzle-orm";
+import { adminAuditLog, learners, tenants, users } from "@aivo/db";
+import { emitAuditEvent } from "@aivo/audit-svc";
+import { verifyJWT } from "@aivo/security";
+import {
+  EXPORT_POLICIES,
+  exportPolicyFor,
+  DOWNLOAD_LINK_TTL_MINUTES,
+  type ExportDatasetId,
+  type ExportJob,
+  type ExportJobStatus,
+  type ExportPolicy,
+} from "@aivo/admin-contracts/export-policy";
+import { actorOf, isPlatformAdmin, isDistrictAdmin, type Actor } from "./context.js";
+import { putArtifact, readArtifact } from "../lib/export-storage.js";
+import { hashToken, mintDownloadToken, tokenMatches } from "../services/export-artifact-store.js";
+import { exportJobStore, type ExportJobRecord } from "../services/export-job-store.js";
+
+/** Artifacts expire 7 days after generation; re-request is the only path after. */
+const ARTIFACT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+// ── Role mapping ────────────────────────────────────────────────────────────
+
+/**
+ * Platform JWT role families → export-policy role names. The enterprise hook
+ * mints `platform_admin` today; the security/finance/support families are
+ * mapped so a token that carries them is honored the day the auth layer
+ * passes them through. Anything else is refused.
+ */
+const PLATFORM_POLICY_ROLES: Record<string, string> = {
+  PLATFORM_ADMIN: "super",
+  SECURITY: "security",
+  FINANCE: "finance",
+  SUPPORT: "support",
+};
+
+export function platformPolicyRole(actorRole: string | null | undefined): string | null {
+  if (!actorRole) return null;
+  return PLATFORM_POLICY_ROLES[actorRole.toUpperCase()] ?? null;
+}
+
+/** Customer roles map onto the policy vocabulary directly. */
+const CUSTOMER_EXPORT_ROLES = new Set(["district_admin", "school_admin", "sped_lead"]);
+
+// ── CSV + field selection (pure — unit-tested without a db) ─────────────────
+
+export function toCsv(header: readonly string[], rows: readonly (readonly string[])[]): string {
+  const esc = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  return [header, ...rows].map((r) => r.map(esc).join(",")).join("\r\n") + "\r\n";
+}
+
+/**
+ * Requested keys ∩ honestly-producible keys, minus policy-removed fields.
+ * An empty intersection falls back to every allowed key — the job never
+ * silently widens past the honest column set and never narrows to nothing.
+ */
+export function selectExportFields(
+  requested: readonly string[],
+  available: readonly string[],
+  removed: readonly string[],
+): string[] {
+  const allowed = available.filter((k) => !removed.includes(k));
+  const picked = requested.filter((k) => allowed.includes(k));
+  return picked.length > 0 ? picked : allowed;
+}
+
+function cell(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  if (v instanceof Date) return v.toISOString();
+  return String(v);
+}
+
+// ── Dataset generators (real @aivo/db rows only) ────────────────────────────
+
+class GeneratorUnavailableError extends Error {}
+
+interface TableDataset {
+  table: unknown;
+  where: (tenantId: string | null) => unknown;
+  columns: Record<string, (row: any) => unknown>;
+}
+
+const STAFF_ROLES = [
+  "TEACHER",
+  "SCHOOL_ADMIN",
+  "SPED_LEAD",
+  "DISTRICT_ADMIN",
+  "NONPROFIT_ADMIN",
+  "FOUNDATION_ADMIN",
+];
+const PLATFORM_OPERATOR_ROLES = [
+  "PLATFORM_ADMIN",
+  "SALES",
+  "MARKETING",
+  "CUSTOMER_CARE",
+  "SUPPORT",
+  "FINANCE",
+  "DEVOPS",
+  "ENGINEERING",
+];
+
+const LEARNER_COLUMNS: TableDataset["columns"] = {
+  name: (r) => r.name,
+  school: (r) => r.schoolId,
+  grade: (r) => r.gradeLevel,
+  status: (r) => r.schoolingMode,
+  enrollment: (r) => r.createdAt,
+};
+
+const AUDIT_COLUMNS: TableDataset["columns"] = {
+  actor: (r) => r.actorEmail,
+  action: (r) => r.action,
+  resource: (r) => (r.resourceId ? `${r.resourceType}:${r.resourceId}` : r.resourceType),
+  timestamp: (r) => r.createdAt,
+};
+
+/**
+ * Datasets with an honest @aivo/db source. Anything absent here fails its
+ * job with 'generator_unavailable' (platform.learners, platform.financial,
+ * org.compliance, platform.compliance have no table this service may
+ * truthfully export today). Column keys mirror the wizards' field keys;
+ * requested keys with no honest column (e.g. sped reviewDue/team/consent)
+ * are simply not producible and are never fabricated.
+ */
+const TABLE_DATASETS: Partial<Record<ExportDatasetId, TableDataset>> = {
+  "org.learners": {
+    table: learners,
+    where: (t) => eq(learners.tenantId, t as string),
+    columns: LEARNER_COLUMNS,
+  },
+  "school.reports": {
+    table: learners,
+    where: (t) => eq(learners.tenantId, t as string),
+    columns: LEARNER_COLUMNS,
+  },
+  "sped.caseload": {
+    table: learners,
+    where: (t) => eq(learners.tenantId, t as string),
+    columns: {
+      learner: (r) => r.name,
+      grade: (r) => r.gradeLevel,
+      school: (r) => r.schoolId,
+    },
+  },
+  "org.staff": {
+    table: users,
+    where: (t) => and(eq(users.tenantId, t as string), inArray(users.role, STAFF_ROLES as any)),
+    columns: {
+      name: (r) => r.name,
+      email: (r) => r.email,
+      role: (r) => r.role,
+      school: (r) => r.schoolId,
+      lastActive: (r) => r.lastLoginAt,
+    },
+  },
+  "org.audit": {
+    table: adminAuditLog,
+    where: (t) => eq(adminAuditLog.tenantId, t as string),
+    columns: AUDIT_COLUMNS,
+  },
+  "platform.tenants": {
+    table: tenants,
+    where: () => undefined,
+    columns: {
+      name: (r) => r.name,
+      orgKind: (r) => r.type,
+      plan: (r) => r.licensingTier,
+      seats: (r) => r.seatLimit,
+      status: (r) => r.status,
+      created: (r) => r.createdAt,
+    },
+  },
+  "platform.operators": {
+    table: users,
+    where: () => inArray(users.role, PLATFORM_OPERATOR_ROLES as any),
+    columns: {
+      name: (r) => r.name,
+      email: (r) => r.email,
+      role: (r) => r.role,
+      lastActive: (r) => r.lastLoginAt,
+      mfa: (r) => (r.mfaEnabled ? "enabled" : "disabled"),
+    },
+  },
+  "platform.audit": {
+    table: adminAuditLog,
+    where: () => undefined,
+    columns: { ...AUDIT_COLUMNS, tenant: (r) => r.tenantId },
+  },
+};
+
+async function countDatasetRows(
+  db: any,
+  dataset: ExportDatasetId,
+  tenantId: string | null,
+): Promise<number> {
+  const spec = TABLE_DATASETS[dataset];
+  if (!spec || !db) throw new GeneratorUnavailableError(`no honest source for ${dataset}`);
+  const rows = await db.select({ n: count() }).from(spec.table).where(spec.where(tenantId));
+  return Number(rows?.[0]?.n ?? 0);
+}
+
+async function runGeneration(db: any, jobId: string): Promise<void> {
+  const job = await exportJobStore.getById(jobId);
+  if (!job || job.status !== "queued") return;
+  await exportJobStore.update(jobId, { status: "generating" });
+  try {
+    const spec = TABLE_DATASETS[job.dataset as ExportDatasetId];
+    if (!spec || !db) {
+      throw new GeneratorUnavailableError(`no honest source for ${job.dataset}`);
+    }
+    const policy = exportPolicyFor(job.dataset as ExportDatasetId);
+    const keys = selectExportFields(
+      job.fields,
+      Object.keys(spec.columns),
+      policy.removedFields.map((f) => f.field),
+    );
+    const rows = (await db.select().from(spec.table).where(spec.where(job.tenantId))) as any[];
+    const body = Buffer.from(
+      toCsv(keys, rows.map((r) => keys.map((k) => cell(spec.columns[k](r))))),
+      "utf8",
+    );
+    const checksum = createHash("sha256").update(body).digest("hex");
+    const stored = await putArtifact(`export-jobs/${jobId}.csv`, body);
+    // A cancel that landed mid-generation wins — never resurrect the job.
+    const current = await exportJobStore.getById(jobId);
+    if (!current || current.status !== "generating") return;
+    await exportJobStore.update(jobId, {
+      status: "ready",
+      rowCount: rows.length,
+      sizeBytes: stored.sizeBytes,
+      checksum,
+      storageRef: stored.storageRef,
+      errorClass: null,
+      expiresAt: new Date(Date.now() + ARTIFACT_TTL_MS),
+      completedAt: new Date(),
+    });
+    void emitAuditEvent({
+      actorRole: "system",
+      tenantId: job.tenantId ?? undefined,
+      action: "export_job_completed",
+      resourceType: "export_job",
+      resourceId: jobId,
+      metadata: { dataset: job.dataset, rowCount: rows.length, checksum },
+    });
+  } catch (error) {
+    const current = await exportJobStore.getById(jobId);
+    if (!current || current.status !== "generating") return;
+    const errorClass =
+      error instanceof GeneratorUnavailableError ? "generator_unavailable" : "generation_error";
+    await exportJobStore.update(jobId, {
+      status: "failed",
+      errorClass,
+      completedAt: new Date(),
+    });
+    void emitAuditEvent({
+      actorRole: "system",
+      tenantId: job.tenantId ?? undefined,
+      action: "export_job_failed",
+      resourceType: "export_job",
+      resourceId: jobId,
+      metadata: { dataset: job.dataset, errorClass },
+    });
+  }
+}
+
+// ── Wire serialization ──────────────────────────────────────────────────────
+
+export function jobToWire(job: ExportJobRecord): ExportJob {
+  const expired =
+    job.status === "ready" &&
+    job.expiresAt !== null &&
+    new Date(job.expiresAt).getTime() < Date.now();
+  const status: ExportJobStatus = expired
+    ? "expired"
+    : job.status === "awaiting_review"
+      ? "awaiting-review"
+      : job.status;
+  return {
+    id: job.id,
+    dataset: job.dataset as ExportDatasetId,
+    status,
+    requestedBy: job.requestedBy,
+    requestedAt: new Date(job.createdAt).toISOString(),
+    scopeSummary: job.scopeSummary,
+    reason: job.reason,
+    reference: job.reference,
+    rowCount: job.rowCount,
+    sizeBytes: job.sizeBytes,
+    checksum: job.checksum,
+    expiresAt: job.expiresAt ? new Date(job.expiresAt).toISOString() : null,
+    errorClass: job.errorClass,
+    auditRef: job.auditRef,
+    downloads: job.downloads.filter((d) => !d.pending).map((d) => ({ at: d.at, by: d.by })),
+  };
+}
+
+// ── Guards ──────────────────────────────────────────────────────────────────
+
+interface ExporterContext {
+  actor: Actor;
+  /** Role name in the export-policy vocabulary. */
+  policyRole: string;
+  /** Pinned tenant on the customer surface; null on platform. */
+  tenantId: string | null;
+}
+
+function requireCustomerExporter(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): ExporterContext | null {
+  const a = actorOf(request);
+  if (!a.actorId || !a.actorRole || !CUSTOMER_EXPORT_ROLES.has(a.actorRole)) {
+    reply.code(403).send({ error: "district_admin, school_admin or sped_lead required" });
+    return null;
+  }
+  if (!a.tenantId) {
+    reply.code(403).send({ error: "tenant scope required" });
+    return null;
+  }
+  return { actor: a, policyRole: a.actorRole, tenantId: a.tenantId };
+}
+
+function requirePlatformExporter(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): ExporterContext | null {
+  const a = actorOf(request);
+  const policyRole = platformPolicyRole(a.actorRole);
+  if (!a.actorId || (!isPlatformAdmin(a) && !policyRole)) {
+    reply.code(403).send({ error: "platform_admin required" });
+    return null;
+  }
+  return { actor: a, policyRole: policyRole ?? "super", tenantId: null };
+}
+
+function policyForRequest(
+  dataset: unknown,
+  surface: "platform" | "customer",
+  policyRole: string,
+  reply: FastifyReply,
+): ExportPolicy | null {
+  if (typeof dataset !== "string" || !EXPORT_POLICIES.some((p) => p.dataset === dataset)) {
+    reply.code(400).send({ error: "unknown dataset" });
+    return null;
+  }
+  const policy = exportPolicyFor(dataset as ExportDatasetId);
+  if (policy.surface !== surface || !policy.roles.includes(policyRole)) {
+    reply.code(403).send({ error: "dataset not permitted for role" });
+    return null;
+  }
+  return policy;
+}
+
+/**
+ * Fail-closed step-up: the x-step-up-token header must be a verified JWT
+ * minted by identity-svc with purpose 'step-up' and scope 'data:export'.
+ * A boolean or an unverifiable token is worth nothing.
+ */
+async function hasVerifiedStepUp(request: FastifyRequest): Promise<boolean> {
+  const token = request.headers["x-step-up-token"];
+  if (typeof token !== "string" || token.length === 0) return false;
+  try {
+    const payload = await verifyJWT<{ purpose?: string; scope?: string }>(token);
+    return payload?.purpose === "step-up" && payload?.scope === "data:export";
+  } catch {
+    return false;
+  }
+}
+
+/** Tenant display name for scope_summary; the pinned id when unresolvable. */
+async function tenantScopeSummary(db: any, tenantId: string): Promise<string> {
+  if (db) {
+    try {
+      const [row] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1);
+      if (row?.name) return String(row.name);
+    } catch {
+      /* fall through — the id is still an honest scope statement */
+    }
+  }
+  return tenantId;
+}
+
+interface CreateBody {
+  dataset?: unknown;
+  fields?: unknown;
+  filters?: unknown;
+  reason?: unknown;
+  reference?: unknown;
+}
+
+// ── Route registration ──────────────────────────────────────────────────────
+
+export function registerExportJobRoutes(app: FastifyInstance, db?: any): void {
+  registerSurface(app, db, {
+    base: "/api/governance/org/exports",
+    surface: "customer",
+    guard: requireCustomerExporter,
+  });
+  registerSurface(app, db, {
+    base: "/api/governance/exports",
+    surface: "platform",
+    guard: requirePlatformExporter,
+  });
+
+  // ── Token-authorized download (auth-exempt via skipPaths) ─────────────────
+  app.get<{ Querystring: { job?: string; token?: string } }>(
+    "/api/governance/exports/download",
+    async (request, reply) => {
+      const { job, token } = request.query;
+      if (!job || !token) return reply.code(400).send({ error: "job and token are required" });
+      const record = await exportJobStore.getById(job);
+      if (!record || !tokenMatches(token, record.downloadTokenHash)) {
+        return reply.code(403).send({ error: "invalid download token" });
+      }
+      if (record.status !== "ready" || !record.storageRef) {
+        return reply.code(410).send({ error: `job is ${record.status}` });
+      }
+      if (record.expiresAt && new Date(record.expiresAt).getTime() < Date.now()) {
+        return reply.code(410).send({ error: "artifact expired — re-request the export" });
+      }
+      if (
+        !record.downloadExpiresAt ||
+        new Date(record.downloadExpiresAt).getTime() < Date.now()
+      ) {
+        return reply.code(403).send({ error: "download link expired — sign a new one" });
+      }
+      let body: Buffer;
+      try {
+        body = await readArtifact(record.storageRef);
+      } catch {
+        return reply.code(502).send({ error: "artifact storage unavailable" });
+      }
+      // The append names the requester recorded on the sign call.
+      const signer = record.downloads.find((d) => d.pending)?.by ?? record.requestedBy;
+      await exportJobStore.update(record.id, {
+        downloads: [...record.downloads, { at: new Date().toISOString(), by: signer }],
+      });
+      void emitAuditEvent({
+        actorId: signer,
+        actorRole: "system",
+        tenantId: record.tenantId ?? undefined,
+        action: "export_downloaded",
+        resourceType: "export_job",
+        resourceId: record.id,
+        metadata: { dataset: record.dataset, checksum: record.checksum },
+      });
+      reply.header("content-type", "text/csv; charset=utf-8");
+      reply.header(
+        "content-disposition",
+        `attachment; filename="${record.dataset.replace(/[^a-z0-9.]/gi, "-")}-${record.id}.csv"`,
+      );
+      return reply.send(body);
+    },
+  );
+}
+
+function registerSurface(
+  app: FastifyInstance,
+  db: any,
+  opts: {
+    base: string;
+    surface: "platform" | "customer";
+    guard: (request: FastifyRequest, reply: FastifyReply) => ExporterContext | null;
+  },
+): void {
+  const { base, surface, guard } = opts;
+
+  /** Scope + permission check for per-job actions. Missing/out-of-scope ⇒ 404. */
+  async function loadScopedJob(
+    ctx: ExporterContext,
+    id: string,
+    reply: FastifyReply,
+  ): Promise<ExportJobRecord | null> {
+    const job = await exportJobStore.getById(id);
+    if (!job || job.surface !== surface) {
+      reply.code(404).send({ error: "export job not found" });
+      return null;
+    }
+    if (surface === "customer") {
+      if (job.tenantId !== ctx.tenantId) {
+        reply.code(404).send({ error: "export job not found" });
+        return null;
+      }
+      // A district admin manages the whole tenant queue; school-scoped roles
+      // act only on jobs they could request themselves or requested.
+      const permitted =
+        isDistrictAdmin(ctx.actor) ||
+        job.requestedBy === ctx.actor.actorId ||
+        exportPolicyFor(job.dataset as ExportDatasetId).roles.includes(ctx.policyRole);
+      if (!permitted) {
+        reply.code(403).send({ error: "dataset not permitted for role" });
+        return null;
+      }
+    }
+    return job;
+  }
+
+  app.get(base, async (request, reply) => {
+    const ctx = guard(request, reply);
+    if (!ctx) return;
+    const jobs = await exportJobStore.list(
+      surface === "customer"
+        ? { surface, tenantId: ctx.tenantId, limit: 100 }
+        : { surface, limit: 100 },
+    );
+    return { jobs: jobs.map(jobToWire) };
+  });
+
+  app.post<{ Body: CreateBody }>(base, async (request, reply) => {
+    const ctx = guard(request, reply);
+    if (!ctx) return;
+    const body = request.body ?? {};
+    const policy = policyForRequest(body.dataset, surface, ctx.policyRole, reply);
+    if (!policy) return;
+    const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+    if (reason.length < 5) {
+      return reply.code(400).send({ error: "reason of at least 5 characters is required" });
+    }
+    const reference =
+      typeof body.reference === "string" && body.reference.trim().length > 0
+        ? body.reference.trim()
+        : null;
+    if (policy.requiresReference !== "none" && !reference) {
+      return reply
+        .code(400)
+        .send({ error: `a ${policy.requiresReference} reference is required for this dataset` });
+    }
+    if (policy.requiresStepUp && !(await hasVerifiedStepUp(request))) {
+      return reply.code(401).send({ error: "step_up_required" });
+    }
+    const fields = Array.isArray(body.fields)
+      ? body.fields.filter((f): f is string => typeof f === "string")
+      : [];
+    const filters = typeof body.filters === "string" ? body.filters : "";
+
+    // Over the review threshold the job is held, not generated. An estimate
+    // that cannot be computed neither blocks nor flags — generation itself
+    // decides honestly.
+    let flagged = false;
+    if (policy.reviewThreshold !== null) {
+      try {
+        flagged =
+          (await countDatasetRows(db, policy.dataset, ctx.tenantId)) > policy.reviewThreshold;
+      } catch {
+        flagged = false;
+      }
+    }
+
+    const scopeSummary =
+      surface === "customer"
+        ? await tenantScopeSummary(db, ctx.tenantId as string)
+        : "Platform · all tenants";
+    const job = await exportJobStore.create({
+      surface,
+      dataset: policy.dataset,
+      tenantId: ctx.tenantId,
+      requestedBy: ctx.actor.actorId as string,
+      requestedByRole: ctx.actor.actorRole as string,
+      scopeSummary,
+      fields,
+      filters,
+      reason,
+      reference,
+      status: flagged ? "awaiting_review" : "queued",
+      policyFlagged: flagged,
+    });
+    void emitAuditEvent({
+      actorId: ctx.actor.actorId ?? undefined,
+      actorRole: ctx.actor.actorRole ?? "system",
+      tenantId: ctx.tenantId ?? undefined,
+      action: "export_job_requested",
+      resourceType: "export_job",
+      resourceId: job.id,
+      reason,
+      metadata: { dataset: policy.dataset, reference, policyFlagged: flagged },
+    });
+    if (job.status === "queued") {
+      setImmediate(() => void runGeneration(db, job.id));
+    }
+    return reply.code(201).send({ id: job.id });
+  });
+
+  app.post<{ Body: CreateBody }>(`${base}/estimate`, async (request, reply) => {
+    const ctx = guard(request, reply);
+    if (!ctx) return;
+    const policy = policyForRequest(request.body?.dataset, surface, ctx.policyRole, reply);
+    if (!policy) return;
+    try {
+      return { rows: await countDatasetRows(db, policy.dataset, ctx.tenantId) };
+    } catch {
+      return reply.code(501).send({ error: "estimate unavailable" });
+    }
+  });
+
+  app.post<{ Params: { id: string } }>(`${base}/:id/cancel`, async (request, reply) => {
+    const ctx = guard(request, reply);
+    if (!ctx) return;
+    const job = await loadScopedJob(ctx, request.params.id, reply);
+    if (!job) return;
+    if (job.status !== "queued" && job.status !== "generating") {
+      return reply.code(400).send({ error: "only queued or generating jobs can be cancelled" });
+    }
+    await exportJobStore.update(job.id, { status: "cancelled", completedAt: new Date() });
+    void emitAuditEvent({
+      actorId: ctx.actor.actorId ?? undefined,
+      actorRole: ctx.actor.actorRole ?? "system",
+      tenantId: job.tenantId ?? undefined,
+      action: "export_job_cancelled",
+      resourceType: "export_job",
+      resourceId: job.id,
+      metadata: { dataset: job.dataset },
+    });
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string } }>(`${base}/:id/retry`, async (request, reply) => {
+    const ctx = guard(request, reply);
+    if (!ctx) return;
+    const job = await loadScopedJob(ctx, request.params.id, reply);
+    if (!job) return;
+    if (job.status !== "failed") {
+      return reply.code(400).send({ error: "only failed jobs can be retried" });
+    }
+    await exportJobStore.update(job.id, {
+      status: "queued",
+      errorClass: null,
+      completedAt: null,
+    });
+    void emitAuditEvent({
+      actorId: ctx.actor.actorId ?? undefined,
+      actorRole: ctx.actor.actorRole ?? "system",
+      tenantId: job.tenantId ?? undefined,
+      action: "export_job_retried",
+      resourceType: "export_job",
+      resourceId: job.id,
+      metadata: { dataset: job.dataset },
+    });
+    setImmediate(() => void runGeneration(db, job.id));
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string } }>(`${base}/:id/download-sign`, async (request, reply) => {
+    const ctx = guard(request, reply);
+    if (!ctx) return;
+    const job = await loadScopedJob(ctx, request.params.id, reply);
+    if (!job) return;
+    if (job.status !== "ready" || !job.storageRef) {
+      return reply.code(400).send({ error: "job is not ready for download" });
+    }
+    if (job.expiresAt && new Date(job.expiresAt).getTime() < Date.now()) {
+      return reply.code(410).send({ error: "artifact expired — re-request the export" });
+    }
+    const token = mintDownloadToken();
+    const expiresAt = new Date(Date.now() + DOWNLOAD_LINK_TTL_MINUTES * 60_000);
+    // The signer rides the downloads jsonb as a pending entry so every later
+    // download append can name them, restarts included; pending entries are
+    // stripped from the wire shape.
+    await exportJobStore.update(job.id, {
+      downloadTokenHash: hashToken(token),
+      downloadExpiresAt: expiresAt,
+      downloads: [
+        ...job.downloads.filter((d) => !d.pending),
+        { at: new Date().toISOString(), by: ctx.actor.actorId as string, pending: true },
+      ],
+    });
+    void emitAuditEvent({
+      actorId: ctx.actor.actorId ?? undefined,
+      actorRole: ctx.actor.actorRole ?? "system",
+      tenantId: job.tenantId ?? undefined,
+      action: "export_download_link_issued",
+      resourceType: "export_job",
+      resourceId: job.id,
+      metadata: { dataset: job.dataset, expiresAt: expiresAt.toISOString() },
+    });
+    return {
+      url: `/api/governance/exports/download?job=${encodeURIComponent(job.id)}&token=${token}`,
+    };
+  });
+}

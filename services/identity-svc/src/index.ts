@@ -46,6 +46,7 @@ import { registerDistrictSchoolAssignmentRoutes } from "./routes/district-school
 import { registerSchoolRoutes } from "./routes/school.js";
 import { registerRosteringRoutes } from "./routes/rostering.js";
 import { registerSsoRoutes } from "./routes/sso.js";
+import { registerOrgSsoRoutes } from "./routes/org-sso.js";
 import { registerOidcRpRoutes } from "./routes/oidc-rp.js";
 import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
 import { registerScimRoutes } from "./routes/scim.js";
@@ -403,6 +404,10 @@ export async function buildApp() {
   await registerRosteringRoutes(app);
   await registerStaffRoutes(app);
   await registerSsoRoutes(app);
+  // Packet A7: org-level SSO management console (/api/org/sso/*). Lives
+  // outside the /api/district/* prefix, so each route carries its own
+  // requireDistrictAdmin preHandler instead of the tenant-scope hook.
+  await registerOrgSsoRoutes(app);
   await registerOidcRpRoutes(app);
   await registerAccountLinkRoutes(app);
   await registerFeatureFlagRoutes(app);

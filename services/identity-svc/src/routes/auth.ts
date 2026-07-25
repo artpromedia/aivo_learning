@@ -17,6 +17,7 @@ import {
   schools,
   adminAuditLog,
   tenantMemberships,
+  districtSettings,
 } from "@aivo/db";
 import {
   evaluatePassword,
@@ -87,6 +88,7 @@ import {
   verifyWebauthnChallengeToken,
 } from "../services/mfa-webauthn.js";
 import { getAuthPublicKeySchema, updateAuthSessionHeartbeatSchema } from "./schemas.js";
+import { orgSsoBlocksPasswordLogin } from "./org-sso.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
 import {
   verifyLearnerPin,
@@ -1117,6 +1119,22 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (!user || !user.passwordHash) {
         await emitDistrictLoginFailure(null, null, "unknown_user");
         return reply.status(401).send({ error: genericError });
+      }
+
+      // Packet A7: org-SSO enforcement gate. Once a tenant's org SSO is
+      // `enforced`, a correct password must not mint a session for anyone
+      // but the break-glass accounts — checked BEFORE the password result
+      // is honoured. grace/testing/off change nothing.
+      if (user.tenantId) {
+        const [dsRow] = await db
+          .select({ ssoConfig: districtSettings.ssoConfig })
+          .from(districtSettings)
+          .where(eq(districtSettings.tenantId, user.tenantId))
+          .limit(1);
+        if (dsRow && orgSsoBlocksPasswordLogin(dsRow.ssoConfig, user.email || email)) {
+          await emitDistrictLoginFailure(user.id, user.tenantId, "sso_required");
+          return reply.status(403).send({ error: "sso_required", redirect: "sso" });
+        }
       }
 
       const validPw = await verifyPassword(user.passwordHash, password);

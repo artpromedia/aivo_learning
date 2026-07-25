@@ -1944,6 +1944,14 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         (encrypted as any).oidc = nextOidc;
       }
 
+      // Packet A7: routes/org-sso.ts owns sso_config.org (verified domains,
+      // enforcement state, mappings, break-glass). This PUT rebuilds the
+      // config from named fields, so carry the org sub-object forward —
+      // dropping it would silently disable an enforced tenant (fail-open).
+      if (prior.org !== undefined) {
+        (encrypted as any).org = prior.org;
+      }
+
       const updates: any = { ssoConfig: encrypted, updatedAt: new Date() };
       let result;
       if (existing) {
