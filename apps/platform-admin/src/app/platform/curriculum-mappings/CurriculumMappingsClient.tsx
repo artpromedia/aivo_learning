@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
-import { DataTable, type Column, type RowAction } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import {
   createCurriculumMapping,
   updateCurriculumMapping,
@@ -16,6 +17,24 @@ import type { CurriculumMappingRow } from "@/lib/platform-api/types";
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+
+// Client-safe port of server.ts's jurisdiction adapter (server.ts is
+// server-only and must not be imported here).
+const str = (v: unknown, d = ""): string => (v == null ? d : String(v));
+
+const adaptMapping = (wire: unknown): CurriculumMappingRow => {
+  const r = wire as Record<string, unknown>;
+  return {
+    id: str(r?.id),
+    name: str(r?.name, "—"),
+    country: str(r?.country, "US"),
+    region: str(r?.region, ""),
+    state: str(r?.state, ""),
+    zipCodes: Array.isArray(r?.zipCodes) ? r.zipCodes.map(String) : [],
+    frameworkCode: str(r?.frameworkCode, ""),
+    frameworkName: str(r?.frameworkName, ""),
+  };
+};
 
 function MappingDialog({
   initial,
@@ -157,36 +176,44 @@ function PreviewPanel() {
   );
 }
 
-export function CurriculumMappingsClient({
-  rows,
-  canManage,
-}: {
-  rows: CurriculumMappingRow[];
-  canManage: boolean;
-}) {
+/**
+ * Jurisdiction catalogue on the server-cursor grid: search, tabs, sort and
+ * paging round-trip through admin-svc, so the browser holds one page, never
+ * the full catalogue. Tab keys equal the old DataTable tab labels so existing
+ * ?tab= deep links keep resolving.
+ */
+export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<{ mode: "new" } | { mode: "edit"; row: CurriculumMappingRow } | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
+  // Bumped after a successful write so the grid re-fetches its page;
+  // router.refresh() still runs for the server-rendered stat strip.
+  const [reload, setReload] = useState(0);
 
-  const columns: Column<CurriculumMappingRow>[] = [
-    { key: "name", label: "Jurisdiction", sortValue: (r) => r.name, cell: (r) => (
+  const fetcher = useMemo(
+    () => cursorFetcher("admin/api/admin-svc/curriculum/jurisdictions", adaptMapping),
+    [],
+  );
+
+  const columns: GridColumn<CurriculumMappingRow>[] = [
+    { key: "name", label: "Jurisdiction", sortable: true, cardRole: "title", cell: (r) => (
       <div>
         <div className="font-semibold text-ink">{r.name}</div>
         <code className="text-[11.5px] text-slate-400">{r.id}</code>
       </div>
     ) },
-    { key: "country", label: "Location", sortValue: (r) => `${r.country} ${r.region}`, cell: (r) => (
+    { key: "country", label: "Location", sortable: true, cell: (r) => (
       <span className="text-slate-500">{r.country}{r.region ? ` · ${r.region}` : ""}</span>
     ) },
-    { key: "frameworkCode", label: "Framework", sortValue: (r) => r.frameworkCode, cell: (r) => (
+    { key: "frameworkCode", label: "Framework", sortable: true, cardRole: "badge", cell: (r) => (
       r.frameworkCode ? <Badge tone="info">{r.frameworkCode}</Badge> : <span className="text-slate-300">—</span>
     ) },
-    { key: "zipCodes", label: "ZIPs", align: "right", sortValue: (r) => r.zipCodes.length, cell: (r) => (
+    { key: "zipCodes", label: "ZIPs", align: "right", sortable: true, cell: (r) => (
       <span className="text-slate-400">{r.zipCodes.length || "—"}</span>
     ) },
   ];
 
-  const rowActions = (r: CurriculumMappingRow): RowAction<CurriculumMappingRow>[] => [
+  const rowActions = (r: CurriculumMappingRow): GridRowAction<CurriculumMappingRow>[] => [
     { label: "Edit", manage: true, onSelect: () => setDialog({ mode: "edit", row: r }) },
     {
       label: "Delete",
@@ -200,6 +227,7 @@ export function CurriculumMappingsClient({
           needReason: false,
           onConfirm: async () => {
             await deleteCurriculumMapping(r.id);
+            setReload((n) => n + 1);
             router.refresh();
           },
         }),
@@ -219,16 +247,20 @@ export function CurriculumMappingsClient({
           <Button onClick={() => setDialog({ mode: "new" })}>New mapping…</Button>
         </div>
       ) : null}
-      <DataTable
+      <AdminDataGrid
         heading="Curriculum mappings"
-        rows={rows}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.name}
         canManage={canManage}
         rowActions={rowActions}
         tabs={[
-          { label: "US", predicate: (r) => r.country === "US" },
-          { label: "International", predicate: (r) => r.country !== "US" },
+          { key: "US", label: "US" },
+          { key: "International", label: "International" },
         ]}
+        emptyTitle="No curriculum mappings yet"
+        emptyBody="Create a mapping to route a location to its standards framework."
+        reloadKey={reload}
       />
       {dialog ? (
         <MappingDialog
@@ -241,6 +273,7 @@ export function CurriculumMappingsClient({
             } else {
               await createCurriculumMapping(v);
             }
+            setReload((n) => n + 1);
             router.refresh();
           }}
         />

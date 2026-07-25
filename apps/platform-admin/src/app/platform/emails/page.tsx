@@ -16,6 +16,8 @@ const PENDING = ["pending", "sending"];
 export default async function EmailsPage() {
   const session = await requireConsole("emails");
   const canManage = mayManage(session, "emails");
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time (D20).
   const rows = await getEmailEvents();
 
   const sent = rows.filter((r) => r.status === "sent").length;
@@ -37,7 +39,7 @@ export default async function EmailsPage() {
           { label: "Pending", value: String(pending), tone: pending > 0 ? "warn" : "neutral" },
         ]}
       />
-      <EmailsClient rows={rows} canManage={canManage} operator={operatorOf(session)} />
+      <EmailsClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

@@ -7,6 +7,9 @@ import { AuditClient } from "./AuditClient";
 export default async function AuditPage() {
   const session = await requireConsole("audit");
   const canManage = mayManage(session, "audit");
+  // The stat strip reads the CURRENT summary server-side; the trail itself is
+  // fetched by the grid through the cursor endpoint one page at a time, so the
+  // full log never crosses to the browser (D20).
   const rows = await getAuditEvents();
 
   const successes = rows.filter((r) => r.outcome === "success").length;
@@ -28,7 +31,7 @@ export default async function AuditPage() {
           { label: "Actors", value: String(actors) },
         ]}
       />
-      <AuditClient rows={rows} canManage={canManage} />
+      <AuditClient canManage={canManage} />
     </>
   );
 }

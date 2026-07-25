@@ -5,12 +5,15 @@ import { getAiCosts, getSafetyIncidents } from "@/lib/platform-api/server";
 import { AiGovernanceClient } from "./AiGovernanceClient";
 
 /**
- * /platform/ai-governance — two tables: per-tenant AI spend/budgets and AI
- * safety incidents. Governance view; mutations (budget caps) are out of scope of
- * this read surface.
+ * /platform/ai-governance — two server-cursor grids: per-tenant AI spend/
+ * budgets and AI safety incidents. Governance view; mutations (budget caps) are
+ * out of scope of this read surface.
  */
 export default async function AiGovernancePage() {
   await requireConsole("ai-governance");
+  // The stat strip reads the CURRENT summaries server-side; the lists
+  // themselves are fetched by the grids through the cursor endpoints one page
+  // at a time, so neither dataset crosses to the browser in full (D20).
   const [costs, incidents] = await Promise.all([getAiCosts(), getSafetyIncidents()]);
 
   const spend = costs.reduce((a, c) => a + c.costUsd24h, 0);
@@ -29,7 +32,7 @@ export default async function AiGovernancePage() {
           { label: "High severity", value: String(high), tone: high ? "danger" : "ok" },
         ]}
       />
-      <AiGovernanceClient costs={costs} incidents={incidents} />
+      <AiGovernanceClient />
     </>
   );
 }

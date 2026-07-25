@@ -1,59 +1,95 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/primitives";
-import { DataTable, type Column, type RowAction } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import { runJob } from "@/lib/platform-api";
 import type { JobRow } from "@/lib/platform-api/types";
 
 const statusTone = (s: JobRow["status"]) => (s === "ok" ? "ok" : s === "running" ? "warn" : "danger");
 
+// Client-safe mirror of the server getter's row adapter (server.ts getJobs):
+// same field fallbacks, same status normalisation, no server-only imports.
+const adaptJob = (wire: unknown): JobRow => {
+  const r = wire as Record<string, unknown>;
+  const last = r?.lastRun ?? r?.lastSeenAt ?? r?.lastRunAt;
+  const s = String(r?.status ?? r?.freshness ?? "ok").toLowerCase();
+  return {
+    id: String(r?.id ?? r?.name ?? ""),
+    name: String(r?.name ?? r?.jobName ?? ""),
+    schedule: r?.schedule == null ? "—" : String(r.schedule),
+    lastRun: (typeof last === "string" ? last : last ? String(last) : "") || "—",
+    status: s.includes("fail") || s.includes("error") ? "failed" : s.includes("run") ? "running" : "ok",
+  };
+};
+
+/**
+ * Background jobs on the server-cursor grid: search, tabs, sort and paging
+ * round-trip through the BFF; the browser holds one page, never the full job
+ * list (D20). Tab keys equal the old DataTable tab labels so existing ?tab=
+ * deep links keep resolving. Run-now stays step-up-gated; the useStepUp
+ * router.refresh() only reaches the server-rendered stat strip now, so
+ * reloadKey re-fetches the grid page after a successful run.
+ */
 export function JobsClient({
-  rows,
   canManage,
   operator,
 }: {
-  rows: JobRow[];
   canManage: boolean;
   operator: Operator;
 }) {
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
+  const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
 
-  const columns: Column<JobRow>[] = [
-    { key: "name", label: "Job", sortValue: (r) => r.name, cell: (r) => <span className="font-bold text-ink">{r.name}</span> },
-    { key: "schedule", label: "Schedule", sortValue: (r) => r.schedule, cell: (r) => <code>{r.schedule}</code> },
-    { key: "lastRun", label: "Last run", sortValue: (r) => r.lastRun, cell: (r) => <span className="text-slate-400">{r.lastRun}</span> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/jobs", adaptJob), []);
+
+  const columns: GridColumn<JobRow>[] = [
+    { key: "name", label: "Job", sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.name}</span> },
+    { key: "schedule", label: "Schedule", sortable: true, cell: (r) => <code>{r.schedule}</code> },
+    { key: "lastRun", label: "Last run", sortable: true, cell: (r) => <span className="text-slate-400">{r.lastRun}</span> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
   ];
 
-  const rowActions = (r: JobRow): RowAction<JobRow>[] => [
+  const rowActions = (r: JobRow): GridRowAction<JobRow>[] => [
     {
       label: "Run now", manage: true,
       onSelect: () =>
         setConfirm({
           title: `Run ${r.name} now?`,
           confirmLabel: "Run job", tone: "neutral", needReason: false,
-          onConfirm: () => run("jobs.destructive", () => runJob(r.id)),
+          // reload bumps only once the mutation lands — including the step-up
+          // retry path, where `run` re-invokes this fn after elevation.
+          onConfirm: () =>
+            run("jobs.destructive", async () => {
+              const res = await runJob(r.id);
+              if (res.status === "success") setReload((n) => n + 1);
+              return res;
+            }),
         }),
     },
   ];
 
   return (
     <>
-      <DataTable
+      <AdminDataGrid
         heading="Jobs"
-        rows={rows}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.name}
         canManage={canManage}
         rowActions={rowActions}
+        reloadKey={reload}
         tabs={[
-          { label: "OK", predicate: (r) => r.status === "ok" },
-          { label: "Running", predicate: (r) => r.status === "running" },
-          { label: "Failed", predicate: (r) => r.status === "failed" },
+          { key: "OK", label: "OK" },
+          { key: "Running", label: "Running" },
+          { key: "Failed", label: "Failed" },
         ]}
+        emptyTitle="No jobs configured"
+        emptyBody="Platform schedules and runners appear here once registered."
       />
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
       {node}

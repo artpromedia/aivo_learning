@@ -1,14 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge, Button } from "@/components/primitives";
-import { DataTable, type Column } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import { createSubscription } from "@/lib/platform-api";
-import type { BillingRow, TenantRow } from "@/lib/platform-api/types";
+import type { BillingRow, Result, TenantRow } from "@/lib/platform-api/types";
+
+/** The grid contract requires a stable per-row id; BillingRow carries none. */
+type SubscriptionRow = BillingRow & { id: string };
 
 const statusTone = (s: BillingRow["status"]): "ok" | "warn" | "danger" =>
   s === "current" ? "ok" : s === "past_due" ? "warn" : "danger";
+
+// Client-safe port of the getBillingRows adapter — server.ts is "server-only"
+// and must not be imported here.
+const adaptSubscription = (wire: unknown): SubscriptionRow => {
+  const r = wire as Record<string, unknown>;
+  const tenant = r?.tenantName ?? r?.tenantId;
+  const status = String(r?.status ?? "").toLowerCase();
+  return {
+    id: String(r?.id ?? r?.accountId ?? r?.tenantId ?? r?.tenantName ?? "—"),
+    tenant: tenant == null ? "—" : String(tenant),
+    plan: r?.plan == null ? "—" : String(r.plan),
+    mrr: Number(r?.mrr ?? 0),
+    seats: Number(r?.seats ?? 0),
+    status: status.includes("past") ? "past_due" : status.includes("cancel") ? "canceled" : "current",
+  };
+};
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -132,26 +152,45 @@ function ProvisionDialog({
   );
 }
 
+/**
+ * Subscriptions console on the server-cursor grid: search, tabs, sort and
+ * paging round-trip through admin-svc; the browser holds one page, never the
+ * full accounts array. Tab keys equal the old DataTable tab labels so existing
+ * ?tab= deep links (e.g. ?tab=Past due) keep resolving. Provisioning stays
+ * step-up gated via useStepUp; its router.refresh() only reaches the
+ * server-rendered stat strip now, so reloadKey re-fetches the grid page after
+ * a successful provision.
+ */
 export function SubscriptionsClient({
-  rows,
   tenants,
   canManage,
   operator,
 }: {
-  rows: BillingRow[];
   tenants: TenantRow[];
   canManage: boolean;
   operator: Operator;
 }) {
   const [creating, setCreating] = useState(false);
+  const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
 
-  const columns: Column<BillingRow>[] = [
-    { key: "tenant", label: "Tenant", sortValue: (r) => r.tenant, cell: (r) => <span className="font-semibold text-ink">{r.tenant}</span> },
-    { key: "plan", label: "Plan", sortValue: (r) => r.plan, cell: (r) => <span className="text-slate-500">{r.plan}</span> },
-    { key: "seats", label: "Seats", align: "right", sortValue: (r) => r.seats, cell: (r) => <span className="text-slate-500">{r.seats ? r.seats.toLocaleString() : "—"}</span> },
-    { key: "mrr", label: "MRR", align: "right", sortValue: (r) => r.mrr, cell: (r) => <span className="text-slate-500">{r.mrr ? `$${r.mrr.toLocaleString()}` : "—"}</span> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={statusTone(r.status)}>{r.status.replace("_", " ")}</Badge> },
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/billing/accounts", adaptSubscription), []);
+
+  // The wrapped fn is also what useStepUp retries after elevation, so the grid
+  // reloads on the success of either path.
+  const runReload = (action: string, fn: () => Promise<Result<unknown>>) =>
+    run(action, async () => {
+      const res = await fn();
+      if (res.status === "success") setReload((n) => n + 1);
+      return res;
+    });
+
+  const columns: GridColumn<SubscriptionRow>[] = [
+    { key: "tenant", label: "Tenant", sortable: true, cardRole: "title", cell: (r) => <span className="font-semibold text-ink">{r.tenant}</span> },
+    { key: "plan", label: "Plan", sortable: true, cell: (r) => <span className="text-slate-500">{r.plan}</span> },
+    { key: "seats", label: "Seats", align: "right", sortable: true, cell: (r) => <span className="text-slate-500">{r.seats ? r.seats.toLocaleString() : "—"}</span> },
+    { key: "mrr", label: "MRR", align: "right", sortable: true, cell: (r) => <span className="text-slate-500">{r.mrr ? `$${r.mrr.toLocaleString()}` : "—"}</span> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status.replace("_", " ")}</Badge> },
   ];
 
   return (
@@ -161,16 +200,20 @@ export function SubscriptionsClient({
           <Button onClick={() => setCreating(true)}>Provision subscription…</Button>
         </div>
       ) : null}
-      <DataTable
+      <AdminDataGrid
         heading="Subscriptions"
-        rows={rows.map((r, i) => ({ ...r, id: `${r.tenant}-${i}` }))}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.tenant}
         canManage={canManage}
+        reloadKey={reload}
         tabs={[
-          { label: "Current", predicate: (r) => r.status === "current" },
-          { label: "Past due", predicate: (r) => r.status === "past_due" },
-          { label: "Canceled", predicate: (r) => r.status === "canceled" },
+          { key: "Current", label: "Current" },
+          { key: "Past due", label: "Past due" },
+          { key: "Canceled", label: "Canceled" },
         ]}
+        emptyTitle="No subscriptions yet"
+        emptyBody="Subscriptions appear here as tenant entitlements are provisioned."
       />
       {creating ? (
         <ProvisionDialog
@@ -178,7 +221,7 @@ export function SubscriptionsClient({
           onCancel={() => setCreating(false)}
           onSubmit={async (v) => {
             setCreating(false);
-            await run("billing.mutate", () => createSubscription(v));
+            await runReload("billing.mutate", () => createSubscription(v));
           }}
         />
       ) : null}

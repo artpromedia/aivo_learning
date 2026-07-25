@@ -13,6 +13,8 @@ import { AccessClient, type MatrixRow } from "./AccessClient";
 export default async function AccessPage() {
   const session = await requireConsole("access");
   const canManage = mayManage(session, "access");
+  // The stat strip reads the summary server-side; the operator list itself is
+  // fetched by the grid through the cursor endpoint one page at a time.
   const operators = await getAccessDirectory();
 
   const roles = Object.keys(ROLES) as PlatformRole[];
@@ -40,7 +42,6 @@ export default async function AccessPage() {
         ]}
       />
       <AccessClient
-        operators={operators}
         canManage={canManage}
         operator={operatorOf(session)}
         matrix={matrix}

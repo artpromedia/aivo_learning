@@ -1,16 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge, Button } from "@/components/primitives";
-import { DataTable, type Column, type RowAction } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { EntityCell } from "@/components/ui/StatStrip";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import { TenantDrawer } from "./TenantDrawer";
 import { suspendTenant, reactivateTenant, updateTenant } from "@/lib/platform-api";
-import type { TenantRow } from "@/lib/platform-api/types";
+import type { Result, TenantRow } from "@/lib/platform-api/types";
 
 const statusTone = (s: string) => (s === "active" ? "ok" : s === "trial" ? "warn" : "danger");
+
+// Client-safe mirror of server.ts getTenants' row adapter — this file must not
+// import from server.ts ("server-only"), so the small helpers (colorFor/monoOf
+// included) live here with the same semantics.
+const str = (v: unknown, d = ""): string => (v == null ? d : String(v));
+const num = (v: unknown): number => Number(v ?? 0);
+const iso = (v: unknown): string => (typeof v === "string" ? v : v ? String(v) : "");
+
+const PALETTE = ["#7C3AED", "#06B6D4", "#10B981", "#F59E0B", "#EC4899", "#EF4444", "#6366F1", "#0EA5E9"];
+const colorFor = (seed: string): string => {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+};
+const monoOf = (name: string): string =>
+  name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase() || "··";
+
+const adaptTenant = (wire: unknown): TenantRow => {
+  const r = wire as Record<string, unknown>;
+  const name = str(r?.name ?? r?.displayName, "Tenant");
+  const t = str(r?.type).toUpperCase();
+  const s = str(r?.status).toLowerCase();
+  return {
+    id: str(r?.id),
+    name,
+    mono: monoOf(name),
+    color: colorFor(str(r?.id) || name),
+    type: (t.includes("NONPROFIT")
+      ? "nonprofit"
+      : t.includes("FOUNDATION")
+        ? "foundation"
+        : t.includes("SCHOOL")
+          ? "school"
+          : t.includes("PILOT") || t.includes("TRIAL")
+            ? "pilot"
+            : "district") as TenantRow["type"],
+    plan: r?.plan ? str(r.plan) : undefined,
+    seats: num(r?.seats ?? r?.seatCount),
+    status: (s.startsWith("susp") ? "suspended" : s.startsWith("trial") ? "trial" : "active") as TenantRow["status"],
+    created: iso(r?.createdAt ?? r?.created).slice(0, 10),
+  };
+};
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -65,35 +108,51 @@ function EditOrgDialog({
 }
 
 /**
- * Client island for the tenants table. Owns: row drawer, kebab actions, and
- * confirm-with-reason gating. Mutations go through the BFF (which re-checks
- * authorization + step-up and writes the audit event); high-risk ones open the
- * StepUpDialog via useStepUp and retry on elevation.
+ * Client island for the tenants console on the server-cursor grid: search,
+ * tabs, sort and paging round-trip through the BFF; the browser holds one page,
+ * never the full tenant list (D20). Tab keys equal the old DataTable tab labels
+ * so existing ?tab= deep links (e.g. ?tab=Suspended) keep resolving. Owns: row
+ * drawer, kebab actions, and confirm-with-reason gating. Mutations go through
+ * the BFF (which re-checks authorization + step-up and writes the audit event);
+ * high-risk ones open the StepUpDialog via useStepUp and retry on elevation.
+ * The useStepUp router.refresh() only reaches the server-rendered stat strip
+ * now, so reloadKey re-fetches the grid page after a successful mutation.
  */
 export function TenantsClient({
-  rows,
   canManage,
   operator,
 }: {
-  rows: TenantRow[];
   canManage: boolean;
   operator: Operator;
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [open, setOpen] = useState<TenantRow | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [editing, setEditing] = useState<TenantRow | null>(null);
+  const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
 
-  const columns: Column<TenantRow>[] = [
-    { key: "name", label: "Tenant", sortValue: (r) => r.name, cell: (r) => <EntityCell name={r.name} mono={r.mono} color={r.color} sub={r.type} /> },
-    { key: "plan", label: "Plan", sortValue: (r) => r.plan ?? "", cell: (r) => <Badge tone="info">{r.plan ?? "—"}</Badge> },
-    { key: "seats", label: "Seats", align: "right", sortValue: (r) => r.seats, cell: (r) => <span className="font-bold tabular-nums text-ink">{r.seats.toLocaleString()}</span> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
-    { key: "created", label: "Created", sortValue: (r) => r.created, cell: (r) => <span className="text-slate-400">{r.created}</span> },
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/tenants", adaptTenant), []);
+
+  // Every mutation (row action, drawer, edit dialog) flows through this runner:
+  // the wrapped fn is also what useStepUp retries after elevation, so the grid
+  // reloads on the success of either path.
+  const runReload = (action: string, fn: () => Promise<Result<unknown>>) =>
+    run(action, async () => {
+      const res = await fn();
+      if (res.status === "success") setReload((n) => n + 1);
+      return res;
+    });
+
+  const columns: GridColumn<TenantRow>[] = [
+    { key: "name", label: "Tenant", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.mono} color={r.color} sub={r.type} /> },
+    { key: "plan", label: "Plan", sortable: true, cardRole: "badge", cell: (r) => <Badge tone="info">{r.plan ?? "—"}</Badge> },
+    { key: "seats", label: "Seats", align: "right", sortable: true, cell: (r) => <span className="font-bold tabular-nums text-ink">{r.seats.toLocaleString()}</span> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+    { key: "created", label: "Created", sortable: true, cell: (r) => <span className="text-slate-400">{r.created}</span> },
   ];
 
-  const rowActions = (r: TenantRow): RowAction<TenantRow>[] => [
-    { label: "View tenant details", onSelect: () => setOpenId(r.id) },
+  const rowActions = (r: TenantRow): GridRowAction<TenantRow>[] => [
+    { label: "View tenant details", onSelect: () => setOpen(r) },
     { label: "Edit organization", manage: true, onSelect: () => setEditing(r) },
     r.status === "suspended"
       ? {
@@ -102,7 +161,7 @@ export function TenantsClient({
             setConfirm({
               title: `Reactivate ${r.name}?`, body: "Restores access for learners and staff.",
               confirmLabel: "Reactivate", tone: "neutral", needReason: true,
-              onConfirm: (reason) => run("tenant.reactivate", () => reactivateTenant(r.id, reason)),
+              onConfirm: (reason) => runReload("tenant.reactivate", () => reactivateTenant(r.id, reason)),
             }),
         }
       : {
@@ -112,34 +171,37 @@ export function TenantsClient({
               title: `Suspend ${r.name}?`,
               body: "Learners and staff lose access immediately. This is reversible.",
               confirmLabel: "Suspend tenant", tone: "danger", needReason: true,
-              onConfirm: (reason) => run("tenant.suspend", () => suspendTenant(r.id, reason!)),
+              onConfirm: (reason) => runReload("tenant.suspend", () => suspendTenant(r.id, reason!)),
             }),
         },
   ];
 
   return (
     <>
-      <DataTable
+      <AdminDataGrid
         heading="All tenants"
-        rows={rows}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.name}
         canManage={canManage}
-        selectable
-        onRowClick={(r) => setOpenId(r.id)}
+        onRowClick={(r) => setOpen(r)}
         rowActions={rowActions}
+        reloadKey={reload}
         tabs={[
-          { label: "Active", predicate: (r) => r.status === "active" },
-          { label: "Trial", predicate: (r) => r.status === "trial" },
-          { label: "Suspended", predicate: (r) => r.status === "suspended" },
+          { key: "Active", label: "Active" },
+          { key: "Trial", label: "Trial" },
+          { key: "Suspended", label: "Suspended" },
         ]}
+        emptyTitle="No tenants yet"
+        emptyBody="Districts, schools and pilots appear here as they are provisioned."
       />
       <TenantDrawer
-        tenant={rows.find((r) => r.id === openId) ?? null}
+        tenant={open}
         canManage={canManage}
-        onClose={() => setOpenId(null)}
+        onClose={() => setOpen(null)}
         onConfirm={setConfirm}
         onEdit={(t) => setEditing(t)}
-        run={run}
+        run={runReload}
       />
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
       {editing ? (
@@ -149,7 +211,7 @@ export function TenantsClient({
           onSubmit={async (name) => {
             const t = editing;
             setEditing(null);
-            await run("tenant.update", () => updateTenant(t.id, { name }));
+            await runReload("tenant.update", () => updateTenant(t.id, { name }));
           }}
         />
       ) : null}

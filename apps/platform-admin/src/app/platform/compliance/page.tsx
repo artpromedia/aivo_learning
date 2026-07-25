@@ -7,6 +7,8 @@ import { ComplianceClient } from "./ComplianceClient";
 export default async function CompliancePage() {
   const session = await requireConsole("compliance");
   const canManage = mayManage(session, "compliance");
+  // Server-side read feeds the stat strip only; the list itself is fetched by
+  // the grid through the cursor endpoint one page at a time.
   const rows = await getComplianceRows();
 
   const met = rows.filter((r) => r.status === "met").length;
@@ -28,7 +30,7 @@ export default async function CompliancePage() {
           { label: "Gaps", value: String(gaps), tone: "danger" },
         ]}
       />
-      <ComplianceClient rows={rows} canManage={canManage} />
+      <ComplianceClient canManage={canManage} />
     </>
   );
 }

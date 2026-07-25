@@ -7,6 +7,8 @@ import { SecurityClient } from "./SecurityClient";
 export default async function SecurityPage() {
   const session = await requireConsole("security");
   const canManage = mayManage(session, "security");
+  // Server read feeds the stat strip ONLY; the incident list is fetched by the
+  // grid through the cursor endpoint one page at a time.
   const rows = await getSecurityIncidents();
 
   const open = rows.filter((r) => r.status === "open").length;
@@ -29,7 +31,7 @@ export default async function SecurityPage() {
           { label: "Resolved", value: String(resolved), tone: "ok" },
         ]}
       />
-      <SecurityClient rows={rows} canManage={canManage} operator={operatorOf(session)} />
+      <SecurityClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

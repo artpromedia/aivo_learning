@@ -1,42 +1,62 @@
 "use client";
 
+import { useMemo } from "react";
 import { Badge } from "@/components/primitives";
-import { DataTable, type Column } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import type { ContentItemRow } from "@/lib/platform-api/types";
 
 const statusTone = (s: ContentItemRow["status"]) =>
   s === "published" ? "ok" : s === "in_review" ? "warn" : "neutral";
 
+// Client-safe mirror of the server getter's row adapter (server.ts getContentRows):
+// same field fallbacks, same status normalisation, no server-only imports.
+const adaptContentItem = (wire: unknown): ContentItemRow => {
+  const r = wire as Record<string, unknown>;
+  const status = String(r?.status ?? "").toLowerCase();
+  const updated = r?.updatedAt ?? r?.createdAt;
+  return {
+    id: String(r?.id ?? ""),
+    title: String(r?.title ?? r?.name ?? ""),
+    kind: "pack",
+    status: status.includes("publish") ? "published" : status.includes("review") ? "in_review" : "draft",
+    owner: String(r?.owner ?? r?.createdBy ?? "—"),
+    updatedAt: (typeof updated === "string" ? updated : updated ? String(updated) : "").slice(0, 10),
+  };
+};
+
 /**
- * Client island for the global content table. Read-only: defines columns + tabs
- * and renders the shared DataTable. No mutations, drawer, or step-up.
+ * Global content list on the server-cursor grid: search, tabs, sort and paging
+ * round-trip through the BFF, so the browser holds one page — never the whole
+ * library (D20). Read-only: no mutations, drawer, or step-up, hence no
+ * reloadKey. Tab keys equal the old DataTable tab labels so existing ?tab=
+ * deep links keep resolving.
  */
-export function ContentClient({
-  rows,
-  canManage,
-}: {
-  rows: ContentItemRow[];
-  canManage: boolean;
-}) {
-  const columns: Column<ContentItemRow>[] = [
-    { key: "title", label: "Title", sortValue: (r) => r.title, cell: (r) => <span className="font-bold text-ink">{r.title}</span> },
-    { key: "kind", label: "Kind", sortValue: (r) => r.kind, cell: (r) => <Badge tone="neutral">{r.kind}</Badge> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
-    { key: "owner", label: "Owner", sortValue: (r) => r.owner, cell: (r) => <span className="text-slate-700">{r.owner}</span> },
-    { key: "updatedAt", label: "Updated", sortValue: (r) => r.updatedAt, cell: (r) => <span className="text-slate-400">{r.updatedAt}</span> },
+export function ContentClient({ canManage }: { canManage: boolean }) {
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin/content-cms/packs", adaptContentItem), []);
+
+  const columns: GridColumn<ContentItemRow>[] = [
+    { key: "title", label: "Title", sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.title}</span> },
+    { key: "kind", label: "Kind", sortable: true, cardRole: "badge", cell: (r) => <Badge tone="neutral">{r.kind}</Badge> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+    { key: "owner", label: "Owner", sortable: true, cell: (r) => <span className="text-slate-700">{r.owner}</span> },
+    { key: "updatedAt", label: "Updated", sortable: true, cell: (r) => <span className="text-slate-400">{r.updatedAt}</span> },
   ];
 
   return (
-    <DataTable
+    <AdminDataGrid
       heading="All content"
-      rows={rows}
       columns={columns}
+      fetcher={fetcher}
+      rowName={(r) => r.title}
       canManage={canManage}
       tabs={[
-        { label: "Published", predicate: (r) => r.status === "published" },
-        { label: "In review", predicate: (r) => r.status === "in_review" },
-        { label: "Draft", predicate: (r) => r.status === "draft" },
+        { key: "Published", label: "Published" },
+        { key: "In review", label: "In review" },
+        { key: "Draft", label: "Draft" },
       ]}
+      emptyTitle="No content yet"
+      emptyBody="Packs appear here as authors publish them to the platform library."
     />
   );
 }

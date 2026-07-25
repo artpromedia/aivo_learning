@@ -15,6 +15,10 @@ import { SubscriptionsClient } from "./SubscriptionsClient";
 export default async function SubscriptionsPage() {
   const session = await requireConsole("subscriptions");
   const canManage = mayManage(session, "subscriptions");
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time, so the
+  // full accounts array never crosses to the browser (D20). Tenants feed the
+  // provision dialog's picker only.
   const [rows, tenants] = await Promise.all([getBillingRows(), getTenants()]);
 
   const current = rows.filter((r) => r.status === "current").length;
@@ -36,7 +40,7 @@ export default async function SubscriptionsPage() {
           { label: "Seats", value: seats.toLocaleString() },
         ]}
       />
-      <SubscriptionsClient rows={rows} tenants={tenants} canManage={canManage} operator={operatorOf(session)} />
+      <SubscriptionsClient tenants={tenants} canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

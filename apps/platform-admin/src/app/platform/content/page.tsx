@@ -11,6 +11,8 @@ import { ContentClient } from "./ContentClient";
 export default async function ContentPage() {
   const session = await requireConsole("content");
   const canManage = mayManage(session, "content");
+  // The stat strip reads the summary server-side; the list itself is fetched
+  // by the grid through the cursor endpoint one page at a time (D20).
   const rows = await getContentRows();
 
   const published = rows.filter((r) => r.status === "published").length;
@@ -32,7 +34,7 @@ export default async function ContentPage() {
           { label: "Draft", value: String(draft), tone: "neutral" },
         ]}
       />
-      <ContentClient rows={rows} canManage={canManage} />
+      <ContentClient canManage={canManage} />
     </>
   );
 }

@@ -15,6 +15,8 @@ import { SeatsClient } from "./SeatsClient";
 export default async function SeatsPage() {
   const session = await requireConsole("seats");
   const canManage = mayManage(session, "seats");
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time.
   const rows = await getSeatRows();
 
   const capacity = rows.reduce((n, r) => n + (r.seatLimit ?? 0), 0);
@@ -37,7 +39,7 @@ export default async function SeatsPage() {
           { label: "Over capacity", value: String(over), tone: over > 0 ? "danger" : "ok" },
         ]}
       />
-      <SeatsClient rows={rows} canManage={canManage} operator={operatorOf(session)} />
+      <SeatsClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

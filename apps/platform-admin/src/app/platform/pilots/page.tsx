@@ -15,6 +15,9 @@ import { PilotsClient } from "./PilotsClient";
 export default async function PilotsPage() {
   const session = await requireConsole("pilots");
   const canManage = mayManage(session, "pilots");
+  // The stat strip aggregates the CURRENT read model server-side; the list
+  // itself is fetched by the grid through the cursor endpoint one page at a
+  // time, so the pilot roster never crosses to the browser as a prop (D20).
   const pilots = await getPilots();
 
   const active = pilots.filter((p) => p.status === "active").length;
@@ -37,7 +40,7 @@ export default async function PilotsPage() {
           { label: "Learners onboarded", value: learners.toLocaleString(), foot: `${seatsAllocated.toLocaleString()} seats allocated` },
         ]}
       />
-      <PilotsClient rows={pilots} canManage={canManage} operator={operatorOf(session)} />
+      <PilotsClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

@@ -1,14 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge, Button } from "@/components/primitives";
-import { DataTable, type Column, type RowAction } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import { setTenantSeatLimit } from "@/lib/platform-api";
 import type { SeatRow } from "@/lib/platform-api/types";
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+
+/** The grid contract keys rows by `id`; seats are keyed by tenant. */
+type SeatGridRow = SeatRow & { id: string };
+
+// Client-safe mirror of server.ts getSeatRows's adapter — this file must not
+// import from server.ts ("server-only"), so the small helpers live here.
+const str = (v: unknown, d = ""): string => (v == null ? d : String(v));
+const num = (v: unknown): number => Number(v ?? 0);
+
+const adaptSeat = (wire: unknown): SeatGridRow => {
+  const r = wire as Record<string, unknown>;
+  const tenantId = str(r?.tenantId);
+  const status = str(r?.status);
+  return {
+    id: tenantId,
+    tenantId,
+    name: str(r?.name, "—"),
+    type: str(r?.type).toLowerCase(),
+    seatLimit: r?.seatLimit == null ? null : num(r.seatLimit),
+    used: num(r?.used),
+    allocated: r?.allocated == null ? null : num(r.allocated),
+    utilizationPct: r?.utilizationPct == null ? null : num(r.utilizationPct),
+    status: (["ok", "warn", "over", "unlimited"].includes(status) ? status : "ok") as SeatRow["status"],
+  };
+};
 
 const statusTone = (s: SeatRow["status"]): "ok" | "warn" | "danger" | "info" =>
   s === "over" ? "danger" : s === "warn" ? "warn" : s === "unlimited" ? "info" : "ok";
@@ -99,44 +125,57 @@ function AdjustCapDialog({
   );
 }
 
+/**
+ * Seat utilization on the server-cursor grid: the browser holds one page and a
+ * cursor, never the full tenant list. Tab keys equal the old DataTable tab
+ * labels so existing ?tab= deep links keep working.
+ */
 export function SeatsClient({
-  rows,
   canManage,
   operator,
 }: {
-  rows: SeatRow[];
   canManage: boolean;
   operator: Operator;
 }) {
-  const [editing, setEditing] = useState<SeatRow | null>(null);
+  const [editing, setEditing] = useState<SeatGridRow | null>(null);
+  // reloadKey: router.refresh() (inside useStepUp) only re-renders the server
+  // stat strip; the grid holds its own cursor page and re-fetches when this
+  // counter changes.
+  const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
 
-  const columns: Column<SeatRow>[] = [
-    { key: "name", label: "Tenant", sortValue: (r) => r.name, cell: (r) => (
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/seats", adaptSeat), []);
+
+  const columns: GridColumn<SeatGridRow>[] = [
+    { key: "name", label: "Tenant", sortable: true, cardRole: "title", cell: (r) => (
       <div><div className="font-semibold text-ink">{r.name}</div><span className="text-[11.5px] capitalize text-slate-400">{r.type}</span></div>
     ) },
-    { key: "utilizationPct", label: "Utilization", sortValue: (r) => r.utilizationPct ?? -1, cell: (r) => <UtilBar row={r} /> },
-    { key: "used", label: "In use", align: "right", sortValue: (r) => r.used, cell: (r) => <span className="tabular-nums text-slate-500">{r.used.toLocaleString()}</span> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={statusTone(r.status)}>{statusLabel(r.status)}</Badge> },
+    { key: "utilizationPct", label: "Utilization", sortable: true, cell: (r) => <UtilBar row={r} /> },
+    { key: "used", label: "In use", align: "right", sortable: true, cell: (r) => <span className="tabular-nums text-slate-500">{r.used.toLocaleString()}</span> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{statusLabel(r.status)}</Badge> },
   ];
 
-  const rowActions = (r: SeatRow): RowAction<SeatRow>[] => [
+  const rowActions = (r: SeatGridRow): GridRowAction<SeatGridRow>[] => [
     { label: "Adjust seat cap", manage: true, onSelect: () => setEditing(r) },
   ];
 
   return (
     <>
-      <DataTable
+      <AdminDataGrid
         heading="Seat utilization"
-        rows={rows.map((r) => ({ ...r, id: r.tenantId }))}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.name}
         canManage={canManage}
         rowActions={rowActions}
         tabs={[
-          { label: "Over capacity", predicate: (r) => r.status === "over" },
-          { label: "Near capacity", predicate: (r) => r.status === "warn" },
-          { label: "Healthy", predicate: (r) => r.status === "ok" },
+          { key: "Over capacity", label: "Over capacity" },
+          { key: "Near capacity", label: "Near capacity" },
+          { key: "Healthy", label: "Healthy" },
         ]}
+        reloadKey={reload}
+        emptyTitle="No seat-licensed tenants"
+        emptyBody="Seat utilization appears here once tenants are provisioned under seat licensing."
       />
       {editing ? (
         <AdjustCapDialog
@@ -145,7 +184,13 @@ export function SeatsClient({
           onSubmit={async (seatLimit) => {
             const t = editing;
             setEditing(null);
-            await run("billing.mutate", () => setTenantSeatLimit(t.tenantId, seatLimit));
+            // The wrapped fn is also what useStepUp retries after elevation, so
+            // the grid reloads on the success of either path.
+            await run("billing.mutate", async () => {
+              const res = await setTenantSeatLimit(t.tenantId, seatLimit);
+              if (res.status === "success") setReload((n) => n + 1);
+              return res;
+            });
           }}
         />
       ) : null}

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
-import { DataTable, type Column } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import {
   createCoupon,
   bulkGenerateCoupons,
@@ -11,6 +11,7 @@ import {
   getCouponRedemptions,
   type CouponInput,
 } from "@/lib/platform-api";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import type { CouponRow, CouponRedemptionRow } from "@/lib/platform-api/types";
 
 const FIELD =
@@ -49,6 +50,50 @@ function grantSummary(c: CouponRow): string {
   const seats = c.grantsSeatLimit != null ? `, ${c.grantsSeatLimit} seats` : "";
   return `${c.grantsTier ?? "—"}${seats}, ${c.grantsDurationDays ?? "—"} days`;
 }
+
+/** The grid requires an `id`; a coupon's identity is its code. */
+type CouponGridRow = CouponRow & { id: string };
+
+// Client-safe port of server.ts#adaptCoupon (billing-svc wire → CouponRow):
+// the grid fetches through the BFF in the browser, so this file must not
+// import from server.ts.
+const adaptCouponRow = (wire: unknown): CouponGridRow => {
+  const r = wire as Record<string, unknown>;
+  const strOrNull = (v: unknown): string | null => (v == null || v === "" || v === false ? null : String(v));
+  const numOrNull = (v: unknown): number | null => (v == null ? null : Number(v));
+  const code = String(r?.code ?? "");
+  const t = String(r?.coupon_type ?? "");
+  return {
+    id: code,
+    code,
+    description: strOrNull(r?.description),
+    couponType: t === "SUBSCRIPTION" || t === "PROVISIONING" ? t : "DISCOUNT",
+    discountPct: Number(r?.discount_pct ?? 0),
+    maxRedemptions: numOrNull(r?.max_redemptions),
+    maxRedemptionsPerUser: numOrNull(r?.max_redemptions_per_user),
+    redemptions: Number(r?.redemptions ?? 0),
+    active: Boolean(r?.active),
+    emailBound: Boolean(r?.assigned_email),
+    assignedEmail: strOrNull(r?.assigned_email),
+    campaign: strOrNull(r?.campaign),
+    grantsTier: strOrNull(r?.grants_tier),
+    grantsPlan: strOrNull(r?.grants_plan),
+    grantsSeatLimit: numOrNull(r?.grants_seat_limit),
+    grantsDurationDays: numOrNull(r?.grants_duration_days),
+    createdAt: strOrNull(r?.created_at),
+    startsAt: strOrNull(r?.starts_at),
+    expiresAt: strOrNull(r?.expires_at),
+  };
+};
+
+// Tab KEYS must equal the old predicate-tab LABELS so existing ?tab= deep
+// links keep resolving; the server filters by key.
+const TABS = [
+  { key: "Pilot access", label: "Pilot access" },
+  { key: "Subscription grants", label: "Subscription grants" },
+  { key: "Discounts", label: "Discounts" },
+  { key: "Disabled", label: "Disabled" },
+] as const;
 
 /** Shared form state for the single + bulk dialogs. */
 interface GrantFormState {
@@ -485,16 +530,27 @@ function CouponDrawer({
   );
 }
 
-export function CouponsClient({ rows, canManage }: { rows: CouponRow[]; canManage: boolean }) {
+export function CouponsClient({ canManage }: { canManage: boolean }) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [bulk, setBulk] = useState(false);
-  const [openCode, setOpenCode] = useState<string | null>(null);
-  const open = rows.find((r) => r.code === openCode) ?? null;
+  const [open, setOpen] = useState<CouponRow | null>(null);
+  // Successful mutations bump reloadKey (the grid re-fetches its current page)
+  // AND router.refresh() (the server-rendered stat strip re-reads).
+  const [reload, setReload] = useState(0);
+  const mutated = () => {
+    setReload((n) => n + 1);
+    router.refresh();
+  };
 
-  const columns: Column<CouponRow & { id: string }>[] = [
+  const fetcher = useMemo(
+    () => cursorFetcher("billing/api/billing/admin/coupons", adaptCouponRow),
+    [],
+  );
+
+  const columns: GridColumn<CouponGridRow>[] = [
     {
-      key: "code", label: "Code", sortValue: (r) => r.code,
+      key: "code", label: "Code", sortable: true, cardRole: "title",
       cell: (r) => (
         <div>
           <code className="font-mono text-[12.5px] font-bold text-ink">{r.code}</code>
@@ -502,17 +558,15 @@ export function CouponsClient({ rows, canManage }: { rows: CouponRow[]; canManag
         </div>
       ),
     },
-    { key: "type", label: "Type", sortValue: (r) => r.couponType, cell: (r) => <Badge tone={TYPE_TONE[r.couponType]}>{TYPE_LABEL[r.couponType]}</Badge> },
+    { key: "type", label: "Type", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={TYPE_TONE[r.couponType]}>{TYPE_LABEL[r.couponType]}</Badge> },
     { key: "grants", label: "Grants", cell: (r) => <span className="text-slate-600">{grantSummary(r)}</span> },
     {
-      key: "redemptions", label: "Redemptions", align: "right", sortValue: (r) => r.redemptions,
+      key: "redemptions", label: "Redemptions", align: "right", sortable: true,
       cell: (r) => <span className="tabular-nums text-slate-600">{r.redemptions.toLocaleString()}<span className="text-slate-300"> / {r.maxRedemptions?.toLocaleString() ?? "∞"}</span></span>,
     },
-    { key: "status", label: "Status", sortValue: (r) => lifecycleOf(r), cell: (r) => <Badge tone={statusTone(lifecycleOf(r))}>{lifecycleOf(r)}</Badge> },
-    { key: "expires", label: "Expires", sortValue: (r) => r.expiresAt ?? "", cell: (r) => <span className="text-slate-400">{fmtDate(r.expiresAt)}</span> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(lifecycleOf(r))}>{lifecycleOf(r)}</Badge> },
+    { key: "expires", label: "Expires", sortable: true, cell: (r) => <span className="text-slate-400">{fmtDate(r.expiresAt)}</span> },
   ];
-
-  const dataRows = rows.map((r) => ({ ...r, id: r.code }));
 
   return (
     <>
@@ -522,27 +576,26 @@ export function CouponsClient({ rows, canManage }: { rows: CouponRow[]; canManag
           <Button onClick={() => setCreating(true)}>New coupon…</Button>
         </div>
       ) : null}
-      <DataTable
+      <AdminDataGrid
         heading="Coupon codes"
-        rows={dataRows}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.code}
         canManage={canManage}
-        onRowClick={(r) => setOpenCode(r.code)}
-        tabs={[
-          { label: "Pilot access", predicate: (r) => r.couponType === "PROVISIONING" },
-          { label: "Subscription grants", predicate: (r) => r.couponType === "SUBSCRIPTION" },
-          { label: "Discounts", predicate: (r) => r.couponType === "DISCOUNT" },
-          { label: "Disabled", predicate: (r) => !r.active },
-        ]}
+        onRowClick={(r) => setOpen(r)}
+        tabs={TABS}
+        reloadKey={reload}
+        emptyTitle="No coupon codes yet"
+        emptyBody="Create a single code or bulk-generate a campaign; codes minted by the pilot wizard also appear here."
       />
       {open ? (
         <CouponDrawer
           coupon={open}
           canManage={canManage}
-          onClose={() => setOpenCode(null)}
+          onClose={() => setOpen(null)}
           onDisabled={() => {
-            setOpenCode(null);
-            router.refresh();
+            setOpen(null);
+            mutated();
           }}
         />
       ) : null}
@@ -551,7 +604,7 @@ export function CouponsClient({ rows, canManage }: { rows: CouponRow[]; canManag
           onCancel={() => setCreating(false)}
           onCreated={() => {
             setCreating(false);
-            router.refresh();
+            mutated();
           }}
         />
       ) : null}
@@ -560,7 +613,7 @@ export function CouponsClient({ rows, canManage }: { rows: CouponRow[]; canManag
           onCancel={() => setBulk(false)}
           onCreated={() => {
             setBulk(false);
-            router.refresh();
+            mutated();
           }}
         />
       ) : null}

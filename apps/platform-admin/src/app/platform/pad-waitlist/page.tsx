@@ -14,6 +14,9 @@ import { PadWaitlistClient } from "./PadWaitlistClient";
 export default async function PadWaitlistPage() {
   const session = await requireConsole("padwaitlist");
   const canManage = mayManage(session, "padwaitlist");
+  // The stat strip + color-mix rail read the CURRENT summary server-side; the
+  // sign-up list itself is fetched by the grid through the cursor endpoint one
+  // page at a time, so the full list never crosses to the browser (D20).
   const view = await getPadWaitlist();
 
   const { kpis } = view;
@@ -51,7 +54,7 @@ export default async function PadWaitlistPage() {
           },
         ]}
       />
-      <PadWaitlistClient rows={view.rows} colorMix={view.colorMix} canManage={canManage} />
+      <PadWaitlistClient colorMix={view.colorMix} canManage={canManage} />
     </>
   );
 }

@@ -12,6 +12,8 @@ import { SupportClient } from "./SupportClient";
 export default async function SupportPage() {
   const session = await requireConsole("support");
   const canManage = mayManage(session, "support");
+  // Server read feeds the stat strip ONLY; the case list itself is fetched by
+  // the grid through the cursor endpoint one page at a time.
   const rows = await getSupportCases();
 
   const open = rows.filter((r) => r.status === "open" || r.status === "in_progress").length;
@@ -34,7 +36,7 @@ export default async function SupportPage() {
           { label: "Closed", value: String(closed), tone: "ok" },
         ]}
       />
-      <SupportClient rows={rows} canManage={canManage} />
+      <SupportClient canManage={canManage} />
     </>
   );
 }

@@ -19,6 +19,8 @@ import { CouponsClient } from "./CouponsClient";
 export default async function CouponsPage() {
   const session = await requireConsole("coupons");
   const canManage = mayManage(session, "coupons");
+  // `coupons` feeds ONLY the stat strip; the codes list itself is fetched by
+  // the grid through the cursor endpoint one page at a time (D20).
   const [coupons, analytics] = await Promise.all([getCoupons(), getCouponAnalytics()]);
 
   const active = coupons.filter((c) => c.active).length;
@@ -49,7 +51,7 @@ export default async function CouponsPage() {
           },
         ]}
       />
-      <CouponsClient rows={coupons} canManage={canManage} />
+      <CouponsClient canManage={canManage} />
     </>
   );
 }

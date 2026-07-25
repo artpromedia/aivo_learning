@@ -13,6 +13,8 @@ import { ImpersonationClient } from "./ImpersonationClient";
 export default async function ImpersonationPage() {
   const session = await requireConsole("impersonation");
   const canManage = mayManage(session, "impersonation");
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time.
   const rows = await getImpersonationSessions();
 
   const active = rows.filter((r) => r.status === "active").length;
@@ -49,7 +51,7 @@ export default async function ImpersonationPage() {
           { label: "Today", value: String(todayCount), tone: "info" },
         ]}
       />
-      <ImpersonationClient rows={rows} canManage={canManage} />
+      <ImpersonationClient canManage={canManage} />
     </>
   );
 }

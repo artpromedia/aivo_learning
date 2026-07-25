@@ -72,8 +72,10 @@ export function LearnersClient({
         rowName={(r) => r.name}
         onRowClick={(r) => setOpenId(r.id)}
         tabs={[
-          { key: "active", label: "Active" },
-          { key: "review", label: "Needs review" },
+          // Tab KEYS equal the old DataTable labels — ?tab= deep links (e.g. the
+          // dashboard's /platform/learners?tab=Needs%20review KPI card) carry them.
+          { key: "Active", label: "Active" },
+          { key: "Needs review", label: "Needs review" },
         ]}
         emptyTitle="No learners yet"
         emptyBody="Learners appear here as tenants provision them."

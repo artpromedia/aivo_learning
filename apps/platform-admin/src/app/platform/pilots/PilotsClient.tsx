@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
-import { DataTable, type Column } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { EntityCell } from "@/components/ui/StatStrip";
 import { ProgressBar } from "@/components/ui/charts";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { createPilot } from "@/lib/platform-api";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import type { PilotStatusRow } from "@/lib/platform-api/types";
 
 const statusTone = (s: PilotStatusRow["status"]): "ok" | "warn" | "danger" =>
@@ -21,6 +23,32 @@ const color = (seed: string) => {
   return palette[h % palette.length];
 };
 const fmtDate = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
+
+// The grid keys rows on `id`; the pilot read model keys on tenantId.
+type PilotRow = PilotStatusRow & { id: string };
+
+const adaptPilot = (wire: unknown): PilotRow => {
+  const r = wire as Record<string, unknown>;
+  const tenantId = String(r?.tenantId ?? "");
+  const status = String(r?.status ?? "");
+  return {
+    id: tenantId,
+    tenantId,
+    districtName: r?.districtName ? String(r.districtName) : null,
+    plan: r?.plan ? String(r.plan) : null,
+    tier: r?.tier ? String(r.tier) : null,
+    seatLimit: r?.seatLimit == null ? null : Number(r.seatLimit),
+    seatsUsed: Number(r?.seatsUsed ?? 0),
+    seatsRemaining: r?.seatsRemaining == null ? null : Number(r.seatsRemaining),
+    parentsOnboarded: Number(r?.parentsOnboarded ?? 0),
+    therapistsOnboarded: Number(r?.therapistsOnboarded ?? 0),
+    learnersCreated: Number(r?.learnersCreated ?? 0),
+    couponCode: r?.couponCode ? String(r.couponCode) : null,
+    redemptions: Number(r?.redemptions ?? 0),
+    expiresAt: r?.expiresAt ? String(r.expiresAt) : null,
+    status: (status === "expired" || status === "none" ? status : "active") as PilotStatusRow["status"],
+  };
+};
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -208,25 +236,28 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
   );
 }
 
-export function PilotsClient({ rows, canManage, operator }: { rows: PilotStatusRow[]; canManage: boolean; operator: Operator }) {
+export function PilotsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
+  const router = useRouter();
   const [creating, setCreating] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // The drawer holds the clicked row itself — the grid owns the page of rows.
+  const [open, setOpen] = useState<PilotRow | null>(null);
+  // Bumped after a successful provision so the grid re-fetches its page;
+  // router.refresh() re-reads the server-rendered stat strip.
+  const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
-  const open = rows.find((r) => r.tenantId === openId) ?? null;
 
-  const columns: Column<PilotStatusRow & { id: string }>[] = [
-    { key: "name", label: "Pilot", sortValue: (r) => r.districtName ?? "", cell: (r) => <EntityCell name={r.districtName ?? "Pilot"} mono={mono(r.districtName)} color={color(r.tenantId)} sub={r.plan ?? undefined} /> },
+  const fetcher = useMemo(() => cursorFetcher("billing/api/billing/admin/pilots", adaptPilot), []);
+
+  const columns: GridColumn<PilotRow>[] = [
+    { key: "name", label: "Pilot", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.districtName ?? "Pilot"} mono={mono(r.districtName)} color={color(r.tenantId)} sub={r.plan ?? undefined} /> },
     {
-      key: "seats", label: "Seats", align: "right", sortValue: (r) => r.seatsUsed,
+      key: "seats", label: "Seats", align: "right", sortable: true,
       cell: (r) => <span className="tabular-nums text-slate-600">{r.seatsUsed.toLocaleString()}<span className="text-slate-300"> / {r.seatLimit?.toLocaleString() ?? "∞"}</span></span>,
     },
-    { key: "learners", label: "Learners", align: "right", sortValue: (r) => r.learnersCreated, cell: (r) => <span className="tabular-nums font-semibold text-ink">{r.learnersCreated.toLocaleString()}</span> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
-    { key: "expires", label: "Expires", sortValue: (r) => r.expiresAt ?? "", cell: (r) => <span className="text-slate-400">{fmtDate(r.expiresAt)}</span> },
+    { key: "learners", label: "Learners", align: "right", sortable: true, cell: (r) => <span className="tabular-nums font-semibold text-ink">{r.learnersCreated.toLocaleString()}</span> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+    { key: "expires", label: "Expires", sortable: true, cell: (r) => <span className="text-slate-400">{fmtDate(r.expiresAt)}</span> },
   ];
-
-  // DataTable requires a stable `id`; the pilot read model keys on tenantId.
-  const dataRows = rows.map((r) => ({ ...r, id: r.tenantId }));
 
   return (
     <>
@@ -235,18 +266,23 @@ export function PilotsClient({ rows, canManage, operator }: { rows: PilotStatusR
           <Button onClick={() => setCreating(true)}>New pilot…</Button>
         </div>
       ) : null}
-      <DataTable
+      <AdminDataGrid
         heading="Pilots"
-        rows={dataRows}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.districtName ?? "Pilot"}
         canManage={canManage}
-        onRowClick={(r) => setOpenId(r.tenantId)}
+        onRowClick={(r) => setOpen(r)}
+        // Tab keys mirror the old tab labels so ?tab= deep links keep working.
         tabs={[
-          { label: "Active", predicate: (r) => r.status === "active" },
-          { label: "Expired", predicate: (r) => r.status === "expired" },
+          { key: "Active", label: "Active" },
+          { key: "Expired", label: "Expired" },
         ]}
+        reloadKey={reload}
+        emptyTitle="No pilots yet"
+        emptyBody="Provisioned pilots appear here with live seat, learner, and expiry diagnostics."
       />
-      {open ? <PilotDrawer pilot={open} onClose={() => setOpenId(null)} /> : null}
+      {open ? <PilotDrawer pilot={open} onClose={() => setOpen(null)} /> : null}
       {creating ? (
         <NewPilotDialog
           onCancel={() => setCreating(false)}
@@ -261,6 +297,8 @@ export function PilotsClient({ rows, canManage, operator }: { rows: PilotStatusR
               if (r.status === "success") {
                 hooks.onSuccess();
                 setCreating(false);
+                setReload((n) => n + 1);
+                router.refresh();
               } else if (r.status === "error" && r.error !== "step_up_required") {
                 if (r.field === "adminEmail") hooks.onFieldError("adminEmail", r.error);
                 else hooks.onBannerError(

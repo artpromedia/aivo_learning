@@ -7,11 +7,13 @@ import { JobsClient } from "./JobsClient";
 export default async function JobsPage() {
   const session = await requireConsole("jobs");
   const canManage = mayManage(session, "jobs");
-  const rows = await getJobs();
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time (D20).
+  const jobs = await getJobs();
 
-  const running = rows.filter((r) => r.status === "running").length;
-  const failed = rows.filter((r) => r.status === "failed").length;
-  const healthy = rows.filter((r) => r.status === "ok").length;
+  const running = jobs.filter((r) => r.status === "running").length;
+  const failed = jobs.filter((r) => r.status === "failed").length;
+  const healthy = jobs.filter((r) => r.status === "ok").length;
 
   return (
     <>
@@ -22,13 +24,13 @@ export default async function JobsPage() {
       />
       <StatStrip
         items={[
-          { label: "Jobs", value: String(rows.length) },
+          { label: "Jobs", value: String(jobs.length) },
           { label: "Running", value: String(running), tone: "warn" },
           { label: "Failed", value: String(failed), tone: "danger" },
           { label: "Healthy", value: String(healthy), tone: "ok" },
         ]}
       />
-      <JobsClient rows={rows} canManage={canManage} operator={operatorOf(session)} />
+      <JobsClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

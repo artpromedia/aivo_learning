@@ -7,6 +7,8 @@ import { FeatureFlagsClient } from "./FeatureFlagsClient";
 export default async function FeatureFlagsPage() {
   const session = await requireConsole("feature-flags");
   const canManage = mayManage(session, "feature-flags");
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time (D20).
   const rows = await getFeatureFlags();
 
   const enabled = rows.filter((r) => r.enabled).length;
@@ -28,7 +30,7 @@ export default async function FeatureFlagsPage() {
           { label: "Global", value: String(global) },
         ]}
       />
-      <FeatureFlagsClient rows={rows} canManage={canManage} operator={operatorOf(session)} />
+      <FeatureFlagsClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

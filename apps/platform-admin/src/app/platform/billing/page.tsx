@@ -7,6 +7,9 @@ import { BillingClient } from "./BillingClient";
 export default async function BillingPage() {
   const session = await requireConsole("billing");
   const canManage = mayManage(session, "billing");
+  // The stat strip reads the CURRENT summary server-side; the account list is
+  // fetched by the grid through the cursor endpoint one page at a time, so the
+  // full accounts array never crosses to the browser.
   const rows = await getBillingRows();
 
   const totalMrr = rows.reduce((sum, r) => sum + r.mrr, 0);
@@ -28,7 +31,7 @@ export default async function BillingPage() {
           { label: "Canceled", value: String(canceled), tone: "neutral" },
         ]}
       />
-      <BillingClient rows={rows} canManage={canManage} />
+      <BillingClient canManage={canManage} />
     </>
   );
 }

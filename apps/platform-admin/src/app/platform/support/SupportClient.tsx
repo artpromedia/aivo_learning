@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
-import { DataTable, type Column } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { Drawer, DrawerHeader } from "@/components/ui/Drawer";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import {
   createSupportCase,
   updateSupportCase,
@@ -36,31 +37,54 @@ const statusTone = (s: SupportStatus) =>
   s === "escalated" ? "danger" : s === "resolved" || s === "closed" ? "ok" : "warn";
 const RESOLVED_STATES = new Set<SupportStatus>(["resolved", "closed"]);
 
+// Client-safe mirror of server.ts's mapSupportRow: the backend speaks the
+// canonical enums; anything else falls back rather than crashing a cell.
+const WIRE_STATUSES = new Set<string>(STATUSES);
+const WIRE_PRIORITIES = new Set<string>(PRIORITIES);
+
+const adaptCase = (wire: unknown): SupportTicketRow => {
+  const r = wire as Record<string, unknown>;
+  const status = String(r?.status ?? "").toLowerCase();
+  const priority = String(r?.priority ?? "normal").toLowerCase();
+  return {
+    id: String(r?.id ?? ""),
+    subject: String(r?.subject ?? ""),
+    tenant: r?.tenantId ? String(r.tenantId) : "—",
+    tenantId: r?.tenantId ? String(r.tenantId) : null,
+    priority: (WIRE_PRIORITIES.has(priority) ? priority : "normal") as SupportPriority,
+    status: (WIRE_STATUSES.has(status) ? status : "open") as SupportStatus,
+    assigneeId: r?.assigneeId ? String(r.assigneeId) : null,
+    updatedAt: String(r?.updatedAt ?? r?.createdAt ?? ""),
+  };
+};
+
 /**
- * Support console island: the read-only DataTable plus the two mutation
+ * Support console island: the server-cursor case grid plus the two mutation
  * surfaces — a "New case" create dialog and a per-case detail drawer (status /
  * priority / assignee / resolution transitions + a threaded comment timeline).
- * Every mutation is a real admin-svc call; on success we router.refresh() so the
- * server-rendered queue reflects the durable state.
+ * Every mutation is a real admin-svc call; on success we bump reloadKey so the
+ * grid re-fetches its page, and router.refresh() so the stat strip follows.
+ * Tab keys equal the old DataTable labels — ?tab= deep links keep resolving.
  */
-export function SupportClient({
-  rows,
-  canManage,
-}: {
-  rows: SupportTicketRow[];
-  canManage: boolean;
-}) {
+export function SupportClient({ canManage }: { canManage: boolean }) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
-  const columns: Column<SupportTicketRow>[] = [
-    { key: "id", label: "Ticket", sortValue: (r) => r.id, cell: (r) => <code className="text-[12px] text-slate-600">{r.id.slice(0, 8)}</code> },
-    { key: "subject", label: "Subject", sortValue: (r) => r.subject, cell: (r) => <span className="font-bold text-ink">{r.subject}</span> },
-    { key: "tenant", label: "Tenant", sortValue: (r) => r.tenant, cell: (r) => <span className="text-slate-700">{r.tenant}</span> },
-    { key: "priority", label: "Priority", sortValue: (r) => r.priority, cell: (r) => <Badge tone={priorityTone(r.priority)}>{r.priority}</Badge> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={statusTone(r.status)}>{STATUS_LABEL[r.status]}</Badge> },
-    { key: "updatedAt", label: "Updated", sortValue: (r) => r.updatedAt, cell: (r) => <span className="text-slate-400">{r.updatedAt.slice(0, 10)}</span> },
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/support/tickets", adaptCase), []);
+  const mutated = () => {
+    setReload((n) => n + 1);
+    router.refresh();
+  };
+
+  const columns: GridColumn<SupportTicketRow>[] = [
+    { key: "id", label: "Ticket", sortable: true, cell: (r) => <code className="text-[12px] text-slate-600">{r.id.slice(0, 8)}</code> },
+    { key: "subject", label: "Subject", sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.subject}</span> },
+    { key: "tenant", label: "Tenant", sortable: true, cell: (r) => <span className="text-slate-700">{r.tenant}</span> },
+    { key: "priority", label: "Priority", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={priorityTone(r.priority)}>{r.priority}</Badge> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{STATUS_LABEL[r.status]}</Badge> },
+    { key: "updatedAt", label: "Updated", sortable: true, cell: (r) => <span className="text-slate-400">{r.updatedAt.slice(0, 10)}</span> },
   ];
 
   return (
@@ -71,18 +95,22 @@ export function SupportClient({
         </div>
       )}
 
-      <DataTable
+      <AdminDataGrid
         heading="All cases"
-        rows={rows}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.subject}
         canManage={canManage}
         onRowClick={(r) => setOpenId(r.id)}
         tabs={[
-          { label: "Open", predicate: (r) => r.status === "open" },
-          { label: "In progress", predicate: (r) => r.status === "in_progress" },
-          { label: "Escalated", predicate: (r) => r.status === "escalated" },
-          { label: "Resolved", predicate: (r) => r.status === "resolved" || r.status === "closed" },
+          { key: "Open", label: "Open" },
+          { key: "In progress", label: "In progress" },
+          { key: "Escalated", label: "Escalated" },
+          { key: "Resolved", label: "Resolved" },
         ]}
+        emptyTitle="No support cases"
+        emptyBody="Cases opened by tenants or operators appear here."
+        reloadKey={reload}
       />
 
       {creating && (
@@ -90,7 +118,7 @@ export function SupportClient({
           onClose={() => setCreating(false)}
           onCreated={(id) => {
             setCreating(false);
-            router.refresh();
+            mutated();
             setOpenId(id);
           }}
         />
@@ -101,7 +129,7 @@ export function SupportClient({
           id={openId}
           canManage={canManage}
           onClose={() => setOpenId(null)}
-          onChanged={() => router.refresh()}
+          onChanged={mutated}
         />
       )}
     </>

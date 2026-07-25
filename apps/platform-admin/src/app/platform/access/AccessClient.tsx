@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Badge, Button, Card } from "@/components/primitives";
-import { DataTable, type Column } from "@/components/ui/DataTable";
+import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { cursorFetcher } from "@/lib/platform-api/grid";
 import { inviteOperator } from "@/lib/platform-api";
 import type { OperatorRow } from "@/lib/platform-api/types";
 
@@ -15,6 +16,23 @@ export interface MatrixRow {
 const ACCESS_TONE: Record<string, "ok" | "info" | "neutral"> = { manage: "ok", read: "info", none: "neutral" };
 
 const ROLE_OPTIONS = ["PLATFORM_ADMIN", "DEVOPS", "FINANCE", "SALES", "MARKETING", "SUPPORT", "CUSTOMER_CARE", "ENGINEERING"];
+
+// Client-safe mirror of server.ts getAccessDirectory's adapter — this file must
+// not import from server.ts ("server-only"), so the small helpers live here.
+const str = (v: unknown, d = ""): string => (v == null ? d : String(v));
+const iso = (v: unknown): string => (typeof v === "string" ? v : v ? String(v) : "");
+
+const adaptOperator = (wire: unknown): OperatorRow => {
+  const r = wire as Record<string, unknown>;
+  return {
+    id: str(r?.id ?? r?.userId),
+    name: str(r?.name ?? r?.displayName ?? r?.email, "Operator"),
+    email: str(r?.email),
+    role: str(r?.role).toUpperCase() || "SUPPORT",
+    status: (r?.deactivatedAt ? "suspended" : r?.mustChangePassword && !r?.lastLoginAt ? "invited" : "active") as OperatorRow["status"],
+    lastActive: iso(r?.lastLoginAt ?? r?.lastActiveAt) || "—",
+  };
+};
 
 function InviteDialog({ onCancel, onSubmit }: { onCancel: () => void; onSubmit: (email: string, role: string) => Promise<void> }) {
   const [email, setEmail] = useState("");
@@ -49,41 +67,49 @@ function InviteDialog({ onCancel, onSubmit }: { onCancel: () => void; onSubmit: 
 }
 
 export function AccessClient({
-  operators,
   canManage,
   operator,
   matrix,
   roleCols,
 }: {
-  operators: OperatorRow[];
   canManage: boolean;
   operator: Operator;
   matrix: MatrixRow[];
   roleCols: { key: string; label: string; color: string }[];
 }) {
   const [inviting, setInviting] = useState(false);
+  // reloadKey: router.refresh() only re-renders the server stat strip; the grid
+  // holds its own cursor page and re-fetches when this counter changes.
+  const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
 
-  const columns: Column<OperatorRow>[] = [
-    { key: "name", label: "Name", sortValue: (r) => r.name, cell: (r) => <span className="font-bold text-ink">{r.name}</span> },
-    { key: "email", label: "Email", sortValue: (r) => r.email, cell: (r) => <code className="text-[12px]">{r.email}</code> },
-    { key: "role", label: "Role", sortValue: (r) => r.role, cell: (r) => <Badge tone="info">{r.role}</Badge> },
-    { key: "status", label: "Status", sortValue: (r) => r.status, cell: (r) => <Badge tone={r.status === "active" ? "ok" : r.status === "invited" ? "warn" : "danger"}>{r.status}</Badge> },
-    { key: "lastActive", label: "Last active", sortValue: (r) => r.lastActive, cell: (r) => <span className="text-slate-400">{r.lastActive}</span> },
+  const fetcher = useMemo(() => cursorFetcher("identity/api/admin/staff", adaptOperator), []);
+
+  const columns: GridColumn<OperatorRow>[] = [
+    { key: "name", label: "Name", sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.name}</span> },
+    { key: "email", label: "Email", sortable: true, cell: (r) => <code className="text-[12px]">{r.email}</code> },
+    { key: "role", label: "Role", sortable: true, cardRole: "badge", cell: (r) => <Badge tone="info">{r.role}</Badge> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={r.status === "active" ? "ok" : r.status === "invited" ? "warn" : "danger"}>{r.status}</Badge> },
+    { key: "lastActive", label: "Last active", sortable: true, cell: (r) => <span className="text-slate-400">{r.lastActive}</span> },
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      <DataTable
+      <AdminDataGrid
         heading="Operators"
-        rows={operators}
         columns={columns}
+        fetcher={fetcher}
+        rowName={(r) => r.name}
         canManage={canManage}
+        // Tab keys equal the old DataTable labels so ?tab= deep links keep working.
         tabs={[
-          { label: "Active", predicate: (r) => r.status === "active" },
-          { label: "Invited", predicate: (r) => r.status === "invited" },
-          { label: "Suspended", predicate: (r) => r.status === "suspended" },
+          { key: "Active", label: "Active" },
+          { key: "Invited", label: "Invited" },
+          { key: "Suspended", label: "Suspended" },
         ]}
+        reloadKey={reload}
+        emptyTitle="No operators yet"
+        emptyBody="Operators appear here once they are invited to the platform console."
       />
 
       {canManage ? (
@@ -126,7 +152,13 @@ export function AccessClient({
           onCancel={() => setInviting(false)}
           onSubmit={async (email, role) => {
             setInviting(false);
-            await run("role.change", () => inviteOperator({ email, role }));
+            // The wrapped fn is also what useStepUp retries after elevation, so
+            // the grid reloads on the success of either path.
+            await run("role.change", async () => {
+              const res = await inviteOperator({ email, role });
+              if (res.status === "success") setReload((n) => n + 1);
+              return res;
+            });
           }}
         />
       ) : null}

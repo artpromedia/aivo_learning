@@ -14,6 +14,8 @@ import { CurriculumMappingsClient } from "./CurriculumMappingsClient";
 export default async function CurriculumMappingsPage() {
   const session = await requireConsole("curriculum-mappings");
   const canManage = mayManage(session, "curriculum-mappings");
+  // The stat strip reads the catalogue summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time.
   const rows = await getCurriculumMappings();
 
   const us = rows.filter((r) => r.country === "US").length;
@@ -35,7 +37,7 @@ export default async function CurriculumMappingsPage() {
           { label: "Frameworks", value: String(frameworks) },
         ]}
       />
-      <CurriculumMappingsClient rows={rows} canManage={canManage} />
+      <CurriculumMappingsClient canManage={canManage} />
     </>
   );
 }

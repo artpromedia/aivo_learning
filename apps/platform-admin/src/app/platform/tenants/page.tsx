@@ -5,13 +5,16 @@ import { getTenants } from "@/lib/platform-api/server";
 import { TenantsClient } from "./TenantsClient";
 
 /**
- * /platform/tenants — the TEMPLATE every table console follows: server page
- * (auth + fetch) → StatStrip + PageHeader → <XClient rows canManage />. The
- * client island owns interactivity (table, drawer, confirm-gated mutations).
+ * /platform/tenants — server page (auth) → StatStrip + PageHeader → client
+ * island. The island owns interactivity (grid, drawer, confirm-gated
+ * mutations).
  */
 export default async function TenantsPage() {
   const session = await requireConsole("tenants");
   const canManage = mayManage(session, "tenants");
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time, so the
+  // full tenant list never crosses to the browser (D20).
   const tenants = await getTenants();
 
   const active = tenants.filter((t) => t.status === "active").length;
@@ -33,7 +36,7 @@ export default async function TenantsPage() {
           { label: "Suspended", value: String(suspended), tone: "danger" },
         ]}
       />
-      <TenantsClient rows={tenants} canManage={canManage} operator={operatorOf(session)} />
+      <TenantsClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }
