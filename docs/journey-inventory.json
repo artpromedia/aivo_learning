@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 176,
+    "routes": 177,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 14,
@@ -10,15 +10,15 @@
       "internal": 1,
       "learner": 12,
       "org_admin": 5,
-      "parent": 36,
+      "parent": 37,
       "public": 43,
       "school_admin": 8,
       "staff": 8,
       "teacher": 14,
       "therapist": 10
     },
-    "controls": 443,
-    "serviceWired": 286,
+    "controls": 460,
+    "serviceWired": 303,
     "nextLocal": 135,
     "auditedNextLocalHandlers": 16
   },
@@ -1077,6 +1077,13 @@
           "auditWired": null
         },
         {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
           "name": "getLearnerEngagement",
           "wire": "service",
           "store": "services/family-svc",
@@ -1110,7 +1117,15 @@
       "route": "/caregiver/access",
       "file": "apps/web/src/app/caregiver/access/page.tsx",
       "persona": "caregiver",
-      "controls": []
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/caregiver/assignments",
@@ -1122,6 +1137,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         },
         {
@@ -1174,6 +1196,13 @@
       "persona": "caregiver",
       "controls": [
         {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
           "name": "listSessions",
           "wire": "service",
           "store": "services/family-svc",
@@ -1214,6 +1243,13 @@
           "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(learnerId)}/team",
           "auditWired": false
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
         },
         {
           "name": "getMasteryMap",
@@ -1307,6 +1343,13 @@
           "auditWired": null
         },
         {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
           "name": "getMasteryMap",
           "wire": "service",
           "store": "services/family-svc",
@@ -1391,6 +1434,13 @@
           "auditWired": null
         },
         {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
           "name": "getMasteryMap",
           "wire": "service",
           "store": "services/family-svc",
@@ -1440,6 +1490,13 @@
       "persona": "caregiver",
       "controls": [
         {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
           "name": "getMasteryMap",
           "wire": "service",
           "store": "services/family-svc",
@@ -1458,6 +1515,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         },
         {
@@ -1510,6 +1574,13 @@
       "persona": "caregiver",
       "controls": [
         {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
           "name": "getResourceLibrary",
           "wire": "next-local",
           "store": "web-bff",
@@ -1534,6 +1605,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         },
         {
@@ -1597,6 +1675,13 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/auth/links/${encodeURIComponent(provider)}",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         },
         {
@@ -3270,6 +3355,27 @@
       ]
     },
     {
+      "route": "/parent/progress",
+      "file": "apps/web/src/app/parent/progress/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getMasteryMap",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/parent/reports",
       "file": "apps/web/src/app/parent/reports/page.tsx",
       "persona": "parent",
@@ -3572,6 +3678,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listTeamMembers",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
           "auditWired": null
         }
       ]
@@ -4109,17 +4222,19 @@
       "route": "/therapist/access",
       "file": "apps/web/src/app/therapist/access/page.tsx",
       "persona": "therapist",
-      "controls": []
+      "controls": [
+        {
+          "name": "listCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/caseload",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/therapist/caseload",
       "file": "apps/web/src/app/therapist/caseload/page.tsx",
-      "persona": "therapist",
-      "controls": []
-    },
-    {
-      "route": "/therapist/clients",
-      "file": "apps/web/src/app/therapist/clients/page.tsx",
       "persona": "therapist",
       "controls": [
         {
@@ -4130,6 +4245,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/therapist/clients",
+      "file": "apps/web/src/app/therapist/clients/page.tsx",
+      "persona": "therapist",
+      "controls": []
     },
     {
       "route": "/therapist/goals",
@@ -4191,7 +4312,15 @@
       "route": "/therapist/notes",
       "file": "apps/web/src/app/therapist/notes/page.tsx",
       "persona": "therapist",
-      "controls": []
+      "controls": [
+        {
+          "name": "listCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/caseload",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/therapist/reports",

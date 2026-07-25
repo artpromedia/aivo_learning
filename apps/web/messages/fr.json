@@ -42,7 +42,8 @@
       "signOut": "Se déconnecter",
       "saveAndExit": "Enregistrer et quitter",
       "backToDashboard": "Retour au tableau de bord",
-      "prev": "Précédent"
+      "prev": "Précédent",
+      "close": "Fermer"
     },
     "states": {
       "loading": "Chargement…",
@@ -99,7 +100,8 @@
       "looksGood": "Parfait !",
       "required": "Ce champ est obligatoire",
       "saveFailed": "Impossible d'enregistrer les modifications. Veuillez corriger les champs en surbrillance et réessayer."
-    }
+    },
+    "nameUnavailable": "Nom indisponible"
   },
   "auth": {
     "signin": {
@@ -1355,6 +1357,18 @@
       "unlock": "Déverrouiller",
       "denied": "Ce code n’a pas fonctionné. Réessayez.",
       "offline": "Le déverrouillage nécessite une connexion Internet — le code est vérifié par le serveur de l’école."
+    },
+    "nav": {
+      "home": "Accueil",
+      "stages": "Tuteurs",
+      "homework": "Devoirs",
+      "calm": "Espace calme",
+      "quizzes": "Quiz",
+      "rewards": "Récompenses",
+      "play": "Jouer",
+      "surfaces": "Écrans",
+      "supports": "Mes aides",
+      "settings": "Paramètres"
     }
   },
   "parent": {
@@ -1369,7 +1383,9 @@
       "privacy": "Confidentialité",
       "notifications": "Notifications",
       "settings": "Paramètres",
-      "team": "Équipe et accès"
+      "team": "Équipe et accès",
+      "progress": "Progression",
+      "iep": "IEP vivant"
     },
     "calendar": {
       "added": "Ajouté à votre calendrier.",
@@ -2372,7 +2388,9 @@
       },
       "settings": "Paramètres",
       "signOut": "Se déconnecter",
-      "switchLearner": "Changer d’apprenant"
+      "switchLearner": "Changer d’apprenant",
+      "yourLearner": "votre apprenant",
+      "accessEnded": "Votre accès à cet apprenant a pris fin. {learner} s'affiche à la place."
     },
     "team": {
       "actions": {
@@ -2421,7 +2439,8 @@
         "invitations": "Invitations",
         "therapists": "Thérapeutes"
       },
-      "title": "Équipe et accès"
+      "title": "Équipe et accès",
+      "memberUnnamed": "Membre invité"
     },
     "lessonSummary": {
       "sectionTitle": "Résumés de leçons",
@@ -2437,6 +2456,14 @@
       "nextStep": "Prochaine étape recommandée",
       "homeworkTie": "Lien avec les devoirs",
       "supportsActive": "Soutiens actifs"
+    },
+    "progress": {
+      "title": "Progression",
+      "scopedTo": "Progression de {learner}.",
+      "openProfile": "Ouvrir le profil complet",
+      "emptyTitle": "Aucun apprenant pour l'instant",
+      "emptyBody": "Ajoutez un apprenant pour commencer à suivre sa progression.",
+      "addLearner": "Ajouter un apprenant"
     }
   },
   "teacher": {
@@ -7699,7 +7726,12 @@
       "tasks": "Tâches",
       "tips": "Astuces",
       "tutor": "Tuteur",
-      "iepReview": "IEP"
+      "iepReview": "IEP",
+      "more": "Plus",
+      "notifications": "Actualités",
+      "team": "Équipe d'accompagnement",
+      "privacy": "Confidentialité",
+      "sectionUtility": "Plus"
     },
     "actions": {
       "close": "Fermer",
@@ -9748,7 +9780,8 @@
         "acceptCta": "Accepter et réaliser l'évaluation",
         "declining": "Refus…",
         "declineCta": "Refuser l'invitation",
-        "note": "La famille qui vous invite contrôle votre accès et peut le modifier ou le retirer à tout moment. Vous ne verrez que ce qu'elle partage."
+        "note": "La famille qui vous invite contrôle votre accès et peut le modifier ou le retirer à tout moment. Vous ne verrez que ce qu'elle partage.",
+        "learnerFallback": "votre apprenant"
       },
       "therapistSessions": {
         "saveError": "La note n'a pas pu être enregistrée.",
@@ -10019,7 +10052,25 @@
       "loading": "Chargement…",
       "permBody": "Cette zone est gérée par le parent. Demandez-lui de partager l’accès si vous en avez besoin.",
       "permTitle": "Réservé au parent",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "restrictedBody": "Cette partie ne vous a pas été partagée.",
+      "offlineTitle": "Vous êtes hors ligne",
+      "offlineQueued": "Hors ligne — {count} modification(s) en attente de synchronisation",
+      "syncNow": "Synchroniser maintenant",
+      "updatedAgo": "Mis à jour il y a {minutes} min",
+      "refresh": "Actualiser",
+      "willSync": "Sera synchronisé",
+      "tryAgainIn": "Réessayer dans {time}",
+      "revokedTitle": "L'accès a pris fin",
+      "revokedNamed": "Votre accès à {learner} a pris fin.",
+      "revokedContact": "{contact} peut le rétablir.",
+      "conflictTitle": "Quelqu'un d'autre a enregistré une version plus récente",
+      "conflictBody": "Vos modifications n'ont pas été enregistrées. Choisissez la version à conserver.",
+      "keepMine": "Garder la mienne",
+      "takeNewest": "Prendre la plus récente",
+      "inviteExpiredTitle": "Cette invitation a expiré",
+      "inviteExpiredBody": "Demandez une nouvelle invitation à la personne qui vous a invité.",
+      "requestNewInvite": "Demander une nouvelle invitation"
     },
     "tagline": "Une seule super-application · parité complète des fonctionnalités · téléphone et tablette · pensée d’abord pour la neurodiversité",
     "caregiverExtras": {
@@ -10035,6 +10086,9 @@
       "chooseLearnerTitle": "Choisissez un apprenant",
       "chooseLearnerBody": "Plusieurs apprenants sont partagés avec vous. Choisissez-en un ci-dessus pour suivre ses progrès.",
       "accessNote": "Accès aidant : ce que vous voyez ici correspond exactement aux autorisations accordées par la famille. Le compte et la facturation restent chez le parent."
+    },
+    "identity": {
+      "unnamed": "Votre compte"
     }
   },
   "homeworkHelper": {
@@ -10312,7 +10366,8 @@
       "accept": "Accepter",
       "decline": "Refuser",
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
-      "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer."
+      "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
+      "invitedOn": "Invité le {date}"
     },
     "accessBody": "{inviter} partage la progression et les messages de {learner} avec vous. Le compte et la facturation restent gérés par le parent.",
     "accessRevokedBody": "{inviter} a mis fin à votre accès aidant. Contactez-le si vous avez besoin d’être réinvité.",
@@ -10375,7 +10430,8 @@
       "subtitle": "Basculez entre les apprenants que vous avez été invité à accompagner.",
       "title": "Vos apprenants",
       "learnerLabel": "Élève {id}…",
-      "completeAssessment": "Compléter l’évaluation"
+      "completeAssessment": "Compléter l’évaluation",
+      "nameUnavailable": "Nom indisponible"
     },
     "nav": {
       "access": "Votre accès",
@@ -11183,7 +11239,8 @@
       "settings": "Paramètres",
       "caseload": "Dossiers",
       "notes": "Remarques",
-      "access": "Accès"
+      "access": "Accès",
+      "calendar": "Planning"
     },
     "provisioning": {
       "district": "Circonscription",
@@ -11267,7 +11324,19 @@
     "access": {
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
       "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
-      "noPendingInvitations": "Aucune invitation en attente."
+      "noPendingInvitations": "Aucune invitation en attente.",
+      "expiresOn": "Expire le {date}"
+    },
+    "caseload": {
+      "title": "Ma file active",
+      "districtSubtitle": "Apprenants qui vous sont affectés dans ce district.",
+      "invitedSubtitle": "Apprenants dont les parents vous ont invité directement.",
+      "emptyTitle": "Aucun apprenant dans cet espace pour l'instant",
+      "emptyBody": "Un administrateur de district ou un parent doit vous affecter des apprenants pour qu'ils apparaissent ici.",
+      "noAccessTitle": "Pas encore de file active",
+      "noAccessBody": "Un administrateur de district ou un parent doit vous affecter des apprenants pour qu'ils apparaissent ici.",
+      "errorTitle": "Impossible de charger votre file active",
+      "nameUnavailable": "Nom indisponible"
     }
   },
   "trust": {
@@ -12126,6 +12195,70 @@
         "steps": "Avec une aide pas à pas",
         "physical": "Avec un soutien physique"
       }
+    }
+  },
+  "nav": {
+    "primary": "Navigation principale",
+    "more": "Plus",
+    "skipToContent": "Aller au contenu",
+    "collapseSidebar": "Réduire la navigation",
+    "expandSidebar": "Développer la navigation",
+    "needsLearner": "Choisissez d'abord un apprenant",
+    "unreadCount": "{count} non lus",
+    "support": "Obtenir de l'aide",
+    "accessibilitySettings": "Paramètres d'accessibilité",
+    "signOut": "Se déconnecter",
+    "section": {
+      "workspace": "Espace de travail",
+      "family": "Famille",
+      "practice": "Pratique",
+      "utility": "Plus"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "Mis à jour il y a {minutes} min",
+      "refresh": "Actualiser"
+    },
+    "retryPending": {
+      "in": "Nouvelle tentative dans {seconds} s",
+      "now": "Nouvelle tentative…",
+      "retryNow": "Réessayer maintenant"
+    },
+    "syncPending": {
+      "willSync": "Sera synchronisé"
+    },
+    "rateLimited": {
+      "tryAgainIn": "Réessayer dans {time}"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded} enregistrés, {failed} en échec",
+      "itemSucceeded": "Enregistré",
+      "itemFailed": "En échec",
+      "retryFailed": "Réessayer les {count} en échec"
+    },
+    "accessRevoked": {
+      "title": "L'accès a pris fin",
+      "titleNamed": "Votre accès à {learner} a pris fin",
+      "body": "Vous ne pouvez plus consulter les informations de cet apprenant.",
+      "bodyContact": "Vous ne pouvez plus consulter les informations de cet apprenant. {contact} peut rétablir l'accès.",
+      "dismiss": "Ignorer"
+    },
+    "noRelationship": {
+      "title": "Aucun apprenant relié pour l'instant",
+      "body": "Les informations apparaîtront ici dès qu'une famille ou un établissement reliera un apprenant à votre compte.",
+      "pending": "En attente de l'acceptation de {who}."
+    },
+    "conflict": {
+      "title": "Quelqu'un d'autre a enregistré une version plus récente",
+      "body": "Vos modifications n'ont pas été enregistrées. Choisissez la version à conserver.",
+      "bodyBy": "{who} a enregistré une version plus récente {when}. Vos modifications n'ont pas été enregistrées — choisissez la version à conserver.",
+      "keepMine": "Garder ma version",
+      "takeNewest": "Prendre la plus récente",
+      "reviewDiff": "Voir les différences"
+    },
+    "restricted": {
+      "body": "Cette partie ne vous a pas été partagée."
     }
   }
 }

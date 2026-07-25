@@ -42,7 +42,8 @@
       "signOut": "サインアウト",
       "saveAndExit": "保存して終了",
       "backToDashboard": "ダッシュボードに戻る",
-      "prev": "前へ"
+      "prev": "前へ",
+      "close": "閉じる"
     },
     "states": {
       "loading": "読み込み中…",
@@ -99,7 +100,8 @@
       "looksGood": "問題ありません！",
       "required": "この項目は必須です",
       "saveFailed": "変更を保存できませんでした。ハイライトされた項目を修正して、もう一度お試しください。"
-    }
+    },
+    "nameUnavailable": "名前を取得できません"
   },
   "auth": {
     "signin": {
@@ -1355,6 +1357,18 @@
       "unlock": "ロックを解除",
       "denied": "パスコードが正しくありません。もう一度お試しください。",
       "offline": "ロックの解除にはインターネット接続が必要です——パスコードは学校のサーバーで確認されます。"
+    },
+    "nav": {
+      "home": "ホーム",
+      "stages": "チューター",
+      "homework": "宿題",
+      "calm": "カームスペース",
+      "quizzes": "クイズ",
+      "rewards": "ごほうび",
+      "play": "プレイ",
+      "surfaces": "画面",
+      "supports": "私のサポート",
+      "settings": "設定"
     }
   },
   "parent": {
@@ -1369,7 +1383,9 @@
       "privacy": "プライバシー",
       "notifications": "通知",
       "settings": "設定",
-      "team": "チームとアクセス"
+      "team": "チームとアクセス",
+      "progress": "進捗",
+      "iep": "生きたIEP"
     },
     "calendar": {
       "added": "カレンダーに追加しました。",
@@ -2372,7 +2388,9 @@
       },
       "settings": "設定",
       "signOut": "サインアウト",
-      "switchLearner": "学習者を切り替え"
+      "switchLearner": "学習者を切り替え",
+      "yourLearner": "お子さま",
+      "accessEnded": "その学習者へのアクセスは終了しました。代わりに {learner} を表示しています。"
     },
     "team": {
       "actions": {
@@ -2421,7 +2439,8 @@
         "invitations": "招待",
         "therapists": "セラピスト"
       },
-      "title": "チームとアクセス"
+      "title": "チームとアクセス",
+      "memberUnnamed": "招待されたメンバー"
     },
     "lessonSummary": {
       "sectionTitle": "レッスンのまとめ",
@@ -2437,6 +2456,14 @@
       "nextStep": "おすすめの次のステップ",
       "homeworkTie": "宿題とのつながり",
       "supportsActive": "有効なサポート"
+    },
+    "progress": {
+      "title": "進捗",
+      "scopedTo": "{learner} の進捗を表示しています。",
+      "openProfile": "プロフィール全体を開く",
+      "emptyTitle": "まだ学習者がいません",
+      "emptyBody": "学習者を追加すると進捗の記録が始まります。",
+      "addLearner": "学習者を追加"
     }
   },
   "teacher": {
@@ -7699,7 +7726,12 @@
       "tasks": "タスク",
       "tips": "ヒント",
       "tutor": "チューター",
-      "iepReview": "IEP"
+      "iepReview": "IEP",
+      "more": "その他",
+      "notifications": "お知らせ",
+      "team": "ケアチーム",
+      "privacy": "プライバシー",
+      "sectionUtility": "その他"
     },
     "actions": {
       "close": "閉じる",
@@ -9748,7 +9780,8 @@
         "acceptCta": "承認して評価を行う",
         "declining": "辞退しています…",
         "declineCta": "招待を辞退する",
-        "note": "招待した家族があなたのアクセスを管理し、いつでも変更または削除できます。あなたが見られるのは家族が共有した内容のみです。"
+        "note": "招待した家族があなたのアクセスを管理し、いつでも変更または削除できます。あなたが見られるのは家族が共有した内容のみです。",
+        "learnerFallback": "お子さま"
       },
       "therapistSessions": {
         "saveError": "メモを保存できませんでした。",
@@ -10019,7 +10052,25 @@
       "loading": "読み込み中…",
       "permBody": "このエリアは保護者によって管理されています。必要な場合はアクセス権の共有を依頼してください。",
       "permTitle": "保護者のみ",
-      "retry": "もう一度試す"
+      "retry": "もう一度試す",
+      "restrictedBody": "この部分は共有されていません。",
+      "offlineTitle": "オフラインです",
+      "offlineQueued": "オフライン — {count} 件の変更が同期待ちです",
+      "syncNow": "今すぐ同期",
+      "updatedAgo": "{minutes} 分前に更新",
+      "refresh": "更新",
+      "willSync": "同期予定",
+      "tryAgainIn": "{time} 後に再試行",
+      "revokedTitle": "アクセスは終了しました",
+      "revokedNamed": "{learner} へのアクセスは終了しました。",
+      "revokedContact": "{contact} が再度付与できます。",
+      "conflictTitle": "他の人が新しいバージョンを保存しました",
+      "conflictBody": "変更は保存されませんでした。どちらのバージョンを残すか選んでください。",
+      "keepMine": "自分のを残す",
+      "takeNewest": "最新を採用",
+      "inviteExpiredTitle": "この招待は期限切れです",
+      "inviteExpiredBody": "招待した人に新しい招待を送ってもらってください。",
+      "requestNewInvite": "新しい招待をリクエスト"
     },
     "tagline": "1つのスーパーアプリ · 全機能対応 · スマホ＆タブレット · 神経多様性ファースト",
     "caregiverExtras": {
@@ -10035,6 +10086,9 @@
       "chooseLearnerTitle": "学習者を選択してください",
       "chooseLearnerBody": "複数の学習者が共有されています。上から一人を選んで様子を確認しましょう。",
       "accessNote": "ケアギバーのアクセス：ここに表示されるのは、ご家族の許可設定で認められた内容だけです。アカウントと請求は保護者が管理します。"
+    },
+    "identity": {
+      "unnamed": "あなたのアカウント"
     }
   },
   "homeworkHelper": {
@@ -10312,7 +10366,8 @@
       "accept": "承認",
       "decline": "辞退",
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
-      "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。"
+      "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
+      "invitedOn": "{date} に招待"
     },
     "accessBody": "{inviter}があなたと{learner}の進捗とメッセージを共有しています。アカウントと請求は保護者が管理します。",
     "accessRevokedBody": "{inviter}があなたの養育者アクセスを終了しました。再招待が必要な場合は、本人に連絡してください。",
@@ -10375,7 +10430,8 @@
       "subtitle": "サポートを依頼された学習者を切り替えます。",
       "title": "あなたの学習者",
       "learnerLabel": "学習者 {id}…",
-      "completeAssessment": "アセスメントを完了する"
+      "completeAssessment": "アセスメントを完了する",
+      "nameUnavailable": "名前を取得できません"
     },
     "nav": {
       "access": "あなたのアクセス",
@@ -11183,7 +11239,8 @@
       "settings": "設定",
       "caseload": "担当ケース",
       "notes": "ノート",
-      "access": "アクセス"
+      "access": "アクセス",
+      "calendar": "スケジュール"
     },
     "provisioning": {
       "district": "地区",
@@ -11267,7 +11324,19 @@
     "access": {
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
-      "noPendingInvitations": "保留中の招待はありません。"
+      "noPendingInvitations": "保留中の招待はありません。",
+      "expiresOn": "{date} に期限切れ"
+    },
+    "caseload": {
+      "title": "担当ケース",
+      "districtSubtitle": "この学区であなたに割り当てられた学習者です。",
+      "invitedSubtitle": "保護者から直接招待された学習者です。",
+      "emptyTitle": "このワークスペースにはまだ学習者がいません",
+      "emptyBody": "学区管理者または保護者が学習者を割り当てると、ここに表示されます。",
+      "noAccessTitle": "担当ケースはまだありません",
+      "noAccessBody": "学区管理者または保護者が学習者を割り当てると、ここに表示されます。",
+      "errorTitle": "担当ケースを読み込めませんでした",
+      "nameUnavailable": "名前を取得できません"
     }
   },
   "trust": {
@@ -12126,6 +12195,70 @@
         "steps": "一つずつの手助けがあれば",
         "physical": "身体的なサポートがあれば"
       }
+    }
+  },
+  "nav": {
+    "primary": "メインナビゲーション",
+    "more": "その他",
+    "skipToContent": "本文へスキップ",
+    "collapseSidebar": "ナビゲーションを折りたたむ",
+    "expandSidebar": "ナビゲーションを展開",
+    "needsLearner": "先に学習者を選んでください",
+    "unreadCount": "未読 {count} 件",
+    "support": "サポートを受ける",
+    "accessibilitySettings": "アクセシビリティ設定",
+    "signOut": "サインアウト",
+    "section": {
+      "workspace": "ワークスペース",
+      "family": "ファミリー",
+      "practice": "実践",
+      "utility": "その他"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "{minutes} 分前に更新",
+      "refresh": "更新"
+    },
+    "retryPending": {
+      "in": "{seconds} 秒後に再試行",
+      "now": "再試行中…",
+      "retryNow": "今すぐ再試行"
+    },
+    "syncPending": {
+      "willSync": "同期予定"
+    },
+    "rateLimited": {
+      "tryAgainIn": "{time} 後に再試行"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded} 件保存、{failed} 件失敗",
+      "itemSucceeded": "保存済み",
+      "itemFailed": "失敗",
+      "retryFailed": "失敗した {count} 件を再試行"
+    },
+    "accessRevoked": {
+      "title": "アクセスは終了しました",
+      "titleNamed": "{learner} へのアクセスは終了しました",
+      "body": "この学習者の情報は表示できなくなりました。",
+      "bodyContact": "この学習者の情報は表示できなくなりました。{contact} が再度アクセスを付与できます。",
+      "dismiss": "閉じる"
+    },
+    "noRelationship": {
+      "title": "まだ学習者とつながっていません",
+      "body": "家族または学校が学習者をあなたのアカウントに紐づけると、ここに表示されます。",
+      "pending": "{who} が招待を承認するのを待っています。"
+    },
+    "conflict": {
+      "title": "他の人が新しいバージョンを保存しました",
+      "body": "変更は保存されませんでした。どちらのバージョンを残すか選んでください。",
+      "bodyBy": "{who} が {when} に新しいバージョンを保存しました。変更は保存されていません — どちらを残すか選んでください。",
+      "keepMine": "自分のバージョンを残す",
+      "takeNewest": "最新のバージョンを採用",
+      "reviewDiff": "差分を確認"
+    },
+    "restricted": {
+      "body": "この部分は共有されていません。"
     }
   }
 }

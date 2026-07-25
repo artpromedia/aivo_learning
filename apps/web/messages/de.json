@@ -42,7 +42,8 @@
       "signOut": "Abmelden",
       "saveAndExit": "Speichern & beenden",
       "backToDashboard": "Zurück zum Dashboard",
-      "prev": "Zurück"
+      "prev": "Zurück",
+      "close": "Schließen"
     },
     "states": {
       "loading": "Wird geladen…",
@@ -99,7 +100,8 @@
       "looksGood": "Sieht gut aus!",
       "required": "Dieses Feld ist erforderlich",
       "saveFailed": "Änderungen konnten nicht gespeichert werden. Bitte korrigieren Sie die markierten Felder und versuchen Sie es erneut."
-    }
+    },
+    "nameUnavailable": "Name nicht verfügbar"
   },
   "auth": {
     "signin": {
@@ -1355,6 +1357,18 @@
       "unlock": "Entsperren",
       "denied": "Der Code hat nicht gestimmt. Bitte noch einmal versuchen.",
       "offline": "Zum Entsperren wird eine Internetverbindung gebraucht — der Code wird vom Schulserver geprüft."
+    },
+    "nav": {
+      "home": "Startseite",
+      "stages": "Tutoren",
+      "homework": "Hausaufgaben",
+      "calm": "Ruheraum",
+      "quizzes": "Quizze",
+      "rewards": "Belohnungen",
+      "play": "Spielen",
+      "surfaces": "Oberflächen",
+      "supports": "Meine Hilfen",
+      "settings": "Einstellungen"
     }
   },
   "parent": {
@@ -1369,7 +1383,9 @@
       "privacy": "Datenschutz",
       "notifications": "Benachrichtigungen",
       "settings": "Einstellungen",
-      "team": "Team & Zugriff"
+      "team": "Team & Zugriff",
+      "progress": "Fortschritt",
+      "iep": "Lebendiger IEP"
     },
     "home": {
       "greeting": "Hallo, {name}.",
@@ -2372,7 +2388,9 @@
       },
       "settings": "Einstellungen",
       "signOut": "Abmelden",
-      "switchLearner": "Kind wechseln"
+      "switchLearner": "Kind wechseln",
+      "yourLearner": "Ihr Kind",
+      "accessEnded": "Ihr Zugriff auf dieses Kind ist beendet. Stattdessen wird {learner} angezeigt."
     },
     "team": {
       "actions": {
@@ -2421,7 +2439,8 @@
         "invitations": "Einladungen",
         "therapists": "Therapeuten"
       },
-      "title": "Team & Zugriff"
+      "title": "Team & Zugriff",
+      "memberUnnamed": "Eingeladenes Mitglied"
     },
     "lessonSummary": {
       "sectionTitle": "Lektionszusammenfassungen",
@@ -2437,6 +2456,14 @@
       "nextStep": "Empfohlener nächster Schritt",
       "homeworkTie": "Verbindung zu den Hausaufgaben",
       "supportsActive": "Aktive Unterstützungen"
+    },
+    "progress": {
+      "title": "Fortschritt",
+      "scopedTo": "Fortschritt von {learner}.",
+      "openProfile": "Vollständiges Profil öffnen",
+      "emptyTitle": "Noch keine Kinder",
+      "emptyBody": "Fügen Sie ein Kind hinzu, um den Fortschritt zu verfolgen.",
+      "addLearner": "Kind hinzufügen"
     }
   },
   "teacher": {
@@ -7699,7 +7726,12 @@
       "tasks": "Aufgaben",
       "tips": "Tipps",
       "tutor": "Tutor",
-      "iepReview": "IEP"
+      "iepReview": "IEP",
+      "more": "Mehr",
+      "notifications": "Neuigkeiten",
+      "team": "Betreuungsteam",
+      "privacy": "Datenschutz",
+      "sectionUtility": "Mehr"
     },
     "actions": {
       "close": "Schließen",
@@ -9748,7 +9780,8 @@
         "acceptCta": "Annehmen und Bewertung durchführen",
         "declining": "Wird abgelehnt…",
         "declineCta": "Einladung ablehnen",
-        "note": "Die einladende Familie steuert deinen Zugriff und kann ihn jederzeit ändern oder entfernen. Du siehst nur, was sie teilt."
+        "note": "Die einladende Familie steuert deinen Zugriff und kann ihn jederzeit ändern oder entfernen. Du siehst nur, was sie teilt.",
+        "learnerFallback": "Ihr Kind"
       },
       "therapistSessions": {
         "saveError": "Die Notiz konnte nicht gespeichert werden.",
@@ -10019,7 +10052,25 @@
       "loading": "Wird geladen…",
       "permBody": "Dieser Bereich wird vom Elternteil verwaltet. Bitte sie um Zugriff, falls du ihn benötigst.",
       "permTitle": "Nur für Eltern",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "restrictedBody": "Dieser Teil wurde nicht für Sie freigegeben.",
+      "offlineTitle": "Sie sind offline",
+      "offlineQueued": "Offline — {count} Änderung(en) warten auf die Synchronisierung",
+      "syncNow": "Jetzt synchronisieren",
+      "updatedAgo": "Vor {minutes} Min. aktualisiert",
+      "refresh": "Aktualisieren",
+      "willSync": "Wird synchronisiert",
+      "tryAgainIn": "Erneut versuchen in {time}",
+      "revokedTitle": "Der Zugriff ist beendet",
+      "revokedNamed": "Ihr Zugriff auf {learner} ist beendet.",
+      "revokedContact": "{contact} kann ihn wiederherstellen.",
+      "conflictTitle": "Jemand anderes hat eine neuere Version gespeichert",
+      "conflictBody": "Ihre Änderungen wurden nicht gespeichert. Wählen Sie, welche Version bleiben soll.",
+      "keepMine": "Meine behalten",
+      "takeNewest": "Neueste übernehmen",
+      "inviteExpiredTitle": "Diese Einladung ist abgelaufen",
+      "inviteExpiredBody": "Bitten Sie die einladende Person um eine neue Einladung.",
+      "requestNewInvite": "Neue Einladung anfordern"
     },
     "tagline": "Eine Super-App · voller Funktionsumfang · Smartphone & Tablet · neurodivers von Anfang an",
     "caregiverExtras": {
@@ -10035,6 +10086,9 @@
       "chooseLearnerTitle": "Wähle einen Lernenden aus",
       "chooseLearnerBody": "Mehrere Lernende wurden mit dir geteilt. Wähle oben einen aus, um zu sehen, wie es läuft.",
       "accessNote": "Betreuungszugriff: Du siehst hier genau das, was die Freigaben der Familie erlauben. Konto und Abrechnung bleiben beim Elternteil."
+    },
+    "identity": {
+      "unnamed": "Ihr Konto"
     }
   },
   "homeworkHelper": {
@@ -10312,7 +10366,8 @@
       "accept": "Annehmen",
       "decline": "Ablehnen",
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
-      "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite."
+      "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
+      "invitedOn": "Eingeladen am {date}"
     },
     "accessBody": "{inviter} teilt den Fortschritt und die Nachrichten von {learner} mit Ihnen. Konto und Abrechnung bleiben beim Elternteil.",
     "accessRevokedBody": "{inviter} hat Ihren Betreuungszugang beendet. Wenden Sie sich an die Person, wenn Sie erneut eingeladen werden möchten.",
@@ -10375,7 +10430,8 @@
       "subtitle": "Wechseln Sie zwischen den Lernenden, die Sie zur Unterstützung eingeladen haben.",
       "title": "Ihre Lernenden",
       "learnerLabel": "Lernender {id} …",
-      "completeAssessment": "Einschätzung ausfüllen"
+      "completeAssessment": "Einschätzung ausfüllen",
+      "nameUnavailable": "Name nicht verfügbar"
     },
     "nav": {
       "access": "Ihr Zugang",
@@ -11183,7 +11239,8 @@
       "settings": "Einstellungen",
       "caseload": "Fälle",
       "notes": "Notizen",
-      "access": "Zugriff"
+      "access": "Zugriff",
+      "calendar": "Terminplan"
     },
     "provisioning": {
       "district": "Bezirk",
@@ -11267,7 +11324,19 @@
     "access": {
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
       "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
-      "noPendingInvitations": "Keine ausstehenden Einladungen."
+      "noPendingInvitations": "Keine ausstehenden Einladungen.",
+      "expiresOn": "Läuft am {date} ab"
+    },
+    "caseload": {
+      "title": "Mein Fallbestand",
+      "districtSubtitle": "Kinder, die Ihnen in diesem Bezirk zugewiesen sind.",
+      "invitedSubtitle": "Kinder, deren Eltern Sie direkt eingeladen haben.",
+      "emptyTitle": "Noch keine Kinder in diesem Arbeitsbereich",
+      "emptyBody": "Eine Bezirksverwaltung oder ein Elternteil muss Ihnen Kinder zuweisen, bevor sie hier erscheinen.",
+      "noAccessTitle": "Noch kein Fallbestand",
+      "noAccessBody": "Eine Bezirksverwaltung oder ein Elternteil muss Ihnen Kinder zuweisen, bevor sie hier erscheinen.",
+      "errorTitle": "Ihr Fallbestand konnte nicht geladen werden",
+      "nameUnavailable": "Name nicht verfügbar"
     }
   },
   "trust": {
@@ -12126,6 +12195,70 @@
         "steps": "Mit Schritt-für-Schritt-Hilfe",
         "physical": "Mit körperlicher Unterstützung"
       }
+    }
+  },
+  "nav": {
+    "primary": "Hauptnavigation",
+    "more": "Mehr",
+    "skipToContent": "Zum Inhalt springen",
+    "collapseSidebar": "Navigation einklappen",
+    "expandSidebar": "Navigation ausklappen",
+    "needsLearner": "Wählen Sie zuerst ein Kind",
+    "unreadCount": "{count} ungelesen",
+    "support": "Hilfe erhalten",
+    "accessibilitySettings": "Barrierefreiheits-Einstellungen",
+    "signOut": "Abmelden",
+    "section": {
+      "workspace": "Arbeitsbereich",
+      "family": "Familie",
+      "practice": "Praxis",
+      "utility": "Mehr"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "Vor {minutes} Min. aktualisiert",
+      "refresh": "Aktualisieren"
+    },
+    "retryPending": {
+      "in": "Neuer Versuch in {seconds} s",
+      "now": "Wird erneut versucht…",
+      "retryNow": "Jetzt erneut versuchen"
+    },
+    "syncPending": {
+      "willSync": "Wird synchronisiert"
+    },
+    "rateLimited": {
+      "tryAgainIn": "Erneut versuchen in {time}"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded} gespeichert, {failed} fehlgeschlagen",
+      "itemSucceeded": "Gespeichert",
+      "itemFailed": "Fehlgeschlagen",
+      "retryFailed": "{count} fehlgeschlagene erneut versuchen"
+    },
+    "accessRevoked": {
+      "title": "Der Zugriff ist beendet",
+      "titleNamed": "Ihr Zugriff auf {learner} ist beendet",
+      "body": "Sie können die Daten dieses Kindes nicht mehr sehen.",
+      "bodyContact": "Sie können die Daten dieses Kindes nicht mehr sehen. {contact} kann den Zugriff wiederherstellen.",
+      "dismiss": "Ausblenden"
+    },
+    "noRelationship": {
+      "title": "Noch kein verknüpftes Kind",
+      "body": "Sobald eine Familie oder Schule ein Kind mit Ihrem Konto verknüpft, erscheinen die Daten hier.",
+      "pending": "Warten darauf, dass {who} Ihre Einladung annimmt."
+    },
+    "conflict": {
+      "title": "Jemand anderes hat eine neuere Version gespeichert",
+      "body": "Ihre Änderungen wurden nicht gespeichert. Wählen Sie, welche Version bleiben soll.",
+      "bodyBy": "{who} hat {when} eine neuere Version gespeichert. Ihre Änderungen wurden nicht gespeichert – wählen Sie, welche Version bleiben soll.",
+      "keepMine": "Meine Version behalten",
+      "takeNewest": "Neueste übernehmen",
+      "reviewDiff": "Unterschiede ansehen"
+    },
+    "restricted": {
+      "body": "Dieser Teil wurde nicht für Sie freigegeben."
     }
   }
 }

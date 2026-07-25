@@ -42,7 +42,8 @@
       "signOut": "Cerrar sesión",
       "saveAndExit": "Guardar y salir",
       "backToDashboard": "Volver al panel",
-      "prev": "Anterior"
+      "prev": "Anterior",
+      "close": "Cerrar"
     },
     "states": {
       "loading": "Cargando…",
@@ -99,7 +100,8 @@
       "looksGood": "¡Todo correcto!",
       "required": "Este campo es obligatorio",
       "saveFailed": "No se pudieron guardar los cambios. Corrige los campos resaltados e inténtalo de nuevo."
-    }
+    },
+    "nameUnavailable": "Nombre no disponible"
   },
   "auth": {
     "signin": {
@@ -1355,6 +1357,18 @@
       "unlock": "Desbloquear",
       "denied": "Ese código no funcionó. Inténtalo de nuevo.",
       "offline": "Para desbloquear se necesita conexión a internet: el código se verifica en el servidor de la escuela."
+    },
+    "nav": {
+      "home": "Inicio",
+      "stages": "Tutores",
+      "homework": "Tareas",
+      "calm": "Espacio de calma",
+      "quizzes": "Cuestionarios",
+      "rewards": "Recompensas",
+      "play": "Jugar",
+      "surfaces": "Superficies",
+      "supports": "Mis apoyos",
+      "settings": "Ajustes"
     }
   },
   "parent": {
@@ -1369,7 +1383,9 @@
       "privacy": "Privacidad",
       "notifications": "Notificaciones",
       "settings": "Ajustes",
-      "team": "Equipo y acceso"
+      "team": "Equipo y acceso",
+      "progress": "Progreso",
+      "iep": "IEP vivo"
     },
     "calendar": {
       "added": "Añadido a tu calendario.",
@@ -2372,7 +2388,9 @@
       },
       "settings": "Configuración",
       "signOut": "Cerrar sesión",
-      "switchLearner": "Cambiar de estudiante"
+      "switchLearner": "Cambiar de estudiante",
+      "yourLearner": "tu estudiante",
+      "accessEnded": "Tu acceso a ese estudiante ha finalizado. Se muestra {learner} en su lugar."
     },
     "team": {
       "actions": {
@@ -2421,7 +2439,8 @@
         "invitations": "Invitaciones",
         "therapists": "Terapeutas"
       },
-      "title": "Equipo y acceso"
+      "title": "Equipo y acceso",
+      "memberUnnamed": "Miembro invitado"
     },
     "lessonSummary": {
       "sectionTitle": "Resúmenes de lecciones",
@@ -2437,6 +2456,14 @@
       "nextStep": "Próximo paso recomendado",
       "homeworkTie": "Conexión con la tarea",
       "supportsActive": "Apoyos activos"
+    },
+    "progress": {
+      "title": "Progreso",
+      "scopedTo": "Mostrando el progreso de {learner}.",
+      "openProfile": "Abrir el perfil completo",
+      "emptyTitle": "Aún no hay estudiantes",
+      "emptyBody": "Añade un estudiante para empezar a seguir su progreso.",
+      "addLearner": "Añadir un estudiante"
     }
   },
   "teacher": {
@@ -7699,7 +7726,12 @@
       "tasks": "Tareas",
       "tips": "Consejos",
       "tutor": "Tutor",
-      "iepReview": "IEP"
+      "iepReview": "IEP",
+      "more": "Más",
+      "notifications": "Novedades",
+      "team": "Equipo de apoyo",
+      "privacy": "Privacidad",
+      "sectionUtility": "Más"
     },
     "actions": {
       "close": "Cerrar",
@@ -9748,7 +9780,8 @@
         "acceptCta": "Aceptar y realizar la evaluación",
         "declining": "Rechazando…",
         "declineCta": "Rechazar invitación",
-        "note": "La familia que te invita controla tu acceso y puede cambiarlo o eliminarlo en cualquier momento. Solo verás lo que ellos compartan."
+        "note": "La familia que te invita controla tu acceso y puede cambiarlo o eliminarlo en cualquier momento. Solo verás lo que ellos compartan.",
+        "learnerFallback": "tu estudiante"
       },
       "therapistSessions": {
         "saveError": "No se pudo guardar la nota.",
@@ -10019,7 +10052,25 @@
       "loading": "Cargando…",
       "permBody": "Esta área la gestiona el padre o la madre. Pídeles que compartan el acceso si lo necesitas.",
       "permTitle": "Solo para padres",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "restrictedBody": "Esta parte no se ha compartido contigo.",
+      "offlineTitle": "Estás sin conexión",
+      "offlineQueued": "Sin conexión — {count} cambio(s) pendientes de sincronizar",
+      "syncNow": "Sincronizar ahora",
+      "updatedAgo": "Actualizado hace {minutes} min",
+      "refresh": "Actualizar",
+      "willSync": "Se sincronizará",
+      "tryAgainIn": "Reintentar en {time}",
+      "revokedTitle": "El acceso ha finalizado",
+      "revokedNamed": "Tu acceso a {learner} ha finalizado.",
+      "revokedContact": "{contact} puede restablecerlo.",
+      "conflictTitle": "Otra persona guardó una versión más reciente",
+      "conflictBody": "Tus cambios no se guardaron. Elige qué versión conservar.",
+      "keepMine": "Conservar la mía",
+      "takeNewest": "Usar la más reciente",
+      "inviteExpiredTitle": "Esta invitación ha caducado",
+      "inviteExpiredBody": "Pide a quien te invitó que te envíe una nueva.",
+      "requestNewInvite": "Solicitar una nueva invitación"
     },
     "tagline": "Una súper app · paridad total de funciones · móvil y tablet · pensada para la neurodiversidad",
     "caregiverExtras": {
@@ -10035,6 +10086,9 @@
       "chooseLearnerTitle": "Elige un estudiante",
       "chooseLearnerBody": "Hay varios estudiantes compartidos contigo. Elige uno arriba para ver cómo le va.",
       "accessNote": "Acceso de cuidador: lo que ves aquí es exactamente lo que permiten los permisos de la familia. La cuenta y la facturación quedan con la madre o el padre."
+    },
+    "identity": {
+      "unnamed": "Tu cuenta"
     }
   },
   "homeworkHelper": {
@@ -10312,7 +10366,8 @@
       "accept": "Aceptar",
       "decline": "Rechazar",
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
-      "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo."
+      "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
+      "invitedOn": "Invitado el {date}"
     },
     "accessBody": "{inviter} comparte contigo el progreso y los mensajes de {learner}. La cuenta y la facturación quedan a cargo del padre/madre.",
     "accessRevokedBody": "{inviter} ha finalizado tu acceso como cuidador. Ponte en contacto si necesitas que te vuelva a invitar.",
@@ -10375,7 +10430,8 @@
       "subtitle": "Cambia entre los estudiantes a los que te han invitado a apoyar.",
       "title": "Tus estudiantes",
       "learnerLabel": "Estudiante {id}…",
-      "completeAssessment": "Completar la evaluación"
+      "completeAssessment": "Completar la evaluación",
+      "nameUnavailable": "Nombre no disponible"
     },
     "nav": {
       "access": "Tu acceso",
@@ -11183,7 +11239,8 @@
       "settings": "Configuración",
       "caseload": "Casos",
       "notes": "Notas",
-      "access": "Acceso"
+      "access": "Acceso",
+      "calendar": "Agenda"
     },
     "provisioning": {
       "district": "Distrito",
@@ -11267,7 +11324,19 @@
     "access": {
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
       "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
-      "noPendingInvitations": "No hay invitaciones pendientes."
+      "noPendingInvitations": "No hay invitaciones pendientes.",
+      "expiresOn": "Caduca el {date}"
+    },
+    "caseload": {
+      "title": "Mi carga de casos",
+      "districtSubtitle": "Estudiantes asignados a ti en este distrito.",
+      "invitedSubtitle": "Estudiantes cuyos padres te invitaron directamente.",
+      "emptyTitle": "Aún no hay estudiantes en este espacio",
+      "emptyBody": "Un administrador del distrito o un padre debe asignarte estudiantes para que aparezcan aquí.",
+      "noAccessTitle": "Aún no tienes carga de casos",
+      "noAccessBody": "Un administrador del distrito o un padre debe asignarte estudiantes para que aparezcan aquí.",
+      "errorTitle": "No pudimos cargar tu carga de casos",
+      "nameUnavailable": "Nombre no disponible"
     }
   },
   "trust": {
@@ -12126,6 +12195,70 @@
         "steps": "Con ayuda paso a paso",
         "physical": "Con apoyo físico"
       }
+    }
+  },
+  "nav": {
+    "primary": "Navegación principal",
+    "more": "Más",
+    "skipToContent": "Saltar al contenido",
+    "collapseSidebar": "Contraer la navegación",
+    "expandSidebar": "Expandir la navegación",
+    "needsLearner": "Elige primero un estudiante",
+    "unreadCount": "{count} sin leer",
+    "support": "Obtener ayuda",
+    "accessibilitySettings": "Ajustes de accesibilidad",
+    "signOut": "Cerrar sesión",
+    "section": {
+      "workspace": "Espacio de trabajo",
+      "family": "Familia",
+      "practice": "Práctica",
+      "utility": "Más"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "Actualizado hace {minutes} min",
+      "refresh": "Actualizar"
+    },
+    "retryPending": {
+      "in": "Reintentando en {seconds} s",
+      "now": "Reintentando…",
+      "retryNow": "Reintentar ahora"
+    },
+    "syncPending": {
+      "willSync": "Se sincronizará"
+    },
+    "rateLimited": {
+      "tryAgainIn": "Reintentar en {time}"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded} guardados, {failed} con error",
+      "itemSucceeded": "Guardado",
+      "itemFailed": "Con error",
+      "retryFailed": "Reintentar los {count} con error"
+    },
+    "accessRevoked": {
+      "title": "El acceso ha finalizado",
+      "titleNamed": "Tu acceso a {learner} ha finalizado",
+      "body": "Ya no puedes ver la información de este estudiante.",
+      "bodyContact": "Ya no puedes ver la información de este estudiante. {contact} puede restablecer el acceso.",
+      "dismiss": "Descartar"
+    },
+    "noRelationship": {
+      "title": "Aún no hay ningún estudiante vinculado",
+      "body": "Verás información aquí cuando una familia o un centro vincule un estudiante a tu cuenta.",
+      "pending": "Esperando a que {who} acepte tu invitación."
+    },
+    "conflict": {
+      "title": "Otra persona guardó una versión más reciente",
+      "body": "Tus cambios no se guardaron. Elige qué versión conservar.",
+      "bodyBy": "{who} guardó una versión más reciente {when}. Tus cambios no se guardaron: elige qué versión conservar.",
+      "keepMine": "Conservar mi versión",
+      "takeNewest": "Usar la más reciente",
+      "reviewDiff": "Ver las diferencias"
+    },
+    "restricted": {
+      "body": "Esta parte no se ha compartido contigo."
     }
   }
 }

@@ -42,7 +42,8 @@
       "signOut": "로그아웃",
       "saveAndExit": "저장 후 종료",
       "backToDashboard": "대시보드로 돌아가기",
-      "prev": "이전"
+      "prev": "이전",
+      "close": "닫기"
     },
     "states": {
       "loading": "불러오는 중…",
@@ -99,7 +100,8 @@
       "looksGood": "좋습니다!",
       "required": "필수 입력 항목입니다",
       "saveFailed": "변경 사항을 저장하지 못했습니다. 강조 표시된 항목을 수정한 후 다시 시도하세요."
-    }
+    },
+    "nameUnavailable": "이름을 불러올 수 없음"
   },
   "auth": {
     "signin": {
@@ -1355,6 +1357,18 @@
       "unlock": "잠금 해제",
       "denied": "비밀번호가 올바르지 않은 것 같아요. 다시 시도해 주세요.",
       "offline": "잠금 해제에는 인터넷 연결이 필요합니다 — 비밀번호는 학교 서버에서 확인됩니다."
+    },
+    "nav": {
+      "home": "홈",
+      "stages": "튜터",
+      "homework": "숙제",
+      "calm": "차분한 공간",
+      "quizzes": "퀴즈",
+      "rewards": "보상",
+      "play": "놀이",
+      "surfaces": "화면",
+      "supports": "나의 지원",
+      "settings": "설정"
     }
   },
   "parent": {
@@ -1369,7 +1383,9 @@
       "privacy": "개인정보",
       "notifications": "알림",
       "settings": "설정",
-      "team": "팀 및 접근 권한"
+      "team": "팀 및 접근 권한",
+      "progress": "진행 상황",
+      "iep": "살아있는 IEP"
     },
     "calendar": {
       "added": "캘린더에 추가되었습니다.",
@@ -2333,7 +2349,9 @@
       },
       "settings": "설정",
       "signOut": "로그아웃",
-      "switchLearner": "학습자 전환"
+      "switchLearner": "학습자 전환",
+      "yourLearner": "자녀",
+      "accessEnded": "해당 학습자에 대한 접근 권한이 종료되었습니다. 대신 {learner} 을(를) 표시합니다."
     },
     "team": {
       "actions": {
@@ -2382,7 +2400,8 @@
         "invitations": "초대",
         "therapists": "치료사"
       },
-      "title": "팀 및 접근 권한"
+      "title": "팀 및 접근 권한",
+      "memberUnnamed": "초대된 구성원"
     },
     "lessonSummary": {
       "sectionTitle": "레슨 요약",
@@ -2437,6 +2456,14 @@
       "subjectEngineering": "공학",
       "subjectPhysicalEducation": "체육·보건",
       "subjectWorldLanguages": "세계 언어"
+    },
+    "progress": {
+      "title": "진행 상황",
+      "scopedTo": "{learner} 의 진행 상황을 표시합니다.",
+      "openProfile": "전체 프로필 열기",
+      "emptyTitle": "아직 학습자가 없습니다",
+      "emptyBody": "학습자를 추가하면 진행 상황 추적이 시작됩니다.",
+      "addLearner": "학습자 추가"
     }
   },
   "teacher": {
@@ -7699,7 +7726,12 @@
       "tasks": "할 일",
       "tips": "팁",
       "tutor": "튜터",
-      "iepReview": "IEP"
+      "iepReview": "IEP",
+      "more": "더보기",
+      "notifications": "새 소식",
+      "team": "돌봄 팀",
+      "privacy": "개인정보",
+      "sectionUtility": "더보기"
     },
     "actions": {
       "close": "닫기",
@@ -9748,7 +9780,8 @@
         "acceptCta": "수락하고 평가 제공",
         "declining": "거절하는 중…",
         "declineCta": "초대 거절",
-        "note": "초대한 가족이 귀하의 접근 권한을 관리하며 언제든지 변경하거나 제거할 수 있습니다. 귀하는 그들이 공유한 내용만 볼 수 있습니다."
+        "note": "초대한 가족이 귀하의 접근 권한을 관리하며 언제든지 변경하거나 제거할 수 있습니다. 귀하는 그들이 공유한 내용만 볼 수 있습니다.",
+        "learnerFallback": "자녀"
       },
       "therapistSessions": {
         "saveError": "메모를 저장할 수 없습니다.",
@@ -10019,7 +10052,25 @@
       "loading": "불러오는 중…",
       "permBody": "이 영역은 학부모가 관리합니다. 접근이 필요하면 학부모에게 공유를 요청하세요.",
       "permTitle": "학부모 전용",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "restrictedBody": "이 부분은 공유되지 않았습니다.",
+      "offlineTitle": "오프라인 상태입니다",
+      "offlineQueued": "오프라인 — 변경사항 {count}건이 동기화를 기다리고 있습니다",
+      "syncNow": "지금 동기화",
+      "updatedAgo": "{minutes}분 전 업데이트",
+      "refresh": "새로고침",
+      "willSync": "동기화 예정",
+      "tryAgainIn": "{time} 후 다시 시도",
+      "revokedTitle": "접근 권한이 종료되었습니다",
+      "revokedNamed": "{learner} 에 대한 접근 권한이 종료되었습니다.",
+      "revokedContact": "{contact} 님이 복구할 수 있습니다.",
+      "conflictTitle": "다른 사람이 더 최신 버전을 저장했습니다",
+      "conflictBody": "변경사항이 저장되지 않았습니다. 어느 버전을 유지할지 선택하세요.",
+      "keepMine": "내 버전 유지",
+      "takeNewest": "최신 버전 사용",
+      "inviteExpiredTitle": "이 초대는 만료되었습니다",
+      "inviteExpiredBody": "초대한 사람에게 새 초대를 요청하세요.",
+      "requestNewInvite": "새 초대 요청"
     },
     "tagline": "하나의 슈퍼 앱 · 모든 기능 동일 제공 · 휴대폰 및 태블릿 · 신경다양성 우선",
     "caregiverExtras": {
@@ -10035,6 +10086,9 @@
       "chooseLearnerTitle": "학습자를 선택하세요",
       "chooseLearnerBody": "여러 학습자가 공유되어 있습니다. 위에서 한 명을 선택해 학습 상황을 확인하세요.",
       "accessNote": "돌봄 제공자 접근: 여기에 표시되는 내용은 가족의 접근 권한이 허용한 범위와 정확히 같습니다. 계정과 결제는 부모가 관리합니다."
+    },
+    "identity": {
+      "unnamed": "내 계정"
     }
   },
   "homeworkHelper": {
@@ -10312,7 +10366,8 @@
       "accept": "수락",
       "decline": "거절",
       "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
-      "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요."
+      "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
+      "invitedOn": "{date} 초대됨"
     },
     "accessBody": "{inviter}님이 {learner}님의 진행 상황과 메시지를 회원님과 공유합니다. 계정 및 결제는 부모가 관리합니다.",
     "accessRevokedBody": "{inviter}님이 회원님의 보호자 액세스를 종료했습니다. 다시 초대받아야 하는 경우 해당 부모에게 연락하세요.",
@@ -10375,7 +10430,8 @@
       "subtitle": "지원하도록 초대받은 학습자 간에 전환하세요.",
       "title": "내 학습자",
       "learnerLabel": "학습자 {id}…",
-      "completeAssessment": "평가 완료하기"
+      "completeAssessment": "평가 완료하기",
+      "nameUnavailable": "이름을 불러올 수 없음"
     },
     "nav": {
       "access": "내 액세스",
@@ -11183,7 +11239,8 @@
       "settings": "설정",
       "caseload": "담당 학생",
       "notes": "노트",
-      "access": "접근 권한"
+      "access": "접근 권한",
+      "calendar": "일정"
     },
     "provisioning": {
       "district": "지역구",
@@ -11267,7 +11324,19 @@
     "access": {
       "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
       "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
-      "noPendingInvitations": "대기 중인 초대가 없습니다."
+      "noPendingInvitations": "대기 중인 초대가 없습니다.",
+      "expiresOn": "{date} 만료"
+    },
+    "caseload": {
+      "title": "내 담당 사례",
+      "districtSubtitle": "이 교육구에서 배정된 학습자입니다.",
+      "invitedSubtitle": "보호자가 직접 초대한 학습자입니다.",
+      "emptyTitle": "이 워크스페이스에 아직 학습자가 없습니다",
+      "emptyBody": "교육구 관리자나 보호자가 학습자를 배정해야 여기에 표시됩니다.",
+      "noAccessTitle": "아직 담당 사례가 없습니다",
+      "noAccessBody": "교육구 관리자나 보호자가 학습자를 배정해야 여기에 표시됩니다.",
+      "errorTitle": "담당 사례를 불러오지 못했습니다",
+      "nameUnavailable": "이름을 불러올 수 없음"
     }
   },
   "trust": {
@@ -12126,6 +12195,70 @@
         "steps": "단계별 도움이 있으면",
         "physical": "신체적 지원이 있으면"
       }
+    }
+  },
+  "nav": {
+    "primary": "기본 탐색",
+    "more": "더보기",
+    "skipToContent": "본문으로 건너뛰기",
+    "collapseSidebar": "탐색 접기",
+    "expandSidebar": "탐색 펼치기",
+    "needsLearner": "먼저 학습자를 선택하세요",
+    "unreadCount": "읽지 않음 {count}개",
+    "support": "지원 요청",
+    "accessibilitySettings": "접근성 설정",
+    "signOut": "로그아웃",
+    "section": {
+      "workspace": "작업 공간",
+      "family": "가족",
+      "practice": "실무",
+      "utility": "더보기"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "{minutes}분 전 업데이트",
+      "refresh": "새로고침"
+    },
+    "retryPending": {
+      "in": "{seconds}초 후 재시도",
+      "now": "다시 시도하는 중…",
+      "retryNow": "지금 다시 시도"
+    },
+    "syncPending": {
+      "willSync": "동기화 예정"
+    },
+    "rateLimited": {
+      "tryAgainIn": "{time} 후 다시 시도"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded}건 저장, {failed}건 실패",
+      "itemSucceeded": "저장됨",
+      "itemFailed": "실패",
+      "retryFailed": "실패한 {count}건 다시 시도"
+    },
+    "accessRevoked": {
+      "title": "접근 권한이 종료되었습니다",
+      "titleNamed": "{learner} 에 대한 접근 권한이 종료되었습니다",
+      "body": "이 학습자의 정보를 더 이상 볼 수 없습니다.",
+      "bodyContact": "이 학습자의 정보를 더 이상 볼 수 없습니다. {contact} 님이 접근 권한을 복구할 수 있습니다.",
+      "dismiss": "닫기"
+    },
+    "noRelationship": {
+      "title": "아직 연결된 학습자가 없습니다",
+      "body": "가족이나 학교가 학습자를 계정에 연결하면 여기에 정보가 표시됩니다.",
+      "pending": "{who} 님이 초대를 수락하기를 기다리는 중입니다."
+    },
+    "conflict": {
+      "title": "다른 사람이 더 최신 버전을 저장했습니다",
+      "body": "변경사항이 저장되지 않았습니다. 어느 버전을 유지할지 선택하세요.",
+      "bodyBy": "{who} 님이 {when} 에 더 최신 버전을 저장했습니다. 변경사항은 저장되지 않았습니다 — 어느 버전을 유지할지 선택하세요.",
+      "keepMine": "내 버전 유지",
+      "takeNewest": "최신 버전 사용",
+      "reviewDiff": "차이점 보기"
+    },
+    "restricted": {
+      "body": "이 부분은 공유되지 않았습니다."
     }
   }
 }

@@ -42,7 +42,8 @@
       "signOut": "退出登录",
       "saveAndExit": "保存并退出",
       "backToDashboard": "返回仪表板",
-      "prev": "上一页"
+      "prev": "上一页",
+      "close": "关闭"
     },
     "states": {
       "loading": "加载中…",
@@ -99,7 +100,8 @@
       "looksGood": "填写正确！",
       "required": "此字段为必填项",
       "saveFailed": "无法保存更改。请修正高亮显示的字段后重试。"
-    }
+    },
+    "nameUnavailable": "姓名不可用"
   },
   "auth": {
     "signin": {
@@ -1355,6 +1357,18 @@
       "unlock": "解锁",
       "denied": "密码不正确。请再试一次。",
       "offline": "解锁需要连接互联网——密码需由学校服务器验证。"
+    },
+    "nav": {
+      "home": "首页",
+      "stages": "导师",
+      "homework": "作业",
+      "calm": "宁静空间",
+      "quizzes": "测验",
+      "rewards": "奖励",
+      "play": "游戏",
+      "surfaces": "界面",
+      "supports": "我的支持",
+      "settings": "设置"
     }
   },
   "parent": {
@@ -1369,7 +1383,9 @@
       "privacy": "隐私",
       "notifications": "通知",
       "settings": "设置",
-      "team": "团队与访问权限"
+      "team": "团队与访问权限",
+      "progress": "进度",
+      "iep": "动态 IEP"
     },
     "calendar": {
       "added": "已添加到你的日历。",
@@ -2346,7 +2362,9 @@
       },
       "settings": "设置",
       "signOut": "退出登录",
-      "switchLearner": "切换学习者"
+      "switchLearner": "切换学习者",
+      "yourLearner": "你的孩子",
+      "accessEnded": "你对该学生的访问权限已结束，改为显示 {learner}。"
     },
     "team": {
       "actions": {
@@ -2395,7 +2413,8 @@
         "invitations": "邀请",
         "therapists": "治疗师"
       },
-      "title": "团队与访问权限"
+      "title": "团队与访问权限",
+      "memberUnnamed": "受邀成员"
     },
     "lessonSummary": {
       "sectionTitle": "课程小结",
@@ -2437,6 +2456,14 @@
       "subjectEngineering": "工程",
       "subjectPhysicalEducation": "体育与健康",
       "subjectWorldLanguages": "世界语言"
+    },
+    "progress": {
+      "title": "进度",
+      "scopedTo": "正在显示 {learner} 的进度。",
+      "openProfile": "打开完整档案",
+      "emptyTitle": "还没有学生",
+      "emptyBody": "添加一名学生即可开始跟踪进度。",
+      "addLearner": "添加学生"
     }
   },
   "teacher": {
@@ -7699,7 +7726,12 @@
       "tasks": "任务",
       "tips": "小贴士",
       "tutor": "辅导老师",
-      "iepReview": "IEP"
+      "iepReview": "IEP",
+      "more": "更多",
+      "notifications": "动态",
+      "team": "关怀团队",
+      "privacy": "隐私",
+      "sectionUtility": "更多"
     },
     "actions": {
       "close": "关闭",
@@ -9748,7 +9780,8 @@
         "acceptCta": "接受并进行评估",
         "declining": "正在拒绝…",
         "declineCta": "拒绝邀请",
-        "note": "邀请方家庭控制您的访问权限，可随时更改或撤销。您只能看到他们分享的内容。"
+        "note": "邀请方家庭控制您的访问权限，可随时更改或撤销。您只能看到他们分享的内容。",
+        "learnerFallback": "你的孩子"
       },
       "therapistSessions": {
         "saveError": "无法保存该笔记。",
@@ -10019,7 +10052,25 @@
       "loading": "加载中…",
       "permBody": "此区域由家长管理。如果你需要访问，请让他们与你共享权限。",
       "permTitle": "仅限家长",
-      "retry": "重试"
+      "retry": "重试",
+      "restrictedBody": "这部分内容未与你共享。",
+      "offlineTitle": "你当前离线",
+      "offlineQueued": "离线中 — {count} 项更改等待同步",
+      "syncNow": "立即同步",
+      "updatedAgo": "{minutes} 分钟前更新",
+      "refresh": "刷新",
+      "willSync": "将同步",
+      "tryAgainIn": "{time} 后重试",
+      "revokedTitle": "访问权限已结束",
+      "revokedNamed": "你对 {learner} 的访问权限已结束。",
+      "revokedContact": "{contact} 可以恢复该权限。",
+      "conflictTitle": "他人已保存了更新的版本",
+      "conflictBody": "你的更改未保存。请选择保留哪个版本。",
+      "keepMine": "保留我的",
+      "takeNewest": "使用最新的",
+      "inviteExpiredTitle": "此邀请已过期",
+      "inviteExpiredBody": "请邀请你的人重新发送一份。",
+      "requestNewInvite": "申请新的邀请"
     },
     "tagline": "一个超级应用 · 功能全面对等 · 手机与平板 · 神经多样性优先",
     "caregiverExtras": {
@@ -10035,6 +10086,9 @@
       "chooseLearnerTitle": "选择一位学习者",
       "chooseLearnerBody": "有多位学习者与您共享。请在上方选择一位，查看其学习情况。",
       "accessNote": "看护者权限：您在此看到的内容完全由家庭的授权决定。账户与账单仍由家长管理。"
+    },
+    "identity": {
+      "unnamed": "你的账户"
     }
   },
   "homeworkHelper": {
@@ -10312,7 +10366,8 @@
       "accept": "接受",
       "decline": "拒绝",
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
-      "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。"
+      "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
+      "invitedOn": "{date} 邀请"
     },
     "accessBody": "{inviter} 与您分享 {learner} 的进度和消息。账户和账单仍由家长负责。",
     "accessRevokedBody": "{inviter} 已结束您的照护者访问权限。如需重新被邀请，请与对方联系。",
@@ -10375,7 +10430,8 @@
       "subtitle": "在您受邀支持的学员之间切换。",
       "title": "您的学员",
       "learnerLabel": "学习者 {id}…",
-      "completeAssessment": "完成评估"
+      "completeAssessment": "完成评估",
+      "nameUnavailable": "姓名不可用"
     },
     "nav": {
       "access": "您的访问权限",
@@ -11183,7 +11239,8 @@
       "settings": "设置",
       "caseload": "个案",
       "notes": "笔记",
-      "access": "访问权限"
+      "access": "访问权限",
+      "calendar": "日程"
     },
     "provisioning": {
       "district": "学区",
@@ -11267,7 +11324,19 @@
     "access": {
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
-      "noPendingInvitations": "没有待处理的邀请。"
+      "noPendingInvitations": "没有待处理的邀请。",
+      "expiresOn": "{date} 到期"
+    },
+    "caseload": {
+      "title": "我的服务名单",
+      "districtSubtitle": "本学区分配给你的学生。",
+      "invitedSubtitle": "由家长直接邀请你的学生。",
+      "emptyTitle": "此工作区中还没有学生",
+      "emptyBody": "需要学区管理员或家长为你分配学生后，他们才会出现在这里。",
+      "noAccessTitle": "还没有服务名单",
+      "noAccessBody": "需要学区管理员或家长为你分配学生后，他们才会出现在这里。",
+      "errorTitle": "无法加载你的服务名单",
+      "nameUnavailable": "姓名不可用"
     }
   },
   "trust": {
@@ -12126,6 +12195,70 @@
         "steps": "需要逐步帮助",
         "physical": "需要肢体协助"
       }
+    }
+  },
+  "nav": {
+    "primary": "主导航",
+    "more": "更多",
+    "skipToContent": "跳到主要内容",
+    "collapseSidebar": "收起导航",
+    "expandSidebar": "展开导航",
+    "needsLearner": "请先选择一名学生",
+    "unreadCount": "{count} 条未读",
+    "support": "获取帮助",
+    "accessibilitySettings": "无障碍设置",
+    "signOut": "退出登录",
+    "section": {
+      "workspace": "工作区",
+      "family": "家庭",
+      "practice": "教学",
+      "utility": "更多"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "{minutes} 分钟前更新",
+      "refresh": "刷新"
+    },
+    "retryPending": {
+      "in": "{seconds} 秒后重试",
+      "now": "正在重试…",
+      "retryNow": "立即重试"
+    },
+    "syncPending": {
+      "willSync": "将同步"
+    },
+    "rateLimited": {
+      "tryAgainIn": "{time} 后重试"
+    },
+    "partialSuccess": {
+      "summary": "已保存 {succeeded} 项，失败 {failed} 项",
+      "itemSucceeded": "已保存",
+      "itemFailed": "失败",
+      "retryFailed": "重试失败的 {count} 项"
+    },
+    "accessRevoked": {
+      "title": "访问权限已结束",
+      "titleNamed": "你对 {learner} 的访问权限已结束",
+      "body": "你无法再查看该学生的信息。",
+      "bodyContact": "你无法再查看该学生的信息。{contact} 可以恢复访问权限。",
+      "dismiss": "忽略"
+    },
+    "noRelationship": {
+      "title": "尚未关联学生",
+      "body": "当家庭或学校将学生关联到你的账户后，这里就会显示信息。",
+      "pending": "等待 {who} 接受你的邀请。"
+    },
+    "conflict": {
+      "title": "他人已保存了更新的版本",
+      "body": "你的更改未保存。请选择保留哪个版本。",
+      "bodyBy": "{who} 在 {when} 保存了更新的版本。你的更改未保存——请选择保留哪个版本。",
+      "keepMine": "保留我的版本",
+      "takeNewest": "使用最新版本",
+      "reviewDiff": "查看差异"
+    },
+    "restricted": {
+      "body": "这部分内容未与你共享。"
     }
   }
 }
