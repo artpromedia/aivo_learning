@@ -1,19 +1,34 @@
 /**
- * Guardian notification for newly-persisted PENDING recommendations
- * (adaptive-learning E2E Sprint 5).
+ * Care-team notification fan-out for recommendations (ADR 0011 §7,
+ * Phase 9/10).
  *
- * recommendation-svc resolves the learner's guardian (learners.parent_id →
- * users) and hands delivery to comms-svc's internal recommendation-pending
- * endpoint, which owns the email + in-app fan-out AND the 24h-per-learner
- * digest suppression (durable, against its own notification table).
- * Fire-and-forget by contract: the candidate pipeline must never fail
- * because notification delivery hiccuped.
+ * Recipients are resolved from ACTIVE relationships — guardian +
+ * co-parents always; delegated teachers/caregivers/therapists per the
+ * recommendation's requiredRecipients and their real links — never just
+ * `learners.parent_id`.
+ *
+ * Durability contract: one `notification_tasks` row per recipient is the
+ * task of record (deduped at the DB level). Channel delivery (comms-svc
+ * email/in-app) is attempted immediately and recorded on the task; a
+ * delivery failure marks the task `failed` for the retry sweep but NEVER
+ * erases it. Nothing here is fire-and-forget without a durable record.
  */
-import { eq } from "drizzle-orm";
-import { learners, users } from "@aivo/db";
+import { and, eq, inArray } from "drizzle-orm";
+import {
+  caseloadAssignments,
+  learnerCaregivers,
+  learnerParents,
+  learnerTeachers,
+  learnerTherapists,
+  learners,
+  notificationTasks,
+  users,
+} from "@aivo/db";
+import { callInternalService } from "@aivo/security";
 import type { ProfileRecommendation } from "./types.js";
 
 const COMMS_SVC_URL = process.env.COMMS_SVC_URL ?? "http://localhost:3007";
+const SOURCE_SERVICE = "recommendation-svc";
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -22,68 +37,293 @@ interface LogLike {
 
 interface DbLike {
   select: (...args: never[]) => unknown;
+  insert?: (...args: never[]) => unknown;
+  update?: (...args: never[]) => unknown;
 }
 
-export async function notifyGuardianOfPending(
+export interface CareTeamRecipient {
+  userId: string;
+  role: "parent" | "teacher" | "caregiver" | "therapist";
+  email?: string | null;
+}
+
+/** Resolve the learner's active care team from the relationship tables. */
+export async function resolveCareTeamRecipients(
+  dbLike: DbLike,
+  learnerId: string,
+): Promise<{ learnerName: string | null; recipients: CareTeamRecipient[] }> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const [learner] = await db
+    .select({ id: learners.id, name: learners.name, parentId: learners.parentId })
+    .from(learners)
+    .where(eq(learners.id, learnerId));
+  if (!learner) return { learnerName: null, recipients: [] };
+
+  const byUser = new Map<string, CareTeamRecipient>();
+  const add = (userId: string | null | undefined, role: CareTeamRecipient["role"]) => {
+    if (!userId) return;
+    if (!byUser.has(userId)) byUser.set(userId, { userId, role });
+  };
+
+  add(learner.parentId, "parent");
+  const seats = await db
+    .select({ userId: learnerParents.userId })
+    .from(learnerParents)
+    .where(
+      and(
+        eq(learnerParents.learnerId, learnerId),
+        inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+      ),
+    );
+  for (const s of seats) add(s.userId, "parent");
+
+  const teachers = await db
+    .select({ userId: learnerTeachers.teacherUserId })
+    .from(learnerTeachers)
+    .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.status, "ACCEPTED")));
+  for (const t of teachers) add(t.userId, "teacher");
+
+  const caregivers = await db
+    .select({ userId: learnerCaregivers.caregiverUserId })
+    .from(learnerCaregivers)
+    .where(
+      and(eq(learnerCaregivers.learnerId, learnerId), eq(learnerCaregivers.status, "ACCEPTED")),
+    );
+  for (const c of caregivers) add(c.userId, "caregiver");
+
+  const therapists = await db
+    .select({ userId: learnerTherapists.therapistUserId })
+    .from(learnerTherapists)
+    .where(
+      and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.status, "ACCEPTED")),
+    );
+  for (const t of therapists) add(t.userId, "therapist");
+
+  const caseloads = await db
+    .select({ userId: caseloadAssignments.therapistUserId })
+    .from(caseloadAssignments)
+    .where(
+      and(
+        eq(caseloadAssignments.learnerId, learnerId),
+        eq(caseloadAssignments.status, "active"),
+      ),
+    );
+  for (const c of caseloads) add(c.userId, "therapist");
+
+  const recipients = [...byUser.values()];
+  // Emails for channel delivery (parents only get email today).
+  const parentIds = recipients.filter((r) => r.role === "parent").map((r) => r.userId);
+  if (parentIds.length > 0) {
+    const rows = await db
+      .select({ id: users.id, email: users.email })
+      .from(users)
+      .where(inArray(users.id, parentIds));
+    const emails = new Map<string, string | null>(
+      rows.map((r: { id: string; email: string | null }) => [r.id, r.email]),
+    );
+    for (const r of recipients) {
+      if (emails.has(r.userId)) r.email = emails.get(r.userId) ?? null;
+    }
+  }
+  return { learnerName: learner.name ?? null, recipients };
+}
+
+/**
+ * Which resolved care-team roles receive a notification for this
+ * recommendation. Parents always; other roles only when the recommendation
+ * names them in requiredRecipients (policy-driven), so a therapist is not
+ * notified about an instructional-only change and vice versa.
+ */
+function audienceRoles(rec: ProfileRecommendation): Set<CareTeamRecipient["role"]> {
+  const roles = new Set<CareTeamRecipient["role"]>(["parent"]);
+  for (const r of rec.requiredRecipients ?? []) {
+    if (r.role === "teacher" || r.role === "caregiver" || r.role === "therapist") {
+      roles.add(r.role);
+    }
+  }
+  return roles;
+}
+
+async function createTasksAndDeliver(
+  dbLike: DbLike,
+  log: LogLike,
+  rec: ProfileRecommendation,
+  kind: string,
+  title: string,
+  body: (recipient: CareTeamRecipient) => string,
+): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const { learnerName, recipients } = await resolveCareTeamRecipients(dbLike, rec.learnerId);
+  if (recipients.length === 0) {
+    log.warn(
+      { event: "recommendation.notify_no_recipients", learnerId: rec.learnerId, kind },
+      "[recommendation-notifier] no active care-team recipients resolved",
+    );
+    return;
+  }
+  const roles = audienceRoles(rec);
+  const audience = recipients.filter((r) => roles.has(r.role));
+
+  for (const recipient of audience) {
+    // 1. Durable task of record (deduped per recipient × recommendation × kind).
+    const [task] = await db
+      .insert(notificationTasks)
+      .values({
+        tenantId: rec.tenantId,
+        schoolId: rec.schoolId ?? null,
+        learnerId: rec.learnerId,
+        audienceUserId: recipient.userId,
+        audienceRole: recipient.role,
+        kind,
+        title,
+        body: body(recipient),
+        deepLink: {
+          learnerId: rec.learnerId,
+          recommendationId: rec.id,
+          path: `/parent/learners/${rec.learnerId}?recommendation=${rec.id}`,
+        },
+        recommendationId: rec.id,
+        findingId: rec.findingId ?? null,
+        priority: rec.severity === "critical" ? "high" : "normal",
+        dedupeKey: `${kind}:${rec.id}:${recipient.userId}`,
+      })
+      .onConflictDoNothing()
+      .returning({ id: notificationTasks.id });
+    if (!task) continue; // deduped — already recorded
+
+    // 2. Channel delivery for parents via comms-svc (email + in-app with
+    //    its own 24h digest suppression). Failure marks the task failed —
+    //    the durable row stays for the retry sweep.
+    if (recipient.role === "parent") {
+      const result = await callInternalService({
+        serviceName: SOURCE_SERVICE,
+        audience: "comms-svc",
+        url: `${COMMS_SVC_URL}/api/comms/internal/recommendation-pending`,
+        tenantId: rec.tenantId,
+        idempotencyKey: `${kind}:${rec.id}:${recipient.userId}`,
+        body: {
+          parentId: recipient.userId,
+          parentEmail: recipient.email ?? null,
+          learnerId: rec.learnerId,
+          learnerName,
+          count: 1,
+          topTitle: title,
+        },
+      });
+      await db
+        .update(notificationTasks)
+        .set(
+          result.ok
+            ? { status: "delivered", deliveredAt: new Date(), attempts: 1, updatedAt: new Date() }
+            : {
+                status: "failed",
+                attempts: 1,
+                lastError: result.error,
+                updatedAt: new Date(),
+              },
+        )
+        .where(eq(notificationTasks.id, task.id));
+      if (!result.ok) {
+        log.warn(
+          {
+            event: "recommendation.notify_delivery_failed",
+            taskId: task.id,
+            recipient: recipient.userId,
+            error: result.error,
+            status: result.status,
+          },
+          "[recommendation-notifier] channel delivery failed; task kept for retry",
+        );
+      }
+    }
+  }
+  log.info(
+    {
+      event: "recommendation.notify",
+      learnerId: rec.learnerId,
+      recommendationId: rec.id,
+      kind,
+      recipients: audience.length,
+    },
+    "[recommendation-notifier] care-team tasks recorded",
+  );
+}
+
+/** New PENDING recommendations → care-team review tasks. */
+export async function notifyCareTeamOfPending(
   dbLike: DbLike,
   log: LogLike,
   input: { learnerId: string; recommendations: ProfileRecommendation[] },
 ): Promise<void> {
-  if (input.recommendations.length === 0) return;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const db = dbLike as any;
-  try {
-    const [learner] = await db
-      .select({ id: learners.id, name: learners.name, parentId: learners.parentId })
-      .from(learners)
-      .where(eq(learners.id, input.learnerId));
-    if (!learner?.parentId) {
-      log.warn(
-        { event: "recommendation.notify_skipped", learnerId: input.learnerId },
-        "[recommendation-notifier] learner or guardian not found; no notification sent",
+  for (const rec of input.recommendations) {
+    try {
+      await createTasksAndDeliver(
+        dbLike,
+        log,
+        rec,
+        "recommendation_ready_for_review",
+        rec.title,
+        (recipient) =>
+          recipient.role === "teacher"
+            ? (rec.teacherSummary ?? rec.parentSummary)
+            : recipient.role === "therapist"
+              ? (rec.therapistSummary ?? rec.parentSummary)
+              : rec.parentSummary,
       );
-      return;
+    } catch (err) {
+      log.warn(
+        {
+          event: "recommendation.notify_failed",
+          learnerId: input.learnerId,
+          recommendationId: rec.id,
+          err: err instanceof Error ? err.message : String(err),
+        },
+        "[recommendation-notifier] task creation failed",
+      );
     }
-    const [guardian] = await db
-      .select({ id: users.id, email: users.email })
-      .from(users)
-      .where(eq(users.id, learner.parentId));
+  }
+}
 
-    const res = await fetch(`${COMMS_SVC_URL}/api/comms/internal/recommendation-pending`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-internal-key":
-          process.env.INTERNAL_SERVICE_KEY ||
-          (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key"),
-      },
-      body: JSON.stringify({
-        parentId: learner.parentId,
-        parentEmail: guardian?.email ?? null,
-        learnerId: learner.id,
-        learnerName: learner.name,
-        count: input.recommendations.length,
-        topTitle: input.recommendations[0]!.title,
-      }),
-    });
-    const outcome = (await res.json().catch(() => ({}))) as { status?: string };
-    log.info(
-      {
-        event: "recommendation.notify",
-        learnerId: input.learnerId,
-        count: input.recommendations.length,
-        outcome: outcome.status ?? res.status,
-      },
-      "[recommendation-notifier] guardian notification dispatched",
+/** Decision outcomes → applied/failed/declined tasks for the care team. */
+export async function notifyDecisionOutcome(
+  dbLike: DbLike,
+  log: LogLike,
+  rec: ProfileRecommendation,
+  action: "approved" | "amended" | "declined",
+): Promise<void> {
+  try {
+    const kind =
+      rec.status === "APPLIED"
+        ? "recommendation_applied"
+        : rec.status === "FAILED"
+          ? "recommendation_failed"
+          : action === "declined"
+            ? "recommendation_declined"
+            : "recommendation_decided";
+    const title =
+      rec.status === "APPLIED"
+        ? `Change applied: ${rec.title}`
+        : rec.status === "FAILED"
+          ? `Change could not be applied: ${rec.title}`
+          : `Decision recorded: ${rec.title}`;
+    await createTasksAndDeliver(dbLike, log, rec, kind, title, () =>
+      rec.status === "FAILED"
+        ? `The approved change could not be applied (${rec.declineReason ?? "unknown reason"}). The team has been notified and no partial change was made.`
+        : rec.parentSummary,
     );
   } catch (err) {
     log.warn(
       {
         event: "recommendation.notify_failed",
-        learnerId: input.learnerId,
+        recommendationId: rec.id,
         err: err instanceof Error ? err.message : String(err),
       },
-      "[recommendation-notifier] notification failed (non-fatal)",
+      "[recommendation-notifier] decision notification failed",
     );
   }
 }
+
+/** @deprecated superseded by notifyCareTeamOfPending (kept for callers not yet migrated). */
+export const notifyGuardianOfPending = notifyCareTeamOfPending;

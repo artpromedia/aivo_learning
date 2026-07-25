@@ -122,7 +122,8 @@ describe("normalizeApprovalPolicy", () => {
 });
 
 describe("decision routes enforce the tenant policy end-to-end", () => {
-  /** Drizzle-shaped fake: learners → tenant, district_settings → policy. */
+  /** Drizzle-shaped fake serving ONLY the policy loader (learners → tenant,
+   *  district_settings → policy); relationship resolution is injected. */
   function fakeDb(policy: unknown) {
     let call = 0;
     return {
@@ -138,27 +139,44 @@ describe("decision routes enforce the tenant policy end-to-end", () => {
           }),
         }),
       }),
-      // The apply path is exercised elsewhere; this fake only serves the
-      // policy loader, so updates resolve as no-ops with returning().
-      update: () => ({
-        set: () => ({
-          where: () => Object.assign(Promise.resolve(undefined), {
-            returning: async () => [{ id: "p1" }],
-          }),
-        }),
-      }),
     };
+  }
+
+  /** Fake canonical access resolver: the actor holds the relationship
+   *  matching their role (guardian for parent, teacher for teacher). */
+  function fakeResolveAccess(role: string) {
+    const relationship =
+      role === "parent" ? "guardian" : role === "teacher" ? "teacher" : "caregiver";
+    return async () => ({
+      allow: true,
+      relationship: relationship as never,
+      relationships: [relationship as never],
+      reason: "granted" as const,
+    });
   }
 
   async function postAccept(db: unknown, actorRole: string) {
     const app = Fastify({ logger: false });
-    registerRecommendationRoutes(app, { db: db as never });
+    // Route-level test without the auth hook: stamp the verified context the
+    // hook would produce (the routes read ONLY request.enterpriseContext).
+    app.addHook("onRequest", async (req) => {
+      req.enterpriseContext = {
+        requestId: "req-1",
+        actorId: `user-${actorRole}-1`,
+        actorRole: actorRole as never,
+        tenant: { tenantId: "tenant-pol-1", role: actorRole as never },
+      };
+    });
+    registerRecommendationRoutes(app, {
+      db: db as never,
+      resolveAccess: fakeResolveAccess(actorRole) as never,
+    });
     await app.ready();
     seedRecommendationForTest(rec("delivery_level_change"));
     const res = await app.inject({
       method: "POST",
       url: "/api/recommendations/rec-pol-1/accept",
-      payload: { actorRole },
+      payload: {},
     });
     await app.close();
     return res;
@@ -181,5 +199,61 @@ describe("decision routes enforce the tenant policy end-to-end", () => {
   it("parent accept is unaffected by the delegation policy", async () => {
     const res = await postAccept(fakeDb({ teacherApproval: false, caregiverApproval: false }), "parent");
     expect(res.statusCode).toBe(200);
+  });
+
+  it("a role-spoofing body actorRole is rejected outright", async () => {
+    const app = Fastify({ logger: false });
+    app.addHook("onRequest", async (req) => {
+      req.enterpriseContext = {
+        requestId: "req-1",
+        actorId: "user-teacher-1",
+        actorRole: "teacher" as never,
+        tenant: { tenantId: "tenant-pol-1", role: "teacher" as never },
+      };
+    });
+    registerRecommendationRoutes(app, {
+      db: fakeDb({ teacherApproval: false, caregiverApproval: false }) as never,
+      resolveAccess: fakeResolveAccess("teacher") as never,
+    });
+    await app.ready();
+    seedRecommendationForTest(rec("delivery_level_change"));
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/recommendations/rec-pol-1/accept",
+      payload: { actorRole: "parent" },
+    });
+    await app.close();
+    expect(res.statusCode).toBe(400);
+  });
+
+  it("a decider without the matching relationship is denied", async () => {
+    const app = Fastify({ logger: false });
+    app.addHook("onRequest", async (req) => {
+      req.enterpriseContext = {
+        requestId: "req-1",
+        actorId: "user-parent-2",
+        actorRole: "parent" as never,
+        tenant: { tenantId: "tenant-pol-1", role: "parent" as never },
+      };
+    });
+    registerRecommendationRoutes(app, {
+      db: fakeDb({ teacherApproval: false, caregiverApproval: false }) as never,
+      // Resolver reports NO guardian relationship (e.g. a parent from
+      // another family in the same tenant).
+      resolveAccess: (async () => ({
+        allow: false,
+        relationships: [],
+        reason: "no_active_relationship" as const,
+      })) as never,
+    });
+    await app.ready();
+    seedRecommendationForTest(rec("delivery_level_change"));
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/recommendations/rec-pol-1/accept",
+      payload: {},
+    });
+    await app.close();
+    expect(res.statusCode).toBe(403);
   });
 });

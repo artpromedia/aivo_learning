@@ -46,6 +46,27 @@ describe("agent propose → parent approve journey", () => {
   beforeEach(async () => {
     clearRecommendationStoreForTest();
     app = Fastify({ logger: false });
+    // Stamp the verified contexts the production auth hook would produce:
+    // tutor-svc's SERVICE identity on /propose, the parent's context on the
+    // decision routes (ADR 0011 — the actor never comes from the body).
+    app.addHook("onRequest", async (req) => {
+      if (req.url.includes("/propose")) {
+        req.enterpriseContext = {
+          requestId: "t",
+          actorId: "service:tutor-svc",
+          actorRole: "service",
+          serviceName: "tutor-svc",
+          tenant: { tenantId: "ten-1", role: "service" },
+        } as never;
+      } else {
+        req.enterpriseContext = {
+          requestId: "t",
+          actorId: "parent-journey-1",
+          actorRole: "parent",
+          tenant: { tenantId: "ten-1", role: "parent" },
+        } as never;
+      }
+    });
     registerRecommendationRoutes(app);
     registerProposeRoute(app);
     await app.ready();
@@ -86,7 +107,7 @@ describe("agent propose → parent approve journey", () => {
     const accepted = await app.inject({
       method: "POST",
       url: `/api/recommendations/${recommendation.id}/accept`,
-      payload: { actorRole: "parent" },
+      payload: {},
     });
     expect(accepted.statusCode).toBe(200);
     const decided = accepted.json() as { recommendation: { status: string } };
@@ -132,9 +153,25 @@ describe("agent propose → parent approve journey", () => {
   });
 
   it("enforces the 14-day cooldown after a decision", async () => {
-    // Re-register with a controllable clock.
+    // Re-register with a controllable clock (same stamped contexts).
     const clockApp = Fastify({ logger: false });
     let nowMs = Date.parse("2026-06-01T00:00:00.000Z");
+    clockApp.addHook("onRequest", async (req) => {
+      req.enterpriseContext = req.url.includes("/propose")
+        ? ({
+            requestId: "t",
+            actorId: "service:tutor-svc",
+            actorRole: "service",
+            serviceName: "tutor-svc",
+            tenant: { tenantId: "ten-1", role: "service" },
+          } as never)
+        : ({
+            requestId: "t",
+            actorId: "parent-journey-1",
+            actorRole: "parent",
+            tenant: { tenantId: "ten-1", role: "parent" },
+          } as never);
+    });
     registerRecommendationRoutes(clockApp);
     registerProposeRoute(clockApp, { now: () => nowMs });
     await clockApp.ready();
@@ -151,7 +188,7 @@ describe("agent propose → parent approve journey", () => {
     const declined = await clockApp.inject({
       method: "POST",
       url: `/api/recommendations/${recommendation.id}/decline`,
-      payload: { actorRole: "parent", reason: "not yet" },
+      payload: { reason: "not yet" },
     });
     expect(declined.statusCode).toBe(200);
 

@@ -1,7 +1,29 @@
-import type { FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
-import { learners } from "@aivo/db";
+/**
+ * Recommendation reads + decisions (ADR 0011 §5).
+ *
+ * Security contract:
+ *   - The actor (id, role, tenant) comes from the VERIFIED request context
+ *     only. `actorRole` in a request body is ignored and rejected — the
+ *     decision routes 400 when a body still carries it so stale clients
+ *     fail loudly instead of silently losing their forged privilege.
+ *   - Every learner-scoped read resolves ACTIVE relationships through the
+ *     canonical learner-access resolver. Same-tenant membership alone is
+ *     never sufficient; `GET /:id` is scoped exactly like the list route.
+ *   - Decisions additionally require the approval policy (parent always;
+ *     teacher/caregiver only by district delegation and only with a real
+ *     matching relationship) and authority is re-checked immediately before
+ *     the effect is applied.
+ *   - Application is transactional: APPROVED/AMENDED → APPLYING → the
+ *     durable saga → APPLIED (with a receipt) or FAILED. No fake success.
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { TenantRole } from "@aivo/enterprise-core";
+import {
+  resolveLearnerAccess,
+  type LearnerAccessDecision,
+  type LearnerAccessInput,
+  type LearnerRelationship,
+} from "@aivo/db";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import {
   applyRecommendation,
@@ -12,7 +34,7 @@ import {
   requireApprovalPermission,
 } from "../services/recommendation-policy.js";
 import { loadApprovalPolicy } from "../services/approval-policy.js";
-import type { ProfileRecommendation } from "../services/types.js";
+import { isLegalTransition, type ProfileRecommendation } from "../services/types.js";
 import {
   InMemoryRecommendationStore,
   ProfileStore,
@@ -22,12 +44,9 @@ import {
   persistAppliedRecommendation,
   type DbLike,
 } from "../services/apply-persistence.js";
+import { notifyDecisionOutcome } from "../services/recommendation-notifier.js";
 
-// Module-level defaults used when no store is injected (dev/tests). The
-// test seed/clear helpers operate on these so callers that don't wire a
-// Postgres store keep working exactly as before. Exported so the candidate
-// route shares the same in-memory instance (a generated candidate must be
-// retrievable by the accept/amend/decline routes).
+// Module-level defaults used when no store is injected (dev/tests).
 export const defaultStore = new InMemoryRecommendationStore();
 const defaultProfiles = new ProfileStore();
 
@@ -45,7 +64,6 @@ export function clearRecommendationStoreForTest(): void {
 }
 
 interface DecisionBody {
-  actorRole: TenantRole;
   amendedValue?: unknown;
   reason?: string;
 }
@@ -53,12 +71,40 @@ interface DecisionBody {
 export interface RecommendationRouteDeps {
   store?: RecommendationStore;
   profiles?: ProfileStore;
-  /**
-   * Drizzle handle for durable effect writes (learners / brain_states /
-   * learner_profiles). Absent only in dev/in-memory mode — then applied
-   * effects are profile-store-only and a warning is logged per decision.
-   */
+  /** Drizzle handle for relationship resolution + durable effect writes.
+   *  Absent only in dev/in-memory mode. */
   db?: DbLike;
+  /**
+   * Canonical learner-access resolver (defaults to @aivo/db's
+   * resolveLearnerAccess over `db`). Injectable for route tests.
+   */
+  resolveAccess?: (input: LearnerAccessInput) => Promise<LearnerAccessDecision>;
+}
+
+/** Roles that may DECIDE a recommendation (subject to policy + relationship). */
+const DECISION_ROLES: ReadonlySet<TenantRole> = new Set(["parent", "teacher", "caregiver"]);
+
+/** The relationship each deciding role must actually hold with the learner. */
+const REQUIRED_RELATIONSHIP: Record<string, LearnerRelationship> = {
+  parent: "guardian",
+  teacher: "teacher",
+  caregiver: "caregiver",
+};
+
+/**
+ * Field-level projection by relationship (Phase 2): therapist summaries only
+ * for therapists and guardians; teacher summaries never for caregivers.
+ */
+export function projectForRelationship(
+  rec: ProfileRecommendation,
+  relationship: LearnerRelationship,
+): ProfileRecommendation {
+  const full = ["guardian", "self", "platform_support"].includes(relationship);
+  if (full) return rec;
+  const base = { ...rec };
+  if (relationship !== "therapist") base.therapistSummary = null;
+  if (relationship === "caregiver") base.teacherSummary = null;
+  return base;
 }
 
 export function registerRecommendationRoutes(
@@ -68,237 +114,328 @@ export function registerRecommendationRoutes(
   const store = deps.store ?? defaultStore;
   const profiles = deps.profiles ?? defaultProfiles;
   const db = deps.db ?? null;
+  const resolveAccess =
+    deps.resolveAccess ??
+    (db ? (input: LearnerAccessInput) => resolveLearnerAccess(db as never, input) : null);
 
-  /** Durable write for an APPLIED effect; downgrades to FAILED on miss. */
-  async function persistEffect(
-    recommendation: ProfileRecommendation,
-    log: { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void },
-  ): Promise<{ ok: boolean; reason?: string }> {
-    if (!db) {
-      log.warn(
-        {
-          event: "recommendation.persistence_skipped",
-          recommendationId: recommendation.id,
-          type: recommendation.type,
-        },
-        "no db wired (dev/in-memory mode); applied effect not durably persisted",
-      );
-      return { ok: true };
+  /**
+   * Resolve the caller's active relationship with a learner, replying 403/
+   * 404 when access is denied. Returns null after replying. In dev/in-memory
+   * mode (no db), only guardians-by-claim are allowed through — tests
+   * register routes with a store and set x-actor headers.
+   */
+  async function requireLearnerScope(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    learnerId: string,
+  ): Promise<{ relationship: LearnerRelationship; relationships: LearnerRelationship[] } | null> {
+    const ctx = request.enterpriseContext;
+    if (!ctx?.actorId || !ctx.actorRole) {
+      void reply.code(401).send({ error: "Authentication required" });
+      return null;
     }
-    const outcome = await persistAppliedRecommendation(db, log, recommendation);
-    return outcome.ok ? { ok: true } : { ok: false, reason: outcome.reason };
+    if (ctx.actorRole === "service") {
+      // Internal services read on behalf of verified upstream contexts
+      // (e.g. family-svc bridge); they carry the learner scope themselves.
+      return { relationship: "service", relationships: ["service"] };
+    }
+    if (!resolveAccess) {
+      // Dev/in-memory mode: honor the claimed role but nothing else.
+      return {
+        relationship: (REQUIRED_RELATIONSHIP[ctx.actorRole] ?? "guardian") as LearnerRelationship,
+        relationships: [
+          (REQUIRED_RELATIONSHIP[ctx.actorRole] ?? "guardian") as LearnerRelationship,
+        ],
+      };
+    }
+    const decision = await resolveAccess({
+      actorId: ctx.actorId,
+      actorRole: ctx.actorRole,
+      actorTenantId: ctx.tenant?.tenantId,
+      learnerId,
+      supportReason:
+        typeof request.headers["x-support-reason"] === "string"
+          ? (request.headers["x-support-reason"] as string)
+          : undefined,
+    });
+    if (!decision.allow) {
+      if (decision.reason === "learner_not_found") {
+        void reply.code(404).send({ error: "Learner not found" });
+      } else {
+        void reply.code(403).send({ error: "Forbidden", reason: decision.reason });
+      }
+      void emitAuditEvent({
+        tenantId: ctx.tenant?.tenantId,
+        actorRole: ctx.actorRole,
+        action: "recommendation_access_denied",
+        resourceType: "learner",
+        resourceId: learnerId,
+        learnerId,
+        metadata: { reason: decision.reason },
+      });
+      return null;
+    }
+    if (decision.reason === "granted_support_access") {
+      void emitAuditEvent({
+        tenantId: ctx.tenant?.tenantId,
+        actorRole: ctx.actorRole,
+        action: "recommendation_support_access",
+        resourceType: "learner",
+        resourceId: learnerId,
+        learnerId,
+        metadata: { supportReason: request.headers["x-support-reason"] },
+      });
+    }
+    return {
+      relationship: decision.relationship ?? "guardian",
+      relationships: decision.relationships,
+    };
+  }
+
+  /** Reject bodies that still carry a client-supplied actorRole. */
+  function rejectBodyActorRole(request: FastifyRequest, reply: FastifyReply): boolean {
+    const body = request.body as Record<string, unknown> | undefined;
+    if (body && Object.prototype.hasOwnProperty.call(body, "actorRole")) {
+      void reply.code(400).send({
+        error: "actorRole is not accepted in request bodies",
+        detail: "The decision actor is derived from the verified request context.",
+      });
+      return true;
+    }
+    return false;
   }
 
   app.get<{ Params: { id: string } }>("/api/recommendations/:id", async (request, reply) => {
     const recommendation = await store.get(request.params.id);
     if (!recommendation) return reply.code(404).send({ error: "Not found" });
-    return recommendation;
+    const scope = await requireLearnerScope(request, reply, recommendation.learnerId);
+    if (!scope) return;
+    return projectForRelationship(recommendation, scope.relationship);
   });
 
-  // List a learner's recommendations, newest first, optionally filtered by
-  // status (e.g. ?status=PENDING for the parent approval panel). Scope:
-  // the caller must be platform_admin, the learner's parent, or in the
-  // learner's tenant. The DB-backed check runs only when a db handle is
-  // wired (production); tests register routes directly and rely on the
-  // store-level filter (in-memory dev mode).
   app.get<{ Params: { learnerId: string }; Querystring: { status?: string } }>(
     "/api/recommendations/learner/:learnerId",
     async (request, reply) => {
-      const ctx = request.enterpriseContext;
-      const role = ctx?.actorRole;
-      const callerId = ctx?.actorId;
-      const callerTenant = ctx?.tenant?.tenantId;
-      // platform_admin (or the internal-service-token bearer the auth hook
-      // maps to platform_admin) sees everything.
-      if (db && role && role !== "platform_admin") {
-        const [learner] = (await (db as any)
-          .select({ tenantId: learners.tenantId, parentId: learners.parentId })
-          .from(learners)
-          .where(eq(learners.id, request.params.learnerId))) as Array<{
-          tenantId: string;
-          parentId: string;
-        }>;
-        if (!learner) {
-          return reply.code(404).send({ error: "Learner not found" });
-        }
-        const isParent = callerId && learner.parentId === callerId;
-        const isSameTenant = callerTenant && learner.tenantId === callerTenant;
-        if (!isParent && !isSameTenant) {
-          return reply.code(403).send({ error: "Forbidden" });
-        }
-      }
+      const scope = await requireLearnerScope(request, reply, request.params.learnerId);
+      if (!scope) return;
       const all = await store.listByLearner(request.params.learnerId);
       const status = request.query?.status;
       const filtered = status ? all.filter((r) => r.status === status) : all;
       filtered.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-      return { recommendations: filtered };
+      return {
+        recommendations: filtered.map((r) => projectForRelationship(r, scope.relationship)),
+      };
     },
   );
 
-  app.post<{ Params: { id: string }; Body: DecisionBody }>(
-    "/api/recommendations/:id/accept",
-    async (request, reply) => {
-      const recommendation = await store.get(request.params.id);
-      if (!recommendation) return reply.code(404).send({ error: "Not found" });
-      try {
-        // Wave C (G5): role × type × tenant-policy. Parents always pass;
-        // teacher/caregiver delegation comes from district_settings.
-        requireApprovalPermission(
-          request.body?.actorRole,
-          recommendation,
-          await loadApprovalPolicy(db, recommendation.learnerId),
-        );
-      } catch (error) {
-        if (error instanceof RecommendationPolicyError) {
-          return reply.code(403).send({ error: error.code });
-        }
-        throw error;
+  /**
+   * Shared decision guard: verified role must be a decision role, must hold
+   * the matching ACTIVE relationship, and must pass the tenant approval
+   * policy for the recommendation type. Returns the verified actor or null
+   * after replying.
+   */
+  async function authorizeDecision(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    recommendation: ProfileRecommendation,
+  ): Promise<{ actorId: string; actorRole: TenantRole } | null> {
+    const ctx = request.enterpriseContext;
+    const role = ctx?.actorRole;
+    const actorId = ctx?.actorId;
+    if (!role || !actorId) {
+      void reply.code(401).send({ error: "Authentication required" });
+      return null;
+    }
+    if (!DECISION_ROLES.has(role)) {
+      void reply.code(403).send({ error: "approval_role_not_allowed" });
+      return null;
+    }
+    const scope = await requireLearnerScope(request, reply, recommendation.learnerId);
+    if (!scope) return null;
+    const required = REQUIRED_RELATIONSHIP[role];
+    if (!scope.relationships.includes(required)) {
+      void reply.code(403).send({
+        error: "approval_relationship_missing",
+        detail: `Role ${role} requires an active ${required} relationship with this learner`,
+      });
+      return null;
+    }
+    try {
+      requireApprovalPermission(
+        role,
+        recommendation,
+        await loadApprovalPolicy(db, recommendation.learnerId),
+      );
+    } catch (error) {
+      if (error instanceof RecommendationPolicyError) {
+        void reply.code(403).send({ error: error.code });
+        return null;
       }
-      recommendation.status = "APPROVED";
-      recommendation.updatedAt = new Date().toISOString();
+      throw error;
+    }
+    return { actorId, actorRole: role };
+  }
+
+  /** APPROVED/AMENDED → APPLYING → saga → APPLIED | FAILED. */
+  async function applyDecision(
+    request: FastifyRequest,
+    recommendation: ProfileRecommendation,
+    actor: { actorId: string; actorRole: TenantRole },
+  ): Promise<void> {
+    const now = new Date().toISOString();
+    recommendation.decidedBy = actor.actorId;
+    recommendation.decidedRole = actor.actorRole;
+    recommendation.decidedAt = now;
+    recommendation.updatedAt = now;
+
+    if (!db) {
+      // Dev/in-memory mode: mutate the scratch profile so tests observe the
+      // effect shape; production always has a db (server.ts enforces it).
       const profile = profiles.ensure(recommendation.learnerId);
       const result = applyRecommendation(recommendation, profile);
       if (result.status === "APPLIED") {
-        const persisted = await persistEffect(recommendation, request.log);
-        if (persisted.ok) {
-          recommendation.status = "APPLIED";
-          recommendation.appliedAt = result.appliedAt;
-        } else {
-          recommendation.status = "FAILED";
-          recommendation.declineReason = persisted.reason;
-        }
+        recommendation.status = "APPLIED";
+        recommendation.appliedAt = result.appliedAt;
+        recommendation.appliedReceipt = {
+          rowsTouched: [],
+          outboxEventIds: [],
+          appliedBy: actor.actorId,
+          appliedRole: actor.actorRole,
+          details: { inMemory: true },
+        };
+        if (result.snapshot) await store.recordSnapshot(result.snapshot, recommendation.id);
       } else {
         recommendation.status = "FAILED";
         recommendation.declineReason = result.reason;
       }
-      await store.update(recommendation.id, {
-        status: recommendation.status,
-        appliedAt: recommendation.appliedAt,
-        declineReason: recommendation.declineReason,
-        updatedAt: recommendation.updatedAt,
-      });
-      if (result.snapshot && recommendation.status === "APPLIED") {
-        await store.recordSnapshot(result.snapshot, recommendation.id);
+      return;
+    }
+
+    recommendation.status = "APPLYING";
+    await store.update(recommendation.id, {
+      status: "APPLYING",
+      amendedValue: recommendation.amendedValue,
+      decidedBy: recommendation.decidedBy,
+      decidedRole: recommendation.decidedRole,
+      decidedAt: recommendation.decidedAt,
+    });
+    const outcome = await persistAppliedRecommendation(db, request.log, recommendation, {
+      actorId: actor.actorId,
+      actorRole: actor.actorRole,
+      correlationId: request.enterpriseContext?.correlationId,
+    });
+    if (outcome.ok) {
+      recommendation.status = "APPLIED";
+      recommendation.appliedAt = new Date().toISOString();
+      recommendation.appliedReceipt = outcome.receipt;
+    } else {
+      recommendation.status = "FAILED";
+      recommendation.declineReason = outcome.reason;
+    }
+  }
+
+  async function finalizeDecision(
+    request: FastifyRequest,
+    recommendation: ProfileRecommendation,
+    actor: { actorId: string; actorRole: TenantRole },
+    action: "approved" | "amended" | "declined",
+  ): Promise<void> {
+    await store.update(recommendation.id, {
+      status: recommendation.status,
+      amendedValue: recommendation.amendedValue,
+      appliedAt: recommendation.appliedAt,
+      appliedReceipt: recommendation.appliedReceipt,
+      declineReason: recommendation.declineReason,
+      decidedBy: recommendation.decidedBy,
+      decidedRole: recommendation.decidedRole,
+      decidedAt: recommendation.decidedAt,
+      updatedAt: recommendation.updatedAt,
+    });
+    // Verified-actor audit (never body-derived).
+    void emitAuditEvent({
+      tenantId: recommendation.tenantId,
+      actorRole: actor.actorRole,
+      action: `profile_recommendation_${action}`,
+      resourceType: "profile_recommendation",
+      resourceId: recommendation.id,
+      learnerId: recommendation.learnerId,
+      reason: recommendation.declineReason,
+      metadata: {
+        recommendationType: recommendation.type,
+        outcome: recommendation.status,
+        decidedBy: actor.actorId,
+      },
+    });
+    if (db) {
+      await notifyDecisionOutcome(db, request.log, recommendation, action);
+    }
+  }
+
+  app.post<{ Params: { id: string }; Body: DecisionBody }>(
+    "/api/recommendations/:id/accept",
+    async (request, reply) => {
+      if (rejectBodyActorRole(request, reply)) return;
+      const recommendation = await store.get(request.params.id);
+      if (!recommendation) return reply.code(404).send({ error: "Not found" });
+      if (!isLegalTransition(recommendation.status, "APPROVED")) {
+        return reply
+          .code(409)
+          .send({ error: "illegal_transition", from: recommendation.status, to: "APPROVED" });
       }
-      // Sprint 09: audit emission.
-      void emitAuditEvent({
-        actorRole: request.body?.actorRole ?? "parent",
-        action: "profile_recommendation_approved",
-        resourceType: "profile_recommendation",
-        resourceId: recommendation.id,
-        learnerId: recommendation.learnerId,
-        metadata: {
-          recommendationType: recommendation.type,
-          outcome: result.status,
-        },
-      });
-      return { recommendation, result };
+      const actor = await authorizeDecision(request, reply, recommendation);
+      if (!actor) return;
+      recommendation.status = "APPROVED";
+      await applyDecision(request, recommendation, actor);
+      await finalizeDecision(request, recommendation, actor, "approved");
+      return { recommendation, result: { status: recommendation.status } };
     },
   );
 
   app.post<{ Params: { id: string }; Body: DecisionBody }>(
     "/api/recommendations/:id/amend",
     async (request, reply) => {
+      if (rejectBodyActorRole(request, reply)) return;
       const recommendation = await store.get(request.params.id);
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
-      try {
-        // Wave C (G5): role × type × tenant-policy. Parents always pass;
-        // teacher/caregiver delegation comes from district_settings.
-        requireApprovalPermission(
-          request.body?.actorRole,
-          recommendation,
-          await loadApprovalPolicy(db, recommendation.learnerId),
-        );
-      } catch (error) {
-        if (error instanceof RecommendationPolicyError) {
-          return reply.code(403).send({ error: error.code });
-        }
-        throw error;
-      }
       if (request.body?.amendedValue === undefined) {
         return reply.code(400).send({ error: "amendedValue is required" });
       }
+      if (!isLegalTransition(recommendation.status, "AMENDED")) {
+        return reply
+          .code(409)
+          .send({ error: "illegal_transition", from: recommendation.status, to: "AMENDED" });
+      }
+      const actor = await authorizeDecision(request, reply, recommendation);
+      if (!actor) return;
       recommendation.status = "AMENDED";
       recommendation.amendedValue = request.body.amendedValue;
-      recommendation.updatedAt = new Date().toISOString();
-      const profile = profiles.ensure(recommendation.learnerId);
-      const result = applyRecommendation(recommendation, profile);
-      if (result.status === "APPLIED") {
-        const persisted = await persistEffect(recommendation, request.log);
-        if (persisted.ok) {
-          recommendation.status = "APPLIED";
-          recommendation.appliedAt = result.appliedAt;
-        } else {
-          recommendation.status = "FAILED";
-          recommendation.declineReason = persisted.reason;
-        }
-      } else {
-        recommendation.status = "FAILED";
-        recommendation.declineReason = result.reason;
-      }
-      await store.update(recommendation.id, {
-        status: recommendation.status,
-        amendedValue: recommendation.amendedValue,
-        appliedAt: recommendation.appliedAt,
-        declineReason: recommendation.declineReason,
-        updatedAt: recommendation.updatedAt,
-      });
-      if (result.snapshot && recommendation.status === "APPLIED") {
-        await store.recordSnapshot(result.snapshot, recommendation.id);
-      }
-      // Sprint 09: audit emission for amendment.
-      void emitAuditEvent({
-        actorRole: request.body?.actorRole ?? "parent",
-        action: "profile_recommendation_amended",
-        resourceType: "profile_recommendation",
-        resourceId: recommendation.id,
-        learnerId: recommendation.learnerId,
-        metadata: {
-          recommendationType: recommendation.type,
-          outcome: result.status,
-        },
-      });
-      return { recommendation, result };
+      await applyDecision(request, recommendation, actor);
+      await finalizeDecision(request, recommendation, actor, "amended");
+      return { recommendation, result: { status: recommendation.status } };
     },
   );
 
   app.post<{ Params: { id: string }; Body: DecisionBody }>(
     "/api/recommendations/:id/decline",
     async (request, reply) => {
+      if (rejectBodyActorRole(request, reply)) return;
       const recommendation = await store.get(request.params.id);
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
-      try {
-        // Wave C (G5): role × type × tenant-policy. Parents always pass;
-        // teacher/caregiver delegation comes from district_settings.
-        requireApprovalPermission(
-          request.body?.actorRole,
-          recommendation,
-          await loadApprovalPolicy(db, recommendation.learnerId),
-        );
-      } catch (error) {
-        if (error instanceof RecommendationPolicyError) {
-          return reply.code(403).send({ error: error.code });
-        }
-        throw error;
+      if (!isLegalTransition(recommendation.status, "DECLINED")) {
+        return reply
+          .code(409)
+          .send({ error: "illegal_transition", from: recommendation.status, to: "DECLINED" });
       }
+      const actor = await authorizeDecision(request, reply, recommendation);
+      if (!actor) return;
+      const now = new Date().toISOString();
       recommendation.status = "DECLINED";
       recommendation.declineReason = request.body?.reason;
-      recommendation.updatedAt = new Date().toISOString();
-      await store.update(recommendation.id, {
-        status: recommendation.status,
-        declineReason: recommendation.declineReason,
-        updatedAt: recommendation.updatedAt,
-      });
-      // Sprint 09: audit emission for decline.
-      void emitAuditEvent({
-        actorRole: request.body?.actorRole ?? "parent",
-        action: "profile_recommendation_declined",
-        resourceType: "profile_recommendation",
-        resourceId: recommendation.id,
-        learnerId: recommendation.learnerId,
-        reason: request.body?.reason,
-        metadata: { recommendationType: recommendation.type },
-      });
+      recommendation.decidedBy = actor.actorId;
+      recommendation.decidedRole = actor.actorRole;
+      recommendation.decidedAt = now;
+      recommendation.updatedAt = now;
+      await finalizeDecision(request, recommendation, actor, "declined");
       return { recommendation };
     },
   );

@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import { hasSufficientEvidence } from "./recommendation-policy.js";
 import type { LearnerSignal } from "./recommendation-evidence-builder.js";
 import { buildEvidenceFromSignals } from "./recommendation-evidence-builder.js";
-import type { ProfileRecommendation, ProfileRecommendationType } from "./types.js";
+import {
+  CANDIDATE_POLICY_VERSION,
+  classifyEvidenceSufficiency,
+} from "./progression-candidates.js";
+import { dedupKeyFor, type ProfileRecommendation, type ProfileRecommendationType } from "./types.js";
 
 export interface GenerateCandidatesInput {
   learnerId: string;
@@ -34,6 +38,10 @@ interface Candidate {
   currentValue: unknown;
   proposedValue: unknown;
   matches: (signals: LearnerSignal[]) => LearnerSignal[];
+  /** Dynamic proposal derived from the matched signals (overrides proposedValue). */
+  buildProposedValue?: (matched: LearnerSignal[]) => unknown | null;
+  /** Dedup scope derived from the matched signals (e.g. subject key). */
+  dedupScope?: (matched: LearnerSignal[]) => string | null;
   affectsIEP?: boolean;
   affectsInstructionalAccess?: boolean;
   reversible?: boolean;
@@ -110,17 +118,53 @@ const CANDIDATES: Candidate[] = [
   {
     type: "mastery_adjustment",
     title: "Adjust mastery level",
-    parentSummary: "Baseline and recent work suggest the current mastery level needs adjustment.",
+    parentSummary:
+      "Recent evidence suggests the recorded mastery level no longer matches your learner's " +
+      "demonstrated work. We recommend a small, bounded adjustment so lessons stay well matched.",
     currentValue: "current",
-    proposedValue: "adjusted",
+    proposedValue: null,
+    // Baseline high-|value| signals OR monitor/regression signals carrying a
+    // structured subject + drop payload qualify. brain-svc's regression
+    // emitter sends source "regression_check" with metadata
+    // { subjectKey, drop, previousMastery, currentMastery } — the historic
+    // rule required source "baseline" and could never fire.
     matches: (signals) =>
       signals.filter(
         (s) =>
-          s.source === "baseline" &&
           s.metric === "mastery_signal" &&
           typeof s.value === "number" &&
-          Math.abs(s.value) >= 0.7,
+          ((s.source === "baseline" && Math.abs(s.value) >= 0.7) ||
+            ((s.source === "regression_check" || s.source === "monitor") &&
+              Math.abs(s.value) >= 0.15 &&
+              typeof (s.metadata as { subjectKey?: unknown } | undefined)?.subjectKey ===
+                "string")),
       ),
+    // The effect layer requires { subjectKey, delta }: direction follows the
+    // signal sign, magnitude is clamped by the apply saga to ±0.1.
+    buildProposedValue: (matched) => {
+      const structured = matched.find(
+        (s) =>
+          typeof (s.metadata as { subjectKey?: unknown } | undefined)?.subjectKey === "string",
+      );
+      if (!structured) return null;
+      const meta = structured.metadata as { subjectKey: string; drop?: number };
+      const magnitude = Math.min(
+        0.1,
+        Math.abs(typeof meta.drop === "number" ? meta.drop : Number(structured.value) || 0.05),
+      );
+      const direction =
+        structured.source === "regression_check" || Number(structured.value) < 0 ? -1 : 1;
+      return { subjectKey: meta.subjectKey, delta: direction * magnitude };
+    },
+    dedupScope: (matched) => {
+      const structured = matched.find(
+        (s) =>
+          typeof (s.metadata as { subjectKey?: unknown } | undefined)?.subjectKey === "string",
+      );
+      return structured
+        ? (structured.metadata as { subjectKey: string }).subjectKey
+        : null;
+    },
     affectsInstructionalAccess: true,
     reversible: true,
   },
@@ -177,16 +221,30 @@ export function generateRecommendations(input: GenerateCandidatesInput): Profile
     const matched = candidate.matches(input.signals);
     if (matched.length === 0) continue;
     if (!hasSufficientEvidence(matched)) continue;
+    const proposedValue = candidate.buildProposedValue
+      ? candidate.buildProposedValue(matched)
+      : candidate.proposedValue;
+    if (candidate.buildProposedValue && proposedValue == null) continue;
+    const evidence = buildEvidenceFromSignals(matched);
+    const scope = candidate.dedupScope ? candidate.dedupScope(matched) : null;
     recommendations.push({
       id: randomUUID(),
       learnerId: input.learnerId,
+      // Authoritative tenant scope is stamped by the route/store from the
+      // learner row.
+      tenantId: "",
       type: candidate.type,
       title: candidate.title,
       parentSummary: candidate.parentSummary,
+      teacherSummary: null,
+      therapistSummary: null,
+      districtCategory: candidate.type,
       currentValue: candidate.currentValue,
-      proposedValue: candidate.proposedValue,
+      proposedValue,
       confidence: Math.min(0.95, 0.5 + 0.1 * matched.length),
-      evidence: buildEvidenceFromSignals(matched),
+      evidenceSufficiency: classifyEvidenceSufficiency(evidence),
+      severity: "notice",
+      evidence,
       safety: {
         requiresParentApproval: true,
         affectsIEP: candidate.affectsIEP ?? false,
@@ -194,6 +252,9 @@ export function generateRecommendations(input: GenerateCandidatesInput): Profile
         reversible: candidate.reversible ?? true,
       },
       status: "PENDING",
+      dedupKey: dedupKeyFor(candidate.type, scope),
+      requiredRecipients: [{ role: "parent" }],
+      policyVersion: CANDIDATE_POLICY_VERSION,
       createdAt: now,
       updatedAt: now,
     });

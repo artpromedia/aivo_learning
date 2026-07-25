@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { EVENTS, type CaregiverObservationCreatedPayload } from "@aivo/events";
 import { createObservationConsumer } from "../services/observation-consumer.js";
+import { dedupeAgainstPending } from "../services/progression-candidates.js";
 import { getRealtimeBus, _resetRealtimeBusForTest } from "../realtime/bus.js";
 import type { ProfileRecommendation } from "../services/types.js";
 
@@ -49,17 +50,21 @@ describe("observation consumer", () => {
     expect(roles).toContain("caregiver");
   });
 
-  it("does not re-emit the same recommendation type for a learner", async () => {
-    const emitted: ProfileRecommendation[] = [];
+  it("does not persist duplicate recommendation types for a learner (store-level dedup)", async () => {
+    // Dedup is durable (open-state dedup key against the store), not an
+    // in-process Set — this mirrors server.ts's persistence callback so a
+    // replica restart cannot re-emit.
+    const persisted: ProfileRecommendation[] = [];
     const consumer = createObservationConsumer({
       onRecommendations: (_learnerId, recs) => {
-        emitted.push(...recs);
+        const fresh = dedupeAgainstPending(recs, persisted);
+        persisted.push(...fresh);
       },
     });
     await consumer.handle(obs({}));
     await consumer.handle(obs({}));
     await consumer.handle(obs({})); // third — must not duplicate
-    expect(emitted.filter((r) => r.type === "sensory_setting_change")).toHaveLength(1);
+    expect(persisted.filter((r) => r.type === "sensory_setting_change")).toHaveLength(1);
   });
 
   it("consumes events published on the realtime bus end-to-end", async () => {

@@ -1,3 +1,15 @@
+/**
+ * Candidate generation (ADR 0011 §4).
+ *
+ * Callable ONLY by explicitly authorized evidence-producing services — a
+ * browser user must never submit raw mastery, regression, or telemetry
+ * signals. Every request is validated against the authoritative learner
+ * row (existence, tenant, school when supplied), the calling service must
+ * be authorized for the evidence sources it reports, and signal timestamps
+ * must sit inside policy. Tenant scope comes from the verified service
+ * context or the learner row — the body's tenantId is only ever
+ * cross-checked, never trusted.
+ */
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { learners } from "@aivo/db";
@@ -11,107 +23,192 @@ import {
   dedupeAgainstPending,
 } from "../services/progression-candidates.js";
 import type { RecommendationStore } from "../services/recommendation-store.js";
-import { notifyGuardianOfPending } from "../services/recommendation-notifier.js";
+import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
+import { requireServiceFrom } from "./require-service-token.js";
 import { defaultStore } from "./recommendations.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
+import type { EvidenceSource } from "../services/types.js";
 
 export interface CandidateRouteDeps {
   store?: RecommendationStore;
-  /** Drizzle handle for guardian lookup when dispatching notifications. */
+  /** Drizzle handle for learner validation + notification tasks. */
   db?: { select: (...args: never[]) => unknown };
+  /**
+   * Event-driven monitor hook: after evidence-bearing signals are
+   * ingested, the Main Brain evaluates the learner (classification,
+   * findings, observed-state checkpoint). Injected by the server; absent
+   * in unit tests.
+   */
+  evaluateLearner?: (learnerId: string) => Promise<unknown>;
+}
+
+/**
+ * Which evidence sources each authorized service may report. A service
+ * sending a source outside its column is rejected — provenance is part of
+ * the trust contract, not a label.
+ */
+export const AUTHORIZED_SIGNAL_SOURCES: Readonly<Record<string, readonly EvidenceSource[]>> = {
+  "learning-svc": ["lesson", "baseline", "tutor_session"],
+  "problem-session-svc": ["problem_session"],
+  "homework-svc": ["homework"],
+  "tutor-svc": ["tutor_session"],
+  "assessment-svc": ["baseline"],
+  "brain-svc": ["regression_check"],
+  "family-svc": [
+    "teacher_observation",
+    "parent_observation",
+    "caregiver_observation",
+    "therapist_observation",
+  ],
+  // The in-process Main Brain monitor submits through the same validated
+  // pipeline under its own identity.
+  "recommendation-svc": ["monitor", "regression_check"],
+};
+
+/** Signals older than this are stale for candidate generation. */
+const MAX_SIGNAL_AGE_DAYS = 45;
+/** Allow modest clock skew on producers. */
+const MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
+
+export function signalTimestampsWithinPolicy(
+  signals: Array<{ occurredAt?: string }>,
+  now = new Date(),
+): { ok: true } | { ok: false; detail: string } {
+  for (const s of signals) {
+    if (!s.occurredAt) continue; // occurredAt optional; absent = at-ingest
+    const t = Date.parse(s.occurredAt);
+    if (Number.isNaN(t)) return { ok: false, detail: `unparseable occurredAt: ${s.occurredAt}` };
+    if (t > now.getTime() + MAX_FUTURE_SKEW_MS) {
+      return { ok: false, detail: "signal timestamp in the future" };
+    }
+    if (now.getTime() - t > MAX_SIGNAL_AGE_DAYS * 24 * 60 * 60 * 1000) {
+      return { ok: false, detail: `signal older than ${MAX_SIGNAL_AGE_DAYS} days` };
+    }
+  }
+  return { ok: true };
 }
 
 export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRouteDeps = {}): void {
-  // Share the recommendations route's in-memory default when nothing is
-  // wired (dev/tests) so a generated candidate is retrievable by the
-  // accept/amend/decline routes; production injects a Postgres store.
   const store = deps.store ?? defaultStore;
 
-  app.post<{ Body: GenerateCandidatesInput }>(
+  app.post<{ Body: GenerateCandidatesInput & { tenantId?: string; schoolId?: string } }>(
     "/api/recommendations/candidates",
+    { preHandler: requireServiceFrom(Object.keys(AUTHORIZED_SIGNAL_SOURCES)) },
     async (request, reply) => {
       const body = request.body;
       if (!body?.learnerId || !Array.isArray(body?.signals)) {
         return reply.code(400).send({ error: "learnerId and signals[] are required" });
       }
-      // Tenant scope: every recommendation request runs in the caller's
-      // tenant. The enterprise auth hook places tenantId on request.auth;
-      // service-to-service callers (tutor-svc, learning-svc) forward the
-      // learner's tenantId via the same path. If we see neither, refuse —
-      // recommendation generation must never happen without a tenant.
       const ctx = request.enterpriseContext;
-      const tenantId =
-        ctx?.tenant?.tenantId ?? (request as any).auth?.tenantId ?? (body as any).tenantId ?? null;
-      if (!tenantId) {
-        return reply.code(400).send({ error: "tenantId is required (auth context or body)" });
+      const serviceName = ctx?.serviceName ?? "";
+
+      // Source authorization: the verified calling service must be allowed
+      // to report every evidence source present in the batch.
+      const allowedSources = new Set(AUTHORIZED_SIGNAL_SOURCES[serviceName] ?? []);
+      const offending = body.signals.find(
+        (s) => typeof s.source === "string" && !allowedSources.has(s.source as EvidenceSource),
+      );
+      if (offending) {
+        return reply.code(403).send({
+          error: "signal_source_not_authorized",
+          detail: `Service "${serviceName}" may not report source "${offending.source}"`,
+        });
       }
-      // Tenant ownership: a recommendation request must target a learner in
-      // the caller's tenant unless the caller is platform_admin (which the
-      // internal-service-token resolves to). Without this, a teacher in
-      // tenant A could mint pending recommendations against any learner in
-      // tenant B and notify the wrong guardian.
-      const isPlatform = ctx?.actorRole === "platform_admin";
-      if (deps.db && !isPlatform) {
-        // learners.id is a uuid column — a malformed id can never match a
-        // learner, and passing it through would make Postgres throw a type
-        // error (a 500 for what is really a not-found).
+
+      // Timestamp policy.
+      const tsCheck = signalTimestampsWithinPolicy(body.signals);
+      if (!tsCheck.ok) {
+        return reply.code(422).send({ error: "signal_timestamp_out_of_policy", detail: tsCheck.detail });
+      }
+
+      // Authoritative learner validation. A service token does NOT bypass
+      // this — internal authority is not learner authority.
+      let tenantId = ctx?.tenant?.tenantId ?? null;
+      if (deps.db) {
         const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
         if (!UUID_RE.test(body.learnerId)) {
           return reply.code(404).send({ error: "Learner not found" });
         }
         const [row] = (await (deps.db as any)
-          .select({ tenantId: learners.tenantId })
+          .select({ tenantId: learners.tenantId, schoolId: learners.schoolId })
           .from(learners)
-          .where(eq(learners.id, body.learnerId))) as Array<{ tenantId: string }>;
+          .where(eq(learners.id, body.learnerId))) as Array<{
+          tenantId: string;
+          schoolId: string | null;
+        }>;
         if (!row) {
           return reply.code(404).send({ error: "Learner not found" });
         }
-        if (row.tenantId !== tenantId) {
-          return reply.code(403).send({ error: "Learner does not belong to caller tenant" });
+        // The learner row is authoritative for tenancy. A caller-supplied
+        // scope (header or body) must MATCH it; mismatch is a hard error.
+        if (tenantId && row.tenantId !== tenantId) {
+          return reply.code(403).send({ error: "Learner does not belong to caller tenant scope" });
         }
+        if (body.tenantId && body.tenantId !== row.tenantId) {
+          return reply.code(403).send({ error: "Body tenantId does not match learner tenant" });
+        }
+        if (body.schoolId && row.schoolId && body.schoolId !== row.schoolId) {
+          return reply.code(403).send({ error: "Body schoolId does not match learner school" });
+        }
+        tenantId = row.tenantId;
+      } else if (!tenantId) {
+        tenantId = body.tenantId ?? null;
       }
-      // Static support candidates + dynamic progression candidates
-      // (upward delivery-level change, rebaseline). Progression candidates
-      // are deduped against existing PENDING recommendations so the
-      // per-lesson signal stream cannot spam parents with duplicates.
+      if (!tenantId) {
+        return reply.code(400).send({ error: "tenant scope unresolvable for learner" });
+      }
+
+      // Static support candidates + dynamic progression candidates, deduped
+      // against open rows so per-lesson signal streams cannot spam parents.
       const rebaseline = buildRebaselineCandidate(body);
       const candidates = [
         ...generateRecommendations(body),
         ...buildUpwardDeliveryCandidates(body),
         ...(rebaseline ? [rebaseline] : []),
-      ];
+      ].map((rec) => ({ ...rec, tenantId: tenantId! }));
       const existing = await store.listByLearner(body.learnerId);
       const recommendations = dedupeAgainstPending(candidates, existing);
-      // Persist so the accept/amend/decline routes can act on them and they
-      // survive a restart / are visible across replicas.
+      const persisted = [];
       for (const rec of recommendations) {
-        await store.create(rec);
+        persisted.push(await store.create(rec));
       }
-      // Audit emission for generated PENDING recommendations (durable state
-      // change). Fire-and-forget — never blocks candidate generation.
-      if (recommendations.length > 0) {
+      if (persisted.length > 0) {
         void emitAuditEvent({
           tenantId,
-          actorRole: ctx?.actorRole ?? "system",
+          actorRole: "service",
           action: "profile_recommendations_generated",
           resourceType: "profile_recommendation",
           learnerId: body.learnerId,
           metadata: {
-            count: recommendations.length,
-            recommendationIds: recommendations.map((r) => r.id),
-            types: recommendations.map((r) => r.type),
+            sourceService: serviceName,
+            count: persisted.length,
+            recommendationIds: persisted.map((r) => r.id),
+            types: persisted.map((r) => r.type),
+            correlationId: ctx?.correlationId,
           },
         });
+        if (deps.db) {
+          // Durable care-team tasks + channel delivery; failures persist on
+          // the task rows, never silently dropped.
+          await notifyCareTeamOfPending(deps.db, request.log, {
+            learnerId: body.learnerId,
+            recommendations: persisted,
+          });
+        }
       }
-      // Sprint 5: tell the guardian (email + in-app, 24h digest-suppressed
-      // by comms-svc). Fire-and-forget — never blocks candidate generation.
-      if (recommendations.length > 0 && deps.db) {
-        void notifyGuardianOfPending(deps.db, request.log, {
-          learnerId: body.learnerId,
-          recommendations,
-        });
+      // Event-driven Main Brain evaluation. Awaited: delivery to this route
+      // is outbox-retried by producers, so a failure here is retried too.
+      if (deps.evaluateLearner && serviceName !== "recommendation-svc") {
+        try {
+          await deps.evaluateLearner(body.learnerId);
+        } catch (err) {
+          request.log.warn(
+            { err: err instanceof Error ? err.message : String(err) },
+            "[candidates] event-driven monitor evaluation failed (will reconcile on sweep)",
+          );
+        }
       }
-      return { recommendations, tenantId };
+      return { recommendations: persisted, tenantId };
     },
   );
 }

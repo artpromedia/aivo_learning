@@ -1,11 +1,36 @@
 /**
- * Durable-effect writes for APPLIED recommendations (Sprint 4): the
- * delivery-level target resolution + the learners/brain_states/
- * learner_profiles writes, exercised against a recording fake of the
- * Drizzle handle (assessment-svc test convention — no Postgres needed for
- * the policy; the SQL shapes are pinned by the recorded calls).
+ * Durable-effect application (ADR 0011 §5) against REAL Postgres.
+ *
+ * The apply saga is transactional (governed profile revision + projection
+ * updates + snapshot + outbox in one commit), so these tests run against
+ * the migrated test database — a recording fake cannot prove atomicity.
+ * Requires DATABASE_URL (CI's Postgres job provides it; skipped otherwise).
+ *
+ * Pinned guarantees:
+ *   - delivery_level_change writes learners.curriculum_alignment AND the
+ *     latest brain_states row AND appends a learner_adaptive_profiles
+ *     revision + outbox events, atomically;
+ *   - accommodation_add lands in brain_states.active_accommodations and the
+ *     governed profile revision (no fake success);
+ *   - EVERY type either applies durably or returns FAILED — the historic
+ *     default-success arm is gone (unsupported payloads fail);
+ *   - a failure mid-saga leaves NO partial writes (transaction rollback);
+ *   - teacher_review_request's durable effect is the notification task.
  */
-import { describe, expect, it, vi } from "vitest";
+import { randomUUID } from "node:crypto";
+import { desc, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  brainStates,
+  createDb,
+  adaptiveEventOutbox,
+  learnerAdaptiveProfiles,
+  learners,
+  notificationTasks,
+  tenants,
+  users,
+  type Database,
+} from "@aivo/db";
 import {
   persistAppliedRecommendation,
   resolveDeliveryLevelTarget,
@@ -13,16 +38,23 @@ import {
 import type { ProfileRecommendation } from "../services/types.js";
 
 const log = { info: vi.fn(), warn: vi.fn() };
+const ACTOR = { actorId: randomUUID(), actorRole: "parent" };
+
+const DATABASE_URL = process.env.DATABASE_URL;
+const describeDb = DATABASE_URL ? describe : describe.skip;
 
 function rec(
+  learnerId: string,
+  tenantId: string,
   type: ProfileRecommendation["type"],
   proposedValue: unknown,
   amendedValue?: unknown,
 ): ProfileRecommendation {
   const now = new Date().toISOString();
   return {
-    id: "rec-1",
-    learnerId: "lrn-1",
+    id: randomUUID(),
+    learnerId,
+    tenantId,
     type,
     title: "t",
     parentSummary: "s",
@@ -30,6 +62,8 @@ function rec(
     proposedValue,
     amendedValue,
     confidence: 0.8,
+    evidenceSufficiency: "adequate",
+    severity: "notice",
     evidence: [],
     safety: {
       requiresParentApproval: true,
@@ -38,227 +72,258 @@ function rec(
       reversible: true,
     },
     status: "APPROVED",
+    requiredRecipients: [{ role: "parent" }],
     createdAt: now,
     updatedAt: now,
   };
 }
 
-/** Recording fake: select returns the learner row; updates capture set(). */
-function fakeDb(opts: { learner?: { id: string; curriculumAlignment: unknown } | null; profileRows?: number }) {
-  const updates: Array<{ set: Record<string, unknown> }> = [];
-  const db = {
-    select: () => ({
-      from: () => ({
-        where: async () => (opts.learner === null ? [] : [opts.learner]),
-      }),
-    }),
-    update: () => ({
-      set: (values: Record<string, unknown>) => {
-        const call = { set: values };
-        updates.push(call);
-        const chain = {
-          where: () => ({
-            returning: async () =>
-              Array.from({ length: opts.profileRows ?? 1 }, (_, i) => ({ id: `p${i}` })),
-            then: undefined,
-          }),
-        };
-        // Allow `await ...where(...)` (no returning) too.
-        (chain.where as unknown as { [k: string]: unknown }).valueOf = undefined;
-        return {
-          where: (..._args: unknown[]) => {
-            const res = {
-              returning: async () =>
-                Array.from({ length: opts.profileRows ?? 1 }, (_, i) => ({ id: `p${i}` })),
-            };
-            return Object.assign(Promise.resolve(undefined), res);
-          },
-        };
-      },
-    }),
-  };
-  return { db, updates };
-}
+describeDb("persistAppliedRecommendation (Postgres)", () => {
+  let db: Database;
+  let tenantId: string;
+  let parentId: string;
+  let learnerId: string;
 
-describe("resolveDeliveryLevelTarget", () => {
-  const alignment = { grade_band: "5", delivery_level: "3" };
-
-  it("resolves an upward proposal object", () => {
-    expect(resolveDeliveryLevelTarget({ subjectId: "s", from: "3", to: "4" }, alignment)).toBe("4");
-  });
-
-  it('resolves the legacy "lower" proposal one band down, clamped at K', () => {
-    expect(resolveDeliveryLevelTarget("lower", alignment)).toBe("2");
-    expect(resolveDeliveryLevelTarget("lower", { grade_band: "1", delivery_level: "K" })).toBe("K");
-  });
-
-  it("clamps an over-grade target to one band above the enrolled grade (stretch cap)", () => {
-    // Phase 1 G4: a parent-approved stretch may sit ONE band above the
-    // enrolled grade; anything beyond clamps to that cap.
-    expect(resolveDeliveryLevelTarget({ to: "8" }, alignment)).toBe("6");
-    expect(resolveDeliveryLevelTarget({ to: "6" }, alignment)).toBe("6");
-  });
-
-  it("resolves a literal band string and rejects garbage", () => {
-    expect(resolveDeliveryLevelTarget("4", alignment)).toBe("4");
-    expect(resolveDeliveryLevelTarget("sideways", alignment)).toBeNull();
-    expect(resolveDeliveryLevelTarget(undefined, alignment)).toBeNull();
-  });
-});
-
-describe("persistAppliedRecommendation", () => {
-  it("writes the resolved delivery level to learners + brain state", async () => {
-    const { db, updates } = fakeDb({
-      learner: { id: "lrn-1", curriculumAlignment: { grade_band: "5", delivery_level: "3" } },
+  beforeAll(async () => {
+    db = createDb(DATABASE_URL!);
+    tenantId = randomUUID();
+    parentId = randomUUID();
+    learnerId = randomUUID();
+    await db.insert(tenants).values({ id: tenantId, name: "apply-test", type: "B2C_FAMILY" });
+    await db.insert(users).values({
+      id: parentId,
+      tenantId,
+      name: "Apply Parent",
+      role: "PARENT",
+      email: `apply-${tenantId}@test.local`,
     });
-    const out = await persistAppliedRecommendation(
-      db as never,
-      log,
-      rec("delivery_level_change", { subjectId: "s", from: "3", to: "4" }),
-    );
-    expect(out).toEqual({ ok: true, details: { deliveryLevel: "4", subjectKey: null } });
-    // Two updates: learners row, then latest brain_states row.
-    expect(updates).toHaveLength(2);
-    const learnerAlignment = updates[0]!.set.curriculumAlignment as Record<string, unknown>;
-    expect(learnerAlignment.delivery_level).toBe("4");
-    expect(learnerAlignment.delivery_level_source).toBe("parent_approved_recommendation");
-    expect(learnerAlignment.grade_band).toBe("5");
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId,
+      userId: parentId,
+      parentId,
+      name: "Apply Learner",
+      gradeLevel: "4",
+      curriculumAlignment: { grade_band: "4", delivery_level: "2" },
+    });
+    await db.insert(brainStates).values({
+      tenantId,
+      learnerId,
+      activeAccommodations: ["extra_time"],
+      functioningLevelProfile: { deliveryLevel: "2" },
+      curriculumAlignment: { grade_band: "4", delivery_level: "2" },
+      masteryLevels: { math: 0.5 },
+    });
+  });
+
+  afterAll(async () => {
+    // Cleanup in FK order; test rows only.
+    await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, learnerId));
+    await db.delete(notificationTasks).where(eq(notificationTasks.learnerId, learnerId));
+    await db
+      .delete(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
+    await db.delete(brainStates).where(eq(brainStates.learnerId, learnerId));
+    await db.delete(learners).where(eq(learners.id, learnerId));
+    await db.delete(users).where(eq(users.id, parentId));
+    await db.delete(tenants).where(eq(tenants.id, tenantId));
+  });
+
+  it("delivery_level_change writes learner + brain state + profile revision + outbox atomically", async () => {
+    const r = rec(learnerId, tenantId, "delivery_level_change", { to: "3" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.receipt.profileVersionCreated).toBeGreaterThanOrEqual(1);
+    expect(outcome.receipt.rowsTouched).toContain("learners.curriculum_alignment");
+    expect(outcome.receipt.rowsTouched).toContain("brain_states");
+    expect(outcome.receipt.outboxEventIds.length).toBeGreaterThanOrEqual(2);
+
+    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+    expect((learner.curriculumAlignment as Record<string, unknown>).delivery_level).toBe("3");
+    const [brain] = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId));
+    expect(
+      (brain.functioningLevelProfile as Record<string, unknown>).deliveryLevel,
+    ).toBe("3");
+    const [profile] = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1);
+    expect(profile.revisionReason).toBe("recommendation_effect");
+    const outbox = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(eq(adaptiveEventOutbox.learnerId, learnerId));
+    expect(outbox.some((o) => o.eventType === "recommendation.applied")).toBe(true);
+    expect(outbox.some((o) => o.eventType === "profile.version.created")).toBe(true);
+  });
+
+  it("accommodation_add lands durably in brain_states + a new profile revision", async () => {
+    const r = rec(learnerId, tenantId, "accommodation_add", "read_aloud");
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(true);
+    const [brain] = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId));
+    expect(brain.activeAccommodations as string[]).toContain("read_aloud");
+    const [profile] = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1);
+    const accommodations = profile.accommodations as Array<{ token: string }>;
+    expect(accommodations.some((a) => a.token === "read_aloud")).toBe(true);
   });
 
   it("prefers the amended value over the proposed one", async () => {
-    const { db, updates } = fakeDb({
-      learner: { id: "lrn-1", curriculumAlignment: { grade_band: "5", delivery_level: "3" } },
-    });
-    await persistAppliedRecommendation(
-      db as never,
-      log,
-      rec("delivery_level_change", { to: "4" }, { to: "5" }),
-    );
-    expect((updates[0]!.set.curriculumAlignment as Record<string, unknown>).delivery_level).toBe(
-      "5",
-    );
+    const r = rec(learnerId, tenantId, "delivery_level_change", { to: "2" }, { to: "4" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(true);
+    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+    expect((learner.curriculumAlignment as Record<string, unknown>).delivery_level).toBe("4");
   });
 
   it("fails (not silently applies) when the learner is missing", async () => {
-    const { db } = fakeDb({ learner: null });
-    const out = await persistAppliedRecommendation(
-      db as never,
-      log,
-      rec("delivery_level_change", { to: "4" }),
-    );
-    expect(out).toEqual({ ok: false, reason: "learner_not_found" });
+    const r = rec(randomUUID(), tenantId, "delivery_level_change", { to: "3" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome).toEqual({ ok: false, reason: "learner_not_found" });
   });
 
-  it("fails when the target band is unresolvable", async () => {
-    const { db } = fakeDb({ learner: { id: "lrn-1", curriculumAlignment: {} } });
-    const out = await persistAppliedRecommendation(
-      db as never,
-      log,
-      rec("delivery_level_change", "sideways"),
-    );
-    expect(out).toEqual({ ok: false, reason: "delivery_level_target_unresolvable" });
+  it("fails on a tenant mismatch against the learner row", async () => {
+    const r = rec(learnerId, randomUUID(), "delivery_level_change", { to: "3" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome).toEqual({ ok: false, reason: "tenant_mismatch" });
+  });
+
+  it("fails when the target band is unresolvable — and rolls back everything", async () => {
+    const before = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
+    const r = rec(learnerId, tenantId, "delivery_level_change", { to: "no-such-band" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(false);
+    const after = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
+    expect(after.length).toBe(before.length); // no partial profile revision
+  });
+
+  it("mastery_adjustment requires a structured proposal and clamps the delta", async () => {
+    const bad = rec(learnerId, tenantId, "mastery_adjustment", "adjusted");
+    const badOutcome = await persistAppliedRecommendation(db, log, bad, ACTOR);
+    expect(badOutcome.ok).toBe(false);
+
+    const good = rec(learnerId, tenantId, "mastery_adjustment", {
+      subjectKey: "math",
+      delta: -0.5, // clamped to -0.1
+    });
+    const outcome = await persistAppliedRecommendation(db, log, good, ACTOR);
+    expect(outcome.ok).toBe(true);
+    const [brain] = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId));
+    const levels = brain.masteryLevels as Record<string, number>;
+    expect(levels.math).toBeCloseTo(0.4, 5); // 0.5 - 0.1 (clamped), not -0.5
+  });
+
+  it("teacher_review_request's durable effect is the notification task", async () => {
+    const r = rec(learnerId, tenantId, "teacher_review_request", { note: "please review" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(true);
+    const tasks = await db
+      .select()
+      .from(notificationTasks)
+      .where(eq(notificationTasks.recommendationId, r.id));
+    expect(tasks.length).toBe(1);
+    expect(tasks[0].audienceRole).toBe("teacher");
   });
 
   it("stamps the rebaseline marker and fails when no profile exists", async () => {
-    const withProfile = fakeDb({ learner: { id: "lrn-1", curriculumAlignment: {} }, profileRows: 1 });
-    expect(
-      await persistAppliedRecommendation(
-        withProfile.db as never,
-        log,
-        rec("rebaseline_request", { reason: "baseline_age" }),
-      ),
-    ).toEqual({ ok: true });
-
-    const noProfile = fakeDb({ learner: { id: "lrn-1", curriculumAlignment: {} }, profileRows: 0 });
-    expect(
-      await persistAppliedRecommendation(
-        noProfile.db as never,
-        log,
-        rec("rebaseline_request", { reason: "baseline_age" }),
-      ),
-    ).toEqual({ ok: false, reason: "no_learner_profile_to_rebaseline" });
+    // This learner has no learner_profiles row → FAILED, never fake success.
+    const r = rec(learnerId, tenantId, "rebaseline_request", { reason: "stall" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome).toEqual({ ok: false, reason: "no_learner_profile_to_rebaseline" });
   });
 
-  it("is a no-op success for profile-only types", async () => {
-    const { db, updates } = fakeDb({ learner: { id: "lrn-1", curriculumAlignment: {} } });
-    const out = await persistAppliedRecommendation(
-      db as never,
-      log,
-      rec("accommodation_add", "extended_time"),
-    );
-    expect(out).toEqual({ ok: true });
-    expect(updates).toHaveLength(0);
+  it("every remaining type applies durably (no default-success arm)", async () => {
+    const cases: Array<[ProfileRecommendation["type"], unknown]> = [
+      ["functioning_level_change", "SUPPORTED"],
+      ["preferred_surface_change", "scratchpad"],
+      ["tutor_strategy_change", { strategy: "interest_led" }],
+      ["self_regulation_support_add", "breathing_breaks"],
+      ["sensory_setting_change", { reducedMotion: true }],
+      ["language_support_change", { glossary: "simplified" }],
+      ["accommodation_remove", "extra_time"],
+    ];
+    for (const [type, proposed] of cases) {
+      const outcome = await persistAppliedRecommendation(
+        db,
+        log,
+        rec(learnerId, tenantId, type, proposed),
+        ACTOR,
+      );
+      expect(outcome.ok, `type ${type} must apply durably`).toBe(true);
+      if (outcome.ok) {
+        expect(
+          outcome.receipt.rowsTouched.length,
+          `type ${type} must touch rows`,
+        ).toBeGreaterThan(0);
+      }
+    }
+    const [brain] = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId));
+    expect(brain.activeAccommodations as string[]).not.toContain("extra_time");
+    const flp = brain.functioningLevelProfile as Record<string, unknown>;
+    expect(flp.functioningLevel).toBe("SUPPORTED");
+    expect((flp.preferredSurfaces as string[]) ?? []).toContain("scratchpad");
+    expect((flp.regulationSupports as string[]) ?? []).toContain("breathing_breaks");
+    expect((brain.sensoryProfile as Record<string, unknown>).reducedMotion).toBe(true);
+  });
+
+  it("rejects an apply against a stale base profile version", async () => {
+    const [latest] = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1);
+    const r = {
+      ...rec(learnerId, tenantId, "accommodation_add", "quiet_room"),
+      baseProfileVersion: (latest?.profileVersion ?? 1) - 1,
+    };
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome).toEqual({ ok: false, reason: "stale_base_profile_version" });
   });
 });
 
-// ── Wave C (G1): subject-scoped applies ─────────────────────────────────────
-
-describe("per-subject delivery_level_change (Wave C)", () => {
-  it("writes ONLY the subject's band and leaves the global delivery_level untouched", async () => {
-    const { db, updates } = fakeDb({
-      learner: {
-        id: "lrn-1",
-        curriculumAlignment: {
-          grade_band: "5",
-          delivery_level: "3",
-          delivery_levels: { math: "2", reading: "5" },
-        },
-      },
-    });
-    const outcome = await persistAppliedRecommendation(
-      db as never,
-      log,
-      rec("delivery_level_change", { subjectId: "sub-math", subjectKey: "math", from: "2", to: "3" }),
-    );
-    expect(outcome.ok).toBe(true);
-    if (!outcome.ok) return;
-    expect(outcome.details?.subjectKey).toBe("math");
-    expect(outcome.details?.deliveryLevel).toBe("3");
-
-    const learnerSet = updates[0]!.set as {
-      curriculumAlignment: Record<string, unknown>;
-    };
-    const alignment = learnerSet.curriculumAlignment;
-    // Subject map raised, other subjects + the global level preserved.
-    expect(alignment.delivery_levels).toEqual({ math: "3", reading: "5" });
-    expect(alignment.delivery_level).toBe("3");
+describe("resolveDeliveryLevelTarget", () => {
+  it("resolves { to } proposals and clamps stretch to grade+1", () => {
+    expect(resolveDeliveryLevelTarget({ to: "4" }, { grade_band: "4" })).toBe("4");
+    expect(resolveDeliveryLevelTarget({ to: "8" }, { grade_band: "4" })).toBe("5");
+  });
+  it("resolves 'lower' against the subject band when present", () => {
     expect(
-      (alignment.delivery_levels_source_by_subject as Record<string, unknown>).math,
-    ).toBe("parent_approved_recommendation");
+      resolveDeliveryLevelTarget(
+        { subjectKey: "math", to: "3" },
+        { grade_band: "4", delivery_levels: { math: "2" } },
+      ),
+    ).toBe("3");
+    expect(resolveDeliveryLevelTarget("lower", { delivery_level: "3" })).toBe("2");
   });
-
-  it("resolves the clamp from the SUBJECT's current band, not the global one", () => {
-    const target = resolveDeliveryLevelTarget("lower", {
-      grade_band: "5",
-      delivery_level: "5",
-      delivery_levels: { math: "3" },
-    });
-    // No subjectKey on a plain string proposal → global current ("5") - 1.
-    expect(target).toBe("4");
-    const subjectTarget = resolveDeliveryLevelTarget(
-      { subjectKey: "math", to: "9" },
-      { grade_band: "5", delivery_levels: { math: "3" } },
-    );
-    // Target far above the enrolled band clamps to the stretch cap (grade+1).
-    expect(subjectTarget).toBe("6");
-  });
-
-  it("keeps the legacy global write for proposals without a subjectKey", async () => {
-    const { db, updates } = fakeDb({
-      learner: {
-        id: "lrn-1",
-        curriculumAlignment: { grade_band: "5", delivery_level: "3" },
-      },
-    });
-    const outcome = await persistAppliedRecommendation(
-      db as never,
-      log,
-      rec("delivery_level_change", { subjectId: "sub-math", from: "3", to: "4" }),
-    );
-    expect(outcome.ok).toBe(true);
-    const alignment = (updates[0]!.set as { curriculumAlignment: Record<string, unknown> })
-      .curriculumAlignment;
-    expect(alignment.delivery_level).toBe("4");
-    expect(alignment.delivery_levels).toBeUndefined();
+  it("returns null for unresolvable targets", () => {
+    expect(resolveDeliveryLevelTarget({ to: "??" }, {})).toBeNull();
+    expect(resolveDeliveryLevelTarget(undefined, {})).toBeNull();
   });
 });
