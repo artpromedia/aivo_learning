@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
+import { DistrictLearnerBrainStatusLine } from "@/components/brain-clone/DistrictBrainStatus";
 
 const roleLabel = (r: string) =>
   r.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -71,6 +72,12 @@ export default function DistrictLearnerDetailPage() {
           <Field label={t("grade")} value={d.learner.gradeLevel} />
           <Field label={tcol("level")} value={d.learner.functioningLevel} />
         </div>
+      </div>
+
+      {/* R3 — Learning Brain status line (audited drill-down; status only, never insight contents) */}
+      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-2 font-heading text-base font-bold text-ink">Learning Brain</div>
+        <DistrictLearnerBrainStatusLine learnerId={d.learner.id} />
       </div>
 
       {/* curriculum + manual override */}

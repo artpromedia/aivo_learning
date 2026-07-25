@@ -1,0 +1,68 @@
+/**
+ * Brain Clone — team & district projections (design doc 04, wires BC-07/BC-08).
+ *
+ * These are the SERVER-FILTERED shapes: the teacher/therapist projection is filtered by role on
+ * the server (doc 04 access table — a teacher never receives raw parent narrative or documented
+ * conditions beyond authorized supports), and district reads are counts + audited status lines
+ * with ZERO insight contents. The web client renders exactly what is served and adds nothing.
+ */
+
+import type { CloneStatus, ConfidenceLevel, ProfileCategory, SourceType } from "./types";
+
+export type TeamRole = "teacher" | "therapist" | "caregiver";
+
+/** One projected insight row (already role-filtered server-side). */
+export interface TeamBrainInsight {
+  id: string;
+  category: ProfileCategory;
+  title: string;
+  /** Instructional/discipline framing from the server — never parent-private narrative. */
+  note: string;
+  confidence: ConfidenceLevel;
+  /** Source attributions as chip-ready types (verbatim labels derive client-side). */
+  sources: SourceType[];
+  /** True when this area is open — an invitation to contribute evidence, not a conclusion. */
+  open?: boolean;
+}
+
+/** Teacher (R1) / therapist-caregiver (R2) projection — served by BC-08. */
+export interface TeamBrainSummary {
+  learnerId: string;
+  role: TeamRole;
+  learnerLabel: string;
+  status: CloneStatus;
+  revision?: number;
+  approvedAt?: string;
+  /** R1: strengths to build on. */
+  strengths: TeamBrainInsight[];
+  /** R1: supports in class today (IEP-sourced items are flagged). */
+  supports: { label: string; fromIep?: boolean }[];
+  /** R1: next instructional focus per subject / R2: discipline-relevant insights. */
+  focus: TeamBrainInsight[];
+  /** R2 stat cards (therapist/caregiver variants only). */
+  stats?: {
+    communicationMode?: string;
+    responseMode?: string;
+    regulationSupports?: string;
+    sensoryPattern?: string;
+  };
+}
+
+/** District/school aggregate (R3) — counts only, tenant-scoped (BC-07). */
+export interface DistrictBrainStatusCounts {
+  approvedActive: number;
+  waitingOnFamilyReview: number;
+  needsMoreEvidence: number;
+  failedBuilds: number;
+}
+
+/** Audited per-learner drill-down status line (R3) — status only, no insight contents. */
+export interface DistrictLearnerBrainStatus {
+  learnerId: string;
+  status: CloneStatus;
+  revision?: number;
+  /** One-liner like "Profile updated Jul 22 (IEP)" — composed server-side. */
+  lastChangeNote?: string;
+  /** Review state, e.g. acks pending / family notified. */
+  reviewState?: string;
+}

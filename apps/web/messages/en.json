@@ -10214,7 +10214,7 @@
         "excluded": "(excluded: {reason})",
         "yourLearner": "Your learner",
         "back": "Back",
-        "buildingBrain": "Building {name}'s AIVO learning brain",
+        "buildingBrain": "Creating {name}'s Learning Brain",
         "everythingReady": "Everything needed is ready",
         "willCreateBody": "AIVO will create {name}'s learning brain from the evidence you authorized. You'll be able to review and approve it before it changes any lessons.",
         "thingsNeeded": "A few things are needed first",

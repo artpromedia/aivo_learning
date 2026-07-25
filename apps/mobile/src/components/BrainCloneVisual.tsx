@@ -5,8 +5,8 @@ import { C, FONT } from "@mobile/theme";
 import type { ProfileCategory } from "@/lib/brain-clone";
 
 /**
- * BrainCloneVisual (mobile) — AIVO Learning Brain (left, complete) copies & personalizes into
- * [Name]'s AIVO Learning Brain (right), which starts dim and gains its own colors + lit domain
+ * BrainCloneVisual (mobile) — AIVO Main Brain (left, complete) synthesizes & personalizes
+ * [Name]'s Learning Brain (right), which starts dim and gains its own colors + lit domain
  * regions as evidence transfers (prompt §5, §12 — mobile keeps two labeled brains + directional
  * transfer; never a spinner). react-native-svg has no SMIL, so reveal is expressed by re-rendering
  * with a higher `revealRatio` as stages advance — and under reduced motion it simply renders the end
@@ -55,7 +55,7 @@ export function BrainCloneVisual({
       accessible
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      accessibilityLabel={`The AIVO Learning Brain on the left is copied and personalized into ${learnerFirstName}'s AIVO Learning Brain on the right.`}
+      accessibilityLabel={`The AIVO Main Brain on the left synthesizes and personalizes ${learnerFirstName}'s Learning Brain on the right.`}
     >
       <Svg width="100%" height={150} viewBox="0 0 320 150">
         <Defs>
@@ -117,15 +117,15 @@ export function BrainCloneVisual({
         })}
       </Svg>
 
-      {/* labels — meaning is in text, not color */}
+      {/* labels — meaning is in text, not color (copy law doc 11: never "copies") */}
       <View style={st.labels}>
         <View style={st.labelCol}>
-          <Text style={st.labelTitle}>AIVO Learning Brain</Text>
-          <Text style={st.labelSub}>Shared teaching foundation</Text>
+          <Text style={st.labelTitle}>AIVO Main Brain</Text>
+          <Text style={st.labelSub}>The shared teaching foundation</Text>
         </View>
-        <Text style={st.arrow}>copies &amp; personalizes →</Text>
+        <Text style={st.arrow}>synthesizes &amp; personalizes →</Text>
         <View style={st.labelCol}>
-          <Text style={st.labelTitle}>{learnerFirstName}&apos;s AIVO Learning Brain</Text>
+          <Text style={st.labelTitle}>{learnerFirstName}&apos;s Learning Brain</Text>
           <Text style={st.labelSub}>{ratio >= 0.98 ? "Personalized & distinct" : "Becoming personalized"}</Text>
         </View>
       </View>

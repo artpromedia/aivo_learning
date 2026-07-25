@@ -33,7 +33,14 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
-import type { BrainProfileChangeRecord, ReadinessReport } from "../brain-clone";
+import type {
+  BrainProfileChangeRecord,
+  DistrictBrainStatusCounts,
+  DistrictLearnerBrainStatus,
+  ReadinessReport,
+  TeamBrainSummary,
+  TeamRole,
+} from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 export type {
   MainBrainFinding, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
@@ -423,6 +430,18 @@ export const ackBrainProfileChange = (id: ID, changeId: string) =>
     `/api/brain/${encodeURIComponent(id)}/changes/${encodeURIComponent(changeId)}/ack`,
     { method: "POST", body: "{}" },
   );
+// Role-scoped Learning Brain projection for team surfaces (wire BC-08 — SERVER-side filtering per
+// the doc 04 access table) and district status reads (wire BC-07 — counts + audited status lines,
+// zero insight contents). Until served these error — callers render honest unavailable states and
+// NEVER client-filter parent data as a substitute.
+export const getTeamBrainSummary = (id: ID, role: TeamRole) =>
+  call<TeamBrainSummary | null>(
+    `/api/team/learners/${encodeURIComponent(id)}/brain-summary?role=${encodeURIComponent(role)}`,
+  );
+export const getDistrictBrainStatusCounts = () =>
+  call<DistrictBrainStatusCounts>(`/api/admin/brain-status`);
+export const getDistrictLearnerBrainStatus = (id: ID) =>
+  call<DistrictLearnerBrainStatus | null>(`/api/admin/learners/${encodeURIComponent(id)}/brain-status`);
 
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
 export const listLessonRuns = (id: ID) =>

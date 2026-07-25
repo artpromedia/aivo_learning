@@ -17,6 +17,7 @@ import { HeartHandshake } from "lucide-react";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
+import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
 
 export default function TherapistAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -31,6 +32,8 @@ export default function TherapistAdaptivePage() {
           <p className="text-[12px] text-muted">{t("subtitle")}</p>
         </div>
       </header>
+      {/* R2 — discipline-relevant Learning Brain summary (design doc 04 §2; wire BC-08) */}
+      <TeamBrainSection learnerId={learnerId} role="therapist" />
       <TaskCenterCard />
       <FindingsFeed learnerId={learnerId} />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />

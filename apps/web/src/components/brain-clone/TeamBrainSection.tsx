@@ -1,0 +1,172 @@
+"use client";
+
+/**
+ * TeamBrainSection — R1 (teacher) / R2 (therapist, caregiver) Learning Brain summary
+ * (design doc 04 §1–2).
+ *
+ * Simplified and instructional: NO decorative two-brain hero — a compact brain glyph chip anchors
+ * identity; the content is the profile's effects. Data is the BC-08 role-scoped projection,
+ * filtered SERVER-side per the access table. Until that wire is served, this renders an honest
+ * "not available for your role yet" note — parent data is never client-filtered as a substitute.
+ * "Suggest an update" routes to the existing recommendation flow; nothing here edits the profile.
+ */
+
+import * as React from "react";
+import { BrainCircuit, Lock } from "lucide-react";
+import { Card } from "@/components/primitives/Card";
+import { Button } from "@/components/primitives/Button";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import type { TeamRole } from "@/lib/brain-clone";
+import { CATEGORY_COLOR } from "./brain-visual";
+import { CONFIDENCE_LABEL } from "./BrainInsightChip";
+
+export interface TeamBrainSectionProps {
+  learnerId: string;
+  role: TeamRole;
+  /** Existing recommendation/input flow for this role (never a direct profile edit). */
+  onSuggestUpdate?: () => void;
+  suggestLabel?: string;
+}
+
+export function TeamBrainSection({ learnerId, role, onSuggestUpdate, suggestLabel }: TeamBrainSectionProps) {
+  const summary = useResult(() => api.getTeamBrainSummary(learnerId, role), [learnerId, role]);
+
+  if (summary.status === "loading") return null;
+
+  // Honest degraded mode while BC-08 is pending: say so, show nothing else.
+  if (summary.status === "error" || !summary.data) {
+    return (
+      <Card padding="md">
+        <div className="flex items-center gap-2">
+          <BrainCircuit className="size-4.5 text-primary" aria-hidden />
+          <h2 className="font-heading text-[14px] font-bold text-ink">Learning Brain</h2>
+          <span className="ml-auto flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+            <Lock className="size-3" aria-hidden /> Read-only
+          </span>
+        </div>
+        <p className="mt-1.5 text-[12.5px] text-muted">
+          The role-scoped Learning Brain summary isn&apos;t available yet. You&apos;ll see the
+          profile&apos;s classroom effects here once it is — never raw assessment answers.
+        </p>
+      </Card>
+    );
+  }
+
+  const s = summary.data;
+  const isTeacher = s.role === "teacher";
+
+  return (
+    <Card padding="md">
+      <div className="flex flex-wrap items-center gap-2">
+        <BrainCircuit className="size-4.5 text-primary" aria-hidden />
+        <h2 className="font-heading text-[14px] font-bold text-ink">
+          {s.learnerLabel} — {isTeacher ? "classroom summary" : "access & regulation summary"}
+        </h2>
+        <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+          <Lock className="size-3" aria-hidden /> Read-only
+        </span>
+        <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+          {s.status === "approved" || s.status === "amended"
+            ? `Approved${s.revision != null ? ` v${s.revision}` : ""}${
+                s.approvedAt
+                  ? ` · ${new Date(s.approvedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
+                  : ""
+              }`
+            : "In review"}
+        </span>
+      </div>
+
+      {/* R2 stat cards */}
+      {s.stats && (
+        <div className="mt-2.5 grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {(
+            [
+              ["Communication mode", s.stats.communicationMode],
+              ["Response mode", s.stats.responseMode],
+              ["Regulation supports", s.stats.regulationSupports],
+              ["Sensory pattern", s.stats.sensoryPattern],
+            ] as const
+          )
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k} className="rounded-[10px] border border-subtle bg-surface px-2.5 py-2">
+                <div className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">{k}</div>
+                <div className="mt-0.5 text-[13px] font-bold text-ink">{v}</div>
+              </div>
+            ))}
+        </div>
+      )}
+
+      <div className={`mt-3 grid grid-cols-1 gap-3 ${isTeacher ? "lg:grid-cols-3" : ""}`}>
+        {isTeacher && s.strengths.length > 0 && (
+          <div>
+            <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+              Strengths to build on
+            </h3>
+            <ul className="mt-1.5 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+              {s.strengths.map((row) => (
+                <li key={row.id} className="flex items-start gap-1.5">
+                  <span aria-hidden className="mt-1 inline-block size-2 shrink-0 rounded-full" style={{ background: CATEGORY_COLOR[row.category] }} />
+                  <span>
+                    <b className="text-ink">{row.title}</b> — {row.note}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {s.supports.length > 0 && (
+          <div>
+            <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+              {isTeacher ? "Supports in class today" : "Supports today"}
+            </h3>
+            <ul className="mt-1.5 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+              {s.supports.map((row, i) => (
+                <li key={i} className="flex flex-wrap items-center gap-1.5">
+                  {row.label}
+                  {row.fromIep && (
+                    <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary-dark">IEP</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {s.focus.length > 0 && (
+          <div>
+            <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+              {isTeacher ? "Next instructional focus" : "Insights relevant to your discipline"}
+            </h3>
+            <ul className="mt-1.5 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+              {s.focus.map((row) => (
+                <li key={row.id} className="flex flex-wrap items-center gap-1.5">
+                  <span aria-hidden className="inline-block size-2 rounded-full" style={{ background: CATEGORY_COLOR[row.category] }} />
+                  <b className="text-ink">{row.title}</b>
+                  <span>— {row.note}</span>
+                  <span className="text-[11px] text-muted">{CONFIDENCE_LABEL[row.confidence]}</span>
+                  {row.open && (
+                    <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">open</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {onSuggestUpdate && (
+          <Button size="sm" shape="rounded" variant="ghost" onClick={onSuggestUpdate}>
+            {suggestLabel ?? (isTeacher ? "Suggest an update →" : "Add your input →")}
+          </Button>
+        )}
+        <p className="text-[11.5px] text-muted-faint">
+          Suggestions become reviewed recommendations — nothing here edits the profile directly.
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+export default TeamBrainSection;

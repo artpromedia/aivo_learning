@@ -19,6 +19,7 @@ import { GraduationCap } from "lucide-react";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
+import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
 
 export default function TeacherAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -33,6 +34,8 @@ export default function TeacherAdaptivePage() {
           <p className="text-[12px] text-muted">{t("subtitle")}</p>
         </div>
       </header>
+      {/* R1 — role-scoped Learning Brain classroom summary (design doc 04 §1; wire BC-08) */}
+      <TeamBrainSection learnerId={learnerId} role="teacher" />
       <TaskCenterCard />
       <FindingsFeed learnerId={learnerId} includeResolved />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />
