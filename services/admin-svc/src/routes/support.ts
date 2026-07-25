@@ -21,7 +21,7 @@
  *   priority ∈ low | normal | high | urgent
  */
 import { FastifyInstance } from "fastify";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, sql } from "drizzle-orm";
 import {
   supportTickets,
   supportTicketComments,
@@ -29,8 +29,20 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { encodeCursor, decodeCursor } from "./audit.js";
 
 const STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
+
+/**
+ * Grid tab key → status. Tab keys are the console's display labels
+ * ("In progress"), normalised here so ?tab= deep links keep resolving.
+ */
+export function tabToStatus(tab: unknown): string | null {
+  const normalized = String(tab ?? "").trim().toLowerCase().replace(/\s+/g, "_");
+  return STATUSES.has(normalized) ? normalized : null;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
 /** Terminal states carry a resolution note. */
 const RESOLVED_STATES = new Set(["resolved", "closed"]);
@@ -132,7 +144,20 @@ async function timelineEvent(db: any, ticketId: string, actor: any, body: string
 
 export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   // ── List ──────────────────────────────────────────────────────────────────
-  app.get<{ Querystring: { status?: string; priority?: string; tenantId?: string } }>(
+  // AdminDataGrid cursor envelope (packet A3): one page + opaque cursors,
+  // keyset on (createdAt, id) newest-first. The `tickets` key stays for the
+  // pre-envelope readers (stat strip, getSupportCases).
+  app.get<{
+    Querystring: {
+      status?: string;
+      priority?: string;
+      tenantId?: string;
+      cursor?: string;
+      size?: string;
+      q?: string;
+      tab?: string;
+    };
+  }>(
     "/api/admin-svc/support/tickets",
     { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
@@ -140,22 +165,103 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       const actor = (req as any).user;
       const scope = tenantScope(actor);
       const conds: any[] = [];
-      if (req.query.status && STATUSES.has(req.query.status)) {
-        conds.push(eq(supportTickets.status, req.query.status));
-      }
+      // Explicit ?status= wins; the grid's ?tab= is the same filter by label.
+      const wantStatus =
+        req.query.status && STATUSES.has(req.query.status)
+          ? req.query.status
+          : tabToStatus(req.query.tab);
+      if (wantStatus) conds.push(eq(supportTickets.status, wantStatus));
       if (req.query.priority && PRIORITIES.has(req.query.priority)) {
         conds.push(eq(supportTickets.priority, req.query.priority));
       }
       // A tenant-bound agent is force-scoped; a platform admin may filter by one.
       const wantTenant = scope ?? (req.query.tenantId || null);
       if (wantTenant) conds.push(eq(supportTickets.tenantId, wantTenant));
+      if (req.query.q) conds.push(ilike(supportTickets.subject, `%${req.query.q}%`));
 
-      const rows = await db
+      const whereOf = (cs: any[]) => (cs.length ? and(...cs) : undefined);
+      const size = Math.max(1, Math.min(100, Number(req.query.size ?? 50) || 50));
+
+      const [totalResult] = await db
+        .select({ count: count() })
+        .from(supportTickets)
+        .where(whereOf(conds));
+      const total = Number(totalResult.count);
+
+      const cur = decodeCursor<{ createdAt?: string; id?: string; dir?: string }>(
+        req.query.cursor,
+      );
+      const curAt = cur?.createdAt ? new Date(cur.createdAt) : null;
+      const curValid =
+        curAt !== null && !Number.isNaN(curAt.getTime()) && UUID_RE.test(String(cur?.id));
+      const dirPrev = cur?.dir === "prev";
+      const keyConds = [...conds];
+      if (curValid) {
+        // Display order is (createdAt, id) DESC; "next" continues below the
+        // cursor tuple, "prev" walks back above it. Timestamp rides as an ISO
+        // string + cast (the pg driver refuses a raw Date inside sql``), and
+        // the column is truncated to milliseconds to match — JS Dates cannot
+        // carry the microseconds Postgres stores, and a sub-ms mismatch makes
+        // the tuple boundary drop or double rows.
+        const curAtIso = curAt!.toISOString();
+        keyConds.push(
+          dirPrev
+            ? sql`(date_trunc('milliseconds', ${supportTickets.createdAt}), ${supportTickets.id}) > (${curAtIso}::timestamp, ${cur!.id}::uuid)`
+            : sql`(date_trunc('milliseconds', ${supportTickets.createdAt}), ${supportTickets.id}) < (${curAtIso}::timestamp, ${cur!.id}::uuid)`,
+        );
+      }
+      let rows = await db
         .select()
         .from(supportTickets)
-        .where(conds.length ? and(...conds) : undefined)
-        .orderBy(desc(supportTickets.createdAt));
-      return { tickets: rows.map(mapTicket) };
+        .where(whereOf(keyConds))
+        .orderBy(
+          ...(dirPrev
+            ? [asc(supportTickets.createdAt), asc(supportTickets.id)]
+            : [desc(supportTickets.createdAt), desc(supportTickets.id)]),
+        )
+        .limit(size);
+      if (dirPrev) rows = [...rows].reverse();
+
+      // 1-based index of the first row in display order (grid "51–100 of …").
+      let offset = 1;
+      if (rows.length > 0 && curValid) {
+        const first = rows[0];
+        const firstAtIso = new Date(first.createdAt).toISOString();
+        const [beforeResult] = await db
+          .select({ count: count() })
+          .from(supportTickets)
+          .where(
+            whereOf([
+              ...conds,
+              sql`(date_trunc('milliseconds', ${supportTickets.createdAt}), ${supportTickets.id}) > (${firstAtIso}::timestamp, ${first.id}::uuid)`,
+            ]),
+          );
+        offset = Number(beforeResult.count) + 1;
+      }
+
+      const mapped = rows.map(mapTicket);
+      const hasNext = rows.length > 0 && offset - 1 + rows.length < total;
+      const last = rows[rows.length - 1];
+      return {
+        rows: mapped,
+        tickets: mapped,
+        nextCursor: hasNext
+          ? encodeCursor({ createdAt: last.createdAt?.toISOString?.() ?? last.createdAt, id: last.id, dir: "next" })
+          : null,
+        prevCursor:
+          rows.length > 0 && offset > 1
+            ? encodeCursor({
+                createdAt: rows[0].createdAt?.toISOString?.() ?? rows[0].createdAt,
+                id: rows[0].id,
+                dir: "prev",
+              })
+            : null,
+        total,
+        offset,
+        hiddenColumns: [],
+        missingSources: [],
+        asOf: new Date().toISOString(),
+      };
     },
   );
 

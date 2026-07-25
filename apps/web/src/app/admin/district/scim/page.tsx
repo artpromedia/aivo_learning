@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { BadgeCheck, CircleAlert, KeyRound, RefreshCcw, Siren, XCircle } from "lucide-react";
+import { BadgeCheck, CircleAlert, KeyRound, Siren, XCircle } from "lucide-react";
 import {
-  getOrgScim, issueScimToken, listScimActivity, resolveScimGroup, retryScimActivity,
+  getOrgScim, issueScimToken, listScimActivity, resolveScimGroup,
   revokeScimToken, rotateScimToken,
-  type OrgScimState, type ScimActivityRow, type ScimTokenRow,
+  type OrgScimState, type ScimActivityPage, type ScimTokenRow, type ScimTokenScope,
 } from "@/lib/api/admin-scim";
 import { StepUpDialog } from "@/components/admin/StepUpDialog";
 import { OneTimeSecretDisplay, CopyChip } from "@/components/admin/SecurityFields";
@@ -18,21 +18,32 @@ import { cn } from "@/lib/cn";
 /**
  * ★SCIM console (admin design doc 09; packet A8; journey DA-05; board 1f).
  *
- * Tokens · Activity · Groups · Diagnostics · History. The design's
- * non-negotiable is PLAINTEXT ONCE: a token's value exists in exactly one
- * response — the issue/rotate call — and is shown through
+ * Tokens · Activity · Groups · Diagnostics, over admin-svc's real endpoints.
+ * The design's non-negotiable is PLAINTEXT ONCE: a token's value exists in
+ * exactly one response — the issue/rotate call — and is shown through
  * OneTimeSecretDisplay (blur-until-reveal, copy-confirm before continue).
  * Every list view carries prefix + fingerprint only; the acceptance map's
  * DA-05 API test asserts the GET never returns plaintext. Issue, rotate and
- * revoke all take a fresh `org:scim` step-up; emergency revoke is immediate,
- * loud, and notifies org admins.
+ * revoke all take a fresh `org:scim` step-up (forwarded as x-step-up-token);
+ * emergency revoke is immediate, loud, and separately audited.
+ *
+ * No History tab: token lifecycle and mapping changes already surface on the
+ * Activity tab (the SCIM_* audit trail); an actor-attributed history endpoint
+ * does not exist yet, and a tab that could never fill is an inert surface.
  */
+
+/** The SCIM 2.0 core schemas identity-svc serves under /scim/v2 (RFC 7643). */
+const SCIM_SCHEMAS = [
+  "urn:ietf:params:scim:schemas:core:2.0:User",
+  "urn:ietf:params:scim:schemas:core:2.0:Group",
+] as const;
+
 export default function DistrictScimPage() {
   const t = useTranslations("admin.scim");
   const [state, setState] = React.useState<OrgScimState | null>(null);
   const [unavailable, setUnavailable] = React.useState(false);
-  const [tab, setTab] = React.useState<"tokens" | "activity" | "groups" | "diagnostics" | "history">("tokens");
-  const [activity, setActivity] = React.useState<ScimActivityRow[] | null>(null);
+  const [tab, setTab] = React.useState<"tokens" | "activity" | "groups" | "diagnostics">("tokens");
+  const [activity, setActivity] = React.useState<ScimActivityPage | null>(null);
   const [oneTime, setOneTime] = React.useState<string | null>(null);
   const [stepUp, setStepUp] = React.useState<null | { action: string; run: (token: string) => Promise<void> }>(null);
   const [issueOpen, setIssueOpen] = React.useState(false);
@@ -48,9 +59,21 @@ export default function DistrictScimPage() {
   React.useEffect(() => {
     if (tab !== "activity" || activity !== null) return;
     void listScimActivity().then((res) => {
-      setActivity(res.status === "success" ? res.data ?? [] : []);
+      setActivity(res.status === "success" && res.data ? res.data : { rows: [], nextCursor: null });
     });
   }, [tab, activity]);
+
+  const loadOlderActivity = () => {
+    const cursor = activity?.nextCursor;
+    if (!cursor) return;
+    void listScimActivity(cursor).then((res) => {
+      if (res.status !== "success" || !res.data) return;
+      const page = res.data;
+      setActivity((prev) =>
+        prev ? { rows: [...prev.rows, ...page.rows], nextCursor: page.nextCursor } : page,
+      );
+    });
+  };
 
   if (unavailable) {
     return (
@@ -64,7 +87,7 @@ export default function DistrictScimPage() {
 
   const tabs = [
     ["tokens", t("tabTokens")], ["activity", t("tabActivity")], ["groups", t("tabGroups")],
-    ["diagnostics", t("tabDiagnostics")], ["history", t("tabHistory")],
+    ["diagnostics", t("tabDiagnostics")],
   ] as const;
 
   return (
@@ -139,22 +162,14 @@ export default function DistrictScimPage() {
         {tab === "activity" ? (
           activity === null ? (
             <Loading label={t("tabActivity")} />
-          ) : activity.length === 0 ? (
+          ) : activity.rows.length === 0 ? (
             <EmptyState variant="compact" title={t("activityEmpty")} />
           ) : (
             <div className="space-y-2">
-              {activity.some((row) => row.outcome === "failed") ? (
-                <button type="button"
-                  onClick={() => {
-                    const failed = activity.filter((row) => row.outcome === "failed").map((row) => row.id);
-                    void retryScimActivity(failed).then(() => setActivity(null));
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
-                  <RefreshCcw className="size-3.5" aria-hidden /> {t("retryAll")}
-                </button>
-              ) : null}
+              {/* No retry controls: the trail records completed writes only
+                  (every row is "ok" today), so there is nothing to retry. */}
               <ul className="space-y-1">
-                {activity.map((row) => (
+                {activity.rows.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2 text-[12.5px]">
                     {row.outcome === "ok" ? <BadgeCheck className="size-3.5 shrink-0 text-emerald-600" aria-hidden />
                       : row.outcome === "failed" ? <CircleAlert className="size-3.5 shrink-0 text-error" aria-hidden />
@@ -164,15 +179,15 @@ export default function DistrictScimPage() {
                     <span className="text-muted">{row.at}</span>
                     {row.errorClass ? <span className="font-mono text-[11px] font-bold text-error">{row.errorClass}</span> : null}
                     {row.skippedWhy ? <span className="text-[11.5px] text-muted">{row.skippedWhy}</span> : null}
-                    {row.outcome === "failed" ? (
-                      <button type="button" onClick={() => void retryScimActivity([row.id]).then(() => setActivity(null))}
-                        className="ml-auto rounded-pill border border-default px-2.5 py-0.5 text-[11.5px] font-extrabold text-ink-2 hover:bg-surface">
-                        {t("retry")}
-                      </button>
-                    ) : null}
                   </li>
                 ))}
               </ul>
+              {activity.nextCursor ? (
+                <button type="button" onClick={loadOlderActivity}
+                  className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
+                  {t("activityLoadMore")}
+                </button>
+              ) : null}
             </div>
           )
         ) : null}
@@ -184,20 +199,17 @@ export default function DistrictScimPage() {
             <ul className="space-y-2">
               {state.unmappedGroups.map((group) => (
                 <li key={group.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 text-[13px]">
-                  <span className="font-bold text-ink">{group.name}</span>
+                  <span className="font-bold text-ink">{group.displayName}</span>
+                  <span className="rounded-pill bg-surface px-2 py-0.5 font-mono text-[11px] font-bold text-muted">{group.reason}</span>
                   <span className="text-[12px] text-muted">{t("affected", { count: group.memberCount })}</span>
-                  <span className="ml-auto flex gap-2">
-                    <button type="button"
-                      onClick={() => void resolveScimGroup(group.id, { action: "map", role: "teacher" }).then(() => void load())}
-                      className="rounded-pill bg-primary px-3 py-1 text-[12px] font-extrabold text-white hover:bg-primary-dark">
-                      {t("resolve")}
-                    </button>
-                    <button type="button"
-                      onClick={() => void resolveScimGroup(group.id, { action: "ignore" }).then(() => void load())}
-                      className="rounded-pill border border-default px-3 py-1 text-[12px] font-extrabold text-ink-2 hover:bg-surface">
-                      {t("ignore")}
-                    </button>
-                  </span>
+                  {/* One honest action: resolve marks the group reviewed
+                      (resolver + audit). Role/school mapping is not applied
+                      server-side yet, so no map-to-role control is offered. */}
+                  <button type="button"
+                    onClick={() => void resolveScimGroup(group.id).then(() => void load())}
+                    className="ml-auto rounded-pill bg-primary px-3 py-1 text-[12px] font-extrabold text-white hover:bg-primary-dark">
+                    {t("resolve")}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -206,30 +218,20 @@ export default function DistrictScimPage() {
 
         {tab === "diagnostics" ? (
           <div className="space-y-3">
+            {/* /scim/v2 is a PATH: the host is the organization's identity
+                endpoint, which the browser cannot know reliably — so no
+                absolute URL is invented here. */}
             <div className="flex flex-wrap gap-2">
-              <CopyChip label={t("endpoint")} value={state.endpointUrl} />
-              {state.schemas.map((schema) => <CopyChip key={schema} label={t("schemas")} value={schema} />)}
+              <CopyChip label={t("endpoint")} value="/scim/v2" />
+              {SCIM_SCHEMAS.map((schema) => <CopyChip key={schema} label={t("schemas")} value={schema} />)}
             </div>
+            <p className="text-[12px] text-muted">{t("endpointHostNote")}</p>
             <ul className="space-y-1.5 text-[12.5px] text-ink-2">
               <li className="rounded-xl bg-surface px-3.5 py-2">{t("error401")}</li>
               <li className="rounded-xl bg-surface px-3.5 py-2">{t("error403")}</li>
               <li className="rounded-xl bg-surface px-3.5 py-2">{t("error409")}</li>
             </ul>
           </div>
-        ) : null}
-
-        {tab === "history" ? (
-          state.history.length === 0 ? (
-            <p className="text-[13px] text-muted">{t("historyEmpty")}</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {state.history.map((entry, i) => (
-                <li key={i} className="rounded-xl border border-default bg-card px-3.5 py-2 text-[12.5px] text-ink-2">
-                  <b>{entry.action}</b> · {entry.actor} · {entry.at}
-                </li>
-              ))}
-            </ul>
-          )
         ) : null}
       </div>
 
@@ -276,6 +278,8 @@ function TokenRow({
 }) {
   const [revoking, setRevoking] = React.useState(false);
   const [reason, setReason] = React.useState("");
+  const [rotating, setRotating] = React.useState(false);
+  const [overlapDays, setOverlapDays] = React.useState(7);
   const statusCls =
     token.status === "active" ? "bg-emerald-50 text-emerald-700"
     : token.status === "revoked" ? "bg-red-50 text-error"
@@ -289,18 +293,35 @@ function TokenRow({
         </span>
         <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-bold text-muted">{token.scope}</span>
         {/* Identity, never the secret: prefix + fingerprint only. */}
-        <span className="ml-auto font-mono text-[11px] text-muted">{token.prefix}… · {t("fingerprint")} {token.fingerprint}</span>
+        <span className="ml-auto font-mono text-[11px] text-muted">
+          {token.prefix}…{token.fingerprint ? <> · {t("fingerprint")} {token.fingerprint}</> : null}
+        </span>
       </div>
       <p className="mt-1 text-[12px] text-muted">
-        {t("tokenCreated")} {token.createdAt} · {t("tokenExpiry")} {token.expiresAt} ·{" "}
+        {t("tokenCreated")} {token.createdAt} · {t("tokenExpiry")} {token.expiresAt ?? "—"} ·{" "}
         {token.lastUsedAt ? `${t("tokenLastUsed")} ${token.lastUsedAt}${token.lastSourceIp ? ` (${token.lastSourceIp})` : ""}` : t("tokenNeverUsed")}
       </p>
       {token.status === "active" ? (
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onRotate(7)}
-            className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
-            {t("rotate")}
-          </button>
+          {!rotating ? (
+            <button type="button" onClick={() => setRotating(true)}
+              className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
+              {t("rotate")}
+            </button>
+          ) : (
+            <span className="flex flex-wrap items-center gap-2">
+              <label className="sr-only" htmlFor={`rotate-overlap-${token.id}`}>{t("rotateOverlap")}</label>
+              <select id={`rotate-overlap-${token.id}`} value={overlapDays}
+                onChange={(e) => setOverlapDays(Number(e.target.value))}
+                className="rounded-xl border border-default bg-card px-3 py-1.5 text-[12.5px] font-bold text-ink">
+                {[0, 7, 14, 30].map((d) => <option key={d} value={d}>{t("overlapDays", { days: d })}</option>)}
+              </select>
+              <button type="button" onClick={() => onRotate(overlapDays)}
+                className="rounded-pill bg-primary px-3 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark">
+                {t("rotateConfirm")}
+              </button>
+            </span>
+          )}
           {!revoking ? (
             <button type="button" onClick={() => setRevoking(true)}
               className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
@@ -334,12 +355,11 @@ function IssueTokenDialog({
 }: {
   t: ReturnType<typeof useTranslations>;
   onClose: () => void;
-  onIssue: (body: { name: string; scope: "users" | "groups" | "both"; expiryDays: number; ipRanges: string[] }) => void;
+  onIssue: (body: { name: string; scope: ScimTokenScope; expiryDays: number }) => void;
 }) {
   const [name, setName] = React.useState("");
-  const [scope, setScope] = React.useState<"users" | "groups" | "both">("both");
+  const [scope, setScope] = React.useState<ScimTokenScope>("both");
   const [expiryDays, setExpiryDays] = React.useState(90);
-  const [ipRanges, setIpRanges] = React.useState("");
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t("issueToken")} className="fixed inset-0 z-[120] flex items-center justify-center">
@@ -371,11 +391,9 @@ function IssueTokenDialog({
               {[30, 90, 180, 365].map((d) => <option key={d} value={d}>{t("expiryDays", { days: d })}</option>)}
             </select>
           </label>
-          <label className="block">
-            <span className="mb-1 block text-[12.5px] font-extrabold text-ink-2">{t("tokenIpRanges")}</span>
-            <input value={ipRanges} onChange={(e) => setIpRanges(e.target.value)} placeholder="10.0.0.0/8, 192.168.1.0/24"
-              className="w-full rounded-xl border border-default px-3.5 py-2 font-mono text-[12.5px] text-ink outline-none focus:border-primary" />
-          </label>
+          {/* No IP-allowlist field: scim_tokens has no ip_ranges column, so
+              an input here would silently do nothing (an inert control).
+              Restore it when the backend stores AND enforces the ranges. */}
         </div>
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" onClick={onClose}
@@ -385,12 +403,7 @@ function IssueTokenDialog({
           <button
             type="button"
             disabled={name.trim().length < 3}
-            onClick={() => onIssue({
-              name: name.trim(),
-              scope,
-              expiryDays,
-              ipRanges: ipRanges.split(",").map((s) => s.trim()).filter(Boolean),
-            })}
+            onClick={() => onIssue({ name: name.trim(), scope, expiryDays })}
             className="rounded-pill bg-primary px-4 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40"
           >
             {t("issueToken")}

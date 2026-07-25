@@ -5,9 +5,11 @@ import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/ente
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { InMemoryAuditStore, type AuditStore } from "./services/audit-store.js";
 import { InMemoryEventStore, type EventStore } from "./services/event-store.js";
+import { InMemoryReceiptStore, type ReceiptStore } from "./services/receipt-store.js";
 import { registerAuditEventRoutes } from "./routes/audit-events.js";
 import { registerAuditReportRoutes } from "./routes/reports.js";
 import { registerEventRoutes } from "./routes/events.js";
+import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 
 const logger = createLogger("audit-svc");
@@ -16,6 +18,8 @@ export interface BuildAppOptions {
   store?: AuditStore;
   /** Sprint 3 canonical hash-chained event store (the `/events` surface). */
   eventStore?: EventStore;
+  /** Packet A5 operation receipt store (the `/receipts` surface). */
+  receiptStore?: ReceiptStore;
   skipAuth?: boolean;
   db?: import("@aivo/db").Database | null;
 }
@@ -24,6 +28,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const app = Fastify({ logger: false });
   const store = options.store ?? new InMemoryAuditStore();
   const eventStore = options.eventStore ?? new InMemoryEventStore();
+  const receiptStore = options.receiptStore ?? new InMemoryReceiptStore();
   const db = options.db !== undefined ? options.db : null;
   registerObservabilityPlugin(app, "audit-svc");
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
@@ -53,6 +58,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerAuditEventRoutes(app, store);
   registerAuditReportRoutes(app, store);
   registerEventRoutes(app, eventStore);
+  registerReceiptRoutes(app, receiptStore);
   registerGovernanceRoutes(app, db);
   return app;
 }

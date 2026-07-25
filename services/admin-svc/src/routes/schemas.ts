@@ -505,6 +505,25 @@ export const adminSvcScimTokensSchema = {
   },
 } as const;
 
+export const adminSvcScimTokensByIdRotateSchema = {
+  tags: ["Admin"],
+  operationId: "adminSvcScimTokensByIdRotate",
+  summary: "POST /api/admin-svc/scim-tokens/:id/rotate",
+  params: {
+    type: "object",
+    required: ["id"],
+    additionalProperties: true,
+    properties: { id: { type: "string" } },
+  },
+  body: passthroughObject,
+  response: {
+    201: passthroughObject,
+    400: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
 export const adminSvcScimTokensByIdRevokeSchema = {
   tags: ["Admin"],
   operationId: "adminSvcScimTokensByIdRevoke",
@@ -515,7 +534,8 @@ export const adminSvcScimTokensByIdRevokeSchema = {
     additionalProperties: true,
     properties: { id: { type: "string" } },
   },
-  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+  body: passthroughObject,
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const getAdminSvcScimUnmappedGroupsSchema = {
@@ -545,6 +565,67 @@ export const getAdminSvcScimActivitySchema = {
   summary: "GET /api/admin-svc/scim-activity",
   querystring: { type: "object", additionalProperties: true, properties: {} },
   response: { 200: passthroughObject, 400: errorResponse },
+} as const;
+
+export const getAdminSvcScimActivityRowsSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcScimActivityRows",
+  summary: "GET /api/admin-svc/scim-activity/rows",
+  querystring: { type: "object", additionalProperties: true, properties: {} },
+  response: { 200: passthroughObject, 400: errorResponse },
+} as const;
+
+// ── Platform-config domains (admin design doc 05 §C) ──────────────────────
+
+export const getAdminSvcPlatformConfigSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcPlatformConfig",
+  summary: "GET /api/admin-svc/platform-config",
+  response: { 200: passthroughObject },
+} as const;
+
+const platformConfigDomainParams = {
+  type: "object",
+  required: ["domain"],
+  additionalProperties: true,
+  properties: { domain: { type: "string" } },
+} as const;
+
+export const adminSvcPlatformConfigValidateSchema = {
+  tags: ["Admin"],
+  operationId: "adminSvcPlatformConfigValidate",
+  summary: "POST /api/admin-svc/platform-config/:domain/validate",
+  params: platformConfigDomainParams,
+  body: passthroughObject,
+  response: { 200: passthroughObject, 404: errorResponse },
+} as const;
+
+export const adminSvcPlatformConfigApplySchema = {
+  tags: ["Admin"],
+  operationId: "adminSvcPlatformConfigApply",
+  summary: "POST /api/admin-svc/platform-config/:domain/apply",
+  params: platformConfigDomainParams,
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+export const adminSvcPlatformConfigRollbackSchema = {
+  tags: ["Admin"],
+  operationId: "adminSvcPlatformConfigRollback",
+  summary: "POST /api/admin-svc/platform-config/:domain/rollback",
+  params: platformConfigDomainParams,
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    404: errorResponse,
+  },
 } as const;
 
 export const getAdminSvcSearchSchema = {

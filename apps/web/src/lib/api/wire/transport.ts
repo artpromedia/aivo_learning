@@ -75,7 +75,9 @@ export async function viaService<W, T>(
 export async function viaServiceWrite<W, T>(
   svc: string,
   path: string,
-  init: { method: "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown },
+  // `headers` is additive (e.g. x-step-up-token on gated mutations); the
+  // base accept/content-type/auth headers cannot be overridden away.
+  init: { method: "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown; headers?: Record<string, string> },
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
 ): Promise<Result<T>> {
@@ -83,7 +85,7 @@ export async function viaServiceWrite<W, T>(
   try {
     res = await fetch(apiUrl(`/api/bff/${svc}${path}`), {
       method: init.method,
-      headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
+      headers: { ...init.headers, accept: "application/json", "content-type": "application/json", ...authHeaders() },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {

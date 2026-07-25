@@ -25,7 +25,7 @@ import {
   clampTrendDays,
   trendWindowStart,
 } from "../lib/usage-trends.js";
-import { logAuditEvent } from "./audit.js";
+import { logAuditEvent, encodeCursor, decodeCursor } from "./audit.js";
 import { startCsv, EXPORT_ROW_CAP } from "../lib/csv.js";
 import {
   adminSvcAiPlaygroundSchema,
@@ -131,6 +131,87 @@ async function proxyToIdentity(req: any, reply: FastifyReply, downstreamPath: st
   const ct = res.headers.get("content-type");
   if (ct) reply.header("content-type", ct);
   return reply.send(await res.text());
+}
+
+/**
+ * identity-svc page → AdminDataGrid cursor envelope (packet A3).
+ *
+ * identity-svc paginates by OFFSET (page/pageSize) while the grid speaks
+ * opaque cursors, so the cursor here is base64url({page}) — offset-backed
+ * pagination behind an opaque cursor. That is a deliberate, honest bridge:
+ * every data operation (page, search, sort) is still fully server-side; only
+ * the cursor's INTERNALS are offset-shaped, and the moment identity-svc gains
+ * keyset paging this translation swaps without the grid noticing.
+ */
+export function identityPageToEnvelope(
+  json: Record<string, unknown>,
+  key: "learners" | "tenants",
+  fallbackPage: number,
+  fallbackSize: number,
+): Record<string, unknown> {
+  const rows = Array.isArray(json[key]) ? (json[key] as unknown[]) : [];
+  const page = Number(json.page) >= 1 ? Number(json.page) : fallbackPage;
+  const pageSize = Number(json.pageSize) >= 1 ? Number(json.pageSize) : fallbackSize;
+  const total = Number.isFinite(Number(json.total)) ? Number(json.total) : null;
+  const hasNext = total !== null ? page * pageSize < total : rows.length === pageSize;
+  return {
+    rows,
+    // Pre-envelope readers still index the collection by name.
+    [key]: rows,
+    nextCursor: hasNext ? encodeCursor({ page: page + 1 }) : null,
+    prevCursor: page > 1 ? encodeCursor({ page: page - 1 }) : null,
+    total,
+    offset: (page - 1) * pageSize + 1,
+    hiddenColumns: [],
+    missingSources: [],
+    asOf: new Date().toISOString(),
+  };
+}
+
+/**
+ * List proxy with grid-param translation: cursor/size/q (grid) or
+ * page/pageSize/search (legacy passthrough) → identity-svc's offset params;
+ * the downstream page is re-emitted as the cursor envelope above.
+ */
+async function proxyIdentityListEnvelope(
+  req: any,
+  reply: FastifyReply,
+  downstreamPath: string,
+  key: "learners" | "tenants",
+) {
+  const q = (req.query ?? {}) as Record<string, string | undefined>;
+  const cur = decodeCursor<{ page?: number }>(q.cursor);
+  const page = Math.max(1, Number(cur?.page ?? q.page ?? 1) || 1);
+  const size = Math.max(1, Math.min(200, Number(q.size ?? q.pageSize ?? 50) || 50));
+  const search = q.q ?? q.search;
+
+  const url = new URL(downstreamPath, IDENTITY_URL);
+  url.searchParams.set("page", String(page));
+  url.searchParams.set("pageSize", String(size));
+  if (search) url.searchParams.set("search", search);
+  // Grid sort is "column:dir"; legacy callers pass sort= and order= apart.
+  const sortRaw = q.sort ?? "";
+  const [sortCol, sortDir] = sortRaw.includes(":") ? sortRaw.split(":") : [sortRaw, q.order ?? ""];
+  if (sortCol) url.searchParams.set("sort", sortCol);
+  if (sortDir === "asc" || sortDir === "desc") url.searchParams.set("order", sortDir);
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: { authorization: req.headers.authorization },
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (e: any) {
+    req.log?.error({ err: e?.message, downstreamPath }, "identity-svc proxy failed");
+    return reply.status(502).send({ error: "Upstream identity-svc unavailable" });
+  }
+  const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok || json === null) {
+    return reply
+      .status(res.ok ? 502 : res.status)
+      .send(json ?? { error: "Upstream identity-svc returned an unreadable response" });
+  }
+  return identityPageToEnvelope(json, key, page, size);
 }
 
 function normalizeBillingStatus(value: string | null | undefined): string {
@@ -688,7 +769,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       schema: getAdminSvcLearnersSchema,
       preHandler: (req, reply) => requirePermission(req, reply, Permission.LearnerRead),
     },
-    async (req, reply) => proxyToIdentity(req, reply, "/api/admin/learners"),
+    async (req, reply) => proxyIdentityListEnvelope(req, reply, "/api/admin/learners", "learners"),
   );
   app.get(
     "/api/admin-svc/learners/:id",
@@ -1175,7 +1256,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       schema: getAdminSvcTenantsSchema,
       preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead),
     },
-    async (req, reply) => proxyToIdentity(req, reply, "/api/admin/tenants"),
+    async (req, reply) => proxyIdentityListEnvelope(req, reply, "/api/admin/tenants", "tenants"),
   );
   app.get(
     "/api/admin-svc/tenants/export.csv",

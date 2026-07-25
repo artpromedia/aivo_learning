@@ -19,7 +19,7 @@ import type { EventStore, EventFilter } from "../services/event-store.js";
 /** Principals allowed to see across tenants / append events. */
 const UNSCOPED_ROLES = new Set(["service", "platform_admin"]);
 
-interface ScopedRequestLike {
+export interface ScopedRequestLike {
   enterpriseContext?: {
     actorId?: string;
     actorRole?: string;
@@ -36,7 +36,7 @@ interface ScopedRequestLike {
  *  - `{ scoped: true, tenantId }` for tenant principals,
  *  - `null` for tenant principals WITHOUT a tenant id (refused).
  */
-function tenantScope(req: ScopedRequestLike): { scoped: boolean; tenantId?: string } | null {
+export function tenantScope(req: ScopedRequestLike): { scoped: boolean; tenantId?: string } | null {
   const ctx = req.enterpriseContext;
   if (!ctx) return { scoped: false };
   const role = ctx.tenant?.role ?? ctx.actorRole;

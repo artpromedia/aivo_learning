@@ -7,13 +7,17 @@ import { InMemoryAuditStore } from "./services/audit-store.js";
 import { DrizzleAuditStore } from "./services/drizzle-audit-store.js";
 import { InMemoryEventStore } from "./services/event-store.js";
 import { DrizzleEventStore } from "./services/drizzle-event-store.js";
+import { InMemoryReceiptStore } from "./services/receipt-store.js";
+import { DrizzleReceiptStore } from "./services/drizzle-receipt-store.js";
 
 export { buildApp } from "./server.js";
 export * from "./services/audit-store.js";
 export * from "./services/audit-redaction.js";
 export * from "./services/audit-client.js";
+export * from "./services/receipt-store.js";
 export { DrizzleAuditStore } from "./services/drizzle-audit-store.js";
 export { DrizzleEventStore } from "./services/drizzle-event-store.js";
+export { DrizzleReceiptStore } from "./services/drizzle-receipt-store.js";
 export * from "./jobs/anchor.js";
 export * from "./jobs/tamper.js";
 export * from "./jobs/retention.js";
@@ -60,7 +64,8 @@ if (isMain) {
   const db = databaseUrl ? createDb(databaseUrl) : null;
   const store = db ? new DrizzleAuditStore(db) : new InMemoryAuditStore();
   const eventStore = db ? new DrizzleEventStore(db) : new InMemoryEventStore();
-  buildApp({ store, eventStore })
+  const receiptStore = db ? new DrizzleReceiptStore(db) : new InMemoryReceiptStore();
+  buildApp({ store, eventStore, receiptStore })
     .then(async (app) => {
       await app.listen({ port: PORT, host: "0.0.0.0" });
       console.log(

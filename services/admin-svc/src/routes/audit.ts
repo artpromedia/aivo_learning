@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import { adminAuditLog, districtActivityLog, appendAudit } from "@aivo/db";
 import { Permission } from "@aivo/security";
 import { createReadDedupe } from "@aivo/audit-client";
-import { eq, desc, asc, sql, and, gte, lte, or, count, ilike } from "drizzle-orm";
+import { eq, desc, asc, sql, and, gte, gt, lt, lte, or, count, ilike } from "drizzle-orm";
 import { startCsv, EXPORT_ROW_CAP } from "../lib/csv.js";
 import {
   getAdminSvcAuditLogExportSchema,
@@ -46,6 +46,24 @@ export async function logAuditEvent(
   });
 }
 
+// ── AdminDataGrid cursor envelope (packet A3) ───────────────────────────────
+// Opaque cursors are base64url JSON; the browser never inspects them, so the
+// payload can be whatever the endpoint's keyset (or offset) needs.
+
+export function encodeCursor(cursor: Record<string, unknown>): string {
+  return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
+}
+
+export function decodeCursor<T extends Record<string, unknown>>(raw: unknown): T | null {
+  if (typeof raw !== "string" || !raw) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as T) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function registerAuditRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/audit-log",
@@ -54,6 +72,10 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
       preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
     },
     async (request) => {
+      // AdminDataGrid envelope (packet A3), keyset on `seq` — the audit table
+      // is append-only and unbounded, so page position must not be an OFFSET
+      // scan. `q`/`size` are the grid's names; `search`/`pageSize` kept for
+      // pre-envelope callers.
       const {
         action,
         actorId,
@@ -61,15 +83,16 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
         resourceId,
         from,
         to,
-        page = "1",
-        pageSize = "50",
+        size: sizeStr,
+        pageSize,
+        q,
         search,
         sort,
+        cursor: cursorRaw,
       } = request.query as any;
 
-      const pageNum = Math.max(1, Number(page));
-      const size = Math.max(1, Math.min(100, Number(pageSize)));
-      const offset = (pageNum - 1) * size;
+      const size = Math.max(1, Math.min(100, Number(sizeStr ?? pageSize ?? 50) || 50));
+      const needle = q ?? search;
 
       const conditions: any[] = [];
       if (action) conditions.push(eq(adminAuditLog.action, action));
@@ -78,31 +101,80 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
       if (resourceId) conditions.push(eq(adminAuditLog.resourceId, resourceId));
       if (from) conditions.push(gte(adminAuditLog.createdAt, new Date(from)));
       if (to) conditions.push(lte(adminAuditLog.createdAt, new Date(to)));
-      if (search) {
+      if (needle) {
         conditions.push(
           or(
-            ilike(adminAuditLog.actorEmail, `%${search}%`),
-            ilike(adminAuditLog.action, `%${search}%`),
-            sql`${adminAuditLog.details}::text ILIKE ${"%" + search + "%"}`,
+            ilike(adminAuditLog.actorEmail, `%${needle}%`),
+            ilike(adminAuditLog.action, `%${needle}%`),
+            sql`${adminAuditLog.details}::text ILIKE ${"%" + needle + "%"}`,
           ),
         );
       }
+      const whereOf = (conds: any[]) => (conds.length > 0 ? and(...conds) : undefined);
+      const where = whereOf(conditions);
 
-      const where = conditions.length > 0 ? and(...conditions) : undefined;
+      // Sprint B3 — whitelisted sort; anything else keeps newest-first. seq is
+      // insertion-ordered, so it doubles as the createdAt sort key with a
+      // total order (createdAt alone ties within a millisecond).
+      const ascending =
+        sort === "createdAt:asc" || sort === "at:asc" || sort === "occurredAt:asc";
 
       const [totalResult] = await db.select({ count: count() }).from(adminAuditLog).where(where);
+      const total = Number(totalResult.count);
 
-      // Sprint B3 — whitelisted sort; anything else keeps newest-first.
-      const order = sort === "createdAt:asc" ? asc(adminAuditLog.createdAt) : desc(adminAuditLog.createdAt);
-      const entries = await db
+      const cur = decodeCursor<{ seq?: number; dir?: string }>(cursorRaw);
+      const cursorSeq = cur && Number.isFinite(Number(cur.seq)) ? Number(cur.seq) : null;
+      const dirPrev = cur?.dir === "prev";
+      const keyConds = [...conditions];
+      if (cursorSeq !== null) {
+        // "next" continues past the cursor in display order; "prev" walks back.
+        const forward = ascending ? !dirPrev : dirPrev;
+        keyConds.push(
+          forward ? gt(adminAuditLog.seq, cursorSeq) : lt(adminAuditLog.seq, cursorSeq),
+        );
+      }
+      // A prev page is fetched in reverse display order (the `size` rows
+      // NEAREST the cursor), then flipped back.
+      const fetchAsc = dirPrev ? !ascending : ascending;
+      let entries = await db
         .select()
         .from(adminAuditLog)
-        .where(where)
-        .orderBy(order)
-        .limit(size)
-        .offset(offset);
+        .where(whereOf(keyConds))
+        .orderBy(fetchAsc ? asc(adminAuditLog.seq) : desc(adminAuditLog.seq))
+        .limit(size);
+      if (dirPrev) entries = [...entries].reverse();
 
-      return { entries, total: totalResult.count, page: pageNum, pageSize: size };
+      // 1-based index of the first row (grid's "51–100 of …"): rows before it
+      // in display order, counted against the SAME filters.
+      let offset = 1;
+      if (entries.length > 0 && cursorSeq !== null) {
+        const first = entries[0];
+        const beforeCond = ascending
+          ? lt(adminAuditLog.seq, first.seq)
+          : gt(adminAuditLog.seq, first.seq);
+        const [beforeResult] = await db
+          .select({ count: count() })
+          .from(adminAuditLog)
+          .where(whereOf([...conditions, beforeCond]));
+        offset = Number(beforeResult.count) + 1;
+      }
+
+      const hasNext = entries.length > 0 && offset - 1 + entries.length < total;
+      return {
+        rows: entries,
+        nextCursor: hasNext
+          ? encodeCursor({ seq: entries[entries.length - 1].seq, dir: "next" })
+          : null,
+        prevCursor:
+          entries.length > 0 && offset > 1
+            ? encodeCursor({ seq: entries[0].seq, dir: "prev" })
+            : null,
+        total,
+        offset,
+        hiddenColumns: [],
+        missingSources: [],
+        asOf: new Date().toISOString(),
+      };
     },
   );
 

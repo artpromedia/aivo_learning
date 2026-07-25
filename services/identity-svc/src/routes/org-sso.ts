@@ -374,6 +374,9 @@ async function orgSsoStepUpSatisfied(req: any): Promise<boolean> {
 
 export async function registerOrgSsoRoutes(app: FastifyInstance) {
   const db = (app as any).db;
+  // requireDistrictAdmin is wired at preValidation (not preHandler): the
+  // /api/org/* prefix has no tenant-scope onRequest hook, and preHandler
+  // would let body-schema 400s outrank auth 401s for unauthenticated calls.
 
   app.get(
     "/api/org/sso",

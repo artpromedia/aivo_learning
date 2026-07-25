@@ -22,6 +22,7 @@ import {
 import { requirePlatformActor, requireEnterpriseActor } from "./lib/namespace-guards.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
+import { registerPlatformConfigRoutes } from "./routes/platform-config.js";
 import { registerPlatformOverviewDemoRoutes } from "./routes/platform-overview-demo.js";
 import { registerBrainAdminRoutes } from "./routes/brain-admin.js";
 import { registerAuditRoutes } from "./routes/audit.js";
@@ -120,6 +121,7 @@ export async function buildApp(
   await app.register(async (platform) => {
     platform.addHook("preHandler", requirePlatformActor);
     registerPlatformRoutes(platform, db);
+    registerPlatformConfigRoutes(platform, db);
     registerPlatformOverviewDemoRoutes(platform, db);
     registerBrainAdminRoutes(platform, db);
     registerSearchRoutes(platform, db);
