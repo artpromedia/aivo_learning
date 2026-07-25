@@ -18,12 +18,13 @@
  *     with the remaining days.
  */
 import type { FastifyInstance } from "fastify";
-import type {
-  ProfileRecommendation,
-  ProfileRecommendationType,
+import {
+  dedupKeyFor,
+  type ProfileRecommendation,
+  type ProfileRecommendationType,
 } from "../services/types.js";
 import type { RecommendationStore } from "../services/recommendation-store.js";
-import { notifyGuardianOfPending } from "../services/recommendation-notifier.js";
+import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
 import { defaultStore } from "./recommendations.js";
 import { requireServiceToken } from "./require-service-token.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
@@ -124,26 +125,35 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
         ? body.confidence
         : 0.5;
     const createdAt = new Date(now()).toISOString();
+    const evidence: ProfileRecommendation["evidence"] = [
+      {
+        source: "tutor_session",
+        summary:
+          typeof body.evidenceSummary === "string" && body.evidenceSummary.trim()
+            ? body.evidenceSummary.trim().slice(0, 400)
+            : `Proposed by the ${body.tutorKey} tutor during a live session.`,
+        occurredAt: createdAt,
+        metadata: body.sessionId
+          ? { sessionId: body.sessionId, tutorKey: body.tutorKey }
+          : { tutorKey: body.tutorKey },
+      },
+    ];
     const recommendation: ProfileRecommendation = {
       id: `rec_${Math.random().toString(36).slice(2, 10)}${now().toString(36)}`,
       learnerId: body.learnerId,
+      tenantId: tenantId ?? "",
       type: body.type,
       title,
       parentSummary,
+      teacherSummary: null,
+      therapistSummary: null,
+      districtCategory: body.type,
       currentValue: body.currentValue ?? null,
       proposedValue: body.proposedValue,
       confidence,
-      evidence: [
-        {
-          source: "tutor_session",
-          summary:
-            typeof body.evidenceSummary === "string" && body.evidenceSummary.trim()
-              ? body.evidenceSummary.trim().slice(0, 400)
-              : `Proposed by the ${body.tutorKey} tutor during a live session.`,
-          occurredAt: createdAt,
-          metadata: body.sessionId ? { sessionId: body.sessionId, tutorKey: body.tutorKey } : { tutorKey: body.tutorKey },
-        },
-      ],
+      evidenceSufficiency: "minimal",
+      severity: "notice",
+      evidence,
       safety: {
         requiresParentApproval: true,
         affectsIEP: false,
@@ -151,6 +161,11 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
         reversible: true,
       },
       status: "PENDING",
+      dedupKey: dedupKeyFor(body.type, body.tutorKey),
+      requiredRecipients: [{ role: "parent" }],
+      modelVersion: "tutor-agent-v1",
+      promptVersion: body.tutorKey,
+      policyVersion: "tutor-propose-v1",
       createdAt,
       updatedAt: createdAt,
     };
@@ -174,7 +189,7 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
     });
 
     if (deps.db) {
-      void notifyGuardianOfPending(deps.db, request.log, {
+      await notifyCareTeamOfPending(deps.db, request.log, {
         learnerId: body.learnerId,
         recommendations: [recommendation],
       });

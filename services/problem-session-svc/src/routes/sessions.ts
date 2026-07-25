@@ -188,9 +188,12 @@ export function registerSessionRoutes(
       if (!ownership) return;
       const session = await store.completeSession(request.params.id);
       if (!session) return reply.code(404).send({ error: "Not found" });
-      // Sprint 07: trigger recommendation candidate generation from
-      // accumulated session signals. Flag-gated; fire-and-forget.
-      void maybeEmitRecommendationSignals(store, session.id);
+      // ADR 0011: durable (outbox-backed) recommendation-signal emission —
+      // enqueue failures are logged, and the drain worker owns delivery.
+      await maybeEmitRecommendationSignals(store, session.id, {
+        db,
+        log: request.log,
+      });
       return session;
     },
   );

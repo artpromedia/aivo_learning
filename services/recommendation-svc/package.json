@@ -24,6 +24,7 @@
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
+    "@aivo/scheduling": "workspace:*",
     "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
     "@fastify/cors": "^11.0.0",

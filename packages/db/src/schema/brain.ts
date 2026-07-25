@@ -108,6 +108,12 @@ export const brainRecommendations = pgTable("brain_recommendations", {
   resolvedBy: uuid("resolved_by"),
   parentNotes: text("parent_notes"),
   resolvedAt: timestamp("resolved_at"),
+  /**
+   * ADR 0011 §5: set when migration 0177 (or the runtime bridge) carried
+   * this open legacy row into profile_recommendations_v2 — the row is a
+   * read-only mirror from then on, never a competing system of record.
+   */
+  supersededByV2Id: uuid("superseded_by_v2_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

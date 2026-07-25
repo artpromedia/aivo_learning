@@ -1,15 +1,27 @@
 /**
- * Drizzle-backed persistence helpers for the recommendations-v2 table.
+ * Drizzle-backed persistence for the recommendations-v2 table.
  *
- * The in-memory STORE in routes/recommendations.ts is the default for
- * development and tests; production wiring constructs this helper and
- * lets the route use it as the source of truth.
+ * Contract (ADR 0011 §5): tenant/school/district scope is populated by the
+ * store FROM THE AUTHORITATIVE LEARNER ROW at creation, never from request
+ * input. A create with a tenant mismatch against the learner row throws —
+ * a recommendation must never exist outside its learner's tenant.
  */
 
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Database } from "@aivo/db";
-import { profileRecommendationSnapshots, profileRecommendationsV2 } from "@aivo/db";
-import type { BrainSnapshot, ProfileRecommendation, RecommendationEvidence } from "./types.js";
+import {
+  RECOMMENDATION_V2_OPEN_STATUSES,
+  learners,
+  profileRecommendationSnapshots,
+  profileRecommendationsV2,
+} from "@aivo/db";
+import type {
+  AppliedReceipt,
+  BrainSnapshot,
+  ProfileRecommendation,
+  RecommendationEvidence,
+  RequiredRecipient,
+} from "./types.js";
 
 function rowToRecommendation(
   row: typeof profileRecommendationsV2.$inferSelect,
@@ -17,14 +29,26 @@ function rowToRecommendation(
   return {
     id: row.id,
     learnerId: row.learnerId,
+    tenantId: row.tenantId,
+    schoolId: row.schoolId ?? null,
+    districtId: row.districtId ?? null,
     type: row.type as ProfileRecommendation["type"],
     title: row.title,
     parentSummary: row.parentSummary,
+    teacherSummary: row.teacherSummary ?? null,
+    therapistSummary: row.therapistSummary ?? null,
+    districtCategory: row.districtCategory ?? null,
     currentValue: row.currentValue,
     proposedValue: row.proposedValue,
     amendedValue: row.amendedValue ?? undefined,
     confidence: row.confidence,
+    evidenceSufficiency:
+      (row.evidenceSufficiency as ProfileRecommendation["evidenceSufficiency"]) ?? "minimal",
+    severity: (row.severity as ProfileRecommendation["severity"]) ?? "notice",
     evidence: (row.evidenceJson as RecommendationEvidence[]) ?? [],
+    findingId: row.findingId ?? null,
+    baseProfileVersion: row.baseProfileVersion ?? null,
+    baseObservedStateVersion: row.baseObservedStateVersion ?? null,
     safety: {
       requiresParentApproval: true,
       affectsIEP: row.affectsIep,
@@ -32,6 +56,18 @@ function rowToRecommendation(
       reversible: row.reversible,
     },
     status: row.status as ProfileRecommendation["status"],
+    dedupKey: row.dedupKey ?? null,
+    cooldownUntil: row.cooldownUntil ? row.cooldownUntil.toISOString() : null,
+    expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
+    supersededBy: row.supersededBy ?? null,
+    decidedBy: row.decidedBy ?? null,
+    decidedRole: row.decidedRole ?? null,
+    decidedAt: row.decidedAt ? row.decidedAt.toISOString() : null,
+    appliedReceipt: (row.appliedReceipt as AppliedReceipt | null) ?? null,
+    requiredRecipients: (row.requiredRecipients as RequiredRecipient[]) ?? [],
+    modelVersion: row.modelVersion ?? null,
+    policyVersion: row.policyVersion ?? null,
+    promptVersion: row.promptVersion ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     appliedAt: row.appliedAt ? row.appliedAt.toISOString() : undefined,
@@ -42,25 +78,65 @@ function rowToRecommendation(
 export class DrizzleRecommendationStore {
   constructor(private readonly db: Database) {}
 
+  /**
+   * Create a recommendation. Tenant/school/district scope comes from the
+   * learner row; the caller's tenantId (when provided) is validated against
+   * it — mismatch throws rather than persisting a mis-scoped row.
+   */
   async create(rec: ProfileRecommendation): Promise<ProfileRecommendation> {
+    const [learner] = await this.db
+      .select({
+        tenantId: learners.tenantId,
+        schoolId: learners.schoolId,
+        districtId: learners.districtId,
+      })
+      .from(learners)
+      .where(eq(learners.id, rec.learnerId))
+      .limit(1);
+    if (!learner) {
+      throw new Error(`recommendation_create_learner_not_found:${rec.learnerId}`);
+    }
+    if (rec.tenantId && rec.tenantId !== learner.tenantId) {
+      throw new Error(
+        `recommendation_create_tenant_mismatch:${rec.learnerId}:${rec.tenantId}`,
+      );
+    }
     const [row] = await this.db
       .insert(profileRecommendationsV2)
       .values({
         id: rec.id,
         learnerId: rec.learnerId,
+        tenantId: learner.tenantId,
+        schoolId: learner.schoolId ?? null,
+        districtId: learner.districtId ?? null,
         type: rec.type,
         title: rec.title,
         parentSummary: rec.parentSummary,
+        teacherSummary: rec.teacherSummary ?? null,
+        therapistSummary: rec.therapistSummary ?? null,
+        districtCategory: rec.districtCategory ?? null,
         currentValue: rec.currentValue,
         proposedValue: rec.proposedValue,
         amendedValue: rec.amendedValue,
         confidence: rec.confidence,
+        evidenceSufficiency: rec.evidenceSufficiency,
+        severity: rec.severity,
         evidenceJson: rec.evidence,
+        findingId: rec.findingId ?? null,
+        baseProfileVersion: rec.baseProfileVersion ?? null,
+        baseObservedStateVersion: rec.baseObservedStateVersion ?? null,
         requiresParentApproval: rec.safety.requiresParentApproval,
         affectsIep: rec.safety.affectsIEP,
         affectsInstructionalAccess: rec.safety.affectsInstructionalAccess,
         reversible: rec.safety.reversible,
         status: rec.status,
+        dedupKey: rec.dedupKey ?? null,
+        cooldownUntil: rec.cooldownUntil ? new Date(rec.cooldownUntil) : null,
+        expiresAt: rec.expiresAt ? new Date(rec.expiresAt) : null,
+        requiredRecipients: rec.requiredRecipients ?? [],
+        modelVersion: rec.modelVersion ?? null,
+        policyVersion: rec.policyVersion ?? null,
+        promptVersion: rec.promptVersion ?? null,
         declineReason: rec.declineReason,
       })
       .returning();
@@ -86,6 +162,12 @@ export class DrizzleRecommendationStore {
         amendedValue: patch.amendedValue,
         appliedAt: patch.appliedAt ? new Date(patch.appliedAt) : undefined,
         declineReason: patch.declineReason,
+        decidedBy: patch.decidedBy ?? undefined,
+        decidedRole: patch.decidedRole ?? undefined,
+        decidedAt: patch.decidedAt ? new Date(patch.decidedAt) : undefined,
+        appliedReceipt: patch.appliedReceipt ?? undefined,
+        supersededBy: patch.supersededBy ?? undefined,
+        cooldownUntil: patch.cooldownUntil ? new Date(patch.cooldownUntil) : undefined,
         updatedAt: new Date(),
       })
       .where(eq(profileRecommendationsV2.id, id))
@@ -98,6 +180,24 @@ export class DrizzleRecommendationStore {
       .select()
       .from(profileRecommendationsV2)
       .where(eq(profileRecommendationsV2.learnerId, learnerId))
+      .orderBy(desc(profileRecommendationsV2.createdAt));
+    return rows.map(rowToRecommendation);
+  }
+
+  /** Open rows (dedup scope) for a learner, optionally by dedup key. */
+  async listOpenByLearner(
+    learnerId: string,
+    dedupKey?: string,
+  ): Promise<ProfileRecommendation[]> {
+    const conditions = [
+      eq(profileRecommendationsV2.learnerId, learnerId),
+      inArray(profileRecommendationsV2.status, [...RECOMMENDATION_V2_OPEN_STATUSES]),
+    ];
+    if (dedupKey) conditions.push(eq(profileRecommendationsV2.dedupKey, dedupKey));
+    const rows = await this.db
+      .select()
+      .from(profileRecommendationsV2)
+      .where(and(...conditions))
       .orderBy(desc(profileRecommendationsV2.createdAt));
     return rows.map(rowToRecommendation);
   }

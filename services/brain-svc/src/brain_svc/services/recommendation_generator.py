@@ -325,8 +325,35 @@ def _iep_goal_recommendations(
     return created
 
 
+def _profile_recommendations_v2_enabled() -> bool:
+    """Mirror of routes/brain.py — v2 defaults ON when unset."""
+    import os
+
+    raw = os.environ.get("AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2", "")
+    if not raw.strip():
+        return True
+    return raw.strip().lower() not in {"0", "false", "no", "off"}
+
+
 def generate_for_learner(db: Session, learner_id: str) -> dict:
-    """Run every generator for a single learner. Returns a summary."""
+    """Run every generator for a single learner. Returns a summary.
+
+    ADR 0011 §5 — ONE recommendation system of record. When the v2 loop is
+    enabled (the production default), this legacy generator STOPS minting
+    brain_recommendations rows: regression/rebaseline/plateau detection is
+    owned by the Main Brain monitor (recommendation-svc), IEP-affecting
+    proposals flow through the Living IEP lifecycle (ADR 0010), and open
+    legacy rows were migrated by db migration 0177. brain_upgrade
+    (master-template propagation consent) is a separate workflow and is
+    unaffected.
+    """
+    if _profile_recommendations_v2_enabled():
+        return {
+            "learnerId": learner_id,
+            "created": [],
+            "count": 0,
+            "delegated": "profile_recommendations_v2",
+        }
     tenant = db.execute(
         text("SELECT tenant_id FROM learners WHERE id = :lid"),
         {"lid": learner_id},

@@ -1140,8 +1140,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           // subject-scoped, and pass the per-subject band map through.
           const subjectKey = canonicalSubjectKey(session.subject) ?? undefined;
           await emitMasterySignals({
+            db,
             tenantId: session.tenantId,
             learnerId: session.learnerId,
+            sessionId: session.id,
             movements: masteryMovements.map((m) => ({ ...m, subjectKey })),
             currentProfile: {
               deliveryLevel:
@@ -1158,14 +1160,20 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             },
           });
           // P0 — close the loop into the local model: the same per-skill movements become BKT
-          // observations so the brain improves every session (flag-gated, fire-and-forget).
+          // observations (durable outbox; flag-gated).
           await emitMasteryObservations({
+            db,
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             sessionId: session.id,
             movements: masteryMovements.map((m) => ({ ...m, subjectKey })),
           });
-        })().catch(() => {});
+        })().catch((err) => {
+          request.log.error(
+            { err: err instanceof Error ? err.message : String(err), sessionId: session.id },
+            "[sessions] evidence outbox enqueue failed",
+          );
+        });
       }
 
       // P1 (learner progress pipeline): streak + daily-activity milestone +

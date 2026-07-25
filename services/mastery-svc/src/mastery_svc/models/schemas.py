@@ -13,6 +13,15 @@ class ObserveRequest(BaseModel):
     difficulty: str | None = None
     latency_ms: int | None = None
     source: str | None = None
+    # Phase 4 evidence contract (ADR 0011): supported answers stay distinct
+    # from independent ones, and access barriers never lower ability.
+    supported: bool = False
+    support_level: int | None = None
+    prompt_level: int | None = None
+    hints_used: int | None = None
+    modality: str | None = None
+    input_mode: str | None = None
+    access_barrier: bool = False
     # Idempotency key: replaying the same event id is a no-op (the model never
     # double-counts a graded answer that was retried by an at-least-once sender).
     event_id: str | None = None

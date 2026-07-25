@@ -3,10 +3,17 @@ import cors from "@fastify/cors";
 import { corsPluginOptions } from "@aivo/security";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
+import { adaptiveOutboxBacklog, drainAdaptiveOutboxOnce } from "@aivo/db";
+import {
+  createDrizzleAdvisoryLock,
+  createDrizzleLedger,
+  startSafeCron,
+} from "@aivo/scheduling";
 import {
   InMemoryProblemSessionStore,
   type ProblemSessionStore,
 } from "./services/problem-session-store.js";
+import { deliverProblemSessionOutboxRow } from "./services/recommendation-signal-emitter.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
 import { registerEventRoutes } from "./routes/events.js";
 
@@ -16,6 +23,8 @@ export interface BuildAppOptions {
   store?: ProblemSessionStore;
   /** When true, skip auth hook (used by unit tests). */
   skipAuth?: boolean;
+  /** When true, skip background jobs (outbox drain) — unit tests. */
+  skipJobs?: boolean;
   /**
    * Optional drizzle client. Required for the per-learner scope check on
    * routes that accept tenantId/learnerId/problemSessionId from caller
@@ -44,6 +53,37 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   registerSessionRoutes(app, store, db);
   registerEventRoutes(app, store, db);
+
+  // Adaptive-evidence outbox drain (ADR 0011 Phase 8): deliver session
+  // signals to recommendation-svc with service auth + retry — fleet-safe.
+  if (db && !options.skipJobs) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const dbAny = db as any;
+    const outboxHandle = startSafeCron({
+      jobName: "problem-session-outbox-drain",
+      periodMs: 60 * 1000,
+      tickIntervalMs: 30 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await drainAdaptiveOutboxOnce(db, {
+          sourceService: "problem-session-svc",
+          log: app.log,
+          deliver: deliverProblemSessionOutboxRow,
+        });
+        return {
+          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.delivered,
+          failed: stats.retried + stats.deadLettered,
+        };
+      },
+    });
+    app.addHook("onClose", async () => outboxHandle.stop());
+    app.get("/internal/outbox-backlog", async () =>
+      adaptiveOutboxBacklog(db, "problem-session-svc"),
+    );
+  }
 
   return app;
 }

@@ -1,16 +1,18 @@
 /**
- * Sprint 07 trigger: after key problem-session events accumulate, push
- * candidate-generation signals to `@aivo/recommendation-svc`. Flag-gated
- * on `AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2`.
+ * Problem-session → recommendation-svc evidence emission (ADR 0011
+ * Phase 1/8 — durable, authenticated, tenant-scoped).
  *
- * The emitter looks at the most recent events / attempts on a problem
- * session and converts them into the `LearnerSignal` shape consumed by
- * `POST /api/recommendations/candidates`. Nothing is stored locally; the
- * recommendation service decides whether the evidence is sufficient.
- *
- * All errors are swallowed — telemetry-grade integration.
+ * The emitter converts a completed session's attempts/events into
+ * `LearnerSignal`s and enqueues ONE transactional-outbox row per session;
+ * the fleet-safe drain worker delivers via the canonical internal service
+ * client (signed service identity, tenant scope, idempotency, response
+ * inspection, bounded retry, dead-letter). Without a db (dev in-memory
+ * mode) the call goes direct but STILL authenticated and STILL inspected —
+ * a failure is logged, never swallowed.
  */
 
+import { callInternalService } from "@aivo/security";
+import { enqueueAdaptiveEvent, type OutboxDeliveryRow } from "@aivo/db";
 import type {
   ProblemSessionAttemptRecord,
   ProblemSessionEventRecord,
@@ -19,6 +21,18 @@ import type {
 } from "./problem-session-store.js";
 
 const RECOMMENDATION_SVC_URL = process.env.RECOMMENDATION_SVC_URL ?? "http://localhost:3066";
+const SERVICE_NAME = "problem-session-svc";
+
+interface LogLike {
+  warn: (obj: object, msg?: string) => void;
+}
+
+/** Structural slice of the Drizzle handle used for outbox enqueue. */
+export interface OutboxDbLike {
+  insert: (...args: never[]) => unknown;
+  select: (...args: never[]) => unknown;
+  update: (...args: never[]) => unknown;
+}
 
 function profileRecommendationsV2Enabled(): boolean {
   const raw = process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2;
@@ -102,8 +116,10 @@ function buildSignalsFromSession(
 export async function maybeEmitRecommendationSignals(
   store: ProblemSessionStore,
   problemSessionId: string,
+  opts: { db?: OutboxDbLike | null; log?: LogLike } = {},
 ): Promise<void> {
   if (!profileRecommendationsV2Enabled()) return;
+  const log = opts.log ?? { warn: () => {} };
   try {
     const session = await store.getSession(problemSessionId);
     if (!session) return;
@@ -113,16 +129,79 @@ export async function maybeEmitRecommendationSignals(
     ]);
     const signals = buildSignalsFromSession(session, attempts, events);
     if (signals.length === 0) return;
-    await fetch(`${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+    const payload = {
+      learnerId: session.learnerId,
+      tenantId: session.tenantId,
+      signals,
+      currentProfile: {},
+    };
+    if (opts.db) {
+      // Durable path: outbox row in the session database; the drain worker
+      // delivers with retry.
+      await enqueueAdaptiveEvent(opts.db, {
+        tenantId: session.tenantId,
         learnerId: session.learnerId,
-        signals,
-        currentProfile: {},
-      }),
+        eventType: "problem_session.signals",
+        aggregateType: "problem_session",
+        aggregateId: session.id,
+        payload,
+        sourceService: SERVICE_NAME,
+        audience: "recommendation-svc",
+        targetPath: "/api/recommendations/candidates",
+        idempotencyKey: `problem-session-signals:${session.id}`,
+      });
+      return;
+    }
+    // Dev in-memory mode: direct but authenticated + inspected.
+    const result = await callInternalService({
+      serviceName: SERVICE_NAME,
+      audience: "recommendation-svc",
+      url: `${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`,
+      tenantId: session.tenantId,
+      idempotencyKey: `problem-session-signals:${session.id}`,
+      body: payload,
     });
-  } catch {
-    // Recommendation candidate generation must never break the session flow.
+    if (!result.ok) {
+      log.warn(
+        {
+          event: "problem_session.signal_delivery_failed",
+          problemSessionId,
+          status: result.status,
+          error: result.error,
+        },
+        "[recommendation-signal-emitter] candidate delivery failed (no outbox in dev mode)",
+      );
+    }
+  } catch (err) {
+    log.warn(
+      {
+        event: "problem_session.signal_emit_failed",
+        problemSessionId,
+        err: err instanceof Error ? err.message : String(err),
+      },
+      "[recommendation-signal-emitter] signal emission failed",
+    );
   }
+}
+
+/** Drain-worker delivery for problem-session-svc outbox rows. */
+export async function deliverProblemSessionOutboxRow(
+  row: OutboxDeliveryRow,
+): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
+  if (row.audience !== "recommendation-svc" || !row.targetPath) {
+    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
+  }
+  const result = await callInternalService({
+    serviceName: SERVICE_NAME,
+    audience: row.audience,
+    url: `${RECOMMENDATION_SVC_URL}${row.targetPath}`,
+    tenantId: row.tenantId ?? undefined,
+    correlationId: row.correlationId ?? undefined,
+    causationId: row.causationId ?? undefined,
+    idempotencyKey: row.idempotencyKey,
+    body: row.payload,
+  });
+  return result.ok
+    ? { ok: true }
+    : { ok: false, error: result.error, retryable: result.retryable };
 }

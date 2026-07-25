@@ -94,6 +94,8 @@
     "assessment:bank:import": "pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts ../item-bank/data/assessment-bank-v1.json",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
+    "main-brain:invariants": "node scripts/check-main-brain-invariants.mjs",
+    "model:scorecards": "node scripts/check-model-scorecards.mjs",
     "ports:contract": "node scripts/check-service-port-contract.mjs",
     "platform-admin:no-fixtures": "node scripts/check-platform-admin-no-fixtures.mjs",
     "agent:eval:verify": "node scripts/ci/verify-agent-scorecard.mjs",

@@ -64,10 +64,10 @@ export function listPendingProfileRecommendations(
 }
 
 /**
- * Record the parent's decision. Matches the service's DecisionBody exactly:
- * `{ actorRole, reason? }` — actor identity travels in the BFF-injected
- * headers, not the body. Accept applies the effect server-side; decline only
- * records the decision (optionally with a reason).
+ * Record the parent's decision. The actor is derived server-side from the
+ * verified session the BFF forwards (ADR 0011) — a body-supplied actorRole
+ * is rejected with 400, so the body carries only the optional reason.
+ * Accept applies the effect server-side; decline only records the decision.
  */
 export function decideProfileRecommendation(
   recommendationId: string,
@@ -77,7 +77,7 @@ export function decideProfileRecommendation(
   return viaServiceWrite<{ recommendation?: ProfileRecommendation }, ProfileRecommendation | null>(
     SVC,
     `/api/recommendations/${encodeURIComponent(recommendationId)}/${decision}`,
-    { method: "POST", body: { actorRole: "parent", ...(reason ? { reason } : {}) } },
+    { method: "POST", body: reason ? { reason } : {} },
     (w) => w?.recommendation ?? null,
     () => ok<ProfileRecommendation | null>(null),
   );

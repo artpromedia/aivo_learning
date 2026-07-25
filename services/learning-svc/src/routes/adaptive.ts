@@ -368,4 +368,60 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       curriculumTarget: plan.curriculumTarget,
     };
   });
+
+  // BD-02 (Main Brain design handoff): per-skill mastery-evidence read —
+  // the SkillEvidenceTable / EvidenceDrawer wire. Rows come straight from
+  // adaptive_mastery_evidence (immutable; standardCode null = bridge skill
+  // that never credits the standard; supportLevel = scaffold rung in force;
+  // hintsUsed/inputMode/latency are captured values — null stays null).
+  app.get("/api/learning/learners/:learnerId/mastery-evidence", {
+    schema: { response: { 200: LOOSE } },
+  }, async (request, reply) => {
+    const { learnerId } = request.params as { learnerId: string };
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const { subject, skill, limit } = request.query as {
+      subject?: string;
+      skill?: string;
+      limit?: string;
+    };
+    const max = Math.min(200, Math.max(1, Number(limit ?? 50) || 50));
+    const conditions = [eq(adaptiveMasteryEvidence.learnerId, learnerId)];
+    if (subject) {
+      conditions.push(
+        eq(adaptiveMasteryEvidence.subjectKey, canonicalSubjectKey(subject) ?? subject),
+      );
+    }
+    if (skill) conditions.push(eq(adaptiveMasteryEvidence.skillId, skill));
+    const rows = await db
+      .select()
+      .from(adaptiveMasteryEvidence)
+      .where(and(...conditions))
+      .orderBy(desc(adaptiveMasteryEvidence.createdAt))
+      .limit(max);
+    return {
+      learnerId,
+      evidence: rows.map((r: typeof adaptiveMasteryEvidence.$inferSelect) => ({
+        id: r.id,
+        subjectKey: r.subjectKey,
+        skillId: r.skillId,
+        standardCode: r.standardCode,
+        isBridgeSkill: r.standardCode === null,
+        targetGrade: r.targetGrade,
+        supportLevel: r.supportLevel,
+        inputMode: r.inputMode,
+        attempted: r.attempted,
+        correct: r.correct,
+        hintsUsed: r.hintsUsed,
+        promptLevel: r.promptLevel,
+        responseLatencyMs: r.responseLatencyMs,
+        outcome: r.outcome,
+        confidence: r.confidence,
+        profileVersion: r.profileVersion,
+        observedStateVersion: r.observedStateVersion,
+        sourceSurface: r.sourceSurface,
+        createdAt: r.createdAt?.toISOString?.() ?? null,
+      })),
+    };
+  });
 }

@@ -1,5 +1,6 @@
 export type { TenantContext, TenantRole } from "./tenant-context.js";
 export {
+  ALL_TENANT_ROLES,
   MissingTenantContextError,
   requireTenantContext,
   isFamilyOnlyTenant,
@@ -12,7 +13,12 @@ export type { AuditContext, BuildAuditContextInput } from "./audit-context.js";
 export { buildAuditContext } from "./audit-context.js";
 
 export { registerEnterpriseAuthHook, DEFAULT_PUBLIC_PATHS } from "./fastify-auth.js";
-export type { EnterpriseAuthOptions, ImpersonatedRequestAuditEvent } from "./fastify-auth.js";
+export type {
+  EnterpriseAuthOptions,
+  ImpersonatedRequestAuditEvent,
+  ServiceIdentityResolution,
+  ServiceIdentityResolver,
+} from "./fastify-auth.js";
 
 export { registerEnterpriseHealth } from "./fastify-health.js";
 export type { HealthResponse } from "./fastify-health.js";

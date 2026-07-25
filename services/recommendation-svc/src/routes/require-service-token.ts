@@ -1,37 +1,45 @@
 /**
  * Peer-service auth guard for recommendation-svc.
  *
- * Some recommendation routes are intended for tutor-agent / internal-svc
- * callers only. The shared INTERNAL_SERVICE_TOKEN must be presented via
- * x-service-token header OR as a Bearer token (the enterprise auth hook
- * already resolves that path to actorRole='platform_admin'). The header
- * fallback exists for callers that haven't migrated to the unified token
- * yet; in development a known dev token is accepted.
+ * The enterprise auth hook resolves a verified `x-service-token` (or the
+ * internal bearer) to a first-class SERVICE context — actorRole "service"
+ * with the caller's verified service name. This guard requires that
+ * context; it never accepts platform_admin as a stand-in (a shared service
+ * secret must not grant human platform-admin authority) and rejects
+ * requests whose audience header names a different service.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
-
-const IS_PROD = process.env.NODE_ENV === "production";
-const DEV_TOKEN = "aivo-internal-dev-token";
-
-function expectedToken(): string {
-  const configured = process.env.INTERNAL_SERVICE_TOKEN ?? "";
-  if (configured) return configured;
-  return IS_PROD ? "" : DEV_TOKEN;
-}
 
 export async function requireServiceToken(
   req: FastifyRequest,
   reply: FastifyReply,
 ): Promise<void> {
-  // The enterprise auth hook resolves the INTERNAL_SERVICE_TOKEN bearer to
-  // actorRole='platform_admin' on the request context — accept that path.
-  if (req.enterpriseContext?.actorRole === "platform_admin") return;
-  const expected = expectedToken();
-  if (!expected) {
-    return reply.code(503).send({ error: "INTERNAL_SERVICE_TOKEN not configured" });
-  }
-  const presented = req.headers["x-service-token"];
-  if (typeof presented !== "string" || presented !== expected) {
-    return reply.code(401).send({ error: "service token required" });
-  }
+  const ctx = req.enterpriseContext;
+  if (ctx?.actorRole === "service") return;
+  return reply.code(401).send({ error: "service identity required" });
+}
+
+/**
+ * Guard factory: only the named evidence-producing services (or the
+ * internal orchestration identity) may call the route. The service name is
+ * the VERIFIED name from the auth hook, never a bare header.
+ */
+export function requireServiceFrom(allowed: readonly string[]) {
+  const allowlist = new Set(allowed);
+  return async function requireAuthorizedService(
+    req: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<void> {
+    const ctx = req.enterpriseContext;
+    if (ctx?.actorRole !== "service") {
+      return reply.code(401).send({ error: "service identity required" });
+    }
+    const name = ctx.serviceName ?? "";
+    if (!allowlist.has(name)) {
+      return reply.code(403).send({
+        error: "service_not_authorized",
+        detail: `Service "${name || "<unnamed>"}" is not an authorized caller for this route`,
+      });
+    }
+  };
 }

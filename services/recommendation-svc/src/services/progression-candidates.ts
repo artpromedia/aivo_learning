@@ -31,7 +31,29 @@ import {
 import { buildEvidenceFromSignals, type LearnerSignal } from "./recommendation-evidence-builder.js";
 import { hasSufficientEvidence } from "./recommendation-policy.js";
 import type { GenerateCandidatesInput } from "./recommendation-generator.js";
-import type { ProfileRecommendation } from "./types.js";
+import {
+  dedupKeyFor,
+  type EvidenceSufficiency,
+  type ProfileRecommendation,
+  type RecommendationEvidence,
+} from "./types.js";
+
+/** Documented sufficiency ladder shared by every candidate factory. */
+export function classifyEvidenceSufficiency(
+  evidence: RecommendationEvidence[],
+): EvidenceSufficiency {
+  if (evidence.length === 0) return "insufficient";
+  const strongBaseline = evidence.some(
+    (e) => e.source === "baseline" && typeof e.value === "number" && Math.abs(e.value) >= 0.7,
+  );
+  if (evidence.length >= 4 || (strongBaseline && evidence.length >= 2)) return "strong";
+  if (evidence.length >= 3 || strongBaseline) return "adequate";
+  if (evidence.length >= 2) return "minimal";
+  return "insufficient";
+}
+
+/** Policy version stamped on generated candidates (threshold registry). */
+export const CANDIDATE_POLICY_VERSION = "candidate-policy-v2";
 
 export const UPWARD_MIN_SKILLS = 3;
 export const UPWARD_MIN_SCORE = 0.65;
@@ -84,18 +106,26 @@ function newRecommendation(
   fields: Pick<
     ProfileRecommendation,
     "type" | "title" | "parentSummary" | "currentValue" | "proposedValue" | "evidence"
-  > & { affectsInstructionalAccess?: boolean },
+  > & { affectsInstructionalAccess?: boolean; dedupScope?: string | null },
 ): ProfileRecommendation {
   const now = new Date().toISOString();
   return {
     id: randomUUID(),
     learnerId: input.learnerId,
+    // Authoritative tenant scope is stamped by the route/store from the
+    // learner row; candidates carry an empty placeholder until then.
+    tenantId: "",
     type: fields.type,
     title: fields.title,
     parentSummary: fields.parentSummary,
+    teacherSummary: null,
+    therapistSummary: null,
+    districtCategory: fields.type,
     currentValue: fields.currentValue,
     proposedValue: fields.proposedValue,
     confidence: Math.min(0.95, 0.5 + 0.1 * fields.evidence.length),
+    evidenceSufficiency: classifyEvidenceSufficiency(fields.evidence),
+    severity: "notice",
     evidence: fields.evidence,
     safety: {
       requiresParentApproval: true,
@@ -104,6 +134,9 @@ function newRecommendation(
       reversible: true,
     },
     status: "PENDING",
+    dedupKey: dedupKeyFor(fields.type, fields.dedupScope ?? null),
+    requiredRecipients: [{ role: "parent" }],
+    policyVersion: CANDIDATE_POLICY_VERSION,
     createdAt: now,
     updatedAt: now,
   };
@@ -180,6 +213,7 @@ export function buildUpwardDeliveryCandidates(
           },
           evidence: stretchEvidence,
           affectsInstructionalAccess: true,
+          dedupScope: groupKey,
         }),
       );
       continue;
@@ -211,6 +245,7 @@ export function buildUpwardDeliveryCandidates(
         },
         evidence,
         affectsInstructionalAccess: true,
+        dedupScope: groupKey,
       }),
     );
   }
@@ -325,21 +360,44 @@ function proposedSubject(rec: ProfileRecommendation): string | null {
   return null;
 }
 
+/** Statuses that suppress a duplicate candidate (open lifecycle scope). */
+const OPEN_STATUSES = new Set([
+  "CORROBORATING",
+  "READY_FOR_REVIEW",
+  "PENDING",
+  "CHANGES_REQUESTED",
+  "APPROVED",
+  "AMENDED",
+  "APPLYING",
+]);
+
 /**
- * Drop candidates that duplicate an existing PENDING recommendation of the
- * same type (and, for upward changes, the same subject).
+ * Drop candidates that duplicate an existing OPEN recommendation of the
+ * same dedup key (falling back to type+subject for legacy rows without
+ * one), or that land inside a declined/expired row's cooldown window.
  */
 export function dedupeAgainstPending(
   candidates: ProfileRecommendation[],
   existing: ProfileRecommendation[],
+  now: Date = new Date(),
 ): ProfileRecommendation[] {
-  const pending = existing.filter((r) => r.status === "PENDING");
+  const open = existing.filter((r) => OPEN_STATUSES.has(r.status));
+  const coolingDown = existing.filter(
+    (r) => r.cooldownUntil && new Date(r.cooldownUntil).getTime() > now.getTime(),
+  );
   return candidates.filter((candidate) => {
-    return !pending.some(
-      (p) =>
+    const duplicate = open.some((p) => {
+      if (candidate.dedupKey && p.dedupKey) return p.dedupKey === candidate.dedupKey;
+      return (
         p.type === candidate.type &&
         (candidate.type !== "delivery_level_change" ||
-          proposedSubject(p) === proposedSubject(candidate)),
+          proposedSubject(p) === proposedSubject(candidate))
+      );
+    });
+    if (duplicate) return false;
+    const cooled = coolingDown.some(
+      (p) => candidate.dedupKey && p.dedupKey === candidate.dedupKey,
     );
+    return !cooled;
   });
 }

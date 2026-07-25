@@ -5,6 +5,8 @@ SQLite session.
 """
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import Session
 
 from mastery_svc import config
@@ -12,6 +14,11 @@ from mastery_svc.models.schemas import ObserveRequest
 from mastery_svc.models.tables import LearnerSkillMastery, MasteryObservation
 from mastery_svc.services import bkt, dkt
 from mastery_svc.services.aggregate import sync_brain_state_aggregate
+
+
+def _utcnow() -> datetime:
+    """Naive UTC now (matches the tables' DateTime columns)."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _trend(recent: list[float]) -> str:
@@ -75,17 +82,49 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
         )
         db.add(row)
 
-    p_new = bkt.bkt_update(row.p_mastery, bool(req.correct), params)
-    recent = list(row.recent_p or [])
-    recent.append(round(p_new, 4))
-    recent = recent[-config.TREND_WINDOW:]
+    # Legacy senders mark supported answers via the source tag only.
+    supported = bool(req.supported) or req.source == "lesson_step_supported"
+    now = _utcnow()
 
-    row.p_mastery = p_new
-    row.theta = bkt.theta_from_p(p_new)
-    row.n_obs = (row.n_obs or 0) + 1
-    row.recent_p = recent  # reassign (not mutate) so SQLAlchemy persists the JSON change
-    row.last_trend = _trend(recent)
+    # Phase 4 (ADR 0011): an access-barrier observation is EVIDENCE OF A
+    # BARRIER, not of ability — the posterior does not move, the barrier is
+    # counted, and the monitor classifies it as access_barrier rather than
+    # regression.
+    if req.access_barrier:
+        row.access_barrier_count = (row.access_barrier_count or 0) + 1
+    else:
+        p_new = bkt.bkt_update(row.p_mastery, bool(req.correct), params)
+        recent = list(row.recent_p or [])
+        recent.append(round(p_new, 4))
+        recent = recent[-config.TREND_WINDOW:]
+        row.p_mastery = p_new
+        row.theta = bkt.theta_from_p(p_new)
+        row.n_obs = (row.n_obs or 0) + 1
+        row.recent_p = recent  # reassign (not mutate) so SQLAlchemy persists it
+        row.last_trend = _trend(recent)
+        if supported:
+            row.supported_obs = (row.supported_obs or 0) + 1
+            if req.correct:
+                row.last_supported_at = now
+        else:
+            row.independent_obs = (row.independent_obs or 0) + 1
+            if req.correct:
+                row.last_independent_at = now
+
+    # Posterior credible width (binomial approximation over observed count).
+    n = max(1, row.n_obs or 1)
+    p = row.p_mastery
+    row.uncertainty = round(2.0 * ((p * (1.0 - p)) / (n + 1)) ** 0.5, 4)
+    # Supported mastery and independent mastery stay DISTINCT states.
+    threshold = config.MASTERY_P_THRESHOLD
+    row.mastered_independently = bool(
+        p >= threshold and (row.independent_obs or 0) >= 2 and row.last_independent_at
+    )
+    row.mastered_with_support = bool(
+        p >= threshold and not row.mastered_independently and (row.supported_obs or 0) >= 1
+    )
     row.model_version = config.MODEL_VERSION
+    row.calibration_version = config.CALIBRATION_VERSION
 
     db.add(
         MasteryObservation(
@@ -97,6 +136,13 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
             difficulty=req.difficulty,
             latency_ms=req.latency_ms,
             source=req.source,
+            supported=supported,
+            support_level=req.support_level,
+            prompt_level=req.prompt_level,
+            hints_used=req.hints_used,
+            modality=req.modality,
+            input_mode=req.input_mode,
+            access_barrier=bool(req.access_barrier),
             event_id=req.event_id,
             model_version=config.MODEL_VERSION,
         )

@@ -21,6 +21,7 @@ import {
   tutorMemories,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
+import { internalServiceHeaders } from "@aivo/security";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   AgentOrchestrator,
@@ -217,9 +218,17 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
         .where(eq(gradebookEntries.id, entry.id));
     },
     async proposeRecommendation(input) {
+      // ADR 0011: /propose requires a verified SERVICE identity — the
+      // canonical header set (the historic bare call 401'd in production
+      // and the agent read it as transport trouble).
       const res = await fetch(`${RECOMMENDATION_SVC_URL}/api/recommendations/propose`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: internalServiceHeaders({
+          serviceName: "tutor-svc",
+          audience: "recommendation-svc",
+          tenantId: (input as { tenantId?: string }).tenantId,
+          idempotencyKey: `tutor-propose:${(input as { sessionId?: string }).sessionId ?? ""}:${(input as { type?: string }).type ?? ""}`,
+        }),
         body: JSON.stringify(input),
         signal: AbortSignal.timeout(2_500),
       });

@@ -20,6 +20,12 @@ def mastery_model_enabled() -> bool:
 
 
 MODEL_VERSION = "bkt-v1"
+# Calibration artifact the served parameters were validated under (Phase 13
+# scorecard binding — promotion gates compare against model_scorecards rows).
+CALIBRATION_VERSION = "bkt-v1-cal-2026-07"
+# Posterior at/above which a skill counts as mastered (supported vs
+# independent mastery stays distinct via the observation counts).
+MASTERY_P_THRESHOLD = 0.8
 
 # ── BKT parameters, per canonical subject ────────────────────────────────────
 #   p_init    = P(L0)  prior probability the skill is already mastered

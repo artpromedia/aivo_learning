@@ -17,6 +17,10 @@ import { startSafeCron, createDrizzleAdvisoryLock, createDrizzleLedger } from "@
 import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
+import {
+  registerNotificationTaskRoutes,
+  runTaskEscalationSweep,
+} from "./routes/notification-tasks.js";
 import { assertRealtimeBusReady } from "./realtime/bus.js";
 import { registerBillingNotificationRoutes } from "./routes/billing-notifications.js";
 import { registerMessageRoutes } from "./routes/messages.js";
@@ -94,6 +98,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   registerHealthRoutes(app);
   registerNotificationRoutes(app, db);
+  registerNotificationTaskRoutes(app, db);
   registerBillingNotificationRoutes(app, db);
   registerMessageRoutes(app, db);
   registerInboxStreamRoutes(app, db);
@@ -145,6 +150,22 @@ async function start() {
     ledger,
     log: logger,
     run: () => runDigestCleanupOnce(db),
+  });
+
+  // ADR 0011 Phase 10 / BD-12: durable task escalation + expiry sweep —
+  // high-priority unread tasks past the window get their escalation marker;
+  // tasks past expires_at close as expired. Hourly, fleet-safe. Nothing is
+  // ever deleted by this sweep.
+  startSafeCron({
+    jobName: "comms.task-escalation",
+    periodMs: 60 * 60 * 1000,
+    lock,
+    ledger,
+    log: logger,
+    run: async () => {
+      const result = await runTaskEscalationSweep(db);
+      return { status: "ok", sent: result.escalated, failed: 0 };
+    },
   });
 
   // Sprint C-08: invite reminder batches.

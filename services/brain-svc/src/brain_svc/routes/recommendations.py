@@ -36,6 +36,23 @@ async def generate_recommendations(
 
 @router.post("/")
 async def create_recommendation(request: RecommendationCreate, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    # ADR 0011 §5 — one system of record. Learner-profile recommendation
+    # creation goes through recommendation-svc's validated pipeline when v2
+    # is on; only the master-template propagation consent (brain_upgrade)
+    # remains a legacy-row workflow.
+    from brain_svc.services.recommendation_generator import (
+        _profile_recommendations_v2_enabled,
+    )
+
+    if _profile_recommendations_v2_enabled() and request.type != "brain_upgrade":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "legacy brain_recommendations creation is disabled: "
+                "profile recommendations flow through recommendation-svc "
+                "(profile_recommendations_v2)"
+            ),
+        )
     rec_id = str(uuid.uuid4())
     db.execute(
         text("""INSERT INTO brain_recommendations
