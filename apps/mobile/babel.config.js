@@ -40,6 +40,7 @@ module.exports = function babelConfig(api) {
             "@aivo/design-tokens": "../../packages/design-tokens/src/index",
             "@aivo/nav-registry": "../../packages/nav-registry/src/index",
             "@aivo/identity-display": "../../packages/identity-display/src/index",
+            "@aivo/state-contract": "../../packages/state-contract/src/index",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

@@ -1,8 +1,18 @@
 import * as React from "react";
-import { View, Text, ActivityIndicator, Pressable, StyleSheet } from "react-native";
-import { C } from "@mobile/theme";
+import { View, Text, ActivityIndicator, Pressable, StyleSheet, AccessibilityInfo } from "react-native";
+import type { StateId } from "@aivo/state-contract";
+import { C, RADIUS, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+
+/**
+ * The native half of the state taxonomy (@aivo/state-contract).
+ *
+ * Same 22 meanings as the web, drawn for a phone. Every string is a key — the
+ * kit used to hardcode English and emoji, which meant a Spanish-speaking
+ * parent hitting an error read it in English. Every failure carries a recovery
+ * action, and state changes that replace content are announced.
+ */
 
 /** Result-shaped object from useData/useResult. */
 export interface Res<T> {
@@ -11,12 +21,34 @@ export interface Res<T> {
   reload: () => void;
 }
 
+/** Announce a state change that swaps out content (04, rule 3). */
+function useAnnounce(message: string | null) {
+  React.useEffect(() => {
+    if (message) AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
+}
+
 export function Loading() {
   const t = useTranslations("mobile.states");
   return (
-    <View style={s.wrap}>
+    <View style={s.wrap} accessibilityRole="progressbar">
       <ActivityIndicator color={C.primary} />
       <Text style={s.sub}>{t("loading")}</Text>
+    </View>
+  );
+}
+
+/**
+ * `loading.skeleton` — shimmer blocks matching the card geometry that is about
+ * to arrive. Native had no skeleton at all; a spinner on a list the user has
+ * seen before is a step backwards from showing its shape.
+ */
+export function Skeleton({ lines = 3, card = true }: { lines?: number; card?: boolean }) {
+  return (
+    <View style={card ? s.skeletonCard : undefined} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: lines }).map((_, i) => (
+        <View key={i} style={[s.skeletonBar, { width: i === lines - 1 ? "60%" : "100%" }]} />
+      ))}
     </View>
   );
 }
@@ -25,7 +57,7 @@ export function EmptyState({ title, body }: { title?: string; body?: string }) {
   const t = useTranslations("mobile.states");
   return (
     <View style={s.wrap}>
-      <Text style={s.emoji}>🌱</Text>
+      <View style={s.bubble}><Icon name="resources" size={22} color={C.muted} /></View>
       <Text style={s.title}>{title ?? t("emptyTitle")}</Text>
       <Text style={s.body}>{body ?? t("emptyBody")}</Text>
     </View>
@@ -34,13 +66,14 @@ export function EmptyState({ title, body }: { title?: string; body?: string }) {
 
 export function ErrorState({ onRetry }: { onRetry?: () => void }) {
   const t = useTranslations("mobile.states");
+  useAnnounce(t("errorTitle"));
   return (
     <View style={s.wrap}>
-      <Text style={s.emoji}>😕</Text>
+      <View style={[s.bubble, { backgroundColor: "#FEECEB" }]}><Icon name="shield" size={22} color="#DC2626" /></View>
       <Text style={s.title}>{t("errorTitle")}</Text>
       <Text style={s.body}>{t("errorBody")}</Text>
       {onRetry ? (
-        <Pressable onPress={onRetry} style={s.retry} accessibilityRole="button">
+        <Pressable onPress={onRetry} style={s.retry} accessibilityRole="button" accessibilityLabel={t("retry")}>
           <Icon name="refresh" size={15} color="#fff" />
           <Text style={s.retryText}>{t("retry")}</Text>
         </Pressable>
@@ -62,9 +95,145 @@ export function PermissionDenied({ title, body }: { title?: string; body?: strin
   );
 }
 
+/**
+ * `perm.restricted` — the section exists for this role but not for this
+ * learner. It renders in place with the reason; hiding it would read as "this
+ * feature doesn't exist" rather than "you weren't given this part".
+ */
+export function PermissionRestricted({ title, reason }: { title: string; reason?: string }) {
+  const t = useTranslations("mobile.states");
+  return (
+    <View style={s.restricted} accessibilityRole="summary">
+      <Text style={s.restrictedTitle}>{title}</Text>
+      <Text style={s.body}>{reason ?? t("restrictedBody")}</Text>
+    </View>
+  );
+}
+
+/** `offline` — persistent, non-blocking, with the queued-write count. */
+export function OfflineBanner({ queued = 0, onSyncNow }: { queued?: number; onSyncNow?: () => void }) {
+  const t = useTranslations("mobile.states");
+  useAnnounce(t("offlineTitle"));
+  return (
+    <View style={[s.banner, { backgroundColor: "#F1ECE2", borderColor: "#E4D9C2" }]} accessibilityRole="alert">
+      <Icon name="refresh" size={15} color="#8A6D3B" />
+      <Text style={s.bannerText}>{queued > 0 ? t("offlineQueued", { count: queued }) : t("offlineTitle")}</Text>
+      {onSyncNow && queued > 0 ? (
+        <Pressable onPress={onSyncNow} accessibilityRole="button" style={s.bannerBtn}>
+          <Text style={s.bannerBtnText}>{t("syncNow")}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** `stale` — cached content on screen because the refresh failed. */
+export function StaleChip({ minutes, onRefresh }: { minutes: number; onRefresh?: () => void }) {
+  const t = useTranslations("mobile.states");
+  return (
+    <View style={s.chip} accessibilityRole="text">
+      <Icon name="refresh" size={12} color="#B45309" />
+      <Text style={s.chipText}>{t("updatedAgo", { minutes })}</Text>
+      {onRefresh ? (
+        <Pressable onPress={onRefresh} accessibilityRole="button" hitSlop={8}>
+          <Text style={[s.chipText, { textDecorationLine: "underline" }]}>{t("refresh")}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** `sync.pending` — this row is saved on the device, not yet on the server. */
+export function SyncPendingBadge() {
+  const t = useTranslations("mobile.states");
+  return (
+    <View style={[s.chip, { backgroundColor: "#EAF4FE", borderColor: "#CFE4FA" }]}>
+      <Icon name="refresh" size={12} color="#1D4ED8" />
+      <Text style={[s.chipText, { color: "#1D4ED8" }]}>{t("willSync")}</Text>
+    </View>
+  );
+}
+
+/** `rate.limited` — the action is disabled and says for how long. */
+export function RateLimited({ seconds }: { seconds: number }) {
+  const t = useTranslations("mobile.states");
+  const [remaining, setRemaining] = React.useState(seconds);
+  React.useEffect(() => setRemaining(seconds), [seconds]);
+  React.useEffect(() => {
+    if (remaining <= 0) return;
+    const timer = setTimeout(() => setRemaining((r) => r - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [remaining]);
+  const clock = `${Math.floor(Math.max(0, remaining) / 60)}:${String(Math.max(0, remaining) % 60).padStart(2, "0")}`;
+  return (
+    <View style={s.banner} accessibilityRole="text">
+      <Icon name="sessions" size={15} color={C.muted} />
+      <Text style={s.bannerText}>{t("tryAgainIn", { time: clock })}</Text>
+    </View>
+  );
+}
+
+/** `access.revoked` — a grant ended mid-session. Says whose, and who to ask. */
+export function AccessRevoked({ learner, contact }: { learner?: string | null; contact?: string | null }) {
+  const t = useTranslations("mobile.states");
+  useAnnounce(t("revokedTitle"));
+  return (
+    <View style={[s.banner, { backgroundColor: "#FEECEB", borderColor: "#F7C9C6" }]} accessibilityRole="alert">
+      <Icon name="lock" size={15} color="#B91C1C" />
+      <Text style={[s.bannerText, { color: "#7F1D1D" }]}>
+        {learner ? t("revokedNamed", { learner }) : t("revokedTitle")}
+        {contact ? ` ${t("revokedContact", { contact })}` : ""}
+      </Text>
+    </View>
+  );
+}
+
+/** `conflict` — a newer version exists. Never resolved silently. */
+export function ConflictPanel({
+  onKeepMine,
+  onTakeNewest,
+}: {
+  onKeepMine: () => void;
+  onTakeNewest: () => void;
+}) {
+  const t = useTranslations("mobile.states");
+  useAnnounce(t("conflictTitle"));
+  return (
+    <View style={s.conflict} accessibilityRole="alert">
+      <Text style={s.title}>{t("conflictTitle")}</Text>
+      <Text style={s.body}>{t("conflictBody")}</Text>
+      <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
+        <Pressable onPress={onKeepMine} accessibilityRole="button" style={s.ghostBtn}>
+          <Text style={s.ghostBtnText}>{t("keepMine")}</Text>
+        </Pressable>
+        <Pressable onPress={onTakeNewest} accessibilityRole="button" style={s.retry}>
+          <Text style={s.retryText}>{t("takeNewest")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/** `invite.expired` — a used or expired token, with a way to ask for a new one. */
+export function InviteUnavailable({ onRequestNew }: { onRequestNew?: () => void }) {
+  const t = useTranslations("mobile.states");
+  return (
+    <View style={s.wrap}>
+      <View style={s.lockBubble}><Icon name="mail" size={22} color="#8A8378" /></View>
+      <Text style={s.title}>{t("inviteExpiredTitle")}</Text>
+      <Text style={s.body}>{t("inviteExpiredBody")}</Text>
+      {onRequestNew ? (
+        <Pressable onPress={onRequestNew} accessibilityRole="button" style={s.retry}>
+          <Text style={s.retryText}>{t("requestNewInvite")}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 export function FieldError({ children }: { children: React.ReactNode }) {
   return (
-    <View style={s.fieldErr}>
+    <View style={s.fieldErr} accessibilityLiveRegion="polite">
       <Icon name="shield" size={13} color="#DC2626" />
       <Text style={s.fieldErrText}>{children}</Text>
     </View>
@@ -75,13 +244,16 @@ export function FieldError({ children }: { children: React.ReactNode }) {
 export function DataState<T>({
   r,
   isEmpty,
+  skeleton,
   children,
 }: {
   r: Res<T>;
   isEmpty?: (d: T) => boolean;
+  /** Render skeleton geometry instead of a spinner when the layout is known. */
+  skeleton?: boolean;
   children: (d: T) => React.ReactNode;
 }) {
-  if (r.status === "loading") return <Loading />;
+  if (r.status === "loading") return skeleton ? <Skeleton /> : <Loading />;
   if (r.status === "error") return <ErrorState onRetry={r.reload} />;
   const d = r.data as T;
   const empty = isEmpty ? isEmpty(d) : Array.isArray(d) && d.length === 0;
@@ -89,15 +261,46 @@ export function DataState<T>({
   return <>{children(d)}</>;
 }
 
+/** The state ids this kit can render — asserted against the shared contract. */
+export const NATIVE_STATE_COVERAGE: readonly StateId[] = [
+  "loading.initial",
+  "loading.skeleton",
+  "empty",
+  "perm.denied",
+  "perm.restricted",
+  "offline",
+  "stale",
+  "sync.pending",
+  "validation.error",
+  "server.error",
+  "conflict",
+  "invite.expired",
+  "access.revoked",
+  "rate.limited",
+];
+
 const s = StyleSheet.create({
   wrap: { padding: 34, alignItems: "center", justifyContent: "center" },
-  emoji: { fontSize: 34, marginBottom: 8 },
+  bubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#F1EEFA", alignItems: "center", justifyContent: "center", marginBottom: 10 },
   title: { fontWeight: "800", fontSize: 16, color: C.ink, marginBottom: 4, textAlign: "center" },
   body: { fontSize: 13.5, color: C.muted, textAlign: "center", lineHeight: 19, maxWidth: 280 },
   sub: { marginTop: 10, color: C.muted, fontWeight: "700" },
-  retry: { flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: C.primary, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, marginTop: 14 },
+  retry: { flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: TARGET.min, justifyContent: "center", marginTop: 14 },
   retryText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  ghostBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: TARGET.min, marginTop: 14 },
+  ghostBtnText: { color: C.ink, fontWeight: "800", fontSize: 13 },
   lockBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#F1ECE2", alignItems: "center", justifyContent: "center", marginBottom: 10 },
   fieldErr: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
   fieldErrText: { color: "#DC2626", fontWeight: "700", fontSize: 12.5 },
+  skeletonCard: { backgroundColor: C.card, borderRadius: RADIUS.card, borderWidth: 1, borderColor: C.border, padding: 16, gap: 10 },
+  skeletonBar: { height: 12, borderRadius: 9999, backgroundColor: C.divider, marginBottom: 8 },
+  banner: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10 },
+  bannerText: { flex: 1, fontSize: 13, fontWeight: "700", color: C.ink2 },
+  bannerBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: C.primary },
+  bannerBtnText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderWidth: 1, borderColor: "#F3E3C2", backgroundColor: "#FEF7E6", borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 5 },
+  chipText: { fontSize: 12, fontWeight: "800", color: "#B45309" },
+  restricted: { borderWidth: 1, borderStyle: "dashed", borderColor: C.border, backgroundColor: C.divider, borderRadius: RADIUS.lg, padding: 16, gap: 4 },
+  restrictedTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
+  conflict: { borderWidth: 1, borderColor: "#F3E3C2", backgroundColor: "#FEF7E6", borderRadius: RADIUS.lg, padding: 16 },
 });

@@ -13,3 +13,5 @@ export { ConfirmDialog } from "./ConfirmDialog";
 export type { ConfirmDialogProps } from "./ConfirmDialog";
 export { SavedBanner, PaymentFailed, SessionExpired } from "./Banners";
 export type { PaymentFailedProps, SessionExpiredProps } from "./Banners";
+export { StaleChip, RetryPending, SyncPendingBadge, RateLimited, PartialSuccess } from "./SyncStates";
+export { AccessRevoked, NoRelationship, ConflictPanel, PermissionRestricted } from "./AccessStates";

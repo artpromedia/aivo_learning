@@ -46,6 +46,9 @@
       ],
       "@aivo/identity-display": [
         "../../packages/identity-display/src/index"
+      ],
+      "@aivo/state-contract": [
+        "../../packages/state-contract/src/index"
       ]
     }
   },

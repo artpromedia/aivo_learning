@@ -31,6 +31,7 @@
     "@aivo/nav-registry": "workspace:*",
     "@aivo/scratch-pad": "workspace:*",
     "@aivo/security": "workspace:*",
+    "@aivo/state-contract": "workspace:*",
     "@aivo/stage-engine": "workspace:*",
     "@anthropic-ai/sdk": "^0.39.0",
     "@azure/msal-browser": "^5.17.0",

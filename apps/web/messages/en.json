@@ -8319,7 +8319,25 @@
       "errorBody": "We couldn't load this. Please try again.",
       "retry": "Try again",
       "permTitle": "Parent-only",
-      "permBody": "This area is managed by the parent. Ask them to share access if you need it."
+      "permBody": "This area is managed by the parent. Ask them to share access if you need it.",
+      "restrictedBody": "This part hasn't been shared with you.",
+      "offlineTitle": "You're offline",
+      "offlineQueued": "You're offline — {count} change(s) waiting to sync",
+      "syncNow": "Sync now",
+      "updatedAgo": "Updated {minutes}m ago",
+      "refresh": "Refresh",
+      "willSync": "Will sync",
+      "tryAgainIn": "Try again in {time}",
+      "revokedTitle": "Access has ended",
+      "revokedNamed": "Your access to {learner} has ended.",
+      "revokedContact": "{contact} can restore it.",
+      "conflictTitle": "Someone else saved a newer version",
+      "conflictBody": "Your changes weren't saved. Choose which version to keep.",
+      "keepMine": "Keep mine",
+      "takeNewest": "Take newest",
+      "inviteExpiredTitle": "This invitation has expired",
+      "inviteExpiredBody": "Ask whoever invited you to send a new one.",
+      "requestNewInvite": "Request a new invitation"
     },
     "learner": {
       "home": {
@@ -12192,6 +12210,52 @@
       "family": "Family",
       "practice": "Practice",
       "utility": "More"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "Updated {minutes}m ago",
+      "refresh": "Refresh"
+    },
+    "retryPending": {
+      "in": "Retrying in {seconds}s",
+      "now": "Retrying…",
+      "retryNow": "Retry now"
+    },
+    "syncPending": {
+      "willSync": "Will sync"
+    },
+    "rateLimited": {
+      "tryAgainIn": "Try again in {time}"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded} saved, {failed} failed",
+      "itemSucceeded": "Saved",
+      "itemFailed": "Failed",
+      "retryFailed": "Retry {count} failed"
+    },
+    "accessRevoked": {
+      "title": "Access has ended",
+      "titleNamed": "Your access to {learner} has ended",
+      "body": "You can no longer see this learner's information.",
+      "bodyContact": "You can no longer see this learner's information. {contact} can restore it.",
+      "dismiss": "Dismiss"
+    },
+    "noRelationship": {
+      "title": "No connected learner yet",
+      "body": "You'll see information here once a family or school connects a learner to your account.",
+      "pending": "Waiting on {who} to accept your invitation."
+    },
+    "conflict": {
+      "title": "Someone else saved a newer version",
+      "body": "Your changes weren't saved. Choose which version to keep.",
+      "bodyBy": "{who} saved a newer version {when}. Your changes weren't saved — choose which version to keep.",
+      "keepMine": "Keep my version",
+      "takeNewest": "Take the newest",
+      "reviewDiff": "Review the differences"
+    },
+    "restricted": {
+      "body": "This part hasn't been shared with you."
     }
   }
 }
