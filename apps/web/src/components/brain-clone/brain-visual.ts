@@ -7,7 +7,7 @@
  * fixed positions on the boards. Stylized rounded form only — deliberately no anatomical detail.
  */
 
-import type { ProfileCategory } from "@/lib/brain-clone";
+import type { ProfileCategory, VisualSignature } from "@/lib/brain-clone";
 
 /** Stable colour per profile category (also surfaced as a text label elsewhere — never colour-only). */
 export const CATEGORY_COLOR: Record<ProfileCategory, string> = {
@@ -61,3 +61,10 @@ export const MAIN_BRAIN_NODE_ACCENTS = ["#F0ABFC", "#67E8F9", "#FDE68A", "#86EFA
 /** Hero panel gradient — never full-black, never red (doc 03 §1). */
 export const HERO_PANEL_GRADIENT =
   "linear-gradient(135deg, #251458 0%, #312E81 55%, #1E1B4B 100%)";
+
+/** Deterministic visual signature from the learner id (stable, no randomness; doc 00 pillar 5). */
+export function signatureForLearner(learnerId: string): VisualSignature {
+  let h = 0;
+  for (let i = 0; i < learnerId.length; i++) h = (h * 31 + learnerId.charCodeAt(i)) % 360;
+  return { primaryHue: h, accentHues: [(h + 150) % 360, (h + 40) % 360], pulseMs: 3400 };
+}

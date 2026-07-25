@@ -33,7 +33,7 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
-import type { ReadinessReport } from "../brain-clone";
+import type { BrainProfileChangeRecord, ReadinessReport } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 export type {
   MainBrainFinding, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
@@ -413,6 +413,16 @@ export const approveBrainClone = (id: ID) =>
 // drives the parent watch experience (truthful live vs. explanatory replay). See lib/brain-clone.
 export const getBrainCloneReadiness = (id: ID) =>
   call<ReadinessReport | null>(`/api/brain/${encodeURIComponent(id)}/readiness`);
+// S3 profile-change feed + acknowledgement (design handoff wire BC-04). Until brain-svc serves
+// these routes the calls return an error Result — callers MUST render the honest "change history
+// isn't available yet" state and never fabricate change rows (doc 07 no-invented-data rule).
+export const listBrainProfileChanges = (id: ID) =>
+  call<BrainProfileChangeRecord[]>(`/api/brain/${encodeURIComponent(id)}/changes`);
+export const ackBrainProfileChange = (id: ID, changeId: string) =>
+  call<BrainProfileChangeRecord>(
+    `/api/brain/${encodeURIComponent(id)}/changes/${encodeURIComponent(changeId)}/ack`,
+    { method: "POST", body: "{}" },
+  );
 
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
 export const listLessonRuns = (id: ID) =>

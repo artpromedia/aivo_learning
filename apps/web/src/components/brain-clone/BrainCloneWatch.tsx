@@ -45,10 +45,9 @@ import {
   type ProfileCategory,
   type ReadinessReport,
   type StoryboardStage,
-  type VisualSignature,
   PROFILE_CATEGORIES,
 } from "@/lib/brain-clone";
-import { CATEGORY_COLOR } from "./brain-visual";
+import { CATEGORY_COLOR, signatureForLearner } from "./brain-visual";
 import { BrainCloneHero } from "./BrainCloneHero";
 import { BrainInsightCard } from "./BrainInsightCard";
 import { BrainInsightChip } from "./BrainInsightChip";
@@ -58,13 +57,6 @@ import { BrainErrorState } from "./BrainErrorState";
 import { BrainReviewStatus } from "./BrainReviewStatus";
 import { LearnerBrainVisual } from "./LearnerBrainVisual";
 import type { StreamChip } from "./BrainTransferStream";
-
-/** Deterministic visual signature from the learner id (stable, no randomness). */
-function signatureFor(learnerId: string): VisualSignature {
-  let h = 0;
-  for (let i = 0; i < learnerId.length; i++) h = (h * 31 + learnerId.charCodeAt(i)) % 360;
-  return { primaryHue: h, accentHues: [(h + 150) % 360, (h + 40) % 360], pulseMs: 3400 };
-}
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = React.useState(false);
@@ -221,7 +213,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const inFlight = IN_FLIGHT_STATUSES.includes(status);
   const delayed = useStallObservation(status, mode === "live" && inFlight);
 
-  const signature = React.useMemo(() => signatureFor(learnerId), [learnerId]);
+  const signature = React.useMemo(() => signatureForLearner(learnerId), [learnerId]);
 
   const storyboard = React.useMemo(() => {
     if (!profile) return null;
