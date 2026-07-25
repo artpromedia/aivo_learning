@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
-import { Rubik, Nunito, JetBrains_Mono, Quicksand } from "next/font/google";
+import { Fredoka, Nunito, JetBrains_Mono, Quicksand } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
 import { SITE_URL } from "@/lib/seo";
 import { dirForLocale, ogLocale } from "@/i18n/config";
+// Design tokens first: every variable globals.css and Tailwind read is defined
+// by @aivo/design-tokens, the same source apps/mobile compiles its theme from.
+import "@aivo/design-tokens/tokens.css";
 import "./globals.css";
 
-const rubik = Rubik({
+/**
+ * Typography per the design-system decision record (03): Fredoka is the display
+ * face (branded headings, learner display, big numerals), Nunito is adult body
+ * copy, Quicksand stays the learner/onboarding body. Rubik — which the web app
+ * loaded for headings while mobile already shipped Fredoka — is gone; the
+ * mismatch it caused is the gap this closes. The families are only ever
+ * referenced through --font-display / --font-body-adult / --font-body-learner,
+ * so a swap is a token change, not a code change.
+ */
+const fredoka = Fredoka({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-rubik",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-fredoka",
   display: "swap",
 });
 const nunito = Nunito({
@@ -51,7 +63,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={locale}
       dir={dirForLocale(locale)}
-      className={`${rubik.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable}`}
+      className={`${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable}`}
     >
       <body>
         {/* Apply the saved sensory mode before paint to avoid a flash (see src/lib/sensory.ts). */}

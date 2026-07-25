@@ -28,9 +28,10 @@ export function CaregiverHome({ name }: { name: string }) {
   const tca = useTranslations("caregiver");
   const tc = useTranslations("common");
   const { toast } = useToast();
-  const { status: scopeStatus, activeLearnerId, activeLearner, invitingParentName } = useCaregiverScope();
+  const { status: scopeStatus, activeLearnerId, activeLearner, invitingParentName, nameFor } = useCaregiverScope();
   const learnerId = activeLearnerId ?? "";
-  const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
+  // The child's real name, or a localized stand-in — never an id fragment.
+  const learnerName = (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner");
   const inviterName = invitingParentName ?? tc("theParent");
   // Never fire with an empty learnerId (family-svc would 404 on
   // `/api/family/learners//engagement`), but once the scope settles with no

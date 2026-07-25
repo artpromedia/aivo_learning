@@ -17,6 +17,7 @@ import {
   listAccessibleLearners,
 } from "@mobile/access";
 import type { AccessGrantSummary } from "@mobile/access";
+import { useLearnerNames } from "@mobile/useLearnerNames";
 
 export function AccessHub() {
   const t = useTranslations("mobile.pages.accessHub");
@@ -44,6 +45,12 @@ export function AccessHub() {
     void reload();
   }, [reload]);
 
+  // Grants and invitations carry ids; people have names. Resolve them.
+  const nameFor = useLearnerNames([
+    ...invitations.map((i) => i.learnerId),
+    ...grants.map((g) => g.learnerId),
+  ]);
+
   return (
     <ScrollView contentContainerStyle={s.scroll}>
       <Text style={s.h1}>{t("title")}</Text>
@@ -59,7 +66,7 @@ export function AccessHub() {
           <View key={inv.id} style={s.card}>
             <Text style={s.cardTitle}>{inv.relationship.replace(/_/g, " ")}</Text>
             <Text style={s.cardMeta}>
-              {t("invMeta", { id: inv.learnerId.slice(0, 8), date: inv.expiresAt?.slice(0, 10) ?? "—" })}
+              {t("invMeta", { learner: nameFor(inv.learnerId) ?? t("nameUnavailable"), date: inv.expiresAt?.slice(0, 10) ?? "—" })}
             </Text>
             <TextInput
               placeholder={t("tokenPlaceholder")}
@@ -115,7 +122,7 @@ export function AccessHub() {
           <View key={g.id} style={s.card}>
             <Text style={s.cardTitle}>{g.relationship.replace(/_/g, " ")}</Text>
             <Text style={s.cardMeta}>
-              {t("grantMeta", { id: g.learnerId.slice(0, 8), status: g.status })}
+              {t("grantMeta", { learner: nameFor(g.learnerId) ?? t("nameUnavailable"), status: g.status })}
             </Text>
             {g.permissions.slice(0, 6).map((p) => (
               <Text key={p} style={s.perm}>

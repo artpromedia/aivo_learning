@@ -9191,7 +9191,8 @@
         "decline": "拒绝",
         "respondError": "无法{kind}此邀请——请重试。",
         "statusAccepted": "已接受",
-        "statusPending": "待处理"
+        "statusPending": "待处理",
+        "nameUnavailable": "姓名不可用"
       },
       "learnerDetail": {
         "tabOverview": "概览",
@@ -9782,15 +9783,16 @@
         "pendingSection": "待处理的邀请",
         "loading": "加载中…",
         "none": "无。",
-        "invMeta": "学习者 {id}… · 到期 {date}",
+        "invMeta": "{learner} · 到期 {date}",
         "tokenPlaceholder": "粘贴电子邮件中的邀请令牌",
         "couldNotAccept": "无法接受",
         "accept": "接受",
         "decline": "拒绝",
         "activeSection": "活跃关系",
         "noGrants": "您还没有任何有效的授权。",
-        "grantMeta": "学习者 {id}… · {status}",
-        "morePerms": "+ 还有 {count} 项"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ 还有 {count} 项",
+        "nameUnavailable": "姓名不可用"
       },
       "messages": {
         "title": "消息",

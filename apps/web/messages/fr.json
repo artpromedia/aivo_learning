@@ -9191,7 +9191,8 @@
         "decline": "Refuser",
         "respondError": "Impossible de {kind} cette invitation — réessayez.",
         "statusAccepted": "Accepté",
-        "statusPending": "En attente"
+        "statusPending": "En attente",
+        "nameUnavailable": "Nom indisponible"
       },
       "learnerDetail": {
         "tabOverview": "Aperçu",
@@ -9782,15 +9783,16 @@
         "pendingSection": "INVITATIONS EN ATTENTE",
         "loading": "Chargement…",
         "none": "Aucune.",
-        "invMeta": "Apprenant {id}… · expire {date}",
+        "invMeta": "{learner} · expire {date}",
         "tokenPlaceholder": "Collez le jeton d'invitation reçu par e-mail",
         "couldNotAccept": "Impossible d'accepter",
         "accept": "Accepter",
         "decline": "Refuser",
         "activeSection": "RELATIONS ACTIVES",
         "noGrants": "Vous n'avez pas encore d'autorisations actives.",
-        "grantMeta": "Apprenant {id}… · {status}",
-        "morePerms": "+ {count} de plus"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} de plus",
+        "nameUnavailable": "Nom indisponible"
       },
       "messages": {
         "title": "Messagerie",

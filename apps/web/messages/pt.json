@@ -9191,7 +9191,8 @@
         "decline": "Recusar",
         "respondError": "Não foi possível {kind} este convite — tente novamente.",
         "statusAccepted": "Aceito",
-        "statusPending": "Pendente"
+        "statusPending": "Pendente",
+        "nameUnavailable": "Nome indisponível"
       },
       "learnerDetail": {
         "tabOverview": "Visão geral",
@@ -9782,15 +9783,16 @@
         "pendingSection": "CONVITES PENDENTES",
         "loading": "Carregando…",
         "none": "Nenhuma.",
-        "invMeta": "Aluno {id}… · expira em {date}",
+        "invMeta": "{learner} · expira em {date}",
         "tokenPlaceholder": "Cole o token de convite do e-mail",
         "couldNotAccept": "Não foi possível aceitar",
         "accept": "Aceitar",
         "decline": "Recusar",
         "activeSection": "RELACIONAMENTOS ATIVOS",
         "noGrants": "Você ainda não tem concessões ativas.",
-        "grantMeta": "Aluno {id}… · {status}",
-        "morePerms": "+ {count} mais"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} mais",
+        "nameUnavailable": "Nome indisponível"
       },
       "messages": {
         "title": "Mensagens",

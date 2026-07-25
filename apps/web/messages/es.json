@@ -9191,7 +9191,8 @@
         "decline": "Rechazar",
         "respondError": "No se pudo {kind} esta invitación: inténtalo de nuevo.",
         "statusAccepted": "Aceptado",
-        "statusPending": "Pendiente"
+        "statusPending": "Pendiente",
+        "nameUnavailable": "Nombre no disponible"
       },
       "learnerDetail": {
         "tabOverview": "Resumen",
@@ -9782,15 +9783,16 @@
         "pendingSection": "INVITACIONES PENDIENTES",
         "loading": "Cargando…",
         "none": "Ninguna.",
-        "invMeta": "Estudiante {id}… · caduca {date}",
+        "invMeta": "{learner} · caduca {date}",
         "tokenPlaceholder": "Pega el token de invitación del correo",
         "couldNotAccept": "No se pudo aceptar",
         "accept": "Aceptar",
         "decline": "Rechazar",
         "activeSection": "RELACIONES ACTIVAS",
         "noGrants": "Aún no tienes concesiones activas.",
-        "grantMeta": "Estudiante {id}… · {status}",
-        "morePerms": "+ {count} más"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} más",
+        "nameUnavailable": "Nombre no disponible"
       },
       "messages": {
         "title": "Mensajes",

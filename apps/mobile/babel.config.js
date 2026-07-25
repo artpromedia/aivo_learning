@@ -35,6 +35,11 @@ module.exports = function babelConfig(api) {
             "@aivo/scratch-pad": "../../packages/scratch-pad/src/index",
             "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
             "@aivo/accessibility-contract": "../../packages/accessibility-contract/src/index",
+            // Cross-platform design system: one token source (colours, type,
+            // radii, elevation) and one navigation registry shared with the web app.
+            "@aivo/design-tokens": "../../packages/design-tokens/src/index",
+            "@aivo/nav-registry": "../../packages/nav-registry/src/index",
+            "@aivo/identity-display": "../../packages/identity-display/src/index",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

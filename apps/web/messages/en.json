@@ -97,7 +97,8 @@
       "building": "Building",
       "on_grade": "On grade",
       "advanced": "Advanced"
-    }
+    },
+    "nameUnavailable": "Name unavailable"
   },
   "demo": {
     "eyebrow": "AIVO Design System",
@@ -833,7 +834,9 @@
       "team": "Team & access",
       "privacy": "Privacy",
       "notifications": "Notifications",
-      "settings": "Settings"
+      "settings": "Settings",
+      "progress": "Progress",
+      "iep": "Living IEP"
     },
     "team": {
       "title": "Team & access",
@@ -882,7 +885,8 @@
         "caregivers": "No caregivers yet. Invite one to help support this learner.",
         "therapists": "No therapists yet. You can invite a therapist or accept a district provider.",
         "invitations": "No pending invitations."
-      }
+      },
+      "memberUnnamed": "Invited member"
     },
     "home": {
       "greeting": "Hi, {name}.",
@@ -972,7 +976,9 @@
         "calm": "Calm",
         "standard": "Standard",
         "focus": "Focus mode"
-      }
+      },
+      "yourLearner": "your learner",
+      "accessEnded": "Your access to that learner has ended. Showing {learner} instead."
     },
     "learnerProfile": {
       "back": "Back to dashboard",
@@ -1901,6 +1907,14 @@
       "nextStep": "Recommended next step",
       "homeworkTie": "Homework connection",
       "supportsActive": "Supports active"
+    },
+    "progress": {
+      "title": "Progress",
+      "scopedTo": "Showing {learner}'s progress.",
+      "openProfile": "Open full profile",
+      "emptyTitle": "No learners yet",
+      "emptyBody": "Add a learner to start tracking progress.",
+      "addLearner": "Add a learner"
     }
   },
   "learner": {
@@ -2471,6 +2485,18 @@
       "unlock": "Unlock",
       "denied": "That passcode didn't work. Try again.",
       "offline": "Unlocking needs an internet connection — the passcode is checked by the school server."
+    },
+    "nav": {
+      "home": "Home",
+      "stages": "Tutors",
+      "homework": "Homework",
+      "calm": "Calm Space",
+      "quizzes": "Quizzes",
+      "rewards": "Rewards",
+      "play": "Play",
+      "surfaces": "Surfaces",
+      "supports": "My supports",
+      "settings": "Settings"
     }
   },
   "homeworkHelper": {
@@ -2895,7 +2921,8 @@
       "settings": "Settings",
       "caseload": "Caseload",
       "notes": "Notes",
-      "access": "Access"
+      "access": "Access",
+      "calendar": "Schedule"
     },
     "badge": "THERAPY · Mixed caseload",
     "mixedTitle": "Mixed caseload",
@@ -3030,7 +3057,19 @@
     "access": {
       "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
       "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again.",
-      "noPendingInvitations": "No pending invitations."
+      "noPendingInvitations": "No pending invitations.",
+      "expiresOn": "Expires {date}"
+    },
+    "caseload": {
+      "title": "My caseload",
+      "districtSubtitle": "Learners assigned to you in this district.",
+      "invitedSubtitle": "Learners whose parents invited you directly.",
+      "emptyTitle": "No learners in this workspace yet",
+      "emptyBody": "A district admin or a parent must assign learners to you before they appear here.",
+      "noAccessTitle": "No caseload yet",
+      "noAccessBody": "A district admin or parent must assign learners to you before they appear here.",
+      "errorTitle": "We couldn't load your caseload",
+      "nameUnavailable": "Name unavailable"
     }
   },
   "caregiver": {
@@ -3069,7 +3108,8 @@
       "title": "Your learners",
       "subtitle": "Switch between learners you’ve been invited to support.",
       "learnerLabel": "Learner {id}…",
-      "completeAssessment": "Complete assessment"
+      "completeAssessment": "Complete assessment",
+      "nameUnavailable": "Name unavailable"
     },
     "assignments": {
       "title": "Assignments",
@@ -3123,7 +3163,8 @@
       "accept": "Accept",
       "decline": "Decline",
       "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
-      "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again."
+      "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again.",
+      "invitedOn": "Invited {date}"
     },
     "home": {
       "greeting": "Hi, {name} 💛",
@@ -8253,7 +8294,12 @@
       "play": "Play",
       "access": "Access",
       "assignments": "Assignments",
-      "iepReview": "IEP"
+      "iepReview": "IEP",
+      "more": "More",
+      "notifications": "Updates",
+      "team": "Care team",
+      "privacy": "Privacy",
+      "sectionUtility": "More"
     },
     "actions": {
       "close": "Close",
@@ -9747,7 +9793,8 @@
         "decline": "Decline",
         "respondError": "Couldn't {kind} this invitation — try again.",
         "statusAccepted": "Accepted",
-        "statusPending": "Pending"
+        "statusPending": "Pending",
+        "nameUnavailable": "Name unavailable"
       },
       "learnerDetail": {
         "tabOverview": "Overview",
@@ -10303,7 +10350,8 @@
         "acceptCta": "Accept & provide assessment",
         "declining": "Declining…",
         "declineCta": "Decline invitation",
-        "note": "The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share."
+        "note": "The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share.",
+        "learnerFallback": "your learner"
       },
       "therapistSessions": {
         "saveError": "The note could not be saved.",
@@ -10338,15 +10386,16 @@
         "pendingSection": "PENDING INVITATIONS",
         "loading": "Loading…",
         "none": "None.",
-        "invMeta": "Learner {id}… · expires {date}",
+        "invMeta": "{learner} · expires {date}",
         "tokenPlaceholder": "Paste invitation token from email",
         "couldNotAccept": "Could not accept",
         "accept": "Accept",
         "decline": "Decline",
         "activeSection": "ACTIVE RELATIONSHIPS",
         "noGrants": "You don't have any active grants yet.",
-        "grantMeta": "Learner {id}… · {status}",
-        "morePerms": "+ {count} more"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} more",
+        "nameUnavailable": "Name unavailable"
       },
       "messages": {
         "title": "Messages",
@@ -10565,6 +10614,9 @@
       "chooseLearnerTitle": "Choose a learner",
       "chooseLearnerBody": "Several learners are shared with you. Pick one above to see how they're doing.",
       "accessNote": "Caregiver access: what you see here is exactly what the family's access grants allow. Account and billing stay with the parent."
+    },
+    "identity": {
+      "unnamed": "Your account"
     }
   },
   "iep": {
@@ -12122,6 +12174,24 @@
         "steps": "With step-by-step help",
         "physical": "With physical support"
       }
+    }
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "more": "More",
+    "skipToContent": "Skip to content",
+    "collapseSidebar": "Collapse navigation",
+    "expandSidebar": "Expand navigation",
+    "needsLearner": "Choose a learner first",
+    "unreadCount": "{count} unread",
+    "support": "Get support",
+    "accessibilitySettings": "Accessibility settings",
+    "signOut": "Sign out",
+    "section": {
+      "workspace": "Workspace",
+      "family": "Family",
+      "practice": "Practice",
+      "utility": "More"
     }
   }
 }

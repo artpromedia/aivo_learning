@@ -64,6 +64,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     messages: { mobileScreen: "messages", component: "Messages" },
     notifications: { mobileScreen: "notifications", component: "ParentNotifications" },
     privacy: { mobileScreen: "privacy", component: "Privacy" },
+    // Top-level parent Progress (web /parent/progress), scoped to the parent's
+    // active learner — the web half of a destination mobile already carried.
+    progress: { mobileScreen: "progress", component: "GuardianProgress" },
     "privacy/consent": { mobileScreen: "privacy", component: "Privacy" },
     "privacy/delete": { mobileScreen: "privacy", component: "Privacy" },
     "privacy/export": { mobileScreen: "privacy", component: "Privacy" },

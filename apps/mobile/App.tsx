@@ -5,6 +5,10 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
 import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@expo-google-fonts/quicksand";
+// Nunito is the ADULT body face (parent/teacher/therapist/caregiver interface
+// copy, tables, forms) per the type decision record; the learner keeps
+// Quicksand and both share Fredoka display.
+import { Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold } from "@expo-google-fonts/nunito";
 
 import * as SecureStore from "expo-secure-store";
 import { C } from "@mobile/theme";
@@ -14,7 +18,6 @@ import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
-import { navFor } from "@mobile/nav";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
 import { LearnerHeader } from "@mobile/components/LearnerHeader";
@@ -175,7 +178,6 @@ function RoleSwitcher() {
 function AdultApp({ tablet }: { tablet: boolean }) {
   const { role, screen, logout, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken } = useApp();
   const [menu, setMenu] = React.useState(false);
-  const nav = navFor(role);
 
   // A deep-linked invitation (already signed in) → the acceptance surface. The
   // collaboration accept matches the caller's verified email; the token is
@@ -294,7 +296,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false}>
         {body}
       </ScrollView>
-      <BottomTabs nav={nav} onMore={() => setMenu(true)} />
+      <BottomTabs role={role} onMore={() => setMenu(true)} />
       <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />
     </View>
   );
@@ -420,7 +422,11 @@ const setStoredLocale = (locale: SupportedLocale) =>
   SecureStore.setItemAsync(LOCALE_STORAGE_KEY, locale);
 
 export default function App() {
-  const [loaded] = useFonts({ Fredoka_600SemiBold, Fredoka_700Bold, Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold });
+  const [loaded] = useFonts({
+    Fredoka_600SemiBold, Fredoka_700Bold,
+    Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold,
+    Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold,
+  });
   if (!loaded) return null;
   return (
     <SafeAreaProvider>

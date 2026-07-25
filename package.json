@@ -16,6 +16,7 @@
     "db:check:down": "node packages/db/scripts/generate-down-migrations.mjs --check",
     "coverage:gate": "bash scripts/ci/coverage-gate.sh",
     "ci:validate": "bash scripts/ci/validate-workflows.sh",
+    "ci:design-system": "node scripts/ci/check-design-system.mjs",
     "ci:workflow-lint": "actionlint",
     "ci:docker-validate": "hadolint --failure-threshold error docker/Dockerfile.service docker/Dockerfile.python-service docker/Dockerfile.webapp apps/web/Dockerfile apps/help-center/Dockerfile apps/platform-admin/Dockerfile",
     "ci:helm-validate": "helm lint infra/helm/aivo-service --set serviceName=validate-svc --set image.repository=ghcr.io/artpromedia/aivo-validate-svc --set image.digest=sha256:0000000000000000000000000000000000000000000000000000000000000000",

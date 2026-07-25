@@ -10,7 +10,7 @@ import { Loading } from "@/components/states/Loading";
 export default function TherapistNotesPage() {
   const t = useTranslations("therapist.notes");
   const tc = useTranslations("common");
-  const { status, has, activeLearner } = useTherapistScope();
+  const { status, has, activeLearner, nameFor } = useTherapistScope();
   const [note, setNote] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [feedback, setFeedback] = React.useState<"saved" | "failed" | null>(null);
@@ -23,7 +23,9 @@ export default function TherapistNotesPage() {
       <TherapistContextSwitcher />
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[14px] text-muted">
-        {activeLearner ? t("forLearner", { learner: `${activeLearner.learnerId.slice(0, 8)}…` }) : t("selectLearner")}
+        {activeLearner
+          ? t("forLearner", { learner: nameFor(activeLearner.learnerId) ?? tc("nameUnavailable") })
+          : t("selectLearner")}
       </p>
 
       {!allowed ? (

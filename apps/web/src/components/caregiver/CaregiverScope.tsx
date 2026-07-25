@@ -15,6 +15,8 @@
  */
 
 import * as React from "react";
+import { displayName } from "@aivo/identity-display";
+import * as api from "@/lib/api";
 import {
   listAccessibleLearners,
   getEffectivePermissions,
@@ -43,6 +45,14 @@ interface CaregiverScopeValue {
   setActiveLearnerId: (id: string) => void;
   effective: EffectivePermissionResult | null;
   invitingParentName: string | null;
+  /**
+   * The granted learner's real display name, or null while it is resolving /
+   * when the caller is not authorized to read the profile. Callers render a
+   * localized placeholder for null — never the learner id. An opaque
+   * identifier is not a name: it tells a grandparent nothing about which child
+   * a card refers to, and it leaks a database key into the UI.
+   */
+  nameFor: (learnerId: string) => string | null;
   /** True when the current grant exists but is suspended. */
   suspended: boolean;
   /** True when the current grant has been revoked. */
@@ -135,6 +145,38 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
     [learners, activeLearnerId],
   );
 
+  // Resolve each granted learner's real name once. A read the server refuses
+  // (the caregiver may not be authorized for the full profile) simply leaves
+  // the entry unresolved — the UI then says so in words rather than printing
+  // an id fragment at the user.
+  const [names, setNames] = React.useState<Record<string, string>>({});
+  React.useEffect(() => {
+    let cancelled = false;
+    const pending = learners.map((l) => l.learnerId).filter((id) => !(id in names));
+    if (pending.length === 0) return;
+    void Promise.all(
+      pending.map(async (id) => {
+        const res = await api.getLearner(id).catch(() => null);
+        const learner = res && res.status === "success" ? res.data : undefined;
+        const name = displayName(
+          learner ? [learner.firstName, learner.lastName].filter(Boolean).join(" ") : undefined,
+        );
+        return [id, name] as const;
+      }),
+    ).then((resolved) => {
+      if (cancelled) return;
+      const next: Record<string, string> = {};
+      for (const [id, name] of resolved) if (name) next[id] = name;
+      if (Object.keys(next).length > 0) setNames((prev) => ({ ...prev, ...next }));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [learners]);
+
+  const nameFor = React.useCallback((learnerId: string) => names[learnerId] ?? null, [names]);
+
   const suspended = React.useMemo(
     () =>
       !!effective?.grants.find(
@@ -159,12 +201,13 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
       setActiveLearnerId: (id: string) => setActiveLearnerId(id),
       effective,
       invitingParentName,
+      nameFor,
       suspended,
       revoked,
       has: (key: string) => catalogueHasPermission(effective ?? undefined, key),
       reload: () => setVersion((v) => v + 1),
     }),
-    [status, learners, activeLearner, activeLearnerId, effective, invitingParentName, suspended, revoked],
+    [status, learners, activeLearner, activeLearnerId, effective, invitingParentName, nameFor, suspended, revoked],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

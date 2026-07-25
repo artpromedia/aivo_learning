@@ -1,0 +1,20 @@
+{
+  "name": "@aivo/identity-display",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "How AIVO renders a person: generated initials, display names and the fallbacks used when a name has not resolved yet. Zero-dependency so apps/web, apps/mobile and services can all share one implementation.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

@@ -2,8 +2,9 @@ import type { Config } from "tailwindcss";
 
 /**
  * AIVO design tokens → Tailwind theme.
- * Every value resolves to a CSS variable defined in src/app/globals.css
- * (the `colors_and_type.css` 85-var set + a small extended-tint group).
+ * Every value resolves to a CSS variable emitted by @aivo/design-tokens
+ * (packages/design-tokens/tokens.json → src/generated/tokens.css, imported in
+ * src/app/layout.tsx) — the same source apps/mobile compiles its theme from.
  * Tailwind's default palette stays enabled because the designs use exact
  * Tailwind hexes (slate/violet/red/amber/emerald…) for state surfaces.
  */
@@ -68,6 +69,11 @@ const config: Config = {
         default: "var(--border-default)",
       },
       fontFamily: {
+        // Semantic names from the type decision record (03). `heading`/`body`/
+        // `rounded` are the historical aliases and stay wired to the same vars.
+        display: "var(--font-display)",
+        "body-adult": "var(--font-body-adult)",
+        "body-learner": "var(--font-body-learner)",
         heading: "var(--font-heading)",
         body: "var(--font-body)",
         rounded: "var(--font-rounded)",

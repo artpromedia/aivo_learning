@@ -8,6 +8,14 @@ import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/contracts/types";
 import { navItemsForRole, type NavGroup } from "./nav-config";
 
+/**
+ * Flat desktop sidebar for the ADMIN consoles.
+ *
+ * The four product roles (parent/caregiver/teacher/therapist) navigate through
+ * `ResponsiveNavigation`, which is registry-driven and works at every
+ * breakpoint. Admin keeps this list: its items are split by role rather than by
+ * section, and the consoles have no phone or tablet counterpart to collapse to.
+ */
 export function Sidebar({ navGroup, role }: { navGroup: NavGroup; role: Role }) {
   const t = useTranslations();
   const pathname = usePathname();

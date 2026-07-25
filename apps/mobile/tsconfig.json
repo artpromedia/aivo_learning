@@ -37,6 +37,15 @@
       ],
       "@aivo/accessibility-contract": [
         "../../packages/accessibility-contract/src/index"
+      ],
+      "@aivo/design-tokens": [
+        "../../packages/design-tokens/src/index"
+      ],
+      "@aivo/nav-registry": [
+        "../../packages/nav-registry/src/index"
+      ],
+      "@aivo/identity-display": [
+        "../../packages/identity-display/src/index"
       ]
     }
   },

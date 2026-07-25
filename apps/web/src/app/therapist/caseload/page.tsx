@@ -1,65 +1,141 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardList } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Check } from "lucide-react";
+import { displayName } from "@aivo/identity-display";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
 import { useTherapistScope } from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ProvisioningBadge } from "@/components/therapist/ProvisioningBadge";
 
+/**
+ * The therapist's caseload — now the single canonical surface.
+ *
+ * The app shipped two live routes for one job: /therapist/caseload (context
+ * switcher + a selectable learner list that rendered raw ids) and
+ * /therapist/clients (a roster table with real names). They are merged here:
+ * the context switcher and active-learner selection from one, the named roster
+ * table from the other. /therapist/clients still resolves — it redirects here,
+ * so links people have already shared keep working.
+ */
 export default function TherapistCaseloadPage() {
+  const t = useTranslations("therapist.caseload");
+  const tr = useTranslations("therapist.clients");
+  const tc = useTranslations("common");
   const { status, learners, activeLearnerId, setActiveLearnerId, contexts, activeContextIdx } =
     useTherapistScope();
   const ctx = contexts[activeContextIdx];
 
-  if (status === "loading") return <Loading label="…" card />;
-  if (status === "no-access")
+  // Names, focus areas and next sessions come from the caseload read; the scope
+  // provides which learners the active context authorizes.
+  const caseload = useResult(() => api.listCaseload(), []);
+  const byId = new Map((caseload.data ?? []).map((row) => [row.id, row]));
+  const scoped = learners.filter((l) => l.status === "ACCEPTED" || l.status === "accepted" || !l.status);
+  const rows = (scoped.length > 0 ? scoped : learners).map((l) => ({
+    scope: l,
+    profile: byId.get(l.learnerId),
+  }));
+
+  const district = rows.filter((r) => r.profile?.provisioning === "district").length;
+  const priv = rows.filter((r) => r.profile?.provisioning === "parent").length;
+
+  if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  if (status === "no-access") return <EmptyState title={t("noAccessTitle")} body={t("noAccessBody")} />;
+  if (status === "error") {
     return (
-      <EmptyState
-        title="No caseload yet"
-        body="A district admin or parent must assign learners to you before they appear here."
+      <ErrorState
+        title={t("errorTitle")}
+        onRetry={caseload.reload}
+        retryLabel={tc("actions.tryAgain")}
+        helpLabel={tc("actions.getHelp")}
       />
     );
+  }
 
   return (
     <div>
       <TherapistContextSwitcher />
-      <h1 className="font-heading text-[28px] font-bold text-ink">My caseload</h1>
+      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[14px] text-muted">
-        {ctx?.kind === "district"
-          ? "Learners assigned to you in this district."
-          : "Learners whose parents invited you directly."}
+        {ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")}
       </p>
+      {caseload.status === "success" && rows.length > 0 ? (
+        <p className="mt-1 text-[13px] text-muted-faint">
+          {tr("subtitle", { count: rows.length, district, private: priv })}
+        </p>
+      ) : null}
 
-      {learners.length === 0 ? (
-        <EmptyState title="No learners in this workspace yet" body="" />
+      {rows.length === 0 ? (
+        <div className="mt-5">
+          <EmptyState title={t("emptyTitle")} body={t("emptyBody")} variant="compact" />
+        </div>
       ) : (
         <ul className="mt-5 space-y-3">
-          {learners.map((l) => (
-            <li key={l.learnerId}>
-              <button
-                type="button"
-                onClick={() => setActiveLearnerId(l.learnerId)}
-                className={
-                  "flex w-full items-center gap-3 rounded-[14px] border px-4 py-3 text-left transition " +
-                  (l.learnerId === activeLearnerId
-                    ? "border-primary bg-primary/5"
-                    : "border-default bg-card hover:bg-surface")
-                }
-              >
-                <ClipboardList className="size-5 text-muted" aria-hidden />
-                <div className="flex-1">
-                  <div className="text-[13.5px] font-bold text-ink">
-                    Learner {l.learnerId.slice(0, 8)}…
-                  </div>
-                  <div className="text-[12.5px] text-muted">
-                    {l.relationship.replace(/_/g, " ")} ·{" "}
-                    {l.organizationId ? `org ${l.organizationId.slice(0, 6)}…` : "no org"}
-                  </div>
+          {rows.map(({ scope, profile }) => {
+            const active = scope.learnerId === activeLearnerId;
+            // A learner the context authorizes but the caseload read has not
+            // returned yet gets an explicit "name unavailable" label. It never
+            // falls back to the identifier: an opaque id tells a clinician
+            // nothing and leaks a database key into the UI.
+            const name = displayName(profile?.name);
+            return (
+              <li key={scope.learnerId}>
+                <div
+                  className={
+                    "flex flex-wrap items-center gap-3 rounded-[14px] border px-4 py-3 transition " +
+                    (active ? "border-primary bg-primary/5" : "border-default bg-card")
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveLearnerId(scope.learnerId)}
+                    aria-pressed={active}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <span
+                      className="grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
+                      style={{ background: profile?.avatarColor ?? "var(--aivo-primary)" }}
+                      aria-hidden
+                    >
+                      {profile?.initials ?? "·"}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13.5px] font-extrabold text-ink">
+                        {name ?? t("nameUnavailable")}
+                      </span>
+                      <span className="block truncate text-[12.5px] text-muted">
+                        {profile?.focus ?? scope.relationship.replace(/_/g, " ")}
+                      </span>
+                    </span>
+                    {active ? <Check className="size-4 shrink-0 text-primary" aria-hidden /> : null}
+                  </button>
+
+                  {profile ? (
+                    <>
+                      <ProvisioningBadge value={profile.provisioning} />
+                      <span className="text-[13px] font-extrabold text-pink-700">
+                        {tr("goals", { count: profile.goalsCount ?? 0 })}
+                      </span>
+                      <span className="text-[12.5px] text-muted">{profile.nextSession}</span>
+                    </>
+                  ) : null}
+
+                  <Link
+                    href={`/learners/${scope.learnerId}/iep`}
+                    className="rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {tr("open")}
+                  </Link>
                 </div>
-              </button>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

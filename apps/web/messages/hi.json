@@ -9191,7 +9191,8 @@
         "decline": "अस्वीकारें",
         "respondError": "इस आमंत्रण को {kind} नहीं किया जा सका — फिर से कोशिश करें।",
         "statusAccepted": "स्वीकृत",
-        "statusPending": "लंबित"
+        "statusPending": "लंबित",
+        "nameUnavailable": "नाम उपलब्ध नहीं"
       },
       "learnerDetail": {
         "tabOverview": "अवलोकन",
@@ -9782,15 +9783,16 @@
         "pendingSection": "लंबित निमंत्रण",
         "loading": "लोड हो रहा है…",
         "none": "कोई नहीं।",
-        "invMeta": "शिक्षार्थी {id}… · समाप्ति {date}",
+        "invMeta": "{learner} · समाप्ति {date}",
         "tokenPlaceholder": "ईमेल से निमंत्रण टोकन पेस्ट करें",
         "couldNotAccept": "स्वीकार नहीं किया जा सका",
         "accept": "स्वीकार करें",
         "decline": "अस्वीकार करें",
         "activeSection": "सक्रिय संबंध",
         "noGrants": "आपके पास अभी तक कोई सक्रिय अनुदान नहीं है।",
-        "grantMeta": "शिक्षार्थी {id}… · {status}",
-        "morePerms": "+ {count} और"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} और",
+        "nameUnavailable": "नाम उपलब्ध नहीं"
       },
       "messages": {
         "title": "संदेश",

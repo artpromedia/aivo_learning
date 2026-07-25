@@ -1,0 +1,128 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import type { NavDestination } from "@aivo/nav-registry";
+import { cn } from "@/lib/cn";
+import { hrefFor, iconFor } from "./nav-config";
+
+export interface NavContext {
+  /** Current pathname, for aria-current. */
+  pathname: string;
+  /** Learner the shell is scoped to; resolves `[learnerId]` routes. */
+  activeLearnerId?: string | null;
+  /** Live unread count for a destination's badge source, or null. */
+  badge: (destination: NavDestination) => string | null;
+}
+
+export function isActive(destination: NavDestination, pathname: string): boolean {
+  const patternParts = destination.route.split("/").filter(Boolean);
+  const pathParts = pathname.split("/").filter(Boolean);
+  if (!patternParts.length || pathParts.length < patternParts.length) return false;
+  return patternParts.every((part, i) =>
+    part.startsWith("[") && part.endsWith("]") ? true : part === pathParts[i],
+  );
+}
+
+/**
+ * A navigation entry. When a learner-scoped destination has no learner
+ * selected yet, it renders as a disabled control WITH a reason rather than
+ * vanishing or linking somewhere that would 404.
+ */
+export function NavEntry({
+  destination,
+  ctx,
+  variant,
+  onNavigate,
+}: {
+  destination: NavDestination;
+  ctx: NavContext;
+  /** sidebar = icon + label row · rail = stacked icon over label · tab = bottom tab */
+  variant: "sidebar" | "rail" | "tab" | "menu";
+  onNavigate?: () => void;
+}) {
+  const t = useTranslations();
+  const Icon = iconFor(destination);
+  const href = hrefFor(destination, ctx.activeLearnerId);
+  const label = t(destination.labelKey);
+  const badge = ctx.badge(destination);
+  const active = isActive(destination, ctx.pathname);
+  const unavailableReason = href ? null : t("nav.needsLearner");
+
+  const shared =
+    "relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors";
+
+  const layout =
+    variant === "sidebar" || variant === "menu"
+      ? "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm min-h-[--nav-tap-min]"
+      : variant === "rail"
+        ? "flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-center min-h-[--nav-tap-min]"
+        : "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 min-h-[--nav-tap-min]";
+
+  const tone = active
+    ? "bg-primary/10 font-extrabold text-primary"
+    : "font-bold text-muted-strong hover:bg-surface hover:text-ink";
+
+  const iconSize = variant === "sidebar" || variant === "menu" ? "size-[18px]" : "size-5";
+  // 11px is the floor from the type scale — bottom tabs and rail labels are
+  // always visible and never smaller than this.
+  const labelClass =
+    variant === "rail" || variant === "tab"
+      ? "text-[11px] leading-tight"
+      : "flex-1 text-start";
+
+  const content = (
+    <>
+      <span className="relative">
+        <Icon className={cn(iconSize, "shrink-0")} aria-hidden />
+        {badge && (variant === "rail" || variant === "tab") ? (
+          <span className="absolute -end-2 -top-1.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pink-500 px-1 text-[9px] font-extrabold text-white">
+            {badge}
+          </span>
+        ) : null}
+      </span>
+      <span className={cn(labelClass, variant === "tab" && "line-clamp-1")}>{label}</span>
+      {badge && (variant === "sidebar" || variant === "menu") ? (
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pink-500 px-1.5 text-[11px] font-extrabold text-white">
+          {badge}
+        </span>
+      ) : null}
+    </>
+  );
+
+  if (unavailableReason) {
+    return (
+      <span
+        aria-disabled="true"
+        title={unavailableReason}
+        className={cn(shared, layout, "cursor-not-allowed font-bold text-muted-faint")}
+      >
+        {content}
+        <span className="sr-only">{unavailableReason}</span>
+      </span>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      onClick={onNavigate}
+      className={cn(shared, layout, tone)}
+    >
+      {content}
+      {badge ? <span className="sr-only">{t("nav.unreadCount", { count: badge })}</span> : null}
+    </Link>
+  );
+}
+
+/** Sidebar / More-menu group heading. */
+export function NavSectionHeading({ section }: { section: string }) {
+  const t = useTranslations();
+  return (
+    <div className="px-3 pb-1.5 pt-3 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-muted-faint">
+      {t(`nav.section.${section}`)}
+    </div>
+  );
+}

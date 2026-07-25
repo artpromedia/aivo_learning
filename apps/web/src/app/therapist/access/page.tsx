@@ -10,7 +10,8 @@ import { Loading } from "@/components/states/Loading";
 
 export default function TherapistAccessPage() {
   const t = useTranslations("therapist.access");
-  const { effective, status, reload } = useTherapistScope();
+  const tc = useTranslations("common");
+  const { effective, status, reload, nameFor } = useTherapistScope();
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
   const [loadingInvites, setLoadingInvites] = React.useState(true);
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -55,8 +56,10 @@ export default function TherapistAccessPage() {
               <li key={g.id} className="rounded-[14px] border border-default bg-card p-4">
                 <div className="flex items-center justify-between">
                   <div>
+                    {/* The client's name from the caseload read; when it has
+                        not resolved we say so rather than printing an id. */}
                     <div className="text-[13.5px] font-bold text-ink">
-                      Learner {g.learnerId.slice(0, 8)}…
+                      {nameFor(g.learnerId) ?? tc("nameUnavailable")}
                     </div>
                     <div className="text-[12.5px] text-muted">
                       {g.relationship.replace(/_/g, " ")} ·{" "}
@@ -109,7 +112,7 @@ export default function TherapistAccessPage() {
                   {inv.relationship.replace(/_/g, " ")}
                 </div>
                 <div className="text-[12.5px] text-muted">
-                  Learner {inv.learnerId.slice(0, 8)}… · expires {inv.expiresAt?.slice(0, 10) ?? ""}
+                  {nameFor(inv.learnerId) ?? tc("nameUnavailable")} · {t("expiresOn", { date: inv.expiresAt?.slice(0, 10) ?? "" })}
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button

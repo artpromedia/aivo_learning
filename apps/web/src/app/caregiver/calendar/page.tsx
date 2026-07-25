@@ -21,9 +21,9 @@ const KIND_EMOJI: Record<Session["kind"], { emoji: string; bg: string }> = {
 export default function CaregiverCalendarPage() {
   const t = useTranslations("caregiver.calendar");
   const tc = useTranslations("common");
-  const { status, activeLearnerId, activeLearner } = useCaregiverScope();
+  const { status, activeLearnerId, activeLearner, nameFor } = useCaregiverScope();
   const learnerId = activeLearnerId ?? "";
-  const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
+  const learnerName = (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner");
   // Never fire with an empty learner id (the URL would collapse to
   // /api/family/learners//sessions and 404): wait for the scope, then either
   // fetch for the real learner or resolve to the empty state.

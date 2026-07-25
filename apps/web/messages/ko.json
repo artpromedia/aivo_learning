@@ -9191,7 +9191,8 @@
         "decline": "거절",
         "respondError": "이 초대를 {kind}할 수 없습니다 — 다시 시도하세요.",
         "statusAccepted": "수락됨",
-        "statusPending": "대기 중"
+        "statusPending": "대기 중",
+        "nameUnavailable": "이름을 불러올 수 없음"
       },
       "learnerDetail": {
         "tabOverview": "개요",
@@ -9782,15 +9783,16 @@
         "pendingSection": "대기 중인 초대",
         "loading": "불러오는 중…",
         "none": "없음.",
-        "invMeta": "학습자 {id}… · 만료 {date}",
+        "invMeta": "{learner} · 만료 {date}",
         "tokenPlaceholder": "이메일의 초대 토큰을 붙여넣기",
         "couldNotAccept": "수락할 수 없습니다",
         "accept": "수락",
         "decline": "거절",
         "activeSection": "활성 관계",
         "noGrants": "아직 활성 권한이 없습니다.",
-        "grantMeta": "학습자 {id}… · {status}",
-        "morePerms": "+ {count}개 더"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count}개 더",
+        "nameUnavailable": "이름을 불러올 수 없음"
       },
       "messages": {
         "title": "메시지",

@@ -1,30 +1,71 @@
 import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
-import { C, ROLE_AVATAR } from "@mobile/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { C, TYPE_MIN, TARGET, RADIUS } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useApp, type Scenario } from "@mobile/AppContext";
-import { navFor, type NavItem } from "@mobile/nav";
+import { moreFor, tabsFor, type NavItem } from "@mobile/nav";
+import { shellIdentity } from "@mobile/identity";
 import { Avatar } from "@mobile/components/ui";
 
-/** Floating bottom tab bar: first 4 nav items + a More (menu) button. */
-export function BottomTabs({ nav, onMore }: { nav: NavItem[]; onMore: () => void }) {
+/**
+ * Bottom tab bar: the role's four primary destinations plus More.
+ *
+ * Tabs carry VISIBLE LABELS. The previous bar rendered the first four nav
+ * entries as bare icons, which left a caregiver guessing what each glyph meant
+ * — the labels are the navigation, not decoration. Targets are 48dp and the bar
+ * respects the device's bottom safe area.
+ */
+export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void }) {
   const { screen, setScreen } = useApp();
+  const t = useTranslations();
+  const insets = useSafeAreaInsets();
+  const tabs = tabsFor(role);
+
   return (
-    <View style={s.tabbar}>
-      {nav.slice(0, 4).map((it) => {
-        const active = screen === it.id;
-        return (
-          <Pressable key={it.id} onPress={() => setScreen(it.id)} accessibilityRole="button" style={[s.tabBtn, active && { backgroundColor: "#F1EEFA" }]}>
-            <Icon name={it.icon} size={20} color={active ? C.primary : "#B7B0CC"} />
-          </Pressable>
-        );
-      })}
-      <Pressable onPress={onMore} accessibilityRole="button" accessibilityLabel="More" style={s.tabBtn}>
-        <Icon name="more" size={20} color="#B7B0CC" />
-      </Pressable>
+    <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+      {tabs.map((it) => (
+        <TabButton key={it.id} item={it} active={screen === it.id} onPress={() => setScreen(it.id)} label={t(it.labelKey)} />
+      ))}
+      <TabButton
+        item={{ id: "__more", labelKey: "mobile.nav.more", icon: "more" }}
+        active={false}
+        onPress={onMore}
+        label={t("mobile.nav.more")}
+      />
     </View>
+  );
+}
+
+function TabButton({
+  item,
+  active,
+  onPress,
+  label,
+}: {
+  item: NavItem;
+  active: boolean;
+  onPress: () => void;
+  label: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={label}
+      style={s.tabBtn}
+    >
+      <Icon name={item.icon} size={20} color={active ? C.primary : "#8A82A0"} />
+      <Text
+        numberOfLines={1}
+        style={[s.tabLabel, { color: active ? C.primary : "#8A82A0", fontWeight: active ? "800" : "700" }]}
+      >
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -53,42 +94,68 @@ export function ScenarioToggle() {
   );
 }
 
-/** Phone nav sheet (bottom-sheet modal with the full role menu). */
+/**
+ * The More sheet: the full destination list for the role, headed by the
+ * AUTHENTICATED user — their name, their generated initials, their active role.
+ */
 export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; onClose: () => void }) {
-  const { screen, setScreen } = useApp();
-  const t = useTranslations("mobile");
-  const av = ROLE_AVATAR[role];
-  const nav = navFor(role);
+  const { screen, setScreen, currentUser } = useApp();
+  const t = useTranslations();
+  const identity = shellIdentity(currentUser, role);
+  const { top, utility } = moreFor(role);
   const select = (id: string) => { setScreen(id); onClose(); };
+
+  const group = (items: NavItem[]) => (
+    <View style={s.grid}>
+      {items.map((it) => {
+        const active = screen === it.id;
+        const label = t(it.labelKey);
+        return (
+          <Pressable
+            key={it.id}
+            onPress={() => select(it.id)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={label}
+            style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: "#F6F1FE" } : null]}
+          >
+            <View style={[s.icoWrap, { backgroundColor: active ? C.primary : "#F1EEFA" }]}>
+              <Icon name={it.icon} size={16} color={active ? "#fff" : C.primary} />
+            </View>
+            <Text style={{ fontWeight: "800", fontSize: 13, color: C.ink }}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} />
+      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel={t("mobile.actions.close")} />
       <View style={s.sheet}>
         <View style={s.grabber} />
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={s.sheetHead}>
-            {av ? <Avatar text={av.initials} bg={av.bg} size={44} radius={22} /> : null}
-            <View>
-              <Text style={{ fontWeight: "800", fontSize: 15, color: C.ink }}>{t(`avatarName.${role}`)}</Text>
-              <Text style={{ fontSize: 12.5, color: C.muted }}>{t(`roleName.${role}`)}</Text>
+            <Avatar text={identity.initials} bg={identity.background} size={44} radius={22} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontWeight: "800", fontSize: 15, color: C.ink }} numberOfLines={1}>
+                {identity.name ?? t("mobile.identity.unnamed")}
+              </Text>
+              <Text style={{ fontSize: 12.5, color: C.muted }}>{t(`mobile.roleName.${role}`)}</Text>
             </View>
           </View>
-          <View style={s.grid}>
-            {nav.map((it) => {
-              const active = screen === it.id;
-              return (
-                <Pressable key={it.id} onPress={() => select(it.id)} style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: "#F6F1FE" } : null]}>
-                  <View style={[s.icoWrap, { backgroundColor: active ? C.primary : "#F1EEFA" }]}>
-                    <Icon name={it.icon} size={16} color={active ? "#fff" : C.primary} />
-                  </View>
-                  <Text style={{ fontWeight: "800", fontSize: 13, color: C.ink }}>{t(`nav.${it.labelKey}`)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+
+          {group(top)}
+          {utility.length > 0 ? (
+            <>
+              <Text style={s.groupHeading}>{t("mobile.nav.sectionUtility")}</Text>
+              {group(utility)}
+            </>
+          ) : null}
+
           <ScenarioToggle />
-          <Pressable onPress={onClose} style={s.closeBtn}>
-            <Text style={{ fontWeight: "800", fontSize: 14, color: C.primary }}>{t("actions.close")}</Text>
+          <Pressable onPress={onClose} style={s.closeBtn} accessibilityRole="button">
+            <Text style={{ fontWeight: "800", fontSize: 14, color: C.primary }}>{t("mobile.actions.close")}</Text>
           </Pressable>
         </ScrollView>
       </View>
@@ -96,51 +163,81 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
   );
 }
 
-/** Tablet left nav rail (88px, icon + label, avatar at the bottom). Re-themes for dark learner tiers. */
-export function NavRail({ role, tier }: { role: Role; tier?: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; dark: boolean } }) {
-  const { screen, setScreen } = useApp();
-  const t = useTranslations("mobile.nav");
-  const av = ROLE_AVATAR[role];
-  const nav = navFor(role);
+/**
+ * Tablet left nav rail (88px, icon + label). Labels render at the 11sp floor
+ * from the type scale — they used to be 9px, which is below every platform
+ * minimum and unreadable at arm's length.
+ */
+export function NavRail({
+  role,
+  tier,
+}: {
+  role: Role;
+  tier?: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; dark: boolean };
+}) {
+  const { screen, setScreen, currentUser } = useApp();
+  const t = useTranslations();
+  const identity = shellIdentity(currentUser, role);
+  const { top, utility } = moreFor(role);
+  const items = [...tabsFor(role), ...top, ...utility];
   const bg = tier?.card ?? "#fff";
   const border = tier?.cardBorder ?? C.border;
-  const idle = tier?.textMuted ?? "#9A93AE";
+  const idle = tier?.textMuted ?? "#8A82A0";
   const activeColor = tier?.accent ?? C.primary;
   const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : "#F1EEFA";
+
   return (
     <View style={[s.rail, { backgroundColor: bg, borderRightColor: border }]}>
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingVertical: 18, gap: 4 }} showsVerticalScrollIndicator={false}>
-        {nav.map((it) => {
+        {items.map((it) => {
           const active = screen === it.id;
+          const label = t(it.labelKey);
           return (
-            <Pressable key={it.id} onPress={() => setScreen(it.id)} style={[s.railBtn, active && { backgroundColor: activeBg }]}>
+            <Pressable
+              key={it.id}
+              onPress={() => setScreen(it.id)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={label}
+              style={[s.railBtn, active && { backgroundColor: activeBg }]}
+            >
               <Icon name={it.icon} size={20} color={active ? activeColor : idle} />
-              <Text numberOfLines={1} style={{ fontSize: 9, fontWeight: "800", color: active ? activeColor : idle, textAlign: "center" }}>
-                {t(it.labelKey)}
+              <Text
+                numberOfLines={2}
+                style={{ fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", color: active ? activeColor : idle, textAlign: "center" }}
+              >
+                {label}
               </Text>
             </Pressable>
           );
         })}
-        {av ? <View style={{ marginTop: 10 }}><Avatar text={av.initials} bg={av.bg} size={42} radius={21} /></View> : null}
+        <View style={{ marginTop: 10 }}>
+          <Avatar text={identity.initials} bg={identity.background} size={42} radius={21} />
+        </View>
       </ScrollView>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  tabbar: { position: "absolute", bottom: 18, alignSelf: "center", flexDirection: "row", gap: 5, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: 9999, padding: 7 },
-  tabBtn: { width: 44, height: 44, borderRadius: 9999, alignItems: "center", justifyContent: "center" },
+  tabbar: {
+    position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row",
+    backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: C.border, paddingTop: 6, paddingHorizontal: 4,
+  },
+  tabBtn: { flex: 1, minHeight: TARGET.tab, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2 },
+  tabLabel: { fontSize: TYPE_MIN.navLabelMin, textAlign: "center" },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 30 },
   grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: "#E0DAEE", alignSelf: "center", marginBottom: 16 },
   sheetHead: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16, paddingHorizontal: 6 },
+  groupHeading: { marginTop: 14, marginBottom: 6, paddingHorizontal: 6, fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  gridBtn: { width: "48%", flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12, backgroundColor: "#fff" },
+  gridBtn: { width: "48%", flexGrow: 1, minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12, backgroundColor: "#fff" },
   icoWrap: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   closeBtn: { marginTop: 14, backgroundColor: "#F4F1FB", borderRadius: 14, padding: 14, alignItems: "center" },
   scenarioLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
   segment: { flexDirection: "row", backgroundColor: "#F4F1FB", borderRadius: 12, padding: 4, gap: 4 },
   segBtn: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 9 },
   rail: { width: 88, backgroundColor: "#fff", borderRightWidth: 1, borderRightColor: C.border },
-  railBtn: { width: 64, paddingVertical: 9, borderRadius: 14, alignItems: "center", gap: 4 },
+  railBtn: { width: 76, minHeight: TARGET.min, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 4 },
 });

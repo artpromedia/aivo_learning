@@ -9191,7 +9191,8 @@
         "decline": "Ablehnen",
         "respondError": "Konnte diese Einladung nicht {kind} — bitte erneut versuchen.",
         "statusAccepted": "Akzeptiert",
-        "statusPending": "Ausstehend"
+        "statusPending": "Ausstehend",
+        "nameUnavailable": "Name nicht verfügbar"
       },
       "learnerDetail": {
         "tabOverview": "Übersicht",
@@ -9782,15 +9783,16 @@
         "pendingSection": "AUSSTEHENDE EINLADUNGEN",
         "loading": "Wird geladen…",
         "none": "Keine.",
-        "invMeta": "Lernender {id}… · läuft ab {date}",
+        "invMeta": "{learner} · läuft ab {date}",
         "tokenPlaceholder": "Einladungstoken aus der E-Mail einfügen",
         "couldNotAccept": "Konnte nicht angenommen werden",
         "accept": "Annehmen",
         "decline": "Ablehnen",
         "activeSection": "AKTIVE BEZIEHUNGEN",
         "noGrants": "Du hast noch keine aktiven Berechtigungen.",
-        "grantMeta": "Lernender {id}… · {status}",
-        "morePerms": "+ {count} weitere"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} weitere",
+        "nameUnavailable": "Name nicht verfügbar"
       },
       "messages": {
         "title": "Nachrichten",

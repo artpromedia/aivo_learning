@@ -9191,7 +9191,8 @@
         "decline": "رفض",
         "respondError": "تعذّر {kind} هذه الدعوة — حاول مرة أخرى.",
         "statusAccepted": "مقبول",
-        "statusPending": "قيد الانتظار"
+        "statusPending": "قيد الانتظار",
+        "nameUnavailable": "الاسم غير متاح"
       },
       "learnerDetail": {
         "tabOverview": "نظرة عامة",
@@ -9782,15 +9783,16 @@
         "pendingSection": "الدعوات المعلّقة",
         "loading": "جارٍ التحميل…",
         "none": "لا شيء.",
-        "invMeta": "المتعلم {id}… · تنتهي في {date}",
+        "invMeta": "{learner} · تنتهي في {date}",
         "tokenPlaceholder": "الصق رمز الدعوة من البريد الإلكتروني",
         "couldNotAccept": "تعذّر القبول",
         "accept": "قبول",
         "decline": "رفض",
         "activeSection": "العلاقات النشطة",
         "noGrants": "ليس لديك أي أذونات نشطة بعد.",
-        "grantMeta": "المتعلم {id}… · {status}",
-        "morePerms": "+ {count} أخرى"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} أخرى",
+        "nameUnavailable": "الاسم غير متاح"
       },
       "messages": {
         "title": "الرسائل",

@@ -9191,7 +9191,8 @@
         "decline": "辞退",
         "respondError": "この招待を {kind} できませんでした——もう一度お試しください。",
         "statusAccepted": "承認済み",
-        "statusPending": "保留中"
+        "statusPending": "保留中",
+        "nameUnavailable": "名前を取得できません"
       },
       "learnerDetail": {
         "tabOverview": "概要",
@@ -9782,15 +9783,16 @@
         "pendingSection": "保留中の招待",
         "loading": "読み込み中…",
         "none": "なし。",
-        "invMeta": "学習者 {id}… · 有効期限 {date}",
+        "invMeta": "{learner} · 有効期限 {date}",
         "tokenPlaceholder": "メールの招待トークンを貼り付け",
         "couldNotAccept": "受け入れられませんでした",
         "accept": "承認",
         "decline": "辞退",
         "activeSection": "アクティブな関係",
         "noGrants": "有効なアクセス権はまだありません。",
-        "grantMeta": "学習者 {id}… · {status}",
-        "morePerms": "+ 他 {count} 件"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ 他 {count} 件",
+        "nameUnavailable": "名前を取得できません"
       },
       "messages": {
         "title": "メッセージ",
