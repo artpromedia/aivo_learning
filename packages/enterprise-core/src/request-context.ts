@@ -7,6 +7,16 @@ export interface RequestContext {
   tenant?: TenantContext;
   sourceService?: string;
   correlationId?: string;
+  /** Causation id propagated from the triggering event/request. */
+  causationId?: string;
+  /** Idempotency key presented by an internal service caller. */
+  idempotencyKey?: string;
+  /**
+   * Verified calling service name when `actorRole === "service"`. Routes
+   * that accept only specific evidence-producing services authorize on
+   * this — never on a role alone.
+   */
+  serviceName?: string;
   /** Set when the request is under impersonation — the real acting admin id. */
   impersonatorId?: string;
   /** Impersonation session id (FK to impersonation_sessions). */

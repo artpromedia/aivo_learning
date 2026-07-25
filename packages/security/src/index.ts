@@ -97,6 +97,7 @@ export * from "./learner-permissions.js";
 export * from "./learner-pin-policy.js";
 export * from "./platform.js";
 export * from "./internal-service-token.js";
+export * from "./service-client.js";
 
 export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "tenant:delete",

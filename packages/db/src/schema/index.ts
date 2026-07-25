@@ -82,6 +82,7 @@ export * from "./pilots.js";
 export * from "./help-center.js";
 export * from "./lesson-shell.js";
 export * from "./adaptive.js";
+export * from "./main-brain.js";
 export * from "./assessment-bank.js";
 export * from "./identity-links.js";
 export * from "./rate-limits.js";

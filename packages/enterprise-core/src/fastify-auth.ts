@@ -18,7 +18,7 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { createRequestContext, type RequestContext } from "./request-context.js";
-import type { TenantContext, TenantRole } from "./tenant-context.js";
+import { ALL_TENANT_ROLES, type TenantContext, type TenantRole } from "./tenant-context.js";
 import {
   decideImpersonatedRequest,
   isImpersonation,
@@ -26,15 +26,10 @@ import {
   type ImpWriteAllowlist,
 } from "./impersonation-guard.js";
 
-const TENANT_ROLES = new Set<TenantRole>([
-  "learner",
-  "parent",
-  "teacher",
-  "school_admin",
-  "district_admin",
-  "platform_admin",
-  "service",
-]);
+// Derived from the canonical list so the runtime allowlist can never drift
+// from the TenantRole union again (caregiver/nonprofit_admin/foundation_admin
+// previously fell through here and lost their tenant context entirely).
+const TENANT_ROLES = new Set<TenantRole>(ALL_TENANT_ROLES);
 
 function coerceRole(value: unknown): TenantRole | undefined {
   if (typeof value !== "string") return undefined;
@@ -51,6 +46,28 @@ declare module "fastify" {
   }
 }
 
+/** Structural mirror of @aivo/security's resolveServiceIdentity result. */
+export type ServiceIdentityResolution =
+  | { kind: "none" }
+  | { kind: "invalid"; reason: string }
+  | {
+      kind: "service";
+      identity: {
+        role: "service";
+        serviceName: string;
+        actorId: string;
+        tenantId?: string;
+        correlationId?: string;
+        causationId?: string;
+        idempotencyKey?: string;
+      };
+    };
+
+export type ServiceIdentityResolver = (
+  headers: Record<string, unknown>,
+  options: { audience: string },
+) => ServiceIdentityResolution;
+
 export interface EnterpriseAuthOptions {
   /** Service name written into `RequestContext.sourceService`. */
   sourceService: string;
@@ -61,6 +78,12 @@ export interface EnterpriseAuthOptions {
    * services that do not pull in @aivo/security.
    */
   verify?: (token: string) => Promise<Record<string, unknown> | null>;
+  /**
+   * Optional override of the internal-service identity resolver (tests).
+   * Defaults to @aivo/security's `resolveServiceIdentity`, loaded
+   * dynamically so the dependency stays optional.
+   */
+  resolveService?: ServiceIdentityResolver;
   /**
    * When true, requests with no token are still allowed through but
    * with an unauthenticated RequestContext. Defaults to false (401).
@@ -110,6 +133,22 @@ function readBearer(request: FastifyRequest): string | undefined {
   return undefined;
 }
 
+async function loadServiceIdentityResolver(): Promise<ServiceIdentityResolver | null> {
+  try {
+    const moduleName = "@aivo/security";
+    const mod = (await import(moduleName)) as {
+      resolveServiceIdentity?: ServiceIdentityResolver;
+    };
+    if (typeof mod.resolveServiceIdentity === "function") {
+      return mod.resolveServiceIdentity;
+    }
+  } catch {
+    // @aivo/security not present — services must pass `resolveService` to
+    // accept internal callers; otherwise a presented token is rejected.
+  }
+  return null;
+}
+
 async function loadSecurityVerifier(): Promise<
   ((token: string) => Promise<Record<string, unknown>>) | null
 > {
@@ -154,10 +193,49 @@ export function registerEnterpriseAuthHook(
 ): void {
   const skip = new Set(options.skipPaths ?? DEFAULT_PUBLIC_PATHS);
   let cachedVerifier: ((token: string) => Promise<Record<string, unknown> | null>) | null = null;
+  let cachedServiceResolver: ServiceIdentityResolver | null = null;
 
   app.addHook("onRequest", async (request: FastifyRequest, reply: FastifyReply) => {
     if (skip.has(request.url.split("?")[0])) {
       return;
+    }
+
+    // ── First-class SERVICE identity ────────────────────────────────────
+    // A verified `x-service-token` yields actorRole "service" with the
+    // caller's verified service name — NEVER platform_admin. A presented
+    // but invalid token is rejected outright; it must not fall through to
+    // a weaker auth path.
+    const presentedServiceToken = request.headers["x-service-token"];
+    if (typeof presentedServiceToken === "string" && presentedServiceToken.length > 0) {
+      const resolver =
+        options.resolveService ?? cachedServiceResolver ?? (await loadServiceIdentityResolver());
+      if (resolver && !options.resolveService) cachedServiceResolver = resolver;
+      if (!resolver) {
+        return reply.code(503).send({ error: "Service identity resolver unavailable" });
+      }
+      const resolved = resolver(request.headers as Record<string, unknown>, {
+        audience: options.sourceService,
+      });
+      if (resolved.kind === "invalid") {
+        return reply.code(401).send({ error: "Invalid service credential", reason: resolved.reason });
+      }
+      if (resolved.kind === "service") {
+        const identity = resolved.identity;
+        const tenant: TenantContext | undefined = identity.tenantId
+          ? { tenantId: identity.tenantId, role: "service" }
+          : undefined;
+        request.enterpriseContext = createRequestContext({
+          actorId: identity.actorId,
+          actorRole: "service",
+          tenant,
+          sourceService: options.sourceService,
+          correlationId: identity.correlationId,
+        });
+        request.enterpriseContext.serviceName = identity.serviceName;
+        request.enterpriseContext.causationId = identity.causationId;
+        request.enterpriseContext.idempotencyKey = identity.idempotencyKey;
+        return;
+      }
     }
 
     const token = readBearer(request);

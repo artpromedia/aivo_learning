@@ -25,10 +25,25 @@ export const learnerSkillMastery = pgTable(
     /** Cold-start prior used when the skill was first seen (for explainability). */
     pInit: doublePrecision("p_init").notNull().default(0),
     nObs: integer("n_obs").notNull().default(0),
+    /** Observations produced without scaffolds/supports (Phase 4). */
+    independentObs: integer("independent_obs").notNull().default(0),
+    /** Observations produced with supports in force. */
+    supportedObs: integer("supported_obs").notNull().default(0),
+    /** Access-barrier-classified observations — never counted as ability. */
+    accessBarrierCount: integer("access_barrier_count").notNull().default(0),
+    lastIndependentAt: timestamp("last_independent_at"),
+    lastSupportedAt: timestamp("last_supported_at"),
+    /** Posterior credible-interval width (0..1); null = model doesn't report it. */
+    uncertainty: doublePrecision("uncertainty"),
+    /** Derived: sustained independent success at mastery threshold. */
+    masteredIndependently: boolean("mastered_independently").notNull().default(false),
+    /** Derived: mastery demonstrated only with supports in force. */
+    masteredWithSupport: boolean("mastered_with_support").notNull().default(false),
     /** rising | stable | declining over the last-N posteriors. */
     lastTrend: text("last_trend").notNull().default("stable"),
     recentP: jsonb("recent_p").notNull().default([]),
     modelVersion: text("model_version").notNull().default("bkt-v1"),
+    calibrationVersion: text("calibration_version"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -55,6 +70,17 @@ export const masteryObservations = pgTable(
     difficulty: text("difficulty"),
     latencyMs: integer("latency_ms"),
     source: text("source"),
+    /** True when supports/scaffolds were in force for this answer. */
+    supported: boolean("supported").notNull().default(false),
+    /** Scaffold rung (0..3) in force when the answer was produced. */
+    supportLevel: integer("support_level"),
+    /** Prompt-hierarchy level actually delivered, when known. */
+    promptLevel: integer("prompt_level"),
+    hintsUsed: integer("hints_used"),
+    modality: text("modality"),
+    inputMode: text("input_mode"),
+    /** Access-barrier classification — this answer must not lower ability. */
+    accessBarrier: boolean("access_barrier").notNull().default(false),
     eventId: text("event_id").unique(),
     modelVersion: text("model_version"),
     createdAt: timestamp("created_at").notNull().defaultNow(),

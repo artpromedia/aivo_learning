@@ -1233,6 +1233,13 @@
       "when": 1786153208000,
       "tag": "0175_operation_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1786153268000,
+      "tag": "0176_main_brain_closed_loop",
+      "breakpoints": true
     }
   ]
 }

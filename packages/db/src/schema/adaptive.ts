@@ -134,12 +134,30 @@ export const adaptiveMasteryEvidence = pgTable(
     /** Scaffold rung in force when the evidence was produced (0..3). */
     supportLevel: integer("support_level").notNull(),
     modality: text("modality"),
+    /** Client input mode (tap/type/voice/aac/switch) when known. */
+    inputMode: text("input_mode"),
     attempted: integer("attempted").notNull(),
     correct: integer("correct").notNull(),
     hintsUsed: integer("hints_used").notNull().default(0),
+    /** Prompt-hierarchy level delivered, when known. */
+    promptLevel: integer("prompt_level"),
+    /** Mean client response latency for the counted steps, when captured. */
+    responseLatencyMs: integer("response_latency_ms"),
     /** MasteryEvidenceOutcome (@aivo/pedagogy). */
     outcome: text("outcome").notNull(),
     confidence: real("confidence").notNull().default(0.5),
+    /**
+     * Governed profile version that shaped the lesson producing this
+     * evidence (Phase 4: every lesson persists the exact versions used).
+     */
+    profileVersion: integer("profile_version"),
+    /** Observed-state checkpoint version in force at lesson time. */
+    observedStateVersion: integer("observed_state_version"),
+    /** Producing surface: web_lesson_shell | mobile_lesson_shell | tutor | homework | problem_session | baseline. */
+    sourceSurface: text("source_surface"),
+    /** Producing service (evidence provenance). */
+    sourceService: text("source_service"),
+    modelVersion: text("model_version"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
