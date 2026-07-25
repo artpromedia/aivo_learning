@@ -302,7 +302,23 @@ export async function persistMasteryEvidence(
     scaffoldRung: number;
     bridgeSkillIds: ReadonlySet<string>;
     accessibilityFallbackEvents: number;
-    perSkill: ReadonlyMap<string, { correct: number; n: number; supports: number }>;
+    /** Per-skill outcomes; `hints` is the REAL per-skill hint total (Phase 3
+     *  fix — this was hardcoded 0 before). */
+    perSkill: ReadonlyMap<
+      string,
+      { correct: number; n: number; supports: number; hints?: number }
+    >;
+    /** Governed profile version that shaped this lesson (Phase 4). */
+    profileVersion?: number | null;
+    /** Observed-state checkpoint version in force at lesson time. */
+    observedStateVersion?: number | null;
+    /** Dominant client input mode for the session (captured, not inferred). */
+    inputMode?: string | null;
+    /** Mean client response latency across graded steps, when captured. */
+    responseLatencyMs?: number | null;
+    /** Producing surface: web_lesson_shell | mobile_lesson_shell. */
+    sourceSurface?: string;
+    modelVersion?: string;
   },
 ): Promise<void> {
   const rows = [...args.perSkill.entries()].map(([skillId, s]) => ({
@@ -314,9 +330,13 @@ export async function persistMasteryEvidence(
     standardCode: args.bridgeSkillIds.has(skillId) ? null : args.standardCode,
     targetGrade: args.targetGrade,
     supportLevel: args.scaffoldRung,
+    // Captured, never fabricated: modality stays null (nothing captures it
+    // yet); inputMode is the client-witnessed value.
+    inputMode: args.inputMode ?? null,
     attempted: s.n,
     correct: s.correct,
-    hintsUsed: 0,
+    hintsUsed: s.hints ?? 0,
+    responseLatencyMs: args.responseLatencyMs ?? null,
     outcome: classifyMasteryOutcome({
       correct: s.correct,
       attempted: s.n,
@@ -326,6 +346,11 @@ export async function persistMasteryEvidence(
       accessibilityFallbackEvents: args.accessibilityFallbackEvents,
     }),
     confidence: Math.min(0.95, 0.4 + 0.1 * s.n),
+    profileVersion: args.profileVersion ?? null,
+    observedStateVersion: args.observedStateVersion ?? null,
+    sourceSurface: args.sourceSurface ?? "lesson_shell",
+    sourceService: "learning-svc",
+    modelVersion: args.modelVersion ?? null,
   }));
   if (rows.length > 0) await db.insert(adaptiveMasteryEvidence).values(rows);
 }

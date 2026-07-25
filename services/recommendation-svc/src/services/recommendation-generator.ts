@@ -168,6 +168,52 @@ const CANDIDATES: Candidate[] = [
     affectsInstructionalAccess: true,
     reversible: true,
   },
+  // ── Main Brain monitor findings (ADR 0011 Phase 5) ────────────────────
+  // Each rule consumes the deterministic monitor's finding signals. An
+  // access barrier proposes an ACCESS adjustment — mastery is never
+  // downgraded as though ability regressed.
+  {
+    type: "accommodation_add",
+    title: "Adjust how answers can be given",
+    parentSummary:
+      "Recent misses track with how answers had to be given, not with what your learner " +
+      "knows. AIVO has not lowered any ability estimate; it recommends more flexible " +
+      "response options (voice, choices, or larger targets) so knowledge can show through.",
+    currentValue: "current_access_plan",
+    proposedValue: "response_mode_flexibility",
+    matches: (signals) => signals.filter((s) => s.metric === "monitor_access_barrier"),
+    dedupScope: (matched) =>
+      ((matched[0]?.metadata as { subjectKey?: string } | undefined)?.subjectKey ?? null),
+    reversible: true,
+  },
+  {
+    type: "tutor_strategy_change",
+    title: "Refresh the approach — progress has flattened",
+    parentSummary:
+      "Progress in this subject has been flat across recent sessions. AIVO recommends a " +
+      "strategy refresh (new framing, more worked examples, interest-led practice) — a " +
+      "plateau usually means the approach needs a change, not that learning stopped.",
+    currentValue: "current",
+    proposedValue: { strategy: "plateau_refresh" },
+    matches: (signals) => signals.filter((s) => s.metric === "monitor_plateau"),
+    dedupScope: (matched) =>
+      ((matched[0]?.metadata as { subjectKey?: string } | undefined)?.subjectKey ?? null),
+    reversible: true,
+  },
+  {
+    type: "teacher_review_request",
+    title: "Review a building-block gap together",
+    parentSummary:
+      "A prerequisite skill needs attention before the grade-level target will click. AIVO " +
+      "is bridging it in lessons and recommends the teacher review it in class too.",
+    currentValue: null,
+    proposedValue: { review: "prerequisite_gap" },
+    matches: (signals) => signals.filter((s) => s.metric === "monitor_prerequisite_gap"),
+    dedupScope: (matched) =>
+      ((matched[0]?.metadata as { subjectKey?: string } | undefined)?.subjectKey ?? null),
+    reversible: true,
+  },
+
   // ── Observation-derived candidates (Sprint 5, G1/G2) ──────────────────
   // Fire on signals produced by observation-signal-transformer from
   // teacher/caregiver/therapist observations. Each still requires parent
@@ -253,7 +299,10 @@ export function generateRecommendations(input: GenerateCandidatesInput): Profile
       },
       status: "PENDING",
       dedupKey: dedupKeyFor(candidate.type, scope),
-      requiredRecipients: [{ role: "parent" }],
+      requiredRecipients:
+        candidate.type === "teacher_review_request"
+          ? [{ role: "parent" }, { role: "teacher" }]
+          : [{ role: "parent" }],
       policyVersion: CANDIDATE_POLICY_VERSION,
       createdAt: now,
       updatedAt: now,

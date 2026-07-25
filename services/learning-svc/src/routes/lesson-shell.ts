@@ -687,6 +687,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // effort — the learner is never blocked by ledger writes.
     if (adaptivePlan) {
       try {
+        // Phase 4: the plan row records the EXACT governed profile version
+        // that shaped this lesson (the historic hardcoded 1 hid which
+        // profile a lesson was built from).
+        const { learnerAdaptiveProfiles } = await import("@aivo/db");
+        const [approvedProfile] = await db
+          .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
+          .from(learnerAdaptiveProfiles)
+          .where(and(
+            eq(learnerAdaptiveProfiles.learnerId, learnerId),
+            eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+          ))
+          .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+          .limit(1);
         await persistAdaptiveLessonPlan(db, {
           plan: adaptivePlan,
           lessonSessionId: session.id,
@@ -694,6 +707,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           tenantId,
           tutorSlug,
           subject: identity.subject,
+          profileVersion: approvedProfile?.profileVersion ?? 1,
           adaptationsApplied: [
             composed.templateId.startsWith("gen-") ? "generated_leveled_script" : "authored_template",
             `scaffold_rung_${adaptivePlan.scaffoldRung}`,
@@ -1277,16 +1291,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // mastery, bridge skills never credit the standard, and access-signal
       // failures are recorded as barriers, not low ability.
       try {
-        const { adaptiveLessonPlans } = await import("@aivo/db");
+        const { adaptiveLessonPlans, learnerObservedStateCheckpoints } = await import("@aivo/db");
         const [planRow] = await db
           .select({
             targetStandard: adaptiveLessonPlans.targetStandard,
             prerequisiteBridge: adaptiveLessonPlans.prerequisiteBridge,
             scaffoldStart: adaptiveLessonPlans.scaffoldStart,
+            profileVersion: adaptiveLessonPlans.profileVersion,
+            plannerVersion: adaptiveLessonPlans.plannerVersion,
           })
           .from(adaptiveLessonPlans)
           .where(eq(adaptiveLessonPlans.lessonSessionId, sessionId))
           .orderBy(desc(adaptiveLessonPlans.createdAt))
+          .limit(1);
+        // Observed-state checkpoint in force at lesson time (Phase 4:
+        // evidence cites the exact versions that shaped it).
+        const [checkpointRow] = await db
+          .select({ version: learnerObservedStateCheckpoints.version })
+          .from(learnerObservedStateCheckpoints)
+          .where(eq(learnerObservedStateCheckpoints.learnerId, row.learnerId))
+          .orderBy(desc(learnerObservedStateCheckpoints.version))
           .limit(1);
         if (planRow) {
           const target = (planRow.targetStandard ?? {}) as { standardCode?: string; targetGrade?: string };
@@ -1312,9 +1336,39 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 supports: graded.filter(
                   (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
                 ).length,
+                // Phase 3 fix: REAL per-skill hint totals from the graded
+                // step outcomes (this was hardcoded 0).
+                hints: graded
+                  .filter((o) => (o.skillCode || shellData.lesson.skillCode) === skillCode)
+                  .reduce((acc, o) => acc + (o.hintsUsed ?? 0), 0),
               },
             ]),
           );
+          // Captured client telemetry from the answer events: dominant input
+          // mode + mean response latency. Absent values stay null — an
+          // uncaptured metric is never rendered as a value.
+          const answerEvents = await db
+            .select({ payload: lessonShellEvents.payload })
+            .from(lessonShellEvents)
+            .where(and(
+              eq(lessonShellEvents.lessonSessionId, sessionId),
+              eq(lessonShellEvents.eventType, "answer_graded"),
+            ));
+          const inputModes = new Map<string, number>();
+          const latencies: number[] = [];
+          for (const ev of answerEvents) {
+            const p = (ev.payload ?? {}) as { inputMode?: string; clientMs?: number | null };
+            if (typeof p.inputMode === "string") {
+              inputModes.set(p.inputMode, (inputModes.get(p.inputMode) ?? 0) + 1);
+            }
+            if (typeof p.clientMs === "number" && p.clientMs > 0) latencies.push(p.clientMs);
+          }
+          const dominantInputMode =
+            [...inputModes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+          const meanLatencyMs =
+            latencies.length > 0
+              ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
+              : null;
           await persistMasteryEvidence(db, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
@@ -1326,6 +1380,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             bridgeSkillIds,
             accessibilityFallbackEvents,
             perSkill: perSkillWithSupports,
+            profileVersion: planRow.profileVersion ?? null,
+            observedStateVersion: checkpointRow?.version ?? null,
+            inputMode: dominantInputMode,
+            responseLatencyMs: meanLatencyMs,
+            sourceSurface: "lesson_shell",
+            modelVersion: planRow.plannerVersion ?? null,
           });
           const endRung = Object.values(
             ((await db

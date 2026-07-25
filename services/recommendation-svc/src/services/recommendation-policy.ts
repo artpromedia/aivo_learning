@@ -63,8 +63,12 @@ export function requireMutationPermission(role: TenantRole | undefined): void {
 
 /**
  * A recommendation is eligible to be generated when it has either:
- *   - at least two independent supporting signals, or
- *   - one high-confidence baseline signal.
+ *   - at least two independent supporting signals,
+ *   - one high-confidence baseline signal, or
+ *   - one Main Brain monitor/regression finding signal — the finding itself
+ *     already aggregates many observations across sessions (its metadata
+ *     carries nObs and the deterministic rules enforced the minimums), so
+ *     it is not a single raw observation.
  */
 export function hasSufficientEvidence(evidence: RecommendationEvidence[]): boolean {
   if (evidence.length === 0) return false;
@@ -72,6 +76,12 @@ export function hasSufficientEvidence(evidence: RecommendationEvidence[]): boole
     (e) => e.source === "baseline" && typeof e.value === "number" && Math.abs(e.value) >= 0.7,
   );
   if (baselineHighConfidence) return true;
+  const monitorFinding = evidence.some(
+    (e) =>
+      (e.source === "monitor" || e.source === "regression_check") &&
+      typeof (e.metadata as { findingId?: unknown } | undefined)?.findingId === "string",
+  );
+  if (monitorFinding) return true;
   return evidence.length >= 2;
 }
 

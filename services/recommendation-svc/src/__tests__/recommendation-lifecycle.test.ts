@@ -119,10 +119,10 @@ describe("recommendation lifecycle (persisted store)", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/recommendations/candidates",
-        headers: serviceHeaders("problem-session-svc"),
+        headers: serviceHeaders("homework-svc"),
         payload: {
           ...SURFACE_SIGNALS,
-          signals: SURFACE_SIGNALS.signals, // "lesson" not allowed for problem-session-svc
+          signals: SURFACE_SIGNALS.signals, // "lesson" not allowed for homework-svc
         },
       });
       expect(res.statusCode).toBe(403);
