@@ -11,6 +11,8 @@
  *   • the composition labels say "AIVO Main Brain" and "synthesizes & personalizes →".
  */
 
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import * as React from "react";
 import { act } from "react";

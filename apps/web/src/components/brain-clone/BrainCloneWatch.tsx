@@ -1,61 +1,69 @@
 "use client";
 
 /**
- * BrainCloneWatch — the parent-facing Brain Clone experience (prompt §5–§10, §13).
+ * BrainCloneWatch — the parent-facing Brain Clone experience (design handoff BC-P1…BC-P5).
  *
- * Truthful by construction:
+ * Truthful by construction (unchanged truth architecture):
  *   • REPLAY (profile already built): an explanatory, replayable walk-through. The stepper shows
  *     "Step N of 7" of EXPLANATORY stages — never a model-computation percentage.
  *   • LIVE (backend still building): the visible stage advances only when the backend's durable
  *     status reaches it; the active stage shows an indeterminate "in progress" — no fake percentage.
- *   • A failed job shows a recovery state, never success.
+ *   • A failed job shows a recovery state (S6), never success. A stalled build shows the honest
+ *     delayed banner (S5) with the composition dim and still.
  *
- * Every conclusion carries its evidence provenance and confidence; conflicts are surfaced; an AIVO
- * inference is labelled as such. The screen-reader narration + full text alternative make the whole
- * sequence accessible, and prefers-reduced-motion renders the brains statically with all copy intact.
+ * Data flow kept from the shipped version: getLearner / getBrainProfile / getBrainCloneReadiness,
+ * 4s readiness poll in live mode, modeForStatus. The visual layer is the BC-P0 kit: hero panel
+ * (AIVO Main Brain ↔ transfer stream ↔ Learning Brain), §2 input tiles, §3 XAI insight cards,
+ * §4 next steps, §5 governance (doc 02 page structure).
  */
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Brain, Play, Pause, SkipForward, RotateCcw, Check, ShieldCheck, AlertTriangle, FileText } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
+import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { useToast } from "@/components/primitives/Toast";
-import { TwoBrainsVisual, CATEGORY_COLOR } from "./TwoBrainsVisual";
 import {
   buildStoryboard,
   modeForStatus,
   profileToDecisions,
   textAlternative,
-  openingCopy,
+  learnerLabel,
+  groupForDecision,
+  groupLabelFor,
+  orderDecisions,
   DISCLOSURE,
-  PRIVACY_NOTE,
   PROFILE_CAN_CHANGE,
   IN_FLIGHT_STATUSES,
-  type ConfidenceLevel,
+  type CloneStatus,
   type Decision,
   type ProfileCategory,
   type ReadinessReport,
   type StoryboardStage,
   type VisualSignature,
+  PROFILE_CATEGORIES,
 } from "@/lib/brain-clone";
-
-const CONFIDENCE_LABEL: Record<ConfidenceLevel, string> = {
-  high: "High confidence",
-  medium: "Medium confidence",
-  low: "Early signal",
-  needs_more_evidence: "Needs more evidence",
-};
+import { CATEGORY_COLOR } from "./brain-visual";
+import { BrainCloneHero } from "./BrainCloneHero";
+import { BrainInsightCard } from "./BrainInsightCard";
+import { BrainInsightChip } from "./BrainInsightChip";
+import { BrainInputSourcesPanel } from "./BrainInputSourcesPanel";
+import { BrainGovernanceNotice } from "./BrainGovernanceNotice";
+import { BrainErrorState } from "./BrainErrorState";
+import { BrainReviewStatus } from "./BrainReviewStatus";
+import { LearnerBrainVisual } from "./LearnerBrainVisual";
+import type { StreamChip } from "./BrainTransferStream";
 
 /** Deterministic visual signature from the learner id (stable, no randomness). */
 function signatureFor(learnerId: string): VisualSignature {
   let h = 0;
   for (let i = 0; i < learnerId.length; i++) h = (h * 31 + learnerId.charCodeAt(i)) % 360;
-  return { primaryHue: h, accentHues: [(h + 150) % 360, (h + 40) % 360], pulseMs: 1400 };
+  return { primaryHue: h, accentHues: [(h + 150) % 360, (h + 40) % 360], pulseMs: 3400 };
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -71,36 +79,61 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-function ProvenanceChips({ decision }: { decision: Decision }) {
-  return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-      {decision.provenance.sources.map((s, i) => (
-        <span
-          key={`${s.source}_${i}`}
-          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-            s.source === "system_inference"
-              ? "bg-slate-100 text-slate-600"
-              : "bg-primary/10 text-primary-dark"
-          }`}
-        >
-          {s.label}
-          {s.detail ? ` · ${s.detail}` : ""}
-        </span>
-      ))}
-      <span
-        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-          decision.provenance.needsMoreEvidence
-            ? "bg-amber-50 text-amber-700"
-            : decision.provenance.confidence === "high"
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-sky-50 text-sky-700"
-        }`}
-      >
-        {CONFIDENCE_LABEL[decision.provenance.confidence]}
-      </span>
-    </div>
-  );
+/**
+ * Client-side stall observation (honest degraded S5 until the BC-06 heartbeat wire lands):
+ * true once the SAME in-flight status has been observed unchanged from this page for the whole
+ * window. It claims nothing about server telemetry — only what this page has itself seen.
+ */
+const STALL_OBSERVATION_MS = 120_000;
+function useStallObservation(status: CloneStatus, active: boolean): boolean {
+  const [stalled, setStalled] = React.useState(false);
+  const sinceRef = React.useRef<{ status: CloneStatus; at: number } | null>(null);
+  React.useEffect(() => {
+    if (!active) {
+      sinceRef.current = null;
+      setStalled(false);
+      return;
+    }
+    if (sinceRef.current?.status !== status) {
+      sinceRef.current = { status, at: Date.now() };
+      setStalled(false);
+    }
+    const id = setInterval(() => {
+      if (sinceRef.current && Date.now() - sinceRef.current.at >= STALL_OBSERVATION_MS) setStalled(true);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [status, active]);
+  return stalled;
 }
+
+/** Per-domain "How you can help" actions (client mapping per doc 07 — concrete, never a guess). */
+const HELP_ACTIONS: Partial<Record<ProfileCategory, string>> = {
+  strengths: "Add what they love doing to the parent assessment",
+  interests: "Share favorite topics and themes in the parent assessment",
+  academic_starting_points: "A short baseline activity adds evidence here",
+  communication: "Invite their therapist to add input",
+  accessibility: "Set accessibility preferences for this learner",
+  sensory_support: "Note sensory preferences in the parent assessment",
+  attention_pacing: "Share what helps focus at home",
+  motivation: "Tell AIVO which rewards and themes work",
+  accommodations: "Add supports from school or an IEP",
+  curriculum_context: "Connect classroom or curriculum details",
+  tutor_strategies: "More lessons will teach AIVO what works",
+};
+
+const CATEGORY_DISPLAY: Record<ProfileCategory, string> = {
+  strengths: "Strengths",
+  interests: "Interests",
+  academic_starting_points: "Academic starting points",
+  communication: "Communication",
+  accessibility: "Accessibility",
+  sensory_support: "Sensory support",
+  attention_pacing: "Attention & pacing",
+  motivation: "Motivation",
+  accommodations: "Accommodations",
+  curriculum_context: "Curriculum context",
+  tutor_strategies: "Tutor strategies",
+};
 
 function StageCard({ stage }: { stage: StoryboardStage }) {
   return (
@@ -135,7 +168,12 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
                   ))}
                 </ul>
               )}
-              <ProvenanceChips decision={d} />
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                {d.provenance.sources.map((s, i) => (
+                  <BrainInsightChip key={`${s.source}_${i}`} kind="source" sourceType={s.source} detail={s.detail} />
+                ))}
+                <BrainInsightChip kind="confidence" confidence={d.provenance.confidence} />
+              </div>
               {d.conflicts?.map((c) => (
                 <p key={c.id} className="mt-1.5 rounded-md bg-amber-50 px-2 py-1 text-[12px] text-amber-800">
                   {c.parentCopy}
@@ -149,51 +187,29 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
   );
 }
 
-function SourcePanel({ readiness }: { readiness: ReadinessReport }) {
-  const complete = readiness.sources.filter((s) => s.status === "complete");
-  const pending = readiness.sources.filter((s) => s.status === "pending");
-  const excluded = readiness.sources.filter((s) => s.status === "excluded");
-  return (
-    <Card padding="md">
-      <div className="text-[13px] font-extrabold text-ink">Built from {complete.length} sources</div>
-      <ul className="mt-2 flex flex-col gap-1 text-[13px]">
-        {complete.map((s) => (
-          <li key={s.type} className="flex items-center gap-2 text-emerald-700">
-            <Check className="size-3.5" aria-hidden /> <span className="text-ink">{s.label}</span>
-          </li>
-        ))}
-        {pending.map((s) => (
-          <li key={s.type} className="flex items-center gap-2 text-muted">
-            <span aria-hidden className="inline-block size-3 rounded-full border border-muted-faint" /> {s.label}
-            <span className="text-[11px]">(not submitted yet)</span>
-          </li>
-        ))}
-        {excluded.map((s) => (
-          <li key={s.type} className="flex items-center gap-2 text-amber-700">
-            <AlertTriangle className="size-3.5" aria-hidden /> {s.label}
-            <span className="text-[11px]">(excluded: {s.excludedReason})</span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
 export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const reducedMotion = usePrefersReducedMotion();
 
+  // Kept data flow — readiness is authoritative for the durable status.
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const readiness = useResult(() => api.getBrainCloneReadiness(learnerId), [learnerId]);
+  const cloneState = useResult(() => api.getBrainCloneState(learnerId), [learnerId]);
 
   const [visibleCount, setVisibleCount] = React.useState(1);
   const [playing, setPlaying] = React.useState(true);
   const [showText, setShowText] = React.useState(false);
   const [approving, setApproving] = React.useState(false);
+  const [retrying, setRetrying] = React.useState(false);
+  const [retryCount, setRetryCount] = React.useState(0);
+  const [adjustOpen, setAdjustOpen] = React.useState(false);
+  const [adjustNote, setAdjustNote] = React.useState("");
+  const [adjustSaving, setAdjustSaving] = React.useState(false);
 
   const firstName = learner.data?.firstName ?? "Your learner";
+  const label = learnerLabel(firstName);
   const profile = brain.data;
   const ready = readiness.data;
   const status = ready?.status ?? "awaiting_required_inputs";
@@ -202,6 +218,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const realProfile = status === "review_required" || status === "approved" || status === "amended";
   const mode = modeForStatus(status, realProfile);
   const failed = status === "failed";
+  const inFlight = IN_FLIGHT_STATUSES.includes(status);
+  const delayed = useStallObservation(status, mode === "live" && inFlight);
 
   const signature = React.useMemo(() => signatureFor(learnerId), [learnerId]);
 
@@ -222,10 +240,10 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
 
   // LIVE: poll the durable status; advance is driven by the backend, never a timer.
   React.useEffect(() => {
-    if (mode !== "live" || !IN_FLIGHT_STATUSES.includes(status)) return;
+    if (mode !== "live" || !inFlight) return;
     const id = setInterval(() => readiness.reload(), 4000);
     return () => clearInterval(id);
-  }, [mode, status, readiness]);
+  }, [mode, inFlight, readiness]);
 
   // REPLAY: timed explanatory reveal (clearly a replay, not backend progress). Paused honors control.
   React.useEffect(() => {
@@ -244,28 +262,46 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   }, [storyboard, mode, reducedMotion, visibleCount]);
 
   if (learner.status === "loading" || brain.status === "loading" || readiness.status === "loading") {
-    return <Loading label="Loading the Brain Clone…" />;
+    return <Loading label="Getting things ready…" />;
   }
   if (readiness.status === "error" || !ready) {
     return <ErrorState onRetry={() => readiness.reload()} retryLabel="Try again" helpLabel="Get help" />;
   }
 
-  // No durable profile yet. Be truthful: either prerequisites are missing, or it is ready to build.
-  if (!realProfile && status !== "failed") {
+  // S1 / S1b — pre-synthesis waiting (no durable profile yet). Truthful: either prerequisites are
+  // missing (checklist with per-item state), or everything is green and the build will start.
+  if (!realProfile && !inFlight && !failed) {
     return (
       <div className="mx-auto max-w-xl space-y-4 py-6">
-        <h1 className="font-heading text-xl font-bold text-ink">Building {firstName}&apos;s AIVO learning brain</h1>
-        <p className="text-[14px] text-muted">{DISCLOSURE}</p>
+        <h1 className="font-heading text-xl font-bold text-ink">
+          Almost ready to build {firstName}&apos;s Learning Brain
+        </h1>
+        <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">{DISCLOSURE}</p>
+        {/* the learner brain honestly not built yet — faint dashed outline, nothing lit */}
+        <div className="flex justify-center py-2">
+          <LearnerBrainVisual
+            visualSignature={signature}
+            revealRatio={0}
+            revealedRegions={[]}
+            size={150}
+            animate={false}
+            reducedMotion={reducedMotion}
+          />
+        </div>
+        <p className="text-center text-[12px] text-muted-faint">Nothing is built yet — {label} starts here.</p>
         {ready.eligible ? (
           <Card padding="md">
-            <div className="text-[13px] font-extrabold text-ink">Everything needed is ready</div>
+            <div className="flex items-center gap-2 text-emerald-700">
+              <Check className="size-4" aria-hidden />
+              <span className="text-[13px] font-extrabold text-ink">Everything needed is ready</span>
+            </div>
             <p className="mt-1 text-[13px] text-muted">
-              AIVO will create {firstName}&apos;s learning brain from the evidence you authorized. You&apos;ll be
-              able to review and approve it before it changes any lessons.
+              AIVO will create {label} from the evidence you authorized — starting shortly. You&apos;ll
+              review and approve it before it changes any lessons.
             </p>
             <div className="mt-3">
               <Button onClick={() => router.push(`/parent/learners/${learnerId}/brain-profile`)}>
-                Go to {firstName}&apos;s brain
+                Go to {firstName}&apos;s profile
               </Button>
             </div>
           </Card>
@@ -279,40 +315,31 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
             </ul>
           </Card>
         )}
-        <SourcePanel readiness={ready} />
+        <BrainInputSourcesPanel readiness={ready} />
       </div>
     );
   }
 
-  // Failure state (prompt §17).
+  // S6 — failed build. Never renders success; retry re-opens the pipeline.
   if (failed) {
     return (
-      <div className="mx-auto max-w-xl space-y-4 py-6">
-        <div className="flex items-center gap-2 text-amber-700">
-          <AlertTriangle className="size-5" aria-hidden />
-          <h1 className="font-heading text-xl font-bold">We hit a snag building the profile</h1>
-        </div>
-        <p className="text-[14px] text-muted">
-          Nothing you completed was lost. AIVO can try again from the assessments and support
-          information you authorized.
-        </p>
-        <div className="flex gap-2">
-          <Button
-            onClick={async () => {
-              const r = await api.regenerateBrainClone(learnerId);
-              if (r.status === "success") {
-                toast("Rebuild started", { tone: "success" });
-                readiness.reload();
-              } else toast("Could not start a rebuild", { tone: "error" });
-            }}
-          >
-            Try again
-          </Button>
-          <Button variant="ghost" onClick={() => router.push(`/parent/learners/${learnerId}`)}>
-            Back to learner
-          </Button>
-        </div>
-      </div>
+      <BrainErrorState
+        learnerFirstName={firstName}
+        retryPending={retrying}
+        repeatedFailure={retryCount >= 1}
+        onRetry={async () => {
+          setRetrying(true);
+          const r = await api.regenerateBrainClone(learnerId);
+          setRetrying(false);
+          setRetryCount((c) => c + 1);
+          if (r.status === "success") {
+            toast("Rebuild started", { tone: "success" });
+            readiness.reload();
+          } else toast("Could not start a rebuild", { tone: "error" });
+        }}
+        onHelp={() => router.push(`/help`)}
+        onBack={() => router.push(`/parent/learners/${learnerId}`)}
+      />
     );
   }
 
@@ -323,82 +350,85 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const visibleStages = storyboard.stages.slice(0, revealedCount);
   const revealedRegions: ProfileCategory[] = [...new Set(visibleStages.flatMap((s) => s.regionsIlluminated))];
   const currentStage = visibleStages[visibleStages.length - 1] ?? storyboard.stages[0];
-  const opening = openingCopy(firstName, mode);
   const atEnd = revealedCount >= storyboard.totalStages;
   const canApprove = profile?.status !== "approved" && (status === "review_required" || mode === "replay");
+  const version = cloneState.data?.version;
+
+  const allDecisions = orderDecisions(storyboard.stages.flatMap((s) => s.decisions));
+  const evidencedCategories = new Set(allDecisions.filter((d) => !d.provenance.needsMoreEvidence).map((d) => d.category));
+  const stillLearningCategories = PROFILE_CATEGORIES.filter((c) => !evidencedCategories.has(c));
+  const needsMoreCount =
+    allDecisions.filter((d) => d.provenance.needsMoreEvidence).length + stillLearningCategories.length;
+
+  // ≤3 traveling chips named for the current stage's groups (fixture-free — derived from decisions).
+  const chips: StreamChip[] = [...new Set(currentStage.decisions.map((d) => groupLabelFor(d)))]
+    .slice(0, 3)
+    .map((labelText, i) => ({ category: currentStage.decisions[i]?.category ?? "strengths", label: labelText }));
 
   const fullText = textAlternative({ learnerFirstName: firstName, mode, stages: storyboard.stages });
 
+  const approve = async () => {
+    setApproving(true);
+    const r = await api.approveBrainClone(learnerId);
+    setApproving(false);
+    if (r.status === "success") {
+      toast("Profile approved", { tone: "success" });
+      brain.reload();
+      readiness.reload();
+      cloneState.reload();
+    } else {
+      toast("Could not approve — please try again", { tone: "error" });
+    }
+  };
+
+  const saveAdjust = async () => {
+    setAdjustSaving(true);
+    // A parent adjustment is REAL: it persists the note and re-opens the profile for review
+    // (regenerateBrainClone → pending_parent_review) — input influences the profile, never discarded.
+    const r = await api.regenerateBrainClone(learnerId, adjustNote);
+    setAdjustSaving(false);
+    setAdjustOpen(false);
+    if (r.status === "success") {
+      toast("Thanks — AIVO will re-review with your note", { tone: "success" });
+      brain.reload();
+      readiness.reload();
+      cloneState.reload();
+    } else {
+      toast("Could not save — please try again", { tone: "error" });
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-2xl space-y-4 py-4">
-      {/* header + disclosure */}
-      <header className="space-y-1.5">
-        <div className="flex items-center gap-2">
-          <Brain className="size-5 text-primary" aria-hidden />
-          <h1 className="font-heading text-xl font-bold text-ink">{opening.title}</h1>
-        </div>
-        <p className="text-[14px] leading-relaxed text-muted">{opening.body}</p>
-        <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">{DISCLOSURE}</p>
-        {mode === "replay" && (
-          <p className="text-[12px] font-bold uppercase tracking-wide text-primary-dark">Replay — how this profile was built</p>
-        )}
-      </header>
+    <main className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4">
+      {/* §1 hero */}
+      <BrainCloneHero
+        learnerFirstName={firstName}
+        storyboard={storyboard}
+        readiness={ready}
+        revealedCount={revealedCount}
+        revealedRegions={revealedRegions}
+        chips={chips}
+        reducedMotion={reducedMotion}
+        delayed={delayed}
+        playing={playing}
+        showText={showText}
+        onPauseToggle={() => setPlaying((p) => !p)}
+        onSkip={() => setVisibleCount(storyboard.totalStages)}
+        onReplay={() => {
+          setVisibleCount(1);
+          setPlaying(true);
+        }}
+        onReadAsText={() => setShowText((s) => !s)}
+      />
 
-      {/* the two brains */}
-      <Card padding="md">
-        <TwoBrainsVisual
-          learnerFirstName={firstName}
-          visualSignature={signature}
-          revealRatio={revealedCount / storyboard.totalStages}
-          revealedRegions={revealedRegions}
-          reducedMotion={reducedMotion}
-          building={mode === "live" && IN_FLIGHT_STATUSES.includes(status)}
-        />
+      {mode === "replay" && (
+        <p className="text-[12px] font-bold uppercase tracking-wide text-primary-dark">
+          Replay — how this profile was built
+        </p>
+      )}
+      <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">{DISCLOSURE}</p>
 
-        {/* explanatory stepper — completed EXPLANATORY stages, never a model % */}
-        <div className="mt-3 flex items-center gap-2">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-gradient-primary transition-all"
-              style={{ width: `${(revealedCount / storyboard.totalStages) * 100}%` }}
-            />
-          </div>
-          <span className="text-[11px] font-bold text-muted">
-            Step {Math.min(revealedCount, storyboard.totalStages)} of {storyboard.totalStages}
-          </span>
-        </div>
-
-        {/* controls */}
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          {mode === "replay" && !reducedMotion && (
-            <>
-              <Button size="sm" shape="rounded" variant="ghost" onClick={() => setPlaying((p) => !p)}>
-                {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
-                <span className="ml-1">{playing ? "Pause" : "Play"}</span>
-              </Button>
-              <Button size="sm" shape="rounded" variant="ghost" onClick={() => setVisibleCount(storyboard.totalStages)}>
-                <SkipForward className="size-4" aria-hidden /> <span className="ml-1">Skip</span>
-              </Button>
-              <Button
-                size="sm"
-                shape="rounded"
-                variant="ghost"
-                onClick={() => {
-                  setVisibleCount(1);
-                  setPlaying(true);
-                }}
-              >
-                <RotateCcw className="size-4" aria-hidden /> <span className="ml-1">Replay</span>
-              </Button>
-            </>
-          )}
-          <Button size="sm" shape="rounded" variant="ghost" onClick={() => setShowText((s) => !s)} aria-pressed={showText}>
-            <FileText className="size-4" aria-hidden /> <span className="ml-1">{showText ? "Hide text" : "Read as text"}</span>
-          </Button>
-        </div>
-      </Card>
-
-      {/* live region: screen-reader narration of the current step (prompt §13) */}
+      {/* live region: screen-reader narration of the current step (one line per transition) */}
       <p className="sr-only" aria-live="polite" role="status">
         {currentStage.narration}
       </p>
@@ -411,54 +441,176 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
         </Card>
       )}
 
-      {/* readiness sources */}
-      <SourcePanel readiness={ready} />
-
-      {/* revealed stages */}
-      <div className="space-y-3">
-        {visibleStages.map((s) => (
-          <StageCard key={s.id} stage={s} />
-        ))}
-      </div>
-
-      {/* approval / review (prompt §6 Stage 7) */}
-      {atEnd && (
-        <Card padding="md">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="size-5 text-emerald-600" aria-hidden />
-            <div className="font-heading text-[15px] font-bold text-ink">
-              {profile?.status === "approved" ? `${firstName}'s learning brain is approved` : `${firstName}'s learning brain is ready for review`}
-            </div>
+      {!atEnd ? (
+        <>
+          {/* in-progress (live or mid-replay): the revealed stage cards + sources */}
+          <BrainInputSourcesPanel readiness={ready} />
+          <div className="space-y-3">
+            {visibleStages.map((s) => (
+              <StageCard key={s.id} stage={s} />
+            ))}
           </div>
-          <p className="mt-1 text-[13px] text-muted">{PROFILE_CAN_CHANGE}</p>
-          <p className="mt-1 text-[12.5px] text-muted-strong">{PRIVACY_NOTE}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {canApprove && (
-              <Button
-                disabled={approving}
-                onClick={async () => {
-                  setApproving(true);
-                  const r = await api.approveBrainClone(learnerId);
-                  setApproving(false);
-                  if (r.status === "success") {
-                    toast("Profile approved", { tone: "success" });
-                    brain.reload();
-                    readiness.reload();
-                  } else {
-                    toast("Could not approve — please try again", { tone: "error" });
+        </>
+      ) : (
+        <>
+          {/* S2 — review pending banner (synthesis ≠ approval) */}
+          {status === "review_required" && (
+            <BrainReviewStatus
+              learnerLabel={label}
+              revision={version}
+              onReview={() => {
+                document.getElementById("bc-next-steps")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            />
+          )}
+
+          {/* §2 — how AIVO built this */}
+          <BrainInputSourcesPanel readiness={ready} layout="tiles" />
+
+          {/* §3 — what AIVO learned so far */}
+          <section aria-labelledby="bc-insights-heading">
+            <h2 id="bc-insights-heading" className="font-heading text-[15px] font-bold text-ink">
+              What AIVO learned so far
+            </h2>
+            <p className="mt-0.5 text-[12.5px] text-muted">
+              {evidencedCategories.size} of {PROFILE_CATEGORIES.length} areas have evidence — every
+              insight names its source.
+            </p>
+            <div className="mt-2.5 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {allDecisions.map((d) => (
+                <BrainInsightCard
+                  key={d.id}
+                  decision={d}
+                  helpAction={
+                    groupForDecision(d) === "still_learning" && HELP_ACTIONS[d.category]
+                      ? { label: HELP_ACTIONS[d.category]! }
+                      : undefined
                   }
-                }}
-              >
-                <Check className="size-4" aria-hidden /> <span className="ml-1">Approve profile</span>
-              </Button>
+                />
+              ))}
+              {/* S4 — areas with no evidence yet: honest "still learning" rows, never filler */}
+              {stillLearningCategories.length > 0 && (
+                <article className="rounded-[14px] border border-amber-200 bg-amber-50/70 px-4 py-3.5 lg:col-span-2">
+                  <h3 className="text-[13px] font-bold text-ink">
+                    Still learning about {stillLearningCategories.length}{" "}
+                    {stillLearningCategories.length === 1 ? "area" : "areas"}
+                  </h3>
+                  <p className="mt-0.5 text-[12.5px] text-muted">
+                    These regions stay unlit until AIVO has real evidence — AIVO won&apos;t guess.
+                  </p>
+                  <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+                    {stillLearningCategories.map((c) => (
+                      <li key={c} className="flex flex-wrap items-center gap-2">
+                        <span aria-hidden className="inline-block size-2.5 rounded-full" style={{ background: CATEGORY_COLOR[c] }} />
+                        <span className="font-semibold">{CATEGORY_DISPLAY[c]}</span>
+                        <span>— still learning about this area.</span>
+                        {HELP_ACTIONS[c] && <span className="text-amber-800">How you can help: {HELP_ACTIONS[c]}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              )}
+            </div>
+          </section>
+
+          {/* §4 — what happens next */}
+          <section id="bc-next-steps" aria-labelledby="bc-next-heading" className="scroll-mt-4">
+            <h2 id="bc-next-heading" className="font-heading text-[15px] font-bold text-ink">
+              What happens next
+            </h2>
+            <div className="mt-2.5 grid grid-cols-1 gap-3 lg:grid-cols-3">
+              <Card padding="md" className="border-2 border-primary/40">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="size-5 text-emerald-600" aria-hidden />
+                  <div className="font-heading text-[14px] font-bold text-ink">
+                    {profile?.status === "approved" ? `${label} is approved` : "Review & approve the profile"}
+                  </div>
+                </div>
+                <p className="mt-1 text-[12.5px] text-muted">
+                  Lessons only change after you do. {PROFILE_CAN_CHANGE}
+                </p>
+                {canApprove && (
+                  <div className="mt-2.5">
+                    <Button disabled={approving} onClick={approve}>
+                      <Check className="size-4" aria-hidden /> <span className="ml-1">Approve profile</span>
+                    </Button>
+                  </div>
+                )}
+              </Card>
+              <Card padding="md">
+                <div className="font-heading text-[14px] font-bold text-ink">Adjust details first</div>
+                <p className="mt-1 text-[12.5px] text-muted">
+                  Tell AIVO what to reconsider — your note goes with the profile back into review.
+                </p>
+                <div className="mt-2.5">
+                  <Button variant="ghost" onClick={() => { setAdjustNote(""); setAdjustOpen(true); }}>
+                    Adjust details
+                  </Button>
+                </div>
+              </Card>
+              <Card padding="md">
+                <div className="font-heading text-[14px] font-bold text-ink">See it in the Living IEP</div>
+                <p className="mt-1 text-[12.5px] text-muted">
+                  Governed items go through team review — IEP changes only happen there.
+                </p>
+                <div className="mt-2.5">
+                  <Button variant="ghost" onClick={() => router.push(`/parent/learners/${learnerId}/iep`)}>
+                    Open the Living IEP
+                  </Button>
+                </div>
+              </Card>
+            </div>
+            {needsMoreCount >= 2 && (
+              <p className="mt-2.5 rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">
+                Wait for more evidence — AIVO will tell you when it has enough to say more.
+              </p>
             )}
-            <Button variant="ghost" onClick={() => router.push(`/parent/learners/${learnerId}/brain-profile`)}>
-              Review &amp; correct details
-            </Button>
-          </div>
-        </Card>
+          </section>
+
+          {/* §5 — governance */}
+          <BrainGovernanceNotice variant="full" />
+        </>
       )}
-    </div>
+
+      {/* adjust-note modal (note → regenerate → pending review; kept real behavior) */}
+      <Modal
+        open={adjustOpen}
+        onClose={() => setAdjustOpen(false)}
+        title="Adjust details first"
+        description={`Tell AIVO what to reconsider about ${label}. Your note is saved with the profile and it returns to review — lessons don't change until you approve.`}
+        size="md"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setAdjustOpen(false)}
+              className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={saveAdjust}
+              disabled={adjustSaving || !adjustNote.trim()}
+              className="rounded-[11px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple hover:brightness-105 disabled:opacity-60"
+            >
+              Send for re-review
+            </button>
+          </>
+        }
+      >
+        <label htmlFor="bc-adjust-note" className="mb-2 block text-[13px] font-extrabold text-slate-700">
+          What should AIVO reconsider?
+        </label>
+        <textarea
+          id="bc-adjust-note"
+          value={adjustNote}
+          onChange={(e) => setAdjustNote(e.target.value)}
+          rows={3}
+          className="min-h-[80px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none transition-shadow placeholder:text-muted-faint focus:border-primary focus:ring-4 focus:ring-primary/15"
+        />
+      </Modal>
+    </main>
   );
 }
 

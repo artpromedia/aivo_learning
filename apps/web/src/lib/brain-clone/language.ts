@@ -26,6 +26,13 @@ export const PROFILE_CAN_CHANGE =
   "This profile can change. AIVO updates its recommendations as it sees more of how your learner " +
   "learns, and any significant change is shown to you for review.";
 
+/** §5 governance strip — verbatim strings (design doc 11 §governance); components own no copy. */
+export const GOV_PERSONALIZE_ONLY =
+  "AIVO uses these insights to personalize instruction — nothing more.";
+export const GOV_REVIEW_REQUIRED =
+  "Parent and team review is required before governed profile or IEP changes take effect.";
+export const GOV_AUDITED = "Every read and change is audited.";
+
 /** Static, reusable parent-facing copy blocks (prompt §18). `{name}` is replaced with first name. */
 export const COPY = {
   sourceBrainLabel: "AIVO Main Brain",
@@ -221,6 +228,9 @@ export function allStaticCopy(): string[] {
     DISCLOSURE,
     PRIVACY_NOTE,
     PROFILE_CAN_CHANGE,
+    GOV_PERSONALIZE_ONLY,
+    GOV_REVIEW_REQUIRED,
+    GOV_AUDITED,
     ...Object.values(COPY).map((t) => withName(t, "Sam")),
     ...opening.flatMap((o) => [o.title, o.body]),
     learnerLabel("Sam"),
