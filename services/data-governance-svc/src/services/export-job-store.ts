@@ -82,6 +82,12 @@ export interface ExportJobStore {
     tenantId?: string | null;
     limit?: number;
   }): Promise<ExportJobRecord[]>;
+  /**
+   * Atomically claim the oldest queued job (queued → generating) for the
+   * generation worker. The status guard in the claim makes concurrent
+   * replicas safe: only one claimer wins a given row.
+   */
+  claimNextQueued(): Promise<ExportJobRecord | undefined>;
 }
 
 // ── In-memory store (dev/tests) ────────────────────────────────────────────
@@ -133,6 +139,15 @@ class InMemoryExportJobStore implements ExportJobStore {
   async getById(id: string) {
     const row = this.rows.get(id);
     return row ? { ...row, downloads: [...row.downloads] } : undefined;
+  }
+
+  async claimNextQueued() {
+    const oldest = [...this.rows.values()]
+      .filter((r) => r.status === "queued")
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0];
+    if (!oldest) return undefined;
+    oldest.status = "generating";
+    return { ...oldest, downloads: [...oldest.downloads] };
   }
 
   async list(filter: { surface: "platform" | "customer"; tenantId?: string | null; limit?: number }) {
@@ -197,6 +212,27 @@ class PostgresExportJobStore implements ExportJobStore {
     return row ? rowToRecord(row) : undefined;
   }
 
+  async claimNextQueued() {
+    // Oldest-first compare-and-swap claim: the `status = 'queued'` guard in
+    // the UPDATE means a row can only be claimed once even with concurrent
+    // workers — the loser's UPDATE matches zero rows and moves on.
+    const candidates = (await this.db
+      .select({ id: exportJobs.id })
+      .from(exportJobs)
+      .where(eq(exportJobs.status, "queued"))
+      .orderBy(exportJobs.createdAt)
+      .limit(5)) as { id: string }[];
+    for (const c of candidates) {
+      const [row] = await this.db
+        .update(exportJobs)
+        .set({ status: "generating" })
+        .where(and(eq(exportJobs.id, c.id), eq(exportJobs.status, "queued")))
+        .returning();
+      if (row) return rowToRecord(row);
+    }
+    return undefined;
+  }
+
   async list(filter: { surface: "platform" | "customer"; tenantId?: string | null; limit?: number }) {
     const rows = (await this.db
       .select()
@@ -245,4 +281,5 @@ export const exportJobStore = {
   getById: (id: string) => STORE.getById(id),
   list: (f: { surface: "platform" | "customer"; tenantId?: string | null; limit?: number }) =>
     STORE.list(f),
+  claimNextQueued: () => STORE.claimNextQueued(),
 };

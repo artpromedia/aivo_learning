@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 177,
+    "routes": 183,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 14,
-      "district_admin": 24,
+      "district_admin": 27,
       "internal": 1,
       "learner": 12,
       "org_admin": 5,
       "parent": 37,
       "public": 43,
-      "school_admin": 8,
+      "school_admin": 11,
       "staff": 8,
       "teacher": 14,
       "therapist": 10
     },
-    "controls": 460,
-    "serviceWired": 303,
+    "controls": 466,
+    "serviceWired": 309,
     "nextLocal": 135,
     "auditedNextLocalHandlers": 16
   },
@@ -386,6 +386,12 @@
       ]
     },
     {
+      "route": "/admin/district/exports",
+      "file": "apps/web/src/app/admin/district/exports/page.tsx",
+      "persona": "district_admin",
+      "controls": []
+    },
+    {
       "route": "/admin/district/families",
       "file": "apps/web/src/app/admin/district/families/page.tsx",
       "persona": "district_admin",
@@ -651,6 +657,12 @@
       "controls": []
     },
     {
+      "route": "/admin/district/scim",
+      "file": "apps/web/src/app/admin/district/scim/page.tsx",
+      "persona": "district_admin",
+      "controls": []
+    },
+    {
       "route": "/admin/district/settings",
       "file": "apps/web/src/app/admin/district/settings/page.tsx",
       "persona": "district_admin",
@@ -670,6 +682,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/district/sso",
+      "file": "apps/web/src/app/admin/district/sso/page.tsx",
+      "persona": "district_admin",
+      "controls": []
     },
     {
       "route": "/admin/district/staff",
@@ -897,6 +915,69 @@
     {
       "route": "/admin/school/sped",
       "file": "apps/web/src/app/admin/school/sped/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getSchoolOverview",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/sped/caseload",
+      "file": "apps/web/src/app/admin/school/sped/caseload/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getSchoolOverview",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/sped/interventions",
+      "file": "apps/web/src/app/admin/school/sped/interventions/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getSchoolOverview",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/sped/reviews",
+      "file": "apps/web/src/app/admin/school/sped/reviews/page.tsx",
       "persona": "school_admin",
       "controls": [
         {

@@ -58,7 +58,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerAuditEventRoutes(app, store);
   registerAuditReportRoutes(app, store);
   registerEventRoutes(app, eventStore);
-  registerReceiptRoutes(app, receiptStore);
+  registerReceiptRoutes(app, receiptStore, eventStore);
   registerGovernanceRoutes(app, db);
   return app;
 }

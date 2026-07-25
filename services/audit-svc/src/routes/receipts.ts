@@ -11,14 +11,50 @@
  * Same tenant-scope rules as routes/events.ts: service/platform principals are
  * unscoped, tenant principals are pinned to their own tenant's receipts.
  */
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { tenantScope, type ScopedRequestLike } from "./events.js";
+import type { EventStore } from "../services/event-store.js";
 import {
   AUDIT_STATUSES,
   type ReceiptPayload,
   type ReceiptStore,
   type ReceiptFilter,
 } from "../services/receipt-store.js";
+
+/**
+ * Receipt-store mutations land in the hash-chained event log like any other
+ * mutation: a receipt upsert records the emitting surface's write, and an ack
+ * records the human accepting responsibility for a failed audit — the ack
+ * especially must be tamper-evident, it gates highRiskAllowedAfter.
+ */
+async function appendReceiptChainEvent(
+  audit: EventStore,
+  request: FastifyRequest,
+  input: {
+    action: string;
+    tenantId: string | null;
+    operationId: string;
+    actorId: string;
+    actorRole: string;
+    details: Record<string, unknown>;
+  },
+): Promise<void> {
+  await audit.append({
+    occurred_at: new Date().toISOString(),
+    tenant_id: input.tenantId,
+    actor: {
+      id: input.actorId,
+      role: input.actorRole,
+      ip: request.ip ?? "",
+      ua: (request.headers["user-agent"] as string | undefined) ?? "",
+    },
+    action: input.action,
+    entity: { type: "operation_receipt", id: input.operationId },
+    outcome: "success",
+    details: input.details,
+    request_id: request.id,
+  });
+}
 
 function parseFilter(q: Record<string, unknown>): ReceiptFilter {
   const s = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : undefined);
@@ -32,7 +68,11 @@ function parseFilter(q: Record<string, unknown>): ReceiptFilter {
   };
 }
 
-export function registerReceiptRoutes(app: FastifyInstance, store: ReceiptStore): void {
+export function registerReceiptRoutes(
+  app: FastifyInstance,
+  store: ReceiptStore,
+  audit: EventStore,
+): void {
   app.post<{ Body: ReceiptPayload }>("/receipts", async (request, reply) => {
     const scope = tenantScope(request as ScopedRequestLike);
     if (scope === null || scope.scoped) {
@@ -53,6 +93,14 @@ export function registerReceiptRoutes(app: FastifyInstance, store: ReceiptStore)
       return reply.code(400).send({ error: `auditStatus must be one of ${AUDIT_STATUSES.join("|")}` });
     }
     const row = await store.upsert(b);
+    await appendReceiptChainEvent(audit, request, {
+      action: "audit.receipt.recorded",
+      tenantId: row.tenantId ?? null,
+      operationId: row.operationId,
+      actorId: b.actor.id,
+      actorRole: b.actor.role ?? "service",
+      details: { actionKey: row.actionKey, result: b.result, auditStatus: row.auditStatus },
+    });
     return reply.code(201).send(row);
   });
 
@@ -109,6 +157,14 @@ export function registerReceiptRoutes(app: FastifyInstance, store: ReceiptStore)
           : ctx?.actorId;
       if (!ackedBy) return reply.code(400).send({ error: "ackedBy is required" });
       await store.ack(row.operationId, ackedBy);
+      await appendReceiptChainEvent(audit, request, {
+        action: "audit.receipt.acked",
+        tenantId: row.tenantId ?? null,
+        operationId: row.operationId,
+        actorId: ackedBy,
+        actorRole: ctx?.actorRole ?? "unknown",
+        details: { actionKey: row.actionKey, previousAuditStatus: row.auditStatus },
+      });
       return { ok: true };
     },
   );
