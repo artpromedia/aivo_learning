@@ -23,6 +23,7 @@ import {
   isPasswordRotationDue,
   isInternalRoleForPolicy,
   PASSWORD_HISTORY_DEPTH,
+  PLATFORM_ADMIN_ROLES,
 } from "@aivo/security";
 import {
   signJWT,
@@ -425,17 +426,10 @@ async function startMfaForLogin(
   return { mfaToken, mfaMethod };
 }
 
-const MFA_FORCED_ROLES = [
-  "PLATFORM_ADMIN",
-  "DISTRICT_ADMIN",
-  "SALES",
-  "MARKETING",
-  "CUSTOMER_CARE",
-  "SUPPORT",
-  "FINANCE",
-  "DEVOPS",
-  "ENGINEERING",
-];
+// Derived from the canonical platform-role registry so a new internal role
+// family (ENGINEERING, SECURITY, …) is MFA-forced the day it exists — the
+// hand-copied list this replaces had already drifted once.
+const MFA_FORCED_ROLES: string[] = [...PLATFORM_ADMIN_ROLES, "DISTRICT_ADMIN"];
 
 /**
  * Sprint 8: districts can opt every staff account in their tenant into
@@ -719,18 +713,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: "Invalid credentials" });
       }
 
-      if (
-        [
-          "PLATFORM_ADMIN",
-          "SALES",
-          "MARKETING",
-          "CUSTOMER_CARE",
-          "SUPPORT",
-          "FINANCE",
-          "DEVOPS",
-          "ENGINEERING",
-        ].includes(user.role)
-      ) {
+      if ((PLATFORM_ADMIN_ROLES as readonly string[]).includes(user.role)) {
         return reply.status(403).send({
           error: "Staff accounts must sign in at admin.aivolearning.com.",
           redirectTo: adminLoginUrl(req),
@@ -820,16 +803,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
   // in production: district.aivolearning.com). The middleware also enforces
   // this at the edge, but rejecting cleanly here gives a better UX with an
   // explicit redirect hint instead of a generic "Invalid credentials".
-  const ADMIN_ROLES = [
-    "PLATFORM_ADMIN",
-    "SALES",
-    "MARKETING",
-    "CUSTOMER_CARE",
-    "SUPPORT",
-    "FINANCE",
-    "DEVOPS",
-    "ENGINEERING",
-  ];
+  // The canonical platform staff registry — one source, no drift.
+  const ADMIN_ROLES: readonly string[] = PLATFORM_ADMIN_ROLES;
 
   app.post(
     "/api/auth/admin-login",

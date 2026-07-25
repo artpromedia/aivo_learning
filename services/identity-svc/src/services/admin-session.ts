@@ -22,6 +22,7 @@ export const INTERNAL_ROLES = new Set([
   "FINANCE",
   "DEVOPS",
   "ENGINEERING",
+  "SECURITY",
 ]);
 
 export const INTERNAL_REFRESH_TTL_MS = 12 * 60 * 60 * 1000;

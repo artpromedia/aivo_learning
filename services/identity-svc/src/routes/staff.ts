@@ -16,6 +16,7 @@ const INTERNAL_STAFF_ROLES = [
   "FINANCE",
   "DEVOPS",
   "ENGINEERING",
+  "SECURITY",
 ] as const;
 
 const MANAGED_PLATFORM_STAFF_ROLES = [
@@ -24,6 +25,7 @@ const MANAGED_PLATFORM_STAFF_ROLES = [
   "SALES",
   "DEVOPS",
   "ENGINEERING",
+  "SECURITY",
 ] as const;
 
 const IS_PROD = process.env.NODE_ENV === "production";

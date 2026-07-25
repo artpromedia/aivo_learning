@@ -25,6 +25,7 @@ const INTERNAL_ROLES = new Set([
   "FINANCE",
   "DEVOPS",
   "ENGINEERING",
+  "SECURITY",
 ]);
 
 export interface PasswordPolicyResult {

@@ -72,6 +72,7 @@ export function AdminDataGrid<Row extends { id: string }>({
   emptyTitle,
   emptyBody,
   defaultDensity = "dense",
+  reloadKey,
 }: {
   heading: string;
   columns: GridColumn<Row>[];
@@ -92,6 +93,8 @@ export function AdminDataGrid<Row extends { id: string }>({
   emptyTitle?: string;
   emptyBody?: string;
   defaultDensity?: GridDensity;
+  /** Change to re-fetch the current page (e.g. after a mutation succeeds). */
+  reloadKey?: unknown;
 }) {
   // ── query state ⇄ URL ──────────────────────────────────────────────────────
   const [query, setQueryRaw] = useState<GridQueryState>(() =>
@@ -137,8 +140,8 @@ export function AdminDataGrid<Row extends { id: string }>({
   );
   useEffect(() => {
     load(query);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- load re-runs on query identity
-  }, [query, load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load re-runs on query identity or an external reload signal
+  }, [query, load, reloadKey]);
 
   // ── selection / menus / density ────────────────────────────────────────────
   const [sel, setSel] = useState<Record<string, boolean>>({});

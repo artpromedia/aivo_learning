@@ -178,6 +178,21 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.FeatureFlagsRead,
     Permission.JobsManage,
   ],
+  // Security & Trust (design doc 03): security ops + audit + compliance
+  // manage, impersonation, AI governance, learner metadata read. Deliberately
+  // NOT the wildcard — the family this role exists to stop borrowing.
+  [Role.SECURITY]: [
+    Permission.PlatformRead,
+    Permission.SecurityRead,
+    Permission.SecurityWrite,
+    Permission.AuditRead,
+    Permission.AuditWrite,
+    Permission.ComplianceRead,
+    Permission.ComplianceManage,
+    Permission.ImpersonationStart,
+    Permission.AiRead,
+    Permission.LearnerRead,
+  ],
 };
 
 export const allPermissions = Object.values(Permission) as Permission[];

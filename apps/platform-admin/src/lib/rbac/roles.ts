@@ -141,12 +141,6 @@ export const IMPERSONATION_ROLES: readonly PlatformRole[] = ["super", "security"
  *   CUSTOMER_CARE  was → "support", now → "care". Support carries
  *                  impersonation; Care is defined by not having it.
  *
- * `security` has no wire role yet: identity-svc's Role enum has no SECURITY
- * member, so today a Security & Trust operator signs in as PLATFORM_ADMIN. The
- * family stays in the matrix (Access & roles documents it, the nav filter is
- * written against it) and a dedicated wire role is a flagged backend
- * requirement for packet A2 rather than something invented here.
- *
  * An unrecognized role returns `null` and the caller sends the operator to the
  * denied page. The old `default: "support"` silently handed any role this
  * function had not been taught about support manage AND impersonation — a
@@ -162,6 +156,10 @@ export function platformRoleFromWire(wireRole: string): PlatformRole | null {
     case "SUPPORT": return "support";
     case "ENGINEERING": return "engineering";
     case "CUSTOMER_CARE": return "care";
+    // Security & Trust signs in as itself: Role.SECURITY carries the family's
+    // own grant (security/audit/compliance manage + impersonation) instead of
+    // borrowing PLATFORM_ADMIN's wildcard.
+    case "SECURITY": return "security";
     default: return null;
   }
 }

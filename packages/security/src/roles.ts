@@ -19,6 +19,11 @@ export enum Role {
   FINANCE = "FINANCE",
   DEVOPS = "DEVOPS",
   ENGINEERING = "ENGINEERING",
+  // Security & Trust operators (admin enterprise design 03). Until this member
+  // existed, Security operators had to sign in as PLATFORM_ADMIN — the
+  // wildcard — to do a job whose grant is security ops, audit, compliance and
+  // impersonation. A dedicated role is a privilege REDUCTION for them.
+  SECURITY = "SECURITY",
 }
 
 export const allRoles = Object.values(Role) as Role[];

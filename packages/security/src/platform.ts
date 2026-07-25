@@ -26,6 +26,7 @@ export const PLATFORM_ADMIN_ROLES: readonly Role[] = [
   Role.FINANCE,
   Role.DEVOPS,
   Role.ENGINEERING,
+  Role.SECURITY,
 ] as const;
 
 /**
