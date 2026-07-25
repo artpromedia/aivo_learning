@@ -23,10 +23,19 @@ export interface RowAction<Row> {
 }
 
 /**
- * Reusable enterprise table: filter tabs, search-driven filtering (controlled by
- * parent via `filter`), sortable headers, optional selection + bulk bar, a kebab
- * menu per row, row-click, and pagination. Pure presentation — data + mutations
- * come from the parent client component.
+ * @deprecated Migrate to `AdminDataGrid` (contract: @aivo/admin-contracts/grid).
+ *
+ * This table runs filter/sort/paginate over a FULL client-side array — fine for
+ * an ops list of forty rows, wrong for anything district-scale (defects D1/D20:
+ * the browser receives the entire dataset to render six rows). AdminDataGrid
+ * holds one page and a server cursor. Consoles migrate one at a time (packet
+ * A3); learners is done — this file is deleted when the last consumer moves.
+ *
+ * Two defects were fixed IN PLACE for the consoles still here:
+ *   D2 — the bulk bar's Export button was inert; it now requires an
+ *        `onBulkExport` handler and is absent otherwise (no inert controls).
+ *   D7 — sortable headers were clickable `<th>`s with no `aria-sort` and no
+ *        keyboard path; they are now real buttons with the sort state exposed.
  */
 export function DataTable<Row extends { id: string }>({
   heading,
@@ -38,6 +47,7 @@ export function DataTable<Row extends { id: string }>({
   canManage = false,
   selectable = false,
   onRowClick,
+  onBulkExport,
   pageSize = 6,
 }: {
   heading: string;
@@ -49,6 +59,9 @@ export function DataTable<Row extends { id: string }>({
   canManage?: boolean;
   selectable?: boolean;
   onRowClick?: (row: Row) => void;
+  /** Bulk Export handler. Without one the button does not render (D2 — a
+   *  control is a real operation or it is absent, never inert). */
+  onBulkExport?: (selectedIds: string[]) => void;
   pageSize?: number;
 }) {
   const [tab, setTab] = useState("All");
@@ -113,7 +126,14 @@ export function DataTable<Row extends { id: string }>({
         {selCount > 0 ? (
           <div className="ml-1.5 flex items-center gap-2 rounded-full border border-aivo-primary/30 bg-aivo-primary/5 py-[3px] pl-3 pr-1">
             <span className="text-xs font-bold text-aivo-primary-dark">{selCount} selected</span>
-            <button className="h-6 rounded-full border border-aivo-primary/30 bg-white px-2.5 text-[11.5px] font-bold text-aivo-primary-dark">Export</button>
+            {onBulkExport ? (
+              <button
+                onClick={() => onBulkExport(Object.keys(sel))}
+                className="h-6 rounded-full border border-aivo-primary/30 bg-white px-2.5 text-[11.5px] font-bold text-aivo-primary-dark"
+              >
+                Export…
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -148,21 +168,33 @@ export function DataTable<Row extends { id: string }>({
               {columns.map((c) => (
                 <th
                   key={c.key}
-                  onClick={() => c.sortValue && toggleSort(c.key)}
+                  scope="col"
+                  aria-sort={
+                    c.sortValue
+                      ? sortKey === c.key
+                        ? sortDir === 1 ? "ascending" : "descending"
+                        : "none"
+                      : undefined
+                  }
                   className={cn(
                     "px-4 py-[11px] text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-slate-400",
                     c.align === "right" ? "text-right" : "text-left",
-                    c.sortValue ? "cursor-pointer select-none" : "",
                   )}
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    {c.label}
-                    {c.sortValue ? (
-                      sortKey === c.key ? (
-                        sortDir === 1 ? <ChevronUp className="h-3 w-3 text-aivo-primary" /> : <ChevronDown className="h-3 w-3 text-aivo-primary" />
-                      ) : <ChevronsUpDown className="h-3 w-3 text-plane-300" />
-                    ) : null}
-                  </span>
+                  {c.sortValue ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(c.key)}
+                      className="inline-flex items-center gap-1.5 uppercase tracking-[0.07em] outline-offset-2"
+                    >
+                      {c.label}
+                      {sortKey === c.key ? (
+                        sortDir === 1 ? <ChevronUp className="h-3 w-3 text-aivo-primary" aria-hidden /> : <ChevronDown className="h-3 w-3 text-aivo-primary" aria-hidden />
+                      ) : <ChevronsUpDown className="h-3 w-3 text-plane-300" aria-hidden />}
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5">{c.label}</span>
+                  )}
                 </th>
               ))}
               <th className="w-11" />

@@ -1,0 +1,16 @@
+/**
+ * @aivo/admin-contracts — the contracts the two admin surfaces implement.
+ *
+ * apps/platform-admin (the internal control plane) and apps/web `/admin/*`
+ * (the customer enterprise console) are separate apps on separate hosts with
+ * separate sessions — that separation is sacred (admin design, ground rule 1).
+ * What they SHARE is meaning: what a grid query is, what an export policy
+ * permits, what a receipt records, how a compliance score is computed. Those
+ * live here, typed once, so the two implementations can differ in density and
+ * chrome but never in semantics.
+ */
+export * from "./grid";
+export * from "./export-policy";
+export * from "./receipt";
+export * from "./compliance";
+export * from "./org";

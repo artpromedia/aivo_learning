@@ -1,0 +1,567 @@
+"use client";
+
+import {
+  useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode,
+} from "react";
+import {
+  ChevronUp, ChevronDown, ChevronsUpDown, MoreVertical, ChevronLeft, ChevronRight,
+  Lock, RotateCw, AlertTriangle, X,
+} from "lucide-react";
+import {
+  EMPTY_QUERY, PAGE_SIZES, parseQuery, serializeQuery, withQueryChange,
+  type BulkAction, type GridDensity, type GridFetcher, type GridFilter, type GridPage,
+  type GridQueryState, type SavedView,
+} from "@aivo/admin-contracts/grid";
+import { COPY } from "@/copy";
+import { cn } from "@/lib/cn";
+
+export interface GridColumn<Row> {
+  key: string;
+  label: string;
+  align?: "left" | "right";
+  cell: (row: Row) => ReactNode;
+  /** Sortable columns are sorted SERVER-side; this only marks the header. */
+  sortable?: boolean;
+  /** Shown in card mode (<768px); the first column is always the card title. */
+  cardRole?: "title" | "meta" | "badge" | "hidden";
+}
+
+export interface GridRowAction<Row> {
+  label: string;
+  onSelect: (row: Row) => void;
+  danger?: boolean;
+  /** Only rendered when the operator can manage this console. */
+  manage?: boolean;
+}
+
+type GridStatus = "loading" | "ready" | "error";
+
+/**
+ * AdminDataGrid — the server-cursor replacement for ui/DataTable.tsx
+ * (contract: @aivo/admin-contracts/grid; board 2a).
+ *
+ * What changed and why:
+ *  · Data ops moved server-side. The old table held the full dataset in a
+ *    prop and ran filter/sort/slice in the browser — six visible rows cost the
+ *    whole table (D1/D20). This grid holds ONE page and a cursor.
+ *  · Query state lives in the URL, so a filtered view is a shareable link and
+ *    a SavedView is a named query, not a screenshot.
+ *  · Bulk actions are defined or absent. The old bulk bar rendered an inert
+ *    Export button (D2); here every action carries a handler, and `export`
+ *    actions route into the ExportWizard rather than generating anything.
+ *  · Sortable headers are real buttons with `aria-sort` + Enter/Space (D7).
+ *  · Absence is explained: columns removed by the caller's access level render
+ *    an explanation row naming what is hidden and why.
+ *  · States are the contract's: skeleton, empty, error + retry, partial
+ *    (missing sources named), permission-limited. A failed page is never an
+ *    empty one.
+ */
+export function AdminDataGrid<Row extends { id: string }>({
+  heading,
+  columns,
+  fetcher,
+  rowName,
+  tabs,
+  savedViews,
+  bulkActions,
+  onBulkAction,
+  rowActions,
+  canManage = false,
+  selectable = false,
+  onRowClick,
+  emptyTitle,
+  emptyBody,
+  defaultDensity = "dense",
+}: {
+  heading: string;
+  columns: GridColumn<Row>[];
+  /** The server-cursor data source — the ONLY place rows come from. */
+  fetcher: GridFetcher<Row>;
+  /** Accessible name for a row ("Select {name}" / "Actions for {name}"). */
+  rowName: (row: Row) => string;
+  /** Named server filters rendered as tabs. Counts come from the server page. */
+  tabs?: readonly { key: string; label: string }[];
+  savedViews?: readonly SavedView[];
+  /** Every bulk action is defined here or the bulk bar does not render it. */
+  bulkActions?: readonly BulkAction[];
+  onBulkAction?: (action: BulkAction, selectedIds: readonly string[]) => void;
+  rowActions?: (row: Row) => GridRowAction<Row>[];
+  canManage?: boolean;
+  selectable?: boolean;
+  onRowClick?: (row: Row) => void;
+  emptyTitle?: string;
+  emptyBody?: string;
+  defaultDensity?: GridDensity;
+}) {
+  // ── query state ⇄ URL ──────────────────────────────────────────────────────
+  const [query, setQueryRaw] = useState<GridQueryState>(() =>
+    typeof window === "undefined"
+      ? EMPTY_QUERY
+      : parseQuery(new URLSearchParams(window.location.search)),
+  );
+  const setQuery = useCallback((next: GridQueryState) => {
+    setQueryRaw(next);
+    if (typeof window !== "undefined") {
+      const params = serializeQuery(next);
+      const search = params.toString();
+      const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, []);
+
+  // ── data ───────────────────────────────────────────────────────────────────
+  const [page, setPage] = useState<GridPage<Row> | null>(null);
+  const [status, setStatus] = useState<GridStatus>("loading");
+  const [, startTransition] = useTransition();
+  const requestSeq = useRef(0);
+
+  const load = useCallback(
+    (q: GridQueryState) => {
+      const seq = ++requestSeq.current;
+      setStatus("loading");
+      fetcher(q).then(
+        (result) => {
+          if (seq !== requestSeq.current) return; // a newer query superseded this one
+          startTransition(() => {
+            setPage(result);
+            setStatus("ready");
+          });
+        },
+        () => {
+          if (seq !== requestSeq.current) return;
+          setStatus("error");
+        },
+      );
+    },
+    [fetcher],
+  );
+  useEffect(() => {
+    load(query);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load re-runs on query identity
+  }, [query, load]);
+
+  // ── selection / menus / density ────────────────────────────────────────────
+  const [sel, setSel] = useState<Record<string, boolean>>({});
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [density, setDensity] = useState<GridDensity>(defaultDensity);
+  const selIds = useMemo(() => Object.keys(sel), [sel]);
+  const liveRef = useRef<HTMLDivElement>(null);
+
+  const change = (patch: Partial<Omit<GridQueryState, "cursor">>) => {
+    setSel({});
+    setQuery(withQueryChange(query, patch));
+  };
+
+  function toggleSort(key: string) {
+    const dir = query.sort?.columnKey === key && query.sort.dir === "asc" ? "desc" : "asc";
+    change({ sort: { columnKey: key, dir } });
+  }
+
+  const rows = page?.rows ?? [];
+  const rowPad = density === "dense" ? "py-[9px]" : "py-[13px]";
+  const announce = (text: string) => {
+    if (liveRef.current) liveRef.current.textContent = text;
+  };
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-plane-200 bg-white shadow-sm">
+      {/* Live region: selection + lifecycle announcements for screen readers. */}
+      <div ref={liveRef} aria-live="polite" className="sr-only" />
+
+      {/* ── header row ── */}
+      <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3 pt-[15px]">
+        <h2 className="font-heading text-[15.5px] font-semibold text-ink">{heading}</h2>
+        <span className="rounded-full border border-plane-200 bg-plane-100 px-2 py-0.5 text-[11.5px] font-bold text-slate-600">
+          {page?.total === null || page === null ? "…" : page.total.toLocaleString()}
+        </span>
+        {page ? (
+          <span className="text-[11px] font-semibold text-slate-400">{COPY.data.updated(page.asOf)}</span>
+        ) : null}
+
+        <div className="ml-auto flex items-center gap-1.5">
+          <label className="sr-only" htmlFor={`grid-search-${heading}`}>{COPY.grid.searchPlaceholder(heading)}</label>
+          <input
+            id={`grid-search-${heading}`}
+            value={query.search}
+            onChange={(e) => change({ search: e.target.value })}
+            placeholder={COPY.grid.searchPlaceholder(heading.toLowerCase())}
+            className="h-[30px] w-[190px] rounded-lg border border-plane-200 px-2.5 text-[12.5px] text-ink outline-none placeholder:text-slate-400 focus:border-aivo-primary-light"
+          />
+          {savedViews?.length ? (
+            <select
+              aria-label={COPY.grid.savedView}
+              className="h-[30px] rounded-lg border border-plane-200 bg-white px-2 text-[11.5px] font-bold text-slate-600"
+              value=""
+              onChange={(e) => {
+                const view = savedViews.find((v) => v.id === e.target.value);
+                if (view) change(view.query);
+              }}
+            >
+              <option value="">{COPY.grid.savedView}</option>
+              {savedViews.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+            </select>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setDensity((d) => (d === "dense" ? "comfortable" : "dense"))}
+            className="h-[30px] rounded-lg border border-plane-200 bg-white px-2.5 text-[11.5px] font-bold text-slate-600 hover:bg-plane-50"
+          >
+            {density === "dense" ? COPY.grid.comfortable : COPY.grid.dense}
+          </button>
+        </div>
+      </div>
+
+      {/* ── active filter chips ── */}
+      {query.filters.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5 px-5 pb-2.5">
+          {query.filters.map((filter, i) => (
+            <button
+              key={`${filter.field}-${i}`}
+              type="button"
+              onClick={() => change({ filters: query.filters.filter((_, j) => j !== i) })}
+              className="inline-flex items-center gap-1 rounded-full border border-perm-narrowed-fg/20 bg-perm-narrowed-bg px-2.5 py-[3px] text-[11px] font-extrabold text-perm-narrowed-fg"
+            >
+              {filterLabel(filter)}
+              <X className="h-3 w-3" aria-hidden />
+              <span className="sr-only">Remove filter {filterLabel(filter)}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => change({ filters: [] })}
+            className="text-[11px] font-bold text-slate-400 underline-offset-2 hover:underline"
+          >
+            {COPY.grid.clearFilters}
+          </button>
+        </div>
+      ) : null}
+
+      {/* ── bulk bar: every action defined + confirmed, export → wizard ── */}
+      {selIds.length > 0 && bulkActions?.length ? (
+        <div className="flex items-center gap-2 border-y border-perm-narrowed-fg/15 bg-perm-narrowed-bg px-5 py-2">
+          <span className="text-[11.5px] font-extrabold text-perm-narrowed-fg">{COPY.grid.selected(selIds.length)}</span>
+          {bulkActions.map((action) => (
+            <button
+              key={action.key}
+              type="button"
+              onClick={() => onBulkAction?.(action, selIds)}
+              className={cn(
+                "rounded-full border bg-white px-2.5 py-[3px] text-[11px] font-extrabold",
+                action.kind === "destructive"
+                  ? "border-danger-border text-danger-confirm hover:bg-danger-wash"
+                  : "border-perm-narrowed-fg/20 text-perm-narrowed-fg hover:bg-white/60",
+              )}
+            >
+              {action.kind === "export" ? COPY.grid.exportToWizard : action.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => { setSel({}); announce("Selection cleared"); }}
+            className="ml-auto text-[11px] font-bold text-slate-400 underline-offset-2 hover:underline"
+          >
+            Clear selection
+          </button>
+        </div>
+      ) : null}
+
+      {/* ── tabs = named server filters ── */}
+      {tabs?.length ? (
+        <div className="flex items-center gap-1 border-b border-plane-100 px-5" role="tablist">
+          {[{ key: "", label: "All" }, ...tabs].map((tab) => {
+            const on = tab.key === query.tab;
+            return (
+              <button
+                key={tab.key || "all"}
+                role="tab"
+                aria-selected={on}
+                onClick={() => change({ tab: tab.key })}
+                className={cn(
+                  "-mb-px border-b-2 px-1 py-2.5 text-[12.5px] font-bold",
+                  on ? "border-aivo-primary text-aivo-primary" : "border-transparent text-slate-400",
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {/* ── partial-data banner: sources that failed are named, not zeroed ── */}
+      {page && page.missingSources.length > 0 ? (
+        <div className="flex items-center gap-2 border-b border-plane-100 bg-freshness-partial/10 px-5 py-2 text-[11.5px] font-bold text-freshness-stale">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          {COPY.grid.partial(page.missingSources.join(", "))}
+          <button type="button" onClick={() => load(query)} className="ml-auto inline-flex items-center gap-1 underline-offset-2 hover:underline">
+            <RotateCw className="h-3 w-3" aria-hidden /> {COPY.data.retry}
+          </button>
+        </div>
+      ) : null}
+
+      {/* ── table (≥768) / cards (<768). Same DOM order, same labels. ── */}
+      {status === "error" ? (
+        <div className="flex flex-col items-center gap-3 p-10 text-center">
+          <AlertTriangle className="h-6 w-6 text-freshness-stale" aria-hidden />
+          <p className="text-[13px] font-bold text-slate-600">{COPY.grid.errorTitle}</p>
+          <button
+            type="button"
+            onClick={() => load(query)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-plane-200 bg-white px-3 py-1.5 text-[12.5px] font-bold text-slate-600 hover:bg-plane-50"
+          >
+            <RotateCw className="h-3.5 w-3.5" aria-hidden /> {COPY.data.retry}
+          </button>
+        </div>
+      ) : status === "loading" && !page ? (
+        <div role="status" aria-label={COPY.grid.loading} className="space-y-2 p-5">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="h-9 animate-pulse rounded-lg bg-plane-100" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <div className="p-9 text-center">
+          <p className="text-[13.5px] font-bold text-slate-600">
+            {query.search || query.filters.length ? COPY.grid.emptyFiltered : emptyTitle ?? COPY.grid.emptyTitle}
+          </p>
+          {emptyBody && !query.search && !query.filters.length ? (
+            <p className="mt-1 text-[12.5px] text-slate-400">{emptyBody}</p>
+          ) : null}
+          {query.search || query.filters.length ? (
+            <button
+              type="button"
+              onClick={() => change({ search: "", filters: [], tab: "" })}
+              className="mt-2 text-[12px] font-bold text-aivo-primary underline-offset-2 hover:underline"
+            >
+              {COPY.grid.clearFilters}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <>
+          {/* desktop table */}
+          <div className={cn("hidden overflow-x-auto md:block", status === "loading" && "opacity-60")}>
+            <table className="w-full border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-plane-100 bg-plane-50">
+                  {selectable ? <th scope="col" className="w-10 py-[11px] pl-5"><span className="sr-only">Select</span></th> : null}
+                  {columns.map((c) => {
+                    const sorted = query.sort?.columnKey === c.key ? query.sort.dir : null;
+                    return (
+                      <th
+                        key={c.key}
+                        scope="col"
+                        aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : c.sortable ? "none" : undefined}
+                        className={cn(
+                          "px-4 py-[11px] text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-slate-400",
+                          c.align === "right" ? "text-right" : "text-left",
+                        )}
+                      >
+                        {c.sortable ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleSort(c.key)}
+                            className="inline-flex items-center gap-1.5 uppercase tracking-[0.07em] outline-offset-2"
+                          >
+                            {c.label}
+                            {sorted === "asc" ? <ChevronUp className="h-3 w-3 text-aivo-primary" aria-hidden />
+                              : sorted === "desc" ? <ChevronDown className="h-3 w-3 text-aivo-primary" aria-hidden />
+                              : <ChevronsUpDown className="h-3 w-3 text-plane-300" aria-hidden />}
+                          </button>
+                        ) : (
+                          c.label
+                        )}
+                      </th>
+                    );
+                  })}
+                  {rowActions ? <th scope="col" className="w-11"><span className="sr-only">Row actions</span></th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => {
+                  const actions = (rowActions?.(row) ?? []).filter((a) => !a.manage || canManage);
+                  const name = rowName(row);
+                  return (
+                    <tr key={row.id} className="border-t border-plane-100 transition hover:bg-aivo-primary/[0.03]">
+                      {selectable ? (
+                        <td className="pl-5">
+                          <input
+                            type="checkbox"
+                            aria-label={COPY.grid.selectRow(name)}
+                            checked={!!sel[row.id]}
+                            onChange={() => {
+                              setSel((s) => {
+                                const n = { ...s };
+                                if (n[row.id]) delete n[row.id]; else n[row.id] = true;
+                                announce(COPY.grid.selected(Object.keys(n).length));
+                                return n;
+                              });
+                            }}
+                            className="h-[17px] w-[17px] accent-aivo-primary"
+                          />
+                        </td>
+                      ) : null}
+                      {columns.map((c) => (
+                        <td
+                          key={c.key}
+                          onClick={() => onRowClick?.(row)}
+                          className={cn(
+                            "px-4 align-middle text-slate-700", rowPad,
+                            c.align === "right" ? "text-right" : "text-left",
+                            onRowClick ? "cursor-pointer" : "",
+                          )}
+                        >
+                          {c.cell(row)}
+                        </td>
+                      ))}
+                      {rowActions ? (
+                        <td className="relative pr-3.5 text-right">
+                          {actions.length ? (
+                            <button
+                              type="button"
+                              aria-label={COPY.grid.rowActions(name)}
+                              aria-haspopup="menu"
+                              aria-expanded={menuFor === row.id}
+                              onClick={() => setMenuFor((m) => (m === row.id ? null : row.id))}
+                              className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-lg text-slate-400 hover:bg-plane-100 hover:text-slate-600"
+                            >
+                              <MoreVertical className="h-[17px] w-[17px]" aria-hidden />
+                            </button>
+                          ) : null}
+                          {menuFor === row.id ? (
+                            <>
+                              <div className="fixed inset-0 z-[110]" onClick={() => setMenuFor(null)} />
+                              <div role="menu" aria-label={COPY.grid.rowActions(name)} className="absolute right-3 z-[111] mt-1 min-w-[184px] rounded-2xl border border-plane-200 bg-white p-1.5 text-left shadow-xl">
+                                {actions.map((a) => (
+                                  <button
+                                    key={a.label}
+                                    role="menuitem"
+                                    onClick={() => { setMenuFor(null); a.onSelect(row); }}
+                                    className={cn(
+                                      "flex w-full rounded-lg px-2.5 py-2 text-[13px] font-semibold",
+                                      a.danger ? "text-danger-confirm hover:bg-danger-wash" : "text-slate-700 hover:bg-aivo-primary/5",
+                                    )}
+                                  >
+                                    {a.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          ) : null}
+                        </td>
+                      ) : null}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* card list <768 — same data contract, same query state */}
+          <ul className={cn("space-y-2 p-4 md:hidden", status === "loading" && "opacity-60")}>
+            {rows.map((row) => {
+              const name = rowName(row);
+              const title = columns.find((c) => c.cardRole === "title") ?? columns[0];
+              const badges = columns.filter((c) => c.cardRole === "badge");
+              const meta = columns.filter(
+                (c) => c !== title && c.cardRole !== "badge" && c.cardRole !== "hidden",
+              );
+              return (
+                <li key={row.id} className="rounded-xl border border-plane-200 bg-white p-3">
+                  <div className="flex items-center gap-2">
+                    {selectable ? (
+                      <input
+                        type="checkbox"
+                        aria-label={COPY.grid.selectRow(name)}
+                        checked={!!sel[row.id]}
+                        onChange={() => setSel((s) => {
+                          const n = { ...s };
+                          if (n[row.id]) delete n[row.id]; else n[row.id] = true;
+                          return n;
+                        })}
+                        className="h-[17px] w-[17px] accent-aivo-primary"
+                      />
+                    ) : null}
+                    <span className="text-[13px] font-extrabold text-ink">{title.cell(row)}</span>
+                    <span className="ml-auto flex items-center gap-1.5">{badges.map((b) => <span key={b.key}>{b.cell(row)}</span>)}</span>
+                  </div>
+                  <dl className="mt-1.5 space-y-0.5">
+                    {meta.map((c) => (
+                      <div key={c.key} className="flex gap-1.5 text-[12px] text-slate-500">
+                        <dt className="font-bold">{c.label}:</dt>
+                        <dd>{c.cell(row)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {onRowClick ? (
+                    <button
+                      type="button"
+                      onClick={() => onRowClick(row)}
+                      className="mt-2 text-[12px] font-extrabold text-aivo-primary underline-offset-2 hover:underline"
+                    >
+                      Open {name}
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {/* ── permission-limited columns: absence explained, not mysterious ── */}
+      {page && page.hiddenColumns.length > 0 ? (
+        <div className="flex items-center gap-2 border-t border-plane-100 bg-perm-denied-bg px-5 py-2">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-perm-denied-fg" aria-hidden />
+          <span className="text-[11px] font-bold text-perm-denied-fg">
+            {COPY.grid.hiddenColumns(page.hiddenColumns.map((c) => c.label))}{" "}
+            {page.hiddenColumns[0]?.reason}
+          </span>
+        </div>
+      ) : null}
+
+      {/* ── footer: server-cursor pagination ── */}
+      {rows.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-plane-100 px-5 py-3">
+          <span className="text-[12.5px] font-semibold text-slate-400">
+            {page ? COPY.grid.range(page.offset, page.offset + rows.length - 1, page.total) : ""}
+            <span className="ml-2 hidden text-[11px] sm:inline">· {COPY.grid.serverNote}</span>
+          </span>
+          <div className="flex items-center gap-1.5">
+            <select
+              aria-label="Rows per page"
+              value={query.pageSize}
+              onChange={(e) => change({ pageSize: Number(e.target.value) })}
+              className="h-[30px] rounded-lg border border-plane-200 bg-white px-1.5 text-[12px] font-bold text-slate-600"
+            >
+              {PAGE_SIZES.map((n) => <option key={n} value={n}>{COPY.grid.perPage(n)}</option>)}
+            </select>
+            <button
+              type="button"
+              disabled={!page?.prevCursor && (page?.offset ?? 1) <= 1}
+              onClick={() => setQuery({ ...query, cursor: page?.prevCursor ?? null })}
+              aria-label={COPY.grid.previous}
+              className="flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-plane-200 bg-white text-slate-600 disabled:text-plane-300"
+            >
+              <ChevronLeft className="h-[15px] w-[15px]" aria-hidden />
+            </button>
+            <button
+              type="button"
+              disabled={!page?.nextCursor}
+              onClick={() => setQuery({ ...query, cursor: page?.nextCursor ?? null })}
+              aria-label={COPY.grid.next}
+              className="flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-plane-200 bg-white text-slate-600 disabled:text-plane-300"
+            >
+              <ChevronRight className="h-[15px] w-[15px]" aria-hidden />
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function filterLabel(filter: GridFilter): string {
+  const value = Array.isArray(filter.value) ? filter.value.join(", ") : String(filter.value);
+  const op = filter.op === "eq" ? "" : ` ${filter.op}`;
+  return `${filter.field}${op}: ${value}`;
+}

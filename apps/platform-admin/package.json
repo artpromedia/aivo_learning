@@ -13,8 +13,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@aivo/admin-contracts": "workspace:*",
     "@aivo/design-tokens": "workspace:*",
     "@aivo/security": "workspace:*",
+    "@aivo/state-contract": "workspace:*",
     "@simplewebauthn/browser": "^11.0.0",
     "jose": "^6.0.11",
     "lucide-react": "^0.469.0",

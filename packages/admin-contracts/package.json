@@ -1,0 +1,25 @@
+{
+  "name": "@aivo/admin-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared contracts for the two admin surfaces (apps/platform-admin and apps/web /admin/*): the AdminDataGrid server-cursor query state, the sensitive-export policy matrix, operation receipts, and the tenant-scoped compliance control models. One contract, two implementations, no drift.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./grid": "./src/grid.ts",
+    "./export-policy": "./src/export-policy.ts",
+    "./receipt": "./src/receipt.ts",
+    "./compliance": "./src/compliance.ts",
+    "./org": "./src/org.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

@@ -12,6 +12,9 @@ import { LearnersClient } from "./LearnersClient";
 export default async function LearnersPage() {
   const session = await requireConsole("learners");
   const canImpersonate = mayManage(session, "learners");
+  // The stat strip reads the CURRENT summary server-side; the list itself is
+  // fetched by the grid through the cursor endpoint one page at a time, so the
+  // full directory never crosses to the browser (D20).
   const learners = await getLearners();
 
   const review = learners.filter((l) => l.status === "review").length;
@@ -32,7 +35,7 @@ export default async function LearnersPage() {
           { label: "Tenants", value: String(new Set(learners.map((l) => l.tenant)).size) },
         ]}
       />
-      <LearnersClient rows={learners} canImpersonate={canImpersonate} operator={operatorOf(session)} />
+      <LearnersClient canImpersonate={canImpersonate} operator={operatorOf(session)} />
     </>
   );
 }
