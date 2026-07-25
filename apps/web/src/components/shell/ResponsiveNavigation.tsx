@@ -32,7 +32,7 @@ export function ResponsiveNavigation({
   sidebarFooter?: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "";
-  const badgeFor = useNavBadges();
+  const badgeFor = useNavBadges(role);
   const [moreOpen, setMoreOpen] = React.useState(false);
 
   // Any navigation closes the sheet — a menu that survives a route change

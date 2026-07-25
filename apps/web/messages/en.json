@@ -40,7 +40,8 @@
       "signOut": "Sign out",
       "saveAndExit": "Save & exit",
       "backToDashboard": "Back to dashboard",
-      "prev": "Previous"
+      "prev": "Previous",
+      "close": "Close"
     },
     "states": {
       "loading": "Loading…",

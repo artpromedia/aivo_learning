@@ -61,7 +61,7 @@ export function MoreMenu({
     <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.more")}>
       <button
         type="button"
-        aria-label={t("common.close")}
+        aria-label={t("common.actions.close")}
         onClick={onClose}
         className="absolute inset-0 bg-slate-900/40"
       />
@@ -84,7 +84,7 @@ export function MoreMenu({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label={t("common.close")}
+            aria-label={t("common.actions.close")}
             className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="size-[18px]" aria-hidden />
