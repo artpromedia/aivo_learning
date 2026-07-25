@@ -126,7 +126,7 @@ export async function loginWithIdentity(
     res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}${path}`, {
       method: "POST",
       headers: { "content-type": "application/json", ...forwardHeaders },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
     });
   } catch {
     return { ok: false, status: 502, error: "identity-svc unreachable" };
