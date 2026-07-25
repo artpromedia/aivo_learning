@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Search, Command, ShieldCheck } from "lucide-react";
 import { CommandPalette } from "./CommandPalette";
@@ -20,6 +20,7 @@ export function PlatformTopbar({
   notifications,
   navGroups,
   actions,
+  menuSlot,
 }: {
   title: string;
   env?: "Production" | "Staging" | "Sandbox";
@@ -29,6 +30,8 @@ export function PlatformTopbar({
   notifications: PlatformNotification[];
   navGroups: SerializableNavGroup[];
   actions: { label: string; href: string }[];
+  /** Drawer menu button, rendered only below the rail breakpoint (doc 11). */
+  menuSlot?: ReactNode;
 }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const pathname = usePathname();
@@ -55,7 +58,8 @@ export function PlatformTopbar({
 
   return (
     <>
-      <div className="sticky top-0 z-20 flex items-center gap-4 border-b border-plane-200 bg-plane-100/80 px-7 py-3 backdrop-blur">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-plane-200 bg-plane-100/80 px-4 py-3 backdrop-blur sm:px-7">
+        {menuSlot}
         <div className="flex items-center gap-2 text-[12.5px] font-semibold text-slate-400">
           <span>Control plane</span>
           <span>/</span>
@@ -65,7 +69,7 @@ export function PlatformTopbar({
         <div className="ml-auto flex items-center gap-2.5">
           <button
             onClick={() => setPaletteOpen(true)}
-            className="relative flex h-9 w-[248px] items-center gap-2 rounded-xl border border-plane-200 bg-white pl-[11px] pr-2 text-slate-400 transition hover:border-plane-300"
+            className="relative hidden h-9 w-[248px] items-center gap-2 rounded-xl border border-plane-200 bg-white pl-[11px] pr-2 text-slate-400 transition hover:border-plane-300 lg:flex"
             aria-label="Search consoles and actions"
           >
             <Search className="h-[15px] w-[15px]" />

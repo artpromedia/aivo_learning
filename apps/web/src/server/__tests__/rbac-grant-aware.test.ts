@@ -58,11 +58,21 @@ describe("can() — grant-aware path (session permissions ADD to the role)", () 
     expect(can({ ...sped, permissions: [] }, "iep:read")).toBe(true);
   });
 
-  it("wildcard '*' in permissions grants everything (platform_admin parity)", () => {
-    const wildcarded: Actor = { ...sped, permissions: ["*"] };
-    expect(can(wildcarded, "billing:manage")).toBe(true);
-    expect(can(wildcarded, "trust:manage")).toBe(true);
-    expect(can(wildcarded, "audit:read")).toBe(true);
+  it("wildcard '*' is role authority, never grant authority (canonical policy, Phase 1)", () => {
+    // A `*` in the session bag counts only for roles whose own baseline is
+    // ALL. This test used to assert the opposite — a sped_lead whose bag
+    // carried "*" gained billing:manage and trust:manage, meaning any
+    // mis-minted or forged bag escalated a school-scoped role to everything.
+    const smuggled: Actor = { ...sped, permissions: ["*"] };
+    expect(can(smuggled, "billing:manage")).toBe(false);
+    expect(can(smuggled, "trust:manage")).toBe(false);
+    expect(can(smuggled, "iep:read")).toBe(true); // role default unaffected
+
+    // For an admin role whose baseline IS the full set, the bag's wildcard is
+    // redundant but honoured.
+    const admin: Actor = { ...principal, permissions: ["*"] };
+    expect(can(admin, "billing:manage")).toBe(true);
+    expect(can(admin, "trust:manage")).toBe(true);
   });
 });
 

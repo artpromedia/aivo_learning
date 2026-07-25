@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ShieldAlert } from "lucide-react";
-import { PlatformSidebar } from "./PlatformSidebar";
+import { PlatformSidebar, PlatformRail } from "./PlatformSidebar";
+import { PlatformNavDrawer } from "./PlatformNavDrawer";
 import { PlatformTopbar } from "./PlatformTopbar";
 import { navForRole } from "@/lib/rbac/nav";
 import { canManage } from "@/lib/rbac/roles";
@@ -57,11 +58,16 @@ export function PlatformShell({
       </div>
 
       <div className="flex min-h-0 flex-1">
+        {/* Three nav modes (doc 11): full sidebar ≥1280, icon rail 1024–1279,
+            drawer below — the operator card + sign-out live in the sidebar and
+            the drawer, the rail links only. The banner above and the env chip
+            in the topbar never collapse at any width. */}
         <PlatformSidebar
           groups={groups}
           role={session.role}
           operator={{ name: session.name, email: session.email, initials }}
         />
+        <PlatformRail groups={groups} />
         <main className="min-w-0 flex-1 overflow-y-auto bg-plane-100">
           <PlatformTopbar
             title={title}
@@ -71,8 +77,15 @@ export function PlatformShell({
             notifications={notifications}
             navGroups={groups}
             actions={actions}
+            menuSlot={
+              <PlatformNavDrawer
+                groups={groups}
+                role={session.role}
+                operator={{ name: session.name, email: session.email, initials }}
+              />
+            }
           />
-          <div className="px-7 pb-12 pt-[22px]">{children}</div>
+          <div className="px-4 pb-12 pt-[22px] sm:px-7">{children}</div>
         </main>
       </div>
     </div>

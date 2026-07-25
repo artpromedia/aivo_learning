@@ -51,6 +51,35 @@ describe("customer admin serves organization roles only", () => {
   });
 });
 
+describe("customer compliance never touches the platform tier", () => {
+  const walk = (dir: string): string[] =>
+    fs.existsSync(dir)
+      ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+          entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)],
+        )
+      : [];
+
+  it("no customer file fetches a platform-compliance endpoint or renders the platform tier", () => {
+    // Acceptance row A9: the customer app never fetches platform-compliance
+    // endpoints and never renders the platform score. The SOC2/vendor-risk
+    // posture is AIVO's; a district sees its own tenant-scoped model plus a
+    // "managed by AIVO" note.
+    const webSrc = path.resolve(__dirname, "..", "..", "..");
+    const files = [
+      ...walk(path.join(webSrc, "app", "admin")),
+      ...walk(path.join(webSrc, "components", "admin")),
+      ...walk(path.join(webSrc, "lib", "api")),
+    ].filter((f) => f.endsWith(".ts") || f.endsWith(".tsx"));
+    const offenders = files.filter((f) => {
+      const code = fs.readFileSync(f, "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
+      return /platform-compliance|\/api\/platform\/compliance|tier:\s*["']platform["']/.test(code);
+    });
+    expect(offenders.map((f) => path.relative(webSrc, f))).toEqual([]);
+  });
+});
+
 describe("no platform console is reachable from the customer app", () => {
   const walk = (dir: string): string[] =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>

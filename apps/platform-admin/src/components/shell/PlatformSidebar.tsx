@@ -11,21 +11,36 @@ import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
  * Sidebar — branded header, grouped nav (already filtered to the operator's role
  * server-side and passed in via serialisable `groups`), operator card, sign-out.
  * Icons are resolved from NAV_ICONS by navKey (functions can't cross RSC props).
+ *
+ * Responsive modes (doc 11; D4 fix):
+ *   ≥1280 (`plane-wide`)  this full 264px sidebar
+ *   1024–1279             `PlatformRail` — 76px icon rail with tooltips
+ *   <1024 / 200% zoom     `PlatformNavDrawer` behind the topbar menu button
+ * The internal banner and environment chip live in PlatformShell/Topbar and
+ * never collapse at any width.
  */
 export function PlatformSidebar({
   groups,
   role,
   operator,
+  drawer = false,
 }: {
   groups: SerializableNavGroup[];
   role: PlatformRole;
   operator: { name: string; email: string; initials: string };
+  /** Render for the <1024 drawer: always visible inside its container. */
+  drawer?: boolean;
 }) {
   const pathname = usePathname();
   const meta = ROLES[role];
 
   return (
-    <aside className="flex h-full w-[264px] shrink-0 flex-col overflow-y-auto border-r border-plane-200 bg-white">
+    <aside
+      className={cn(
+        "h-full w-[264px] shrink-0 flex-col overflow-y-auto border-r border-plane-200 bg-white",
+        drawer ? "flex" : "hidden plane-wide:flex",
+      )}
+    >
       <div className="border-b border-plane-100 px-[18px] py-4">
         <div className="flex items-center gap-3">
           <Image src="/brand/aivo-icon.png" alt="AIVO" width={40} height={40} className="h-10 w-10 object-contain" />
@@ -98,6 +113,49 @@ export function PlatformSidebar({
           </button>
         </form>
       </div>
+    </aside>
+  );
+}
+
+/**
+ * 76px icon rail for 1024–1279px (doc 11). Grouped separators survive; each
+ * item keeps an accessible name via `title` + sr-only text. The ⌘K palette is
+ * the primary jump at this width — the topbar advertises it.
+ */
+export function PlatformRail({ groups }: { groups: SerializableNavGroup[] }) {
+  const pathname = usePathname();
+  return (
+    <aside className="hidden h-full w-[76px] shrink-0 flex-col overflow-y-auto border-r border-plane-200 bg-white plane-rail:flex plane-wide:hidden">
+      <div className="flex justify-center border-b border-plane-100 py-3">
+        <Image src="/brand/aivo-icon.png" alt="AIVO" width={32} height={32} className="h-8 w-8 object-contain" />
+      </div>
+      <nav className="flex-1 px-2 py-2">
+        {groups.map((group) => (
+          <div key={group.label} className="mb-2 border-b border-plane-100 pb-2 last:border-b-0">
+            {group.items.map((item) => {
+              const active = pathname === item.href;
+              const Icon = NAV_ICONS[item.navKey];
+              return (
+                <Link
+                  key={item.navKey}
+                  href={item.href}
+                  title={item.label}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "mb-0.5 flex items-center justify-center rounded-xl py-2.5",
+                    active
+                      ? "bg-gradient-to-r from-aivo-primary to-aivo-primary-dark text-white shadow-purple"
+                      : "text-slate-500 hover:bg-aivo-primary/5 hover:text-aivo-primary-dark",
+                  )}
+                >
+                  {Icon ? <Icon className="h-[19px] w-[19px]" aria-hidden /> : null}
+                  <span className="sr-only">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
     </aside>
   );
 }

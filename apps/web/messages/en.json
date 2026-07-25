@@ -5006,6 +5006,27 @@
       "notConfigured": "The integration service has not published SCIM management yet. Nothing here is editable until it does.",
       "noTokens": "No tokens yet. Issue one to connect your identity system.",
       "copy": "Copy"
+    },
+    "compliance": {
+      "scoreTitle": "Compliance posture",
+      "scoreUnavailable": "Not yet calculable",
+      "scoreUnavailableHint": "Not enough evidence has been recorded to calculate a score. Missing evidence is listed in the methodology — it is not a zero.",
+      "methodology": "How this score is calculated",
+      "includedControls": "Included controls",
+      "excludedControls": "Excluded controls",
+      "weight": "Weight",
+      "statusMet": "Met",
+      "statusPartial": "Partial",
+      "statusMissing": "Missing",
+      "statusExcluded": "Excluded",
+      "evidence": "Evidence",
+      "missingEvidence": "Missing evidence",
+      "noEvidence": "No evidence recorded",
+      "remediate": "Fix this",
+      "calculatedAt": "Calculated {when} · version {version}",
+      "platformNote": "Platform compliance is managed by AIVO.",
+      "platformLink": "Visit the trust center",
+      "close": "Close"
     }
   },
   "marketing": {

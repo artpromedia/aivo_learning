@@ -2,7 +2,7 @@ import * as React from "react";
 import type { User } from "@/lib/contracts/types";
 import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "./ResponsiveNavigation";
 import { SkipLink, Topbar } from "./Topbar";
-import { Sidebar } from "./Sidebar";
+import { AdminResponsiveNav, ADMIN_CONTENT_BOTTOM_PADDING } from "./AdminResponsiveNav";
 import { isRegistryRole, type NavGroup } from "./nav-config";
 
 export interface RoleAppShellProps {
@@ -15,12 +15,11 @@ export interface RoleAppShellProps {
 /**
  * Shell for caregiver / teacher / therapist / admin.
  *
- * The four product roles navigate through `ResponsiveNavigation`, which renders
- * a sidebar, a tablet rail or a labeled bottom tab bar depending on the
- * viewport — previously the sidebar simply disappeared below 1024px and left
- * these roles with no navigation at all. Admin keeps the flat sidebar: its
- * consoles are a separate surface with their own role-splitting rules and no
- * mobile counterpart.
+ * The four product roles navigate through `ResponsiveNavigation`; the admin
+ * group navigates through `AdminResponsiveNav` — its own registry and
+ * role-splitting rules, the same never-disappears guarantee. The old admin
+ * sidebar was `hidden lg:flex`, which left every administrator below 1024px
+ * (school-office tablets, 200% zoom) with no navigation at all (D18).
  */
 export async function RoleAppShell({ navGroup, user, areaLabel, children }: RoleAppShellProps) {
   const registryDriven = isRegistryRole(navGroup);
@@ -34,11 +33,14 @@ export async function RoleAppShell({ navGroup, user, areaLabel, children }: Role
           user={{ name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl }}
         />
       ) : (
-        <Sidebar navGroup={navGroup} role={user.role} />
+        <AdminResponsiveNav navGroup={navGroup} role={user.role} />
       )}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <Topbar user={user} areaLabel={areaLabel} />
-        <main id="main" className={`flex-1 px-4 py-6 sm:px-6 sm:py-8 ${registryDriven ? CONTENT_BOTTOM_PADDING : ""}`}>
+        <main
+          id="main"
+          className={`flex-1 px-4 py-6 sm:px-6 sm:py-8 ${registryDriven ? CONTENT_BOTTOM_PADDING : ADMIN_CONTENT_BOTTOM_PADDING}`}
+        >
           {children}
         </main>
       </div>
