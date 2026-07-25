@@ -156,8 +156,14 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     // Items shared by school_admin + sped_lead surface the SPED workspace too;
     // principal-only items (notifications, learner import) remain school_admin-
     // only so a SPED lead doesn't see actions they cannot authorize.
-    { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin", "sped_lead"] },
+    // The SPED consoles lead the school block (doc 02 SPED-scoped nav): after
+    // the shared /admin overview, a SPED lead's first phone tabs are their own
+    // consoles. Principals share the same routes read-mostly (doc 07).
     { key: "admin.nav.sped", href: "/admin/school/sped", icon: ClipboardCheck, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.spedReviews", href: "/admin/school/sped/reviews", icon: CalendarClock, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.spedCaseload", href: "/admin/school/sped/caseload", icon: Users, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.spedInterventions", href: "/admin/school/sped/interventions", icon: LifeBuoy, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.staff", href: "/admin/school/staff", icon: Users, roles: ["school_admin"] },
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
@@ -177,6 +183,35 @@ export const NAV: Record<NavGroup, NavItem[]> = {
  */
 export function navItemsForRole(group: NavGroup, role: Role): NavItem[] {
   return NAV[group].filter((item) => !item.roles || item.roles.includes(role));
+}
+
+/**
+ * Phone tabs per admin role (admin design doc 11) — the four consoles that own
+ * the bottom bar under 768px. Doc 11 names them per role, and registry order
+ * cannot express that: the SPED cluster leads the school block for SPED leads,
+ * which would otherwise displace a principal's Classes/Import tabs. Everything
+ * not tabbed stays reachable through the More sheet (doc 02 rule 2).
+ */
+export const ADMIN_PHONE_TABS: Readonly<Partial<Record<Role, readonly string[]>>> = {
+  district_admin: ["/admin", "/admin/district/learners", "/admin/district/iep", "/admin/district/exports"],
+  school_admin: ["/admin", "/admin/school/classes", "/admin/school/import", "/admin/school/reports"],
+  sped_lead: ["/admin", "/admin/school/sped", "/admin/school/sped/reviews", "/admin/school/sped/caseload"],
+};
+
+/**
+ * The admin phone layout: the role's named tabs (falling back to the first
+ * four registry items for roles doc 11 doesn't name), and everything else in
+ * More — nothing authorized is deep-link-only.
+ */
+export function adminPhoneLayout(role: Role): { tabs: NavItem[]; more: NavItem[] } {
+  const items = navItemsForRole("admin", role);
+  const named = ADMIN_PHONE_TABS[role];
+  if (!named) return { tabs: items.slice(0, 4), more: items.slice(4) };
+  const tabs = named
+    .map((href) => items.find((item) => item.href === href))
+    .filter((item): item is NavItem => item !== undefined);
+  const more = items.filter((item) => !tabs.includes(item));
+  return { tabs, more };
 }
 
 /** True when a nav group is one of the registry-driven product roles. */

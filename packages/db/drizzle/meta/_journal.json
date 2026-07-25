@@ -1205,6 +1205,34 @@
       "when": 1786152968000,
       "tag": "0171_per_learner_subscription_item_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1786153028000,
+      "tag": "0172_admin_export_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1786153088000,
+      "tag": "0173_scim_token_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1786153148000,
+      "tag": "0174_platform_config_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1786153208000,
+      "tag": "0175_operation_receipts",
+      "breakpoints": true
     }
   ]
 }

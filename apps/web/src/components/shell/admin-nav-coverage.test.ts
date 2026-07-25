@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { navItemsForRole } from "./nav-config";
+import { adminPhoneLayout, navItemsForRole } from "./nav-config";
 
 /**
  * ANAV-01's static half (admin design doc 11; packet A10): admin navigation
@@ -22,14 +22,26 @@ describe("admin navigation never disappears", () => {
   });
 
   it("keeps every authorized console reachable on the phone: 4 tabs + More", () => {
+    // Tabs + More must partition the role's full registry — nothing
+    // authorized is deep-link-only (doc 02, rule 2).
+    expect(source).toContain("adminPhoneLayout(role)");
     for (const role of ["district_admin", "school_admin", "sped_lead"] as const) {
       const items = navItemsForRole("admin", role);
-      expect(items.length, role).toBeGreaterThanOrEqual(4);
-      // The component tabs the first four and puts the rest behind More —
-      // nothing authorized is deep-link-only (doc 02, rule 2).
-      expect(source).toContain("items.slice(0, 4)");
-      expect(source).toContain("items.slice(4)");
+      const { tabs, more } = adminPhoneLayout(role);
+      expect(tabs.length, role).toBe(4);
+      expect([...tabs, ...more].map((i) => i.href).sort()).toEqual(items.map((i) => i.href).sort());
     }
+  });
+
+  it("tabs the consoles doc 11 names, per role", () => {
+    // Phone tabs are NAMED, not positional: a principal tabs Classes/Import/
+    // Reports; a district admin tabs Learners/Compliance/Reports & exports.
+    expect(adminPhoneLayout("school_admin").tabs.map((i) => i.href)).toEqual([
+      "/admin", "/admin/school/classes", "/admin/school/import", "/admin/school/reports",
+    ]);
+    expect(adminPhoneLayout("district_admin").tabs.map((i) => i.href)).toEqual([
+      "/admin", "/admin/district/learners", "/admin/district/iep", "/admin/district/exports",
+    ]);
   });
 
   it("keeps rail and tab labels at or above the 11px floor", () => {
@@ -51,6 +63,20 @@ describe("admin navigation never disappears", () => {
       expect(other).not.toContain("/admin/district/sso");
       expect(other).not.toContain("/admin/district/scim");
     }
+  });
+
+  it("leads the SPED lead's tabs with the SPED consoles (doc 02 SPED-scoped nav)", () => {
+    // For a SPED lead the tabs are the shared /admin overview plus their own
+    // consoles — not borrowed principal consoles.
+    expect(adminPhoneLayout("sped_lead").tabs.map((item) => item.href)).toEqual([
+      "/admin",
+      "/admin/school/sped",
+      "/admin/school/sped/reviews",
+      "/admin/school/sped/caseload",
+    ]);
+    // Interventions sits behind More on phones but stays reachable (rule 2).
+    const hrefs = navItemsForRole("admin", "sped_lead").map((item) => item.href);
+    expect(hrefs).toContain("/admin/school/sped/interventions");
   });
 
   it("leaves no route to the deleted static sidebar", () => {

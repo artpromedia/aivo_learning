@@ -19,6 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/admin-contracts": "workspace:*",
     "@aivo/audit-client": "workspace:*",
     "@aivo/audit-svc": "workspace:*",
     "@aivo/db": "workspace:*",

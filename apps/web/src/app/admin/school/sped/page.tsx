@@ -19,5 +19,5 @@ import { SchoolSpedWorkspace } from "@/components/admin/SchoolSpedWorkspace";
  */
 export default async function SchoolSpedPage() {
   const session = await getSession();
-  return <SchoolSpedWorkspace schoolId={session?.tenantId ?? null} />;
+  return <SchoolSpedWorkspace schoolId={session?.tenantId ?? null} section="overview" />;
 }

@@ -9,8 +9,8 @@
  * live here, typed once, so the two implementations can differ in density and
  * chrome but never in semantics.
  */
-export * from "./grid";
-export * from "./export-policy";
-export * from "./receipt";
-export * from "./compliance";
-export * from "./org";
+export * from "./grid.js";
+export * from "./export-policy.js";
+export * from "./receipt.js";
+export * from "./compliance.js";
+export * from "./org.js";

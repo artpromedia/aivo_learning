@@ -4,17 +4,37 @@
   "private": true,
   "type": "module",
   "description": "Shared contracts for the two admin surfaces (apps/platform-admin and apps/web /admin/*): the AdminDataGrid server-cursor query state, the sensitive-export policy matrix, operation receipts, and the tenant-scoped compliance control models. One contract, two implementations, no drift.",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./grid": "./src/grid.ts",
-    "./export-policy": "./src/export-policy.ts",
-    "./receipt": "./src/receipt.ts",
-    "./compliance": "./src/compliance.ts",
-    "./org": "./src/org.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./grid": {
+      "types": "./dist/grid.d.ts",
+      "import": "./dist/grid.js"
+    },
+    "./export-policy": {
+      "types": "./dist/export-policy.d.ts",
+      "import": "./dist/export-policy.js"
+    },
+    "./receipt": {
+      "types": "./dist/receipt.d.ts",
+      "import": "./dist/receipt.js"
+    },
+    "./compliance": {
+      "types": "./dist/compliance.d.ts",
+      "import": "./dist/compliance.js"
+    },
+    "./org": {
+      "types": "./dist/org.d.ts",
+      "import": "./dist/org.js"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -89,3 +89,5 @@ export * from "./reports.js";
 export * from "./status-page.js";
 export * from "./slo.js";
 export * from "./assessment-evidence.js";
+export * from "./export-jobs.js";
+export * from "./operation-receipts.js";

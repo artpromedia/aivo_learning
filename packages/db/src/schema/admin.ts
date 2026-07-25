@@ -58,6 +58,35 @@ export const platformConfig = pgTable("platform_config", {
 });
 
 /**
+ * Versioned platform configuration by DOMAIN (admin design doc 05 §C; gap C).
+ * The append-only `platform_config` blob above predates the domain model and
+ * stays for its history; this table is the console's store: one row per
+ * applied version of one domain, monotonically numbered, with the
+ * justification + change reference the apply flow requires and rollback
+ * recorded as a NEW version whose `rolled_back_to` names the restored one —
+ * history is never rewritten.
+ */
+export const platformConfigVersions = pgTable(
+  "platform_config_versions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    domain: varchar("domain", { length: 64 }).notNull(),
+    version: integer("version").notNull(),
+    values: jsonb("values").notNull(),
+    justification: text("justification").notNull(),
+    changeRef: varchar("change_ref", { length: 64 }).notNull(),
+    appliedBy: uuid("applied_by").references(() => users.id),
+    /** When set, this version restored the named earlier version. */
+    rolledBackTo: integer("rolled_back_to"),
+    appliedAt: timestamp("applied_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_platform_config_domain_version").on(table.domain, table.version),
+    index("idx_platform_config_versions_domain").on(table.domain),
+  ],
+);
+
+/**
  * Per-operator notification preferences for the internal Platform Admin control
  * plane (admin.aivolearning.com). Keyed by the operator's user id; `prefs` is a
  * channel matrix per notification category — `{ [key]: { email, inApp } }`.
@@ -265,6 +294,19 @@ export const scimTokens = pgTable(
     lastUsedAt: timestamp("last_used_at"),
     revokedAt: timestamp("revoked_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
+    // ── token lifecycle (admin design doc 09; packet A8) ─────────────────────
+    /** users │ groups │ both — what the IdP may provision with this token. */
+    scope: varchar("scope", { length: 16 }).notNull().default("both"),
+    expiresAt: timestamp("expires_at"),
+    /** Display identity alongside prefix — sha256:8 of the plaintext, never the secret. */
+    fingerprint: varchar("fingerprint", { length: 64 }),
+    /** Source IP of the most recent authenticated SCIM call (read or write). */
+    lastSourceIp: varchar("last_source_ip", { length: 64 }),
+    /** Rotation: the successor token. The pair overlaps until scheduled_revoke_at. */
+    supersededBy: uuid("superseded_by"),
+    scheduledRevokeAt: timestamp("scheduled_revoke_at"),
+    revokeReason: text("revoke_reason"),
+    revokeEmergency: boolean("revoke_emergency").notNull().default(false),
   },
   (table) => [index("idx_scim_tokens_tenant").on(table.tenantId)],
 );

@@ -3465,6 +3465,9 @@
       "interventions": "Interventions",
       "classes": "Classes",
       "sped": "SPED workspace",
+      "spedReviews": "IEP reviews",
+      "spedCaseload": "Caseload",
+      "spedInterventions": "Interventions",
       "schoolAdmins": "School admins",
       "classrooms": "Classrooms",
       "families": "Families",
@@ -3613,8 +3616,8 @@
       "tenant": "Tenant",
       "none": "No impersonation sessions recorded."
     },
-    "deniedTitle": "Platform-admin only",
-    "deniedBody": "This console is scoped to platform administrators. Ask a platform admin if you need access.",
+    "deniedTitle": "You don’t have access to this console",
+    "deniedBody": "Your role doesn’t include this console. Ask your organization administrator if you need access.",
     "brain": {
       "title": "AIVO Brain",
       "sub": "The master knowledge model, its per-learner clones, and the human-gated improvement loop.",

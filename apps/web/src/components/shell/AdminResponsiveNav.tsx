@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/contracts/types";
-import { navItemsForRole, type NavGroup, type NavItem } from "./nav-config";
+import { adminPhoneLayout, navItemsForRole, type NavGroup, type NavItem } from "./nav-config";
 
 /**
  * Responsive navigation for the ADMIN consoles (admin design doc 11; packet
@@ -36,10 +36,17 @@ export function AdminResponsiveNav({ navGroup, role }: { navGroup: NavGroup; rol
   // Any navigation closes the sheet.
   React.useEffect(() => setMoreOpen(false), [pathname]);
 
-  const isActive = (item: NavItem) =>
+  const matchesPath = (item: NavItem) =>
     pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
-  const tabs = items.slice(0, 4);
-  const moreItems = items.slice(4);
+  // Nested consoles (e.g. /admin/school/sped/reviews under /admin/school/sped):
+  // only the longest matching registry href is active, so a parent console
+  // never highlights alongside its child.
+  const isActive = (item: NavItem) =>
+    matchesPath(item)
+    && !items.some((other) => other.href.length > item.href.length && matchesPath(other));
+  // Phone tabs are NAMED per role (doc 11), not positional — a principal tabs
+  // Classes/Import/Reports while a SPED lead tabs their own consoles.
+  const { tabs, more: moreItems } = adminPhoneLayout(role);
 
   return (
     <>
