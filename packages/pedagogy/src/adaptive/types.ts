@@ -112,6 +112,138 @@ export interface LearnerAdaptiveProfile {
 }
 
 // ---------------------------------------------------------------------------
+// Evidence-synthesis extensions (ADR 0009)
+// ---------------------------------------------------------------------------
+
+/** Contributor roles the evidence ledger recognises. */
+export type EvidenceContributorRole =
+  | "learner"
+  | "parent"
+  | "caregiver"
+  | "teacher"
+  | "therapist"
+  | "official"
+  | "system";
+
+/** The evidence taxonomy, ordered roughly by directness. */
+export type EvidenceKind =
+  | "self_report"
+  | "informant_report"
+  | "direct_observation"
+  | "direct_task"
+  | "standardized_record"
+  | "official_iep_504";
+
+/**
+ * Field-level provenance for one synthesized profile assertion. Every
+ * assertion must cite at least one immutable evidence id; contradictions are
+ * retained and published, never averaged away.
+ */
+export interface FieldProvenance {
+  evidenceIds: string[];
+  evidenceKinds: EvidenceKind[];
+  sourceRoles: EvidenceContributorRole[];
+  /** Settings the evidence was observed in (home, classroom, therapy…). */
+  settings: string[];
+  confidence: number;
+  /** "none" | "range_published" — a range is shown per-setting, never blended. */
+  contradiction: "none" | "range_published";
+  /** verified = official record; reported = adult report awaiting verification. */
+  verification: "verified" | "reported" | "demonstrated" | "derived";
+  limitations?: string[];
+}
+
+/** Map of dotted field path → provenance (e.g. "accessProfile.responseMode"). */
+export type ProfileFieldProvenance = Record<string, FieldProvenance>;
+
+/**
+ * Communication profile: HOW the learner communicates, per setting where
+ * sources differ. Access/communication method NEVER implies ability.
+ */
+export interface CommunicationProfile {
+  /** Observed communication forms (spoken, aac, sign, gesture, symbols…). */
+  expressiveForms: string[];
+  aacAvailable: boolean;
+  /** Per-setting observations when contributors reported different pictures. */
+  bySetting: Array<{ setting: string; forms: string[]; sourceRole: EvidenceContributorRole }>;
+  receptiveNotes?: string;
+  languageOfInstruction?: string;
+  homeLanguage?: string;
+}
+
+/** A retained contradiction: both sides stay visible with their contexts. */
+export interface ProfileContradiction {
+  constructId: string;
+  domain: string;
+  summary: string;
+  positions: Array<{
+    evidenceIds: string[];
+    sourceRole: EvidenceContributorRole;
+    setting?: string;
+    value: unknown;
+  }>;
+  /** Deterministic rule that classified this as a contradiction. */
+  rule: string;
+  status: "open" | "explained_by_setting" | "resolved_by_review";
+}
+
+/** A declared or detected coverage gap — never treated as "no need". */
+export interface MissingEvidenceEntry {
+  constructId: string;
+  domain: string;
+  reason: "no_contributor" | "not_observed" | "not_applicable" | "unsure" | "insufficient_items";
+  requestedFromRoles?: EvidenceContributorRole[];
+}
+
+/** Per-domain evidence sufficiency, replacing any binary coverage score. */
+export interface EvidenceSufficiency {
+  domain: string;
+  independentContexts: number;
+  contributorRoles: EvidenceContributorRole[];
+  hasDirectEvidence: boolean;
+  recencyDays: number | null;
+  level: "sufficient" | "provisional" | "insufficient" | "not_assessed";
+}
+
+/** Learner self-report captured where developmentally appropriate. */
+export interface LearnerVoiceEntry {
+  constructId: string;
+  quoteOrChoice: string;
+  capturedVia: "exit_ticket" | "choice" | "narrative" | "aac_selection";
+  evidenceIds: string[];
+}
+
+/**
+ * The synthesized (non-baseline) sections of a profile revision. Persisted as
+ * learner_adaptive_profiles.synthesis_profile jsonb.
+ */
+export interface SynthesizedProfileExtras {
+  communicationProfile: CommunicationProfile | null;
+  strengths: string[];
+  interestsAndMotivators: string[];
+  regulationSupports: string[];
+  sensoryAccessNeeds: string[];
+  contextualBarriers: string[];
+  /** Hypotheses that require confirmation — labeled, never asserted as fact. */
+  hypotheses: Array<{ text: string; evidenceIds: string[]; testVia: string }>;
+  learnerVoice: LearnerVoiceEntry[];
+  contradictions: ProfileContradiction[];
+  missingEvidence: MissingEvidenceEntry[];
+  evidenceSufficiency: EvidenceSufficiency[];
+  limitations: string[];
+  /** Reported-but-unverified context (e.g. parent-reported diagnoses). */
+  reportedContext: Array<{
+    label: string;
+    reportedByRole: EvidenceContributorRole;
+    evidenceIds: string[];
+    verificationStatus: "unverified_report" | "verified_official";
+  }>;
+}
+
+/** Review lifecycle of a synthesized revision. */
+export type ProfileReviewStatus = "pending_review" | "approved" | "superseded";
+
+// ---------------------------------------------------------------------------
 // Curriculum target
 // ---------------------------------------------------------------------------
 

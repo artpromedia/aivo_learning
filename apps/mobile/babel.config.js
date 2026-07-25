@@ -24,10 +24,23 @@ module.exports = function babelConfig(api) {
             // (@aivo/security stays un-aliased: it's server-only; auth.ts mirrors the
             // one constant it needs precisely to avoid pulling it into the RN bundle.)
             "@aivo/billing-entitlements": "../../packages/billing-entitlements/src/index",
+            // Learner Stage: the pure scene engine + the SceneSpec contract,
+            // mapped to their source DIRECTORIES so subpath imports
+            // (@aivo/content-pack/scene-spec, @aivo/stage-engine/scene-engine)
+            // resolve. Never import the bare @aivo/content-pack index in RN
+            // code - it pulls node:crypto via the pack-digest module.
+            "@aivo/content-pack": "../../packages/content-pack/src",
+            "@aivo/stage-engine": "../../packages/stage-engine/src",
             "@aivo/lesson-shell": "../../packages/lesson-shell/src/index",
             "@aivo/scratch-pad": "../../packages/scratch-pad/src/index",
             "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
             "@aivo/accessibility-contract": "../../packages/accessibility-contract/src/index",
+            // Cross-platform design system: one token source (colours, type,
+            // radii, elevation) and one navigation registry shared with the web app.
+            "@aivo/design-tokens": "../../packages/design-tokens/src/index",
+            "@aivo/nav-registry": "../../packages/nav-registry/src/index",
+            "@aivo/identity-display": "../../packages/identity-display/src/index",
+            "@aivo/state-contract": "../../packages/state-contract/src/index",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

@@ -11,9 +11,13 @@
 # The Cloudflare-Access restricted ingress and NetworkPolicy live in
 # infra/k8s/overlays/hetzner/{platform-admin-ingress,platform-admin-networkpolicy}.yaml
 # and are applied by the infra layer (infra-deploy), not by this app rollout.
-# The runtime Secret web-platform-admin-secrets is managed out-of-band
-# (sealed-secrets / Vault); secret-backed env vars are marked optional so a
-# missing edge secret does not CrashLoop the pod in an isolated staging cluster.
+# The runtime Secret web-platform-admin-secrets is delivered from Vault via the
+# ExternalSecret in infra/k8s/external-secrets/{staging,production}. Secrets the
+# app cannot run correctly without — PLATFORM_SESSION_KEY and COOKIE_SECRET (F-27
+# session signing) — are REQUIRED (optional:false): a pod must fail closed rather
+# than boot and then 500 every MFA/login request (the 2026-07-18 outage). Edge
+# secrets that only some overlays deliver (CF_ACCESS_AUD — production only, until
+# the Access app is provisioned) stay optional so staging does not CrashLoop.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -97,7 +101,7 @@ spec:
                 secretKeyRef: { name: web-platform-admin-secrets, key: CF_ACCESS_AUD, optional: true }
             - name: PLATFORM_SESSION_KEY
               valueFrom:
-                secretKeyRef: { name: web-platform-admin-secrets, key: PLATFORM_SESSION_KEY, optional: true }
+                secretKeyRef: { name: web-platform-admin-secrets, key: PLATFORM_SESSION_KEY, optional: false }
             - name: JWT_PUBLIC_KEY
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: JWT_PUBLIC_KEY, optional: true }
@@ -108,13 +112,20 @@ spec:
             # operator-provisioned web-platform-admin-secrets carries it.
             - name: COOKIE_SECRET
               valueFrom:
-                secretKeyRef: { name: web-platform-admin-secrets, key: COOKIE_SECRET, optional: true }
+                secretKeyRef: { name: web-platform-admin-secrets, key: COOKIE_SECRET, optional: false }
           # timeoutSeconds > default 1s: the first /api/health after a Next.js
           # cold start returned headers slower than 1s and the startup probe
           # logged "context deadline exceeded". The handler itself is trivial
           # (static JSON, no I/O), so 5s is ample once the server is listening.
+          #
+          # Readiness points at /api/ready (NOT /api/health): it 503s when a
+          # required runtime secret (COOKIE_SECRET / PLATFORM_SESSION_KEY, and
+          # CF_ACCESS_AUD when enforcement is on) is missing, so a mis-provisioned
+          # pod never joins the Service and never 500s live login/MFA traffic.
+          # Liveness/startup stay on the static /api/health so a missing-secret
+          # pod is not restart-looped (a restart cannot supply the secret).
           readinessProbe:
-            httpGet: { path: /api/health, port: http }
+            httpGet: { path: /api/ready, port: http }
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 5

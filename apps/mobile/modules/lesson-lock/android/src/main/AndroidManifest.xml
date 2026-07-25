@@ -1,0 +1,36 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Device-admin receiver: required for DevicePolicyManager.setLockTaskPackages
+         when the app is provisioned as device owner (AivoOS factory image / MDM
+         dedicated-device enrollment). On unmanaged installs it is inert. -->
+    <receiver
+      android:name="com.aivo.lessonlock.LessonLockAdminReceiver"
+      android:permission="android.permission.BIND_DEVICE_ADMIN"
+      android:exported="true">
+      <meta-data
+        android:name="android.app.device_admin"
+        android:resource="@xml/lesson_lock_device_admin" />
+      <intent-filter>
+        <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+        <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+      </intent-filter>
+    </receiver>
+    <!-- Modern (Android 12+) fully-managed provisioning handshake: declares
+         the provisioning mode and reports policy compliance. Protected by
+         BIND_DEVICE_ADMIN so only the system provisioning flow can launch it. -->
+    <activity
+      android:name="com.aivo.lessonlock.LessonLockProvisioningActivity"
+      android:exported="true"
+      android:permission="android.permission.BIND_DEVICE_ADMIN"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

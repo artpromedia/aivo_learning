@@ -24,32 +24,41 @@ const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
 let db: Db;
 beforeAll(async () => { db = await createTestDb(); await seed(db); _resetSubscribers(); registerIepEngine(); });
 
-describe("JOURNEY — progress probe → living-IEP proposal → team agreement → applied", () => {
+describe("JOURNEY — progress probe → Main-Brain recommendation → policy approval → atomic apply", () => {
   it("runs the full living loop end to end", async () => {
-    // fresh goal + series so the engine has a clean target
-    await db.insert(s.iepGoals).values({ id: "g-e2e", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Writing", standard: "W.3.2", text: "Writing goal", statusKind: "monitor", statusLabel: "Monitor", pct: 40, baseline: "30", target: "60%", measure: "rubric", probesLabel: "3 of 15", objectives: 1 });
+    // fresh goal + series; the goal must live in the ACTIVE version content
+    await db.insert(s.iepGoals).values({ id: "g-e2e", tenantId: T, profileId: "iep-liam", learnerId: "liam", domain: "Writing", standard: "W.3.2", text: "Writing goal", statusKind: "monitor", statusLabel: "Monitor", pct: 40, baseline: "30", target: "60%", measure: "rubric", criteria: "60% across 3 samples", probesLabel: "3 of 15", objectives: 1 });
+    const { contentFromLiveTables, createVersion } = await import("../services/iep/versions");
+    const content = await contentFromLiveTables(db, T, "iep-liam");
+    await createVersion(db, { tenantId: T, profileId: "iep-liam", learnerId: "liam", content, source: "human_edit", createdByKind: "human", createdBy: "seed", changeSummary: "add writing goal", status: "active" });
     await db.insert(s.cbmSeries).values({ id: "ser-e2e", tenantId: T, learnerId: "liam", goalId: "g-e2e", subject: "Writing", baseline: 30, goal: 50, decisionRule: "4-point", cadence: "Weekly" });
     for (const sc of [44, 46, 48]) await db.insert(s.cbmProbes).values({ tenantId: T, seriesId: "ser-e2e", week: (await db.select().from(s.cbmProbes).where(eq(s.cbmProbes.seriesId, "ser-e2e"))).length + 1, score: sc, task: "probe" });
 
-    // 1) staff records a 4th above-aim probe → engine emits a proposal (never auto-applied)
+    // 1) staff records a 4th above-aim probe → the engine emits a typed-patch
+    //    recommendation (never auto-applied; the live goal is untouched)
     await recordProbe(db, teacher, "liam", { seriesId: "ser-e2e", score: 52 });
-    let [proposal] = await db.select().from(s.iepProposals).where(eq(s.iepProposals.tenantId, T)).then((rows) => rows.filter((p) => (p.proposedChange as { goalId?: string }).goalId === "g-e2e"));
-    expect(proposal).toBeTruthy();
-    expect(proposal.status).toBe("open");
+    const recos = await db.select().from(s.iepRecommendations).where(eq(s.iepRecommendations.tenantId, T)).then((rows) => rows.filter((x) => x.type === "goal_target" && JSON.stringify(x.patch).includes("g-e2e")));
+    const reco = recos[0];
+    expect(reco).toBeTruthy();
+    expect(reco.status).toBe("open");
+    expect((await db.select().from(s.iepGoals).where(eq(s.iepGoals.id, "g-e2e")))[0].target).toBe("60%");
 
     // 2) it surfaces on the Living IEP for the team
     const iep = await getLivingIep(db, teacher, "liam");
     expect(iep!.proposal || iep!.goals.some((g) => g.id === "g-e2e")).toBeTruthy();
 
-    // 3) N-of-M team agreement applies it
-    await agreeProposal(db, teacher, "liam", proposal.id);
-    await agreeProposal(db, parentSarah, "liam", proposal.id);
-    const applied = await agreeProposal(db, admin, "liam", proposal.id);
+    // 3) the policy-routed approval applies it atomically as an amendment version
+    //    (goal-target changes are minor class: staff approval suffices; the case
+    //    manager decides — the recommendation was machine-generated, so the
+    //    self-approval ban does not bite)
+    const applied = await agreeProposal(db, teacher, "liam", reco.id);
     expect(applied.applied).toBe(true);
     const [goal] = await db.select().from(s.iepGoals).where(eq(s.iepGoals.id, "g-e2e"));
-    expect(goal.target).not.toBe("60%"); // raised by the applied proposal
-    const revs = await db.select().from(s.iepRevisions).where(eq(s.iepRevisions.proposalId, proposal.id));
-    expect(revs.length).toBe(1); // append-only revision recorded
+    expect(goal.target).not.toBe("60%"); // raised by the applied recommendation
+    const versions = await db.select().from(s.iepVersions).where(eq(s.iepVersions.profileId, "iep-liam"));
+    expect(versions.some((v) => v.source === "amendment" && v.status === "active")).toBe(true);
+    const [saga] = await db.select().from(s.iepApplySagas).where(eq(s.iepApplySagas.recommendationId, reco.id));
+    expect(saga.state).toBe("completed");
   });
 });
 

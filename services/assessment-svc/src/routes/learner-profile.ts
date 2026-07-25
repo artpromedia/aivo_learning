@@ -40,6 +40,7 @@ import {
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -64,6 +65,27 @@ async function loadLearner(db: any, learnerId: string) {
 
 
 export async function registerLearnerProfileRoutes(app: FastifyInstance) {
+  // ==========================================================================
+  // BASELINE CUTOVER (ADR 0009 §5): the client-authoritative adaptive-baseline
+  // run-loop below (client-supplied item bank, client-scored correctness) is
+  // RETIRED. The server-authoritative /api/baseline/* path (baseline-run.ts)
+  // is the only production baseline. These routes return 410 Gone unless the
+  // migration-window escape hatch AIVO_FEATURE_LEGACY_CLIENT_BASELINE=1 is
+  // set. The profile READ endpoint stays live.
+  // ==========================================================================
+  app.addHook("onRequest", async (req, reply) => {
+    if (!req.url.startsWith("/api/assessments/adaptive-baseline/")) return;
+    const flags = resolveEnterpriseFlags(process.env);
+    if (!flags.legacyClientBaseline) {
+      return reply.status(410).send({
+        error: "gone",
+        message:
+          "The client-authoritative adaptive-baseline API is retired. Use the server-authoritative /api/baseline/:learnerId/{start,respond,finalize} routes.",
+        replacement: "/api/baseline/:learnerId",
+      });
+    }
+  });
+
   // ====================================================================
   // GET /api/assessments/learner-profile/:learnerId
   // ====================================================================

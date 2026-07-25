@@ -1,4 +1,5 @@
 import { parseAllowedHosts } from "./host";
+import { hasValidPlatformSessionSecret } from "./auth/cookie-crypto";
 
 /**
  * Centralised, typed access to the Platform Admin runtime configuration.
@@ -33,3 +34,25 @@ export const SESSION = {
 };
 
 export const IS_PROD = process.env.NODE_ENV === "production";
+
+/**
+ * Runtime secrets the control plane cannot function without. Returns the NAMES
+ * (never the values) of any that are missing/placeholder, so the readiness
+ * probe can fail closed: a pod without these must never become Ready and take
+ * traffic. Enforced in production only — dev/test run with safe fallbacks.
+ *
+ * Required:
+ *   - COOKIE_SECRET (or AUTH_SECRET) — F-27 platform-session signing; without a
+ *     real key every MFA/login BFF route throws (the 2026-07-18 outage).
+ *   - PLATFORM_SESSION_KEY — platform session token audience isolation (§10).
+ *   - CF_ACCESS_AUD — only when edge enforcement is on (CF_ACCESS_ENFORCE=true);
+ *     enforcing Access without an audience would 404 every request.
+ */
+export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): string[] {
+  if (env.NODE_ENV !== "production") return [];
+  const missing: string[] = [];
+  if (!hasValidPlatformSessionSecret(env)) missing.push("COOKIE_SECRET");
+  if (!env.PLATFORM_SESSION_KEY) missing.push("PLATFORM_SESSION_KEY");
+  if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
+  return missing;
+}

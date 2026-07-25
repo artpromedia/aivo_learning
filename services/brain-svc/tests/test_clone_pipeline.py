@@ -311,7 +311,10 @@ class TestCloneBrain:
         assert "pending_parent_review" in insert_sql
 
     def test_iep_profile_populated_from_intake(self):
-        """P6 acceptance: iep_profile is no longer left empty when intake data exists."""
+        """P6 acceptance: iep_profile is no longer left empty when intake data
+        exists. ADR 0009 rule C: reported diagnoses stay in reportedContext as
+        unverified — they NEVER become formal disability categories (defect #10);
+        those may only be written by verified records / the qualified team."""
         db = self._make_db(learner_row=(None,))
         request = BrainCloneRequest(
             learner_id="cccccccc-cccc-cccc-cccc-cccccccccccc",
@@ -324,7 +327,9 @@ class TestCloneBrain:
         params = db.execute.call_args_list[4].args[1]  # brain_states INSERT params
         iep = json.loads(params["ip"])
         assert iep != {}
-        assert iep["disabilityCategories"] == ["Dyslexia", "ADHD"]
+        assert iep["disabilityCategories"] == []
+        assert [r["label"] for r in iep["reportedContext"]] == ["Dyslexia", "ADHD"]
+        assert all(r["verificationStatus"] == "unverified_report" for r in iep["reportedContext"])
         assert iep["source"] == "parent_intake"
 
     def test_duplicate_learner_returns_error(self):

@@ -1,8 +1,13 @@
 /**
- * F-31: the LOCAL insert path of POST /api/parent/learners must enforce the
- * plan/seat cap (mirroring identity-svc's 409 LEARNER_LIMIT) so a plan limit
- * holds even when identity-svc is not configured. Without identity-svc the
- * local insert is the only place the cap can be applied.
+ * Per-learner subscription model: POST /api/parent/learners has NO local
+ * learner cap. Subscriptions are strictly per learner — one subscription
+ * covers exactly one learner, never two — so a parent may add any number of
+ * learners; each starts on Free and gets its own subscription when the
+ * parent buys a plan for that specific learner. (Supersedes F-31's
+ * plan-tiered caps: free=1 / pro=3 / premium=5 are gone.)
+ *
+ * Seat-licensed (school/district) tenants stay capped by their contract in
+ * identity-svc; that path is exercised in identity-svc's own suite.
  */
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { eq } from "drizzle-orm";
@@ -50,53 +55,41 @@ afterEach(() => {
   else process.env.IDENTITY_SVC_URL = ORIG_IDENTITY;
 });
 
-describe("F-31 local-path learner seat cap", () => {
-  it("caps a family tenant at 1 learner per guardian (409 LEARNER_LIMIT)", async () => {
+describe("per-learner subscriptions — no learner cap on the local insert path", () => {
+  it("lets a family guardian on the free plan add many learners (each will hold its own subscription)", async () => {
     const tenantId = crypto.randomUUID();
     const guardianId = crypto.randomUUID();
     await db.insert(schema.tenants).values({ id: tenantId, name: "Fam", type: "family", plan: "family" });
     actor = { id: guardianId, role: "parent", tenantId };
 
-    const first = await post({ firstName: "Ada", grade: "g35" });
-    expect(first.status).toBe(200);
-    // The learner really persisted.
+    for (let i = 0; i < 4; i++) {
+      const res = await post({ firstName: `Kid${i}`, grade: "g35" });
+      expect(res.status).toBe(200);
+    }
     const rows = await db.select().from(schema.learners).where(eq(schema.learners.tenantId, tenantId));
-    expect(rows.length).toBe(1);
-
-    // Second learner for the same guardian is blocked by the plan cap.
-    const second = await post({ firstName: "Alan", grade: "g35" });
-    expect(second.status).toBe(409);
-    const body = await second.json();
-    expect(body.error.code).toBe("LEARNER_LIMIT");
-    // No orphan row was created.
-    const after = await db.select().from(schema.learners).where(eq(schema.learners.tenantId, tenantId));
-    expect(after.length).toBe(1);
+    expect(rows.length).toBe(4);
   });
 
-  it("allows more learners under a plan with a higher cap (pro → 3)", async () => {
+  it("never asks a parent to upgrade one learner's plan to add another learner (pro tenant, 4th learner ok)", async () => {
     const tenantId = crypto.randomUUID();
     const guardianId = crypto.randomUUID();
     await db.insert(schema.tenants).values({ id: tenantId, name: "Fam", type: "family", plan: "pro" });
     actor = { id: guardianId, role: "parent", tenantId };
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const res = await post({ firstName: `Kid${i}`, grade: "g35" });
       expect(res.status).toBe(200);
     }
-    const fourth = await post({ firstName: "Kid4", grade: "g35" });
-    expect(fourth.status).toBe(409);
-    expect((await fourth.json()).error.code).toBe("LEARNER_LIMIT");
   });
 
-  it("defaults an unknown tenant to the restrictive 1-learner family cap", async () => {
+  it("an unknown tenant (dev default) is also uncapped", async () => {
     const tenantId = crypto.randomUUID();
     const guardianId = crypto.randomUUID();
-    // No tenant row inserted → treated as family/consumer context.
+    // No tenant row inserted → family/consumer context.
     actor = { id: guardianId, role: "parent", tenantId };
 
     expect((await post({ firstName: "Solo", grade: "g35" })).status).toBe(200);
-    const blocked = await post({ firstName: "Extra", grade: "g35" });
-    expect(blocked.status).toBe(409);
-    expect((await blocked.json()).error.code).toBe("LEARNER_LIMIT");
+    expect((await post({ firstName: "Extra", grade: "g35" })).status).toBe(200);
+    expect((await post({ firstName: "Third", grade: "g35" })).status).toBe(200);
   });
 });

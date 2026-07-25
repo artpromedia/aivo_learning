@@ -70,6 +70,15 @@ export const learnerPlanAssignments = pgTable(
     uniqueIndex("learner_plan_assignments_learner_active_unique")
       .on(t.learnerId)
       .where(sql`${t.status} in ('active','trialing','grace','past_due')`),
+    // …and the mirror: one live subscription item grants access to exactly
+    // ONE learner. Subscriptions are strictly per learner — a Stripe item
+    // shared by two learners is a data error, refused at reconcile time and
+    // made impossible here under concurrency.
+    uniqueIndex("learner_plan_assignments_item_active_unique")
+      .on(t.subscriptionItemId)
+      .where(
+        sql`${t.status} in ('active','trialing','grace','past_due') and ${t.subscriptionItemId} is not null`,
+      ),
   ],
 );
 

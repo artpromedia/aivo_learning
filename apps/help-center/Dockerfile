@@ -36,6 +36,14 @@ ENV NODE_ENV=production \
     HELP_DATA_DIR=/data
 WORKDIR /app
 
+# Runtime never executes a package manager (CMD is plain `node server.js`).
+# Strip npm + corepack so their bundled dependencies never ship (npm vendors
+# node-tar — CVE-2026-59873 tripped the CRITICAL trivy gate) — see
+# apps/web/Dockerfile for the full rationale.
+RUN rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
 COPY --from=builder /app/apps/help-center/.next/standalone ./
 COPY --from=builder /app/apps/help-center/.next/static     ./apps/help-center/.next/static
 COPY --from=builder /app/apps/help-center/public           ./apps/help-center/public

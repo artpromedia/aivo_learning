@@ -14,7 +14,8 @@ import { Loading } from "@/components/states/Loading";
 
 export default function CaregiverAccessPage() {
   const t = useTranslations("caregiver.access");
-  const { effective, activeLearner, suspended, status, reload } = useCaregiverScope();
+  const { effective, activeLearner, suspended, status, reload, nameFor, invitingParentName } = useCaregiverScope();
+  const tc = useTranslations("common");
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[]>([]);
   const [loadingInvites, setLoadingInvites] = React.useState(true);
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -54,8 +55,10 @@ export default function CaregiverAccessPage() {
               <li key={g.id} className="rounded-[14px] border border-default bg-card p-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[13.5px] font-bold text-ink">Learner {g.learnerId.slice(0, 8)}…</div>
-                    <div className="text-[12.5px] text-muted">{t("invitedBy")} {g.grantedBy.slice(0, 8)}…</div>
+                    {/* The child's name — an id fragment tells a grandparent
+                        nothing about which grandchild this grant covers. */}
+                    <div className="text-[13.5px] font-bold text-ink">{nameFor(g.learnerId) ?? tc("nameUnavailable")}</div>
+                    <div className="text-[12.5px] text-muted">{t("invitedBy")} {invitingParentName ?? tc("theParent")}</div>
                   </div>
                   <span
                     className={
@@ -110,7 +113,7 @@ export default function CaregiverAccessPage() {
                   {inv.relationship.replace(/_/g, " ")}
                 </div>
                 <div className="text-[12.5px] text-muted">
-                  Learner {inv.learnerId.slice(0, 8)}… · invited {inv.expiresAt?.slice(0, 10) ?? ""}
+                  {nameFor(inv.learnerId) ?? tc("nameUnavailable")} · {t("invitedOn", { date: inv.expiresAt?.slice(0, 10) ?? "" })}
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button

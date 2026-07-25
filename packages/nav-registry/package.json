@@ -1,0 +1,20 @@
+{
+  "name": "@aivo/nav-registry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The canonical AIVO navigation registry: one typed list of every destination per role, driving the web sidebar/rail/bottom-nav, the native tabs and More menu, and the parity audit. Replaces three hand-synced nav lists.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

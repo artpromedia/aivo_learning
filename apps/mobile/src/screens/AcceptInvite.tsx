@@ -5,6 +5,7 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { api } from "@mobile/shared";
 import type { PendingInvite, Role } from "@mobile/shared";
 import { useData } from "@mobile/useData";
+import { useLearnerNames } from "@mobile/useLearnerNames";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 
@@ -37,6 +38,10 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
   const t = useTranslations("mobile.pages.acceptInvite");
   const r = useData<PendingInvite[]>(() => api.listPendingInvites(), [], []);
   const invites = r.data ?? [];
+  // The learner's real name for the hand-off into the next surface. The invite
+  // row carries only an id, and "Learner a1b2c3" is not a child's name — when
+  // the profile read has not resolved we hand over a localized stand-in.
+  const nameFor = useLearnerNames(invites.map((i) => i.learnerId));
   const [idx, setIdx] = React.useState(0);
   const v = invites[idx];
 
@@ -56,7 +61,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
       setAcceptErr(t("acceptFailed"));
       return;
     }
-    onAccept(v.role, { id: v.learnerId, name: `Learner ${v.learnerId.slice(0, 6)}` });
+    onAccept(v.role, { id: v.learnerId, name: nameFor(v.learnerId) ?? t("learnerFallback") });
   };
 
   // Decline is a real server mutation (family-svc flips the row to DECLINED and

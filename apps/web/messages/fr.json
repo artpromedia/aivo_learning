@@ -42,7 +42,8 @@
       "signOut": "Se déconnecter",
       "saveAndExit": "Enregistrer et quitter",
       "backToDashboard": "Retour au tableau de bord",
-      "prev": "Précédent"
+      "prev": "Précédent",
+      "close": "Fermer"
     },
     "states": {
       "loading": "Chargement…",
@@ -99,7 +100,8 @@
       "looksGood": "Parfait !",
       "required": "Ce champ est obligatoire",
       "saveFailed": "Impossible d'enregistrer les modifications. Veuillez corriger les champs en surbrillance et réessayer."
-    }
+    },
+    "nameUnavailable": "Nom indisponible"
   },
   "auth": {
     "signin": {
@@ -142,6 +144,8 @@
       "encourageBody": "Prends ton temps. Nous sommes là pour t'aider à apprendre et à grandir.",
       "clear": "Effacer",
       "badPin": "Ce PIN n’a pas fonctionné. Réessayez.",
+      "lockedTryLater": "Trop d’essais. Attends un instant, puis réessaie.",
+      "unavailable": "Nous ne pouvons pas te connecter pour l’instant. Réessaie bientôt.",
       "addProfileNote": "Les nouveaux profils sont créés par un adulte — « Ajouter un profil » passe d’abord par la connexion parent."
     },
     "pin": {
@@ -334,8 +338,8 @@
       "createError": "Impossible d’ajouter l’apprenant — veuillez réessayer.",
       "creating": "Ajout en cours…",
       "choosePlan": "Choisissez votre forfait",
-      "limitReached": "La limite d’apprenants de votre forfait est atteinte, nous n’avons donc pas pu ajouter {name}.",
-      "limitUpgradeCta": "Voir les forfaits pour ajouter plus d’apprenants"
+      "limitReached": "La limite de places du contrat de ce compte est atteinte, nous n'avons donc pas pu ajouter {name}. Les places proviennent du contrat de votre école ou district — une place par apprenant.",
+      "limitUpgradeCta": "Contactez l'administrateur de votre école ou district pour ajouter des places"
     },
     "assessment": {
       "sections": {
@@ -672,12 +676,12 @@
       "approveError": "Nous n’avons pas pu créer le cerveau virtuel pour le moment. Veuillez réessayer.",
       "approving": "Création du cerveau virtuel…",
       "cancel": "Annuler",
-      "changesError": "Impossible d'envoyer votre demande pour le moment — veuillez réessayer.",
+      "changesError": "Nous n'avons pas pu envoyer votre demande pour le moment. Veuillez réessayer.",
       "changesRequested": "Modifications demandées — AIVO révisera ce profil avant son application.",
       "consentBody": "Nous avons besoin de votre autorisation pour créer le cerveau virtuel de {name} et fournir un tutorat par IA personnalisé. AIVO est conforme à COPPA et FERPA. Nous utilisons les données de {name} uniquement pour améliorer son expérience d’apprentissage. Nous ne vendons jamais de données.",
       "consentLabel": "Je suis le parent ou le tuteur légal de {name}. Je consens à la création de ce cerveau virtuel et j’accepte la politique de confidentialité et les conditions d’utilisation d’AIVO.",
       "consentTitle": "Consentement parental",
-      "contextError": "Impossible d'envoyer votre contexte pour le moment — veuillez réessayer.",
+      "contextError": "Nous n'avons pas pu envoyer votre contexte pour le moment. Veuillez réessayer.",
       "contextPlaceholder": "Y a-t-il quelque chose que nous avons bien ou mal compris ? Par ex. « En fait, il adore la musique forte et entraînante. »",
       "contextSent": "Contexte envoyé — AIVO l’intégrera au profil.",
       "denyPlaceholder": "Qu’est-ce qui ne correspond pas dans le profil de {name} ? Nous le réviserons avant toute application.",
@@ -713,9 +717,7 @@
       "suggestedGuide": "Guide suggéré",
       "superpowers": "Super-pouvoirs",
       "supportAreas": "Domaines de soutien",
-      "title": "Découvrez le cerveau virtuel de {name}",
-      "contextError": "Nous n'avons pas pu envoyer votre contexte pour le moment. Veuillez réessayer.",
-      "changesError": "Nous n'avons pas pu envoyer votre demande pour le moment. Veuillez réessayer."
+      "title": "Découvrez le cerveau virtuel de {name}"
     },
     "createPin": {
       "backToDashboard": "Retour au tableau de bord parent",
@@ -1179,8 +1181,111 @@
         "visualBars": "Barre {label} : {fill} parties colorées sur {den}",
         "micButton": "Parle à ton tuteur",
         "closeChat": "Fermer la discussion",
-        "exitLesson": "Quitter et enregistrer ta leçon"
-      }
+        "exitLesson": "Quitter et enregistrer ta leçon",
+        "soundToggle": "Activer ou couper les sons de la leçon",
+        "ladderUsed": "{rung} — déjà utilisé",
+        "ladderLocked": "{rung} — se débloque après les étapes précédentes",
+        "moveProgress": "{done} mouvements sur {total} faits"
+      },
+      "noHintPenaltyBadge": "Pas de pénalité d’indice — demander, c’est malin",
+      "breakSaved": "Ta place est gardée 7 jours. Le chrono ne tourne jamais pendant que tu te reposes.",
+      "homeworkBanner": "On réfléchit ensemble. C’est toi qui apprends.",
+      "homeworkCoach": "Mode devoirs : je t’accompagne à chaque étape — la réflexion reste la tienne.",
+      "ladderHint": "Un indice",
+      "ladderStrategy": "Une stratégie",
+      "ladderShowMe": "Montre-moi",
+      "moveButton": "J’en ai fait un !",
+      "movePace": "De vrais mouvements, à ton rythme. Jamais de chrono.",
+      "coach": {
+        "ready": "Une respiration, puis on commence.",
+        "learn": "Une nouvelle idée arrive — par petites bouchées.",
+        "guided": "Celui-ci, on le fait ENSEMBLE.",
+        "practice": "À toi de jouer. Je suis juste là.",
+        "show": "C’est le moment de montrer ce que tu sais. Les indices restent gratuits.",
+        "reflect": "Dernier arrêt : qu’est-ce qui est resté ?"
+      },
+      "hearIt": "Écoute",
+      "ccLine": "CC : « {text} »",
+      "speakFallback": "Je l’ai dit — taper compte aussi",
+      "stage": {
+        "a11yDelete": "Effacer",
+        "a11yEraser": "Gomme",
+        "a11yHelp": "Aide",
+        "a11yInkClose": "Fermer le mode encre",
+        "a11yInkColor": "Couleur d'encre {number}",
+        "a11yInkDone": "Écriture terminée",
+        "a11yInkOpen": "Écrire à l'encre",
+        "a11yInkUndo": "Annuler l'encre",
+        "a11yReadAloud": "Lire le problème à voix haute",
+        "a11yTenFrame": "Cadre de dix : {filled} sur 10 remplis",
+        "a11yTheme": "Monde {name}",
+        "check": "Vérifier ma réponse",
+        "inkBox": "Écris ta réponse ici — {tutor} la lit",
+        "inkFallback": "Je n'ai pas bien lu ton écriture — tape aussi sur le pavé numérique, pour être sûr.",
+        "ladderNudge": "Un coup de pouce",
+        "ladderShowMe": "Montre-moi",
+        "ladderStrategy": "Une stratégie",
+        "letsGo": "C'est parti !",
+        "myAnswer": "Ma réponse",
+        "spaces": "{count} places",
+        "tenFrame": "Cadre de dix — un allié",
+        "zoneEmpty": "vide",
+        "zoneFilled": "occupée",
+        "band": {
+          "a11yAddStep": "Ajouter un pas vers {dir}",
+          "a11yAngleControls": "Commandes d'angle",
+          "a11yCodeGrid": "Grille du robot — l'étoile est colonne {x}, ligne {y}",
+          "a11yDegrees": "Angle actuel : {degrees} degrés",
+          "a11yGrid": "Grille de coordonnées",
+          "a11yGridPoint": "Le point ({x}, {y})",
+          "a11yInterceptDown": "Diminuer l'ordonnée",
+          "a11yInterceptUp": "Augmenter l'ordonnée",
+          "a11yKeyboardHint": "Utilise les flèches pour tourner le rayon",
+          "a11yLeftPan": "Plateau gauche : x et {units} uns",
+          "a11yLine": "Droite numérique de 0 à 1 en {total} parts",
+          "a11yPad": "Pad {name}",
+          "a11yRemoveOne": "Retire un un des deux côtés",
+          "a11yRemoveStep": "Retirer le pas {n} : {dir}",
+          "a11yRightPan": "Plateau droit : {units} uns",
+          "a11ySlopeDown": "Diminuer la pente",
+          "a11ySlopeUp": "Augmenter la pente",
+          "a11yTick": "Graduation {index} sur {total}",
+          "a11yXBlock": "Le bloc x",
+          "areaQuestion": "Aire (unités carrées)",
+          "balanceReads": "La balance affiche x + {left} = {right}",
+          "check": "Vérifier",
+          "claimLabel": "Affirmation",
+          "confirmX": "x = {value} — je confirme",
+          "cornerPlaced": "Coin placé — maintenant l'aire !",
+          "dirDown": "bas",
+          "dirLeft": "gauche",
+          "dirRight": "droite",
+          "dirUp": "haut",
+          "evidenceConfirm": "Voici ma preuve",
+          "go": "Allez",
+          "hearBeat": "Écoute le rythme",
+          "hint": "Un indice",
+          "hopsCounted": "{count} sauts",
+          "inkDone": "Fini — montrer à {tutor}",
+          "interceptLabel": "ordonnée b",
+          "nudge": "Un coup de pouce",
+          "onTarget": "Actuellement à {degrees}°",
+          "onTargetBadge": "Angle droit !",
+          "padBell": "cloche",
+          "padClap": "frappé",
+          "padDrum": "tambour",
+          "placeFraction": "Place cette fraction",
+          "planLabel": "Le plan de Robo",
+          "running": "Robo suit le plan…",
+          "slopeLabel": "pente m",
+          "tapSentence": "Touche la phrase qui est une preuve directe de l'affirmation.",
+          "turnBigger": "Tourner de {degrees}° en plus",
+          "turnSmaller": "Tourner de {degrees}° en moins",
+          "xAlone": "x est seul — x = {value} !",
+          "yourTurn": "À toi — rejoue-le !"
+        }
+      },
+      "sceneNeedsStage": "Cette activité se joue sur la grande Scène — ouvre-la sur un ordinateur ou un écran plus grand pour jouer cette partie."
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",
@@ -1241,6 +1346,29 @@
         "aboutTitle": "À propos du bloc-notes",
         "aboutBody": "Écris avec ton doigt, un stylet ou un stylo — ou tape au clavier. Ton travail s'enregistre tout seul et les adultes de ton choix pourront le fêter avec toi."
       }
+    },
+    "lessonLock": {
+      "pill": "Verrou Leçon activé",
+      "pillA11y": "Le Verrou Leçon est activé. Touche pour le déverrouillage par un enseignant.",
+      "modalTitle": "Déverrouillage enseignant",
+      "modalBody": "Cet appareil est verrouillé sur AIVO pendant la session de leçon. Un enseignant ou un parent peut saisir le code de déverrouillage pour le libérer plus tôt.",
+      "placeholder": "Code de déverrouillage",
+      "cancel": "Annuler",
+      "unlock": "Déverrouiller",
+      "denied": "Ce code n’a pas fonctionné. Réessayez.",
+      "offline": "Le déverrouillage nécessite une connexion Internet — le code est vérifié par le serveur de l’école."
+    },
+    "nav": {
+      "home": "Accueil",
+      "stages": "Tuteurs",
+      "homework": "Devoirs",
+      "calm": "Espace calme",
+      "quizzes": "Quiz",
+      "rewards": "Récompenses",
+      "play": "Jouer",
+      "surfaces": "Écrans",
+      "supports": "Mes aides",
+      "settings": "Paramètres"
     }
   },
   "parent": {
@@ -1255,7 +1383,9 @@
       "privacy": "Confidentialité",
       "notifications": "Notifications",
       "settings": "Paramètres",
-      "team": "Équipe et accès"
+      "team": "Équipe et accès",
+      "progress": "Progression",
+      "iep": "IEP vivant"
     },
     "calendar": {
       "added": "Ajouté à votre calendrier.",
@@ -2215,7 +2345,27 @@
         },
         "title": "Équipe de soutien"
       },
-      "title": "Paramètres"
+      "title": "Paramètres",
+      "padDeposits": {
+        "title": "Acomptes AIVO Pad",
+        "openPad": "Ouvrir AIVO Pad",
+        "subtitle": "Acomptes de réservation issus de la liste d’attente publique.",
+        "note": "Remboursable jusqu’à l’expédition.",
+        "emptyTitle": "Aucun acompte pour le moment",
+        "emptyBody": "Les acomptes versés sur la page de réservation AIVO Pad apparaissent ici.",
+        "status": {
+          "held": "Retenu",
+          "refunded": "Remboursé",
+          "pending": "En attente",
+          "canceled": "Annulé"
+        },
+        "refund": "Rembourser",
+        "confirmTitle": "Rembourser cet acompte ?",
+        "confirmBody": "L’acompte de {amount} ({code}) est reversé sur le moyen de paiement d’origine et la réservation est libérée.",
+        "confirmCancel": "Conserver l’acompte",
+        "confirmYes": "Rembourser l’acompte",
+        "refunded": "Acompte remboursé — l’argent est en route vers votre moyen de paiement."
+      }
     },
     "shell": {
       "accessibility": "Accessibilité",
@@ -2238,7 +2388,9 @@
       },
       "settings": "Paramètres",
       "signOut": "Se déconnecter",
-      "switchLearner": "Changer d’apprenant"
+      "switchLearner": "Changer d’apprenant",
+      "yourLearner": "votre apprenant",
+      "accessEnded": "Votre accès à cet apprenant a pris fin. {learner} s'affiche à la place."
     },
     "team": {
       "actions": {
@@ -2287,7 +2439,8 @@
         "invitations": "Invitations",
         "therapists": "Thérapeutes"
       },
-      "title": "Équipe et accès"
+      "title": "Équipe et accès",
+      "memberUnnamed": "Membre invité"
     },
     "lessonSummary": {
       "sectionTitle": "Résumés de leçons",
@@ -2303,6 +2456,14 @@
       "nextStep": "Prochaine étape recommandée",
       "homeworkTie": "Lien avec les devoirs",
       "supportsActive": "Soutiens actifs"
+    },
+    "progress": {
+      "title": "Progression",
+      "scopedTo": "Progression de {learner}.",
+      "openProfile": "Ouvrir le profil complet",
+      "emptyTitle": "Aucun apprenant pour l'instant",
+      "emptyBody": "Ajoutez un apprenant pour commencer à suivre sa progression.",
+      "addLearner": "Ajouter un apprenant"
     }
   },
   "teacher": {
@@ -2339,19 +2500,23 @@
       "events": [
         {
           "kind": "leçons",
-          "title": "Groupe de lecture"
+          "title": "Groupe de lecture",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "Révision d'IEP · Liam"
+          "title": "Révision d'IEP · Liam",
+          "day": 19
         },
         {
           "kind": "réunions",
-          "title": "Réunion du personnel"
+          "title": "Réunion du personnel",
+          "day": 21
         },
         {
           "kind": "leçons",
-          "title": "Ateliers de maths"
+          "title": "Ateliers de maths",
+          "day": 27
         }
       ],
       "legend": {
@@ -2571,7 +2736,9 @@
       "schools": "Pour les écoles",
       "pricing": "Tarifs",
       "login": "Se connecter",
-      "getStarted": "Essai gratuit"
+      "getStarted": "Essai gratuit",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "Nouveau"
     },
     "hero": {
       "badge": "Conçu pour les esprits neurodivergents",
@@ -2641,7 +2808,8 @@
         "accessibility": "Accessibilité",
         "security": "Sécurité",
         "trust": "Centre de confiance",
-        "helpCenter": "Centre d'aide"
+        "helpCenter": "Centre d'aide",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -3056,7 +3224,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Combien coûte AIVO ?",
-        "a": "AIVO Free est à 0 $ pour toujours : un apprenant, 2 tuteurs — Sage (langue et littérature anglaises) et Nova (maths) — et 60 minutes d’apprentissage mutualisées par semaine, sans carte bancaire, jamais. AIVO Pro est à 39,99 $ par apprenant et par mois, avec l’anglais et les maths en illimité plus 2 matières supplémentaires de votre choix, pour 3 apprenants maximum. AIVO Premium est à 59,99 $ par apprenant et par mois, avec les 16 matières et les 14 tuteurs IA, pour 5 apprenants maximum. Pro et Premium démarrent par un essai gratuit de 30 jours : une carte est requise dès le départ mais n’est pas débitée avant la fin de l’essai, et le forfait devient payant à la fin de l’essai sauf annulation de votre part. Les écoles et les districts bénéficient d’une tarification Enterprise sur mesure.",
+        "a": "AIVO Free est à 0 $ pour toujours : 2 tuteurs — Sage (Lettres) et Nova (Maths) — et 60 minutes d'apprentissage mutualisées par semaine, sans jamais de carte bancaire. AIVO Pro coûte 39,99 $ par apprenant et par mois avec ELA + Maths en illimité plus 2 matières supplémentaires au choix. AIVO Premium coûte 59,99 $ par apprenant et par mois avec les 16 matières et les 14 tuteurs IA. Chaque formule est par apprenant : chaque apprenant a son propre abonnement, et vous pouvez ajouter autant d'apprenants que vous le souhaitez. Pro et Premium commencent par un essai gratuit de 30 jours — une carte est demandée dès le départ mais n'est débitée qu'à la fin de l'essai, et la formule devient payante à la fin de l'essai sauf annulation préalable. Les écoles et les districts bénéficient d'une tarification Enterprise sur mesure.",
         "facts": [
           "Free : 2 tuteurs (Sage et Nova), 60 min/semaine — sans carte, jamais",
           "Pro : 39,99 $/apprenant/mois — anglais et maths en illimité, plus 2 matières au choix",
@@ -3162,7 +3330,7 @@
           },
           {
             "q": "Combien d’enfants peuvent utiliser un forfait ?",
-            "a": "Free couvre 1 apprenant. Pro couvre jusqu’à 3 apprenants et Premium jusqu’à 5 — tous deux facturés par apprenant. Les écoles et les districts disposent de places par contrat avec Enterprise."
+            "a": "Un seul : chaque abonnement couvre un seul apprenant, et aucun abonnement n'est jamais partagé entre deux apprenants. Vous pouvez ajouter autant d'apprenants que vous le souhaitez : chaque nouvel apprenant commence en Free, et vous choisissez une formule pour chaque apprenant individuellement (par exemple, un enfant en Premium et un autre en Free). Les écoles et les districts disposent de places contractuelles sous Enterprise — là aussi, une place par apprenant."
           },
           {
             "q": "Proposez-vous des tarifs pour les écoles et les districts ?",
@@ -4606,7 +4774,7 @@
             },
             {
               "name": "Ofem Ekapong Ofem",
-              "role": "Cofondateur et directeur de la stratégie",
+              "role": "Cofondateur/Directeur général",
               "image": "/assets/team/ofem.png",
               "bio": "Ofem Ofem est un dirigeant d’entreprise fort de près de vingt ans d’expérience dans le développement de la main-d’œuvre, la stratégie de capital humain et le leadership organisationnel. Il a été directeur général de SmartCity Lagos, une initiative de ville intelligente de 10 milliards de dollars évaluée par PwC comme l’un des plus importants investissements directs étrangers uniques de l’histoire du Nigéria. Auteur publié, il achève son Doctor of Business Administration à l’université Saint Mary’s du Minnesota, avec un axe sur la gouvernance de l’IA."
             },
@@ -5418,7 +5586,633 @@
         "name": "Muse",
         "subject": "Arts créatifs"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — une façon d’apprendre plus sereine et plus personnelle",
+        "description": "L’AIVO Pad est la tablette AIVO Learning conçue spécialement pour les apprenants neurodivergents : écran adapté aux sensibilités sensorielles, obturateur de confidentialité pour la caméra, coque renforcée, stylet magnétique et l’AIVO Learning Suite intégrée. Rejoignez la liste d’attente gratuite — ou réservez avec un acompte remboursable.",
+        "keywords": "AIVO Pad, tablette d’apprentissage, tablette pour enfants neurodivergents, tablette éducation spécialisée, tablette adaptée aux sensibilités sensorielles, appareil d’apprentissage pour enfants, AIVO Learning"
+      },
+      "breadcrumb": "AIVO Pad",
+      "common": {
+        "cta": "Rejoindre la liste d’attente"
+      },
+      "announcement": {
+        "text": "Soyez parmi les premiers à découvrir l’AIVO Pad. Rejoignez la liste d’accès anticipé.",
+        "dismiss": "Fermer l’annonce"
+      },
+      "hero": {
+        "eyebrow": "Matériel AIVO",
+        "tagline": "Une façon d’apprendre plus sereine et plus personnelle.",
+        "support": "Conçu spécialement pour les apprenants neurodivergents, l’AIVO Pad réunit un matériel bienveillant, des outils d’apprentissage adaptatifs et l’AIVO Learning Suite en une seule expérience pensée pour la concentration.",
+        "availability": "Liste d’attente ouverte",
+        "colorLabel": "Couleur",
+        "chooseColor": "Choisir une couleur",
+        "selectColor": "Sélectionner la couleur {name}",
+        "viewSpecs": "Voir les caractéristiques",
+        "trustDeposit": "Inscription gratuite — ou réservez avec un acompte remboursable de {amount}.",
+        "trustFree": "Aucun paiement requis pour rejoindre la liste d’attente.",
+        "depositLine": "En option : réservez dès aujourd’hui avec un acompte remboursable à partir de {amount} pour un accès prioritaire à l’ouverture des commandes.",
+        "depositCta": "Réserver avec un acompte →",
+        "mock": {
+          "greeting": "Salut Jay ! C’est parti pour la lecture ?",
+          "lockPill": "Verrou Leçon activé",
+          "step": "Étape 2 sur 6 · Combinaisons de sons",
+          "note": "Tout le reste peut attendre. Là, c’est juste toi et ta leçon."
+        }
+      },
+      "price": {
+        "unannounced": {
+          "line": "Le prix sera annoncé prochainement.",
+          "sub": "Les membres de la liste d’attente sont informés en premier — aucun paiement requis."
+        },
+        "estimated": {
+          "line": "Attendu à partir de {price}",
+          "sub": "Prix estimé — le prix définitif sera confirmé avant le lancement."
+        },
+        "confirmed": {
+          "line": "{price}",
+          "sub": "La date de lancement sera annoncée."
+        }
+      },
+      "gallery": {
+        "zoom": "Zoom",
+        "zoomAria": "Zoomer sur l’image",
+        "groupLabel": "Vues du produit",
+        "detailNote": "Vues de détail présentées en Lavender + Teal et Charcoal. Toutes les images : matériel de préproduction.",
+        "lightboxLabel": "Visionneuse d’images",
+        "close": "Fermer la visionneuse d’images",
+        "prev": "Image précédente",
+        "next": "Image suivante",
+        "views": {
+          "front": "Vue de face en {name}",
+          "rear": "Vue arrière",
+          "side": "Vue de profil",
+          "kickstand": "Vue avec béquille",
+          "privacy": "Vue de l’obturateur de confidentialité",
+          "stylus": "Vue du stylet",
+          "lifestyle": "Vue en situation"
+        },
+        "alts": {
+          "front": "AIVO Pad en {name}, vue de trois quarts avec le stylet magnétique",
+          "rear": "Vue arrière de l’AIVO Pad avec l’icône AIVO et la poignée de transport — présenté en Lavender + Teal",
+          "side": "Profil de l’AIVO Pad avec le stylet magnétique fixé sur le côté — présenté en Lavender + Teal",
+          "kickstand": "AIVO Pad avec la béquille réglable ouverte — présenté en Charcoal",
+          "privacy": "Gros plan sur l’obturateur de confidentialité de la caméra — présenté en Lavender + Teal",
+          "stylus": "Gros plan sur le stylet AIVO sensible à la pression — présenté en Charcoal",
+          "lifestyle": "Un apprenant qui écrit sur l’AIVO Pad avec le stylet, installé à un bureau"
+        }
+      },
+      "why": {
+        "eyebrow": "Pourquoi l’AIVO Pad",
+        "title": "Conçu autour de l’apprenant — pas de l’appareil.",
+        "sub": "La plupart des tablettes sont conçues pour tout le monde, c’est-à-dire pour personne en particulier. L’AIVO Pad part de la façon dont les esprits neurodivergents apprennent réellement.",
+        "items": [
+          {
+            "title": "Une expérience sensorielle apaisante",
+            "body": "Un écran antireflet à lumière bleue maîtrisée et une interface calme et épurée réduisent la surcharge sensorielle."
+          },
+          {
+            "title": "Un apprentissage adaptatif soutenu par l’IA",
+            "body": "Le Coach IA et les leçons adaptatives rejoignent chaque apprenant là où il en est, une étape à la fois."
+          },
+          {
+            "title": "La confidentialité dès la conception",
+            "body": "Un obturateur physique pour la caméra et des pratiques de données pensées d’abord pour les familles gardent les apprenants en sécurité et en confiance."
+          },
+          {
+            "title": "Un matériel robuste au quotidien",
+            "body": "Une coque antichoc, des coins renforcés et des boutons physiques faciles à sentir résistent aux vraies journées."
+          }
+        ]
+      },
+      "suite": {
+        "eyebrow": "AIVO Learning Suite",
+        "title": "Le matériel et le logiciel, faits l’un pour l’autre.",
+        "sub": "Chaque AIVO Pad intègre les trois expériences d’apprentissage AIVO — la même plateforme que les familles et les écoles utilisent déjà.",
+        "caption": "Sélecteur de parcours d’apprentissage sur l’appareil",
+        "pickerAlt": "Interface de l’AIVO Pad montrant le sélecteur de parcours d’apprentissage avec Explorer, Navigator et Scholar",
+        "apps": [
+          {
+            "id": "explorer",
+            "name": "Explorer",
+            "body": "Découvrir des idées, éveiller la curiosité et apprendre par l’exploration guidée."
+          },
+          {
+            "id": "navigator",
+            "name": "Navigator",
+            "body": "Planifier les tâches, rester organisé et avancer dans l’apprentissage une étape à la fois."
+          },
+          {
+            "id": "scholar",
+            "name": "Scholar",
+            "body": "Consolider la compréhension, s’exercer et développer la confiance scolaire."
+          }
+        ],
+        "cta": "Explorer la plateforme AIVO"
+      },
+      "stories": {
+        "label": "Zoom sur les fonctionnalités",
+        "items": [
+          {
+            "kicker": "Écran adapté aux sensibilités sensorielles",
+            "title": "Un écran qui reste calme.",
+            "body": "Finition antireflet, lumière bleue maîtrisée et une interface conçue pour réduire la surcharge — pour que l’attention aille au travail, pas à l’écran. Associée au stylet sensible à la pression, l’écriture semble naturelle dès le premier trait.",
+            "points": [
+              "Antireflet, doux pour les jeunes yeux",
+              "Une interface apprenant calme et épurée",
+              "Une écriture naturelle avec le stylet AIVO"
+            ]
+          },
+          {
+            "kicker": "Obturateur de confidentialité de la caméra",
+            "title": "Une confidentialité que l’on voit et que l’on sent.",
+            "body": "Un obturateur physique glisse devant la caméra — pas de réglages, pas de doute. Quand il est fermé, il est fermé. Les familles et les classes sont rassurées d’un simple coup d’œil.",
+            "note": "Un pilier de l’engagement AIVO : la confidentialité dès la conception"
+          },
+          {
+            "kicker": "Conçu pour protéger",
+            "title": "Prêt pour les sacs à dos et les mains pressées.",
+            "body": "La coque antichoc aux coins renforcés fait partie du design, ce n’est pas un accessoire. Une finition mate durable et des boutons physiques résistent aux chutes du quotidien, aux bureaux et aux séances de thérapie.",
+            "points": [
+              "Bords et coins antichocs",
+              "Béquille réglable pour toutes les surfaces",
+              "Facile à transporter entre l’école, la maison et la thérapie"
+            ]
+          },
+          {
+            "kicker": "Stylet magnétique",
+            "title": "Toujours chargé. Toujours à portée de main.",
+            "body": "Le stylet AIVO sensible à la pression se fixe magnétiquement sur le côté du Pad, où il se recharge en attendant. Confortable pour les petites mains, assez expressif pour les maths, l’écriture et le dessin.",
+            "note": "Fixation magnétique sécurisée avec recharge"
+          }
+        ],
+        "alts": {
+          "0": "Un apprenant qui résout 7 × 8 sur l’AIVO Pad avec le stylet, installé à un bureau",
+          "1": "Gros plan sur l’obturateur de confidentialité de la caméra de l’AIVO Pad, présenté en Lavender + Teal",
+          "2": "Vue arrière de l’AIVO Pad en Charcoal montrant la coque mate durable et l’icône AIVO",
+          "3": "Gros plan sur le stylet AIVO sensible à la pression, en Charcoal"
+        }
+      },
+      "details": {
+        "title": "Des détails pensés. Un apprentissage renforcé.",
+        "alts": {
+          "kickstand": "Détail de la béquille réglable",
+          "tactile": "Détail des boutons physiques",
+          "usbc": "Détail de la recharge USB-C",
+          "speakers": "Détail des haut-parleurs stéréo"
+        }
+      },
+      "specs": {
+        "eyebrow": "Caractéristiques",
+        "title": "Caractéristiques principales",
+        "showAll": "Afficher toutes les caractéristiques",
+        "hideAll": "Masquer les caractéristiques complètes",
+        "chips": [
+          {
+            "title": "Écran adapté aux sensibilités sensorielles",
+            "sub": "Antireflet · lumière bleue maîtrisée"
+          },
+          {
+            "title": "Stylet magnétique",
+            "sub": "Sensible à la pression · se fixe et se recharge"
+          },
+          {
+            "title": "Obturateur de confidentialité de la caméra",
+            "sub": "Curseur physique · caméras avant et arrière"
+          },
+          {
+            "title": "Coque antichoc",
+            "sub": "Coins renforcés · finition mate"
+          },
+          {
+            "title": "Batterie pour toute la journée",
+            "sub": "Recharge USB-C"
+          },
+          {
+            "title": "Haut-parleurs stéréo",
+            "sub": "Réglés pour un apprentissage concentré"
+          }
+        ],
+        "groups": [
+          {
+            "title": "Écran",
+            "rows": [
+              {
+                "k": "Type",
+                "v": "Écran adapté aux sensibilités sensorielles avec finition antireflet"
+              },
+              {
+                "k": "Confort visuel",
+                "v": "Lumière bleue maîtrisée pour les jeunes yeux"
+              },
+              {
+                "k": "Compatibilité stylet",
+                "v": "Stylet AIVO magnétique, sensible à la pression"
+              }
+            ]
+          },
+          {
+            "title": "Design et durabilité",
+            "rows": [
+              {
+                "k": "Coque",
+                "v": "Coque antichoc avec coins renforcés"
+              },
+              {
+                "k": "Béquille",
+                "v": "Réglable, plusieurs angles de vue"
+              },
+              {
+                "k": "Commandes",
+                "v": "Boutons physiques"
+              },
+              {
+                "k": "Couleurs",
+                "v": "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple"
+              }
+            ]
+          },
+          {
+            "title": "Caméra et confidentialité",
+            "rows": [
+              {
+                "k": "Confidentialité",
+                "v": "Obturateur physique de confidentialité pour la caméra"
+              },
+              {
+                "k": "Caméras",
+                "v": "Caméras avant et arrière"
+              }
+            ]
+          },
+          {
+            "title": "Batterie et recharge",
+            "rows": [
+              {
+                "k": "Batterie",
+                "v": "Une batterie pour toute la journée — école, thérapie et maison"
+              },
+              {
+                "k": "Recharge",
+                "v": "USB-C"
+              }
+            ]
+          },
+          {
+            "title": "Audio",
+            "rows": [
+              {
+                "k": "Haut-parleurs",
+                "v": "Haut-parleurs stéréo réglés pour un apprentissage concentré"
+              }
+            ]
+          },
+          {
+            "title": "Accessibilité",
+            "rows": [
+              {
+                "k": "Écran",
+                "v": "Thèmes adaptés aux sensibilités sensorielles et modes à animations réduites"
+              },
+              {
+                "k": "Saisie",
+                "v": "Tactile et stylet, avec des aménagements via AIVO Learning"
+              },
+              {
+                "k": "Concentration",
+                "v": "Outils de gestion des distractions et de pause cerveau"
+              }
+            ]
+          },
+          {
+            "title": "Logiciel",
+            "rows": [
+              {
+                "k": "Suite d’apprentissage",
+                "v": "Explorer, Navigator et Scholar intégrés"
+              },
+              {
+                "k": "Soutien IA",
+                "v": "Coach IA AIVO"
+              },
+              {
+                "k": "Contrôles",
+                "v": "Contrôles pour les parents, les éducateurs et les administrateurs"
+              }
+            ]
+          },
+          {
+            "title": "Performances et connectivité",
+            "rows": [],
+            "note": "Les détails sur le processeur, la mémoire, le stockage et la connectivité seront annoncés à l’approche du lancement."
+          }
+        ],
+        "footnote": "Le processeur, la mémoire, le stockage, la connectivité, les dimensions, le poids et les données de batterie seront publiés avant le lancement. Seuls les détails confirmés figurent ici."
+      },
+      "pricingSection": {
+        "eyebrow": "Prix et disponibilité",
+        "title": "Transparents dès le premier jour.",
+        "sub": "Pas d’offres cachées, pas de pression. Les membres de la liste d’attente sont informés en premier du prix et de la disponibilité.",
+        "box": {
+          "title": "Contenu de la boîte",
+          "items": [
+            "AIVO Pad avec coque de protection intégrée",
+            "Stylet AIVO magnétique",
+            "AIVO Learning Suite — Explorer, Navigator et Scholar"
+          ],
+          "note": "Le chargeur, le câble et la documentation seront confirmés avant le lancement."
+        },
+        "depositLink": "Ou réservez avec un acompte remboursable de {amount} →",
+        "estimateDisclaimer": "Le prix et la disponibilité attendus peuvent évoluer avant le lancement. Les membres de la liste d’attente recevront les détails définitifs avant toute confirmation de réservation ou d’achat.",
+        "schools": {
+          "title": "Écoles et districts",
+          "body": "Vous préparez un déploiement pour une classe, un programme ou un district ? Notre équipe vous accompagne pour les achats en volume, la gestion des appareils, la synchronisation des listes d’élèves et la planification de la mise en œuvre.",
+          "items": [
+            "Tarifs en volume et devis",
+            "Accompagnement au déploiement et à la gestion des appareils",
+            "Planification de la mise en œuvre avec l’équipe AIVO"
+          ],
+          "cta": "Parler à l’équipe AIVO"
+        }
+      },
+      "pathways": {
+        "title": "Pensé pour tout le réseau d’accompagnement.",
+        "cards": [
+          {
+            "title": "Pour les familles",
+            "body": "Un appareil d’apprentissage personnel conçu pour soutenir la concentration, la confiance et l’autonomie — à la table de la cuisine comme sur le canapé.",
+            "cta": "Rejoindre la liste d’attente"
+          },
+          {
+            "title": "Pour les éducateurs",
+            "body": "Une interface cohérente pour l’enseignement guidé, l’entraînement et l’accompagnement des apprenants — la même plateforme AIVO sur chaque bureau.",
+            "cta": "Découvrir AIVO pour les éducateurs"
+          },
+          {
+            "title": "Pour les écoles et les districts",
+            "body": "Gestion des appareils, accompagnement au déploiement, achats en volume et planification de la mise en œuvre pour des programmes de toutes tailles.",
+            "cta": "Parler à l’équipe AIVO"
+          }
+        ],
+        "alts": {
+          "0": "Un enfant qui apprend sur l’AIVO Pad à la maison, sur un canapé",
+          "1": "L’interface du tableau de bord apprenant de l’AIVO Pad",
+          "2": "Vue arrière de l’AIVO Pad avec poignée de transport, présenté en Lavender + Teal"
+        }
+      },
+      "waitlistBand": {
+        "title": "Soyez parmi les premiers à découvrir l’AIVO Pad.",
+        "sub": "Rejoignez la liste d’attente pour les actualités du lancement, les annonces de prix, la disponibilité et l’accès anticipé aux réservations.",
+        "yourColor": "Votre couleur : {name}",
+        "changeNote": "Vous pouvez changer votre couleur préférée à tout moment."
+      },
+      "faq": {
+        "title": "Questions fréquentes",
+        "sub": "Des réponses honnêtes — et « nous vous le dirons dès que nous le saurons » quand les détails ne sont pas encore définitifs.",
+        "priceQ": "Combien coûtera-t-il ?",
+        "priceUnannouncedA": "Le prix sera annoncé prochainement. Les membres de la liste d’attente reçoivent les détails de prix avant tout le monde.",
+        "priceEstimatedA": "Le prix attendu commence à partir de {price}. Le prix définitif sera confirmé avant le lancement, et les membres de la liste d’attente sont informés en premier.",
+        "priceConfirmedA": "L’AIVO Pad est à {price}. Les détails définitifs de disponibilité sont partagés en premier avec les membres de la liste d’attente.",
+        "depositQ": "Un acompte de réservation est-il obligatoire ?",
+        "depositEnabledA": "Non — rejoindre la liste d’attente est gratuit. Si vous souhaitez un accès prioritaire aux réservations, vous pouvez, en option, verser un acompte remboursable (minimum {amount}). Les acomptes sont intégralement remboursables à tout moment avant l’expédition.",
+        "depositDisabledA": "Non. Rejoindre la liste d’attente est gratuit. Si des acomptes de réservation remboursables sont proposés plus tard, les membres de la liste d’attente seront invités en premier.",
+        "items": [
+          {
+            "q": "Quand l’AIVO Pad sera-t-il disponible ?",
+            "a": "L’AIVO Pad est actuellement en développement. La date de lancement sera annoncée prochainement — les membres de la liste d’attente sont les premiers informés de la disponibilité et de l’accès anticipé aux réservations."
+          },
+          {
+            "q": "Rejoindre la liste d’attente est-il gratuit ?",
+            "a": "Oui. Rejoindre la liste d’attente est entièrement gratuit et ne nécessite aucun paiement — seulement vos coordonnées et vos préférences."
+          },
+          {
+            "q": "Quelles couleurs seront disponibles ?",
+            "a": "Cinq couleurs sont prévues : AIVO Violet, AIVO Aqua, Midnight Navy, Lavender + Teal et Orchid Purple. Votre préférence de couleur sur la liste d’attente nous aide à planifier et n’engage à rien."
+          },
+          {
+            "q": "Le stylet est-il inclus ?",
+            "a": "Le stylet AIVO magnétique et sensible à la pression est conçu pour être livré avec chaque AIVO Pad. Le contenu définitif de la boîte sera confirmé avant le lancement."
+          },
+          {
+            "q": "L’AIVO Pad est-il conçu uniquement pour la maison ?",
+            "a": "Non — il est pensé aussi bien pour la maison, la classe et la thérapie, avec la même plateforme AIVO Learning et les mêmes contrôles pour les adultes dans tous ces contextes."
+          },
+          {
+            "q": "Les écoles et les districts peuvent-ils commander en volume ?",
+            "a": "Oui. Les écoles et les districts peuvent planifier des déploiements avec des achats en volume, la gestion des appareils et un accompagnement à la mise en œuvre. Utilisez « Parler à l’équipe AIVO » pour lancer la conversation."
+          },
+          {
+            "q": "Quels logiciels sont inclus ?",
+            "a": "L’AIVO Learning Suite est intégrée : Explorer, Navigator et Scholar, plus le Coach IA — avec des contrôles pour les parents, les éducateurs et les administrateurs."
+          },
+          {
+            "q": "Comment fonctionne l’obturateur de confidentialité de la caméra ?",
+            "a": "Un obturateur physique glisse devant l’objectif de la caméra. Quand il est fermé, la caméra est physiquement bloquée — aucun réglage logiciel n’est nécessaire."
+          },
+          {
+            "q": "Puis-je changer ma couleur préférée plus tard ?",
+            "a": "Oui. Votre préférence de couleur sur la liste d’attente n’est qu’une préférence — vous pouvez la changer à tout moment avant de commander."
+          },
+          {
+            "q": "Quelles régions seront prises en charge au lancement ?",
+            "a": "Les régions de lancement seront annoncées avec la disponibilité. La liste d’attente demande votre pays ou votre région pour nous aider à planifier le déploiement — l’inscription est ouverte dans le monde entier."
+          }
+        ]
+      },
+      "finalCta": {
+        "title": "L’AIVO Pad est conçu pour chaque apprenant.",
+        "sub": "Un matériel apaisant. Un apprentissage adaptatif. Une expérience connectée pour la maison, l’école et la thérapie.",
+        "talk": "Parler à l’équipe AIVO"
+      },
+      "reserve": {
+        "meta": {
+          "title": "Rejoignez la liste d’attente AIVO Pad — gratuitement, ou réservez avec un acompte remboursable",
+          "description": "Rejoignez gratuitement la liste d’attente AIVO Pad pour les actualités du lancement et l’accès anticipé — ou versez un acompte remboursable pour un accès prioritaire aux réservations à l’ouverture des commandes."
+        },
+        "back": "Retour à l’AIVO Pad",
+        "eyebrow": "Accès anticipé AIVO Pad",
+        "heading": {
+          "waitlist": "Rejoignez la liste d’attente AIVO Pad",
+          "deposit": "Réservez votre AIVO Pad",
+          "payment": "Confirmez votre acompte"
+        },
+        "sub": {
+          "form": "Inscrivez-vous gratuitement pour les actualités du lancement et l’accès anticipé — ou versez un acompte remboursable pour être prioritaire à l’ouverture des commandes. Aucun paiement n’est requis pour s’inscrire.",
+          "payment": "Presque terminé — confirmez votre acompte remboursable pour garantir votre accès prioritaire aux réservations."
+        },
+        "plans": {
+          "label": "Choisissez comment vous inscrire",
+          "free": {
+            "title": "Inscription gratuite",
+            "body": "Actualités du lancement, annonces de prix et invitations à l’accès anticipé."
+          },
+          "deposit": {
+            "title": "Réserver avec un acompte",
+            "fromPrice": "à partir de {amount}",
+            "body": "Accès prioritaire aux réservations à l’ouverture des commandes. Intégralement remboursable."
+          }
+        },
+        "amount": {
+          "label": "Montant de l’acompte",
+          "min": "(minimum {amount})",
+          "refundNote": "Remboursable à tout moment avant l’expédition",
+          "customAria": "Montant personnalisé de l’acompte en dollars"
+        },
+        "errors": {
+          "first": "Saisissez un prénom.",
+          "last": "Saisissez un nom.",
+          "email": "Saisissez une adresse e-mail.",
+          "emailFormat": "Saisissez une adresse e-mail valide, comme vous@email.com.",
+          "country": "Sélectionnez un pays ou une région.",
+          "relationship": "Sélectionnez votre lien avec l’AIVO Pad.",
+          "consent": "Veuillez accepter de recevoir les actualités AIVO Pad pour rejoindre la liste d’attente.",
+          "amount": "Saisissez un acompte d’au moins {amount}."
+        },
+        "banners": {
+          "fixTitle": "Veuillez corriger les points suivants pour continuer :",
+          "dupTitle": "Vous êtes déjà sur la liste.",
+          "dupBody": "Cette adresse e-mail est déjà inscrite aux actualités AIVO Pad. Nous continuerons d’envoyer les nouvelles à cette adresse. Besoin d’aide ?",
+          "dupContact": "Contacter l’assistance",
+          "serverTitle": "Un problème est survenu de notre côté.",
+          "serverBody": "Vos informations n’ont pas été enregistrées. Veuillez réessayer dans un instant, ou contactez l’assistance si le problème persiste.",
+          "offlineTitle": "Vous semblez être hors ligne.",
+          "offlineBody": "Vérifiez votre connexion et réessayez — rien n’a été envoyé."
+        },
+        "fields": {
+          "firstName": "Prénom",
+          "lastName": "Nom",
+          "email": "Adresse e-mail",
+          "country": "Pays ou région",
+          "relationship": "Je suis…",
+          "select": "Sélectionner…",
+          "otherCountry": "Autre",
+          "relationships": {
+            "parent": "Parent ou aidant",
+            "educator": "Éducateur",
+            "school-admin": "Administrateur d’école ou de district",
+            "therapist": "Thérapeute ou spécialiste",
+            "organization": "Organisation",
+            "other": "Autre"
+          },
+          "color": "Couleur préférée",
+          "colorNote": "Reprise de la page produit — vous pouvez la changer à tout moment.",
+          "orgTitle": "À propos de votre école ou organisation",
+          "optional": "(facultatif)",
+          "org": "Nom de l’organisation ou de l’école",
+          "qty": "Nombre estimé d’appareils",
+          "use": "Utilisation prévue",
+          "uses": {
+            "home": "Apprentissage à la maison",
+            "school": "Classe / école",
+            "therapy": "Séances de thérapie",
+            "mixed": "Un mélange de contextes"
+          },
+          "src": "Comment avez-vous entendu parler de l’AIVO Pad ?",
+          "sources": {
+            "search": "Recherche en ligne",
+            "social": "Réseaux sociaux",
+            "educator": "Éducateur ou thérapeute",
+            "friend": "Ami ou famille",
+            "school": "École ou district",
+            "newsletter": "Newsletter AIVO",
+            "other": "Autre"
+          },
+          "comments": "Autre chose que vous aimeriez nous dire ?",
+          "commentsPlaceholder": "Merci de ne pas inclure le nom de votre enfant ni aucune information sur un élève.",
+          "consent": "J’aimerais recevoir les actualités AIVO Pad — nouvelles du lancement, annonces de prix et invitations à l’accès anticipé. Désinscription possible à tout moment."
+        },
+        "submit": {
+          "free": "Rejoindre la liste d’attente AIVO Pad",
+          "deposit": "Continuer vers le paiement — {amount}",
+          "submitting": "Envoi en cours…"
+        },
+        "payment": {
+          "edit": "Modifier les informations",
+          "orderSummary": "Récapitulatif de commande",
+          "item": "Article",
+          "itemName": "Acompte de réservation AIVO Pad",
+          "color": "Couleur préférée",
+          "email": "E-mail de la liste d’attente",
+          "total": "Total aujourd’hui",
+          "method": "Moyen de paiement",
+          "secure": "Sécurisé",
+          "pay": "Payer l’acompte remboursable de {amount}",
+          "paying": "Traitement en cours…",
+          "refundNote": "Intégralement remboursable à tout moment avant l’expédition. Débité dans votre devise locale au moment du paiement."
+        },
+        "summary": {
+          "planFree": "Liste d’attente gratuite · $0",
+          "planDeposit": "Acompte remboursable · {amount}",
+          "nextTitle": "Et ensuite",
+          "step1Title": "Nous confirmons votre place",
+          "step1Body": "sur la liste d’attente AIVO Pad.",
+          "step2Title": "Vous recevez les nouvelles en premier",
+          "step2Body": "— prix, disponibilité et détails du lancement.",
+          "step3FreeTitle": "Accès anticipé aux réservations",
+          "step3FreeBody": "à l’ouverture des commandes.",
+          "step3DepositTitle": "Accès prioritaire aux réservations",
+          "step3DepositBody": "— votre acompte garde votre place en tête de file.",
+          "trustFree": "Aucun paiement requis pour rejoindre la liste d’attente.",
+          "trustDeposit": "Les acomptes sont intégralement remboursables à tout moment avant l’expédition.",
+          "notBinding": "Votre préférence de couleur n’engage à rien, et vous pouvez quitter la liste à tout moment."
+        },
+        "privacy": {
+          "text": "Nous utilisons vos informations uniquement pour les actualités AIVO Pad. Nous ne demandons jamais d’informations personnelles sur les élèves.",
+          "link": "Politique de confidentialité"
+        }
+      },
+      "thankYou": {
+        "meta": {
+          "title": "AIVO Pad — confirmation de la liste d’attente"
+        },
+        "waitlistTitle": "Vous êtes sur la liste !",
+        "waitlistTitleNamed": "Vous êtes sur la liste, {first} !",
+        "depositTitle": "Votre AIVO Pad est réservé !",
+        "depositTitleNamed": "Votre AIVO Pad est réservé, {first} !",
+        "depositLead": "Votre acompte remboursable garantit un accès prioritaire aux réservations.",
+        "body": "Nous enverrons les actualités produit, les détails de prix et les informations de disponibilité à <e>{email}</e>. Votre couleur préférée actuelle est <c>{color}</c>.",
+        "receipt": {
+          "title": "Reçu d’acompte",
+          "heldChip": "Acompte retenu · remboursable",
+          "resId": "Identifiant de réservation",
+          "amount": "Acompte remboursable",
+          "gateway": "Payé via",
+          "note": "Votre acompte garantit un accès prioritaire aux réservations et est intégralement remboursable à tout moment avant l’expédition. Il apparaît dans votre facturation AIVO.",
+          "pendingChip": "Paiement en cours",
+          "pendingNote": "Nous confirmons votre paiement auprès du prestataire — validez la demande sur votre téléphone si nécessaire. Votre acompte apparaîtra dans votre facturation AIVO dès sa confirmation."
+        },
+        "actions": {
+          "viewBilling": "Voir dans la facturation",
+          "updateColor": "Modifier la préférence de couleur",
+          "share": "Partager l’AIVO Pad",
+          "shareCopied": "Lien copié ✓",
+          "return": "Retour à la page produit",
+          "contact": "Contacter l’assistance"
+        },
+        "upsell": {
+          "text": "Envie d’être prioritaire à l’ouverture des commandes ?",
+          "cta": "Réserver avec un acompte remboursable →"
+        },
+        "empty": {
+          "title": "Vous cherchez la liste d’attente AIVO Pad ?",
+          "body": "Cette page confirme les nouvelles inscriptions à la liste d’attente et les réservations. Il semble que vous ne soyez pas encore inscrit sur cet appareil — cela ne prend qu’une minute.",
+          "join": "Rejoindre la liste d’attente",
+          "explore": "Découvrir l’AIVO Pad"
+        },
+        "footNote": "Vous pouvez vous désinscrire des actualités AIVO Pad à tout moment. Les acomptes sont remboursables avant l’expédition.",
+        "privacyLink": "Politique de confidentialité"
+      },
+      "teaser": {
+        "eyebrow": "Découvrez l’AIVO Pad",
+        "title": "Conçu pour apprendre, pas pour distraire",
+        "sub": "Notre tablette d’apprentissage dédiée s’ouvre sur AIVO et y reste. Le Verrou Leçon garde toutes les autres applications hors de portée jusqu’à la fin de la session.",
+        "cta": "Découvrir l’AIVO Pad",
+        "point1": "Verrou Leçon jusqu’à la fin de la session",
+        "point2": "Code de déverrouillage enseignant et parent",
+        "point3": "Liste d’attente gratuite ouverte · acompte remboursable en option"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6018,27 +6812,32 @@
         {
           "desc": "Ajoutez et configurez les écoles de votre district.",
           "detail": "24 écoles",
-          "title": "Créer des écoles"
+          "title": "Créer des écoles",
+          "done": true
         },
         {
           "desc": "Invitez des administrateurs dans vos écoles.",
           "detail": "21 administrateurs",
-          "title": "Inviter des administrateurs d’école"
+          "title": "Inviter des administrateurs d’école",
+          "done": true
         },
         {
           "desc": "Connectez le SIS ou importez les listes.",
           "detail": "22 SIS",
-          "title": "Accorder l’accès aux listes"
+          "title": "Accorder l’accès aux listes",
+          "done": true
         },
         {
           "desc": "Personnalisez l’image de marque du district.",
           "detail": "Terminé",
-          "title": "Configurer l’image de marque"
+          "title": "Configurer l’image de marque",
+          "done": true
         },
         {
           "desc": "Vérifiez et finalisez la configuration.",
           "detail": "En attente",
-          "title": "Terminer la configuration du district"
+          "title": "Terminer la configuration du district",
+          "done": false
         }
       ],
       "sub": "Suivez la progression du district, gérez les écoles et accompagnez chaque apprenant.",
@@ -6154,11 +6953,6 @@
     "deniedTitle": "Réservé aux administrateurs de la plateforme",
     "deviceBilling": {
       "back": "Admin du district",
-      "billing": {
-        "country": "Pays",
-        "sub": "Choisissez votre pays — nous affichons le bon moyen de paiement, localement.",
-        "title": "Paiement"
-      },
       "bridges": {
         "drift": "{count} dérives de configuration détectées",
         "title": "Passerelles MDM"
@@ -6172,7 +6966,10 @@
       },
       "ota": {
         "rollbackNote": "Retour arrière automatique si les échecs dépassent 2 %.",
-        "title": "OTA progressive — v4.2"
+        "title": "OTA progressive — v4.2",
+        "push": "Pousser vers l’anneau {ring}",
+        "pushed": "OTA poussée vers {count} appareils",
+        "pushFailed": "Échec de l’envoi de l’OTA"
       },
       "remote": {
         "cancel": "Annuler",
@@ -6183,19 +6980,129 @@
         "title": "Actions à distance",
         "wipe": "Effacer…",
         "wipeConfirm": "Effacer cet appareil ?",
-        "wipeYes": "Oui, effacer"
+        "wipeYes": "Oui, effacer",
+        "revoke": "Révoquer l’enrôlement…",
+        "revokeConfirm": "Révoquer l’enrôlement de cet appareil ? Il cessera immédiatement de synchroniser la politique et de signaler les sessions de verrouillage jusqu’à un nouvel enrôlement avec un nouveau code.",
+        "revokeYes": "Oui, révoquer"
       },
-      "subtitle": "Opérations de parc de tablettes gérées et paiement adapté au pays.",
-      "tab": {
-        "billing": "Facturation internationale",
-        "devices": "Parc d’appareils"
-      },
-      "title": "Appareils et facturation",
       "toast": {
-        "checkout": "Paiement démarré via {gateway}",
         "locate": "Demande de localisation envoyée",
         "lock": "Appareil verrouillé",
-        "wipe": "Appareil effacé et désattribué"
+        "wipe": "Appareil effacé et désattribué",
+        "revoke": "Enrôlement révoqué — l’authentification de l’appareil est désormais refusée par défaut"
+      },
+      "title": "Flotte d’appareils",
+      "subtitle": "Les AIVO Pad et iPad gérés de ce district : politique, Verrou Leçon, enrôlement et actions à distance.",
+      "policy": {
+        "title": "Politique AIVO Pad",
+        "sub": "Politique d’appareil versionnée — kiosque, Verrou Leçon, plages d’étude, restrictions. Les appareils récupèrent les modifications à leur prochaine synchronisation ; le profil kiosque est aussi poussé vers les iPad gérés via MDM.",
+        "scope": "Portée",
+        "scopeFleet": "Défaut de la flotte",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "Kiosque",
+        "kioskEnabled": "Mode kiosque",
+        "kioskEnabledHint": "Verrouille les appareils gérés sur les applications autorisées. Les iPad reçoivent un profil MDM en mode App unique ; l’AIVO Pad l’applique nativement.",
+        "kioskMode": "Mode",
+        "kioskModeSingle": "App unique",
+        "kioskModeMulti": "Multi-applications",
+        "allowedApps": "Applications autorisées",
+        "allowedAppsHint": "Identifiants de package / bundle séparés par des virgules.",
+        "lockHome": "Verrouiller le bouton d’accueil",
+        "blockStatusBar": "Bloquer la barre d’état",
+        "autoLaunch": "Lancer AIVO automatiquement",
+        "exitPasscode": "Code de sortie",
+        "exitPasscodeHint": "Les enseignants et les parents le saisissent pour déverrouiller plus tôt. Vérifié côté serveur ; jamais synchronisé sur les appareils.",
+        "lessonLockTitle": "Verrou Leçon",
+        "lessonLockEnabled": "Verrou Leçon",
+        "lessonLockEnabledHint": "Quand une session de leçon démarre, l’AIVO Pad se verrouille sur l’application AIVO jusqu’à la fin de la session.",
+        "lockOnSessionStart": "Verrouiller au démarrage d’une session de leçon",
+        "unlockOn": "Déverrouiller quand",
+        "unlockOnLessonComplete": "La leçon est terminée",
+        "unlockOnSessionEnd": "La session se termine (y compris quitter et enregistrer)",
+        "allowTeacherOverride": "Autoriser le déverrouillage par code enseignant",
+        "maxSessionMinutes": "Durée max de session (minutes)",
+        "maxSessionMinutesHint": "Soupape de sécurité — le verrou se libère toujours après ce nombre de minutes. Vide = aucune limite.",
+        "studyWindowsTitle": "Plages d’étude",
+        "studyWindowsHint": "Quand les appareils peuvent être utilisés. Aucune plage = aucune restriction horaire.",
+        "windowStart": "Début",
+        "windowEnd": "Fin",
+        "windowTimezone": "Fuseau horaire",
+        "addWindow": "Ajouter une plage",
+        "removeWindow": "Retirer",
+        "days": {
+          "mon": "Lun",
+          "tue": "Mar",
+          "wed": "Mer",
+          "thu": "Jeu",
+          "fri": "Ven",
+          "sat": "Sam",
+          "sun": "Dim"
+        },
+        "restrictionsTitle": "Restrictions de l’appareil",
+        "restrictionsHint": "Coché = autorisé sur l’appareil.",
+        "restrictCamera": "Appareil photo",
+        "restrictBluetooth": "Bluetooth",
+        "restrictUnknownApps": "Installer des applications inconnues",
+        "save": "Enregistrer la politique",
+        "saved": "Politique enregistrée — la v{version} sera déployée à la prochaine synchronisation des appareils.",
+        "saveFailed": "Impossible d’enregistrer la politique",
+        "invalidWindow": "Les horaires des plages d’étude doivent être au format HH:MM, avec au moins un jour."
+      },
+      "lock": {
+        "title": "Activité du Verrou Leçon",
+        "sub": "Les sessions de verrouillage sur l’ensemble de la flotte. Les déverrouillages anticipés sont audités.",
+        "empty": "Aucune session de verrouillage pour le moment. Elles apparaissent quand une leçon démarre sur un AIVO Pad enrôlé.",
+        "colLearner": "Apprenant",
+        "colLesson": "Leçon",
+        "colDevice": "Appareil",
+        "colState": "État",
+        "colStarted": "Début",
+        "override": "Déverrouiller…",
+        "overrideConfirm": "Déverrouiller cet appareil maintenant ? La progression de leçon enregistrée de l’apprenant est conservée.",
+        "overrideYes": "Oui, déverrouiller",
+        "overridden": "Appareil déverrouillé",
+        "overrideFailed": "Impossible de déverrouiller",
+        "state": {
+          "locked": "Verrouillée",
+          "completed": "Terminée",
+          "overridden": "Déverrouillée",
+          "expired": "Expirée"
+        }
+      },
+      "enroll": {
+        "title": "Enrôlement des appareils",
+        "sub": "Générez un code à usage unique ; un Pad tout juste sorti d’usine scanne le QR de provisionnement (ou vous saisissez le code sur l’appareil) et s’enrôle automatiquement.",
+        "button": "Enrôler un appareil",
+        "nameLabel": "Nom de l’appareil",
+        "namePlaceholder": "p. ex. iPad · Salle 22-04",
+        "poolLabel": "Groupe (facultatif)",
+        "poolPlaceholder": "p. ex. salle-22",
+        "ttlLabel": "Validité du code",
+        "ttl60": "1 heure",
+        "ttl240": "4 heures",
+        "ttl1440": "24 heures",
+        "create": "Créer le code",
+        "createFailed": "Impossible de créer le code d’enrôlement",
+        "codeTitle": "Code d’enrôlement à usage unique",
+        "codeNote": "Affiché une seule fois — seul un hachage est conservé. Expire {expires}.",
+        "qrTitle": "Charge utile de provisionnement Android Enterprise",
+        "qrNote": "Appareil réinitialisé d’usine → touchez 6 fois l’écran de bienvenue → scannez cette charge utile sous forme de QR. Elle définit AIVO comme propriétaire de l’appareil (Verrou Leçon complet) et l’enrôle automatiquement avec le code ci-dessus.",
+        "qrIncomplete": "URL/somme de contrôle de téléchargement de l’APK non configurées (AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM) — la charge utile contient des valeurs provisoires tant que l’équipe d’exploitation ne les a pas définies.",
+        "copy": "Copier la charge utile",
+        "copied": "Copié",
+        "done": "Terminé",
+        "pendingTitle": "Codes d’enrôlement",
+        "pendingEmpty": "Aucun code d’enrôlement pour le moment.",
+        "cancel": "Annuler le code",
+        "cancelled": "Code d’enrôlement annulé",
+        "cancelFailed": "Impossible d’annuler le code",
+        "status": {
+          "pending": "En attente",
+          "redeemed": "Utilisé",
+          "revoked": "Annulé",
+          "expired": "Expiré"
+        },
+        "expires": "expire {when}"
       }
     },
     "impersonation": {
@@ -6645,27 +7552,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "Au niveau de la classe"
+          "label": "Au niveau de la classe",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "En consolidation des compétences"
+          "label": "En consolidation des compétences",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "Soutien requis"
+          "label": "Soutien requis",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "Soutien intensif"
+          "label": "Soutien intensif",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "Avancé"
+          "label": "Avancé",
+          "pct": 6
         }
       ],
       "supportSub": "Apprenants par niveau de fonctionnement.",
@@ -6760,6 +7672,28 @@
       "i14Engaged": "Engagés (études supérieures, emploi ou autre)",
       "i14HigherEd": "Dans l'enseignement supérieur",
       "i14Employed": "En emploi compétitif"
+    },
+    "iepOps": {
+      "title": "Opérations du cycle de vie du IEP",
+      "sub": "Pipeline en direct : preuves, génération, relecture, signatures et recommandations — agrégats uniquement.",
+      "openRecommendations": "Ouvrir la boîte de recommandations",
+      "platformPrivacyBanner": "La vue plateforme n'affiche que des agrégats. Les dossiers individuels exigent une relation autorisée active et chaque accès est audité.",
+      "alertsTitle": "À traiter",
+      "alertGenerationDeadLetter": "génération(s) ont épuisé les tentatives et nécessitent une intervention humaine",
+      "alertSagaFailed": "saga(s) d'application d'avenant en échec ou compensées",
+      "alertNotificationsFailed": "notification(s) n'ont pas pu être remises",
+      "alertReviewsOverdue": "IEP actif(s) dont la revue annuelle est dépassée",
+      "alertReadinessBlocked": "élève(s) bloqués faute de preuves requises",
+      "kpiReadiness": "Complétude moyenne des preuves",
+      "kpiGeneration": "Générations réussies",
+      "kpiRecommendationsOpen": "Recommandations en attente de décision",
+      "kpiRecommendationsApplied": "Recommandations appliquées",
+      "kpiSignaturesAwaiting": "Signatures en attente",
+      "kpiDueSoon": "Revues dues sous 30 jours",
+      "kpiEvidenceToDraft": "Jours moyens preuves → brouillon",
+      "kpiDraftToActive": "Jours moyens brouillon → actif",
+      "funnelTitle": "Pipeline du cycle de vie",
+      "materialityNote": "Recommandations par portée : {material} substantielles, {minor} mineures. Les changements substantiels exigent un consentement selon la politique du district."
     }
   },
   "mobile": {
@@ -6791,7 +7725,13 @@
       "syllabus": "Programme",
       "tasks": "Tâches",
       "tips": "Astuces",
-      "tutor": "Tuteur"
+      "tutor": "Tuteur",
+      "iepReview": "IEP",
+      "more": "Plus",
+      "notifications": "Actualités",
+      "team": "Équipe d'accompagnement",
+      "privacy": "Confidentialité",
+      "sectionUtility": "Plus"
     },
     "actions": {
       "close": "Fermer",
@@ -6813,7 +7753,7 @@
     },
     "invite": {
       "accept": "Accepter et rejoindre l'équipe",
-      "acceptError": "Impossible d'accepter cette invitation pour le moment — veuillez réessayer.",
+      "acceptError": "Nous n'avons pas pu accepter cette invitation pour le moment. Veuillez réessayer.",
       "bannerSub": "Touchez pour consulter et répondre",
       "decline": "Refuser",
       "doneBody": "Vous accompagnez désormais Liam. Sarah en a été informée.",
@@ -6856,8 +7796,7 @@
           "title": "Sarah vous a invité à accompagner Liam"
         }
       },
-      "willSee": "Vous pourrez consulter",
-      "acceptError": "Nous n'avons pas pu accepter cette invitation pour le moment. Veuillez réessayer."
+      "willSee": "Vous pourrez consulter"
     },
     "learner": {
       "calm": {
@@ -8284,7 +9223,8 @@
         "decline": "Refuser",
         "respondError": "Impossible de {kind} cette invitation — réessayez.",
         "statusAccepted": "Accepté",
-        "statusPending": "En attente"
+        "statusPending": "En attente",
+        "nameUnavailable": "Nom indisponible"
       },
       "learnerDetail": {
         "tabOverview": "Aperçu",
@@ -8840,7 +9780,8 @@
         "acceptCta": "Accepter et réaliser l'évaluation",
         "declining": "Refus…",
         "declineCta": "Refuser l'invitation",
-        "note": "La famille qui vous invite contrôle votre accès et peut le modifier ou le retirer à tout moment. Vous ne verrez que ce qu'elle partage."
+        "note": "La famille qui vous invite contrôle votre accès et peut le modifier ou le retirer à tout moment. Vous ne verrez que ce qu'elle partage.",
+        "learnerFallback": "votre apprenant"
       },
       "therapistSessions": {
         "saveError": "La note n'a pas pu être enregistrée.",
@@ -8875,15 +9816,16 @@
         "pendingSection": "INVITATIONS EN ATTENTE",
         "loading": "Chargement…",
         "none": "Aucune.",
-        "invMeta": "Apprenant {id}… · expire {date}",
+        "invMeta": "{learner} · expire {date}",
         "tokenPlaceholder": "Collez le jeton d'invitation reçu par e-mail",
         "couldNotAccept": "Impossible d'accepter",
         "accept": "Accepter",
         "decline": "Refuser",
         "activeSection": "RELATIONS ACTIVES",
         "noGrants": "Vous n'avez pas encore d'autorisations actives.",
-        "grantMeta": "Apprenant {id}… · {status}",
-        "morePerms": "+ {count} de plus"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} de plus",
+        "nameUnavailable": "Nom indisponible"
       },
       "messages": {
         "title": "Messagerie",
@@ -9110,7 +10052,25 @@
       "loading": "Chargement…",
       "permBody": "Cette zone est gérée par le parent. Demandez-lui de partager l’accès si vous en avez besoin.",
       "permTitle": "Réservé au parent",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "restrictedBody": "Cette partie ne vous a pas été partagée.",
+      "offlineTitle": "Vous êtes hors ligne",
+      "offlineQueued": "Hors ligne — {count} modification(s) en attente de synchronisation",
+      "syncNow": "Synchroniser maintenant",
+      "updatedAgo": "Mis à jour il y a {minutes} min",
+      "refresh": "Actualiser",
+      "willSync": "Sera synchronisé",
+      "tryAgainIn": "Réessayer dans {time}",
+      "revokedTitle": "L'accès a pris fin",
+      "revokedNamed": "Votre accès à {learner} a pris fin.",
+      "revokedContact": "{contact} peut le rétablir.",
+      "conflictTitle": "Quelqu'un d'autre a enregistré une version plus récente",
+      "conflictBody": "Vos modifications n'ont pas été enregistrées. Choisissez la version à conserver.",
+      "keepMine": "Garder la mienne",
+      "takeNewest": "Prendre la plus récente",
+      "inviteExpiredTitle": "Cette invitation a expiré",
+      "inviteExpiredBody": "Demandez une nouvelle invitation à la personne qui vous a invité.",
+      "requestNewInvite": "Demander une nouvelle invitation"
     },
     "tagline": "Une seule super-application · parité complète des fonctionnalités · téléphone et tablette · pensée d’abord pour la neurodiversité",
     "caregiverExtras": {
@@ -9126,6 +10086,9 @@
       "chooseLearnerTitle": "Choisissez un apprenant",
       "chooseLearnerBody": "Plusieurs apprenants sont partagés avec vous. Choisissez-en un ci-dessus pour suivre ses progrès.",
       "accessNote": "Accès aidant : ce que vous voyez ici correspond exactement aux autorisations accordées par la famille. Le compte et la facturation restent chez le parent."
+    },
+    "identity": {
+      "unnamed": "Votre compte"
     }
   },
   "homeworkHelper": {
@@ -9403,7 +10366,8 @@
       "accept": "Accepter",
       "decline": "Refuser",
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
-      "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer."
+      "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
+      "invitedOn": "Invité le {date}"
     },
     "accessBody": "{inviter} partage la progression et les messages de {learner} avec vous. Le compte et la facturation restent gérés par le parent.",
     "accessRevokedBody": "{inviter} a mis fin à votre accès aidant. Contactez-le si vous avez besoin d’être réinvité.",
@@ -9466,7 +10430,8 @@
       "subtitle": "Basculez entre les apprenants que vous avez été invité à accompagner.",
       "title": "Vos apprenants",
       "learnerLabel": "Élève {id}…",
-      "completeAssessment": "Compléter l’évaluation"
+      "completeAssessment": "Compléter l’évaluation",
+      "nameUnavailable": "Nom indisponible"
     },
     "nav": {
       "access": "Votre accès",
@@ -9834,7 +10799,8 @@
       "agree": "Valider",
       "agreeCount": "{n} sur {m} ont validé",
       "discuss": "Discuter",
-      "eyebrow": "AIVO propose · en attente de l'accord de l'équipe"
+      "eyebrow": "AIVO propose · en attente de l'accord de l'équipe",
+      "recorded": "Votre décision est enregistrée. Elle s'appliquera une fois les autres approbations requises obtenues (comme le consentement parental)."
     },
     "readOnly": "Lecture seule",
     "reviewBadge": "Révision annuelle dans {n} jours",
@@ -10019,6 +10985,95 @@
       "photoImport": "Ajouter une photo ou un scan",
       "photoHint": "L'import de photos utilise l'OCR côté serveur lorsqu'il est configuré — vous pouvez toujours coller le texte du document.",
       "dateHint": "Date, p. ex. 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ En attente d'évaluations",
+      "ready_for_generation": "◔ Preuves complètes",
+      "generating": "◐ Génération en cours",
+      "generation_failed": "⚠ La génération nécessite une aide",
+      "draft": "◑ Brouillon prêt",
+      "team_review": "◕ Relecture de l'équipe",
+      "changes_requested": "✎ Modifications demandées",
+      "approval_pending": "◕ Approbations",
+      "signature_pending": "✍ Signatures",
+      "approved": "✓ Approuvé",
+      "active": "● Actif",
+      "amendment_proposed": "✦ Avenant proposé",
+      "amendment_review": "✦ Relecture de l'avenant",
+      "superseded": "▣ Remplacé",
+      "archived": "▣ Archivé"
+    },
+    "activation": {
+      "checklist": "Liste de contrôle d'activation",
+      "hide": "Masquer la liste",
+      "activate": "Activer le IEP",
+      "blockedNote": "L'activation reste verrouillée tant que chaque point n'est pas validé. Rien ici ne peut être ignoré.",
+      "activated": "IEP activé — chaque relecture, approbation, consentement et signature est consigné.",
+      "loadError": "Impossible de charger la liste de contrôle d'activation."
+    },
+    "parentReview": {
+      "title": "{name} · Relecture du IEP",
+      "steps": "Où nous en sommes",
+      "step1": "Collecte des preuves",
+      "step2": "AIVO a rédigé",
+      "step3": "Relecture de l'équipe",
+      "step4": "Signé et actif",
+      "stageNote": {
+        "pre": "L'équipe termine les évaluations. AIVO ne rédige que lorsque les preuves requises sont réunies.",
+        "drafted": "AIVO a combiné les évaluations complétées en un brouillon. L'équipe le relit avant toute prise d'effet.",
+        "review": "L'équipe, vous compris, est en cours de relecture. Votre consentement et votre signature sont requis avant que ce plan devienne actif.",
+        "active": "Ce plan est actif. AIVO continue de suivre les progrès et proposera des mises à jour étayées par des preuves, que l'équipe décidera d'appliquer ou non."
+      },
+      "goalsTitle": "Ce sur quoi ce plan travaille",
+      "goalPlain": "De {baseline} vers {target}, mesuré par {measure}.",
+      "supportsTitle": "Les aides dont votre enfant bénéficie",
+      "servicesTitle": "Services",
+      "consentTitle": "Votre consentement",
+      "consentBody": "Seul le parent ou le tuteur légal peut consentir. Vous pouvez le retirer par écrit à tout moment. Les aidants peuvent conseiller mais ne peuvent pas consentir.",
+      "consentGive": "Je consens à ce plan",
+      "consentDecline": "Je ne consens pas",
+      "declineReason": "Expliquez à l'équipe pourquoi (cela bloque l'activation jusqu'à résolution)",
+      "consentRecorded": "Votre consentement est enregistré. Merci.",
+      "declineRecorded": "Votre décision est enregistrée. L'équipe vous recontactera avant toute prise d'effet.",
+      "signTitle": "Votre signature",
+      "signAffirm1": "J'ai relu ce plan.",
+      "signAffirm2": "J'ai pu poser des questions et demander des modifications.",
+      "signAffirm3": "Je comprends qu'une signature ne vaut que pour cette version précise.",
+      "signTypedName": "Saisissez votre nom légal complet",
+      "signButton": "Signer cette version",
+      "signRecorded": "Signé. Votre signature est liée à cette version exacte — toute modification obligerait à signer de nouveau.",
+      "signOwnOnly": "Les signatures sont personnelles. Les lignes des autres membres de l'équipe ne sont affichées qu'à titre d'état.",
+      "changeTitle": "Demander une modification",
+      "changeBody": "Décrivez ce que vous souhaitez changer. Votre demande bloque l'activation jusqu'à ce que l'équipe la règle avec vous.",
+      "changeSection": "Quelle partie ?",
+      "changeSend": "Envoyer la demande à l'équipe",
+      "changeRecorded": "Demande envoyée. L'équipe doit la traiter avant que ce plan puisse être activé.",
+      "recoTitle": "AIVO propose — votre consentement décide",
+      "recoApprove": "Approuver",
+      "recoDefer": "En parler d'abord à l'équipe",
+      "recoDecline": "Refuser",
+      "recoDecided": "Votre décision est enregistrée.",
+      "noIep": "Aucun IEP n'est encore enregistré pour cet élève. Vous serez prévenu dès qu'un brouillon sera prêt à être relu.",
+      "pickLearner": "Choisissez un élève"
+    },
+    "caregiverAdvisory": {
+      "badge": "Rôle consultatif — pas d'autorité de consentement",
+      "observeTitle": "Partager une observation",
+      "observeBody": "Ce que vous observez à la maison aide l'équipe. Les observations sont transmises à l'équipe d'accompagnement et peuvent étayer de futures mises à jour du plan.",
+      "observeSend": "Partager avec l'équipe",
+      "observeRetry": "Réessayer le partage",
+      "observeSent": "Partagé avec l'équipe d'accompagnement.",
+      "tags": {
+        "routine": "Routine à la maison",
+        "homework": "Devoirs",
+        "mood": "Humeur",
+        "sleep": "Sommeil",
+        "win": "Une réussite"
+      },
+      "ackTitle": "Accuser réception de ce plan",
+      "ackBody": "Accuser réception signifie que vous avez lu le plan actuel. Ce n'est ni une approbation ni un consentement — seul un parent ou un tuteur légal peut les donner.",
+      "ackButton": "J'ai lu ce plan",
+      "ackDone": "Réception confirmée. Merci de votre implication."
     }
   },
   "integrations": {
@@ -10184,7 +11239,8 @@
       "settings": "Paramètres",
       "caseload": "Dossiers",
       "notes": "Remarques",
-      "access": "Accès"
+      "access": "Accès",
+      "calendar": "Planning"
     },
     "provisioning": {
       "district": "Circonscription",
@@ -10268,7 +11324,19 @@
     "access": {
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
       "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
-      "noPendingInvitations": "Aucune invitation en attente."
+      "noPendingInvitations": "Aucune invitation en attente.",
+      "expiresOn": "Expire le {date}"
+    },
+    "caseload": {
+      "title": "Ma file active",
+      "districtSubtitle": "Apprenants qui vous sont affectés dans ce district.",
+      "invitedSubtitle": "Apprenants dont les parents vous ont invité directement.",
+      "emptyTitle": "Aucun apprenant dans cet espace pour l'instant",
+      "emptyBody": "Un administrateur de district ou un parent doit vous affecter des apprenants pour qu'ils apparaissent ici.",
+      "noAccessTitle": "Pas encore de file active",
+      "noAccessBody": "Un administrateur de district ou un parent doit vous affecter des apprenants pour qu'ils apparaissent ici.",
+      "errorTitle": "Impossible de charger votre file active",
+      "nameUnavailable": "Nom indisponible"
     }
   },
   "trust": {
@@ -10449,6 +11517,748 @@
       "coding_pseudocode": "Pseudo-code et organigrammes",
       "life_skills_sequence": "Routines et séquences",
       "reflection_journal": "Journal de réflexion"
+    }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}, tu veux explorer des activités avec moi ?",
+      "assentSub": "Il n'y a ni notes ni mauvaises réponses — j'apprends juste comment TOI tu aimes travailler.",
+      "assentMore": "Nous essaierons différents types d'énigmes et de questions. Tu peux faire une pause quand tu veux et arrêter à tout moment — tout ce que tu fais est enregistré. Les adultes de ton équipe s'en servent uniquement pour mieux adapter ton apprentissage.",
+      "assentYes": "Oui, c'est parti ! ✨",
+      "assentTellMe": "Dis-m'en plus",
+      "assentNotNow": "Pas maintenant",
+      "declinedTitle": "Ce n'est pas grave du tout ! 💜",
+      "declinedBody": "{name} a dit « pas maintenant » — et ça compte. La découverte sera là quand {name} se sentira prêt(e). Rien n'a été enregistré.",
+      "backHome": "Retour à l'accueil",
+      "accessTitle": "Comment aimes-tu répondre ?",
+      "accessSub": "Toutes les manières sont bonnes.",
+      "readAloudTitle": "Tu veux que je lise à voix haute ?",
+      "readAloudAlways": "Oui, toujours 🔊",
+      "readAloudOnRequest": "Seulement quand je le demande",
+      "readAloudOff": "Non merci",
+      "letsStart": "C'est parti !",
+      "readToMe": "🔊 Lis-le-moi",
+      "done": "{count} terminées",
+      "finishLater": "Finir plus tard",
+      "togetherHint": "Moment d'équipe — essayons celles-ci avec un peu d'aide 🤝",
+      "confirmAnswer": "C'est ma réponse",
+      "skipThisOne": "Passer celle-ci",
+      "toastAnswer": "C'est noté — merci ✨",
+      "toastSkip": "Pas de souci — on continue ✨",
+      "welcomeBack": "Bon retour, {name} — on reprend exactement où tu t'étais arrêté(e) 💜",
+      "breakTitle": "Envie d'une petite pause ?",
+      "breakBody": "Respire, étire-toi, regarde par la fenêtre — tout est enregistré et t'attend.",
+      "breakBreather": "🫁 Reprendre son souffle",
+      "breakKeepGoing": "On continue !",
+      "breakFinishLater": "Enregistrer et finir plus tard",
+      "exitTitle": "Tu as réussi, {name} ! Comment c'était ?",
+      "exitGreat": "Génial !",
+      "exitOkay": "Ça va",
+      "exitTough": "Un peu difficile",
+      "exitWorkedTitle": "Qu'est-ce qui a le mieux marché pour toi ?",
+      "exitWorkedOwn": "Tout seul",
+      "exitWorkedTogether": "Ensemble",
+      "exitWorkedBreaks": "Les pauses",
+      "exitWorkedRead": "Lis-le-moi",
+      "exitNote": "Ici non plus il n'y a pas de mauvaise réponse — cela aide juste ton équipe à adapter l'apprentissage pour toi.",
+      "exitDone": "Terminé ! ✨",
+      "exitSkip": "Passer cette partie",
+      "modeTouch": "Toucher les choix",
+      "modeKeyboard": "Souris et clavier",
+      "modeSpeech": "Dire les réponses à voix haute",
+      "modePartner": "Avec un assistant"
+    },
+    "roleRunner": {
+      "loading": "Chargement de votre évaluation…",
+      "saveExit": "Enregistrer et quitter",
+      "back": "Retour",
+      "saving": "Enregistrement…",
+      "autosaved": "Enregistré automatiquement",
+      "saveFailed": "Échec de l'enregistrement — nouvel essai à l'étape suivante",
+      "minutesLeft": "Environ {count} min restantes — terminez quand vous voulez",
+      "saveContinue": "Enregistrer et continuer",
+      "submit": "Envoyer l'évaluation",
+      "submitting": "Envoi…",
+      "submitFailed": "Échec de l'envoi — vos réponses sont enregistrées ; réessayez.",
+      "reviewEyebrow": "Relecture",
+      "reviewTitle": "Relire et envoyer",
+      "reviewSub": "Chaque réponse est étiquetée {provenance} — votre regard reste le vôtre dans le profil de {name}.",
+      "edit": "Modifier",
+      "needsAnswer": "Réponse requise (ou « non observé »)",
+      "attestation": "Ces réponses reflètent mes propres observations de {name}. Quand je n'étais pas sûr(e) ou que je n'avais pas observé quelque chose, je l'ai indiqué plutôt que de deviner.",
+      "sectionsNav": "Rubriques",
+      "reviewNav": "Relire et envoyer",
+      "addContext": "+ Ajouter du contexte",
+      "editContext": "± Modifier le contexte",
+      "hideContext": "− Masquer le contexte",
+      "contextWhere": "Où l'avez-vous observé ?",
+      "contextWhen": "Quand",
+      "contextSupport": "Avec combien d'aide ?",
+      "contextExample": "Un exemple aide beaucoup (facultatif)",
+      "contextExamplePlaceholder": "p. ex. « ~20 minutes avec un minuteur visuel et un rappel »",
+      "choose": "Choisir…",
+      "textPlaceholder": "Écrivez ici (facultatif)…",
+      "submittedTitle": "Merci — envoyé.",
+      "submittedBody": "Chaque réponse est étiquetée {provenance} dans le profil de {name}. L'équipe examine chaque révision du profil avant tout changement.",
+      "submittedBoundary": "Ceci éclaire uniquement l'enseignement — ce n'est ni un diagnostic ni un dossier d'éligibilité.",
+      "backToDashboard": "Retour au tableau de bord",
+      "syncSynced": "Synchronisé avec l'équipe",
+      "syncPending": "Synchronisation — réessaie automatiquement",
+      "syncFailed": "Synchronisation différée — enregistré localement, nous réessaierons",
+      "syncSubmitted": "Envoyé",
+      "coachReview": "Relisez tout — vous pouvez modifier chaque section. L'envoi ajoute votre regard à l'ensemble.",
+      "coachDefault": "Ne répondez que sur ce que vous avez vu vous-même."
+    },
+    "review": {
+      "headerTitle": "Profil d'apprentissage de {name}",
+      "revision": "révision v{version}",
+      "approve": "Approuver la révision v{version}",
+      "resynthesize": "Resynthétiser",
+      "legalBanner": "Ceci est un profil pédagogique d'apprentissage — un appui de preuves pour l'enseignement. Ce n'est ni un diagnostic, ni une décision d'éligibilité, ni un dossier légal IDEA. Les décisions formelles reviennent à l'équipe qualifiée et au parent légalement autorisé.",
+      "emptyTitle": "Pas encore de révision du profil",
+      "emptyBody": "Une fois les évaluations et le bilan initial disponibles, une révision synthétisée du profil de {name} pourra être générée et examinée.",
+      "unavailableTitle": "La revue du profil n'est pas disponible ici",
+      "unavailableBody": "Le service d'évaluation n'est pas configuré dans cet environnement.",
+      "synthesizeCta": "Synthétiser à partir des preuves actuelles",
+      "noticeSynthesized": "Nouvelle révision synthétisée à partir des dernières preuves — en attente de validation.",
+      "noticeNoEvidence": "Pas encore de preuves — il faut d'abord des évaluations complétées, un bilan initial ou des documents officiels.",
+      "noticeSynthesizeFailed": "Impossible de synthétiser une révision pour le moment.",
+      "noticeApproved": "Révision approuvée — la reconstruction du cerveau l'utilisera sous validation de la famille.",
+      "noticeApproveForbidden": "Seul un référent d'éducation spécialisée ou un administrateur peut approuver les révisions du profil.",
+      "noticeApproveFailed": "Impossible d'enregistrer l'approbation.",
+      "confidence": "confiance {percent} %",
+      "rangePublished": "Plage publiée",
+      "sources": "Sources et règle de synthèse",
+      "conflictBadge": "Désaccord — plage publiée",
+      "conflictNote": "Les deux observations restent au dossier — aucune source ne prime sur une autre.",
+      "hypothesisBadge": "Hypothèse — à confirmer",
+      "hypothesisTest": "À vérifier via : {method}",
+      "bySetting": "Par contexte — les différences sont un signal, pas du bruit :",
+      "aacAvailable": "AAC disponible",
+      "accommodations": "Aménagements",
+      "requiredNeverFaded": "Obligatoire — jamais retiré automatiquement",
+      "coverage": "Couverture des preuves",
+      "needsMore": "Preuves supplémentaires nécessaires",
+      "reportedContext": "Contexte déclaré",
+      "verifiedRecord": "Document vérifié",
+      "unverifiedReport": "Déclaré — non vérifié",
+      "badgeLegend": "Légende des badges",
+      "limitations": "Limites",
+      "communication": "Communication et accès",
+      "drawerRuleConvergent": "Convergent/union — les valeurs avec au moins une source citée sont publiées ; deux sources indépendantes renforcent la confiance.",
+      "drawerRuleRange": "Séparé par contexte — les observations divergentes restent par contexte et sont publiées comme une plage ; rien n'est moyenné.",
+      "drawerVerification": "Vérification : {status}.",
+      "drawerNoRows": "Aucune preuve enregistrée pour cette affirmation.",
+      "drawerDeclared": "Déclaré : {state}",
+      "close": "Fermer"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "Forces et intérêts",
+            "title": "Commencer par les points forts.",
+            "sub": "Les forces et motivations ancrent tout le profil de {name} — les leçons se construisent dessus.",
+            "info": "Aivo ouvre chaque leçon par une force ou un intérêt. Cochez uniquement ce que vous avez réellement observé.",
+            "coach": "Ne répondez que sur ce que vous avez vu vous-même — « non observé » est aussi une réponse utile."
+          },
+          "communication": {
+            "eyebrow": "Communication et accès",
+            "title": "Comment {name} communique et répond.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
+          },
+          "attention": {
+            "eyebrow": "Attention et régulation",
+            "title": "Concentration, énergie et ce qui aide.",
+            "sub": "L'attention varie selon la tâche et le contexte — votre point de vue est une pièce du tableau.",
+            "info": "Des réponses différentes selon les contextes sont normales. Le profil garde séparées les observations de la maison, de la classe et des séances, et montre la plage.",
+            "coach": "Un exemple avec minutes et soutiens (« ~20 min avec des activités préférées ») vaut de l'or — ajoutez-le sous « Ajouter du contexte »."
+          },
+          "home": {
+            "eyebrow": "Routines à la maison et historique",
+            "title": "La vie à la maison.",
+            "sub": "Routines, stratégies qui fonctionnent et tout ce que vous voulez partager avec l'équipe.",
+            "info": "Les diagnostics ou services que vous signalez sont étiquetés « déclaré par la famille » jusqu'à vérification par un document officiel. Le partage est facultatif.",
+            "coach": "Les priorités de la famille orientent le plan — l'équipe les lit en premier."
+          },
+          "communicationMode": {
+            "eyebrow": "Profil d'accès",
+            "title": "Comment {name} communique la plupart du temps.",
+            "sub": "Cela définit comment Aivo présente et écoute — ce n'est jamais une mesure de compréhension."
+          },
+          "deviceInteraction": {
+            "eyebrow": "Profil d'accès",
+            "title": "Comment {name} utilise un appareil.",
+            "sub": "Pour que l'entraînement commence avec la bonne aide."
+          },
+          "responseMethod": {
+            "eyebrow": "Profil d'accès",
+            "title": "Comment {name} répond le mieux.",
+            "sub": "Chaque méthode de réponse est une réponse à part entière."
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "Forces et intérêts",
+            "title": "Commencer par les points forts.",
+            "sub": "Les forces et motivations ancrent tout le profil de {name} — les leçons se construisent dessus.",
+            "info": "Aivo ouvre chaque leçon par une force ou un intérêt. Cochez uniquement ce que vous avez réellement observé.",
+            "coach": "Ne répondez que sur ce que vous avez vu vous-même — « non observé » est aussi une réponse utile."
+          },
+          "communication": {
+            "eyebrow": "Communication et accès",
+            "title": "Comment {name} communique et répond.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
+          },
+          "attention": {
+            "eyebrow": "Attention et régulation",
+            "title": "Concentration, énergie et ce qui aide.",
+            "sub": "L'attention varie selon la tâche et le contexte — votre point de vue est une pièce du tableau.",
+            "info": "Des réponses différentes selon les contextes sont normales. Le profil garde séparées les observations de la maison, de la classe et des séances, et montre la plage.",
+            "coach": "Un exemple avec minutes et soutiens (« ~20 min avec des activités préférées ») vaut de l'or — ajoutez-le sous « Ajouter du contexte »."
+          },
+          "routines": {
+            "eyebrow": "Routines quotidiennes",
+            "title": "Votre temps avec {name}.",
+            "sub": "Routines et communication en milieu familier — un regard que la classe ne peut pas avoir.",
+            "info": "Les réponses de l'accompagnant éclairent l'enseignement. Elles ne changent pas qui détient l'autorité de décision éducative.",
+            "coach": "Les réussites aux transitions et au goûter sont de vraies données. Partagez-les."
+          },
+          "communicationMode": {
+            "eyebrow": "Profil d'accès",
+            "title": "Comment {name} communique la plupart du temps.",
+            "sub": "Cela définit comment Aivo présente et écoute — ce n'est jamais une mesure de compréhension."
+          },
+          "deviceInteraction": {
+            "eyebrow": "Profil d'accès",
+            "title": "Comment {name} utilise un appareil.",
+            "sub": "Pour que l'entraînement commence avec la bonne aide."
+          },
+          "responseMethod": {
+            "eyebrow": "Profil d'accès",
+            "title": "Comment {name} répond le mieux.",
+            "sub": "Chaque méthode de réponse est une réponse à part entière."
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "Forces et intérêts",
+            "title": "Commencer par les points forts.",
+            "sub": "Les forces et motivations ancrent tout le profil de {name} — les leçons se construisent dessus.",
+            "info": "Aivo ouvre chaque leçon par une force ou un intérêt. Cochez uniquement ce que vous avez réellement observé.",
+            "coach": "Ne répondez que sur ce que vous avez vu vous-même — « non observé » est aussi une réponse utile."
+          },
+          "communication": {
+            "eyebrow": "Communication et accès",
+            "title": "Comment {name} communique et répond.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
+          },
+          "attention": {
+            "eyebrow": "Attention et régulation",
+            "title": "Concentration, énergie et ce qui aide.",
+            "sub": "L'attention varie selon la tâche et le contexte — votre point de vue est une pièce du tableau.",
+            "info": "Des réponses différentes selon les contextes sont normales. Le profil garde séparées les observations de la maison, de la classe et des séances, et montre la plage.",
+            "coach": "Un exemple avec minutes et soutiens (« ~20 min avec des activités préférées ») vaut de l'or — ajoutez-le sous « Ajouter du contexte »."
+          },
+          "classroom": {
+            "eyebrow": "Classe et programme",
+            "title": "La participation dans votre classe.",
+            "sub": "Travail autonome, participation en groupe et ce que vous avez déjà essayé.",
+            "info": "Si l'assiduité ou l'emploi du temps a limité vos observations, indiquez « pas encore observé » — le profil signale le manque au lieu de deviner.",
+            "coach": "Votre liste d'« aménagements essayés » épargne au prochain enseignant un semestre d'essais-erreurs."
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "Forces et intérêts",
+            "title": "Commencer par les points forts.",
+            "sub": "Les forces et motivations ancrent tout le profil de {name} — les leçons se construisent dessus.",
+            "info": "Aivo ouvre chaque leçon par une force ou un intérêt. Cochez uniquement ce que vous avez réellement observé.",
+            "coach": "Ne répondez que sur ce que vous avez vu vous-même — « non observé » est aussi une réponse utile."
+          },
+          "communication": {
+            "eyebrow": "Communication et accès",
+            "title": "Comment {name} communique et répond.",
+            "sub": "Toute forme de communication compte autant — parole, AAC, signes, gestes, comportement.",
+            "info": "La AAC et les gestes sont de la communication, point. Cela n'implique jamais rien sur ce que {name} comprend.",
+            "coach": "Décrivez la communication dans VOTRE contexte — elle varie souvent selon le lieu, et c'est justement le signal."
+          },
+          "attention": {
+            "eyebrow": "Attention et régulation",
+            "title": "Concentration, énergie et ce qui aide.",
+            "sub": "L'attention varie selon la tâche et le contexte — votre point de vue est une pièce du tableau.",
+            "info": "Des réponses différentes selon les contextes sont normales. Le profil garde séparées les observations de la maison, de la classe et des séances, et montre la plage.",
+            "coach": "Un exemple avec minutes et soutiens (« ~20 min avec des activités préférées ») vaut de l'or — ajoutez-le sous « Ajouter du contexte »."
+          },
+          "service": {
+            "eyebrow": "Contexte du suivi",
+            "title": "Vos séances avec {name}.",
+            "sub": "Discipline, contexte, réponse aux guidances et vos recommandations pour l'apprentissage.",
+            "info": "Partagez ce qui concerne l'apprentissage. Les détails des outils formels restent clairement séparés de l'observation informelle.",
+            "coach": "Notez le niveau de guidance qui mène à la réussite — c'est ce que les leçons reproduiront."
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "Forces",
+              "stem": "Dans quoi {name} excelle-t-il/elle ? Cochez ce que vous avez vu à la maison."
+            },
+            "INT-01": {
+              "label": "Intérêts et motivations",
+              "stem": "Quels intérêts captivent {name} de façon fiable ?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Formes de communication",
+              "stem": "Comment {name} communique-t-il/elle avec vous à la maison ?"
+            },
+            "ACC-01": {
+              "label": "Méthodes de réponse et d'accès",
+              "stem": "Quelles manières de répondre conviennent le mieux à {name} ?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Attention soutenue",
+              "stem": "À la maison, {name} reste 10 minutes ou plus sur une activité choisie."
+            },
+            "REG-01": {
+              "label": "Soutiens efficaces",
+              "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "Routines",
+              "stem": "{name} suit sa routine du matin avec les mêmes étapes chaque jour."
+            },
+            "REG-02": {
+              "label": "Stratégies à la maison",
+              "stem": "Quelles stratégies fonctionnent à la maison ?"
+            },
+            "PRI-01": {
+              "label": "Priorités de la famille",
+              "stem": "Qu'est-ce qui compte le plus pour votre famille cette année ?"
+            },
+            "HIS-01": {
+              "label": "Contexte déclaré (facultatif)",
+              "stem": "{name} a-t-il/elle reçu l'un de ces éléments ? Facultatif — toujours étiqueté « déclaré par la famille »."
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "Mode de communication",
+              "stem": "Qu'est-ce qui décrit le mieux la communication de {name} la plupart du temps ?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "Interaction avec l'appareil",
+              "stem": "Comment {name} utilise-t-il/elle habituellement une tablette ou un ordinateur ?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "Méthode de réponse",
+              "stem": "Comment {name} répond-il/elle le plus confortablement ?"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "Forces",
+              "stem": "Dans quoi {name} excelle-t-il/elle quand vous êtes ensemble ?"
+            },
+            "INT-01": {
+              "label": "Intérêts et motivations",
+              "stem": "Quels intérêts captivent {name} de façon fiable ?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Formes de communication",
+              "stem": "Comment {name} communique-t-il/elle pendant votre temps ensemble ?"
+            },
+            "ACC-01": {
+              "label": "Méthodes de réponse et d'accès",
+              "stem": "Quelles manières de répondre conviennent le mieux à {name} ?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Attention soutenue",
+              "stem": "Pendant votre temps ensemble, {name} reste 10 minutes ou plus sur une activité."
+            },
+            "REG-01": {
+              "label": "Soutiens efficaces",
+              "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "Transitions",
+              "stem": "{name} gère les transitions entre activités quand je préviens à l'avance."
+            },
+            "COM-03": {
+              "label": "Communication dans les lieux familiers",
+              "stem": "{name} me fait savoir ce dont il/elle a besoin (mots, AAC, gestes) dans les lieux familiers."
+            },
+            "REG-02": {
+              "label": "Stratégies qui fonctionnent",
+              "stem": "Quelles stratégies fonctionnent pendant votre temps ensemble ?"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "Mode de communication",
+              "stem": "Qu'est-ce qui décrit le mieux la communication de {name} la plupart du temps ?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "Interaction avec l'appareil",
+              "stem": "Comment {name} utilise-t-il/elle habituellement une tablette ou un ordinateur ?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "Méthode de réponse",
+              "stem": "Comment {name} répond-il/elle le plus confortablement ?"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "Forces",
+              "stem": "Où {name} brille-t-il/elle dans votre classe ?"
+            },
+            "INT-01": {
+              "label": "Intérêts et motivations",
+              "stem": "Quels intérêts captivent {name} de façon fiable ?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Formes de communication",
+              "stem": "Comment {name} communique-t-il/elle en classe ?"
+            },
+            "ACC-01": {
+              "label": "Méthodes de réponse et d'accès",
+              "stem": "Quelles manières de répondre conviennent le mieux à {name} ?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Attention soutenue",
+              "stem": "En classe, {name} reste 10 minutes ou plus sur une tâche autonome assignée."
+            },
+            "REG-01": {
+              "label": "Soutiens efficaces",
+              "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "Travail autonome",
+              "stem": "{name} termine un travail autonome à son niveau avec des consignes standard."
+            },
+            "APA-02": {
+              "label": "Participation en groupe",
+              "stem": "{name} participe au travail en petit groupe (toute forme de communication compte)."
+            },
+            "ACM-01": {
+              "label": "Aménagements essayés",
+              "stem": "Quels aménagements avez-vous essayés cette année ?"
+            },
+            "RTI-01": {
+              "label": "Réponse au soutien",
+              "stem": "Si un soutien supplémentaire a été essayé, comment {name} a-t-il/elle répondu ?"
+            },
+            "CTX-01": {
+              "label": "Langue d'enseignement",
+              "stem": "Dans quelle langue {name} est-il/elle scolarisé(e) ?"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "Forces",
+              "stem": "Quelles forces {name} montre-t-il/elle dans vos séances ?"
+            },
+            "INT-01": {
+              "label": "Intérêts et motivations",
+              "stem": "Quels intérêts captivent {name} de façon fiable ?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Formes de communication",
+              "stem": "Quelles formes de communication observez-vous en séance ?"
+            },
+            "ACC-01": {
+              "label": "Méthodes de réponse et d'accès",
+              "stem": "Quelles manières de répondre conviennent le mieux à {name} ?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Attention soutenue",
+              "stem": "En séance, {name} soutient son attention sur une tâche structurée 10 minutes ou plus."
+            },
+            "REG-01": {
+              "label": "Soutiens efficaces",
+              "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "Spécialité",
+              "stem": "Votre spécialité"
+            },
+            "SVC-02": {
+              "label": "Lieu du suivi",
+              "stem": "Où voyez-vous {name} habituellement ?"
+            },
+            "REG-03": {
+              "label": "Niveau de guidance",
+              "stem": "Niveau de guidance typique pour réussir une nouvelle tâche :"
+            },
+            "ACM-02": {
+              "label": "Aménagements recommandés",
+              "stem": "Quels aménagements recommandez-vous pour le temps d'apprentissage ?"
+            },
+            "MEAS-01": {
+              "label": "Outils formels (facultatif)",
+              "stem": "Si vous avez utilisé un outil formel, notez-le ici."
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "Résoudre des casse-têtes",
+        "remembering_details": "Retenir les détails",
+        "making_building_things": "Fabriquer et construire",
+        "helping_others": "Aider les autres",
+        "big_imagination": "Grande imagination",
+        "noticing_patterns": "Repérer des régularités",
+        "physical_activity": "Activité physique",
+        "kindness_empathy": "Gentillesse et empathie",
+        "space": "L'espace",
+        "animals": "Les animaux",
+        "music": "La musique",
+        "building_lego": "Construction et LEGO",
+        "drawing_art": "Dessin et art",
+        "video_games": "Les jeux vidéo",
+        "sports_movement": "Sport et mouvement",
+        "stories": "Les histoires",
+        "numbers_patterns": "Nombres et régularités",
+        "cooking_helping": "Cuisiner et aider",
+        "spoken_words": "Mots parlés",
+        "aac_device_or_app": "Appareil ou appli de AAC",
+        "sign_language": "Langue des signes",
+        "gestures_pointing": "Gestes et pointage",
+        "pictures_or_symbols": "Images ou symboles",
+        "typing_or_writing": "Taper ou écrire",
+        "shows_me_through_behavior": "Me le montre par son comportement",
+        "touchscreen": "Écran tactile",
+        "mouse_keyboard": "Souris et clavier",
+        "speaking_answers": "Répondre à l'oral",
+        "switch_access": "Accès par contacteur",
+        "eye_gaze": "Commande oculaire",
+        "with_a_partner_s_help": "Avec l'aide d'un partenaire",
+        "almost_always": "Presque toujours",
+        "often": "Souvent",
+        "sometimes": "Parfois",
+        "rarely": "Rarement",
+        "movement_breaks": "Pauses en mouvement",
+        "quiet_space": "Espace calme",
+        "visual_timer": "Minuteur visuel",
+        "first_then_board": "Tableau « d'abord–ensuite »",
+        "fidget_tool": "Objet anti-stress",
+        "music_or_headphones": "Musique ou casque",
+        "deep_pressure": "Pression profonde",
+        "warning_before_changes": "Prévenir avant les changements",
+        "set_routines": "Routines fixes",
+        "a_choice_between_two_options": "Le choix entre deux options",
+        "countdown_warnings": "Avertissements de compte à rebours",
+        "breaks_before_hard_tasks": "Pauses avant les tâches difficiles",
+        "praise_rewards": "Encouragements et récompenses",
+        "doing_it_together_first": "Le faire ensemble d'abord",
+        "reading_confidence": "Confiance en lecture",
+        "enjoying_math": "Aimer les maths",
+        "making_friends": "Se faire des amis",
+        "independence": "Autonomie",
+        "communication_growth": "Progrès en communication",
+        "less_frustration": "Moins de frustration",
+        "autism_spectrum": "Spectre de l'autisme",
+        "adhd": "TDAH",
+        "dyslexia": "Dyslexie",
+        "speech_language_services": "Séances d'orthophonie",
+        "occupational_therapy": "Ergothérapie",
+        "sensory_processing": "Traitement sensoriel",
+        "anxiety": "Anxiété",
+        "prefer_not_to_say": "Je préfère ne pas répondre",
+        "verbal": "Parle avec des mots et des phrases",
+        "aac_device": "Utilise un appareil ou une appli de AAC",
+        "limited_verbal": "Utilise quelques mots",
+        "non_verbal": "Communique sans paroles",
+        "pre_symbolic": "Communique par le comportement et le mouvement",
+        "independent": "Autonome",
+        "with_prompts": "Avec rappels/guidances",
+        "guided": "Avec un accompagnement pas à pas",
+        "partner_assisted": "Avec l'aide d'un partenaire",
+        "hand_over_hand": "Main sous main",
+        "typing": "Taper au clavier",
+        "voice": "Parler",
+        "touch_select": "Toucher les choix",
+        "switch_scan": "Balayage par contacteur",
+        "partner_response": "Par l'intermédiaire d'un partenaire",
+        "extended_time": "Temps majoré",
+        "read_aloud_directions": "Consignes lues à voix haute",
+        "preferential_seating": "Placement privilégié",
+        "chunked_assignments": "Travaux découpés en étapes",
+        "visual_schedule": "Emploi du temps visuel",
+        "speech_to_text": "Dictée vocale",
+        "none_yet": "Aucun pour l'instant",
+        "strong_response": "Forte réponse",
+        "some_response": "Une certaine réponse",
+        "little_response_so_far": "Peu de réponse pour l'instant",
+        "not_tried_yet": "Pas encore essayé",
+        "english": "Anglais",
+        "spanish": "Espagnol",
+        "bilingual": "Bilingue",
+        "other": "Autre",
+        "speech_language": "Orthophonie",
+        "physical_therapy": "Kinésithérapie",
+        "behavior_bcba": "Comportement (BCBA)",
+        "counseling": "Accompagnement psychologique",
+        "school_therapy_room": "Salle de soins de l'école",
+        "push_in_classroom": "Intervention en classe",
+        "clinic": "Cabinet",
+        "home": "Maison",
+        "telehealth": "Téléconsultation",
+        "gesture_or_visual_cue": "Geste ou indice visuel",
+        "verbal_model": "Modèle verbal",
+        "step_by_step_guidance": "Accompagnement pas à pas",
+        "hand_under_hand": "Main sous main",
+        "read_aloud": "Lecture à voix haute",
+        "visual_supports": "Supports visuels",
+        "reduced_choices": "Choix réduits",
+        "aac_always_available": "AAC toujours disponible",
+        "sensory_breaks": "Pauses sensorielles"
+      },
+      "settings": {
+        "home": "Maison",
+        "relative_s_home": "Chez un proche",
+        "community_errands": "Sorties et courses",
+        "car_transitions": "Voiture et transitions",
+        "my_home": "Chez moi",
+        "learner_s_home": "Domicile de l'élève",
+        "after_school": "Périscolaire",
+        "community": "En sortie",
+        "whole_group": "Groupe entier",
+        "small_group": "Petit groupe",
+        "independent_work": "Travail autonome",
+        "specials_recess": "Ateliers / récréation",
+        "therapy_room": "Salle de soins",
+        "push_in_classroom": "Intervention en classe",
+        "clinic": "Cabinet",
+        "home_visit": "Visite à domicile"
+      },
+      "knowledge": {
+        "not_observed": "Pas encore observé",
+        "not_applicable": "Sans objet",
+        "unsure": "Je ne suis pas sûr(e)"
+      },
+      "when": {
+        "week": "Cette semaine",
+        "month": "Ce mois-ci",
+        "3mo": "3 derniers mois",
+        "older": "Il y a plus longtemps"
+      },
+      "support": {
+        "independent": "En autonomie",
+        "reminders": "Avec des rappels",
+        "steps": "Avec une aide pas à pas",
+        "physical": "Avec un soutien physique"
+      }
+    }
+  },
+  "nav": {
+    "primary": "Navigation principale",
+    "more": "Plus",
+    "skipToContent": "Aller au contenu",
+    "collapseSidebar": "Réduire la navigation",
+    "expandSidebar": "Développer la navigation",
+    "needsLearner": "Choisissez d'abord un apprenant",
+    "unreadCount": "{count} non lus",
+    "support": "Obtenir de l'aide",
+    "accessibilitySettings": "Paramètres d'accessibilité",
+    "signOut": "Se déconnecter",
+    "section": {
+      "workspace": "Espace de travail",
+      "family": "Famille",
+      "practice": "Pratique",
+      "utility": "Plus"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "Mis à jour il y a {minutes} min",
+      "refresh": "Actualiser"
+    },
+    "retryPending": {
+      "in": "Nouvelle tentative dans {seconds} s",
+      "now": "Nouvelle tentative…",
+      "retryNow": "Réessayer maintenant"
+    },
+    "syncPending": {
+      "willSync": "Sera synchronisé"
+    },
+    "rateLimited": {
+      "tryAgainIn": "Réessayer dans {time}"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded} enregistrés, {failed} en échec",
+      "itemSucceeded": "Enregistré",
+      "itemFailed": "En échec",
+      "retryFailed": "Réessayer les {count} en échec"
+    },
+    "accessRevoked": {
+      "title": "L'accès a pris fin",
+      "titleNamed": "Votre accès à {learner} a pris fin",
+      "body": "Vous ne pouvez plus consulter les informations de cet apprenant.",
+      "bodyContact": "Vous ne pouvez plus consulter les informations de cet apprenant. {contact} peut rétablir l'accès.",
+      "dismiss": "Ignorer"
+    },
+    "noRelationship": {
+      "title": "Aucun apprenant relié pour l'instant",
+      "body": "Les informations apparaîtront ici dès qu'une famille ou un établissement reliera un apprenant à votre compte.",
+      "pending": "En attente de l'acceptation de {who}."
+    },
+    "conflict": {
+      "title": "Quelqu'un d'autre a enregistré une version plus récente",
+      "body": "Vos modifications n'ont pas été enregistrées. Choisissez la version à conserver.",
+      "bodyBy": "{who} a enregistré une version plus récente {when}. Vos modifications n'ont pas été enregistrées — choisissez la version à conserver.",
+      "keepMine": "Garder ma version",
+      "takeNewest": "Prendre la plus récente",
+      "reviewDiff": "Voir les différences"
+    },
+    "restricted": {
+      "body": "Cette partie ne vous a pas été partagée."
     }
   }
 }

@@ -34,6 +34,13 @@ import {
 
 const IMPERSONATOR_COOKIE = "aivo_impersonator";
 
+/**
+ * Production fails CLOSED on the learner-PIN path (WS2). identity-svc is the ONE
+ * credential authority in production; the in-process scrypt store is a dev-only
+ * convenience and a one-time migration bridge, never a production login path.
+ */
+const isProduction = () => process.env.NODE_ENV === "production";
+
 const VALID_ROLES = new Set<Role>([
   "parent",
   "caregiver",
@@ -490,12 +497,14 @@ const pinLockKey = (learnerId: string) => `learner-pin:${learnerId}`;
  * Learner PIN sign-in → the learner stage.
  *
  * The authoritative PIN store is identity-svc's `learner_pin_credentials`
- * (argon2 + per-account lockout). When IDENTITY_SVC_URL is configured this
- * delegates verification there — a single store of record — and only falls back
- * to the in-process scrypt hash when identity-svc is unconfigured (local/PGlite
- * dev) or has no credential yet for a learner whose PIN predates consolidation
- * (the migration bridge). A local web-side brute-force guard stays as
- * defense-in-depth. Returns `{ ok: false }` on a bad/missing PIN; repeated
+ * (argon2 + per-account lockout). In PRODUCTION this is the ONLY credential
+ * authority: verification always delegates to identity-svc and every
+ * non-authoritative outcome (unconfigured / unreachable / no-credential) fails
+ * CLOSED — production never mints a web-local learner session (WS2). The
+ * in-process scrypt hash is used ONLY in non-production (local/PGlite dev, and
+ * as the one-time migration bridge exercised by scripts/backfill-learner-pins.ts
+ * before cut-over). A local web-side brute-force guard stays as defense-in-depth.
+ * Returns `{ ok: false }` on a bad/missing PIN or a fail-closed outcome; repeated
  * failures lock out.
  */
 export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
@@ -557,10 +566,36 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
   if (remote.status === "invalid") {
     return fail("pin_mismatch");
   }
-  // remote.status is "not_set" | "unconfigured" | "unreachable" → fall through to
-  // the in-process store: the only store in dev, the migration bridge for
-  // pre-consolidation PINs in prod, and resilience if identity-svc is briefly
-  // unreachable.
+
+  // remote.status is "not_set" | "unconfigured" | "unreachable".
+  //
+  // PRODUCTION — fail CLOSED (WS2). identity-svc is the sole credential
+  // authority; we never fall through to the forgeable in-process store, so
+  // production cannot mint a web-local learner session:
+  //   • not_set      → this learner's PIN was never migrated to identity-svc.
+  //                    Returned as a generic bad-PIN (no enumeration signal) and
+  //                    counts toward lockout. Run scripts/backfill-learner-pins.ts
+  //                    to import legacy hashes before cut-over.
+  //   • unconfigured → misconfiguration (IDENTITY_SVC_URL unset in production);
+  //                    degrade to a service error rather than a local session.
+  //   • unreachable  → dependency outage; degrade to a service error, never to a
+  //                    local credential check.
+  if (isProduction()) {
+    if (remote.status === "not_set") return fail("identity_not_set");
+    logEvent({
+      level: "error",
+      msg: "learner_pin_login_fail_closed",
+      reason: remote.status,
+      learnerId,
+      ...(row ? { tenantId: row.tenantId } : {}),
+    });
+    if (row) await safeAuditPinFailure(db, row.tenantId, learnerId, `identity_${remote.status}`);
+    return { ok: false, error: "unavailable" };
+  }
+
+  // ── Non-production ONLY: the in-process scrypt store ───────────────────────
+  // The single store in local/PGlite dev, and the migration bridge for PINs that
+  // predate identity-svc consolidation. Never reached under NODE_ENV=production.
   if (!row) return fail("learner_not_found");
   if (row.pinHash == null) return fail("pin_not_set");
   if (!(await verifyPin(pin, row.pinHash))) return fail("pin_mismatch");

@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+<script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#0F172A}
+a{color:#A78BFA}a:hover{color:#C4B5FD}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes scaleIn{from{transform:scale(.86) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes burst{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}
+@keyframes wig{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div data-screen-label="Curriculum coverage" style="position:fixed; inset:0; overflow:hidden; background:#0F172A">
+<div ref="{{ stageRef }}" style="position:absolute; left:50%; top:50%; width:1280px; height:800px; margin-left:-640px; margin-top:-400px; transform:scale({{ stageScale }}); transform-origin:center center; overflow:hidden; font-family:var(--font-body); user-select:none; -webkit-user-select:none">
+  <!-- ============ COVERAGE MATRIX ============ -->
+  <sc-if value="{{ isMatrix }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; inset:0; background:linear-gradient(160deg,#0F172A 0%,#1E1B4B 60%,#0F172A 100%)">
+      <div style="position:absolute; left:6%; top:-12%; width:400px; height:400px; border-radius:50%; background:#7C3AED; filter:blur(100px); opacity:.16"></div>
+      <div style="position:absolute; right:2%; bottom:-16%; width:360px; height:360px; border-radius:50%; background:#06B6D4; filter:blur(100px); opacity:.12"></div>
+    </div>
+    <div style="position:absolute; left:40px; right:40px; top:22px; display:flex; align-items:flex-end; justify-content:space-between; z-index:2">
+      <div>
+        <div style="font-size:12px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#A78BFA">Curriculum sweep · The Learner Stage</div>
+        <div style="font-family:var(--font-heading); font-weight:700; font-size:30px; color:#fff; margin-top:4px">One Stage, K–12 — every subject, every band</div>
+      </div>
+      <div style="font-size:13px; font-weight:700; color:rgba(255,255,255,.6); text-align:right; padding-bottom:4px">Every cell names its primitive. Cells with <span style="color:#fff">▶</span> are playable here.<br><a href="AivoStageAllTutors.dc.html" style="color:#A78BFA">31 K–5 scenes live in the tutor map →</a></div>
+    </div>
+    <div style="position:absolute; left:40px; right:40px; top:104px; display:grid; grid-template-columns:180px 1fr 1fr 1fr; gap:3px 8px; z-index:2">
+      <div></div>
+      <sc-for list="{{ bandHeads }}" as="bh" hint-placeholder-count="3">
+        <div style="border-radius:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); padding:6px 12px; display:flex; align-items:baseline; gap:8px">
+          <span style="font-family:var(--font-heading); font-weight:600; font-size:16px; color:#fff">{{ bh.label }}</span>
+          <span style="font-size:11.5px; font-weight:800; color:rgba(255,255,255,.55)">{{ bh.ages }} · {{ bh.mode }}</span>
+        </div>
+      </sc-for>
+      <sc-for list="{{ rows }}" as="rw" hint-placeholder-count="14">
+        <div style="display:flex; align-items:center; gap:8px; height:40px">
+          <span style="width:30px; height:30px; border-radius:10px; background:{{ rw.tint }}; display:flex; align-items:center; justify-content:center; font-size:16px; flex:none">{{ rw.e }}</span>
+          <div style="min-width:0">
+            <div style="font-family:var(--font-heading); font-weight:600; font-size:14.5px; color:#fff; line-height:1.1">{{ rw.name }}</div>
+            <div style="font-size:10.5px; font-weight:800; color:{{ rw.c }}; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap">{{ rw.subject }}</div>
+          </div>
+        </div>
+        <sc-for list="{{ rw.cells }}" as="cl" hint-placeholder-count="3">
+          <div style="height:40px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); padding:0 10px; display:flex; align-items:center; gap:8px; overflow:hidden">
+            <span style="font-size:11.5px; font-weight:700; color:rgba(255,255,255,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0">{{ cl.tags }}</span>
+            <sc-for list="{{ cl.plays }}" as="pl" hint-placeholder-count="0">
+              <button onClick="{{ pl.go }}" aria-label="{{ pl.aria }}" style="height:26px; padding:0 10px; border-radius:9999px; border:none; background:{{ rw.c }}; color:#fff; font-weight:800; font-size:11px; cursor:pointer; white-space:nowrap; flex:none; display:flex; align-items:center; gap:4px" style-hover="transform:translateY(-1px)" style-focus="box-shadow:0 0 0 2px #0F172A, 0 0 0 4px {{ rw.c }}">▶ {{ pl.t }}</button>
+            </sc-for>
+            <sc-for list="{{ cl.specs }}" as="sp" hint-placeholder-count="0">
+              <button onClick="{{ sp.go }}" aria-label="{{ sp.aria }}" style="height:26px; padding:0 10px; border-radius:9999px; border:1.5px solid {{ rw.c }}; background:{{ sp.bg }}; color:#fff; font-weight:800; font-size:11px; cursor:pointer; white-space:nowrap; flex:none" style-hover="background:rgba(255,255,255,.1)" style-focus="box-shadow:0 0 0 2px #0F172A, 0 0 0 4px {{ rw.c }}">{{ sp.label }}</button>
+            </sc-for>
+            <sc-if value="{{ cl.link }}" hint-placeholder-val="{{ false }}">
+              <a href="AivoStageAllTutors.dc.html" aria-label="Playable in the tutor map" style="height:26px; padding:0 10px; border-radius:9999px; border:1.5px solid rgba(255,255,255,.35); color:rgba(255,255,255,.85); font-weight:800; font-size:11px; white-space:nowrap; flex:none; display:flex; align-items:center; text-decoration:none">↗ play</a>
+            </sc-if>
+          </div>
+        </sc-for>
+      </sc-for>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:14px; text-align:center; font-size:12.5px; font-weight:700; color:rgba(255,255,255,.45); z-index:2">▶ playable here · ◻ designed spec · ↗ playable in the tutor map — same SceneSpec, same primitive library, registers shift by band</div>
+  </sc-if>
+  <!-- ============ DESIGN SPEC SHEET ============ -->
+  <sc-if value="{{ isSpec }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:linear-gradient(160deg,#0F172A 0%,#1E1B4B 70%,#0F172A 100%)"></div>
+    <div style="position:absolute; right:4%; top:6%; width:280px; height:280px; border-radius:50%; background:{{ spC }}; filter:blur(110px); opacity:.18"></div>
+    <div style="position:absolute; left:0; right:0; top:0; height:58px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; z-index:30">
+      <button onClick="{{ backToMatrix }}" style="height:44px; padding:0 18px; border-radius:9999px; border:1px solid rgba(255,255,255,.25); background:rgba(15,23,42,.5); backdrop-filter:blur(6px); color:#fff; font-weight:800; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:8px" style-hover="background:rgba(15,23,42,.65)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z"></path><path d="M14 3h7v7h-7z"></path><path d="M3 14h7v7H3z"></path><path d="M14 14h7v7h-7z"></path></svg>
+        Coverage map
+      </button>
+      <div style="height:44px; padding:0 18px; border-radius:9999px; background:rgba(15,23,42,.5); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); display:flex; align-items:center; gap:9px">
+        <span style="font-size:19px">{{ spE }}</span>
+        <span style="font-family:var(--font-heading); font-weight:600; font-size:16px; color:#fff">{{ spTutor }}</span>
+        <span style="font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.65)">{{ spSubject }} · {{ spBand }}</span>
+        <span style="font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#0F172A; background:#FDE68A; border-radius:9999px; padding:3px 9px">Design spec</span>
+      </div>
+      <div style="display:flex; gap:8px">
+        <button aria-label="Previous spec" onClick="{{ prevSpec }}" style="width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(15,23,42,.5); color:#fff; font-size:18px; cursor:pointer" style-hover="background:rgba(15,23,42,.65)">←</button>
+        <button aria-label="Next spec" onClick="{{ nextSpec }}" style="width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(15,23,42,.5); color:#fff; font-size:18px; cursor:pointer" style-hover="background:rgba(15,23,42,.65)">→</button>
+      </div>
+    </div>
+    <div style="position:absolute; left:40px; top:88px; width:660px; height:640px; border-radius:26px; background:rgba(2,6,23,.55); border:1px solid rgba(255,255,255,.14); z-index:2; padding:26px; box-sizing:border-box; display:flex; flex-direction:column; gap:18px; overflow:hidden">
+      <sc-if value="{{ spHasGoal }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; flex-direction:column; gap:6px">
+          <div style="display:flex; align-items:center; gap:12px; background:{{ spGoalBg }}; border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:10px 14px">
+            <div style="display:flex; gap:5px; flex:none">
+              <sc-for list="{{ spDots }}" as="d" hint-placeholder-count="0"><span style="width:9px; height:9px; border-radius:50%; background:{{ d.bg }}"></span></sc-for>
+            </div>
+            <span aria-live="polite" style="font-size:14px; font-weight:800; color:#fff; line-height:1.4">{{ spGoal }}</span>
+          </div>
+          <sc-if value="{{ spMsg }}" hint-placeholder-val="{{ false }}"><span aria-live="polite" style="font-size:13px; font-weight:800; color:#FDE68A; padding:0 4px">{{ spMsg }}</span></sc-if>
+        </div>
+      </sc-if>
+      <sc-for list="{{ spWidgets }}" as="w" hint-placeholder-count="0">
+        <sc-if value="{{ w.isChips }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <sc-if value="{{ w.label }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.55)">{{ w.label }}</span></sc-if>
+            <div style="display:flex; flex-wrap:wrap; gap:8px">
+              <sc-for list="{{ w.items }}" as="ci" hint-placeholder-count="0">
+                <button onClick="{{ ci.tap }}" aria-label="{{ ci.t }}" style="height:38px; padding:0 14px; border-radius:9999px; background:{{ ci.bg }}; border:1.5px solid {{ ci.bd }}; color:{{ ci.fg }}; font-weight:800; font-size:13.5px; display:flex; align-items:center; gap:6px; white-space:nowrap; cursor:pointer; transition:background .15s, border-color .15s" style-hover="border-color:rgba(255,255,255,.6)" style-active="transform:scale(.96)" style-focus="box-shadow:0 0 0 2px #0F172A, 0 0 0 4px {{ spC }}">{{ ci.t }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isSlots }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:10px; align-items:flex-end">
+            <sc-for list="{{ w.items }}" as="si" hint-placeholder-count="0">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:5px">
+                <span style="width:{{ w.sw }}px; height:{{ w.sw }}px; border-radius:14px; border:2.5px dashed rgba(255,255,255,.4); background:rgba(255,255,255,.05); display:flex; align-items:center; justify-content:center; font-size:20px; color:rgba(255,255,255,.8)">{{ si.t }}</span>
+                <span style="font-size:11px; font-weight:800; color:rgba(255,255,255,.5)">{{ si.sub }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isBins }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:12px">
+            <sc-for list="{{ w.items }}" as="bi" hint-placeholder-count="0">
+              <button onClick="{{ bi.tap }}" aria-label="{{ bi.t }}" style="width:170px; height:92px; border-radius:18px; border:2.5px dashed rgba(255,255,255,.4); background:rgba(255,255,255,.05); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer" style-hover="background:rgba(255,255,255,.12)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.7)">
+                <span style="font-size:24px">{{ bi.e }}</span>
+                <span style="font-size:12.5px; font-weight:800; color:rgba(255,255,255,.85)">{{ bi.t }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isSlider }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:center; gap:14px">
+            <span style="width:110px; font-size:13.5px; font-weight:800; color:rgba(255,255,255,.85)">{{ w.label }}</span>
+            <div style="position:relative; width:340px; height:12px; border-radius:6px; background:rgba(255,255,255,.14)">
+              <span style="position:absolute; left:{{ w.zl }}px; width:{{ w.zw }}px; top:0; bottom:0; border-radius:6px; background:rgba(52,211,153,.35)"></span>
+              <span style="position:absolute; left:{{ w.tx }}px; top:50%; width:26px; height:26px; margin-left:-13px; margin-top:-13px; border-radius:50%; background:#fff; box-shadow:var(--shadow-md)"></span>
+            </div>
+            <span style="font-family:var(--font-heading); font-weight:700; font-size:18px; color:#fff">{{ w.val }}</span>
+            <sc-if value="{{ w.step }}" hint-placeholder-val="{{ false }}">
+              <button aria-label="Decrease" onClick="{{ w.dn }}" style="width:40px; height:40px; border-radius:12px; border:none; background:rgba(255,255,255,.92); font-size:18px; font-weight:800; cursor:pointer" style-active="transform:scale(.94)">−</button>
+              <button aria-label="Increase" onClick="{{ w.up }}" style="width:40px; height:40px; border-radius:12px; border:none; background:rgba(255,255,255,.92); font-size:18px; font-weight:800; cursor:pointer" style-active="transform:scale(.94)">+</button>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isMeter }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:6px">
+            <div style="display:flex; justify-content:space-between; align-items:baseline">
+              <span style="font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.55)">{{ w.label }}</span>
+              <span style="font-family:var(--font-heading); font-weight:700; font-size:17px; color:#fff">{{ w.disp }}</span>
+            </div>
+            <div style="position:relative; width:100%; height:16px; border-radius:8px; background:rgba(255,255,255,.12); overflow:hidden">
+              <span style="position:absolute; left:0; top:0; bottom:0; width:{{ w.pct }}%; border-radius:8px; background:{{ w.c }}"></span>
+            </div>
+            <sc-if value="{{ w.zones }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px; font-weight:700; color:rgba(255,255,255,.5)">{{ w.zones }}</span></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isBars }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:flex-end; gap:7px; height:110px; padding-top:6px">
+            <sc-for list="{{ w.items }}" as="bv" hint-placeholder-count="0">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px">
+                <span style="width:26px; height:{{ bv.h }}px; border-radius:6px 6px 2px 2px; background:{{ bv.c }}"></span>
+                <span style="font-size:9.5px; font-weight:800; color:rgba(255,255,255,.5)">{{ bv.l }}</span>
+              </div>
+            </sc-for>
+            <span style="margin-left:12px; font-size:12px; font-weight:700; color:rgba(255,255,255,.6); max-width:150px; line-height:1.4">{{ w.note }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isTimeline }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative; height:96px; margin-top:6px">
+            <div style="position:absolute; left:0; right:0; top:62px; height:4px; border-radius:2px; background:rgba(255,255,255,.3)"></div>
+            <sc-for list="{{ w.ticks }}" as="tk" hint-placeholder-count="0">
+              <div style="position:absolute; left:{{ tk.x }}px; top:56px; width:2px; height:16px; background:rgba(255,255,255,.5)"></div>
+              <span style="position:absolute; left:{{ tk.x }}px; top:76px; transform:translateX(-50%); font-size:11px; font-weight:800; color:rgba(255,255,255,.6)">{{ tk.l }}</span>
+            </sc-for>
+            <sc-for list="{{ w.spans }}" as="sn" hint-placeholder-count="0">
+              <div style="position:absolute; left:{{ sn.x }}px; top:{{ sn.y }}px; width:{{ sn.w }}px; height:22px; border-radius:11px; background:{{ sn.c }}; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff; white-space:nowrap; padding:0 8px">{{ sn.l }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isStaff }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative; height:104px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); padding:14px">
+            <div style="position:absolute; left:14px; right:14px; top:26px; height:1.5px; background:rgba(255,255,255,.35)"></div>
+            <div style="position:absolute; left:14px; right:14px; top:42px; height:1.5px; background:rgba(255,255,255,.35)"></div>
+            <div style="position:absolute; left:14px; right:14px; top:58px; height:1.5px; background:rgba(255,255,255,.35)"></div>
+            <sc-for list="{{ w.notes }}" as="nt" hint-placeholder-count="0">
+              <div style="position:absolute; left:{{ nt.x }}px; top:{{ nt.y }}px; width:22px; height:16px; border-radius:50%; background:{{ nt.c }}; transform:rotate(-18deg)"></div>
+              <div style="position:absolute; left:{{ nt.sx }}px; top:{{ nt.sy }}px; width:2.5px; height:34px; background:{{ nt.c }}"></div>
+            </sc-for>
+            <span style="position:absolute; right:14px; bottom:8px; font-size:12px; font-weight:800; color:#FDE68A">{{ w.count }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isBubbles }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <sc-for list="{{ w.conv }}" as="cb" hint-placeholder-count="0">
+              <div style="align-self:{{ cb.side }}; max-width:380px; background:{{ cb.bg }}; color:{{ cb.fg }}; border-radius:{{ cb.r }}; padding:9px 14px; font-size:14px; font-weight:700; line-height:1.4">{{ cb.t }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isThirds }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative; width:330px; height:210px; border-radius:14px; background:linear-gradient(180deg,#334155,#1E293B); border:1px solid rgba(255,255,255,.2); overflow:hidden">
+            <div style="position:absolute; left:33.3%; top:0; bottom:0; width:1.5px; background:rgba(255,255,255,.35)"></div>
+            <div style="position:absolute; left:66.6%; top:0; bottom:0; width:1.5px; background:rgba(255,255,255,.35)"></div>
+            <div style="position:absolute; top:33.3%; left:0; right:0; height:1.5px; background:rgba(255,255,255,.35)"></div>
+            <div style="position:absolute; top:66.6%; left:0; right:0; height:1.5px; background:rgba(255,255,255,.35)"></div>
+            <sc-if value="{{ w.dotOn }}" hint-placeholder-val="{{ true }}"><span style="position:absolute; left:33.3%; top:33.3%; width:34px; height:34px; margin-left:-17px; margin-top:-17px; border-radius:50%; background:#FDE68A; box-shadow:0 0 0 6px rgba(253,230,138,.25)"></span></sc-if>
+            <span style="position:absolute; left:50%; top:50%; width:26px; height:26px; margin-left:-13px; margin-top:-13px; border-radius:50%; border:2.5px dashed rgba(255,255,255,.45)"></span>
+            <sc-for list="{{ w.spots }}" as="sp2" hint-placeholder-count="0">
+              <button aria-label="{{ sp2.aria }}" onClick="{{ sp2.tap }}" style="position:absolute; left:{{ sp2.left }}; top:{{ sp2.top }}; width:52px; height:52px; margin-left:-26px; margin-top:-26px; border-radius:50%; border:none; background:transparent; cursor:pointer; padding:0" style-hover="background:rgba(255,255,255,.14)" style-focus="box-shadow:inset 0 0 0 3px rgba(255,255,255,.8)"></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isCircuit }}" hint-placeholder-val="{{ false }}">
+          <svg width="420" height="150" viewBox="0 0 420 150">
+            <rect x="30" y="60" width="34" height="30" rx="4" fill="#F59E0B"></rect>
+            <line x1="64" y1="75" x2="180" y2="75" stroke="rgba(255,255,255,.6)" stroke-width="4"></line>
+            <rect x="180" y="58" width="56" height="34" rx="8" fill="{{ w.slotFill }}" stroke="{{ w.slotStroke }}" stroke-width="3" stroke-dasharray="{{ w.slotDash }}"></rect>
+            <line x1="236" y1="75" x2="330" y2="75" stroke="rgba(255,255,255,.6)" stroke-width="4"></line>
+            <circle cx="352" cy="75" r="20" fill="{{ w.bulbFill }}" stroke="#FDE68A" stroke-width="3"></circle>
+            <line x1="30" y1="75" x2="30" y2="128" stroke="rgba(255,255,255,.6)" stroke-width="4"></line>
+            <line x1="30" y1="128" x2="352" y2="128" stroke="rgba(255,255,255,.6)" stroke-width="4"></line>
+            <line x1="352" y1="128" x2="352" y2="95" stroke="rgba(255,255,255,.6)" stroke-width="4"></line>
+            <line x1="120" y1="128" x2="150" y2="{{ w.swY2 }}" stroke="#fff" stroke-width="4" stroke-linecap="round"></line>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ w.isTruss }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative; width:480px; height:140px">
+          <button aria-label="Add the missing diagonal member" onClick="{{ w.tap }}" style="position:absolute; left:250px; top:36px; width:84px; height:78px; border:none; background:transparent; cursor:pointer; padding:0; z-index:2" style-hover="background:rgba(255,255,255,.08)" style-focus="box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)"></button>
+          <svg width="480" height="140" viewBox="0 0 480 140">
+            <line x1="20" y1="110" x2="460" y2="110" stroke="rgba(255,255,255,.7)" stroke-width="5"></line>
+            <line x1="80" y1="110" x2="140" y2="40" stroke="rgba(255,255,255,.55)" stroke-width="4"></line>
+            <line x1="140" y1="40" x2="340" y2="40" stroke="rgba(255,255,255,.55)" stroke-width="4"></line>
+            <line x1="340" y1="40" x2="400" y2="110" stroke="rgba(255,255,255,.55)" stroke-width="4"></line>
+            <line x1="140" y1="40" x2="140" y2="110" stroke="rgba(255,255,255,.4)" stroke-width="3"></line>
+            <line x1="240" y1="40" x2="240" y2="110" stroke="rgba(255,255,255,.4)" stroke-width="3"></line>
+            <line x1="340" y1="40" x2="340" y2="110" stroke="rgba(255,255,255,.4)" stroke-width="3"></line>
+            <line x1="140" y1="110" x2="240" y2="40" stroke="#34D399" stroke-width="4"></line>
+            <line x1="240" y1="110" x2="340" y2="40" stroke="{{ w.tstroke }}" stroke-width="4" stroke-dasharray="{{ w.tdash }}"></line>
+            <path d="M 240 8 l -7 14 h 14 z" fill="#F87171"></path>
+            <line x1="240" y1="22" x2="240" y2="36" stroke="#F87171" stroke-width="3"></line>
+          </svg>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isCode }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius:14px; background:#0B1220; border:1px solid rgba(255,255,255,.14); padding:14px 16px; font-family:var(--font-mono, 'JetBrains Mono', monospace); font-size:13.5px; line-height:1.7">
+            <sc-for list="{{ w.lines }}" as="ln" hint-placeholder-count="0">
+              <div style="color:{{ ln.c }}; white-space:pre">{{ ln.t }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isTests }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:8px">
+            <sc-for list="{{ w.items }}" as="tc" hint-placeholder-count="0">
+              <span style="height:34px; padding:0 12px; border-radius:10px; background:{{ tc.bg }}; border:1.5px solid {{ tc.bd }}; color:{{ tc.fg }}; font-weight:800; font-size:12.5px; display:flex; align-items:center; gap:6px; font-family:var(--font-mono,'JetBrains Mono',monospace)">{{ tc.t }}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isRecorder }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:center; gap:18px">
+            <button aria-label="Record" onClick="{{ w.recTap }}" style="width:74px; height:74px; border-radius:50%; border:none; background:linear-gradient(135deg,#EC4899,#BE185D); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 24px rgba(190,24,93,.4); cursor:pointer" style-active="transform:scale(.95)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)"><span style="width:22px; height:22px; border-radius:{{ w.recR }}px; background:#fff"></span></button>
+            <div style="display:flex; align-items:center; gap:4px; height:52px">
+              <sc-for list="{{ w.bars }}" as="wb" hint-placeholder-count="0">
+                <span style="width:6px; height:{{ wb.h }}px; border-radius:3px; background:rgba(236,72,153,.8); animation:{{ wb.anim }}; transform-origin:center"></span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isMap }}" hint-placeholder-val="{{ false }}">
+          <div style="position:relative; width:420px; height:190px; border-radius:16px; background:rgba(8,47,73,.6); border:1px solid rgba(255,255,255,.16); overflow:hidden">
+            <div style="position:absolute; left:8%; top:16%; width:150px; height:110px; background:rgba(52,211,153,.4); border-radius:58% 42% 55% 45% / 50% 60% 40% 50%"></div>
+            <div style="position:absolute; left:44%; top:38%; width:180px; height:120px; background:rgba(253,230,138,.35); border-radius:45% 55% 48% 52% / 55% 45% 55% 45%"></div>
+            <div style="position:absolute; left:30%; top:24%; width:120px; height:86px; background:rgba(168,85,247,.35); border-radius:52% 48% 45% 55% / 48% 52% 48% 52%; mix-blend-mode:screen"></div>
+            <span style="position:absolute; left:41%; top:34%; font-size:24px">📍</span>
+            <button aria-label="Drop the pin on the overlap" onClick="{{ w.pinTap }}" style="position:absolute; left:36%; top:24%; width:80px; height:70px; border:none; background:transparent; cursor:pointer; padding:0" style-hover="background:rgba(255,255,255,.1)" style-focus="box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)"></button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isWeek }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:8px">
+            <sc-for list="{{ w.items }}" as="dy" hint-placeholder-count="0">
+              <div style="width:72px; height:78px; border-radius:14px; background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.14); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px">
+                <span style="font-size:10.5px; font-weight:800; color:rgba(255,255,255,.5)">{{ dy.d }}</span>
+                <span style="height:26px; padding:0 10px; border-radius:9999px; background:{{ dy.c }}; color:#fff; font-weight:800; font-size:11.5px; display:flex; align-items:center">{{ dy.t }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ w.isNote }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px; font-weight:700; color:rgba(255,255,255,.65); line-height:1.5; border-left:3px solid {{ spC }}; padding-left:12px">{{ w.t }}</div>
+        </sc-if>
+      </sc-for>
+      <div style="margin-top:auto; font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.4)">Interface mock · {{ spPrimitive }}</div>
+    </div>
+    <div style="position:absolute; left:740px; right:40px; top:88px; bottom:60px; z-index:2; display:flex; flex-direction:column; gap:16px; overflow:hidden">
+      <div>
+        <div style="font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:{{ spC }}">{{ spSkill }}</div>
+        <div style="font-family:var(--font-heading); font-weight:700; font-size:32px; color:#fff; margin-top:4px; line-height:1.15">{{ spTitle }}</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:9px">
+        <span style="font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.55)">How it plays</span>
+        <sc-for list="{{ spSteps }}" as="st" hint-placeholder-count="0">
+          <div style="display:flex; gap:10px; align-items:flex-start">
+            <span style="flex:none; width:24px; height:24px; border-radius:50%; background:{{ spC }}; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px">{{ st.n }}</span>
+            <span style="font-size:14.5px; font-weight:700; color:rgba(255,255,255,.85); line-height:1.45">{{ st.t }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <span style="font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.55)">Feedback & access</span>
+        <sc-for list="{{ spNotes }}" as="no" hint-placeholder-count="0">
+          <div style="display:flex; gap:9px; align-items:flex-start">
+            <span style="flex:none; width:18px; height:18px; border-radius:50%; background:rgba(16,185,129,.25); color:#34D399; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; margin-top:2px">✓</span>
+            <span style="font-size:13.5px; font-weight:700; color:rgba(255,255,255,.7); line-height:1.45">{{ no.t }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto">
+        <span style="height:30px; padding:0 12px; border-radius:9999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.8); font-weight:800; font-size:12px; display:flex; align-items:center">touch</span>
+        <span style="height:30px; padding:0 12px; border-radius:9999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.8); font-weight:800; font-size:12px; display:flex; align-items:center">stylus</span>
+        <span style="height:30px; padding:0 12px; border-radius:9999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.8); font-weight:800; font-size:12px; display:flex; align-items:center">keyboard</span>
+        <span style="height:30px; padding:0 12px; border-radius:9999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.8); font-weight:800; font-size:12px; display:flex; align-items:center">switch scanning</span>
+      </div>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:16px; text-align:center; font-size:12.5px; font-weight:700; color:rgba(255,255,255,.45); z-index:2">Spec {{ spIdx }} of {{ spTotal }} · tap → on the top bar to walk the whole library</div>
+  </sc-if>
+  <!-- ============ SCENE ============ -->
+  <sc-if value="{{ isScene }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:{{ worldBg }}"></div>
+    <div style="position:absolute; right:6%; top:8%; width:300px; height:300px; border-radius:50%; background:{{ tutorColor }}; filter:blur(110px); opacity:.2"></div>
+    <!-- prompt card -->
+    <div style="position:absolute; left:20px; top:74px; width:400px; background:rgba(255,255,255,.95); backdrop-filter:blur(8px); border-radius:22px; padding:14px 16px 14px 14px; box-shadow:var(--shadow-lg); z-index:20; display:flex; gap:12px; align-items:flex-start; animation:scaleIn .4s var(--ease-out)">
+      <button aria-label="Read the problem aloud" onClick="{{ readAloud }}" style="flex:none; width:44px; height:44px; border-radius:50%; border:none; background:{{ tutorTint }}; color:{{ tutorColor }}; display:flex; align-items:center; justify-content:center; cursor:pointer" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px {{ tutorColor }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.2 6a9 9 0 0 1 0 12"></path></svg>
+      </button>
+      <div style="display:flex; flex-direction:column; gap:5px; padding-top:2px">
+        <span style="font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:{{ tutorColor }}">{{ skillLabel }} · {{ bandLabel }}</span>
+        <div style="display:flex; flex-wrap:wrap; gap:2px 0; font-size:18px; font-weight:700; line-height:1.45; color:var(--fg-1)">
+          <sc-for list="{{ promptWords }}" as="wd" hint-placeholder-count="0"><span style="padding:0 3px; border-radius:6px; background:{{ wd.bg }}; transition:background .15s">{{ wd.w }}</span></sc-for>
+        </div>
+      </div>
+    </div>
+    <!-- FRACTION LINE -->
+    <sc-if value="{{ isFrac }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; left:660px; top:236px; transform:translateX(-50%); background:rgba(255,255,255,.95); border-radius:20px; padding:14px 22px; box-shadow:var(--shadow-lg); z-index:2; display:flex; align-items:center; gap:14px">
+        <span style="font-size:13px; font-weight:800; color:var(--fg-3); text-transform:uppercase; letter-spacing:.08em">Place this fraction</span>
+        <span style="display:inline-flex; flex-direction:column; align-items:center; font-family:var(--font-heading); font-weight:700; font-size:26px; color:var(--fg-1); line-height:1.05"><span>3</span><span style="width:26px; height:3px; background:var(--fg-1); border-radius:2px; margin:2px 0"></span><span>4</span></span>
+      </div>
+      <div style="position:absolute; left:340px; top:468px; width:700px; height:5px; border-radius:3px; background:rgba(255,255,255,.85); z-index:1"></div>
+      <sc-for list="{{ fracTicks }}" as="ft" hint-placeholder-count="0">
+        <div style="position:absolute; left:{{ ft.x }}px; top:{{ ft.ty }}px; width:3px; height:{{ ft.th }}px; background:rgba(255,255,255,.85); margin-left:-1px; z-index:1"></div>
+      </sc-for>
+      <span style="position:absolute; left:340px; top:508px; transform:translateX(-50%); font-family:var(--font-heading); font-weight:600; font-size:24px; color:#fff; z-index:1">0</span>
+      <span style="position:absolute; left:1040px; top:508px; transform:translateX(-50%); font-family:var(--font-heading); font-weight:600; font-size:24px; color:#fff; z-index:1">1</span>
+      <sc-for list="{{ fracBtns }}" as="fb" hint-placeholder-count="0">
+        <button aria-label="{{ fb.aria }}" onClick="{{ fb.tap }}" style="position:absolute; left:{{ fb.x }}px; top:470px; width:64px; height:64px; margin-left:-32px; margin-top:-32px; border-radius:50%; border:{{ fb.border }}; background:{{ fb.bg }}; cursor:pointer; z-index:2; animation:{{ fb.anim }}" style-hover="background:rgba(255,255,255,.25)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px {{ tutorColor }}"></button>
+      </sc-for>
+      <sc-if value="{{ fracMark }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; left:{{ fracMarkX }}px; top:434px; transform:translateX(-50%); z-index:3; animation:popIn .3s ease; display:flex; flex-direction:column; align-items:center; gap:2px">
+          <span style="min-width:52px; height:36px; border-radius:12px; background:{{ tutorColor }}; color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-heading); font-weight:700; font-size:17px; padding:0 8px">3/4</span>
+          <span style="width:0; height:0; border-left:8px solid transparent; border-right:8px solid transparent; border-top:10px solid {{ tutorColor }}"></span>
+        </div>
+      </sc-if>
+    </sc-if>
+    <!-- ANGLE -->
+    <sc-if value="{{ isAngle }}" hint-placeholder-val="{{ false }}">
+      <svg width="640" height="360" viewBox="0 0 640 360" style="position:absolute; left:460px; top:180px; z-index:1; overflow:visible">
+        <path d="M 560 320 A 240 240 0 0 0 80 320" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"></path>
+        <sc-for list="{{ protTicks }}" as="pt" hint-placeholder-count="0">
+          <line x1="{{ pt.x1 }}" y1="{{ pt.y1 }}" x2="{{ pt.x2 }}" y2="{{ pt.y2 }}" stroke="rgba(255,255,255,.3)" stroke-width="2"></line>
+        </sc-for>
+        <path d="{{ arcPath }}" fill="none" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"></path>
+        <line x1="320" y1="320" x2="560" y2="320" stroke="#fff" stroke-width="6" stroke-linecap="round"></line>
+        <line x1="320" y1="320" x2="{{ angleX2 }}" y2="{{ angleY2 }}" stroke="{{ angleRayColor }}" stroke-width="6" stroke-linecap="round"></line>
+        <circle cx="320" cy="320" r="9" fill="#fff"></circle>
+      </svg>
+      <div style="position:absolute; left:780px; top:270px; transform:translateX(-50%); font-family:var(--font-heading); font-weight:700; font-size:44px; color:#fff; z-index:2; text-shadow:0 4px 16px rgba(2,6,23,.5)">{{ thetaLabel }}</div>
+      <div style="position:absolute; left:780px; top:560px; transform:translateX(-50%); display:flex; gap:12px; z-index:2">
+        <button aria-label="Turn 15 degrees smaller" onClick="{{ angMinus }}" style="width:64px; height:56px; border-radius:16px; border:none; background:rgba(255,255,255,.95); font-family:var(--font-heading); font-weight:700; font-size:22px; cursor:pointer; box-shadow:var(--shadow-md)" style-active="transform:scale(.95)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px {{ tutorColor }}">−15°</button>
+        <button aria-label="Turn 15 degrees bigger" onClick="{{ angPlus }}" style="width:64px; height:56px; border-radius:16px; border:none; background:rgba(255,255,255,.95); font-family:var(--font-heading); font-weight:700; font-size:22px; cursor:pointer; box-shadow:var(--shadow-md)" style-active="transform:scale(.95)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px {{ tutorColor }}">+15°</button>
+        <button onClick="{{ angLock }}" disabled="{{ angLockDis }}" style="height:56px; padding:0 26px; border-radius:9999px; border:none; background:linear-gradient(135deg,#7C3AED,#9333EA); color:#fff; font-family:var(--font-heading); font-weight:600; font-size:18px; cursor:pointer; box-shadow:var(--shadow-purple); opacity:{{ angLockOp }}" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px {{ tutorColor }}">Lock it in</button>
+      </div>
+    </sc-if>
+    <!-- BALANCE -->
+    <sc-if value="{{ isBal }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; left:790px; top:170px; transform:translateX(-50%); font-family:var(--font-heading); font-weight:700; font-size:44px; color:#fff; z-index:2; text-shadow:0 4px 16px rgba(2,6,23,.5)">{{ balEq }}</div>
+      <div style="position:absolute; left:490px; top:300px; width:600px; height:10px; border-radius:5px; background:#CBD5E1; z-index:1; box-shadow:0 6px 16px rgba(2,6,23,.4)"></div>
+      <div style="position:absolute; left:784px; top:300px; width:12px; height:120px; background:#94A3B8; z-index:1"></div>
+      <div style="position:absolute; left:740px; top:414px; width:100px; height:14px; border-radius:7px; background:#94A3B8; z-index:1"></div>
+      <div style="position:absolute; left:548px; top:306px; width:3px; height:44px; background:rgba(255,255,255,.5); z-index:1"></div>
+      <div style="position:absolute; left:1028px; top:306px; width:3px; height:44px; background:rgba(255,255,255,.5); z-index:1"></div>
+      <div style="position:absolute; left:550px; top:350px; transform:translateX(-50%); width:250px; min-height:120px; border-radius:0 0 32px 32px; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.3); border-top-width:4px; z-index:2; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; justify-content:center; padding:12px">
+        <sc-if value="{{ balX }}" hint-placeholder-val="{{ true }}">
+          <button aria-label="x — the mystery weight" onClick="{{ balTapX }}" style="width:56px; height:56px; border-radius:16px; border:none; background:linear-gradient(135deg,#7C3AED,#5B21B6); color:#fff; font-family:var(--font-heading); font-weight:700; font-size:26px; cursor:pointer; box-shadow:var(--shadow-md)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px #7C3AED">x</button>
+        </sc-if>
+        <sc-for list="{{ balLeft }}" as="bl" hint-placeholder-count="0">
+          <button aria-label="Remove 1 from both sides" onClick="{{ bl.tap }}" style="width:46px; height:46px; border-radius:14px; border:none; background:linear-gradient(135deg,#F59E0B,#D97706); color:#fff; font-family:var(--font-heading); font-weight:700; font-size:20px; cursor:pointer; box-shadow:var(--shadow-md)" style-hover="transform:translateY(-2px)" style-active="transform:scale(.93)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px #F59E0B">1</button>
+        </sc-for>
+      </div>
+      <div style="position:absolute; left:1030px; top:350px; transform:translateX(-50%); width:250px; min-height:120px; border-radius:0 0 32px 32px; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.3); border-top-width:4px; z-index:2; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; justify-content:center; padding:12px">
+        <sc-for list="{{ balRight }}" as="br" hint-placeholder-count="0">
+          <button aria-label="A 1 on the right side" onClick="{{ br.tap }}" style="width:46px; height:46px; border-radius:14px; border:none; background:linear-gradient(135deg,#F59E0B,#D97706); color:#fff; font-family:var(--font-heading); font-weight:700; font-size:20px; cursor:pointer; box-shadow:var(--shadow-md)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px #F59E0B">1</button>
+        </sc-for>
+      </div>
+      <span style="position:absolute; left:790px; top:548px; transform:translateX(-50%); font-size:13.5px; font-weight:800; color:rgba(255,255,255,.75); z-index:2; white-space:nowrap">Tap a 1 on the left pan — the same amount leaves both sides</span>
+      <sc-if value="{{ balChoices }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; left:790px; top:600px; transform:translateX(-50%); display:flex; gap:14px; align-items:center; z-index:20; animation:popIn .3s ease">
+          <span style="font-family:var(--font-heading); font-weight:600; font-size:24px; color:#fff">x =</span>
+          <sc-for list="{{ balOpts }}" as="bo" hint-placeholder-count="0">
+            <button aria-label="{{ bo.aria }}" onClick="{{ bo.tap }}" style="width:64px; height:64px; border-radius:20px; border:none; background:rgba(255,255,255,.95); font-family:var(--font-heading); font-weight:700; font-size:28px; color:var(--fg-1); cursor:pointer; box-shadow:var(--shadow-lg)" style-hover="transform:translateY(-3px)" style-active="transform:scale(.95)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px {{ tutorColor }}">{{ bo.v }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-if>
+    <!-- COORDINATE PLANE -->
+    <sc-if value="{{ isCoord }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ coordGridV }}" as="gv" hint-placeholder-count="0">
+        <div style="position:absolute; left:{{ gv.x }}px; top:220px; width:{{ gv.w }}px; height:250px; background:rgba(255,255,255,{{ gv.op }}); z-index:1"></div>
+      </sc-for>
+      <sc-for list="{{ coordGridH }}" as="gh" hint-placeholder-count="0">
+        <div style="position:absolute; left:560px; top:{{ gh.y }}px; width:400px; height:{{ gh.w }}px; background:rgba(255,255,255,{{ gh.op }}); z-index:1"></div>
+      </sc-for>
+      <sc-for list="{{ coordXLabels }}" as="cxl" hint-placeholder-count="0">
+        <span style="position:absolute; left:{{ cxl.x }}px; top:478px; transform:translateX(-50%); font-size:13px; font-weight:800; color:rgba(255,255,255,.6); z-index:1">{{ cxl.v }}</span>
+      </sc-for>
+      <sc-for list="{{ coordYLabels }}" as="cyl" hint-placeholder-count="0">
+        <span style="position:absolute; left:544px; top:{{ cyl.y }}px; transform:translate(-100%,-50%); font-size:13px; font-weight:800; color:rgba(255,255,255,.6); z-index:1">{{ cyl.v }}</span>
+      </sc-for>
+      <sc-if value="{{ coordRect }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; left:660px; top:270px; width:200px; height:150px; border:3px solid #FDE68A; border-radius:4px; background:rgba(253,230,138,.12); z-index:2; animation:popIn .4s ease"></div>
+      </sc-if>
+      <sc-for list="{{ coordPts }}" as="cp" hint-placeholder-count="0">
+        <div style="position:absolute; left:{{ cp.x }}px; top:{{ cp.y }}px; width:18px; height:18px; margin-left:-9px; margin-top:-9px; border-radius:50%; background:{{ cp.c }}; border:3px solid #fff; z-index:4; animation:popIn .3s ease"></div>
+        <span style="position:absolute; left:{{ cp.x }}px; top:{{ cp.ly }}px; transform:translateX(-50%); font-size:12.5px; font-weight:800; color:#fff; z-index:4; white-space:nowrap; text-shadow:0 2px 6px rgba(2,6,23,.7)">{{ cp.label }}</span>
+      </sc-for>
+      <sc-for list="{{ coordBtns }}" as="cb" hint-placeholder-count="0">
+        <button aria-label="{{ cb.aria }}" onClick="{{ cb.tap }}" style="position:absolute; left:{{ cb.x }}px; top:{{ cb.y }}px; width:44px; height:44px; margin-left:-22px; margin-top:-22px; border-radius:50%; border:none; background:transparent; cursor:pointer; z-index:3; padding:0" style-hover="background:rgba(255,255,255,.14)" style-focus="box-shadow:inset 0 0 0 3px rgba(255,255,255,.8)"></button>
+      </sc-for>
+      <sc-if value="{{ coordChoices }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; left:760px; top:560px; transform:translateX(-50%); display:flex; gap:14px; align-items:center; z-index:20; animation:popIn .3s ease">
+          <span style="font-family:var(--font-heading); font-weight:600; font-size:21px; color:#fff">Area = ? square units</span>
+          <sc-for list="{{ coordOpts }}" as="co" hint-placeholder-count="0">
+            <button aria-label="{{ co.aria }}" onClick="{{ co.tap }}" style="width:64px; height:64px; border-radius:20px; border:none; background:rgba(255,255,255,.95); font-family:var(--font-heading); font-weight:700; font-size:26px; color:var(--fg-1); cursor:pointer; box-shadow:var(--shadow-lg)" style-hover="transform:translateY(-3px)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px {{ tutorColor }}">{{ co.v }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-if>
+    <!-- FUNCTION GRAPHER -->
+    <sc-if value="{{ isFunc }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; left:560px; top:180px; width:490px; height:360px; overflow:hidden; z-index:1">
+        <svg width="490" height="360" viewBox="0 0 490 360">
+          <sc-for list="{{ fgGridV }}" as="fgv" hint-placeholder-count="0"><line x1="{{ fgv.x }}" y1="0" x2="{{ fgv.x }}" y2="360" stroke="rgba(255,255,255,{{ fgv.op }})" stroke-width="{{ fgv.w }}"></line></sc-for>
+          <sc-for list="{{ fgGridH }}" as="fgh" hint-placeholder-count="0"><line x1="0" y1="{{ fgh.y }}" x2="490" y2="{{ fgh.y }}" stroke="rgba(255,255,255,{{ fgh.op }})" stroke-width="{{ fgh.w }}"></line></sc-for>
+          <line x1="{{ fgX1 }}" y1="{{ fgY1 }}" x2="{{ fgX2 }}" y2="{{ fgY2 }}" stroke="#A78BFA" stroke-width="5" stroke-linecap="round"></line>
+        </svg>
+      </div>
+      <sc-for list="{{ fgStars }}" as="fs" hint-placeholder-count="0">
+        <span style="position:absolute; left:{{ fs.x }}px; top:{{ fs.y }}px; transform:translate(-50%,-50%); font-size:26px; z-index:3; filter:{{ fs.glow }}">⭐</span>
+        <span style="position:absolute; left:{{ fs.x }}px; top:{{ fs.ly }}px; transform:translateX(-50%); font-size:12px; font-weight:800; color:rgba(255,255,255,.75); z-index:3; white-space:nowrap">{{ fs.label }}</span>
+      </sc-for>
+      <div style="position:absolute; left:800px; top:586px; transform:translateX(-50%); display:flex; align-items:center; gap:22px; z-index:20">
+        <div style="display:flex; align-items:center; gap:8px">
+          <span style="font-family:var(--font-heading); font-weight:600; font-size:17px; color:rgba(255,255,255,.8)">slope m</span>
+          <button aria-label="Decrease slope" onClick="{{ fgMDown }}" style="width:48px; height:48px; border-radius:14px; border:none; background:rgba(255,255,255,.95); font-size:22px; font-weight:800; cursor:pointer" style-active="transform:scale(.94)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px {{ tutorColor }}">−</button>
+          <span style="min-width:44px; text-align:center; font-family:var(--font-heading); font-weight:700; font-size:24px; color:#fff">{{ fgM }}</span>
+          <button aria-label="Increase slope" onClick="{{ fgMUp }}" style="width:48px; height:48px; border-radius:14px; border:none; background:rgba(255,255,255,.95); font-size:22px; font-weight:800; cursor:pointer" style-active="transform:scale(.94)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px {{ tutorColor }}">+</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px">
+          <span style="font-family:var(--font-heading); font-weight:600; font-size:17px; color:rgba(255,255,255,.8)">intercept b</span>
+          <button aria-label="Decrease intercept" onClick="{{ fgBDown }}" style="width:48px; height:48px; border-radius:14px; border:none; background:rgba(255,255,255,.95); font-size:22px; font-weight:800; cursor:pointer" style-active="transform:scale(.94)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px {{ tutorColor }}">−</button>
+          <span style="min-width:44px; text-align:center; font-family:var(--font-heading); font-weight:700; font-size:24px; color:#fff">{{ fgB }}</span>
+          <button aria-label="Increase intercept" onClick="{{ fgBUp }}" style="width:48px; height:48px; border-radius:14px; border:none; background:rgba(255,255,255,.95); font-size:22px; font-weight:800; cursor:pointer" style-active="transform:scale(.94)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px {{ tutorColor }}">+</button>
+        </div>
+        <span style="font-family:var(--font-heading); font-weight:600; font-size:24px; color:#FDE68A">{{ fgEq }}</span>
+      </div>
+    </sc-if>
+    <!-- EVIDENCE -->
+    <sc-if value="{{ isEvidence }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; left:540px; top:190px; width:560px; background:rgba(255,255,255,.96); border-radius:26px; padding:22px 26px; box-shadow:var(--shadow-2xl); z-index:20; animation:scaleIn .4s var(--ease-out)">
+        <div style="display:inline-flex; align-items:center; gap:8px; background:#ECFDF5; border:1.5px solid #A7F3D0; border-radius:9999px; padding:7px 14px; margin-bottom:14px">
+          <span style="font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#047857">Claim</span>
+          <span style="font-size:14.5px; font-weight:800; color:var(--fg-1)">Wolves helped the rivers heal.</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:9px">
+          <sc-for list="{{ evLines }}" as="ev" hint-placeholder-count="0">
+            <button onClick="{{ ev.tap }}" aria-label="{{ ev.aria }}" style="text-align:left; border-radius:14px; border:{{ ev.border }}; background:{{ ev.bg }}; padding:11px 14px; font-family:var(--font-body); font-size:16px; font-weight:700; line-height:1.5; color:var(--fg-2); cursor:pointer; transition:background .2s, border-color .2s; animation:{{ ev.anim }}" style-hover="background:var(--slate-50)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 5px {{ tutorColor }}">{{ ev.t }}</button>
+          </sc-for>
+        </div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--fg-3); margin-top:12px">Tap the sentence that is direct evidence for the claim.</div>
+      </div>
+    </sc-if>
+    <!-- coach -->
+    <div style="position:absolute; left:20px; bottom:20px; z-index:22; display:flex; align-items:flex-end; gap:12px">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:4px">
+        <div style="width:{{ coachW }}px; height:{{ coachH }}px; position:relative; animation:{{ coachAnim }}">
+          <span style="position:absolute; left:10%; right:10%; top:14%; bottom:10%; border-radius:50%; background:{{ tutorColor }}; opacity:.5; filter:blur(16px)"></span>
+          <img src="assets/cloud-coach.png" alt="" style="position:relative; width:{{ coachW }}px; height:{{ coachH }}px; object-fit:contain; filter:drop-shadow(0 8px 16px rgba(2,6,23,.4))">
+          <span style="position:absolute; right:-4px; bottom:0px; font-size:20px; filter:drop-shadow(0 2px 4px rgba(2,6,23,.4))">{{ tutorEmoji }}</span>
+        </div>
+        <span style="font-family:var(--font-heading); font-weight:600; font-size:13px; color:rgba(255,255,255,.9)">{{ tutorName }}</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:8px">
+        <div aria-live="polite" style="max-width:330px; background:rgba(255,255,255,.95); backdrop-filter:blur(8px); border-radius:18px 18px 18px 4px; padding:11px 15px; box-shadow:var(--shadow-lg); font-size:15px; font-weight:700; line-height:1.45; color:var(--fg-2)">{{ tutorText }}</div>
+        <div style="display:flex; gap:8px">
+          <button onClick="{{ giveNudge }}" style="height:34px; padding:0 14px; border-radius:9999px; border:1.5px solid rgba(255,255,255,.35); background:rgba(15,23,42,.5); backdrop-filter:blur(4px); color:#fff; font-weight:800; font-size:13.5px; cursor:pointer" style-hover="background:rgba(15,23,42,.65)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">Help</button>
+        </div>
+      </div>
+    </div>
+    <!-- top bar -->
+    <div style="position:absolute; left:0; right:0; top:0; height:58px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; z-index:30">
+      <button onClick="{{ backToMatrix }}" style="height:44px; padding:0 18px; border-radius:9999px; border:1px solid rgba(255,255,255,.25); background:rgba(15,23,42,.5); backdrop-filter:blur(6px); color:#fff; font-weight:800; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:8px" style-hover="background:rgba(15,23,42,.65)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z"></path><path d="M14 3h7v7h-7z"></path><path d="M3 14h7v7H3z"></path><path d="M14 14h7v7h-7z"></path></svg>
+        Coverage map
+      </button>
+      <div style="height:44px; padding:0 18px; border-radius:9999px; background:rgba(15,23,42,.5); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); display:flex; align-items:center; gap:9px">
+        <span style="font-size:19px">{{ tutorEmoji }}</span>
+        <span style="font-family:var(--font-heading); font-weight:600; font-size:16px; color:#fff">{{ tutorName }}</span>
+        <span style="font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.65)">{{ tutorSubject }} · {{ bandLabel }}</span>
+      </div>
+      <button aria-label="Sound on or off" onClick="{{ toggleSound }}" style="width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(15,23,42,.5); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer" style-hover="background:rgba(15,23,42,.65)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">{{ soundIcon }}</button>
+    </div>
+    <!-- win overlay -->
+    <sc-if value="{{ isWin }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; inset:0; z-index:44; pointer-events:none">
+        <sc-for list="{{ particles }}" as="p" hint-placeholder-count="0">
+          <span style="position:absolute; left:{{ p.left }}; top:{{ p.top }}; font-size:{{ p.fs }}; opacity:0; --dx:{{ p.dx }}; --dy:{{ p.dy }}; --rot:{{ p.rot }}; animation:burst {{ p.dur }} ease-out {{ p.delay }} forwards">{{ p.e }}</span>
+        </sc-for>
+        <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; animation:scaleIn .4s var(--ease-out); pointer-events:auto; background:rgba(15,23,42,.55); backdrop-filter:blur(6px); border-radius:28px; padding:28px 38px">
+          <div style="font-size:56px">⭐</div>
+          <div style="font-family:var(--font-heading); font-weight:700; font-size:30px; color:#fff; max-width:560px">{{ winLine }}</div>
+          <div style="display:flex; gap:12px; justify-content:center; margin-top:20px">
+            <button onClick="{{ winNext }}" style="height:52px; padding:0 28px; border-radius:9999px; border:none; background:rgba(255,255,255,.96); color:var(--fg-1); font-family:var(--font-heading); font-weight:600; font-size:17px; cursor:pointer; box-shadow:var(--shadow-xl)" style-hover="transform:translateY(-1px)">{{ winNextLabel }}</button>
+            <button onClick="{{ backToMatrix }}" style="height:52px; padding:0 22px; border-radius:9999px; border:1.5px solid rgba(255,255,255,.5); background:rgba(15,23,42,.5); color:#fff; font-family:var(--font-heading); font-weight:600; font-size:16px; cursor:pointer">Coverage map</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},
+&quot;sound&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Stage&quot;}}">
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  state = { view:'matrix', cur:'balance', specKey:'spark68', doneSpecs:{}, tutor:'', reading:-1, soundOff:false, stageScale:1, win:false, particles:[] };
+
+  BANDS(){ return { k5:{label:'K–5', ages:'ages 5–10', mode:'concrete & tactile', coach:94, bob:true},
+    m68:{label:'6–8', ages:'ages 11–13', mode:'structured tools', coach:72, bob:true},
+    h912:{label:'9–12', ages:'ages 14–17', mode:'abstract & studio', coach:58, bob:false} }; }
+
+  SC(){
+    if(this._sc) return this._sc;
+    this._sc=[
+      { key:'fracline', band:'k5', name:'Nova', subject:'Math', e:'🔢', c:'#7C3AED', type:'frac',
+        w:['#1E1B4B','#3730A3','#4338CA'], title:'Fractions on a line', skill:'Fractions · Grade 3',
+        prompt:'A number line runs from 0 to 1, cut into fourths. Tap the tick where 3/4 lives.',
+        greet:'Three of the four hops from zero. Where do you land?', nudge:'Count the hops: 1/4… 2/4… 3/4. Stop there!',
+        oops:'Count your hops from 0 again — you need three of them.', win:'3/4 found! Three hops of one-fourth each.' },
+      { key:'angle', band:'k5', name:'Nova', subject:'Math', e:'🔢', c:'#7C3AED', type:'angle',
+        w:['#1E1B4B','#3730A3','#4338CA'], title:'Make 90°', skill:'Measurement — angles · Grade 4',
+        prompt:'Turn the gold ray until the two rays make a right angle — exactly 90 degrees.',
+        greet:'A right angle is a perfect corner, like a book cover. Turn the ray!', nudge:'90° stands straight up from the flat ray — a perfect corner.',
+        oops:'Not square yet — check the readout against 90.', win:'A perfect right angle. Corners of the world are built on this.' },
+      { key:'balance', band:'m68', name:'Nova', subject:'Math', e:'🔢', c:'#7C3AED', type:'bal',
+        w:['#0F172A','#1E293B','#334155'], title:'Balance algebra', skill:'Expressions & equations · Grade 6',
+        prompt:'The scale is balanced: x + 3 = 7. Remove ones from BOTH sides until x stands alone.',
+        greet:'Whatever leaves the left pan leaves the right pan too. That is the whole game.', nudge:'Tap a 1 on the left — one leaves each side, and the scale stays level.',
+        oops:'Keep it balanced — take the same amount from both sides.', win:'x = 4. You solved an equation the way algebra really works.' },
+      { key:'coordplot', band:'m68', name:'Nova', subject:'Math', e:'🔢', c:'#7C3AED', type:'coord',
+        w:['#0F172A','#1E293B','#334155'], title:'Coordinate plane', skill:'Geometry — coordinates · Grade 6',
+        prompt:'Three corners of a rectangle are plotted. Tap the missing corner, then find its area.',
+        greet:'A rectangle has rules: corners line up. Which point obeys both neighbors?', nudge:'Same x as (2, 1). Same y as (6, 4). That crossing is your corner.',
+        oops:'Check the lines: it must sit straight above one corner and straight across from another.', win:'(2, 4) placed — and 4 × 3 = 12 square units. Geometry, done properly.' },
+      { key:'evidence', band:'m68', name:'Sage', subject:'ELA', e:'📚', c:'#10B981', type:'evidence',
+        w:['#022C22','#064E3B','#065F46'], title:'Evidence highlighter', skill:'Reading — textual evidence · Grade 7',
+        prompt:'Read the four sentences. Which one is direct evidence that wolves helped the rivers heal?',
+        greet:'A claim needs proof. Find the sentence that touches the river itself.', nudge:'Background tells when. Evidence shows the change happening — to the riverbank.',
+        oops:'', win:'Exactly — willow roots holding the banks IS the river healing. That is evidence.' },
+      { key:'funcgraph', band:'h912', name:'Nova', subject:'Math', e:'🔢', c:'#7C3AED', type:'func',
+        w:['#020617','#0F172A','#1E1B4B'], title:'Function grapher', skill:'Algebra I — linear functions',
+        prompt:'Adjust slope m and intercept b until the line passes through both starred points.',
+        greet:'Two points define a line. Read their rise and run, then set m and b.', nudge:'From (1, 1) to (3, 5): rise 4, run 2 — so m = 2. Then solve 1 = 2·1 + b.',
+        oops:'', win:'y = 2x − 1 — through both points. That is a linear function, mastered.' } ];
+    return this._sc;
+  }
+  cfg(){ return this.SC().find(s=>s.key===this.state.cur); }
+
+  MTX(){
+    const play=(k)=>{ const s=this.SC().find(x=>x.key===k); return {t:s.title, key:k}; };
+    return [
+      { name:'Nova', subject:'Math', e:'🔢', c:'#7C3AED', cells:[
+        {tags:'Ten-frames · Number lines', plays:[play('fracline'),play('angle')]},
+        {tags:'Algebra tiles · Coordinates', plays:[play('balance'),play('coordplot')]},
+        {tags:'Linear & quadratic functions', plays:[play('funcgraph')]} ]},
+      { name:'Sage', subject:'ELA', e:'📚', c:'#10B981', cells:[
+        {tags:'Letter tiles · Story order', plays:[]},
+        {tags:'Summary builder', plays:[play('evidence')]},
+        {tags:'Claim & counterclaim · Rhetoric lens', plays:[]} ]},
+      { name:'Spark', subject:'Science', e:'🔬', c:'#F59E0B', cells:[
+        {tags:'Predict & sort · Life cycles', plays:[]},
+        {tags:'Variable sliders · Data dot plots', plays:[]},
+        {tags:'Model builder · Lab notebook + ink', plays:[]} ]},
+      { name:'Chrono', subject:'History', e:'🏛️', c:'#EA580C', cells:[
+        {tags:'Then & now sort · 3-step timelines', plays:[]},
+        {tags:'Timeline spans · Map overlays', plays:[]},
+        {tags:'Source analysis · Cause chains', plays:[]} ]},
+      { name:'Pixel', subject:'Coding', e:'💻', c:'#6366F1', cells:[
+        {tags:'Arrow programs · Debugging', plays:[]},
+        {tags:'Blocks: loops & conditionals', plays:[]},
+        {tags:'Text code · Test cases', plays:[]} ]},
+      { name:'Echo', subject:'Speech', e:'🗣️', c:'#EC4899', cells:[
+        {tags:'Sound mirror · Phoneme ID', plays:[]},
+        {tags:'Fluency pacing bar · Minimal pairs', plays:[]},
+        {tags:'Presentation rehearsal · Playback', plays:[]} ]},
+      { name:'Harmony', subject:'SEL', e:'💜', c:'#A855F7', cells:[
+        {tags:'Weather check-in · Breathing', plays:[]},
+        {tags:'Scenario branching', plays:[]},
+        {tags:'Goals & reflection journal', plays:[]} ]},
+      { name:'Atlas', subject:'Geography', e:'🌍', c:'#0D9488', cells:[
+        {tags:'Habitat match · Land & water', plays:[]},
+        {tags:'Coordinate maps · Climate graphs', plays:[]},
+        {tags:'Layered maps (GIS-lite)', plays:[]} ]},
+      { name:'Cadence', subject:'Music', e:'🎵', c:'#D946EF', cells:[
+        {tags:'Echo pads · Loud/quiet', plays:[]},
+        {tags:'Notation builder', plays:[]},
+        {tags:'Chord progression lab', plays:[]} ]},
+      { name:'Vigor', subject:'PE · Health', e:'🏃', c:'#84CC16', cells:[
+        {tags:'Move counters · Food sort', plays:[]},
+        {tags:'Heart-rate zones · Plate builder', plays:[]},
+        {tags:'Training plan builder', plays:[]} ]},
+      { name:'Lingua', subject:'Languages', e:'🌐', c:'#0EA5E9', cells:[
+        {tags:'Word–picture match · Counting', plays:[]},
+        {tags:'Sentence assembly', plays:[]},
+        {tags:'Conversation simulator', plays:[]} ]},
+      { name:'Forge', subject:'STEM', e:'⚙️', c:'#64748B', cells:[
+        {tags:'Strongest shape · Magnet test', plays:[]},
+        {tags:'Circuit builder', plays:[]},
+        {tags:'Constraint sketch (CAD-lite)', plays:[]} ]},
+      { name:'Compass', subject:'Life Skills', e:'🧭', c:'#B45309', cells:[
+        {tags:'Routine order · Hand-washing', plays:[]},
+        {tags:'Money & making change', plays:[]},
+        {tags:'Budget planner', plays:[]} ]},
+      { name:'Muse', subject:'Creative Arts', e:'🎨', c:'#F43F5E', cells:[
+        {tags:'Free draw · Warm/cool colors', plays:[]},
+        {tags:'Composition grid', plays:[]},
+        {tags:'Portfolio critique', plays:[]} ]} ];
+  }
+
+  SPECMAP(){ return { Sage:[0,0,'sage912'], Spark:[0,'spark68','spark912'], Chrono:[0,'chrono68','chrono912'],
+    Pixel:[0,'pixel68','pixel912'], Echo:[0,'echo68','echo912'], Harmony:[0,'harmony68','harmony912'],
+    Atlas:[0,'atlas68','atlas912'], Cadence:[0,'cadence68','cadence912'], Vigor:[0,'vigor68','vigor912'],
+    Lingua:[0,'lingua68','lingua912'], Forge:[0,'forge68','forge912'], Compass:[0,'compass68','compass912'],
+    Muse:[0,'muse68','muse912'] }; }
+
+  SPECS(){
+    if(this._sp) return this._sp;
+    const T={ spark:['Spark','Science','🔬','#F59E0B'], chrono:['Chrono','History','🏛️','#EA580C'],
+      pixel:['Pixel','Coding','💻','#6366F1'], echo:['Echo','Speech','🗣️','#EC4899'],
+      harmony:['Harmony','SEL','💜','#A855F7'], atlas:['Atlas','Geography','🌍','#0D9488'],
+      cadence:['Cadence','Music','🎵','#D946EF'], vigor:['Vigor','PE · Health','🏃','#84CC16'],
+      lingua:['Lingua','Languages','🌐','#0EA5E9'], forge:['Forge','STEM','⚙️','#64748B'],
+      compass:['Compass','Life Skills','🧭','#B45309'], muse:['Muse','Creative Arts','🎨','#F43F5E'],
+      sage:['Sage','ELA','📚','#10B981'] };
+    const S=(key,tut,band,title,skill,primitive,widgets,steps,notes)=>({key, tutor:T[tut][0], subject:T[tut][1], e:T[tut][2], c:T[tut][3], band, title, skill, primitive, widgets, steps, notes});
+    this._sp=[
+      S('spark68','spark','6–8','Grow lab — variable sliders','Scientific method · Grade 6','Simulation · variable sliders',
+        [{sd:{label:'Water',val:6,zone:[4,6]}},{sd:{label:'Sunlight',val:8,zone:[5,7]}},{mt:{label:'Predicted growth · 7 days',pct:62,disp:'6.2 cm'}},{nt:'Fair-test rule: change ONE variable per run — the Stage locks the other and says why.'},{ch:{items:[['Run 7 days ▸',1]]}}],
+        ['Predict: set the sliders, watch the forecast move.','Run 7 days — the sprout grows to match the model.','Change one variable, run again, compare both curves.'],
+        ['Zones use pattern + color, never color alone','Sliders step with arrow keys and switch scanning','Every run mirrors into a lab-notebook data table']),
+      S('chrono68','chrono','6–8','Timeline spans','Chronology & duration · Grade 7','Timeline · spans & scale',
+        [{tl:{ticks:[[0,'1850'],[150,'1880'],[300,'1910'],[450,'1940'],[598,'1970']],spans:[[40,110,'Civil War',6],[322,84,'Suffrage',34],[540,68,'Moon',6]]}},{ch:{label:'Event cards',items:[['Civil War · 1861–65'],['Suffrage · 1920'],['Moon landing · 1969']]}},{nt:'Events render as spans, not dots — duration is visible before it is explained.'}],
+        ['Read an event card, place it on the right decade.','The span stretches to its true length on the line.','Zoom in: a “moment” becomes months. Scale is the lesson.'],
+        ['Screen reader says “1861 to 1865 — four years”','Pinch or +/− keys zoom the scale','Wrong placements slide, never snap-reject']),
+      S('pixel68','pixel','6–8','Loop blocks','CS — loops & conditionals · Grade 7','Block code · loops',
+        [{cd:{lines:[['repeat 3 times:','kw'],['    step forward','n'],['    water the plant','n'],['turn right','n']]}},{ch:{label:'Blocks',items:[['repeat ×3',1],['step'],['turn'],['water'],['Run ▸']]}},{nt:'Same garden, two programs: 9 blocks flat vs 4 with a loop — the counter makes the win visible.'}],
+        ['Solve it flat first — it works, but it is long.','Rebuild with a repeat block around the pattern.','Run: the loop body glows on every pass.'],
+        ['Step-through mode runs one block per tap','Block count readout rewards compression, no timer','Loop depth capped at one until mastered']),
+      S('echo68','echo','6–8','Fluency pacing bar','Fluency & prosody','Speech · pacing',
+        [{rec:1},{ch:{label:'Practice line',items:[['“The'],['bright'],['sun'],['rises'],['slowly.”']]}},{mt:{label:'Pace',pct:55,disp:'just right',zones:'too fast · just right · too slow'}}],
+        ['Watch the ball bounce word to word at model pace.','Record while the ball guides your reading.','Review: your pace curve overlaid on the model’s.'],
+        ['The metronome is visual — never audio-only','Takes are private; retry is unlimited','Pace zones described in words, not numbers']),
+      S('harmony68','harmony','6–8','Scenario branches','Perspective-taking','Branching scenario',
+        [{bb:{conv:[['l','The group chat is planning movie night. Maya can see every message — no one has asked her.'],['r','“Maya, you in? 🎬”'],['l','Ripple: Maya joins. The night gets bigger.']]}},{ch:{label:'Other paths you can walk',items:[['Say nothing'],['Ask her privately'],['Change the topic']]}}],
+        ['Read the scenario — someone is on the edge of it.','Choose a response. There is no scored “right.”','Watch the ripple, then walk a different path and compare.'],
+        ['Every branch shows honest consequences, no shame copy','Choices and reflections stay private','Reflection chip after each path, skippable']),
+      S('atlas68','atlas','6–8','Climate graphs','Data reading · Grade 6','Chart reading',
+        [{br:{vals:[8,9,12,16,20,24,27,26,22,16,11,8],note:'Warm, dry summers — which city fits?'}},{ch:{label:'Match the city',items:[['Coastal Lisbon',1],['Tropical Singapore'],['Arctic Tromsø']]}}],
+        ['Sweep the 12-month temperature bars — hear them rise and fall.','Match the pattern to one of three city cards.','Flip the card: check your reasoning, not just your answer.'],
+        ['Bars pair color with position — readable in grayscale','°C/°F toggle; the graph reads aloud as a rising-falling sweep','Wrong matches explain the mismatch (“tropics never dip”)']),
+      S('cadence68','cadence','6–8','Notation builder','Rhythm notation','Notation builder',
+        [{st:{notes:[[60,30],[160,46],[250,38]],count:'3 of 4 beats'}},{ch:{label:'Note chips',items:[['♩ = 1 beat'],['𝅗𝅥 = 2 beats'],['♪ = ½ beat']]}}],
+        ['Fill the measure to exactly 4 beats with note chips.','Playback highlights each note as it sounds.','Trade a ♩ for two ♪ — hear syncopation appear.'],
+        ['Live beat counter blocks overflow gently','Every note sounds the moment it is placed','Note names + values always shown together']),
+      S('vigor68','vigor','6–8','Heart-rate zones','Fitness literacy','Zones meter + self-report',
+        [{mt:{label:'Effort zone',pct:58,disp:'moderate',zones:'rest · moderate: can talk, can’t sing · vigorous'}},{ch:{label:'Activities',items:[['Walk the dog'],['Stair sprint',1],['Stretch']]}}],
+        ['Predict the zone each activity lands in.','Do one real minute — the Stage waits, no timer pressure.','Mark where you actually landed. Surprises are the lesson.'],
+        ['Zones described by feel (“can talk, can’t sing”), not bpm','No leaderboards, no streaks, no body metrics','Movement breaks integrate with Harmony’s check-ins']),
+      S('lingua68','lingua','6–8','Sentence assembly','Syntax · Spanish 1A','Sequence · sentence builder',
+        [{ch:{label:'Word chips — hear each on tap',items:[['El',1],['gato',1],['bebe'],['agua']]}},{sl:{sw:56,items:[['','1'],['','2'],['','3'],['','4']]}}],
+        ['Hear the full sentence at natural speed.','Order the chips — each one speaks as you place it.','Playback word-by-word, then record your own reading.'],
+        ['Article–noun pairs share a color link','Audio at two speeds on every chip','Word bank shrinks as you place — no hunting']),
+      S('forge68','forge','6–8','Circuit builder','Electricity · Grade 6','Diagram completion',
+        [{cc:1},{ch:{label:'Parts tray',items:[['🔋 battery'],['💡 bulb'],['🔀 switch',1],['➰ wire']]}}],
+        ['Place the missing part in the dashed slot.','Close the switch — current dots start to flow.','Break it on purpose: open circuits are puzzles, not errors.'],
+        ['Current animates as moving dots along the wire','Short circuits warn kindly and explain why','Every part is labeled on hover / long-press']),
+      S('compass68','compass','6–8','Making change','Money math','Money composer',
+        [{ch:{label:'Till',items:[['Total: $3.45'],['Paid: $5.00'],['Change due: $1.55',1]]}},{ch:{label:'Coins & bills',items:[['$1'],['25¢'],['25¢'],['5¢']]}},{mt:{label:'Your change so far',pct:100,disp:'$1.55 ✓'}}],
+        ['Read the till: what is owed back?','Build the change from the coin tray.','The till accepts ANY correct combination.'],
+        ['Coins carry printed value labels','Multiple right answers — efficiency is a bonus, not a gate','Contexts are real receipts, not word problems']),
+      S('muse68','muse','6–8','Composition grid','Design — rule of thirds','Composition overlay',
+        [{th3:1},{ch:{label:'Try it',items:[['Center it'],['Thirds ✓',1],['Edge']]}}],
+        ['Drag the subject anywhere in the frame.','Snap previews compare center vs thirds side-by-side.','Pick your favorite — then learn what the pros pick, and why.'],
+        ['No wrong placement — comparison trains the eye','Grid overlay toggles off for a clean look','Works on the learner’s own photos']),
+      S('sage912','sage','9–12','Claim & counterclaim','Argument · Grades 9–10','Argument sorter',
+        [{ch:{label:'Claim',items:[['School should start later.',1]]}},{bn:[['🛡️','Supports'],['⚔️','Counters']]},{ch:{label:'Statement cards — each cites its source',items:[['Teens sleep 8+ hrs at 9am starts'],['Buses would cost districts more'],['Athletes lose daylight practice']]}}],
+        ['Sort each statement: does it support or counter?','Star the strongest counterclaim — defend your star.','Build a rebuttal from academic sentence stems.'],
+        ['Strength is argued, never auto-scored','Every card carries its citation','Stems scaffold tone without writing it for you']),
+      S('spark912','spark','9–12','Variable ID lab','Experimental design · Biology','Classification bins · method',
+        [{ch:{label:'Experiment',items:[['Does fertilizer change tomato yield?',1]]}},{bn:[['🎛️','Independent'],['📏','Dependent'],['🔒','Controlled']]},{ch:{items:[['Fertilizer amount'],['Yield (kg)'],['Sunlight'],['Water']]}}],
+        ['Read the setup. What is being changed on purpose?','Classify every element into its bin.','Design your own run — the Stage checks for exactly one independent variable.'],
+        ['Definitions on long-press, in plain words','Misconception traps get targeted hints, not “wrong”','Design carries into a real runnable sim (Grow lab, grown up)']),
+      S('chrono912','chrono','9–12','Source analysis','Historical thinking · US History','Source cards + reliability meter',
+        [{bb:{conv:[['l','“The hospital tents stretched past the tree line…” — nurse’s diary, 1863'],['r','“Field hospitals were overwhelmed after Gettysburg.” — textbook, 2019']]}},{bn:[['✍️','Primary'],['📖','Secondary']]},{mt:{label:'Reliability — with your reasons',pct:74,disp:'7.4 / 10'}}],
+        ['Tag each source: primary or secondary?','Rate reliability — the meter unlocks only with reasons.','Corroborate: where do the sources agree, and where not?'],
+        ['Labels alone never advance — reasoning is the answer','Contradictions are celebrated as findings','Full-text sources one tap away, with reading supports']),
+      S('pixel912','pixel','9–12','Code & test cases','CS Principles','Text code + test runner',
+        [{cd:{lines:[['function isEven(n) {','n'],['  return ______;','b'],['}','n']]}},{ch:{label:'Choose the line',items:[['n % 2 === 0',1],['n / 2 === 0'],['n % 2 === 1']]}},{ts:[['isEven(4) → true',1],['isEven(7) → false',1],['isEven(0) → ?',0]]}],
+        ['Choose the line that completes the function.','Run the suite — watch cases go green.','A failing case shows actual vs expected. Fix, rerun.'],
+        ['Failing tests are information, never penalties','Hints reference only the failing case','No timers anywhere in the editor']),
+      S('echo912','echo','9–12','Presentation rehearsal','Public speaking','Rehearsal studio',
+        [{rec:1},{mt:{label:'Pace',pct:62,disp:'148 wpm'}},{mt:{label:'Volume steadiness',pct:78,disp:'steady'}},{ch:{items:[['Keep this take ⭐',1],['Re-record']]}}],
+        ['Outline on cards — the teleprompter follows you.','Rehearse a take with live pace and volume meters.','Review takes side-by-side; keep only your best.'],
+        ['Recordings private by default, sharing is opt-in','Self-rating rubric comes before any peer feedback','Captions auto-draft for every take']),
+      S('harmony912','harmony','9–12','Goals & reflection','Self-management','Goal builder + check-ins',
+        [{ch:{label:'Build the goal',items:[['Run a 5k',1],['by March'],['3 runs a week'],['tracked in one app']]}},{wk:[['M','run','#A855F7'],['T','—','rgba(255,255,255,.15)'],['W','run','#A855F7'],['T','—','rgba(255,255,255,.15)'],['F','run','#A855F7'],['S','—','rgba(255,255,255,.15)'],['S','rest','#64748B']]}],
+        ['Assemble a SMART goal from real chips, not a form.','Check in weekly — dots, never chains.','Reflect: keep, adjust, or retire the goal with dignity.'],
+        ['Missing a week breaks nothing — streak-free by design','Goals are private to the learner','Retiring a goal is framed as data, not failure']),
+      S('atlas912','atlas','9–12','GIS layers','Human geography','Layered map (GIS-lite)',
+        [{mp:1},{ch:{label:'Layers',items:[['Population ✓',1],['Rainfall ✓',1],['Roads']]}}],
+        ['Toggle data layers over the region.','Find where need and access overlap.','Drop your pin — and justify it from the legend.'],
+        ['Layers pair patterns with color, legend always on','Several pins can be right — evidence decides','Zoom + pan fully keyboard operable']),
+      S('cadence912','cadence','9–12','Chord progression lab','Harmony · Music theory','Progression builder',
+        [{sl:{sw:64,items:[['','bar 1'],['','bar 2'],['','bar 3'],['','bar 4']]}},{ch:{label:'Chord pads — audition on tap',items:[['I · C',1],['IV · F'],['V · G'],['vi · Am']]}}],
+        ['Audition chords on the pads — feel their pull.','Fill four bars, then loop the progression.','Swap one chord (IV → vi) and hear the mood turn.'],
+        ['Roman numerals and note names shown together','Loop never cuts off mid-bar; tempo is yours','Voice-leading lines visualize between bars']),
+      S('vigor912','vigor','9–12','Training plan','Exercise science','Constraint scheduler',
+        [{wk:[['M','cardio','#84CC16'],['T','strength','#0EA5E9'],['W','?','rgba(255,255,255,.15)'],['T','cardio','#84CC16'],['F','strength','#0EA5E9'],['S','long','#84CC16'],['S','rest','#64748B']]},{nt:'Rule engine: no 3 hard days in a row. Violations get a coach explanation, never a hard block.'},{ch:{label:'Wednesday decision',items:[['Rest',1],['Another hard day'],['Skip it']]}}],
+        ['Place workout types across your real week.','The plan checks recovery rules as you build.','Report soreness — the week adapts, and says why.'],
+        ['Rest is framed as training, not absence','No calorie counting anywhere','Plans respect reported pain immediately']),
+      S('lingua912','lingua','9–12','Conversation sim','Register & pragmatics · Spanish 3','Dialogue branches + register meter',
+        [{bb:{conv:[['l','Camarero: ¿Qué le traigo de tomar?'],['r','Un café con leche, por favor.'],['l','¿Algo más?']]}},{ch:{label:'Your reply — register matters',items:[['No, gracias. La cuenta, por favor.',1],['Nah, ya estamos.'],['Tráigame la cuenta.']]}}],
+        ['Hear the waiter at natural speed.','Choose a reply — the register meter reads the room.','The conversation branches; replay any turn.'],
+        ['Informal picks are explained, not penalized','Audio at two speeds, always captioned','Cultural notes appear after the scene, not mid-flow']),
+      S('forge912','forge','9–12','Constraint sketch','Statics · Engineering','Structural sandbox',
+        [{tr:1},{ch:{items:[['Members: 9'],['Triangles: 4 of 4'],['Run load test ▸',1]]}}],
+        ['Add diagonal members where the truss looks weak.','Run the load test — watch deflection in slow motion.','Iterate to rigid. Fewer members, same strength = elegance.'],
+        ['Failure sags softly — informative, never a crash','Triangle counter ties back to the Grade-1 strongest-shape scene','Member count rewards efficient design']),
+      S('compass912','compass','9–12','Budget planner','Financial literacy','Allocation planner',
+        [{mt:{label:'Rent & essentials',pct:52,disp:'$260'}},{mt:{label:'Food',pct:26,disp:'$130'}},{mt:{label:'Savings — goal ≥ 10%',pct:12,disp:'$60 ✓'}},{nt:'Stress card: “Your bike needs a $45 repair.” The plan flexes; the math stays visible.'},{ch:{label:'Stress card — find $45',items:[['Trim Fun by $45',1],['Take it from rent'],['Skip savings this month']]}}],
+        ['Allocate $500 across categories with steppers.','Cover essentials and hit 10% savings.','Draw a stress card — rebalance without touching rent.'],
+        ['Overspend copy is factual, never shaming','Dollars and percentages always shown together','Scenarios use realistic local prices']),
+      S('muse912','muse','9–12','Portfolio critique','Visual arts · critique','Critique sorter + stems',
+        [{ch:{label:'Two pieces from your portfolio',items:[['“Storm study” · charcoal',1],['“Bus window” · photo']]}},{bn:[['👁️','Describe'],['🔍','Analyze'],['⚖️','Judge']]},{ch:{items:[['Dark charcoal strokes fill the left half'],['The diagonals pull the eye downward'],['The crop feels accidental']]}}],
+        ['Sort critique statements: describe, analyze, or judge?','Write one of each, using the sentence stems.','Attach them to the piece — judgment always comes last.'],
+        ['Stems keep peer critique kind and specific','Describe → analyze → judge order is enforced gently','Critiques attach to the learner’s real portfolio']),
+    ];
+    return this._sp;
+  }
+  enterSpec(key){ this.resetSprun(); this.setState({view:'spec', specKey:key}); this.sTap(); }
+  specStep(dir){ const arr=this.SPECS(); const i=arr.findIndex(s=>s.key===this.state.specKey);
+    this.resetSprun(); this.setState({specKey: arr[(i+dir+arr.length)%arr.length].key}); this.sTap(); }
+  resetSprun(){ clearTimeout(this._st1); this._sprun={round:0, mark:{}, seqIdx:0, seqPlacedLabels:[], sum:0, rec:'', msg:'', sv:[6,8], trussDone:false, explored:{}, done:false}; return this._sprun; }
+
+  ROUNDS(){
+    if(this._ro) return this._ro;
+    this._ro={
+      spark68:[{m:'stepper',g:'Bring Sunlight into its fair-test zone (5–7) with the − button.'},{m:'one',w:4,a:[0],g:'Both variables in range. Run the 7-day trial.'}],
+      chrono68:[{m:'seq',w:1,a:[0,1,2],g:'Tap the events oldest → newest. Watch each span land.'}],
+      pixel68:[{m:'one',w:1,a:[0],g:'The garden repeats. Tap the block that captures that.',oops:['','One step won’t cover three plants.','No turning needed yet.','Water is inside the loop already.','Build the loop before you run.']},{m:'one',w:1,a:[4],g:'Loop built — 4 blocks instead of 9. Run it.'}],
+      echo68:[{m:'rec',g:'Tap record and read the line as the ball guides you.'}],
+      harmony68:[{m:'explore2',w:1,says:['Silence: the door stays closed. Maya stays out.','A private ask: a side door opens — she joins quietly.','Topic change: the moment slips past.'],g:'Walk at least two paths. Every branch is honest.'}],
+      atlas68:[{m:'one',w:1,a:[0],g:'Read the bars. Which city lives in this graph?',oops:['','Singapore never dips below 24°.','Tromsø’s summer stays cool.']}],
+      cadence68:[{m:'sum',w:1,vals:[1,2,.5],target:4,g:'Fill the measure to exactly 4 beats.'}],
+      vigor68:[{m:'one',w:1,a:[1],g:'Which activity reaches the vigorous zone — too breathless to chat?',oops:['A dog walk keeps conversation easy.','','Stretching barely raises your pulse.']}],
+      lingua68:[{m:'seq',w:0,a:[0,1,2,3],g:'Build the sentence in order: El gato bebe agua.'}],
+      forge68:[{m:'one',w:1,a:[2],g:'The dashed slot is empty. Which part closes the loop?',oops:['The battery is already in.','The bulb is already in.','','Wire alone can’t open or close the flow.']}],
+      compass68:[{m:'sum',w:1,vals:[1,.25,.25,.05],target:1.55,g:'Build exactly $1.55 from the tray.'}],
+      muse68:[{m:'spot',g:'Tap where the subject sits strongest in the frame.'}],
+      sage912:[{m:'all',w:2,a:[1,2],g:'Tap every card that COUNTERS the claim.',oops:['That one supports it — teens DO sleep more.']},{m:'any',w:2,a:[1,2],g:'Star the counter you would answer first.'}],
+      spark912:[{m:'one',w:2,a:[0],g:'Tap the INDEPENDENT variable — changed on purpose.',oops:['','Yield is what you measure.','Sunlight must stay constant.','Water must stay constant.']},{m:'one',w:2,a:[1],g:'Now the DEPENDENT — what you measure.'},{m:'any',w:2,a:[2,3],g:'Tap one variable you must hold CONSTANT.'}],
+      chrono912:[{m:'one',w:1,a:[0],g:'The 1863 nurse’s diary — tap its source type.',oops:['','A diary is a firsthand account.']},{m:'one',w:1,a:[1],g:'The 2019 textbook — tap its type.',oops:['The textbook was written 156 years later.','']}],
+      pixel912:[{m:'one',w:1,a:[0],g:'Pick the line that makes every test pass.',oops:['','n / 2 === 0 is only true for zero.','That test is for odd numbers.']}],
+      echo912:[{m:'rec',g:'Record a take — watch pace and volume as you speak.'},{m:'one',w:3,a:[0],g:'The meters look steady. Keep your best take.'}],
+      harmony912:[{m:'all',w:0,a:[0,1,2,3],g:'Assemble the goal — tap all four SMART parts.'}],
+      atlas912:[{m:'all',w:1,a:[0,1],g:'Turn on the Population and Rainfall layers.',oops:['','','Roads can wait — need comes first.']},{m:'pin',g:'Tap the overlap — where people need water most.'}],
+      cadence912:[{m:'seq',w:1,a:[0,1,2,0],g:'Build the progression: I – IV – V – I. Audition as you go.'}],
+      vigor912:[{m:'one',w:2,a:[0],g:'Mon and Tue were hard days. What does Wednesday need?',oops:['','Three hard days in a row breaks the recovery rule.','Skipping isn’t resting — rest is training.']}],
+      lingua912:[{m:'one',w:1,a:[0],g:'Close the meal politely — usted register.',oops:['','“Nah” fits friends, not a waiter.','A bare command lands hard — add por favor.']}],
+      forge912:[{m:'truss',g:'One bay is still a rectangle. Tap its dashed diagonal to brace it.'},{m:'one',w:1,a:[2],g:'Braced — 4 of 4 triangles. Run the load test.'}],
+      compass912:[{m:'one',w:4,a:[0],g:'Stress card: the bike needs $45. Where does it flex from?',oops:['','Rent is an essential — it can’t flex.','Savings guard your future — trim wants first.']}],
+      muse912:[{m:'one',w:2,a:[0],g:'Tap the statement that DESCRIBES — just what the eye sees.',oops:['','That interprets the effect — analysis.','That’s a verdict — judgment comes last.']},{m:'one',w:2,a:[1],g:'Now the one that ANALYZES — how it works on the viewer.'},{m:'one',w:2,a:[2],g:'Last: the JUDGMENT.'}]
+    };
+    return this._ro;
+  }
+  curSpec(){ const sp=this.SPECS().find(s=>s.key===this.state.specKey); const R=this.ROUNDS()[sp.key]||[];
+    const r=this._sprun||this.resetSprun(); return {sp, R, rd:R[r.round], r}; }
+  specAct(wi,ii,label){
+    const {sp,R,rd,r}=this.curSpec();
+    if(!rd||r.done||rd.w!==wi){ this.sTap(); return; }
+    const key=wi+'_'+ii;
+    if(rd.m==='one'||rd.m==='any'){ if(rd.a.includes(ii)){ r.mark[key]=1; this.specAdvance(sp,R); } else this.specOops(rd.oops&&rd.oops[ii]); }
+    else if(rd.m==='all'){ if(rd.a.includes(ii)){ if(!r.mark[key]){ r.mark[key]=1; this.sTap(); }
+        if(rd.a.every(x=>r.mark[wi+'_'+x])) this.specAdvance(sp,R); else this.forceUpdate(); }
+      else this.specOops(rd.oops&&rd.oops[ii]); }
+    else if(rd.m==='explore2'){ if(!r.explored[ii]){ r.explored[ii]=1; r.mark[key]=1; r.msg=rd.says[ii]; this.sTap(); }
+      if(Object.keys(r.explored).length>=2){ clearTimeout(this._st1); this._st1=setTimeout(()=>this.specAdvance(sp,R),1300); }
+      this.forceUpdate(); }
+    else if(rd.m==='seq'){ if(ii===rd.a[r.seqIdx]){ r.mark[key]=1; r.seqPlacedLabels.push((label||'').split(' ')[0]); r.seqIdx++;
+        this.snd(ac=>this.tone(ac,[262,330,392,523][Math.min(3,r.seqIdx-1)],0,0.25,'sine',0.05));
+        if(r.seqIdx>=rd.a.length) this.specAdvance(sp,R); else this.forceUpdate(); }
+      else this.specOops('Order matters here — what comes next?'); }
+    else if(rd.m==='sum'){ r.sum=Math.round((r.sum+rd.vals[ii])*100)/100; this.sTap();
+      if(Math.abs(r.sum-rd.target)<0.001) this.specAdvance(sp,R);
+      else if(r.sum>rd.target){ r.sum=0; r.msg='Over — reset. Build it again.'; this.sSoft(); }
+      this.forceUpdate(); }
+  }
+  specAdvance(sp,R){ const r=this._sprun; r.msg=''; r.round++;
+    if(r.round>=R.length){ r.done=true; this.sYes(); this.setState(s=>({doneSpecs:{...s.doneSpecs,[sp.key]:true}})); }
+    else { this.sSnap(); this.forceUpdate(); } }
+  specOops(t){ this._sprun.msg=t||'Not that one — check the goal line above.'; this.sSoft(); this.forceUpdate(); }
+  specRec(){ const {sp,R,rd,r}=this.curSpec(); if(!rd||rd.m!=='rec'||r.rec){ this.sTap(); return; }
+    r.rec='rec'; this.sTap(); this.forceUpdate();
+    clearTimeout(this._st1); this._st1=setTimeout(()=>{ r.rec=''; this.specAdvance(sp,R); },2300); }
+  specSpot(i){ const {sp,R,rd,r}=this.curSpec(); if(!rd||rd.m!=='spot') return;
+    if(i<4){ r.mark['spot_'+i]=1; this.specAdvance(sp,R); } else this.specOops('Center works — but the thirds points pull harder. Try one.'); }
+  specPin(){ const {sp,R,rd}=this.curSpec(); if(rd&&rd.m==='pin') this.specAdvance(sp,R); else this.sTap(); }
+  specTruss(){ const {sp,R,rd,r}=this.curSpec(); if(rd&&rd.m==='truss'){ r.trussDone=true; this.specAdvance(sp,R); } else this.sTap(); }
+  specSlide(wi,d){ const {sp,R,rd,r}=this.curSpec(); if(sp.key!=='spark68') return;
+    r.sv[wi]=Math.max(0,Math.min(10,(r.sv[wi]??[6,8][wi])+d)); this.sTick();
+    if(rd&&rd.m==='stepper'&&r.sv[0]>=4&&r.sv[0]<=6&&r.sv[1]>=5&&r.sv[1]<=7) this.specAdvance(sp,R); else this.forceUpdate(); }
+
+  componentDidMount(){ this.fitStage(); this._rs=()=>this.fitStage(); window.addEventListener('resize',this._rs); }
+  componentWillUnmount(){ window.removeEventListener('resize',this._rs); clearInterval(this._rt); clearTimeout(this._t1); }
+  fitStage(){ this.setState({stageScale: Math.min(window.innerWidth/1280, window.innerHeight/800)}); }
+  say(t){ this.setState({tutor:t}); }
+
+  snd(fn){ if(this.state.soundOff||this.props.sound===false) return;
+    try{ if(!this._ac) this._ac=new (window.AudioContext||window.webkitAudioContext)(); if(this._ac.state==='suspended') this._ac.resume(); fn(this._ac);}catch(e){} }
+  tone(ac,f,t0,d,type,g){ const o=ac.createOscillator(),v=ac.createGain(); o.type=type||'sine'; o.frequency.value=f;
+    const t=ac.currentTime+t0; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g||0.05,t+0.02);
+    v.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t+d+0.05); }
+  sTap(){ this.snd(ac=>this.tone(ac,600,0,0.05,'triangle',0.03)); }
+  sSnap(){ this.snd(ac=>{ this.tone(ac,523,0,0.1,'sine',0.06); this.tone(ac,659,0.07,0.12,'sine',0.05); }); }
+  sSoft(){ this.snd(ac=>{ this.tone(ac,330,0,0.3,'sine',0.035); this.tone(ac,294,0.18,0.35,'sine',0.03); }); }
+  sYes(){ this.snd(ac=>{ [523,659,784,1047].forEach((f,i)=>this.tone(ac,f,i*0.11,0.22,'sine',0.055)); }); }
+  sTick(){ this.snd(ac=>this.tone(ac,1150,0,0.04,'sine',0.018)); }
+
+  enter(key){
+    clearInterval(this._rt); this._rt=null; clearTimeout(this._t1);
+    const c=this.SC().find(s=>s.key===key);
+    this._run={ frac:{picked:-1,wrong:-1}, ang:{th:30,locked:false}, bal:{lu:3,ru:7,ch:false},
+      coord:{got:false,ch:false}, ev:{picked:-1,wrongs:{}}, fg:{m:1,b:2} };
+    this.setState({view:'scene', cur:key, win:false, particles:[], reading:-1, tutor:c.greet});
+  }
+  backToMatrix(){ clearInterval(this._rt); this._rt=null; this.setState({view:'matrix', win:false}); }
+
+  winScene(){
+    const c=this.cfg(), parts=[];
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const n=c.band==='h912'?10:22;
+      for(let i=0;i<n;i++) parts.push({ e:['⭐','✨'][i%2],
+        dx:((Math.random()*2-1)*38).toFixed(0)+'vw', dy:(-(Math.random()*32+8)).toFixed(0)+'vh',
+        rot:((Math.random()*2-1)*200).toFixed(0)+'deg', dur:(1.1+Math.random()*0.7).toFixed(2)+'s',
+        delay:(Math.random()*0.3).toFixed(2)+'s', fs:(16+Math.random()*22).toFixed(0)+'px',
+        left:(38+Math.random()*24).toFixed(1)+'%', top:(40+Math.random()*24).toFixed(1)+'%' });
+    }
+    this.sYes();
+    this.setState({win:true, particles:parts, tutor:c.win});
+  }
+  oops(msg){ this.sSoft(); this.say(msg||this.cfg().oops); }
+
+  // frac
+  fracTap(i){ const f=this._run.frac; if(this.state.win) return;
+    if(i===2){ f.picked=i; this.sSnap(); this._t1=setTimeout(()=>this.winScene(),450); }
+    else { f.wrong=i; this.oops(); this._t1=setTimeout(()=>{ f.wrong=-1; this.forceUpdate(); },500); }
+    this.forceUpdate(); }
+  // angle
+  angStep(d){ const a=this._run.ang; if(this.state.win) return; a.th=Math.min(180,Math.max(0,a.th+d)); this.sTick();
+    if(a.th===90) this.say('90 on the dot. Lock it in!'); this.forceUpdate(); }
+  angLock(){ const a=this._run.ang; if(a.th===90){ a.locked=true; this.sSnap(); this.winScene(); } }
+  // balance
+  balTapL(){ const b=this._run.bal; if(this.state.win||b.lu<=0) return;
+    b.lu--; b.ru--; this.sSnap();
+    if(b.lu===0){ b.ch=true; this.say('x stands alone against 4 ones. So x equals…?'); }
+    else this.say('Still balanced: x + '+b.lu+' = '+b.ru+'.');
+    this.forceUpdate(); }
+  balTapR(){ this.oops('Take from both sides at once — tap a 1 on the LEFT pan.'); }
+  balTapX(){ this.oops('x stays — that is the mystery we are solving for.'); }
+  balPick(v){ if(v===4) this.winScene(); else this.oops('Count the ones left on the right pan.'); }
+  // coord
+  coordTap(xv,yv){ const co=this._run.coord; if(this.state.win||co.got) return;
+    if(xv===2&&yv===4){ co.got=true; this.sSnap(); this.say('Corner found. Now: 4 wide × 3 tall — the area?'); this._t1=setTimeout(()=>{ co.ch=true; this.forceUpdate(); },600); }
+    else this.oops();
+    this.forceUpdate(); }
+  coordPick(v){ if(v===12) this.winScene(); else this.oops('Count the unit squares: 4 across, 3 up.'); }
+  // evidence
+  evTap(i){ const ev=this._run.ev; if(this.state.win) return;
+    if(i===2){ ev.picked=2; this.sSnap(); this._t1=setTimeout(()=>this.winScene(),450); }
+    else { ev.wrongs[i]=true; this.sSoft();
+      this.say(['That is background — it tells when, not what changed.','Close — that is step one of the chain. What happened to the river itself?','','Interesting, but it never touches the river.'][i]); }
+    this.forceUpdate(); }
+  // func
+  fgStep(k,d){ const f=this._run.fg; if(this.state.win) return;
+    if(k==='m') f.m=Math.min(4,Math.max(-3,f.m+d)); else f.b=Math.min(6,Math.max(-4,f.b+d));
+    this.sTick();
+    if(f.m*1+f.b===1 && f.m*3+f.b===5){ this._t1=setTimeout(()=>this.winScene(),400); }
+    this.forceUpdate(); }
+
+  readAloud(){ if(this._rt){ clearInterval(this._rt); this._rt=null; this.setState({reading:-1}); return; }
+    const words=this.cfg().prompt.split(' '); let i=-1;
+    this._rt=setInterval(()=>{ i++; if(i>=words.length){ clearInterval(this._rt); this._rt=null; this.setState({reading:-1}); return; }
+      this.setState({reading:i}); this.sTick(); },320); }
+
+  renderVals(){
+    const st=this.state, r=this._run||{};
+    const vals={ stageRef:this.stageRef, stageScale:st.stageScale,
+      isMatrix:st.view==='matrix', isScene:st.view==='scene', isSpec:st.view==='spec',
+      bandHeads:Object.values(this.BANDS()).map(b=>({label:'Grades '+b.label, ages:b.ages, mode:b.mode})),
+      rows:this.MTX().map(rw=>{ const sm=this.SPECMAP()[rw.name]||[0,0,0];
+        return { ...rw, tint:rw.c+'33',
+        cells:rw.cells.map((cl,ci)=>({ tags:cl.tags,
+          plays:cl.plays.map(p=>({ t:p.t, aria:'Play '+p.t, go:()=>{ this.enter(p.key); this.sTap(); } })),
+          specs: sm[ci]?[{ aria:'Open design spec', go:()=>this.enterSpec(sm[ci]),
+            label: st.doneSpecs[sm[ci]]?'✓ built':'◻ spec', bg: st.doneSpecs[sm[ci]]?rw.c:'transparent' }]:[],
+          link: ci===0 && rw.name!=='Nova' })) }; }),
+      toggleSound:()=>this.setState(x=>({soundOff:!x.soundOff})), soundIcon:!st.soundOff?'🔊':'🔇',
+      backToMatrix:()=>this.backToMatrix() };
+    if(st.view==='spec'){
+      const sp=this.SPECS().find(s=>s.key===st.specKey), c=sp.c;
+      const r=this._sprun||this.resetSprun();
+      const R=this.ROUNDS()[sp.key]||[], rd=R[r.round];
+      const rm2=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const wx=(w,wi)=>{
+        if(w.ch) return { isChips:true, label:w.ch.label||false, items:w.ch.items.map((it,ii)=>{ const mk=r.mark[wi+'_'+ii];
+          return { t:it[0], bg:mk?c:'rgba(255,255,255,.1)', bd:mk?c:'rgba(255,255,255,.25)', fg:'#fff', tap:()=>this.specAct(wi,ii,it[0]) }; }) };
+        if(w.sl) return { isSlots:true, sw:w.sl.sw||56, items:w.sl.items.map((it,ii)=>({ t:r.seqPlacedLabels[ii]||it[0], sub:it[1] })) };
+        if(w.bn) return { isBins:true, items:w.bn.map((it,ii)=>({ e:it[0], t:it[1], tap:()=>this.specAct(wi,ii,it[1]) })) };
+        if(w.sd){ const iv=sp.key==='spark68'?(r.sv[wi]??w.sd.val):w.sd.val;
+          return { isSlider:true, label:w.sd.label, val:iv, tx:Math.round(iv/10*340), zl:Math.round(w.sd.zone[0]/10*340), zw:Math.round((w.sd.zone[1]-w.sd.zone[0])/10*340),
+            step:sp.key==='spark68', dn:()=>this.specSlide(wi,-1), up:()=>this.specSlide(wi,1) }; }
+        if(w.mt){ if(sp.key==='compass68'&&w.mt.label.indexOf('Your')===0){ const ok=Math.abs(r.sum-1.55)<0.001;
+            return { isMeter:true, label:w.mt.label, pct:Math.min(100,Math.round(r.sum/1.55*100)), disp:'$'+r.sum.toFixed(2)+(ok?' ✓':''), zones:false, c }; }
+          if(sp.key==='spark68'){ const ok=r.round>0||r.done;
+            return { isMeter:true, label:w.mt.label, pct:ok?62:38, disp:ok?'6.2 cm':'3.8 cm', zones:false, c }; }
+          return { isMeter:true, label:w.mt.label, pct:w.mt.pct, disp:w.mt.disp, zones:w.mt.zones||false, c }; }
+        if(w.br) return { isBars:true, note:w.br.note, items:w.br.vals.map((v,i)=>({ h:Math.round(v*3.2)+8, c:(i>=5&&i<=7)?'#F59E0B':'#67E8F9', l:'JFMAMJJASOND'[i] })) };
+        if(w.tl){ const all=w.tl.spans.map(s=>({x:s[0], w:s[1], l:s[2], y:s[3], c}));
+          return { isTimeline:true, ticks:w.tl.ticks.map(t=>({x:t[0], l:t[1]})), spans: sp.key==='chrono68'?all.slice(0, r.done?all.length:r.seqIdx):all }; }
+        if(w.st) return { isStaff:true, count: sp.key==='cadence68'?((r.sum||0)+' of 4 beats'):w.st.count, notes:w.st.notes.map(n=>({x:n[0], y:n[1], c:'#fff', sx:n[0]+19, sy:n[1]-22})) };
+        if(w.bb) return { isBubbles:true, conv:w.bb.conv.map(b=> b[0]==='l' ? {side:'flex-start', bg:'rgba(255,255,255,.12)', fg:'#fff', r:'16px 16px 16px 4px', t:b[1]} : {side:'flex-end', bg:c, fg:'#fff', r:'16px 16px 4px 16px', t:b[1]}) };
+        if(w.th3) return { isThirds:true, dotOn:r.done||!!r.mark.spot_0||!!r.mark.spot_1||!!r.mark.spot_2||!!r.mark.spot_3,
+          spots:[0,1,2,3,4].map(i=>({ left:['33.3%','66.6%','33.3%','66.6%','50%'][i], top:['33.3%','33.3%','66.6%','66.6%','50%'][i],
+            aria:i<4?'Thirds point':'Center', tap:()=>this.specSpot(i) })) };
+        if(w.cc){ const pl=(r.round>0||r.done)&&sp.key==='forge68';
+          return { isCircuit:true, bulbFill:pl?'rgba(253,230,138,.85)':'rgba(253,230,138,.2)', slotFill:pl?'rgba(99,102,241,.35)':'none',
+            slotStroke:pl?'#A5B4FC':'rgba(255,255,255,.5)', slotDash:pl?'0':'7 6', swY2:pl?128:108 }; }
+        if(w.tr) return { isTruss:true, tstroke:r.trussDone?'#34D399':'rgba(253,230,138,.9)', tdash:r.trussDone?'0':'8 7', tap:()=>this.specTruss() };
+        if(w.mp) return { isMap:true, pinTap:()=>this.specPin() };
+        if(w.rec) return { isRecorder:true, recTap:()=>this.specRec(), recR:r.rec?6:11,
+          bars:[14,26,38,50,34,44,22,30,46,28,18,36,24,40,16].map((h,i)=>({ h, anim:(r.rec&&!rm2)?`eq ${(0.5+(i%4)*0.12).toFixed(2)}s ease-in-out ${(i*0.05).toFixed(2)}s infinite`:'none' })) };
+        if(w.cd) return { isCode:true, lines:w.cd.lines.map(l=>({ t:(sp.key==='pixel912'&&l[1]==='b'&&r.done)?'  return n % 2 === 0;':l[0], c: l[1]==='kw'?'#A78BFA':l[1]==='b'?(r.done?'#6EE7B7':'#FDE68A'):'#CBD5E1' })) };
+        if(w.ts) return { isTests:true, items:w.ts.map(t=>{ const p=t[1]||(sp.key==='pixel912'&&r.done);
+          const label=(sp.key==='pixel912'&&r.done&&t[0].indexOf('?')>=0)?'isEven(0) → true':t[0];
+          return { t:label, bg:p?'rgba(16,185,129,.18)':'rgba(255,255,255,.08)', bd:p?'#34D399':'rgba(255,255,255,.25)', fg:p?'#6EE7B7':'rgba(255,255,255,.7)' }; }) };
+        if(w.wk) return { isWeek:true, items:w.wk.map(d=>({d:d[0], t:d[1], c:d[2]})) };
+        if(w.nt) return { isNote:true, t:w.nt };
+        return {};
+      };
+      Object.assign(vals,{ spC:c, spE:sp.e, spTutor:sp.tutor, spSubject:sp.subject, spBand:'Grades '+sp.band,
+        spTitle:sp.title, spSkill:sp.skill, spPrimitive:sp.primitive,
+        spWidgets:sp.widgets.map((w,wi)=>wx(w,wi)),
+        spSteps:sp.steps.map((t,i)=>({n:i+1, t})), spNotes:sp.notes.map(t=>({t})),
+        spHasGoal:R.length>0, spGoal: r.done?'✓ Interface verified — this core loop is playable.':(rd?rd.g:''),
+        spGoalBg: r.done?'rgba(16,185,129,.22)':'rgba(255,255,255,.08)',
+        spMsg:r.msg||false, spDots:R.map((_,i)=>({ bg:(i<r.round||r.done)?'#34D399':'rgba(255,255,255,.25)' })),
+        spIdx:this.SPECS().findIndex(s=>s.key===st.specKey)+1, spTotal:this.SPECS().length,
+        prevSpec:()=>this.specStep(-1), nextSpec:()=>this.specStep(1) });
+      return vals;
+    }
+    if(st.view!=='scene') return vals;
+    const c=this.cfg(), band=this.BANDS()[c.band];
+    const rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const order=this.SC(); const ni=order.findIndex(s=>s.key===c.key)+1;
+    Object.assign(vals,{
+      worldBg:`linear-gradient(180deg,${c.w[0]} 0%,${c.w[1]} 55%,${c.w[2]} 100%)`,
+      tutorColor:c.c, tutorTint:c.c+'22', tutorEmoji:c.e, tutorName:c.name, tutorSubject:c.subject,
+      tutorText:st.tutor, giveNudge:()=>{ this.say(c.nudge); this.sTap(); },
+      skillLabel:c.skill, bandLabel:'Grades '+band.label,
+      coachW:band.coach, coachH:Math.round(band.coach*1.02),
+      coachAnim:(band.bob&&!rm)?'floatY 4s ease-in-out infinite':'none',
+      promptWords:c.prompt.split(' ').map((w,i)=>({w, bg:st.reading===i?c.c+'33':'transparent'})),
+      readAloud:()=>this.readAloud(),
+      isFrac:c.type==='frac', isAngle:c.type==='angle', isBal:c.type==='bal',
+      isCoord:c.type==='coord', isEvidence:c.type==='evidence', isFunc:c.type==='func',
+      isWin:st.win, particles:st.particles, winLine:c.win,
+      winNextLabel: ni<order.length?('Next: '+order[ni].title):'Back to the map',
+      winNext:()=>{ ni<order.length?this.enter(order[ni].key):this.backToMatrix(); } });
+    if(c.type==='frac'){ const f=r.frac;
+      vals.fracTicks=[0,1,2,3,4].map(i=>({ x:340+i*175, ty:(i===0||i===4)?452:458, th:(i===0||i===4)?37:25 }));
+      vals.fracBtns=[1,2,3].map((q,j)=>({ x:340+q*175, aria:q+' fourths',
+        border: f.picked===j+0&&q===3?'none':'3px dashed rgba(255,255,255,.5)',
+        bg:'rgba(255,255,255,.08)', anim: f.wrong===q-1?'wig .4s ease':'none', tap:()=>this.fracTap(q-1) }));
+      vals.fracMark=f.picked>=0; vals.fracMarkX=340+3*175; }
+    if(c.type==='angle'){ const a=r.ang, th=a.th, rad=th*Math.PI/180;
+      const cx=320, cy=320; // svg-local
+      vals.angleX2=(cx+240*Math.cos(rad)).toFixed(1); vals.angleY2=(cy-240*Math.sin(rad)).toFixed(1);
+      vals.angleRayColor = th===90?'#34D399':'#FDE68A';
+      const ex=cx+70*Math.cos(rad), ey=cy-70*Math.sin(rad);
+      vals.arcPath=`M ${cx+70} ${cy} A 70 70 0 ${th>180?1:0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      vals.protTicks=Array.from({length:13},(_,i)=>{ const t=i*15*Math.PI/180;
+        return { x1:(cx+228*Math.cos(t)).toFixed(1), y1:(cy-228*Math.sin(t)).toFixed(1),
+          x2:(cx+240*Math.cos(t)).toFixed(1), y2:(cy-240*Math.sin(t)).toFixed(1) }; });
+      vals.thetaLabel=th+'°';
+      vals.angMinus=()=>this.angStep(-15); vals.angPlus=()=>this.angStep(15);
+      vals.angLock=()=>this.angLock(); vals.angLockDis=th!==90; vals.angLockOp=th===90?1:0.5; }
+    if(c.type==='bal'){ const b=r.bal;
+      vals.balEq = b.lu>0?`x + ${b.lu} = ${b.ru}`:`x = ${b.ru}`;
+      vals.balX=true; vals.balTapX=()=>this.balTapX();
+      vals.balLeft=Array.from({length:b.lu},(_,i)=>({tap:()=>this.balTapL()}));
+      vals.balRight=Array.from({length:b.ru},(_,i)=>({tap:()=>this.balTapR()}));
+      vals.balChoices=b.ch; vals.balOpts=[3,4,5].map(v=>({v, aria:'x equals '+v, tap:()=>this.balPick(v)})); }
+    if(c.type==='coord'){ const co=r.coord; const X=(xv)=>560+xv*50, Y=(yv)=>220+(5-yv)*50;
+      vals.coordGridV=Array.from({length:9},(_,i)=>({ x:560+i*50, w:i===0?3:1, op:i===0?0.6:0.18 }));
+      vals.coordGridH=Array.from({length:6},(_,i)=>({ y:220+i*50, w:i===5?3:1, op:i===5?0.6:0.18 }));
+      vals.coordXLabels=Array.from({length:9},(_,i)=>({v:i, x:560+i*50}));
+      vals.coordYLabels=Array.from({length:6},(_,i)=>({v:i, y:220+(5-i)*50}));
+      const pts=[{xv:2,yv:1},{xv:6,yv:1},{xv:6,yv:4}];
+      if(co.got) pts.push({xv:2,yv:4,newPt:true});
+      vals.coordPts=pts.map(p=>({ x:X(p.xv), y:Y(p.yv), ly:Y(p.yv)+14,
+        c:p.newPt?'#FDE68A':c.c, label:'('+p.xv+', '+p.yv+')' }));
+      vals.coordRect=co.got;
+      const btns=[]; for(let yv=0;yv<=5;yv++) for(let xv=0;xv<=8;xv++)
+        btns.push({ x:X(xv), y:Y(yv), aria:'point '+xv+' comma '+yv, tap:()=>this.coordTap(xv,yv) });
+      vals.coordBtns=btns;
+      vals.coordChoices=co.ch; vals.coordOpts=[12,20,24].map(v=>({v, aria:'Area '+v, tap:()=>this.coordPick(v)})); }
+    if(c.type==='evidence'){ const ev=r.ev;
+      const lines=['Wolves returned to the park in 1995.','Elk stopped grazing all day at the riverbanks.','Willow roots grew back and held the banks steady.','Some visitors now travel just to hear the howls.'];
+      vals.evLines=lines.map((t,i)=>({ t, aria:'Sentence '+(i+1),
+        border: ev.picked===i?'2.5px solid #10B981':ev.wrongs[i]?'2.5px solid var(--slate-200)':'2.5px solid var(--slate-100)',
+        bg: ev.picked===i?'#ECFDF5':ev.wrongs[i]?'var(--slate-50)':'#fff',
+        anim:'none', tap:()=>this.evTap(i) })); }
+    if(c.type==='func'){ const f=r.fg; const X=(xv)=>xv*70, Y=(yv)=>(6-yv)*45;
+      vals.fgGridV=Array.from({length:8},(_,i)=>({ x:i*70, w:i===0?3:1, op:i===0?0.55:0.14 }));
+      vals.fgGridH=Array.from({length:9},(_,i)=>{ const yv=6-i; return { y:i*45, w:yv===0?3:1, op:yv===0?0.55:0.14 }; });
+      vals.fgX1=0; vals.fgY1=Y(f.b).toFixed(1); vals.fgX2=490; vals.fgY2=Y(f.m*7+f.b).toFixed(1);
+      const on1=f.m*1+f.b===1, on2=f.m*3+f.b===5;
+      vals.fgStars=[{xv:1,yv:1,on:on1},{xv:3,yv:5,on:on2}].map(s=>({ x:560+X(s.xv), y:180+Y(s.yv), ly:180+Y(s.yv)+18,
+        label:'('+s.xv+', '+s.yv+')', glow:s.on?'drop-shadow(0 0 10px #FDE68A)':'grayscale(.4) opacity(.8)' }));
+      vals.fgM=f.m; vals.fgB=f.b;
+      vals.fgEq='y = '+(f.m===1?'':f.m===-1?'−':(f.m<0?'−'+(-f.m):f.m))+'x '+(f.b<0?'− '+(-f.b):'+ '+f.b);
+      vals.fgMDown=()=>this.fgStep('m',-1); vals.fgMUp=()=>this.fgStep('m',1);
+      vals.fgBDown=()=>this.fgStep('b',-1); vals.fgBUp=()=>this.fgStep('b',1); }
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

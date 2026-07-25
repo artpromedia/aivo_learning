@@ -24,9 +24,15 @@ on:
     paths:
       - "apps/mobile/**"
       - ".github/workflows/mobile-build.yml"
-  # Nightly: keeps the native build proven even when apps/mobile is untouched.
+  # Weekly (Mondays): keeps the native build proven even when apps/mobile is
+  # untouched. Deliberately NOT nightly — a nightly ×2-platform build burns
+  # ~60 EAS builds/month, which exhausted the free plan's quota by mid-July
+  # and turned EVERY run red for the rest of the month (quota exhaustion is a
+  # FAILED build here, by design). Weekly (~8/month) leaves the quota budget
+  # for the push-triggered builds that gate real mobile changes. Raise the
+  # cadence only alongside a paid EAS plan.
   schedule:
-    - cron: "27 6 * * *"
+    - cron: "27 6 * * 1"
   workflow_dispatch:
     inputs:
       profile:
@@ -186,6 +192,11 @@ jobs:
             # passing state". Surface the specific cause, then fail.
             if grep -qE 'used (its|their) (Android|iOS) builds from the Free plan this month' eas-build.log; then
               echo "::error title=Native build FAILED — EAS quota exhausted::The EAS plan's monthly build quota is exhausted, so no signed build was produced. Raise the plan or free quota; the pipeline stays RED until a real build succeeds."
+            elif grep -q "couldn't find any credentials suitable for internal distribution" eas-build.log; then
+              # Known state after the EAS org relink: the new org has no stored
+              # iOS internal-distribution credentials, and non-interactive CI
+              # cannot create them (Apple sign-in required).
+              echo "::error title=Native build FAILED — iOS credentials missing on EAS::The EAS project has no iOS internal-distribution credentials (expected after the org relink). One-time fix by an operator with Apple Developer access: cd apps/mobile && eas credentials --platform ios (or run 'eas build -p ios --profile preview' interactively once). CI stays RED until credentials exist."
             else
               echo "::error title=Native build FAILED::eas build exited ${status} — see log above."
             fi

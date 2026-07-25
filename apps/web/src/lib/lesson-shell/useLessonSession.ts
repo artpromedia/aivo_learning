@@ -65,6 +65,8 @@ export interface LessonSessionView {
   anotherWayText: string | null;
   /** Encouragement from the stuck ladder once hints are exhausted. */
   encouragement: string | null;
+  /** Show-me rung text (the answer modelled; the learner still taps it). */
+  showMeText: string | null;
   stars: number;
   masteryStart: number;
   masteryEst: number;
@@ -85,7 +87,11 @@ export interface LessonSessionView {
 
 export interface LessonSessionActions {
   start: (opts?: { resumeSessionId?: string; startFresh?: boolean }) => void;
-  answer: (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => Promise<void>;
+  answer: (
+    response: Record<string, unknown>,
+    inputMode: "tap" | "type" | "voice",
+    opts?: { hintsUsed?: number },
+  ) => Promise<void>;
   next: () => void;
   stuck: () => Promise<void>;
   anotherWay: () => Promise<void>;
@@ -96,6 +102,7 @@ export interface LessonSessionActions {
   openChat: (open: boolean) => void;
   logChat: (message: string) => void;
   voiceFallback: () => void;
+  stageEvent: (type: string, payload: Record<string, string | number | boolean>) => void;
   retryCompletion: () => void;
   dismissBreakNudge: () => void;
 }
@@ -147,6 +154,7 @@ export function useLessonSession(options: {
   const [revealedHints, setRevealedHints] = React.useState<string[]>([]);
   const [anotherWayText, setAnotherWayText] = React.useState<string | null>(null);
   const [encouragement, setEncouragement] = React.useState<string | null>(null);
+  const [showMeText, setShowMeText] = React.useState<string | null>(null);
   const [stars, setStars] = React.useState(0);
   const [masteryStart, setMasteryStart] = React.useState(50);
   const [masteryEst, setMasteryEst] = React.useState(50);
@@ -200,6 +208,7 @@ export function useLessonSession(options: {
     setRevealedHints([]);
     setAnotherWayText(null);
     setEncouragement(null);
+    setShowMeText(null);
     setAwaitingNext(false);
 
     void prepareLessonShell({
@@ -282,6 +291,7 @@ export function useLessonSession(options: {
     setRevealedHints([]);
     setAnotherWayText(null);
     setEncouragement(null);
+    setShowMeText(null);
     setAwaitingNext(false);
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
@@ -297,14 +307,14 @@ export function useLessonSession(options: {
   const pendingAdvanceRef = React.useRef<{ nextIndex: number | null; completed: boolean } | null>(null);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => {
+    async (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice", opts?: { hintsUsed?: number }) => {
       if (!sessionId || !step || busyRef.current || awaitingNext) return;
       busyRef.current = true;
       try {
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
           response,
-          hintsUsed: revealedHints.length,
+          hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
           inputMode,
           clientEventId: eid(),
         });
@@ -363,6 +373,7 @@ export function useLessonSession(options: {
       const support = result.data.support;
       setHintsUsedTotal((h) => h + (support.kind === "encourage" ? 0 : 1));
       if (support.kind === "another_way") setAnotherWayText(support.text);
+      else if (support.kind === "show_me") setShowMeText(support.text);
       else if (support.kind === "encourage") setEncouragement(support.text);
       else setRevealedHints((prev) => (prev.includes(support.text) ? prev : [...prev, support.text]));
     }
@@ -437,6 +448,20 @@ export function useLessonSession(options: {
     });
   }, [sessionId, step?.id]);
 
+  /** LearnerEvent stream sink (Session 4): stage_* events, persisted per session. */
+  const stageEvent = React.useCallback(
+    (type: string, payload: Record<string, string | number | boolean>) => {
+      if (!sessionId) return;
+      void sendLessonShellEvent(sessionId, {
+        eventType: type as never,
+        stepId: step?.id,
+        payload,
+        clientEventId: eid(),
+      });
+    },
+    [sessionId, step?.id],
+  );
+
   const start = React.useCallback((opts?: { resumeSessionId?: string; startFresh?: boolean }) => {
     startOptsRef.current = opts ?? {};
     setReloadKey((k) => k + 1);
@@ -462,6 +487,7 @@ export function useLessonSession(options: {
     revealedHints,
     anotherWayText,
     encouragement,
+    showMeText,
     stars,
     masteryStart,
     masteryEst,
@@ -487,6 +513,7 @@ export function useLessonSession(options: {
     openChat: setChatOpen,
     logChat,
     voiceFallback,
+    stageEvent,
     retryCompletion,
     dismissBreakNudge: () => setBreakNudge(false),
   };

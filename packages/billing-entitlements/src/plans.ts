@@ -102,9 +102,18 @@ export interface PlanDefinition {
    */
   requiresPaymentMethodForTrial: boolean;
   /**
-   * Learners a guardian may enroll on this plan. `null` = no fixed cap at
-   * the catalog layer (Enterprise: contract-governed). Mirrors the caps
-   * identity-svc and the web BFF enforce at learner creation.
+   * Learners a guardian may enroll while holding this plan.
+   *
+   * ALWAYS `null` for consumer plans: subscriptions are strictly PER LEARNER.
+   * One subscription covers exactly one learner — never two — and a guardian
+   * may add any number of learners, each with its own independent
+   * subscription (each new learner starts on Free until the guardian buys a
+   * plan for that specific learner). Adding a learner is therefore never
+   * gated on the plan of any other learner. Enterprise is also `null`:
+   * seats are contract-governed, and one seat maps to one learner.
+   *
+   * The field is retained (rather than removed) so the wire shape stays
+   * stable for API clients that read it.
    */
   learnerLimit: number | null;
   /** Always-included subjects (ELA + Mathematics for consumer plans). */
@@ -149,7 +158,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     pricingModel: "per_learner",
     trialDays: 0,
     requiresPaymentMethodForTrial: false,
-    learnerLimit: 1,
+    learnerLimit: null,
     coreSubjects: [...CORE_SUBJECT_IDS],
     selectableSubjectLimit: 0,
     selectableSubjects: [],
@@ -174,7 +183,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     pricingModel: "per_learner",
     trialDays: 30,
     requiresPaymentMethodForTrial: true,
-    learnerLimit: 3,
+    learnerLimit: null,
     coreSubjects: [...CORE_SUBJECT_IDS],
     selectableSubjectLimit: 2,
     selectableSubjects: [...PRO_SELECTABLE_SUBJECT_IDS],
@@ -200,7 +209,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     pricingModel: "per_learner",
     trialDays: 30,
     requiresPaymentMethodForTrial: true,
-    learnerLimit: 5,
+    learnerLimit: null,
     coreSubjects: [...ALL_SUBJECT_IDS],
     selectableSubjectLimit: 0,
     selectableSubjects: [],

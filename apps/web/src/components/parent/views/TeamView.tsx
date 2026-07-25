@@ -49,12 +49,47 @@ import type {
   AccessInvitationSummary,
   RelationshipKind,
 } from "@/lib/contracts/learner-permissions";
+import { displayName } from "@aivo/identity-display";
+import * as api from "@/lib/api";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
 import { useParentLearners } from "../ParentLearnerContext";
 
 type Tab = "caregivers" | "therapists" | "invitations" | "activity";
+
+/**
+ * Grant rows carry a `userId`; the care-team read carries names and emails for
+ * the same people. Joining them is what turns "User a1b2c3d4…" — which is what
+ * these rows used to render — into "David Reyes". A member the team read does
+ * not cover stays unnamed in words, never as an id fragment.
+ */
+const MemberNamesContext = React.createContext<(userId: string) => { name: string | null; email: string | null }>(
+  () => ({ name: null, email: null }),
+);
+
+function useMemberNames(learnerId: string | undefined) {
+  const [members, setMembers] = React.useState<Record<string, { name: string | null; email: string | null }>>({});
+
+  React.useEffect(() => {
+    if (!learnerId) return;
+    let cancelled = false;
+    void api.listTeamMembers(learnerId).then((res) => {
+      if (cancelled || res.status !== "success") return;
+      const next: Record<string, { name: string | null; email: string | null }> = {};
+      for (const m of res.data ?? []) next[m.id] = { name: displayName(m.name), email: displayName(m.email) };
+      setMembers(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [learnerId]);
+
+  return React.useCallback(
+    (userId: string) => members[userId] ?? { name: null, email: null },
+    [members],
+  );
+}
 
 export function TeamView() {
   const t = useTranslations("parent.team");
@@ -76,6 +111,7 @@ export function TeamView() {
 
   const [loadFailed, setLoadFailed] = React.useState(false);
   const learnerId = activeLearner?.id;
+  const memberFor = useMemberNames(learnerId);
   const reload = React.useCallback(async () => {
     if (!learnerId) return;
     setLoading(true);
@@ -118,7 +154,8 @@ export function TeamView() {
   const pendingInvites = invitations.filter((i) => i.status === "PENDING");
 
   return (
-    <div>
+    <MemberNamesContext.Provider value={memberFor}>
+      <div>
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[14px] text-muted">{t("subtitle", { learner: learnerName })}</p>
 
@@ -214,7 +251,8 @@ export function TeamView() {
           }}
         />
       )}
-    </div>
+      </div>
+    </MemberNamesContext.Provider>
   );
 }
 
@@ -276,6 +314,7 @@ function GrantRow({
   reload: () => Promise<void>;
 }) {
   const t = useTranslations("parent.team");
+  const member = React.useContext(MemberNamesContext)(grant.userId);
   const [editing, setEditing] = React.useState(false);
   const [selected, setSelected] = React.useState<string[]>(grant.permissions);
   const [saving, setSaving] = React.useState(false);
@@ -288,7 +327,7 @@ function GrantRow({
     <li className="rounded-[14px] border border-default bg-card p-4">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-[13.5px] font-bold text-ink">User {grant.userId.slice(0, 8)}…</div>
+          <div className="text-[13.5px] font-bold text-ink">{member.name ?? member.email ?? t("memberUnnamed")}</div>
           <div className="text-[12.5px] text-muted">
             {grant.relationship.replace(/_/g, " ")} · {grant.invitationSource.replace(/_/g, " ")}
           </div>
@@ -467,6 +506,8 @@ function InvitationList({
 }
 
 function ActivityFeed({ grants }: { grants: AccessGrantSummary[] }) {
+  const t = useTranslations("parent.team");
+  const memberFor = React.useContext(MemberNamesContext);
   // For now we surface the visible status of each grant; the
   // grant-history endpoint is exposed but a richer activity log is a
   // separate iteration once we wire in audit-event search.
@@ -484,7 +525,7 @@ function ActivityFeed({ grants }: { grants: AccessGrantSummary[] }) {
           ) : (
             <ShieldOff className="size-4 text-rose-600" aria-hidden />
           )}
-          <span className="font-semibold text-ink">{g.userId.slice(0, 8)}…</span>
+          <span className="font-semibold text-ink">{memberFor(g.userId).name ?? memberFor(g.userId).email ?? t("memberUnnamed")}</span>
           <span className="text-muted">
             {g.relationship.replace(/_/g, " ")} · {g.status}
           </span>

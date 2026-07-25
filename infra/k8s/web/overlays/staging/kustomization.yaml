@@ -11,6 +11,8 @@ namespace: aivo-staging
 
 resources:
   - ../../base
+  # Public front door for the exact-SHA journey-evidence gate (see ingress.yaml).
+  - ingress.yaml
 
 labels:
   - pairs:

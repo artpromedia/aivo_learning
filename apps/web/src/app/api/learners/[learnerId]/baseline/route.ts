@@ -4,7 +4,7 @@ import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { learnerBaselines } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
-import { publishBaselineCompleted, functioningLevelFromBaseline } from "@/server/services/assessment/baselineEvents";
+import { publishBaselineCompleted, accessCompatLevelForLearner } from "@/server/services/assessment/baselineEvents";
 import { ensureCbmSeries } from "@/server/services/progress/service";
 
 /** Per-domain scores keyed by the responses' `domain` field, when present (else a single "overall"). */
@@ -83,6 +83,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     // The discovery baseline is now FINALIZED — emit the typed completion signal on the spine. This is
     // the last gating input for Brain-clone readiness; the durable consumer audits it and advances the
     // learner toward a build. Best-effort: publish persists to event_log + fans out to local consumers.
+    // ADR 0009 §4: the payload's functioningLevel is the learner's
+    // access-compat level (communication/access proxy) — NEVER derived from
+    // the quiz score. Placement lives in the adaptive profile.
     await publishBaselineCompleted(db, {
       tenantId: auth.actor.tenantId,
       learnerId,
@@ -90,7 +93,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       score,
       total,
       domainScores,
-      functioningLevel: functioningLevelFromBaseline(score, total),
+      functioningLevel: await accessCompatLevelForLearner(db, auth.actor.tenantId, learnerId),
     });
 
     return ok({ saved: true });

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
+import { correctResponseFor, type LessonStep as Step } from "../utils/steps";
 
 /**
  * Progress persistence + adult-dashboard freshness (specs/05 §2).
@@ -9,17 +10,7 @@ import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
  * payload immediately — parents, teachers, caregivers, therapists.
  */
 
-type Step = { id: string; kind: string; choices?: Array<{ correct?: boolean }>; answer?: number[]; micSeed?: string };
-
-function responseFor(step: Step): Record<string, unknown> {
-  if (step.kind === "order") return { order: step.answer ?? [] };
-  if (step.kind === "speak") return { transcript: step.micSeed ?? "here is my thinking" };
-  if (step.choices?.length) {
-    const correct = step.choices.findIndex((c) => c.correct);
-    return { choiceIndex: correct >= 0 ? correct : 0 };
-  }
-  return { acknowledged: true };
-}
+const responseFor = correctResponseFor;
 
 test("completion updates mastery + summary, visible to all permitted adult roles", async ({ request }) => {
   const prep = await expectOk<{ sessionId: string; lesson: { steps: Step[] }; shellState: { masteryStart: number } }>(

@@ -8,7 +8,7 @@ import * as api from "@/lib/api";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function NewsletterForm() {
+export function NewsletterForm({ source = "footer" }: { source?: string } = {}) {
   const t = useTranslations("marketing.newsletter");
   const [email, setEmail] = React.useState("");
   // Bot honeypot — humans never fill `hp`. The BFF accepts the request when set but never
@@ -27,7 +27,7 @@ export function NewsletterForm() {
     setSubmitError(null);
     const res = await api.submitNewsletterSignup({
       email: email.trim(),
-      source: "footer",
+      source,
       hp,
     });
     setBusy(false);

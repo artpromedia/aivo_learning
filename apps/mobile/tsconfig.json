@@ -26,11 +26,29 @@
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
       ],
+      "@aivo/content-pack/*": [
+        "../../packages/content-pack/src/*"
+      ],
+      "@aivo/stage-engine/*": [
+        "../../packages/stage-engine/src/*"
+      ],
       "@aivo/billing-entitlements": [
         "../../packages/billing-entitlements/src/index"
       ],
       "@aivo/accessibility-contract": [
         "../../packages/accessibility-contract/src/index"
+      ],
+      "@aivo/design-tokens": [
+        "../../packages/design-tokens/src/index"
+      ],
+      "@aivo/nav-registry": [
+        "../../packages/nav-registry/src/index"
+      ],
+      "@aivo/identity-display": [
+        "../../packages/identity-display/src/index"
+      ],
+      "@aivo/state-contract": [
+        "../../packages/state-contract/src/index"
       ]
     }
   },

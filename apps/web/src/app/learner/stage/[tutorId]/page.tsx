@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShellClient";
 
@@ -20,11 +21,16 @@ export default async function TutorStagePage({
   if (!user) redirect("/signin");
   const { tutorId } = await params;
   const { mode } = await searchParams;
+  // ADR-003 §1: real microphone capture on speak steps is gated behind the
+  // enterprise flag until the guardian-consent flow exists. Default off →
+  // the simulated recording + tap-counts-too experience.
+  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   return (
     <LessonShellClient
       learnerId={user.id}
       tutorSlug={tutorId}
       mode={mode === "homework" ? "homework" : "lesson"}
+      realSpeechCapture={flags.stageRealSpeechCapture}
     />
   );
 }

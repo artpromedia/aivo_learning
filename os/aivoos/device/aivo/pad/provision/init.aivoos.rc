@@ -1,0 +1,13 @@
+# AivoOS first-boot provisioning service. Started once the framework is up
+# (sys.boot_completed); the script itself is a one-shot guarded by
+# persist.aivoos.provisioned, so starting it on every boot is safe and gives
+# free retry-on-next-boot semantics for transient first-boot failures.
+service aivoos_provision /product/bin/aivoos-provision.sh
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:aivoos_provision:s0
+
+on property:sys.boot_completed=1
+    start aivoos_provision

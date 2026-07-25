@@ -77,8 +77,14 @@ async function uploadEvidenceToWorm(
   const retentionUntil = new Date();
   retentionUntil.setUTCFullYear(retentionUntil.getUTCFullYear() + retentionYears);
   const sseKmsKeyId = process.env.EVIDENCE_S3_KMS_KEY_ID;
+  // S3-compatible stores (in-cluster MinIO) need an explicit endpoint +
+  // path-style addressing — mirrors export-storage.ts in data-governance-svc.
+  const endpoint = process.env.EVIDENCE_S3_ENDPOINT;
 
-  await new S3Client({ region }).send(
+  await new S3Client({
+    region,
+    ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
+  }).send(
     new PutObjectCommand({
       Bucket: bucket,
       Key: key,

@@ -578,6 +578,26 @@ export function glossaryViolations(source: string, candidate: string): string[] 
  * glossary terms and breaks every locale (3,978 violations, measured).
  */
 export const IDENTICAL_ALLOWED: readonly string[] = [
+  // Verified identical after translation (added with the AIVO Pad launch):
+  // hardware/suite brand compounds, the Suite app names, an ICU-only price
+  // template, and es/de/fr/pt homographs-loanwords from the Pad surfaces.
+  "AIVO Hardware",
+  "AIVO Learning Suite",
+  "AIVO Learning Suite — Explorer, Navigator & Scholar",
+  "AIVO AI Coach",
+  "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple",
+  "Explorer",
+  "Navigator",
+  "Scholar",
+  "USB-C",
+  "{price}",
+  "Zoom",
+  "Color",
+  "Audio",
+  "Software",
+  "Item",
+  "(optional)",
+  "(minimum {amount})",
   // Verified identical after translation (added with the app-store/IAP merge):
   // universal gaming/UI acronyms, es/de homographs, a grade-band code, and a
   // points abbreviation Spanish uses as-is.
@@ -817,6 +837,23 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "AAC",
   "COPPA",
   "FERPA",
+  // Verified identical after translation (AIVO Pad / Lesson Lock merge):
+  // product + brand + certification names kept verbatim across locales,
+  // hardware-spec strings marketing convention keeps in English, fr/de
+  // homographs (Mode/Kiosk/Display/Pool are native words there), the ja
+  // "New" badge convention, and one ICU-only version template.
+  "AIVO Pad",
+  "Bluetooth",
+  "MIL-STD-810G",
+  "v{version} · {scope}",
+  '11" IPS · 2000 × 1200',
+  "Octa-core Cortex-A78",
+  "Wi-Fi 6E · optional 5G/LTE",
+  "Kiosk",
+  "Pool (optional)",
+  "Mode",
+  "Display",
+  "New",
 ];
 
 /* ============================================================================

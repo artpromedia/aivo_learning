@@ -17,6 +17,7 @@ import {
   TrendingUp,
   Lightbulb,
   LayoutDashboard,
+  LayoutGrid,
   Building2,
   GraduationCap,
   NotebookPen,
@@ -24,11 +25,26 @@ import {
   UserCog,
   Gauge,
   Globe2,
+  TabletSmartphone,
   HeartHandshake,
   Mail,
   Send,
+  Sparkles,
+  Leaf,
+  Star,
+  Gamepad2,
+  Lock,
   type LucideIcon,
 } from "lucide-react";
+import {
+  desktopSections as registryDesktopSections,
+  moreMenu as registryMoreMenu,
+  phoneTabs as registryPhoneTabs,
+  railDestinations as registryRail,
+  webDestinations,
+  type NavDestination,
+  type NavRole,
+} from "@aivo/nav-registry";
 import type { Role } from "@/lib/contracts/types";
 
 export interface NavItem {
@@ -43,60 +59,56 @@ export interface NavItem {
 
 export type NavGroup = "parent" | "caregiver" | "teacher" | "therapist" | "admin";
 
+/** Registry icon name → lucide component. The registry stays framework-free. */
+const ICONS: Record<string, LucideIcon> = {
+  Home, Users, CalendarClock, CalendarDays, MessageSquare, FileBarChart, BookOpen,
+  ShieldCheck, Bell, Settings, ClipboardList, Target, TrendingUp, Lightbulb,
+  GraduationCap, NotebookPen, ListChecks, HeartHandshake, Sparkles, Leaf, Star,
+  Gamepad2, LayoutGrid, Lock,
+};
+
+/** The lucide component for a registry destination (Home is the safe default). */
+export function iconFor(destination: NavDestination): LucideIcon {
+  return ICONS[destination.icon] ?? Home;
+}
+
+/** A destination's link target. Learner-scoped patterns take the active learner. */
+export function hrefFor(destination: NavDestination, activeLearnerId?: string | null): string {
+  if (!destination.route.includes("[")) return destination.route;
+  if (!activeLearnerId) return "";
+  return destination.route.replace(/\[[^\]]+\]/g, activeLearnerId);
+}
+
+const PRODUCT_ROLES: NavRole[] = ["parent", "caregiver", "teacher", "therapist"];
+
+/**
+ * Flat list for the legacy `NAV` API. Learner-parameterized destinations (the
+ * parent's Living IEP, whose route carries `[learnerId]`) are omitted here
+ * because a flat list has no learner context to resolve them against — the
+ * registry-driven chrome below renders them with `hrefFor(destination, id)`.
+ */
+const asNavItems = (role: NavRole): NavItem[] =>
+  webDestinations(role)
+    .filter((destination) => destination.route && !destination.route.includes("["))
+    .map((destination) => ({
+      key: destination.labelKey,
+      href: destination.route,
+      icon: iconFor(destination),
+    }));
+
+/**
+ * Per-role navigation.
+ *
+ * The four product roles are generated from @aivo/nav-registry — the single
+ * source of truth shared with apps/mobile and the route-parity audit. The admin
+ * group stays declared here: the admin consoles are a different product surface
+ * with their own role-splitting rules, and they have no mobile counterpart.
+ */
 export const NAV: Record<NavGroup, NavItem[]> = {
-  parent: [
-    { key: "parent.nav.home", href: "/parent/home", icon: Home },
-    { key: "parent.nav.learners", href: "/parent/learners", icon: Users },
-    { key: "parent.nav.sessions", href: "/parent/sessions", icon: CalendarClock },
-    { key: "parent.nav.calendar", href: "/parent/calendar", icon: CalendarDays },
-    { key: "parent.nav.messages", href: "/parent/messages", icon: MessageSquare },
-    { key: "parent.nav.reports", href: "/parent/reports", icon: FileBarChart },
-    { key: "parent.nav.resources", href: "/parent/resources", icon: BookOpen },
-    { key: "parent.nav.team", href: "/parent/team", icon: ShieldCheck },
-    { key: "parent.nav.privacy", href: "/parent/privacy", icon: ShieldCheck },
-    { key: "parent.nav.notifications", href: "/parent/notifications", icon: Bell },
-    { key: "parent.nav.settings", href: "/parent/settings", icon: Settings },
-  ],
-  caregiver: [
-    { key: "caregiver.nav.home", href: "/caregiver", icon: Home },
-    { key: "caregiver.nav.learners", href: "/caregiver/learners", icon: Users },
-    { key: "caregiver.nav.progress", href: "/caregiver/progress", icon: TrendingUp },
-    { key: "caregiver.nav.assignments", href: "/caregiver/assignments", icon: NotebookPen },
-    { key: "caregiver.nav.goals", href: "/caregiver/goals", icon: Target },
-    { key: "caregiver.nav.sessions", href: "/caregiver/sessions", icon: CalendarClock },
-    { key: "caregiver.nav.calendar", href: "/caregiver/calendar", icon: CalendarDays },
-    { key: "caregiver.nav.messages", href: "/caregiver/messages", icon: MessageSquare },
-    { key: "caregiver.nav.reports", href: "/caregiver/reports", icon: FileBarChart },
-    { key: "caregiver.nav.resources", href: "/caregiver/resources", icon: Lightbulb },
-    { key: "caregiver.nav.notifications", href: "/caregiver/notifications", icon: Bell },
-    { key: "caregiver.nav.access", href: "/caregiver/access", icon: ShieldCheck },
-    { key: "caregiver.nav.settings", href: "/caregiver/settings", icon: Settings },
-  ],
-  teacher: [
-    { key: "teacher.nav.home", href: "/teacher", icon: Home },
-    { key: "teacher.nav.students", href: "/teacher/students", icon: Users },
-    { key: "teacher.nav.gradebook", href: "/teacher/gradebook", icon: GraduationCap },
-    { key: "teacher.nav.assignments", href: "/teacher/assignments", icon: NotebookPen },
-    { key: "teacher.nav.quizzes", href: "/teacher/quizzes", icon: ListChecks },
-    { key: "teacher.nav.iep", href: "/teacher/iep", icon: ClipboardList },
-    { key: "teacher.nav.syllabus", href: "/teacher/syllabus", icon: BookOpen },
-    { key: "teacher.nav.calendar", href: "/teacher/calendar", icon: CalendarDays },
-    { key: "teacher.nav.messages", href: "/teacher/messages", icon: MessageSquare },
-    { key: "teacher.nav.reports", href: "/teacher/reports", icon: FileBarChart },
-    { key: "teacher.nav.settings", href: "/teacher/settings", icon: Settings },
-  ],
-  therapist: [
-    { key: "therapist.nav.home", href: "/therapist", icon: Home },
-    { key: "therapist.nav.clients", href: "/therapist/clients", icon: Users },
-    { key: "therapist.nav.caseload", href: "/therapist/caseload", icon: ClipboardList },
-    { key: "therapist.nav.goals", href: "/therapist/goals", icon: Target },
-    { key: "therapist.nav.sessions", href: "/therapist/sessions", icon: CalendarClock },
-    { key: "therapist.nav.notes", href: "/therapist/notes", icon: NotebookPen },
-    { key: "therapist.nav.messages", href: "/therapist/messages", icon: MessageSquare },
-    { key: "therapist.nav.reports", href: "/therapist/reports", icon: FileBarChart },
-    { key: "therapist.nav.access", href: "/therapist/access", icon: ShieldCheck },
-    { key: "therapist.nav.settings", href: "/therapist/settings", icon: Settings },
-  ],
+  parent: asNavItems("parent"),
+  caregiver: asNavItems("caregiver"),
+  teacher: asNavItems("teacher"),
+  therapist: asNavItems("therapist"),
   admin: [
     // Shared landing — the /admin index role-switches the overview component.
     { key: "admin.nav.overview", href: "/admin", icon: LayoutDashboard },
@@ -116,6 +128,12 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.transitionCompliance", href: "/admin/compliance/transition", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.trust", href: "/admin/safety", icon: ShieldCheck, roles: ["district_admin"] },
+    // TENANT-scoped device fleet console (AIVO Pad policy, Lesson Lock,
+    // enrollment) for the roles holding device:manage. Lives under
+    // /admin/district/* like the other district consoles — a flat
+    // /admin/devices route is a banned PLATFORM path (admin-separation),
+    // exactly as /admin/district/learners coexists with banned /admin/learners.
+    { key: "admin.nav.devices", href: "/admin/district/devices", icon: TabletSmartphone, roles: ["district_admin", "school_admin"] },
     { key: "admin.nav.residency", href: "/admin/compliance/residency", icon: Globe2, roles: ["district_admin"] },
     { key: "admin.nav.interventions", href: "/admin/district/interventions", icon: LifeBuoy, roles: ["district_admin"] },
     { key: "admin.nav.classrooms", href: "/admin/district/classrooms", icon: NotebookPen, roles: ["district_admin"] },
@@ -151,3 +169,22 @@ export const NAV: Record<NavGroup, NavItem[]> = {
 export function navItemsForRole(group: NavGroup, role: Role): NavItem[] {
   return NAV[group].filter((item) => !item.roles || item.roles.includes(role));
 }
+
+/** True when a nav group is one of the registry-driven product roles. */
+export function isRegistryRole(group: NavGroup): group is Exclude<NavGroup, "admin"> {
+  return (PRODUCT_ROLES as string[]).includes(group);
+}
+
+/**
+ * Registry views the responsive shell renders from. The admin group has no
+ * registry entry, so callers fall back to the flat `navItemsForRole` list.
+ */
+export const registry = {
+  sections: registryDesktopSections,
+  rail: registryRail,
+  phoneTabs: registryPhoneTabs,
+  more: registryMoreMenu,
+  all: webDestinations,
+};
+
+export type { NavDestination, NavRole };

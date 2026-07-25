@@ -18,6 +18,7 @@ import { _resetSubscribers } from "../../../events/bus";
 import {
   listAuthorableLearners, agreeProposal, generatePwn, getPwnDocument, promoteToActive, createIep,
 } from "../service";
+import { driveToActive } from "./lifecycle-helpers";
 
 const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
 const caseManager: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
@@ -49,20 +50,27 @@ describe("listAuthorableLearners is caseload-scoped for non-admin staff", () => 
   });
 });
 
-describe("agreeProposal enforces relationship scope", () => {
-  it("rejects an off-caseload voter and a proposal↔learner mismatch", async () => {
-    // Seed a proposal on liam's active profile.
-    const [proposal] = await db.insert(s.iepProposals).values({
-      tenantId: T, learnerId: "liam", profileId: "iep-liam", title: "Raise reading target",
-      rationale: "recent CBM growth", needed: 3, status: "open", proposedChange: {},
+describe("agreeProposal enforces relationship scope (ADR 0010 recommendations)", () => {
+  it("rejects an off-caseload voter and a recommendation↔learner mismatch", async () => {
+    // Seed an open Main-Brain recommendation on liam's active profile that
+    // still awaits parent consent after a staff approval.
+    const [profile] = await db.select().from(s.iepProfiles).where(eq(s.iepProfiles.id, "iep-liam"));
+    const [reco] = await db.insert(s.iepRecommendations).values({
+      tenantId: T, learnerId: "liam", profileId: "iep-liam", baseVersionId: profile.currentVersionId,
+      type: "goal_target", materiality: "material", title: "Raise reading target",
+      rationale: "recent CBM growth", sufficiencyText: "Based on 12 direct measurements.",
+      confidence: 0.8, patch: [{ op: "set_goal_field", goalId: "g1", field: "target", to: "85%" }],
+      affects: "iep", requires: { consent: true }, status: "open",
+      idempotencyKey: "test:rbac-scope", expiresAt: new Date(Date.now() + 30 * 86_400_000),
     }).returning();
 
-    await expect(agreeProposal(db, offCaseload, "liam", proposal.id)).rejects.toThrow("forbidden");
-    // caseManager may vote on liam...
-    const ok = await agreeProposal(db, caseManager, "liam", proposal.id);
+    await expect(agreeProposal(db, offCaseload, "liam", reco.id)).rejects.toThrow("forbidden");
+    // caseManager may decide on liam (staff approval; consent still outstanding, so not applied)...
+    const ok = await agreeProposal(db, caseManager, "liam", reco.id);
     expect(ok.agreed).toBe(1);
-    // ...but not by claiming a different learnerId for the same proposal.
-    await expect(agreeProposal(db, caseManager, "eli", proposal.id)).rejects.toThrow("forbidden");
+    expect(ok.applied).toBe(false);
+    // ...but not by claiming a different learnerId for the same recommendation.
+    await expect(agreeProposal(db, caseManager, "eli", reco.id)).rejects.toThrow(/forbidden|recommendation_not_found/);
   });
 });
 
@@ -82,15 +90,25 @@ describe("PWN is a real, retrievable artifact", () => {
   });
 });
 
-describe("promoteToActive activates the newest draft", () => {
-  it("promotes the most recently updated draft when several exist", async () => {
-    // eli has no IEP; give the admin authoring rights (tenant-scoped) and make two drafts.
-    const first = await createIep(db, admin, { learnerId: "eli", eligibilityPrimary: "SLD" });
-    const second = await createIep(db, admin, { learnerId: "eli", eligibilityPrimary: "OHI" });
-    // Nudge the second draft's updatedAt to be strictly newer.
-    await db.update(s.iepProfiles).set({ updatedAt: new Date(Date.now() + 1000) }).where(eq(s.iepProfiles.id, second.profileId));
-    const res = await promoteToActive(db, admin, "eli");
-    expect(res.profileId).toBe(second.profileId);
-    expect(res.profileId).not.toBe(first.profileId);
+describe("activation is gated (ADR 0010) and targets the intended draft", () => {
+  it("fails closed on an unreviewed draft, then activates the explicitly chosen one via the governed chain", async () => {
+    // eli has no IEP; author two drafts (complete enough to clear compliance checks).
+    const complete = (eligibility: string) => ({
+      learnerId: "eli",
+      eligibilityPrimary: eligibility,
+      presentLevels: [{ area: "Reading", text: "Decodes CVC words; comprehension emerging across probes." }],
+      goals: [{ domain: "Reading", text: "Will decode multisyllabic words with 80% accuracy.", baseline: "55%", target: "80%", measure: "CBM oral reading", criteria: "80% across 3 probes" }],
+      accommodations: [{ name: "Extended time" }],
+    });
+    const first = await createIep(db, admin, complete("SLD"));
+    const second = await createIep(db, admin, complete("OHI"));
+    // The direct promote path fails closed without the review/approval/signature chain.
+    await expect(promoteToActive(db, admin, "eli", second.profileId)).rejects.toThrow("activation_blocked");
+    // The governed chain activates the explicitly targeted draft only.
+    const result = await driveToActive(db, "eli", second.profileId);
+    expect(result.activated).toBe(true);
+    expect(result.profileId).toBe(second.profileId);
+    const [firstRow] = await db.select().from(s.iepProfiles).where(eq(s.iepProfiles.id, first.profileId));
+    expect(firstRow.status).not.toBe("active");
   });
 });

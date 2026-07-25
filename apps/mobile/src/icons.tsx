@@ -31,6 +31,7 @@ export const ICON_PATHS: Record<string, string> = {
   hash: "M4 9h16M4 15h16M10 3 8 21M16 3l-2 18",
   lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
   mail: "M4 4h16v16H4zM4 6l8 6 8-6",
+  bell: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
   refresh: "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5",
 };
 

@@ -145,3 +145,88 @@ describe("cleanupExpired", () => {
     expect(await cleanupExpired(db)).toBe(4);
   });
 });
+
+describe("consumeLocalRateLimit (process-local fallback)", () => {
+  it("allows up to burst then blocks within the window, with correct headers", async () => {
+    const { consumeLocalRateLimit, _resetLocalRateLimitBuckets } = await import("../index.js");
+    _resetLocalRateLimitBuckets();
+    const t0 = 1_000_000;
+    const opts = { scope: "ef:write", subject: "local-u1", burst: 3, windowSeconds: 60 };
+    const d1 = consumeLocalRateLimit(opts, t0);
+    const d2 = consumeLocalRateLimit(opts, t0 + 1);
+    const d3 = consumeLocalRateLimit(opts, t0 + 2);
+    const d4 = consumeLocalRateLimit(opts, t0 + 3);
+    expect([d1.allowed, d2.allowed, d3.allowed]).toEqual([true, true, true]);
+    expect(d3.remaining).toBe(0);
+    expect(d4.allowed).toBe(false);
+    expect(d4.retryAfterSeconds).toBeGreaterThan(0);
+  });
+
+  it("resets after the window elapses", async () => {
+    const { consumeLocalRateLimit, _resetLocalRateLimitBuckets } = await import("../index.js");
+    _resetLocalRateLimitBuckets();
+    const opts = { scope: "ef:write", subject: "local-u2", burst: 1, windowSeconds: 10 };
+    expect(consumeLocalRateLimit(opts, 0).allowed).toBe(true);
+    expect(consumeLocalRateLimit(opts, 1).allowed).toBe(false);
+    // Window elapsed → counter resets.
+    expect(consumeLocalRateLimit(opts, 10_001).allowed).toBe(true);
+  });
+});
+
+describe("enforceRateLimitResilient (fail closed on limiter outage)", () => {
+  function capture() {
+    const headers: Record<string, string> = {};
+    let sent: unknown;
+    let code = 0;
+    return {
+      headers,
+      get sent() {
+        return sent;
+      },
+      get code() {
+        return code;
+      },
+      reply: {
+        header(k: string, v: string) {
+          headers[k] = v;
+        },
+        code(n: number) {
+          code = n;
+          return {
+            send(body: unknown) {
+              sent = body;
+            },
+          };
+        },
+      },
+    };
+  }
+
+  it("does NOT allow through when the distributed limiter throws — it falls back to the local bucket", async () => {
+    const { enforceRateLimitResilient, _resetLocalRateLimitBuckets } = await import("../index.js");
+    _resetLocalRateLimitBuckets();
+    const brokenDb: RateLimitDb = {
+      async execute() {
+        throw new Error("db unavailable");
+      },
+    };
+    const opts = { scope: "ef:write", subject: "fallback-u1", burst: 2, windowSeconds: 60 };
+    let degraded = 0;
+    const c1 = capture();
+    const ok1 = await enforceRateLimitResilient(brokenDb, opts, c1.reply, {
+      onDegraded: () => degraded++,
+    });
+    const c2 = capture();
+    await enforceRateLimitResilient(brokenDb, opts, c2.reply, { onDegraded: () => degraded++ });
+    const c3 = capture();
+    const ok3 = await enforceRateLimitResilient(brokenDb, opts, c3.reply, {
+      onDegraded: () => degraded++,
+    });
+    // First two within burst are allowed by the local bucket; the third is 429.
+    expect(ok1).toBe(true);
+    expect(c1.headers["X-RateLimit-Degraded"]).toBe("1"); // outage surfaced
+    expect(ok3).toBe(false);
+    expect(c3.code).toBe(429); // NOT bypassed — rate limiting still enforced
+    expect(degraded).toBe(3);
+  });
+});

@@ -1,10 +1,12 @@
 /**
  * AACTargetProvider — controller-level integration test (Sprint 7).
  *
- * The provider's React-level behaviour is exercised in apps/web-v2 via
- * the lesson-player smoke spec; here we test the SwitchScanController
- * contract the provider builds on, against the same SymbolItem shape
- * the provider generates from each registered target. That shape MUST
+ * The provider's React-level behaviour (registration stability, focus
+ * movement, Space/ArrowRight handling in a real lesson DOM) is exercised
+ * in apps/web: src/components/learner/lesson-shell/ChoiceGrid.aac.test.tsx.
+ * Here we test the SwitchScanController contract the provider builds on,
+ * against the same SymbolItem shape the provider generates from each
+ * registered target. That shape MUST
  * preserve registration order so the scanner walks targets in DOM
  * order — regressing it breaks AAC users mid-lesson.
  */

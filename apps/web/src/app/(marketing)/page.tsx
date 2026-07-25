@@ -407,6 +407,45 @@ export default async function MarketingLandingPage() {
         </div>
       </section>
 
+      {/* AIVO PAD TEASER — dark band linking to /aivo-pad */}
+      <section aria-labelledby="home-pad" className="bg-[#1C1733] text-white">
+        <div className="mx-auto grid max-w-[1100px] items-center gap-10 px-6 py-16 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#C4B5FD]">{t("aivoPad.teaser.eyebrow")}</p>
+            <h2 id="home-pad" className="mt-2 font-heading text-[30px] font-bold text-white sm:text-[34px]">{t("aivoPad.teaser.title")}</h2>
+            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-white/65">{t("aivoPad.teaser.sub")}</p>
+            <ul className="mt-5 grid gap-2.5">
+              {(["point1", "point2", "point3"] as const).map((k) => (
+                <li key={k} className="flex items-start gap-2.5 text-[14px] font-bold text-white/85">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white/10"><Lock className="size-3" aria-hidden /></span>
+                  {t(`aivoPad.teaser.${k}`)}
+                </li>
+              ))}
+            </ul>
+            <Link href="/aivo-pad" className="mt-7 inline-flex items-center gap-2 rounded-pill bg-white px-6 py-3 font-heading text-[15px] font-semibold text-[#1C1733] transition hover:bg-white/90">
+              {t("aivoPad.teaser.cta")} <ArrowRight className="size-[18px]" aria-hidden />
+            </Link>
+          </div>
+          {/* mini Pad mock */}
+          <div className="relative mx-auto w-full max-w-[360px]">
+            <div className="absolute -right-2 -top-5 z-10 rounded-pill bg-white px-3 py-1.5 text-[11.5px] font-extrabold text-[#1C1733] shadow-lg">🔒 {t("aivoPad.hero.mock.lockPill")}</div>
+            <div className="rounded-[26px] border-8 border-black/60 bg-black/60">
+              <div className="rounded-[18px] bg-white p-5 text-[#1C1733]">
+                <div className="font-heading text-[15px] font-bold">{t("aivoPad.hero.mock.greeting")}</div>
+                <div className="mt-1 text-[12px] text-[#8A82A0]">{t("aivoPad.hero.mock.step")}</div>
+                <div className="mt-4 space-y-2">
+                  {(["80%", "55%"] as const).map((w, i) => (
+                    <div key={w} className="h-2 overflow-hidden rounded-full bg-[#EFEAF8]">
+                      <div className={`h-full rounded-full ${i === 0 ? "bg-primary" : "bg-teal-500"}`} style={{ width: w }} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FINAL CTA */}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary to-primary-dark">
         <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:26px_26px] opacity-[0.07]" />

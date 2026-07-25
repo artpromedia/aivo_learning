@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { IepLifecycleOps } from "@/components/admin/IepLifecycleOps";
 
 const fmt = (n: number) => n.toLocaleString();
 
@@ -102,6 +103,9 @@ export default function DistrictIepPage() {
           ))}
         </div>
       )}
+
+      {/* ADR 0010 — lifecycle pipeline, generation health, recommendations, alerts */}
+      <IepLifecycleOps />
 
       {/* learners with IEPs, soonest review first */}
       <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">

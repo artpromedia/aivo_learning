@@ -17,8 +17,8 @@ export default function CaregiverResourcesPage() {
   const t = useTranslations("caregiver.resources");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const { activeLearner, invitingParentName } = useCaregiverScope();
-  const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
+  const { activeLearner, invitingParentName, nameFor } = useCaregiverScope();
+  const learnerName = (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner");
   const inviterName = invitingParentName ?? tc("aLearner");
   // Server-provided cards (same read as mobile); bundled catalog copy is the
   // instant loading state — it is the same source the API serves.

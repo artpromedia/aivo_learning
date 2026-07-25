@@ -15,11 +15,17 @@ export interface TutorPromptBubbleProps {
   /** readAloudAuto flag → "Auto read-aloud on" badge. */
   autoRead: boolean;
   onReadAloud: () => void;
+  /**
+   * Word index the read-aloud sweep is on (320 ms/word, SPECS §3), or -1
+   * when idle. Highlight only — the text itself never moves.
+   */
+  readingWord?: number;
 }
 
 /** The tutor's speech bubble — the step's heading for screen readers. */
-export function TutorPromptBubble({ tutor, text, largeText, autoRead, onReadAloud }: TutorPromptBubbleProps) {
+export function TutorPromptBubble({ tutor, text, largeText, autoRead, onReadAloud, readingWord = -1 }: TutorPromptBubbleProps) {
   const t = useTranslations("learner.lesson");
+  const words = React.useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
   return (
     <div className="flex gap-3">
       <span
@@ -33,7 +39,27 @@ export function TutorPromptBubble({ tutor, text, largeText, autoRead, onReadAlou
         className="min-w-0 flex-1 rounded-[4px_20px_20px_20px] border bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]"
         style={{ background: tutor.tint, borderColor: tutor.border }}
       >
-        <h2 className={cn("font-heading font-semibold leading-snug text-ink", largeText ? "text-[19px]" : "text-[17px]")}>{text}</h2>
+        <h2 className={cn("font-heading font-semibold leading-snug text-ink", largeText ? "text-[19px]" : "text-[17px]")}>
+          {readingWord >= 0 ? (
+            <>
+              {/* Screen readers get the whole sentence; the sweep is visual only. */}
+              <span className="sr-only">{text}</span>
+              <span aria-hidden>
+                {words.map((word, i) => (
+                  <span
+                    key={`${i}-${word}`}
+                    className="rounded-[6px] px-[2px] transition-colors duration-150"
+                    style={i === readingWord ? { background: "#DDD6FE" } : undefined}
+                  >
+                    {word}{" "}
+                  </span>
+                ))}
+              </span>
+            </>
+          ) : (
+            text
+          )}
+        </h2>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="button"

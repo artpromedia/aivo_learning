@@ -1,14 +1,9 @@
 import * as React from "react";
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
-import { LogOut } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
-import { signOutAction } from "@/lib/auth/actions";
-import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
-import { Avatar } from "@/components/primitives/Avatar";
-import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "./ResponsiveNavigation";
+import { SkipLink, Topbar } from "./Topbar";
 import { Sidebar } from "./Sidebar";
-import type { NavGroup } from "./nav-config";
+import { isRegistryRole, type NavGroup } from "./nav-config";
 
 export interface RoleAppShellProps {
   navGroup: NavGroup;
@@ -17,42 +12,35 @@ export interface RoleAppShellProps {
   children: React.ReactNode;
 }
 
-/** Sidebar + topbar shell for parent / caregiver / teacher / therapist / admin. */
+/**
+ * Shell for caregiver / teacher / therapist / admin.
+ *
+ * The four product roles navigate through `ResponsiveNavigation`, which renders
+ * a sidebar, a tablet rail or a labeled bottom tab bar depending on the
+ * viewport — previously the sidebar simply disappeared below 1024px and left
+ * these roles with no navigation at all. Admin keeps the flat sidebar: its
+ * consoles are a separate surface with their own role-splitting rules and no
+ * mobile counterpart.
+ */
 export async function RoleAppShell({ navGroup, user, areaLabel, children }: RoleAppShellProps) {
-  const t = await getTranslations();
-  const roleLabel = t(roleLabelKey(user.role));
+  const registryDriven = isRegistryRole(navGroup);
 
   return (
-    <div className="min-h-screen bg-canvas lg:flex">
-      <Sidebar navGroup={navGroup} role={user.role} />
-      <div className="flex min-h-screen flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card/85 px-5 backdrop-blur sm:px-6">
-          <span className="font-heading text-lg font-bold text-ink">{areaLabel}</span>
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <LanguageSwitcher variant="light" />
-            <div className="hidden text-right sm:block">
-              <div className="text-sm font-extrabold leading-tight text-ink">{user.name}</div>
-              <div className="text-xs text-muted">{roleLabel}</div>
-            </div>
-            <Link
-              href={roleSettings(user.role)}
-              aria-label={t("auth.shell.signedInAs", { name: user.name })}
-              className="rounded-full transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              <Avatar src={user.avatarUrl} initials={user.initials} alt={user.name} size="sm" />
-            </Link>
-            <form action={signOutAction}>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                <LogOut className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{t("auth.shell.signOut")}</span>
-              </button>
-            </form>
-          </div>
-        </header>
-        <main className="flex-1 px-5 py-7 sm:px-6 sm:py-8">{children}</main>
+    <div className="theme-warm flex min-h-screen bg-canvas">
+      <SkipLink />
+      {registryDriven ? (
+        <ResponsiveNavigation
+          role={navGroup}
+          user={{ name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl }}
+        />
+      ) : (
+        <Sidebar navGroup={navGroup} role={user.role} />
+      )}
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <Topbar user={user} areaLabel={areaLabel} />
+        <main id="main" className={`flex-1 px-4 py-6 sm:px-6 sm:py-8 ${registryDriven ? CONTENT_BOTTOM_PADDING : ""}`}>
+          {children}
+        </main>
       </div>
     </div>
   );

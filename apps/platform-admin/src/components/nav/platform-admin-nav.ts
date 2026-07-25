@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, type LucideIcon,
+  TicketPercent, Tablet, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -39,6 +39,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "pilots", label: "Pilots", href: "/platform/pilots", icon: Rocket },
       { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
       { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
+      { navKey: "padwaitlist", label: "AIVO Pad waitlist", href: "/platform/pad-waitlist", icon: Tablet },
       { navKey: "subscriptions", label: "Subscriptions", href: "/platform/subscriptions", icon: ReceiptText },
       { navKey: "coupons", label: "Coupons & promotions", href: "/platform/coupons", icon: TicketPercent },
       { navKey: "seats", label: "Seat enforcement", href: "/platform/seats", icon: Armchair },
@@ -112,4 +113,5 @@ export const PALETTE_ACTIONS: PaletteAction[] = [
   { navKey: "security", label: "Open security incident", href: "/platform/security?new=incident", manage: true },
   { navKey: "feature-flags", label: "New feature flag", href: "/platform/feature-flags?new=flag", manage: true },
   { navKey: "settings", label: "Generate API key", href: "/platform/settings?new=key" },
+  { navKey: "padwaitlist", label: "Review Pad deposits", href: "/platform/pad-waitlist?tab=Deposits" },
 ];

@@ -50,6 +50,12 @@ export const INTEGRATION_ENV_RULES: EnvRule[] = [
   { name: "CLEVER_CLIENT_SECRET", kind: "secret", requiredIn: "optional" },
   { name: "CLASSLINK_CLIENT_ID", kind: "string", requiredIn: "optional" },
   { name: "CLASSLINK_CLIENT_SECRET", kind: "secret", requiredIn: "optional" },
+  { name: "SCHOOLOGY_CLIENT_ID", kind: "string", requiredIn: "optional" },
+  { name: "SCHOOLOGY_CLIENT_SECRET", kind: "secret", requiredIn: "optional" },
+  // Optional per-account endpoint overrides (validated as URLs when present).
+  { name: "SCHOOLOGY_AUTH_URL", kind: "url", requiredIn: "optional" },
+  { name: "SCHOOLOGY_TOKEN_URL", kind: "url", requiredIn: "optional" },
+  { name: "SCHOOLOGY_API_BASE", kind: "url", requiredIn: "optional" },
 ];
 
 export function assertIntegrationBootEnv(env: NodeJS.ProcessEnv = process.env): void {

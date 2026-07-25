@@ -5,8 +5,11 @@
  * Three dimensions, all derived from the actual filesystem (NO shell-outs):
  *
  *   1. Nav config → missing page.tsx (P1)
- *      Every NAV[group][].href in apps/web/src/components/shell/nav-config.tsx
- *      must resolve to a real Next page (apps/web/src/app/<path>/page.tsx).
+ *      Every navigable route must resolve to a real Next page
+ *      (apps/web/src/app/<path>/page.tsx). Routes come from TWO sources:
+ *      packages/nav-registry (the cross-platform destination registry that
+ *      drives every shell) and the admin group still declared inline in
+ *      apps/web/src/components/shell/nav-config.tsx.
  *
  *   2. Persona pages NOT referenced in any nav block (P2 — orphan pages)
  *      Top-level pages under apps/web/src/app/{admin,parent,teacher,therapist,
@@ -124,20 +127,31 @@ function add(severity, file, line, message, evidence = "") {
 // ----- 1) nav-config href ↔ Next page.tsx -----------------------------------------
 
 const navFile = rel("apps/web/src/components/shell/nav-config.tsx");
-const navText = readText(navFile);
+// The four product roles navigate from the shared registry; only the admin
+// consoles still declare their hrefs inline. Both are nav for this gate's
+// purposes — reading just one of them would report every registry-driven page
+// as an orphan.
+const navRegistryFile = rel("packages/nav-registry/src/registry.ts");
 
-// Each NAV entry: `{ key: "...", href: "/path", icon: Foo, roles?: [...] }`. We
-// capture href + a line number so the finding can point at the exact entry.
+// nav-config entries look like `{ key: "...", href: "/path", icon: Foo }`;
+// registry entries like `route: "/parent/home"`. Capture both with their line
+// numbers so a finding can point at the exact entry.
 const navEntries = [];
-{
-  const lines = navText.split("\n");
-  const hrefRe = /href:\s*"([^"]+)"/g;
-  lines.forEach((line, i) => {
-    let m;
-    while ((m = hrefRe.exec(line)) !== null) {
-      navEntries.push({ href: m[1], line: i + 1 });
-    }
-  });
+for (const [file, pattern] of [
+  [navFile, /href:\s*"([^"]+)"/g],
+  [navRegistryFile, /route:\s*"([^"]+)"/g],
+]) {
+  if (!fs.existsSync(file)) continue;
+  readText(file)
+    .split("\n")
+    .forEach((line, i) => {
+      pattern.lastIndex = 0;
+      let m;
+      while ((m = pattern.exec(line)) !== null) {
+        // A registry row for a native-only destination carries route: "".
+        if (m[1]) navEntries.push({ href: m[1], line: i + 1, file });
+      }
+    });
 }
 
 function pageForRoute(route) {
@@ -148,12 +162,14 @@ function pageForRoute(route) {
 }
 
 const navRouteSet = new Set();
-for (const { href, line } of navEntries) {
+for (const { href, line, file } of navEntries) {
   navRouteSet.add(href);
   if (NAV_HREF_ALLOWLIST.has(href)) continue;
+  // Learner-scoped registry routes carry a [learnerId] segment resolved at
+  // render time; the page exists under the dynamic directory of that name.
   const page = pageForRoute(href);
   if (!fs.existsSync(page)) {
-    add("P1", navFile, line, `nav href "${href}" has no matching page.tsx`, `expected ${fromRoot(page)}`);
+    add("P1", file, line, `nav href "${href}" has no matching page.tsx`, `expected ${fromRoot(page)}`);
   }
 }
 
@@ -177,7 +193,7 @@ for (const base of [webSrc, mobileSrc]) {
 const refSet = new Set(navRouteSet);
 const stringLitRoute = /["'`](\/(?:admin|parent|teacher|therapist|caregiver|learner)(?:\/[A-Za-z0-9_\-[\]:.]+)*)["'`]/g;
 for (const f of allSources) {
-  if (f === navFile) continue; // nav itself doesn't count as a referrer of its own routes
+  if (f === navFile || f === navRegistryFile) continue; // nav itself doesn't count as a referrer of its own routes
   const text = readText(f);
   let m;
   while ((m = stringLitRoute.exec(text)) !== null) refSet.add(m[1]);

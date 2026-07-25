@@ -1,0 +1,126 @@
+"use client";
+
+/**
+ * FunctionGrapher — the flagship `funcgraph` band interface (9–12 studio
+ * register: quiet, no bob, subdued). Two starred points; slope/intercept
+ * steppers redraw y = mx + b live; "Check" submits {m, b}. Deterministic
+ * against the scene `values` answer.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import type { SceneSpec } from "@aivo/content-pack";
+import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { cn } from "@/lib/cn";
+import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+
+export interface FunctionGrapherProps {
+  scene: SceneSpec;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  sound: {
+    cue: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void;
+    count: (n: number) => void;
+    note: (freq: number) => void;
+  };
+  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+}
+
+const RANGE = 6; // axes run -6..6
+const CELL = 30;
+
+export function FunctionGrapher({ scene, tutor, awaitingNext, sound, onSubmit }: FunctionGrapherProps) {
+  const t = useTranslations("learner.lesson.stage.band");
+  const activity = scene.bandActivity?.kind === "funcgraph" ? scene.bandActivity : null;
+  const points = activity?.points ?? [[1, 1], [3, 5]];
+
+  const [m, setM] = React.useState(1);
+  const [b, setB] = React.useState(0);
+  const [hintsUsed, setHintsUsed] = React.useState(0);
+  const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  const submittedRef = React.useRef(false);
+
+  const px = (x: number) => (x + RANGE) * CELL + 20;
+  const py = (y: number) => (RANGE - y) * CELL + 20;
+  const width = RANGE * 2 * CELL + 40;
+
+  const step = (setter: React.Dispatch<React.SetStateAction<number>>, delta: number) => {
+    if (awaitingNext) return;
+    sound.cue("tap");
+    setter((v) => Math.max(-9, Math.min(9, v + delta)));
+  };
+
+  const check = () => {
+    if (awaitingNext || submittedRef.current) return;
+    submittedRef.current = true;
+    onSubmit({ sceneResponse: { values: { m, b } } }, { hintsUsed });
+  };
+
+  const nudge = () => {
+    if (scene.nudge) setStatus(scene.nudge);
+    setHintsUsed((h) => h + 1);
+  };
+
+  const equation = `y = ${m}x ${b < 0 ? "−" : "+"} ${Math.abs(b)}`;
+  const stepper = (label: string, value: number, onDelta: (d: number) => void, downLabel: string, upLabel: string) => (
+    <div className="flex items-center gap-2">
+      <span className="font-heading text-[15px] font-semibold text-white/80">{label}</span>
+      <button type="button" aria-label={downLabel} onClick={() => onDelta(-1)} className={cn("size-11 rounded-[12px] bg-white/95 text-[20px] font-extrabold text-slate-900 active:scale-95", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        −
+      </button>
+      <span className="min-w-[40px] text-center font-heading text-[21px] font-bold text-white" role="status">
+        {value}
+      </span>
+      <button type="button" aria-label={upLabel} onClick={() => onDelta(1)} className={cn("size-11 rounded-[12px] bg-white/95 text-[20px] font-extrabold text-slate-900 active:scale-95", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        +
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#020617,#0F172A)" }}>
+      <p aria-live="polite" role="status" className="mb-3 text-[14px] font-bold text-white/85">
+        {status}
+      </p>
+      <div className="overflow-x-auto">
+        <svg viewBox={`0 0 ${width} ${width}`} className="mx-auto block w-full max-w-[400px]" role="img" aria-label={equation}>
+          {Array.from({ length: RANGE * 2 + 1 }, (_, i) => {
+            const v = i - RANGE;
+            return (
+              <React.Fragment key={i}>
+                <line x1={px(-RANGE)} y1={py(v)} x2={px(RANGE)} y2={py(v)} stroke={v === 0 ? "rgba(255,255,255,.5)" : "rgba(255,255,255,.12)"} strokeWidth={v === 0 ? 1.5 : 1} />
+                <line x1={px(v)} y1={py(-RANGE)} x2={px(v)} y2={py(RANGE)} stroke={v === 0 ? "rgba(255,255,255,.5)" : "rgba(255,255,255,.12)"} strokeWidth={v === 0 ? 1.5 : 1} />
+              </React.Fragment>
+            );
+          })}
+          <line x1={px(-RANGE)} y1={py(m * -RANGE + b)} x2={px(RANGE)} y2={py(m * RANGE + b)} stroke="#FDE68A" strokeWidth={3} strokeLinecap="round" />
+          {points.map(([x, y], i) => (
+            <text key={i} x={px(x)} y={py(y) + 6} textAnchor="middle" fontSize="18" aria-label={`(${x}, ${y})`}>
+              ⭐
+            </text>
+          ))}
+        </svg>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-5">
+        {stepper(t("slopeLabel"), m, (d) => step(setM, d), t("a11ySlopeDown"), t("a11ySlopeUp"))}
+        {stepper(t("interceptLabel"), b, (d) => step(setB, d), t("a11yInterceptDown"), t("a11yInterceptUp"))}
+        <span className="font-heading text-[19px] font-semibold" style={{ color: "#FDE68A" }}>
+          {equation}
+        </span>
+      </div>
+      <div className="mt-4 flex justify-center gap-2.5">
+        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-[13px] font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
+          {t("hint")}
+        </button>
+        <button
+          type="button"
+          disabled={awaitingNext}
+          onClick={check}
+          className={cn("h-12 rounded-pill px-6 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+          style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+        >
+          {t("check")}
+        </button>
+      </div>
+    </div>
+  );
+}

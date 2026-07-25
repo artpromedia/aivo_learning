@@ -1,0 +1,555 @@
+/**
+ * StageSceneNative — the Learner Stage `manipulate` renderer for Expo,
+ * driven by the SAME pure scene engine as the web Stage
+ * (`@aivo/stage-engine/scene-engine`): both dialects (hero manipulatives +
+ * container, topic sources + zones/bins/tiles), tap-tap as the primary
+ * touch path plus direct drag (core PanResponder — no extra deps), the
+ * number pad, ten-frame scaffold, coach + nudge/strategy/show-me ladder,
+ * theme worlds (expo-linear-gradient) with the three swappable packs,
+ * read-aloud via expo-speech, and the instruction/working/celebration
+ * phases.
+ *
+ * Positions are percentages of a 1280×800-proportioned box scaled to the
+ * device (ADR-002; floor 0.55 with horizontal pan so targets stay
+ * tappable). Correctness is the scene's deterministic answer rule — the
+ * server re-evaluates the same rule on submit. Sound cues are optional by
+ * contract and are not played natively (no audio dependency); the lights
+ * and lit states carry every beat. Incorrect answers never clear the
+ * learner's work.
+ */
+import * as React from "react";
+import {
+  AccessibilityInfo,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import * as Speech from "expo-speech";
+import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
+import {
+  checkAnswer,
+  helpRung,
+  initScene,
+  itemAriaLabel,
+  padInput,
+  placeItem,
+  placedCount,
+  promptLine,
+  releaseSoft,
+  selectItem,
+  switchTheme,
+  tapZone,
+  toInstruction,
+  toWorking,
+  type SceneEngineState,
+} from "@aivo/stage-engine/scene-engine";
+import { nearestZone } from "@aivo/stage-engine/geometry";
+import { STAGE_THEME_KEYS, getThemePack } from "@aivo/stage-engine/theme-packs";
+import { useTranslations } from "@mobile/i18n";
+
+export interface StageSceneNativeProps {
+  step: Step;
+  scene: SceneSpec;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  onAnswer: (
+    response: Record<string, unknown>,
+    inputMode: "tap" | "type" | "voice",
+    opts?: { hintsUsed?: number },
+  ) => Promise<void>;
+}
+
+const DESIGN_W = 1280;
+const DESIGN_H = 800;
+const MIN_SCALE = 0.55;
+const RING_COLORS = ["#A78BFA", "#67E8F9"];
+
+const WORLD_GRADIENTS: Record<string, [string, string, string, string]> = {
+  space: ["#0B1026", "#1E1B4B", "#312E81", "#3730A3"],
+  ocean: ["#083344", "#155E75", "#0E7490", "#0891B2"],
+  dinosaurs: ["#065F46", "#047857", "#059669", "#10B981"],
+};
+
+export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: StageSceneNativeProps) {
+  const t = useTranslations("learner.lesson");
+  const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
+  const [hostWidth, setHostWidth] = React.useState(0);
+  const [hoverZone, setHoverZone] = React.useState(-1);
+  const [dragId, setDragId] = React.useState<string | null>(null);
+  const [reduceMotion, setReduceMotion] = React.useState(false);
+  const submittedRef = React.useRef(false);
+  const stateRef = React.useRef(state);
+  stateRef.current = state;
+
+  const pack = getThemePack(state.themeKey);
+  const prompt = promptLine(scene, pack);
+  const gradient = WORLD_GRADIENTS[state.themeKey] ?? WORLD_GRADIENTS.space;
+
+  React.useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
+  }, []);
+
+  // loading → instruction after the load beat (shortened under reduce motion).
+  React.useEffect(() => {
+    const timer = setTimeout(() => setState((s) => toInstruction(s)), reduceMotion ? 150 : 900);
+    return () => clearTimeout(timer);
+  }, [reduceMotion]);
+
+  // Soft-dim auto-release (1.6 s) — work stays on the board.
+  React.useEffect(() => {
+    if (!state.soft) return;
+    const timer = setTimeout(() => setState((s) => releaseSoft(s)), 1600);
+    return () => clearTimeout(timer);
+  }, [state.soft]);
+
+  const scale = hostWidth > 0 ? Math.max(MIN_SCALE, hostWidth / DESIGN_W) : MIN_SCALE;
+  const stageW = DESIGN_W * scale;
+  const stageH = DESIGN_H * scale;
+  const px = (percentX: number) => (percentX / 100) * stageW;
+  const py = (percentY: number) => (percentY / 100) * stageH;
+
+  const submit = React.useCallback(
+    (finished: SceneEngineState) => {
+      if (submittedRef.current) return;
+      submittedRef.current = true;
+      void onAnswer(
+        {
+          sceneResponse: {
+            value: finished.entry !== "" ? Number.parseInt(finished.entry, 10) : undefined,
+            placements: finished.items.map((it) => it.zone),
+          },
+        },
+        "tap",
+        { hintsUsed: finished.helpUsed },
+      );
+    },
+    [onAnswer],
+  );
+
+  const runCheck = () => {
+    if (awaitingNext || submittedRef.current) return;
+    const outcome = checkAnswer(stateRef.current);
+    setState(outcome.state);
+    if (outcome.verdict === "correct" || outcome.verdict === "accepted") {
+      submit(outcome.state);
+    }
+  };
+
+  const handleTapZone = (zoneIndex: number) => {
+    const result = tapZone(stateRef.current, zoneIndex);
+    if (result.ok) setState(result.state);
+  };
+
+  const handleTapItem = (id: string) => {
+    setState((s) => selectItem(s, id));
+  };
+
+  const help = (rung: 0 | 1 | 2) => {
+    const result = helpRung(stateRef.current, rung);
+    setState(result.state);
+    if (result.showMe) {
+      result.showMe.moves.forEach((move, i) => {
+        setTimeout(() => {
+          setState((current) => {
+            const placed = placeItem(current, move.id, move.zone);
+            return placed.ok ? placed.state : current;
+          });
+        }, (reduceMotion ? 120 : 620) * (i + 1));
+      });
+      const closing = result.showMe.closing;
+      setTimeout(
+        () => setState((s) => ({ ...s, coach: closing })),
+        (reduceMotion ? 120 : 620) * result.showMe.moves.length + 400,
+      );
+    }
+  };
+
+  const readAloud = () => {
+    try {
+      Speech.stop();
+      Speech.speak(prompt);
+    } catch {
+      // TTS is optional; the prompt text is always on screen.
+    }
+  };
+
+  // Direct drag (core PanResponder). Tap-tap stays the primary path: a
+  // press without movement falls through to select — same as the web.
+  const dragPositions = React.useRef(new Map<string, { x: number; y: number }>());
+  const makePanResponder = (id: string) =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => {
+        const item = stateRef.current.items.find((it) => it.id === id);
+        return !!item && !item.prePlaced && stateRef.current.phase === "working" && !awaitingNext;
+      },
+      onMoveShouldSetPanResponder: (_evt, g) => Math.abs(g.dx) + Math.abs(g.dy) > 8,
+      onPanResponderGrant: () => {
+        const item = stateRef.current.items.find((it) => it.id === id);
+        if (item) dragPositions.current.set(id, { ...item.position });
+      },
+      onPanResponderMove: (_evt, g) => {
+        const item = stateRef.current.items.find((it) => it.id === id);
+        const origin = dragPositions.current.get(id);
+        if (!item || !origin) return;
+        const x = origin.x + (g.dx / stageW) * 100;
+        const y = origin.y + (g.dy / stageH) * 100;
+        setDragId(id);
+        setState((s) => ({
+          ...s,
+          items: s.items.map((it) => (it.id === id ? { ...it, position: { x, y } } : it)),
+        }));
+        const occupied = new Set(
+          stateRef.current.items.filter((it) => it.zone >= 0 && it.id !== id).map((it) => it.zone),
+        );
+        setHoverZone(nearestZone(x, y, stateRef.current.zones.map((z) => z.center), occupied));
+      },
+      onPanResponderRelease: (_evt, g) => {
+        setDragId(null);
+        const moved = Math.abs(g.dx) + Math.abs(g.dy) > 8;
+        const item = stateRef.current.items.find((it) => it.id === id);
+        if (!item) return;
+        if (!moved) {
+          handleTapItem(id);
+          setHoverZone(-1);
+          return;
+        }
+        const occupied = new Set(
+          stateRef.current.items.filter((it) => it.zone >= 0 && it.id !== id).map((it) => it.zone),
+        );
+        const target = nearestZone(
+          item.position.x,
+          item.position.y,
+          stateRef.current.zones.map((z) => z.center),
+          occupied,
+        );
+        if (target >= 0) {
+          const placed = placeItem(stateRef.current, id, target);
+          if (placed.ok) setState(placed.state);
+          else setState((s) => ({ ...s, items: s.items.map((it) => (it.id === id ? { ...it, position: it.home } : it)) }));
+        } else {
+          setState((s) => ({
+            ...s,
+            items: s.items.map((it) => (it.id === id ? { ...it, position: it.home, zone: -1, badge: 0 } : it)),
+          }));
+        }
+        setHoverZone(-1);
+      },
+    });
+  const respondersRef = React.useRef(new Map<string, ReturnType<typeof PanResponder.create>>());
+  const responderFor = (id: string) => {
+    let responder = respondersRef.current.get(id);
+    if (!responder) {
+      responder = makePanResponder(id);
+      respondersRef.current.set(id, responder);
+    }
+    return responder;
+  };
+
+  const itemSize = Math.max(44, 76 * scale);
+  const zoneSize = Math.max(48, 84 * scale);
+  const showPad = state.phase === "working" && scene.answer.kind !== "placement" && scene.answer.kind !== "none";
+  const ladderLabels = [t("ladderHint"), t("ladderStrategy"), t("ladderShowMe")];
+
+  return (
+    <View style={n.card} onLayout={(e) => setHostWidth(e.nativeEvent.layout.width)}>
+      <ScrollView horizontal={stageW > hostWidth + 1} showsHorizontalScrollIndicator={false} bounces={false}>
+        <View style={{ width: stageW, height: stageH, borderRadius: 18, overflow: "hidden" }}>
+          <LinearGradient colors={gradient} style={StyleSheet.absoluteFill} />
+
+          {/* container panel (hero scenes) */}
+          {scene.container ? (
+            <View
+              style={[n.containerPanel, { left: px(44), top: py(46), width: px(44), height: py(26) }]}
+              accessibilityElementsHidden
+            >
+              <Text style={n.containerLabel}>
+                {scene.container.label ?? pack.container} · {t("stage.spaces", { count: state.zones.length })}
+              </Text>
+            </View>
+          ) : null}
+
+          {/* drop zones */}
+          {state.zones.map((zone) => {
+            const eligible = hoverZone === zone.index || (state.selectedId != null && zone.filled < zone.capacity);
+            const filled = zone.filled > 0;
+            return (
+              <Pressable
+                key={zone.index}
+                onPress={() => handleTapZone(zone.index)}
+                accessibilityRole="button"
+                accessibilityLabel={`${zone.label ?? `${pack.zoneWord} ${zone.index + 1}`} — ${filled ? t("stage.zoneFilled") : t("stage.zoneEmpty")}`}
+                style={[
+                  n.zone,
+                  {
+                    left: px(zone.center.x) - zoneSize / 2,
+                    top: py(zone.center.y) - zoneSize / 2,
+                    width: zoneSize,
+                    height: zoneSize,
+                    borderRadius: zoneSize / 2,
+                    borderStyle: filled ? "solid" : "dashed",
+                    borderColor: eligible ? pack.accent : filled ? "rgba(255,255,255,.25)" : "rgba(255,255,255,.45)",
+                    backgroundColor: eligible ? "rgba(255,255,255,.22)" : filled ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.05)",
+                  },
+                ]}
+              >
+                {!filled ? <Text style={n.zoneGhost}>{zone.emoji ?? zone.index + 1}</Text> : null}
+                {zone.bin && zone.label ? <Text style={n.zoneLabel}>{zone.label}</Text> : null}
+                {zone.sublabel ? <Text style={n.zoneLabel}>{zone.sublabel}</Text> : null}
+              </Pressable>
+            );
+          })}
+
+          {/* manipulatives */}
+          {state.items.map((item) => {
+            const selected = state.selectedId === item.id;
+            const isText = item.label.length > 2;
+            return (
+              <View
+                key={item.id}
+                {...responderFor(item.id).panHandlers}
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel={itemAriaLabel(state, item.id)}
+                style={[
+                  n.item,
+                  {
+                    left: px(item.position.x) - itemSize / 2,
+                    top: py(item.position.y) - itemSize / 2,
+                    width: itemSize,
+                    height: itemSize,
+                    borderRadius: itemSize / 2,
+                    borderColor: RING_COLORS[item.group] ?? RING_COLORS[0],
+                    transform: [{ scale: dragId === item.id ? 1.14 : selected ? 1.1 : item.zone >= 0 ? 0.94 : 1 }],
+                    zIndex: dragId === item.id ? 12 : 5,
+                  },
+                  selected && n.itemSelected,
+                ]}
+              >
+                <Text style={isText ? n.itemText : { fontSize: itemSize * 0.5 }}>{item.label}</Text>
+                {item.badge > 0 ? (
+                  <View style={n.badge}>
+                    <Text style={n.badgeText}>{item.badge}</Text>
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+
+          {/* soft (incorrect) dim — work stays on the board */}
+          {state.soft ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(15,23,42,.28)" }]} /> : null}
+
+          {/* ten-frame scaffold */}
+          {state.scaffoldOn && state.phase === "working" ? (
+            <View style={[n.scaffold, { right: 10, bottom: 10 }]} accessibilityLabel={t("stage.a11yTenFrame", { filled: placedCount(state) })}>
+              <Text style={n.scaffoldTitle}>✦ {t("stage.tenFrame")}</Text>
+              <View style={n.tenFrame}>
+                {Array.from({ length: 10 }, (_, i) => (
+                  <View key={i} style={[n.tenCell, i < placedCount(state) && { backgroundColor: "#7C3AED" }]} />
+                ))}
+              </View>
+            </View>
+          ) : null}
+
+          {/* celebration overlay */}
+          {state.phase === "celebration" ? (
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, n.celebrate]}>
+              {!reduceMotion && scene.band !== "9-12" ? (
+                <Text style={n.celebrateParts}>{pack.parts.join("  ")}</Text>
+              ) : null}
+              {state.entry !== "" ? <Text style={n.celebrateBig}>{state.entry}</Text> : null}
+              <Text style={n.celebrateLine} accessibilityLiveRegion="polite">
+                {state.coach}
+              </Text>
+            </View>
+          ) : null}
+
+          {/* instruction overlay */}
+          {state.phase === "instruction" ? (
+            <View style={[StyleSheet.absoluteFill, n.instructionWrap]}>
+              <View style={n.instructionCard}>
+                <Text style={n.instructionEyebrow}>
+                  {pack.name} · {scene.skill}
+                </Text>
+                <Text style={n.instructionPrompt}>{prompt}</Text>
+                <View style={n.instructionRow}>
+                  <Pressable onPress={readAloud} accessibilityRole="button" accessibilityLabel={t("stage.a11yReadAloud")} style={n.speakBtn}>
+                    <Text style={{ fontSize: 18 }}>🔊</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setState((s) => toWorking(s))}
+                    accessibilityRole="button"
+                    style={n.goBtn}
+                  >
+                    <Text style={n.goBtnText}>{t("stage.letsGo")}</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          ) : null}
+
+          {/* loading */}
+          {state.phase === "loading" ? (
+            <View style={[StyleSheet.absoluteFill, n.loading]}>
+              <Text style={{ fontSize: 34 }}>{pack.mover}</Text>
+              <Text style={n.loadingText} accessibilityLiveRegion="polite">
+                {pack.loadText}
+              </Text>
+            </View>
+          ) : null}
+
+          {/* theme dots (swappable packs only) */}
+          {scene.theme in WORLD_GRADIENTS ? (
+            <View style={n.themeDots}>
+              {STAGE_THEME_KEYS.map((key) => {
+                const themePack = getThemePack(key);
+                return (
+                  <Pressable
+                    key={key}
+                    onPress={() => setState((s) => switchTheme(s, key))}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("stage.a11yTheme", { name: themePack.name })}
+                    style={[n.themeDot, { backgroundColor: themePack.dot, borderColor: state.themeKey === key ? "#fff" : "transparent" }]}
+                  />
+                );
+              })}
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+
+      {/* prompt + read-aloud (below the stage on small screens) */}
+      {state.phase === "working" || state.phase === "celebration" ? (
+        <View style={n.promptRow}>
+          <Pressable onPress={readAloud} accessibilityRole="button" accessibilityLabel={t("stage.a11yReadAloud")} style={n.speakBtnLight}>
+            <Text style={{ fontSize: 16 }}>🔊</Text>
+          </Pressable>
+          <Text style={n.promptText}>{prompt}</Text>
+        </View>
+      ) : null}
+
+      {/* coach + ladder */}
+      <View style={n.coachRow}>
+        <Text style={{ fontSize: 22 }} accessibilityElementsHidden>
+          {tutor.emoji}
+        </Text>
+        <Text style={n.coachBubble} accessibilityLiveRegion="polite">
+          {state.coach}
+        </Text>
+      </View>
+      {state.phase === "working" ? (
+        <View style={n.ladderRow} accessibilityLabel={t("imStuck")}>
+          {ladderLabels.map((label, rung) => {
+            const locked = rung > state.helpUsed;
+            return (
+              <Pressable
+                key={label}
+                disabled={locked && rung !== 0}
+                onPress={() => help(rung as 0 | 1 | 2)}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: locked && rung !== 0 }}
+                style={[n.ladderChip, locked && rung !== 0 && { opacity: 0.45 }]}
+              >
+                <Text style={[n.ladderChipText, { color: tutor.color }]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {/* answer dock */}
+      {showPad ? (
+        <View style={n.dock}>
+          <View style={n.dockHeader}>
+            <Text style={n.dockLabel}>{t("stage.myAnswer")}</Text>
+            <Text style={n.dockEntry} accessibilityLiveRegion="polite">
+              {state.entry === "" ? "—" : state.entry}
+            </Text>
+          </View>
+          <View style={n.padGrid}>
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
+              <Pressable
+                key={key}
+                onPress={() => setState((s) => padInput(s, key))}
+                disabled={awaitingNext}
+                accessibilityRole="button"
+                accessibilityLabel={key === "del" ? t("stage.a11yDelete") : key}
+                style={n.padKey}
+              >
+                <Text style={n.padKeyText}>{key === "del" ? "⌫" : key}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable
+            onPress={runCheck}
+            disabled={awaitingNext || state.entry === ""}
+            accessibilityRole="button"
+            style={[n.checkBtn, (awaitingNext || state.entry === "") && { opacity: 0.55 }]}
+          >
+            <Text style={n.checkBtnText}>{t("stage.check")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {state.phase === "working" && scene.answer.kind === "placement" ? (
+        <Pressable onPress={runCheck} disabled={awaitingNext} accessibilityRole="button" style={[n.checkBtn, awaitingNext && { opacity: 0.55 }]}>
+          <Text style={n.checkBtnText}>{t("stage.check")}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const n = StyleSheet.create({
+  card: { gap: 10 },
+  containerPanel: { position: "absolute", borderRadius: 20, borderWidth: 1.5, borderColor: "rgba(255,255,255,.22)", backgroundColor: "rgba(255,255,255,.09)", padding: 8 },
+  containerLabel: { color: "rgba(255,255,255,.9)", fontWeight: "700", fontSize: 13 },
+  zone: { position: "absolute", borderWidth: 3, alignItems: "center", justifyContent: "center", zIndex: 2 },
+  zoneGhost: { color: "rgba(255,255,255,.4)", fontWeight: "700", fontSize: 18 },
+  zoneLabel: { position: "absolute", bottom: -18, color: "rgba(255,255,255,.85)", fontWeight: "800", fontSize: 10, width: 120, textAlign: "center" },
+  item: { position: "absolute", borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.14)" },
+  itemSelected: { shadowColor: "#fff", shadowOpacity: 0.9, shadowRadius: 6, elevation: 8, borderColor: "#fff" },
+  itemText: { color: "#fff", fontWeight: "800", fontSize: 13, textAlign: "center" },
+  badge: { position: "absolute", right: -5, top: -5, width: 24, height: 24, borderRadius: 12, backgroundColor: "#7C3AED", borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center" },
+  badgeText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+  scaffold: { position: "absolute", backgroundColor: "rgba(255,255,255,.95)", borderRadius: 14, padding: 8 },
+  scaffoldTitle: { fontSize: 10, fontWeight: "800", color: "#64748B", textTransform: "uppercase", marginBottom: 5 },
+  tenFrame: { flexDirection: "row", flexWrap: "wrap", width: 24 * 5 + 4 * 4, gap: 4 },
+  tenCell: { width: 24, height: 24, borderRadius: 5, borderWidth: 2, borderColor: "#E2E8F0", backgroundColor: "#fff" },
+  celebrate: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(11,16,38,.45)" },
+  celebrateParts: { fontSize: 28, marginBottom: 6 },
+  celebrateBig: { color: "#fff", fontSize: 64, fontWeight: "800", textShadowColor: "rgba(124,58,237,.75)", textShadowRadius: 24 },
+  celebrateLine: { color: "rgba(255,255,255,.95)", fontSize: 17, fontWeight: "700", textAlign: "center", paddingHorizontal: 20, marginTop: 4 },
+  instructionWrap: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(15,23,42,.5)", padding: 14 },
+  instructionCard: { backgroundColor: "rgba(255,255,255,.97)", borderRadius: 20, padding: 18, maxWidth: 460, width: "94%" },
+  instructionEyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase", color: "#7C3AED", marginBottom: 8 },
+  instructionPrompt: { fontSize: 17, fontWeight: "700", color: "#0F172A", lineHeight: 24 },
+  instructionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14 },
+  speakBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#EDE9FE", alignItems: "center", justifyContent: "center" },
+  speakBtnLight: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#EDE9FE", alignItems: "center", justifyContent: "center" },
+  goBtn: { height: 48, paddingHorizontal: 26, borderRadius: 999, backgroundColor: "#7C3AED", alignItems: "center", justifyContent: "center" },
+  goBtnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  loading: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(11,16,38,.88)", gap: 8 },
+  loadingText: { color: "rgba(255,255,255,.85)", fontWeight: "700", fontSize: 15 },
+  themeDots: { position: "absolute", right: 8, top: 8, flexDirection: "row", gap: 6, backgroundColor: "rgba(255,255,255,.12)", borderRadius: 999, padding: 6 },
+  themeDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5 },
+  promptRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  promptText: { flex: 1, fontSize: 14.5, fontWeight: "700", color: "#1E293B", lineHeight: 20 },
+  coachRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  coachBubble: { flex: 1, backgroundColor: "#fff", borderRadius: 14, borderTopLeftRadius: 4, padding: 10, fontSize: 13.5, fontWeight: "700", color: "#334155", borderWidth: 1, borderColor: "#E2E8F0" },
+  ladderRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
+  ladderChip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#E2E8F0", alignItems: "center", justifyContent: "center" },
+  ladderChipText: { fontWeight: "800", fontSize: 12.5 },
+  dock: { backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: "#E2E8F0", padding: 12, gap: 8 },
+  dockHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  dockLabel: { fontSize: 11, fontWeight: "800", textTransform: "uppercase", color: "#64748B" },
+  dockEntry: { minWidth: 56, textAlign: "center", fontSize: 22, fontWeight: "800", color: "#0F172A", backgroundColor: "#F8FAFC", borderRadius: 10, borderWidth: 2, borderColor: "#E2E8F0", paddingHorizontal: 8, paddingVertical: 2 },
+  padGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  padKey: { width: "31%", height: 46, borderRadius: 12, borderWidth: 1, borderColor: "#F1F5F9", backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 1 },
+  padKeyText: { fontSize: 19, fontWeight: "700", color: "#0F172A" },
+  checkBtn: { height: 48, borderRadius: 999, backgroundColor: "#7C3AED", alignItems: "center", justifyContent: "center" },
+  checkBtnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+});

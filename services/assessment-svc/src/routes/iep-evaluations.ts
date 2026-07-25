@@ -338,7 +338,14 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
     },
   );
 
-  // Request AI eligibility suggestion
+  // AI evaluation support (ADR 0009 §7). The old eligibility suggestion
+  // (eligible_likely + IDEA categories + confidence) is RETIRED — ai-svc's
+  // /api/ai/eligibility-suggest returns 410. This route now requests the SAFE
+  // evidence summary: neutral summary, missing areas, contradictions,
+  // incomplete exclusionary-factor checks, questions for the team, a draft
+  // evidence matrix, and a parent-facing plain-language summary. It is
+  // structurally incapable of returning eligibility, category, probability,
+  // diagnosis, or placement.
   app.post(
     "/api/iep/evaluations/:id/suggest",
     { schema: iepEvaluationsByIdSuggestSchema },
@@ -353,9 +360,9 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
-      let suggestion: any = null;
+      let summary: any = null;
       try {
-        const aiRes = await fetch(`${AI_SVC_URL}/api/ai/eligibility-suggest`, {
+        const aiRes = await fetch(`${AI_SVC_URL}/api/ai/evaluation-evidence-summary`, {
           method: "POST",
           headers: aiSvcHeaders(),
           body: JSON.stringify({
@@ -365,27 +372,38 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
             parent_input: evalRow.parentInput || "",
           }),
         });
-        if (aiRes.ok) suggestion = await aiRes.json();
+        if (aiRes.ok) summary = await aiRes.json();
       } catch (err) {
-        req.log.error({ err }, "AI eligibility-suggest call failed");
+        req.log.error({ err }, "AI evaluation-evidence-summary call failed");
       }
-      if (!suggestion) {
-        return reply.code(502).send({ error: "AI eligibility suggestion unavailable" });
+      if (!summary) {
+        return reply.code(502).send({ error: "AI evaluation evidence summary unavailable" });
       }
+      // Belt-and-suspenders: strip any eligibility-shaped fields a stale or
+      // misconfigured ai-svc might still return. The stored record can never
+      // carry a determination.
+      delete summary.eligible_likely;
+      delete summary.suggested_categories;
+      delete summary.confidence;
       const [row] = await db
         .update(iepEvaluations)
-        .set({ aiSuggestion: suggestion, updatedAt: new Date() })
+        .set({ aiEvidenceSummary: summary, updatedAt: new Date() })
         .where(eq(iepEvaluations.id, id))
         .returning();
       await emitAssessmentAudit({
         db,
         request: req as any,
-        eventType: "IEP_EVALUATION_AI_SUGGESTED",
+        eventType: "IEP_EVALUATION_EVIDENCE_SUMMARIZED",
         tenantId: evalRow.tenantId,
         learnerId: evalRow.learnerId,
         resourceId: id,
         resourceType: "iep_evaluation",
-        details: { hasSuggestion: !!suggestion },
+        details: {
+          hasSummary: !!summary,
+          missingAreas: Array.isArray(summary.missing_assessment_areas)
+            ? summary.missing_assessment_areas.length
+            : 0,
+        },
       });
       return row;
     },
@@ -450,9 +468,14 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
     },
   );
 
-  // Record team eligibility decision (eligible | not_eligible | needs_more_data).
-  // The status moves to "eligibility_determined" regardless of which value the
-  // team chose; the specific outcome lives in `decisionEligible`.
+  // Record the QUALIFIED-TEAM eligibility decision (eligible | not_eligible |
+  // needs_more_data). ADR 0009 §7: formal IDEA categories may ONLY be written
+  // through this workflow (or verified imported records), and a terminal
+  // decision must carry the full team record — participating qualified
+  // professionals, verified parent participation (or documented attempts),
+  // assessments reviewed, exclusionary-factor checks, and each participant's
+  // concurrence/dissent. Every decision bumps the immutable
+  // evaluationReportVersion.
   app.post(
     "/api/iep/evaluations/:id/decision",
     {
@@ -466,6 +489,32 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
             eligible: { type: "boolean" },
             categories: { type: "array", items: { type: "string" } },
             rationale: { type: "string" },
+            // Team decision record (required for terminal decisions).
+            participants: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  userId: { type: "string" },
+                  name: { type: "string" },
+                  role: { type: "string" },
+                  qualifications: { type: "string" },
+                  present: { type: "boolean" },
+                },
+              },
+            },
+            parentParticipation: {
+              type: "object",
+              properties: {
+                participated: { type: "boolean" },
+                verifiedDecisionMakerUserId: { type: "string" },
+                mode: { type: "string" },
+                attempts: { type: "array", items: { type: "object", additionalProperties: true } },
+              },
+            },
+            assessmentsReviewed: { type: "array", items: { type: "object", additionalProperties: true } },
+            exclusionaryFactors: { type: "object", additionalProperties: true },
+            concurrence: { type: "array", items: { type: "object", additionalProperties: true } },
           },
         },
       },
@@ -491,6 +540,11 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
         eligible?: boolean;
         categories?: string[];
         rationale?: string;
+        participants?: Array<Record<string, unknown>>;
+        parentParticipation?: Record<string, unknown>;
+        assessmentsReviewed?: Array<Record<string, unknown>>;
+        exclusionaryFactors?: Record<string, unknown>;
+        concurrence?: Array<Record<string, unknown>>;
       };
       let decision: Decision | null = null;
       if (
@@ -506,6 +560,32 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
       }
       if (!decision) {
         return reply.code(400).send({ error: "decision is required" });
+      }
+
+      // A TERMINAL decision (eligible / not_eligible) requires the qualified-
+      // team record: who decided, and whether the legally authorized parent
+      // participated (or documented attempts were made). needs_more_data may
+      // be recorded while the record is still being assembled.
+      const participants = Array.isArray(body.participants) ? body.participants : [];
+      const parentParticipation = body.parentParticipation ?? {};
+      if (decision !== "needs_more_data") {
+        if (participants.length === 0) {
+          return reply.code(422).send({
+            error: "participants_required",
+            message:
+              "A terminal eligibility decision must record the participating qualified professionals (name + role).",
+          });
+        }
+        const pp = parentParticipation as { participated?: boolean; attempts?: unknown[] };
+        const parentDocumented =
+          pp.participated === true || (Array.isArray(pp.attempts) && pp.attempts.length > 0);
+        if (!parentDocumented) {
+          return reply.code(422).send({
+            error: "parent_participation_required",
+            message:
+              "A terminal eligibility decision must document parent participation or the attempts made to obtain it.",
+          });
+        }
       }
       // Validate categories against the IDEA-13 enum so we don't persist arbitrary strings.
       const ALLOWED_CATEGORIES = new Set([
@@ -535,6 +615,12 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
           decisionEligible: decision,
           decisionCategories: cleanCategories,
           decisionRationale: body.rationale || null,
+          participants,
+          parentParticipation,
+          assessmentsReviewed: Array.isArray(body.assessmentsReviewed) ? body.assessmentsReviewed : [],
+          exclusionaryFactors: body.exclusionaryFactors ?? {},
+          concurrence: Array.isArray(body.concurrence) ? body.concurrence : [],
+          evaluationReportVersion: (existing.evaluationReportVersion ?? 0) + 1,
           decidedAt: new Date(),
           decidedByUserId: claims.sub,
           updatedAt: new Date(),

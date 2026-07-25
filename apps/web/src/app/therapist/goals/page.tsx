@@ -38,7 +38,9 @@ export default function TherapistGoalsPage() {
     () => (caseload.data ?? []).find((c) => c.id === clientId) ?? null,
     [caseload.data, clientId],
   );
-  const clientName = activeClient?.name ?? (clientId ? `${clientId.slice(0, 8)}…` : null);
+  // A client whose name has not resolved is described in words; the id is
+  // never shown as if it were a name.
+  const clientName = activeClient?.name ?? (clientId ? tc("nameUnavailable") : null);
 
   // Only fetch goals once we know which client to fetch them for; re-runs on client switch.
   const goals = useResult<IEPGoal[]>(

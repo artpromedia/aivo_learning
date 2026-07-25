@@ -129,6 +129,7 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/send-verification-email",    // pre-auth email link sender
   "/api/auth/accept-invite",              // invite-token bearing pre-auth flow
   "/api/auth/discover",                   // pre-auth SSO discovery
+  "/api/devices/enroll",                  // factory-device enrollment: the one-time, high-entropy, short-TTL, single-use code IS the credential (hash-compared, 10/min/IP rate-limited, generic 403) — same class as accept-invite; the response mints the device's enrollment token exactly once
   "/api/integrations/lti/session",        // LTI launch handoff: the signed aivo_lti_session token IS the credential (verified HS256, fail-closed in prod)
   "/api/sso/saml/",                       // SAML IdP-initiated POSTs verify signatures
   "/scim/v2/",                            // SCIM uses bearer token (set in app-level hook)
@@ -148,6 +149,15 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   // closed when COMMS_SVC_URL is unset, but the surface itself is pre-auth.
   "/api/marketing/contact",               // public website contact form
   "/api/marketing/newsletter",            // public website newsletter signup
+  // AIVO Pad waitlist (design_handoff_aivo_pad) — intentional pre-auth
+  // marketing intake: honeypot + per-IP rate limit + zod validation; the
+  // deposit charge references the opaque waitlistId minted by the intake
+  // (never an email), and the webhook receiver verifies PSP signatures the
+  // same way /api/billing/webhook does. Reads/refunds under
+  // /api/waitlist/reservations stay authorize()-gated.
+  "/api/waitlist/deposit/webhook",        // Stripe/Razorpay/M-Pesa deposit webhook receiver (signature-verified)
+  "/api/waitlist/deposit",                // public deposit checkout (waitlistId-scoped, rate-limited)
+  "/api/waitlist",                        // public waitlist sign-up intake
 ];
 
 // Route-path substrings indicating a route is a service-to-service surface
@@ -595,6 +605,12 @@ const AUTH_SIGNAL_PATTERNS = [
   /\bauthGuard\b/,
   /\bauthenticate\b/,
   /\bauthenticateRequest\b/,
+  // Device-fleet surfaces (AivoOS Pads): the ENROLLED DEVICE is the principal.
+  // authenticateDevice(db, deviceId, bearerToken) hash-compares the device's
+  // enrollment token and the handlers fail closed (401 DEVICE_UNAUTHENTICATED)
+  // — same auth class as verifyBearer, with a device identity instead of a
+  // user session (apps/web/src/server/services/devices/policy.ts).
+  /\bauthenticateDevice\s*\(/,
   /\bisAuthenticated\b/,
   /\bverifyJWT\b/,
   /\bverifyToken\b/,

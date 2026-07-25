@@ -42,7 +42,8 @@
       "signOut": "退出登录",
       "saveAndExit": "保存并退出",
       "backToDashboard": "返回仪表板",
-      "prev": "上一页"
+      "prev": "上一页",
+      "close": "关闭"
     },
     "states": {
       "loading": "加载中…",
@@ -99,7 +100,8 @@
       "looksGood": "填写正确！",
       "required": "此字段为必填项",
       "saveFailed": "无法保存更改。请修正高亮显示的字段后重试。"
-    }
+    },
+    "nameUnavailable": "姓名不可用"
   },
   "auth": {
     "signin": {
@@ -142,6 +144,8 @@
       "encourageBody": "慢慢来。我们在这里帮助你学习和成长。",
       "clear": "清除",
       "badPin": "该 PIN 无效，请重试。",
+      "lockedTryLater": "尝试次数过多。请稍候再试。",
+      "unavailable": "暂时无法登录，请稍后再试。",
       "addProfileNote": "新档案由大人来创建——“添加档案”会先进入家长登录。"
     },
     "pin": {
@@ -334,8 +338,8 @@
       "createError": "无法添加学习者——请重试。",
       "creating": "正在添加…",
       "choosePlan": "选择您的方案",
-      "limitReached": "您的方案已达到学习者人数上限,因此我们无法添加 {name}。",
-      "limitUpgradeCta": "查看可添加更多学习者的方案选项"
+      "limitReached": "此账户的合同席位已满，因此无法添加{name}。席位来自您所在学校或学区的合同——每位学习者一个席位。",
+      "limitUpgradeCta": "请联系您学校或学区的管理员以增加席位"
     },
     "assessment": {
       "sections": {
@@ -672,12 +676,12 @@
       "approveError": "我们目前无法创建虚拟大脑。请重试。",
       "approving": "正在创建虚拟大脑…",
       "cancel": "取消",
-      "changesError": "目前无法提交您的请求，请重试。",
+      "changesError": "暂时无法提交你的请求，请重试。",
       "changesRequested": "已请求修改——AIVO 会在应用前修订此档案。",
       "consentBody": "我们需要你的许可才能创建 {name} 的虚拟大脑并提供个性化 AI 辅导。AIVO 遵守 COPPA 和 FERPA 规定。我们仅使用 {name} 的数据来改善其学习体验。我们绝不出售数据。",
       "consentLabel": "我是 {name} 的父母或法定监护人。我同意创建此虚拟大脑，并同意 AIVO 的隐私政策和服务条款。",
       "consentTitle": "家长同意",
-      "contextError": "目前无法发送您的背景信息，请重试。",
+      "contextError": "暂时无法发送你的内容，请重试。",
       "contextPlaceholder": "有哪些地方我们说对了或说错了？例如“其实他很喜欢响亮、欢快的音乐。”",
       "contextSent": "说明已发送——AIVO 会将其纳入档案。",
       "denyPlaceholder": "{name} 的档案有哪些不符之处？我们会在应用任何内容前进行修订。",
@@ -713,9 +717,7 @@
       "suggestedGuide": "推荐向导",
       "superpowers": "超能力",
       "supportAreas": "支持领域",
-      "title": "认识 {name} 的虚拟大脑",
-      "contextError": "暂时无法发送你的内容，请重试。",
-      "changesError": "暂时无法提交你的请求，请重试。"
+      "title": "认识 {name} 的虚拟大脑"
     },
     "createPin": {
       "backToDashboard": "返回家长仪表板",
@@ -1179,8 +1181,111 @@
         "visualBars": "条形{label}：{den} 份中有 {fill} 份被涂色",
         "micButton": "和你的辅导老师说话",
         "closeChat": "关闭聊天",
-        "exitLesson": "退出并保存你的课程"
-      }
+        "exitLesson": "退出并保存你的课程",
+        "soundToggle": "打开或关闭课程声音",
+        "ladderUsed": "{rung} — 已使用",
+        "ladderLocked": "{rung} — 完成前面的步骤后解锁",
+        "moveProgress": "已完成 {done} / {total} 个动作"
+      },
+      "noHintPenaltyBadge": "提示不扣分 — 会提问才聪明",
+      "breakSaved": "你的位置会保留 7 天。休息时,时钟永远不会走。",
+      "homeworkBanner": "我们一起思考。学习由你完成。",
+      "homeworkCoach": "作业模式:我会陪你走好每一步 — 思考始终是你的。",
+      "ladderHint": "一个提示",
+      "ladderStrategy": "一个方法",
+      "ladderShowMe": "示范给我看",
+      "moveButton": "我做了一个!",
+      "movePace": "真实的运动,按你的节奏。永远没有计时器。",
+      "coach": {
+        "ready": "深呼吸一次,我们开始。",
+        "learn": "新想法来了 — 一小口一小口来。",
+        "guided": "这一题我们一起做。",
+        "practice": "全交给你。我就在这里。",
+        "show": "展示实力的时间到了。提示仍然免费。",
+        "reflect": "最后一站:你记住了什么?"
+      },
+      "hearIt": "听一听",
+      "ccLine": "字幕:“{text}”",
+      "speakFallback": "我说过了 — 点按也算数",
+      "stage": {
+        "a11yDelete": "删除",
+        "a11yEraser": "橡皮擦",
+        "a11yHelp": "帮助",
+        "a11yInkClose": "关闭墨水模式",
+        "a11yInkColor": "墨水颜色 {number}",
+        "a11yInkDone": "写完了",
+        "a11yInkOpen": "用墨水书写",
+        "a11yInkUndo": "撤销墨迹",
+        "a11yReadAloud": "朗读题目",
+        "a11yTenFrame": "十格阵:已填 {filled}/10",
+        "a11yTheme": "{name}世界",
+        "check": "检查我的答案",
+        "inkBox": "把答案写在这里 — {tutor}会读",
+        "inkFallback": "我没看清你写的字 — 也点一下数字键盘,让我确认。",
+        "ladderNudge": "小提示",
+        "ladderShowMe": "示范给我看",
+        "ladderStrategy": "一个方法",
+        "letsGo": "出发!",
+        "myAnswer": "我的答案",
+        "spaces": "{count} 个空位",
+        "tenFrame": "十格阵 — 小帮手",
+        "zoneEmpty": "空着",
+        "zoneFilled": "已放入",
+        "band": {
+          "a11yAddStep": "添加{dir}步",
+          "a11yAngleControls": "角度控制",
+          "a11yCodeGrid": "机器人网格 — 星星在第 {x} 列第 {y} 行",
+          "a11yDegrees": "当前角度:{degrees} 度",
+          "a11yGrid": "坐标网格",
+          "a11yGridPoint": "点 ({x}, {y})",
+          "a11yInterceptDown": "减小截距",
+          "a11yInterceptUp": "增大截距",
+          "a11yKeyboardHint": "用方向键转动射线",
+          "a11yLeftPan": "左盘:x 和 {units} 个 1",
+          "a11yLine": "0 到 1 分成 {total} 份的数轴",
+          "a11yPad": "{name}打击板",
+          "a11yRemoveOne": "从两边各拿走一个 1",
+          "a11yRemoveStep": "移除第 {n} 步:{dir}",
+          "a11yRightPan": "右盘:{units} 个 1",
+          "a11ySlopeDown": "减小斜率",
+          "a11ySlopeUp": "增大斜率",
+          "a11yTick": "刻度 {index}/{total}",
+          "a11yXBlock": "x 方块",
+          "areaQuestion": "面积(平方单位)",
+          "balanceReads": "天平显示 x + {left} = {right}",
+          "check": "检查",
+          "claimLabel": "论点",
+          "confirmX": "x = {value} — 确定",
+          "cornerPlaced": "角放好了 — 现在算面积!",
+          "dirDown": "下",
+          "dirLeft": "左",
+          "dirRight": "右",
+          "dirUp": "上",
+          "evidenceConfirm": "这是我的证据",
+          "go": "出发",
+          "hearBeat": "听节拍",
+          "hint": "一个提示",
+          "hopsCounted": "{count} 跳",
+          "inkDone": "完成 — 给{tutor}看",
+          "interceptLabel": "截距 b",
+          "nudge": "小提示",
+          "onTarget": "现在是 {degrees}°",
+          "onTargetBadge": "直角!",
+          "padBell": "铃",
+          "padClap": "拍手",
+          "padDrum": "鼓",
+          "placeFraction": "放置这个分数",
+          "planLabel": "Robo 的计划",
+          "running": "Robo 正在执行计划…",
+          "slopeLabel": "斜率 m",
+          "tapSentence": "点击能直接证明论点的句子。",
+          "turnBigger": "增大 {degrees}°",
+          "turnSmaller": "减小 {degrees}°",
+          "xAlone": "x 独自站立 — x = {value}!",
+          "yourTurn": "轮到你了 — 拍出来!"
+        }
+      },
+      "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -1241,6 +1346,29 @@
         "aboutTitle": "关于草稿板",
         "aboutBody": "用手指、触控笔或钢笔书写,也可以改用键盘输入。你的作品会自动保存,你选择的大人可以和你一起庆祝。"
       }
+    },
+    "lessonLock": {
+      "pill": "课程锁定已开启",
+      "pillA11y": "课程锁定已开启。点按可由教师解锁。",
+      "modalTitle": "教师解锁",
+      "modalBody": "课程会话进行期间，此设备将锁定在 AIVO 应用内。教师或家长可输入解锁密码提前解除锁定。",
+      "placeholder": "密码",
+      "cancel": "取消",
+      "unlock": "解锁",
+      "denied": "密码不正确。请再试一次。",
+      "offline": "解锁需要连接互联网——密码需由学校服务器验证。"
+    },
+    "nav": {
+      "home": "首页",
+      "stages": "导师",
+      "homework": "作业",
+      "calm": "宁静空间",
+      "quizzes": "测验",
+      "rewards": "奖励",
+      "play": "游戏",
+      "surfaces": "界面",
+      "supports": "我的支持",
+      "settings": "设置"
     }
   },
   "parent": {
@@ -1255,7 +1383,9 @@
       "privacy": "隐私",
       "notifications": "通知",
       "settings": "设置",
-      "team": "团队与访问权限"
+      "team": "团队与访问权限",
+      "progress": "进度",
+      "iep": "动态 IEP"
     },
     "calendar": {
       "added": "已添加到你的日历。",
@@ -2189,7 +2319,27 @@
         },
         "title": "关怀团队"
       },
-      "title": "设置"
+      "title": "设置",
+      "padDeposits": {
+        "title": "AIVO Pad 订金",
+        "openPad": "打开 AIVO Pad",
+        "subtitle": "来自公开候补名单的预订订金。",
+        "note": "发货前可退款。",
+        "emptyTitle": "暂无订金",
+        "emptyBody": "在 AIVO Pad 预订页支付的订金会显示在这里。",
+        "status": {
+          "held": "已保留",
+          "refunded": "已退款",
+          "pending": "处理中",
+          "canceled": "已取消"
+        },
+        "refund": "退款",
+        "confirmTitle": "退还这笔订金？",
+        "confirmBody": "这笔 {amount} 订金（{code}）将退回至原付款方式，同时释放该预订。",
+        "confirmCancel": "保留订金",
+        "confirmYes": "退还订金",
+        "refunded": "订金已退还——款项正在退回你的付款方式。"
+      }
     },
     "shell": {
       "accessibility": "无障碍",
@@ -2212,7 +2362,9 @@
       },
       "settings": "设置",
       "signOut": "退出登录",
-      "switchLearner": "切换学习者"
+      "switchLearner": "切换学习者",
+      "yourLearner": "你的孩子",
+      "accessEnded": "你对该学生的访问权限已结束，改为显示 {learner}。"
     },
     "team": {
       "actions": {
@@ -2261,7 +2413,8 @@
         "invitations": "邀请",
         "therapists": "治疗师"
       },
-      "title": "团队与访问权限"
+      "title": "团队与访问权限",
+      "memberUnnamed": "受邀成员"
     },
     "lessonSummary": {
       "sectionTitle": "课程小结",
@@ -2303,6 +2456,14 @@
       "subjectEngineering": "工程",
       "subjectPhysicalEducation": "体育与健康",
       "subjectWorldLanguages": "世界语言"
+    },
+    "progress": {
+      "title": "进度",
+      "scopedTo": "正在显示 {learner} 的进度。",
+      "openProfile": "打开完整档案",
+      "emptyTitle": "还没有学生",
+      "emptyBody": "添加一名学生即可开始跟踪进度。",
+      "addLearner": "添加学生"
     }
   },
   "teacher": {
@@ -2339,19 +2500,23 @@
       "events": [
         {
           "kind": "lessons",
-          "title": "阅读小组"
+          "title": "阅读小组",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "IEP 复审 · Liam"
+          "title": "IEP 复审 · Liam",
+          "day": 19
         },
         {
           "kind": "meetings",
-          "title": "教职工会议"
+          "title": "教职工会议",
+          "day": 21
         },
         {
           "kind": "lessons",
-          "title": "数学学习角"
+          "title": "数学学习角",
+          "day": 27
         }
       ],
       "legend": {
@@ -2571,7 +2736,9 @@
       "schools": "面向学校",
       "pricing": "定价",
       "login": "登录",
-      "getStarted": "免费试用"
+      "getStarted": "免费试用",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "新"
     },
     "hero": {
       "badge": "为神经多样性学习者打造",
@@ -2641,7 +2808,8 @@
         "accessibility": "无障碍",
         "security": "安全",
         "trust": "信任中心",
-        "helpCenter": "帮助中心"
+        "helpCenter": "帮助中心",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -3056,7 +3224,7 @@
       "answer": {
         "eyebrow": "简而言之",
         "q": "AIVO 需要多少钱?",
-        "a": "AIVO Free 永久 $0:1 位学习者、2 位导师——Sage(英语语言艺术)和 Nova(数学)——以及每周 60 分钟(共享)的学习时间,永远无需信用卡。AIVO Pro 每位学习者每月 $39.99,英语与数学不限时长,另可自选 2 门附加科目,最多支持 3 位学习者。AIVO Premium 每位学习者每月 $59.99,包含全部 16 门科目和全部 14 位 AI 导师,最多支持 5 位学习者。Pro 和 Premium 均从 30 天免费试用开始:开始时需绑定银行卡,但试用结束前不会扣款;若未在试用结束前取消,方案将自动转为付费订阅。学校和学区可获得定制的 Enterprise 报价。",
+        "a": "AIVO Free 永久免费（$0）：2 位辅导老师——Sage（英语语言艺术）和 Nova（数学）——每周 60 分钟共享学习时间，永远无需信用卡。AIVO Pro 每位学习者每月 $39.99，核心 ELA + 数学无限制，另加 2 门自选科目。AIVO Premium 每位学习者每月 $59.99，包含全部 16 门科目和全部 14 位 AI 辅导老师。所有方案都按学习者计费：每位学习者拥有自己的订阅，您可以随意添加任意数量的学习者。Pro 和 Premium 提供 30 天免费试用——需要预先绑定银行卡，但试用结束前不会扣款；试用结束后方案自动转为付费，除非您提前取消。学校和学区可获得定制的 Enterprise 价格。",
         "facts": [
           "Free:2 位导师(Sage 和 Nova)、每周 60 分钟——永远无需银行卡",
           "Pro:$39.99/学习者/月——英语与数学不限量,另有自选 2 门科目",
@@ -3162,7 +3330,7 @@
           },
           {
             "q": "一个方案可以给几个孩子用?",
-            "a": "Free 支持 1 位学习者。Pro 最多 3 位、Premium 最多 5 位——均按学习者计费。学校和学区通过 Enterprise 获得按合同配置的席位。"
+            "a": "只有一个——每份订阅只覆盖一位学习者，任何订阅都绝不会由两位学习者共用。您可以随意添加任意数量的学习者：每位新学习者从 Free 开始，您为每位学习者单独选择方案（例如一个孩子用 Premium，另一个用 Free）。学校和学区在 Enterprise 下按合同获得席位——同样是每位学习者一个席位。"
           },
           {
             "q": "是否提供学校和学区定价?",
@@ -4606,7 +4774,7 @@
             },
             {
               "name": "Ofem Ekapong Ofem",
-              "role": "联合创始人兼首席战略官",
+              "role": "联合创始人/首席执行官",
               "image": "/assets/team/ofem.png",
               "bio": "Ofem Ofem 是一位商业高管，在劳动力发展、人力资本战略和组织领导方面拥有近二十年的经验。他曾担任 SmartCity Lagos 的董事总经理——这是一项 100 亿美元的智慧城市计划，经 PwC 评估为尼日利亚史上最大的单笔外国直接投资之一。他是一位已发表论文的学者，正在 Saint Mary's University of Minnesota 攻读工商管理博士学位，研究方向为 AI 治理。"
             },
@@ -5418,7 +5586,633 @@
         "name": "Muse",
         "subject": "创意艺术"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad——更平静、更贴心的学习方式",
+        "description": "AIVO Pad 是 AIVO Learning 专为神经多样性学习者打造的学习平板：感官友好屏幕、摄像头隐私滑盖、耐用防撞边框、磁吸触控笔，并内置 AIVO Learning Suite。免费加入候补名单——或支付可退还订金优先预订。",
+        "keywords": "AIVO Pad, 学习平板, 神经多样性平板, 特殊教育平板, 感官友好平板, 儿童学习设备, AIVO Learning"
+      },
+      "breadcrumb": "AIVO Pad",
+      "common": {
+        "cta": "加入候补名单"
+      },
+      "announcement": {
+        "text": "成为最早体验 AIVO Pad 的用户。立即加入抢先体验名单。",
+        "dismiss": "关闭公告"
+      },
+      "hero": {
+        "eyebrow": "AIVO 硬件",
+        "tagline": "更平静、更贴心的学习方式。",
+        "support": "AIVO Pad 专为神经多样性学习者打造，将支持性硬件、自适应学习工具与 AIVO Learning Suite 融合为一体，带来专注的学习体验。",
+        "availability": "候补名单开放中",
+        "colorLabel": "颜色",
+        "chooseColor": "选择颜色",
+        "selectColor": "选择颜色 {name}",
+        "viewSpecs": "查看规格",
+        "trustDeposit": "免费加入——或支付 {amount} 可退还订金预订。",
+        "trustFree": "加入候补名单无需付款。",
+        "depositLine": "可选：今天支付 {amount} 起的可退还订金预订，开放订购时享受优先权。",
+        "depositCta": "支付订金预订 →",
+        "mock": {
+          "greeting": "你好，Jay！准备好开始阅读了吗？",
+          "lockPill": "课程锁定已开启",
+          "step": "第 2 步，共 6 步 · 词语拼读",
+          "note": "其他一切都可以等一等。现在，只有你和这节课。"
+        }
+      },
+      "price": {
+        "unannounced": {
+          "line": "价格即将公布。",
+          "sub": "候补名单成员将第一时间获悉——无需付款。"
+        },
+        "estimated": {
+          "line": "预计 {price} 起",
+          "sub": "预估价格——最终价格将在发布前确认。"
+        },
+        "confirmed": {
+          "line": "{price}",
+          "sub": "发布时间待公布。"
+        }
+      },
+      "gallery": {
+        "zoom": "放大",
+        "zoomAria": "放大图片",
+        "groupLabel": "产品视图",
+        "detailNote": "细节图以 Lavender + Teal 和 Charcoal 配色展示。所有图片均为量产前硬件。",
+        "lightboxLabel": "图片查看器",
+        "close": "关闭图片查看器",
+        "prev": "上一张图片",
+        "next": "下一张图片",
+        "views": {
+          "front": "{name} 正面视图",
+          "rear": "背面视图",
+          "side": "侧面视图",
+          "kickstand": "支架视图",
+          "privacy": "隐私滑盖视图",
+          "stylus": "触控笔视图",
+          "lifestyle": "使用场景视图"
+        },
+        "alts": {
+          "front": "{name} 配色的 AIVO Pad 正面四分之三视图，附磁吸触控笔",
+          "rear": "AIVO Pad 背面视图，带 AIVO 图标和提手——Lavender + Teal 配色",
+          "side": "AIVO Pad 侧面轮廓，磁吸触控笔吸附于侧边——Lavender + Teal 配色",
+          "kickstand": "AIVO Pad 展开可调节支架——Charcoal 配色",
+          "privacy": "摄像头隐私滑盖特写——Lavender + Teal 配色",
+          "stylus": "压感 AIVO 触控笔特写——Charcoal 配色",
+          "lifestyle": "一位学习者在书桌前用触控笔在 AIVO Pad 上书写"
+        }
+      },
+      "why": {
+        "eyebrow": "为什么选择 AIVO Pad",
+        "title": "围绕学习者设计——而不是围绕设备。",
+        "sub": "大多数平板为所有人而造，也就意味着并非为谁量身打造。AIVO Pad 从神经多样性大脑真实的学习方式出发。",
+        "items": [
+          {
+            "title": "感官友好体验",
+            "body": "防眩光、蓝光管理的屏幕，加上平静、无杂乱的界面，减少感官过载。"
+          },
+          {
+            "title": "自适应、AI 支持的学习",
+            "body": "AI Coach 和自适应课程从每位学习者当前的水平出发，一步一步陪伴前行。"
+          },
+          {
+            "title": "隐私优先设计",
+            "body": "物理摄像头滑盖与家庭优先的数据实践，让学习者安全又安心。"
+          },
+          {
+            "title": "经久耐用的日常硬件",
+            "body": "抗冲击防撞边框、加固边角和实体按键，从容应对真实的每一天。"
+          }
+        ]
+      },
+      "suite": {
+        "eyebrow": "AIVO Learning Suite",
+        "title": "软硬件，天生一对。",
+        "sub": "每台 AIVO Pad 都内置三款 AIVO 学习体验——正是众多家庭和学校已经在使用的同一平台。",
+        "caption": "设备端学习路径选择器",
+        "pickerAlt": "AIVO Pad 界面显示学习路径选择器，包含 Explorer、Navigator 和 Scholar",
+        "apps": [
+          {
+            "id": "explorer",
+            "name": "Explorer",
+            "body": "发现新想法，培养好奇心，在引导式探索中学习。"
+          },
+          {
+            "id": "navigator",
+            "name": "Navigator",
+            "body": "规划任务、保持条理，一步一步推进学习。"
+          },
+          {
+            "id": "scholar",
+            "name": "Scholar",
+            "body": "巩固理解、练习技能，建立学业自信。"
+          }
+        ],
+        "cta": "探索 AIVO 平台"
+      },
+      "stories": {
+        "label": "功能故事",
+        "items": [
+          {
+            "kicker": "感官友好屏幕",
+            "title": "始终平静的屏幕。",
+            "body": "防眩光涂层、蓝光管理，以及为减少感官过载而设计的界面——让注意力留在学习上，而不是屏幕上。搭配压感触控笔，从落笔第一划起就自然流畅。",
+            "points": [
+              "防眩光，呵护稚嫩双眼",
+              "平静、无杂乱的学习者界面",
+              "用 AIVO 触控笔自然书写"
+            ]
+          },
+          {
+            "kicker": "摄像头隐私滑盖",
+            "title": "看得见、摸得着的隐私。",
+            "body": "物理滑盖直接遮住摄像头——无需设置，无需猜测。关上就是关上。家庭和课堂一眼即可安心。",
+            "note": "AIVO 隐私优先设计承诺的一部分"
+          },
+          {
+            "kicker": "坚固防护",
+            "title": "背包与忙碌小手，都不在话下。",
+            "body": "抗冲击防撞边框与加固边角是设计本身的一部分，而非配件。耐用哑光表面和实体按键经得起日常跌落、课桌磕碰和治疗课程的考验。",
+            "points": [
+              "抗冲击的边缘与边角",
+              "适应任何桌面的可调节支架",
+              "轻松往返学校、家庭与治疗场所"
+            ]
+          },
+          {
+            "kicker": "磁吸触控笔",
+            "title": "随时满电，随手可取。",
+            "body": "压感 AIVO 触控笔磁吸于 AIVO Pad 侧边，一边充电一边待命。小手握持舒适，也足以胜任数学、写作和绘画的自如表达。",
+            "note": "磁吸稳固吸附并充电"
+          }
+        ],
+        "alts": {
+          "0": "一位学习者在书桌前用触控笔在 AIVO Pad 上计算 7 × 8",
+          "1": "AIVO Pad 摄像头隐私滑盖特写，Lavender + Teal 配色",
+          "2": "Charcoal 配色 AIVO Pad 背面视图，展示耐用哑光外壳和 AIVO 图标",
+          "3": "Charcoal 配色的压感 AIVO 触控笔特写"
+        }
+      },
+      "details": {
+        "title": "用心的细节，更有力的学习。",
+        "alts": {
+          "kickstand": "可调节支架细节",
+          "tactile": "实体按键细节",
+          "usbc": "USB-C 充电细节",
+          "speakers": "立体声扬声器细节"
+        }
+      },
+      "specs": {
+        "eyebrow": "规格",
+        "title": "关键规格",
+        "showAll": "显示全部规格",
+        "hideAll": "收起完整规格",
+        "chips": [
+          {
+            "title": "感官友好屏幕",
+            "sub": "防眩光 · 蓝光管理"
+          },
+          {
+            "title": "磁吸触控笔",
+            "sub": "支持压感 · 磁吸充电"
+          },
+          {
+            "title": "摄像头隐私滑盖",
+            "sub": "物理滑块 · 前后摄像头"
+          },
+          {
+            "title": "抗冲击防撞边框",
+            "sub": "加固边角 · 哑光表面"
+          },
+          {
+            "title": "全天候电池",
+            "sub": "USB-C 充电"
+          },
+          {
+            "title": "立体声扬声器",
+            "sub": "为专注学习调校"
+          }
+        ],
+        "groups": [
+          {
+            "title": "屏幕",
+            "rows": [
+              {
+                "k": "类型",
+                "v": "感官友好屏幕，防眩光涂层"
+              },
+              {
+                "k": "护眼",
+                "v": "蓝光管理，呵护稚嫩双眼"
+              },
+              {
+                "k": "触控笔支持",
+                "v": "磁吸 AIVO 触控笔，支持压感"
+              }
+            ]
+          },
+          {
+            "title": "设计与耐用性",
+            "rows": [
+              {
+                "k": "外壳",
+                "v": "抗冲击防撞边框，边角加固"
+              },
+              {
+                "k": "支架",
+                "v": "可调节，支持多种视角"
+              },
+              {
+                "k": "按键",
+                "v": "实体按键"
+              },
+              {
+                "k": "配色",
+                "v": "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple"
+              }
+            ]
+          },
+          {
+            "title": "摄像头与隐私",
+            "rows": [
+              {
+                "k": "隐私",
+                "v": "物理摄像头隐私滑盖"
+              },
+              {
+                "k": "摄像头",
+                "v": "前置与后置摄像头"
+              }
+            ]
+          },
+          {
+            "title": "电池与充电",
+            "rows": [
+              {
+                "k": "电池",
+                "v": "全天候电池，覆盖学校、治疗与家庭"
+              },
+              {
+                "k": "充电",
+                "v": "USB-C"
+              }
+            ]
+          },
+          {
+            "title": "音频",
+            "rows": [
+              {
+                "k": "扬声器",
+                "v": "为专注学习调校的立体声扬声器"
+              }
+            ]
+          },
+          {
+            "title": "无障碍",
+            "rows": [
+              {
+                "k": "显示",
+                "v": "感官友好主题与减少动态效果模式"
+              },
+              {
+                "k": "输入",
+                "v": "触控与触控笔，并可通过 AIVO Learning 获得辅助调整"
+              },
+              {
+                "k": "专注",
+                "v": "干扰管理与大脑休息（Brain Break）工具"
+              }
+            ]
+          },
+          {
+            "title": "软件",
+            "rows": [
+              {
+                "k": "学习套件",
+                "v": "内置 Explorer、Navigator 和 Scholar"
+              },
+              {
+                "k": "AI 支持",
+                "v": "AIVO AI Coach"
+              },
+              {
+                "k": "管理控制",
+                "v": "家长、教育者和管理员控制"
+              }
+            ]
+          },
+          {
+            "title": "性能与连接",
+            "rows": [],
+            "note": "处理器、内存、存储和连接性详情将在临近发布时公布。"
+          }
+        ],
+        "footnote": "处理器、内存、存储、连接性、尺寸、重量和电池数据将在发布前公布。此处仅列出已确认的信息。"
+      },
+      "pricingSection": {
+        "eyebrow": "价格与供货",
+        "title": "从第一天起就透明。",
+        "sub": "没有隐藏捆绑，没有推销压力。候补名单成员将第一时间获悉价格与供货信息。",
+        "box": {
+          "title": "包装内容",
+          "items": [
+            "AIVO Pad，附一体式防护边框",
+            "磁吸 AIVO 触控笔",
+            "AIVO Learning Suite——Explorer、Navigator 和 Scholar"
+          ],
+          "note": "充电器、线缆与随附文档将在发布前确认。"
+        },
+        "depositLink": "或支付 {amount} 可退还订金预订 →",
+        "estimateDisclaimer": "预计价格与供货情况在发布前可能有所调整。候补名单成员将在预订或购买确认前收到最终详情。",
+        "schools": {
+          "title": "学校与学区",
+          "body": "正在规划班级、项目或学区级部署？我们的团队可协助批量采购、设备管理、名册同步和实施规划。",
+          "items": [
+            "批量价格与报价",
+            "部署与设备管理支持",
+            "与 AIVO 团队共同制定实施规划"
+          ],
+          "cta": "联系 AIVO 团队"
+        }
+      },
+      "pathways": {
+        "title": "为整个支持网络而生。",
+        "cards": [
+          {
+            "title": "为家庭",
+            "body": "一台专属学习设备，帮助孩子建立专注、自信与独立——无论在餐桌旁还是沙发上。",
+            "cta": "加入候补名单"
+          },
+          {
+            "title": "为教育者",
+            "body": "统一一致的界面，支持引导式教学、练习与学习者辅导——每张课桌上都是同一个 AIVO 平台。",
+            "cta": "了解面向教育者的 AIVO"
+          },
+          {
+            "title": "为学校与学区",
+            "body": "设备管理、部署支持、批量采购与实施规划，适配任何规模的项目。",
+            "cta": "联系 AIVO 团队"
+          }
+        ],
+        "alts": {
+          "0": "一个孩子在家中沙发上使用 AIVO Pad 学习",
+          "1": "AIVO Pad 学习者仪表盘界面",
+          "2": "AIVO Pad 背面视图，带提手，Lavender + Teal 配色"
+        }
+      },
+      "waitlistBand": {
+        "title": "成为最早体验 AIVO Pad 的用户。",
+        "sub": "加入候补名单，获取发布动态、价格公告、供货信息和抢先预订资格。",
+        "yourColor": "你的颜色：{name}",
+        "changeNote": "你可以随时更改偏好的颜色。"
+      },
+      "faq": {
+        "title": "常见问题",
+        "sub": "坦诚作答——细节尚未确定时，我们会如实告诉你“确定后第一时间通知”。",
+        "priceQ": "价格是多少？",
+        "priceUnannouncedA": "价格即将公布。候补名单成员将比任何人都更早收到价格详情。",
+        "priceEstimatedA": "预计价格 {price} 起。最终价格将在发布前确认，候补名单成员第一时间获悉。",
+        "priceConfirmedA": "AIVO Pad 售价为 {price}。最终供货详情将优先告知候补名单成员。",
+        "depositQ": "预订需要支付订金吗？",
+        "depositEnabledA": "不需要——加入候补名单是免费的。如果你希望获得优先预订资格，可以选择支付可退还订金（最低 {amount}）。发货前任何时候都可全额退款。",
+        "depositDisabledA": "不需要。加入候补名单是免费的。如果之后开放可退还预订订金，候补名单成员将获得优先邀请。",
+        "items": [
+          {
+            "q": "AIVO Pad 何时上市？",
+            "a": "AIVO Pad 目前正在开发中。发布时间即将公布——候补名单成员将最先获悉供货信息和抢先预订资格。"
+          },
+          {
+            "q": "加入候补名单是免费的吗？",
+            "a": "是的。加入候补名单完全免费，无需任何付款——只需留下你的联系方式和偏好即可。"
+          },
+          {
+            "q": "会有哪些配色？",
+            "a": "计划推出五种配色：AIVO Violet、AIVO Aqua、Midnight Navy、Lavender + Teal 和 Orchid Purple。你在候补名单上的配色偏好仅用于帮助我们规划，不具约束力。"
+          },
+          {
+            "q": "触控笔随附吗？",
+            "a": "磁吸压感 AIVO 触控笔计划随每台 AIVO Pad 一同发货。最终包装内容将在发布前确认。"
+          },
+          {
+            "q": "AIVO Pad 只为家庭使用设计吗？",
+            "a": "不是——它同样适用于家庭、课堂和治疗场景，并在所有场景中提供相同的 AIVO Learning 平台和成人管理控制。"
+          },
+          {
+            "q": "学校和学区可以批量订购吗？",
+            "a": "可以。学校和学区可以借助批量采购、设备管理和实施支持来规划部署。点击“联系 AIVO 团队”即可开始沟通。"
+          },
+          {
+            "q": "内置哪些软件？",
+            "a": "内置 AIVO Learning Suite：Explorer、Navigator 和 Scholar，外加 AI Coach——并配有家长、教育者和管理员控制。"
+          },
+          {
+            "q": "摄像头隐私滑盖如何工作？",
+            "a": "物理滑盖直接滑过摄像头镜头。关闭后，摄像头即被物理遮挡——无需任何软件设置。"
+          },
+          {
+            "q": "之后可以更改偏好的颜色吗？",
+            "a": "可以。候补名单上的颜色偏好只是一个偏好——在下单前你可以随时更改。"
+          },
+          {
+            "q": "发布时将支持哪些地区？",
+            "a": "首发地区将随供货信息一同公布。候补名单会询问你所在的国家或地区，以便我们规划铺货——全球均可加入。"
+          }
+        ]
+      },
+      "finalCta": {
+        "title": "AIVO Pad，为每一位学习者而生。",
+        "sub": "平静的硬件。自适应学习。一个连接家庭、学校与治疗场景的完整体验。",
+        "talk": "联系 AIVO 团队"
+      },
+      "reserve": {
+        "meta": {
+          "title": "加入 AIVO Pad 候补名单——免费加入，或支付可退还订金预订",
+          "description": "免费加入 AIVO Pad 候补名单，获取发布动态和抢先体验资格——或支付可退还订金，在开放订购时享受优先预订。"
+        },
+        "back": "返回 AIVO Pad",
+        "eyebrow": "AIVO Pad 抢先体验",
+        "heading": {
+          "waitlist": "加入 AIVO Pad 候补名单",
+          "deposit": "预订你的 AIVO Pad",
+          "payment": "确认你的订金"
+        },
+        "sub": {
+          "form": "免费加入即可获取发布动态和抢先体验资格——或支付可退还订金，在开放订购时享受优先权。加入无需付款。",
+          "payment": "就快完成了——确认你的可退还订金，锁定优先预订资格。"
+        },
+        "plans": {
+          "label": "选择加入方式",
+          "free": {
+            "title": "免费加入",
+            "body": "发布动态、价格资讯和抢先体验邀请。"
+          },
+          "deposit": {
+            "title": "支付订金预订",
+            "fromPrice": "{amount} 起",
+            "body": "开放订购时享受优先预订资格。可全额退款。"
+          }
+        },
+        "amount": {
+          "label": "订金金额",
+          "min": "（最低 {amount}）",
+          "refundNote": "发货前任何时候均可退款",
+          "customAria": "自定义订金金额（美元）"
+        },
+        "errors": {
+          "first": "请输入名字。",
+          "last": "请输入姓氏。",
+          "email": "请输入电子邮箱地址。",
+          "emailFormat": "请输入有效的电子邮箱地址，例如 you@email.com。",
+          "country": "请选择国家或地区。",
+          "relationship": "请选择你与 AIVO Pad 的关系。",
+          "consent": "请同意接收 AIVO Pad 动态，以加入候补名单。",
+          "amount": "请输入不低于 {amount} 的订金。"
+        },
+        "banners": {
+          "fixTitle": "请修正以下内容以继续：",
+          "dupTitle": "你已经在名单上了。",
+          "dupBody": "该邮箱已注册接收 AIVO Pad 动态。我们会继续向该地址发送资讯。需要帮助吗？",
+          "dupContact": "联系客服",
+          "serverTitle": "我们这边出了点问题。",
+          "serverBody": "你的信息未被保存。请稍后重试；如果问题持续出现，请联系客服。",
+          "offlineTitle": "你似乎处于离线状态。",
+          "offlineBody": "请检查网络连接后重试——尚未提交任何内容。"
+        },
+        "fields": {
+          "firstName": "名字",
+          "lastName": "姓氏",
+          "email": "电子邮箱地址",
+          "country": "国家或地区",
+          "relationship": "我是…",
+          "select": "请选择…",
+          "otherCountry": "其他",
+          "relationships": {
+            "parent": "家长或照护者",
+            "educator": "教育者",
+            "school-admin": "学校或学区管理员",
+            "therapist": "治疗师或专科人员",
+            "organization": "机构",
+            "other": "其他"
+          },
+          "color": "偏好颜色",
+          "colorNote": "已从产品页带入——你可以随时更改。",
+          "orgTitle": "关于你的学校或机构",
+          "optional": "（选填）",
+          "org": "机构或学校名称",
+          "qty": "预计设备数量",
+          "use": "预期用途",
+          "uses": {
+            "home": "家庭学习",
+            "school": "课堂 / 学校",
+            "therapy": "治疗课程",
+            "mixed": "多种场景混合"
+          },
+          "src": "你是如何了解到 AIVO Pad 的？",
+          "sources": {
+            "search": "搜索",
+            "social": "社交媒体",
+            "educator": "教育者或治疗师",
+            "friend": "亲友",
+            "school": "学校或学区",
+            "newsletter": "AIVO 邮件通讯",
+            "other": "其他"
+          },
+          "comments": "还有什么想告诉我们的吗？",
+          "commentsPlaceholder": "请勿填写孩子的姓名或任何学生信息。",
+          "consent": "我愿意接收 AIVO Pad 动态——发布资讯、价格公告和抢先体验邀请。可随时退订。"
+        },
+        "submit": {
+          "free": "加入 AIVO Pad 候补名单",
+          "deposit": "继续付款——{amount}",
+          "submitting": "提交中…"
+        },
+        "payment": {
+          "edit": "编辑信息",
+          "orderSummary": "订单摘要",
+          "item": "项目",
+          "itemName": "AIVO Pad 预订订金",
+          "color": "偏好颜色",
+          "email": "候补名单邮箱",
+          "total": "今日合计",
+          "method": "付款方式",
+          "secure": "安全",
+          "pay": "支付 {amount} 可退还订金",
+          "paying": "处理中…",
+          "refundNote": "发货前任何时候均可全额退款。结账时按你的当地货币扣款。"
+        },
+        "summary": {
+          "planFree": "免费候补名单 · $0",
+          "planDeposit": "可退还订金 · {amount}",
+          "nextTitle": "接下来会发生什么",
+          "step1Title": "我们确认你的名额",
+          "step1Body": "已列入 AIVO Pad 候补名单。",
+          "step2Title": "你最先获悉资讯",
+          "step2Body": "——价格、供货情况和发布详情。",
+          "step3FreeTitle": "抢先预订资格",
+          "step3FreeBody": "开放订购时即可使用。",
+          "step3DepositTitle": "优先预订资格",
+          "step3DepositBody": "——你的订金为你锁定队伍最前排的位置。",
+          "trustFree": "加入候补名单无需付款。",
+          "trustDeposit": "订金在发货前任何时候均可全额退款。",
+          "notBinding": "你的颜色偏好不具约束力，你也可以随时退出名单。"
+        },
+        "privacy": {
+          "text": "我们仅将你的信息用于发送 AIVO Pad 动态。我们绝不索取学生个人信息。",
+          "link": "隐私政策"
+        }
+      },
+      "thankYou": {
+        "meta": {
+          "title": "AIVO Pad——候补名单确认"
+        },
+        "waitlistTitle": "你已成功加入名单！",
+        "waitlistTitleNamed": "{first}，你已成功加入名单！",
+        "depositTitle": "你的 AIVO Pad 已预订成功！",
+        "depositTitleNamed": "{first}，你的 AIVO Pad 已预订成功！",
+        "depositLead": "你的可退还订金已为你锁定优先预订资格。",
+        "body": "我们会将产品动态、价格详情和供货信息发送至 <e>{email}</e>。你当前偏好的颜色是 <c>{color}</c>。",
+        "receipt": {
+          "title": "订金收据",
+          "heldChip": "订金已保留 · 可退款",
+          "resId": "预订编号",
+          "amount": "可退还订金",
+          "gateway": "支付渠道",
+          "note": "你的订金为你锁定优先预订资格，发货前任何时候均可全额退款。它会显示在你的 AIVO 账单中。",
+          "pendingChip": "付款处理中",
+          "pendingNote": "我们正在与支付服务商确认您的付款——如有提示，请在手机上批准。确认后，您的订金将立即显示在您的 AIVO 账单中。"
+        },
+        "actions": {
+          "viewBilling": "在账单中查看",
+          "updateColor": "更新颜色偏好",
+          "share": "分享 AIVO Pad",
+          "shareCopied": "链接已复制 ✓",
+          "return": "返回产品页",
+          "contact": "联系客服"
+        },
+        "upsell": {
+          "text": "想在开放订购时享受优先权？",
+          "cta": "支付可退还订金预订 →"
+        },
+        "empty": {
+          "title": "在找 AIVO Pad 候补名单吗？",
+          "body": "此页面用于确认新的候补名单注册和预订。看起来你还没有在此设备上加入——只需一分钟即可完成。",
+          "join": "加入候补名单",
+          "explore": "探索 AIVO Pad"
+        },
+        "footNote": "你可以随时退订 AIVO Pad 动态。订金在发货前可退款。",
+        "privacyLink": "隐私政策"
+      },
+      "teaser": {
+        "eyebrow": "全新推出 AIVO Pad",
+        "title": "为学习而生，拒绝干扰",
+        "sub": "我们的专用学习平板打开即进入 AIVO，并始终停留其中。课程锁定会把其他所有应用挡在门外，直到会话结束。",
+        "cta": "认识 AIVO Pad",
+        "point1": "课程锁定，直到会话完成",
+        "point2": "教师与家长解锁密码",
+        "point3": "候补名单免费开放 · 可选可退还订金"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6018,27 +6812,32 @@
         {
           "desc": "添加并配置您学区的学校。",
           "detail": "24 所学校",
-          "title": "创建学校"
+          "title": "创建学校",
+          "done": true
         },
         {
           "desc": "邀请管理员加入您的学校。",
           "detail": "21 名管理员",
-          "title": "邀请学校管理员"
+          "title": "邀请学校管理员",
+          "done": true
         },
         {
           "desc": "连接 SIS 或导入花名册。",
           "detail": "22 个 SIS",
-          "title": "授予花名册访问权限"
+          "title": "授予花名册访问权限",
+          "done": true
         },
         {
           "desc": "自定义学区品牌。",
           "detail": "已完成",
-          "title": "配置品牌"
+          "title": "配置品牌",
+          "done": true
         },
         {
           "desc": "审核并最终确定配置。",
           "detail": "待处理",
-          "title": "完成学区设置"
+          "title": "完成学区设置",
+          "done": false
         }
       ],
       "sub": "监控学区进展、管理学校，并为每位学习者提供支持。",
@@ -6154,11 +6953,6 @@
     "deniedTitle": "仅限平台管理员",
     "deviceBilling": {
       "back": "学区管理员",
-      "billing": {
-        "country": "国家/地区",
-        "sub": "选择您所在的国家/地区——我们将为您显示当地合适的支付方式。",
-        "title": "结账"
-      },
       "bridges": {
         "drift": "检测到 {count} 处配置偏移",
         "title": "MDM 桥接"
@@ -6172,7 +6966,10 @@
       },
       "ota": {
         "rollbackNote": "若失败率超过 2%，将自动回滚。",
-        "title": "分阶段 OTA——v4.2"
+        "title": "分阶段 OTA——v4.2",
+        "push": "推送至 {ring} 环",
+        "pushed": "OTA 已推送至 {count} 台设备",
+        "pushFailed": "OTA 推送失败"
       },
       "remote": {
         "cancel": "取消",
@@ -6183,19 +6980,129 @@
         "title": "远程操作",
         "wipe": "擦除…",
         "wipeConfirm": "确定要擦除此设备吗？",
-        "wipeYes": "是，擦除"
+        "wipeYes": "是，擦除",
+        "revoke": "撤销注册…",
+        "revokeConfirm": "确定要撤销此设备的注册吗？它将立即停止同步策略和上报锁定会话，直到使用新注册码重新注册。",
+        "revokeYes": "是，撤销"
       },
-      "subtitle": "托管平板集群运维与国家/地区感知结账。",
-      "tab": {
-        "billing": "国际账单",
-        "devices": "设备集群"
-      },
-      "title": "设备与账单",
       "toast": {
-        "checkout": "已通过 {gateway} 发起结账",
         "locate": "已发送定位请求",
         "lock": "设备已锁定",
-        "wipe": "设备已擦除并取消分配"
+        "wipe": "设备已擦除并取消分配",
+        "revoke": "注册已撤销——设备认证现将默认拒绝（fail closed）"
+      },
+      "title": "设备集群",
+      "subtitle": "本学区托管的 AIVO Pad 与 iPad：策略、课程锁定、设备注册与远程操作。",
+      "policy": {
+        "title": "AIVO Pad 策略",
+        "sub": "带版本管理的设备策略——Kiosk 模式、课程锁定、学习时段与设备限制。设备将在下次同步时拉取变更；Kiosk 配置档也会通过 MDM 推送到托管的 iPad。",
+        "scope": "作用范围",
+        "scopeFleet": "集群默认",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "Kiosk 模式",
+        "kioskEnabled": "Kiosk 模式",
+        "kioskEnabledHint": "将托管设备锁定在允许的应用范围内。iPad 通过 MDM 获得单应用模式配置档；AIVO Pad 则由系统原生强制执行。",
+        "kioskMode": "模式",
+        "kioskModeSingle": "单应用",
+        "kioskModeMulti": "多应用",
+        "allowedApps": "允许的应用",
+        "allowedAppsHint": "以逗号分隔的包名 / Bundle ID。",
+        "lockHome": "锁定主屏幕按钮",
+        "blockStatusBar": "屏蔽状态栏",
+        "autoLaunch": "自动启动 AIVO",
+        "exitPasscode": "退出密码",
+        "exitPasscodeHint": "教师/家长输入此密码可提前解锁。密码在服务器端验证，绝不同步到设备。",
+        "lessonLockTitle": "课程锁定",
+        "lessonLockEnabled": "课程锁定",
+        "lessonLockEnabledHint": "课程会话开始时，AIVO Pad 会锁定在 AIVO 应用内，直到会话完成。",
+        "lockOnSessionStart": "课程会话开始时锁定",
+        "unlockOn": "解锁时机",
+        "unlockOnLessonComplete": "课程完成时",
+        "unlockOnSessionEnd": "会话结束时（含退出并保存）",
+        "allowTeacherOverride": "允许教师使用密码解锁",
+        "maxSessionMinutes": "会话时长上限（分钟）",
+        "maxSessionMinutesHint": "安全阀——达到该分钟数后锁定必定解除。留空表示不设上限。",
+        "studyWindowsTitle": "学习时段",
+        "studyWindowsHint": "设备可以使用的时间段。未设置时段即不作时间限制。",
+        "windowStart": "开始",
+        "windowEnd": "结束",
+        "windowTimezone": "时区",
+        "addWindow": "添加时段",
+        "removeWindow": "移除",
+        "days": {
+          "mon": "周一",
+          "tue": "周二",
+          "wed": "周三",
+          "thu": "周四",
+          "fri": "周五",
+          "sat": "周六",
+          "sun": "周日"
+        },
+        "restrictionsTitle": "设备限制",
+        "restrictionsHint": "勾选表示设备上允许使用。",
+        "restrictCamera": "相机",
+        "restrictBluetooth": "蓝牙",
+        "restrictUnknownApps": "安装未知来源应用",
+        "save": "保存策略",
+        "saved": "策略已保存——v{version} 将在设备下次同步时生效。",
+        "saveFailed": "无法保存策略",
+        "invalidWindow": "学习时段时间必须为 HH:MM 格式，且至少选择一天。"
+      },
+      "lock": {
+        "title": "课程锁定活动",
+        "sub": "全集群的锁定会话。提前解锁会记入审计日志。",
+        "empty": "暂无锁定会话。当已注册的 AIVO Pad 上开始课程时，会显示在这里。",
+        "colLearner": "学习者",
+        "colLesson": "课程",
+        "colDevice": "设备",
+        "colState": "状态",
+        "colStarted": "开始时间",
+        "override": "解锁…",
+        "overrideConfirm": "现在解锁此设备吗？学习者已保存的课程进度会保留。",
+        "overrideYes": "是，解锁",
+        "overridden": "设备已解锁",
+        "overrideFailed": "无法解锁",
+        "state": {
+          "locked": "已锁定",
+          "completed": "已完成",
+          "overridden": "已提前解锁",
+          "expired": "已超时"
+        }
+      },
+      "enroll": {
+        "title": "设备注册",
+        "sub": "生成一次性注册码；全新出厂的 Pad 扫描配置二维码（或直接在设备上输入注册码）即可自动完成注册。",
+        "button": "注册设备",
+        "nameLabel": "设备名称",
+        "namePlaceholder": "例如 iPad · Rm 22-04",
+        "poolLabel": "设备池（可选）",
+        "poolPlaceholder": "例如 rm-22",
+        "ttlLabel": "注册码有效期",
+        "ttl60": "1 小时",
+        "ttl240": "4 小时",
+        "ttl1440": "24 小时",
+        "create": "生成注册码",
+        "createFailed": "无法生成注册码",
+        "codeTitle": "一次性注册码",
+        "codeNote": "仅显示一次——系统只存储其哈希值。将于 {expires} 过期。",
+        "qrTitle": "Android Enterprise 配置载荷",
+        "qrNote": "将设备恢复出厂设置 → 在欢迎屏幕连点 6 次 → 将此载荷作为二维码扫描。它会将 AIVO 设为设备所有者（具备完整课程锁定能力），并使用上方注册码自动完成注册。",
+        "qrIncomplete": "尚未配置 APK 下载地址/校验和（AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM）——在运维完成设置之前，载荷中将使用占位值。",
+        "copy": "复制载荷",
+        "copied": "已复制",
+        "done": "完成",
+        "pendingTitle": "注册码",
+        "pendingEmpty": "暂无注册码。",
+        "cancel": "作废注册码",
+        "cancelled": "注册码已作废",
+        "cancelFailed": "无法作废注册码",
+        "status": {
+          "pending": "待使用",
+          "redeemed": "已使用",
+          "revoked": "已作废",
+          "expired": "已过期"
+        },
+        "expires": "{when} 过期"
       }
     },
     "impersonation": {
@@ -6645,27 +7552,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "达到年级水平"
+          "label": "达到年级水平",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "正在构建技能"
+          "label": "正在构建技能",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "需要支持"
+          "label": "需要支持",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "密集支持"
+          "label": "密集支持",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "进阶"
+          "label": "进阶",
+          "pct": 6
         }
       ],
       "supportSub": "按功能水平划分的学员。",
@@ -6760,6 +7672,28 @@
       "i14Engaged": "有参与（高等教育、就业或其他）",
       "i14HigherEd": "就读高等教育",
       "i14Employed": "竞争性就业"
+    },
+    "iepOps": {
+      "title": "IEP 生命周期运营",
+      "sub": "证据、生成、审阅、签署与建议的实时流程——仅显示汇总数据。",
+      "openRecommendations": "打开建议收件箱",
+      "platformPrivacyBanner": "平台视图仅显示汇总数据。查看单个儿童的记录需要有效的授权关系，且每次访问都会被审计。",
+      "alertsTitle": "需要处理",
+      "alertGenerationDeadLetter": "项生成已用尽重试次数，需要人工介入",
+      "alertSagaFailed": "项修订应用流程失败或已回滚",
+      "alertNotificationsFailed": "条通知发送失败",
+      "alertReviewsOverdue": "份生效中的 IEP 已超过年度复审日期",
+      "alertReadinessBlocked": "名学习者因缺少必需证据而受阻",
+      "kpiReadiness": "证据就绪度均值",
+      "kpiGeneration": "生成成功数",
+      "kpiRecommendationsOpen": "待决定的建议",
+      "kpiRecommendationsApplied": "已采纳的建议",
+      "kpiSignaturesAwaiting": "待签署",
+      "kpiDueSoon": "30 天内到期的复审",
+      "kpiEvidenceToDraft": "证据 → 草案平均天数",
+      "kpiDraftToActive": "草案 → 生效平均天数",
+      "funnelTitle": "生命周期流程",
+      "materialityNote": "按影响程度划分的建议：{material} 项重大，{minor} 项轻微。按学区政策，重大变更需要征得同意。"
     }
   },
   "mobile": {
@@ -6791,7 +7725,13 @@
       "syllabus": "教学大纲",
       "tasks": "任务",
       "tips": "小贴士",
-      "tutor": "辅导老师"
+      "tutor": "辅导老师",
+      "iepReview": "IEP",
+      "more": "更多",
+      "notifications": "动态",
+      "team": "关怀团队",
+      "privacy": "隐私",
+      "sectionUtility": "更多"
     },
     "actions": {
       "close": "关闭",
@@ -6813,7 +7753,7 @@
     },
     "invite": {
       "accept": "接受并加入团队",
-      "acceptError": "目前无法接受此邀请，请重试。",
+      "acceptError": "暂时无法接受此邀请，请重试。",
       "bannerSub": "点按以查看并回复",
       "decline": "拒绝",
       "doneBody": "你现在正在支持 Liam。已通知 Sarah。",
@@ -6856,8 +7796,7 @@
           "title": "Sarah 邀请你来支持 Liam"
         }
       },
-      "willSee": "你将能够查看",
-      "acceptError": "暂时无法接受此邀请，请重试。"
+      "willSee": "你将能够查看"
     },
     "learner": {
       "calm": {
@@ -8284,7 +9223,8 @@
         "decline": "拒绝",
         "respondError": "无法{kind}此邀请——请重试。",
         "statusAccepted": "已接受",
-        "statusPending": "待处理"
+        "statusPending": "待处理",
+        "nameUnavailable": "姓名不可用"
       },
       "learnerDetail": {
         "tabOverview": "概览",
@@ -8840,7 +9780,8 @@
         "acceptCta": "接受并进行评估",
         "declining": "正在拒绝…",
         "declineCta": "拒绝邀请",
-        "note": "邀请方家庭控制您的访问权限，可随时更改或撤销。您只能看到他们分享的内容。"
+        "note": "邀请方家庭控制您的访问权限，可随时更改或撤销。您只能看到他们分享的内容。",
+        "learnerFallback": "你的孩子"
       },
       "therapistSessions": {
         "saveError": "无法保存该笔记。",
@@ -8875,15 +9816,16 @@
         "pendingSection": "待处理的邀请",
         "loading": "加载中…",
         "none": "无。",
-        "invMeta": "学习者 {id}… · 到期 {date}",
+        "invMeta": "{learner} · 到期 {date}",
         "tokenPlaceholder": "粘贴电子邮件中的邀请令牌",
         "couldNotAccept": "无法接受",
         "accept": "接受",
         "decline": "拒绝",
         "activeSection": "活跃关系",
         "noGrants": "您还没有任何有效的授权。",
-        "grantMeta": "学习者 {id}… · {status}",
-        "morePerms": "+ 还有 {count} 项"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ 还有 {count} 项",
+        "nameUnavailable": "姓名不可用"
       },
       "messages": {
         "title": "消息",
@@ -9110,7 +10052,25 @@
       "loading": "加载中…",
       "permBody": "此区域由家长管理。如果你需要访问，请让他们与你共享权限。",
       "permTitle": "仅限家长",
-      "retry": "重试"
+      "retry": "重试",
+      "restrictedBody": "这部分内容未与你共享。",
+      "offlineTitle": "你当前离线",
+      "offlineQueued": "离线中 — {count} 项更改等待同步",
+      "syncNow": "立即同步",
+      "updatedAgo": "{minutes} 分钟前更新",
+      "refresh": "刷新",
+      "willSync": "将同步",
+      "tryAgainIn": "{time} 后重试",
+      "revokedTitle": "访问权限已结束",
+      "revokedNamed": "你对 {learner} 的访问权限已结束。",
+      "revokedContact": "{contact} 可以恢复该权限。",
+      "conflictTitle": "他人已保存了更新的版本",
+      "conflictBody": "你的更改未保存。请选择保留哪个版本。",
+      "keepMine": "保留我的",
+      "takeNewest": "使用最新的",
+      "inviteExpiredTitle": "此邀请已过期",
+      "inviteExpiredBody": "请邀请你的人重新发送一份。",
+      "requestNewInvite": "申请新的邀请"
     },
     "tagline": "一个超级应用 · 功能全面对等 · 手机与平板 · 神经多样性优先",
     "caregiverExtras": {
@@ -9126,6 +10086,9 @@
       "chooseLearnerTitle": "选择一位学习者",
       "chooseLearnerBody": "有多位学习者与您共享。请在上方选择一位，查看其学习情况。",
       "accessNote": "看护者权限：您在此看到的内容完全由家庭的授权决定。账户与账单仍由家长管理。"
+    },
+    "identity": {
+      "unnamed": "你的账户"
     }
   },
   "homeworkHelper": {
@@ -9403,7 +10366,8 @@
       "accept": "接受",
       "decline": "拒绝",
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
-      "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。"
+      "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
+      "invitedOn": "{date} 邀请"
     },
     "accessBody": "{inviter} 与您分享 {learner} 的进度和消息。账户和账单仍由家长负责。",
     "accessRevokedBody": "{inviter} 已结束您的照护者访问权限。如需重新被邀请，请与对方联系。",
@@ -9466,7 +10430,8 @@
       "subtitle": "在您受邀支持的学员之间切换。",
       "title": "您的学员",
       "learnerLabel": "学习者 {id}…",
-      "completeAssessment": "完成评估"
+      "completeAssessment": "完成评估",
+      "nameUnavailable": "姓名不可用"
     },
     "nav": {
       "access": "您的访问权限",
@@ -9834,7 +10799,8 @@
       "agree": "同意",
       "agreeCount": "{m} 人中已有 {n} 人同意",
       "discuss": "讨论",
-      "eyebrow": "AIVO 提议 · 等待团队同意"
+      "eyebrow": "AIVO 提议 · 等待团队同意",
+      "recorded": "您的决定已记录。待其余必需的批准（例如家长同意）完成后即会生效。"
     },
     "readOnly": "仅查看",
     "reviewBadge": "{n} 天后进行年度复审",
@@ -10019,6 +10985,95 @@
       "photoImport": "添加照片或扫描件",
       "photoHint": "照片导入在服务器配置 OCR 后可用——你也可以直接粘贴文档文本。",
       "dateHint": "日期，例如 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ 等待评估",
+      "ready_for_generation": "◔ 证据齐备",
+      "generating": "◐ 生成中",
+      "generation_failed": "⚠ 生成需要人工处理",
+      "draft": "◑ 草案已就绪",
+      "team_review": "◕ 团队审阅",
+      "changes_requested": "✎ 已请求修改",
+      "approval_pending": "◕ 待批准",
+      "signature_pending": "✍ 待签署",
+      "approved": "✓ 已批准",
+      "active": "● 生效中",
+      "amendment_proposed": "✦ 已提出修订",
+      "amendment_review": "✦ 修订审阅",
+      "superseded": "▣ 已被取代",
+      "archived": "▣ 已归档"
+    },
+    "activation": {
+      "checklist": "生效检查清单",
+      "hide": "隐藏清单",
+      "activate": "启用 IEP",
+      "blockedNote": "在每一项都通过之前，启用始终处于锁定状态。这里没有任何一项可以跳过。",
+      "activated": "IEP 已启用——每一次审阅、批准、同意和签署都已存档。",
+      "loadError": "无法加载生效检查清单。"
+    },
+    "parentReview": {
+      "title": "{name} · IEP 审阅",
+      "steps": "当前进度",
+      "step1": "收集证据",
+      "step2": "AIVO 已起草",
+      "step3": "团队审阅",
+      "step4": "已签署并生效",
+      "stageNote": {
+        "pre": "支持团队正在完成评估。只有必需的证据齐备后，AIVO 才会起草。",
+        "drafted": "AIVO 已将完成的各项评估整合成草案。在任何内容生效之前，团队都会先行审阅。",
+        "review": "团队（包括您在内）正在审阅。此计划生效前需要您的同意和签署。",
+        "active": "此计划已生效。AIVO 会持续关注进展，并提出有证据支持的更新建议，交由团队决定。"
+      },
+      "goalsTitle": "此计划要解决的方面",
+      "goalPlain": "从 {baseline} 提升到 {target}，以 {measure} 衡量。",
+      "supportsTitle": "孩子获得的支持",
+      "servicesTitle": "服务",
+      "consentTitle": "您的同意",
+      "consentBody": "只有身为家长或法定监护人的您才能表示同意。您可以随时以书面形式撤回。照护者可以提供意见，但不能代为同意。",
+      "consentGive": "我同意此计划",
+      "consentDecline": "我不同意",
+      "declineReason": "请告诉团队原因（在解决之前，这会阻止计划生效）",
+      "consentRecorded": "您的同意已记录，谢谢。",
+      "declineRecorded": "您的决定已记录。在任何内容生效之前，团队会先与您联系。",
+      "signTitle": "您的签名",
+      "signAffirm1": "我已审阅此计划。",
+      "signAffirm2": "我有机会提出疑问并请求修改。",
+      "signAffirm3": "我理解签名仅适用于此特定版本。",
+      "signTypedName": "请输入您的法定全名",
+      "signButton": "签署此版本",
+      "signRecorded": "已签署。您的签名与此特定版本绑定——任何改动都需要重新签署。",
+      "signOwnOnly": "签名具有专属性。其他团队成员的条目仅显示状态。",
+      "changeTitle": "请求修改",
+      "changeBody": "请说明您希望修改的内容。在团队与您共同解决之前，您的请求会阻止计划生效。",
+      "changeSection": "涉及哪一部分？",
+      "changeSend": "将请求发送给团队",
+      "changeRecorded": "请求已发送。团队必须先解决该请求，此计划才能生效。",
+      "recoTitle": "AIVO 提出建议——由您的同意决定",
+      "recoApprove": "同意",
+      "recoDefer": "先咨询团队",
+      "recoDecline": "拒绝",
+      "recoDecided": "您的决定已记录。",
+      "noIep": "该学习者尚无 IEP 记录。草案一旦可供审阅，我们会立即通知您。",
+      "pickLearner": "选择一位学习者"
+    },
+    "caregiverAdvisory": {
+      "badge": "仅供参考——无同意权",
+      "observeTitle": "分享一条观察",
+      "observeBody": "您在家中的观察对团队很有帮助。观察内容会送达支持团队，并可作为今后更新计划的依据。",
+      "observeSend": "分享给团队",
+      "observeRetry": "重新分享",
+      "observeSent": "已分享给支持团队。",
+      "tags": {
+        "routine": "居家作息",
+        "homework": "家庭作业",
+        "mood": "情绪",
+        "sleep": "睡眠",
+        "win": "一次进步"
+      },
+      "ackTitle": "确认已阅读此计划",
+      "ackBody": "确认表示您已阅读当前计划。这既不是批准，也不是同意——只有家长或法定监护人才能给出。",
+      "ackButton": "我已阅读此计划",
+      "ackDone": "已确认。感谢您的持续参与。"
     }
   },
   "integrations": {
@@ -10184,7 +11239,8 @@
       "settings": "设置",
       "caseload": "个案",
       "notes": "笔记",
-      "access": "访问权限"
+      "access": "访问权限",
+      "calendar": "日程"
     },
     "provisioning": {
       "district": "学区",
@@ -10268,7 +11324,19 @@
     "access": {
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
-      "noPendingInvitations": "没有待处理的邀请。"
+      "noPendingInvitations": "没有待处理的邀请。",
+      "expiresOn": "{date} 到期"
+    },
+    "caseload": {
+      "title": "我的服务名单",
+      "districtSubtitle": "本学区分配给你的学生。",
+      "invitedSubtitle": "由家长直接邀请你的学生。",
+      "emptyTitle": "此工作区中还没有学生",
+      "emptyBody": "需要学区管理员或家长为你分配学生后，他们才会出现在这里。",
+      "noAccessTitle": "还没有服务名单",
+      "noAccessBody": "需要学区管理员或家长为你分配学生后，他们才会出现在这里。",
+      "errorTitle": "无法加载你的服务名单",
+      "nameUnavailable": "姓名不可用"
     }
   },
   "trust": {
@@ -10449,6 +11517,748 @@
       "coding_pseudocode": "伪代码与流程图",
       "life_skills_sequence": "日常与顺序",
       "reflection_journal": "反思日记"
+    }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}，想和我一起探索一些活动吗？",
+      "assentSub": "没有分数，也没有错误答案——我只是在了解你喜欢怎样学习。",
+      "assentMore": "我们会尝试不同类型的谜题和问题。你随时可以休息，也随时可以停下——你做的一切都会保存。团队里的大人只会用它来让学习更适合你。",
+      "assentYes": "好，出发吧！✨",
+      "assentTellMe": "再多讲讲",
+      "assentNotNow": "现在不要",
+      "declinedTitle": "完全没问题！💜",
+      "declinedBody": "{name}说了“现在不要”——这也很重要。等{name}准备好了，探索之旅随时都在。什么都没有被记录。",
+      "backHome": "返回首页",
+      "accessTitle": "你喜欢用什么方式回答？",
+      "accessSub": "每种方式都很棒。",
+      "readAloudTitle": "要我把内容读出来吗？",
+      "readAloudAlways": "好，一直读 🔊",
+      "readAloudOnRequest": "我需要时再读",
+      "readAloudOff": "不用了",
+      "letsStart": "开始吧！",
+      "readToMe": "🔊 读给我听",
+      "done": "已完成 {count} 个",
+      "finishLater": "稍后完成",
+      "togetherHint": "一起做的时间——我们在小小帮助下试试这些 🤝",
+      "confirmAnswer": "这就是我的答案",
+      "skipThisOne": "跳过这一题",
+      "toastAnswer": "收到——谢谢 ✨",
+      "toastSkip": "没关系——我们继续 ✨",
+      "welcomeBack": "欢迎回来，{name}——从你上次停下的地方继续 💜",
+      "breakTitle": "想休息一下吗？",
+      "breakBody": "深呼吸、伸伸懒腰、看看窗外——一切都已保存，等着你回来。",
+      "breakBreather": "🫁 喘口气",
+      "breakKeepGoing": "继续加油！",
+      "breakFinishLater": "保存并稍后完成",
+      "exitTitle": "你做到了，{name}！感觉怎么样？",
+      "exitGreat": "很棒！",
+      "exitOkay": "还行",
+      "exitTough": "有点难",
+      "exitWorkedTitle": "哪种方式对你最有用？",
+      "exitWorkedOwn": "自己做",
+      "exitWorkedTogether": "一起做",
+      "exitWorkedBreaks": "休息",
+      "exitWorkedRead": "读给我听",
+      "exitNote": "这里也没有错误答案——这只是帮助你的团队让学习更适合你。",
+      "exitDone": "全部完成！✨",
+      "exitSkip": "跳过这部分",
+      "modeTouch": "点选答案",
+      "modeKeyboard": "鼠标和键盘",
+      "modeSpeech": "说出答案",
+      "modePartner": "有人帮忙"
+    },
+    "roleRunner": {
+      "loading": "正在加载你的评估…",
+      "saveExit": "保存并退出",
+      "back": "返回",
+      "saving": "保存中…",
+      "autosaved": "已自动保存",
+      "saveFailed": "保存失败——下一步时将重试",
+      "minutesLeft": "还剩约 {count} 分钟——随时可以完成",
+      "saveContinue": "保存并继续",
+      "submit": "提交评估",
+      "submitting": "提交中…",
+      "submitFailed": "提交失败——你的答案已保存；请重试。",
+      "reviewEyebrow": "检查",
+      "reviewTitle": "检查并提交",
+      "reviewSub": "每个答案都标注为{provenance}——在{name}的档案中，你的视角始终属于你。",
+      "edit": "编辑",
+      "needsAnswer": "需要回答（或选择“未观察到”）",
+      "attestation": "这些答案反映的是我本人对{name}的观察。我不确定或没有观察到的地方，我如实说明而不是猜测。",
+      "sectionsNav": "部分",
+      "reviewNav": "检查并提交",
+      "addContext": "+ 添加背景",
+      "editContext": "± 编辑背景",
+      "hideContext": "− 隐藏背景",
+      "contextWhere": "你在哪里观察到的？",
+      "contextWhen": "何时",
+      "contextSupport": "需要多少支持？",
+      "contextExample": "举个例子很有帮助（可选）",
+      "contextExamplePlaceholder": "例如“用可视计时器和一次提醒，坚持约 20 分钟”",
+      "choose": "请选择…",
+      "textPlaceholder": "在此输入（可选）…",
+      "submittedTitle": "谢谢——已提交。",
+      "submittedBody": "在{name}的档案中，每个答案都标注为{provenance}。护理团队会先审核每次档案修订，然后才会有任何变化。",
+      "submittedBoundary": "这仅用于指导教学——不是诊断，也不是资格认定记录。",
+      "backToDashboard": "返回仪表板",
+      "syncSynced": "已同步给护理团队",
+      "syncPending": "同步中——会自动重试",
+      "syncFailed": "同步延迟——已本地保存，我们会继续重试",
+      "syncSubmitted": "已提交",
+      "coachReview": "请通读所有内容——每个部分都可以编辑。提交后，你的视角将加入整体画面。",
+      "coachDefault": "只回答你亲眼看到的。"
+    },
+    "review": {
+      "headerTitle": "{name}的学习档案",
+      "revision": "修订 v{version}",
+      "approve": "批准修订 v{version}",
+      "resynthesize": "重新合成",
+      "legalBanner": "这是一份教学用学习档案——为教学提供证据支持。它不是诊断、资格认定，也不是具有法律效力的 IDEA 记录。正式决定由具备资质的团队和拥有合法授权的家长做出。",
+      "emptyTitle": "还没有档案修订",
+      "emptyBody": "评估和基线完成后，即可为{name}生成并审核合成的档案修订。",
+      "unavailableTitle": "此处无法进行档案审核",
+      "unavailableBody": "此环境未配置评估服务。",
+      "synthesizeCta": "根据当前证据合成",
+      "noticeSynthesized": "已根据最新证据合成新修订——待审核。",
+      "noticeNoEvidence": "还没有证据——需要先完成评估、基线或官方记录。",
+      "noticeSynthesizeFailed": "现在无法合成修订。",
+      "noticeApproved": "修订已批准——大脑重建将在家长监督下使用它。",
+      "noticeApproveForbidden": "只有特殊教育负责人或管理员才能批准档案修订。",
+      "noticeApproveFailed": "无法记录此次批准。",
+      "confidence": "置信度 {percent}%",
+      "rangePublished": "已发布范围",
+      "sources": "来源与合成规则",
+      "conflictBadge": "存在冲突——已发布范围",
+      "conflictNote": "两条观察都保留在记录中——任何来源都不高于另一个。",
+      "hypothesisBadge": "假设——需要确认",
+      "hypothesisTest": "验证方式：{method}",
+      "bySetting": "按场景区分——差异是信号，不是噪音：",
+      "aacAvailable": "AAC 可用",
+      "accommodations": "调整措施",
+      "requiredNeverFaded": "必需——绝不自动淡出",
+      "coverage": "证据覆盖",
+      "needsMore": "需要更多证据",
+      "reportedContext": "报告的背景",
+      "verifiedRecord": "已验证记录",
+      "unverifiedReport": "已报告——未验证",
+      "badgeLegend": "标签图例",
+      "limitations": "局限性",
+      "communication": "沟通与辅助方式",
+      "drawerRuleConvergent": "收敛/并集——至少有一个引用来源的值才会发布；两个独立来源会提高置信度。",
+      "drawerRuleRange": "按场景分开——冲突的观察按场景保留并以范围形式发布；不做任何平均。",
+      "drawerVerification": "验证状态：{status}。",
+      "drawerNoRows": "未找到与此断言相关的台账记录。",
+      "drawerDeclared": "声明：{state}",
+      "close": "关闭"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "home": {
+            "eyebrow": "家庭日常与历史",
+            "title": "家里的生活。",
+            "sub": "日常安排、有效的策略，以及任何你想让团队知道的事。",
+            "info": "你报告的诊断或服务会标注为“家长报告”，直到官方记录验证为止。分享是可选的。",
+            "coach": "家庭的优先事项引导计划方向——团队会最先阅读这些内容。"
+          },
+          "communicationMode": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}大多数时候如何沟通。",
+            "sub": "这决定 Aivo 如何呈现和倾听——绝不是对理解能力的衡量。"
+          },
+          "deviceInteraction": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}如何使用设备。",
+            "sub": "让练习从合适的帮助开始。"
+          },
+          "responseMethod": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}用什么方式回答最好。",
+            "sub": "每种回答方式都是完整的回答。"
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "routines": {
+            "eyebrow": "日常安排",
+            "title": "你和{name}在一起的时间。",
+            "sub": "熟悉环境中的日常与沟通——课堂看不到的视角。",
+            "info": "照护者的回答为教学提供参考，不会改变教育决定权的归属。",
+            "coach": "活动转换和点心时间的小胜利都是真实数据。请分享它们。"
+          },
+          "communicationMode": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}大多数时候如何沟通。",
+            "sub": "这决定 Aivo 如何呈现和倾听——绝不是对理解能力的衡量。"
+          },
+          "deviceInteraction": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}如何使用设备。",
+            "sub": "让练习从合适的帮助开始。"
+          },
+          "responseMethod": {
+            "eyebrow": "辅助方式档案",
+            "title": "{name}用什么方式回答最好。",
+            "sub": "每种回答方式都是完整的回答。"
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "classroom": {
+            "eyebrow": "课堂与课程",
+            "title": "在你课堂上的参与情况。",
+            "sub": "独立作业、小组参与，以及你已经尝试过的方法。",
+            "info": "如果出勤或课表限制了你的观察机会，请选择“尚未观察到”——档案会标记这一空缺，而不是猜测。",
+            "coach": "你的“已尝试的调整措施”清单能为下一位老师省去一个学期的反复摸索。"
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "优势与兴趣",
+            "title": "从优势开始。",
+            "sub": "优势和激励因素是{name}整个档案的基石——课程正是建立在它们之上。",
+            "info": "Aivo 的每节课都从一个优势或兴趣开始。请选择你真实见到过的任何内容。",
+            "coach": "只回答你亲眼看到的——“未观察到”也是有用的答案。"
+          },
+          "communication": {
+            "eyebrow": "沟通与辅助方式",
+            "title": "{name}如何沟通和回应。",
+            "sub": "每种沟通形式同等重要——口语、AAC、手语、手势、行为。",
+            "info": "AAC 和手势就是沟通，毫无疑问。这绝不意味着对{name}理解能力的任何判断。",
+            "coach": "请描述在你的场景中沟通是什么样的——它常因场所而异，而这正是有价值的信号。"
+          },
+          "attention": {
+            "eyebrow": "注意力与自我调节",
+            "title": "专注、精力，以及什么有帮助。",
+            "sub": "注意力因任务和场景而异——你所在场景的观察是整体画面的一部分。",
+            "info": "不同场景下答案不同是正常的。档案会将家庭、课堂和治疗的观察分开保存，并展示其范围。",
+            "coach": "带有分钟数和支持方式的例子（“做喜欢的活动约 20 分钟”）非常宝贵——请在“添加背景”中补充。"
+          },
+          "service": {
+            "eyebrow": "服务背景",
+            "title": "你与{name}的治疗课。",
+            "sub": "专业领域、场景、对提示的反应，以及你对学习的建议。",
+            "info": "请分享与学习相关的内容。正式测评的细节与非正式观察会清楚地分开。",
+            "coach": "请记录能带来成功的提示级别——课程将复制这一点。"
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "{name}擅长什么？选择你在家里见到过的任何方面。"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "{name}在家里如何与你沟通？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "在家里，{name}能在自己选择的活动上坚持 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "日常规律",
+              "stem": "{name}每天按相同步骤完成早晨的日常安排。"
+            },
+            "REG-02": {
+              "label": "家里的策略",
+              "stem": "哪些策略在家里有效？"
+            },
+            "PRI-01": {
+              "label": "家庭优先事项",
+              "stem": "今年对你们家最重要的是什么？"
+            },
+            "HIS-01": {
+              "label": "报告的背景（可选）",
+              "stem": "{name}是否接受过以下任何一项？可选——始终标注为“家长报告”。"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "沟通模式",
+              "stem": "哪项最能描述{name}大多数时候的沟通方式？"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "设备交互",
+              "stem": "{name}通常如何使用平板或电脑？"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "回答方式",
+              "stem": "{name}用哪种方式回答问题最自在？"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "你们在一起时，{name}擅长什么？"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "你们在一起时，{name}如何沟通？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "你们在一起时，{name}能在一项活动上坚持 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "活动转换",
+              "stem": "我提前打招呼时，{name}能顺利完成活动之间的转换。"
+            },
+            "COM-03": {
+              "label": "熟悉环境中的沟通",
+              "stem": "在熟悉的地方，{name}能让我知道自己需要什么（言语、AAC、手势）。"
+            },
+            "REG-02": {
+              "label": "有效的策略",
+              "stem": "你们在一起时哪些策略有效？"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "沟通模式",
+              "stem": "哪项最能描述{name}大多数时候的沟通方式？"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "设备交互",
+              "stem": "{name}通常如何使用平板或电脑？"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "回答方式",
+              "stem": "{name}用哪种方式回答问题最自在？"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "{name}在你的课堂上哪些方面表现出色？"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "{name}在课堂上如何沟通？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "在课堂上，{name}能在指定的独立任务上坚持 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "独立作业",
+              "stem": "{name}能按标准指令完成符合自身水平的独立作业。"
+            },
+            "APA-02": {
+              "label": "小组参与",
+              "stem": "{name}会参与小组活动（任何沟通形式都算）。"
+            },
+            "ACM-01": {
+              "label": "已尝试的调整措施",
+              "stem": "今年你尝试过哪些调整措施？"
+            },
+            "RTI-01": {
+              "label": "对支持的反应",
+              "stem": "如果尝试过额外支持，{name}的反应如何？"
+            },
+            "CTX-01": {
+              "label": "教学语言",
+              "stem": "{name}接受哪种语言的教学？"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "优势",
+              "stem": "{name}在你的治疗课中展现出哪些优势？"
+            },
+            "INT-01": {
+              "label": "兴趣与激励因素",
+              "stem": "哪些兴趣总能吸引{name}？"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "沟通形式",
+              "stem": "你在治疗课中观察到哪些沟通形式？"
+            },
+            "ACC-01": {
+              "label": "回答与辅助方式",
+              "stem": "哪些回答方式对{name}最有效？"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "持续注意力",
+              "stem": "在治疗课中，{name}能对结构化任务保持注意 10 分钟以上。"
+            },
+            "REG-01": {
+              "label": "有效的支持",
+              "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "专业领域",
+              "stem": "你的专业领域"
+            },
+            "SVC-02": {
+              "label": "服务场景",
+              "stem": "你通常在哪里见到{name}？"
+            },
+            "REG-03": {
+              "label": "提示级别",
+              "stem": "完成新任务通常需要的提示级别："
+            },
+            "ACM-02": {
+              "label": "建议的调整措施",
+              "stem": "你建议在学习时间使用哪些调整措施？"
+            },
+            "MEAS-01": {
+              "label": "正式测评（可选）",
+              "stem": "如果你使用了正式测评工具，请在此注明。"
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "解谜",
+        "remembering_details": "记住细节",
+        "making_building_things": "制作与搭建",
+        "helping_others": "帮助他人",
+        "big_imagination": "想象力丰富",
+        "noticing_patterns": "发现规律",
+        "physical_activity": "体育活动",
+        "kindness_empathy": "善良与同理心",
+        "space": "太空",
+        "animals": "动物",
+        "music": "音乐",
+        "building_lego": "搭建与乐高",
+        "drawing_art": "绘画与艺术",
+        "video_games": "电子游戏",
+        "sports_movement": "运动与活动",
+        "stories": "故事",
+        "numbers_patterns": "数字与规律",
+        "cooking_helping": "烹饪与帮忙",
+        "spoken_words": "口语",
+        "aac_device_or_app": "AAC 设备或应用",
+        "sign_language": "手语",
+        "gestures_pointing": "手势与指点",
+        "pictures_or_symbols": "图片或符号",
+        "typing_or_writing": "打字或书写",
+        "shows_me_through_behavior": "通过行为表达",
+        "touchscreen": "触摸屏",
+        "mouse_keyboard": "鼠标和键盘",
+        "speaking_answers": "口头回答",
+        "switch_access": "开关控制",
+        "eye_gaze": "眼动追踪",
+        "with_a_partner_s_help": "在同伴帮助下",
+        "almost_always": "几乎总是",
+        "often": "经常",
+        "sometimes": "有时",
+        "rarely": "很少",
+        "movement_breaks": "活动休息",
+        "quiet_space": "安静空间",
+        "visual_timer": "可视计时器",
+        "first_then_board": "“先做–再做”提示板",
+        "fidget_tool": "解压玩具",
+        "music_or_headphones": "音乐或耳机",
+        "deep_pressure": "深压觉",
+        "warning_before_changes": "变化前预告",
+        "set_routines": "固定日程",
+        "a_choice_between_two_options": "二选一",
+        "countdown_warnings": "倒计时提醒",
+        "breaks_before_hard_tasks": "难任务前先休息",
+        "praise_rewards": "表扬与奖励",
+        "doing_it_together_first": "先一起做一遍",
+        "reading_confidence": "阅读自信",
+        "enjoying_math": "喜欢数学",
+        "making_friends": "交朋友",
+        "independence": "独立性",
+        "communication_growth": "沟通能力成长",
+        "less_frustration": "减少挫败感",
+        "autism_spectrum": "自闭症谱系",
+        "adhd": "多动症（ADHD）",
+        "dyslexia": "读写障碍",
+        "speech_language_services": "言语语言服务",
+        "occupational_therapy": "作业治疗",
+        "sensory_processing": "感觉统合",
+        "anxiety": "焦虑",
+        "prefer_not_to_say": "不愿透露",
+        "verbal": "用词语和句子说话",
+        "aac_device": "使用 AAC 设备或应用",
+        "limited_verbal": "会用一些词语",
+        "non_verbal": "不用口语进行沟通",
+        "pre_symbolic": "通过行为和动作沟通",
+        "independent": "独立完成",
+        "with_prompts": "需要提醒/提示",
+        "guided": "需要逐步指导",
+        "partner_assisted": "在同伴帮助下",
+        "hand_over_hand": "手把手辅助",
+        "typing": "打字",
+        "voice": "说话",
+        "touch_select": "点选答案",
+        "switch_scan": "开关扫描",
+        "partner_response": "通过同伴",
+        "extended_time": "延长时间",
+        "read_aloud_directions": "朗读指令",
+        "preferential_seating": "优先座位",
+        "chunked_assignments": "分段作业",
+        "visual_schedule": "可视日程表",
+        "speech_to_text": "语音转文字",
+        "none_yet": "暂无",
+        "strong_response": "反应良好",
+        "some_response": "有一些反应",
+        "little_response_so_far": "目前反应不大",
+        "not_tried_yet": "尚未尝试",
+        "english": "英语",
+        "spanish": "西班牙语",
+        "bilingual": "双语",
+        "other": "其他",
+        "speech_language": "言语语言治疗",
+        "physical_therapy": "物理治疗",
+        "behavior_bcba": "行为分析（BCBA）",
+        "counseling": "心理咨询",
+        "school_therapy_room": "学校治疗室",
+        "push_in_classroom": "入班支持",
+        "clinic": "诊所",
+        "home": "家里",
+        "telehealth": "远程医疗",
+        "gesture_or_visual_cue": "手势或视觉提示",
+        "verbal_model": "口头示范",
+        "step_by_step_guidance": "逐步指导",
+        "hand_under_hand": "手把手辅助",
+        "read_aloud": "朗读",
+        "visual_supports": "视觉支持",
+        "reduced_choices": "减少选项",
+        "aac_always_available": "AAC 始终可用",
+        "sensory_breaks": "感官休息"
+      },
+      "settings": {
+        "home": "家里",
+        "relative_s_home": "亲戚家",
+        "community_errands": "社区与外出办事",
+        "car_transitions": "车上与转换时",
+        "my_home": "我家",
+        "learner_s_home": "学习者家中",
+        "after_school": "课后",
+        "community": "社区",
+        "whole_group": "全班",
+        "small_group": "小组",
+        "independent_work": "独立作业",
+        "specials_recess": "专项课 / 课间",
+        "therapy_room": "治疗室",
+        "push_in_classroom": "入班支持",
+        "clinic": "诊所",
+        "home_visit": "家访"
+      },
+      "knowledge": {
+        "not_observed": "尚未观察到",
+        "not_applicable": "不适用",
+        "unsure": "我不确定"
+      },
+      "when": {
+        "week": "本周",
+        "month": "本月",
+        "3mo": "过去 3 个月",
+        "older": "更早以前"
+      },
+      "support": {
+        "independent": "独立完成",
+        "reminders": "需要提醒",
+        "steps": "需要逐步帮助",
+        "physical": "需要肢体协助"
+      }
+    }
+  },
+  "nav": {
+    "primary": "主导航",
+    "more": "更多",
+    "skipToContent": "跳到主要内容",
+    "collapseSidebar": "收起导航",
+    "expandSidebar": "展开导航",
+    "needsLearner": "请先选择一名学生",
+    "unreadCount": "{count} 条未读",
+    "support": "获取帮助",
+    "accessibilitySettings": "无障碍设置",
+    "signOut": "退出登录",
+    "section": {
+      "workspace": "工作区",
+      "family": "家庭",
+      "practice": "教学",
+      "utility": "更多"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "{minutes} 分钟前更新",
+      "refresh": "刷新"
+    },
+    "retryPending": {
+      "in": "{seconds} 秒后重试",
+      "now": "正在重试…",
+      "retryNow": "立即重试"
+    },
+    "syncPending": {
+      "willSync": "将同步"
+    },
+    "rateLimited": {
+      "tryAgainIn": "{time} 后重试"
+    },
+    "partialSuccess": {
+      "summary": "已保存 {succeeded} 项，失败 {failed} 项",
+      "itemSucceeded": "已保存",
+      "itemFailed": "失败",
+      "retryFailed": "重试失败的 {count} 项"
+    },
+    "accessRevoked": {
+      "title": "访问权限已结束",
+      "titleNamed": "你对 {learner} 的访问权限已结束",
+      "body": "你无法再查看该学生的信息。",
+      "bodyContact": "你无法再查看该学生的信息。{contact} 可以恢复访问权限。",
+      "dismiss": "忽略"
+    },
+    "noRelationship": {
+      "title": "尚未关联学生",
+      "body": "当家庭或学校将学生关联到你的账户后，这里就会显示信息。",
+      "pending": "等待 {who} 接受你的邀请。"
+    },
+    "conflict": {
+      "title": "他人已保存了更新的版本",
+      "body": "你的更改未保存。请选择保留哪个版本。",
+      "bodyBy": "{who} 在 {when} 保存了更新的版本。你的更改未保存——请选择保留哪个版本。",
+      "keepMine": "保留我的版本",
+      "takeNewest": "使用最新版本",
+      "reviewDiff": "查看差异"
+    },
+    "restricted": {
+      "body": "这部分内容未与你共享。"
     }
   }
 }

@@ -1307,6 +1307,27 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-07-24. Data-only attribution backfill (ADR 0009 §3): rows
+  // synced by the v1 parent-only bridge get their submitter_relationship /
+  // verified_education_decision_authority populated from the relationship
+  // tables. The forward only touches rows where submitter_relationship IS
+  // NULL, so it cannot be distinguished afterwards from rows attributed by
+  // the new application code — a mechanical reverse would wrongly NULL those
+  // too. The reviewed reverse is a documented no-op: the attribution columns
+  // themselves are removed by 0169's down, and the backfilled values are
+  // derived (re-derivable) facts, not destructive rewrites.
+  "0170_parent_assessment_attribution_backfill": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+
+-- IRREVERSIBLE: the forward statement backfilled NULL submitter_relationship /
+-- verified_education_decision_authority values from learner_caregivers +
+-- learners.parent_id. Rows it touched are indistinguishable from rows
+-- attributed by the application after cutover, so no reverse UPDATE is safe.
+-- Restore path: none needed — the values are derived facts, re-derivable by
+-- re-running the forward migration; rolling back 0169 drops both columns.
+SELECT 1;
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-07-15. The forward migration replaced plaintext email-OTP
   // codes ("code") with hashed codes ("code_hash") and DELETEd rows that could
   // not be backfilled. The mechanical reverse would try SET NOT NULL on a

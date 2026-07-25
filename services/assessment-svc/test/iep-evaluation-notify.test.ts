@@ -323,6 +323,8 @@ test(
               decision: "eligible",
               categories: ["specific_learning_disability"],
               rationale: "rationale for the decision",
+              participants: [{ name: "Dana Reyes", role: "school_psychologist" }],
+              parentParticipation: { participated: true },
             },
           }),
         ),

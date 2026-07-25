@@ -48,6 +48,13 @@ describe("resolveEnterpriseFlags", () => {
       tutorAgenticMode: false,
       adaptiveBaselineV2: false,
       generatedLessons: false,
+      stageRealSpeechCapture: false,
+      // ADR 0009: the retired client-authoritative baseline stays OFF (410)
+      // unless the migration-window escape hatch is set.
+      legacyClientBaseline: false,
+      // Evidence-ledger synthesis ships ON — submissions still persist when
+      // an operator turns it off, so the safe default is enabled.
+      evidenceProfileSynthesis: true,
     });
   });
 

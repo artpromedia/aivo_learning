@@ -11,14 +11,19 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
+import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
 import { cn } from "@/lib/cn";
 import { useSpeech } from "@/lib/useSpeech";
+import { STAGE_MOTION } from "@aivo/brand";
+import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { useStageSound } from "@/lib/lesson-shell/useStageSound";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { Button } from "@/components/primitives/Button";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
+import { CoachDock } from "./CoachDock";
 import { CompleteOverlay } from "./CompleteOverlay";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
@@ -39,17 +44,83 @@ export interface LessonShellClientProps {
   learnerId: string;
   tutorSlug: string;
   mode?: "lesson" | "homework";
+  /**
+   * ADR-003 §1 — the renderer's one switch for speak steps: real microphone
+   * capture only when the org enabled `stageRealSpeechCapture` (consent flow
+   * TBD). Off (default) renders the simulated recording; the tap-to-continue
+   * fallback is permanent either way.
+   */
+  realSpeechCapture?: boolean;
 }
 
-export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: LessonShellClientProps) {
+export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const router = useRouter();
   const speech = useSpeech();
   const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak });
 
+  // AAC input (WS5): the learner's canonical accessibility prefs
+  // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
+  // the shell mounts the aac-bridge scanner. Switch scanning is the
+  // software-only method the web shell can drive end-to-end (1-switch
+  // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
+  const a11yProfile = useLearnerAccessibilityProfile(learnerId);
+  const aacMethod = a11yProfile?.aacInputMethod ?? "touch";
+  const aacScanEnabled = !!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2");
+
   const tutor = tutorOrFallback(view.tutor, tutorSlug);
   const [exiting, setExiting] = React.useState(false);
   const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
+
+  // ---- sound cues (SPECS §4) — optional by contract; muted runs fully playable
+  const sound = useStageSound();
+  const prevPhaseRef = React.useRef(view.phase);
+  React.useEffect(() => {
+    if (view.phase === prevPhaseRef.current) return;
+    prevPhaseRef.current = view.phase;
+    if (view.phase === "right" || view.phase === "accepted") sound.cue("snap");
+    else if (view.phase === "wrong") sound.cue("soft");
+    else if (view.phase === "support") sound.cue("chime");
+  }, [sound, view.phase]);
+  const winPlayedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (view.status === "complete" && !winPlayedRef.current) {
+      winPlayedRef.current = true;
+      sound.cue("win");
+    }
+  }, [sound, view.status]);
+
+  // ---- read-aloud word sweep (320 ms/word + tick, SPECS §3–4)
+  const [readingWord, setReadingWord] = React.useState(-1);
+  const sweepRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopSweep = React.useCallback(() => {
+    if (sweepRef.current) clearInterval(sweepRef.current);
+    sweepRef.current = null;
+    setReadingWord(-1);
+  }, []);
+  const startSweep = React.useCallback(
+    (wordCount: number) => {
+      stopSweep();
+      if (wordCount <= 0) return;
+      let i = -1;
+      sweepRef.current = setInterval(() => {
+        i += 1;
+        if (i >= wordCount) {
+          stopSweep();
+          return;
+        }
+        setReadingWord(i);
+        sound.cue("tick");
+      }, STAGE_MOTION.readAloudWordMs);
+    },
+    [sound, stopSweep],
+  );
+  React.useEffect(() => stopSweep, [stopSweep]);
+  // New step → any running sweep is stale.
+  const stepIdForSweep = view.step?.id;
+  React.useEffect(() => {
+    stopSweep();
+  }, [stepIdForSweep, stopSweep]);
 
   // Save the partial session, then leave. Resume is offered within 7 days.
   const handleExit = React.useCallback(async () => {
@@ -203,6 +274,16 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
     mode === "homework" ? t("masteryHomework") : tutor.slug === "harmony" ? t("masteryFeeling") : t("mastery");
   const revealClues = view.revealedHints.length > 0 || view.phase === "right" || view.phase === "support";
   const isSpeakStep = step.kind === "speak";
+  // Stage steps carry their own prompt card, coach and feedback treatment.
+  const isStageStep = step.kind === "manipulate";
+  const readAloudWithSweep = (text: string) => {
+    view.readAloud(text);
+    startSweep(promptText.split(/\s+/).filter(Boolean).length);
+  };
+  // The show-me rung is only honest when the step has a determinable answer.
+  const canShowMe =
+    (step.choices ?? []).some((c) => c.correct) ||
+    ((step.kind === "order" || step.kind === "pads") && !!step.items?.length && !!step.answer?.length);
 
   const visualBlock = step.visual ? (
     <div className="mt-4">
@@ -217,6 +298,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
+        {step.isCheck && step.noHintPenalty && (
+          <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
+            {t("noHintPenaltyBadge")}
+          </span>
+        )}
         <span className="ml-auto text-[11.5px] font-extrabold text-muted-faint">
           {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
         </span>
@@ -224,14 +310,15 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
 
       {/* visualsFirst accommodation: pictures lead, never gated behind text. */}
       {rp?.visualsFirst && visualBlock}
-      {promptText && (
+      {promptText && !isStageStep && (
         <div className="mt-4">
           <TutorPromptBubble
             tutor={tutor}
             text={promptText}
             largeText={largeText}
             autoRead={!!rp?.readAloudAuto}
-            onReadAloud={() => view.readAloud(readText)}
+            onReadAloud={() => readAloudWithSweep(readText)}
+            readingWord={readingWord}
           />
         </div>
       )}
@@ -250,6 +337,13 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           onNext={view.next}
           onExit={() => void handleExit()}
           onVoiceUnsupported={handleVoiceUnsupported}
+          realSpeechCapture={realSpeechCapture}
+          soundCount={sound.count}
+          soundNote={sound.note}
+          onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
+          soundCue={sound.cue}
+          speak={(text) => view.readAloud(text)}
+          onLearnerEvent={view.stageEvent}
         />
       </div>
 
@@ -259,36 +353,63 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
         </p>
       )}
 
-      {(view.phase !== "idle" || view.feedback) && (
+      {(view.phase !== "idle" || view.feedback) && !isStageStep && (
         <div className="mt-4">
           <FeedbackBanner phase={view.phase} text={view.feedback} />
         </div>
       )}
 
-      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement) && (
+      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement) && !isStageStep && (
         <div className="mt-4">
           <HintPanel hints={view.revealedHints} anotherWay={view.anotherWayText} encouragement={view.encouragement} />
         </div>
       )}
 
+      {step.kind !== "welcome" && !isStageStep && (
+        <CoachDock
+          tutor={tutor}
+          mode={mode}
+          stage={step.stage}
+          showMeText={view.showMeText}
+          encouragement={view.encouragement}
+          hintsTotal={step.hints.length}
+          hintsShown={view.revealedHints.length}
+          hasAnotherWay={!!step.anotherWay}
+          anotherWayShown={!!view.anotherWayText}
+          canShowMe={canShowMe}
+          onLadder={() => void view.stuck()}
+        />
+      )}
+
       {view.awaitingNext && step.kind !== "welcome" && (
-        <button
-          type="button"
-          onClick={view.next}
-          className={cn(
-            "mt-5 w-full rounded-[16px] font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
-            largeText ? "min-h-[64px] text-[18px]" : "min-h-[56px] text-[17px]",
-            FOCUS_RING,
-          )}
-          style={{ background: tutor.color, ...ringStyle(tutor.color) }}
-        >
-          {t("next")}
-        </button>
+        <ShellNextButton
+          label={t("next")}
+          largeText={largeText}
+          tutorColor={tutor.color}
+          onNext={() => {
+            sound.cue("tap");
+            view.next();
+          }}
+        />
       )}
     </div>
   );
 
   return (
+    // AAC scan root (WS5): when the learner's prefs enable switch scanning,
+    // every registered target inside the shell (choices, "Next") joins ONE
+    // scan cycle: Space/Enter (the standard single-switch key mapping)
+    // activates the highlighted control, ArrowRight advances in 2-switch
+    // step-scan (autoScan off so the highlight never drifts between presses).
+    // With aacEnabled false the provider renders children untouched.
+    <AACTargetProvider
+      enabled={aacScanEnabled}
+      inputMethod={aacMethod}
+      scanDelayMs={a11yProfile?.aacScanDelayMs}
+      autoScan={aacMethod !== "switch_2"}
+      highlightStyle="glow"
+    >
+      <AACScanRoot activateKey={[" ", "Enter"]}>
     <div
       className="min-h-screen"
       style={{
@@ -302,6 +423,8 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
         minutesLeft={minutesLeft}
         onExit={() => void handleExit()}
         exiting={exiting}
+        soundMuted={sound.muted}
+        onToggleSound={sound.toggle}
       />
 
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
@@ -324,6 +447,14 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
+            {mode === "homework" && (
+              <div
+                className="mb-3 flex items-center gap-2.5 rounded-[16px] border px-4 py-2.5 text-[13px] font-extrabold"
+                style={{ background: "#F0FDFA", borderColor: "#99F6E4", color: "#0D9488" }}
+              >
+                <span aria-hidden>🎒</span> {t("homeworkBanner")}
+              </div>
+            )}
             {canvas}
 
             {/* < 1024px: support tools as an icon row above the talk bar. */}
@@ -334,7 +465,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
                 stars={view.stars}
                 onStuck={() => void view.stuck()}
                 onAnotherWay={() => void view.anotherWay()}
-                onReadAloud={() => view.readAloud(readText)}
+                onReadAloud={() => readAloudWithSweep(readText)}
                 onBreak={() => void view.startBreak()}
                 onAskTutor={() => openChatWith(null)}
               />
@@ -358,7 +489,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
               stars={view.stars}
               onStuck={() => void view.stuck()}
               onAnotherWay={() => void view.anotherWay()}
-              onReadAloud={() => view.readAloud(readText)}
+              onReadAloud={() => readAloudWithSweep(readText)}
               onBreak={() => void view.startBreak()}
               onAskTutor={() => openChatWith(null)}
             />
@@ -412,5 +543,44 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson" }: Les
         </div>
       )}
     </div>
+      </AACScanRoot>
+    </AACTargetProvider>
+  );
+}
+
+/**
+ * The shell's advance control, extracted so it can register as an aac-bridge
+ * scan target: after an answer lands, "Next" is the ONLY operable control, so
+ * it must join the scan cycle or a switch-scanning learner is stranded
+ * mid-lesson. Activation fires the same `onNext` a tap fires.
+ */
+function ShellNextButton({
+  label,
+  largeText,
+  tutorColor,
+  onNext,
+}: {
+  label: string;
+  largeText: boolean;
+  tutorColor: string;
+  onNext: () => void;
+}) {
+  const aac = useAACTarget("lesson-next", label, onNext);
+  return (
+    <button
+      ref={aac.ref}
+      type="button"
+      onClick={onNext}
+      data-aac-highlighted={aac.isHighlighted || undefined}
+      className={cn(
+        "mt-5 w-full rounded-[16px] font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
+        largeText ? "min-h-[64px] text-[18px]" : "min-h-[56px] text-[17px]",
+        FOCUS_RING,
+        aac.isHighlighted && "ring-[3px] ring-offset-2",
+      )}
+      style={{ background: tutorColor, ...ringStyle(tutorColor) }}
+    >
+      {label}
+    </button>
   );
 }

@@ -11,6 +11,7 @@
  */
 import { z } from "zod";
 import type { TutorKey } from "@aivo/billing-entitlements";
+import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -31,6 +32,16 @@ export const STEP_KINDS = [
   "reflect",
   "exit",
   "intake",
+  // Learner Stage step kinds (design_handoff_learner_stage; SceneSpec v1
+  // in @aivo/content-pack renders through these):
+  /** Concrete manipulative scene — drag/tap-tap items into zones. */
+  "manipulate",
+  /** Full-stage ink canvas / handwriting answer (InkAssessor, ADR-003). */
+  "ink",
+  /** Learner-paced movement counter — real jumps, never a timer. */
+  "move",
+  /** Rhythm pads — hear the beat, then echo it back. */
+  "pads",
 ] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
@@ -98,6 +109,16 @@ export const stepSchema = z.object({
   /** Speak steps: the modelled/expected utterance (used for gentle matching). */
   micSeed: z.string().optional(),
   micLabel: z.string().optional(),
+  /** Move steps: target number of movements. Learner-paced — never a timer. */
+  moves: z.number().int().min(1).max(20).optional(),
+  /**
+   * Manipulate steps: the SceneSpec v1 the Stage renders. Correctness is
+   * evaluated deterministically from `scene.answer` (`evaluateSceneAnswer`)
+   * — server-side, never by the client alone and never by a model.
+   */
+  scene: sceneSpecSchema.optional(),
+  /** Order/pads steps: per-item tone frequencies (Hz) played on correct picks. */
+  tones: z.array(z.number()).optional(),
   /** Homework intake: subject chips. */
   subjects: z.array(choiceSchema).optional(),
   /** Ordered scaffolds (≤3). Wrong answer #1 auto-reveals hints[0]. */
@@ -169,7 +190,17 @@ export type Lesson = z.infer<typeof lessonSchema>;
 
 /** Step kinds that are graded by the scoring ladder. */
 export function isScoredKind(kind: StepKind): boolean {
-  return kind === "mcq" || kind === "guided" || kind === "order" || kind === "speak" || kind === "exit";
+  return (
+    kind === "mcq" ||
+    kind === "guided" ||
+    kind === "order" ||
+    kind === "speak" ||
+    kind === "exit" ||
+    // Stage manipulative scenes are checked deterministically by the
+    // stage engine and feed the same ladder; move/pads/ink stay
+    // accepted-not-graded (learner-paced, never marked wrong).
+    kind === "manipulate"
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -404,6 +435,15 @@ export const SHELL_EVENT_TYPES = [
   "lesson_abandoned",
   "lesson_paused",
   "lesson_resumed",
+  // Learner Stage LearnerEvent stream (design handoff Session 4 §2) —
+  // persisted per session; feeds adaptation and future teacher views.
+  "stage_drag_start",
+  "stage_drop",
+  "stage_tap_count",
+  "stage_ink_strokes",
+  "stage_answer_submit",
+  "stage_idle",
+  "stage_help_request",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 

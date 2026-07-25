@@ -4,11 +4,12 @@
  * render real computed output, not echoed fixtures. Learner ids match the frontend roster
  * (liam/maya/…) so existing navigation resolves to live data.
  */
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Db } from "./client";
 import * as s from "./schema";
 import { DEFAULT_TENANT_ID as T } from "../core/rbac";
 import { appendAudit } from "../core/audit";
+import { hashEnrollToken, policyChecksum, PolicyConfig } from "../services/devices/policy";
 
 const daysFromNow = (d: number) => new Date(Date.now() + d * 86_400_000);
 
@@ -76,6 +77,7 @@ export async function seed(db: Db): Promise<void> {
     { id: "ppl-reyes", tenantId: T, name: "D. Reyes, SLP", email: "d.reyes@therapy.co", role: "therapist", avatarColor: "#BE185D" },
     { id: "ppl-obi", tenantId: T, name: "K. Obi, OT", email: "k.obi@therapy.co", role: "therapist", avatarColor: "#0EA5E9" },
     { id: "ppl-okafor", tenantId: T, name: "J. Okafor", email: "okafor@oakland.k12", role: "district_admin", avatarColor: "#7C3AED" },
+    { id: "ppl-grant", tenantId: T, name: "Principal Grant", email: "grant@oakland.k12", role: "school_admin", avatarColor: "#F59E0B" },
   ]);
 
   // learners (ids match the frontend roster fixtures)
@@ -158,7 +160,7 @@ export async function seed(db: Db): Promise<void> {
 
   // ---- Living IEP for liam ----
   await db.insert(s.iepProfiles).values({
-    id: "iep-liam", tenantId: T, learnerId: "liam", status: "active", schoolYear: "2025–26",
+    id: "iep-liam", tenantId: T, learnerId: "liam", status: "active", lifecycleState: "active", schoolYear: "2025–26",
     reviewDate: daysFromNow(34), reevalDue: "Mar 2028",
     eligibilityPrimary: "Autism (AUT)", eligibilitySecondary: "Speech/Lang (SLI)", signLangs: "EN · ES · ZH",
     lastAutoUpdateAt: new Date(), lastAutoUpdateSource: "live reading session",
@@ -228,16 +230,51 @@ export async function seed(db: Db): Promise<void> {
     { tenantId: T, profileId: "iep-liam", personId: "ppl-okafor", role: "LEA representative", required: true, signed: false },
   ]);
 
-  // a live AIVO proposal awaiting N-of-M agreement (1 of 3 so far)
-  await db.insert(s.iepProposals).values({
-    id: "prop-1", tenantId: T, learnerId: "liam", profileId: "iep-liam",
-    title: "Reading goal is pacing ahead — raise target from 80% → 85% accuracy?",
-    rationale: "Based on 4 consecutive probes above the aim line. Updates PLAAFP + goal if the team agrees.",
-    appliesTo: "Reading goal + PLAAFP", needed: 3, status: "open",
-    proposedChange: { goalId: "g1", field: "target", from: "80%", to: "85%" },
-    sourceEventIds: [],
-  });
-  await db.insert(s.iepProposalVotes).values({ tenantId: T, proposalId: "prop-1", personId: "ppl-alvarez", vote: "agree" });
+  // ADR 0010: freeze the seeded active IEP as an immutable version + derive the
+  // policy team so the review/approval machinery has real rows to govern.
+  {
+    const { contentFromLiveTables, createVersion } = await import("../services/iep/versions");
+    const { configureTeamForProfile } = await import("../services/iep/approvals");
+    const liamContent = await contentFromLiveTables(db, T, "iep-liam");
+    const liamVersion = await createVersion(db, {
+      tenantId: T,
+      profileId: "iep-liam",
+      learnerId: "liam",
+      content: liamContent,
+      source: "ingestion",
+      createdByKind: "team",
+      createdBy: "seed",
+      changeSummary: "Seeded active IEP (demo tenant)",
+      status: "active",
+    });
+    await db.update(s.iepVersions).set({ activatedAt: new Date() }).where(eq(s.iepVersions.id, liamVersion.id));
+    await configureTeamForProfile(db, T, "liam", "iep-liam");
+
+    // A live Main-Brain recommendation awaiting the approval chain (staff
+    // approval recorded; parent consent still outstanding — 1 of 2).
+    await db.insert(s.iepRecommendations).values({
+      id: "prop-1", tenantId: T, learnerId: "liam", profileId: "iep-liam", baseVersionId: liamVersion.id,
+      type: "goal_target", urgency: "medium", materiality: "material",
+      title: "Reading goal is pacing ahead — raise target from 80% → 85% accuracy?",
+      rationale: "Based on 4 consecutive probes above the aim line. Updates PLAAFP + goal if the team agrees.",
+      sufficiencyText: "Based on 12 direct curriculum-based measurements — strong direct evidence for a target change.",
+      confidence: 0.82,
+      patch: [{ op: "set_goal_field", goalId: "g1", field: "target", from: "80%", to: "85%" }],
+      affects: "iep",
+      requires: { amendment: true, meeting: false, consent: true, signature: false, pwn: true },
+      evidenceRefs: [{ kind: "tutor_evidence", sourceId: "cbm-liam-reading", note: "last 4 probes above the aim line" }],
+      impactedRoles: ["case_manager", "parent"],
+      status: "open",
+      expiresAt: daysFromNow(30),
+      modelVersion: "main-brain-reco-v1", policyVersion: "default:1",
+      sourceEventIds: [], idempotencyKey: "seed:prop-1",
+    });
+    await db.insert(s.iepRecommendationDecisions).values({
+      tenantId: T, recommendationId: "prop-1", learnerId: "liam",
+      personId: "ppl-alvarez", personRole: "case_manager", decision: "approve",
+      note: "Trend supports the raise; needs parent consent.",
+    });
+  }
 
   await db.insert(s.goalBank).values([
     { tenantId: T, domain: "Writing", standard: "CCSS.W.3.2", text: "{name} will write a complete sentence with correct capitalization and end punctuation in 4/5 trials." },
@@ -422,12 +459,30 @@ async function seedContent(db: Db): Promise<void> {
   ]);
 
   // ---- Managed device fleet (S6) ----
-  await db.insert(s.devices).values([
-    { tenantId: T, name: "iPad · Rm 14-03", serial: "AIVO-0x41a9", assignedTo: "Liam Hill", status: "compliant", otaRing: 0, otaUpdated: true },
-    { tenantId: T, name: "iPad · Rm 14-07", serial: "AIVO-0x41b2", assignedTo: "Maya Chen", status: "compliant", otaRing: 1, otaUpdated: true },
-    { tenantId: T, name: "iPad · Rm 09-21", serial: "AIVO-0x39c4", assignedTo: "Noah Park", status: "offline", otaRing: 2, otaUpdated: false, lastSeenAt: new Date(Date.now() - 52 * 3_600_000) },
-    { tenantId: T, name: "Tablet · Cart B", serial: "AIVO-0x52e0", assignedTo: "Unassigned", status: "drift", otaRing: 2, otaUpdated: true },
-    { tenantId: T, name: "iPad · Rm 14-11", serial: "AIVO-0x41c8", assignedTo: "Ava Reed", status: "compliant", otaRing: 2, otaUpdated: true },
+  // Enrollment tokens are DEMO-ONLY (deterministic `aivopad-demo-<serial>`,
+  // stored hashed) so the device-facing sync/lock-session endpoints are
+  // exercisable against the seed fleet; real enrollment issues random tokens.
+  const seededDevices = await db.insert(s.devices).values([
+    { tenantId: T, name: "iPad · Rm 14-03", serial: "AIVO-0x41a9", assignedTo: "Liam Hill", status: "compliant", otaRing: 0, otaUpdated: true, pool: "rm-14", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x41a9") },
+    { tenantId: T, name: "iPad · Rm 14-07", serial: "AIVO-0x41b2", assignedTo: "Maya Chen", status: "compliant", otaRing: 1, otaUpdated: true, pool: "rm-14", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x41b2") },
+    { tenantId: T, name: "iPad · Rm 09-21", serial: "AIVO-0x39c4", assignedTo: "Noah Park", status: "offline", otaRing: 2, otaUpdated: false, lastSeenAt: new Date(Date.now() - 52 * 3_600_000), enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x39c4") },
+    { tenantId: T, name: "Tablet · Cart B", serial: "AIVO-0x52e0", assignedTo: "Unassigned", status: "drift", otaRing: 2, otaUpdated: true, pool: "cart-b", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x52e0") },
+    { tenantId: T, name: "iPad · Rm 14-11", serial: "AIVO-0x41c8", assignedTo: "Ava Reed", status: "compliant", otaRing: 2, otaUpdated: true, pool: "rm-14", enrollTokenHash: hashEnrollToken("aivopad-demo-AIVO-0x41c8") },
+  ]).returning();
+
+  // ---- AIVO Pad Lesson Lock: fleet-default policy + recent lock activity ----
+  const fleetPolicy = PolicyConfig.parse({
+    kiosk: { enabled: true, exitPasscode: "2468" },
+    lessonLock: { enabled: true, maxSessionMinutes: 45 },
+    studyWindows: [{ days: ["mon", "tue", "wed", "thu", "fri"], start: "08:00", end: "18:00", timezone: "America/New_York" }],
+  });
+  await db.insert(s.devicePolicies).values({
+    tenantId: T, scope: "fleet", version: 1, checksum: policyChecksum(fleetPolicy), config: fleetPolicy,
+  });
+  const [padLiam, padMaya] = seededDevices;
+  await db.insert(s.lockSessions).values([
+    { tenantId: T, deviceId: padLiam.id, learnerId: "liam", lessonRef: "lesson-rf33-blends", state: "completed", startedAt: new Date(Date.now() - 26 * 3_600_000), endedAt: new Date(Date.now() - 26 * 3_600_000 + 22 * 60_000), expiresAt: new Date(Date.now() - 26 * 3_600_000 + 45 * 60_000) },
+    { tenantId: T, deviceId: padMaya.id, learnerId: "maya", lessonRef: "lesson-oa7-fluency", state: "locked", startedAt: new Date(Date.now() - 12 * 60_000), expiresAt: new Date(Date.now() + 33 * 60_000) },
   ]);
 
   // ---- Brain improvement pipeline (S3) — clone-proposed, human-gated (approve/amend/deny) ----

@@ -76,6 +76,10 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # Exact-SHA identity: the runner exposes GIT_COMMIT as GIT_SHA and
+          # /api/health reports it — the staging journey gate asserts the match.
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           # Immutable supply-chain metadata attached to the pushed image manifest.

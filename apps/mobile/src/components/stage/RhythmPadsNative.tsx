@@ -1,0 +1,155 @@
+/**
+ * RhythmPadsNative — the rhythm echo primitive on Expo: "Hear the beat"
+ * lights the pads in order at the beat step, the learner echoes by
+ * tapping. No native audio dependency — by design the lights carry the
+ * beat (the sound contract makes every cue optional). Wrong-order taps
+ * get the oops copy, a replay and a reset — never a red X.
+ */
+import * as React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
+import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { useTranslations } from "@mobile/i18n";
+
+export interface RhythmPadsNativeProps {
+  scene: SceneSpec;
+  tutor: TutorShellIdentity;
+  awaitingNext: boolean;
+  onAnswer: (
+    response: Record<string, unknown>,
+    inputMode: "tap" | "type" | "voice",
+    opts?: { hintsUsed?: number },
+  ) => Promise<void>;
+}
+
+const PADS = [
+  { emoji: "🥁", key: "padDrum" },
+  { emoji: "👏", key: "padClap" },
+  { emoji: "🔔", key: "padBell" },
+] as const;
+const BEAT_MS = 520;
+
+export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: RhythmPadsNativeProps) {
+  const t = useTranslations("learner.lesson.stage.band");
+  const pattern = React.useMemo(
+    () => (scene.answer.kind === "echo" ? scene.answer.pattern : []),
+    [scene.answer],
+  );
+  const [lit, setLit] = React.useState(-1);
+  const [playing, setPlaying] = React.useState(false);
+  const [echoed, setEchoed] = React.useState<number[]>([]);
+  const [hintsUsed, setHintsUsed] = React.useState(0);
+  const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
+  const submittedRef = React.useRef(false);
+  const timersRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
+
+  React.useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
+
+  const playPattern = React.useCallback(() => {
+    if (playing) return;
+    setPlaying(true);
+    setEchoed([]);
+    pattern.forEach((pad, i) => {
+      timersRef.current.push(
+        setTimeout(() => {
+          setLit(pad);
+          timersRef.current.push(setTimeout(() => setLit(-1), BEAT_MS - 140));
+          if (i === pattern.length - 1) {
+            timersRef.current.push(
+              setTimeout(() => {
+                setPlaying(false);
+                setCoachLine(t("yourTurn"));
+              }, BEAT_MS),
+            );
+          }
+        }, BEAT_MS * i),
+      );
+    });
+  }, [pattern, playing, t]);
+
+  const tapPad = (pad: number) => {
+    if (awaitingNext || playing || submittedRef.current) return;
+    setLit(pad);
+    timersRef.current.push(setTimeout(() => setLit(-1), 180));
+    const position = echoed.length;
+    if (pattern[position] === pad) {
+      const next = [...echoed, pad];
+      setEchoed(next);
+      if (next.length === pattern.length) {
+        submittedRef.current = true;
+        void onAnswer({ sceneResponse: { echoed: next } }, "tap", { hintsUsed });
+      }
+      return;
+    }
+    setCoachLine(scene.oops || scene.nudge || scene.prompt);
+    setEchoed([]);
+    timersRef.current.push(setTimeout(playPattern, 900));
+  };
+
+  return (
+    <View style={r.card}>
+      <Text style={r.status} accessibilityLiveRegion="polite">
+        {coachLine}
+      </Text>
+      <View style={r.progress} accessibilityElementsHidden>
+        {pattern.map((pad, i) => (
+          <View key={i} style={[r.progressDot, i < echoed.length && r.progressDone]}>
+            <Text style={{ fontSize: 13 }}>{i < echoed.length ? PADS[pad].emoji : "·"}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={r.padsRow}>
+        {PADS.map((pad, i) => (
+          <Pressable
+            key={pad.key}
+            disabled={awaitingNext || playing}
+            onPress={() => tapPad(i)}
+            accessibilityRole="button"
+            accessibilityLabel={t("a11yPad", { name: t(pad.key) })}
+            style={[r.pad, lit === i && r.padLit]}
+          >
+            <Text style={{ fontSize: 30 }}>{pad.emoji}</Text>
+            <Text style={r.padLabel}>{t(pad.key)}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={r.actionsRow}>
+        <Pressable
+          disabled={awaitingNext || playing}
+          onPress={playPattern}
+          accessibilityRole="button"
+          style={[r.hearBtn, { backgroundColor: tutor.color }, (awaitingNext || playing) && { opacity: 0.6 }]}
+        >
+          <Text style={r.hearBtnText}>🎧 {t("hearBeat")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            if (scene.nudge) setCoachLine(scene.nudge);
+            setHintsUsed((h) => h + 1);
+          }}
+          accessibilityRole="button"
+          style={r.hintBtn}
+        >
+          <Text style={[r.hintBtnText, { color: tutor.color }]}>{t("hint")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const r = StyleSheet.create({
+  card: { backgroundColor: "#4A044E", borderRadius: 18, padding: 14, gap: 12 },
+  status: { color: "rgba(255,255,255,.92)", fontWeight: "700", fontSize: 14.5, lineHeight: 20 },
+  progress: { flexDirection: "row", justifyContent: "center", gap: 8 },
+  progressDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(255,255,255,.15)", alignItems: "center", justifyContent: "center" },
+  progressDone: { backgroundColor: "rgba(255,255,255,.9)" },
+  padsRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
+  pad: { width: 88, height: 88, borderRadius: 20, borderWidth: 2, borderColor: "rgba(255,255,255,.35)", backgroundColor: "rgba(255,255,255,.1)", alignItems: "center", justifyContent: "center", gap: 2 },
+  padLit: { borderColor: "#FDE68A", backgroundColor: "rgba(255,255,255,.35)" },
+  padLabel: { color: "rgba(255,255,255,.85)", fontWeight: "800", fontSize: 11 },
+  actionsRow: { flexDirection: "row", justifyContent: "center", gap: 8 },
+  hearBtn: { height: 46, paddingHorizontal: 20, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  hearBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  hintBtn: { height: 46, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "rgba(255,255,255,.9)", alignItems: "center", justifyContent: "center" },
+  hintBtnText: { fontWeight: "800", fontSize: 13 },
+});

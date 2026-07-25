@@ -40,7 +40,8 @@
       "signOut": "Sign out",
       "saveAndExit": "Save & exit",
       "backToDashboard": "Back to dashboard",
-      "prev": "Previous"
+      "prev": "Previous",
+      "close": "Close"
     },
     "states": {
       "loading": "Loading…",
@@ -97,7 +98,8 @@
       "building": "Building",
       "on_grade": "On grade",
       "advanced": "Advanced"
-    }
+    },
+    "nameUnavailable": "Name unavailable"
   },
   "demo": {
     "eyebrow": "AIVO Design System",
@@ -181,6 +183,8 @@
       "encourageBody": "Take your time. We’re here to help you learn and grow.",
       "clear": "Clear",
       "badPin": "That PIN didn't work. Try again.",
+      "lockedTryLater": "Too many tries. Wait a little, then try again.",
+      "unavailable": "We can’t sign you in right now. Please try again soon.",
       "addProfileNote": "New profiles are set up by a grown-up — “Add profile” goes to the parent sign-in first."
     },
     "admin": {
@@ -368,8 +372,8 @@
       "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 30-day free trial. Then a short, calm assessment builds a just-right starting plan.",
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
-      "limitReached": "Your plan’s learner limit has been reached, so we couldn’t add {name}.",
-      "limitUpgradeCta": "See plan options to add more learners"
+      "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
+      "limitUpgradeCta": "Contact your school or district administrator to add seats"
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",
@@ -831,7 +835,9 @@
       "team": "Team & access",
       "privacy": "Privacy",
       "notifications": "Notifications",
-      "settings": "Settings"
+      "settings": "Settings",
+      "progress": "Progress",
+      "iep": "Living IEP"
     },
     "team": {
       "title": "Team & access",
@@ -880,7 +886,8 @@
         "caregivers": "No caregivers yet. Invite one to help support this learner.",
         "therapists": "No therapists yet. You can invite a therapist or accept a district provider.",
         "invitations": "No pending invitations."
-      }
+      },
+      "memberUnnamed": "Invited member"
     },
     "home": {
       "greeting": "Hi, {name}.",
@@ -970,7 +977,9 @@
         "calm": "Calm",
         "standard": "Standard",
         "focus": "Focus mode"
-      }
+      },
+      "yourLearner": "your learner",
+      "accessEnded": "Your access to that learner has ended. Showing {learner} instead."
     },
     "learnerProfile": {
       "back": "Back to dashboard",
@@ -1538,6 +1547,26 @@
         "disconnect": "Disconnect",
         "noProvidersConfigured": "No sign-in providers are configured for this environment.",
         "linkStepUpRequired": "Please verify with two-factor authentication first, then try again."
+      },
+      "padDeposits": {
+        "title": "AIVO Pad deposits",
+        "openPad": "Open AIVO Pad",
+        "subtitle": "Reservation deposits from the public waitlist.",
+        "note": "Refundable until shipment.",
+        "emptyTitle": "No deposits yet",
+        "emptyBody": "Deposits placed on the AIVO Pad reserve page appear here.",
+        "status": {
+          "held": "Held",
+          "refunded": "Refunded",
+          "pending": "Pending",
+          "canceled": "Canceled"
+        },
+        "refund": "Refund",
+        "confirmTitle": "Refund this deposit?",
+        "confirmBody": "The {amount} deposit ({code}) goes back to the original payment method and the reservation is released.",
+        "confirmCancel": "Keep deposit",
+        "confirmYes": "Refund deposit",
+        "refunded": "Deposit refunded — the money is on its way back to your payment method."
       }
     },
     "recommendations": {
@@ -1879,6 +1908,14 @@
       "nextStep": "Recommended next step",
       "homeworkTie": "Homework connection",
       "supportsActive": "Supports active"
+    },
+    "progress": {
+      "title": "Progress",
+      "scopedTo": "Showing {learner}'s progress.",
+      "openProfile": "Open full profile",
+      "emptyTitle": "No learners yet",
+      "emptyBody": "Add a learner to start tracking progress.",
+      "addLearner": "Add a learner"
     }
   },
   "learner": {
@@ -2273,8 +2310,111 @@
         "visualBars": "Bar {label}: {fill} of {den} parts shaded",
         "micButton": "Talk to your tutor",
         "closeChat": "Close the chat",
-        "exitLesson": "Exit and save your lesson"
-      }
+        "exitLesson": "Exit and save your lesson",
+        "soundToggle": "Turn lesson sounds on or off",
+        "ladderUsed": "{rung} — already used",
+        "ladderLocked": "{rung} — unlocks after the earlier steps",
+        "moveProgress": "{done} of {total} movements done"
+      },
+      "noHintPenaltyBadge": "No hint penalty — asking is smart",
+      "breakSaved": "Your spot is saved for 7 days. The clock never runs while you rest.",
+      "homeworkBanner": "We do the thinking together. You do the learning.",
+      "homeworkCoach": "Homework mode: I’ll coach every step — the thinking stays yours.",
+      "ladderHint": "A hint",
+      "ladderStrategy": "A strategy",
+      "ladderShowMe": "Show me",
+      "moveButton": "I did one!",
+      "movePace": "Real moves, your pace. No timer, ever.",
+      "coach": {
+        "ready": "One breath, then we begin.",
+        "learn": "New idea coming — small bites.",
+        "guided": "We do this one TOGETHER.",
+        "practice": "All yours. I’m right here.",
+        "show": "Show-what-you-know time. Hints still free.",
+        "reflect": "Last stop: what stuck?"
+      },
+      "hearIt": "Hear it",
+      "ccLine": "CC: “{text}”",
+      "speakFallback": "I said it — tap counts too",
+      "stage": {
+        "a11yDelete": "Delete",
+        "a11yEraser": "Eraser",
+        "a11yHelp": "Help",
+        "a11yInkClose": "Close ink mode",
+        "a11yInkColor": "Ink color {number}",
+        "a11yInkDone": "Done writing",
+        "a11yInkOpen": "Write with ink",
+        "a11yInkUndo": "Undo ink",
+        "a11yReadAloud": "Read the problem aloud",
+        "a11yTenFrame": "Ten frame: {filled} of 10 filled",
+        "a11yTheme": "{name} world",
+        "check": "Check my answer",
+        "inkBox": "Write your answer here — {tutor} reads it",
+        "inkFallback": "I couldn't quite read your writing — tap the number pad too, so I'm sure.",
+        "ladderNudge": "A nudge",
+        "ladderShowMe": "Show me",
+        "ladderStrategy": "A strategy",
+        "letsGo": "Let's go",
+        "myAnswer": "My answer",
+        "spaces": "{count} spaces",
+        "tenFrame": "Ten frame — a helper",
+        "zoneEmpty": "empty",
+        "zoneFilled": "filled",
+        "band": {
+          "a11yAddStep": "Add {dir} step",
+          "a11yAngleControls": "Angle controls",
+          "a11yCodeGrid": "Robot grid — the star is at column {x}, row {y}",
+          "a11yDegrees": "Current angle: {degrees} degrees",
+          "a11yGrid": "Coordinate grid",
+          "a11yGridPoint": "Point ({x}, {y})",
+          "a11yInterceptDown": "Decrease intercept",
+          "a11yInterceptUp": "Increase intercept",
+          "a11yKeyboardHint": "Use the arrow keys to turn the ray",
+          "a11yLeftPan": "Left pan: x and {units} ones",
+          "a11yLine": "Number line from 0 to 1 in {total} parts",
+          "a11yPad": "{name} pad",
+          "a11yRemoveOne": "Remove a one from both sides",
+          "a11yRemoveStep": "Remove step {n}: {dir}",
+          "a11yRightPan": "Right pan: {units} ones",
+          "a11ySlopeDown": "Decrease slope",
+          "a11ySlopeUp": "Increase slope",
+          "a11yTick": "Tick {index} of {total}",
+          "a11yXBlock": "The x block",
+          "areaQuestion": "Area (square units)",
+          "balanceReads": "The scale reads x + {left} = {right}",
+          "check": "Check",
+          "claimLabel": "Claim",
+          "confirmX": "x = {value} — lock it in",
+          "cornerPlaced": "Corner placed — now the area!",
+          "dirDown": "down",
+          "dirLeft": "left",
+          "dirRight": "right",
+          "dirUp": "up",
+          "evidenceConfirm": "This is my evidence",
+          "go": "Go",
+          "hearBeat": "Hear the beat",
+          "hint": "A hint",
+          "hopsCounted": "{count} hops",
+          "inkDone": "Done — show {tutor}",
+          "interceptLabel": "intercept b",
+          "nudge": "A nudge",
+          "onTarget": "Now at {degrees}°",
+          "onTargetBadge": "Right angle!",
+          "padBell": "bell",
+          "padClap": "clap",
+          "padDrum": "drum",
+          "placeFraction": "Place this fraction",
+          "planLabel": "Robo's plan",
+          "running": "Robo is following the plan…",
+          "slopeLabel": "slope m",
+          "tapSentence": "Tap the sentence that is direct evidence for the claim.",
+          "turnBigger": "Turn bigger by {degrees}°",
+          "turnSmaller": "Turn smaller by {degrees}°",
+          "xAlone": "x stands alone — x = {value}!",
+          "yourTurn": "Your turn — play it back!"
+        }
+      },
+      "sceneNeedsStage": "This activity plays on the big Stage — open it on a computer or bigger screen to play this part."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
@@ -2335,6 +2475,29 @@
         "aboutTitle": "About the scratch pad",
         "aboutBody": "Write with your finger, a stylus, or a pen — or type instead. Your work saves automatically and the grown-ups you choose can celebrate it with you."
       }
+    },
+    "lessonLock": {
+      "pill": "Lesson Lock on",
+      "pillA11y": "Lesson Lock is on. Tap for teacher unlock.",
+      "modalTitle": "Teacher unlock",
+      "modalBody": "This device is locked to AIVO while the lesson session is active. A teacher or parent can enter the unlock passcode to release it early.",
+      "placeholder": "Passcode",
+      "cancel": "Cancel",
+      "unlock": "Unlock",
+      "denied": "That passcode didn't work. Try again.",
+      "offline": "Unlocking needs an internet connection — the passcode is checked by the school server."
+    },
+    "nav": {
+      "home": "Home",
+      "stages": "Tutors",
+      "homework": "Homework",
+      "calm": "Calm Space",
+      "quizzes": "Quizzes",
+      "rewards": "Rewards",
+      "play": "Play",
+      "surfaces": "Surfaces",
+      "supports": "My supports",
+      "settings": "Settings"
     }
   },
   "homeworkHelper": {
@@ -2759,7 +2922,8 @@
       "settings": "Settings",
       "caseload": "Caseload",
       "notes": "Notes",
-      "access": "Access"
+      "access": "Access",
+      "calendar": "Schedule"
     },
     "badge": "THERAPY · Mixed caseload",
     "mixedTitle": "Mixed caseload",
@@ -2894,7 +3058,19 @@
     "access": {
       "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
       "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again.",
-      "noPendingInvitations": "No pending invitations."
+      "noPendingInvitations": "No pending invitations.",
+      "expiresOn": "Expires {date}"
+    },
+    "caseload": {
+      "title": "My caseload",
+      "districtSubtitle": "Learners assigned to you in this district.",
+      "invitedSubtitle": "Learners whose parents invited you directly.",
+      "emptyTitle": "No learners in this workspace yet",
+      "emptyBody": "A district admin or a parent must assign learners to you before they appear here.",
+      "noAccessTitle": "No caseload yet",
+      "noAccessBody": "A district admin or parent must assign learners to you before they appear here.",
+      "errorTitle": "We couldn't load your caseload",
+      "nameUnavailable": "Name unavailable"
     }
   },
   "caregiver": {
@@ -2933,7 +3109,8 @@
       "title": "Your learners",
       "subtitle": "Switch between learners you’ve been invited to support.",
       "learnerLabel": "Learner {id}…",
-      "completeAssessment": "Complete assessment"
+      "completeAssessment": "Complete assessment",
+      "nameUnavailable": "Name unavailable"
     },
     "assignments": {
       "title": "Assignments",
@@ -2987,7 +3164,8 @@
       "accept": "Accept",
       "decline": "Decline",
       "acceptError": "We couldn’t accept this invitation. Make sure you’re signed in with the invited email address and that it’s verified.",
-      "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again."
+      "invitationsLoadError": "We couldn’t load your invitations — please refresh to try again.",
+      "invitedOn": "Invited {date}"
     },
     "home": {
       "greeting": "Hi, {name} 💛",
@@ -4404,12 +4582,8 @@
     },
     "deviceBilling": {
       "back": "District admin",
-      "title": "Devices & billing",
-      "subtitle": "Managed-tablet fleet ops and country-aware checkout.",
-      "tab": {
-        "devices": "Device fleet",
-        "billing": "International billing"
-      },
+      "title": "Device fleet",
+      "subtitle": "Managed AIVO Pads and iPads for this district: policy, Lesson Lock, enrollment, and remote actions.",
       "devices": {
         "colDevice": "Device",
         "colAssigned": "Assigned",
@@ -4419,7 +4593,10 @@
       },
       "ota": {
         "title": "Staged OTA — v4.2",
-        "rollbackNote": "Auto-rollback if failures exceed 2%."
+        "rollbackNote": "Auto-rollback if failures exceed 2%.",
+        "push": "Push to ring {ring}",
+        "pushed": "OTA pushed to {count} devices",
+        "pushFailed": "OTA push failed"
       },
       "remote": {
         "title": "Remote actions",
@@ -4430,23 +4607,154 @@
         "wipe": "Wipe…",
         "wipeConfirm": "Wipe this device?",
         "wipeYes": "Yes, wipe",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "revoke": "Revoke enrollment…",
+        "revokeConfirm": "Revoke this device's enrollment? It will immediately stop syncing policy and reporting lock sessions until re-enrolled with a new code.",
+        "revokeYes": "Yes, revoke"
       },
       "bridges": {
         "title": "MDM bridges",
         "drift": "{count} config drifts detected"
       },
-      "billing": {
-        "title": "Checkout",
-        "sub": "Pick your country — we show the right way to pay, locally.",
-        "country": "Country"
-      },
       "toast": {
         "lock": "Device locked",
         "locate": "Locate request sent",
         "wipe": "Device wiped + unassigned",
-        "checkout": "Checkout started via {gateway}"
+        "revoke": "Enrollment revoked — device auth now fails closed"
+      },
+      "policy": {
+        "title": "AIVO Pad policy",
+        "sub": "Versioned device policy — kiosk, Lesson Lock, study windows, restrictions. Devices pull changes on their next sync; the kiosk profile is also pushed to managed iPads via MDM.",
+        "scope": "Scope",
+        "scopeFleet": "Fleet default",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "Kiosk",
+        "kioskEnabled": "Kiosk mode",
+        "kioskEnabledHint": "Locks managed devices to the allowed apps. iPads get an MDM Single App Mode profile; the AIVO Pad enforces natively.",
+        "kioskMode": "Mode",
+        "kioskModeSingle": "Single app",
+        "kioskModeMulti": "Multi app",
+        "allowedApps": "Allowed apps",
+        "allowedAppsHint": "Comma-separated package / bundle ids.",
+        "lockHome": "Lock home button",
+        "blockStatusBar": "Block status bar",
+        "autoLaunch": "Auto-launch AIVO",
+        "exitPasscode": "Exit passcode",
+        "exitPasscodeHint": "Teachers/parents enter this to unlock early. Verified server-side; never synced to devices.",
+        "lessonLockTitle": "Lesson Lock",
+        "lessonLockEnabled": "Lesson Lock",
+        "lessonLockEnabledHint": "When a lesson session starts, the AIVO Pad locks to the AIVO app until the session is completed.",
+        "lockOnSessionStart": "Lock when a lesson session starts",
+        "unlockOn": "Unlock when",
+        "unlockOnLessonComplete": "Lesson completes",
+        "unlockOnSessionEnd": "Session ends (incl. exit & save)",
+        "allowTeacherOverride": "Allow teacher passcode override",
+        "maxSessionMinutes": "Max session minutes",
+        "maxSessionMinutesHint": "Safety valve — the lock always releases after this many minutes. Empty = no cap.",
+        "studyWindowsTitle": "Study windows",
+        "studyWindowsHint": "When devices may be used. No windows = no schedule restriction.",
+        "windowStart": "Start",
+        "windowEnd": "End",
+        "windowTimezone": "Timezone",
+        "addWindow": "Add window",
+        "removeWindow": "Remove",
+        "days": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun"
+        },
+        "restrictionsTitle": "Device restrictions",
+        "restrictionsHint": "Checked = allowed on the device.",
+        "restrictCamera": "Camera",
+        "restrictBluetooth": "Bluetooth",
+        "restrictUnknownApps": "Install unknown apps",
+        "save": "Save policy",
+        "saved": "Policy saved — v{version} rolls out on the next device sync.",
+        "saveFailed": "Could not save the policy",
+        "invalidWindow": "Study window times must be HH:MM with at least one day."
+      },
+      "lock": {
+        "title": "Lesson Lock activity",
+        "sub": "Lock sessions across the fleet. Early unlocks are audited.",
+        "empty": "No lock sessions yet. They appear when a lesson starts on an enrolled AIVO Pad.",
+        "colLearner": "Learner",
+        "colLesson": "Lesson",
+        "colDevice": "Device",
+        "colState": "State",
+        "colStarted": "Started",
+        "override": "Unlock…",
+        "overrideConfirm": "Unlock this device now? The learner's saved lesson progress is kept.",
+        "overrideYes": "Yes, unlock",
+        "overridden": "Device unlocked",
+        "overrideFailed": "Could not unlock",
+        "state": {
+          "locked": "Locked",
+          "completed": "Completed",
+          "overridden": "Overridden",
+          "expired": "Expired"
+        }
+      },
+      "enroll": {
+        "title": "Device enrollment",
+        "sub": "Mint a one-time code; a factory-fresh Pad scans the provisioning QR (or you type the code on the device) and enrolls itself.",
+        "button": "Enroll device",
+        "nameLabel": "Device name",
+        "namePlaceholder": "e.g. iPad · Rm 22-04",
+        "poolLabel": "Pool (optional)",
+        "poolPlaceholder": "e.g. rm-22",
+        "ttlLabel": "Code valid for",
+        "ttl60": "1 hour",
+        "ttl240": "4 hours",
+        "ttl1440": "24 hours",
+        "create": "Create code",
+        "createFailed": "Could not create the enrollment code",
+        "codeTitle": "One-time enrollment code",
+        "codeNote": "Shown once — only a hash is stored. Expires {expires}.",
+        "qrTitle": "Android Enterprise provisioning payload",
+        "qrNote": "Factory-reset device → tap the welcome screen 6 times → scan this payload as a QR. It sets AIVO as device owner (full Lesson Lock) and auto-enrolls with the code above.",
+        "qrIncomplete": "APK download URL/checksum not configured (AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM) — the payload carries placeholders until ops sets them.",
+        "copy": "Copy payload",
+        "copied": "Copied",
+        "done": "Done",
+        "pendingTitle": "Enrollment codes",
+        "pendingEmpty": "No enrollment codes yet.",
+        "cancel": "Cancel code",
+        "cancelled": "Enrollment code cancelled",
+        "cancelFailed": "Could not cancel the code",
+        "status": {
+          "pending": "Pending",
+          "redeemed": "Redeemed",
+          "revoked": "Cancelled",
+          "expired": "Expired"
+        },
+        "expires": "expires {when}"
       }
+    },
+    "iepOps": {
+      "title": "IEP lifecycle operations",
+      "sub": "Live pipeline across evidence, generation, review, signatures, and recommendations — aggregates only.",
+      "openRecommendations": "Open recommendation inbox",
+      "platformPrivacyBanner": "Platform view shows aggregates only. Child-level records require an active authorized relationship and every access is audited.",
+      "alertsTitle": "Needs attention",
+      "alertGenerationDeadLetter": "generation(s) exhausted retries and need human help",
+      "alertSagaFailed": "amendment apply saga(s) failed or compensated",
+      "alertNotificationsFailed": "notification(s) failed delivery",
+      "alertReviewsOverdue": "active IEP(s) past their annual review date",
+      "alertReadinessBlocked": "learner(s) blocked on required evidence",
+      "kpiReadiness": "Avg evidence readiness",
+      "kpiGeneration": "Generations succeeded",
+      "kpiRecommendationsOpen": "Recommendations awaiting decision",
+      "kpiRecommendationsApplied": "Recommendations applied",
+      "kpiSignaturesAwaiting": "Signatures outstanding",
+      "kpiDueSoon": "Reviews due in 30 days",
+      "kpiEvidenceToDraft": "Avg days evidence → draft",
+      "kpiDraftToActive": "Avg days draft → active",
+      "funnelTitle": "Lifecycle pipeline",
+      "materialityNote": "Recommendations by materiality: {material} material, {minor} minor. Material changes require consent per the district policy."
     }
   },
   "marketing": {
@@ -4483,7 +4791,9 @@
       "schools": "For Schools",
       "pricing": "Pricing",
       "login": "Log in",
-      "getStarted": "Start Free Trial"
+      "getStarted": "Start Free Trial",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "New"
     },
     "hero": {
       "badge": "Built for neurodiverse learners",
@@ -4650,7 +4960,8 @@
         "deleteAccount": "Delete Account",
         "accessibility": "Accessibility",
         "security": "Security",
-        "trust": "Trust Center"
+        "trust": "Trust Center",
+        "aivoPad": "AIVO Pad"
       },
       "rights": "© 2026 AIVO Learning. All rights reserved.",
       "builtWith": "Built with care for every mind. ❤️"
@@ -6384,7 +6695,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How much does AIVO cost?",
-        "a": "AIVO Free is $0 forever: one learner, 2 tutors — Sage (English Language Arts) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core ELA + Math plus 2 additional subjects you choose, for up to 3 learners. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors, for up to 5 learners. Pro and Premium start with a 30-day free trial — a card is required up front but is not charged until the trial ends, and the plan converts to paid at trial end unless you cancel first. Schools and districts get custom Enterprise pricing.",
+        "a": "AIVO Free is $0 forever: 2 tutors — Sage (English Language Arts) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core ELA + Math plus 2 additional subjects you choose. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a 30-day free trial — a card is required up front but is not charged until the trial ends, and the plan converts to paid at trial end unless you cancel first. Schools and districts get custom Enterprise pricing.",
         "facts": [
           "Free: 2 tutors (Sage & Nova), 60 min/week — no card, ever",
           "Pro: $39.99/learner/mo — unlimited ELA + Math, plus 2 subjects you choose",
@@ -6490,7 +6801,7 @@
           },
           {
             "q": "How many children can use one plan?",
-            "a": "Free covers 1 learner. Pro covers up to 3 learners and Premium up to 5 — both are billed per learner. Schools and districts get contract-based seats under Enterprise."
+            "a": "Exactly one — every subscription covers a single learner, and no subscription is ever shared between two learners. You can add as many learners as you like: each new learner starts on Free, and you pick a plan for each learner individually (for example, one child on Premium and another on Free). Schools and districts get contract-based seats under Enterprise — also one seat per learner."
           },
           {
             "q": "Do you offer school and district pricing?",
@@ -6607,7 +6918,7 @@
             },
             {
               "name": "Ofem Ekapong Ofem",
-              "role": "Co-Founder & Chief Strategy Officer",
+              "role": "Co-Founder/Chief Executive Officer",
               "image": "/assets/team/ofem.png",
               "bio": "Ofem Ofem is a business executive with nearly two decades of experience in workforce development, human capital strategy, and organizational leadership. He served as Managing Director of SmartCity Lagos, a $10 billion smart-city initiative assessed by PwC as one of the largest single foreign direct investments in Nigerian history. He is a published scholar completing his Doctor of Business Administration at Saint Mary's University of Minnesota, with a focus on AI governance."
             },
@@ -7304,6 +7615,632 @@
           "reply": "There's no such thing as drawing it wrong — art is about your ideas. Let's start with shapes and colors you like, and see where they take us."
         }
       }
+    },
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — a calmer, more personal way to learn",
+        "description": "AIVO Pad is the AIVO Learning tablet purpose-built for neurodiverse learners: sensory-friendly display, camera privacy shutter, durable bumper, magnetic stylus, and the AIVO Learning Suite built in. Join the free waitlist — or reserve with a refundable deposit.",
+        "keywords": "AIVO Pad, learning tablet, neurodiverse tablet, special education tablet, sensory-friendly tablet, kids learning device, AIVO Learning"
+      },
+      "breadcrumb": "AIVO Pad",
+      "common": {
+        "cta": "Join the Waitlist"
+      },
+      "announcement": {
+        "text": "Be among the first to experience AIVO Pad. Join the early access list.",
+        "dismiss": "Dismiss announcement"
+      },
+      "hero": {
+        "eyebrow": "AIVO Hardware",
+        "tagline": "A calmer, more personal way to learn.",
+        "support": "Purpose-built for neurodiverse learners, AIVO Pad combines supportive hardware, adaptive learning tools, and the AIVO Learning Suite in one focused experience.",
+        "availability": "Waitlist open",
+        "colorLabel": "Color",
+        "chooseColor": "Choose a color",
+        "selectColor": "Select color {name}",
+        "viewSpecs": "View specifications",
+        "trustDeposit": "Free to join — or reserve with a refundable {amount} deposit.",
+        "trustFree": "No payment required to join the waitlist.",
+        "depositLine": "Optional: reserve today with a refundable deposit from {amount} for priority access when ordering opens.",
+        "depositCta": "Reserve with deposit →",
+        "mock": {
+          "greeting": "Hi Jay! Ready for reading?",
+          "lockPill": "Lesson Lock on",
+          "step": "Step 2 of 6 · Word blends",
+          "note": "Everything else can wait. Right now it's just you and the lesson."
+        }
+      },
+      "price": {
+        "unannounced": {
+          "line": "Pricing will be announced soon.",
+          "sub": "Waitlist members hear first — no payment required."
+        },
+        "estimated": {
+          "line": "Expected from {price}",
+          "sub": "Estimated pricing — final pricing confirmed before launch."
+        },
+        "confirmed": {
+          "line": "{price}",
+          "sub": "Launch timing to be announced."
+        }
+      },
+      "gallery": {
+        "zoom": "Zoom",
+        "zoomAria": "Zoom image",
+        "groupLabel": "Product views",
+        "detailNote": "Detail views shown in Lavender + Teal and Charcoal. All imagery: pre-production hardware.",
+        "lightboxLabel": "Image viewer",
+        "close": "Close image viewer",
+        "prev": "Previous image",
+        "next": "Next image",
+        "views": {
+          "front": "Front view in {name}",
+          "rear": "Rear view",
+          "side": "Side view",
+          "kickstand": "Kickstand view",
+          "privacy": "Privacy shutter view",
+          "stylus": "Stylus view",
+          "lifestyle": "Lifestyle view"
+        },
+        "alts": {
+          "front": "AIVO Pad in {name}, three-quarter front view with the magnetic stylus",
+          "rear": "AIVO Pad rear view with the AIVO icon and carry handle — shown in Lavender + Teal",
+          "side": "AIVO Pad side profile with the magnetic stylus docked — shown in Lavender + Teal",
+          "kickstand": "AIVO Pad with the adjustable kickstand open — shown in Charcoal",
+          "privacy": "Close-up of the camera privacy shutter — shown in Lavender + Teal",
+          "stylus": "Close-up of the pressure-sensitive AIVO stylus — shown in Charcoal",
+          "lifestyle": "A learner writing on the AIVO Pad with the stylus at a desk"
+        }
+      },
+      "why": {
+        "eyebrow": "Why AIVO Pad",
+        "title": "Designed around the learner—not the device.",
+        "sub": "Most tablets are built for everyone, which means they're built for no one in particular. AIVO Pad starts from how neurodiverse minds actually learn.",
+        "items": [
+          {
+            "title": "Sensory-friendly experience",
+            "body": "An anti-glare, blue-light-managed display and a calm, clutter-free interface reduce overwhelm."
+          },
+          {
+            "title": "Adaptive, AI-supported learning",
+            "body": "The AI Coach and adaptive lessons meet each learner where they are, one step at a time."
+          },
+          {
+            "title": "Privacy by design",
+            "body": "A physical camera shutter and family-first data practices keep learners safe and confident."
+          },
+          {
+            "title": "Durable everyday hardware",
+            "body": "An impact-resistant bumper, reinforced corners, and tactile controls handle real days."
+          }
+        ]
+      },
+      "suite": {
+        "eyebrow": "AIVO Learning Suite",
+        "title": "Hardware and software, made for each other.",
+        "sub": "Every AIVO Pad comes with the three AIVO learning experiences built in — the same platform families and schools already use.",
+        "caption": "On-device learning path chooser",
+        "pickerAlt": "AIVO Pad interface showing the learning path chooser with Explorer, Navigator, and Scholar",
+        "apps": [
+          {
+            "id": "explorer",
+            "name": "Explorer",
+            "body": "Discover ideas, build curiosity, and learn through guided exploration."
+          },
+          {
+            "id": "navigator",
+            "name": "Navigator",
+            "body": "Plan tasks, stay organized, and move through learning one step at a time."
+          },
+          {
+            "id": "scholar",
+            "name": "Scholar",
+            "body": "Strengthen understanding, practice skills, and build academic confidence."
+          }
+        ],
+        "cta": "Explore the AIVO platform"
+      },
+      "stories": {
+        "label": "Feature stories",
+        "items": [
+          {
+            "kicker": "Sensory-friendly display",
+            "title": "A screen that stays calm.",
+            "body": "Anti-glare finish, managed blue light, and an interface designed to reduce overwhelm — so attention goes to the work, not the screen. Paired with the pressure-sensitive stylus, writing feels natural from the first stroke.",
+            "points": [
+              "Anti-glare, easy on young eyes",
+              "Calm, clutter-free learner interface",
+              "Natural writing with the AIVO stylus"
+            ]
+          },
+          {
+            "kicker": "Camera privacy shutter",
+            "title": "Privacy you can see and feel.",
+            "body": "A physical shutter slides over the camera — no settings, no guesswork. When it's closed, it's closed. Families and classrooms get confidence at a glance.",
+            "note": "Part of AIVO's privacy-by-design promise"
+          },
+          {
+            "kicker": "Built to protect",
+            "title": "Ready for backpacks and busy hands.",
+            "body": "The impact-resistant bumper with reinforced corners is part of the design, not an accessory. A durable matte finish and tactile controls stand up to everyday drops, desks, and therapy sessions.",
+            "points": [
+              "Impact-resistant edges and corners",
+              "Adjustable kickstand for any surface",
+              "Easy to carry between school, home, and therapy"
+            ]
+          },
+          {
+            "kicker": "Magnetic stylus",
+            "title": "Always charged. Always within reach.",
+            "body": "The pressure-sensitive AIVO stylus snaps magnetically to the side of the Pad, where it charges and waits. Comfortable for small hands, expressive enough for math, writing, and drawing.",
+            "note": "Secure magnetic dock with charging"
+          }
+        ],
+        "alts": {
+          "0": "A learner solving 7 × 8 on the AIVO Pad with the stylus at a desk",
+          "1": "Close-up of the AIVO Pad camera privacy shutter, shown in Lavender + Teal",
+          "2": "Rear view of the AIVO Pad in Charcoal showing the durable matte enclosure and AIVO icon",
+          "3": "Close-up of the pressure-sensitive AIVO stylus in Charcoal"
+        }
+      },
+      "details": {
+        "title": "Thoughtful details. Stronger learning.",
+        "alts": {
+          "kickstand": "Adjustable kickstand detail",
+          "tactile": "Tactile controls detail",
+          "usbc": "USB-C charging detail",
+          "speakers": "Stereo speakers detail"
+        }
+      },
+      "specs": {
+        "eyebrow": "Specifications",
+        "title": "Key specifications",
+        "showAll": "Show all specifications",
+        "hideAll": "Hide full specifications",
+        "chips": [
+          {
+            "title": "Sensory-friendly display",
+            "sub": "Anti-glare · blue-light managed"
+          },
+          {
+            "title": "Magnetic stylus",
+            "sub": "Pressure-sensitive · docks & charges"
+          },
+          {
+            "title": "Camera privacy shutter",
+            "sub": "Physical slider · front & rear cameras"
+          },
+          {
+            "title": "Impact-resistant bumper",
+            "sub": "Reinforced corners · matte finish"
+          },
+          {
+            "title": "All-day battery",
+            "sub": "USB-C charging"
+          },
+          {
+            "title": "Stereo speakers",
+            "sub": "Tuned for focused learning"
+          }
+        ],
+        "groups": [
+          {
+            "title": "Display",
+            "rows": [
+              {
+                "k": "Type",
+                "v": "Sensory-friendly display with anti-glare finish"
+              },
+              {
+                "k": "Eye comfort",
+                "v": "Blue-light managed for young eyes"
+              },
+              {
+                "k": "Stylus support",
+                "v": "Magnetic AIVO stylus, pressure-sensitive"
+              }
+            ]
+          },
+          {
+            "title": "Design & durability",
+            "rows": [
+              {
+                "k": "Enclosure",
+                "v": "Impact-resistant bumper with reinforced corners"
+              },
+              {
+                "k": "Kickstand",
+                "v": "Adjustable, multiple viewing angles"
+              },
+              {
+                "k": "Controls",
+                "v": "Tactile buttons"
+              },
+              {
+                "k": "Colors",
+                "v": "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple"
+              }
+            ]
+          },
+          {
+            "title": "Camera & privacy",
+            "rows": [
+              {
+                "k": "Privacy",
+                "v": "Physical camera privacy shutter"
+              },
+              {
+                "k": "Cameras",
+                "v": "Front and rear cameras"
+              }
+            ]
+          },
+          {
+            "title": "Battery & charging",
+            "rows": [
+              {
+                "k": "Battery",
+                "v": "All-day battery for school, therapy, and home"
+              },
+              {
+                "k": "Charging",
+                "v": "USB-C"
+              }
+            ]
+          },
+          {
+            "title": "Audio",
+            "rows": [
+              {
+                "k": "Speakers",
+                "v": "Stereo speakers tuned for focused learning"
+              }
+            ]
+          },
+          {
+            "title": "Accessibility",
+            "rows": [
+              {
+                "k": "Display",
+                "v": "Sensory-friendly themes and reduced-motion modes"
+              },
+              {
+                "k": "Input",
+                "v": "Touch and stylus, with accommodations via AIVO Learning"
+              },
+              {
+                "k": "Focus",
+                "v": "Distraction-management and Brain Break tools"
+              }
+            ]
+          },
+          {
+            "title": "Software",
+            "rows": [
+              {
+                "k": "Learning suite",
+                "v": "Explorer, Navigator & Scholar built in"
+              },
+              {
+                "k": "AI support",
+                "v": "AIVO AI Coach"
+              },
+              {
+                "k": "Controls",
+                "v": "Parent, educator, and administrator controls"
+              }
+            ]
+          },
+          {
+            "title": "Performance & connectivity",
+            "rows": [],
+            "note": "Processor, memory, storage, and connectivity details will be announced closer to launch."
+          }
+        ],
+        "footnote": "Processor, memory, storage, connectivity, dimensions, weight, and battery figures will be published before launch. Only confirmed details are listed here."
+      },
+      "pricingSection": {
+        "eyebrow": "Pricing & availability",
+        "title": "Transparent from day one.",
+        "sub": "No hidden bundles, no pressure. Waitlist members hear about pricing and availability first.",
+        "box": {
+          "title": "What's in the box",
+          "items": [
+            "AIVO Pad with integrated protective bumper",
+            "Magnetic AIVO stylus",
+            "AIVO Learning Suite — Explorer, Navigator & Scholar"
+          ],
+          "note": "Charger, cable, and documentation will be confirmed before launch."
+        },
+        "depositLink": "Or reserve with a refundable {amount} deposit →",
+        "estimateDisclaimer": "Expected pricing and availability are subject to change before launch. Waitlist members will receive final details before reservations or purchases are confirmed.",
+        "schools": {
+          "title": "Schools & districts",
+          "body": "Planning a classroom, program, or district deployment? Our team helps with volume purchasing, device management, rostering, and implementation planning.",
+          "items": [
+            "Volume pricing and quotes",
+            "Deployment & device management support",
+            "Implementation planning with the AIVO team"
+          ],
+          "cta": "Talk to the AIVO Team"
+        }
+      },
+      "pathways": {
+        "title": "Made for the whole support network.",
+        "cards": [
+          {
+            "title": "For families",
+            "body": "A personal learning device designed to support focus, confidence, and independence — at the kitchen table or on the couch.",
+            "cta": "Join the waitlist"
+          },
+          {
+            "title": "For educators",
+            "body": "A consistent interface for guided instruction, practice, and learner support — the same AIVO platform across every desk.",
+            "cta": "See AIVO for educators"
+          },
+          {
+            "title": "For schools & districts",
+            "body": "Device management, deployment support, volume purchasing, and implementation planning for programs of any size.",
+            "cta": "Talk to the AIVO Team"
+          }
+        ],
+        "alts": {
+          "0": "A child learning on the AIVO Pad at home on a sofa",
+          "1": "The AIVO Pad learner dashboard interface",
+          "2": "AIVO Pad rear view with carry handle, shown in Lavender + Teal"
+        }
+      },
+      "waitlistBand": {
+        "title": "Be among the first to experience AIVO Pad.",
+        "sub": "Join the waitlist for launch updates, pricing announcements, availability, and early reservation access.",
+        "yourColor": "Your color: {name}",
+        "changeNote": "You can change your preferred color anytime."
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "sub": "Honest answers — and \"we'll tell you when we know\" where details aren't final yet.",
+        "priceQ": "How much will it cost?",
+        "priceUnannouncedA": "Pricing will be announced soon. Waitlist members receive pricing details before anyone else.",
+        "priceEstimatedA": "Expected pricing starts from {price}. Final pricing will be confirmed before launch, and waitlist members hear first.",
+        "priceConfirmedA": "AIVO Pad is {price}. Final availability details are shared with waitlist members first.",
+        "depositQ": "Is a reservation deposit required?",
+        "depositEnabledA": "No — joining the waitlist is free. If you want priority reservation access, you can optionally place a refundable deposit (minimum {amount}). Deposits are fully refundable any time before shipment.",
+        "depositDisabledA": "No. Joining the waitlist is free. If refundable reservation deposits open later, waitlist members will be invited first.",
+        "items": [
+          {
+            "q": "When will AIVO Pad be available?",
+            "a": "AIVO Pad is in development now. Launch timing will be announced soon — waitlist members are the first to hear about availability and early reservation access."
+          },
+          {
+            "q": "Is joining the waitlist free?",
+            "a": "Yes. Joining the waitlist is completely free and requires no payment — just your contact details and preferences."
+          },
+          {
+            "q": "Which colors will be available?",
+            "a": "Five colors are planned: AIVO Violet, AIVO Aqua, Midnight Navy, Lavender + Teal, and Orchid Purple. Your waitlist color preference helps us plan and is not binding."
+          },
+          {
+            "q": "Is the stylus included?",
+            "a": "The magnetic, pressure-sensitive AIVO stylus is designed to ship with every AIVO Pad. Final box contents will be confirmed before launch."
+          },
+          {
+            "q": "Is AIVO Pad designed only for home use?",
+            "a": "No — it is built for home, classroom, and therapy settings alike, with the same AIVO Learning platform and adult controls across all of them."
+          },
+          {
+            "q": "Can schools and districts place volume orders?",
+            "a": "Yes. Schools and districts can plan deployments with volume purchasing, device management, and implementation support. Use \"Talk to the AIVO Team\" to start the conversation."
+          },
+          {
+            "q": "What software is included?",
+            "a": "The AIVO Learning Suite comes built in: Explorer, Navigator, and Scholar, plus the AI Coach — with parent, educator, and administrator controls."
+          },
+          {
+            "q": "How does the camera privacy shutter work?",
+            "a": "A physical shutter slides over the camera lens. When it is closed, the camera is physically blocked — no software setting required."
+          },
+          {
+            "q": "Can I change my preferred color later?",
+            "a": "Yes. Your color preference on the waitlist is just a preference — you can change it any time before ordering."
+          },
+          {
+            "q": "Which regions will be supported at launch?",
+            "a": "Launch regions will be announced with availability. The waitlist asks for your country or region so we can plan rollout — joining is open worldwide."
+          }
+        ]
+      },
+      "finalCta": {
+        "title": "AIVO Pad is built for every learner.",
+        "sub": "Calm hardware. Adaptive learning. One connected experience for home, school, and therapy.",
+        "talk": "Talk to the AIVO Team"
+      },
+      "reserve": {
+        "meta": {
+          "title": "Join the AIVO Pad waitlist — free, or reserve with a refundable deposit",
+          "description": "Join the AIVO Pad waitlist free for launch updates and early access — or place a refundable deposit for priority reservation access when ordering opens."
+        },
+        "back": "Back to AIVO Pad",
+        "eyebrow": "AIVO Pad early access",
+        "heading": {
+          "waitlist": "Join the AIVO Pad waitlist",
+          "deposit": "Reserve your AIVO Pad",
+          "payment": "Confirm your deposit"
+        },
+        "sub": {
+          "form": "Join free for launch updates and early access — or place a refundable deposit for priority when ordering opens. No payment is required to join.",
+          "payment": "Almost done — confirm your refundable deposit to hold priority reservation access."
+        },
+        "plans": {
+          "label": "Choose how to join",
+          "free": {
+            "title": "Join free",
+            "body": "Launch updates, pricing news, and early access invitations."
+          },
+          "deposit": {
+            "title": "Reserve with deposit",
+            "fromPrice": "from {amount}",
+            "body": "Priority reservation access when ordering opens. Fully refundable."
+          }
+        },
+        "amount": {
+          "label": "Deposit amount",
+          "min": "(minimum {amount})",
+          "refundNote": "Refundable any time before shipment",
+          "customAria": "Custom deposit amount in dollars"
+        },
+        "errors": {
+          "first": "Enter a first name.",
+          "last": "Enter a last name.",
+          "email": "Enter an email address.",
+          "emailFormat": "Enter a valid email address, like you@email.com.",
+          "country": "Select a country or region.",
+          "relationship": "Select your relationship to AIVO Pad.",
+          "consent": "Please consent to receive AIVO Pad updates to join the waitlist.",
+          "amount": "Enter a deposit of at least {amount}."
+        },
+        "banners": {
+          "fixTitle": "Please fix the following to continue:",
+          "dupTitle": "You're already on the list.",
+          "dupBody": "This email is already registered for AIVO Pad updates. We'll keep sending news to that address. Need help?",
+          "dupContact": "Contact support",
+          "serverTitle": "Something went wrong on our end.",
+          "serverBody": "Your details were not saved. Please try again in a moment, or contact support if it keeps happening.",
+          "offlineTitle": "You appear to be offline.",
+          "offlineBody": "Check your connection and try again — nothing was submitted."
+        },
+        "fields": {
+          "firstName": "First name",
+          "lastName": "Last name",
+          "email": "Email address",
+          "country": "Country or region",
+          "relationship": "I am a…",
+          "select": "Select…",
+          "otherCountry": "Other",
+          "relationships": {
+            "parent": "Parent or caregiver",
+            "educator": "Educator",
+            "school-admin": "School or district administrator",
+            "therapist": "Therapist or specialist",
+            "organization": "Organization",
+            "other": "Other"
+          },
+          "color": "Preferred color",
+          "colorNote": "Carried over from the product page — you can change it any time.",
+          "orgTitle": "About your school or organization",
+          "optional": "(optional)",
+          "org": "Organization or school name",
+          "qty": "Estimated number of devices",
+          "use": "Intended use",
+          "uses": {
+            "home": "Home learning",
+            "school": "Classroom / school",
+            "therapy": "Therapy sessions",
+            "mixed": "A mix of settings"
+          },
+          "src": "How did you hear about AIVO Pad?",
+          "sources": {
+            "search": "Search",
+            "social": "Social media",
+            "educator": "Educator or therapist",
+            "friend": "Friend or family",
+            "school": "School or district",
+            "newsletter": "AIVO newsletter",
+            "other": "Other"
+          },
+          "comments": "Anything you'd like us to know?",
+          "commentsPlaceholder": "Please don't include your child's name or any student information.",
+          "consent": "I'd like to receive AIVO Pad updates — launch news, pricing announcements, and early access invitations. Unsubscribe anytime."
+        },
+        "submit": {
+          "free": "Join the AIVO Pad Waitlist",
+          "deposit": "Continue to payment — {amount}",
+          "submitting": "Submitting…"
+        },
+        "payment": {
+          "edit": "Edit details",
+          "orderSummary": "Order summary",
+          "item": "Item",
+          "itemName": "AIVO Pad reservation deposit",
+          "color": "Preferred color",
+          "email": "Waitlist email",
+          "total": "Total today",
+          "method": "Payment method",
+          "secure": "Secure",
+          "pay": "Pay {amount} refundable deposit",
+          "paying": "Processing…",
+          "refundNote": "Fully refundable any time before shipment. Charged in your local currency at checkout."
+        },
+        "summary": {
+          "planFree": "Free waitlist · $0",
+          "planDeposit": "Refundable deposit · {amount}",
+          "nextTitle": "What happens next",
+          "step1Title": "We confirm your spot",
+          "step1Body": "on the AIVO Pad waitlist.",
+          "step2Title": "You hear news first",
+          "step2Body": "— pricing, availability, and launch details.",
+          "step3FreeTitle": "Early reservation access",
+          "step3FreeBody": "when ordering opens.",
+          "step3DepositTitle": "Priority reservation access",
+          "step3DepositBody": "— your deposit holds your place at the front of the line.",
+          "trustFree": "No payment required to join the waitlist.",
+          "trustDeposit": "Deposits are fully refundable any time before shipment.",
+          "notBinding": "Your color preference isn't binding, and you can leave the list anytime."
+        },
+        "privacy": {
+          "text": "We only use your details for AIVO Pad updates. We never ask for student personal information.",
+          "link": "Privacy Policy"
+        }
+      },
+      "thankYou": {
+        "meta": {
+          "title": "AIVO Pad — waitlist confirmation"
+        },
+        "waitlistTitle": "You're on the list!",
+        "waitlistTitleNamed": "You're on the list, {first}!",
+        "depositTitle": "Your AIVO Pad is reserved!",
+        "depositTitleNamed": "Your AIVO Pad is reserved, {first}!",
+        "depositLead": "Your refundable deposit holds priority reservation access.",
+        "body": "We'll send product updates, pricing details, and availability information to <e>{email}</e>. Your current preferred color is <c>{color}</c>.",
+        "receipt": {
+          "title": "Deposit receipt",
+          "heldChip": "Deposit held · refundable",
+          "resId": "Reservation ID",
+          "amount": "Refundable deposit",
+          "gateway": "Paid via",
+          "note": "Your deposit holds priority reservation access and is fully refundable any time before shipment. It appears in your AIVO billing.",
+          "pendingChip": "Payment processing",
+          "pendingNote": "We're confirming your payment with the provider — approve the prompt on your phone if asked. Your deposit appears in your AIVO billing as soon as it's confirmed."
+        },
+        "actions": {
+          "viewBilling": "View in billing",
+          "updateColor": "Update color preference",
+          "share": "Share AIVO Pad",
+          "shareCopied": "Link copied ✓",
+          "return": "Return to the product page",
+          "contact": "Contact support"
+        },
+        "upsell": {
+          "text": "Want priority when ordering opens?",
+          "cta": "Reserve with a refundable deposit →"
+        },
+        "empty": {
+          "title": "Looking for the AIVO Pad waitlist?",
+          "body": "This page confirms new waitlist sign-ups and reservations. It looks like you haven't joined yet on this device — it only takes a minute.",
+          "join": "Join the Waitlist",
+          "explore": "Explore the AIVO Pad"
+        },
+        "footNote": "You can unsubscribe from AIVO Pad updates at any time. Deposits are refundable before shipment.",
+        "privacyLink": "Privacy Policy"
+      },
+      "teaser": {
+        "eyebrow": "Introducing AIVO Pad",
+        "title": "Built for learning, not distractions",
+        "sub": "Our dedicated learning tablet opens into AIVO and stays there. Lesson Lock keeps every other app out of reach until the session is done.",
+        "cta": "Meet the AIVO Pad",
+        "point1": "Lesson Lock until the session completes",
+        "point2": "Teacher & parent override passcode",
+        "point3": "Free waitlist open · optional refundable deposit"
+      }
     }
   },
   "mobile": {
@@ -7357,7 +8294,13 @@
       "notes": "Notes",
       "play": "Play",
       "access": "Access",
-      "assignments": "Assignments"
+      "assignments": "Assignments",
+      "iepReview": "IEP",
+      "more": "More",
+      "notifications": "Updates",
+      "team": "Care team",
+      "privacy": "Privacy",
+      "sectionUtility": "More"
     },
     "actions": {
       "close": "Close",
@@ -7377,7 +8320,25 @@
       "errorBody": "We couldn't load this. Please try again.",
       "retry": "Try again",
       "permTitle": "Parent-only",
-      "permBody": "This area is managed by the parent. Ask them to share access if you need it."
+      "permBody": "This area is managed by the parent. Ask them to share access if you need it.",
+      "restrictedBody": "This part hasn't been shared with you.",
+      "offlineTitle": "You're offline",
+      "offlineQueued": "You're offline — {count} change(s) waiting to sync",
+      "syncNow": "Sync now",
+      "updatedAgo": "Updated {minutes}m ago",
+      "refresh": "Refresh",
+      "willSync": "Will sync",
+      "tryAgainIn": "Try again in {time}",
+      "revokedTitle": "Access has ended",
+      "revokedNamed": "Your access to {learner} has ended.",
+      "revokedContact": "{contact} can restore it.",
+      "conflictTitle": "Someone else saved a newer version",
+      "conflictBody": "Your changes weren't saved. Choose which version to keep.",
+      "keepMine": "Keep mine",
+      "takeNewest": "Take newest",
+      "inviteExpiredTitle": "This invitation has expired",
+      "inviteExpiredBody": "Ask whoever invited you to send a new one.",
+      "requestNewInvite": "Request a new invitation"
     },
     "learner": {
       "home": {
@@ -8851,7 +9812,8 @@
         "decline": "Decline",
         "respondError": "Couldn't {kind} this invitation — try again.",
         "statusAccepted": "Accepted",
-        "statusPending": "Pending"
+        "statusPending": "Pending",
+        "nameUnavailable": "Name unavailable"
       },
       "learnerDetail": {
         "tabOverview": "Overview",
@@ -9407,7 +10369,8 @@
         "acceptCta": "Accept & provide assessment",
         "declining": "Declining…",
         "declineCta": "Decline invitation",
-        "note": "The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share."
+        "note": "The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share.",
+        "learnerFallback": "your learner"
       },
       "therapistSessions": {
         "saveError": "The note could not be saved.",
@@ -9442,15 +10405,16 @@
         "pendingSection": "PENDING INVITATIONS",
         "loading": "Loading…",
         "none": "None.",
-        "invMeta": "Learner {id}… · expires {date}",
+        "invMeta": "{learner} · expires {date}",
         "tokenPlaceholder": "Paste invitation token from email",
         "couldNotAccept": "Could not accept",
         "accept": "Accept",
         "decline": "Decline",
         "activeSection": "ACTIVE RELATIONSHIPS",
         "noGrants": "You don't have any active grants yet.",
-        "grantMeta": "Learner {id}… · {status}",
-        "morePerms": "+ {count} more"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count} more",
+        "nameUnavailable": "Name unavailable"
       },
       "messages": {
         "title": "Messages",
@@ -9669,6 +10633,9 @@
       "chooseLearnerTitle": "Choose a learner",
       "chooseLearnerBody": "Several learners are shared with you. Pick one above to see how they're doing.",
       "accessNote": "Caregiver access: what you see here is exactly what the family's access grants allow. Account and billing stay with the parent."
+    },
+    "identity": {
+      "unnamed": "Your account"
     }
   },
   "iep": {
@@ -9710,7 +10677,8 @@
       "eyebrow": "AIVO proposes · awaiting team agreement",
       "agreeCount": "{n} of {m} agreed",
       "agree": "Agree",
-      "discuss": "Discuss"
+      "discuss": "Discuss",
+      "recorded": "Your decision is recorded. It applies once the rest of the required approvals (like parent consent) are complete."
     },
     "agreedDone": "Team agreed — the goal target and present levels were updated and logged to the audit trail.",
     "plaafp": {
@@ -10005,6 +10973,95 @@
       "photoImport": "Add a photo or scan",
       "photoHint": "Photo import uses server-side OCR when it is configured — you can always paste the document text instead.",
       "dateHint": "Date, e.g. 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ Awaiting assessments",
+      "ready_for_generation": "◔ Evidence ready",
+      "generating": "◐ Generating",
+      "generation_failed": "⚠ Generation needs help",
+      "draft": "◑ Draft ready",
+      "team_review": "◕ Team review",
+      "changes_requested": "✎ Changes requested",
+      "approval_pending": "◕ Approvals",
+      "signature_pending": "✍ Signatures",
+      "approved": "✓ Approved",
+      "active": "● Active",
+      "amendment_proposed": "✦ Amendment proposed",
+      "amendment_review": "✦ Amendment review",
+      "superseded": "▣ Superseded",
+      "archived": "▣ Archived"
+    },
+    "activation": {
+      "checklist": "Activation checklist",
+      "hide": "Hide checklist",
+      "activate": "Activate IEP",
+      "blockedNote": "Activation is locked until every item passes. Nothing here can be skipped.",
+      "activated": "IEP activated — every review, approval, consent, and signature is on record.",
+      "loadError": "Could not load the activation checklist."
+    },
+    "parentReview": {
+      "title": "{name} · IEP review",
+      "steps": "Where we are",
+      "step1": "Gathering evidence",
+      "step2": "AIVO drafted",
+      "step3": "Team review",
+      "step4": "Signed & active",
+      "stageNote": {
+        "pre": "The care team is completing assessments. AIVO drafts only when the required evidence is in.",
+        "drafted": "AIVO combined the completed assessments into a draft. The team reviews before anything takes effect.",
+        "review": "The team (including you) is reviewing. Your consent and signature are required before this plan becomes active.",
+        "active": "This plan is active. AIVO keeps watching progress and will suggest evidence-backed updates for the team to decide."
+      },
+      "goalsTitle": "What this plan works on",
+      "goalPlain": "From {baseline} toward {target}, measured by {measure}.",
+      "supportsTitle": "Supports your child receives",
+      "servicesTitle": "Services",
+      "consentTitle": "Your consent",
+      "consentBody": "Only you, the parent or guardian, can give consent. You can withdraw it in writing at any time. Caregivers can advise but cannot consent.",
+      "consentGive": "I consent to this plan",
+      "consentDecline": "I do not consent",
+      "declineReason": "Tell the team why (this blocks activation until resolved)",
+      "consentRecorded": "Your consent is recorded. Thank you.",
+      "declineRecorded": "Your decision is recorded. The team will follow up before anything takes effect.",
+      "signTitle": "Your signature",
+      "signAffirm1": "I have reviewed this plan.",
+      "signAffirm2": "I had the chance to ask questions and request changes.",
+      "signAffirm3": "I understand a signature applies to exactly this version.",
+      "signTypedName": "Type your full legal name",
+      "signButton": "Sign this version",
+      "signRecorded": "Signed. Your signature is bound to this exact version — any change would require signing again.",
+      "signOwnOnly": "Signatures are personal. Rows belonging to other team members are shown for status only.",
+      "changeTitle": "Request a change",
+      "changeBody": "Describe what you'd like changed. Your request blocks activation until the team resolves it with you.",
+      "changeSection": "Which part?",
+      "changeSend": "Send request to the team",
+      "changeRecorded": "Request sent. The team must resolve it before this plan can activate.",
+      "recoTitle": "AIVO suggests — your consent decides",
+      "recoApprove": "Approve",
+      "recoDefer": "Ask the team first",
+      "recoDecline": "Decline",
+      "recoDecided": "Your decision is recorded.",
+      "noIep": "No IEP is on file for this learner yet. You'll be notified the moment a draft is ready to review.",
+      "pickLearner": "Choose a learner"
+    },
+    "caregiverAdvisory": {
+      "badge": "Advisory — no consent authority",
+      "observeTitle": "Share an observation",
+      "observeBody": "What you see at home helps the team. Observations go to the care team and can support future plan updates.",
+      "observeSend": "Share with the team",
+      "observeRetry": "Retry sharing",
+      "observeSent": "Shared with the care team.",
+      "tags": {
+        "routine": "Home routine",
+        "homework": "Homework",
+        "mood": "Mood",
+        "sleep": "Sleep",
+        "win": "A win"
+      },
+      "ackTitle": "Acknowledge this plan",
+      "ackBody": "Acknowledging says you've read the current plan. It is not approval and not consent — only a parent or guardian can give those.",
+      "ackButton": "I've read this plan",
+      "ackDone": "Acknowledged. Thank you for staying involved."
     }
   },
   "progress": {
@@ -10458,6 +11515,748 @@
       "coding_pseudocode": "Pseudocode & flowcharts",
       "life_skills_sequence": "Routines & sequences",
       "reflection_journal": "Reflection journal"
+    }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}, want to explore some activities with me?",
+      "assentSub": "There are no grades and no wrong answers — I'm just learning how YOU like to work.",
+      "assentMore": "We'll try different kinds of puzzles and questions. You can take a break whenever you want, and stop any time — everything you do is saved. Grown-ups on your team use it only to make learning fit you better.",
+      "assentYes": "Yes, let's go! ✨",
+      "assentTellMe": "Tell me more",
+      "assentNotNow": "Not now",
+      "declinedTitle": "That's completely okay! 💜",
+      "declinedBody": "{name} said \"not now\" — and that counts. The discovery will be here whenever {name} feels ready. Nothing was recorded.",
+      "backHome": "Back home",
+      "accessTitle": "How do you like to answer?",
+      "accessSub": "Every way is a great way.",
+      "readAloudTitle": "Want me to read things out loud?",
+      "readAloudAlways": "Yes, always 🔊",
+      "readAloudOnRequest": "Only when I ask",
+      "readAloudOff": "No thanks",
+      "letsStart": "Let's start!",
+      "readToMe": "🔊 Read to me",
+      "done": "{count} done",
+      "finishLater": "Finish later",
+      "togetherHint": "Together time — let's try these with a little help 🤝",
+      "confirmAnswer": "That's my answer",
+      "skipThisOne": "Skip this one",
+      "toastAnswer": "Got it — thank you ✨",
+      "toastSkip": "No problem — we'll move on ✨",
+      "welcomeBack": "Welcome back, {name} — picking up right where you left off 💜",
+      "breakTitle": "Want a little break?",
+      "breakBody": "Breathe, stretch, look out a window — everything is saved and waits for you.",
+      "breakBreather": "🫁 Take a breather",
+      "breakKeepGoing": "Keep going!",
+      "breakFinishLater": "Save & finish later",
+      "exitTitle": "You did it, {name}! How did that feel?",
+      "exitGreat": "Great!",
+      "exitOkay": "Okay",
+      "exitTough": "Kind of tough",
+      "exitWorkedTitle": "What worked best for you?",
+      "exitWorkedOwn": "On my own",
+      "exitWorkedTogether": "Together",
+      "exitWorkedBreaks": "Breaks",
+      "exitWorkedRead": "Read to me",
+      "exitNote": "There's no wrong answer here either — this just helps your team make learning fit you.",
+      "exitDone": "All done! ✨",
+      "exitSkip": "Skip this part",
+      "modeTouch": "Tapping choices",
+      "modeKeyboard": "Mouse & keyboard",
+      "modeSpeech": "Saying answers out loud",
+      "modePartner": "With a helper"
+    },
+    "roleRunner": {
+      "loading": "Loading your assessment…",
+      "saveExit": "Save & exit",
+      "back": "Back",
+      "saving": "Saving…",
+      "autosaved": "Autosaved",
+      "saveFailed": "Save failed — retrying on next step",
+      "minutesLeft": "About {count} min left — finish anytime",
+      "saveContinue": "Save & continue",
+      "submit": "Submit assessment",
+      "submitting": "Submitting…",
+      "submitFailed": "Submission failed — your answers are saved; try again.",
+      "reviewEyebrow": "Review",
+      "reviewTitle": "Review & submit",
+      "reviewSub": "Every answer is labeled {provenance} — your perspective stays yours in {name}'s profile.",
+      "edit": "Edit",
+      "needsAnswer": "Needs an answer (or \"not observed\")",
+      "attestation": "These answers reflect my own observations of {name}. Where I wasn't sure or didn't observe something, I said so rather than guessing.",
+      "sectionsNav": "Sections",
+      "reviewNav": "Review & submit",
+      "addContext": "+ Add context",
+      "editContext": "± Edit context",
+      "hideContext": "− Hide context",
+      "contextWhere": "Where did you observe this?",
+      "contextWhen": "When",
+      "contextSupport": "With how much support?",
+      "contextExample": "An example helps a lot (optional)",
+      "contextExamplePlaceholder": "e.g. \"~20 minutes with a visual timer and one reminder\"",
+      "choose": "Choose…",
+      "textPlaceholder": "Type here (optional)…",
+      "submittedTitle": "Thank you — submitted.",
+      "submittedBody": "Every answer is labeled {provenance} in {name}'s profile. The care team reviews each profile revision before anything changes.",
+      "submittedBoundary": "This informs teaching only — it is not a diagnosis or eligibility record.",
+      "backToDashboard": "Back to dashboard",
+      "syncSynced": "Synced to the care team",
+      "syncPending": "Syncing — retries automatically",
+      "syncFailed": "Sync delayed — saved locally, we'll keep retrying",
+      "syncSubmitted": "Submitted",
+      "coachReview": "Look everything over — you can edit any section. Submitting adds your perspective to the whole picture.",
+      "coachDefault": "Only answer what you've seen yourself."
+    },
+    "review": {
+      "headerTitle": "{name}'s learning profile",
+      "revision": "revision v{version}",
+      "approve": "Approve revision v{version}",
+      "resynthesize": "Re-synthesize",
+      "legalBanner": "This is an instructional learning profile — evidence support for teaching. It is not a diagnosis, an eligibility determination, or a legal IDEA record. Formal decisions belong to the qualified team and the legally authorized parent.",
+      "emptyTitle": "No profile revision yet",
+      "emptyBody": "Once assessments and the baseline are in, a synthesized profile revision for {name} can be generated and reviewed.",
+      "unavailableTitle": "Profile review isn't available here",
+      "unavailableBody": "The assessment service isn't configured in this environment.",
+      "synthesizeCta": "Synthesize from current evidence",
+      "noticeSynthesized": "New revision synthesized from the latest evidence — pending review.",
+      "noticeNoEvidence": "No evidence yet — completed assessments, a baseline, or official records are needed first.",
+      "noticeSynthesizeFailed": "Couldn't synthesize a revision right now.",
+      "noticeApproved": "Revision approved — the brain rebuild will consume it under parent review.",
+      "noticeApproveForbidden": "Only a SPED lead or admin may approve profile revisions.",
+      "noticeApproveFailed": "Couldn't record the approval.",
+      "confidence": "confidence {percent}%",
+      "rangePublished": "Range published",
+      "sources": "Sources & synthesis rule",
+      "conflictBadge": "Conflict — range published",
+      "conflictNote": "Both observations stay in the record — no source outranks another.",
+      "hypothesisBadge": "Hypothesis — needs confirmation",
+      "hypothesisTest": "Test via: {method}",
+      "bySetting": "By setting — differences are signal, not noise:",
+      "aacAvailable": "AAC available",
+      "accommodations": "Accommodations",
+      "requiredNeverFaded": "Required — never auto-faded",
+      "coverage": "Evidence coverage",
+      "needsMore": "Needs more evidence",
+      "reportedContext": "Reported context",
+      "verifiedRecord": "Verified record",
+      "unverifiedReport": "Reported — unverified",
+      "badgeLegend": "Badge legend",
+      "limitations": "Limitations",
+      "communication": "Communication & access",
+      "drawerRuleConvergent": "Convergent/union — values with at least one cited source publish; two independent sources raise confidence.",
+      "drawerRuleRange": "Setting-separated — conflicting observations stay per-setting and publish as a range; nothing is averaged.",
+      "drawerVerification": "Verification: {status}.",
+      "drawerNoRows": "No ledger rows found for this assertion.",
+      "drawerDeclared": "Declared: {state}",
+      "close": "Close"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "Strengths & interests",
+            "title": "Start with what's strong.",
+            "sub": "Strengths and motivators anchor {name}'s whole profile — lessons are built on them.",
+            "info": "Aivo opens every lesson from a strength or interest. Pick anything you've genuinely seen.",
+            "coach": "Only answer what you've seen yourself — “not observed” is a helpful answer too."
+          },
+          "communication": {
+            "eyebrow": "Communication & access",
+            "title": "How {name} communicates & responds.",
+            "sub": "Every communication form counts equally — spoken, AAC, sign, gesture, behavior.",
+            "info": "AAC and gesture are communication, full stop. This never implies anything about what {name} understands.",
+            "coach": "Describe what communication looks like in YOUR setting — it often differs by place, and that's exactly the signal."
+          },
+          "attention": {
+            "eyebrow": "Attention & regulation",
+            "title": "Focus, energy, and what helps.",
+            "sub": "Attention varies by task and setting — your setting's view is one piece of the picture.",
+            "info": "Different answers across settings are expected. The profile keeps home, class, and therapy observations separate and shows the range.",
+            "coach": "An example with minutes and supports (“~20 min with preferred activities”) is gold — add it under “Add context.”"
+          },
+          "home": {
+            "eyebrow": "Home routines & history",
+            "title": "Life at home.",
+            "sub": "Routines, strategies that work, and anything you'd like the team to know.",
+            "info": "Diagnoses or services you report are labeled “parent reported” until an official record verifies them. Sharing is optional.",
+            "coach": "Family priorities steer the plan — the team reads these first."
+          },
+          "communicationMode": {
+            "eyebrow": "Access profile",
+            "title": "How {name} communicates most of the time.",
+            "sub": "This chooses how Aivo presents and listens — it is never a measure of understanding."
+          },
+          "deviceInteraction": {
+            "eyebrow": "Access profile",
+            "title": "How {name} works with a device.",
+            "sub": "So practice starts with the right kind of help."
+          },
+          "responseMethod": {
+            "eyebrow": "Access profile",
+            "title": "How {name} answers best.",
+            "sub": "Every response method is a full answer."
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "Strengths & interests",
+            "title": "Start with what's strong.",
+            "sub": "Strengths and motivators anchor {name}'s whole profile — lessons are built on them.",
+            "info": "Aivo opens every lesson from a strength or interest. Pick anything you've genuinely seen.",
+            "coach": "Only answer what you've seen yourself — “not observed” is a helpful answer too."
+          },
+          "communication": {
+            "eyebrow": "Communication & access",
+            "title": "How {name} communicates & responds.",
+            "sub": "Every communication form counts equally — spoken, AAC, sign, gesture, behavior.",
+            "info": "AAC and gesture are communication, full stop. This never implies anything about what {name} understands.",
+            "coach": "Describe what communication looks like in YOUR setting — it often differs by place, and that's exactly the signal."
+          },
+          "attention": {
+            "eyebrow": "Attention & regulation",
+            "title": "Focus, energy, and what helps.",
+            "sub": "Attention varies by task and setting — your setting's view is one piece of the picture.",
+            "info": "Different answers across settings are expected. The profile keeps home, class, and therapy observations separate and shows the range.",
+            "coach": "An example with minutes and supports (“~20 min with preferred activities”) is gold — add it under “Add context.”"
+          },
+          "routines": {
+            "eyebrow": "Daily routines",
+            "title": "Your time with {name}.",
+            "sub": "Familiar-setting routines and communication — a view the classroom can't see.",
+            "info": "Caregiver answers inform teaching. They don't change who holds educational decision authority.",
+            "coach": "Transitions and snack-time wins are real data. Share them."
+          },
+          "communicationMode": {
+            "eyebrow": "Access profile",
+            "title": "How {name} communicates most of the time.",
+            "sub": "This chooses how Aivo presents and listens — it is never a measure of understanding."
+          },
+          "deviceInteraction": {
+            "eyebrow": "Access profile",
+            "title": "How {name} works with a device.",
+            "sub": "So practice starts with the right kind of help."
+          },
+          "responseMethod": {
+            "eyebrow": "Access profile",
+            "title": "How {name} answers best.",
+            "sub": "Every response method is a full answer."
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "Strengths & interests",
+            "title": "Start with what's strong.",
+            "sub": "Strengths and motivators anchor {name}'s whole profile — lessons are built on them.",
+            "info": "Aivo opens every lesson from a strength or interest. Pick anything you've genuinely seen.",
+            "coach": "Only answer what you've seen yourself — “not observed” is a helpful answer too."
+          },
+          "communication": {
+            "eyebrow": "Communication & access",
+            "title": "How {name} communicates & responds.",
+            "sub": "Every communication form counts equally — spoken, AAC, sign, gesture, behavior.",
+            "info": "AAC and gesture are communication, full stop. This never implies anything about what {name} understands.",
+            "coach": "Describe what communication looks like in YOUR setting — it often differs by place, and that's exactly the signal."
+          },
+          "attention": {
+            "eyebrow": "Attention & regulation",
+            "title": "Focus, energy, and what helps.",
+            "sub": "Attention varies by task and setting — your setting's view is one piece of the picture.",
+            "info": "Different answers across settings are expected. The profile keeps home, class, and therapy observations separate and shows the range.",
+            "coach": "An example with minutes and supports (“~20 min with preferred activities”) is gold — add it under “Add context.”"
+          },
+          "classroom": {
+            "eyebrow": "Classroom & curriculum",
+            "title": "Participation in your class.",
+            "sub": "Independent work, group participation, and what you've already tried.",
+            "info": "If attendance or schedule limited your chance to observe, say “not yet observed” — the profile flags the gap instead of guessing.",
+            "coach": "Your “accommodations tried” list saves the next teacher a semester of trial and error."
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "Strengths & interests",
+            "title": "Start with what's strong.",
+            "sub": "Strengths and motivators anchor {name}'s whole profile — lessons are built on them.",
+            "info": "Aivo opens every lesson from a strength or interest. Pick anything you've genuinely seen.",
+            "coach": "Only answer what you've seen yourself — “not observed” is a helpful answer too."
+          },
+          "communication": {
+            "eyebrow": "Communication & access",
+            "title": "How {name} communicates & responds.",
+            "sub": "Every communication form counts equally — spoken, AAC, sign, gesture, behavior.",
+            "info": "AAC and gesture are communication, full stop. This never implies anything about what {name} understands.",
+            "coach": "Describe what communication looks like in YOUR setting — it often differs by place, and that's exactly the signal."
+          },
+          "attention": {
+            "eyebrow": "Attention & regulation",
+            "title": "Focus, energy, and what helps.",
+            "sub": "Attention varies by task and setting — your setting's view is one piece of the picture.",
+            "info": "Different answers across settings are expected. The profile keeps home, class, and therapy observations separate and shows the range.",
+            "coach": "An example with minutes and supports (“~20 min with preferred activities”) is gold — add it under “Add context.”"
+          },
+          "service": {
+            "eyebrow": "Service context",
+            "title": "Your sessions with {name}.",
+            "sub": "Discipline, setting, prompting response, and what you recommend for learning.",
+            "info": "Share what applies to learning. Formal measure details stay clearly separated from informal observation.",
+            "coach": "Note the prompting level that gets success — that's what lessons will replicate."
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "Strengths",
+              "stem": "What is {name} great at? Pick anything you've seen at home."
+            },
+            "INT-01": {
+              "label": "Interests & motivators",
+              "stem": "Which interests reliably pull {name} in?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Communication forms",
+              "stem": "How does {name} communicate with you at home?"
+            },
+            "ACC-01": {
+              "label": "Response & access methods",
+              "stem": "Which ways of responding work best for {name}?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Sustained attention",
+              "stem": "At home, {name} stays with an activity they chose for 10+ minutes."
+            },
+            "REG-01": {
+              "label": "Effective supports",
+              "stem": "Which supports actually help {name} settle and re-focus?"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "Routines",
+              "stem": "{name} follows their morning routine with the same steps each day."
+            },
+            "REG-02": {
+              "label": "Strategies at home",
+              "stem": "Which strategies work at home?"
+            },
+            "PRI-01": {
+              "label": "Family priorities",
+              "stem": "What matters most to your family this year?"
+            },
+            "HIS-01": {
+              "label": "Reported context (optional)",
+              "stem": "Has {name} received any of these? Optional — always labeled “parent reported.”"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "Communication mode",
+              "stem": "Which best describes {name}'s communication most of the time?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "Device interaction",
+              "stem": "How does {name} usually interact with a tablet or computer?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "Response method",
+              "stem": "How does {name} answer questions most comfortably?"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "Strengths",
+              "stem": "What is {name} great at when you're together?"
+            },
+            "INT-01": {
+              "label": "Interests & motivators",
+              "stem": "Which interests reliably pull {name} in?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Communication forms",
+              "stem": "How does {name} communicate during your time together?"
+            },
+            "ACC-01": {
+              "label": "Response & access methods",
+              "stem": "Which ways of responding work best for {name}?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Sustained attention",
+              "stem": "During your time together, {name} stays with one activity for 10+ minutes."
+            },
+            "REG-01": {
+              "label": "Effective supports",
+              "stem": "Which supports actually help {name} settle and re-focus?"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "Transitions",
+              "stem": "{name} manages transitions between activities when I give a heads-up."
+            },
+            "COM-03": {
+              "label": "Communication in familiar settings",
+              "stem": "{name} lets me know what they need (words, AAC, gestures) in familiar places."
+            },
+            "REG-02": {
+              "label": "Strategies that work",
+              "stem": "Which strategies work during your time together?"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "Communication mode",
+              "stem": "Which best describes {name}'s communication most of the time?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "Device interaction",
+              "stem": "How does {name} usually interact with a tablet or computer?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "Response method",
+              "stem": "How does {name} answer questions most comfortably?"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "Strengths",
+              "stem": "Where does {name} shine in your classroom?"
+            },
+            "INT-01": {
+              "label": "Interests & motivators",
+              "stem": "Which interests reliably pull {name} in?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Communication forms",
+              "stem": "How does {name} communicate in class?"
+            },
+            "ACC-01": {
+              "label": "Response & access methods",
+              "stem": "Which ways of responding work best for {name}?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Sustained attention",
+              "stem": "In class, {name} stays with an assigned independent task for 10+ minutes."
+            },
+            "REG-01": {
+              "label": "Effective supports",
+              "stem": "Which supports actually help {name} settle and re-focus?"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "Independent work",
+              "stem": "{name} completes independent work at their level with standard directions."
+            },
+            "APA-02": {
+              "label": "Group participation",
+              "stem": "{name} participates in small-group work (any communication form counts)."
+            },
+            "ACM-01": {
+              "label": "Accommodations tried",
+              "stem": "Which accommodations have you tried this year?"
+            },
+            "RTI-01": {
+              "label": "Response to support",
+              "stem": "If extra support was tried, how did {name} respond?"
+            },
+            "CTX-01": {
+              "label": "Language of instruction",
+              "stem": "What language is {name} instructed in?"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "Strengths",
+              "stem": "What strengths does {name} show in your sessions?"
+            },
+            "INT-01": {
+              "label": "Interests & motivators",
+              "stem": "Which interests reliably pull {name} in?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "Communication forms",
+              "stem": "Which communication forms do you observe in sessions?"
+            },
+            "ACC-01": {
+              "label": "Response & access methods",
+              "stem": "Which ways of responding work best for {name}?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "Sustained attention",
+              "stem": "In sessions, {name} sustains attention to a structured task for 10+ minutes."
+            },
+            "REG-01": {
+              "label": "Effective supports",
+              "stem": "Which supports actually help {name} settle and re-focus?"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "Discipline",
+              "stem": "Your discipline"
+            },
+            "SVC-02": {
+              "label": "Service setting",
+              "stem": "Where do you usually see {name}?"
+            },
+            "REG-03": {
+              "label": "Prompting level",
+              "stem": "Typical prompting level for a new task to succeed:"
+            },
+            "ACM-02": {
+              "label": "Recommended accommodations",
+              "stem": "Which accommodations do you recommend for learning time?"
+            },
+            "MEAS-01": {
+              "label": "Formal measures (optional)",
+              "stem": "If you used a formal instrument, note it here."
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "Solving puzzles",
+        "remembering_details": "Remembering details",
+        "making_building_things": "Making & building things",
+        "helping_others": "Helping others",
+        "big_imagination": "Big imagination",
+        "noticing_patterns": "Noticing patterns",
+        "physical_activity": "Physical activity",
+        "kindness_empathy": "Kindness & empathy",
+        "space": "Space",
+        "animals": "Animals",
+        "music": "Music",
+        "building_lego": "Building & LEGO",
+        "drawing_art": "Drawing & art",
+        "video_games": "Video games",
+        "sports_movement": "Sports & movement",
+        "stories": "Stories",
+        "numbers_patterns": "Numbers & patterns",
+        "cooking_helping": "Cooking & helping",
+        "spoken_words": "Spoken words",
+        "aac_device_or_app": "AAC device or app",
+        "sign_language": "Sign language",
+        "gestures_pointing": "Gestures & pointing",
+        "pictures_or_symbols": "Pictures or symbols",
+        "typing_or_writing": "Typing or writing",
+        "shows_me_through_behavior": "Shows me through behavior",
+        "touchscreen": "Touchscreen",
+        "mouse_keyboard": "Mouse & keyboard",
+        "speaking_answers": "Speaking answers",
+        "switch_access": "Switch access",
+        "eye_gaze": "Eye gaze",
+        "with_a_partner_s_help": "With a partner's help",
+        "almost_always": "Almost always",
+        "often": "Often",
+        "sometimes": "Sometimes",
+        "rarely": "Rarely",
+        "movement_breaks": "Movement breaks",
+        "quiet_space": "Quiet space",
+        "visual_timer": "Visual timer",
+        "first_then_board": "First–then board",
+        "fidget_tool": "Fidget tool",
+        "music_or_headphones": "Music or headphones",
+        "deep_pressure": "Deep pressure",
+        "warning_before_changes": "Warning before changes",
+        "set_routines": "Set routines",
+        "a_choice_between_two_options": "A choice between two options",
+        "countdown_warnings": "Countdown warnings",
+        "breaks_before_hard_tasks": "Breaks before hard tasks",
+        "praise_rewards": "Praise & rewards",
+        "doing_it_together_first": "Doing it together first",
+        "reading_confidence": "Reading confidence",
+        "enjoying_math": "Enjoying math",
+        "making_friends": "Making friends",
+        "independence": "Independence",
+        "communication_growth": "Communication growth",
+        "less_frustration": "Less frustration",
+        "autism_spectrum": "Autism spectrum",
+        "adhd": "ADHD",
+        "dyslexia": "Dyslexia",
+        "speech_language_services": "Speech-language services",
+        "occupational_therapy": "Occupational therapy",
+        "sensory_processing": "Sensory processing",
+        "anxiety": "Anxiety",
+        "prefer_not_to_say": "Prefer not to say",
+        "verbal": "Speaks in words & sentences",
+        "aac_device": "Uses an AAC device or app",
+        "limited_verbal": "Uses some words",
+        "non_verbal": "Communicates without spoken words",
+        "pre_symbolic": "Communicates through behavior & movement",
+        "independent": "Independent",
+        "with_prompts": "With reminders/prompts",
+        "guided": "With step-by-step guidance",
+        "partner_assisted": "With a partner's help",
+        "hand_over_hand": "Hand-under-hand",
+        "typing": "Typing",
+        "voice": "Speaking",
+        "touch_select": "Tapping choices",
+        "switch_scan": "Switch scanning",
+        "partner_response": "Through a partner",
+        "extended_time": "Extended time",
+        "read_aloud_directions": "Read-aloud directions",
+        "preferential_seating": "Preferential seating",
+        "chunked_assignments": "Chunked assignments",
+        "visual_schedule": "Visual schedule",
+        "speech_to_text": "Speech-to-text",
+        "none_yet": "None yet",
+        "strong_response": "Strong response",
+        "some_response": "Some response",
+        "little_response_so_far": "Little response so far",
+        "not_tried_yet": "Not tried yet",
+        "english": "English",
+        "spanish": "Spanish",
+        "bilingual": "Bilingual",
+        "other": "Other",
+        "speech_language": "Speech-language",
+        "physical_therapy": "Physical therapy",
+        "behavior_bcba": "Behavior (BCBA)",
+        "counseling": "Counseling",
+        "school_therapy_room": "School therapy room",
+        "push_in_classroom": "Push-in classroom",
+        "clinic": "Clinic",
+        "home": "Home",
+        "telehealth": "Telehealth",
+        "gesture_or_visual_cue": "Gesture or visual cue",
+        "verbal_model": "Verbal model",
+        "step_by_step_guidance": "Step-by-step guidance",
+        "hand_under_hand": "Hand-under-hand",
+        "read_aloud": "Read-aloud",
+        "visual_supports": "Visual supports",
+        "reduced_choices": "Reduced choices",
+        "aac_always_available": "AAC always available",
+        "sensory_breaks": "Sensory breaks"
+      },
+      "settings": {
+        "home": "Home",
+        "relative_s_home": "Relative's home",
+        "community_errands": "Community & errands",
+        "car_transitions": "Car & transitions",
+        "my_home": "My home",
+        "learner_s_home": "Learner's home",
+        "after_school": "After-school",
+        "community": "Community",
+        "whole_group": "Whole group",
+        "small_group": "Small group",
+        "independent_work": "Independent work",
+        "specials_recess": "Specials / recess",
+        "therapy_room": "Therapy room",
+        "push_in_classroom": "Push-in classroom",
+        "clinic": "Clinic",
+        "home_visit": "Home visit"
+      },
+      "knowledge": {
+        "not_observed": "Not yet observed",
+        "not_applicable": "Doesn't apply",
+        "unsure": "I'm not sure"
+      },
+      "when": {
+        "week": "This week",
+        "month": "This month",
+        "3mo": "Past 3 months",
+        "older": "Longer ago"
+      },
+      "support": {
+        "independent": "On their own",
+        "reminders": "With reminders",
+        "steps": "With step-by-step help",
+        "physical": "With physical support"
+      }
+    }
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "more": "More",
+    "skipToContent": "Skip to content",
+    "collapseSidebar": "Collapse navigation",
+    "expandSidebar": "Expand navigation",
+    "needsLearner": "Choose a learner first",
+    "unreadCount": "{count} unread",
+    "support": "Get support",
+    "accessibilitySettings": "Accessibility settings",
+    "signOut": "Sign out",
+    "section": {
+      "workspace": "Workspace",
+      "family": "Family",
+      "practice": "Practice",
+      "utility": "More"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "Updated {minutes}m ago",
+      "refresh": "Refresh"
+    },
+    "retryPending": {
+      "in": "Retrying in {seconds}s",
+      "now": "Retrying…",
+      "retryNow": "Retry now"
+    },
+    "syncPending": {
+      "willSync": "Will sync"
+    },
+    "rateLimited": {
+      "tryAgainIn": "Try again in {time}"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded} saved, {failed} failed",
+      "itemSucceeded": "Saved",
+      "itemFailed": "Failed",
+      "retryFailed": "Retry {count} failed"
+    },
+    "accessRevoked": {
+      "title": "Access has ended",
+      "titleNamed": "Your access to {learner} has ended",
+      "body": "You can no longer see this learner's information.",
+      "bodyContact": "You can no longer see this learner's information. {contact} can restore it.",
+      "dismiss": "Dismiss"
+    },
+    "noRelationship": {
+      "title": "No connected learner yet",
+      "body": "You'll see information here once a family or school connects a learner to your account.",
+      "pending": "Waiting on {who} to accept your invitation."
+    },
+    "conflict": {
+      "title": "Someone else saved a newer version",
+      "body": "Your changes weren't saved. Choose which version to keep.",
+      "bodyBy": "{who} saved a newer version {when}. Your changes weren't saved — choose which version to keep.",
+      "keepMine": "Keep my version",
+      "takeNewest": "Take the newest",
+      "reviewDiff": "Review the differences"
+    },
+    "restricted": {
+      "body": "This part hasn't been shared with you."
     }
   }
 }

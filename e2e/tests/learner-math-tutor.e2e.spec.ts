@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
+import { correctResponseFor, type LessonStep as Step } from "../utils/steps";
 
 /**
  * Scenario A — the Nova math lesson, end to end (design handoff specs/05 §3).
@@ -9,24 +10,7 @@ import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
  * returns the one-payload session summary.
  */
 
-type Step = {
-  id: string;
-  kind: string;
-  stage: string;
-  choices?: Array<{ t: string; correct?: boolean }>;
-  answer?: number[];
-  micSeed?: string;
-};
-
-function responseFor(step: Step): Record<string, unknown> {
-  if (step.kind === "order") return { order: step.answer ?? [] };
-  if (step.kind === "speak") return { transcript: step.micSeed ?? "I think the pieces are bigger" };
-  if (step.choices?.length) {
-    const correct = step.choices.findIndex((c) => c.correct);
-    return { choiceIndex: correct >= 0 ? correct : 0 };
-  }
-  return { acknowledged: true };
-}
+const responseFor = correctResponseFor;
 
 test("Nova: structured lesson start → scored answers → completion → parent summary", async ({ request }) => {
   // 1–2. Learner opens the math tutor: a real lesson session is prepared.

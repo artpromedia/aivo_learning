@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@aivo/billing-entitlements": "workspace:*",
+    "@aivo/content-pack": "workspace:*",
     "zod": "^3.24.1"
   },
   "devDependencies": {

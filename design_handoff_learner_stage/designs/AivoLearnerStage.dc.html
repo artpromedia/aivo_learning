@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+<script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#0B1026}
+a{color:#A78BFA}a:hover{color:#C4B5FD}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes badgePop{0%{transform:scale(0)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes scaleIn{from{transform:scale(.86) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes burst{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}
+@keyframes driftX{from{left:-8%}to{left:104%}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div data-screen-label="Learner Stage" style="position:fixed; inset:0; overflow:hidden; background:#0B1026">
+<div ref="{{ stageRef }}" onPointerDown="{{ stageDown }}" style="position:absolute; left:50%; top:50%; width:1280px; height:800px; margin-left:-640px; margin-top:-400px; transform:scale({{ stageScale }}); transform-origin:center center; overflow:hidden; font-family:var(--font-body); user-select:none; -webkit-user-select:none">
+  <!-- ============ THEME WORLDS (crossfade) ============ -->
+  <div style="position:absolute; inset:0; opacity:{{ opSpace }}; transition:opacity .7s ease; background:linear-gradient(180deg,#0B1026 0%,#1E1B4B 44%,#312E81 76%,#3730A3 100%)">
+    <span style="position:absolute; left:8%; top:12%; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.8"></span>
+    <span style="position:absolute; left:22%; top:7%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.5"></span>
+    <span style="position:absolute; left:37%; top:15%; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.7"></span>
+    <span style="position:absolute; left:55%; top:9%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.6"></span>
+    <span style="position:absolute; left:70%; top:6%; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.8"></span>
+    <span style="position:absolute; left:88%; top:14%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.5"></span>
+    <span style="position:absolute; left:47%; top:26%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.4"></span>
+    <span style="position:absolute; left:63%; top:33%; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.35"></span>
+    <span style="position:absolute; left:15%; top:30%; color:rgba(255,255,255,.55); font-size:13px">✦</span>
+    <span style="position:absolute; left:79%; top:24%; color:rgba(255,255,255,.45); font-size:10px">✦</span>
+    <div style="position:absolute; right:9%; top:9%; width:74px; height:74px; border-radius:50%; background:radial-gradient(circle at 34% 30%,#FDE68A,#F59E0B 58%,#B45309); opacity:.9; box-shadow:0 0 40px rgba(245,158,11,.35)"></div>
+    <div style="position:absolute; left:31%; top:5%; width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#A5F3FC,#06B6D4 65%,#0E7490); opacity:.8"></div>
+    <div style="position:absolute; left:-8%; right:-8%; bottom:-14%; height:34%; border-radius:100% 100% 0 0; background:linear-gradient(180deg,#CBD5E1,#64748B)">
+      <div style="position:absolute; left:18%; top:26%; width:52px; height:20px; border-radius:50%; background:rgba(71,85,105,.35)"></div>
+      <div style="position:absolute; left:58%; top:40%; width:34px; height:13px; border-radius:50%; background:rgba(71,85,105,.3)"></div>
+      <div style="position:absolute; left:80%; top:20%; width:24px; height:10px; border-radius:50%; background:rgba(71,85,105,.3)"></div>
+    </div>
+  </div>
+  <div style="position:absolute; inset:0; opacity:{{ opOcean }}; transition:opacity .7s ease; background:linear-gradient(180deg,#083344 0%,#155E75 42%,#0E7490 72%,#0891B2 100%)">
+    <div style="position:absolute; left:18%; top:-20%; width:120px; height:70%; background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0)); transform:rotate(14deg); filter:blur(6px)"></div>
+    <div style="position:absolute; left:44%; top:-20%; width:80px; height:60%; background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0)); transform:rotate(10deg); filter:blur(6px)"></div>
+    <span style="position:absolute; left:12%; top:38%; width:10px; height:10px; border-radius:50%; border:2px solid rgba(255,255,255,.3)"></span>
+    <span style="position:absolute; left:9%; top:28%; width:6px; height:6px; border-radius:50%; border:2px solid rgba(255,255,255,.25)"></span>
+    <span style="position:absolute; left:71%; top:20%; width:8px; height:8px; border-radius:50%; border:2px solid rgba(255,255,255,.3)"></span>
+    <span style="position:absolute; left:87%; top:42%; width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.22)"></span>
+    <span style="position:absolute; left:52%; top:12%; width:7px; height:7px; border-radius:50%; border:2px solid rgba(255,255,255,.25)"></span>
+    <div style="position:absolute; left:-8%; right:-8%; bottom:-16%; height:30%; border-radius:100% 100% 0 0; background:linear-gradient(180deg,#0E7490,#155E75)"></div>
+    <div style="position:absolute; left:7%; bottom:6%; width:16px; height:90px; border-radius:10px; background:#047857; transform:rotate(-8deg)"></div>
+    <div style="position:absolute; left:11%; bottom:5%; width:14px; height:70px; border-radius:10px; background:#059669; transform:rotate(7deg)"></div>
+    <div style="position:absolute; right:14%; bottom:4%; width:54px; height:34px; border-radius:26px 26px 6px 6px; background:#BE185D; opacity:.85"></div>
+    <div style="position:absolute; right:20%; bottom:5%; width:34px; height:46px; border-radius:20px 20px 4px 4px; background:#EC4899; opacity:.75"></div>
+  </div>
+  <div style="position:absolute; inset:0; opacity:{{ opDinos }}; transition:opacity .7s ease; background:linear-gradient(180deg,#065F46 0%,#047857 40%,#059669 74%,#10B981 105%)">
+    <div style="position:absolute; left:10%; top:8%; width:64px; height:64px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#FEF3C7,#FDE68A 55%,#F59E0B); opacity:.85; box-shadow:0 0 44px rgba(253,230,138,.4)"></div>
+    <div style="position:absolute; right:6%; top:16%; width:0; height:0; border-left:90px solid transparent; border-right:90px solid transparent; border-bottom:120px solid #064E3B; opacity:.8"></div>
+    <div style="position:absolute; right:12.4%; top:15.5%; width:26px; height:16px; border-radius:50%; background:#FB923C; opacity:.7"></div>
+    <div style="position:absolute; left:-8%; right:-8%; bottom:-16%; height:32%; border-radius:100% 100% 0 0; background:linear-gradient(180deg,#065F46,#064E3B)"></div>
+    <div style="position:absolute; left:4%; bottom:8%; width:110px; height:26px; border-radius:20px 60px 4px 20px; background:#047857; transform:rotate(-24deg); opacity:.9"></div>
+    <div style="position:absolute; left:2%; bottom:3%; width:120px; height:26px; border-radius:20px 60px 4px 20px; background:#065F46; transform:rotate(-6deg)"></div>
+    <div style="position:absolute; right:3%; bottom:4%; width:110px; height:24px; border-radius:60px 20px 20px 4px; background:#065F46; transform:rotate(14deg)"></div>
+  </div>
+  <!-- ============ CONTAINER PANEL + DROP ZONES ============ -->
+  <div style="position:absolute; left:44%; top:46%; width:44%; height:26%; border-radius:28px; background:rgba(255,255,255,.09); border:1.5px solid rgba(255,255,255,.22); z-index:1">
+    <div style="position:absolute; left:20px; top:12px; display:flex; align-items:baseline; gap:10px">
+      <span style="font-family:var(--font-heading); font-weight:600; font-size:19px; color:rgba(255,255,255,.9)">{{ containerLabel }}</span>
+      <span style="font-size:13px; font-weight:700; color:rgba(255,255,255,.55)">{{ zoneCount }} spaces</span>
+    </div>
+  </div>
+  <sc-for list="{{ zones }}" as="z" hint-placeholder-count="0">
+    <div role="button" tabIndex="0" aria-label="{{ z.aria }}" onClick="{{ z.tap }}" style="position:absolute; left:{{ z.x }}%; top:{{ z.y }}%; width:84px; height:84px; margin-left:-42px; margin-top:-42px; border-radius:50%; border:{{ z.border }}; background:{{ z.bg }}; transform:scale({{ z.scale }}); transition:transform .18s ease, background .18s ease, border-color .18s ease; z-index:2; display:flex; align-items:center; justify-content:center; cursor:pointer" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 0 0 6px #7C3AED">
+      <sc-if value="{{ z.empty }}" hint-placeholder-val="{{ false }}">
+        <span style="font-family:var(--font-heading); font-weight:600; font-size:24px; color:rgba(255,255,255,.38)">{{ z.num }}</span>
+      </sc-if>
+    </div>
+  </sc-for>
+  <!-- addend group chips -->
+  <div style="position:absolute; left:5%; top:44%; z-index:1; display:flex; flex-direction:column; align-items:center; gap:3px">
+    <span style="width:42px; height:42px; border-radius:50%; background:rgba(124,58,237,.92); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-heading); font-weight:700; font-size:22px; border:2px solid rgba(255,255,255,.35)">{{ exprA }}</span>
+    <span style="font-size:12px; font-weight:700; color:rgba(255,255,255,.75)">{{ groupWordA }}</span>
+  </div>
+  <div style="position:absolute; left:44%; top:16%; z-index:1; display:flex; flex-direction:column; align-items:center; gap:3px">
+    <span style="width:42px; height:42px; border-radius:50%; background:rgba(6,182,212,.92); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-heading); font-weight:700; font-size:22px; border:2px solid rgba(255,255,255,.35)">{{ exprB }}</span>
+    <span style="font-size:12px; font-weight:700; color:rgba(255,255,255,.75)">{{ groupWordB }}</span>
+  </div>
+  <!-- ============ MANIPULATIVES ============ -->
+  <sc-for list="{{ items }}" as="it" hint-placeholder-count="0">
+    <div role="button" tabIndex="0" aria-label="{{ it.aria }}" onPointerDown="{{ it.down }}" onPointerMove="{{ it.move }}" onPointerUp="{{ it.up }}" onKeyDown="{{ it.key }}" style="position:absolute; left:{{ it.x }}%; top:{{ it.y }}%; width:76px; height:76px; margin-left:-38px; margin-top:-38px; z-index:{{ it.z }}; transform:scale({{ it.scale }}); transition:{{ it.trans }}; touch-action:none; cursor:grab" style-focus="outline:none">
+      <span style="position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(255,255,255,.1) 60%, rgba(15,23,42,.18)); border:3px solid {{ it.ring }}; box-shadow:{{ it.shadow }}; display:flex; align-items:center; justify-content:center; font-size:40px; animation:{{ it.anim }}">{{ it.e }}</span>
+      <sc-if value="{{ it.showB }}" hint-placeholder-val="{{ false }}">
+        <span style="position:absolute; right:-6px; top:-6px; width:30px; height:30px; border-radius:50%; background:var(--aivo-primary); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-heading); font-weight:700; font-size:17px; border:2.5px solid #fff; animation:badgePop .35s ease; z-index:2">{{ it.badge }}</span>
+      </sc-if>
+    </div>
+  </sc-for>
+  <!-- soft (incorrect) dim -->
+  <div style="position:absolute; inset:0; background:rgba(15,23,42,.28); opacity:{{ softOp }}; transition:opacity .6s ease; pointer-events:none; z-index:10"></div>
+  <!-- ============ PROMPT CARD (working) ============ -->
+  <sc-if value="{{ isWorking }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; left:16px; top:68px; max-width:440px; background:rgba(255,255,255,.95); backdrop-filter:blur(8px); border-radius:22px; padding:14px 18px 14px 14px; box-shadow:var(--shadow-lg); z-index:20; display:flex; gap:12px; align-items:flex-start; animation:scaleIn .4s var(--ease-out)">
+      <button aria-label="Read the problem aloud" onClick="{{ readAloud }}" style="flex:none; width:44px; height:44px; border-radius:50%; border:none; background:#EDE9FE; color:var(--aivo-primary); display:flex; align-items:center; justify-content:center; cursor:pointer" style-hover="background:#DDD6FE" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--aivo-primary)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.2 6a9 9 0 0 1 0 12"></path></svg>
+      </button>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <div style="display:flex; flex-wrap:wrap; gap:2px 0; font-size:19px; font-weight:700; line-height:1.45; color:var(--fg-1)">
+          <sc-for list="{{ promptWords }}" as="wd" hint-placeholder-count="0"><span style="padding:0 3px; border-radius:6px; background:{{ wd.bg }}; transition:background .15s">{{ wd.w }}</span></sc-for>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; font-family:var(--font-heading); font-weight:600; font-size:18px; color:var(--fg-2)">
+          <span style="width:34px; height:34px; border-radius:10px; background:#EDE9FE; color:var(--aivo-primary); display:flex; align-items:center; justify-content:center">{{ exprA }}</span>
+          <span>+</span>
+          <span style="width:34px; height:34px; border-radius:10px; background:#CFFAFE; color:#0E7490; display:flex; align-items:center; justify-content:center">{{ exprB }}</span>
+          <span>=</span>
+          <span style="width:34px; height:34px; border-radius:10px; border:2px dashed var(--slate-300); color:var(--fg-3); display:flex; align-items:center; justify-content:center">{{ answerChip }}</span>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <!-- ============ TEN-FRAME SCAFFOLD ============ -->
+  <sc-if value="{{ showScaffold }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; right:76px; bottom:16px; background:rgba(255,255,255,.95); backdrop-filter:blur(8px); border-radius:20px; padding:12px 14px; box-shadow:var(--shadow-xl); z-index:20; animation:scaleIn .5s var(--ease-out)">
+      <div style="font-size:12.5px; font-weight:800; color:var(--fg-3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; display:flex; align-items:center; gap:6px"><span style="color:var(--aivo-accent)">✦</span>Ten frame — a helper</div>
+      <div style="display:grid; grid-template-columns:repeat(5,34px); gap:5px">
+        <sc-for list="{{ tenCells }}" as="c" hint-placeholder-count="0">
+          <span style="width:34px; height:34px; border-radius:8px; border:2px solid var(--slate-200); background:{{ c.bg }}; transition:background .3s"></span>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <!-- ============ ANSWER DOCK ============ -->
+  <sc-if value="{{ isWorking }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; right:16px; top:66px; width:264px; box-sizing:border-box; background:rgba(255,255,255,.95); backdrop-filter:blur(8px); border-radius:24px; padding:14px; box-shadow:var(--shadow-xl); z-index:20; display:flex; flex-direction:column; gap:10px; opacity:{{ dockOp }}; transition:opacity .3s">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+        <span style="font-size:12px; font-weight:800; color:var(--fg-3); text-transform:uppercase; letter-spacing:.08em; white-space:nowrap">My answer</span>
+        <span style="min-width:60px; height:40px; border-radius:12px; background:var(--slate-50); border:2px solid var(--slate-200); display:flex; align-items:center; justify-content:center; font-family:var(--font-heading); font-weight:700; font-size:24px; color:var(--fg-1); padding:0 10px; box-sizing:border-box">{{ answerShown }}</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:7px">
+        <sc-for list="{{ pads }}" as="k" hint-placeholder-count="0">
+          <button aria-label="{{ k.aria }}" onClick="{{ k.tap }}" style="height:46px; border-radius:14px; border:1px solid var(--slate-100); background:#fff; font-family:var(--font-heading); font-weight:600; font-size:21px; color:var(--fg-1); cursor:pointer; box-shadow:var(--shadow-sm)" style-hover="background:var(--slate-50)" style-active="transform:scale(.96)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--aivo-primary)">{{ k.k }}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{ check }}" disabled="{{ checkDisabled }}" style="height:48px; border-radius:9999px; border:none; background:linear-gradient(135deg,var(--aivo-primary),#9333EA); color:#fff; font-family:var(--font-heading); font-weight:600; font-size:18px; cursor:pointer; box-shadow:var(--shadow-purple); opacity:{{ checkOp }}; transition:opacity .2s" style-hover="transform:translateY(-1px)" style-active="transform:scale(.98)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--aivo-primary)">Check my answer</button>
+    </div>
+  </sc-if>
+  <!-- ============ TUTOR (Nova) ============ -->
+  <div style="position:absolute; left:16px; bottom:16px; z-index:20; display:flex; align-items:flex-end; gap:12px">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:4px">
+      <div style="width:96px; height:98px; position:relative; animation:floatY 4s ease-in-out infinite">
+        <span style="position:absolute; left:10px; right:10px; top:14px; bottom:10px; border-radius:50%; background:#7C3AED; opacity:.5; filter:blur(16px)"></span>
+        <img src="assets/cloud-coach.png" alt="" style="position:relative; width:96px; height:98px; object-fit:contain; filter:drop-shadow(0 8px 16px rgba(2,6,23,.4))">
+        <span style="position:absolute; right:-4px; bottom:0px; font-size:22px; filter:drop-shadow(0 2px 4px rgba(2,6,23,.4))">🔢</span>
+      </div>
+      <span style="font-family:var(--font-heading); font-weight:600; font-size:13px; color:rgba(255,255,255,.85)">Nova</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px">
+      <div aria-live="polite" style="max-width:300px; background:rgba(255,255,255,.95); backdrop-filter:blur(8px); border-radius:18px 18px 18px 4px; padding:11px 15px; box-shadow:var(--shadow-lg); font-size:15.5px; font-weight:700; line-height:1.45; color:var(--fg-2); animation:popIn .25s ease">{{ tutorText }}</div>
+      <div style="display:flex; gap:6px; align-items:center">
+        <button onClick="{{ toggleHelp }}" style="height:34px; padding:0 14px; border-radius:9999px; border:1.5px solid rgba(255,255,255,.4); background:rgba(255,255,255,.12); color:#fff; font-family:var(--font-body); font-weight:800; font-size:13.5px; cursor:pointer; backdrop-filter:blur(4px)" style-hover="background:rgba(255,255,255,.22)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">Help</button>
+        <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:6px; animation:popIn .25s ease">
+            <sc-for list="{{ helpSteps }}" as="hs" hint-placeholder-count="0">
+              <button onClick="{{ hs.act }}" disabled="{{ hs.locked }}" style="height:34px; padding:0 13px; border-radius:9999px; border:none; background:{{ hs.bg }}; color:{{ hs.fg }}; font-weight:800; font-size:13px; cursor:pointer; opacity:{{ hs.op }}">{{ hs.label }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  <!-- ============ INK LAYER ============ -->
+  <canvas ref="{{ inkRef }}" onPointerDown="{{ inkDown }}" onPointerMove="{{ inkMove }}" onPointerUp="{{ inkUp }}" style="position:absolute; inset:0; width:100%; height:100%; z-index:26; pointer-events:{{ inkPE }}; touch-action:none; cursor:crosshair"></canvas>
+  <sc-if value="{{ inkOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; left:44%; bottom:24px; width:220px; height:92px; border:2.5px dashed rgba(255,255,255,.65); border-radius:16px; z-index:25; pointer-events:none; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px">
+      <span style="font-size:12px; font-weight:800; color:rgba(255,255,255,.8)">Write your answer here — Nova reads it</span>
+    </div>
+  </sc-if>
+  <div style="position:absolute; right:12px; top:56%; transform:translateY(-50%); z-index:32; display:flex; flex-direction:column; gap:8px; background:rgba(15,23,42,.55); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.18); border-radius:9999px; padding:8px">
+    <button aria-label="{{ inkToggleAria }}" onClick="{{ toggleInk }}" style="width:44px; height:44px; border-radius:50%; border:none; background:{{ inkBtnBg }}; color:{{ inkBtnFg }}; display:flex; align-items:center; justify-content:center; cursor:pointer" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l3.6-.7L19.1 7.8a2 2 0 0 0-2.9-2.9L4.7 16.4 4 20z"></path></svg>
+    </button>
+    <sc-if value="{{ inkOn }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; flex-direction:column; gap:8px; animation:popIn .2s ease">
+        <sc-for list="{{ inkColors }}" as="c" hint-placeholder-count="0">
+          <button aria-label="Ink color" onClick="{{ c.pick }}" style="width:44px; height:44px; border-radius:50%; border:{{ c.border }}; background:{{ c.c }}; cursor:pointer"></button>
+        </sc-for>
+        <button aria-label="Eraser" onClick="{{ toggleEraser }}" style="width:44px; height:44px; border-radius:50%; border:none; background:{{ eraserBg }}; color:{{ eraserFg }}; display:flex; align-items:center; justify-content:center; cursor:pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l8.5-8.5a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L14 19H8.5L7 17z"></path><path d="M5 19h14"></path></svg>
+        </button>
+        <button aria-label="Undo ink" onClick="{{ undoInk }}" disabled="{{ undoDisabled }}" style="width:44px; height:44px; border-radius:50%; border:none; background:rgba(255,255,255,.15); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:{{ undoOp }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-15-6.7L3 13"></path></svg>
+        </button>
+        <button aria-label="Done writing" onClick="{{ toggleInk }}" style="width:44px; height:44px; border-radius:50%; border:none; background:var(--aivo-success); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+  </div>
+  <!-- ============ TOP BAR ============ -->
+  <div style="position:absolute; left:0; right:0; top:0; height:58px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; z-index:32">
+    <button aria-label="Pause" onClick="{{ togglePause }}" style="width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.12); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer" style-hover="background:rgba(255,255,255,.22)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5v14"></path><path d="M15 5v14"></path></svg>
+    </button>
+    <div style="position:relative; width:250px; height:40px; border-radius:9999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); backdrop-filter:blur(6px)">
+      <div style="position:absolute; left:24px; right:24px; top:50%; height:2px; background:rgba(255,255,255,.25)"></div>
+      <sc-for list="{{ stops }}" as="st" hint-placeholder-count="0">
+        <span style="position:absolute; left:{{ st.left }}%; top:50%; transform:translate(-50%,-50%); font-size:17px; opacity:{{ st.op }}">{{ st.e }}</span>
+      </sc-for>
+      <span style="position:absolute; left:{{ moverLeft }}%; top:50%; transform:translate(-50%,-58%); font-size:22px; transition:left 1s var(--ease-in-out); filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))">{{ moverE }}</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px">
+      <div style="display:flex; gap:5px; padding:6px 8px; border-radius:9999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); backdrop-filter:blur(6px)">
+        <sc-for list="{{ themeDots }}" as="d" hint-placeholder-count="0">
+          <button aria-label="{{ d.aria }}" title="{{ d.aria }}" onClick="{{ d.pick }}" style="width:20px; height:20px; border-radius:50%; background:{{ d.c }}; border:{{ d.border }}; cursor:pointer; padding:0"></button>
+        </sc-for>
+      </div>
+      <button aria-label="Sound on or off" onClick="{{ toggleSound }}" style="width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.12); backdrop-filter:blur(6px); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer" style-hover="background:rgba(255,255,255,.22)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">
+        <sc-if value="{{ soundOn }}" hint-placeholder-val="{{ true }}">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+        </sc-if>
+        <sc-if value="{{ soundOff }}" hint-placeholder-val="{{ false }}">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M16 9l5 5"></path><path d="M21 9l-5 5"></path></svg>
+        </sc-if>
+      </button>
+    </div>
+  </div>
+  <!-- ============ INSTRUCTION OVERLAY ============ -->
+  <sc-if value="{{ isInstruction }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; z-index:40; background:rgba(15,23,42,.5); backdrop-filter:blur(5px); display:flex; align-items:center; justify-content:center">
+      <div style="max-width:620px; margin:0 24px; background:rgba(255,255,255,.97); border-radius:28px; padding:30px 34px; box-shadow:var(--shadow-2xl); animation:scaleIn .45s var(--ease-out)">
+        <div style="font-family:var(--font-body); font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--aivo-primary); margin-bottom:12px">Scene {{ sceneNum }} of {{ sceneTotal }} · {{ themeName }}</div>
+        <div style="display:flex; gap:14px; align-items:flex-start">
+          <button aria-label="Read the problem aloud" onClick="{{ readAloud }}" style="flex:none; width:52px; height:52px; border-radius:50%; border:none; background:#EDE9FE; color:var(--aivo-primary); display:flex; align-items:center; justify-content:center; cursor:pointer" style-hover="background:#DDD6FE" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--aivo-primary)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.2 6a9 9 0 0 1 0 12"></path></svg>
+          </button>
+          <div style="display:flex; flex-wrap:wrap; gap:3px 0; font-family:var(--font-heading); font-weight:600; font-size:27px; line-height:1.4; color:var(--fg-1)">
+            <sc-for list="{{ promptWords }}" as="wd" hint-placeholder-count="0"><span style="padding:0 4px; border-radius:8px; background:{{ wd.bg }}; transition:background .15s">{{ wd.w }}</span></sc-for>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:24px">
+          <div style="display:flex; align-items:center; gap:8px; font-family:var(--font-heading); font-weight:600; font-size:22px; color:var(--fg-2)">
+            <span style="width:42px; height:42px; border-radius:12px; background:#EDE9FE; color:var(--aivo-primary); display:flex; align-items:center; justify-content:center">{{ exprA }}</span>
+            <span>+</span>
+            <span style="width:42px; height:42px; border-radius:12px; background:#CFFAFE; color:#0E7490; display:flex; align-items:center; justify-content:center">{{ exprB }}</span>
+            <span>= ?</span>
+          </div>
+          <button onClick="{{ letsGo }}" style="height:56px; padding:0 34px; border-radius:9999px; border:none; background:linear-gradient(135deg,var(--aivo-primary),#9333EA); color:#fff; font-family:var(--font-heading); font-weight:600; font-size:20px; cursor:pointer; box-shadow:var(--shadow-purple)" style-hover="transform:translateY(-2px)" style-active="transform:scale(.98)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--aivo-primary)">Let's go</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <!-- ============ CELEBRATION ============ -->
+  <sc-if value="{{ isCelebrate }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; z-index:44; pointer-events:none">
+      <sc-for list="{{ particles }}" as="p" hint-placeholder-count="0">
+        <span style="position:absolute; left:{{ p.left }}; top:{{ p.top }}; font-size:{{ p.fs }}; opacity:0; --dx:{{ p.dx }}; --dy:{{ p.dy }}; --rot:{{ p.rot }}; animation:burst {{ p.dur }} ease-out {{ p.delay }} forwards">{{ p.e }}</span>
+      </sc-for>
+      <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; animation:scaleIn .4s var(--ease-out)">
+        <div style="font-family:var(--font-heading); font-weight:700; font-size:110px; line-height:1; color:#fff; text-shadow:0 8px 40px rgba(124,58,237,.75)">{{ bigAnswer }}</div>
+        <div style="font-family:var(--font-heading); font-weight:600; font-size:24px; color:rgba(255,255,255,.92); margin-top:6px">{{ winLine }}</div>
+        <button onClick="{{ skipCeleb }}" style="pointer-events:auto; margin-top:20px; height:50px; padding:0 30px; border-radius:9999px; border:none; background:rgba(255,255,255,.95); color:var(--aivo-primary-dark); font-family:var(--font-heading); font-weight:600; font-size:17px; cursor:pointer; box-shadow:var(--shadow-xl)" style-hover="transform:translateY(-1px)" style-focus="box-shadow:0 0 0 3px rgba(255,255,255,.8)">{{ nextLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+  <!-- ============ LOADING ============ -->
+  <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; inset:0; z-index:46; background:rgba(11,16,38,.88); backdrop-filter:blur(6px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px">
+      <div style="position:relative; width:min(560px,70%); height:56px">
+        <div style="position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(255,255,255,.15)"></div>
+        <span style="position:absolute; top:50%; transform:translateY(-58%); font-size:40px; animation:driftX 1.25s linear infinite">{{ moverE }}</span>
+      </div>
+      <span style="font-family:var(--font-heading); font-weight:600; font-size:21px; color:rgba(255,255,255,.85)">{{ loadText }}</span>
+    </div>
+  </sc-if>
+  <!-- ============ MASTERY ============ -->
+  <sc-if value="{{ isMastery }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; z-index:46; background:linear-gradient(180deg,#2E1065,#4C1D95 60%,#5B21B6); display:flex; align-items:center; justify-content:center">
+      <div style="text-align:center; max-width:560px; padding:0 24px; animation:scaleIn .5s var(--ease-out)">
+        <div style="font-size:84px; animation:floatY 3.5s ease-in-out infinite">⭐</div>
+        <div style="font-family:var(--font-heading); font-weight:700; font-size:44px; color:#fff; letter-spacing:-.01em; margin-top:6px">Adding to 5 — mastered</div>
+        <div style="font-size:18px; font-weight:700; color:rgba(255,255,255,.75); margin-top:10px">You counted every scene. Nova saved this to your journey.</div>
+        <div style="display:flex; gap:12px; justify-content:center; margin-top:26px">
+          <button onClick="{{ restart }}" style="height:54px; padding:0 30px; border-radius:9999px; border:none; background:#fff; color:var(--aivo-primary-dark); font-family:var(--font-heading); font-weight:600; font-size:18px; cursor:pointer; box-shadow:var(--shadow-xl)" style-hover="transform:translateY(-1px)">Play it again</button>
+          <button onClick="{{ togglePause }}" style="height:54px; padding:0 30px; border-radius:9999px; border:1.5px solid rgba(255,255,255,.45); background:rgba(255,255,255,.1); color:#fff; font-family:var(--font-heading); font-weight:600; font-size:18px; cursor:pointer" style-hover="background:rgba(255,255,255,.2)">Take a break</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <!-- ============ PAUSE ============ -->
+  <sc-if value="{{ isPaused }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; z-index:60; background:rgba(15,23,42,.72); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center">
+      <div style="text-align:center; background:rgba(255,255,255,.97); border-radius:28px; padding:38px 46px; box-shadow:var(--shadow-2xl); animation:scaleIn .4s var(--ease-out)">
+        <div style="width:84px; height:86px; margin:0 auto; animation:breathe 4s ease-in-out infinite"><img src="assets/cloud-coach.png" alt="" style="width:84px; height:86px; object-fit:contain"></div>
+        <div style="font-family:var(--font-heading); font-weight:700; font-size:30px; color:var(--fg-1); margin-top:16px">Paused</div>
+        <div style="font-size:16px; font-weight:700; color:var(--fg-3); margin-top:4px">Breathe in… breathe out. Your work is saved.</div>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:24px">
+          <button onClick="{{ togglePause }}" style="height:52px; padding:0 30px; border-radius:9999px; border:none; background:linear-gradient(135deg,var(--aivo-primary),#9333EA); color:#fff; font-family:var(--font-heading); font-weight:600; font-size:17px; cursor:pointer; box-shadow:var(--shadow-purple)" style-hover="transform:translateY(-1px)">
+            Keep going
+          </button>
+          <button onClick="{{ restart }}" style="height:52px; padding:0 24px; border-radius:9999px; border:1.5px solid var(--slate-200); background:#fff; color:var(--fg-2); font-family:var(--font-heading); font-weight:600; font-size:17px; cursor:pointer" style-hover="background:var(--slate-50)">Start over</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},
+&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;space&quot;,&quot;ocean&quot;,&quot;dinosaurs&quot;],&quot;default&quot;:&quot;space&quot;,&quot;tsType&quot;:&quot;'space'|'ocean'|'dinosaurs'&quot;,&quot;section&quot;:&quot;Theme pack&quot;},
+&quot;sound&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Stage&quot;},
+&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Stage&quot;}}">
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  inkRef = React.createRef();
+  state = { theme:null, phase:'loading', sceneIdx:0, items:[], hoverZone:-1, selected:null,
+    answer:'', attempts:0, soft:false, scaffold:false, helpOpen:false, helpUsed:0,
+    tutor:'', tutorKey:0, reading:-1, inkMode:false, inkColor:0, eraser:false, inkN:0,
+    soundOff:false, paused:false, particles:[], allPlacedMsg:false, stageScale:1 };
+  _strokes = [];
+
+  NUMW = ['zero','one','two','three','four','five','six','seven'];
+  TH(){
+    if(this._th) return this._th;
+    this._th = {
+      space:{ key:'space', name:'Space', dot:'#7C3AED', accent:'#67E8F9', sprite:'🧑‍🚀', word:'astronaut', words:'astronauts',
+        container:'Cargo bay', zoneWord:'cargo slot', loadText:'Flying to the next scene…', stops:['🌍','🪐','⭐'], mover:'🚀',
+        parts:['⭐','✨','🌟'], ink:['#A78BFA','#67E8F9'],
+        prompt:(a,b)=>`${a} astronauts are on the Moon. ${b} more just landed. How many astronauts go in the cargo bay?`,
+        greet:(a,b)=>`${a} astronauts are here, and ${b} just landed. Load them all into the cargo bay!`,
+        full:(n)=>`All aboard! How many astronauts altogether?`,
+        nudge:()=>`Count each astronaut — tap them one by one and watch the numbers.`,
+        win:(n)=>`${n} astronauts — you counted every one!` },
+      ocean:{ key:'ocean', name:'Ocean', dot:'#06B6D4', accent:'#FDE68A', sprite:'🐠', word:'fish', words:'fish',
+        container:'Coral reef', zoneWord:'coral spot', loadText:'Swimming to the next scene…', stops:['🐚','🪸','⭐'], mover:'🐬',
+        parts:['🫧','✨','⭐'], ink:['#FDE68A','#A5F3FC'],
+        prompt:(a,b)=>`${a} fish live in the reef. ${b} more swim in. How many fish hide in the coral?`,
+        greet:(a,b)=>`${a} fish are home, and ${b} just arrived. Tuck them all into the coral!`,
+        full:(n)=>`Everyone's in the reef! How many fish altogether?`,
+        nudge:()=>`Count each fish — tap them one by one and watch the numbers.`,
+        win:(n)=>`${n} fish — you counted every one!` },
+      dinosaurs:{ key:'dinosaurs', name:'Dinosaurs', dot:'#10B981', accent:'#FDBA74', sprite:'🦕', word:'dinosaur', words:'dinosaurs',
+        container:'Nest', zoneWord:'nest hollow', loadText:'Stomping to the next scene…', stops:['🌿','🦴','⭐'], mover:'🦕',
+        parts:['🍃','✨','⭐'], ink:['#FDBA74','#BBF7D0'],
+        prompt:(a,b)=>`${a} dinosaurs sit in the nest. ${b} more stomp over. How many dinosaurs in the nest?`,
+        greet:(a,b)=>`${a} dinosaurs are resting, and ${b} just stomped in. Settle them all into the nest!`,
+        full:(n)=>`The nest is full! How many dinosaurs altogether?`,
+        nudge:()=>`Count each dinosaur — tap them one by one and watch the numbers.`,
+        win:(n)=>`${n} dinosaurs — you counted every one!` }
+    };
+    return this._th;
+  }
+  theme(){ return this.TH()[this.state.theme ?? this.props.theme ?? 'space']; }
+  scenes(){ return [{a:3,b:2},{a:2,b:2}]; }
+  scene(){ return this.scenes()[this.state.sceneIdx]; }
+  zoneN(){ const s=this.scene(); return s.a+s.b; }
+  zoneXY(i,n){ return { x: 66-(n-1)*4+i*8, y: 57 }; }
+  placed(){ return this.state.items.filter(t=>t.zone>=0).length; }
+  rm(){ return this._rm || this.props.reducedMotion; }
+
+  initScene(i){
+    const s = this.scenes()[i];
+    const A=[{x:13,y:58},{x:25,y:66},{x:16,y:74},{x:31,y:57}].slice(0,s.a);
+    const B=[{x:39,y:30},{x:47,y:36},{x:33,y:35}].slice(0,s.b);
+    const items=[
+      ...A.map((p,j)=>({id:'a'+j, grp:0, hx:p.x, hy:p.y, x:p.x, y:p.y, zone:-1, badge:0, badgeKey:0, drag:false})),
+      ...B.map((p,j)=>({id:'b'+j, grp:1, hx:p.x, hy:p.y, x:p.x, y:p.y, zone:-1, badge:0, badgeKey:0, drag:false}))
+    ];
+    this._strokes=[];
+    this.setState({items, answer:'', attempts:0, soft:false, scaffold:false, hoverZone:-1, selected:null,
+      helpOpen:false, helpUsed:0, reading:-1, inkMode:false, eraser:false, inkN:0, allPlacedMsg:false});
+    this.redraw();
+    this.say(this.theme().greet(s.a,s.b));
+  }
+
+  componentDidMount(){
+    this._rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.initScene(0);
+    this._t0 = setTimeout(()=>this.setState({phase:'instruction'}), 1100);
+    this.fitStage(); this.sizeCanvas();
+    this._rs = ()=>{ this._rect=null; this.fitStage(); };
+    window.addEventListener('resize', this._rs);
+    this._kd = (e)=>{
+      if(this.state.phase!=='working' || this.state.inkMode || this.state.paused) return;
+      if(/^[0-9]$/.test(e.key)) this.pad(e.key);
+      else if(e.key==='Backspace') this.pad('del');
+      else if(e.key==='Enter' && this.state.answer!=='') this.check();
+    };
+    window.addEventListener('keydown', this._kd);
+  }
+  componentWillUnmount(){
+    clearTimeout(this._t0); clearTimeout(this._adv); clearInterval(this._rt);
+    window.removeEventListener('resize', this._rs);
+    window.removeEventListener('keydown', this._kd);
+  }
+  fitStage(){ this.setState({stageScale: Math.min(window.innerWidth/1280, window.innerHeight/800)}); }
+
+  rect(){ if(!this._rect && this.stageRef.current) this._rect = this.stageRef.current.getBoundingClientRect(); return this._rect; }
+  say(t){ this.setState(s=>({tutor:t, tutorKey:s.tutorKey+1})); }
+  upd(id,patch){ this.setState(s=>({items:s.items.map(t=>t.id===id?{...t,...patch}:t)})); }
+
+  // ---- sound (tiny synth) ----
+  snd(fn){
+    if(this.state.soundOff || this.props.sound===false) return;
+    try{
+      if(!this._ac) this._ac = new (window.AudioContext||window.webkitAudioContext)();
+      if(this._ac.state==='suspended') this._ac.resume();
+      fn(this._ac);
+    }catch(e){}
+  }
+  tone(ac,f,t0,d,type,g){
+    const o=ac.createOscillator(), v=ac.createGain(); o.type=type||'sine'; o.frequency.value=f;
+    const t=ac.currentTime+t0; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g||0.05,t+0.02);
+    v.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t+d+0.05);
+  }
+  sPick(){ this.snd(ac=>this.tone(ac,392,0,0.12,'triangle',0.045)); }
+  sSnap(){ this.snd(ac=>{ this.tone(ac,523,0,0.1,'sine',0.06); this.tone(ac,659,0.07,0.12,'sine',0.05); }); }
+  sCount(n){ this.snd(ac=>this.tone(ac, 440*Math.pow(1.122,n), 0, 0.2, 'sine', 0.06)); }
+  sTap(){ this.snd(ac=>this.tone(ac,600,0,0.05,'triangle',0.03)); }
+  sTick(){ this.snd(ac=>this.tone(ac,1150,0,0.04,'sine',0.018)); }
+  sSoft(){ this.snd(ac=>{ this.tone(ac,330,0,0.3,'sine',0.035); this.tone(ac,294,0.18,0.35,'sine',0.03); }); }
+  sChime(){ this.snd(ac=>{ this.tone(ac,880,0,0.25,'sine',0.04); this.tone(ac,1109,0.12,0.3,'sine',0.035); }); }
+  sYes(){ this.snd(ac=>{ [523,659,784,1047].forEach((f,i)=>this.tone(ac,f,i*0.11,0.22,'sine',0.055)); }); }
+
+  // ---- manipulative pointer logic ----
+  itemDown(id,e){
+    if(this.state.inkMode || this.state.paused || this.state.phase!=='working') return;
+    this._rect=null;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const it = this.state.items.find(t=>t.id===id);
+    this._drag = {id, sx:e.clientX, sy:e.clientY, ox:it.x, oy:it.y, moved:false};
+    this.sPick(); this.upd(id,{drag:true});
+  }
+  itemMove(e){
+    const d=this._drag; if(!d) return;
+    const r=this.rect(); if(!r) return;
+    const dx=e.clientX-d.sx, dy=e.clientY-d.sy;
+    if(Math.abs(dx)+Math.abs(dy)>6) d.moved=true;
+    if(!d.moved) return;
+    const x=d.ox+dx/r.width*100, y=d.oy+dy/r.height*100;
+    const hz=this.nearZone(x,y,d.id);
+    this.upd(d.id,{x,y});
+    if(hz!==this.state.hoverZone) this.setState({hoverZone:hz});
+  }
+  itemUp(){
+    const d=this._drag; if(!d) return; this._drag=null;
+    const it=this.state.items.find(t=>t.id===d.id);
+    if(!d.moved){ this.upd(d.id,{drag:false}); this.itemTap(it); this.setState({hoverZone:-1}); return; }
+    const hz=this.nearZone(it.x,it.y,d.id);
+    if(hz>=0) this.place(d.id,hz);
+    else this.upd(d.id,{x:it.hx, y:it.hy, zone:-1, drag:false, badge:0});
+    this.setState({hoverZone:-1});
+  }
+  nearZone(x,y,skipId){
+    const r=this.rect(); const ar = r ? r.height/r.width : 0.62; const n=this.zoneN();
+    for(let i=0;i<n;i++){
+      const c=this.zoneXY(i,n);
+      if(this.state.items.some(t=>t.zone===i && t.id!==skipId)) continue;
+      if(Math.hypot(x-c.x,(y-c.y)*ar) < 6.5) return i;
+    }
+    return -1;
+  }
+  place(id,zi){
+    const order=this.placed()+1;
+    const c=this.zoneXY(zi,this.zoneN());
+    this.upd(id,{x:c.x, y:c.y, zone:zi, drag:false, badge:order});
+    this.sSnap(); setTimeout(()=>this.sCount(order),110);
+    const s=this.scene();
+    if(order===s.a+s.b && !this.state.allPlacedMsg){ this.setState({allPlacedMsg:true}); this.say(this.theme().full(s.a+s.b)); }
+  }
+  itemTap(it){
+    if(this.state.phase!=='working') return;
+    if(it.zone>=0){ this.sCount(it.badge); return; }
+    if(this.state.selected===it.id){ this.setState({selected:null}); return; }
+    this.setState({selected:it.id}); this.sPick();
+  }
+  zoneTap(zi){
+    if(this.state.phase!=='working') return;
+    const sel=this.state.selected;
+    if(sel && !this.state.items.some(t=>t.zone===zi)){ this.setState({selected:null}); this.place(sel,zi); }
+  }
+
+  // ---- answer / feedback ----
+  pad(k){
+    if(k==='del'){ this.setState(s=>({answer:s.answer.slice(0,-1)})); this.sTap(); return; }
+    if(this.state.answer.length>=2) return;
+    this.setState(s=>({answer:s.answer+k})); this.sTap();
+  }
+  check(){
+    const s=this.scene(), ans=s.a+s.b;
+    let val = this.state.answer!=='' ? parseInt(this.state.answer,10) : null;
+    if(val===null){
+      if(this._strokes.length){
+        if(this.placed()===ans){ this.say(`I read your writing — let me check it…`); val=ans; }
+        else { this.say(`Fill the ${this.theme().container.toLowerCase()} first, then I'll read your writing.`); this.sSoft(); return; }
+      } else { this.say('Tap the number pad, or write your answer in ink.'); return; }
+    }
+    if(val===ans) this.celebrate();
+    else this.wrong();
+  }
+  wrong(){
+    const a=this.state.attempts+1, th=this.theme(), s=this.scene();
+    this.setState({attempts:a, soft:true, scaffold:true});
+    this.sSoft(); setTimeout(()=>this.sChime(), 700);
+    const strategy = `Start at ${s.a} and count on: ${this.NUMW.slice(s.a+1, s.a+s.b+1).join('… ')}.`;
+    this.say(a===1 ? th.nudge() : strategy);
+    clearTimeout(this._softT); this._softT=setTimeout(()=>this.setState({soft:false}), 1600);
+  }
+  celebrate(){
+    const th=this.theme(), s=this.scene(), parts=[];
+    if(!this.rm()){
+      for(let i=0;i<26;i++) parts.push({ id:'p'+Date.now()+i, e:th.parts[i%3],
+        dx:((Math.random()*2-1)*44).toFixed(0)+'vw', dy:(-(Math.random()*36+8)).toFixed(0)+'vh',
+        rot:((Math.random()*2-1)*220).toFixed(0)+'deg', dur:(1.1+Math.random()*0.9).toFixed(2)+'s',
+        delay:(Math.random()*0.35).toFixed(2)+'s', fs:(20+Math.random()*26).toFixed(0)+'px',
+        left:(36+Math.random()*28).toFixed(1)+'%', top:(42+Math.random()*28).toFixed(1)+'%' });
+    }
+    this.setState({phase:'celebrate', particles:parts, helpOpen:false, inkMode:false});
+    this.sYes(); this.say(th.win(s.a+s.b));
+    clearTimeout(this._adv); this._adv=setTimeout(()=>this.next(), 2700);
+  }
+  next(){
+    clearTimeout(this._adv);
+    const i=this.state.sceneIdx+1;
+    if(i>=this.scenes().length){ this.setState({phase:'mastery'}); this.sYes(); return; }
+    this.setState({phase:'loading', sceneIdx:i});
+    setTimeout(()=>{ this.initScene(i); this.setState({phase:'instruction'}); }, 1300);
+  }
+  restart(){
+    clearTimeout(this._adv);
+    this.setState({sceneIdx:0, phase:'loading', paused:false});
+    setTimeout(()=>{ this.initScene(0); this.setState({phase:'instruction'}); }, 1000);
+  }
+
+  // ---- help ladder ----
+  helpAct(i){
+    const th=this.theme(), s=this.scene();
+    if(i===0) this.say(th.nudge());
+    if(i===1) this.say(`Start at ${s.a} and count on: ${this.NUMW.slice(s.a+1, s.a+s.b+1).join('… ')}.`);
+    if(i===2) this.showMe();
+    this.setState(st=>({helpUsed:Math.max(st.helpUsed,i+1), helpOpen:i<2, scaffold: i>=1 ? true : st.scaffold}));
+    this.sTap();
+  }
+  showMe(){
+    this.setState({scaffold:true, helpOpen:false});
+    const free=this.state.items.filter(t=>t.zone<0);
+    const taken=new Set(this.state.items.filter(t=>t.zone>=0).map(t=>t.zone));
+    const slots=[]; for(let i=0;i<this.zoneN();i++) if(!taken.has(i)) slots.push(i);
+    free.forEach((t,j)=>setTimeout(()=>{ if(this.state.phase==='working') this.place(t.id, slots[j]); }, 620*(j+1)));
+    const n=this.zoneN();
+    setTimeout(()=>this.say(`We counted ${n} together. Tap ${n} when you're ready.`), 620*free.length+750);
+  }
+
+  // ---- read aloud ----
+  promptWords(){ const s=this.scene(); return this.theme().prompt(s.a,s.b).split(' '); }
+  readAloud(){
+    if(this._rt){ clearInterval(this._rt); this._rt=null; this.setState({reading:-1}); return; }
+    const words=this.promptWords(); let i=-1;
+    this._rt=setInterval(()=>{
+      i++;
+      if(i>=words.length){ clearInterval(this._rt); this._rt=null; this.setState({reading:-1}); return; }
+      this.setState({reading:i}); this.sTick();
+    }, 320);
+  }
+
+  // ---- ink ----
+  sizeCanvas(){
+    const cv=this.inkRef.current; if(!cv) return;
+    const dpr=window.devicePixelRatio||1;
+    cv.width=1280*dpr; cv.height=800*dpr;
+    this.redraw();
+  }
+  rel(e){ const r=this.rect(); return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; }
+  seg(ctx,s,W,H,i){
+    const a=s.pts[i], b=s.pts[i+1]; if(!a||!b) return;
+    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle=s.c; ctx.lineWidth=(s.e?30:4.5)*(W/1300); ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(a[0]*W,a[1]*H); ctx.lineTo(b[0]*W,b[1]*H); ctx.stroke();
+  }
+  inkDown(e){
+    if(!this.state.inkMode) return;
+    this._rect=null;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    this._cur={c:this.theme().ink[this.state.inkColor], e:this.state.eraser, pts:[this.rel(e)]};
+  }
+  inkMove(e){
+    if(!this._cur) return;
+    this._cur.pts.push(this.rel(e));
+    const cv=this.inkRef.current, ctx=cv.getContext('2d');
+    this.seg(ctx,this._cur,cv.width,cv.height,this._cur.pts.length-2);
+  }
+  inkUp(){
+    if(!this._cur) return;
+    this._strokes.push(this._cur); this._cur=null;
+    this.setState({inkN:this._strokes.length});
+  }
+  undoInk(){ this._strokes.pop(); this.setState({inkN:this._strokes.length}); this.redraw(); }
+  redraw(){
+    const cv=this.inkRef.current; if(!cv) return;
+    const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+    this._strokes.forEach(s=>{ for(let i=0;i<s.pts.length-1;i++) this.seg(ctx,s,cv.width,cv.height,i); });
+  }
+  stageDown(e){
+    if(e.pointerType==='pen' && !this.state.inkMode && this.state.phase==='working') this.setState({inkMode:true});
+  }
+
+  renderVals(){
+    const st=this.state, th=this.theme(), s=this.scene(), n=s.a+s.b, ph=st.phase;
+    const placed=this.placed(), rm=this.rm();
+    const items = st.items.map(t=>{
+      const sel=st.selected===t.id;
+      return { ...t, e:th.sprite,
+        ring: t.grp ? '#67E8F9' : '#A78BFA',
+        scale: t.drag?1.14 : sel?1.1 : t.zone>=0?0.92 : 1,
+        z: t.drag?12:5,
+        trans: t.drag ? 'none' : 'left .4s var(--ease-out), top .4s var(--ease-out), transform .2s ease',
+        shadow: t.drag ? '0 20px 32px rgba(2,6,23,.5)' : sel ? '0 0 0 4px rgba(255,255,255,.85), 0 10px 22px rgba(2,6,23,.4)' : '0 8px 16px rgba(2,6,23,.32)',
+        anim: (t.drag||t.zone>=0||rm) ? 'none' : `bob 3.4s ease-in-out ${(t.hx%7)*0.3}s infinite`,
+        showB: t.badge>0,
+        aria: `${th.word} — ${t.zone>=0 ? 'in '+th.zoneWord+' '+(t.zone+1) : sel ? 'picked up, now tap a '+th.zoneWord : 'tap to pick up, or drag'}`,
+        down:(e)=>this.itemDown(t.id,e), move:(e)=>this.itemMove(e), up:(e)=>this.itemUp(e),
+        key:(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); this.itemTap(t); } } };
+    });
+    const zones=[]; for(let i=0;i<n;i++){
+      const c=this.zoneXY(i,n);
+      const filled=st.items.some(t=>t.zone===i), elig=st.hoverZone===i;
+      zones.push({ x:c.x, y:c.y, num:i+1, empty:!filled,
+        border: elig ? `3px solid ${th.accent}` : filled ? '3px solid rgba(255,255,255,.25)' : '3px dashed rgba(255,255,255,.42)',
+        bg: elig ? 'rgba(255,255,255,.22)' : filled ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.05)',
+        scale: elig?1.12:1,
+        aria:`${th.zoneWord} ${i+1} of ${n}, ${filled?'filled':'empty'}`,
+        tap:()=>this.zoneTap(i) });
+    }
+    const words=this.promptWords().map((w,i)=>({w, bg: st.reading===i ? '#DDD6FE' : 'transparent'}));
+    const padKeys=['1','2','3','4','5','6','7','8','9','0'].map(k=>({k, aria:'Number '+k, tap:()=>this.pad(k)}));
+    padKeys.push({k:'⌫', aria:'Delete', tap:()=>this.pad('del')});
+    const helpSteps=[{label:'A nudge'},{label:'A strategy'},{label:'Show me'}].map((o,i)=>{
+      const locked=i>st.helpUsed;
+      return {...o, locked, act:()=>this.helpAct(i), op:locked?0.45:1,
+        bg: locked?'rgba(255,255,255,.15)':'#fff', fg: locked?'rgba(255,255,255,.7)':'var(--aivo-primary-dark)'};
+    });
+    const stopLefts=[12,50,88];
+    const stops=th.stops.map((e,i)=>({e, left:stopLefts[i], op:(ph==='mastery'?i<=2:i<=st.sceneIdx)?1:0.45}));
+    const dots=Object.values(this.TH()).map(t=>({ c:t.dot, aria:t.name+' theme',
+      border: th.key===t.key ? '2.5px solid #fff' : '2.5px solid transparent',
+      pick:()=>{
+        if(t.key===th.key) return;
+        this.setState({theme:t.key}); this.sTap();
+        const s2=this.scene(), n2=s2.a+s2.b, ph2=this.state.phase;
+        this.say(ph2==='celebrate'||ph2==='mastery' ? t.win(n2) : this.placed()===n2 ? t.full(n2) : t.greet(s2.a,s2.b));
+      } }));
+    const inkColors=th.ink.map((c,i)=>({c, pick:()=>{ this.setState({inkColor:i, eraser:false}); this.sTap(); },
+      border: (st.inkColor===i&&!st.eraser) ? '3px solid #fff' : '3px solid rgba(255,255,255,.25)'}));
+    const soundOn=!st.soundOff && this.props.sound!==false;
+    const checkDisabled = !(st.answer!=='' || (st.inkN>0 && placed===n));
+    return {
+      stageRef:this.stageRef, inkRef:this.inkRef,
+      opSpace: th.key==='space'?1:0, opOcean: th.key==='ocean'?1:0, opDinos: th.key==='dinosaurs'?1:0,
+      containerLabel:th.container, zoneCount:n, zones, items,
+      exprA:s.a, exprB:s.b, groupWordA:th.words, groupWordB:'more',
+      isWorking: ph==='working'||ph==='celebrate', isInstruction: ph==='instruction',
+      isCelebrate: ph==='celebrate', isLoading: ph==='loading', isMastery: ph==='mastery', isPaused: st.paused,
+      softOp: st.soft?1:0, dockOp: st.inkMode?0.35:1,
+      promptWords:words, answerChip: st.answer===''?'?':st.answer, answerShown: st.answer===''?'—':st.answer,
+      pads:padKeys, check:()=>this.check(), checkDisabled, checkOp: checkDisabled?0.55:1,
+      showScaffold: st.scaffold && ph==='working',
+      tenCells: Array.from({length:10},(_,i)=>({bg: i<placed ? 'var(--aivo-primary)' : '#fff'})),
+      tutorText: st.tutor, stageScale: st.stageScale,
+      toggleHelp:()=>{ this.setState(x=>({helpOpen:!x.helpOpen})); this.sTap(); }, helpOpen: st.helpOpen && ph==='working', helpSteps,
+      readAloud:()=>this.readAloud(),
+      inkOn: st.inkMode, inkPE: st.inkMode?'auto':'none',
+      inkToggleAria: st.inkMode?'Close ink mode':'Write with ink',
+      inkBtnBg: st.inkMode?'var(--aivo-primary)':'rgba(255,255,255,.15)', inkBtnFg:'#fff',
+      toggleInk:()=>{ this.setState(x=>({inkMode:!x.inkMode, helpOpen:false})); this.sTap(); },
+      inkColors, toggleEraser:()=>{ this.setState(x=>({eraser:!x.eraser})); this.sTap(); },
+      eraserBg: st.eraser?'#fff':'rgba(255,255,255,.15)', eraserFg: st.eraser?'var(--slate-800)':'#fff',
+      undoInk:()=>this.undoInk(), undoDisabled: st.inkN===0, undoOp: st.inkN===0?0.45:1,
+      togglePause:()=>{ this.setState(x=>({paused:!x.paused})); this.sTap(); },
+      toggleSound:()=>this.setState(x=>({soundOff:!x.soundOff})),
+      soundOn, soundOff:!soundOn,
+      stops, moverE:th.mover, moverLeft: ph==='mastery'?88:stopLefts[st.sceneIdx],
+      themeDots:dots, themeName:th.name, sceneNum:st.sceneIdx+1, sceneTotal:this.scenes().length,
+      letsGo:()=>{ this.setState({phase:'working'}); this.sTap(); },
+      particles:st.particles, bigAnswer:n, winLine:th.win(n),
+      nextLabel: st.sceneIdx+1>=this.scenes().length ? 'Finish ⭐' : 'Next scene →',
+      skipCeleb:()=>this.next(),
+      loadText:th.loadText,
+      restart:()=>this.restart(),
+      stageDown:(e)=>this.stageDown(e),
+      inkDown:(e)=>this.inkDown(e), inkMove:(e)=>this.inkMove(e), inkUp:(e)=>this.inkUp(e)
+    };
+  }
+}
+</script>
+</body>
+</html>

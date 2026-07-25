@@ -739,8 +739,15 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const pct = (v: number) => Math.max(0, Math.min(100, Math.round(v)));
       const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
+      // Sections whose LIVE read FAILED (DB down / table missing / SQL error).
+      // These are reported as typed `unavailable` (null values) — never as a
+      // real zero/empty. An EMPTY result (learner genuinely has no rows yet) is
+      // NOT an error: Drizzle returns [] without throwing, so a real 0/[] only
+      // comes from the success path, never from this list.
+      const unavailable: string[] = [];
+
       // Mastery — mean p_mastery across the learner's tracked skills (0..1 → %).
-      let mastery = 0;
+      let mastery: number | null = 0;
       try {
         const skills = await db
           .select({ p: learnerSkillMastery.pMastery })
@@ -748,7 +755,12 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           .where(eq(learnerSkillMastery.learnerId, id))
           .limit(500);
         mastery = pct(avg(skills.map((s: any) => Number(s.p) || 0)) * 100);
-      } catch { /* table/row absent → 0 */ }
+      } catch (err) {
+        // Query FAILED — do not fabricate 0% mastery.
+        (req as any).log?.error({ err, learnerId: id, section: "mastery" }, "learner profile section unavailable");
+        mastery = null;
+        unavailable.push("mastery");
+      }
 
       // Tutor sessions — engagement (mean completion quality) + per-tutor progress.
       const TUTOR_STYLE: { emoji: string; color: string }[] = [
@@ -756,8 +768,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         { emoji: "🔬", color: "#10B981" }, { emoji: "🎨", color: "#F59E0B" },
         { emoji: "🌍", color: "#EC4899" }, { emoji: "✨", color: "#6366F1" },
       ];
-      let engagement = 0;
-      let tutors: { name: string; subject: string; emoji: string; color: string; progress: number }[] = [];
+      let engagement: number | null = 0;
+      let tutors: { name: string; subject: string; emoji: string; color: string; progress: number }[] | null = [];
       try {
         const sessions = await db
           .select({
@@ -785,10 +797,16 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           color: TUTOR_STYLE[i % TUTOR_STYLE.length].color,
           progress: pct(avg(e.qs) * 100),
         }));
-      } catch { /* none → 0 / [] */ }
+      } catch (err) {
+        // Query FAILED — do not fabricate 0% engagement or an empty tutor list.
+        (req as any).log?.error({ err, learnerId: id, section: "tutors" }, "learner profile section unavailable");
+        engagement = null;
+        tutors = null;
+        unavailable.push("engagement", "tutors");
+      }
 
       // Streak — current consecutive-day streak.
-      let streak = 0;
+      let streak: number | null = 0;
       try {
         const [s] = await db
           .select({ streak: learnerStreaks.currentStreak })
@@ -796,10 +814,16 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           .where(eq(learnerStreaks.learnerId, id))
           .limit(1);
         streak = Number(s?.streak ?? 0);
-      } catch { /* none → 0 */ }
+      } catch (err) {
+        (req as any).log?.error({ err, learnerId: id, section: "streak" }, "learner profile section unavailable");
+        streak = null;
+        unavailable.push("streak");
+      }
 
       // Brain Clone summary — stage / approval from the learner's brain profile.
-      let summary = "Brain Clone profile is being assembled for this learner.";
+      // A learner with NO brain profile yet gets the "being assembled" default
+      // (that's a real state); a READ FAILURE gets null + unavailable instead.
+      let summary: string | null = "Brain Clone profile is being assembled for this learner.";
       try {
         const [bp] = await db
           .select({ stage: learnerBrainProfiles.cloneStage, status: learnerBrainProfiles.approvalStatus, rev: learnerBrainProfiles.revision })
@@ -810,10 +834,15 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           summary = `Living model of how ${row.name} learns best — clone stage ${bp.stage ?? "developing"}` +
             `${bp.status ? `, ${String(bp.status).toLowerCase()}` : ""} (revision ${bp.rev ?? 1}).`;
         }
-      } catch { /* none → default */ }
+      } catch (err) {
+        (req as any).log?.error({ err, learnerId: id, section: "brainCloneSummary" }, "learner profile section unavailable");
+        summary = null;
+        unavailable.push("brainCloneSummary");
+      }
 
-      // IEP goals.
-      let goals: { area: string; description: string; progress: number; status: string }[] = [];
+      // IEP goals. Empty list = learner has no goals on file (real); a READ
+      // FAILURE = null + unavailable (never a fabricated empty list).
+      let goals: { area: string; description: string; progress: number; status: string }[] | null = [];
       try {
         const rows = await db
           .select({
@@ -831,7 +860,11 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           const status = st.includes("complete") || p >= 80 ? "on track" : p >= 40 ? "needs support" : "behind";
           return { area: String(g.domain || "Goal"), description: String(g.goalText || ""), progress: p, status };
         });
-      } catch { /* none → [] */ }
+      } catch (err) {
+        (req as any).log?.error({ err, learnerId: id, section: "iepGoals" }, "learner profile section unavailable");
+        goals = null;
+        unavailable.push("iepGoals");
+      }
 
       return {
         id: row.id,
@@ -842,6 +875,10 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         brainClone: { mastery, engagement, streak, summary },
         tutors,
         iepGoals: goals,
+        // Sections whose live read failed. The UI renders these as "unavailable"
+        // rather than as real zero/empty engagement, mastery, streak, tutors or
+        // IEP goals. Empty when every section loaded (a genuine 0/[] is real).
+        unavailable,
       };
     },
   );

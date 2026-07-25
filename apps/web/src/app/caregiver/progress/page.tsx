@@ -18,9 +18,10 @@ export default function CaregiverProgressPage() {
   const t = useTranslations("caregiver.progress");
   const ts = useTranslations("tutors.subjects");
   const tc = useTranslations("common");
-  const { activeLearnerId, activeLearner, invitingParentName } = useCaregiverScope();
+  const { activeLearnerId, activeLearner, invitingParentName, nameFor } = useCaregiverScope();
   const learnerId = activeLearnerId ?? "";
-  const learnerName = activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner");
+  // Resolved name, or a localized stand-in — an id fragment is not a child.
+  const learnerName = (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner");
   const inviterName = invitingParentName ?? tc("aLearner");
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
 

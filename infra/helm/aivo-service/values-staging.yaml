@@ -97,19 +97,24 @@ env:
   SUPPORT_EMAIL: "support@aivolearning.com"
   # AI-003 — pinned upstream (never a mutable proxy; unsafe_default resolved).
   OPENAI_API_BASE_URL: "https://api.openai.com/v1"
-  # Object storage (infra/terraform envs/staging outputs; MinIO in-cluster).
-  AWS_ENDPOINT_URL_S3: "http://minio.minio.svc.cluster.local:9000"
+  # Object storage (MinIO in-cluster). NOTE: the real MinIO runs in namespace
+  # `aivo` (svc minio.aivo.svc.cluster.local) — the terraform
+  # modules/minio-server dedicated `minio` namespace has NOT been applied yet.
+  # When it is, migrate data + flip these endpoints deliberately.
+  AWS_ENDPOINT_URL_S3: "http://minio.aivo.svc.cluster.local:9000"
   AWS_REGION: "us-east-1"
   AVATAR_S3_ENABLED: "true"
   AVATAR_S3_BUCKET: "aivo-staging-avatars"
-  AVATAR_S3_ENDPOINT: "http://minio.minio.svc.cluster.local:9000"
+  AVATAR_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
   AVATAR_S3_REGION: "us-east-1"
   AVATAR_S3_FORCE_PATH_STYLE: "true"
   EVIDENCE_S3_BUCKET: "aivo-staging-compliance-evidence"
+  EVIDENCE_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
   EVIDENCE_S3_REGION: "us-east-1"
-  EVIDENCE_S3_KMS_KEY_ID: "aivo-staging-agent-evidence"
+  # MinIO KMS has exactly one static key (aivo-sse-1, MINIO_KMS_SECRET_KEY).
+  EVIDENCE_S3_KMS_KEY_ID: "aivo-sse-1"
   DGOV_EXPORT_S3_BUCKET: "aivo-staging-dsar-exports"
-  DGOV_EXPORT_S3_ENDPOINT: "http://minio.minio.svc.cluster.local:9000"
+  DGOV_EXPORT_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
   DGOV_EXPORT_S3_REGION: "us-east-1"
   DGOV_EXPORT_S3_SSE: "aws:kms"
   # INT-020 — exact OAuth callback/complete URLs registered with providers.

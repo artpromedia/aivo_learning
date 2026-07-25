@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+<script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#0F172A}
+a{color:#7C3AED}a:hover{color:#6D28D9}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes scaleIn{from{transform:scale(.9) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes burst{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}
+@keyframes wig{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div data-screen-label="Lesson shell" style="position:fixed; inset:0; overflow:hidden; background:#0F172A">
+<div ref="{{ stageRef }}" style="position:absolute; left:50%; top:50%; width:1280px; height:800px; margin-left:-640px; margin-top:-400px; transform:scale({{ stageScale }}); transform-origin:center; overflow:hidden; font-family:var(--font-body); user-select:none">
+  <!-- ======= SHELL PICKER ======= -->
+  <sc-if value="{{ isPick }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; inset:0; background:linear-gradient(160deg,#F8FAFC,#EEF2FF 60%,#F8FAFC)"></div>
+    <div style="position:absolute; left:0; right:0; top:34px; text-align:center; z-index:2">
+      <div style="font-size:12px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#7C3AED">The adaptive lesson shell · six stages, fourteen rooms</div>
+      <div style="font-family:var(--font-heading); font-weight:700; font-size:36px; color:#0F172A; margin-top:6px">Every domain, one lesson spine</div>
+      <div style="font-size:15.5px; font-weight:700; color:#64748B; margin-top:4px">Get ready → Learn → Try together → Practice → Show what you know → Reflect · <a href="AivoStageCurriculum.dc.html">K–12 activity library →</a></div>
+    </div>
+    <div style="position:absolute; left:50%; top:158px; transform:translateX(-50%); display:grid; grid-template-columns:repeat(5,232px); gap:12px; z-index:2">
+      <sc-for list="{{ shells }}" as="sh" hint-placeholder-count="15">
+        <button onClick="{{ sh.go }}" aria-label="{{ sh.aria }}" style="position:relative; height:186px; border-radius:20px; border:1.5px solid {{ sh.border }}; background:{{ sh.tint }}; cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:5px; padding:14px 14px 12px; text-align:left; transition:transform .18s, box-shadow .18s" style-hover="transform:translateY(-4px); box-shadow:var(--shadow-xl)" style-active="transform:scale(.98)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px {{ sh.c }}">
+          <div style="display:flex; align-items:center; gap:8px">
+            <span style="width:40px; height:40px; border-radius:13px; background:#fff; border:1.5px solid {{ sh.border }}; display:flex; align-items:center; justify-content:center; font-size:21px">{{ sh.e }}</span>
+            <div style="min-width:0">
+              <div style="font-family:var(--font-heading); font-weight:600; font-size:16px; color:#0F172A; line-height:1.15; white-space:nowrap">{{ sh.name }}</div>
+              <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:{{ sh.c }}; white-space:nowrap">{{ sh.subject }}</div>
+            </div>
+          </div>
+          <div style="font-size:12px; font-weight:800; color:#334155">“{{ sh.promise }}”</div>
+          <div style="font-size:11.5px; font-weight:700; color:#64748B; line-height:1.35">{{ sh.room }}</div>
+          <div style="position:absolute; left:14px; right:14px; bottom:11px; display:flex; align-items:center; justify-content:space-between">
+            <span style="font-size:10.5px; font-weight:800; color:{{ sh.scoreFg }}; background:{{ sh.scoreBg }}; border-radius:9999px; padding:3px 9px; white-space:nowrap">{{ sh.score }}</span>
+            <span style="font-size:10.5px; font-weight:800; color:#94A3B8; white-space:nowrap">{{ sh.meter }}</span>
+          </div>
+        </button>
+      </sc-for>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:16px; text-align:center; font-size:12.5px; font-weight:700; color:#94A3B8; z-index:2">Registry-true: colors, promises, rooms, scoring modes and meter labels mirror packages/lesson-shell/src/registry.ts</div>
+  </sc-if>
+  <!-- ======= HOMEWORK INTAKE ======= -->
+  <sc-if value="{{ isIntake }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:linear-gradient(160deg,#F0FDFA,#F8FAFC)"></div>
+    <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:640px; background:#fff; border:1.5px solid #99F6E4; border-radius:26px; padding:30px 34px; box-shadow:var(--shadow-2xl); z-index:2; animation:scaleIn .35s var(--ease-out)">
+      <div style="display:flex; align-items:center; gap:12px">
+        <span style="width:52px; height:52px; border-radius:16px; background:#F0FDFA; border:1.5px solid #99F6E4; display:flex; align-items:center; justify-content:center; font-size:26px">🎒</span>
+        <div>
+          <div style="font-family:var(--font-heading); font-weight:700; font-size:26px; color:#0F172A">Homework desk</div>
+          <div style="font-size:14px; font-weight:800; color:#0D9488">“We do the thinking together. You do the learning.”</div>
+        </div>
+      </div>
+      <div style="font-size:15.5px; font-weight:700; color:#334155; margin-top:18px">What are we working on today? Tap a subject — I'll bring the right tutor's room.</div>
+      <div style="display:flex; flex-wrap:wrap; gap:9px; margin-top:14px">
+        <sc-for list="{{ hwChips }}" as="hc" hint-placeholder-count="0">
+          <button onClick="{{ hc.tap }}" style="height:44px; padding:0 18px; border-radius:9999px; border:1.5px solid #CBD5E1; background:#F8FAFC; color:#0F172A; font-weight:800; font-size:14.5px; cursor:pointer" style-hover="border-color:#0D9488; background:#F0FDFA" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px #0D9488">{{ hc.t }}</button>
+        </sc-for>
+      </div>
+      <div style="font-size:12.5px; font-weight:700; color:#64748B; margin-top:16px">Free-text + photo intake detect the subject the same way (chip → keyword → Compass fallback). I coach — I never do the work for you.</div>
+      <button onClick="{{ backToPick }}" style="margin-top:18px; height:40px; padding:0 18px; border-radius:9999px; border:1.5px solid #CBD5E1; background:#fff; color:#334155; font-weight:800; font-size:13.5px; cursor:pointer">← All rooms</button>
+    </div>
+  </sc-if>
+  <!-- ======= LESSON ======= -->
+  <sc-if value="{{ isLesson }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:linear-gradient(165deg,{{ tint }} 0%,#F8FAFC 70%)"></div>
+    <!-- top bar -->
+    <div style="position:absolute; left:0; right:0; top:0; height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; z-index:30">
+      <button onClick="{{ backToPick }}" style="height:42px; padding:0 16px; border-radius:9999px; border:1.5px solid {{ border }}; background:#fff; color:#334155; font-weight:800; font-size:13.5px; cursor:pointer" style-focus="box-shadow:0 0 0 3px {{ c }}">← Rooms</button>
+      <div style="height:42px; padding:0 16px; border-radius:9999px; background:#fff; border:1.5px solid {{ border }}; display:flex; align-items:center; gap:8px; box-shadow:var(--shadow-sm)">
+        <span style="font-size:17px">{{ e }}</span>
+        <span style="font-family:var(--font-heading); font-weight:600; font-size:15px; color:#0F172A">{{ name }}</span>
+        <span style="font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:{{ c }}">{{ room }}</span>
+        <sc-if value="{{ isHw }}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px; font-weight:800; color:#0D9488; background:#F0FDFA; border:1px solid #99F6E4; border-radius:9999px; padding:2px 8px">HOMEWORK MODE</span></sc-if>
+      </div>
+      <div style="display:flex; gap:8px">
+        <button aria-label="Pause" onClick="{{ togglePause }}" style="width:42px; height:42px; border-radius:50%; border:1.5px solid {{ border }}; background:#fff; color:#334155; cursor:pointer; font-weight:800">⏸</button>
+        <button aria-label="Sound" onClick="{{ toggleSound }}" style="width:42px; height:42px; border-radius:50%; border:1.5px solid {{ border }}; background:#fff; cursor:pointer">{{ soundIcon }}</button>
+      </div>
+    </div>
+    <!-- roadmap -->
+    <div style="position:absolute; left:0; right:0; top:64px; display:flex; justify-content:center; gap:6px; z-index:20">
+      <sc-for list="{{ roadmap }}" as="rmi" hint-placeholder-count="6">
+        <div style="height:34px; padding:0 13px; border-radius:9999px; background:{{ rmi.bg }}; border:1.5px solid {{ rmi.bd }}; display:flex; align-items:center; gap:6px">
+          <span style="font-size:11px; font-weight:800; color:{{ rmi.fg }}">{{ rmi.mark }}</span>
+          <span style="font-size:12px; font-weight:800; color:{{ rmi.fg }}; white-space:nowrap">{{ rmi.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <!-- meter -->
+    <div style="position:absolute; right:22px; top:116px; width:210px; background:#fff; border:1.5px solid {{ border }}; border-radius:16px; padding:12px 14px; z-index:20; box-shadow:var(--shadow-sm)">
+      <div style="display:flex; justify-content:space-between; align-items:baseline">
+        <span style="font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#64748B">{{ meterLabel }}</span>
+        <span style="font-family:var(--font-heading); font-weight:700; font-size:15px; color:{{ c }}">{{ meterPct }}%</span>
+      </div>
+      <div style="position:relative; height:10px; border-radius:5px; background:#F1F5F9; margin-top:7px; overflow:hidden">
+        <span style="position:absolute; left:0; top:0; bottom:0; width:{{ meterPct }}%; border-radius:5px; background:{{ c }}; transition:width .5s var(--ease-out)"></span>
+      </div>
+    </div>
+    <!-- step card -->
+    <div style="position:absolute; left:50%; top:130px; transform:translateX(-50%); width:660px; z-index:10">
+      <div style="background:#fff; border:1.5px solid {{ border }}; border-radius:24px; padding:26px 30px; box-shadow:var(--shadow-xl); animation:scaleIn .3s var(--ease-out); min-height:330px; box-sizing:border-box; display:flex; flex-direction:column; gap:16px">
+        <div style="display:flex; align-items:center; justify-content:space-between">
+          <span style="font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:{{ c }}">{{ stageLabel }} · {{ topic }}</span>
+          <sc-if value="{{ isCheckStep }}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px; font-weight:800; color:#B45309; background:#FFFBEB; border:1px solid #FDE68A; border-radius:9999px; padding:3px 9px">No hint penalty — asking is smart</span></sc-if>
+        </div>
+        <sc-if value="{{ sTitle }}" hint-placeholder-val="{{ false }}"><div style="font-family:var(--font-heading); font-weight:700; font-size:27px; color:#0F172A; line-height:1.2">{{ sTitle }}</div></sc-if>
+        <sc-if value="{{ sBody }}" hint-placeholder-val="{{ false }}"><div style="font-size:17px; font-weight:700; color:#334155; line-height:1.55; text-wrap:pretty">{{ sBody }}</div></sc-if>
+        <sc-if value="{{ sVisual }}" hint-placeholder-val="{{ false }}"><div style="font-family:var(--font-heading); font-weight:600; font-size:30px; color:{{ c }}; background:{{ tint }}; border-radius:16px; padding:14px 18px; text-align:center; letter-spacing:.04em">{{ sVisual }}</div></sc-if>
+        <sc-if value="{{ hintOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:9px; align-items:flex-start; background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:14px; padding:11px 14px; animation:popIn .25s ease">
+            <span style="font-size:16px">💡</span><span style="font-size:14.5px; font-weight:700; color:#78350F; line-height:1.45">{{ hintText }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasOpts }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-wrap:wrap; gap:10px">
+            <sc-for list="{{ opts }}" as="op" hint-placeholder-count="0">
+              <button onClick="{{ op.tap }}" aria-label="{{ op.t }}" style="min-height:52px; padding:10px 20px; border-radius:16px; border:2px solid {{ op.bd }}; background:{{ op.bg }}; color:{{ op.fg }}; font-family:var(--font-heading); font-weight:600; font-size:18px; cursor:pointer; animation:{{ op.anim }}; transition:border-color .15s, background .15s" style-hover="border-color:{{ c }}" style-active="transform:scale(.97)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px {{ c }}">{{ op.t }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isSpeak }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:center; gap:16px">
+            <button onClick="{{ hearModel }}" style="height:52px; padding:0 20px; border-radius:9999px; border:2px solid {{ border }}; background:{{ tint }}; color:{{ c }}; font-family:var(--font-heading); font-weight:600; font-size:16px; cursor:pointer" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px {{ c }}">🔊 Hear it</button>
+            <button onClick="{{ recTap }}" style="height:52px; padding:0 22px; border-radius:9999px; border:none; background:{{ recBg }}; color:#fff; font-family:var(--font-heading); font-weight:600; font-size:16px; cursor:pointer; box-shadow:var(--shadow-md)" style-active="transform:scale(.97)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px {{ c }}">{{ recLabel }}</button>
+            <div style="display:flex; gap:3px; align-items:center; height:40px">
+              <sc-for list="{{ waveBars }}" as="wb" hint-placeholder-count="0"><span style="width:5px; height:{{ wb.h }}px; border-radius:3px; background:{{ c }}; opacity:{{ wb.op }}; animation:{{ wb.anim }}; transform-origin:center"></span></sc-for>
+            </div>
+            <button onClick="{{ speakFallback }}" style="height:44px; padding:0 16px; border-radius:9999px; border:1.5px solid #CBD5E1; background:#fff; color:#334155; font-weight:800; font-size:13px; cursor:pointer">I said it — tap counts too</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isMove }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:center; gap:16px">
+            <button onClick="{{ moveTap }}" style="width:130px; height:130px; border-radius:50%; border:4px solid {{ border }}; background:linear-gradient(135deg,#22C55E,#15803D); color:#fff; font-family:var(--font-heading); font-weight:700; font-size:19px; cursor:pointer; box-shadow:var(--shadow-lg)" style-active="transform:scale(.93)" style-focus="box-shadow:0 0 0 4px #fff, 0 0 0 8px #22C55E">🐸 Jump!</button>
+            <div style="display:flex; gap:10px">
+              <sc-for list="{{ moveStars }}" as="ms" hint-placeholder-count="0"><span style="width:48px; height:48px; border-radius:14px; background:{{ ms.bg }}; border:2px solid {{ border }}; display:flex; align-items:center; justify-content:center; font-size:24px">{{ ms.e }}</span></sc-for>
+            </div>
+            <span style="font-size:13px; font-weight:700; color:#64748B">Real jumps, your pace.<br>No timer, ever.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isExit }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:12px">
+            <sc-for list="{{ confs }}" as="cf" hint-placeholder-count="0">
+              <button onClick="{{ cf.tap }}" style="flex:1; height:86px; border-radius:18px; border:2px solid {{ cf.bd }}; background:{{ cf.bg }}; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px" style-hover="border-color:{{ c }}" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px {{ c }}">
+                <span style="font-size:30px">{{ cf.e }}</span><span style="font-size:12.5px; font-weight:800; color:#334155">{{ cf.t }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ showContinue }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ nextStep }}" style="align-self:flex-end; height:50px; padding:0 28px; border-radius:9999px; border:none; background:{{ c }}; color:#fff; font-family:var(--font-heading); font-weight:600; font-size:17px; cursor:pointer; box-shadow:var(--shadow-md); margin-top:auto" style-hover="transform:translateY(-1px)" style-active="transform:scale(.97)" style-focus="box-shadow:0 0 0 3px #fff, 0 0 0 6px {{ c }}">{{ continueLabel }}</button>
+        </sc-if>
+      </div>
+    </div>
+    <!-- coach -->
+    <div style="position:absolute; left:20px; bottom:18px; z-index:22; display:flex; align-items:flex-end; gap:12px">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:3px">
+        <div style="width:84px; height:86px; position:relative; animation:floatY 4s ease-in-out infinite">
+          <span style="position:absolute; left:10%; right:10%; top:14%; bottom:10%; border-radius:50%; background:{{ c }}; opacity:.35; filter:blur(14px)"></span>
+          <img src="assets/cloud-coach.png" alt="" style="position:relative; width:84px; height:86px; object-fit:contain; filter:drop-shadow(0 6px 12px rgba(15,23,42,.25))">
+          <span style="position:absolute; right:-4px; bottom:0; font-size:19px">{{ e }}</span>
+        </div>
+        <span style="font-family:var(--font-heading); font-weight:600; font-size:12.5px; color:#334155">{{ name }}</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:6px">
+        <div aria-live="polite" style="max-width:330px; background:#fff; border:1.5px solid {{ border }}; border-radius:16px 16px 16px 4px; padding:10px 14px; box-shadow:var(--shadow-md); font-size:14.5px; font-weight:700; line-height:1.45; color:#334155">{{ coachText }}</div>
+        <div style="display:flex; gap:6px">
+          <button onClick="{{ stuckTap }}" style="height:34px; padding:0 14px; border-radius:9999px; border:1.5px solid {{ border }}; background:#fff; color:{{ c }}; font-weight:800; font-size:13px; cursor:pointer" style-hover="background:{{ tint }}" style-focus="box-shadow:0 0 0 3px {{ c }}">I'm stuck</button>
+          <sc-if value="{{ ladderOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; gap:6px; animation:popIn .2s ease">
+              <sc-for list="{{ ladder }}" as="ld" hint-placeholder-count="0">
+                <button onClick="{{ ld.tap }}" disabled="{{ ld.locked }}" style="height:34px; padding:0 12px; border-radius:9999px; border:none; background:{{ ld.bg }}; color:{{ ld.fg }}; font-weight:800; font-size:12.5px; cursor:pointer; opacity:{{ ld.op }}">{{ ld.t }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    <!-- pause -->
+    <sc-if value="{{ isPaused }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; inset:0; z-index:50; background:rgba(15,23,42,.45); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center">
+        <div style="background:#fff; border-radius:24px; padding:32px 40px; text-align:center; box-shadow:var(--shadow-2xl); animation:scaleIn .3s var(--ease-out)">
+          <div style="font-size:44px">⏸</div>
+          <div style="font-family:var(--font-heading); font-weight:700; font-size:26px; color:#0F172A; margin-top:8px">Paused — no rush</div>
+          <div style="font-size:14.5px; font-weight:700; color:#64748B; margin-top:4px">Your spot is saved for 7 days. The clock never runs while you rest.</div>
+          <button onClick="{{ togglePause }}" style="margin-top:20px; height:50px; padding:0 28px; border-radius:9999px; border:none; background:{{ c }}; color:#fff; font-family:var(--font-heading); font-weight:600; font-size:17px; cursor:pointer">Keep going</button>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+  <!-- ======= SUMMARY ======= -->
+  <sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; background:linear-gradient(165deg,{{ tint }},#F8FAFC 70%)"></div>
+    <div style="position:absolute; inset:0; z-index:2; pointer-events:none">
+      <sc-for list="{{ particles }}" as="p" hint-placeholder-count="0">
+        <span style="position:absolute; left:{{ p.left }}; top:{{ p.top }}; font-size:{{ p.fs }}; opacity:0; --dx:{{ p.dx }}; --dy:{{ p.dy }}; --rot:{{ p.rot }}; animation:burst {{ p.dur }} ease-out {{ p.delay }} forwards">{{ p.e }}</span>
+      </sc-for>
+    </div>
+    <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:620px; background:#fff; border:1.5px solid {{ border }}; border-radius:26px; padding:30px 36px; box-shadow:var(--shadow-2xl); z-index:3; animation:scaleIn .4s var(--ease-out)">
+      <div style="display:flex; align-items:center; gap:12px">
+        <span style="font-size:40px">⭐</span>
+        <div>
+          <div style="font-family:var(--font-heading); font-weight:700; font-size:28px; color:#0F172A">{{ topic }} — complete</div>
+          <div style="font-size:13.5px; font-weight:800; color:{{ c }}">{{ name }} · {{ room }} · all six stages walked</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:7px; margin-top:16px">
+        <sc-for list="{{ sumStages }}" as="ss" hint-placeholder-count="0">
+          <span style="flex:1; height:34px; border-radius:10px; background:{{ tint }}; border:1px solid {{ border }}; display:flex; align-items:center; justify-content:center; gap:5px; font-size:11px; font-weight:800; color:#334155">✓ {{ ss.t }}</span>
+        </sc-for>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:12px 16px; margin-top:14px">
+        <span style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#64748B">{{ meterLabel }}</span>
+        <span style="font-family:var(--font-heading); font-weight:700; font-size:20px; color:{{ c }}">{{ meterPct }}%</span>
+      </div>
+      <div style="font-size:14.5px; font-weight:700; color:#334155; line-height:1.5; margin-top:12px">{{ sumLine }}</div>
+      <div style="font-size:12.5px; font-weight:700; color:#94A3B8; margin-top:8px">One summary, five audiences: this recap flows to your grown-ups, teacher and therapist in their own words. Nothing here grades who you are.</div>
+      <div style="display:flex; gap:10px; margin-top:20px">
+        <button onClick="{{ backToPick }}" style="height:50px; padding:0 24px; border-radius:9999px; border:none; background:{{ c }}; color:#fff; font-family:var(--font-heading); font-weight:600; font-size:16px; cursor:pointer; box-shadow:var(--shadow-md)">All rooms</button>
+        <button onClick="{{ goHomework }}" style="height:50px; padding:0 20px; border-radius:9999px; border:1.5px solid #99F6E4; background:#F0FDFA; color:#0D9488; font-family:var(--font-heading); font-weight:600; font-size:16px; cursor:pointer">🎒 Homework desk</button>
+        <button onClick="{{ replay }}" style="height:50px; padding:0 20px; border-radius:9999px; border:1.5px solid #CBD5E1; background:#fff; color:#334155; font-family:var(--font-heading); font-weight:600; font-size:16px; cursor:pointer">Play it again</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:800},
+&quot;startShell&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;pick&quot;,&quot;nova&quot;,&quot;sage&quot;,&quot;spark&quot;,&quot;chrono&quot;,&quot;pixel&quot;,&quot;echo&quot;,&quot;harmony&quot;,&quot;atlas&quot;,&quot;cadence&quot;,&quot;vigor&quot;,&quot;lingua&quot;,&quot;forge&quot;,&quot;compass&quot;,&quot;muse&quot;,&quot;homework&quot;],&quot;default&quot;:&quot;pick&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Shell&quot;}}">
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  state = { view:'pick', cur:'nova', hw:false, si:0, done:{}, hintOpen:false, ladderOpen:false, ladderUsed:0,
+    picked:-1, wrong:-1, rec:'', moves:0, seq:[], coach:'', paused:false, soundOff:false, stageScale:1,
+    meter:0, conf:'', particles:[] };
+
+  SHELLS(){
+    if(this._sh) return this._sh;
+    const D=(slug,name,e,subject,c,tint,border,promise,room,score,meter)=>({slug,name,e,subject,c,tint,border,promise,room,score,meter:meter||'Mastery'});
+    this._sh=[
+      D('nova','Nova','🔢','Math','#7C3AED','#F5F3FF','#DDD6FE','We take math one small step at a time.','Math workspace','graded'),
+      D('sage','Sage','📚','Reading & ELA','#10B981','#ECFDF5','#A7F3D0','Every word you learn is yours to keep.','Reading room','graded'),
+      D('spark','Spark','🔬','Science','#F59E0B','#FFFBEB','#FDE68A','Wonder first. Then we find out why.','Discovery lab','graded'),
+      D('chrono','Chrono','🏛️','History','#6366F1','#EEF2FF','#C7D2FE','Stories from the past, told your way.','Time machine','graded'),
+      D('pixel','Pixel','💻','Coding','#06B6D4','#ECFEFF','#A5F3FC','You give the orders. The computer listens.','Code studio','graded'),
+      D('echo','Echo','🗣️','Speech','#EC4899','#FDF2F8','#FBCFE8','Your voice, at your speed. No rush.','Voice room','gentle'),
+      D('harmony','Harmony','💜','Feelings & SEL','#8B5CF6','#F5F3FF','#DDD6FE','All feelings are welcome here.','Calm corner','gentle','Feeling stronger'),
+      D('atlas','Atlas','🌍','Geography','#14B8A6','#F0FDFA','#99F6E4','The whole world, one map at a time.','Explorer deck','graded'),
+      D('cadence','Cadence','🎵','Music','#D946EF','#FDF4FF','#F5D0FE','If you can clap, you can make music.','Music studio','graded'),
+      D('vigor','Vigor','🏃','PE & Health','#22C55E','#F0FDF4','#BBF7D0','Strong body, happy brain. Let\u2019s move!','Movement mat','gentle'),
+      D('lingua','Lingua','🌐','Languages','#0EA5E9','#F0F9FF','#BAE6FD','New words open new doors. \u00A1Vamos!','Language caf\u00E9','graded'),
+      D('forge','Forge','⚙️','STEM projects','#EF4444','#FEF2F2','#FECACA','Build it. Test it. Make it better.','Maker bench','gentle'),
+      D('compass','Compass','🧭','Life skills','#F97316','#FFF7ED','#FED7AA','Big things are just small steps in a row.','Planning desk','graded'),
+      D('muse','Muse','🎨','Creative arts','#A855F7','#FAF5FF','#E9D5FF','There\u2019s no wrong way to make art.','Art studio','unscored'),
+      D('homework','Homework help','🎒','Any subject','#0D9488','#F0FDFA','#99F6E4','We do the thinking together. You do the learning.','Homework desk','graded','Homework power')
+    ];
+    return this._sh;
+  }
+  shell(){ return this.SHELLS().find(s=>s.slug===this.state.cur); }
+
+  LESSONS(){
+    if(this._ls) return this._ls;
+    const CK={k:'checkin',st:'ready',q:'Quick check-in: how\u2019s your energy right now?',o:['⚡ Ready','🙂 Okay','😴 Slow start'],any:true};
+    const RF=(q,o)=>({k:'reflect',st:'reflect',q,o,any:true});
+    const EX={k:'exit',st:'reflect'};
+    this._ls={
+      nova:{topic:'Make 5', steps:[CK,
+        {k:'teach',st:'learn',t:'5 is a little team',b:'3 and 2 make 5. Watch the frame fill: three dots come home, then two more.',v:'●●●○○ → ●●●●●'},
+        {k:'mcq',st:'guided',q:'Let\u2019s try one together: 4 + 1 = ?',o:['4','5','6'],a:1,hint:'Start at 4 and hop one: fiiive.'},
+        {k:'mcq',st:'practice',q:'Your turn: 2 + 3 = ?',o:['4','5','6'],a:1,hint:'Start at the bigger number and count on.'},
+        {k:'mcq',st:'show',q:'Show what you know: 1 + 4 = ?',o:['5','6','3'],a:0,hint:'Count on from 4: five.'},
+        RF('What helped your brain most?',['Counting on','Seeing the frame','Trying again']),EX]},
+      sage:{topic:'The word sun', steps:[CK,
+        {k:'teach',st:'learn',t:'Three sounds hold hands',b:'sss\u2026 uuu\u2026 nnn. Blend them together and you get a whole word: sun.',v:'s \u00B7 u \u00B7 n → sun'},
+        {k:'mcq',st:'guided',q:'Which word STARTS like sun?',o:['sock','cat','moon'],a:0,hint:'Stretch the first sound: sss-ock.'},
+        {k:'order',st:'practice',q:'Build the word — tap the sounds in order.',o:['s','u','n'],seq:[0,1,2]},
+        {k:'mcq',st:'show',q:'Which word RHYMES with sun?',o:['bun','hat','fish'],a:0,hint:'Rhymes share their ending: -un.'},
+        RF('Which trick is yours now?',['Stretching sounds','Building words','Rhyming']),EX]},
+      spark:{topic:'Sink or float', steps:[CK,
+        {k:'teach',st:'learn',t:'Scientists guess first',b:'Heavy-for-its-size sinks. Light-for-its-size floats. A guess is called a prediction — and a prediction can never be wrong.',v:'🪨 ↓ \u00B7 🪶 ↑'},
+        {k:'mcq',st:'guided',q:'Predict together: the rock will\u2026',o:['Sink','Float'],a:0,hint:'Feel its weight in your mind.'},
+        {k:'mcq',st:'practice',q:'The feather will\u2026',o:['Float','Sink'],a:0,hint:'Light as air\u2026'},
+        {k:'mcq',st:'show',q:'A key sinks because it is\u2026',o:['Heavy for its size','Big','Shiny'],a:0,hint:'Size isn\u2019t the secret — density is.'},
+        RF('What did the water teach you?',['Predicting is safe','Heavy-for-size sinks','Testing beats guessing']),EX]},
+      chrono:{topic:'Writing through time', steps:[CK,
+        {k:'teach',st:'learn',t:'People always wrote',b:'First on stone, then on scrolls, now on screens. The timeline runs oldest to newest.',v:'🗿 → 📜 → 💻'},
+        {k:'order',st:'guided',q:'Tap them oldest first.',o:['🗿 stone','📜 scroll','💻 screen'],seq:[0,1,2]},
+        {k:'mcq',st:'practice',q:'Which came BEFORE paper scrolls?',o:['Stone carving','Screens','Phones'],a:0,hint:'What can\u2019t tear, burn, or run out of battery?'},
+        {k:'mcq',st:'show',q:'Timelines run\u2026',o:['Oldest to newest','Backwards','In circles'],a:0,hint:'Time only walks one way.'},
+        RF('Best part of time travel?',['The order','The stories','What comes next']),EX]},
+      pixel:{topic:'Robo\u2019s plan', steps:[CK,
+        {k:'teach',st:'learn',t:'Robots follow plans',b:'A program is steps in order. Robo does exactly what your plan says — nothing more, nothing less.',v:'⬆️ ➡️ ➡️ = a plan'},
+        {k:'order',st:'guided',q:'Get Robo to the star — tap the plan in order.',o:['⬆️ up','➡️ right','⭐ arrive'],seq:[0,1,2]},
+        {k:'mcq',st:'practice',q:'Robo repeats step-step-step. Which block shortens that?',o:['repeat \u00D73','turn','wait'],a:0,hint:'One block that says \u201Cdo it again.\u201D'},
+        {k:'mcq',st:'show',q:'A bug means\u2026',o:['The plan has a wrong step','Robo is broken','You failed'],a:0,hint:'Robo always obeys — check the plan.'},
+        RF('What clicked today?',['Order matters','Loops save work','Bugs are fixable']),EX]},
+      echo:{topic:'The sss sound', steps:[CK,
+        {k:'teach',st:'learn',t:'Meet sss',b:'Smile, teeth close together, blow soft air. Like a sneaky snake: sss. I always say it first — you never go alone.',v:'s\u2026 s\u2026 s\u2026'},
+        {k:'speak',st:'guided',q:'Listen, then say it with me: sss.'},
+        {k:'speak',st:'practice',q:'Now the whole word, nice and slow: sun.'},
+        {k:'mcq',st:'show',q:'Which picture starts with sss?',o:['🧦 sock','🌙 moon','🐱 cat'],a:0,hint:'Stretch each first sound out loud.'},
+        RF('How did your mouth feel?',['Found the spot','Getting closer','Want more tries']),EX]},
+      harmony:{topic:'Inside weather', steps:[
+        {k:'checkin',st:'ready',q:'What\u2019s your weather inside right now? Every answer is a right answer.',o:['☀️ Sunny','🍃 Breezy','⛈️ Stormy','🌫️ Foggy'],any:true},
+        {k:'teach',st:'learn',t:'All weather passes',b:'Feelings are like weather — they visit, and then they move along. Naming a feeling is how you open the door for it to move.',v:'⛈️ → 🌤️'},
+        {k:'mcq',st:'guided',q:'Try one slow belly breath with me\u2026 what did your shoulders do?',o:['Dropped a little','Stayed up','Not sure'],any:true},
+        {k:'mcq',st:'practice',q:'A storm feeling shows up before a test. What helps FIRST?',o:['Name it','Hide it','Rush through'],a:0,hint:'You can\u2019t calm what you haven\u2019t named.'},
+        RF('Which tool goes in your pocket today?',['Belly breath','Naming it','Asking for help']),EX]},
+      atlas:{topic:'Animal addresses', steps:[CK,
+        {k:'teach',st:'learn',t:'Every animal has an address',b:'Ice, rainforest, desert — a home always matches the body that lives there.',v:'🐧🧊 \u00B7 🦜🌴 \u00B7 🐪🏜️'},
+        {k:'mcq',st:'guided',q:'Where does the penguin belong?',o:['Icy south','Desert','Rainforest'],a:0,hint:'Thick feathers love the cold.'},
+        {k:'mcq',st:'practice',q:'And the camel?',o:['Desert','Ice','Coral reef'],a:0,hint:'Built to carry its own water.'},
+        {k:'mcq',st:'show',q:'Why do parrots live in rainforests?',o:['Food and shelter fit their body','They like green','No reason'],a:0,hint:'Match the body to the place.'},
+        RF('Where would YOU explore first?',['The ice','The rainforest','The desert']),EX]},
+      cadence:{topic:'Echo the beat', steps:[CK,
+        {k:'teach',st:'learn',t:'Beats are patterns',b:'Drum, clap, bell — hear it, then be it. Sound off? The lights carry the beat for you.',v:'🥁 👏 🔔'},
+        {k:'order',st:'guided',q:'Tap the beat back in order.',o:['🥁 drum','👏 clap','🔔 bell'],seq:[0,1,2],tones:[196,330,660]},
+        {k:'mcq',st:'practice',q:'A lullaby is\u2026',o:['Quiet','Loud'],a:0,hint:'It has to let someone sleep.'},
+        {k:'mcq',st:'show',q:'Drum-clap-drum-clap is a\u2026',o:['Repeating pattern','Random mix','Solo'],a:0,hint:'It comes back around, again and again.'},
+        RF('What did your ears catch?',['The pattern','Loud vs quiet','The silence between']),EX]},
+      vigor:{topic:'Frog jumps', steps:[CK,
+        {k:'teach',st:'learn',t:'Wake the legs',b:'Bend like a frog, jump, land soft like a feather. Your pace — there is no timer on this mat, ever.',v:'🐸 \u00D7 3'},
+        {k:'move',st:'guided',q:'Do 3 real frog jumps — tap the button after each one.',n:3},
+        {k:'mcq',st:'practice',q:'After jumping, your heart goes\u2026',o:['Boom-boom, faster','Slower','Silent'],a:0,hint:'Put a hand on your chest.'},
+        RF('Best part of moving?',['The jumping','Landing soft','Resting after']),EX]},
+      lingua:{topic:'\u00A1Hola!', steps:[CK,
+        {k:'teach',st:'learn',t:'Your first Spanish word',b:'Hola means hello. Say it: OH-la. Speaking is brave — and tapping counts too, always.',v:'👋 hola = hello'},
+        {k:'speak',st:'guided',q:'Say it with me: hola.'},
+        {k:'mcq',st:'practice',q:'Gato means\u2026',o:['Cat','Dog','Sun'],a:0,hint:'It purrs.'},
+        {k:'mcq',st:'show',q:'To greet a friend in Spanish:',o:['\u00A1Hola!','Adi\u00F3s','Agua'],a:0,hint:'The very first word you learned today.'},
+        RF('Which word is yours now?',['Hola','Gato','Both!']),EX]},
+      forge:{topic:'Strong shapes', steps:[CK,
+        {k:'teach',st:'learn',t:'Engineers test',b:'Triangles push back. Circles roll away. Testing is the whole job — when something sags, that\u2019s data, not failure.',v:'🔺 holds \u00B7 ⚪ rolls'},
+        {k:'mcq',st:'guided',q:'Which shape holds the bridge up?',o:['Triangle','Circle','Egg'],a:0,hint:'Which one can\u2019t be squished?'},
+        {k:'mcq',st:'practice',q:'Your tower leans. An engineer says\u2026',o:['Change one thing, test again','Give up','Hide it'],a:0,hint:'Iteration IS the job.'},
+        RF('What will you build next?',['A taller one','A stronger one','A weirder one']),EX]},
+      compass:{topic:'Getting ready', steps:[CK,
+        {k:'teach',st:'learn',t:'Order makes it easy',b:'Socks, then shoes, then backpack. Under before over — every big thing is small steps in a row.',v:'🧦 → 👟 → 🎒'},
+        {k:'order',st:'guided',q:'Tap the school-morning order.',o:['🧦 socks','👟 shoes','🎒 backpack'],seq:[0,1,2]},
+        {k:'mcq',st:'practice',q:'Big project due Friday. FIRST step?',o:['Break it into small steps','Panic on Thursday','Wait and see'],a:0,hint:'Small steps in a row.'},
+        {k:'mcq',st:'show',q:'What goes on first?',o:['Socks','Shoes','Backpack'],a:0,hint:'Under before over.'},
+        RF('Your planning superpower?',['Making the list','First step first','Checking it off']),EX]},
+      muse:{topic:'Draw the wind', steps:[CK,
+        {k:'teach',st:'learn',t:'Wind is invisible',b:'Artists draw what things FEEL like. Swirls, zigzags, soft waves — there is no wrong wind. Nothing in this room gets a grade.',v:'〰️ 🌀 ⚡'},
+        {k:'mcq',st:'guided',q:'Fast wind might look like\u2026',o:['Zigzags','Big swirls','Tiny dots'],any:true},
+        {k:'mcq',st:'practice',q:'Warm colors feel like\u2026',o:['Fire and sun','Deep sea'],a:0,hint:'Think of a sunset.'},
+        {k:'mcq',st:'show',q:'Which wind is YOURS today?',o:['Swirly','Sharp','Soft'],any:true},
+        RF('Tell me about your marks:',['They moved fast','They wandered','They surprised me']),EX]},
+    };
+    this._ls.homework=this._ls.nova;
+    return this._ls;
+  }
+  lesson(){ return this.LESSONS()[this.state.cur]||this.LESSONS().nova; }
+  step(){ return this.lesson().steps[this.state.si]; }
+  STAGES(){ return [['ready','Get ready'],['learn','Learn'],['guided','Try together'],['practice','Practice'],['show','Show what you know'],['reflect','Reflect']]; }
+
+  componentDidMount(){ this.fitStage(); this._rs=()=>this.fitStage(); window.addEventListener('resize',this._rs);
+    const ss=this.props.startShell;
+    if(ss==='homework') this.setState({view:'intake'});
+    else if(ss && ss!=='pick' && this.SHELLS().some(s=>s.slug===ss)) this.enter(ss,false); }
+  componentWillUnmount(){ window.removeEventListener('resize',this._rs); clearTimeout(this._t1); }
+  fitStage(){ this.setState({stageScale: Math.min(window.innerWidth/1280, window.innerHeight/800)}); }
+  snd(fn){ if(this.state.soundOff) return; try{ if(!this._ac) this._ac=new (window.AudioContext||window.webkitAudioContext)(); if(this._ac.state==='suspended') this._ac.resume(); fn(this._ac);}catch(e){} }
+  tone(ac,f,t0,d,type,g){ const o=ac.createOscillator(),v=ac.createGain(); o.type=type||'sine'; o.frequency.value=f;
+    const t=ac.currentTime+t0; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g||0.05,t+0.02);
+    v.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(v); v.connect(ac.destination); o.start(t); o.stop(t+d+0.05); }
+  sTap(){ this.snd(ac=>this.tone(ac,600,0,0.05,'triangle',0.03)); }
+  sSnap(){ this.snd(ac=>{ this.tone(ac,523,0,0.1,'sine',0.06); this.tone(ac,659,0.07,0.12,'sine',0.05); }); }
+  sSoft(){ this.snd(ac=>{ this.tone(ac,330,0,0.3,'sine',0.035); this.tone(ac,294,0.18,0.35,'sine',0.03); }); }
+  sYes(){ this.snd(ac=>{ [523,659,784,1047].forEach((f,i)=>this.tone(ac,f,i*0.11,0.22,'sine',0.055)); }); }
+
+  enter(slug,hw){
+    const real = slug==='homework'?'nova':slug;
+    this.setState({view:'lesson', cur:real, hw:!!hw, si:0, hintOpen:false, ladderOpen:false, ladderUsed:0,
+      picked:-1, wrong:-1, rec:'', moves:0, seq:[], meter:0, conf:'', paused:false,
+      coach: hw? 'Homework mode: I\u2019ll coach every step — the thinking stays yours.' : this.SHELLS().find(s=>s.slug===real).promise });
+    this.sTap();
+  }
+  nextStep(){
+    const L=this.lesson(), ni=this.state.si+1;
+    this.setState({hintOpen:false, ladderOpen:false, picked:-1, wrong:-1, rec:'', moves:0, seq:[]});
+    if(ni>=L.steps.length){ this.finish(); return; }
+    const st=L.steps[ni];
+    const lines={ready:'One breath, then we begin.',learn:'New idea coming — small bites.',guided:'We do this one TOGETHER.',practice:'All yours. I\u2019m right here.',show:'Show-what-you-know time. Hints still free.',reflect:'Last stop: what stuck?'};
+    this.setState({si:ni, coach:lines[st.st]||''}); this.sTap();
+  }
+  finish(){
+    const parts=[]; const sh=this.shell();
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      for(let i=0;i<18;i++) parts.push({ e:['⭐','✨',sh.e][i%3],
+        dx:((Math.random()*2-1)*36).toFixed(0)+'vw', dy:(-(Math.random()*30+8)).toFixed(0)+'vh',
+        rot:((Math.random()*2-1)*200).toFixed(0)+'deg', dur:(1+Math.random()*0.7).toFixed(2)+'s',
+        delay:(Math.random()*0.3).toFixed(2)+'s', fs:(16+Math.random()*20).toFixed(0)+'px',
+        left:(36+Math.random()*28).toFixed(1)+'%', top:(34+Math.random()*26).toFixed(1)+'%' });
+    this.setState({view:'summary', particles:parts}); this.sYes();
+  }
+  bump(){ this.setState(s=>({meter: Math.min(100, s.meter+20)})); }
+  answer(i){
+    const st=this.step(), sh=this.shell();
+    if(st.any || sh.score==='unscored'){ this.setState({picked:i, coach: st.k==='checkin'?'Thanks for telling me — that shapes today.':'Heard. That answer is yours, and it counts.'}); this.sSnap(); this.bump(); this._t1=setTimeout(()=>this.nextStep(), 800); return; }
+    if(st.seq){ const n=this.state.seq.length;
+      if(i===st.seq[n]){ const seq=[...this.state.seq,i]; this.setState({seq});
+        if(st.tones) this.snd(ac=>this.tone(ac,st.tones[n],0,0.3,'sine',0.06)); else this.sSnap();
+        if(seq.length>=st.seq.length){ this.bump(); this.setState({coach:'In order — exactly right.'}); this._t1=setTimeout(()=>this.nextStep(), 700); } }
+      else { this.setState({wrong:i, coach:'Order matters here — what comes first?'}); this.sSoft(); this._t1=setTimeout(()=>this.setState({wrong:-1}),450); }
+      return; }
+    if(i===st.a){ this.setState({picked:i, coach:['Yes!','That\u2019s it.','Exactly.'][i%3]+' '+(st.st==='show'?'That one\u2019s locked in.':'')}); this.sSnap(); this.bump(); this._t1=setTimeout(()=>this.nextStep(), 800); }
+    else if(sh.score==='gentle'){ this.setState({picked:st.a, wrong:i, hintOpen:true, coach:'Let\u2019s look together — no marks against you here.'}); this.sSoft(); this._t1=setTimeout(()=>this.nextStep(), 1600); }
+    else { this.setState({wrong:i, hintOpen:true, coach:'Not yet — your work stays on the board. Use the hint and go again.'}); this.sSoft(); this._t1=setTimeout(()=>this.setState({wrong:-1}),450); }
+  }
+  stuck(){ this.setState(s=>({ladderOpen:!s.ladderOpen})); this.sTap(); }
+  ladderAct(i){
+    const st=this.step();
+    if(i===0) this.setState({hintOpen:true, coach:'A nudge: '+(st.hint||'Re-read the question slowly — the answer hides inside it.'), ladderUsed:Math.max(this.state.ladderUsed,1)});
+    if(i===1) this.setState({hintOpen:true, coach:'Strategy: cross out what CAN\u2019T be true, then choose from what\u2019s left.', ladderUsed:2});
+    if(i===2){ const a=st.a??(st.seq?st.seq[this.state.seq.length]:0); this.setState({coach:'Watch me — it\u2019s this one. Now you tap it so your hands learn it too.', picked:-1, hintOpen:true, ladderUsed:3, wrong:-1});
+      if(st.o) this.setState({coach:'Watch me: \u201C'+st.o[a]+'\u201D. Now you tap it so your hands learn it too.'}); }
+    this.setState({ladderOpen:i<2}); this.sTap();
+  }
+  recGo(){ if(this.state.rec) return; this.setState({rec:'rec'}); this.sTap();
+    this._t1=setTimeout(()=>{ this.setState({rec:'', coach:'I heard you — strong and clear!'}); this.sSnap(); this.bump(); setTimeout(()=>this.nextStep(),700); },2200); }
+  moveGo(){ const st=this.step(); const m=this.state.moves+1;
+    this.snd(ac=>this.tone(ac,392+m*66,0,0.18,'sine',0.06));
+    this.setState({moves:m});
+    if(m>=st.n){ this.bump(); this.setState({coach:'Heart going boom-boom? That\u2019s it working.'}); this._t1=setTimeout(()=>this.nextStep(),700); } }
+
+  renderVals(){
+    const st=this.state, view=st.view;
+    const vals={ stageRef:this.stageRef, stageScale:st.stageScale,
+      isPick:view==='pick', isIntake:view==='intake', isLesson:view==='lesson', isSummary:view==='summary',
+      backToPick:()=>{ clearTimeout(this._t1); this.setState({view:'pick'}); },
+      shells:this.SHELLS().map(s=>({ ...s,
+        room:s.room, score: s.score==='graded'?'graded':s.score==='gentle'?'gentle':'never graded',
+        scoreBg: s.score==='graded'?'#F1F5F9':s.score==='gentle'?'#FDF2F8':'#FAF5FF',
+        scoreFg: s.score==='graded'?'#475569':s.score==='gentle'?'#BE185D':'#7E22CE',
+        meter:s.meter, aria:s.name+' — '+s.room,
+        go:()=>{ s.slug==='homework'? this.setState({view:'intake'}) : this.enter(s.slug,false); this.sTap(); } })),
+      hwChips:['Math','Reading','Science','History','Geography','Coding','Music','Spanish','Art','Other'].map(t=>({ t,
+        tap:()=>{ const map={Math:'nova',Reading:'sage',Science:'spark',History:'chrono',Geography:'atlas',Coding:'pixel',Music:'cadence',Spanish:'lingua',Art:'muse',Other:'compass'}; this.enter(map[t],true); } })),
+      toggleSound:()=>this.setState(x=>({soundOff:!x.soundOff})), soundIcon:!st.soundOff?'🔊':'🔇',
+      goHomework:()=>this.setState({view:'intake'}), replay:()=>this.enter(st.cur, st.hw) };
+    if(view==='pick'||view==='intake') return vals;
+    const sh=this.shell(), L=this.lesson(), sp=this.step()||{};
+    const stages=this.STAGES();
+    Object.assign(vals,{ c:sh.c, tint:sh.tint, border:sh.border, e:sh.e, name:sh.name, room:sh.room,
+      topic:L.topic, isHw:st.hw,
+      meterLabel: st.hw?'Homework power':sh.meter, meterPct:st.meter,
+      coachText:st.coach||sh.promise,
+      togglePause:()=>this.setState(x=>({paused:!x.paused})), isPaused:st.paused,
+      sumStages:stages.map(x=>({t:x[1]})),
+      sumLine: sh.score==='graded'? 'Every stage cleared with your own answers — the next lesson starts one small step past this one.'
+        : sh.score==='gentle'? 'No marks, no misses — just practice that made you steadier. We go again whenever you want.'
+        : 'Nothing was graded, everything was noticed. Your reflection is the score.',
+      particles:st.particles });
+    if(view!=='lesson') return vals;
+    const idx=stages.findIndex(x=>x[0]===sp.st);
+    Object.assign(vals,{
+      roadmap:stages.map((x,i)=>({ label:x[1], mark: i<idx?'✓':(i===idx?'●':'○'),
+        bg: i===idx?'#fff':i<idx?sh.tint:'rgba(255,255,255,.6)', bd: i<=idx?sh.border:'#E2E8F0',
+        fg: i===idx?sh.c:i<idx?'#334155':'#94A3B8' })),
+      stageLabel:(stages[idx]||stages[0])[1], isCheckStep:sp.st==='show',
+      sTitle:sp.t||false, sBody:sp.b||sp.q||false, sVisual:sp.v||false,
+      hintOpen:st.hintOpen, hintText:sp.hint||'Slow down and re-read — the answer is hiding in the question.',
+      hasOpts:!!sp.o && sp.k!=='exit',
+      opts:(sp.o||[]).map((t,i)=>{ const pk=st.picked===i, wr=st.wrong===i, seqDone=sp.seq&&st.seq.includes(i);
+        return { t, tap:()=>this.answer(i),
+          bg: pk||seqDone?sh.tint:'#fff', bd: pk||seqDone?sh.c:wr?'#FCA5A5':'#E2E8F0',
+          fg: '#0F172A', anim: wr?'wig .4s ease':'none' }; }),
+      isSpeak:sp.k==='speak',
+      hearModel:()=>{ this.snd(ac=>{ this.tone(ac,1400,0,0.3,'sine',0.045); this.tone(ac,330,0.34,0.3,'sine',0.05); }); this.setState({coach:'That\u2019s the shape of it. Your turn when ready.'}); },
+      recTap:()=>this.recGo(), recBg: st.rec?'linear-gradient(135deg,#BE185D,#831843)':'linear-gradient(135deg,#EC4899,#DB2777)',
+      recLabel: st.rec?'● Listening\u2026':'🎙 My turn',
+      speakFallback:()=>{ this.setState({coach:'Tap counts. Every voice finds its own road.'}); this.sSnap(); this.bump(); this._t1=setTimeout(()=>this.nextStep(),600); },
+      waveBars:Array.from({length:12},(_,i)=>({ h:10+((i*7)%3)*10+(i%2)*8, op:st.rec?1:0.25,
+        anim: st.rec?`eq ${(0.5+(i%4)*0.12).toFixed(2)}s ease-in-out ${(i*0.05).toFixed(2)}s infinite`:'none' })),
+      isMove:sp.k==='move',
+      moveTap:()=>this.moveGo(), moveStars:Array.from({length:sp.n||3},(_,i)=>({ e:i<st.moves?'⭐':'', bg:i<st.moves?sh.tint:'#F8FAFC' })),
+      isExit:sp.k==='exit',
+      confs:[['😌','Still shaky'],['🙂','Getting it'],['🌟','I own this']].map((x,i)=>({ e:x[0], t:x[1],
+        bd: st.conf===x[1]?sh.c:'#E2E8F0', bg: st.conf===x[1]?sh.tint:'#fff',
+        tap:()=>{ this.setState({conf:x[1], coach:'Noted with zero judgment — confidence is data too.'}); this.sSnap(); this._t1=setTimeout(()=>this.finish(),700); } })),
+      showContinue: sp.k==='teach',
+      continueLabel:'Got it — next', nextStep:()=>this.nextStep(),
+      stuckTap:()=>this.stuck(), ladderOpen:st.ladderOpen,
+      ladder:[['A hint',0],['A strategy',1],['Show me',2]].map((x,i)=>{ const locked=i>st.ladderUsed;
+        return { t:x[0], locked, op:locked?0.45:1, bg:locked?'#F1F5F9':sh.tint, fg:locked?'#94A3B8':sh.c, tap:()=>this.ladderAct(i) }; }) });
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

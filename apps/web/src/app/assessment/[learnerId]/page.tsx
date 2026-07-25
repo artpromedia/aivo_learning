@@ -2,14 +2,19 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { AssessmentInvitee } from "./AssessmentInvitee";
+import type { AssessorRole } from "@/lib/assessment/constructs";
 
 export const dynamic = "force-dynamic";
 
+const ASSESSOR_ROLES = new Set(["parent", "caregiver", "teacher", "therapist"]);
+
 /**
  * Invited-assessor surface — when a teacher, caregiver, or therapist is invited
- * to provide an assessment for a child, they land here and fill out the SAME
- * shared instrument the parent completed in onboarding (AssessmentRunner). Their
- * answers are stored against their role so AIVO has consistent multi-rater input.
+ * to provide an assessment for a child, they land here and fill out the ROLE
+ * instrument (shared construct IDs, role-specific wording + modules — design
+ * handoff `AivoAssessmentAdult`, ADR 0009 §3). Their answers are stored against
+ * their role with per-answer evidence context, reviewed, attested, and
+ * explicitly SUBMITTED into the durable role-routed canonical sync.
  */
 export default async function InviteeAssessmentPage({
   params,
@@ -23,6 +28,9 @@ export default async function InviteeAssessmentPage({
   const { learnerId } = await params;
   const sp = await searchParams;
   const name = typeof sp.name === "string" && sp.name ? sp.name : "your learner";
+  const role: AssessorRole = ASSESSOR_ROLES.has(session.role)
+    ? (session.role as AssessorRole)
+    : "caregiver";
 
-  return <AssessmentInvitee learnerId={learnerId} name={name} home={roleHome(session.role)} />;
+  return <AssessmentInvitee learnerId={learnerId} name={name} role={role} home={roleHome(session.role)} />;
 }

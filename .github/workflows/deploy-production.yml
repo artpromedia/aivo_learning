@@ -38,8 +38,13 @@ env:
   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
-  # Fail-closed credential gate for secrets consumed directly by this deploy.
-  # Runtime credentials remain cluster-side and are validated in cluster.
+  # Fail-closed credential gate for secrets consumed directly by this deploy
+  # (kubeconfig + GHCR). scope MUST stay `deploy`: the full semantic/live
+  # matrix rows are Vault/ESO/cluster-owned by DESIGN (never GitHub Environment
+  # secrets), and this caller forwards only the two pipeline secrets — so
+  # `scope: full` reads an empty env and fails every row. Runtime credentials
+  # are validated in-cluster (ESO fail-closed sync + boot guards + smoke).
+  # Same over-reach was previously reverted @ 040f7d07.
   preflight:
     uses: ./.github/workflows/secret-preflight.yml
     with:

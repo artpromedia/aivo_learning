@@ -27,22 +27,28 @@ import { FORGE_TEMPLATES } from "./forge.js";
 import { COMPASS_TEMPLATES } from "./compass.js";
 import { MUSE_TEMPLATES } from "./muse.js";
 import { HOMEWORK_TEMPLATES } from "./homework.js";
+import { HANDOFF_TEMPLATES } from "./handoff.js";
+
+/** The Learner Stage handoff lesson for one tutor (design-approved copy). */
+function handoffFor(slug: TutorKey): LessonTemplate[] {
+  return HANDOFF_TEMPLATES.filter((t) => t.tutorSlug === slug);
+}
 
 const BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
-  nova: NOVA_TEMPLATES,
-  sage: SAGE_TEMPLATES,
-  spark: SPARK_TEMPLATES,
-  chrono: CHRONO_TEMPLATES,
-  pixel: PIXEL_TEMPLATES,
-  echo: ECHO_TEMPLATES,
-  harmony: HARMONY_TEMPLATES,
-  atlas: ATLAS_TEMPLATES,
-  cadence: CADENCE_TEMPLATES,
-  vigor: VIGOR_TEMPLATES,
-  lingua: LINGUA_TEMPLATES,
-  forge: FORGE_TEMPLATES,
-  compass: COMPASS_TEMPLATES,
-  muse: MUSE_TEMPLATES,
+  nova: [...NOVA_TEMPLATES, ...handoffFor("nova")],
+  sage: [...SAGE_TEMPLATES, ...handoffFor("sage")],
+  spark: [...SPARK_TEMPLATES, ...handoffFor("spark")],
+  chrono: [...CHRONO_TEMPLATES, ...handoffFor("chrono")],
+  pixel: [...PIXEL_TEMPLATES, ...handoffFor("pixel")],
+  echo: [...ECHO_TEMPLATES, ...handoffFor("echo")],
+  harmony: [...HARMONY_TEMPLATES, ...handoffFor("harmony")],
+  atlas: [...ATLAS_TEMPLATES, ...handoffFor("atlas")],
+  cadence: [...CADENCE_TEMPLATES, ...handoffFor("cadence")],
+  vigor: [...VIGOR_TEMPLATES, ...handoffFor("vigor")],
+  lingua: [...LINGUA_TEMPLATES, ...handoffFor("lingua")],
+  forge: [...FORGE_TEMPLATES, ...handoffFor("forge")],
+  compass: [...COMPASS_TEMPLATES, ...handoffFor("compass")],
+  muse: [...MUSE_TEMPLATES, ...handoffFor("muse")],
 };
 
 export function getTemplatesForTutor(tutorSlug: TutorKey): LessonTemplate[] {

@@ -7,7 +7,7 @@
  *   - the snapshot is deterministic per learner (stable content hash);
  *   - production fails closed when no frozen bank exists.
  *
- * Requires the bank imported via scripts/import-assessment-bank.mjs. Skips
+ * Requires the bank imported via `pnpm assessment:bank:import`. Skips
  * without a DB.
  */
 import { test, before } from "node:test";
@@ -36,7 +36,7 @@ before(async () => {
 test("builds a snapshot from the frozen DB bank with authored content", { skip: SKIP }, async () => {
   clearBankCacheForTest();
   const snap = await buildBaselineSnapshotFromDb(db, { learnerId: randomUUID(), gradeBand: "3" });
-  assert.ok(snap, "a frozen bank must exist (run scripts/import-assessment-bank.mjs)");
+  assert.ok(snap, "a frozen bank must exist (run pnpm assessment:bank:import)");
   assert.equal(snap.bankId, "baseline-core");
   assert.ok(snap.bankVersion.startsWith("v"));
   // Items carry authored choices with real distractors (>=2 choices each).

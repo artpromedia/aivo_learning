@@ -85,7 +85,17 @@ function correctAnswerFor(step: Step): RawAnswer {
       return { choiceIndex: idx >= 0 ? idx : 0 };
     }
     case "order":
+    case "pads":
       return { order: [...(step.answer ?? [])] };
+    case "move":
+      // Learner-paced movement: the client submits once the target is reached.
+      return { count: step.moves ?? 1 };
+    case "manipulate": {
+      const answer = step.scene!.answer;
+      if (answer.kind === "choice") return { sceneResponse: { value: answer.correct } };
+      if (answer.kind === "count") return { sceneResponse: { value: answer.target } };
+      return { sceneResponse: { placements: [] } };
+    }
     case "speak":
       return { transcript: step.micSeed ?? "here is my whole answer out loud" };
     case "checkin":

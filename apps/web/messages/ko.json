@@ -42,7 +42,8 @@
       "signOut": "로그아웃",
       "saveAndExit": "저장 후 종료",
       "backToDashboard": "대시보드로 돌아가기",
-      "prev": "이전"
+      "prev": "이전",
+      "close": "닫기"
     },
     "states": {
       "loading": "불러오는 중…",
@@ -99,7 +100,8 @@
       "looksGood": "좋습니다!",
       "required": "필수 입력 항목입니다",
       "saveFailed": "변경 사항을 저장하지 못했습니다. 강조 표시된 항목을 수정한 후 다시 시도하세요."
-    }
+    },
+    "nameUnavailable": "이름을 불러올 수 없음"
   },
   "auth": {
     "signin": {
@@ -142,6 +144,8 @@
       "encourageBody": "천천히 해도 돼. 네가 배우고 자라도록 우리가 함께할게.",
       "clear": "지우기",
       "badPin": "PIN이 올바르지 않습니다. 다시 시도하세요.",
+      "lockedTryLater": "시도가 너무 많습니다. 잠시 기다렸다가 다시 시도하세요.",
+      "unavailable": "지금은 로그인할 수 없습니다. 잠시 후 다시 시도하세요.",
       "addProfileNote": "새 프로필은 어른이 만들어요 — '프로필 추가'는 먼저 부모님 로그인으로 이동해요."
     },
     "pin": {
@@ -334,8 +338,8 @@
       "createError": "학습자를 추가하지 못했습니다 — 다시 시도해 주세요.",
       "creating": "추가하는 중…",
       "choosePlan": "플랜 선택하기",
-      "limitReached": "현재 플랜의 학습자 한도에 도달해 {name} 학습자를 추가하지 못했습니다.",
-      "limitUpgradeCta": "학습자를 늘릴 수 있는 플랜 옵션 보기"
+      "limitReached": "이 계정의 계약 좌석 한도에 도달하여 {name}을(를) 추가할 수 없었습니다. 좌석은 학교 또는 학군의 계약에서 나옵니다 — 학습자 1인당 1좌석입니다.",
+      "limitUpgradeCta": "좌석을 추가하려면 학교 또는 학군 관리자에게 문의하세요"
     },
     "assessment": {
       "sections": {
@@ -672,12 +676,12 @@
       "approveError": "지금 가상 브레인을 만들 수 없었습니다. 다시 시도해 주세요.",
       "approving": "가상 브레인 만드는 중…",
       "cancel": "취소",
-      "changesError": "지금은 요청을 제출할 수 없습니다. 다시 시도해 주세요.",
+      "changesError": "지금 요청을 제출할 수 없습니다. 다시 시도해 주세요.",
       "changesRequested": "변경 요청됨 — AIVO가 적용 전에 이 프로필을 수정합니다.",
       "consentBody": "{name}의 가상 브레인을 만들고 맞춤형 AI 튜터링을 제공하려면 동의가 필요합니다. AIVO는 COPPA 및 FERPA를 준수합니다. {name}의 데이터는 오직 학습 경험 개선을 위해서만 사용합니다. 데이터를 절대 판매하지 않습니다.",
       "consentLabel": "저는 {name}의 부모 또는 법적 보호자입니다. 이 가상 브레인 생성에 동의하며 AIVO의 개인정보 처리방침 및 서비스 약관에 동의합니다.",
       "consentTitle": "보호자 동의",
-      "contextError": "지금은 컨텍스트를 보낼 수 없습니다. 다시 시도해 주세요.",
+      "contextError": "지금 컨텍스트를 보낼 수 없습니다. 다시 시도해 주세요.",
       "contextPlaceholder": "맞거나 틀린 부분이 있나요? 예: '사실 그 아이는 시끄럽고 신나는 음악을 좋아해요.'",
       "contextSent": "맥락 전송됨 — AIVO가 프로필에 반영합니다.",
       "denyPlaceholder": "{name}의 프로필에서 맞지 않는 점은 무엇인가요? 적용 전에 수정하겠습니다.",
@@ -713,9 +717,7 @@
       "suggestedGuide": "추천 가이드",
       "superpowers": "강점",
       "supportAreas": "지원 영역",
-      "title": "{name}의 가상 브레인 만나기",
-      "contextError": "지금 컨텍스트를 보낼 수 없습니다. 다시 시도해 주세요.",
-      "changesError": "지금 요청을 제출할 수 없습니다. 다시 시도해 주세요."
+      "title": "{name}의 가상 브레인 만나기"
     },
     "createPin": {
       "backToDashboard": "학부모 대시보드로 돌아가기",
@@ -1179,8 +1181,111 @@
         "visualBars": "막대 {label}: {den}칸 중 {fill}칸이 칠해져 있어요",
         "micButton": "튜터에게 말하기",
         "closeChat": "채팅 닫기",
-        "exitLesson": "나가고 레슨 저장하기"
-      }
+        "exitLesson": "나가고 레슨 저장하기",
+        "soundToggle": "수업 소리 켜기/끄기",
+        "ladderUsed": "{rung} — 이미 사용함",
+        "ladderLocked": "{rung} — 이전 단계 후에 열려요",
+        "moveProgress": "{total}개 중 {done}개 동작 완료"
+      },
+      "noHintPenaltyBadge": "힌트 감점 없음 — 물어보는 게 똑똑한 거예요",
+      "breakSaved": "네 자리는 7일 동안 저장돼요. 쉬는 동안 시계는 절대 가지 않아요.",
+      "homeworkBanner": "생각은 함께해요. 배움은 네 몫이에요.",
+      "homeworkCoach": "숙제 모드: 한 걸음씩 코치할게요 — 생각은 계속 네 거예요.",
+      "ladderHint": "힌트 하나",
+      "ladderStrategy": "전략 하나",
+      "ladderShowMe": "보여 줘",
+      "moveButton": "하나 했어요!",
+      "movePace": "진짜 움직임, 네 속도로. 타이머는 절대 없어요.",
+      "coach": {
+        "ready": "숨 한 번 쉬고, 시작해요.",
+        "learn": "새로운 생각이 와요 — 조금씩요.",
+        "guided": "이건 우리 함께 해요.",
+        "practice": "이제 네 차례. 바로 옆에 있을게요.",
+        "show": "실력을 보여 줄 시간! 힌트는 여전히 공짜예요.",
+        "reflect": "마지막 정거장: 무엇이 남았나요?"
+      },
+      "hearIt": "들어 보기",
+      "ccLine": "자막: “{text}”",
+      "speakFallback": "말했어요 — 탭도 인정돼요",
+      "stage": {
+        "a11yDelete": "지우기",
+        "a11yEraser": "지우개",
+        "a11yHelp": "도움말",
+        "a11yInkClose": "잉크 모드 닫기",
+        "a11yInkColor": "잉크 색 {number}",
+        "a11yInkDone": "다 썼어요",
+        "a11yInkOpen": "잉크로 쓰기",
+        "a11yInkUndo": "잉크 되돌리기",
+        "a11yReadAloud": "문제를 소리 내어 읽기",
+        "a11yTenFrame": "십틀: 10칸 중 {filled}칸 채움",
+        "a11yTheme": "{name} 세계",
+        "check": "내 답 확인하기",
+        "inkBox": "여기에 답을 써 보세요 — {tutor}가 읽어요",
+        "inkFallback": "글씨를 잘 읽지 못했어요 — 확실하게 숫자판도 눌러 주세요.",
+        "ladderNudge": "살짝 힌트",
+        "ladderShowMe": "보여 줘",
+        "ladderStrategy": "전략 하나",
+        "letsGo": "출발!",
+        "myAnswer": "내 답",
+        "spaces": "{count}개의 자리",
+        "tenFrame": "십틀 — 도우미",
+        "zoneEmpty": "비어 있음",
+        "zoneFilled": "채워짐",
+        "band": {
+          "a11yAddStep": "{dir} 단계 추가",
+          "a11yAngleControls": "각도 조절",
+          "a11yCodeGrid": "로봇 격자 — 별은 {x}열 {y}행에 있어요",
+          "a11yDegrees": "현재 각도: {degrees}도",
+          "a11yGrid": "좌표 격자",
+          "a11yGridPoint": "점 ({x}, {y})",
+          "a11yInterceptDown": "절편 줄이기",
+          "a11yInterceptUp": "절편 늘리기",
+          "a11yKeyboardHint": "화살표 키로 광선을 돌리세요",
+          "a11yLeftPan": "왼쪽 접시: x와 1이 {units}개",
+          "a11yLine": "0부터 1까지 {total}칸 수직선",
+          "a11yPad": "{name} 패드",
+          "a11yRemoveOne": "양쪽에서 1을 하나씩 빼기",
+          "a11yRemoveStep": "{n}번째 단계({dir}) 제거",
+          "a11yRightPan": "오른쪽 접시: 1이 {units}개",
+          "a11ySlopeDown": "기울기 줄이기",
+          "a11ySlopeUp": "기울기 늘리기",
+          "a11yTick": "눈금 {index}/{total}",
+          "a11yXBlock": "x 블록",
+          "areaQuestion": "넓이(제곱 단위)",
+          "balanceReads": "저울: x + {left} = {right}",
+          "check": "확인",
+          "claimLabel": "주장",
+          "confirmX": "x = {value} — 확정",
+          "cornerPlaced": "꼭짓점 완성 — 이제 넓이!",
+          "dirDown": "아래",
+          "dirLeft": "왼쪽",
+          "dirRight": "오른쪽",
+          "dirUp": "위",
+          "evidenceConfirm": "이것이 내 증거예요",
+          "go": "고",
+          "hearBeat": "비트 듣기",
+          "hint": "힌트",
+          "hopsCounted": "{count}번 뛰기",
+          "inkDone": "다 했어요 — {tutor}에게 보여 주기",
+          "interceptLabel": "절편 b",
+          "nudge": "살짝 힌트",
+          "onTarget": "지금 {degrees}°",
+          "onTargetBadge": "직각!",
+          "padBell": "종",
+          "padClap": "박수",
+          "padDrum": "북",
+          "placeFraction": "이 분수를 놓기",
+          "planLabel": "로보의 계획",
+          "running": "로보가 계획대로 움직여요…",
+          "slopeLabel": "기울기 m",
+          "tapSentence": "주장의 직접 증거인 문장을 탭하세요.",
+          "turnBigger": "{degrees}° 크게 돌리기",
+          "turnSmaller": "{degrees}° 작게 돌리기",
+          "xAlone": "x가 혼자 남았어요 — x = {value}!",
+          "yourTurn": "네 차례 — 따라 쳐 보세요!"
+        }
+      },
+      "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요."
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",
@@ -1241,6 +1346,29 @@
         "aboutTitle": "스케치 패드 소개",
         "aboutBody": "손가락, 스타일러스, 펜으로 쓰거나 키보드로 입력해 보세요. 작업은 자동으로 저장되고, 선택한 어른들과 함께 볼 수 있어요."
       }
+    },
+    "lessonLock": {
+      "pill": "수업 잠금 켜짐",
+      "pillA11y": "수업 잠금이 켜져 있어요. 선생님이 잠금을 해제하려면 탭하세요.",
+      "modalTitle": "교사 잠금 해제",
+      "modalBody": "수업 세션이 진행되는 동안 이 기기는 AIVO로 잠겨 있습니다. 교사 또는 학부모가 해제 비밀번호를 입력하면 조기에 잠금을 해제할 수 있습니다.",
+      "placeholder": "비밀번호",
+      "cancel": "취소",
+      "unlock": "잠금 해제",
+      "denied": "비밀번호가 올바르지 않은 것 같아요. 다시 시도해 주세요.",
+      "offline": "잠금 해제에는 인터넷 연결이 필요합니다 — 비밀번호는 학교 서버에서 확인됩니다."
+    },
+    "nav": {
+      "home": "홈",
+      "stages": "튜터",
+      "homework": "숙제",
+      "calm": "차분한 공간",
+      "quizzes": "퀴즈",
+      "rewards": "보상",
+      "play": "놀이",
+      "surfaces": "화면",
+      "supports": "나의 지원",
+      "settings": "설정"
     }
   },
   "parent": {
@@ -1255,7 +1383,9 @@
       "privacy": "개인정보",
       "notifications": "알림",
       "settings": "설정",
-      "team": "팀 및 접근 권한"
+      "team": "팀 및 접근 권한",
+      "progress": "진행 상황",
+      "iep": "살아있는 IEP"
     },
     "calendar": {
       "added": "캘린더에 추가되었습니다.",
@@ -2176,7 +2306,27 @@
         },
         "title": "케어 팀"
       },
-      "title": "설정"
+      "title": "설정",
+      "padDeposits": {
+        "title": "AIVO Pad 예약금",
+        "openPad": "AIVO Pad 열기",
+        "subtitle": "공개 대기자 명단에서 접수된 예약금입니다.",
+        "note": "배송 전까지 환불 가능합니다.",
+        "emptyTitle": "아직 예약금이 없습니다",
+        "emptyBody": "AIVO Pad 예약 페이지에서 결제된 예약금이 여기에 표시됩니다.",
+        "status": {
+          "held": "보관 중",
+          "refunded": "환불 완료",
+          "pending": "대기 중",
+          "canceled": "취소됨"
+        },
+        "refund": "환불",
+        "confirmTitle": "이 예약금을 환불할까요?",
+        "confirmBody": "{amount} 예약금({code})이 원래 결제 수단으로 반환되고 예약이 해제됩니다.",
+        "confirmCancel": "예약금 유지",
+        "confirmYes": "예약금 환불",
+        "refunded": "예약금이 환불되었습니다 — 결제 수단으로 환불 처리 중입니다."
+      }
     },
     "shell": {
       "accessibility": "접근성",
@@ -2199,7 +2349,9 @@
       },
       "settings": "설정",
       "signOut": "로그아웃",
-      "switchLearner": "학습자 전환"
+      "switchLearner": "학습자 전환",
+      "yourLearner": "자녀",
+      "accessEnded": "해당 학습자에 대한 접근 권한이 종료되었습니다. 대신 {learner} 을(를) 표시합니다."
     },
     "team": {
       "actions": {
@@ -2248,7 +2400,8 @@
         "invitations": "초대",
         "therapists": "치료사"
       },
-      "title": "팀 및 접근 권한"
+      "title": "팀 및 접근 권한",
+      "memberUnnamed": "초대된 구성원"
     },
     "lessonSummary": {
       "sectionTitle": "레슨 요약",
@@ -2303,6 +2456,14 @@
       "subjectEngineering": "공학",
       "subjectPhysicalEducation": "체육·보건",
       "subjectWorldLanguages": "세계 언어"
+    },
+    "progress": {
+      "title": "진행 상황",
+      "scopedTo": "{learner} 의 진행 상황을 표시합니다.",
+      "openProfile": "전체 프로필 열기",
+      "emptyTitle": "아직 학습자가 없습니다",
+      "emptyBody": "학습자를 추가하면 진행 상황 추적이 시작됩니다.",
+      "addLearner": "학습자 추가"
     }
   },
   "teacher": {
@@ -2339,19 +2500,23 @@
       "events": [
         {
           "kind": "lessons",
-          "title": "읽기 그룹"
+          "title": "읽기 그룹",
+          "day": 16
         },
         {
           "kind": "iep",
-          "title": "IEP 검토 · Liam"
+          "title": "IEP 검토 · Liam",
+          "day": 19
         },
         {
           "kind": "meetings",
-          "title": "교직원 회의"
+          "title": "교직원 회의",
+          "day": 21
         },
         {
           "kind": "lessons",
-          "title": "수학 센터"
+          "title": "수학 센터",
+          "day": 27
         }
       ],
       "legend": {
@@ -2571,7 +2736,9 @@
       "schools": "학교용",
       "pricing": "요금제",
       "login": "로그인",
-      "getStarted": "무료 체험"
+      "getStarted": "무료 체험",
+      "aivoPad": "AIVO Pad",
+      "newBadge": "신규"
     },
     "hero": {
       "badge": "신경다양성 학습자를 위해 설계",
@@ -2641,7 +2808,8 @@
         "accessibility": "접근성",
         "security": "보안",
         "trust": "신뢰 센터",
-        "helpCenter": "고객 지원 센터"
+        "helpCenter": "고객 지원 센터",
+        "aivoPad": "AIVO Pad"
       }
     },
     "finalCta": {
@@ -3056,7 +3224,7 @@
       "answer": {
         "eyebrow": "요약",
         "q": "AIVO 비용은 얼마인가요?",
-        "a": "AIVO Free는 영원히 $0입니다: 학습자 1명, 튜터 2명 — Sage(영어)와 Nova(수학) — 그리고 주당 60분(공유)의 학습 시간을 제공하며, 신용카드는 전혀 필요 없습니다. AIVO Pro는 학습자당 월 $39.99로, 영어와 수학 무제한에 직접 고르는 추가 2과목을 더해 최대 3명까지 지원합니다. AIVO Premium은 학습자당 월 $59.99로, 16개 과목 전체와 14명의 AI 튜터를 모두 제공하며 최대 5명까지 지원합니다. Pro와 Premium은 30일 무료 체험으로 시작합니다: 처음에 카드 등록이 필요하지만 체험이 끝나기 전에는 청구되지 않으며, 먼저 해지하지 않으면 체험 종료 시 유료 구독으로 자동 전환됩니다. 학교와 교육청은 Enterprise 맞춤 요금을 이용할 수 있습니다.",
+        "a": "AIVO Free는 영원히 $0입니다: 튜터 2명 — Sage(영어)와 Nova(수학) — 와 주당 60분의 공용 학습 시간을 신용카드 등록 없이 이용할 수 있습니다. AIVO Pro는 학습자 1인당 월 $39.99로 핵심 ELA + 수학 무제한에 선택 과목 2개가 추가됩니다. AIVO Premium은 학습자 1인당 월 $59.99로 16개 과목 전체와 14명의 AI 튜터를 모두 이용할 수 있습니다. 모든 플랜은 학습자 단위입니다: 학습자마다 자신만의 구독이 있으며, 원하는 만큼 학습자를 추가할 수 있습니다. Pro와 Premium은 30일 무료 체험으로 시작합니다 — 카드는 처음에 등록해야 하지만 체험이 끝나기 전에는 청구되지 않으며, 미리 해지하지 않으면 체험 종료 시 유료로 전환됩니다. 학교와 학군은 맞춤형 Enterprise 가격을 이용할 수 있습니다.",
         "facts": [
           "Free: 튜터 2명(Sage와 Nova), 주 60분 — 카드 전혀 불필요",
           "Pro: 학습자당 월 $39.99 — 영어·수학 무제한, 직접 고르는 2과목 추가",
@@ -3162,7 +3330,7 @@
           },
           {
             "q": "한 플랜으로 몇 명의 아이가 쓸 수 있나요?",
-            "a": "Free는 학습자 1명입니다. Pro는 최대 3명, Premium은 최대 5명까지이며 둘 다 학습자별로 청구됩니다. 학교와 교육청은 Enterprise로 계약 기반 좌석을 이용합니다."
+            "a": "정확히 한 명입니다. 모든 구독은 학습자 한 명만을 대상으로 하며, 어떤 구독도 두 학습자가 공유할 수 없습니다. 학습자는 원하는 만큼 추가할 수 있습니다. 새 학습자는 Free로 시작하며, 학습자마다 개별적으로 플랜을 선택합니다(예: 한 아이는 Premium, 다른 아이는 Free). 학교와 학군은 Enterprise에서 계약 기반 좌석을 이용하며 — 이 역시 학습자 1인당 1좌석입니다."
           },
           {
             "q": "학교·교육청 요금이 있나요?",
@@ -4606,7 +4774,7 @@
             },
             {
               "name": "Ofem Ekapong Ofem",
-              "role": "공동 창업자 겸 최고 전략 책임자",
+              "role": "공동 창업자/최고경영자",
               "image": "/assets/team/ofem.png",
               "bio": "Ofem Ofem은 인력 개발, 인적 자본 전략, 조직 리더십 분야에서 거의 20년의 경험을 갖춘 비즈니스 경영자입니다. 그는 PwC가 나이지리아 역사상 최대 규모의 단일 외국인 직접투자 중 하나로 평가한 100억 달러 규모의 스마트시티 이니셔티브인 SmartCity Lagos의 전무이사를 역임했습니다. 그는 Saint Mary's University of Minnesota에서 AI 거버넌스에 중점을 둔 경영학 박사 과정을 마무리하고 있는 출판 학자이기도 합니다."
             },
@@ -5418,7 +5586,633 @@
         "name": "Muse",
         "subject": "창의 예술"
       }
-    ]
+    ],
+    "aivoPad": {
+      "meta": {
+        "title": "AIVO Pad — 더 차분하고, 더 나에게 맞는 학습",
+        "description": "AIVO Pad는 신경다양성 학습자를 위해 특별히 설계된 AIVO Learning 태블릿입니다. 감각 친화 디스플레이, 카메라 프라이버시 셔터, 튼튼한 범퍼, 마그네틱 스타일러스, 그리고 기본 탑재된 AIVO Learning Suite까지. 무료 대기자 명단에 등록하거나, 환불 가능한 예약금으로 예약하세요.",
+        "keywords": "AIVO Pad, 학습 태블릿, 신경다양성 태블릿, 특수교육 태블릿, 감각 친화 태블릿, 어린이 학습 기기, AIVO Learning"
+      },
+      "breadcrumb": "AIVO Pad",
+      "common": {
+        "cta": "대기자 명단 등록하기"
+      },
+      "announcement": {
+        "text": "AIVO Pad를 가장 먼저 경험해 보세요. 얼리 액세스 명단에 등록하세요.",
+        "dismiss": "공지 닫기"
+      },
+      "hero": {
+        "eyebrow": "AIVO 하드웨어",
+        "tagline": "더 차분하고, 더 나에게 맞는 학습.",
+        "support": "신경다양성 학습자를 위해 특별히 설계된 AIVO Pad는 든든한 하드웨어와 적응형 학습 도구, 그리고 AIVO Learning Suite를 하나의 집중된 경험 안에 담았습니다.",
+        "availability": "대기자 명단 오픈",
+        "colorLabel": "색상",
+        "chooseColor": "색상 선택",
+        "selectColor": "{name} 색상 선택",
+        "viewSpecs": "사양 보기",
+        "trustDeposit": "무료로 등록하거나, 환불 가능한 {amount} 예약금으로 예약할 수 있습니다.",
+        "trustFree": "대기자 명단 등록에는 결제가 필요하지 않습니다.",
+        "depositLine": "선택 사항: 지금 {amount}부터 시작하는 환불 가능한 예약금으로 예약하고, 주문이 열릴 때 우선 예약 혜택을 받으세요.",
+        "depositCta": "예약금으로 예약하기 →",
+        "mock": {
+          "greeting": "안녕, Jay! 읽기 할 준비 됐어?",
+          "lockPill": "수업 잠금 켜짐",
+          "step": "6단계 중 2단계 · 낱말 만들기",
+          "note": "다른 건 다 기다려도 돼. 지금은 너와 수업뿐이야."
+        }
+      },
+      "price": {
+        "unannounced": {
+          "line": "가격은 곧 공개됩니다.",
+          "sub": "대기자 명단 등록자에게 가장 먼저 알려드립니다 — 결제는 필요하지 않습니다."
+        },
+        "estimated": {
+          "line": "{price}부터 예상",
+          "sub": "예상 가격입니다 — 최종 가격은 출시 전에 확정됩니다."
+        },
+        "confirmed": {
+          "line": "{price}",
+          "sub": "출시 시기는 추후 공지됩니다."
+        }
+      },
+      "gallery": {
+        "zoom": "확대",
+        "zoomAria": "이미지 확대",
+        "groupLabel": "제품 이미지",
+        "detailNote": "디테일 컷은 Lavender + Teal과 Charcoal 색상으로 촬영되었습니다. 모든 이미지는 양산 전 하드웨어입니다.",
+        "lightboxLabel": "이미지 뷰어",
+        "close": "이미지 뷰어 닫기",
+        "prev": "이전 이미지",
+        "next": "다음 이미지",
+        "views": {
+          "front": "{name} 색상 정면 뷰",
+          "rear": "후면 뷰",
+          "side": "측면 뷰",
+          "kickstand": "킥스탠드 뷰",
+          "privacy": "프라이버시 셔터 뷰",
+          "stylus": "스타일러스 뷰",
+          "lifestyle": "라이프스타일 뷰"
+        },
+        "alts": {
+          "front": "마그네틱 스타일러스와 함께 비스듬히 본 {name} 색상의 AIVO Pad 정면",
+          "rear": "AIVO 아이콘과 손잡이가 보이는 AIVO Pad 후면 — Lavender + Teal 색상",
+          "side": "마그네틱 스타일러스가 부착된 AIVO Pad 측면 — Lavender + Teal 색상",
+          "kickstand": "조절식 킥스탠드를 펼친 AIVO Pad — Charcoal 색상",
+          "privacy": "카메라 프라이버시 셔터 클로즈업 — Lavender + Teal 색상",
+          "stylus": "필압 감지 AIVO 스타일러스 클로즈업 — Charcoal 색상",
+          "lifestyle": "책상에서 스타일러스로 AIVO Pad에 글씨를 쓰는 학습자"
+        }
+      },
+      "why": {
+        "eyebrow": "AIVO Pad를 만든 이유",
+        "title": "기기가 아닌, 학습자를 중심으로 설계했습니다.",
+        "sub": "대부분의 태블릿은 모두를 위해 만들어져서, 결국 누구에게도 꼭 맞지 않습니다. AIVO Pad는 신경다양성 두뇌가 실제로 배우는 방식에서 출발합니다.",
+        "items": [
+          {
+            "title": "감각 친화적인 경험",
+            "body": "눈부심 방지·블루라이트 관리 디스플레이와 차분하고 정돈된 인터페이스가 감각 과부하를 줄여 줍니다."
+          },
+          {
+            "title": "적응형 AI 지원 학습",
+            "body": "AI 코치와 적응형 수업이 학습자의 현재 수준에서 출발해 한 걸음씩 함께 나아갑니다."
+          },
+          {
+            "title": "설계부터 지킨 프라이버시",
+            "body": "물리적 카메라 셔터와 가족 우선 데이터 원칙이 학습자를 안전하고 자신 있게 지켜 줍니다."
+          },
+          {
+            "title": "튼튼한 일상용 하드웨어",
+            "body": "충격에 강한 범퍼, 보강된 모서리, 촉각 버튼이 아이들의 진짜 하루하루를 견뎌 냅니다."
+          }
+        ]
+      },
+      "suite": {
+        "eyebrow": "AIVO Learning Suite",
+        "title": "서로를 위해 만들어진 하드웨어와 소프트웨어.",
+        "sub": "모든 AIVO Pad에는 가정과 학교가 이미 사용하고 있는 바로 그 플랫폼, 세 가지 AIVO 학습 경험이 기본 탑재됩니다.",
+        "caption": "기기에서 바로 고르는 학습 경로",
+        "pickerAlt": "Explorer, Navigator, Scholar 학습 경로 선택 화면이 표시된 AIVO Pad 인터페이스",
+        "apps": [
+          {
+            "id": "explorer",
+            "name": "Explorer",
+            "body": "아이디어를 발견하고, 호기심을 키우고, 안내를 따라 탐구하며 배웁니다."
+          },
+          {
+            "id": "navigator",
+            "name": "Navigator",
+            "body": "과제를 계획하고, 정리된 상태를 유지하며, 한 번에 한 걸음씩 학습을 진행합니다."
+          },
+          {
+            "id": "scholar",
+            "name": "Scholar",
+            "body": "이해를 다지고, 기술을 연습하고, 학업 자신감을 쌓습니다."
+          }
+        ],
+        "cta": "AIVO 플랫폼 살펴보기"
+      },
+      "stories": {
+        "label": "기능 이야기",
+        "items": [
+          {
+            "kicker": "감각 친화 디스플레이",
+            "title": "차분함을 지키는 화면.",
+            "body": "눈부심 방지 코팅, 블루라이트 관리, 그리고 감각 과부하를 줄이도록 설계된 인터페이스 — 시선이 화면이 아니라 학습에 머뭅니다. 필압 감지 스타일러스와 함께라면 첫 획부터 필기가 자연스럽습니다.",
+            "points": [
+              "눈부심 방지로 어린 눈에 편안하게",
+              "차분하고 정돈된 학습자 인터페이스",
+              "AIVO 스타일러스로 자연스러운 필기"
+            ]
+          },
+          {
+            "kicker": "카메라 프라이버시 셔터",
+            "title": "눈으로 보고 손으로 느끼는 프라이버시.",
+            "body": "물리적 셔터가 카메라 위로 밀려 닫힙니다 — 설정도, 추측도 필요 없습니다. 닫혀 있으면 정말로 닫힌 것입니다. 가족도 교실도 한눈에 안심할 수 있습니다.",
+            "note": "설계부터 프라이버시를 지키는 AIVO 약속의 일부"
+          },
+          {
+            "kicker": "보호를 위해 만든 튼튼함",
+            "title": "책가방과 분주한 손, 모두 준비 완료.",
+            "body": "보강된 모서리의 충격 방지 범퍼는 액세서리가 아니라 디자인의 일부입니다. 내구성 있는 무광 마감과 촉각 버튼이 일상의 떨어뜨림과 책상, 치료 세션을 견뎌 냅니다.",
+            "points": [
+              "충격에 강한 테두리와 모서리",
+              "어떤 표면에서도 쓸 수 있는 조절식 킥스탠드",
+              "학교·집·치료실 사이를 가볍게 이동"
+            ]
+          },
+          {
+            "kicker": "마그네틱 스타일러스",
+            "title": "언제나 충전 완료. 언제나 손 닿는 곳에.",
+            "body": "필압 감지 AIVO 스타일러스는 Pad 옆면에 자석으로 딱 붙어 충전하며 기다립니다. 작은 손에도 편안하고, 수학·글쓰기·그리기까지 충분히 표현할 수 있습니다.",
+            "note": "충전 기능이 있는 안전한 마그네틱 도크"
+          }
+        ],
+        "alts": {
+          "0": "책상에서 스타일러스로 AIVO Pad의 7 × 8 문제를 푸는 학습자",
+          "1": "AIVO Pad 카메라 프라이버시 셔터 클로즈업, Lavender + Teal 색상",
+          "2": "내구성 있는 무광 외장과 AIVO 아이콘이 보이는 Charcoal 색상 AIVO Pad 후면",
+          "3": "Charcoal 색상의 필압 감지 AIVO 스타일러스 클로즈업"
+        }
+      },
+      "details": {
+        "title": "세심한 디테일. 더 단단한 학습.",
+        "alts": {
+          "kickstand": "조절식 킥스탠드 디테일",
+          "tactile": "촉각 버튼 디테일",
+          "usbc": "USB-C 충전 디테일",
+          "speakers": "스테레오 스피커 디테일"
+        }
+      },
+      "specs": {
+        "eyebrow": "사양",
+        "title": "주요 사양",
+        "showAll": "전체 사양 보기",
+        "hideAll": "전체 사양 접기",
+        "chips": [
+          {
+            "title": "감각 친화 디스플레이",
+            "sub": "눈부심 방지 · 블루라이트 관리"
+          },
+          {
+            "title": "마그네틱 스타일러스",
+            "sub": "필압 감지 · 부착하면 충전"
+          },
+          {
+            "title": "카메라 프라이버시 셔터",
+            "sub": "물리 슬라이더 · 전면 및 후면 카메라"
+          },
+          {
+            "title": "충격 방지 범퍼",
+            "sub": "보강된 모서리 · 무광 마감"
+          },
+          {
+            "title": "온종일 가는 배터리",
+            "sub": "USB-C 충전"
+          },
+          {
+            "title": "스테레오 스피커",
+            "sub": "집중 학습에 맞춘 튜닝"
+          }
+        ],
+        "groups": [
+          {
+            "title": "디스플레이",
+            "rows": [
+              {
+                "k": "유형",
+                "v": "눈부심 방지 코팅의 감각 친화 디스플레이"
+              },
+              {
+                "k": "눈 편안함",
+                "v": "어린 눈을 위한 블루라이트 관리"
+              },
+              {
+                "k": "스타일러스 지원",
+                "v": "필압 감지 마그네틱 AIVO 스타일러스"
+              }
+            ]
+          },
+          {
+            "title": "디자인 및 내구성",
+            "rows": [
+              {
+                "k": "외장",
+                "v": "보강된 모서리의 충격 방지 범퍼"
+              },
+              {
+                "k": "킥스탠드",
+                "v": "다양한 시야각으로 조절 가능"
+              },
+              {
+                "k": "버튼",
+                "v": "촉각 버튼"
+              },
+              {
+                "k": "색상",
+                "v": "AIVO Violet · AIVO Aqua · Midnight Navy · Lavender + Teal · Orchid Purple"
+              }
+            ]
+          },
+          {
+            "title": "카메라 및 프라이버시",
+            "rows": [
+              {
+                "k": "프라이버시",
+                "v": "물리적 카메라 프라이버시 셔터"
+              },
+              {
+                "k": "카메라",
+                "v": "전면 및 후면 카메라"
+              }
+            ]
+          },
+          {
+            "title": "배터리 및 충전",
+            "rows": [
+              {
+                "k": "배터리",
+                "v": "학교, 치료, 가정까지 온종일 가는 배터리"
+              },
+              {
+                "k": "충전",
+                "v": "USB-C"
+              }
+            ]
+          },
+          {
+            "title": "오디오",
+            "rows": [
+              {
+                "k": "스피커",
+                "v": "집중 학습에 맞춰 튜닝된 스테레오 스피커"
+              }
+            ]
+          },
+          {
+            "title": "접근성",
+            "rows": [
+              {
+                "k": "디스플레이",
+                "v": "감각 친화 테마와 모션 줄이기 모드"
+              },
+              {
+                "k": "입력",
+                "v": "터치와 스타일러스, AIVO Learning을 통한 학습 편의 지원"
+              },
+              {
+                "k": "집중",
+                "v": "집중 방해 관리 및 브레인 브레이크 도구"
+              }
+            ]
+          },
+          {
+            "title": "소프트웨어",
+            "rows": [
+              {
+                "k": "학습 스위트",
+                "v": "Explorer, Navigator & Scholar 기본 탑재"
+              },
+              {
+                "k": "AI 지원",
+                "v": "AIVO AI 코치"
+              },
+              {
+                "k": "제어",
+                "v": "학부모, 교육자, 관리자 제어"
+              }
+            ]
+          },
+          {
+            "title": "성능 및 연결성",
+            "rows": [],
+            "note": "프로세서, 메모리, 저장 용량, 연결성 세부 정보는 출시가 가까워지면 공개됩니다."
+          }
+        ],
+        "footnote": "프로세서, 메모리, 저장 용량, 연결성, 크기, 무게, 배터리 수치는 출시 전에 공개됩니다. 여기에는 확정된 정보만 담았습니다."
+      },
+      "pricingSection": {
+        "eyebrow": "가격 및 출시",
+        "title": "첫날부터 투명하게.",
+        "sub": "숨겨진 번들도, 부담 주는 판매도 없습니다. 가격과 출시 소식은 대기자 명단 등록자에게 가장 먼저 알려드립니다.",
+        "box": {
+          "title": "구성품",
+          "items": [
+            "보호 범퍼 일체형 AIVO Pad",
+            "마그네틱 AIVO 스타일러스",
+            "AIVO Learning Suite — Explorer, Navigator & Scholar"
+          ],
+          "note": "충전기, 케이블, 설명서 구성은 출시 전에 확정됩니다."
+        },
+        "depositLink": "또는 환불 가능한 {amount} 예약금으로 예약하기 →",
+        "estimateDisclaimer": "예상 가격과 출시 정보는 출시 전에 변경될 수 있습니다. 예약이나 구매가 확정되기 전에 대기자 명단 등록자에게 최종 정보를 먼저 안내해 드립니다.",
+        "schools": {
+          "title": "학교 및 교육청",
+          "body": "학급, 프로그램, 교육청 단위 도입을 계획 중이신가요? AIVO 팀이 대량 구매, 기기 관리, 명단 관리, 도입 계획까지 함께 도와드립니다.",
+          "items": [
+            "대량 구매 가격 및 견적",
+            "배포 및 기기 관리 지원",
+            "AIVO 팀과 함께하는 도입 계획"
+          ],
+          "cta": "AIVO 팀에 문의하기"
+        }
+      },
+      "pathways": {
+        "title": "지원 네트워크 전체를 위해 만들었습니다.",
+        "cards": [
+          {
+            "title": "가족을 위해",
+            "body": "주방 식탁에서도 소파에서도, 집중력과 자신감, 자립심을 키워 주도록 설계된 개인 학습 기기입니다.",
+            "cta": "대기자 명단 등록하기"
+          },
+          {
+            "title": "교육자를 위해",
+            "body": "안내 수업, 연습, 학습자 지원을 위한 일관된 인터페이스 — 모든 책상 위에 동일한 AIVO 플랫폼이 함께합니다.",
+            "cta": "교육자를 위한 AIVO 보기"
+          },
+          {
+            "title": "학교 및 교육청을 위해",
+            "body": "규모와 상관없이 기기 관리, 배포 지원, 대량 구매, 도입 계획을 제공합니다.",
+            "cta": "AIVO 팀에 문의하기"
+          }
+        ],
+        "alts": {
+          "0": "집 소파에서 AIVO Pad로 공부하는 아이",
+          "1": "AIVO Pad 학습자 대시보드 인터페이스",
+          "2": "손잡이가 보이는 AIVO Pad 후면, Lavender + Teal 색상"
+        }
+      },
+      "waitlistBand": {
+        "title": "AIVO Pad를 가장 먼저 경험해 보세요.",
+        "sub": "대기자 명단에 등록하고 출시 소식, 가격 발표, 출시 일정, 우선 예약 기회를 받아 보세요.",
+        "yourColor": "선택한 색상: {name}",
+        "changeNote": "선호 색상은 언제든지 변경할 수 있습니다."
+      },
+      "faq": {
+        "title": "자주 묻는 질문",
+        "sub": "정직하게 답변드립니다 — 아직 확정되지 않은 부분은 \"알게 되는 대로 알려드릴게요\"라고 말씀드립니다.",
+        "priceQ": "가격은 얼마인가요?",
+        "priceUnannouncedA": "가격은 곧 발표됩니다. 대기자 명단 등록자에게 누구보다 먼저 가격 정보를 알려드립니다.",
+        "priceEstimatedA": "예상 가격은 {price}부터 시작합니다. 최종 가격은 출시 전에 확정되며, 대기자 명단 등록자에게 가장 먼저 알려드립니다.",
+        "priceConfirmedA": "AIVO Pad의 가격은 {price}입니다. 최종 출시 정보는 대기자 명단 등록자에게 가장 먼저 공유됩니다.",
+        "depositQ": "예약하려면 예약금이 꼭 필요한가요?",
+        "depositEnabledA": "아니요 — 대기자 명단 등록은 무료입니다. 우선 예약 기회를 원하시면 환불 가능한 예약금(최소 {amount})을 선택적으로 걸어 둘 수 있습니다. 예약금은 배송 전까지 언제든지 전액 환불됩니다.",
+        "depositDisabledA": "아니요. 대기자 명단 등록은 무료입니다. 환불 가능한 예약금 제도가 추후 열리면 대기자 명단 등록자를 가장 먼저 초대합니다.",
+        "items": [
+          {
+            "q": "AIVO Pad는 언제 출시되나요?",
+            "a": "AIVO Pad는 현재 개발 중입니다. 출시 시기는 곧 발표됩니다 — 출시 일정과 우선 예약 소식은 대기자 명단 등록자가 가장 먼저 듣습니다."
+          },
+          {
+            "q": "대기자 명단 등록은 무료인가요?",
+            "a": "네. 대기자 명단 등록은 완전히 무료이며 결제가 필요하지 않습니다 — 연락처와 선호 사항만 알려 주시면 됩니다."
+          },
+          {
+            "q": "어떤 색상이 출시되나요?",
+            "a": "다섯 가지 색상을 계획하고 있습니다: AIVO Violet, AIVO Aqua, Midnight Navy, Lavender + Teal, Orchid Purple. 대기자 명단에서 선택한 색상 선호는 계획에 참고할 뿐 구매를 구속하지 않습니다."
+          },
+          {
+            "q": "스타일러스가 포함되나요?",
+            "a": "마그네틱 필압 감지 AIVO 스타일러스는 모든 AIVO Pad에 함께 제공되도록 설계되었습니다. 최종 구성품은 출시 전에 확정됩니다."
+          },
+          {
+            "q": "AIVO Pad는 가정용으로만 설계되었나요?",
+            "a": "아니요 — 가정, 교실, 치료 환경 모두를 위해 만들어졌으며, 어디서나 동일한 AIVO Learning 플랫폼과 어른용 관리 기능을 제공합니다."
+          },
+          {
+            "q": "학교나 교육청이 대량 주문을 할 수 있나요?",
+            "a": "네. 학교와 교육청은 대량 구매, 기기 관리, 도입 지원과 함께 배포를 계획할 수 있습니다. \"AIVO 팀에 문의하기\"로 대화를 시작해 보세요."
+          },
+          {
+            "q": "어떤 소프트웨어가 포함되나요?",
+            "a": "AIVO Learning Suite가 기본 탑재됩니다: Explorer, Navigator, Scholar와 AI 코치, 그리고 학부모·교육자·관리자 제어까지 함께 제공됩니다."
+          },
+          {
+            "q": "카메라 프라이버시 셔터는 어떻게 작동하나요?",
+            "a": "물리적 셔터가 카메라 렌즈 위로 밀려 닫힙니다. 닫혀 있는 동안에는 카메라가 물리적으로 가려집니다 — 소프트웨어 설정이 필요 없습니다."
+          },
+          {
+            "q": "선호 색상을 나중에 바꿀 수 있나요?",
+            "a": "네. 대기자 명단의 색상 선호는 말 그대로 선호일 뿐입니다 — 주문 전까지 언제든지 변경할 수 있습니다."
+          },
+          {
+            "q": "출시 시점에 어떤 지역이 지원되나요?",
+            "a": "출시 지역은 출시 일정과 함께 발표됩니다. 대기자 명단에서 국가 또는 지역을 여쭤보는 것은 출시 계획을 세우기 위해서입니다 — 등록은 전 세계 어디서나 가능합니다."
+          }
+        ]
+      },
+      "finalCta": {
+        "title": "AIVO Pad는 모든 학습자를 위해 만들어졌습니다.",
+        "sub": "차분한 하드웨어. 적응형 학습. 가정과 학교, 치료실을 잇는 하나의 연결된 경험.",
+        "talk": "AIVO 팀에 문의하기"
+      },
+      "reserve": {
+        "meta": {
+          "title": "AIVO Pad 대기자 명단 등록 — 무료 등록 또는 환불 가능한 예약금으로 예약",
+          "description": "AIVO Pad 대기자 명단에 무료로 등록하고 출시 소식과 얼리 액세스를 받아 보세요 — 또는 환불 가능한 예약금으로 주문이 열릴 때 우선 예약 기회를 확보하세요."
+        },
+        "back": "AIVO Pad로 돌아가기",
+        "eyebrow": "AIVO Pad 얼리 액세스",
+        "heading": {
+          "waitlist": "AIVO Pad 대기자 명단 등록",
+          "deposit": "AIVO Pad 예약하기",
+          "payment": "예약금 확정하기"
+        },
+        "sub": {
+          "form": "무료로 등록하고 출시 소식과 얼리 액세스를 받아 보세요 — 또는 환불 가능한 예약금으로 주문이 열릴 때 우선권을 확보하세요. 등록에는 결제가 필요하지 않습니다.",
+          "payment": "거의 다 됐습니다 — 환불 가능한 예약금을 확정하고 우선 예약 자격을 확보하세요."
+        },
+        "plans": {
+          "label": "참여 방법 선택",
+          "free": {
+            "title": "무료로 등록",
+            "body": "출시 소식, 가격 발표, 얼리 액세스 초대를 받아 보세요."
+          },
+          "deposit": {
+            "title": "예약금으로 예약",
+            "fromPrice": "{amount}부터",
+            "body": "주문이 열릴 때 우선 예약 자격. 전액 환불 가능."
+          }
+        },
+        "amount": {
+          "label": "예약금 금액",
+          "min": "(최소 {amount})",
+          "refundNote": "배송 전까지 언제든지 환불 가능",
+          "customAria": "예약금 금액 직접 입력(달러)"
+        },
+        "errors": {
+          "first": "이름을 입력하세요.",
+          "last": "성을 입력하세요.",
+          "email": "이메일 주소를 입력하세요.",
+          "emailFormat": "you@email.com 형식의 올바른 이메일 주소를 입력하세요.",
+          "country": "국가 또는 지역을 선택하세요.",
+          "relationship": "AIVO Pad와의 관계를 선택하세요.",
+          "consent": "대기자 명단에 등록하려면 AIVO Pad 소식 수신에 동의해 주세요.",
+          "amount": "최소 {amount} 이상의 예약금을 입력하세요."
+        },
+        "banners": {
+          "fixTitle": "계속하려면 다음을 수정해 주세요:",
+          "dupTitle": "이미 명단에 등록되어 있습니다.",
+          "dupBody": "이 이메일은 이미 AIVO Pad 소식 수신에 등록되어 있습니다. 해당 주소로 소식을 계속 보내드립니다. 도움이 필요하신가요?",
+          "dupContact": "지원팀에 문의",
+          "serverTitle": "저희 쪽에서 문제가 발생했습니다.",
+          "serverBody": "입력하신 정보는 저장되지 않았습니다. 잠시 후 다시 시도하시고, 문제가 계속되면 지원팀에 문의해 주세요.",
+          "offlineTitle": "오프라인 상태인 것 같습니다.",
+          "offlineBody": "연결을 확인하고 다시 시도해 주세요 — 아무것도 제출되지 않았습니다."
+        },
+        "fields": {
+          "firstName": "이름",
+          "lastName": "성",
+          "email": "이메일 주소",
+          "country": "국가 또는 지역",
+          "relationship": "저는…",
+          "select": "선택…",
+          "otherCountry": "기타",
+          "relationships": {
+            "parent": "학부모 또는 보호자",
+            "educator": "교육자",
+            "school-admin": "학교 또는 교육청 관리자",
+            "therapist": "치료사 또는 전문가",
+            "organization": "기관",
+            "other": "기타"
+          },
+          "color": "선호 색상",
+          "colorNote": "제품 페이지에서 선택한 색상이 반영되었습니다 — 언제든지 변경할 수 있습니다.",
+          "orgTitle": "학교 또는 기관 정보",
+          "optional": "(선택)",
+          "org": "기관 또는 학교 이름",
+          "qty": "예상 기기 수량",
+          "use": "사용 목적",
+          "uses": {
+            "home": "가정 학습",
+            "school": "교실/학교",
+            "therapy": "치료 세션",
+            "mixed": "여러 환경에서 함께"
+          },
+          "src": "AIVO Pad를 어떻게 알게 되셨나요?",
+          "sources": {
+            "search": "검색",
+            "social": "소셜 미디어",
+            "educator": "교육자 또는 치료사",
+            "friend": "친구 또는 가족",
+            "school": "학교 또는 교육청",
+            "newsletter": "AIVO 뉴스레터",
+            "other": "기타"
+          },
+          "comments": "저희에게 알려 주고 싶은 내용이 있나요?",
+          "commentsPlaceholder": "자녀의 이름이나 학생 정보는 적지 말아 주세요.",
+          "consent": "AIVO Pad의 출시 뉴스, 가격 발표, 얼리 액세스 초대 소식을 받아 보고 싶습니다. 언제든지 수신을 거부할 수 있습니다."
+        },
+        "submit": {
+          "free": "AIVO Pad 대기자 명단 등록하기",
+          "deposit": "결제로 계속하기 — {amount}",
+          "submitting": "제출 중…"
+        },
+        "payment": {
+          "edit": "정보 수정",
+          "orderSummary": "주문 요약",
+          "item": "항목",
+          "itemName": "AIVO Pad 예약 예약금",
+          "color": "선호 색상",
+          "email": "대기자 명단 이메일",
+          "total": "오늘 결제 금액",
+          "method": "결제 수단",
+          "secure": "보안 결제",
+          "pay": "환불 가능한 예약금 {amount} 결제하기",
+          "paying": "처리 중…",
+          "refundNote": "배송 전까지 언제든지 전액 환불됩니다. 결제 시 현지 통화로 청구됩니다."
+        },
+        "summary": {
+          "planFree": "무료 대기자 명단 · $0",
+          "planDeposit": "환불 가능한 예약금 · {amount}",
+          "nextTitle": "다음 단계 안내",
+          "step1Title": "자리를 확정해 드립니다",
+          "step1Body": "AIVO Pad 대기자 명단에서요.",
+          "step2Title": "소식을 가장 먼저 받습니다",
+          "step2Body": "— 가격, 출시 일정, 런칭 정보까지.",
+          "step3FreeTitle": "얼리 예약 기회",
+          "step3FreeBody": "주문이 열리면 안내해 드립니다.",
+          "step3DepositTitle": "우선 예약 자격",
+          "step3DepositBody": "— 예약금이 대기열 맨 앞자리를 지켜 드립니다.",
+          "trustFree": "대기자 명단 등록에는 결제가 필요하지 않습니다.",
+          "trustDeposit": "예약금은 배송 전까지 언제든지 전액 환불됩니다.",
+          "notBinding": "색상 선호는 구매를 구속하지 않으며, 언제든지 명단에서 나갈 수 있습니다."
+        },
+        "privacy": {
+          "text": "입력하신 정보는 AIVO Pad 소식 전달에만 사용합니다. 학생 개인정보는 절대 요청하지 않습니다.",
+          "link": "개인정보 처리방침"
+        }
+      },
+      "thankYou": {
+        "meta": {
+          "title": "AIVO Pad — 대기자 명단 등록 확인"
+        },
+        "waitlistTitle": "명단에 등록되었습니다!",
+        "waitlistTitleNamed": "{first} 님, 명단에 등록되었습니다!",
+        "depositTitle": "AIVO Pad 예약이 완료되었습니다!",
+        "depositTitleNamed": "{first} 님, AIVO Pad 예약이 완료되었습니다!",
+        "depositLead": "환불 가능한 예약금으로 우선 예약 자격이 확보되었습니다.",
+        "body": "제품 업데이트, 가격 정보, 출시 소식을 <e>{email}</e> 주소로 보내드립니다. 현재 선호 색상은 <c>{color}</c>입니다.",
+        "receipt": {
+          "title": "예약금 영수증",
+          "heldChip": "예약금 보관 중 · 환불 가능",
+          "resId": "예약 번호",
+          "amount": "환불 가능한 예약금",
+          "gateway": "결제 게이트웨이",
+          "note": "예약금은 우선 예약 자격을 지켜 드리며 배송 전까지 언제든지 전액 환불됩니다. AIVO 결제 내역에서 확인할 수 있습니다.",
+          "pendingChip": "결제 처리 중",
+          "pendingNote": "결제 대행사와 결제를 확인하고 있습니다. 휴대폰에 알림이 표시되면 승인해 주세요. 확인되는 즉시 보증금이 AIVO 결제 내역에 표시됩니다."
+        },
+        "actions": {
+          "viewBilling": "결제 내역 보기",
+          "updateColor": "선호 색상 변경",
+          "share": "AIVO Pad 공유하기",
+          "shareCopied": "링크 복사됨 ✓",
+          "return": "제품 페이지로 돌아가기",
+          "contact": "지원팀에 문의"
+        },
+        "upsell": {
+          "text": "주문이 열릴 때 우선권을 원하시나요?",
+          "cta": "환불 가능한 예약금으로 예약하기 →"
+        },
+        "empty": {
+          "title": "AIVO Pad 대기자 명단을 찾으시나요?",
+          "body": "이 페이지는 새 대기자 명단 등록과 예약을 확인하는 곳입니다. 이 기기에서는 아직 등록하지 않으신 것 같아요 — 1분이면 충분합니다.",
+          "join": "대기자 명단 등록하기",
+          "explore": "AIVO Pad 살펴보기"
+        },
+        "footNote": "AIVO Pad 소식은 언제든지 수신 거부할 수 있습니다. 예약금은 배송 전까지 환불 가능합니다.",
+        "privacyLink": "개인정보 처리방침"
+      },
+      "teaser": {
+        "eyebrow": "AIVO Pad 소개",
+        "title": "산만함이 아닌, 배움을 위해 만들어졌습니다",
+        "sub": "AIVO의 전용 학습 태블릿은 켜면 AIVO로 열리고 그대로 머뭅니다. 수업 잠금은 세션이 끝날 때까지 다른 모든 앱을 손이 닿지 않는 곳에 둡니다.",
+        "cta": "AIVO Pad 만나보기",
+        "point1": "세션이 완료될 때까지 수업 잠금",
+        "point2": "교사·학부모 해제 비밀번호",
+        "point3": "무료 대기자 명단 오픈 · 환불 가능한 예약금은 선택 사항"
+      }
+    }
   },
   "team": {
     "accept": {
@@ -6018,27 +6812,32 @@
         {
           "desc": "교육구 학교를 추가하고 구성하세요.",
           "detail": "24개 학교",
-          "title": "학교 만들기"
+          "title": "학교 만들기",
+          "done": true
         },
         {
           "desc": "학교에 관리자를 초대하세요.",
           "detail": "21명의 관리자",
-          "title": "학교 관리자 초대"
+          "title": "학교 관리자 초대",
+          "done": true
         },
         {
           "desc": "SIS를 연결하거나 로스터를 가져오세요.",
           "detail": "22개 SIS",
-          "title": "로스터 접근 권한 부여"
+          "title": "로스터 접근 권한 부여",
+          "done": true
         },
         {
           "desc": "교육구 브랜딩을 맞춤 설정하세요.",
           "detail": "완료됨",
-          "title": "브랜딩 구성"
+          "title": "브랜딩 구성",
+          "done": true
         },
         {
           "desc": "구성을 검토하고 마무리하세요.",
           "detail": "대기 중",
-          "title": "교육구 설정 완료"
+          "title": "교육구 설정 완료",
+          "done": false
         }
       ],
       "sub": "교육구 진행 상황을 모니터링하고, 학교를 관리하며, 모든 학습자를 지원하세요.",
@@ -6154,11 +6953,6 @@
     "deniedTitle": "플랫폼 관리자 전용",
     "deviceBilling": {
       "back": "교육구 관리자",
-      "billing": {
-        "country": "국가",
-        "sub": "국가를 선택하세요 — 해당 지역에 맞는 결제 방식을 안내해 드립니다.",
-        "title": "결제"
-      },
       "bridges": {
         "drift": "{count}건의 구성 불일치가 감지됨",
         "title": "MDM 브리지"
@@ -6172,7 +6966,10 @@
       },
       "ota": {
         "rollbackNote": "실패율이 2%를 초과하면 자동 롤백됩니다.",
-        "title": "단계적 OTA — v4.2"
+        "title": "단계적 OTA — v4.2",
+        "push": "{ring} 링에 푸시",
+        "pushed": "{count}대의 기기에 OTA를 푸시했습니다",
+        "pushFailed": "OTA 푸시에 실패했습니다"
       },
       "remote": {
         "cancel": "취소",
@@ -6183,19 +6980,129 @@
         "title": "원격 작업",
         "wipe": "초기화…",
         "wipeConfirm": "이 기기를 초기화할까요?",
-        "wipeYes": "예, 초기화합니다"
+        "wipeYes": "예, 초기화합니다",
+        "revoke": "등록 해지…",
+        "revokeConfirm": "이 기기의 등록을 해지할까요? 새 코드로 다시 등록할 때까지 정책 동기화와 잠금 세션 보고가 즉시 중단됩니다.",
+        "revokeYes": "예, 해지합니다"
       },
-      "subtitle": "관리형 태블릿 플릿 운영과 국가별 맞춤 결제입니다.",
-      "tab": {
-        "billing": "국제 결제",
-        "devices": "기기 플릿"
-      },
-      "title": "기기 및 결제",
       "toast": {
-        "checkout": "{gateway}을(를) 통해 결제가 시작되었습니다",
         "locate": "위치 찾기 요청을 보냈습니다",
         "lock": "기기가 잠겼습니다",
-        "wipe": "기기가 초기화되고 배정이 해제되었습니다"
+        "wipe": "기기가 초기화되고 배정이 해제되었습니다",
+        "revoke": "등록이 해지되었습니다 — 기기 인증이 이제 자동으로 차단됩니다"
+      },
+      "title": "기기 플릿",
+      "subtitle": "이 교육구의 관리 대상 AIVO Pad와 iPad: 정책, 수업 잠금, 등록, 원격 작업.",
+      "policy": {
+        "title": "AIVO Pad 정책",
+        "sub": "버전 관리되는 기기 정책 — 키오스크, 수업 잠금, 학습 시간대, 제한 사항. 기기는 다음 동기화 시 변경 사항을 가져오며, 키오스크 프로필은 MDM을 통해 관리 대상 iPad에도 푸시됩니다.",
+        "scope": "범위",
+        "scopeFleet": "플릿 기본값",
+        "version": "v{version} · {scope}",
+        "kioskTitle": "키오스크",
+        "kioskEnabled": "키오스크 모드",
+        "kioskEnabledHint": "관리 대상 기기를 허용된 앱으로 제한합니다. iPad에는 MDM 단일 앱 모드(Single App Mode) 프로필이 적용되고, AIVO Pad는 자체적으로 적용합니다.",
+        "kioskMode": "모드",
+        "kioskModeSingle": "단일 앱",
+        "kioskModeMulti": "멀티 앱",
+        "allowedApps": "허용된 앱",
+        "allowedAppsHint": "쉼표로 구분된 패키지/번들 ID.",
+        "lockHome": "홈 버튼 잠금",
+        "blockStatusBar": "상태 표시줄 차단",
+        "autoLaunch": "AIVO 자동 실행",
+        "exitPasscode": "해제 비밀번호",
+        "exitPasscodeHint": "교사/학부모가 조기 잠금 해제 시 입력합니다. 서버에서 검증되며 기기에는 절대 동기화되지 않습니다.",
+        "lessonLockTitle": "수업 잠금",
+        "lessonLockEnabled": "수업 잠금",
+        "lessonLockEnabledHint": "수업 세션이 시작되면 세션이 완료될 때까지 AIVO Pad가 AIVO 앱으로 잠깁니다.",
+        "lockOnSessionStart": "수업 세션 시작 시 잠금",
+        "unlockOn": "잠금 해제 시점",
+        "unlockOnLessonComplete": "수업 완료 시",
+        "unlockOnSessionEnd": "세션 종료 시 (나가기 및 저장 포함)",
+        "allowTeacherOverride": "교사가 비밀번호로 잠금을 해제하도록 허용",
+        "maxSessionMinutes": "최대 세션 시간(분)",
+        "maxSessionMinutesHint": "안전장치 — 설정한 시간(분)이 지나면 잠금이 항상 해제됩니다. 비워 두면 제한이 없습니다.",
+        "studyWindowsTitle": "학습 시간대",
+        "studyWindowsHint": "기기를 사용할 수 있는 시간입니다. 시간대가 없으면 일정 제한이 없습니다.",
+        "windowStart": "시작",
+        "windowEnd": "종료",
+        "windowTimezone": "표준 시간대",
+        "addWindow": "시간대 추가",
+        "removeWindow": "제거",
+        "days": {
+          "mon": "월",
+          "tue": "화",
+          "wed": "수",
+          "thu": "목",
+          "fri": "금",
+          "sat": "토",
+          "sun": "일"
+        },
+        "restrictionsTitle": "기기 제한",
+        "restrictionsHint": "체크된 항목은 기기에서 허용됩니다.",
+        "restrictCamera": "카메라",
+        "restrictBluetooth": "블루투스",
+        "restrictUnknownApps": "알 수 없는 앱 설치",
+        "save": "정책 저장",
+        "saved": "정책이 저장되었습니다 — v{version}이(가) 다음 기기 동기화 시 적용됩니다.",
+        "saveFailed": "정책을 저장하지 못했습니다",
+        "invalidWindow": "학습 시간대는 HH:MM 형식이어야 하며 요일을 하나 이상 선택해야 합니다."
+      },
+      "lock": {
+        "title": "수업 잠금 활동",
+        "sub": "플릿 전체의 잠금 세션입니다. 조기 잠금 해제는 감사 기록됩니다.",
+        "empty": "아직 잠금 세션이 없습니다. 등록된 AIVO Pad에서 수업이 시작되면 여기에 표시됩니다.",
+        "colLearner": "학습자",
+        "colLesson": "수업",
+        "colDevice": "기기",
+        "colState": "상태",
+        "colStarted": "시작 시각",
+        "override": "잠금 해제…",
+        "overrideConfirm": "지금 이 기기의 잠금을 해제할까요? 학습자의 저장된 수업 진행 상황은 유지됩니다.",
+        "overrideYes": "예, 해제합니다",
+        "overridden": "기기 잠금이 해제되었습니다",
+        "overrideFailed": "잠금을 해제하지 못했습니다",
+        "state": {
+          "locked": "잠김",
+          "completed": "완료됨",
+          "overridden": "재정의됨",
+          "expired": "만료됨"
+        }
+      },
+      "enroll": {
+        "title": "기기 등록",
+        "sub": "일회용 코드를 발급하면, 공장 초기 상태의 AIVO Pad가 프로비저닝 QR을 스캔하거나 기기에서 코드를 직접 입력해 스스로 등록합니다.",
+        "button": "기기 등록하기",
+        "nameLabel": "기기 이름",
+        "namePlaceholder": "예: iPad · Rm 22-04",
+        "poolLabel": "풀 (선택 사항)",
+        "poolPlaceholder": "예: rm-22",
+        "ttlLabel": "코드 유효 기간",
+        "ttl60": "1시간",
+        "ttl240": "4시간",
+        "ttl1440": "24시간",
+        "create": "코드 생성",
+        "createFailed": "등록 코드를 생성하지 못했습니다",
+        "codeTitle": "일회용 등록 코드",
+        "codeNote": "한 번만 표시됩니다 — 해시만 저장됩니다. 만료: {expires}.",
+        "qrTitle": "Android Enterprise 프로비저닝 페이로드",
+        "qrNote": "기기를 공장 초기화 → 시작 화면을 6번 탭 → 이 페이로드를 QR로 스캔하세요. AIVO가 기기 소유자(device owner)로 설정되어 수업 잠금이 완전하게 적용되고, 위 코드로 자동 등록됩니다.",
+        "qrIncomplete": "APK 다운로드 URL/체크섬이 구성되지 않았습니다(AIVO_PAD_APK_URL / AIVO_PAD_APK_CHECKSUM) — 운영팀이 설정하기 전까지 페이로드에는 자리 표시자가 포함됩니다.",
+        "copy": "페이로드 복사",
+        "copied": "복사됨",
+        "done": "완료",
+        "pendingTitle": "등록 코드",
+        "pendingEmpty": "아직 등록 코드가 없습니다.",
+        "cancel": "코드 취소",
+        "cancelled": "등록 코드가 취소되었습니다",
+        "cancelFailed": "코드를 취소하지 못했습니다",
+        "status": {
+          "pending": "대기 중",
+          "redeemed": "사용됨",
+          "revoked": "취소됨",
+          "expired": "만료됨"
+        },
+        "expires": "만료: {when}"
       }
     },
     "impersonation": {
@@ -6645,27 +7552,32 @@
         {
           "color": "#10B981",
           "count": "540",
-          "label": "학년 수준"
+          "label": "학년 수준",
+          "pct": 70
         },
         {
           "color": "#7C3AED",
           "count": "410",
-          "label": "기술 습득 중"
+          "label": "기술 습득 중",
+          "pct": 53
         },
         {
           "color": "#F59E0B",
           "count": "188",
-          "label": "지원 필요"
+          "label": "지원 필요",
+          "pct": 24
         },
         {
           "color": "#EF4444",
           "count": "72",
-          "label": "집중 지원"
+          "label": "집중 지원",
+          "pct": 12
         },
         {
           "color": "#0EA5E9",
           "count": "30",
-          "label": "심화"
+          "label": "심화",
+          "pct": 6
         }
       ],
       "supportSub": "기능 수준별 학습자입니다.",
@@ -6760,6 +7672,28 @@
       "i14Engaged": "참여 중(고등교육, 고용 또는 기타)",
       "i14HigherEd": "고등교육 재학",
       "i14Employed": "경쟁 고용"
+    },
+    "iepOps": {
+      "title": "IEP 생애주기 운영",
+      "sub": "증빙, 생성, 검토, 서명, 제안까지의 실시간 흐름 — 집계 값만 표시합니다.",
+      "openRecommendations": "제안 수신함 열기",
+      "platformPrivacyBanner": "플랫폼 화면은 집계 값만 보여줍니다. 개별 아동의 기록을 보려면 유효한 승인 관계가 필요하며 모든 접근은 감사됩니다.",
+      "alertsTitle": "확인이 필요합니다",
+      "alertGenerationDeadLetter": "건의 생성이 재시도를 모두 소진해 사람의 개입이 필요합니다",
+      "alertSagaFailed": "건의 수정 반영 작업이 실패했거나 되돌려졌습니다",
+      "alertNotificationsFailed": "건의 알림이 전달되지 못했습니다",
+      "alertReviewsOverdue": "건의 활성 IEP가 연례 검토 기한을 넘겼습니다",
+      "alertReadinessBlocked": "명의 학습자가 필수 증빙 부족으로 멈춰 있습니다",
+      "kpiReadiness": "평균 증빙 준비도",
+      "kpiGeneration": "생성 성공",
+      "kpiRecommendationsOpen": "결정 대기 중인 제안",
+      "kpiRecommendationsApplied": "반영된 제안",
+      "kpiSignaturesAwaiting": "미완료 서명",
+      "kpiDueSoon": "30일 이내 검토 예정",
+      "kpiEvidenceToDraft": "증빙 → 초안 평균 일수",
+      "kpiDraftToActive": "초안 → 활성 평균 일수",
+      "funnelTitle": "생애주기 흐름",
+      "materialityNote": "중요도별 제안: 중대 {material}건, 경미 {minor}건. 교육구 정책에 따라 중대한 변경에는 동의가 필요합니다."
     }
   },
   "mobile": {
@@ -6791,7 +7725,13 @@
       "syllabus": "강의 계획서",
       "tasks": "할 일",
       "tips": "팁",
-      "tutor": "튜터"
+      "tutor": "튜터",
+      "iepReview": "IEP",
+      "more": "더보기",
+      "notifications": "새 소식",
+      "team": "돌봄 팀",
+      "privacy": "개인정보",
+      "sectionUtility": "더보기"
     },
     "actions": {
       "close": "닫기",
@@ -6813,7 +7753,7 @@
     },
     "invite": {
       "accept": "수락하고 팀에 참여",
-      "acceptError": "지금은 이 초대를 수락할 수 없습니다. 다시 시도해 주세요.",
+      "acceptError": "지금 이 초대를 수락할 수 없습니다. 다시 시도해 주세요.",
       "bannerSub": "탭하여 검토하고 응답하세요",
       "decline": "거절",
       "doneBody": "이제 Liam을 지원하고 있습니다. Sarah에게 알림이 전송되었습니다.",
@@ -6856,8 +7796,7 @@
           "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
         }
       },
-      "willSee": "회원님이 볼 수 있는 항목",
-      "acceptError": "지금 이 초대를 수락할 수 없습니다. 다시 시도해 주세요."
+      "willSee": "회원님이 볼 수 있는 항목"
     },
     "learner": {
       "calm": {
@@ -8284,7 +9223,8 @@
         "decline": "거절",
         "respondError": "이 초대를 {kind}할 수 없습니다 — 다시 시도하세요.",
         "statusAccepted": "수락됨",
-        "statusPending": "대기 중"
+        "statusPending": "대기 중",
+        "nameUnavailable": "이름을 불러올 수 없음"
       },
       "learnerDetail": {
         "tabOverview": "개요",
@@ -8840,7 +9780,8 @@
         "acceptCta": "수락하고 평가 제공",
         "declining": "거절하는 중…",
         "declineCta": "초대 거절",
-        "note": "초대한 가족이 귀하의 접근 권한을 관리하며 언제든지 변경하거나 제거할 수 있습니다. 귀하는 그들이 공유한 내용만 볼 수 있습니다."
+        "note": "초대한 가족이 귀하의 접근 권한을 관리하며 언제든지 변경하거나 제거할 수 있습니다. 귀하는 그들이 공유한 내용만 볼 수 있습니다.",
+        "learnerFallback": "자녀"
       },
       "therapistSessions": {
         "saveError": "메모를 저장할 수 없습니다.",
@@ -8875,15 +9816,16 @@
         "pendingSection": "대기 중인 초대",
         "loading": "불러오는 중…",
         "none": "없음.",
-        "invMeta": "학습자 {id}… · 만료 {date}",
+        "invMeta": "{learner} · 만료 {date}",
         "tokenPlaceholder": "이메일의 초대 토큰을 붙여넣기",
         "couldNotAccept": "수락할 수 없습니다",
         "accept": "수락",
         "decline": "거절",
         "activeSection": "활성 관계",
         "noGrants": "아직 활성 권한이 없습니다.",
-        "grantMeta": "학습자 {id}… · {status}",
-        "morePerms": "+ {count}개 더"
+        "grantMeta": "{learner} · {status}",
+        "morePerms": "+ {count}개 더",
+        "nameUnavailable": "이름을 불러올 수 없음"
       },
       "messages": {
         "title": "메시지",
@@ -9110,7 +10052,25 @@
       "loading": "불러오는 중…",
       "permBody": "이 영역은 학부모가 관리합니다. 접근이 필요하면 학부모에게 공유를 요청하세요.",
       "permTitle": "학부모 전용",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "restrictedBody": "이 부분은 공유되지 않았습니다.",
+      "offlineTitle": "오프라인 상태입니다",
+      "offlineQueued": "오프라인 — 변경사항 {count}건이 동기화를 기다리고 있습니다",
+      "syncNow": "지금 동기화",
+      "updatedAgo": "{minutes}분 전 업데이트",
+      "refresh": "새로고침",
+      "willSync": "동기화 예정",
+      "tryAgainIn": "{time} 후 다시 시도",
+      "revokedTitle": "접근 권한이 종료되었습니다",
+      "revokedNamed": "{learner} 에 대한 접근 권한이 종료되었습니다.",
+      "revokedContact": "{contact} 님이 복구할 수 있습니다.",
+      "conflictTitle": "다른 사람이 더 최신 버전을 저장했습니다",
+      "conflictBody": "변경사항이 저장되지 않았습니다. 어느 버전을 유지할지 선택하세요.",
+      "keepMine": "내 버전 유지",
+      "takeNewest": "최신 버전 사용",
+      "inviteExpiredTitle": "이 초대는 만료되었습니다",
+      "inviteExpiredBody": "초대한 사람에게 새 초대를 요청하세요.",
+      "requestNewInvite": "새 초대 요청"
     },
     "tagline": "하나의 슈퍼 앱 · 모든 기능 동일 제공 · 휴대폰 및 태블릿 · 신경다양성 우선",
     "caregiverExtras": {
@@ -9126,6 +10086,9 @@
       "chooseLearnerTitle": "학습자를 선택하세요",
       "chooseLearnerBody": "여러 학습자가 공유되어 있습니다. 위에서 한 명을 선택해 학습 상황을 확인하세요.",
       "accessNote": "돌봄 제공자 접근: 여기에 표시되는 내용은 가족의 접근 권한이 허용한 범위와 정확히 같습니다. 계정과 결제는 부모가 관리합니다."
+    },
+    "identity": {
+      "unnamed": "내 계정"
     }
   },
   "homeworkHelper": {
@@ -9403,7 +10366,8 @@
       "accept": "수락",
       "decline": "거절",
       "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
-      "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요."
+      "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
+      "invitedOn": "{date} 초대됨"
     },
     "accessBody": "{inviter}님이 {learner}님의 진행 상황과 메시지를 회원님과 공유합니다. 계정 및 결제는 부모가 관리합니다.",
     "accessRevokedBody": "{inviter}님이 회원님의 보호자 액세스를 종료했습니다. 다시 초대받아야 하는 경우 해당 부모에게 연락하세요.",
@@ -9466,7 +10430,8 @@
       "subtitle": "지원하도록 초대받은 학습자 간에 전환하세요.",
       "title": "내 학습자",
       "learnerLabel": "학습자 {id}…",
-      "completeAssessment": "평가 완료하기"
+      "completeAssessment": "평가 완료하기",
+      "nameUnavailable": "이름을 불러올 수 없음"
     },
     "nav": {
       "access": "내 액세스",
@@ -9834,7 +10799,8 @@
       "agree": "동의",
       "agreeCount": "{m}명 중 {n}명 동의",
       "discuss": "논의",
-      "eyebrow": "AIVO 제안 · 팀 합의 대기 중"
+      "eyebrow": "AIVO 제안 · 팀 합의 대기 중",
+      "recorded": "결정이 기록되었습니다. 보호자 동의 등 나머지 필수 승인이 완료되면 적용됩니다."
     },
     "readOnly": "보기 전용",
     "reviewBadge": "{n}일 후 연간 검토",
@@ -10019,6 +10985,95 @@
       "photoImport": "사진 또는 스캔 추가",
       "photoHint": "사진 가져오기는 서버 측 OCR이 구성된 경우 사용할 수 있으며, 언제든지 문서 텍스트를 붙여넣을 수도 있습니다.",
       "dateHint": "날짜, 예: 2026-05-20"
+    },
+    "lifecycle": {
+      "evidence_collecting": "◔ 평가 대기 중",
+      "ready_for_generation": "◔ 증빙 준비 완료",
+      "generating": "◐ 생성 중",
+      "generation_failed": "⚠ 생성에 도움이 필요합니다",
+      "draft": "◑ 초안 준비 완료",
+      "team_review": "◕ 팀 검토",
+      "changes_requested": "✎ 수정 요청됨",
+      "approval_pending": "◕ 승인 대기",
+      "signature_pending": "✍ 서명 대기",
+      "approved": "✓ 승인됨",
+      "active": "● 활성",
+      "amendment_proposed": "✦ 수정안 제안됨",
+      "amendment_review": "✦ 수정안 검토",
+      "superseded": "▣ 대체됨",
+      "archived": "▣ 보관됨"
+    },
+    "activation": {
+      "checklist": "활성화 체크리스트",
+      "hide": "체크리스트 숨기기",
+      "activate": "IEP 활성화",
+      "blockedNote": "모든 항목을 통과하기 전까지 활성화는 잠겨 있습니다. 건너뛸 수 있는 항목은 없습니다.",
+      "activated": "IEP가 활성화되었습니다 — 모든 검토, 승인, 동의, 서명이 기록되어 있습니다.",
+      "loadError": "활성화 체크리스트를 불러오지 못했습니다."
+    },
+    "parentReview": {
+      "title": "{name} · IEP 검토",
+      "steps": "현재 단계",
+      "step1": "증빙 수집",
+      "step2": "AIVO가 초안 작성",
+      "step3": "팀 검토",
+      "step4": "서명 완료 및 활성",
+      "stageNote": {
+        "pre": "지원팀이 평가를 진행하고 있습니다. AIVO는 필요한 증빙이 모두 갖춰진 뒤에만 초안을 작성합니다.",
+        "drafted": "AIVO가 완료된 평가들을 모아 초안을 만들었습니다. 어떤 내용도 효력을 갖기 전에 팀이 먼저 검토합니다.",
+        "review": "보호자님을 포함한 팀이 검토 중입니다. 이 계획이 활성화되려면 보호자님의 동의와 서명이 필요합니다.",
+        "active": "이 계획은 활성 상태입니다. AIVO는 진행 상황을 계속 살펴보며 근거 있는 업데이트를 팀이 결정하도록 제안합니다."
+      },
+      "goalsTitle": "이 계획이 다루는 것",
+      "goalPlain": "{baseline}에서 {target}까지, {measure}(으)로 측정합니다.",
+      "supportsTitle": "아이가 받는 지원",
+      "servicesTitle": "서비스",
+      "consentTitle": "보호자 동의",
+      "consentBody": "동의는 보호자 또는 법정 대리인만 할 수 있습니다. 언제든지 서면으로 철회할 수 있습니다. 돌봄 제공자는 의견을 낼 수 있지만 동의할 수는 없습니다.",
+      "consentGive": "이 계획에 동의합니다",
+      "consentDecline": "동의하지 않습니다",
+      "declineReason": "이유를 팀에 알려 주세요 (해결될 때까지 활성화가 중단됩니다)",
+      "consentRecorded": "동의가 기록되었습니다. 감사합니다.",
+      "declineRecorded": "결정이 기록되었습니다. 어떤 내용도 효력을 갖기 전에 팀이 연락드립니다.",
+      "signTitle": "보호자 서명",
+      "signAffirm1": "이 계획을 검토했습니다.",
+      "signAffirm2": "질문하고 수정을 요청할 기회가 있었습니다.",
+      "signAffirm3": "서명이 바로 이 버전에만 적용된다는 점을 이해합니다.",
+      "signTypedName": "법적 이름을 모두 입력하세요",
+      "signButton": "이 버전에 서명",
+      "signRecorded": "서명했습니다. 서명은 정확히 이 버전에 묶여 있어, 내용이 바뀌면 다시 서명해야 합니다.",
+      "signOwnOnly": "서명은 본인만 할 수 있습니다. 다른 팀원의 항목은 상태 확인용으로만 표시됩니다.",
+      "changeTitle": "수정 요청",
+      "changeBody": "바꾸고 싶은 부분을 적어 주세요. 팀이 함께 해결할 때까지 이 요청은 활성화를 막습니다.",
+      "changeSection": "어느 부분인가요?",
+      "changeSend": "팀에 요청 보내기",
+      "changeRecorded": "요청을 보냈습니다. 팀이 해결해야 이 계획을 활성화할 수 있습니다.",
+      "recoTitle": "AIVO의 제안 — 결정은 보호자 동의에 달려 있습니다",
+      "recoApprove": "승인",
+      "recoDefer": "팀과 먼저 상의",
+      "recoDecline": "거절",
+      "recoDecided": "결정이 기록되었습니다.",
+      "noIep": "이 학습자의 IEP는 아직 없습니다. 검토할 초안이 준비되는 즉시 알려 드립니다.",
+      "pickLearner": "학습자를 선택하세요"
+    },
+    "caregiverAdvisory": {
+      "badge": "자문 역할 — 동의 권한 없음",
+      "observeTitle": "관찰 내용 공유하기",
+      "observeBody": "가정에서 보신 모습은 팀에 큰 도움이 됩니다. 공유한 내용은 지원팀에 전달되며 앞으로의 계획 변경 근거가 될 수 있습니다.",
+      "observeSend": "팀과 공유",
+      "observeRetry": "다시 공유하기",
+      "observeSent": "지원팀과 공유했습니다.",
+      "tags": {
+        "routine": "가정 생활 습관",
+        "homework": "숙제",
+        "mood": "기분",
+        "sleep": "수면",
+        "win": "좋았던 순간"
+      },
+      "ackTitle": "이 계획 확인하기",
+      "ackBody": "확인은 현재 계획을 읽었다는 뜻입니다. 승인도 동의도 아니며, 그것은 보호자 또는 법정 대리인만 할 수 있습니다.",
+      "ackButton": "이 계획을 읽었습니다",
+      "ackDone": "확인되었습니다. 계속 함께해 주셔서 감사합니다."
     }
   },
   "integrations": {
@@ -10184,7 +11239,8 @@
       "settings": "설정",
       "caseload": "담당 학생",
       "notes": "노트",
-      "access": "접근 권한"
+      "access": "접근 권한",
+      "calendar": "일정"
     },
     "provisioning": {
       "district": "지역구",
@@ -10268,7 +11324,19 @@
     "access": {
       "acceptError": "이 초대를 수락할 수 없습니다. 초대된 이메일로 로그인했는지, 해당 이메일이 인증되었는지 확인하세요.",
       "invitationsLoadError": "초대를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도하세요.",
-      "noPendingInvitations": "대기 중인 초대가 없습니다."
+      "noPendingInvitations": "대기 중인 초대가 없습니다.",
+      "expiresOn": "{date} 만료"
+    },
+    "caseload": {
+      "title": "내 담당 사례",
+      "districtSubtitle": "이 교육구에서 배정된 학습자입니다.",
+      "invitedSubtitle": "보호자가 직접 초대한 학습자입니다.",
+      "emptyTitle": "이 워크스페이스에 아직 학습자가 없습니다",
+      "emptyBody": "교육구 관리자나 보호자가 학습자를 배정해야 여기에 표시됩니다.",
+      "noAccessTitle": "아직 담당 사례가 없습니다",
+      "noAccessBody": "교육구 관리자나 보호자가 학습자를 배정해야 여기에 표시됩니다.",
+      "errorTitle": "담당 사례를 불러오지 못했습니다",
+      "nameUnavailable": "이름을 불러올 수 없음"
     }
   },
   "trust": {
@@ -10449,6 +11517,748 @@
       "coding_pseudocode": "의사코드와 순서도",
       "life_skills_sequence": "루틴과 순서",
       "reflection_journal": "성찰 일기"
+    }
+  },
+  "assessmentEcosystem": {
+    "baseline": {
+      "assentTitle": "{name}, 나랑 같이 활동을 해 볼래?",
+      "assentSub": "점수도 없고 틀린 답도 없어요. 그냥 네가 어떻게 배우는 걸 좋아하는지 알아가는 중이에요.",
+      "assentMore": "여러 가지 퍼즐과 질문을 해 볼 거예요. 쉬고 싶을 때 언제든 쉬고, 언제든 그만할 수 있어요. 한 것은 모두 저장돼요. 팀의 어른들은 학습을 너에게 더 잘 맞추기 위해서만 사용해요.",
+      "assentYes": "좋아, 시작하자! ✨",
+      "assentTellMe": "더 알려 줘",
+      "assentNotNow": "지금은 안 할래",
+      "declinedTitle": "그래도 괜찮아! 💜",
+      "declinedBody": "{name}이(가) “지금은 안 할래”라고 했어요. 그것도 소중한 대답이에요. {name}이(가) 준비되면 탐험은 언제든 여기 있어요. 아무것도 기록되지 않았어요.",
+      "backHome": "처음으로",
+      "accessTitle": "어떻게 대답하는 게 좋아?",
+      "accessSub": "어떤 방법이든 다 좋은 방법이에요.",
+      "readAloudTitle": "소리 내서 읽어 줄까?",
+      "readAloudAlways": "응, 항상 🔊",
+      "readAloudOnRequest": "내가 부탁할 때만",
+      "readAloudOff": "괜찮아",
+      "letsStart": "시작하자!",
+      "readToMe": "🔊 읽어 줘",
+      "done": "{count}개 완료",
+      "finishLater": "나중에 끝내기",
+      "togetherHint": "함께하는 시간 — 조금 도움을 받으면서 해 보자 🤝",
+      "confirmAnswer": "이게 내 답이야",
+      "skipThisOne": "이건 건너뛰기",
+      "toastAnswer": "알겠어 — 고마워 ✨",
+      "toastSkip": "괜찮아 — 다음으로 가자 ✨",
+      "welcomeBack": "다시 만나서 반가워, {name} — 멈췄던 곳에서 바로 이어서 하자 💜",
+      "breakTitle": "잠깐 쉴래?",
+      "breakBody": "숨을 쉬고, 기지개를 켜고, 창밖을 봐요. 모든 게 저장되어 너를 기다리고 있어요.",
+      "breakBreather": "🫁 한숨 돌리기",
+      "breakKeepGoing": "계속하기!",
+      "breakFinishLater": "저장하고 나중에 끝내기",
+      "exitTitle": "해냈어, {name}! 기분이 어땠어?",
+      "exitGreat": "좋았어!",
+      "exitOkay": "괜찮았어",
+      "exitTough": "좀 힘들었어",
+      "exitWorkedTitle": "어떤 게 제일 잘 맞았어?",
+      "exitWorkedOwn": "혼자서",
+      "exitWorkedTogether": "같이",
+      "exitWorkedBreaks": "쉬는 시간",
+      "exitWorkedRead": "읽어 주기",
+      "exitNote": "여기에도 틀린 답은 없어요. 팀이 학습을 너에게 맞추는 데 도움이 될 뿐이에요.",
+      "exitDone": "다 끝났어! ✨",
+      "exitSkip": "이 부분 건너뛰기",
+      "modeTouch": "선택지 탭하기",
+      "modeKeyboard": "마우스와 키보드",
+      "modeSpeech": "소리 내서 답하기",
+      "modePartner": "도와주는 사람과 함께"
+    },
+    "roleRunner": {
+      "loading": "평가를 불러오는 중…",
+      "saveExit": "저장하고 나가기",
+      "back": "뒤로",
+      "saving": "저장 중…",
+      "autosaved": "자동 저장됨",
+      "saveFailed": "저장 실패 — 다음 단계에서 다시 시도합니다",
+      "minutesLeft": "약 {count}분 남음 — 언제든 마칠 수 있어요",
+      "saveContinue": "저장하고 계속하기",
+      "submit": "평가 제출",
+      "submitting": "제출 중…",
+      "submitFailed": "제출에 실패했어요. 답변은 저장되어 있으니 다시 시도해 주세요.",
+      "reviewEyebrow": "검토",
+      "reviewTitle": "검토 후 제출",
+      "reviewSub": "모든 답변에는 {provenance} 라벨이 붙습니다. {name}의 프로필에서도 당신의 관점은 당신의 것으로 남습니다.",
+      "edit": "수정",
+      "needsAnswer": "답변이 필요합니다 (또는 “관찰하지 못함” 선택)",
+      "attestation": "이 답변들은 제가 직접 {name}을(를) 관찰한 내용입니다. 확실하지 않거나 관찰하지 못한 부분은 추측하지 않고 그렇게 밝혔습니다.",
+      "sectionsNav": "섹션",
+      "reviewNav": "검토 후 제출",
+      "addContext": "+ 맥락 추가",
+      "editContext": "± 맥락 수정",
+      "hideContext": "− 맥락 숨기기",
+      "contextWhere": "어디에서 관찰하셨나요?",
+      "contextWhen": "언제",
+      "contextSupport": "얼마나 많은 지원이 필요했나요?",
+      "contextExample": "예시가 큰 도움이 됩니다 (선택)",
+      "contextExamplePlaceholder": "예: “시각 타이머와 한 번의 상기로 약 20분”",
+      "choose": "선택…",
+      "textPlaceholder": "여기에 입력 (선택)…",
+      "submittedTitle": "감사합니다 — 제출되었습니다.",
+      "submittedBody": "{name}의 프로필에서 모든 답변에는 {provenance} 라벨이 붙습니다. 케어 팀은 변경이 이루어지기 전에 각 프로필 개정을 검토합니다.",
+      "submittedBoundary": "이것은 교육 참고용일 뿐, 진단이나 자격 판정 기록이 아닙니다.",
+      "backToDashboard": "대시보드로 돌아가기",
+      "syncSynced": "케어 팀과 동기화됨",
+      "syncPending": "동기화 중 — 자동으로 재시도합니다",
+      "syncFailed": "동기화 지연 — 로컬에 저장되었으며 계속 재시도합니다",
+      "syncSubmitted": "제출됨",
+      "coachReview": "전체를 살펴보세요. 어느 섹션이든 수정할 수 있습니다. 제출하면 당신의 관점이 전체 그림에 더해집니다.",
+      "coachDefault": "직접 본 것만 답해 주세요."
+    },
+    "review": {
+      "headerTitle": "{name}의 학습 프로필",
+      "revision": "개정 v{version}",
+      "approve": "개정 v{version} 승인",
+      "resynthesize": "다시 합성",
+      "legalBanner": "이것은 교육용 학습 프로필로, 교육을 위한 근거 자료입니다. 진단도, 자격 판정도, 법적 IDEA 기록도 아닙니다. 공식 결정은 자격을 갖춘 팀과 법적 권한이 있는 보호자의 몫입니다.",
+      "emptyTitle": "아직 프로필 개정이 없습니다",
+      "emptyBody": "평가와 기초선이 완료되면 {name}의 합성 프로필 개정을 생성하고 검토할 수 있습니다.",
+      "unavailableTitle": "여기에서는 프로필 검토를 사용할 수 없습니다",
+      "unavailableBody": "이 환경에는 평가 서비스가 구성되어 있지 않습니다.",
+      "synthesizeCta": "현재 근거로 합성",
+      "noticeSynthesized": "최신 근거로 새 개정이 합성되었습니다 — 검토 대기 중.",
+      "noticeNoEvidence": "아직 근거가 없습니다. 먼저 완료된 평가, 기초선 또는 공식 기록이 필요합니다.",
+      "noticeSynthesizeFailed": "지금은 개정을 합성할 수 없습니다.",
+      "noticeApproved": "개정이 승인되었습니다. 브레인 재구축이 보호자 검토 하에 이를 사용합니다.",
+      "noticeApproveForbidden": "특수교육 책임자 또는 관리자만 프로필 개정을 승인할 수 있습니다.",
+      "noticeApproveFailed": "승인을 기록할 수 없습니다.",
+      "confidence": "신뢰도 {percent}%",
+      "rangePublished": "범위 게시됨",
+      "sources": "출처 및 합성 규칙",
+      "conflictBadge": "불일치 — 범위 게시됨",
+      "conflictNote": "두 관찰 모두 기록에 남습니다. 어떤 출처도 다른 출처보다 우선하지 않습니다.",
+      "hypothesisBadge": "가설 — 확인 필요",
+      "hypothesisTest": "확인 방법: {method}",
+      "bySetting": "환경별 — 차이는 소음이 아니라 신호입니다:",
+      "aacAvailable": "AAC 사용 가능",
+      "accommodations": "편의 지원",
+      "requiredNeverFaded": "필수 — 자동으로 제거되지 않음",
+      "coverage": "근거 범위",
+      "needsMore": "더 많은 근거 필요",
+      "reportedContext": "보고된 맥락",
+      "verifiedRecord": "확인된 기록",
+      "unverifiedReport": "보고됨 — 미확인",
+      "badgeLegend": "배지 범례",
+      "limitations": "제한 사항",
+      "communication": "의사소통 및 접근",
+      "drawerRuleConvergent": "수렴/합집합 — 인용된 출처가 하나 이상인 값만 게시되며, 독립적인 두 출처가 있으면 신뢰도가 높아집니다.",
+      "drawerRuleRange": "환경별 분리 — 상충하는 관찰은 환경별로 유지되고 범위로 게시됩니다. 평균을 내지 않습니다.",
+      "drawerVerification": "확인 상태: {status}.",
+      "drawerNoRows": "이 주장에 대한 원장 기록을 찾을 수 없습니다.",
+      "drawerDeclared": "신고됨: {state}",
+      "close": "닫기"
+    },
+    "instrument": {
+      "sections": {
+        "parent": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "home": {
+            "eyebrow": "가정의 일과와 이력",
+            "title": "가정에서의 생활.",
+            "sub": "일과, 효과 있는 전략, 그리고 팀이 알았으면 하는 모든 것.",
+            "info": "보고하신 진단이나 서비스는 공식 기록으로 확인될 때까지 “보호자 보고”로 표시됩니다. 공유는 선택입니다.",
+            "coach": "가족의 우선순위가 계획의 방향을 정합니다. 팀은 이것을 가장 먼저 읽습니다."
+          },
+          "communicationMode": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 대부분의 시간에 의사소통하는 방법.",
+            "sub": "이것은 Aivo가 제시하고 듣는 방식을 정할 뿐, 이해 능력의 척도가 아닙니다."
+          },
+          "deviceInteraction": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 기기를 사용하는 방법.",
+            "sub": "연습이 알맞은 도움과 함께 시작되도록."
+          },
+          "responseMethod": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 가장 잘 답하는 방법.",
+            "sub": "어떤 응답 방법이든 온전한 답변입니다."
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "routines": {
+            "eyebrow": "일상 일과",
+            "title": "{name}과(와) 함께하는 시간.",
+            "sub": "익숙한 환경에서의 일과와 의사소통 — 교실에서는 볼 수 없는 시각입니다.",
+            "info": "돌봄 제공자의 답변은 교육에 참고됩니다. 교육 결정 권한을 가진 사람이 바뀌지는 않습니다.",
+            "coach": "전환과 간식 시간의 성공도 진짜 데이터입니다. 공유해 주세요."
+          },
+          "communicationMode": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 대부분의 시간에 의사소통하는 방법.",
+            "sub": "이것은 Aivo가 제시하고 듣는 방식을 정할 뿐, 이해 능력의 척도가 아닙니다."
+          },
+          "deviceInteraction": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 기기를 사용하는 방법.",
+            "sub": "연습이 알맞은 도움과 함께 시작되도록."
+          },
+          "responseMethod": {
+            "eyebrow": "접근 프로필",
+            "title": "{name}이(가) 가장 잘 답하는 방법.",
+            "sub": "어떤 응답 방법이든 온전한 답변입니다."
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "classroom": {
+            "eyebrow": "교실과 교육과정",
+            "title": "당신의 수업에서의 참여.",
+            "sub": "독립 과제, 모둠 참여, 그리고 이미 시도해 본 것.",
+            "info": "출석이나 시간표 때문에 관찰 기회가 제한되었다면 “아직 관찰하지 못함”을 선택하세요. 프로필은 추측하는 대신 그 공백을 표시합니다.",
+            "coach": "당신의 “시도한 편의 지원” 목록은 다음 교사의 한 학기 시행착오를 줄여 줍니다."
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "eyebrow": "강점과 관심사",
+            "title": "강점에서 시작하세요.",
+            "sub": "강점과 동기 요인이 {name}의 프로필 전체의 기반입니다. 수업은 그 위에 만들어집니다.",
+            "info": "Aivo는 모든 수업을 강점이나 관심사에서 시작합니다. 실제로 본 것이면 무엇이든 선택하세요.",
+            "coach": "직접 본 것만 답해 주세요. “관찰하지 못함”도 도움이 되는 답변입니다."
+          },
+          "communication": {
+            "eyebrow": "의사소통 및 접근",
+            "title": "{name}이(가) 어떻게 의사소통하고 반응하는지.",
+            "sub": "말, AAC, 수어, 몸짓, 행동 — 모든 의사소통 형태가 똑같이 중요합니다.",
+            "info": "AAC와 몸짓도 엄연한 의사소통입니다. 이것은 {name}의 이해 능력에 대해 어떤 것도 의미하지 않습니다.",
+            "coach": "당신의 환경에서 의사소통이 어떤 모습인지 설명해 주세요. 장소마다 다른 경우가 많고, 바로 그것이 중요한 신호입니다."
+          },
+          "attention": {
+            "eyebrow": "주의력과 자기 조절",
+            "title": "집중력, 에너지, 그리고 도움이 되는 것.",
+            "sub": "주의력은 과제와 환경에 따라 다릅니다. 당신의 환경에서 본 모습은 전체 그림의 한 조각입니다.",
+            "info": "환경마다 답이 다른 것은 자연스러운 일입니다. 프로필은 가정, 교실, 치료 관찰을 분리해 유지하고 그 범위를 보여줍니다.",
+            "coach": "시간과 지원이 담긴 예시(“좋아하는 활동으로 약 20분”)는 매우 귀중합니다. “맥락 추가”에 적어 주세요."
+          },
+          "service": {
+            "eyebrow": "서비스 맥락",
+            "title": "{name}과(와)의 세션.",
+            "sub": "전문 분야, 환경, 촉진에 대한 반응, 그리고 학습에 대한 권고.",
+            "info": "학습에 해당하는 것을 공유해 주세요. 공식 검사의 세부 내용은 비공식 관찰과 명확히 구분됩니다.",
+            "coach": "성공으로 이어지는 촉진 수준을 기록해 주세요. 수업이 그것을 재현합니다."
+          }
+        }
+      },
+      "q": {
+        "parent": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "{name}이(가) 잘하는 것은 무엇인가요? 가정에서 본 것이면 무엇이든 선택하세요."
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "가정에서 {name}이(가) 어떻게 당신과 의사소통하나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "가정에서 {name}은(는) 스스로 고른 활동을 10분 이상 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "home": {
+            "ADL-01": {
+              "label": "일과",
+              "stem": "{name}은(는) 매일 같은 순서로 아침 일과를 따릅니다."
+            },
+            "REG-02": {
+              "label": "가정에서의 전략",
+              "stem": "가정에서 어떤 전략이 효과가 있나요?"
+            },
+            "PRI-01": {
+              "label": "가족의 우선순위",
+              "stem": "올해 가족에게 가장 중요한 것은 무엇인가요?"
+            },
+            "HIS-01": {
+              "label": "보고된 맥락 (선택)",
+              "stem": "{name}이(가) 다음 중 받은 것이 있나요? 선택 사항 — 항상 “보호자 보고”로 표시됩니다."
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "의사소통 방식",
+              "stem": "{name}의 평소 의사소통을 가장 잘 설명하는 것은 무엇인가요?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "기기 사용",
+              "stem": "{name}은(는) 평소 태블릿이나 컴퓨터를 어떻게 사용하나요?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "응답 방법",
+              "stem": "{name}은(는) 어떤 방법으로 질문에 가장 편하게 답하나요?"
+            }
+          }
+        },
+        "caregiver": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "함께 있을 때 {name}이(가) 잘하는 것은 무엇인가요?"
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "함께하는 시간에 {name}은(는) 어떻게 의사소통하나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "함께하는 시간에 {name}은(는) 한 가지 활동을 10분 이상 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "routines": {
+            "ADL-02": {
+              "label": "전환",
+              "stem": "미리 알려 주면 {name}은(는) 활동 간 전환을 해냅니다."
+            },
+            "COM-03": {
+              "label": "익숙한 환경에서의 의사소통",
+              "stem": "익숙한 장소에서 {name}은(는) 필요한 것을 (말, AAC, 몸짓으로) 알려 줍니다."
+            },
+            "REG-02": {
+              "label": "효과 있는 전략",
+              "stem": "함께하는 시간에 어떤 전략이 효과가 있나요?"
+            }
+          },
+          "communicationMode": {
+            "mode": {
+              "label": "의사소통 방식",
+              "stem": "{name}의 평소 의사소통을 가장 잘 설명하는 것은 무엇인가요?"
+            }
+          },
+          "deviceInteraction": {
+            "mode": {
+              "label": "기기 사용",
+              "stem": "{name}은(는) 평소 태블릿이나 컴퓨터를 어떻게 사용하나요?"
+            }
+          },
+          "responseMethod": {
+            "method": {
+              "label": "응답 방법",
+              "stem": "{name}은(는) 어떤 방법으로 질문에 가장 편하게 답하나요?"
+            }
+          }
+        },
+        "teacher": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "당신의 교실에서 {name}이(가) 빛나는 부분은 어디인가요?"
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "수업 중에 {name}은(는) 어떻게 의사소통하나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "수업 중에 {name}은(는) 주어진 독립 과제를 10분 이상 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "classroom": {
+            "APA-01": {
+              "label": "독립 과제",
+              "stem": "{name}은(는) 표준적인 지시만으로 자기 수준에 맞는 독립 과제를 완수합니다."
+            },
+            "APA-02": {
+              "label": "모둠 참여",
+              "stem": "{name}은(는) 소집단 활동에 참여합니다 (어떤 의사소통 형태든 인정됩니다)."
+            },
+            "ACM-01": {
+              "label": "시도한 편의 지원",
+              "stem": "올해 어떤 편의 지원을 시도해 보셨나요?"
+            },
+            "RTI-01": {
+              "label": "지원에 대한 반응",
+              "stem": "추가 지원을 시도했다면 {name}은(는) 어떻게 반응했나요?"
+            },
+            "CTX-01": {
+              "label": "수업 언어",
+              "stem": "{name}은(는) 어떤 언어로 수업을 받나요?"
+            }
+          }
+        },
+        "therapist": {
+          "strengths": {
+            "STR-01": {
+              "label": "강점",
+              "stem": "세션에서 {name}이(가) 보여주는 강점은 무엇인가요?"
+            },
+            "INT-01": {
+              "label": "관심사와 동기 요인",
+              "stem": "어떤 관심사가 {name}을(를) 항상 끌어들이나요?"
+            }
+          },
+          "communication": {
+            "COM-01": {
+              "label": "의사소통 형태",
+              "stem": "세션에서 어떤 의사소통 형태를 관찰하시나요?"
+            },
+            "ACC-01": {
+              "label": "응답 및 접근 방법",
+              "stem": "어떤 응답 방법이 {name}에게 가장 잘 맞나요?"
+            }
+          },
+          "attention": {
+            "EF-01": {
+              "label": "주의 지속",
+              "stem": "세션에서 {name}은(는) 구조화된 과제에 10분 이상 주의를 지속합니다."
+            },
+            "REG-01": {
+              "label": "효과적인 지원",
+              "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            }
+          },
+          "service": {
+            "SVC-01": {
+              "label": "전문 분야",
+              "stem": "당신의 전문 분야"
+            },
+            "SVC-02": {
+              "label": "서비스 환경",
+              "stem": "보통 어디에서 {name}을(를) 만나시나요?"
+            },
+            "REG-03": {
+              "label": "촉진 수준",
+              "stem": "새 과제를 성공시키기 위해 보통 필요한 촉진 수준:"
+            },
+            "ACM-02": {
+              "label": "권장 편의 지원",
+              "stem": "학습 시간에 어떤 편의 지원을 권장하시나요?"
+            },
+            "MEAS-01": {
+              "label": "공식 검사 (선택)",
+              "stem": "공식 검사 도구를 사용했다면 여기에 기록해 주세요."
+            }
+          }
+        }
+      },
+      "opts": {
+        "solving_puzzles": "퍼즐 풀기",
+        "remembering_details": "세부 사항 기억하기",
+        "making_building_things": "만들기와 조립",
+        "helping_others": "다른 사람 돕기",
+        "big_imagination": "풍부한 상상력",
+        "noticing_patterns": "패턴 알아차리기",
+        "physical_activity": "신체 활동",
+        "kindness_empathy": "친절과 공감",
+        "space": "우주",
+        "animals": "동물",
+        "music": "음악",
+        "building_lego": "조립과 레고",
+        "drawing_art": "그리기와 미술",
+        "video_games": "비디오 게임",
+        "sports_movement": "스포츠와 움직임",
+        "stories": "이야기",
+        "numbers_patterns": "숫자와 패턴",
+        "cooking_helping": "요리와 돕기",
+        "spoken_words": "말",
+        "aac_device_or_app": "AAC 기기 또는 앱",
+        "sign_language": "수어",
+        "gestures_pointing": "몸짓과 가리키기",
+        "pictures_or_symbols": "그림이나 상징",
+        "typing_or_writing": "타자나 쓰기",
+        "shows_me_through_behavior": "행동으로 보여 줌",
+        "touchscreen": "터치스크린",
+        "mouse_keyboard": "마우스와 키보드",
+        "speaking_answers": "말로 답하기",
+        "switch_access": "스위치 접근",
+        "eye_gaze": "시선 추적",
+        "with_a_partner_s_help": "파트너의 도움으로",
+        "almost_always": "거의 항상",
+        "often": "자주",
+        "sometimes": "가끔",
+        "rarely": "드물게",
+        "movement_breaks": "움직임 휴식",
+        "quiet_space": "조용한 공간",
+        "visual_timer": "시각 타이머",
+        "first_then_board": "“먼저-다음” 보드",
+        "fidget_tool": "피젯 토이",
+        "music_or_headphones": "음악이나 헤드폰",
+        "deep_pressure": "심부 압박",
+        "warning_before_changes": "변화 전 예고",
+        "set_routines": "정해진 일과",
+        "a_choice_between_two_options": "둘 중 하나 고르기",
+        "countdown_warnings": "카운트다운 예고",
+        "breaks_before_hard_tasks": "어려운 과제 전 휴식",
+        "praise_rewards": "칭찬과 보상",
+        "doing_it_together_first": "먼저 같이 해 보기",
+        "reading_confidence": "읽기 자신감",
+        "enjoying_math": "수학 즐기기",
+        "making_friends": "친구 사귀기",
+        "independence": "자립",
+        "communication_growth": "의사소통 성장",
+        "less_frustration": "좌절 줄이기",
+        "autism_spectrum": "자폐 스펙트럼",
+        "adhd": "ADHD",
+        "dyslexia": "난독증",
+        "speech_language_services": "언어치료 서비스",
+        "occupational_therapy": "작업치료",
+        "sensory_processing": "감각 처리",
+        "anxiety": "불안",
+        "prefer_not_to_say": "답하지 않음",
+        "verbal": "단어와 문장으로 말함",
+        "aac_device": "AAC 기기나 앱을 사용함",
+        "limited_verbal": "몇몇 단어를 사용함",
+        "non_verbal": "말 없이 의사소통함",
+        "pre_symbolic": "행동과 움직임으로 의사소통함",
+        "independent": "독립적으로",
+        "with_prompts": "상기/촉진이 있으면",
+        "guided": "단계별 안내가 있으면",
+        "partner_assisted": "파트너의 도움으로",
+        "hand_over_hand": "핸드 언더 핸드",
+        "typing": "타자",
+        "voice": "말하기",
+        "touch_select": "선택지 탭하기",
+        "switch_scan": "스위치 스캐닝",
+        "partner_response": "파트너를 통해",
+        "extended_time": "시간 연장",
+        "read_aloud_directions": "지시문 읽어 주기",
+        "preferential_seating": "우선 좌석 배치",
+        "chunked_assignments": "과제 나누기",
+        "visual_schedule": "시각 일정표",
+        "speech_to_text": "음성-텍스트 변환",
+        "none_yet": "아직 없음",
+        "strong_response": "반응이 좋았음",
+        "some_response": "어느 정도 반응했음",
+        "little_response_so_far": "아직 반응이 적음",
+        "not_tried_yet": "아직 시도하지 않음",
+        "english": "영어",
+        "spanish": "스페인어",
+        "bilingual": "이중 언어",
+        "other": "기타",
+        "speech_language": "언어치료",
+        "physical_therapy": "물리치료",
+        "behavior_bcba": "행동 분석 (BCBA)",
+        "counseling": "상담",
+        "school_therapy_room": "학교 치료실",
+        "push_in_classroom": "교실 내 지원 (푸시인)",
+        "clinic": "클리닉",
+        "home": "가정",
+        "telehealth": "원격 치료",
+        "gesture_or_visual_cue": "몸짓이나 시각 단서",
+        "verbal_model": "말로 시범 보이기",
+        "step_by_step_guidance": "단계별 안내",
+        "hand_under_hand": "핸드 언더 핸드",
+        "read_aloud": "읽어 주기",
+        "visual_supports": "시각 지원",
+        "reduced_choices": "선택지 줄이기",
+        "aac_always_available": "AAC 상시 제공",
+        "sensory_breaks": "감각 휴식"
+      },
+      "settings": {
+        "home": "가정",
+        "relative_s_home": "친척 집",
+        "community_errands": "지역사회와 외출",
+        "car_transitions": "차 안과 이동 중",
+        "my_home": "우리 집",
+        "learner_s_home": "학습자의 집",
+        "after_school": "방과 후",
+        "community": "지역사회",
+        "whole_group": "학급 전체",
+        "small_group": "소집단",
+        "independent_work": "독립 과제",
+        "specials_recess": "특별 활동 / 쉬는 시간",
+        "therapy_room": "치료실",
+        "push_in_classroom": "교실 내 지원 (푸시인)",
+        "clinic": "클리닉",
+        "home_visit": "가정 방문"
+      },
+      "knowledge": {
+        "not_observed": "아직 관찰하지 못함",
+        "not_applicable": "해당 없음",
+        "unsure": "잘 모르겠음"
+      },
+      "when": {
+        "week": "이번 주",
+        "month": "이번 달",
+        "3mo": "지난 3개월",
+        "older": "더 오래전"
+      },
+      "support": {
+        "independent": "스스로",
+        "reminders": "상기시켜 주면",
+        "steps": "단계별 도움이 있으면",
+        "physical": "신체적 지원이 있으면"
+      }
+    }
+  },
+  "nav": {
+    "primary": "기본 탐색",
+    "more": "더보기",
+    "skipToContent": "본문으로 건너뛰기",
+    "collapseSidebar": "탐색 접기",
+    "expandSidebar": "탐색 펼치기",
+    "needsLearner": "먼저 학습자를 선택하세요",
+    "unreadCount": "읽지 않음 {count}개",
+    "support": "지원 요청",
+    "accessibilitySettings": "접근성 설정",
+    "signOut": "로그아웃",
+    "section": {
+      "workspace": "작업 공간",
+      "family": "가족",
+      "practice": "실무",
+      "utility": "더보기"
+    }
+  },
+  "states": {
+    "stale": {
+      "updatedAgo": "{minutes}분 전 업데이트",
+      "refresh": "새로고침"
+    },
+    "retryPending": {
+      "in": "{seconds}초 후 재시도",
+      "now": "다시 시도하는 중…",
+      "retryNow": "지금 다시 시도"
+    },
+    "syncPending": {
+      "willSync": "동기화 예정"
+    },
+    "rateLimited": {
+      "tryAgainIn": "{time} 후 다시 시도"
+    },
+    "partialSuccess": {
+      "summary": "{succeeded}건 저장, {failed}건 실패",
+      "itemSucceeded": "저장됨",
+      "itemFailed": "실패",
+      "retryFailed": "실패한 {count}건 다시 시도"
+    },
+    "accessRevoked": {
+      "title": "접근 권한이 종료되었습니다",
+      "titleNamed": "{learner} 에 대한 접근 권한이 종료되었습니다",
+      "body": "이 학습자의 정보를 더 이상 볼 수 없습니다.",
+      "bodyContact": "이 학습자의 정보를 더 이상 볼 수 없습니다. {contact} 님이 접근 권한을 복구할 수 있습니다.",
+      "dismiss": "닫기"
+    },
+    "noRelationship": {
+      "title": "아직 연결된 학습자가 없습니다",
+      "body": "가족이나 학교가 학습자를 계정에 연결하면 여기에 정보가 표시됩니다.",
+      "pending": "{who} 님이 초대를 수락하기를 기다리는 중입니다."
+    },
+    "conflict": {
+      "title": "다른 사람이 더 최신 버전을 저장했습니다",
+      "body": "변경사항이 저장되지 않았습니다. 어느 버전을 유지할지 선택하세요.",
+      "bodyBy": "{who} 님이 {when} 에 더 최신 버전을 저장했습니다. 변경사항은 저장되지 않았습니다 — 어느 버전을 유지할지 선택하세요.",
+      "keepMine": "내 버전 유지",
+      "takeNewest": "최신 버전 사용",
+      "reviewDiff": "차이점 보기"
+    },
+    "restricted": {
+      "body": "이 부분은 공유되지 않았습니다."
     }
   }
 }

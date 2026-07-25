@@ -1,0 +1,53 @@
+# AivoOS image build + smoke — CI TEMPLATE.
+#
+# Deliberately NOT under .github/workflows: this job needs a self-hosted,
+# KVM-capable builder with ~350+ GB of disk (label: aosp-build) plus the
+# signed release APK as an artifact — none of which exist in app CI. Copy
+# this file into the build runner's workflow directory (or this repo's, once
+# such a runner is registered) and it works as-is.
+name: aivoos-image
+
+on:
+  workflow_dispatch:
+    inputs:
+      lunch_target:
+        description: Lunch target
+        default: aivo_pad_cf-userdebug
+        required: true
+
+jobs:
+  build-and-smoke:
+    runs-on: [self-hosted, aosp-build]
+    timeout-minutes: 600
+    steps:
+      - name: Checkout kit
+        uses: actions/checkout@v4
+
+      - name: Fetch signed AIVO release APK
+        # Wire to the EAS build artifact store; the build refuses to run
+        # without it (build.sh checks) — an image without the app is not
+        # AivoOS.
+        run: |
+          ./scripts/fetch-release-apk.sh \
+            os/aivoos/device/aivo/pad/prebuilts/AivoLearning/AivoLearning.apk
+
+      - name: Build image (Cuttlefish verification target)
+        run: |
+          docker build -t aivoos-build os/aivoos/build
+          docker run --rm \
+            -v /srv/aosp:/aosp \
+            -v "$PWD/os/aivoos:/kit" \
+            aivoos-build /kit/build/build.sh "${{ inputs.lunch_target }}"
+
+      - name: Boot Cuttlefish + smoke test
+        # Requires KVM on the runner. Exit 0 = ship-gate green (self-
+        # provisioning device owner, enforcing). Exit 2 = bring-up tier —
+        # surfaced as a soft failure so the ODM sees progress without
+        # pretending it is ship-ready.
+        run: |
+          ./scripts/launch-cuttlefish.sh /srv/aosp/src
+          os/aivoos/test/smoke.sh || {
+            code=$?
+            [ "$code" = "2" ] && echo "::warning::bring-up tier only (see smoke log)"
+            exit $code
+          }

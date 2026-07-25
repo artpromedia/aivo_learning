@@ -33,7 +33,13 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
       const res = await signInLearner(fd);
       if (res && res.ok === false) {
         setPin("");
-        setErr(t("badPin"));
+        // Honest, distinct copy per outcome: a locked gate and a service outage
+        // must NOT read as "wrong PIN" (a child shouldn't be told their PIN is
+        // wrong when the auth service is down). Falls back to the generic
+        // bad-PIN message for the ordinary case.
+        if (res.error === "locked") setErr(t("lockedTryLater"));
+        else if (res.error === "unavailable") setErr(t("unavailable"));
+        else setErr(t("badPin"));
       }
     });
   };

@@ -26,6 +26,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from .llm_judge import SafetyJudgeUnavailable
 from .types import SafetyFlag, SafetyFlagCategory, SafetyFlagSeverity
 
 logger = logging.getLogger("ai-svc.speech_buddy.safety")
@@ -381,11 +382,25 @@ class SafetyFilter:
         if self._async_judge is not None:
             try:
                 judge_hit = await self._async_judge(text, source)
-            except Exception:
-                # Never let a judge error break the safety path — layers 1+2
-                # already passed, so fail open and let the turn proceed.
-                logger.exception("speech_buddy.safety.async_judge_failed")
-                judge_hit = None
+            except SafetyJudgeUnavailable:
+                # FAIL SAFE: a judge outage / malformed reply is NOT a safe
+                # verdict. Propagate so the orchestrator pauses the turn
+                # (degraded state) instead of continuing tutoring on the
+                # deterministic layers 1+2 alone — those miss the paraphrased
+                # disclosures this judge exists to catch.
+                logger.error(
+                    "speech_buddy.safety.judge_unavailable",
+                    extra={"correlation_id": cid, "session_id": session_id, "source": source},
+                )
+                raise
+            except Exception as exc:
+                # Any other judge error is also unavailability, never a silent
+                # allow — convert to the typed signal and fail safe.
+                logger.error(
+                    "speech_buddy.safety.judge_error",
+                    extra={"correlation_id": cid, "session_id": session_id, "source": source},
+                )
+                raise SafetyJudgeUnavailable(str(exc)) from exc
         else:
             judge_hit = self._judge(text, source)
         latencies["llm_judge"] = (time.perf_counter() - t0) * 1000.0
@@ -479,5 +494,7 @@ __all__ = [
     "JudgeFn",
     "SafetyDecision",
     "SafetyFilter",
+    "SafetyJudgeUnavailable",
+    "degraded_pause_response",
     "routed_response",
 ]

@@ -155,6 +155,53 @@ export interface CouponAnalytics {
   failureReasons: { reason: string; count: number }[];
 }
 
+// --- AIVO Pad waitlist (hardware intake + refundable deposits) ----------------
+
+/**
+ * One AIVO Pad waitlist sign-up joined with its reservation (if any). Emails
+ * are ALWAYS masked server-side (`us•••@domain`) — a raw address never reaches
+ * this console. `live` distinguishes rows captured by the public site flow from
+ * seeded/fixture rows; the refund action only exists for live HELD deposits.
+ */
+export interface PadWaitlistRow {
+  id: string;
+  maskedEmail: string;
+  live: boolean;
+  country: string;
+  relationship: string;
+  plan: "free" | "deposit";
+  /** Refundable deposit amount in cents (0 for free waitlist sign-ups). */
+  depositCents: number;
+  /** Product variant id (e.g. "aivo-violet") — swatch/name mapped client-side. */
+  color: string;
+  colorName: string;
+  createdAt: string;
+  /** Free sign-up → "subscribed"; deposit lifecycle → "held" | "refunded". */
+  status: "subscribed" | "held" | "refunded";
+  /** pad_reservations id backing the deposit (refund target), if one exists. */
+  reservationId: string | null;
+}
+
+/** Sign-up count per product color variant, for the preference-mix rail. */
+export interface PadColorMixEntry {
+  color: string;
+  name: string;
+  count: number;
+}
+
+/** Full console payload from admin-svc GET /api/admin-svc/pad-waitlist. */
+export interface PadWaitlistView {
+  kpis: {
+    signups: number;
+    depositsHeld: number;
+    depositValueCents: number;
+    /** Held deposits as a % of sign-ups (rounded). */
+    conversionPct: number;
+  };
+  rows: PadWaitlistRow[];
+  colorMix: PadColorMixEntry[];
+}
+
 export interface ImpersonationRow {
   id: string;
   actor: string;
@@ -275,13 +322,38 @@ export interface SafetyIncidentRow {
   openedAt: string;
 }
 
+/** Canonical support enums — DB ↔ admin-svc API ↔ this console all agree. */
+export type SupportStatus = "open" | "in_progress" | "escalated" | "resolved" | "closed";
+export type SupportPriority = "low" | "normal" | "high" | "urgent";
+
 export interface SupportTicketRow {
   id: string;
   subject: string;
+  /** Raw tenant id (or "—" for a platform-level case). */
   tenant: string;
-  priority: "low" | "normal" | "high" | "urgent";
-  status: "open" | "pending" | "escalated" | "closed";
+  tenantId: string | null;
+  priority: SupportPriority;
+  status: SupportStatus;
+  assigneeId: string | null;
   updatedAt: string;
+}
+
+/** Full case detail incl. body/resolution and the timeline. */
+export interface SupportTicketDetail extends SupportTicketRow {
+  body: string;
+  resolution: string | null;
+  userId: string | null;
+  createdAt: string;
+  comments: SupportTicketComment[];
+}
+
+export interface SupportTicketComment {
+  id: string;
+  authorEmail: string;
+  authorRole: string;
+  body: string;
+  kind: "comment" | "event";
+  createdAt: string;
 }
 
 export interface ContentItemRow {
@@ -324,14 +396,20 @@ export interface LearnerIepGoal {
   status: "on track" | "needs support" | "behind";
 }
 
-/** Aggregated learning profile assembled server-side from brain/learner/tutor/iep svc. */
+/** Aggregated learning profile assembled server-side from brain/learner/tutor/iep svc.
+ *  Scalar metrics are `null` (not 0) when their upstream read FAILED — a genuine
+ *  0 only ever comes from a successful read. `unavailable` lists the sections
+ *  whose live read failed so the UI can render an explicit "unavailable" state
+ *  rather than a fabricated zero/empty. */
 export interface LearnerProfile extends LearnerRow {
-  mastery: number;
-  engagement: number;
-  streak: number;
-  brainCloneSummary: string;
+  mastery: number | null;
+  engagement: number | null;
+  streak: number | null;
+  brainCloneSummary: string | null;
   tutors: LearnerTutor[];
   iepGoals: LearnerIepGoal[];
+  /** Sections whose live read failed (e.g. "mastery", "tutors", "iepGoals"). */
+  unavailable: string[];
 }
 
 // --- Access (operator directory + capability matrix) -------------------------

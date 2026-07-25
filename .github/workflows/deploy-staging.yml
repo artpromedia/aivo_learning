@@ -6,9 +6,11 @@ name: Deploy — Staging
 # build run (verify-certification job: sealed scorecard + manifest binding —
 # a missing/pre-image/stale/mismatched certification blocks every deployment
 # job), deploys them to the aivo-staging namespace, and — only after the
-# rollout health gate passes — stamps a `staging-certified-<sha>` marker tag on
-# that exact digest. deploy-production.yml refuses to promote any digest that
-# does not carry this marker, so production can never run a build staging hasn't.
+# rollout health gate AND the exact-SHA journey-evidence gate pass — stamps a
+# `staging-certified-<sha>` marker tag on that exact digest.
+# deploy-production.yml refuses to promote any digest that does not carry
+# this marker, so production can never run a build staging hasn't proven —
+# by health probe AND by real-browser journeys pinned to the same commit.
 #
 # Triggered ONLY by "Build & Publish Artifacts" completing. That workflow is
 # the single source that builds and pushes the sha-<commit> image for every
@@ -149,13 +151,15 @@ jobs:
 
           echo "build_run_id=${run_id}" >> "$GITHUB_OUTPUT"
           if [ "${#missing[@]}" -gt 0 ]; then
-            if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
-              echo "::error title=Build is not deployable::Build run ${run_id} is missing: ${missing[*]}."
-              exit 1
-            fi
-            echo "deployable=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Staging skipped::Build run ${run_id} is intentionally nondeployable (missing: ${missing[*]}). No cluster or registry changes will run."
-            exit 0
+            # Fail closed on BOTH triggers (automatic workflow_run AND manual
+            # workflow_dispatch). A build that reaches staging without a release
+            # manifest + sealed certification is a broken release, not a "skip".
+            # Build & Publish Artifacts now FAILS when it cannot certify (no
+            # provider-key skip), so a nondeployable-but-successful upstream run
+            # should never occur — if one does, surface it RED here instead of
+            # exiting 0 green and silently deploying nothing.
+            echo "::error title=Build is not deployable::Build run ${run_id} is missing: ${missing[*]}. Refusing to deploy staging (fail closed)."
+            exit 1
           fi
           echo "deployable=true" >> "$GITHUB_OUTPUT"
 
@@ -203,10 +207,18 @@ jobs:
 
   # Fail-closed credential gate for secrets consumed directly by this deploy.
   # Runtime credentials remain cluster-side and are validated in cluster.
+  # Fail-closed credential gate for secrets consumed directly by this deploy
+  # (kubeconfig + GHCR). scope MUST stay `deploy`: the full semantic/live
+  # matrix rows are Vault/ESO/cluster-owned by DESIGN (never GitHub Environment
+  # secrets), and this caller forwards only the two pipeline secrets — so
+  # `scope: full` reads an empty env and fails every row (proven: run
+  # 29694813578 reported ALL rows MISSING incl. provisioned ones). Runtime
+  # credentials are validated in-cluster (ESO fail-closed sync + boot guards +
+  # smoke-backend). Same over-reach was previously reverted @ 040f7d07.
   preflight:
     needs: resolve
-    # A successful image build may intentionally omit certification when no
-    # provider key is configured. That is nondeployable, not a staging failure.
+    # resolve fail-closes (exit 1) on a nondeployable build, so reaching here
+    # always means deployable=true; the guard is retained belt-and-suspenders.
     if: ${{ needs.resolve.outputs.deployable == 'true' }}
     uses: ./.github/workflows/secret-preflight.yml
     with:
@@ -365,8 +377,67 @@ jobs:
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
 
+  # ---------------------------------------------------------------------------
+  # Exact-SHA journey evidence (WS7). Real-browser black-box journeys against
+  # the PUBLIC staging URL, run at the deployed commit's own checkout. The
+  # first assertion binds /api/health's `sha` (apps/web/Dockerfile runner:
+  # GIT_COMMIT → GIT_SHA) to the digest this run just rolled out — journeys
+  # can never silently pass against a stale rollout. Fail-closed: certify (the
+  # `staging-certified-<sha>` marker production requires) needs this job, so a
+  # digest that has not survived the journeys is not promotable.
+  #
+  # Vars/secrets (repo Settings):
+  #   vars.STAGING_BASE_URL                — override the default public URL
+  #   secrets.E2E_STAGING_PARENT_EMAIL / _PASSWORD (optional) — enables the
+  #     real adult UI-login journey through identity-svc; set BOTH or NEITHER
+  #     (a half-set pair fails the spec loudly by design).
+  # ---------------------------------------------------------------------------
+  journey-evidence:
+    needs: [resolve, deploy, smoke-backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The journeys must come from the SAME commit being certified — a
+          # workflow_run checkout would otherwise drift to the branch head.
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run exact-SHA journeys against staging
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+        run: npx playwright test --project=staging-chromium
+
+      - name: Upload journey report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-journey-report
+          path: e2e/playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
+
   certify:
-    needs: [resolve, deploy]
+    needs: [resolve, deploy, journey-evidence]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

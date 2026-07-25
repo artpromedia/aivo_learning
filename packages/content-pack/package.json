@@ -16,6 +16,21 @@
       "types": "./dist/authoring.d.ts",
       "import": "./dist/authoring.js",
       "default": "./dist/authoring.js"
+    },
+    "./scene-spec": {
+      "types": "./dist/scene-spec.d.ts",
+      "import": "./dist/scene-spec.js",
+      "default": "./dist/scene-spec.js"
+    },
+    "./scene-answer": {
+      "types": "./dist/scene-answer.d.ts",
+      "import": "./dist/scene-answer.js",
+      "default": "./dist/scene-answer.js"
+    },
+    "./scenes": {
+      "types": "./dist/scenes/index.d.ts",
+      "import": "./dist/scenes/index.js",
+      "default": "./dist/scenes/index.js"
     }
   },
   "files": [
@@ -28,7 +43,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@aivo/skill-graphs": "workspace:*"
+    "@aivo/skill-graphs": "workspace:*",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

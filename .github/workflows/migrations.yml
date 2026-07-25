@@ -139,7 +139,7 @@ jobs:
           node packages/db/scripts/verify-migration-cycle.mjs \
             --system packages-db \
             --min-window "${MIN_WINDOW}" \
-            --report .cycle-evidence/packages-db.json
+            --report cycle-evidence/packages-db.json
 
       # ── apps/web drizzle journal (the SECOND migration system) ────────────
       # Own database, own journal, reviewed generated down files
@@ -152,7 +152,7 @@ jobs:
           node packages/db/scripts/verify-migration-cycle.mjs \
             --system web \
             --min-window "${MIN_WINDOW}" \
-            --report .cycle-evidence/web.json
+            --report cycle-evidence/web.json
 
       # ── plain numbered-SQL chains ──────────────────────────────────────────
       # services/*/src/db/migrations (globbed dynamically — new services and
@@ -194,9 +194,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: migration-cycle-evidence-${{ github.run_id }}
-          path: .cycle-evidence/
+          # NOT a dot-directory: upload-artifact@v4 excludes hidden files by
+          # default (include-hidden-files hardening), so `.cycle-evidence/`
+          # silently uploaded nothing on every run since the job's inception.
+          path: cycle-evidence/
           retention-days: 90
-          if-no-files-found: warn
+          # A migration-cycle run that produced NO evidence is a gap, not a
+          # warning: fail closed so a green cycle can never lack its proof
+          # bundle (row-count / FK / drift / rollback reports per system).
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------------
   # Operator-triggered deploy-time migrations (unchanged flow, dispatch-only).

@@ -18,6 +18,8 @@
  */
 
 import * as React from "react";
+import { displayName } from "@aivo/identity-display";
+import * as api from "@/lib/api";
 import {
   listAccessibleLearners,
   listMyCaseload,
@@ -53,6 +55,13 @@ interface TherapistScopeValue {
   setActiveLearnerId: (id: string) => void;
   effective: EffectivePermissionResult | null;
   has: (key: string) => boolean;
+  /**
+   * The client's real display name, or null when the caseload read has not
+   * resolved it. Callers show a localized placeholder for null — a clinician
+   * choosing between "a1b2c3d4…" and "e5f6g7h8…" is not choosing between
+   * clients, and an id in a clinical note is a liability, not a label.
+   */
+  nameFor: (learnerId: string) => string | null;
   reload: () => void;
 }
 
@@ -194,6 +203,25 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
     [learners, activeLearnerId],
   );
 
+  // The caseload read is the therapist's authorized source of client names.
+  const [names, setNames] = React.useState<Record<string, string>>({});
+  React.useEffect(() => {
+    let cancelled = false;
+    void api.listCaseload().then((res) => {
+      if (cancelled || res.status !== "success") return;
+      const next: Record<string, string> = {};
+      for (const row of res.data ?? []) {
+        const name = displayName(row.name);
+        if (name) next[row.id] = name;
+      }
+      setNames(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
+  const nameFor = React.useCallback((learnerId: string) => names[learnerId] ?? null, [names]);
+
   const value = React.useMemo<TherapistScopeValue>(
     () => ({
       status,
@@ -224,9 +252,10 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
         });
         return matching.some((g) => g.permissions.includes(key));
       },
+      nameFor,
       reload: () => setVersion((v) => v + 1),
     }),
-    [status, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, effective, activeContext],
+    [status, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, effective, activeContext, nameFor],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

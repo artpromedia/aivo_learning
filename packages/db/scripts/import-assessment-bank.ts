@@ -1,0 +1,160 @@
+#!/usr/bin/env tsx
+/**
+ * Import a curriculum-reviewed assessment bank into the DB and freeze the
+ * version. A frozen version is immutable; an identical re-import is a no-op.
+ *
+ * Usage (from packages/db):
+ *   DATABASE_URL=... tsx scripts/import-assessment-bank.ts \
+ *     ../item-bank/data/assessment-bank-v1.json
+ */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { and, eq } from "drizzle-orm";
+
+import {
+  assessmentBankItems,
+  assessmentBankVersions,
+  createDb,
+  type Database,
+} from "../src/index.js";
+
+interface BankItem {
+  itemKey: string;
+  subject: string;
+  skillId: string;
+  gradeBand?: string;
+  standardCode?: string;
+  surface?: string;
+  prompt: string;
+  choices: unknown;
+  answerKey: string;
+  hints?: unknown[];
+  modalities?: unknown[];
+  lightReading?: boolean;
+  irt: { a: number; b: number; c?: number };
+  calibrationSampleSize?: number;
+}
+
+interface AssessmentBank {
+  bankId: string;
+  version: string;
+  reviewedBy: string;
+  reviewedAt: string;
+  notes?: string;
+  calibration?: {
+    method?: string;
+    runId?: string;
+    calibratedAt?: string;
+  };
+  items: BankItem[];
+}
+
+function contentHashOf(bank: AssessmentBank): string {
+  const items = [...bank.items]
+    .sort((left, right) => left.itemKey.localeCompare(right.itemKey))
+    .map((item) => ({
+      itemKey: item.itemKey,
+      subject: item.subject,
+      skillId: item.skillId,
+      prompt: item.prompt,
+      choices: item.choices,
+      answerKey: item.answerKey,
+      irt: item.irt,
+    }));
+  const material = JSON.stringify({ bankId: bank.bankId, version: bank.version, items });
+  return `sha256:${createHash("sha256").update(material).digest("hex")}`;
+}
+
+async function insertItems(db: Database, bankVersionId: string, bank: AssessmentBank) {
+  const calibration = bank.calibration ?? {};
+  for (const item of bank.items) {
+    await db.insert(assessmentBankItems).values({
+      bankVersionId,
+      itemKey: item.itemKey,
+      subject: item.subject,
+      skillId: item.skillId,
+      gradeBand: item.gradeBand ?? null,
+      standardCode: item.standardCode ?? null,
+      surface: item.surface ?? "multiple_choice",
+      prompt: item.prompt,
+      choices: item.choices,
+      answerKey: item.answerKey,
+      hints: item.hints ?? [],
+      modalities: item.modalities ?? [],
+      lightReading: Boolean(item.lightReading),
+      irtA: item.irt.a,
+      irtB: item.irt.b,
+      irtC: item.irt.c ?? 0,
+      calibrationMethod: calibration.method ?? "authored",
+      calibrationSampleSize: item.calibrationSampleSize ?? 0,
+      calibrationRunId: calibration.runId ?? null,
+      calibratedAt: calibration.calibratedAt ? new Date(calibration.calibratedAt) : null,
+    });
+  }
+}
+
+async function freeze(db: Database, bankVersionId: string, hash: string) {
+  await db
+    .update(assessmentBankVersions)
+    .set({ frozen: true, frozenAt: new Date(), contentHash: hash })
+    .where(eq(assessmentBankVersions.id, bankVersionId));
+}
+
+async function main() {
+  const file = process.argv[2];
+  if (!file) throw new Error("usage: import-assessment-bank.ts <bank.json>");
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is required");
+
+  const bank = JSON.parse(readFileSync(file, "utf8")) as AssessmentBank;
+  const hash = contentHashOf(bank);
+  const db = createDb(url);
+  const [existing] = await db
+    .select()
+    .from(assessmentBankVersions)
+    .where(
+      and(
+        eq(assessmentBankVersions.bankId, bank.bankId),
+        eq(assessmentBankVersions.version, bank.version),
+      ),
+    )
+    .limit(1);
+
+  if (existing?.frozen) {
+    if (existing.contentHash !== hash) {
+      throw new Error(
+        `${bank.bankId}@${bank.version} is frozen with a different content hash; publish a new version`,
+      );
+    }
+    console.log(`${bank.bankId}@${bank.version} already frozen and identical - no-op.`);
+    return;
+  }
+
+  if (existing) {
+    await db.delete(assessmentBankItems).where(eq(assessmentBankItems.bankVersionId, existing.id));
+    await insertItems(db, existing.id, bank);
+    await freeze(db, existing.id, hash);
+    console.log(`Re-imported and froze ${bank.bankId}@${bank.version} (${bank.items.length} items).`);
+    return;
+  }
+
+  const [version] = await db
+    .insert(assessmentBankVersions)
+    .values({
+      bankId: bank.bankId,
+      version: bank.version,
+      contentHash: hash,
+      reviewedBy: bank.reviewedBy,
+      reviewedAt: new Date(bank.reviewedAt),
+      notes: bank.notes ?? null,
+      frozen: false,
+    })
+    .returning();
+  await insertItems(db, version.id, bank);
+  await freeze(db, version.id, hash);
+  console.log(
+    `Imported and froze ${bank.bankId}@${bank.version}: ${bank.items.length} authored items, hash ${hash}.`,
+  );
+}
+
+await main();

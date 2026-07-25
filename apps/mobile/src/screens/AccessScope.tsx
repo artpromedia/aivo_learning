@@ -10,6 +10,7 @@ import {
 } from "@/lib/api/wire/access";
 import type { AccessInvitationSummary, EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 import { useData } from "@mobile/useData";
+import { useLearnerNames } from "@mobile/useLearnerNames";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
@@ -40,6 +41,8 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
     { grants: [] } as EffectivePermissionResult,
   );
   const grants = (eff.data?.grants ?? []).filter((g) => match(g.relationship));
+  // Real names for the learners this person was granted access to.
+  const nameFor = useLearnerNames(learners.map((l) => l.learnerId));
 
   return (
     <View>
@@ -55,7 +58,7 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
               {learners.map((l) => (
                 <Card key={l.learnerId}>
                   <View style={s.row}>
-                    <Text style={s.learner}>{t("learnerShort", { id: l.learnerId.slice(0, 8) })}</Text>
+                    <Text style={s.learner}>{nameFor(l.learnerId) ?? t("nameUnavailable")}</Text>
                     <Text style={[s.status, l.status === "ACCEPTED" ? s.ok : s.pending]}>{l.status === "ACCEPTED" ? t("statusAccepted") : t("statusPending")}</Text>
                   </View>
                   <Text style={s.rel}>{l.relationship.replace(/_/g, " ")}</Text>
@@ -101,6 +104,7 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
+  const nameFor = useLearnerNames((invitations ?? []).map((i) => i.learnerId));
 
   React.useEffect(() => {
     let alive = true;
@@ -149,7 +153,7 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
       {invitations.map((inv) => (
         <Card key={inv.id}>
           <View style={s.row}>
-            <Text style={s.learner}>{t("learnerShort", { id: inv.learnerId.slice(0, 8) })}</Text>
+            <Text style={s.learner}>{nameFor(inv.learnerId) ?? t("nameUnavailable")}</Text>
             <Text style={[s.status, s.pending]}>{t("statusPending")}</Text>
           </View>
           <Text style={s.rel}>{inv.relationship.replace(/_/g, " ")}</Text>

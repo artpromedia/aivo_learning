@@ -151,19 +151,28 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
   const profile = input.result.profile;
   const globalIndependent = deliveryLevelFromTheta(input.result.finalTheta, enrolledBand);
   const readingPlacement = academicPlacements["reading"];
-  const topModality = profile.modalityFit[0]?.modality ?? null;
 
-  // Baseline-derived access facts ONLY. Response-mode/AAC/sensory needs are
-  // adult-sourced (IEP, therapist, parent) and arrive via brain_states —
+  // Baseline-derived access facts ONLY — and only facts the baseline can
+  // honestly measure (ADR 0009 §4). Latency IS valid telemetry, so the
+  // processing-time multiplier stays. What was REMOVED as invalid inference:
+  //   • subject→modality "fit" driving visualSupportLevel (a math chapter
+  //     says nothing about visual processing);
+  //   • frustrationTolerance narrowing choiceCountMax (accuracy is not
+  //     frustration);
+  //   • attentionRunLength shrinking chunk size / minting an endurance figure
+  //     (run position is not an attention measurement).
+  // Those dimensions start at neutral defaults here; adult/therapist/official
+  // EVIDENCE refines them in the synthesized revision (profile-synthesizer),
+  // each with citations. Response-mode/AAC/sensory needs are adult-sourced —
   // asserting them from a placement score would be diagnosis-by-θ.
   const accessProfile = {
     readingAccessLevel: readingPlacement?.currentIndependentLevel ?? globalIndependent,
     languageComplexityLevel: globalIndependent,
-    visualSupportLevel: topModality === "visual" ? "moderate" : "light",
+    visualSupportLevel: "light",
     audioSupportRequired: input.readingDifficulty,
     responseMode: "touch",
-    choiceCountMax: profile.frustrationTolerance === "low" ? 3 : 4,
-    instructionChunkSize: profile.attentionRunLength < 5 ? "short" : "medium",
+    choiceCountMax: 4,
+    instructionChunkSize: "medium",
     processingTimeMultiplier:
       profile.processingSpeedMs > 20_000 ? 1.5 : profile.processingSpeedMs > 12_000 ? 1.25 : 1,
     requiresReadAloud: input.readingDifficulty,
@@ -174,8 +183,9 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
   };
 
   const cognitiveProfile = {
-    // ~1 sustained item ≈ 1 minute of attention; clamped to a sane band.
-    attentionEnduranceMinutes: Math.max(5, Math.min(30, profile.attentionRunLength)),
+    // Neutral default — the baseline cannot honestly measure attention
+    // endurance; adult evidence refines this via synthesis, with citations.
+    attentionEnduranceMinutes: 15,
     workingMemorySupport: "none",
     taskInitiationSupport: "none",
     cognitiveFlexibilitySupport: "none",

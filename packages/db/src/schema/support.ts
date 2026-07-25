@@ -1,10 +1,12 @@
 import { pgTable, uuid, varchar, text, timestamp, index } from "drizzle-orm/pg-core";
 
 /**
- * Support ticket queue. Owned by admin-svc, surfaced in the web-admin platform
+ * Support ticket queue. Owned by admin-svc, surfaced in the platform-admin case
  * console. Replaces the in-memory store the legacy web-v2 admin used.
  *
- * `status` ∈ open | in_progress | resolved.
+ * Canonical enums (DB ↔ API ↔ UI all agree):
+ *   `status`   ∈ open | in_progress | escalated | resolved | closed
+ *   `priority` ∈ low | normal | high | urgent
  */
 export const supportTickets = pgTable(
   "support_tickets",
@@ -17,6 +19,9 @@ export const supportTickets = pgTable(
     subject: varchar("subject", { length: 256 }).notNull(),
     body: text("body").notNull().default(""),
     status: varchar("status", { length: 16 }).notNull().default("open"),
+    priority: varchar("priority", { length: 16 }).notNull().default("normal"),
+    /** Resolution note captured when the case is resolved/closed. */
+    resolution: text("resolution"),
     /** Admin/support agent the ticket is assigned to. */
     assigneeId: uuid("assignee_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -25,5 +30,26 @@ export const supportTickets = pgTable(
   (table) => [
     index("idx_support_tickets_status").on(table.status),
     index("idx_support_tickets_tenant").on(table.tenantId),
+    index("idx_support_tickets_priority").on(table.priority),
   ],
+);
+
+/**
+ * Threaded comments / lifecycle history for a support ticket. `kind`
+ * distinguishes a human `comment` from a system `event` (status change,
+ * assignment, resolution) so the console can render a unified timeline.
+ */
+export const supportTicketComments = pgTable(
+  "support_ticket_comments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    ticketId: uuid("ticket_id").notNull(),
+    authorId: uuid("author_id"),
+    authorEmail: varchar("author_email", { length: 256 }).notNull().default(""),
+    authorRole: varchar("author_role", { length: 48 }).notNull().default(""),
+    body: text("body").notNull(),
+    kind: varchar("kind", { length: 24 }).notNull().default("comment"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("idx_support_ticket_comments_ticket").on(table.ticketId, table.createdAt)],
 );

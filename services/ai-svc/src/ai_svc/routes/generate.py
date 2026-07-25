@@ -1,7 +1,9 @@
+import asyncio
 import hmac
 import json
 import logging
 import os
+import re
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
@@ -22,8 +24,10 @@ from ..services.iep_drafter import (
     IepDraftGoal,
     IepDraftPayload,
     build_iep_draft_prompt,
+    build_iep_draft_prompt_from_snapshot,
     validate_iep_draft,
 )
+from ..services.injection_guard import detect_prompt_injection
 from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..services.quality_gate import run_quality_gate
@@ -774,39 +778,112 @@ class EligibilitySuggestRequest(BaseModel):
     parent_input: str = ""
 
 
-class EligibilitySuggestResponse(BaseModel):
-    eligible_likely: bool
-    suggested_categories: list
-    rationale: str
-    recommended_next_steps: list
-    confidence: int
+@router.post("/eligibility-suggest")
+async def eligibility_suggest_gone(_request: EligibilitySuggestRequest):
+    """RETIRED (ADR 0009 §7). The AI eligibility suggestion returned
+    `eligible_likely` + IDEA disability categories + a confidence score — a
+    de-facto autonomous eligibility recommendation built on an insufficient
+    evidence set. Eligibility and diagnosis are reserved for the qualified
+    team and the legally authorized parent. Use
+    POST /api/ai/evaluation-evidence-summary for the safe evidence support."""
+    raise HTTPException(
+        status_code=410,
+        detail={
+            "error": "gone",
+            "message": (
+                "AI eligibility suggestion is retired: eligibility, disability "
+                "categories, and diagnosis are qualified-team decisions. Use "
+                "/api/ai/evaluation-evidence-summary for neutral evidence support."
+            ),
+            "replacement": "/api/ai/evaluation-evidence-summary",
+        },
+    )
+
+
+class EvaluationEvidenceSummaryRequest(BaseModel):
+    referral_reason: str = ""
+    assessment_areas: list = []
+    observations: str = ""
+    parent_input: str = ""
+
+
+class EvaluationEvidenceSummaryResponse(BaseModel):
+    """The SAFE evaluation-support shape (ADR 0009 §7): structurally incapable
+    of carrying eligibility, likely categories, probabilities, diagnoses, or
+    placement recommendations — no such fields exist."""
+
+    evidence_summary: str
+    missing_assessment_areas: list
+    contradictions: list
+    exclusionary_factor_checks_incomplete: list
+    questions_for_team: list
+    evidence_matrix: list
+    parent_summary: str
     model: str
 
 
-@router.post("/eligibility-suggest", response_model=EligibilitySuggestResponse)
-async def eligibility_suggest(request: EligibilitySuggestRequest):
+# Deterministic output guard: the summary must never smuggle an eligibility
+# determination or category label through narrative text. If the model tries,
+# the response is REFUSED (fail closed), never partially served.
+_FORBIDDEN_ELIGIBILITY_RE = re.compile(
+    r"\b("
+    r"eligib(?:le|ility)\s+(?:is|was|likely|unlikely|determin|recommend)"
+    r"|(?:is|not|likely|probably)\s+eligible"
+    r"|meets?\s+(?:the\s+)?criteria\s+for"
+    r"|qualif(?:ies|y)\s+(?:for|under)"
+    r"|diagnos(?:is|ed|tic)\s+of"
+    r"|specific\s+learning\s+disability"
+    r"|other\s+health\s+impairment"
+    r"|emotional\s+disturbance"
+    r"|intellectual\s+disability"
+    r"|traumatic\s+brain\s+injury"
+    r"|recommend(?:ed|s)?\s+placement"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _assert_no_eligibility_language(*texts: str) -> None:
+    for t in texts:
+        if t and _FORBIDDEN_ELIGIBILITY_RE.search(t):
+            logger.error("evaluation-evidence-summary guard tripped: eligibility/diagnosis language in output")
+            raise HTTPException(
+                status_code=502,
+                detail="AI output contained eligibility/diagnosis language and was refused (safety guard)",
+            )
+
+
+@router.post("/evaluation-evidence-summary", response_model=EvaluationEvidenceSummaryResponse)
+async def evaluation_evidence_summary(request: EvaluationEvidenceSummaryRequest):
     """
-    Suggest IDEA disability categories based on a teacher-led evaluation.
-    Returns a JSON recommendation. The actual eligibility decision is always
-    made by the IEP team — this endpoint is decision-support only.
+    Neutral evidence support for a formal evaluation (ADR 0009 §7). May return
+    ONLY: an evidence summary, missing assessment areas, contradictions,
+    incomplete exclusionary-factor checks, questions for the team, a draft
+    evidence matrix, and a parent-facing plain-language summary. It must NEVER
+    return eligible/not-eligible, a likely disability category, a probability,
+    a diagnosis, or a placement — the response model has no such fields and a
+    deterministic guard refuses narrative leakage.
     """
-    system_prompt = """You are a special education evaluator helping an IEP team
-synthesize evaluation data into a draft eligibility recommendation under IDEA.
-You DO NOT make the final decision; you produce a structured suggestion the team
-will review.
+    system_prompt = """You are an evidence organizer supporting a special-education
+evaluation TEAM. You never determine eligibility, never name or suggest a
+disability category, never diagnose, never estimate probabilities, and never
+recommend placement — those are decisions reserved for the qualified team and
+the legally authorized parent. You only organize what is present, what is
+missing, and what conflicts.
 
 Return ONLY valid JSON with this exact shape:
 {
-  "eligible_likely": true|false,
-  "suggested_categories": ["autism" | "specific_learning_disability" | "speech_language_impairment" | "other_health_impairment" | "emotional_disturbance" | "intellectual_disability" | "developmental_delay" | "hearing_impairment" | "visual_impairment" | "orthopedic_impairment" | "traumatic_brain_injury" | "multiple_disabilities" | "deaf_blindness" | "deafness"],
-  "rationale": "2-4 sentence rationale citing the strongest evidence from the evaluation areas and observations.",
-  "recommended_next_steps": ["short action item", "another action item"],
-  "confidence": 0-100
+  "evidence_summary": "3-6 neutral sentences describing what the submitted evidence shows, citing which source each statement comes from. No eligibility or category language.",
+  "missing_assessment_areas": ["assessment areas with no or thin evidence"],
+  "contradictions": ["places where two sources conflict, stated neutrally with both sides"],
+  "exclusionary_factor_checks_incomplete": ["exclusionary factors (lack of instruction, limited English proficiency, environmental/cultural/economic factors, vision/hearing screening) not yet documented"],
+  "questions_for_team": ["specific questions the team should resolve"],
+  "evidence_matrix": [{"area": "assessment area", "sources": ["source names"], "coverage": "documented" | "partial" | "missing"}],
+  "parent_summary": "2-4 plain-language sentences for the parent describing what information has been gathered and what happens next. No eligibility or category language."
 }
 
-Be conservative. If evidence is thin, set eligible_likely=false and recommend
-additional assessments in next_steps. Do not invent findings that are not in
-the input. Use IDEA category labels exactly as listed above.
+If evidence is thin, say so in missing_assessment_areas — do not fill gaps with
+inference. Do not invent findings that are not in the input.
 """
 
     areas_str = json.dumps(request.assessment_areas, ensure_ascii=False)[:4000]
@@ -827,11 +904,11 @@ Parent input:
         result = await generate_completion(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
-            max_tokens=900,
+            max_tokens=1100,
         )
     except Exception as e:
-        logger.error(f"Eligibility suggest LLM error: {e}")
-        raise HTTPException(status_code=502, detail="AI service unavailable for eligibility suggestion") from e
+        logger.error(f"Evaluation evidence summary LLM error: {e}")
+        raise HTTPException(status_code=502, detail="AI service unavailable for evaluation evidence summary") from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -842,41 +919,37 @@ Parent input:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse eligibility JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for eligibility suggestion") from err
+        logger.error(f"Failed to parse evidence-summary JSON: {raw[:200]}")
+        raise HTTPException(status_code=502, detail="AI returned invalid JSON for evaluation evidence summary") from err
 
-    confidence = parsed.get("confidence", 0)
-    try:
-        confidence = max(0, min(100, int(confidence)))
-    except (TypeError, ValueError):
-        confidence = 0
+    def str_list(key: str) -> list:
+        val = parsed.get(key) or []
+        if not isinstance(val, list):
+            return []
+        return [str(v) for v in val if isinstance(v, (str, int))]
 
-    raw_eligible = parsed.get("eligible_likely", False)
-    if isinstance(raw_eligible, bool):
-        eligible_likely = raw_eligible
-    elif isinstance(raw_eligible, str):
-        eligible_likely = raw_eligible.strip().lower() in ("true", "yes", "1")
-    elif isinstance(raw_eligible, (int, float)):
-        eligible_likely = bool(raw_eligible)
-    else:
-        eligible_likely = False
+    matrix = parsed.get("evidence_matrix") or []
+    if not isinstance(matrix, list):
+        matrix = []
+    matrix = [m for m in matrix if isinstance(m, dict)]
 
-    cats = parsed.get("suggested_categories") or []
-    if not isinstance(cats, list):
-        cats = []
-    cats = [str(c) for c in cats if isinstance(c, (str, int))]
+    evidence_summary = str(parsed.get("evidence_summary", ""))
+    parent_summary = str(parsed.get("parent_summary", ""))
+    contradictions = str_list("contradictions")
+    questions = str_list("questions_for_team")
 
-    next_steps = parsed.get("recommended_next_steps") or []
-    if not isinstance(next_steps, list):
-        next_steps = []
-    next_steps = [str(s) for s in next_steps if isinstance(s, (str, int))]
+    # Fail-closed guard: refuse any output that smuggles eligibility/diagnosis
+    # language through the narrative fields.
+    _assert_no_eligibility_language(evidence_summary, parent_summary, *contradictions, *questions)
 
-    return EligibilitySuggestResponse(
-        eligible_likely=eligible_likely,
-        suggested_categories=cats,
-        rationale=str(parsed.get("rationale", "")),
-        recommended_next_steps=next_steps,
-        confidence=confidence,
+    return EvaluationEvidenceSummaryResponse(
+        evidence_summary=evidence_summary,
+        missing_assessment_areas=str_list("missing_assessment_areas"),
+        contradictions=contradictions,
+        exclusionary_factor_checks_incomplete=str_list("exclusionary_factor_checks_incomplete"),
+        questions_for_team=questions,
+        evidence_matrix=matrix,
+        parent_summary=parent_summary,
         model=result["model"],
     )
 
@@ -980,9 +1053,11 @@ Rules:
 
 
 class IEPDraftRequest(BaseModel):
-    parent_assessment: dict
+    parent_assessment: dict | None = None
     """The full parent assessment payload (same shape as the baseline
-    request) — strengths, challenges, functioning level, diagnoses."""
+    request) — strengths, challenges, functioning level, diagnoses.
+    Optional since ADR 0010: snapshot-contract callers send `snapshot`
+    instead. The handler rejects requests carrying neither."""
     learning_profile: dict | None = None
     """Derived profile from the completed adaptive baseline:
     thetaPlacement, modalityFit, processingSpeedMs, frustrationRate,
@@ -997,6 +1072,16 @@ class IEPDraftRequest(BaseModel):
     drafts."""
     learner_id: str | None = None
     """Logged in the audit row only — not part of the prompt."""
+    snapshot: dict | None = None
+    """ADR 0010 — the immutable EvidenceSnapshotPayload from the web BFF.
+    When present it supersedes the legacy fields: the prompt is built from
+    the frozen snapshot so the draft is replayable against exactly what the
+    team reviewed."""
+    prompt_version: str | None = None
+    """Caller-pinned prompt version (recorded; the registry version is used
+    when unset)."""
+    tenant_id: str | None = None
+    """Enables the per-tenant budget cap + tenant-scoped audit."""
 
 
 class IEPDraftResponse(BaseModel):
@@ -1004,6 +1089,7 @@ class IEPDraftResponse(BaseModel):
     model: str
     prompt_tokens: int
     completion_tokens: int
+    promptVersion: str = ""
 
 
 @router.post("/iep/draft", response_model=IEPDraftResponse)
@@ -1015,6 +1101,12 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     surfaces it in the teacher / parent review queue. The IEP is never
     activated without human sign-off.
     """
+    if req.snapshot is None and req.parent_assessment is None:
+        raise HTTPException(
+            status_code=422,
+            detail="either snapshot (ADR 0010 contract) or parent_assessment (legacy) is required",
+        )
+
     # AI_MOCK short-circuit: return a deterministic, schema-valid draft without
     # an outbound LLM call. Used by the local IEP full-loop compose stack and
     # the offline integration smoke gate so they never depend on live model
@@ -1066,25 +1158,47 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             model="mock-iep-drafter",
             prompt_tokens=0,
             completion_tokens=0,
+            promptVersion=req.prompt_version or prompt_version("iep_draft"),
         )
 
-    system_prompt, user_prompt = build_iep_draft_prompt(
-        parent_assessment=req.parent_assessment or {},
-        learning_profile=req.learning_profile,
-        domain_scores=req.domain_scores,
-        iep_context=req.iep,
-    )
+    # Prompt-injection screen over caller-supplied free text (parent-reported
+    # strings and snapshot narratives are interpolated into the prompt).
+    free_text = json.dumps(req.snapshot or req.parent_assessment or {}, ensure_ascii=False)
+    injection_hits = detect_prompt_injection(free_text[:20000])
+    if injection_hits:
+        raise HTTPException(
+            status_code=422,
+            detail={"message": "input flagged by the prompt-injection screen", "markers": injection_hits[:5]},
+        )
 
+    pv = req.prompt_version or prompt_version("iep_draft")
+    if req.snapshot:
+        system_prompt, user_prompt = build_iep_draft_prompt_from_snapshot(req.snapshot)
+    else:
+        system_prompt, user_prompt = build_iep_draft_prompt(
+            parent_assessment=req.parent_assessment or {},
+            learning_profile=req.learning_profile,
+            domain_scores=req.domain_scores,
+            iep_context=req.iep,
+        )
+
+    timeout_s = max(5.0, float(os.environ.get("AI_IEP_DRAFT_TIMEOUT_MS", "60000")) / 1000.0)
     try:
-        result = await generate_completion(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            max_tokens=3500,
-            temperature=0.5,
-            response_format={"type": "json_object"},
+        result = await asyncio.wait_for(
+            generate_completion(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_tokens=3500,
+                temperature=0.5,
+                tenant_id=req.tenant_id,
+                response_format={"type": "json_object"},
+            ),
+            timeout=timeout_s,
         )
     except BudgetExceeded as e:
         raise HTTPException(status_code=429, detail=str(e)) from e
+    except TimeoutError as e:
+        raise HTTPException(status_code=504, detail=f"IEP draft timed out after {timeout_s:.0f}s") from e
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"LLM IEP draft failed: {e!s}") from e
 
@@ -1111,12 +1225,16 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             + "\n".join(f"- {e}" for e in errors[:20])
         )
         try:
-            result = await generate_completion(
-                system_prompt=system_prompt,
-                user_prompt=user_prompt + repair,
-                max_tokens=3500,
-                temperature=0.4,
-                response_format={"type": "json_object"},
+            result = await asyncio.wait_for(
+                generate_completion(
+                    system_prompt=system_prompt,
+                    user_prompt=user_prompt + repair,
+                    max_tokens=3500,
+                    temperature=0.4,
+                    tenant_id=req.tenant_id,
+                    response_format={"type": "json_object"},
+                ),
+                timeout=timeout_s,
             )
             raw = (result.get("content") or "").strip()
             if raw.startswith("```"):
@@ -1154,9 +1272,24 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     if rai_result:
         draft_dict["_responsibleAi"] = rai_result
 
+    await emit_ai_audit(
+        event_type="AI_IEP_DRAFT_GENERATED",
+        tenant_id=req.tenant_id,
+        learner_id=req.learner_id,
+        resource_type="iep_draft",
+        details={
+            "model": result.get("model", "unknown"),
+            "promptVersion": pv,
+            "snapshotContract": bool(req.snapshot),
+            "promptTokens": result.get("prompt_tokens", 0),
+            "completionTokens": result.get("completion_tokens", 0),
+        },
+    )
+
     return IEPDraftResponse(
         draft=draft_dict,
         model=result.get("model", "unknown"),
         prompt_tokens=result.get("prompt_tokens", 0),
         completion_tokens=result.get("completion_tokens", 0),
+        promptVersion=pv,
     )

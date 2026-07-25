@@ -79,12 +79,13 @@ function useActiveLearnerResult<T>(
   }, [id, status]);
 }
 
-/** Real learner/inviter labels for page subtitles — never canned English. */
+/** Real learner/inviter labels for page subtitles — never canned English,
+ *  and never a learner id dressed up as a name. */
 function useScopeNames() {
   const tc = useTranslations("common");
-  const { activeLearner, invitingParentName } = useCaregiverScope();
+  const { activeLearner, invitingParentName, nameFor } = useCaregiverScope();
   return {
-    learner: activeLearner ? `Learner ${activeLearner.learnerId.slice(0, 8)}…` : tc("aLearner"),
+    learner: (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner"),
     inviter: invitingParentName ?? tc("theParent"),
   };
 }
@@ -372,7 +373,7 @@ function NotificationPreferencesEditor({ userId }: { userId: string }) {
 export function CaregiverLearnersView() {
   const tc = useTranslations("common");
   const t = useTranslations("caregiver.learnersPicker");
-  const { learners, setActiveLearnerId, activeLearnerId, status } = useCaregiverScope();
+  const { learners, setActiveLearnerId, activeLearnerId, status, nameFor } = useCaregiverScope();
   if (status === "loading") return <Loading label={tc("states.loading")} card />;
   if (status === "no-access") return <NoAccessSplash />;
   return (
@@ -394,7 +395,7 @@ export function CaregiverLearnersView() {
               className="w-full px-4 py-3 text-left"
               onClick={() => setActiveLearnerId(l.learnerId)}
             >
-              <div className="text-[13.5px] font-bold text-ink">{t("learnerLabel", { id: l.learnerId.slice(0, 8) })}</div>
+              <div className="text-[13.5px] font-bold text-ink">{nameFor(l.learnerId) ?? t("nameUnavailable")}</div>
               <div className="text-[12.5px] text-muted">{l.relationship} · {l.status}</div>
             </button>
             {l.status === "ACCEPTED" && (

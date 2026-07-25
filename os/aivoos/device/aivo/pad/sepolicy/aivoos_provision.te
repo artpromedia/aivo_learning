@@ -1,0 +1,21 @@
+# Domain for the AivoOS first-boot provisioning service (init.aivoos.rc).
+#
+# BRING-UP POLICY — deliberately declared permissive so the ODM can integrate
+# and collect the exact denials on real hardware, then tighten. The ship gate
+# (README checklist + smoke test) requires this file to be ENFORCING: remove
+# the `permissive` line, add the allow rules audit2allow derives from a clean
+# first boot, and re-run test/smoke.sh green.
+type aivoos_provision, domain;
+type aivoos_provision_exec, system_file_type, exec_type, file_type;
+
+init_daemon_domain(aivoos_provision)
+
+permissive aivoos_provision;
+
+# Known-needed core rules (the enforcing baseline the ODM extends):
+# executing shell + toybox, running the dpm wrapper (app_process), talking to
+# device_policy / package services over binder, reading/writing the
+# persist.aivoos.* marker property, and logcat writes.
+allow aivoos_provision shell_exec:file rx_file_perms;
+allow aivoos_provision system_file:file execute_no_trans;
+allow aivoos_provision self:capability { setuid setgid };

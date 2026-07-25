@@ -300,34 +300,49 @@ export interface UseAACTargetResult {
  * when no provider is mounted — it returns a no-op ref and
  * `aacActive: false`, so consumers can wrap every focusable element
  * unconditionally.
+ *
+ * `enabled` (default true) lets a consumer take a target OUT of the scan
+ * cycle while it cannot be operated (e.g. lesson choices while the shell
+ * awaits "Next") — a switch user must never burn scan cycles on a control
+ * that would no-op.
  */
 export function useAACTarget(
   id: string,
   label: string,
   onActivate: () => void,
+  enabled: boolean = true,
 ): UseAACTargetResult {
   const ctx = useContext(AACContext);
   const elementRef = useRef<HTMLElement | null>(null);
   const onActivateRef = useRef(onActivate);
   onActivateRef.current = onActivate;
 
+  // Depend on the STABLE context members only — never the whole ctx object.
+  // The provider rebuilds its context value every time `highlightedId`
+  // moves; depending on `ctx` here made every scan advance unregister and
+  // re-register all targets, which bumped the provider's tick, tore down
+  // the SwitchScanController and reset the highlight to index 0 — the
+  // scanner could never move past the first target (caught by the
+  // apps/web ChoiceGrid.aac jsdom suite).
+  const { enabled: ctxEnabled, register, attachElement } = ctx;
+
   useEffect(() => {
-    if (!ctx.enabled) return undefined;
-    const unregister = ctx.register({
+    if (!ctxEnabled || !enabled) return undefined;
+    const unregister = register({
       id,
       label,
       onActivate: () => onActivateRef.current(),
       element: elementRef.current,
     });
     return unregister;
-  }, [ctx, id, label]);
+  }, [ctxEnabled, register, id, label, enabled]);
 
   const ref = useCallback(
     (node: HTMLElement | null) => {
       elementRef.current = node;
-      if (ctx.enabled) ctx.attachElement(id, node);
+      if (ctxEnabled) attachElement(id, node);
     },
-    [ctx, id],
+    [ctxEnabled, attachElement, id],
   );
 
   return {

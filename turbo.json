@@ -1,24 +1,63 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["NODE_EXTRA_CA_CERTS", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY"],
+  "globalPassThroughEnv": [
+    "NODE_EXTRA_CA_CERTS",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "NO_PROXY"
+  ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**"
+      ]
     },
     "dev": {
-      "dependsOn": ["^build"],
+      "dependsOn": [
+        "^build"
+      ],
       "cache": false,
       "persistent": true,
-      "env": ["DATABASE_URL", "NODE_ENV", "PORT", "JWT_SECRET", "COOKIE_SECRET", "APP_URL", "CORS_ORIGINS"]
+      "env": [
+        "DATABASE_URL",
+        "NODE_ENV",
+        "PORT",
+        "JWT_SECRET",
+        "COOKIE_SECRET",
+        "APP_URL",
+        "CORS_ORIGINS"
+      ]
     },
     "lint": {},
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": [
+        "^build"
+      ]
     },
     "test": {
-      "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "OPS_ALERT_WEBHOOK_URL"]
+      "dependsOn": [
+        "^build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
+    "@aivo/design-tokens#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "tokens.json",
+        "scripts/build-tokens.mjs"
+      ],
+      "outputs": [
+        "src/generated/**"
+      ]
     }
   }
 }

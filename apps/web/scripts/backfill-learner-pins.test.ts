@@ -8,7 +8,7 @@ import { isNull } from "drizzle-orm";
 import { createTestDb, type Db } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { hashPin } from "@/server/core/learner-pin";
-import { backfillLearnerPins, type BackfillDeps } from "./backfill-learner-pins";
+import { backfillLearnerPins, coverageComplete, type BackfillDeps } from "./backfill-learner-pins";
 
 let db: Db;
 
@@ -78,5 +78,35 @@ describe("backfillLearnerPins", () => {
     await backfillLearnerPins(db as never, deps, { commit: true });
     const second = await backfillLearnerPins(db as never, deps, { commit: true });
     expect(second.scanned).toBe(0);
+  });
+});
+
+describe("coverageComplete (WS2 migration proof)", () => {
+  it("is true when every legacy PIN imported/confirmed (0 failures)", async () => {
+    await seedLearner("A", "1111");
+    await seedLearner("B", "2222");
+    const deps: BackfillDeps = { importCredential: async () => ({ ok: true, imported: true, status: 200 }) };
+    const res = await backfillLearnerPins(db as never, deps, { commit: false });
+    expect(coverageComplete(res)).toBe(true);
+  });
+
+  it("is true when there are no legacy PINs left to migrate (scanned=0)", async () => {
+    await seedLearner("NoPin", null);
+    const deps: BackfillDeps = { importCredential: async () => ({ ok: true, imported: true, status: 200 }) };
+    const res = await backfillLearnerPins(db as never, deps, { commit: false });
+    expect(res.scanned).toBe(0);
+    expect(coverageComplete(res)).toBe(true);
+  });
+
+  it("is FALSE when any learner cannot be confirmed in identity-svc (404 not-found)", async () => {
+    const good = await seedLearner("Good", "1111");
+    await seedLearner("Orphan", "2222"); // not in identity → 404
+    const deps: BackfillDeps = {
+      importCredential: async (id) =>
+        id === good ? { ok: true, imported: true, status: 200 } : { ok: false, status: 404 },
+    };
+    const res = await backfillLearnerPins(db as never, deps, { commit: false });
+    expect(res.failed).toBe(1);
+    expect(coverageComplete(res)).toBe(false);
   });
 });

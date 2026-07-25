@@ -1,29 +1,30 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getSupportCases } from "@/lib/platform-api/server";
 import { SupportClient } from "./SupportClient";
 
 /**
- * /platform/support — read-only support console. Follows the tenants template:
- * server page (auth + fetch) → StatStrip + PageHeader → <SupportClient />.
+ * /platform/support — support case console. Server page (auth + fetch) →
+ * StatStrip + PageHeader → <SupportClient /> (the New-case dialog and the
+ * per-case detail drawer live in the client island so they can mutate).
  */
 export default async function SupportPage() {
   const session = await requireConsole("support");
   const canManage = mayManage(session, "support");
   const rows = await getSupportCases();
 
-  const open = rows.filter((r) => r.status === "open").length;
+  const open = rows.filter((r) => r.status === "open" || r.status === "in_progress").length;
   const escalated = rows.filter((r) => r.status === "escalated").length;
   const urgent = rows.filter((r) => r.priority === "urgent").length;
-  const closed = rows.filter((r) => r.status === "closed").length;
+  const closed = rows.filter((r) => r.status === "resolved" || r.status === "closed").length;
 
   return (
     <>
       <PageHeader
         title="Platform support"
         subtitle="Cross-tenant support tooling and escalation."
-        actions={canManage ? <Button>New case</Button> : <ReadOnlyPill />}
+        actions={canManage ? null : <ReadOnlyPill />}
       />
       <StatStrip
         items={[

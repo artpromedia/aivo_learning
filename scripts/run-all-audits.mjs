@@ -44,6 +44,9 @@ export const GATES = [
   { key: "prod:no-demo",           findings: ".sweep/findings-check-prod-no-demo.json" },
   { key: "prod:gaps",              findings: ".sweep/findings-prod-gaps.json" },
   { key: "prod:surface-contract",  findings: ".sweep/findings-prod-surface-contract.json" },
+  // WS1 — persona×route×control×API×store×audit inventory must exist, classify
+  // every surface, and stay in sync with the route tree (drift fails P1).
+  { key: "journeys:inventory",     findings: ".sweep/findings-journey-inventory.json" },
   { key: "persistence:stubs",      findings: ".sweep/findings-persistence-stubs.json" },
   { key: "route:audit",            findings: ".sweep/findings-check-route-audit.json" },
   { key: "admin:separation",       findings: ".sweep/findings-admin-separation.json" },

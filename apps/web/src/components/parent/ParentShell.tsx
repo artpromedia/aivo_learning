@@ -1,21 +1,74 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import type { User } from "@/lib/contracts/types";
-import { ParentLearnerProvider } from "./ParentLearnerContext";
+import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "@/components/shell/ResponsiveNavigation";
+import { AccessRevoked } from "@/components/states/AccessStates";
+import { ParentLearnerProvider, useParentLearners } from "./ParentLearnerContext";
+import { ParentEncouragement } from "./ParentEncouragement";
 import { ParentTopbar } from "./ParentTopbar";
-import { ParentSidebar } from "./ParentSidebar";
 
+/**
+ * Parent shell.
+ *
+ * Navigation now comes from the shared registry-driven `ResponsiveNavigation`
+ * (sidebar ≥1024px, 88px rail on tablets, labeled bottom tabs on phones) — the
+ * hand-maintained `ParentSidebar` was desktop-only and had drifted from the
+ * other roles' list. The parent-specific encouragement card survives as the
+ * sidebar footer slot.
+ */
 export function ParentShell({ user, children }: { user: User; children: React.ReactNode }) {
   return (
     <ParentLearnerProvider parentId={user.id}>
-      <div className="theme-warm min-h-screen bg-canvas text-ink">
-        <ParentTopbar user={user} />
-        <div className="mx-auto grid max-w-[1400px] items-start gap-6 px-5 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <ParentSidebar user={user} />
-          <main className="min-w-0">{children}</main>
-        </div>
-      </div>
+      <ParentChrome user={user}>{children}</ParentChrome>
     </ParentLearnerProvider>
+  );
+}
+
+function ParentChrome({ user, children }: { user: User; children: React.ReactNode }) {
+  const t = useTranslations();
+  // Learner-scoped destinations (the Living IEP route) resolve against the
+  // persisted active learner rather than guessing an id.
+  const { activeLearner } = useParentLearners();
+
+  return (
+    <div className="theme-warm flex min-h-screen bg-canvas text-ink">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-primary focus:shadow-lg"
+      >
+        {t("nav.skipToContent")}
+      </a>
+      <ResponsiveNavigation
+        role="parent"
+        user={{ name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl }}
+        activeLearnerId={activeLearner?.id}
+        sidebarFooter={<ParentEncouragement />}
+      />
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <ParentTopbar user={user} />
+        <main id="main" className={`mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 ${CONTENT_BOTTOM_PADDING}`}>
+          <RevokedNotice />
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The learner the parent had selected is no longer authorized — the grant was
+ * revoked, or the learner was removed. We fell back to their first authorized
+ * learner; saying so is the point. Swapping which child's data is on screen
+ * without a word is how a parent ends up reading the wrong report.
+ */
+function RevokedNotice() {
+  const { notice, dismissNotice, activeLearner } = useParentLearners();
+  if (notice !== "access.revoked") return null;
+  return (
+    <div className="mb-5">
+      <AccessRevoked learnerName={activeLearner?.firstName} onDismiss={dismissNotice} />
+    </div>
   );
 }

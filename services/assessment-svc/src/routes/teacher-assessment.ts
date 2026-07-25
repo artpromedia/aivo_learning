@@ -30,6 +30,17 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 
 async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
+  // Internal service-to-service path (parity with therapist-assessment — the
+  // asymmetry that 403'd BFF-relayed teacher syncs was audit defect #2).
+  const serviceToken = req.headers["x-service-token"];
+  const expected = process.env.INTERNAL_SERVICE_TOKEN;
+  if (serviceToken && expected && serviceToken === expected) {
+    return {
+      sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
+      role: "SERVICE",
+      tenantId: "*",
+    };
+  }
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
     reply.code(401).send({ error: "Authentication required" });
@@ -71,6 +82,9 @@ async function canSubmitTeacherAssessment(
   if (!learner) return { allowed: false, tenantId: null };
 
   if (claims.role === "PLATFORM_ADMIN") return { allowed: true, tenantId: learner.tenantId };
+  // Internal services (e.g. the web BFF outbox relay) submit on behalf of an
+  // authenticated teacher; the BFF enforced the relationship on its side.
+  if (claims.role === "SERVICE") return { allowed: true, tenantId: learner.tenantId };
   if (claims.role === "DISTRICT_ADMIN" && claims.tenantId === learner.tenantId) {
     return { allowed: true, tenantId: learner.tenantId };
   }
@@ -168,6 +182,11 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
             observations: { type: "string" },
             recommendedFocusAreas: { type: "array", items: { type: "string" } },
             additionalResponses: { type: "object" },
+            // ADR 0009 §3 — attribution + idempotency metadata.
+            clientAssessmentId: { type: "string", maxLength: 160 },
+            instrumentVersion: { type: "string", maxLength: 60 },
+            sourcePlatform: { type: "string", maxLength: 30 },
+            locale: { type: "string", maxLength: 20 },
           },
         },
       },
@@ -190,12 +209,27 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
         });
       }
 
+      // Idempotent replay for outbox retries: same clientAssessmentId →
+      // return the existing row instead of appending a duplicate.
+      if (typeof body.clientAssessmentId === "string" && body.clientAssessmentId) {
+        const [existing] = await db
+          .select({ id: teacherAssessments.id, completedAt: teacherAssessments.completedAt })
+          .from(teacherAssessments)
+          .where(eq(teacherAssessments.clientAssessmentId, body.clientAssessmentId))
+          .limit(1);
+        if (existing) return reply.send({ assessment: existing, idempotent: true });
+      }
+
       const [assessment] = await db
         .insert(teacherAssessments)
         .values({
           tenantId,
           learnerId: body.learnerId,
-          submittedBy: claims.sub,
+          submittedBy: isUuid(claims.sub) ? claims.sub : null,
+          clientAssessmentId: body.clientAssessmentId ?? null,
+          instrumentVersion: body.instrumentVersion ?? null,
+          sourcePlatform: body.sourcePlatform ?? null,
+          locale: body.locale ?? null,
           teacherRole: body.teacherRole || null,
           gradeLevel: body.gradeLevel || null,
           subjectArea: body.subjectArea || null,

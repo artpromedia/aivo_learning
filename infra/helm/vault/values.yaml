@@ -17,6 +17,25 @@ server:
       memory: 512Mi
       cpu: 500m
 
+  # Listener TLS material — the `vault-tls` Secret is a bootstrap-only
+  # exception created by the operator BEFORE install (see
+  # docs/devops/kubernetes-secrets-provisioning.md): Vault cannot hold its
+  # own bootstrap material. Without this mount the listener config below
+  # references files that do not exist and every pod crash-loops.
+  volumes:
+    - name: userconfig-vault-tls
+      secret:
+        secretName: vault-tls
+        defaultMode: 420
+  volumeMounts:
+    - name: userconfig-vault-tls
+      mountPath: /vault/userconfig/vault-tls
+      readOnly: true
+  # Lets the in-pod vault CLI (operator init/unseal, readiness) verify the
+  # self-signed listener cert instead of needing -tls-skip-verify.
+  extraEnvironmentVars:
+    VAULT_CACERT: /vault/userconfig/vault-tls/tls.crt
+
   # HA with Raft integrated storage
   ha:
     enabled: true
@@ -38,36 +57,42 @@ server:
           path = "/vault/data"
           retry_join {
             leader_api_addr = "https://vault-0.vault-internal:8200"
+            leader_ca_cert_file = "/vault/userconfig/vault-tls/tls.crt"
           }
           retry_join {
             leader_api_addr = "https://vault-1.vault-internal:8200"
+            leader_ca_cert_file = "/vault/userconfig/vault-tls/tls.crt"
           }
           retry_join {
             leader_api_addr = "https://vault-2.vault-internal:8200"
+            leader_ca_cert_file = "/vault/userconfig/vault-tls/tls.crt"
           }
         }
 
-        seal "transit" {
-          address = ""
-          disable_renewal = "false"
-          key_name = "autounseal"
-          mount_path = "transit/"
-        }
+        # NOTE: auto-unseal is deliberately NOT configured at bootstrap.
+        # Initial setup uses Shamir key shares (`vault operator init` +
+        # `unseal`, manual key custody — see scripts/deploy/vault-bootstrap.sh
+        # header). An empty transit seal stanza here is fatal at boot; add a
+        # fully-specified seal block only when migrating to auto-unseal.
 
         telemetry {
           prometheus_retention_time = "30s"
           disable_hostname = true
         }
 
+  # k3s ships local-path as the only StorageClass on this cluster
+  # (rancher.io/local-path, WaitForFirstConsumer) — hcloud-volumes does not
+  # exist and left every PVC Pending. Node-local storage: raft replication
+  # across the 3 replicas is the durability story.
   dataStorage:
     enabled: true
     size: 10Gi
-    storageClass: hcloud-volumes
+    storageClass: local-path
 
   auditStorage:
     enabled: true
     size: 10Gi
-    storageClass: hcloud-volumes
+    storageClass: local-path
 
   # Vault auto-unseal using Hetzner Cloud KMS or transit
   # For initial setup, use Shamir keys and migrate later

@@ -50,5 +50,5 @@ for policy_file in "$ROOT"/infra/vault/*.hcl; do
 done
 
 echo "OK: Vault bootstrapped. Load credentials with:"
-echo "  vault kv put secret/aivo-prod/database-url DATABASE_URL=postgres://..."
+echo "  vault kv put secret/aivo-prod/platform DATABASE_URL=postgres://... REDIS_URL=... NATS_URL=..."
 echo "then run scripts/deploy/install-secrets-infra.sh <env> to live-validate."

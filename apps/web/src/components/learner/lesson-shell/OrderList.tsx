@@ -15,6 +15,8 @@ export interface OrderListProps {
   tutor: TutorShellIdentity;
   largeText: boolean;
   onSubmit: (order: number[]) => void;
+  /** Fired when a pick is ADDED (0-based position in the sequence). */
+  onPick?: (position: number) => void;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface OrderListProps {
  * builds the sequence with numbered badges; a full sequence submits even if
  * wrong (the server decides). Wrong verdicts gently auto-reset after 1.4s.
  */
-export function OrderList({ step, phase, awaitingNext, tutor, largeText, onSubmit }: OrderListProps) {
+export function OrderList({ step, phase, awaitingNext, tutor, largeText, onSubmit, onPick }: OrderListProps) {
   const t = useTranslations("learner.lesson");
   const items = step.items ?? [];
   const [picks, setPicks] = React.useState<number[]>([]);
@@ -53,7 +55,11 @@ export function OrderList({ step, phase, awaitingNext, tutor, largeText, onSubmi
 
   const toggle = (index: number) => {
     if (awaitingNext) return;
-    setPicks((prev) => (prev.includes(index) ? prev.filter((p) => p !== index) : [...prev, index]));
+    setPicks((prev) => {
+      if (prev.includes(index)) return prev.filter((p) => p !== index);
+      onPick?.(prev.length);
+      return [...prev, index];
+    });
   };
 
   const support = phase === "support";

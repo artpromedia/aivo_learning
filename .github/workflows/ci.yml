@@ -138,6 +138,13 @@ jobs:
       - name: Platform Admin no-fixtures gate
         run: pnpm platform-admin:no-fixtures
 
+      # One design system, one identity. Fails if a colour is hand-written into
+      # globals.css or theme.ts instead of packages/design-tokens, if a static
+      # persona table (ROLE_AVATAR) renders in place of the signed-in user, or
+      # if an identifier is truncated and shown as somebody's name.
+      - name: Design-system + identity gate
+        run: pnpm ci:design-system
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

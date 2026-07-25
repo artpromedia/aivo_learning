@@ -29,7 +29,7 @@ import {
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
-import { eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
@@ -42,6 +42,7 @@ import {
   startServerSession,
   submitServerResponse,
   finalizeServerSession,
+  resumeServerSession,
   serializeServerSession,
   hydrateServerSession,
   type SerializedServerSession,
@@ -107,6 +108,8 @@ interface BankParams {
 }
 interface PersistedState extends SerializedServerSession {
   bankParams: BankParams;
+  /** Learner exit ticket (self-report) + break telemetry, set at finalize. */
+  exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
 }
 
 export async function registerBaselineRunRoutes(app: FastifyInstance) {
@@ -157,6 +160,52 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
       if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+
+      // RESUME (ADR 0009 §4): "Finish later" keeps every answer — when an
+      // in-progress session exists, re-serve its pending item instead of
+      // opening a fresh run. A drifted bank falls through to a new session.
+      const [inProgress] = await db
+        .select()
+        .from(adaptiveBaselineSessions)
+        .where(
+          and(
+            eq(adaptiveBaselineSessions.learnerId, learner.id),
+            eq(adaptiveBaselineSessions.status, "in_progress"),
+          ),
+        )
+        .orderBy(desc(adaptiveBaselineSessions.startedAt))
+        .limit(1);
+      if (inProgress) {
+        try {
+          const persisted = inProgress.state as PersistedState;
+          const existing = hydrateServerSession(persisted);
+          const existingSnapshot = await resolveBaselineSnapshot(db, {
+            learnerId: learner.id,
+            ...persisted.bankParams,
+          });
+          const resumed = resumeServerSession({ session: existing, snapshot: existingSnapshot });
+          if (!resumed.done && resumed.item) {
+            return reply.send({
+              sessionId: inProgress.id,
+              bank: { bankId: existingSnapshot.bankId, bankVersion: existingSnapshot.bankVersion },
+              item: resumed.item,
+              done: false,
+              resumed: true,
+              itemsAnswered: resumed.itemsAnswered,
+              phase: resumed.phase,
+            });
+          }
+        } catch (err: any) {
+          // Snapshot drift since the session started — the old run can't be
+          // resumed honestly. Abandon it (answers stay persisted in the row)
+          // and open a fresh session below.
+          req.log?.warn?.({ err_message: err?.message, sessionId: inProgress.id }, "baseline_resume_failed");
+          await db
+            .update(adaptiveBaselineSessions)
+            .set({ status: "abandoned", updatedAt: new Date() })
+            .where(eq(adaptiveBaselineSessions.id, inProgress.id));
+        }
+      }
 
       const bankParams: BankParams = {
         gradeBand: body.gradeBand ?? learner.gradeLevel ?? null,
@@ -215,16 +264,20 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         },
         body: {
           type: "object",
-          required: ["sessionId", "servedActivityId", "response"],
+          required: ["sessionId", "servedActivityId"],
           properties: {
             sessionId: { type: "string" },
             servedActivityId: { type: "string" },
-            // Raw learner response (choice token / object). NEVER a correctness flag.
+            // Raw learner response (choice token / object). NEVER a correctness
+            // flag. Required unless `skipped` is true.
             response: {},
             responseTimeMs: { type: "number" },
             // Marker that this answers a supported-retest serving; must match
             // the session's phase (the server rejects a mismatch).
             supported: { type: "boolean" },
+            // "Skip this one" (ADR 0009 §4): recorded served-but-skipped with
+            // ZERO measurement effect — never scored, never a wrong answer.
+            skipped: { type: "boolean" },
           },
         },
       },
@@ -237,10 +290,14 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const body = req.body as {
         sessionId: string;
         servedActivityId: string;
-        response: unknown;
+        response?: unknown;
         responseTimeMs?: number;
         supported?: boolean;
+        skipped?: boolean;
       };
+      if (!body.skipped && body.response === undefined) {
+        return reply.status(400).send({ error: "response is required unless skipped is true" });
+      }
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
@@ -273,6 +330,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           response: body.response,
           responseTimeMs: body.responseTimeMs,
           supported: body.supported,
+          skipped: body.skipped,
         });
       } catch (err: any) {
         // Snapshot drift / render-safety violation — fail closed.
@@ -306,13 +364,14 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         tenantId: learner.tenantId ?? null,
         learnerId: learner.id,
         resourceId: row.id,
-        details: { itemsAnswered: outcome.itemsAnswered, done: outcome.done },
+        details: { itemsAnswered: outcome.itemsAnswered, done: outcome.done, skipped: outcome.skipped },
       });
 
       return reply.send({
         item: outcome.item, // render-safe only (null when done)
         done: outcome.done,
         itemsAnswered: outcome.itemsAnswered,
+        skipped: outcome.skipped,
         // Dynamic-assessment phase AFTER this answer; when it flips to
         // "supported_retest" the item above carries its support prompt.
         phase: outcome.phase,
@@ -337,7 +396,20 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         body: {
           type: "object",
           required: ["sessionId"],
-          properties: { sessionId: { type: "string" } },
+          properties: {
+            sessionId: { type: "string" },
+            // Learner voice + neutral session telemetry (ADR 0009 §2, design
+            // `AivoBaselineStage` exit ticket). Self-report, never scored;
+            // breaks are never a negative signal.
+            exitTicket: {
+              type: "object",
+              properties: {
+                feeling: { type: "string", enum: ["great", "okay", "tough"] },
+                workedBest: { type: "array", items: { type: "string", maxLength: 60 }, maxItems: 6 },
+                breaksTaken: { type: "integer", minimum: 0, maximum: 50 },
+              },
+            },
+          },
         },
       },
       preHandler: authenticate,
@@ -346,7 +418,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
-      const body = req.body as { sessionId: string };
+      const body = req.body as {
+        sessionId: string;
+        exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
+      };
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
@@ -539,7 +614,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
           // 6) Mark the session FINALIZED — ONLY reached if every write above
           // succeeded (otherwise the whole transaction rolls back, finalizedAt
-          // stays null, and the finalize is safely retryable).
+          // stays null, and the finalize is safely retryable). The exit ticket
+          // (learner voice + break telemetry) rides in the session state so
+          // the evidence ledger can cite it as learner self-report.
           await tx
             .update(adaptiveBaselineSessions)
             .set({
@@ -547,6 +624,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               completedAt: new Date(),
               finalizedAt: new Date(),
               updatedAt: new Date(),
+              ...(body.exitTicket
+                ? { state: { ...(row.state as PersistedState), exitTicket: body.exitTicket } }
+                : {}),
             })
             .where(eq(adaptiveBaselineSessions.id, row.id));
 

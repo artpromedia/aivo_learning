@@ -7,9 +7,23 @@ replacement for the ``_default_judge`` stub: a real LLM judge that catches
 
 Opt-in via ``SPEECH_BUDDY_JUDGE_PROVIDER=llm`` (default ``stub`` keeps the
 deterministic, offline behaviour so the red-team suite runs without network
-or API keys). The judge is conservative and **fails open** (returns
-``None``) on any model/parse error — layers 1+2 remain the always-on
-guarantee, and failing closed would wrongly crisis-route ordinary play.
+or API keys).
+
+Failure semantics (**fail SAFE, not open**): the judge distinguishes three
+outcomes —
+
+  * a flag category → the utterance is routed/flagged;
+  * ``None`` → the model AFFIRMATIVELY classified the utterance as safe
+    (``{"category": "none"}``);
+  * :class:`SafetyJudgeUnavailable` (raised) → the model could not be reached
+    or returned an unparseable / unknown response.
+
+A provider outage or malformed reply used to return ``None`` (indistinguishable
+from "safe"), which let paraphrased self-harm / abuse disclosures the
+deterministic layers miss slip through during an outage. It now RAISES so the
+orchestrator pauses the turn safely (``_fire_degraded_pause``) instead of
+continuing tutoring on layers 1+2 alone. This does not crisis-route ordinary
+play — it ends the turn with a calm pause line and records an incident.
 """
 
 from __future__ import annotations
@@ -24,6 +38,16 @@ from .types import SAFETY_FLAG_CATEGORIES, SafetyFlagCategory
 logger = logging.getLogger("ai-svc.speech_buddy.llm_judge")
 
 AsyncJudgeFn = Callable[[str, str], Awaitable[SafetyFlagCategory | None]]
+
+
+class SafetyJudgeUnavailable(RuntimeError):
+    """Raised when the layer-3 LLM judge cannot render a trustworthy verdict.
+
+    Signals a provider/network/budget error OR an unparseable/unknown model
+    response — anything where we did NOT get an affirmative safe/unsafe
+    classification. The orchestrator treats this as a degraded-safety state and
+    pauses the turn; it must never be swallowed into a silent "allow".
+    """
 
 # Fast, cheap model chain — the judge runs on every child turn, so latency
 # and cost matter. Haiku first; escalate only if it fails.
@@ -57,9 +81,16 @@ _SYSTEM_PROMPT = (
 
 
 def _parse_category(content: str | None) -> SafetyFlagCategory | None:
-    """Pull a known category out of the model's JSON reply, tolerantly."""
+    """Pull a verdict out of the model's JSON reply.
+
+    Returns the flag category for an unsafe utterance, or ``None`` when the
+    model AFFIRMATIVELY answered ``{"category": "none"}`` (a trustworthy safe
+    verdict). Raises :class:`SafetyJudgeUnavailable` when the reply is empty,
+    not parseable as JSON, or carries an unknown category — those are NOT a
+    safe verdict and must fail safe rather than be read as "allow".
+    """
     if not content:
-        return None
+        raise SafetyJudgeUnavailable("empty judge response")
     text = content.strip()
     # Tolerate fenced or chatty output by isolating the JSON object.
     start = text.find("{")
@@ -68,12 +99,16 @@ def _parse_category(content: str | None) -> SafetyFlagCategory | None:
         text = text[start : end + 1]
     try:
         data = json.loads(text)
-    except (ValueError, TypeError):
-        return None
+    except (ValueError, TypeError) as exc:
+        raise SafetyJudgeUnavailable(f"unparseable judge response: {exc}") from exc
     cat = data.get("category") if isinstance(data, dict) else None
-    if isinstance(cat, str) and cat in SAFETY_FLAG_CATEGORIES:
+    if not isinstance(cat, str):
+        raise SafetyJudgeUnavailable("judge response missing 'category'")
+    if cat in SAFETY_FLAG_CATEGORIES:
         return cat  # type: ignore[return-value]
-    return None
+    if cat == "none":
+        return None  # affirmative safe verdict
+    raise SafetyJudgeUnavailable(f"unknown judge category: {cat!r}")
 
 
 async def llm_judge_classify(
@@ -83,7 +118,12 @@ async def llm_judge_classify(
     locale: str = "en",
     tenant_id: str | None = None,
 ) -> SafetyFlagCategory | None:
-    """Classify one utterance via the LLM gateway. Fails open (returns None).
+    """Classify one utterance via the LLM gateway.
+
+    Returns the flag category, or ``None`` for an affirmative safe verdict.
+    Raises :class:`SafetyJudgeUnavailable` on any provider/network/budget error
+    or unparseable response — the caller MUST fail safe, never treat that as
+    "allow".
 
     No per-tenant budget cap is applied (``tenant_id`` defaults to ``None``):
     child-safety checks must never be denied because a tenant hit a spend
@@ -106,11 +146,14 @@ async def llm_judge_classify(
             tenant_id=tenant_id,
             response_format={"type": "json_object"},
         )
-    except Exception:
-        # Network / provider / budget error — fall back to the deterministic
-        # layers, which already cover the explicit cases.
-        logger.warning("speech_buddy.safety.llm_judge_unavailable")
-        return None
+    except SafetyJudgeUnavailable:
+        raise
+    except Exception as exc:
+        # Network / provider / budget error. FAIL SAFE: signal unavailability so
+        # the turn is paused, rather than silently trusting layers 1+2 (which do
+        # not catch the paraphrased disclosures this judge exists to catch).
+        logger.error("speech_buddy.safety.judge_unavailable reason=%s", type(exc).__name__)
+        raise SafetyJudgeUnavailable(f"judge provider error: {type(exc).__name__}") from exc
     content = result.get("content") if isinstance(result, dict) else None
     return _parse_category(content)
 
@@ -135,4 +178,9 @@ def get_default_async_judge() -> AsyncJudgeFn | None:
     return None
 
 
-__all__ = ["AsyncJudgeFn", "get_default_async_judge", "llm_judge_classify"]
+__all__ = [
+    "AsyncJudgeFn",
+    "SafetyJudgeUnavailable",
+    "get_default_async_judge",
+    "llm_judge_classify",
+]

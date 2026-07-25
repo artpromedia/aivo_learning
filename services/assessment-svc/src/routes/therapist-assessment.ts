@@ -173,6 +173,11 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
             recommendedAccommodations: { type: "array", items: { type: "string" } },
             observations: { type: "string" },
             additionalResponses: { type: "object" },
+            // ADR 0009 §3 — attribution + idempotency metadata.
+            clientAssessmentId: { type: "string", maxLength: 160 },
+            instrumentVersion: { type: "string", maxLength: 60 },
+            sourcePlatform: { type: "string", maxLength: 30 },
+            locale: { type: "string", maxLength: 20 },
           },
         },
       },
@@ -202,12 +207,26 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
         });
       }
 
+      // Idempotent replay for outbox retries (ADR 0009 §3).
+      if (typeof body.clientAssessmentId === "string" && body.clientAssessmentId) {
+        const [existing] = await db
+          .select({ id: therapistAssessments.id, completedAt: therapistAssessments.completedAt })
+          .from(therapistAssessments)
+          .where(eq(therapistAssessments.clientAssessmentId, body.clientAssessmentId))
+          .limit(1);
+        if (existing) return reply.send({ assessment: existing, idempotent: true });
+      }
+
       const [assessment] = await db
         .insert(therapistAssessments)
         .values({
           tenantId,
           learnerId: body.learnerId,
           submittedBy: isUuid(claims.sub) ? claims.sub : null,
+          clientAssessmentId: body.clientAssessmentId ?? null,
+          instrumentVersion: body.instrumentVersion ?? null,
+          sourcePlatform: body.sourcePlatform ?? null,
+          locale: body.locale ?? null,
           therapyDiscipline: body.therapyDiscipline || null,
           areasOfFocus: Array.isArray(body.areasOfFocus) ? body.areasOfFocus : [],
           strengths: Array.isArray(body.strengths) ? body.strengths : [],

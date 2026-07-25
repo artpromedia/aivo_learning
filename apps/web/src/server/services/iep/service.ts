@@ -41,7 +41,13 @@ export async function getLivingIep(db: Db, actor: Actor, learnerId: string): Pro
   const signers = await db.select().from(s.iepSigners).where(eq(s.iepSigners.profileId, profile.id));
   const people = await db.select().from(s.people).where(eq(s.people.tenantId, actor.tenantId));
   const peopleById = new Map(people.map((p) => [p.id, p]));
-  const [proposal] = await db.select().from(s.iepProposals).where(and(eq(s.iepProposals.learnerId, learnerId), eq(s.iepProposals.status, "open")));
+  // ADR 0010: the surfaced proposal is the newest OPEN Main-Brain recommendation
+  // (typed patch + policy-routed approval), not the legacy auto-apply vote row.
+  const [proposal] = await db
+    .select()
+    .from(s.iepRecommendations)
+    .where(and(eq(s.iepRecommendations.tenantId, actor.tenantId), eq(s.iepRecommendations.learnerId, learnerId), eq(s.iepRecommendations.status, "open")))
+    .orderBy(desc(s.iepRecommendations.createdAt));
 
   // --- computed: per-service delivered % (delivered minutes / planned over the logged weeks) ---
   const deliveryByService = new Map<string, { delivered: number; weeks: number; medicaid: boolean }>();
@@ -63,12 +69,25 @@ export async function getLivingIep(db: Db, actor: Actor, learnerId: string): Pro
   const medicaidMinutes = serviceLines.filter((x) => x._medicaid).reduce((a, x) => a + x._deliveredMin, 0);
   const medicaid = `$${(medicaidMinutes * 4.13).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 
-  // --- computed: N-of-M agreement on the live proposal ---
+  // --- computed: approval progress on the live recommendation (server-computed, never client counts) ---
   let proposalOut: LivingIEP["proposal"];
   if (proposal) {
-    const votes = await db.select().from(s.iepProposalVotes).where(eq(s.iepProposalVotes.proposalId, proposal.id));
-    const agreed = new Set(votes.filter((v) => v.vote === "agree").map((v) => v.personId)).size;
-    proposalOut = { id: proposal.id, title: proposal.title, rationale: proposal.rationale, appliesTo: proposal.appliesTo, agreed, needed: proposal.needed, status: proposal.status as "open" | "agreed" | "discussing" };
+    const recoDecisions = await db
+      .select()
+      .from(s.iepRecommendationDecisions)
+      .where(and(eq(s.iepRecommendationDecisions.tenantId, actor.tenantId), eq(s.iepRecommendationDecisions.recommendationId, proposal.id)));
+    const agreed = new Set(recoDecisions.filter((d) => d.decision === "approve" || d.decision === "modify").map((d) => d.personId)).size;
+    const requires = (proposal.requires ?? {}) as { consent?: boolean };
+    const needed = 1 + (requires.consent ? 1 : 0); // staff approval + parent consent when required
+    proposalOut = {
+      id: proposal.id,
+      title: proposal.title,
+      rationale: proposal.rationale,
+      appliesTo: proposal.affects === "both" ? "Learning profile + IEP" : proposal.affects === "profile" ? "Learning profile" : "IEP",
+      agreed,
+      needed: Math.max(needed, agreed),
+      status: "open",
+    };
   }
 
   // --- computed: completeness (9 section checks) ---
@@ -109,55 +128,26 @@ export async function listGoalBank(db: Db, actor: Actor, query?: string): Promis
 }
 
 /**
- * Team-agreement state machine: records an actor's agree vote; when distinct agree votes reach
- * `needed` (N-of-M), the proposal is APPLIED — the change is written, a revision is appended,
- * and events + audit fire. Idempotent per actor.
+ * "Agree" on the surfaced Main-Brain proposal (ADR 0010). The legacy N-of-M
+ * vote that AUTO-APPLIED a goal change at threshold is retired: this now
+ * records an APPROVE decision on the underlying typed recommendation, and the
+ * policy engine + atomic saga decide whether the full approval chain (staff
+ * approval, parent consent, meeting, amendment signatures) is satisfied before
+ * anything is applied as a new immutable version. Nothing mutates the active
+ * IEP inline.
  */
 export async function agreeProposal(db: Db, actor: Actor, learnerId: string, proposalId: string): Promise<{ agreed: number; needed: number; status: string; applied: boolean }> {
-  // Relationship scope: an actor can only vote on an IEP for a learner they may
-  // read. Without this any iep:write staff (teacher/therapist) could vote on
-  // any learner's proposal and drive it past the N-of-M auto-apply threshold.
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  const [proposal] = await db.select().from(s.iepProposals).where(and(eq(s.iepProposals.tenantId, actor.tenantId), eq(s.iepProposals.id, proposalId)));
-  if (!proposal) throw new Error("proposal_not_found");
-  // The proposal must belong to the learner in the path — a mismatch means the
-  // caller is trying to vote cross-learner via a guessed proposalId.
-  if (proposal.learnerId !== learnerId) throw new Error("forbidden");
-
-  const personId = actor.id;
-  const existing = await db.select().from(s.iepProposalVotes).where(and(eq(s.iepProposalVotes.proposalId, proposalId), eq(s.iepProposalVotes.personId, personId)));
-  if (existing.length === 0) {
-    await db.insert(s.iepProposalVotes).values({ tenantId: actor.tenantId, proposalId, personId, vote: "agree" });
-  } else {
-    await db.update(s.iepProposalVotes).set({ vote: "agree" }).where(eq(s.iepProposalVotes.id, existing[0].id));
-  }
-
-  const votes = await db.select().from(s.iepProposalVotes).where(eq(s.iepProposalVotes.proposalId, proposalId));
-  const agreed = new Set(votes.filter((v) => v.vote === "agree").map((v) => v.personId)).size;
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "agree_proposal", resource: `iep/proposal/${proposalId}`, subjectId: learnerId });
-
-  let applied = false;
-  let status = proposal.status;
-  if (agreed >= proposal.needed && proposal.status !== "applied") {
-    status = "applied"; applied = true;
-    await applyProposal(db, actor, proposal);
-  }
-  await db.update(s.iepProposals).set({ status, appliedAt: applied ? new Date() : null, updatedAt: new Date() }).where(eq(s.iepProposals.id, proposalId));
-  await publish(db, { type: applied ? EVENTS.IEP_PROPOSAL_APPLIED : EVENTS.IEP_PROPOSAL_AGREED, tenantId: actor.tenantId, subjectId: learnerId, source: "iep", payload: { proposalId, agreed, needed: proposal.needed } });
-  return { agreed, needed: proposal.needed, status, applied };
-}
-
-/** Apply the proposed change (e.g. raise a goal target) + append an immutable revision. */
-async function applyProposal(db: Db, actor: Actor, proposal: typeof s.iepProposals.$inferSelect): Promise<void> {
-  const change = proposal.proposedChange as { goalId?: string; field?: string; from?: string; to?: string };
-  if (change.goalId && change.field === "target" && change.to) {
-    await db.update(s.iepGoals).set({ target: change.to, updatedAt: new Date() }).where(eq(s.iepGoals.id, change.goalId));
-  }
-  await db.insert(s.iepRevisions).values({
-    tenantId: actor.tenantId, profileId: proposal.profileId, section: "goals",
-    summary: `Applied team-agreed proposal: ${proposal.title}`, diff: change, authorId: actor.id, proposalId: proposal.id,
-  });
-  await db.update(s.iepProfiles).set({ lastAutoUpdateAt: new Date(), lastAutoUpdateSource: "team-agreed proposal", updatedAt: new Date() }).where(eq(s.iepProfiles.id, proposal.profileId));
+  const { decideRecommendation } = await import("./recommendations");
+  const result = await decideRecommendation(db, actor, learnerId, { recommendationId: proposalId, decision: "approve" });
+  const decisions = await db
+    .select()
+    .from(s.iepRecommendationDecisions)
+    .where(and(eq(s.iepRecommendationDecisions.tenantId, actor.tenantId), eq(s.iepRecommendationDecisions.recommendationId, proposalId)));
+  const agreed = new Set(decisions.filter((d) => d.decision === "approve" || d.decision === "modify").map((d) => d.personId)).size;
+  // "needed" = the remaining requirement count the policy still awaits (legacy UI shows agreed/needed).
+  const needed = agreed + result.awaiting.length;
+  return { agreed, needed: Math.max(needed, 1), status: result.status, applied: result.applied };
 }
 
 export async function requestSignature(db: Db, actor: Actor, learnerId: string, signerId: string): Promise<{ requested: true }> {
@@ -201,7 +191,7 @@ const bumpProfile = (db: Db, tenantId: string, profileId: string, source: string
 
 export interface AddGoalInput {
   domain: string; standard?: string; text: string;
-  baseline?: string; target?: string; measure?: string; probesLabel?: string; objectives?: number;
+  baseline?: string; target?: string; measure?: string; criteria?: string; reviewCadence?: string; responsible?: string; probesLabel?: string; objectives?: number;
   goalBankId?: string; // when adding from the bank, links the source template
 }
 
@@ -221,6 +211,7 @@ export async function addGoal(db: Db, actor: Actor, learnerId: string, input: Ad
     tenantId: actor.tenantId, profileId: profile.id, learnerId, domain, standard, text,
     statusKind: "monitor", statusLabel: "Draft", pct: 0,
     baseline: input.baseline?.trim() ?? "", target: input.target?.trim() ?? "", measure: input.measure?.trim() ?? "",
+    criteria: input.criteria?.trim() ?? "", reviewCadence: input.reviewCadence?.trim() || "quarterly", responsible: input.responsible?.trim() ?? "",
     probesLabel: input.probesLabel?.trim() ?? "", objectives: input.objectives ?? 0,
   }).returning();
   await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "goals", summary: `Added goal: ${text.slice(0, 80)}`, diff: { goalId: goal.id, domain, standard }, authorId: actor.id });
@@ -304,16 +295,28 @@ export async function amendIep(db: Db, actor: Actor, learnerId: string, summary:
   return { amended: true as const, pwnUrl: pwn.url };
 }
 
-export interface ScheduleMeetingInput { title: string; scheduledFor: string; detail?: string }
+export interface ScheduleMeetingInput { title: string; scheduledFor: string; detail?: string; profileId?: string }
 
-/** Schedule a real IEP meeting row (persisted; appears on reload in the Meetings tab). */
+/** Schedule a real IEP meeting row (persisted; appears on reload in the Meetings tab).
+ *  `profileId` targets a specific workflow profile (e.g. a replacement draft while an
+ *  older IEP is still active); default is the living-profile precedence. */
 export async function scheduleMeeting(db: Db, actor: Actor, learnerId: string, input: ScheduleMeetingInput) {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const title = input.title?.trim();
   if (!title) throw new Error("meeting_title_required");
   const when = new Date(input.scheduledFor);
   if (Number.isNaN(when.getTime())) throw new Error("meeting_date_invalid");
-  const profile = await requireProfile(db, actor, learnerId);
+  let profile: s.IepProfile;
+  if (input.profileId) {
+    const [explicit] = await db
+      .select()
+      .from(s.iepProfiles)
+      .where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.id, input.profileId)));
+    if (!explicit || explicit.learnerId !== learnerId) throw new Error("iep_not_found");
+    profile = explicit;
+  } else {
+    profile = await requireProfile(db, actor, learnerId);
+  }
   const tagKind = when.getTime() >= Date.now() ? "upcoming" : "complete";
   const [row] = await db.insert(s.iepMeetings).values({ tenantId: actor.tenantId, profileId: profile.id, title, detail: input.detail?.trim() ?? "", scheduledFor: when, tagKind }).returning();
   await bumpProfile(db, actor.tenantId, profile.id, "meeting scheduled by team");
@@ -325,8 +328,13 @@ export async function scheduleMeeting(db: Db, actor: Actor, learnerId: string, i
 
 /**
  * Capture a real e-signature: persist an append-only signature record (signer, typed legal name,
- * profile version, consent statement, timestamp, ip hash) AND flip the signer's current sign state.
- * This is the actual signing event — not a "request".
+ * consent statement, timestamp, ip hash) BOUND TO THE EXACT current version (id + content hash —
+ * ADR 0010: a signature for an older version never satisfies a newer one), flip the signer's
+ * current sign state, then let the server-computed workflow advance (signature_pending → approved)
+ * and resume any amendment saga parked on signatures.
+ *
+ * Authority: the signer roster row must belong to the ACTING person — nobody signs for someone
+ * else (admins included; signatures are personal legal acts).
  */
 export async function captureSignature(
   db: Db, actor: Actor, learnerId: string,
@@ -335,9 +343,23 @@ export async function captureSignature(
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const typedName = input.typedName?.trim();
   if (!typedName) throw new Error("typed_name_required");
-  const profile = await requireProfile(db, actor, learnerId);
-  const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.tenantId, actor.tenantId), eq(s.iepSigners.id, input.signerId), eq(s.iepSigners.profileId, profile.id)));
+  // Resolve the profile FROM the signer row (not the "living" precedence):
+  // signing a replacement draft while an older IEP is still active must bind
+  // to the draft the roster row belongs to, never the old active document.
+  const [signer] = await db.select().from(s.iepSigners).where(and(eq(s.iepSigners.tenantId, actor.tenantId), eq(s.iepSigners.id, input.signerId)));
   if (!signer) throw new Error("signer_not_found");
+  const [profile] = await db
+    .select()
+    .from(s.iepProfiles)
+    .where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.id, signer.profileId)));
+  if (!profile || profile.learnerId !== learnerId) throw new Error("signer_not_found");
+  if (signer.personId !== actor.id) throw new Error("signature_must_be_own");
+
+  // Bind to the exact immutable version being signed.
+  const [version] = profile.currentVersionId
+    ? await db.select().from(s.iepVersions).where(and(eq(s.iepVersions.tenantId, actor.tenantId), eq(s.iepVersions.id, profile.currentVersionId)))
+    : [undefined];
+  if (!version) throw new Error("no_version_to_sign");
 
   const signedAt = new Date();
   const [record] = await db.insert(s.iepSignatures).values({
@@ -345,40 +367,42 @@ export async function captureSignature(
     typedName, role: signer.role, ipHash: input.ipHash ?? "",
     consentStatement: input.consentStatement?.trim() || "I consent to this IEP as an authorized member of the team.",
     signedByActorId: actor.id, signedAt,
+    versionId: version.id, versionHash: version.versionHash,
   }).returning();
   await db.update(s.iepSigners).set({ signed: true, signedAt, typedName, ipHash: input.ipHash ?? signer.ipHash }).where(eq(s.iepSigners.id, signer.id));
   await bumpProfile(db, actor.tenantId, profile.id, "e-signature captured");
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "sign_iep", resource: `iep/signer/${signer.id}`, subjectId: learnerId, details: { signatureId: record.id, typedName } });
-  await publish(db, { type: EVENTS.IEP_SIGNATURE_SIGNED, tenantId: actor.tenantId, subjectId: learnerId, source: "iep", payload: { signerId: signer.id, signatureId: record.id } });
-  return { signatureId: record.id, signerId: signer.id, signed: true as const, signedAt: signedAt.toISOString() };
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "sign_iep", resource: `iep/signer/${signer.id}`, subjectId: learnerId, details: { signatureId: record.id, typedName, versionId: version.id } });
+  await publish(db, { type: EVENTS.IEP_SIGNATURE_SIGNED, tenantId: actor.tenantId, subjectId: learnerId, source: "iep", payload: { signerId: signer.id, signatureId: record.id, versionId: version.id, versionHash: version.versionHash } });
+
+  // Server-computed advancement: signatures may complete the approval chain,
+  // and an amendment saga waiting on signatures may now proceed.
+  const { advanceWorkflow } = await import("./approvals");
+  const { resumePendingSagas } = await import("./saga");
+  const { completeTasks } = await import("./notify");
+  await completeTasks(db, actor.tenantId, { learnerId, kinds: ["signature_required"], assigneeId: actor.id, versionId: version.id, completedBy: actor.id });
+  await advanceWorkflow(db, actor.tenantId, profile.id, { actorId: actor.id, actorRole: actor.role });
+  await resumePendingSagas(db, actor.tenantId, learnerId);
+  return { signatureId: record.id, signerId: signer.id, signed: true as const, signedAt: signedAt.toISOString(), versionId: version.id, versionHash: version.versionHash };
 }
 
-/* ============================ F-11: promote draft → active ============================ */
+/* ============================ activation (ADR 0010 gate) ============================ */
 
 /**
- * Promote a DRAFT IEP to ACTIVE. Archives any currently-active profile for the learner first so the
- * partial-unique "one active per learner" guard (F-25) holds, then flips the draft. Returns the new status.
+ * @deprecated The direct promote path is RETIRED (ADR 0010, Phase 8). This wrapper delegates to
+ * the server-enforced activation gate: it fails closed with the full gate report unless every
+ * review, approval, consent, signature, compliance, and staleness condition holds. Kept so the
+ * legacy POST /promote route keeps answering — with the gate, not a bypass.
  */
 export async function promoteToActive(db: Db, actor: Actor, learnerId: string, profileId?: string) {
-  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  // Order by updatedAt desc so, when no explicit profileId is supplied, the
-  // NEWEST draft is promoted — matching the Living-IEP read precedence and the
-  // draft the UI actually shows. An unordered find() could otherwise activate a
-  // stale/older draft than the one on screen.
-  const all = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId))).orderBy(desc(s.iepProfiles.updatedAt));
-  const target = profileId ? all.find((p) => p.id === profileId) : all.find((p) => p.status === "draft");
-  if (!target) throw new Error("draft_not_found");
-  if (target.status === "active") return { profileId: target.id, status: "active" as const, alreadyActive: true };
-  // Archive existing actives so the unique guard is satisfied.
-  for (const p of all) {
-    if (p.id !== target.id && p.status === "active") {
-      await db.update(s.iepProfiles).set({ status: "archived", updatedAt: new Date() }).where(eq(s.iepProfiles.id, p.id));
-    }
+  const { activateIep } = await import("./activation");
+  const result = await activateIep(db, actor, learnerId, profileId);
+  if (!result.activated) {
+    const failures = result.report.checks.filter((c) => !c.passed).map((c) => `${c.label}: ${c.detail}`);
+    const err = new Error(`activation_blocked: ${failures.join(" | ") || "gate failed"}`) as Error & { gateReport?: unknown };
+    err.gateReport = result.report;
+    throw err;
   }
-  const [row] = await db.update(s.iepProfiles).set({ status: "active", updatedAt: new Date() }).where(eq(s.iepProfiles.id, target.id)).returning();
-  await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: target.id, section: "status", summary: "Draft IEP promoted to active", diff: { from: target.status, to: "active" }, authorId: actor.id });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "promote_iep_active", resource: `iep/${target.id}`, subjectId: learnerId });
-  return { profileId: row.id, status: row.status as "active", alreadyActive: false };
+  return { profileId: result.profileId!, status: "active" as const, alreadyActive: false, versionId: result.versionId };
 }
 
 /* ============================ F-04: from-scratch creation wizard ============================ */
@@ -392,9 +416,9 @@ export interface CreateIepInput {
   eligibilitySecondary?: string;
   signLangs?: string;
   presentLevels?: Array<{ area: string; icon?: string; text: string }>;
-  goals?: Array<{ domain: string; standard?: string; text: string; baseline?: string; target?: string; measure?: string }>;
+  goals?: Array<{ domain: string; standard?: string; text: string; baseline?: string; target?: string; measure?: string; criteria?: string; reviewCadence?: string; responsible?: string }>;
   accommodations?: Array<{ name: string; detail?: string; kind?: "accommodation" | "modification" }>;
-  services?: Array<{ name: string; freq?: string; setting?: string; providerName?: string; minutesPerWeek?: number }>;
+  services?: Array<{ name: string; freq?: string; setting?: string; providerId?: string; providerName?: string; minutesPerWeek?: number }>;
   signers?: Array<{ personId: string; role: string; required?: boolean }>;
 }
 
@@ -427,7 +451,7 @@ export async function createIep(db: Db, actor: Actor, input: CreateIepInput) {
   }
   for (const g of input.goals ?? []) {
     if (!g.text?.trim()) continue;
-    await db.insert(s.iepGoals).values({ tenantId: actor.tenantId, profileId: profile.id, learnerId: input.learnerId, domain: g.domain?.trim() || "General", standard: g.standard?.trim() ?? "", text: g.text.trim(), statusKind: "monitor", statusLabel: "Draft", baseline: g.baseline?.trim() ?? "", target: g.target?.trim() ?? "", measure: g.measure?.trim() ?? "" });
+    await db.insert(s.iepGoals).values({ tenantId: actor.tenantId, profileId: profile.id, learnerId: input.learnerId, domain: g.domain?.trim() || "General", standard: g.standard?.trim() ?? "", text: g.text.trim(), statusKind: "monitor", statusLabel: "Draft", baseline: g.baseline?.trim() ?? "", target: g.target?.trim() ?? "", measure: g.measure?.trim() ?? "", criteria: g.criteria?.trim() ?? "", reviewCadence: g.reviewCadence?.trim() || "quarterly", responsible: g.responsible?.trim() ?? "" });
   }
   for (const a of input.accommodations ?? []) {
     if (!a.name?.trim()) continue;
@@ -436,7 +460,7 @@ export async function createIep(db: Db, actor: Actor, input: CreateIepInput) {
   for (const svc of input.services ?? []) {
     if (!svc.name?.trim()) continue;
     const min = svc.minutesPerWeek ?? 0;
-    await db.insert(s.iepServices).values({ tenantId: actor.tenantId, profileId: profile.id, name: svc.name.trim(), freq: svc.freq?.trim() || (min ? `${min} min/wk` : ""), setting: svc.setting?.trim() ?? "", providerName: svc.providerName?.trim() ?? "", minutesPerWeek: min });
+    await db.insert(s.iepServices).values({ tenantId: actor.tenantId, profileId: profile.id, name: svc.name.trim(), freq: svc.freq?.trim() || (min ? `${min} min/wk` : ""), setting: svc.setting?.trim() ?? "", providerId: svc.providerId?.trim() ?? "", providerName: svc.providerName?.trim() ?? "", minutesPerWeek: min });
   }
   for (const sg of input.signers ?? []) {
     if (!sg.personId?.trim() || !sg.role?.trim()) continue;
@@ -444,8 +468,34 @@ export async function createIep(db: Db, actor: Actor, input: CreateIepInput) {
   }
 
   await db.insert(s.iepRevisions).values({ tenantId: actor.tenantId, profileId: profile.id, section: "status", summary: "Draft IEP authored from scratch", diff: { learnerId: input.learnerId }, authorId: actor.id });
+
+  // ADR 0010: wizard-authored drafts enter the SAME governed lifecycle as AI
+  // drafts — an immutable v0 (human-authored source), a policy-derived team
+  // roster, and team_review. There is no side door around review + approvals.
+  const { contentFromLiveTables, createVersion } = await import("./versions");
+  const { configureTeamForProfile } = await import("./approvals");
+  const { transitionLifecycle } = await import("./lifecycle");
+  const content = await contentFromLiveTables(db, actor.tenantId, profile.id);
+  const version = await createVersion(db, {
+    tenantId: actor.tenantId,
+    profileId: profile.id,
+    learnerId: input.learnerId,
+    content,
+    source: "human_edit",
+    createdByKind: "human",
+    createdBy: actor.id,
+    changeSummary: "Draft IEP authored from scratch (creation wizard)",
+  });
+  await configureTeamForProfile(db, actor.tenantId, input.learnerId, profile.id);
+  await transitionLifecycle(db, actor.tenantId, profile.id, "team_review", {
+    actorId: actor.id,
+    actorRole: actor.role,
+    reason: "wizard draft submitted for team review",
+    versionId: version.id,
+  });
+
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "create_iep", resource: `iep/${profile.id}`, subjectId: input.learnerId, details: { goals: input.goals?.length ?? 0 } });
-  return { profileId: profile.id, learnerId: input.learnerId, status: "draft" as const };
+  return { profileId: profile.id, learnerId: input.learnerId, status: "draft" as const, versionId: version.id };
 }
 
 /**
