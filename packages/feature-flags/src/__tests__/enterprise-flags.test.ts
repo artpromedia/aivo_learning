@@ -46,6 +46,9 @@ describe("resolveEnterpriseFlags", () => {
       advancedContentGenerators: false,
       selfRegulationHub: false,
       tutorAgenticMode: false,
+      // Agentic Main Brain monitor: scorecard-gated, OFF until a passing
+      // production scorecard exists for monitor-agent@<version>.
+      monitorAgenticMode: false,
       adaptiveBaselineV2: false,
       generatedLessons: false,
       stageRealSpeechCapture: false,

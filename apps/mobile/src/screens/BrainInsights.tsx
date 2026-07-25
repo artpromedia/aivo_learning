@@ -128,7 +128,10 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
   if (findings.status === "loading" || evidence.status === "loading") return <Loading />;
   if (findings.status === "error") return <ErrorState onRetry={findings.reload} />;
 
-  const rows = evidence.status === "success" ? evidence.data : [];
+  // useResult's data is optional until a success lands; default to an empty
+  // list so an absent read renders the designed honest state, never a crash.
+  const findingRows = findings.data ?? [];
+  const rows = evidence.status === "success" ? (evidence.data ?? []) : [];
   const freshness = freshnessOf(rows[0]?.createdAt ?? null);
   const body = (
     <View style={st.stack}>
@@ -144,7 +147,7 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
           <Text style={st.sectionTitle}>{t("findingsTitle")}</Text>
           {freshness ? <Tag label={t(`freshness_${freshness}`)} tone={freshness === "fresh" ? "ok" : "warn"} /> : null}
         </View>
-        {findings.data.length === 0 ? (
+        {findingRows.length === 0 ? (
           // Honest state: absence of findings is absence of EVIDENCE for a
           // finding, never a "no concerns" claim (design handoff F1 kit).
           <View style={st.honest}>
@@ -152,7 +155,7 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
             <Text style={st.honestBody}>{t("noFindingsBody")}</Text>
           </View>
         ) : (
-          findings.data.map((f) => <FindingRow key={f.id} finding={f} />)
+          findingRows.map((f) => <FindingRow key={f.id} finding={f} />)
         )}
         <Pressable
           onPress={() => setIncludeResolved((v) => !v)}
