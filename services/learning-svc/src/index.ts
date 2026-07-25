@@ -4,8 +4,14 @@ import { resolveCorsOrigins } from "@aivo/security";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
-import { createDb } from "@aivo/db";
+import { adaptiveOutboxBacklog, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
+import {
+  createDrizzleAdvisoryLock,
+  createDrizzleLedger,
+  startSafeCron,
+} from "@aivo/scheduling";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { deliverLearningOutboxRow } from "./services/mastery-signal-emitter.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
@@ -83,6 +89,38 @@ export async function buildApp() {
     const sweeper = setInterval(sweep, 60_000);
     sweeper.unref?.();
     app.addHook("onClose", async () => clearInterval(sweeper));
+  }
+
+  // Adaptive-evidence outbox drain (ADR 0011 Phase 8): deliver mastery
+  // signals/observations to recommendation-svc + mastery-svc with service
+  // auth, response inspection, bounded retry, dead-letter — fleet-safe via
+  // the shared advisory-lock scheduler. The outbox row is written in the
+  // completion path; this worker is the only sender.
+  if (db && process.env.NODE_ENV !== "test") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const dbAny = db as any;
+    const outboxHandle = startSafeCron({
+      jobName: "learning-outbox-drain",
+      periodMs: 60 * 1000,
+      tickIntervalMs: 30 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await drainAdaptiveOutboxOnce(db, {
+          sourceService: "learning-svc",
+          log: app.log,
+          deliver: deliverLearningOutboxRow,
+        });
+        return {
+          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.delivered,
+          failed: stats.retried + stats.deadLettered,
+        };
+      },
+    });
+    app.addHook("onClose", async () => outboxHandle.stop());
+    app.get("/internal/outbox-backlog", async () => adaptiveOutboxBacklog(db, "learning-svc"));
   }
 
   // Consumer side of the care-team revocation fan-out: drop a revoked member's

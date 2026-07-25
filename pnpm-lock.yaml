@@ -1789,6 +1789,9 @@ importers:
       '@aivo/pedagogy':
         specifier: workspace:*
         version: link:../../packages/pedagogy
+      '@aivo/scheduling':
+        specifier: workspace:*
+        version: link:../../packages/scheduling
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
@@ -1881,6 +1884,9 @@ importers:
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@aivo/scheduling':
+        specifier: workspace:*
+        version: link:../../packages/scheduling
       '@aivo/security':
         specifier: workspace:*
         version: link:../../packages/security

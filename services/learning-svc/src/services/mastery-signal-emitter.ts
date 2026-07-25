@@ -1,20 +1,31 @@
 /**
- * Mastery-signal emission to recommendation-svc (adaptive-learning E2E
- * Sprint 4).
+ * Mastery-signal emission to recommendation-svc + mastery-svc (ADR 0011
+ * Phase 1/8 — durable, authenticated, never fire-and-forget).
  *
- * The recommendation generator's progression rules (upward
- * delivery_level_change, rebaseline_request) consume `mastery_signal`
- * signals — which nothing emitted before this module. learning-svc emits one
- * per skill whose gradebook mastery moved on session completion, mirroring
- * the fire-and-forget pattern in problem-session-svc's
- * recommendation-signal-emitter: flag-gated, errors swallowed (the
- * recommendation loop is evidence, never a blocker for the lesson flow).
+ * State-changing evidence hops are TRANSACTIONAL-OUTBOX rows: the emitters
+ * enqueue into adaptive_event_outbox (same database as the session state)
+ * and the fleet-safe drain worker (index.ts) delivers with the canonical
+ * internal service client — signed service identity, audience, tenant
+ * scope, correlation/idempotency headers, response.ok inspection, bounded
+ * retry, dead-letter. A recommendation-svc outage delays candidates; it
+ * can no longer silently sever the evidence pipeline.
  */
+import {
+  callInternalService,
+  type ServiceCallResult,
+} from "@aivo/security";
+import { enqueueAdaptiveEvent, type OutboxDeliveryRow } from "@aivo/db";
+
 const RECOMMENDATION_SVC_URL = process.env.RECOMMENDATION_SVC_URL ?? "http://localhost:3066";
 const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
-const INTERNAL_SERVICE_TOKEN =
-  process.env.INTERNAL_SERVICE_TOKEN ||
-  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+const SERVICE_NAME = "learning-svc";
+
+/** Structural slice of the Drizzle handle used for outbox enqueue. */
+export interface OutboxDbLike {
+  insert: (...args: never[]) => unknown;
+  select: (...args: never[]) => unknown;
+  update: (...args: never[]) => unknown;
+}
 
 /** P0 local-model rollout flag. OFF (default) → the model sink is dormant and nothing changes. */
 function masteryModelEnabled(): boolean {
@@ -118,8 +129,12 @@ export function buildSnapshotSignals(
 }
 
 export async function emitMasterySignals(input: {
+  /** Drizzle handle for the transactional outbox enqueue. */
+  db: OutboxDbLike;
   tenantId: string;
   learnerId: string;
+  /** Session id anchoring the idempotency key (one batch per completion). */
+  sessionId?: string;
   movements: MasteryMovement[];
   /** Known-strong peer skills in the same subject (see buildSnapshotSignals). */
   snapshots?: MasterySnapshot[];
@@ -130,6 +145,7 @@ export async function emitMasterySignals(input: {
     gradeBand?: string;
     baselineCompletedAt?: string;
   };
+  correlationId?: string;
 }): Promise<void> {
   if (!profileRecommendationsV2Enabled()) return;
   if (input.movements.length === 0) return;
@@ -137,23 +153,82 @@ export async function emitMasterySignals(input: {
     subjectId: input.movements[0]!.subjectId,
     subjectKey: input.movements[0]!.subjectKey,
   };
-  try {
-    await fetch(`${RECOMMENDATION_SVC_URL}/api/recommendations/candidates`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        learnerId: input.learnerId,
-        tenantId: input.tenantId,
-        signals: [
-          ...buildMasterySignals(input.movements),
-          ...buildSnapshotSignals(input.snapshots ?? [], subjectRef),
-        ],
-        currentProfile: input.currentProfile ?? {},
-      }),
-    });
-  } catch {
-    // Fire-and-forget: candidate generation must never break completion.
+  const idempotencyAnchor = input.sessionId ?? `${input.learnerId}:${Date.now()}`;
+  await enqueueAdaptiveEvent(input.db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    eventType: "learning.mastery_signals",
+    aggregateType: "lesson_session",
+    aggregateId: input.sessionId,
+    payload: {
+      learnerId: input.learnerId,
+      tenantId: input.tenantId,
+      signals: [
+        ...buildMasterySignals(input.movements),
+        ...buildSnapshotSignals(input.snapshots ?? [], subjectRef),
+      ],
+      currentProfile: input.currentProfile ?? {},
+    },
+    sourceService: SERVICE_NAME,
+    audience: "recommendation-svc",
+    targetPath: "/api/recommendations/candidates",
+    correlationId: input.correlationId,
+    idempotencyKey: `mastery-signals:${idempotencyAnchor}`,
+  });
+}
+
+/**
+ * Drain-worker delivery for learning-svc outbox rows: authenticated
+ * internal call with response inspection. 5xx/429/network → retryable;
+ * other non-2xx → dead-letter (visible in the backlog metric, never
+ * swallowed).
+ */
+export async function deliverLearningOutboxRow(
+  row: OutboxDeliveryRow,
+): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
+  const baseUrl =
+    row.audience === "recommendation-svc"
+      ? RECOMMENDATION_SVC_URL
+      : row.audience === "mastery-svc"
+        ? MASTERY_SVC_URL
+        : null;
+  if (!baseUrl || !row.targetPath) {
+    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
+  if (row.eventType === "learning.mastery_observations") {
+    // One batch row → one /observe call per observation (idempotent via
+    // event_id server-side; a partial failure retries the whole batch).
+    const observations = (row.payload.observations ?? []) as Array<Record<string, unknown>>;
+    for (const observation of observations) {
+      const result: ServiceCallResult<unknown> = await callInternalService({
+        serviceName: SERVICE_NAME,
+        audience: "mastery-svc",
+        url: `${baseUrl}${row.targetPath}`,
+        tenantId: row.tenantId ?? undefined,
+        correlationId: row.correlationId ?? undefined,
+        causationId: row.causationId ?? undefined,
+        idempotencyKey: `${row.idempotencyKey}:${String(observation.event_id ?? "")}`,
+        body: observation,
+      });
+      if (!result.ok) {
+        return { ok: false, error: `${result.error}`, retryable: result.retryable };
+      }
+    }
+    return { ok: true };
+  }
+  const result = await callInternalService({
+    serviceName: SERVICE_NAME,
+    audience: row.audience,
+    url: `${baseUrl}${row.targetPath}`,
+    tenantId: row.tenantId ?? undefined,
+    correlationId: row.correlationId ?? undefined,
+    causationId: row.causationId ?? undefined,
+    idempotencyKey: row.idempotencyKey,
+    body: row.payload,
+  });
+  return result.ok
+    ? { ok: true }
+    : { ok: false, error: result.error, retryable: result.retryable };
 }
 
 /** One graded shell step — the item-level signal BKT is designed to consume. */
@@ -183,6 +258,8 @@ export interface StepObservation {
  * retry of the completion is idempotent at the model.
  */
 export async function emitMasteryObservations(input: {
+  /** Drizzle handle for the transactional outbox enqueue. */
+  db: OutboxDbLike;
   tenantId: string;
   learnerId: string;
   sessionId?: string;
@@ -191,30 +268,14 @@ export async function emitMasteryObservations(input: {
   steps?: StepObservation[];
   /** Canonical subject key for the step observations. */
   subject?: string;
+  correlationId?: string;
 }): Promise<void> {
   if (!masteryModelEnabled()) return;
   const stamp = input.sessionId ?? "nosession";
 
-  const post = async (body: Record<string, unknown>) => {
-    try {
-      await fetch(`${MASTERY_SVC_URL}/api/mastery/observe`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-internal-service": "learning-svc",
-          "x-service-token": INTERNAL_SERVICE_TOKEN,
-        },
-        body: JSON.stringify(body),
-      });
-    } catch {
-      // Fire-and-forget: the model sink must never break completion.
-    }
-  };
-
-  if (input.steps && input.steps.length > 0) {
-    await Promise.all(
-      input.steps.map((s) =>
-        post({
+  const observations: Array<Record<string, unknown>> =
+    input.steps && input.steps.length > 0
+      ? input.steps.map((s) => ({
           learner_id: input.learnerId,
           tenant_id: input.tenantId,
           skill_id: s.skillId,
@@ -223,25 +284,31 @@ export async function emitMasteryObservations(input: {
           // Supported attempts are marked so the model (and any future
           // analysis) can distinguish "not known" from "known with help".
           source: s.supported ? "lesson_step_supported" : "lesson_step",
+          supported: s.supported === true,
           event_id: `${stamp}:step:${s.stepId}`,
-        }),
-      ),
-    );
-    return;
-  }
-
-  if (input.movements.length === 0) return;
-  await Promise.all(
-    input.movements.map((m) =>
-      post({
-        learner_id: input.learnerId,
-        tenant_id: input.tenantId,
-        skill_id: m.skillId,
-        subject: m.subjectKey ?? m.subjectId,
-        correct: m.after >= m.before,
-        source: "lesson",
-        event_id: `${stamp}:${m.skillId}`,
-      }),
-    ),
-  );
+        }))
+      : input.movements.map((m) => ({
+          learner_id: input.learnerId,
+          tenant_id: input.tenantId,
+          skill_id: m.skillId,
+          subject: m.subjectKey ?? m.subjectId,
+          correct: m.after >= m.before,
+          source: "lesson",
+          supported: false,
+          event_id: `${stamp}:${m.skillId}`,
+        }));
+  if (observations.length === 0) return;
+  await enqueueAdaptiveEvent(input.db, {
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    eventType: "learning.mastery_observations",
+    aggregateType: "lesson_session",
+    aggregateId: input.sessionId,
+    payload: { observations },
+    sourceService: SERVICE_NAME,
+    audience: "mastery-svc",
+    targetPath: "/api/mastery/observe",
+    correlationId: input.correlationId,
+    idempotencyKey: `mastery-observations:${stamp}:${input.learnerId}`,
+  });
 }

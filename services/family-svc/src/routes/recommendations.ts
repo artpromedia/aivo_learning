@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { brainRecommendations, brainInsights } from "@aivo/db";
+import { callInternalService } from "@aivo/security";
 import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { applyRecommendationEffect, EffectPayload } from "./recommendation-effects.js";
@@ -61,34 +62,56 @@ function legacyActionToV2Path(
 
 /**
  * Sprint 5 — v2 is the system of record. When the recommendation id exists
- * in recommendation-svc, the decision is delegated THERE (its Sprint 4
- * apply-persistence writes the durable effect) and the legacy effect
- * application is skipped; the brain_recommendations row is retained as a
- * back-compat mirror of the status only. Legacy-only rows (ids unknown to
- * v2) keep the original authoritative path.
+ * in recommendation-svc, the decision is delegated THERE (its durable apply
+ * saga writes the effect) and the legacy effect application is skipped; the
+ * brain_recommendations row is retained as a back-compat mirror of the
+ * status only. Legacy-only rows (ids unknown to v2) keep the original
+ * authoritative path.
+ *
+ * ADR 0011 hardening: the existence probe authenticates with family-svc's
+ * SERVICE identity (a 401 is a configuration error and is reported as a
+ * delegation failure — it is NEVER conflated with "legacy row"), and the
+ * decision call forwards the CALLER'S OWN verified bearer so
+ * recommendation-svc derives the real actor + relationship. No actorRole
+ * ever travels in a body.
  */
 async function delegateDecisionToV2(input: {
   recId: string;
   action: "APPROVED" | "DECLINED" | "ADJUSTED";
   amendedValue?: unknown;
   reason?: string;
+  /** The caller's original `Authorization` header — the decision authority. */
+  authorization: string | undefined;
 }): Promise<{ delegated: boolean; status?: string; error?: string }> {
   if (!profileRecommendationsV2Enabled()) return { delegated: false };
   try {
-    const lookup = await fetch(
-      `${RECOMMENDATION_SVC_URL}/api/recommendations/${encodeURIComponent(input.recId)}`,
-    );
-    if (lookup.status === 404) return { delegated: false };
-    if (!lookup.ok) return { delegated: false };
+    const lookup = await callInternalService<{ id?: string }>({
+      serviceName: "family-svc",
+      audience: "recommendation-svc",
+      method: "GET",
+      url: `${RECOMMENDATION_SVC_URL}/api/recommendations/${encodeURIComponent(input.recId)}`,
+      idempotencyKey: `rec-lookup:${input.recId}`,
+    });
+    if (!lookup.ok && lookup.status === 404) return { delegated: false };
+    if (!lookup.ok) {
+      // Auth/transport failure ≠ "not a v2 recommendation" — surfacing it
+      // prevents the silent double-apply the audit flagged.
+      return { delegated: true, error: `v2 lookup failed (${lookup.status ?? "network"}): ${lookup.error}` };
+    }
+    if (!input.authorization) {
+      return { delegated: true, error: "caller_authorization_missing" };
+    }
     const res = await fetch(
       `${RECOMMENDATION_SVC_URL}/api/recommendations/${encodeURIComponent(
         input.recId,
       )}/${legacyActionToV2Path(input.action)}`,
       {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          authorization: input.authorization,
+        },
         body: JSON.stringify({
-          actorRole: "parent",
           amendedValue: input.amendedValue,
           reason: input.reason,
         }),
@@ -108,30 +131,55 @@ async function delegateDecisionToV2(input: {
   }
 }
 
-async function mirrorRecommendationDecision(input: {
-  recId: string;
-  action: "APPROVED" | "DECLINED" | "ADJUSTED";
-  amendedValue?: unknown;
-  reason?: string;
-}): Promise<void> {
+/**
+ * Status alignment for legacy-authoritative rows: forwards the caller's own
+ * bearer (never a fabricated role) and LOGS failure — a mirror miss leaves
+ * the v2 record stale, which the reconciliation sweep reports.
+ */
+async function mirrorRecommendationDecision(
+  input: {
+    recId: string;
+    action: "APPROVED" | "DECLINED" | "ADJUSTED";
+    amendedValue?: unknown;
+    reason?: string;
+    authorization: string | undefined;
+  },
+  log?: { warn: (o: object, m?: string) => void },
+): Promise<void> {
   if (!profileRecommendationsV2Enabled()) return;
+  if (!input.authorization) return;
   try {
-    await fetch(
+    const res = await fetch(
       `${RECOMMENDATION_SVC_URL}/api/recommendations/${encodeURIComponent(
         input.recId,
       )}/${legacyActionToV2Path(input.action)}`,
       {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          authorization: input.authorization,
+        },
         body: JSON.stringify({
-          actorRole: "parent",
           amendedValue: input.amendedValue,
           reason: input.reason,
         }),
       },
     );
-  } catch {
-    // Swallow — the legacy authoritative path is unaffected.
+    if (!res.ok && res.status !== 404) {
+      log?.warn(
+        { event: "recommendation.mirror_failed", recId: input.recId, status: res.status },
+        "[family-svc] v2 status mirror failed (legacy row remains authoritative)",
+      );
+    }
+  } catch (err) {
+    log?.warn(
+      {
+        event: "recommendation.mirror_failed",
+        recId: input.recId,
+        err: err instanceof Error ? err.message : String(err),
+      },
+      "[family-svc] v2 status mirror failed (legacy row remains authoritative)",
+    );
   }
 }
 
@@ -210,12 +258,16 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
           })
           .where(eq(brainRecommendations.id, recId));
         // Sprint 5: keep the v2 record's status aligned (decline applies no
-        // effect, so a best-effort mirror is sufficient here).
-        void mirrorRecommendationDecision({
-          recId,
-          action: "DECLINED",
-          reason: body.notes,
-        });
+        // effect; failures are logged for the reconciliation sweep).
+        void mirrorRecommendationDecision(
+          {
+            recId,
+            action: "DECLINED",
+            reason: body.notes,
+            authorization: request.headers.authorization,
+          },
+          request.log,
+        );
         await emitFamilyAudit({
           db,
           request,
@@ -243,6 +295,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
         action: body.action as "APPROVED" | "ADJUSTED",
         amendedValue: body.action === "ADJUSTED" ? (body.amendedPayload ?? undefined) : undefined,
         reason: body.notes,
+        authorization: request.headers.authorization,
       });
       if (v2.delegated) {
         if (v2.error) {
@@ -304,12 +357,16 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
           .where(eq(brainRecommendations.id, recId));
 
         // Sprint 07: mirror approval / amendment into recommendation-svc.
-        void mirrorRecommendationDecision({
-          recId,
-          action: body.action as "APPROVED" | "ADJUSTED",
-          amendedValue: amendedPayload ?? undefined,
-          reason: body.notes,
-        });
+        void mirrorRecommendationDecision(
+          {
+            recId,
+            action: body.action as "APPROVED" | "ADJUSTED",
+            amendedValue: amendedPayload ?? undefined,
+            reason: body.notes,
+            authorization: request.headers.authorization,
+          },
+          request.log,
+        );
 
         return {
           status: "updated",

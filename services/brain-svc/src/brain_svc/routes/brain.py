@@ -61,51 +61,89 @@ def _utcnow() -> datetime:
 
 
 def _profile_recommendations_v2_enabled() -> bool:
-    """Sprint 07 flag check."""
+    """V2 recommendation loop flag. Default ON when unset — the TS emitters
+    default ON, and the historic OFF default here silently severed the
+    regression path in any environment that didn't set the flag."""
     raw = os.environ.get("AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2", "")
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
+    if not raw.strip():
+        return True
+    return raw.strip().lower() not in {"0", "false", "no", "off"}
 
 
-async def _maybe_emit_regression_candidates(
-    learner_id: str, regressions: list[dict]
-) -> None:
-    """Sprint 07 hook: push regression-check signals to recommendation-svc.
+def build_regression_signals(regressions: list[dict]) -> list[dict]:
+    """Map regression-evaluator output to recommendation-svc signals.
 
-    Each regression entry becomes a `regression_check`-source signal that
-    can trigger a `mastery_adjustment` recommendation when correlated
-    with other evidence. Fire-and-forget.
+    The evaluator emits ``drop`` / ``previousMastery`` / ``currentMastery`` /
+    ``skillId`` / ``confidence`` (plus ``nObs``/``trend`` when the model path
+    ran). The historic emitter read ``delta``/``previous``/``current`` —
+    keys that never existed — so every signal was value 0.0 with a
+    "None -> None" summary. This mapping is pinned by
+    tests/test_regression_signal_mapping.py.
     """
-    if not _profile_recommendations_v2_enabled():
-        return
-    if not regressions:
-        return
-
-    signals = []
+    signals: list[dict] = []
     for reg in regressions:
-        delta = reg.get("delta") or reg.get("change") or 0
+        drop = float(reg.get("drop") or 0.0)
+        previous = reg.get("previousMastery")
+        current = reg.get("currentMastery")
+        domain = reg.get("domain", "domain")
         signals.append(
             {
                 "source": "regression_check",
                 "metric": "mastery_signal",
-                "value": float(abs(delta)),
+                # Negative: a regression signal proposes a DOWNWARD review.
+                "value": -abs(drop),
                 "summary": (
-                    f"Regression in {reg.get('domain', 'domain')}: "
-                    f"{reg.get('previous')} -> {reg.get('current')}"
+                    f"Sustained regression in {domain}: "
+                    f"{previous} -> {current} (drop {drop:.3f})"
                 ),
+                "metadata": {
+                    "subjectKey": domain,
+                    "skillId": reg.get("skillId"),
+                    "drop": drop,
+                    "previousMastery": previous,
+                    "currentMastery": current,
+                    "nObs": reg.get("nObs"),
+                    "trend": reg.get("trend", "declining"),
+                    "confidence": reg.get("confidence"),
+                    "analysisId": reg.get("analysisId"),
+                },
             }
         )
-    try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
-            await client.post(
-                f"{RECOMMENDATION_SVC_URL}/api/recommendations/candidates",
-                json={
-                    "learnerId": learner_id,
-                    "signals": signals,
-                    "currentProfile": {},
-                },
-            )
-    except Exception:  # pragma: no cover — fire-and-forget
+    return signals
+
+
+def _maybe_emit_regression_candidates(
+    db, learner_id: str, tenant_id: str | None, regressions: list[dict]
+) -> None:
+    """Durable regression-signal emission (ADR 0011): enqueue ONE outbox row
+    in the caller's transaction; the drain loop delivers with service auth,
+    response inspection, and bounded retry. Never fire-and-forget HTTP."""
+    if not _profile_recommendations_v2_enabled():
         return
+    if not regressions:
+        return
+    from brain_svc.services.outbox import enqueue_adaptive_event
+
+    analysis_ids = ",".join(
+        str(reg.get("analysisId") or reg.get("skillId") or i)
+        for i, reg in enumerate(regressions)
+    )
+    enqueue_adaptive_event(
+        db,
+        event_type="brain.regression_signals",
+        payload={
+            "learnerId": learner_id,
+            "tenantId": tenant_id,
+            "signals": build_regression_signals(regressions),
+            "currentProfile": {},
+        },
+        audience="recommendation-svc",
+        target_path="/api/recommendations/candidates",
+        idempotency_key=f"regression-signals:{learner_id}:{analysis_ids}",
+        tenant_id=tenant_id,
+        learner_id=learner_id,
+        aggregate_type="regression_check",
+    )
 
 # Roles that, when reading a child's profile, constitute a FERPA cross-role
 # disclosure (ADR 0042 §5). A parent reading their own child, or a trusted
@@ -1261,12 +1299,20 @@ async def check_regression(learner_id: str, db: Session = Depends(get_db), auth:
     # needs enough observations + a sustained declining trend), which stops a single noisy session
     # from false-firing. Falls back to the legacy per-subject snapshot diff when the model is off or
     # has no data for this learner.
+    learner_row = db.execute(
+        text("SELECT tenant_id FROM learners WHERE id = :lid"), {"lid": learner_id}
+    ).mappings().first()
+    tenant_id = str(learner_row["tenant_id"]) if learner_row else None
+
     if _mastery_model_enabled():
         model_regressions = _detect_regressions_via_model(db, learner_id)
         if model_regressions is not None:
             if model_regressions:
+                # Outbox row commits WITH the causal-analysis rows — one tx.
+                _maybe_emit_regression_candidates(
+                    db, learner_id, tenant_id, model_regressions
+                )
                 db.commit()
-                await _maybe_emit_regression_candidates(learner_id, model_regressions)
             return {
                 "learnerId": learner_id,
                 "regressionsDetected": len(model_regressions),
@@ -1287,9 +1333,10 @@ async def check_regression(learner_id: str, db: Session = Depends(get_db), auth:
     regressions = _legacy_snapshot_regressions(db, learner_id, mastery)
 
     if regressions:
+        # Durable emission: the outbox row commits atomically with the
+        # regression analysis rows.
+        _maybe_emit_regression_candidates(db, learner_id, tenant_id, regressions)
         db.commit()
-        # Sprint 07: fire-and-forget recommendation candidate emission.
-        await _maybe_emit_regression_candidates(learner_id, regressions)
 
     return {
         "learnerId": learner_id,

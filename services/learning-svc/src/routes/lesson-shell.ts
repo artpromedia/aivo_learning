@@ -1156,41 +1156,58 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
         : undefined;
 
-      void emitMasterySignals({
-        tenantId: row.tenantId,
-        learnerId: row.learnerId,
-        movements: signalMovements.length > 0 ? signalMovements : movements.map((m) => ({ ...m, subjectKey })),
-        snapshots,
-        currentProfile: {
-          gradeBand:
-            typeof alignmentNow.grade_band === "string"
-              ? alignmentNow.grade_band
-              : (learnerRow?.gradeLevel ?? undefined),
-          deliveryLevel:
-            typeof alignmentNow.delivery_level === "string" ? alignmentNow.delivery_level : undefined,
-          deliveryLevels:
-            alignmentNow.delivery_levels && typeof alignmentNow.delivery_levels === "object"
-              ? (alignmentNow.delivery_levels as Record<string, string>)
-              : undefined,
-          ...(baselineCompletedAt ? { baselineCompletedAt } : {}),
-        },
-      }).catch(() => {});
-      void emitMasteryObservations({
-        tenantId: row.tenantId,
-        learnerId: row.learnerId,
-        sessionId,
-        movements: movements.map((m) => ({ ...m, subjectKey })),
-        // Item-level correctness from the shell's server-graded steps — the
-        // signal BKT is calibrated for ("support" = needed the answer shown,
-        // so it counts as not-yet-known, not as correct).
-        subject: subjectKey ?? row.subject,
-        steps: graded.map((o) => ({
-          stepId: o.stepId,
-          skillId: o.skillCode || shellData.lesson.skillCode,
-          correct: o.result === "correct",
-          supported: o.result === "support",
-        })),
-      }).catch(() => {});
+      // Durable evidence hops (ADR 0011): both emitters enqueue
+      // transactional-outbox rows — the drain worker delivers with service
+      // auth + response inspection + bounded retry. An enqueue failure is a
+      // real error and is logged loudly (the sweep reconciles).
+      try {
+        await emitMasterySignals({
+          db,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          sessionId,
+          movements:
+            signalMovements.length > 0
+              ? signalMovements
+              : movements.map((m) => ({ ...m, subjectKey })),
+          snapshots,
+          currentProfile: {
+            gradeBand:
+              typeof alignmentNow.grade_band === "string"
+                ? alignmentNow.grade_band
+                : (learnerRow?.gradeLevel ?? undefined),
+            deliveryLevel:
+              typeof alignmentNow.delivery_level === "string" ? alignmentNow.delivery_level : undefined,
+            deliveryLevels:
+              alignmentNow.delivery_levels && typeof alignmentNow.delivery_levels === "object"
+                ? (alignmentNow.delivery_levels as Record<string, string>)
+                : undefined,
+            ...(baselineCompletedAt ? { baselineCompletedAt } : {}),
+          },
+        });
+        await emitMasteryObservations({
+          db,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          sessionId,
+          movements: movements.map((m) => ({ ...m, subjectKey })),
+          // Item-level correctness from the shell's server-graded steps — the
+          // signal BKT is calibrated for ("support" = needed the answer shown,
+          // so it counts as not-yet-known, not as correct).
+          subject: subjectKey ?? row.subject,
+          steps: graded.map((o) => ({
+            stepId: o.stepId,
+            skillId: o.skillCode || shellData.lesson.skillCode,
+            correct: o.result === "correct",
+            supported: o.result === "support",
+          })),
+        });
+      } catch (err) {
+        request.log.error(
+          { err: err instanceof Error ? err.message : String(err), sessionId },
+          "[lesson-shell] evidence outbox enqueue failed — signals will be missing until re-completion",
+        );
+      }
 
       // Phase 3 (G3): fold this session into the persisted scaffold ladder —
       // supports fade as independence is earned, return on struggle. Never

@@ -49,7 +49,9 @@ export interface CandidateRouteDeps {
  */
 export const AUTHORIZED_SIGNAL_SOURCES: Readonly<Record<string, readonly EvidenceSource[]>> = {
   "learning-svc": ["lesson", "baseline", "tutor_session"],
-  "problem-session-svc": ["problem_session"],
+  // Problem sessions originate from lesson/homework surfaces too; the
+  // verified sourceService still records who produced the evidence.
+  "problem-session-svc": ["problem_session", "homework", "lesson"],
   "homework-svc": ["homework"],
   "tutor-svc": ["tutor_session"],
   "assessment-svc": ["baseline"],

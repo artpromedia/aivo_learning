@@ -1,11 +1,13 @@
 /**
- * Mastery-signal emitter (Sprint 4): payload shape, level bucketing, and
- * flag/fetch gating.
+ * Mastery-signal emitter (ADR 0011): payload shape, level bucketing,
+ * flag gating, durable outbox enqueue, and authenticated drain delivery
+ * with response inspection (the historic fire-and-forget fetch is gone).
  */
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildMasterySignals,
+  deliverLearningOutboxRow,
   emitMasterySignals,
   masteryLevelFromScore,
 } from "../src/services/mastery-signal-emitter.js";
@@ -15,6 +17,28 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
   delete process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2;
 });
+
+/** Recording fake of the outbox insert chain used by enqueueAdaptiveEvent. */
+function fakeOutboxDb() {
+  const rows: Array<Record<string, unknown>> = [];
+  return {
+    rows,
+    db: {
+      insert: () => ({
+        values: (v: Record<string, unknown>) => {
+          rows.push(v);
+          return {
+            onConflictDoNothing: () => ({
+              returning: async () => [{ id: "outbox-1" }],
+            }),
+          };
+        },
+      }),
+      select: () => ({}),
+      update: () => ({}),
+    },
+  };
+}
 
 test("buildMasterySignals carries the metadata the progression rules read", () => {
   const [signal] = buildMasterySignals([
@@ -38,62 +62,132 @@ test("masteryLevelFromScore buckets match the canonical web thresholds", () => {
   assert.equal(masteryLevelFromScore(0.65), "on_grade_level");
   assert.equal(masteryLevelFromScore(0.5), "approaching");
   assert.equal(masteryLevelFromScore(0.2), "emerging");
-  // Canonical: anything below 0.15 is not_started (was ">0 emerging" before
-  // Sprint 7 unified the bucketing in @aivo/scoring).
   assert.equal(masteryLevelFromScore(0.1), "not_started");
   assert.equal(masteryLevelFromScore(0), "not_started");
 });
 
-test("emitMasterySignals posts the candidates payload when the flag is on", async () => {
+test("emitMasterySignals enqueues ONE durable outbox row (no direct fetch)", async () => {
   process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2 = "1";
-  const calls: Array<{ url: string; body: any }> = [];
-  globalThis.fetch = (async (url: any, init: any) => {
-    calls.push({ url: String(url), body: JSON.parse(init.body) });
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
     return new Response("{}", { status: 200 });
   }) as typeof fetch;
+  const { db, rows } = fakeOutboxDb();
 
   await emitMasterySignals({
+    db: db as never,
     tenantId: "t-1",
     learnerId: "lrn-1",
+    sessionId: "sess-1",
     movements: [{ skillId: "skl-1", subjectId: "math", before: 0.5, after: 0.7 }],
-    currentProfile: { deliveryLevel: "3", gradeBand: "5", baselineCompletedAt: "2026-01-01T00:00:00.000Z" },
+    currentProfile: {
+      deliveryLevel: "3",
+      gradeBand: "5",
+      baselineCompletedAt: "2026-01-01T00:00:00.000Z",
+    },
   });
 
-  assert.equal(calls.length, 1);
-  assert.match(calls[0]!.url, /\/api\/recommendations\/candidates$/);
-  assert.equal(calls[0]!.body.learnerId, "lrn-1");
-  assert.equal(calls[0]!.body.tenantId, "t-1");
-  assert.equal(calls[0]!.body.signals.length, 1);
-  assert.equal(calls[0]!.body.currentProfile.gradeBand, "5");
+  assert.equal(fetchCalls, 0); // durable path — the drain worker delivers
+  assert.equal(rows.length, 1);
+  const row = rows[0]!;
+  assert.equal(row.eventType, "learning.mastery_signals");
+  assert.equal(row.audience, "recommendation-svc");
+  assert.equal(row.targetPath, "/api/recommendations/candidates");
+  assert.equal(row.sourceService, "learning-svc");
+  assert.equal(row.tenantId, "t-1");
+  assert.equal(row.idempotencyKey, "mastery-signals:sess-1");
+  const payload = row.payload as { learnerId: string; tenantId: string; signals: unknown[] };
+  assert.equal(payload.learnerId, "lrn-1");
+  assert.equal(payload.tenantId, "t-1");
+  assert.equal(payload.signals.length, 1);
 });
 
 test("emitMasterySignals is a no-op when the flag is explicitly off or nothing moved", async () => {
-  let called = 0;
-  globalThis.fetch = (async () => {
-    called += 1;
-    return new Response("{}");
-  }) as typeof fetch;
-
-  // Sprint 5: unset now defaults ON, so the off-case must be explicit.
+  const { db, rows } = fakeOutboxDb();
   process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2 = "0";
   await emitMasterySignals({
+    db: db as never,
     tenantId: "t-1",
     learnerId: "lrn-1",
     movements: [{ skillId: "s", subjectId: "m", before: 0, after: 0.5 }],
   });
   process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2 = "1";
-  await emitMasterySignals({ tenantId: "t-1", learnerId: "lrn-1", movements: [] });
-  assert.equal(called, 0);
+  await emitMasterySignals({ db: db as never, tenantId: "t-1", learnerId: "lrn-1", movements: [] });
+  assert.equal(rows.length, 0);
 });
 
-test("emitMasterySignals swallows network failures", async () => {
-  process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2 = "1";
-  globalThis.fetch = (async () => {
-    throw new Error("ECONNREFUSED");
+test("deliverLearningOutboxRow sends service auth headers and succeeds on 2xx", async () => {
+  const captured: Array<{ url: string; headers: Record<string, string> }> = [];
+  globalThis.fetch = (async (url: any, init: any) => {
+    captured.push({ url: String(url), headers: init.headers });
+    return new Response("{}", {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
   }) as typeof fetch;
-  await emitMasterySignals({
+
+  const result = await deliverLearningOutboxRow({
+    id: "o1",
     tenantId: "t-1",
     learnerId: "lrn-1",
-    movements: [{ skillId: "s", subjectId: "m", before: 0, after: 0.5 }],
+    eventType: "learning.mastery_signals",
+    payload: { learnerId: "lrn-1", tenantId: "t-1", signals: [] },
+    audience: "recommendation-svc",
+    targetPath: "/api/recommendations/candidates",
+    correlationId: "corr-1",
+    causationId: null,
+    idempotencyKey: "mastery-signals:sess-1",
+    attempts: 0,
   });
+  assert.deepEqual(result, { ok: true });
+  assert.equal(captured.length, 1);
+  const headers = captured[0]!.headers;
+  // The canonical internal service contract: identity + audience + scope.
+  assert.ok(headers["x-service-token"], "must present the service secret");
+  assert.equal(headers["x-internal-service"], "learning-svc");
+  assert.equal(headers["x-aivo-audience"], "recommendation-svc");
+  assert.equal(headers["x-tenant-id"], "t-1");
+  assert.equal(headers["x-idempotency-key"], "mastery-signals:sess-1");
+});
+
+test("deliverLearningOutboxRow inspects non-2xx: 401 dead-letters, 503 retries", async () => {
+  globalThis.fetch = (async () =>
+    new Response("denied", { status: 401 })) as typeof fetch;
+  const denied = await deliverLearningOutboxRow({
+    id: "o1",
+    tenantId: "t-1",
+    learnerId: "lrn-1",
+    eventType: "learning.mastery_signals",
+    payload: {},
+    audience: "recommendation-svc",
+    targetPath: "/api/recommendations/candidates",
+    correlationId: null,
+    causationId: null,
+    idempotencyKey: "k1",
+    attempts: 0,
+  });
+  assert.equal(denied.ok, false);
+  if (!denied.ok) {
+    assert.equal(denied.retryable, false); // auth failure is not retryable
+    assert.match(denied.error, /401/);
+  }
+
+  globalThis.fetch = (async () =>
+    new Response("busy", { status: 503 })) as typeof fetch;
+  const busy = await deliverLearningOutboxRow({
+    id: "o2",
+    tenantId: "t-1",
+    learnerId: "lrn-1",
+    eventType: "learning.mastery_signals",
+    payload: {},
+    audience: "recommendation-svc",
+    targetPath: "/api/recommendations/candidates",
+    correlationId: null,
+    causationId: null,
+    idempotencyKey: "k2",
+    attempts: 0,
+  });
+  assert.equal(busy.ok, false);
+  if (!busy.ok) assert.equal(busy.retryable, true);
 });

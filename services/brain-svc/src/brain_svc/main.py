@@ -42,7 +42,21 @@ logging.getLogger("uvicorn.access").addFilter(_ExpectedNotFoundFilter())
 async def lifespan(app: FastAPI):
     if engine is not None:
         Base.metadata.create_all(bind=engine)
-    yield
+    # ADR 0011 Phase 8: fleet-safe adaptive-outbox drain (regression-signal
+    # delivery to recommendation-svc with service auth + bounded retry).
+    drain_task = None
+    if engine is not None and os.environ.get("NODE_ENV") != "test":
+        import asyncio
+
+        from brain_svc.models.database import SessionLocal
+        from brain_svc.services.outbox import run_outbox_drain_loop
+
+        drain_task = asyncio.create_task(run_outbox_drain_loop(SessionLocal))
+    try:
+        yield
+    finally:
+        if drain_task is not None:
+            drain_task.cancel()
 
 app = FastAPI(
     title="AIVO Brain Service",

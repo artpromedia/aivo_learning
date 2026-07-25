@@ -213,7 +213,33 @@ test("the promise, end to end: leveled generation → skill walk → upward evid
   const distinctSkills = new Set([s1.skillCode, s2.skillCode, s3.skillCode]);
   assert.equal(distinctSkills.size, 3, `sessions must rotate skills: ${[...distinctSkills].join(", ")}`);
 
-  // ---- The upward-ratchet evidence contract --------------------------------
+  // ---- The upward-ratchet evidence contract (ADR 0011: durable) -----------
+  // Completions no longer fire-and-forget: each enqueues an outbox row in
+  // the SAME database, and the drain worker delivers with service auth.
+  // Assert the durable rows, then run a real drain pass through the
+  // authenticated delivery path (the stubbed fetch captures the payloads).
+  const dbmod = await import("@aivo/db");
+  const outboxRows = await db
+    .select()
+    .from(dbmod.adaptiveEventOutbox)
+    .where(
+      (await import("drizzle-orm")).eq(dbmod.adaptiveEventOutbox.learnerId, fam.learnerId),
+    );
+  const signalRows = outboxRows.filter(
+    (r: { eventType: string }) => r.eventType === "learning.mastery_signals",
+  );
+  assert.ok(
+    signalRows.length >= 3,
+    `every completion enqueues a durable signal row; got ${signalRows.length}`,
+  );
+  const { deliverLearningOutboxRow } = await import(
+    "../src/services/mastery-signal-emitter.js"
+  );
+  const drainStats = await dbmod.drainAdaptiveOutboxOnce(db, {
+    sourceService: "learning-svc",
+    deliver: deliverLearningOutboxRow,
+  });
+  assert.ok(drainStats.delivered >= 3, `drain must deliver the rows; got ${JSON.stringify(drainStats)}`);
   assert.ok(candidatePayloads.length >= 3, "every completion emits candidate signals");
   const last = candidatePayloads[candidatePayloads.length - 1];
 
