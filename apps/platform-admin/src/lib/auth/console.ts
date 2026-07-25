@@ -2,7 +2,9 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { Permission, permissionsForRole, hasPermission } from "@aivo/security/permissions";
 import { requirePlatform } from "./session";
-import { canSee, canManage, NAV_PERMISSION, type PlatformRole } from "@/lib/rbac/roles";
+import {
+  canSee, canManage, NAV_PERMISSION, platformRoleFromWire, type PlatformRole,
+} from "@/lib/rbac/roles";
 
 /**
  * Platform session VIEW + per-console authorization (the design's three-layer
@@ -33,20 +35,10 @@ export interface PlatformSessionView {
   mfaVerified: boolean;
 }
 
-/** Map a wire/JWT role to the design's lowercase PlatformRole (least-privilege default). */
-export function platformRoleFromWire(wireRole: string): PlatformRole {
-  switch (wireRole.toUpperCase()) {
-    case "PLATFORM_ADMIN": return "super";
-    case "DEVOPS": return "devops";
-    case "FINANCE": return "finance";
-    case "SALES": return "sales";
-    case "MARKETING": return "marketing";
-    case "ENGINEERING": return "security";
-    case "SUPPORT":
-    case "CUSTOMER_CARE": return "support";
-    default: return "support";
-  }
-}
+// The wire-role → UX-family map lives with the role matrix it indexes into
+// (lib/rbac/roles.ts), so client components and tests can read it without
+// pulling in this server-only module.
+export { platformRoleFromWire };
 
 /** Build the design-facing view from the validated platform session. */
 export async function requirePlatformView(): Promise<PlatformSessionView> {
@@ -55,12 +47,16 @@ export async function requirePlatformView(): Promise<PlatformSessionView> {
     actor.permissions && actor.permissions.length > 0
       ? actor.permissions
       : permissionsForRole(user.role).map((p) => String(p));
+  const role = platformRoleFromWire(user.role);
+  // A platform role we have no UX mapping for gets nothing, not a guess. The
+  // denied page is deliberately non-disclosing (§10).
+  if (!role) redirect("/platform/denied");
   return {
     operatorId: user.id,
     name: user.name,
     email: user.email,
     wireRole: user.role,
-    role: platformRoleFromWire(user.role),
+    role,
     permissions,
     stepUpUntil: typeof session.stepUpUntil === "number" ? session.stepUpUntil : 0,
     mfaVerified: session.mfa === true,

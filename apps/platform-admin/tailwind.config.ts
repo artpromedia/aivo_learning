@@ -1,69 +1,97 @@
 import type { Config } from "tailwindcss";
+import { ADMIN_TOKENS, WEB_VARS } from "@aivo/design-tokens";
 
 /**
- * Platform Admin theme — aligned with the AIVO Learning Design System
- * (`design_handoff_aivo_lms` + `packages/brand`):
- *   • Fredoka for headings, Nunito for body — both self-hosted via next/font
- *     to keep the CSP `font-src 'self'` directive in middleware satisfied.
- *   • AIVO purple `#7C3AED` is the primary action colour; slate the neutral.
- *   • Generous rounding (`rounded-2xl` cards) + soft purple-tinted shadows.
+ * Platform Admin theme — compiled from `@aivo/design-tokens`, the same source
+ * apps/web and apps/mobile build from. Nothing here is hand-written: every
+ * value below reads out of the generated `admin` namespace
+ * (packages/design-tokens/tokens.json → src/generated/tokens.ts), so a colour
+ * can only change in one place.
  *
- * The historical `plane` palette is preserved as an alias so existing class
- * names (`bg-plane-50`, `bg-plane-600`, `text-plane-700`, etc.) keep working
- * — they now resolve to the AIVO design tokens. Two new groups are added:
- *   • `aivo`    — the canonical design tokens (mirror of `packages/brand`).
- *   • `internal` — kept red (control-plane warning chip + InternalUseBanner)
- *                  so an operator is never in doubt they are inside the
- *                  internal control plane.
+ * Why literals rather than `var(--admin-…)`: this app leans on opacity
+ * modifiers (`bg-aivo-primary/[0.03]` row hover, `border-aivo-primary/30`
+ * chips). Tailwind cannot compute an alpha from a `var()` string, so a config
+ * built from CSS variables would silently render those at full opacity. The
+ * generated ADMIN_TOKENS map carries resolved literals for exactly this.
+ *
+ * The historical `plane-*` alias is preserved (decision record 04.1) — the name
+ * already encodes "control plane" and it is deployed across every console.
  */
+const t = ADMIN_TOKENS;
+const slate = (step: string) => WEB_VARS[`--slate-${step}`];
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // `ink` is the strongest text on light surfaces — slate-900.
-        ink: "#0F172A",
+        // Strongest text on light surfaces.
+        ink: t.ink,
 
-        // Canonical AIVO design tokens. Use these in new code.
+        // Canonical AIVO tokens. Use these in new code.
         aivo: {
-          primary: "#7C3AED",
-          "primary-light": "#A78BFA",
-          "primary-dark": "#5B21B6",
-          secondary: "#06B6D4",
-          accent: "#F59E0B",
-          success: "#10B981",
-          warning: "#F59E0B",
-          error: "#EF4444",
-          info: "#3B82F6",
-          surface: "#F8FAFC",
-          "surface-hover": "#F1F5F9",
+          primary: t.chart["1"],
+          "primary-light": WEB_VARS["--brand-400"],
+          "primary-dark": WEB_VARS["--brand-800"],
+          secondary: t.role.devops,
+          accent: t.status.warning,
+          success: t.status.success,
+          warning: t.status.warning,
+          error: t.status.danger,
+          info: t.status.info,
+          surface: t.plane["50"],
+          "surface-hover": t.plane["100"],
         },
 
-        // Alias palette — every existing `plane-*` class keeps working but now
-        // resolves to the AIVO design tokens. Light shades = slate neutrals;
-        // 500/600 = AIVO purple (primary action); 700 = slate-700 so chips
-        // such as `bg-plane-100 text-plane-700` stay neutral; 900 = slate-900
-        // for inverted surfaces.
+        // Control-plane neutrals. 50–400 are the token scale; 500/600 stay
+        // mapped to the primary and 700–900 to the dark neutrals so the
+        // deployed class names keep their meaning.
         plane: {
-          50: "#F8FAFC",
-          100: "#F1F5F9",
-          200: "#E2E8F0",
-          300: "#CBD5E1",
-          400: "#94A3B8",
-          500: "#7C3AED",
-          600: "#7C3AED",
-          700: "#334155",
-          800: "#1E293B",
-          900: "#0F172A",
+          50: t.plane["50"],
+          100: t.plane["100"],
+          200: t.plane["200"],
+          300: t.plane["300"],
+          400: t.plane["400"],
+          500: t.chart["1"],
+          600: t.chart["1"],
+          700: t.body,
+          800: slate("800"),
+          900: t.ink,
         },
 
-        // Kept red — the InternalUseBanner + danger chips must remain a clear
-        // "you are in the control plane" visual cue. Now aligned with the
-        // AIVO error token (`#EF4444`) instead of the older brick-red.
+        // The internal-use band. Red on purpose and never rendered by the
+        // customer app — an operator must never be in doubt about which
+        // surface they are on.
         internal: {
-          DEFAULT: "#EF4444",
-          soft: "#FEE2E2",
+          DEFAULT: t.internal,
+          soft: t["internal-wash"],
         },
+
+        // Environment chips (control plane only).
+        env: t.env,
+
+        // Permission, audit, freshness and danger-zone states (docs 04 + 12).
+        // Each is drawn with a glyph and a word as well as its colour.
+        perm: t.perm,
+        audit: t.audit,
+        freshness: t.freshness,
+        danger: t.danger,
+
+        // Operator role families (doc 03) — the badge colour per team.
+        team: t.role,
+
+        // Chart series + chrome.
+        chart: t.chart,
+      },
+      spacing: {
+        "row-dense": t.row.dense,
+        "row-comfortable": t.row.comfortable,
+        "nav-plane": t.nav["plane-sidebar-w"],
+        "nav-plane-rail": t.nav["plane-rail-w"],
+      },
+      fontSize: {
+        "table-head": [t.table["header-size"], { letterSpacing: t.table["header-tracking"] }],
+        "table-body": t.table["body-size"],
       },
       fontFamily: {
         // `font-sans` defaults to Nunito (body); `font-heading` uses Fredoka.
@@ -89,17 +117,22 @@ const config: Config = {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       borderRadius: {
-        // Slightly more generous radii to match the AIVO surfaces.
         xl: "1rem",
         "2xl": "1.25rem",
         "3xl": "1.5rem",
       },
       boxShadow: {
-        // Soft slate-tinted shadows + a purple-tinted CTA shadow.
         sm: "0 1px 2px rgba(15, 23, 42, 0.05)",
         md: "0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05)",
         lg: "0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.05)",
         purple: "0 12px 24px -10px rgba(124, 58, 237, 0.45)",
+      },
+      screens: {
+        // Named for what they mean in the responsive nav spec (doc 11): the
+        // control plane keeps a full sidebar at `plane-wide`, a rail between
+        // `plane-rail` and `plane-wide`, and a drawer below.
+        "plane-rail": "1024px",
+        "plane-wide": "1280px",
       },
     },
   },

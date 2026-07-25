@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, Tablet, type LucideIcon,
+  TicketPercent, Tablet, FileDown, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -59,6 +59,10 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     label: "Platform",
     items: [
       { navKey: "feature-flags", label: "Feature flags", href: "/platform/feature-flags", icon: Flag },
+      // Versioned configuration changes (draft → validate → diff → justify →
+      // step-up → apply/schedule → receipt), split out of Settings so that
+      // changing how the platform behaves is never a plain form save.
+      { navKey: "platform-config", label: "Platform configuration", href: "/platform/config", icon: SlidersHorizontal },
       { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },
       { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
       { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
@@ -68,7 +72,13 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
   },
   {
     label: "Governance",
-    items: [{ navKey: "access", label: "Access & roles", href: "/platform/access", icon: KeyRound }],
+    items: [
+      { navKey: "access", label: "Access & roles", href: "/platform/access", icon: KeyRound },
+      // The export job queue. Every sensitive extract in the control plane is
+      // an asynchronous, policy-checked, audited job that lands here — there is
+      // no synchronous "download everything" button anywhere.
+      { navKey: "exports", label: "Exports", href: "/platform/exports", icon: FileDown },
+    ],
   },
   {
     label: "Account",

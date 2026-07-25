@@ -4,6 +4,7 @@ import { districtEnterpriseModeEnabled } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { EmptyState } from "@/components/states/EmptyState";
+import { DISTRICT_CONSOLE_ROLES } from "@/lib/admin/access";
 
 /**
  * District-admin console gate, in two layers:
@@ -16,11 +17,22 @@ import { EmptyState } from "@/components/states/EmptyState";
  *    route gates, which 404 the backing APIs when off). When off we render an
  *    honest "not enabled" state instead of pages whose APIs are absent.
  *
- * 2. Role gate — only district_admin (and platform_admin, who may inspect any
- *    district) may reach the console; everyone else — including school
- *    admins — gets PermissionDenied. The backend is the real authority
- *    (every `/api/district/*` route re-checks the role + tenant scope); this
- *    is the UX-layer gate so the pages never render for the wrong role.
+ * 2. Role gate — only the organization's own administrators reach the console;
+ *    everyone else — including school admins — gets PermissionDenied. The
+ *    backend is the real authority (every `/api/district/*` route re-checks the
+ *    role + tenant scope); this is the UX-layer gate so the pages never render
+ *    for the wrong role.
+ *
+ *    `platform_admin` is NOT on this list. An AIVO operator inspecting a
+ *    customer organization does it through the audited impersonation workflow —
+ *    time-boxed, case-referenced, and loud (ImpersonationBanner) — which lands
+ *    them here holding the customer role they are acting as. Granting operators
+ *    ordinary access instead made operator activity indistinguishable from the
+ *    district's own staff in every downstream log and gave a control-plane
+ *    session a customer-app door. Both are gone.
+ *
+ *    Sponsor organizations (nonprofit / foundation) administer the same console
+ *    over the same routes; only the terminology differs (see `org.term.*`).
  */
 export default async function DistrictAdminLayout({ children }: { children: React.ReactNode }) {
   if (!districtEnterpriseModeEnabled(process.env as Record<string, string | undefined>)) {
@@ -35,7 +47,7 @@ export default async function DistrictAdminLayout({ children }: { children: Reac
     );
   }
   const user = await getCurrentUser();
-  if (user?.role !== "district_admin" && user?.role !== "platform_admin") {
+  if (!user || !DISTRICT_CONSOLE_ROLES.includes(user.role)) {
     const t = await getTranslations("admin");
     return (
       <div className="mx-auto max-w-md py-10">

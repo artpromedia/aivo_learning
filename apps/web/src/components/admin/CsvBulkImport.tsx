@@ -188,7 +188,7 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
       </div>
 
       {valError ? (
-        <div className="rounded-xl bg-internal-soft px-4 py-3 text-sm font-semibold text-internal">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-error">
           Validation failed — the admin backend is unavailable or the CSV could not be read.
         </div>
       ) : null}
@@ -224,7 +224,7 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
       ) : null}
 
       {runError ? (
-        <div className="rounded-xl bg-internal-soft px-4 py-3 text-sm font-semibold text-internal">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-error">
           Import failed — please retry. No partial duplicates are created (the import is idempotent).
         </div>
       ) : null}

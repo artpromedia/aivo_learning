@@ -107,13 +107,23 @@ const webResolved = Object.fromEntries(
   flatten(tokens.root).map(({ dotted, value }) => [cssVarName(dotted), literal(value)]),
 );
 
+// The admin subtree is emitted with references already resolved. Tailwind needs
+// literal colours: an opacity modifier (`bg-aivo-primary/5`, used throughout the
+// control plane) cannot be computed from a `var(--x)` string, so a config built
+// out of CSS variables would silently drop every alpha. Literals here keep
+// tokens.json the single source while Tailwind still gets what it can compute.
+const adminResolved = resolveTree(tokens.root.admin ?? {});
+
 const tsOut =
-  `${banner("native + web var map")}\n` +
+  `${banner("native + web var map + admin")}\n` +
   `/* eslint-disable */\n` +
   `export const NATIVE_TOKENS = ${serialize(nativeResolved)} as const;\n\n` +
   `/** Every :root custom property with its literal value — used by the parity tests\n` +
   ` *  that prove web CSS and native TS render the same colour. */\n` +
   `export const WEB_VARS: Readonly<Record<string, string>> = ${serialize(webResolved)};\n\n` +
+  `/** The admin namespace with every reference resolved to a literal, for the two\n` +
+  ` *  admin Tailwind configs (see the note in build-tokens.mjs on why not vars). */\n` +
+  `export const ADMIN_TOKENS = ${serialize(adminResolved)} as const;\n\n` +
   `export const BREAKPOINTS = ${serialize(tokens.breakpoints)} as const;\n`;
 
 // ── write / check ───────────────────────────────────────────────────────────

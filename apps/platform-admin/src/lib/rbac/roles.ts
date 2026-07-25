@@ -1,11 +1,27 @@
 import { Permission } from "@aivo/security/permissions";
+import { ADMIN_TOKENS } from "@aivo/design-tokens";
 
 /**
- * Platform operator roles (RBAC UX layer) — the seven teams that share the
+ * Platform operator roles (RBAC UX layer) — the NINE teams that share the
  * control plane. This map MIRRORS the server policy for UX (nav filtering,
  * read-only chrome); it is NOT a security boundary. Every request is authorized
  * server-side from the signed session's real `@aivo/security` permission set
  * (see lib/auth/console.ts → requireConsole + the BFF + each service).
+ *
+ * Seven families shipped first. Doc 03 of the admin enterprise design adds the
+ * two the control plane had been folding into their nearest neighbour:
+ *
+ *   · `engineering` — product engineers who are not SRE. They were being mapped
+ *     onto `security`, which handed every engineer Security-ops manage, audit
+ *     manage, compliance manage AND impersonation. Engineering reads
+ *     system-health, jobs, feature flags, AI governance and the audit trail;
+ *     it manages nothing by default.
+ *   · `care` — Customer Care, a strict subset of Support: it manages support
+ *     cases and reads tenant/learner metadata, and it is **excluded from
+ *     impersonation by design**. It was being mapped onto `support`, which
+ *     carries impersonation.
+ *
+ * Both changes are privilege REDUCTIONS for the operators they affect.
  */
 export type PlatformRole =
   | "super"
@@ -14,7 +30,9 @@ export type PlatformRole =
   | "sales"
   | "marketing"
   | "security"
-  | "support";
+  | "support"
+  | "engineering"
+  | "care";
 
 export type AccessLevel = "manage" | "read";
 
@@ -22,39 +40,131 @@ export interface RoleMeta {
   label: string;
   short: string;
   team: string;
-  color: string; // hex, used for the operator avatar / role badge
+  /** Operator avatar / role badge colour — from the `admin.role` token group. */
+  color: string;
 }
 
+const team = ADMIN_TOKENS.role;
+
 export const ROLES: Record<PlatformRole, RoleMeta> = {
-  super: { label: "Platform Super Admin", short: "PLATFORM_ADMIN", team: "Platform", color: "#7C3AED" },
-  devops: { label: "DevOps / SRE", short: "PLATFORM_SRE", team: "Engineering", color: "#06B6D4" },
-  finance: { label: "Finance Operations", short: "PLATFORM_FINANCE", team: "Finance", color: "#10B981" },
-  sales: { label: "Sales / Revenue", short: "PLATFORM_SALES", team: "Sales", color: "#F59E0B" },
-  marketing: { label: "Marketing", short: "PLATFORM_MKT", team: "Marketing", color: "#EC4899" },
-  security: { label: "Security & Trust", short: "PLATFORM_SECOPS", team: "Security", color: "#EF4444" },
-  support: { label: "Customer Support", short: "PLATFORM_SUPPORT", team: "Support", color: "#6366F1" },
+  super: { label: "Platform Super Admin", short: "PLATFORM_ADMIN", team: "Platform", color: team.super },
+  devops: { label: "DevOps / SRE", short: "PLATFORM_SRE", team: "Infrastructure", color: team.devops },
+  finance: { label: "Finance Operations", short: "PLATFORM_FINANCE", team: "Finance", color: team.finance },
+  sales: { label: "Sales / Revenue", short: "PLATFORM_SALES", team: "Sales", color: team.sales },
+  marketing: { label: "Marketing", short: "PLATFORM_MKT", team: "Marketing", color: team.marketing },
+  security: { label: "Security & Trust", short: "PLATFORM_SECOPS", team: "Security", color: team.security },
+  support: { label: "Customer Support", short: "PLATFORM_SUPPORT", team: "Support", color: team.support },
+  engineering: { label: "Engineering", short: "PLATFORM_ENG", team: "Engineering", color: team.engineering },
+  care: { label: "Customer Care", short: "PLATFORM_CARE", team: "Customer Care", color: team.care },
 };
 
 /**
  * navKey -> access level per role. A missing key means "no access" (the nav item
  * is hidden and the route redirects server-side). `read` shows the console but
  * hides every mutating control. `settings` is available to everyone.
+ *
+ * This is the access matrix in doc 03, transcribed row for row. Two consoles are
+ * new in this design: `platform-config` (the versioned configuration-change
+ * flow that splits out of Settings) and `exports` (the export job queue). WHICH
+ * datasets a role may export is a separate, finer question answered by the
+ * export policy matrix — this map only says who reaches the console.
  */
 export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLevel>>> = {
   super: {
     overview: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
-    billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage", "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
-    compliance: "manage", audit: "manage", "feature-flags": "manage", impersonation: "manage",
-    support: "manage", content: "manage", access: "manage", emails: "manage", pilots: "manage",
-    "curriculum-mappings": "manage", provision: "manage",
+    billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage",
+    "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
+    compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
+    impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
+    pilots: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
   },
-  devops: { overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage", "ai-governance": "read", audit: "read" },
-  finance: { overview: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage", "collaboration-limits": "manage", tenants: "read", compliance: "read" },
-  sales: { overview: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read", coupons: "read", seats: "read", "collaboration-limits": "read", provision: "manage" },
-  marketing: { overview: "read", content: "manage", tenants: "read", "ai-governance": "read" },
-  security: { overview: "read", security: "manage", audit: "manage", compliance: "manage", impersonation: "manage", "ai-governance": "manage", learners: "read" },
-  support: { overview: "read", support: "manage", impersonation: "manage", tenants: "read", learners: "read" },
+  devops: {
+    overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
+    "platform-config": "read", "ai-governance": "read", audit: "read",
+  },
+  finance: {
+    overview: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
+    coupons: "manage", seats: "manage", "collaboration-limits": "manage", tenants: "read",
+    compliance: "read", exports: "read",
+  },
+  sales: {
+    overview: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read",
+    coupons: "read", seats: "read", "collaboration-limits": "read", provision: "manage",
+  },
+  marketing: {
+    overview: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
+    "ai-governance": "read", emails: "read",
+  },
+  security: {
+    overview: "read", security: "manage", audit: "manage", compliance: "manage",
+    impersonation: "manage", "ai-governance": "manage", learners: "read",
+    "platform-config": "read", exports: "manage",
+  },
+  support: {
+    overview: "read", support: "manage", impersonation: "manage", tenants: "read",
+    learners: "read", exports: "read",
+  },
+  // Read-only across the operational surfaces an engineer needs to debug with.
+  // No manage anywhere: an engineer who needs to change production asks the
+  // owning team, and that request leaves a trail.
+  engineering: {
+    overview: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
+    "platform-config": "read", "ai-governance": "read", audit: "read",
+  },
+  // Support minus impersonation. `impersonation` is absent on purpose and the
+  // rbac test asserts it stays absent — this is the whole point of splitting
+  // Care out of Support.
+  care: {
+    overview: "read", support: "manage", tenants: "read", learners: "read",
+  },
 };
+
+/**
+ * Roles that may ever start an impersonation session. Care is deliberately not
+ * here (doc 03); the matrix above already omits the console, and this constant
+ * lets the impersonation console and its tests state the rule directly instead
+ * of inferring it from an absence.
+ */
+export const IMPERSONATION_ROLES: readonly PlatformRole[] = ["super", "security", "support"] as const;
+
+/**
+ * Map a wire/JWT role to the design's lowercase PlatformRole.
+ *
+ * Total over `PLATFORM_ADMIN_ROLES` — nothing else reaches this function,
+ * because `validatePlatformClaims` has already rejected any session whose role
+ * is not a platform role. Two mappings changed with the nine-family split, both
+ * privilege reductions:
+ *
+ *   ENGINEERING    was → "security", now → "engineering". Mapping engineers
+ *                  onto Security & Trust gave every one of them Security-ops
+ *                  manage, compliance manage, audit manage and impersonation.
+ *   CUSTOMER_CARE  was → "support", now → "care". Support carries
+ *                  impersonation; Care is defined by not having it.
+ *
+ * `security` has no wire role yet: identity-svc's Role enum has no SECURITY
+ * member, so today a Security & Trust operator signs in as PLATFORM_ADMIN. The
+ * family stays in the matrix (Access & roles documents it, the nav filter is
+ * written against it) and a dedicated wire role is a flagged backend
+ * requirement for packet A2 rather than something invented here.
+ *
+ * An unrecognized role returns `null` and the caller sends the operator to the
+ * denied page. The old `default: "support"` silently handed any role this
+ * function had not been taught about support manage AND impersonation — a
+ * fallback that grew more authority the less it understood.
+ */
+export function platformRoleFromWire(wireRole: string): PlatformRole | null {
+  switch (wireRole.toUpperCase()) {
+    case "PLATFORM_ADMIN": return "super";
+    case "DEVOPS": return "devops";
+    case "FINANCE": return "finance";
+    case "SALES": return "sales";
+    case "MARKETING": return "marketing";
+    case "SUPPORT": return "support";
+    case "ENGINEERING": return "engineering";
+    case "CUSTOMER_CARE": return "care";
+    default: return null;
+  }
+}
 
 export function accessLevel(role: PlatformRole, navKey: string): AccessLevel | null {
   if (navKey === "settings") return "manage";
@@ -68,6 +178,15 @@ export function canManage(role: PlatformRole, navKey: string): boolean {
 }
 
 /**
+ * Consoles a role does NOT hold, given the standard grant for its family. The
+ * read-only and narrowed-access chrome (doc 12) needs to name what is missing —
+ * "you can't do that" without saying what "that" is teaches an operator nothing.
+ */
+export function navKeysWithout(role: PlatformRole, allNavKeys: readonly string[]): string[] {
+  return allNavKeys.filter((key) => !canSee(role, key));
+}
+
+/**
  * Capability matrix rows for the Access & roles console. Each area aggregates the
  * highest access the role holds across its nav keys.
  */
@@ -76,8 +195,14 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Tenancy", keys: ["tenants", "provision", "pilots", "learners", "collaboration-limits"] },
   { label: "Billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
   { label: "Trust & safety", keys: ["security", "ai-governance", "compliance", "audit"] },
-  { label: "Platform ops", keys: ["system-health", "jobs", "feature-flags", "support", "content", "curriculum-mappings", "impersonation", "emails"] },
-  { label: "Access", keys: ["access"] },
+  {
+    label: "Platform ops",
+    keys: [
+      "system-health", "jobs", "feature-flags", "platform-config", "support", "content",
+      "curriculum-mappings", "impersonation", "emails",
+    ],
+  },
+  { label: "Governance", keys: ["access", "exports"] },
 ];
 
 /**
@@ -106,10 +231,18 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   compliance: Permission.ComplianceRead,
   audit: Permission.AuditRead,
   "feature-flags": Permission.FeatureFlagsRead,
+  // Platform configuration splits out of Settings. Seeing it is the same
+  // authority as seeing a feature flag; APPLYING a change additionally needs a
+  // fresh `platform.config` step-up grant and a change reference (flow #12).
+  "platform-config": Permission.FeatureFlagsRead,
   impersonation: Permission.PlatformRead,
   support: Permission.SupportRead,
   content: Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
   access: Permission.UserRead,
+  // Reaching the export queue is broad on purpose — an operator should be able
+  // to see the status of a job they requested. WHAT may be exported is decided
+  // per dataset by the export policy matrix, not by this permission.
+  exports: Permission.PlatformRead,
   settings: Permission.PlatformRead,
 };

@@ -37,9 +37,17 @@ function walk(dir, extensions, out = []) {
   return out;
 }
 
-// ── 1. no hand-written colour in the two token consumers ────────────────────
+// ── 1. no hand-written colour in the token consumers ────────────────────────
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
-for (const file of ["apps/web/src/app/globals.css", "apps/mobile/src/theme.ts"]) {
+for (const file of [
+  "apps/web/src/app/globals.css",
+  "apps/mobile/src/theme.ts",
+  // The control plane joined the token source in packet A1: its Tailwind theme
+  // is compiled from the `admin` namespace, so a hex here means the two admin
+  // contexts have started to diverge again.
+  "apps/platform-admin/tailwind.config.ts",
+  "apps/platform-admin/src/app/globals.css",
+]) {
   const source = read(file);
   // Mask comments: prose may legitimately quote a value while explaining why
   // it no longer lives here.

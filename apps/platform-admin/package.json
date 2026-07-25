@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@aivo/design-tokens": "workspace:*",
     "@aivo/security": "workspace:*",
     "@simplewebauthn/browser": "^11.0.0",
     "jose": "^6.0.11",

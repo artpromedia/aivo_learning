@@ -1,6 +1,12 @@
-import { NATIVE_TOKENS } from "./generated/tokens";
+import { NATIVE_TOKENS, ADMIN_TOKENS } from "./generated/tokens";
 
 export type NativeTokens = typeof NATIVE_TOKENS;
+
+/**
+ * The admin namespace (doc 04): two admin contexts — the internal control plane
+ * and the customer enterprise console — compiled from one token source.
+ */
+export type AdminTokens = typeof ADMIN_TOKENS;
 
 /**
  * Two theme families, per the design-system decision record (03):

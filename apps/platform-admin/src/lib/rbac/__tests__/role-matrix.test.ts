@@ -1,0 +1,166 @@
+import { describe, it, expect } from "vitest";
+import {
+  ROLES, ROLE_ACCESS, CAP_AREAS, NAV_PERMISSION, IMPERSONATION_ROLES,
+  accessLevel, canSee, canManage, navKeysWithout, type PlatformRole,
+} from "@/lib/rbac/roles";
+import { platformRoleFromWire } from "@/lib/rbac/roles";
+import { PLATFORM_NAV } from "@/components/nav/platform-admin-nav";
+import { PLATFORM_ADMIN_ROLES } from "@aivo/security/platform";
+
+const ROLE_IDS = Object.keys(ROLES) as PlatformRole[];
+const NAV_KEYS = PLATFORM_NAV.flatMap((group) => group.items.map((item) => item.navKey));
+
+/**
+ * The access matrix in doc 03, asserted rather than described. Blank in the doc
+ * means "no access"; `R` and `M` are the two access levels.
+ */
+const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
+  overview: { super: "R", devops: "R", finance: "R", sales: "R", marketing: "R", security: "R", support: "R", engineering: "R", care: "R" },
+  "system-health": { super: "M", devops: "M", engineering: "R" },
+  jobs: { super: "M", devops: "M", engineering: "R" },
+  tenants: { super: "M", finance: "R", sales: "M", marketing: "R", support: "R", care: "R" },
+  provision: { super: "M", sales: "M" },
+  pilots: { super: "M" },
+  learners: { super: "M", security: "R", support: "R", care: "R" },
+  billing: { super: "M", finance: "M", sales: "R" },
+  subscriptions: { super: "M", finance: "M", sales: "R" },
+  coupons: { super: "M", finance: "M", sales: "R" },
+  seats: { super: "M", finance: "M", sales: "R" },
+  padwaitlist: { super: "M", finance: "M", sales: "R" },
+  "collaboration-limits": { super: "M", finance: "M", sales: "R" },
+  security: { super: "M", security: "M" },
+  "ai-governance": { super: "M", devops: "R", marketing: "R", security: "M", engineering: "R" },
+  compliance: { super: "M", finance: "R", security: "M" },
+  audit: { super: "M", devops: "R", security: "M", engineering: "R" },
+  "feature-flags": { super: "M", devops: "M", engineering: "R" },
+  "platform-config": { super: "M", devops: "R", security: "R", engineering: "R" },
+  impersonation: { super: "M", security: "M", support: "M" },
+  support: { super: "M", support: "M", care: "M" },
+  content: { super: "M", marketing: "M" },
+  "curriculum-mappings": { super: "M", marketing: "M" },
+  emails: { super: "M", marketing: "R" },
+  access: { super: "M" },
+  exports: { super: "M", finance: "R", security: "M", support: "R" },
+};
+
+describe("nine platform role families (doc 03)", () => {
+  it("declares exactly the nine families with a badge colour each", () => {
+    expect(ROLE_IDS.sort()).toEqual(
+      ["care", "devops", "engineering", "finance", "marketing", "sales", "security", "super", "support"],
+    );
+    for (const id of ROLE_IDS) {
+      expect(ROLES[id].color, `${id} has no badge colour`).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      expect(ROLES[id].label.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("matches the published access matrix, console by console and role by role", () => {
+    const mismatches: string[] = [];
+    for (const [navKey, row] of Object.entries(MATRIX)) {
+      for (const role of ROLE_IDS) {
+        const expected = row[role] === "M" ? "manage" : row[role] === "R" ? "read" : null;
+        const actual = accessLevel(role, navKey);
+        if (actual !== expected) mismatches.push(`${navKey} × ${role}: expected ${expected}, got ${actual}`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
+  it("covers every navigable console — no console outside the matrix", () => {
+    // A console the matrix does not mention would be reachable or hidden by
+    // accident rather than by decision.
+    expect(NAV_KEYS.filter((key) => key !== "settings" && !(key in MATRIX))).toEqual([]);
+    expect(Object.keys(MATRIX).filter((key) => !NAV_KEYS.includes(key))).toEqual([]);
+  });
+
+  it("gives every console a server permission to gate on", () => {
+    expect(NAV_KEYS.filter((key) => !NAV_PERMISSION[key])).toEqual([]);
+  });
+
+  it("lets every role reach Settings and nothing it wasn't granted", () => {
+    for (const role of ROLE_IDS) {
+      expect(canManage(role, "settings")).toBe(true);
+      expect(canSee(role, "a-console-that-does-not-exist")).toBe(false);
+    }
+  });
+});
+
+describe("Customer Care is Support without impersonation", () => {
+  it("never grants care access to the impersonation console", () => {
+    expect(canSee("care", "impersonation")).toBe(false);
+    expect(IMPERSONATION_ROLES).not.toContain("care");
+  });
+
+  it("keeps the impersonation roster to the three families that may act as a user", () => {
+    expect([...IMPERSONATION_ROLES].sort()).toEqual(["security", "super", "support"]);
+    for (const role of ROLE_IDS) {
+      expect(canSee(role, "impersonation")).toBe(IMPERSONATION_ROLES.includes(role));
+    }
+  });
+
+  it("still lets care do its job — support cases plus the metadata to work them", () => {
+    expect(canManage("care", "support")).toBe(true);
+    expect(canSee("care", "tenants")).toBe(true);
+    expect(canSee("care", "learners")).toBe(true);
+  });
+});
+
+describe("Engineering manages nothing by default", () => {
+  it("holds read on the operational consoles and manage on none", () => {
+    const manages = Object.entries(ROLE_ACCESS.engineering)
+      .filter(([, level]) => level === "manage")
+      .map(([key]) => key);
+    expect(manages).toEqual([]);
+    for (const key of ["system-health", "jobs", "feature-flags", "ai-governance", "audit", "platform-config"]) {
+      expect(accessLevel("engineering", key)).toBe("read");
+    }
+  });
+
+  it("does not inherit Security & Trust authority", () => {
+    // The bug this split exists to fix: ENGINEERING used to map onto the
+    // `security` family, which manages security ops, compliance, the audit
+    // trail and impersonation.
+    for (const key of ["security", "compliance", "impersonation"]) {
+      expect(canSee("engineering", key)).toBe(false);
+    }
+  });
+});
+
+describe("wire role → UX family", () => {
+  it("maps every role the control plane admits, and only those", () => {
+    for (const wire of PLATFORM_ADMIN_ROLES) {
+      expect(platformRoleFromWire(String(wire)), `${wire} has no UX family`).not.toBeNull();
+    }
+    expect(platformRoleFromWire("ENGINEERING")).toBe("engineering");
+    expect(platformRoleFromWire("CUSTOMER_CARE")).toBe("care");
+    expect(platformRoleFromWire("SUPPORT")).toBe("support");
+    expect(platformRoleFromWire("PLATFORM_ADMIN")).toBe("super");
+  });
+
+  it("returns nothing for a role it does not know", () => {
+    // The old fallback returned "support" — support manage plus impersonation
+    // for any role this map had not been taught about.
+    expect(platformRoleFromWire("DISTRICT_ADMIN")).toBeNull();
+    expect(platformRoleFromWire("SOMETHING_NEW")).toBeNull();
+    expect(platformRoleFromWire("")).toBeNull();
+  });
+});
+
+describe("narrowed-access chrome has something to say", () => {
+  it("can name the consoles a role does not hold", () => {
+    const missing = navKeysWithout("finance", NAV_KEYS);
+    expect(missing).toContain("impersonation");
+    expect(missing).toContain("security");
+    expect(missing).not.toContain("billing");
+    expect(navKeysWithout("super", NAV_KEYS)).toEqual([]);
+  });
+});
+
+describe("capability areas cover the whole console set", () => {
+  it("assigns every console to exactly one area", () => {
+    const assigned = CAP_AREAS.flatMap((area) => area.keys);
+    expect(assigned.filter((key) => !NAV_KEYS.includes(key))).toEqual([]);
+    expect(NAV_KEYS.filter((key) => key !== "settings" && !assigned.includes(key))).toEqual([]);
+    expect(assigned.length).toBe(new Set(assigned).size);
+  });
+});
