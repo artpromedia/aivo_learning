@@ -225,3 +225,52 @@ export function hasPermission(
     : permissionsForRole(roleOrPermissions as Role | string | null | undefined);
   return permissions.includes(Permission.All) || permissions.includes(permission as Permission);
 }
+
+/**
+ * THE canonical effective-permission policy (admin remediation, Phase 1).
+ * ------------------------------------------------------------------
+ * Every layer — identity token creation, platform session build, BFF service-
+ * token minting, backend decoding, impersonation, role switching — resolves an
+ * actor's authority through THIS function, with one shared meaning:
+ *
+ *   explicit == null / undefined   the token carried no permission bag →
+ *                                  fall back to the static role baseline.
+ *   explicit == []                 the token carried an EXPLICITLY EMPTY set →
+ *                                  the actor has NO permissions. An empty
+ *                                  grant is a decision, not an absence; the
+ *                                  old `permissions.length > 0` guards turned
+ *                                  a full revocation back into the role's
+ *                                  default authority.
+ *   explicit == [...]              exactly that set — no union with the role
+ *                                  baseline.
+ *
+ * Wildcard rule: `*` is ROLE authority, not grant authority. It may reach an
+ * actor only through the static baseline (PLATFORM_ADMIN). An explicit bag
+ * containing `*` for any other role is a smuggling attempt — a delegation or
+ * narrowing flow can only have produced it by bug or forgery — so it is
+ * stripped, leaving the bag's named permissions intact.
+ */
+export function effectivePermissions(
+  role: Role | string | null | undefined,
+  explicit?: readonly (Permission | string)[] | null,
+): readonly string[] {
+  if (explicit == null) return permissionsForRole(role).map((p) => String(p));
+  const roleHoldsWildcard = hasPermission(role, Permission.All);
+  return explicit
+    .map((p) => String(p))
+    .filter((p) => p !== String(Permission.All) || roleHoldsWildcard);
+}
+
+/**
+ * Canonical decision: does an actor with `role` + optional explicit bag hold
+ * `permission`? This is `hasPermission` over `effectivePermissions` — use it
+ * anywhere both a role and a possible explicit set are in hand, instead of
+ * re-deriving the fallback locally.
+ */
+export function hasEffectivePermission(
+  role: Role | string | null | undefined,
+  explicit: readonly (Permission | string)[] | null | undefined,
+  permission: Permission | string,
+): boolean {
+  return hasPermission(effectivePermissions(role, explicit), permission);
+}

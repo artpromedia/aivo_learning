@@ -152,9 +152,7 @@ export async function signInWithRole(
     ...(result.name ? { name: result.name } : {}),
     // Forward session-supplied permissions so grant-aware can() works across the
     // BFF boundary (ADMIN-RBAC-002). Mirrors identity-svc's buildAccessTokenClaims.
-    ...(result.permissions && result.permissions.length > 0
-      ? { permissions: result.permissions }
-      : {}),
+    ...(result.permissions != null ? { permissions: result.permissions } : {}),
   });
   redirect(returnTo ?? roleHome(result.role));
 }
@@ -222,9 +220,7 @@ export async function verifyMfaAction(
     accessToken: result.accessToken,
     ...(result.email ? { email: result.email } : {}),
     ...(result.name ? { name: result.name } : {}),
-    ...(result.permissions && result.permissions.length > 0
-      ? { permissions: result.permissions }
-      : {}),
+    ...(result.permissions != null ? { permissions: result.permissions } : {}),
   });
   redirect(safeReturnToRaw(returnTo ?? "") ?? roleHome(result.role));
 }
@@ -364,9 +360,7 @@ export async function verifyWebauthnMfaAction(
     accessToken: result.accessToken,
     ...(result.email ? { email: result.email } : {}),
     ...(result.name ? { name: result.name } : {}),
-    ...(result.permissions && result.permissions.length > 0
-      ? { permissions: result.permissions }
-      : {}),
+    ...(result.permissions != null ? { permissions: result.permissions } : {}),
   });
   redirect(safeReturnToRaw(returnTo ?? "") ?? roleHome(result.role));
 }
@@ -444,9 +438,7 @@ export async function acceptInviteWithPassword(
     accessToken: result.accessToken,
     email: result.email,
     ...(result.name ? { name: result.name } : {}),
-    ...(result.permissions && result.permissions.length > 0
-      ? { permissions: result.permissions }
-      : {}),
+    ...(result.permissions != null ? { permissions: result.permissions } : {}),
   });
 
   // Guardian onboarding handoff → the parent assessment for their child.

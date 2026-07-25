@@ -9,6 +9,10 @@ const SERVICE_ENV: Record<string, string> = {
   audit: "AUDIT_SVC_URL",
   billing: "BILLING_SVC_URL",
   identity: "IDENTITY_SVC_URL",
+  // Export jobs + retention (packet A6). The Exports console rides this;
+  // data-governance-svc owns generation, policy enforcement and signed
+  // downloads so no PII ever streams through the control plane itself.
+  governance: "DATA_GOVERNANCE_SVC_URL",
 };
 
 export function isAllowedService(svc: string): boolean {

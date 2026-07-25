@@ -23,6 +23,7 @@ import { delegatedAdminGrants } from "@aivo/db";
 import {
   ADMIN_ENTERPRISE,
   Permission,
+  effectivePermissions,
   hasPermission,
   permissionsForRole,
 } from "@aivo/security";
@@ -95,9 +96,12 @@ export function grantCoversScope(
 
 function staticPermissions(payload: JwtLike): readonly string[] {
   if (!payload?.role) return [];
-  return payload.permissions?.length
-    ? payload.permissions
-    : permissionsForCurrentRole(payload.role);
+  // Canonical effective-permission policy (Phase 1): an explicit bag on the
+  // verified token is authoritative — `[]` means NO static permissions (the
+  // old `?.length` guard let an explicitly-emptied bag regain the full role
+  // baseline). Absent bag → baseline. Wildcard smuggling is stripped by
+  // effectivePermissions unless the ROLE's own baseline carries it.
+  return effectivePermissions(payload.role, payload.permissions ?? null);
 }
 
 /**

@@ -1,14 +1,14 @@
-import { Permission, hasPermission } from "@aivo/security/permissions";
+import { Permission, hasEffectivePermission } from "@aivo/security/permissions";
 import { isPlatformRole } from "@aivo/security/platform";
 import type { PlatformSession } from "./claims";
 
 /**
  * Platform RBAC (§11). The frontend may hide controls the actor lacks, but this
  * is advisory only — the backend (admin-svc /api/platform-admin/**) enforces the
- * SAME permissions independently. Grant-aware: when the session carries explicit
- * permission strings (from the identity-svc token), those win over the role
- * default, so a narrowly-scoped internal role (e.g. Platform Finance) only sees
- * what it was granted.
+ * SAME permissions independently. Grant-aware through the CANONICAL policy
+ * (`effectivePermissions` in @aivo/security): an explicit permission set is
+ * authoritative — including an explicitly EMPTY one, which means no
+ * permissions, not "fall back to the role default".
  */
 
 export interface PlatformActor {
@@ -29,15 +29,16 @@ export function actorFromSession(session: PlatformSession): PlatformActor {
   };
 }
 
-/** Authorization decision. Session-supplied permissions override role defaults. */
+/**
+ * Authorization decision. An explicit session permission set is authoritative —
+ * `[]` authorizes nothing (a revoked-to-empty grant used to silently regain
+ * the role baseline here); absent falls back to the role default.
+ */
 export function can(actor: PlatformActor, permission: Permission | string): boolean {
   // A non-platform role can never be authorized in the control plane, regardless
   // of any permission strings it might carry.
   if (!isPlatformRole(actor.role)) return false;
-  if (actor.permissions && actor.permissions.length > 0) {
-    return hasPermission(actor.permissions, permission);
-  }
-  return hasPermission(actor.role, permission);
+  return hasEffectivePermission(actor.role, actor.permissions ?? null, permission);
 }
 
 /** Convenience: does the actor hold ANY of the listed permissions? */

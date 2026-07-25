@@ -1,10 +1,16 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { Permission, hasPermission, verifyJWT } from "@aivo/security";
+import { Permission, hasEffectivePermission, verifyJWT } from "@aivo/security";
 
 export interface AdminJwtPayload {
   sub: string;
   role: string;
   email?: string;
+  /**
+   * Explicit effective-permission bag from the VERIFIED token (never a
+   * header). Canonical policy (Phase 1): when present it is authoritative —
+   * `[]` authorizes nothing; absent falls back to the static role baseline.
+   */
+  permissions?: readonly string[];
 }
 
 export async function requirePermission(
@@ -20,7 +26,12 @@ export async function requirePermission(
 
   try {
     const payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as AdminJwtPayload;
-    if (!hasPermission(payload.role, permission)) {
+    // The bag rides the SIGNED token; a narrowed operator's token that says
+    // `permissions: []` is 403'd here even though the role baseline wouldn't
+    // be. Previously this check consulted the role alone, so narrowing was
+    // client-side theatre for every admin-svc route.
+    const explicit = Array.isArray(payload.permissions) ? payload.permissions : null;
+    if (!hasEffectivePermission(payload.role, explicit, permission)) {
       reply.code(403).send({ error: "forbidden", required_permission: permission });
       return null;
     }

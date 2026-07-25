@@ -43,9 +43,7 @@ export async function POST() {
     role: admin.role,
     accessToken: admin.accessToken,
     tenantId: admin.tenantId,
-    ...(admin.permissions && admin.permissions.length > 0
-      ? { permissions: admin.permissions }
-      : {}),
+    ...(admin.permissions != null ? { permissions: admin.permissions } : {}),
   });
 
   // Append to the admin's tenant chain so the stop event sits alongside the matching start. Best-

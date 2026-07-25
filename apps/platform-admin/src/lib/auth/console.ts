@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { Permission, permissionsForRole, hasPermission } from "@aivo/security/permissions";
+import { Permission, effectivePermissions, hasPermission } from "@aivo/security/permissions";
 import { requirePlatform } from "./session";
 import {
   canSee, canManage, NAV_PERMISSION, platformRoleFromWire, type PlatformRole,
@@ -43,10 +43,10 @@ export { platformRoleFromWire };
 /** Build the design-facing view from the validated platform session. */
 export async function requirePlatformView(): Promise<PlatformSessionView> {
   const { user, actor, session } = await requirePlatform();
-  const permissions =
-    actor.permissions && actor.permissions.length > 0
-      ? actor.permissions
-      : permissionsForRole(user.role).map((p) => String(p));
+  // Canonical effective-permission policy (Phase 1): an explicit permission
+  // set is authoritative — `[]` means NO permissions, and must not silently
+  // regain the role baseline the way the old `length > 0` guard allowed.
+  const permissions = effectivePermissions(user.role, actor.permissions ?? null);
   const role = platformRoleFromWire(user.role);
   // A platform role we have no UX mapping for gets nothing, not a guess. The
   // denied page is deliberately non-disclosing (§10).

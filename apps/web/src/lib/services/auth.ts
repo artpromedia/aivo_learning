@@ -51,12 +51,13 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     // pending-invites): family-svc matches a pending teacher/caregiver/therapist invite
     // to the signed-in user by email. Mirrors @aivo/security's optional `email` claim.
     ...(session.email ? { email: session.email } : {}),
-    // Forward session-supplied permissions into the minted token so the
-    // grant-aware `can()` path works across the BFF boundary too. Mirrors
-    // identity-svc's `buildAccessTokenClaims` (ADMIN-RBAC-002).
-    ...(session.permissions && session.permissions.length > 0
-      ? { permissions: session.permissions }
-      : {}),
+    // Forward session-supplied permissions into the minted token VERBATIM so
+    // the grant-aware `can()` path works across the BFF boundary too. Mirrors
+    // identity-svc's `buildAccessTokenClaims` (ADMIN-RBAC-002). Canonical
+    // policy (Phase 1): an explicitly EMPTY bag survives — it means "no
+    // permissions", and dropping it here let a fully-narrowed session regain
+    // the role baseline the moment its token was re-minted.
+    ...(session.permissions != null ? { permissions: session.permissions } : {}),
   })
     .setProtectedHeader({ alg: "RS256" })
     .setIssuedAt()
@@ -110,7 +111,8 @@ export async function verifyServiceToken(token: string): Promise<VerifiedToken |
       role: payload.role as Role,
       tenantId: typeof payload.tenantId === "string" ? payload.tenantId : undefined,
       email: typeof payload.email === "string" ? payload.email : undefined,
-      ...(permissions && permissions.length > 0 ? { permissions } : {}),
+      // Canonical policy (Phase 1): an explicitly empty bag survives verification.
+      ...(permissions != null ? { permissions } : {}),
     };
   } catch {
     return null;

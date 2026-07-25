@@ -138,9 +138,7 @@ export async function POST(req: Request) {
       role: session.role,
       accessToken: session.accessToken,
       tenantId: session.tenantId,
-      ...(session.permissions && session.permissions.length > 0
-        ? { permissions: session.permissions }
-        : {}),
+      ...(session.permissions != null ? { permissions: session.permissions } : {}),
     },
     impSessionId: body.session?.id,
   });

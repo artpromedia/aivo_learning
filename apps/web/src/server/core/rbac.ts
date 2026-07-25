@@ -129,7 +129,11 @@ export interface Actor {
 export function can(actor: Actor, perm: Permission): boolean {
   const target = perm as string;
   if (actor.denies?.includes(target)) return false;
-  if (actor.permissions?.includes("*")) return true;
+  // Wildcard is ROLE authority, never grant authority (canonical policy,
+  // Phase 1): a `*` in the session bag counts only for the admin roles whose
+  // own baseline is ALL. Honouring it for any role let a mis-minted or forged
+  // bag hand a teacher every permission in the app.
+  if (actor.permissions?.includes("*") && (ROLE_PERMS[actor.role] ?? []) === ALL) return true;
   if (actor.permissions?.includes(target)) return true;
   return (ROLE_PERMS[actor.role] ?? []).includes(perm);
 }

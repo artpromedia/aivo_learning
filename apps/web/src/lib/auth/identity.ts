@@ -170,7 +170,7 @@ export async function loginWithIdentity(
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
     ...(body.user.name ? { name: body.user.name } : {}),
-    ...(permissions && permissions.length > 0 ? { permissions } : {}),
+    ...(permissions != null ? { permissions } : {}),
     // Only ever present for native-flagged logins (see forwardHeaders above);
     // identity-svc omits it entirely for cookie-based web logins.
     ...(typeof body.refreshToken === "string" && body.refreshToken
@@ -314,7 +314,7 @@ function mapMfaVerifySuccess(body: {
     accessToken: body.accessToken,
     ...(body.user.email ? { email: body.user.email } : {}),
     ...(body.user.name ? { name: body.user.name } : {}),
-    ...(permissions && permissions.length > 0 ? { permissions } : {}),
+    ...(permissions != null ? { permissions } : {}),
     ...(body.usedRecoveryCode ? { usedRecoveryCode: true } : {}),
   };
 }
@@ -566,7 +566,7 @@ export async function acceptIdentityInvite(
     accessToken: body.accessToken,
     email: body.user.email,
     name: body.user.name,
-    ...(permissions && permissions.length > 0 ? { permissions } : {}),
+    ...(permissions != null ? { permissions } : {}),
     ...(body.onboarding ? { onboarding: body.onboarding } : {}),
   };
 }
@@ -589,8 +589,10 @@ function extractTokenPermissions(token: string): readonly string[] | undefined {
       : atob(padded);
     const payload = JSON.parse(json) as { permissions?: unknown };
     if (!Array.isArray(payload.permissions)) return undefined;
-    const strings = payload.permissions.filter((p): p is string => typeof p === "string");
-    return strings.length > 0 ? strings : undefined;
+    // Canonical policy (Phase 1): an explicitly EMPTY bag is a decision
+    // ("no permissions"), so it round-trips as [] — collapsing it to
+    // undefined here used to hand the session back the full role baseline.
+    return payload.permissions.filter((p): p is string => typeof p === "string");
   } catch {
     return undefined;
   }

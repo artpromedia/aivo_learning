@@ -70,7 +70,11 @@ export async function mintPlatformServiceToken(session: PlatformSession): Promis
   // operator scoped to a tenant for a specific impersonation/support session).
   if (session.tenantId) payload.tenantId = session.tenantId;
   if (session.email) payload.email = session.email;
-  if (session.permissions && session.permissions.length > 0) {
+  // Canonical policy (Phase 1): an explicit permission set survives minting
+  // VERBATIM — including an explicitly empty one, which means "no permissions"
+  // downstream. The old `length > 0` guard dropped the empty bag here, so a
+  // fully-narrowed operator's minted token regained the role baseline.
+  if (session.permissions != null) {
     payload.permissions = session.permissions;
   }
   return new jose.SignJWT(payload)

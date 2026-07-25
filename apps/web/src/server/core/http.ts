@@ -59,7 +59,8 @@ export async function getActor(): Promise<Actor | null> {
         id: parsed.userId,
         role: parsed.role,
         tenantId,
-        ...(permissions && permissions.length > 0 ? { permissions } : {}),
+        // Canonical policy (Phase 1): explicit empty bags survive decoding.
+        ...(permissions != null ? { permissions } : {}),
       };
     }
   }
@@ -74,9 +75,7 @@ export async function getActor(): Promise<Actor | null> {
             id: claims.userId,
             role: claims.role,
             tenantId,
-            ...(claims.permissions && claims.permissions.length > 0
-              ? { permissions: claims.permissions }
-              : {}),
+            ...(claims.permissions != null ? { permissions: claims.permissions } : {}),
           };
         }
       }

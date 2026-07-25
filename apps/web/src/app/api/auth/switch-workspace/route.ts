@@ -111,7 +111,7 @@ export async function POST(req: Request) {
     tenantId: newTenantId,
     ...(session.email ? { email: session.email } : typeof claims.email === "string" ? { email: claims.email } : {}),
     ...(session.name ? { name: session.name } : typeof claims.name === "string" ? { name: claims.name } : {}),
-    ...(permissions && permissions.length > 0 ? { permissions } : {}),
+    ...(permissions != null ? { permissions } : {}),
   });
 
   // Best-effort audit on the SOURCE tenant chain (identity-svc audits the target

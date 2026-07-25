@@ -88,9 +88,7 @@ export async function POST(req: Request) {
     email,
     // Carry the user's name so the UI greets them by name, never by email.
     ...(result.name ? { name: result.name } : {}),
-    ...(result.permissions && result.permissions.length > 0
-      ? { permissions: result.permissions }
-      : {}),
+    ...(result.permissions != null ? { permissions: result.permissions } : {}),
   });
   return NextResponse.json({ status: "success", data: { userId: result.userId, role: result.role, tenantId: result.tenantId } });
 }
