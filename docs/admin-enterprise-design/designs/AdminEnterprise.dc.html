@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #E7E4F0; font-family: 'Nunito', sans-serif; }
+    a { color: #7C3AED; } a:hover { color: #6D28D9; }
+  </style>
+</helmet>
+<section data-screen-label="Admin sweep-2 boards" style="padding: 48px 48px 8px; display: flex; flex-direction: column; gap: 28px; min-width: 2620px;">
+  <div>
+    <div style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #7C3AED;">sweep 2 · undesigned admin gaps closed — gaps C · I · J · M + flows 1/9/10</div>
+    <div style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 34px; color: #1C1733; margin-top: 4px;">Data grid, config changes, destructive confirms, impersonation, accessible charts</div>
+  </div>
+  <div style="display: flex; gap: 36px; align-items: flex-start; flex-wrap: wrap;">
+
+    <!-- 2a AdminDataGrid -->
+    <div id="2a" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 1160px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">2a</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">AdminDataGrid contract (gaps I + M)</span>
+        <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #B45309; background: #FEF7E6; border-radius: 999px; padding: 4px 10px;">replaces client-side DataTable.tsx</span>
+      </div>
+      <div style="display: flex; gap: 14px; align-items: flex-start;">
+        <div style="flex: 1; border: 1px solid #E2E8F0; border-radius: 14px; background: #fff; overflow: hidden;">
+          <div style="display: flex; align-items: center; gap: 7px; padding: 10px 12px; border-bottom: 1px solid #F1F5F9; flex-wrap: wrap;">
+            <span style="white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 30px; border: 1px solid #E2E8F0; border-radius: 9px; padding: 0 10px; color: #94A3B8; font-size: 12px;">Search learners…</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #6D28D9; background: #F3EEFE; border: 1px solid #E4DDF4; border-radius: 999px; padding: 5px 10px;">Status: Active ✕</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #6D28D9; background: #F3EEFE; border: 1px solid #E4DDF4; border-radius: 999px; padding: 5px 10px;">School: Lincoln ✕</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #7C3AED; border: 1px dashed #D9CBF5; border-radius: 999px; padding: 5px 10px;">+ Filter</span>
+            <span style="margin-left: auto; white-space: nowrap; font-size: 11px; font-weight: 800; color: #334155; border: 1px solid #E2E8F0; border-radius: 9px; padding: 6px 10px;">Saved view: IEP due ▾</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #334155; border: 1px solid #E2E8F0; border-radius: 9px; padding: 6px 10px;">Columns ▾</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #334155; border: 1px solid #E2E8F0; border-radius: 9px; padding: 6px 10px;">Dense ▾</span>
+            <span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 5px 9px;">● updated 12s</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 9px; background: #F3EEFE; border-bottom: 1px solid #E4DDF4; padding: 7px 12px;">
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #6D28D9;">2 selected</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #6D28D9; background: #fff; border: 1px solid #E4DDF4; border-radius: 999px; padding: 4px 11px;">Export → wizard</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #6D28D9; background: #fff; border: 1px solid #E4DDF4; border-radius: 999px; padding: 4px 11px;">Assign class (confirm)</span>
+            <span style="font-size: 10.5px; color: #8A82A0; font-weight: 700;">every bulk action defined + confirmed — no inert buttons</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 36px 1.6fr 1fr 1fr 1fr; gap: 8px; padding: 8px 12px; background: #F8FAFC; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #94A3B8;">
+            <span></span><span style="color: #6D28D9;">Learner ▲ <span style="font-family: 'JetBrains Mono', monospace; text-transform: none; letter-spacing: 0; color: #94A3B8;">aria-sort=asc</span></span><span>School</span><span>IEP due</span><span>Status</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 36px 1.6fr 1fr 1fr 1fr; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid #F1F5F9; font-size: 12px;">
+            <input type="checkbox" checked style="width: 15px; height: 15px; accent-color: #7C3AED;"><span style="font-weight: 800; color: #0F172A;">Avery Coleman</span><span style="color: #475569;">Lincoln</span><span style="white-space: nowrap; color: #B45309; font-weight: 800;">▲ 6 days</span><span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 2px 8px; justify-self: start;">Active</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 36px 1.6fr 1fr 1fr 1fr; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid #F1F5F9; font-size: 12px;">
+            <input type="checkbox" checked style="width: 15px; height: 15px; accent-color: #7C3AED;"><span style="font-weight: 800; color: #0F172A;">Bianca Ruiz-Okafor</span><span style="color: #475569;">Lincoln</span><span style="white-space: nowrap; color: #475569;">Sep 12</span><span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 2px 8px; justify-self: start;">Active</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid #F1F5F9; background: #FBFAF6;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A8378" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            <span style="font-size: 11px; font-weight: 700; color: #8A8378;">2 columns hidden by your access level (Mastery detail, Contact) — shown here so absence is explained, not mysterious.</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid #F1F5F9;">
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #94A3B8;">1–50 of 48,213 · server cursor · sorted server-side</span>
+            <span style="margin-left: auto; white-space: nowrap; font-size: 11px; font-weight: 800; color: #334155; border: 1px solid #E2E8F0; border-radius: 8px; padding: 5px 10px;">◀ Prev</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #334155; border: 1px solid #E2E8F0; border-radius: 8px; padding: 5px 10px;">Next ▶</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #334155; border: 1px solid #E2E8F0; border-radius: 8px; padding: 5px 10px;">50 / page ▾</span>
+          </div>
+        </div>
+        <div style="width: 300px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px; background: #F8FAFC;">
+            <div style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #94A3B8; margin-bottom: 8px;">Card mode &lt;768</div>
+            <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 11px;">
+              <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 12.5px; font-weight: 800; color: #0F172A;">Avery Coleman</span><span style="margin-left: auto; white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 2px 8px;">Active</span></div>
+              <div style="font-size: 11px; color: #64748B; margin-top: 3px;">Lincoln · IEP due <b style="color: #B45309;">▲ 6 days</b></div>
+              <div style="font-size: 11px; font-weight: 800; color: #7C3AED; margin-top: 6px;">Open · Actions ▾</div>
+            </div>
+            <div style="font-size: 10.5px; color: #8A82A0; margin-top: 8px; line-height: 1.5;">Same data contract, same query state; DOM order + labels preserved for screen readers.</div>
+          </div>
+          <div style="border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px;">
+            <div style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #94A3B8; margin-bottom: 8px;">Grid states</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #64748B; background: #F1F5F9; border-radius: 999px; padding: 4px 10px;">skeleton</span>
+              <span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #64748B; background: #F1F5F9; border-radius: 999px; padding: 4px 10px;">empty + CTA</span>
+              <span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #D97706; background: #FEF7E6; border-radius: 999px; padding: 4px 10px;">partial (1 source down)</span>
+              <span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #B45309; background: #FEF7E6; border-radius: 999px; padding: 4px 10px;">permission-limited</span>
+              <span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #B91C1C; background: #FEF2F2; border-radius: 999px; padding: 4px 10px;">error + retry</span>
+            </div>
+            <div style="font-size: 10.5px; color: #8A82A0; margin-top: 8px; line-height: 1.5;">Query state lives in the URL (shareable saved views); keyboard sort via Enter/Space on headers; sticky header at scroll.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2b platform configuration -->
+    <div id="2b" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 760px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">2b</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Platform configuration change (gap C)</span>
+        <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #B91C1C; background: #FEF2F2; border-radius: 999px; padding: 4px 10px;">not a JSON editor</span>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <div style="flex: 1; border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 14px; padding: 13px;">
+          <div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 12.5px; font-weight: 800; color: #0F172A;">Security policy</span><span style="white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: #6D28D9; background: #F3EEFE; border-radius: 999px; padding: 2px 8px;">v14 → draft v15</span><span style="margin-left: auto; white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 2px 8px;">Validation ✓</span></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+            <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 11px;"><div style="font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #94A3B8;">Before · v14</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #475569; margin-top: 5px;">session_timeout: 30m</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #475569;">mfa_grace_days: 7</div></div>
+            <div style="background: #fff; border: 1px solid #A7F3D0; border-radius: 10px; padding: 9px 11px;"><div style="font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #047857;">After · v15</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #047857; background: #ECFDF5; border-radius: 4px; padding: 0 3px; display: inline-block; margin-top: 5px;">session_timeout: 15m</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #475569;">mfa_grace_days: 7</div></div>
+          </div>
+          <div style="margin-top: 10px;"><div style="font-size: 10.5px; font-weight: 800; color: #64748B; margin-bottom: 4px;">Justification + change ref (required)</div><div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #334155;">Shorten operator sessions per Q3 security review · CHG-2214</div></div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #6D28D9; background: #F3EEFE; border-radius: 999px; padding: 5px 11px;">Apply now ✓</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 700; color: #94A3B8; border: 1px solid #E2E8F0; border-radius: 999px; padding: 5px 11px;">Schedule for…</span>
+            <span style="margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(120deg,#7C3AED,#6D28D9); color: #fff; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 12px; border-radius: 999px; padding: 8px 15px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path></svg>Apply v15 (step-up)</span>
+          </div>
+        </div>
+        <div style="width: 218px; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px;">
+          <div style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #94A3B8; margin-bottom: 8px;">Version history</div>
+          <div style="display: flex; flex-direction: column; gap: 7px; font-size: 11.5px;">
+            <span style="font-weight: 800; color: #0F172A;">v14 · current <span style="white-space: nowrap; font-size: 9.5px; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 1px 7px;">live</span></span>
+            <span style="color: #475569;">v13 · Jun 2 · P. Nair <b style="color: #7C3AED; white-space: nowrap;">Roll back</b></span>
+            <span style="color: #475569;">v12 · May 8 · audit AUD-8102</span>
+          </div>
+          <div style="font-size: 10.5px; color: #8A82A0; margin-top: 9px; line-height: 1.5;">Conflict: a newer version applied mid-draft → conflict state w/ re-diff. Failed deployment → auto-rollback + receipt.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2c destructive confirm -->
+    <div id="2c" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 560px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">2c</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">High-risk confirm pattern (flow #1)</span>
+      </div>
+      <div style="border: 1.5px solid #FCA5A5; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 8px 22px rgba(185,28,28,0.08);">
+        <div style="display: flex; align-items: center; gap: 9px;"><span style="width: 36px; height: 36px; border-radius: 11px; background: #FEF2F2; display: grid; place-items: center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5v.5"></path><path d="M10.3 3.8 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"></path></svg></span><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; color: #0F172A;">Suspend Lakeview USD?</span><span style="margin-left: auto; white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 3px 8px;">Step-up ✓ 4m</span></div>
+        <div style="margin-top: 10px; font-size: 12px; color: #475569; line-height: 1.6;">Scope: entire tenant · <b>2,412 learners and 194 staff lose access</b> until reactivated · billing pauses at period end · <b>no data is deleted</b> — recovery = Reactivate (step-up).</div>
+        <div style="margin-top: 10px;"><div style="font-size: 10.5px; font-weight: 800; color: #64748B; margin-bottom: 4px;">Reason (required, audited)</div><div style="border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #334155;">Anomalous export volume · INC-2231</div></div>
+        <div style="margin-top: 8px;"><div style="font-size: 10.5px; font-weight: 800; color: #64748B; margin-bottom: 4px;">Type <span style="font-family: 'JetBrains Mono', monospace; color: #B91C1C;">LAKEVIEW</span> to confirm</div><div style="border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 9px 11px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #94A3B8;">LAKEV|</div></div>
+        <div style="display: flex; align-items: center; gap: 9px; margin-top: 12px;">
+          <span style="white-space: nowrap; font-size: 12.5px; font-weight: 800; color: #334155; border: 2px solid #7C3AED; border-radius: 999px; padding: 9px 18px;">Cancel (default focus)</span>
+          <span style="margin-left: auto; white-space: nowrap; font-size: 12.5px; font-weight: 800; color: #fff; background: #DC2626; border-radius: 999px; padding: 10px 18px; opacity: 0.5;">Suspend tenant</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap;">
+        <span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #64748B; background: #F1F5F9; border-radius: 999px; padding: 4px 9px;">validating</span><span style="color: #CBD5E1;">→</span>
+        <span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #6D28D9; background: #F3EEFE; border-radius: 999px; padding: 4px 9px;">submitting</span><span style="color: #CBD5E1;">→</span>
+        <span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #1D4ED8; background: #EAF4FE; border-radius: 999px; padding: 4px 9px;">server accepted</span><span style="color: #CBD5E1;">→</span>
+        <span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 4px 9px;">receipt (1g)</span>
+        <span style="font-size: 10.5px; color: #8A82A0; font-weight: 700;">· dialog stays open on failure/conflict, inputs preserved</span>
+      </div>
+    </div>
+
+    <!-- 2d impersonation -->
+    <div id="2d" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 560px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">2d</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Impersonation start + customer banner (flows #9/#10)</span>
+      </div>
+      <div style="border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 14px; padding: 13px;">
+        <div style="display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 11.5px;">
+          <span style="color: #94A3B8; font-weight: 700;">Target</span><span style="color: #0F172A; font-weight: 800;">M. Ruiz — District Admin · Lakeview USD</span>
+          <span style="color: #94A3B8; font-weight: 700;">Scope</span><span><span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; padding: 3px 10px; background: #7C3AED; color: #fff; border-radius: 999px 0 0 999px;">Read-only</span><span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; padding: 3px 10px; color: #94A3B8; border: 1px solid #E2E8F0; border-left: none; border-radius: 0 999px 999px 0;">Full</span></span>
+          <span style="color: #94A3B8; font-weight: 700;">Duration</span><span style="color: #334155; font-weight: 700;">30 minutes ▾ (max 60)</span>
+          <span style="color: #94A3B8; font-weight: 700;">Case ref</span><span style="font-family: 'JetBrains Mono', monospace; color: #6D28D9; font-weight: 700;">SUP-1189 (required)</span>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 7px; margin-top: 10px; background: #FEF7E6; border: 1px solid #F6E8C6; border-radius: 10px; padding: 8px 10px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5v.5"></path><path d="M10.3 3.8 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"></path></svg><span style="font-size: 11px; font-weight: 700; color: #B45309; line-height: 1.5;">The target's workspace shows a visible notice for the whole session. Every action carries "impersonating" on its receipt.</span></div>
+        <span style="display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: linear-gradient(120deg,#7C3AED,#6D28D9); color: #fff; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 12px; border-radius: 999px; padding: 8px 15px; white-space: nowrap;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path></svg>Start session (step-up)</span>
+      </div>
+      <div style="margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid #FECACA;">
+        <div style="display: flex; align-items: center; gap: 8px; background: #B91C1C; color: #fff; padding: 8px 12px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+          <span style="min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 800;">AIVO Support (Jordan Feld) is viewing this workspace as M. Ruiz · Read-only · ends 14:32</span>
+          <span style="flex-shrink: 0; white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #B91C1C; background: #fff; border-radius: 999px; padding: 4px 10px;">End session</span>
+        </div>
+        <div style="background: #FBF8F2; padding: 10px 12px; font-size: 10.5px; color: #8A8378; font-weight: 700;">Customer-app banner — shown to BOTH the operator and the customer workspace. Never visually silent (design principle 17).</div>
+      </div>
+    </div>
+
+    <!-- 2e accessible chart -->
+    <div id="2e" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 560px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">2e</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">ChartCard — accessible by contract (gap J)</span>
+      </div>
+      <div style="border: 1px solid #E2E8F0; border-radius: 14px; padding: 13px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 12.5px; font-weight: 800; color: #0F172A;">Seat utilization · last 90 days</span>
+          <span style="margin-left: auto;"><span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; padding: 4px 11px; background: #7C3AED; color: #fff; border-radius: 999px 0 0 999px;">Chart</span><span style="white-space: nowrap; font-size: 10.5px; font-weight: 800; padding: 4px 11px; color: #94A3B8; border: 1px solid #E2E8F0; border-left: none; border-radius: 0 999px 999px 0;">Table</span></span>
+        </div>
+        <div style="font-size: 10px; color: #94A3B8; margin-top: 3px;">billing-svc · updated 5m ago · Apr 25 – Jul 24 · <b style="color: #7C3AED;">Download data</b></div>
+        <svg width="100%" height="110" viewBox="0 0 480 110" role="img" aria-label="Seat utilization trend: districts rising from 62 to 81 percent, sponsor programs from 48 to 66 percent" style="margin-top: 8px;">
+          <line x1="0" y1="95" x2="480" y2="95" stroke="#E2E8F0" stroke-width="1"></line>
+          <line x1="0" y1="55" x2="480" y2="55" stroke="#F1F5F9" stroke-width="1"></line>
+          <polyline points="10,70 90,64 170,60 250,52 330,44 410,36 470,30" fill="none" stroke="#7C3AED" stroke-width="2.5"></polyline>
+          <circle cx="470" cy="30" r="4" fill="#7C3AED"></circle>
+          <polyline points="10,88 90,84 170,80 250,74 330,66 410,60 470,54" fill="none" stroke="#0EA5E9" stroke-width="2.5" stroke-dasharray="6 4"></polyline>
+          <path d="M466 50 l4 8 h-8 z" fill="#0EA5E9"></path>
+        </svg>
+        <div style="display: flex; gap: 12px; margin-top: 6px;">
+          <span style="white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #475569;"><span style="width: 16px; height: 0; border-top: 2.5px solid #7C3AED;"></span>● Districts 81%</span>
+          <span style="white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #475569;"><span style="width: 16px; height: 0; border-top: 2.5px dashed #0EA5E9;"></span>▲ Sponsor programs 66%</span>
+        </div>
+        <div style="margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 9px;">
+          <div style="font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #94A3B8; margin-bottom: 5px;">Table view (same data, exportable where authorized)</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; font-size: 11px;"><span style="font-weight: 800; color: #64748B;">Month</span><span style="font-weight: 800; color: #64748B;">Districts</span><span style="font-weight: 800; color: #64748B;">Sponsors</span><span style="color: #475569;">May</span><span style="color: #475569;">68%</span><span style="color: #475569;">54%</span><span style="color: #475569;">Jul</span><span style="color: #475569;">81%</span><span style="color: #475569;">66%</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 7px; margin-top: 9px; background: #F1F5F9; border-radius: 10px; padding: 7px 10px;"><span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #64748B;">⊘ unavailable variant</span><span style="font-size: 10.5px; color: #64748B; font-weight: 700;">"Couldn't load seat data — Retry" · never rendered as an empty chart or zeros</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<section data-screen-label="Admin enterprise boards" style="padding: 48px; display: flex; flex-direction: column; gap: 28px; min-width: 2620px;">
+  <div>
+    <div style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #7C3AED;">AIVO admin enterprise remediation · docs/admin-enterprise-design 00–16</div>
+    <div style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 34px; color: #1C1733; margin-top: 4px;">Two contexts, one system — control plane &amp; customer administration</div>
+    <div style="font-size: 15px; color: #5B5470; margin-top: 6px; max-width: 940px;">Internal Plane context (red band, environment, step-up) vs customer enterprise context (org-scoped, localized, responsive). Boards cover the shells, permission states, export wizard, SSO/SCIM, receipts, and compliance methodology.</div>
+  </div>
+  <div style="display: flex; gap: 36px; align-items: flex-start; flex-wrap: wrap;">
+
+    <!-- 1a Platform shell -->
+    <div id="1a" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1a</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Platform Admin — Plane context · SECOPS operator</span>
+        <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #B91C1C; background: #FEF2F2; border-radius: 999px; padding: 4px 10px;">internal only — never customer-visible</span>
+      </div>
+      <div style="width: 1200px; height: 640px; border: 1px solid #CBD5E1; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; background: #F1F5F9;">
+        <div style="display: flex; align-items: center; gap: 8px; background: #B91C1C; color: #fff; padding: 6px 16px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path><path d="M12 9v4M12 16.5v.5"></path></svg>
+          <span style="min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">AIVO INTERNAL CONTROL PLANE — authorized platform staff only. Actions are recorded to the audit log.</span>
+          <span style="flex-shrink: 0; white-space: nowrap; opacity: 0.85; font-weight: 700; letter-spacing: 0.04em;">SOC 2 · FERPA · COPPA</span>
+        </div>
+        <div style="flex: 1; display: flex; min-height: 0;">
+          <div style="width: 236px; background: #fff; border-right: 1px solid #E2E8F0; display: flex; flex-direction: column; padding: 14px 10px;">
+            <div style="display: flex; align-items: center; gap: 9px; padding: 0 8px 12px; border-bottom: 1px solid #F1F5F9; margin-bottom: 10px;">
+              <span style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; color: #7C3AED;">aivo</span>
+              <span style="font-size: 9.5px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #94A3B8;">Internal control plane</span>
+            </div>
+            <div style="padding: 0 8px 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #CBD5E1;">Trust &amp; safety</div>
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; background: linear-gradient(90deg,#7C3AED,#5B21B6); color: #fff; font-weight: 700; font-size: 13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path></svg>Security ops</span>
+              <span style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; color: #475569; font-weight: 600; font-size: 13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M5 12a7 7 0 0 1 14 0"></path></svg>AI governance</span>
+              <span style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; color: #475569; font-weight: 600; font-size: 13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"></path><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"></path></svg>Compliance</span>
+              <span style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; color: #475569; font-weight: 600; font-size: 13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v4H5zM5 12h14v8H5z"></path></svg>Global audit</span>
+            </div>
+            <div style="padding: 12px 8px 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #CBD5E1;">Platform</div>
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; color: #475569; font-weight: 600; font-size: 13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 20a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9" r="2.5"></circle></svg>Impersonation</span>
+              <span style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; color: #475569; font-weight: 600; font-size: 13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Platform configuration</span>
+              <span style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; color: #475569; font-weight: 600; font-size: 13px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"></path></svg>Exports</span>
+            </div>
+            <div style="margin-top: auto; border-top: 1px solid #F1F5F9; padding-top: 10px; display: flex; align-items: center; gap: 9px;">
+              <span style="width: 34px; height: 34px; border-radius: 999px; background: linear-gradient(150deg,#EF4444cc,#EF4444); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px;">PN</span>
+              <span style="min-width: 0;">
+                <span style="display: block; font-size: 12.5px; font-weight: 800; color: #0F172A;">Priya Nair</span>
+                <span style="display: inline-block; margin-top: 2px; font-size: 9px; font-weight: 800; letter-spacing: 0.05em; color: #EF4444; background: #EF444414; border: 1px solid #EF444433; border-radius: 999px; padding: 1px 7px;">PLATFORM_SECOPS</span>
+              </span>
+            </div>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #E2E8F0; background: rgba(241,245,249,0.85); padding: 9px 18px;">
+              <span style="font-size: 12px; font-weight: 700; color: #94A3B8;">Control plane / <b style="color: #475569;">Security ops</b></span>
+              <span style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                <span style="display: flex; align-items: center; gap: 7px; height: 32px; border: 1px solid #E2E8F0; background: #fff; border-radius: 10px; padding: 0 10px; color: #94A3B8; font-size: 12px; white-space: nowrap;">Search… <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; background: #F1F5F9; border-radius: 6px; padding: 1px 5px;">⌘K</span></span>
+                <span style="display: flex; align-items: center; gap: 6px; height: 32px; border: 1px solid #E2E8F0; background: #fff; border-radius: 10px; padding: 0 10px;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #10B981;"></span><span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #334155;">Production</span><span style="border-left: 1px solid #F1F5F9; padding-left: 7px; white-space: nowrap; font-size: 10.5px; font-weight: 700; color: #94A3B8;">eu-central</span></span>
+                <span style="display: flex; align-items: center; gap: 6px; height: 32px; border: 1px solid #A7F3D0; background: #ECFDF5; border-radius: 10px; padding: 0 10px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #047857;">Step-up · 4m</span></span>
+                <span style="display: flex; align-items: center; gap: 6px; height: 32px; border: 1px solid #FECACA; background: #FEF2F2; border-radius: 10px; padding: 0 10px;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #B91C1C;"></span><span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #B91C1C;">Impersonating M. Ruiz · ends 14:32</span></span>
+              </span>
+            </div>
+            <div style="flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 13px;"><div style="display: flex; align-items: center; gap: 6px;"><span style="font-size: 11px; font-weight: 800; color: #64748B;">Open incidents</span><span style="margin-left: auto; white-space: nowrap; font-size: 9.5px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 2px 7px;">● live</span></div><div style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 26px; color: #0F172A; margin-top: 4px;">3</div><div style="font-size: 10px; color: #94A3B8; margin-top: 2px;">security-svc · updated 12s ago</div></div>
+                <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 13px;"><div style="display: flex; align-items: center; gap: 6px;"><span style="font-size: 11px; font-weight: 800; color: #64748B;">Failed audit deliveries</span><span style="margin-left: auto; white-space: nowrap; font-size: 9.5px; font-weight: 800; color: #B45309; background: #FEF7E6; border-radius: 999px; padding: 2px 7px;">◐ stale 6m</span></div><div style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 26px; color: #0F172A; margin-top: 4px;">0</div><div style="font-size: 10px; color: #94A3B8; margin-top: 2px;">audit-svc · retrying refresh</div></div>
+                <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 13px;"><div style="display: flex; align-items: center; gap: 6px;"><span style="font-size: 11px; font-weight: 800; color: #64748B;">Vuln backlog</span><span style="margin-left: auto; white-space: nowrap; font-size: 9.5px; font-weight: 800; color: #64748B; background: #F1F5F9; border-radius: 999px; padding: 2px 7px;">⊘ unavailable</span></div><div style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; color: #94A3B8; margin-top: 8px;">Couldn't load</div><div style="font-size: 10px; color: #7C3AED; font-weight: 800; margin-top: 2px;">Retry — never shown as 0</div></div>
+              </div>
+              <div style="flex: 1; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 14px; min-height: 0;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;"><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 14px; color: #0F172A;">Incident queue</span><span style="font-size: 10.5px; font-weight: 800; color: #64748B; background: #F1F5F9; border-radius: 999px; padding: 2px 8px;">3</span><span style="margin-left: auto; font-size: 10.5px; font-weight: 800; color: #7C3AED;">Saved view: P1 only ▾</span></div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; padding: 7px 8px; background: #F8FAFC; border-radius: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #94A3B8;"><span>Incident ▲</span><span>Severity</span><span>Tenant</span><span>Age</span></div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; align-items: center; padding: 10px 8px; border-bottom: 1px solid #F1F5F9; font-size: 12px;"><span style="font-weight: 800; color: #0F172A;">Anomalous export volume</span><span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #B91C1C; background: #FEF2F2; border-radius: 999px; padding: 2px 8px; justify-self: start;">▲ P1</span><span style="color: #475569; font-weight: 700;">Lakeview USD</span><span style="color: #64748B;">22m</span></div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; align-items: center; padding: 10px 8px; font-size: 12px;"><span style="font-weight: 800; color: #0F172A;">SCIM token near expiry</span><span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #B45309; background: #FEF7E6; border-radius: 999px; padding: 2px 8px; justify-self: start;">■ P3</span><span style="color: #475569; font-weight: 700;">Bright Futures Fdn</span><span style="color: #64748B;">2d</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{ showAnnotations }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; max-width: 1200px;">
+          <span style="font-size: 12px; color: #4C4638; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px 10px;">Red band + env chip never collapse; &lt;1024/200% zoom the sidebar becomes a drawer, ⌘K is the primary jump (doc 11)</span>
+          <span style="font-size: 12px; color: #4C4638; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px 10px;">Impersonation chip mirrors the customer-side banner — never visually silent (doc 12 `impersonating`)</span>
+          <span style="font-size: 12px; color: #4C4638; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px 10px;">KPIs carry source + freshness; failed read = unavailable + retry, never 0 (doc 05 §B)</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- 1b customer shells -->
+    <div id="1b" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1b</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Customer context — sponsor terms + mobile</span>
+      </div>
+      <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="width: 760px; height: 480px; border: 1px solid #EBE4D8; border-radius: 16px; overflow: hidden; display: flex; background: #FBF8F2;">
+          <div style="width: 210px; background: #fff; border-right: 1px solid #F0EAE0; padding: 14px 10px; display: flex; flex-direction: column;">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px 12px;"><span style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; color: #7C3AED;">aivo</span><span style="font-size: 10px; font-weight: 800; color: #A8A092;">Admin</span></div>
+            <div style="padding: 0 8px 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #C4BCAB;">People &amp; structure</div>
+            <span style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; background: #F3EEFE; color: #7C3AED; font-weight: 800; font-size: 12.5px;">Programs</span>
+            <span style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; color: #6B6455; font-weight: 700; font-size: 12.5px;">Learners</span>
+            <span style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; color: #6B6455; font-weight: 700; font-size: 12.5px;">Staff</span>
+            <div style="padding: 10px 8px 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #C4BCAB;">Data &amp; integrations</div>
+            <span style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; color: #6B6455; font-weight: 700; font-size: 12.5px;">Reports &amp; exports</span>
+            <span style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; color: #6B6455; font-weight: 700; font-size: 12.5px;">SSO</span>
+            <span style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; color: #6B6455; font-weight: 700; font-size: 12.5px;">SCIM</span>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            <div style="height: 52px; background: rgba(255,255,255,0.9); border-bottom: 1px solid #F0EAE0; display: flex; align-items: center; gap: 10px; padding: 0 16px;">
+              <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 14.5px; color: #1F1B16;">Organization admin</span>
+              <span style="display: flex; align-items: center; gap: 6px; border: 1px solid #EBE4D8; background: #fff; border-radius: 999px; padding: 4px 11px;"><span style="width: 8px; height: 8px; border-radius: 999px; background: #F59E0B;"></span><span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #2A2723;">Bright Futures Foundation</span><span style="font-size: 9.5px; font-weight: 800; color: #B45309; background: #FBEFD9; border-radius: 999px; padding: 1px 7px;">Foundation</span></span>
+              <span style="margin-left: auto; display: flex; align-items: center; gap: 8px;"><span style="text-align: right; line-height: 1.15;"><span style="display: block; font-size: 11.5px; font-weight: 800; color: #2A2723;">Dr. Angela Torres</span><span style="display: block; font-size: 9.5px; font-weight: 700; color: #7C3AED;">Foundation Admin</span></span><span style="width: 32px; height: 32px; border-radius: 999px; background: #7C3AED; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 11.5px;">AT</span></span>
+            </div>
+            <div style="flex: 1; padding: 14px 16px;">
+              <div style="height: 100%; border: 2px dashed #E0D5C8; border-radius: 14px; display: grid; place-items: center;"><span style="font-size: 12.5px; font-weight: 800; color: #A8A092; text-align: center;">Same IA as districts — terminology via org.term.*<br>"Programs", never "school district" (doc 02)</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="width: 320px; height: 480px; border: 1px solid #EBE4D8; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; background: #FBF8F2;">
+          <div style="height: 50px; background: rgba(255,255,255,0.9); border-bottom: 1px solid #F0EAE0; display: flex; align-items: center; gap: 8px; padding: 0 12px;"><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 14px; color: #1F1B16;">Overview</span><span style="margin-left: auto; white-space: nowrap; font-size: 10px; font-weight: 800; color: #B45309; background: #FBEFD9; border-radius: 999px; padding: 3px 8px;">Bright Futures</span></div>
+          <div style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="height: 74px; border: 2px dashed #E0D5C8; border-radius: 12px; display: grid; place-items: center;"><span style="font-size: 11px; font-weight: 800; color: #A8A092;">KPIs w/ freshness</span></div>
+            <div style="height: 74px; border: 2px dashed #E0D5C8; border-radius: 12px; display: grid; place-items: center;"><span style="font-size: 11px; font-weight: 800; color: #A8A092;">Compliance summary</span></div>
+          </div>
+          <div style="background: #fff; border-top: 1px solid #F0EAE0; padding: 6px 6px 16px; display: flex;">
+            <span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: #F3EEFE; color: #7C3AED;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg><span style="font-size: 10.5px; font-weight: 800;">Overview</span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: #B7B0CC;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 20a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9" r="2.5"></circle></svg><span style="font-size: 10.5px; font-weight: 800;">Learners</span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: #B7B0CC;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"></path><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"></path></svg><span style="font-size: 10.5px; font-weight: 800;">Compliance</span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: #B7B0CC;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V10M12 21V4M19 21v-7"></path></svg><span style="font-size: 10.5px; font-weight: 800;">Reports</span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: #B7B0CC;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg><span style="font-size: 10.5px; font-weight: 800;">More</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1c permission states -->
+    <div id="1c" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 1100px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1c</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Permission transparency states (gap A)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+        <div style="border: 1px solid #F6E8C6; background: #FEF7E6; border-radius: 14px; padding: 12px;"><div style="font-size: 11px; font-weight: 800; color: #B45309;">READ-ONLY ACCESS</div><div style="font-size: 12px; color: #4C4638; margin-top: 4px; line-height: 1.5;">Granted by A. Chen · Mar 12. Mutating controls are absent. <b style="color: #7C3AED;">What could Manage do? ▾</b></div></div>
+        <div style="border: 1px solid #E4DDF4; background: #F3EEFE; border-radius: 14px; padding: 12px;"><div style="font-size: 11px; font-weight: 800; color: #6D28D9;">CUSTOM ACCESS</div><div style="font-size: 12px; color: #4C4638; margin-top: 4px; line-height: 1.5;">Your role baseline minus: Billing, Exports. See your grant in Access &amp; roles.</div></div>
+        <div style="border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 14px; padding: 12px;"><div style="font-size: 11px; font-weight: 800; color: #64748B;">ACCESS REVOKED</div><div style="font-size: 12px; color: #4C4638; margin-top: 4px; line-height: 1.5;">Your grant ended while this page was open. Cached content was cleared. <b style="color: #7C3AED;">Request renewal</b></div></div>
+        <div style="border: 1px solid #FBD5D5; background: #FEF6F5; border-radius: 14px; padding: 12px;"><div style="font-size: 11px; font-weight: 800; color: #B91C1C;">PERMISSION CHANGED</div><div style="font-size: 12px; color: #4C4638; margin-top: 4px; line-height: 1.5;">Your access changed while this page was open. Controls disabled. <b style="color: #7C3AED;">Reload with current access</b></div></div>
+        <div style="border: 1px solid #D9E9FB; background: #EAF4FE; border-radius: 14px; padding: 12px;"><div style="font-size: 11px; font-weight: 800; color: #1D4ED8;">WRONG ENVIRONMENT</div><div style="font-size: 12px; color: #4C4638; margin-top: 4px; line-height: 1.5;">Flag changes for Production can't run from Staging. Switch environment to continue.</div></div>
+        <div style="border: 1px solid #E4DDF4; border-radius: 14px; padding: 12px;"><div style="font-size: 11px; font-weight: 800; color: #6D28D9;">STEP-UP REQUIRED</div><div style="display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; background: linear-gradient(120deg,#7C3AED,#6D28D9); color: #fff; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 8px 14px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path></svg>Suspend tenant · verify first</div><div style="font-size: 11px; color: #8A82A0; margin-top: 6px;">Opens StepUpDialog (passkey → TOTP); grant = 5 min, scope-bound.</div></div>
+      </div>
+    </div>
+
+    <!-- 1d export wizard -->
+    <div id="1d" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 720px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1d</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Sensitive export — wizard + job (gap D)</span>
+      </div>
+      <div style="border: 1px solid #EBE4D8; background: #FBF8F2; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="background: #fff; border: 1px solid #EBE4D8; border-radius: 14px; padding: 14px;">
+          <div style="display: flex; align-items: center; gap: 8px;"><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 14px; color: #1F1B16; white-space: nowrap;">Export: Program learners</span><span style="margin-left: auto; flex-shrink: 0; white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #6D28D9;">Step 3 of 10 · Fields</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #0D7E72; background: #E4F6F0; border: 1px solid #CBEDE2; border-radius: 999px; padding: 4px 10px;">Name ✓</span>
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #0D7E72; background: #E4F6F0; border: 1px solid #CBEDE2; border-radius: 999px; padding: 4px 10px;">Grade ✓</span>
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #0D7E72; background: #E4F6F0; border: 1px solid #CBEDE2; border-radius: 999px; padding: 4px 10px;">Enrollment ✓</span>
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #A8A092; background: #F1ECE2; border-radius: 999px; padding: 4px 10px; text-decoration: line-through;">Health flags</span>
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #A8A092; background: #F1ECE2; border-radius: 999px; padding: 4px 10px; text-decoration: line-through;">Contact PII</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 7px; margin-top: 8px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span style="font-size: 11.5px; font-weight: 700; color: #B45309;">2 fields removed by your DPA policy — shown so absence is never mistaken for a bug.</span></div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px; border-top: 1px solid #F4EFE6; padding-top: 12px;">
+            <span style="white-space: nowrap; flex-shrink: 0; font-size: 11.5px; font-weight: 800; color: #6B6455;">Est. 4,812 rows</span>
+            <span style="font-size: 11.5px; font-weight: 700; color: #8A8378;">· reason + retention ack + <b style="color: #6D28D9;">fresh step-up</b> before submit</span>
+            <span style="margin-left: auto; white-space: nowrap; background: linear-gradient(120deg,#7C3AED,#6D28D9); color: #fff; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 12.5px; border-radius: 999px; padding: 9px 16px;">Continue</span>
+          </div>
+        </div>
+        <div style="background: #fff; border: 1px solid #EBE4D8; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px;">
+          <span style="width: 34px; height: 34px; border-radius: 10px; background: #E4F6F0; display: grid; place-items: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D7E72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg></span>
+          <span style="flex: 1; min-width: 0;"><span style="display: block; font-size: 12.5px; font-weight: 800; color: #2A2723;">learners-2026-07-24.csv · Ready</span><span style="display: block; font-size: 10.5px; color: #8A8378;">4,809 rows · 1.2 MB · sha256 9f2c… · expires in 14m · audit AUD-88213</span></span>
+          <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #7C3AED; border: 1px solid #E4DDF4; border-radius: 999px; padding: 7px 12px;">Download (audited)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1e SSO -->
+    <div id="1e" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 720px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1e</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">SSO enforcement — lockout-proof (gap E)</span>
+      </div>
+      <div style="border: 1px solid #EBE4D8; background: #FBF8F2; border-radius: 16px; padding: 14px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;"><span style="white-space: nowrap; font-size: 12.5px; font-weight: 800; color: #2A2723;">Okta · SAML</span><span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #B45309; background: #FBEFD9; border-radius: 999px; padding: 2px 8px;">Grace period · 5 days left</span><span style="margin-left: auto; white-space: nowrap; font-size: 10.5px; font-weight: 800; color: #B45309;">⚠ Signing cert expires in 24 days</span></div>
+        <div style="display: flex; flex-direction: column; gap: 7px;">
+          <div style="display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #EBE4D8; border-radius: 12px; padding: 10px 12px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0D7E72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg><span style="flex: 1; font-size: 12.5px; font-weight: 700; color: #2A2723;">Domain verified — brightfutures.org (TXT record)</span></div>
+          <div style="display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #EBE4D8; border-radius: 12px; padding: 10px 12px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0D7E72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg><span style="flex: 1; font-size: 12.5px; font-weight: 700; color: #2A2723;">Test login passed 2h ago — 14 claims mapped, role: Program Admin</span><span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #7C3AED;">Re-run</span></div>
+          <div style="display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #EBE4D8; border-radius: 12px; padding: 10px 12px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0D7E72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg><span style="flex: 1; font-size: 12.5px; font-weight: 700; color: #2A2723;">1 break-glass account excluded — a.torres@brightfutures.org (MFA ✓)</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px; border-top: 1px solid #F4EFE6; padding-top: 12px;">
+          <span style="font-size: 11.5px; color: #6B6455; font-weight: 700; line-height: 1.45;">Enforcing requires all three gates. If the IdP fails, break-glass keeps password sign-in. Rollback is one click (step-up).</span>
+          <span style="margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(120deg,#7C3AED,#6D28D9); color: #fff; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 12.5px; border-radius: 999px; padding: 9px 16px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path></svg>Enforce SSO</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1f SCIM -->
+    <div id="1f" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 560px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1f</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">SCIM token — one-time display (gap F)</span>
+      </div>
+      <div style="border: 1px solid #EBE4D8; background: #FBF8F2; border-radius: 16px; padding: 14px;">
+        <div style="background: #fff; border: 1px solid #EBE4D8; border-radius: 14px; padding: 14px;">
+          <div style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 14px; color: #1F1B16;">Token issued: "Okta prod sync"</div>
+          <div style="font-size: 11px; color: #8A8378; margin-top: 2px;">Scope: users + groups · expires Jan 20, 2027 · IPs 34.120.0.0/16</div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #1C1733; border-radius: 10px; padding: 10px 12px;">
+            <span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A5F3FC; letter-spacing: 0.02em;">scim_live_9tK4…Xq2A</span>
+            <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #1C1733; background: #fff; border-radius: 999px; padding: 5px 11px;">Copy</span>
+          </div>
+          <div style="display: flex; align-items: flex-start; gap: 7px; margin-top: 9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5v.5"></path><path d="M10.3 3.8 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z"></path></svg><span style="font-size: 11.5px; font-weight: 700; color: #B45309; line-height: 1.5;">Store it now — AIVO can never show this token again. Treat it like a password.</span></div>
+          <span style="display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(120deg,#7C3AED,#6D28D9); border-radius: 999px; padding: 9px 16px; opacity: 0.5; white-space: nowrap;">I've stored it</span><span style="display: block; font-size: 10px; color: #A8A092; margin-top: 5px;">Enabled after you confirm the copy</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px; background: #fff; border: 1px solid #EBE4D8; border-radius: 12px; padding: 10px 12px;">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6B6455;">scim_live_9tK4…</span>
+          <span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #0D7E72; background: #E4F6F0; border-radius: 999px; padding: 2px 8px;">Active</span>
+          <span style="font-size: 10.5px; color: #8A8378;">last used 4m ago · 34.120.8.11</span>
+          <span style="margin-left: auto; white-space: nowrap; font-size: 11px; font-weight: 800; color: #7C3AED;">Rotate</span>
+          <span style="white-space: nowrap; font-size: 11px; font-weight: 800; color: #B91C1C;">Revoke</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1g receipt -->
+    <div id="1g" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 560px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1g</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Operation receipt + audit truth (gap K)</span>
+      </div>
+      <div style="border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 16px; padding: 14px;">
+        <div style="background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px;">
+          <div style="display: flex; align-items: center; gap: 8px;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #6D28D9; white-space: nowrap;">OP-20260724-4471</span><span style="margin-left: auto; white-space: nowrap; font-size: 10px; font-weight: 800; color: #047857; background: #ECFDF5; border-radius: 999px; padding: 2px 8px;">Result: OK</span></div>
+          <div style="font-size: 13px; font-weight: 800; color: #0F172A; margin-top: 6px;">Suspend tenant — Lakeview USD</div>
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin-top: 8px; font-size: 11.5px;">
+            <span style="color: #94A3B8; font-weight: 700;">Actor</span><span style="color: #334155; font-weight: 700;">Priya Nair (SECOPS) — no impersonation</span>
+            <span style="color: #94A3B8; font-weight: 700;">Reason</span><span style="color: #334155;">Anomalous export volume · INC-2231</span>
+            <span style="color: #94A3B8; font-weight: 700;">Change</span><span style="color: #334155;">status: active → <b>suspended</b> · learner access paused</span>
+            <span style="color: #94A3B8; font-weight: 700;">Rollback</span><span style="color: #7C3AED; font-weight: 800;">Reactivate tenant (step-up)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 7px; margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 10px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg>
+            <span style="white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #047857;">Audit confirmed · AUD-88214</span>
+            <span style="margin-left: auto; flex-shrink: 0; white-space: nowrap; font-size: 10.5px; color: #94A3B8;">2026-07-24 14:21 UTC</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #FEF7E6; border: 1px solid #F6E8C6; border-radius: 12px; padding: 9px 12px;"><span style="width: 12px; height: 12px; border: 2px solid #F6E8C6; border-top-color: #B45309; border-radius: 999px;"></span><span style="font-size: 11.5px; font-weight: 800; color: #B45309;">Variant: Audit delivery delayed — recorded locally, retrying. Further high-risk ops blocked on audit.failed until acknowledged.</span></div>
+      </div>
+    </div>
+
+    <!-- 1h compliance methodology -->
+    <div id="1h" style="background: #fff; border: 1px solid #E4DDF4; border-radius: 24px; padding: 22px; width: 560px; box-shadow: 0 8px 22px rgba(60,40,110,0.06);">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #1C1733; color: #fff; border-radius: 8px; padding: 4px 8px;">1h</span>
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px; color: #1C1733;">Compliance + methodology drawer (gap G)</span>
+      </div>
+      <div style="border: 1px solid #EBE4D8; background: #FBF8F2; border-radius: 16px; padding: 14px;">
+        <div style="background: #fff; border: 1px solid #EBE4D8; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 14px;">
+          <span style="width: 62px; height: 62px; border-radius: 999px; border: 5px solid #0D9488; display: grid; place-items: center; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; color: #0D7E72;">86</span>
+          <span style="flex: 1;"><span style="display: block; font-size: 13px; font-weight: 800; color: #2A2723;">Organization compliance</span><span style="display: block; font-size: 11px; color: #8A8378; margin-top: 2px;">16 tenant-scoped controls · calculated 07:00 · v3</span><span style="display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 800; color: #7C3AED;">How is this calculated? ▸</span></span>
+          <span style="white-space: nowrap; font-size: 10px; font-weight: 800; color: #B45309; background: #FEF7E6; border-radius: 999px; padding: 3px 9px;">2 controls partial</span>
+        </div>
+        <div style="background: #fff; border: 1px solid #EBE4D8; border-radius: 14px; padding: 12px 14px; margin-top: 10px;">
+          <div style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #A8A092; margin-bottom: 8px;">Methodology drawer</div>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 11.5px;">
+            <span style="display: block; line-height: 1.6;"><span style="white-space: nowrap; margin-right: 8px; font-weight: 800; color: #0D7E72;">✓ SSO enforced</span><span style="color: #8A8378;">weight 10 · evidence: enforcement receipt · Jul 20 · owner: A. Torres</span></span>
+            <span style="display: block; line-height: 1.6;"><span style="white-space: nowrap; margin-right: 8px; font-weight: 800; color: #B45309;">◐ Staff access reviews</span><span style="color: #8A8378;">weight 8 · evidence missing for Q3 · <b style="color: #7C3AED;">Start review</b></span></span>
+            <span style="display: block; line-height: 1.6;"><span style="white-space: nowrap; margin-right: 8px; font-weight: 800; color: #64748B;">— Platform SOC 2</span><span style="color: #8A8378;">excluded — managed by AIVO, never in your score</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showAnnotations&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Spec board&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { showAnnotations: this.props.showAnnotations ?? true };
+  }
+}
+</script>
+</body>
+</html>

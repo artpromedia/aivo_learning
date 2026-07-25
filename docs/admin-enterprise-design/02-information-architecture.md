@@ -1,0 +1,43 @@
+# 02 — Canonical Admin Information Architecture
+
+One registry per app (platform keeps `platform-admin-nav.ts`; customer admin gets its own registry module — never shared with the platform one). Every console row: navKey, label(key), href, icon, required permission, access levels by role, step-up ops, badge source. ★ = new console this design adds; everything else reconciles an existing route.
+
+## Platform Admin (host: admin.aivolearning.com)
+
+Groups mirror the live registry; additions in place:
+
+- **Operations**: Overview · System health · Background jobs
+- **Tenancy & billing**: Tenants & organizations · Provision (wizard) · Pilots · Learners · Global billing · Subscriptions · Coupons & promotions · Seat enforcement · Collaboration limits · AIVO Pad waitlist & deposits
+- **Trust & safety**: Security ops · AI governance · Compliance (platform-scoped; see 06 §G) · Global audit
+- **Platform**: Feature flags · ★Platform configuration (versioned config-change flow, 05 §C — splits out of Settings) · Impersonation · Support cases · Global content · Curriculum mappings · Email delivery
+- **Governance**: Access & roles · ★Exports (job queue + policy view, 10)
+- **Account**: Operator settings & integrations
+
+Chrome invariants: red internal-use banner (exists) · environment chip w/ region (exists) · step-up chip (exists) · **★impersonation/acting-for chip** in topbar whenever an impersonation session is active · ⌘K palette (exists; actions stay manage-filtered) · ★compact-rail + drawer breakpoints (11).
+
+## District / Sponsor organization admin (host: app.aivolearning.com/admin)
+
+`orgKind: "district" | "nonprofit" | "foundation"` on the tenant drives terminology only — same IA, same routes, same permissions. Terminology map (i18n-level, `org.term.*`): district→{Schools, District, Superintendent's office} · nonprofit→{Programs, Organization, Program office} · foundation→{Programs, Foundation, Grants office}. "School Admin" renders as "Program Admin" for sponsor kinds. Never label a nonprofit a school district.
+
+- **Overview** (org-scoped KPIs w/ freshness labels)
+- **People & structure**: Schools/Programs (+detail, +import) · Learners (+detail, +provision) · Staff (+detail) · School admins & SPED leads · Families · Classrooms · Invitations · Provisioning (+batches)
+- **Learning**: Usage & seats · Learning analytics · Curriculum policy
+- **Compliance & safety**: IEP & compliance (district model, 06 §G) · Interventions · Trust & safety · Data residency · Transition compliance
+- **Data & integrations**: ★Reports & exports (async workflow, 10) · ★SSO (09) · ★SCIM (09) · ★Integrations (SIS et al — surfaces existing integration-svc adapters) · Device fleet
+- **Organization**: Activity & audit · ★Notifications · ★Branding (white-label, from getTenantBranding) · Settings
+
+## School / Program Admin
+
+- Overview · Classes (+detail) · Learners (+provision) · Staff · Learner import · ★Roster & SIS status (import-job history + conflicts; today buried in import) · Reports · Notifications · SPED oversight (principal view) · IEP reviews · ★Audit activity (school-scoped) · ★Settings · Integrations (visible only where district policy delegates; otherwise a documented read-only "managed by your district" state)
+
+## SPED Lead (dedicated workspace, not a borrowed principal console)
+
+Route stays under `/admin/school/*` but the shell renders the SPED workspace label (exists) + **SPED-scoped nav**: SPED overview · IEP reviews (deadline queue) · Caseload · Therapist workload · Interventions · Parent acknowledgements · Missing consent · Team assignments · Upcoming meetings · Review deadlines · Reports · Staff context (read-only) · ★Assigned-school switcher (multi-school SPED leads; ScopeSwitcher contract, 14). Principal-only items (staff management, learner import, notifications config) are **absent from the SPED nav** — not disabled, absent; attempting a principal-only deep link renders `perm.denied` with role explanation (journey SPL-06).
+
+## Cross-app IA rules
+
+1. Registry is server-filtered per role before render (platform pattern extends to customer admin).
+2. Every authorized console is reachable from chrome at every breakpoint (11) — no deep-link-only consoles.
+3. Consoles carry `dataClass` metadata (03) so export/step-up policy derives from the registry, not per-page code.
+4. Scope context is always visible: platform = env + region; customer = org name + orgKind chip + (school switcher where multi-school); SPED = assigned school.
+5. `/admin` index continues role-switching the overview; sponsor kinds change labels via `org.term.*` only.
