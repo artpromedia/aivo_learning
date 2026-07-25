@@ -100,6 +100,8 @@ const SVC_KEY_TO_DIR = {
   research: "research-svc",
   status: "status-page-svc",         // env key: STATUS_PAGE_SVC_URL
   reports: "reports-svc",
+  recommendations: "recommendation-svc", // env key: RECOMMENDATION_SVC_URL
+  governance: "data-governance-svc",     // env key: DATA_GOVERNANCE_SVC_URL
 };
 
 const rel = (...parts) => path.join(root, ...parts);

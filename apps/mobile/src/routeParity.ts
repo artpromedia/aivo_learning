@@ -47,6 +47,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     home: { mobileScreen: "home", component: "ParentHome" },
     learners: { mobileScreen: "learners", component: "ParentHome" },
     "learners/[learnerId]": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    // Main Brain parent surface (design handoff MB-11): the durable task
+    // center + server-projected findings/evidence — same reads as the web
+    // /parent/learners/[id]/brain page via the shared api layer.
+    "learners/[learnerId]/brain": { mobileScreen: "brain", component: "ParentBrain" },
     "learners/[learnerId]/brain-clone-watch": { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
     "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/edit": { mobileScreen: "learner-detail", component: "LearnerDetail" },
@@ -81,6 +85,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "": { mobileScreen: "home", component: "CaregiverHome" },
     access: { mobileScreen: "access", component: "CaregiverAccess" },
     assignments: { mobileScreen: "assignments", component: "CaregiverAssignments" },
+    // Main Brain caregiver view (design handoff MB-11): same durable task
+    // center + server-projected findings screen the parent uses — the server
+    // scopes tasks to the caregiver audience and projects findings for the
+    // caregiver relationship, so the shared screen stays honest per role.
+    brain: { mobileScreen: "brain", component: "ParentBrain" },
     calendar: { mobileScreen: "calendar", component: "ParentCalendar" },
     goals: { mobileScreen: "goals", component: "CaregiverGoals" },
     learners: { mobileScreen: "home", component: "CaregiverHome" },
@@ -106,6 +115,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     reports: { mobileScreen: "reports", component: "RoleReports" },
     settings: { mobileScreen: "settings", component: "Settings" },
     students: { mobileScreen: "students", component: "TeacherHome" },
+    // Main Brain professional insights (design handoff MB-11): the same
+    // BD-01 findings + BD-02 evidence reads as the web adaptive page.
+    "students/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
     "students/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     syllabus: { mobileScreen: "syllabus", component: "TeacherSyllabus" },
   },
@@ -114,6 +126,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     access: { mobileScreen: "access", component: "TherapistAccess" },
     caseload: { mobileScreen: "clients", component: "TherapistHome" },
     clients: { mobileScreen: "clients", component: "TherapistHome" },
+    // Main Brain professional insights (design handoff MB-11), same shared
+    // screen as the teacher entry — reads are identical for both roles.
+    "clients/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
     goals: { mobileScreen: "goals", component: "TherapistGoals" },
     messages: { mobileScreen: "messages", component: "Messages" },
     notes: { mobileScreen: "notes", component: "TherapistNotes" },

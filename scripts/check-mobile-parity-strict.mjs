@@ -145,6 +145,16 @@ const ALLOW_API_DIVERGENCE = new Set([
 //       import follow can't see it. Mobile calls the exact same api.* method;
 //       the "divergence" is a checker blind spot, not missing capability.
 const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
+  // (B) The web Main Brain pages (/parent/learners/[id]/brain, /teacher/
+  // students/[id]/adaptive, /therapist/clients/[id]/adaptive) perform these
+  // exact reads through FindingsFeed / SkillEvidenceTable / TaskCenterCard —
+  // component names outside the followed page-backing suffixes, so the
+  // single-hop follow can't see them. The mobile screens call the SAME
+  // shared api.* functions (re-exported from lib/api/main-brain), so the
+  // capability exists on both platforms; the divergence is extraction-only.
+  "BrainInsights:api.listFindings",
+  "BrainInsights:api.listMasteryEvidence",
+  "ParentBrain:api.listBrainTasks",
   // (B) Every persona settings page renders the shared linked-identities
   // surface (components/account/ConnectedAccountsPanel — the exact
   // api.listAccountLinks read mobile Settings performs), but the panel is

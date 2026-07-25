@@ -13,6 +13,7 @@ import type { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
 import { notificationTasks } from "@aivo/db";
+import { emitCommsAudit } from "../lib/audit.js";
 
 async function requireUser(req: any, reply: any): Promise<{ sub: string } | null> {
   const auth = req.headers.authorization;
@@ -103,8 +104,24 @@ export function registerNotificationTaskRoutes(app: FastifyInstance, db: any): v
           inArray(notificationTasks.status, ["pending", "delivered", "failed", "read"]),
         ),
       )
-      .returning({ id: notificationTasks.id, readAt: notificationTasks.readAt });
+      .returning({
+        id: notificationTasks.id,
+        readAt: notificationTasks.readAt,
+        tenantId: notificationTasks.tenantId,
+        learnerId: notificationTasks.learnerId,
+      });
     if (!row) return reply.status(404).send({ error: "task not found" });
+    // Task acknowledgment is part of the escalation record: "was this seen"
+    // gates the 72h escalation sweep, so the transition is audit-logged.
+    await emitCommsAudit({
+      db,
+      request: req,
+      eventType: "NOTIFICATION_TASK_READ",
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      userId: user.sub,
+      resourceId: row.id,
+    });
     return { id: row.id, readAt: row.readAt };
   });
 
@@ -126,8 +143,22 @@ export function registerNotificationTaskRoutes(app: FastifyInstance, db: any): v
           eq(notificationTasks.audienceUserId, user.sub),
         ),
       )
-      .returning({ id: notificationTasks.id, completedAt: notificationTasks.completedAt });
+      .returning({
+        id: notificationTasks.id,
+        completedAt: notificationTasks.completedAt,
+        tenantId: notificationTasks.tenantId,
+        learnerId: notificationTasks.learnerId,
+      });
     if (!row) return reply.status(404).send({ error: "task not found" });
+    await emitCommsAudit({
+      db,
+      request: req,
+      eventType: "NOTIFICATION_TASK_COMPLETED",
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      userId: user.sub,
+      resourceId: row.id,
+    });
     return { id: row.id, completedAt: row.completedAt };
   });
 }

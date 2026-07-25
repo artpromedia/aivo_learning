@@ -38,6 +38,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   advancedContentGenerators: "AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS",
   selfRegulationHub: "AIVO_FEATURE_SELF_REGULATION_HUB",
   tutorAgenticMode: "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
+  monitorAgenticMode: "AIVO_FEATURE_MONITOR_AGENTIC_MODE",
   adaptiveBaselineV2: "AIVO_FEATURE_ADAPTIVE_BASELINE_V2",
   generatedLessons: "AIVO_FEATURE_GENERATED_LESSONS",
   stageRealSpeechCapture: "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
@@ -111,6 +112,11 @@ export function resolveEnterpriseFlags(
     tutorAgenticMode: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode,
+      false,
+    ),
+    monitorAgenticMode: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.monitorAgenticMode,
       false,
     ),
     adaptiveBaselineV2: readBooleanFromSource(
@@ -321,6 +327,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Implemented for all 14 tutors (services/tutor-svc/src/agent + services/ai-svc/src/ai_svc/agent, session route /api/tutors/agent-session); deterministic player when off. Defaults OFF and must stay OFF until live-agent certification passes: production boot verification requires a sealed scorecard bound to the exact deployed image digests (AGENT_SCORECARD_PATH / AGENT_IMAGE_DIGEST) with every enabled tutor passing — the scripted all-14 behavior harness proves guard/ladder plumbing only, not live decision quality.",
     surface: "ai",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  monitorAgenticMode: {
+    key: "monitorAgenticMode",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.monitorAgenticMode,
+    label: "Agentic Main Brain monitor (scorecard-gated)",
+    description:
+      "Bounded LLM annotation layer over the deterministic Main Brain monitor (services/recommendation-svc/src/services/monitor-agent.ts): pre-fetched learner context only, strict output schema, proposal-only. Defaults OFF; with the flag on, shadow mode is the runtime ceiling until a passing production scorecard for monitor-agent@MONITOR_AGENT_VERSION exists in model_scorecards (CI gate scripts/check-model-scorecards.mjs blocks enabling without one). AIVO_MONITOR_AGENT_SHADOW=true forces observe-only canary mode. The deterministic monitor is always the availability floor.",
+    surface: "ai",
+    riskBand: "high",
     defaultValue: false,
   },
   adaptiveBaselineV2: {

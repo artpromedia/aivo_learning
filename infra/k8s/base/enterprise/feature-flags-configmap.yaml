@@ -45,6 +45,10 @@ metadata:
 #   - GENERATED_LESSONS: OFF — eval-gated: serves LLM-generated leveled
 #     scripts only after the generated-lesson eval gate passes; authored
 #     templates remain the fallback either way.
+#   - MONITOR_AGENTIC_MODE: OFF — scorecard-held: the agentic Main Brain
+#     monitor stays off (and shadow-limited even when on) until a passing
+#     production scorecard for monitor-agent@<version> lands in
+#     model_scorecards; the deterministic monitor is the availability floor.
 data:
   AIVO_FEATURE_PROBLEM_SESSION_LEDGER: "true"
   AIVO_FEATURE_TUTOR_SURFACE_PROTOCOL: "true"
@@ -66,3 +70,6 @@ data:
   # generated_lesson_scripts ledger) instead of only authored templates.
   # Stays OFF until the generated-lesson eval gate passes; matches code default.
   AIVO_FEATURE_GENERATED_LESSONS: "false"
+  # Agentic Main Brain monitor: OFF until monitor-agent@<version> holds a
+  # passing production scorecard (runtime ceiling is shadow mode even when on).
+  AIVO_FEATURE_MONITOR_AGENTIC_MODE: "false"

@@ -8009,7 +8009,8 @@
       "notifications": "Neuigkeiten",
       "team": "Betreuungsteam",
       "privacy": "Datenschutz",
-      "sectionUtility": "Mehr"
+      "sectionUtility": "Mehr",
+      "brain": "Hauptgehirn"
     },
     "actions": {
       "close": "Schließen",
@@ -10307,6 +10308,47 @@
         "title": "Kalender",
         "sub": "Ihr Sitzungsplan, nach Tag gruppiert.",
         "pastSuffix": " · vergangen"
+      },
+      "brainInsights": {
+        "title": "Einblicke ins Lernen",
+        "titleFor": "Einblicke ins Lernen von {name}",
+        "subtitle": "Was die Belege zeigen – und woher sie genau stammen.",
+        "pickTitle": "Zuerst eine lernende Person auswählen",
+        "pickBody": "Öffnen Sie eine lernende Person in Ihrer Liste oder auf der Startseite, um die Einblicke ins Lernen zu sehen.",
+        "findingsTitle": "Beobachtungen",
+        "noFindingsTitle": "Nicht genügend Belege für eine Beobachtung",
+        "noFindingsBody": "Es gibt noch nicht genügend aktuelle Belege für eine Beobachtung. Das ist etwas anderes als „keine Auffälligkeiten“ – es bedeutet, dass weitere Übungssitzungen nötig sind, bevor die Belege in die eine oder andere Richtung etwas aussagen können.",
+        "evidenceTitle": "Aktuelle Belege pro Fertigkeit",
+        "noEvidenceTitle": "Noch keine Übungsbelege",
+        "noEvidenceBody": "Es wurden noch keine Belege aus Lektionen erfasst. Belege erscheinen hier nach Übungssitzungen.",
+        "showResolved": "Geklärte Beobachtungen anzeigen",
+        "hideResolved": "Geklärte Beobachtungen ausblenden",
+        "period": "Zeitfenster {period}",
+        "confHigh": "Hohe Verlässlichkeit",
+        "confModerate": "Mittlere Verlässlichkeit",
+        "confEarly": "Frühes Signal – mit Vorsicht deuten",
+        "resolved": "Geklärt: {reason}",
+        "provenance": "Methode {model} · Richtlinie {policy}",
+        "freshness_fresh": "Belege aktuell",
+        "freshness_aging": "Belege werden älter",
+        "freshness_stale": "Belege veraltet",
+        "bridge": "Brückenfertigkeit",
+        "correctOf": "{correct}/{attempted} richtig",
+        "supportRung": "Unterstützungsstufe {level}",
+        "hints": "Hinweise {hints}",
+        "input": "Eingabe {mode}"
+      },
+      "parentBrain": {
+        "title": "Hauptgehirn",
+        "subtitle": "Ihre Aufgaben und was die Lernbelege Ihres Kindes zeigen.",
+        "tasksTitle": "Ihre Aufgaben",
+        "counts": "{unread} ungelesen · {escalated} überfällig",
+        "noTasks": "Derzeit keine offenen Aufgaben. Neue Aufgaben erscheinen hier, sobald etwas Ihre Prüfung braucht.",
+        "escalated": "Braucht Aufmerksamkeit",
+        "priorityHigh": "Hohe Priorität",
+        "deliveryFailed": "Zustellung fehlgeschlagen – hier angezeigt, damit nichts verloren geht",
+        "open": "Öffnen",
+        "markDone": "Als erledigt markieren"
       }
     },
     "roleName": {
@@ -10624,6 +10666,132 @@
         "pipeline": "Verbesserungs-Pipeline"
       },
       "title": "Das AIVO-Gehirn"
+    },
+    "states": {
+      "mastered_independent": "Selbstständig beherrscht",
+      "mastered_with_support": "Mit Unterstützung beherrscht",
+      "emerging": "Im Aufbau",
+      "prerequisite_gap": "Fehlender Baustein",
+      "access_barrier": "Zugangshürde",
+      "not_assessed": "Noch nicht eingeschätzt"
+    },
+    "findings": {
+      "title": "Was AIVO beobachtet",
+      "resolved": "Geklärt",
+      "period": "Zeitraum {window}",
+      "evidence": "Belege: {level}",
+      "provenance": "Analyse {model} · Richtlinie {policy}",
+      "resolvedBecause": "Geklärt: {reason}",
+      "types": {
+        "progressing": "Macht Fortschritte",
+        "mastered_independent": "Selbstständig beherrscht",
+        "mastered_with_support": "Mit Unterstützung beherrscht",
+        "plateau": "Fortschritt ist abgeflacht",
+        "volatile": "Schwankende Ergebnisse",
+        "sustained_regression": "Anhaltender Rückgang",
+        "access_barrier": "Zugangshürde",
+        "prerequisite_gap": "Fehlender Baustein",
+        "stale_evidence": "Belege sind veraltet",
+        "rebaseline_due": "Zwischenstand fällig",
+        "insufficient_evidence": "Belege werden noch gesammelt",
+        "not_assessed": "Noch nicht eingeschätzt"
+      }
+    },
+    "freshness": {
+      "noEvidence": "Noch keine Belege",
+      "current": "Aktuell (vor {rel})",
+      "lastUpdated": "Zuletzt aktualisiert vor {rel}",
+      "stale": "Von vor {rel} und möglicherweise veraltet"
+    },
+    "honest": {
+      "theLearner": "diese lernende Person",
+      "insufficientEvidence": "Belege werden noch gesammelt – {name} braucht noch ein paar Übungssitzungen, bevor AIVO etwas sagen kann.",
+      "monitoringOff": "Die erweiterte Fortschrittsbeobachtung von AIVO ist für {name} noch nicht aktiviert. Belege aus Lektionen werden weiterhin erfasst.",
+      "modelNotCertified": "Die erweiterte Analyse von AIVO ist noch nicht verfügbar. Was Sie hier sehen, stammt aus geprüften Belegen aus Lektionen.",
+      "unavailable": "Das lässt sich gerade nicht laden. Es geht nichts verloren – versuchen Sie es gleich noch einmal.",
+      "partial": "Manche Abschnitte wurden später aktualisiert als andere.",
+      "retry": "Erneut versuchen",
+      "suppressed": "Nicht angezeigt",
+      "suppressedTitle": "Zum Schutz der Privatsphäre der Lernenden nicht angezeigt"
+    },
+    "confidence": {
+      "high": "AIVO ist sich hier sicher ({pct} %)",
+      "moderate": "AIVO ist sich mäßig sicher ({pct} %)",
+      "early": "Ein frühes Signal – weitere Belege werden es schärfen ({pct} %)"
+    },
+    "evidence": {
+      "title": "Belege hinter den Schlussfolgerungen",
+      "colSkill": "Fertigkeit",
+      "colOutcome": "Ergebnis",
+      "colCorrect": "Richtig",
+      "colSupport": "Unterstützung",
+      "colHints": "Hinweise",
+      "colInput": "Eingabe",
+      "colProfileVersion": "Profil",
+      "colWhen": "Wann",
+      "bridge": "Baustein",
+      "rung": "Stufe {rung}"
+    },
+    "tasks": {
+      "title": "Ihre Aufgaben",
+      "escalated": "{count} warten schon länger",
+      "empty": "Derzeit braucht nichts Ihre Aufmerksamkeit.",
+      "open": "Öffnen",
+      "markDone": "Erledigt",
+      "deliveryFailed": "Zustellung der Benachrichtigung fehlgeschlagen – die Aufgabe ist weiterhin hier",
+      "kinds": {
+        "recommendation_ready_for_review": "Vorgeschlagene Änderung prüfen",
+        "recommendation_applied": "Änderung übernommen",
+        "recommendation_failed": "Änderung konnte nicht übernommen werden",
+        "recommendation_declined": "Entscheidung erfasst",
+        "recommendation_decided": "Entscheidung erfasst",
+        "teacher_review_request": "Prüfung im Unterricht angefragt"
+      }
+    },
+    "parent": {
+      "title": "Hauptgehirn",
+      "subtitle": "Wie AIVO sich anpasst, was es beobachtet und was auf Sie wartet. Ohne Ihre Zustimmung ändert sich nichts."
+    },
+    "teacher": {
+      "title": "Adaptives Lernen",
+      "subtitle": "Angestrebte Standards, Beherrschung mit und ohne Unterstützung, fehlende Bausteine und Prüfanfragen für diese Schülerin bzw. diesen Schüler."
+    },
+    "therapist": {
+      "title": "Zugang & Unterstützungen",
+      "subtitle": "Zugangshürden, Ansprechen auf Unterstützung und Beobachtungen, die für Ihre Leistungserbringung relevant sind."
+    },
+    "caregiver": {
+      "title": "Neues zum Lernen",
+      "subtitle": "Neuigkeiten und Aufgaben, die mit Ihnen geteilt werden. Entscheidungen bleiben bei den Eltern."
+    },
+    "district": {
+      "title": "Stand des adaptiven Lernens",
+      "subtitle": "Tägliche Gesamtzahlen. Zellen mit weniger als {threshold} Lernenden werden zum Schutz der Privatsphäre nicht angezeigt.",
+      "fresh": "Aktuell · {time}",
+      "delayed": "Die Aktualisierung dauert länger als sonst. Angezeigt werden Informationen von {time}.",
+      "districtTotals": "Gesamtzahlen des Bezirks · {day}",
+      "bySchool": "Nach Schule",
+      "school": "Schule",
+      "noSchools": "Für diesen Tag gibt es noch keine Zeilen auf Schulebene.",
+      "reconciliationNote": "Die Gesamtzahlen des Bezirks entsprechen den Schulzeilen plus den Lernenden ohne Schulzuordnung, über dieselben Zeitfenster.",
+      "metrics": {
+        "learnersTotal": "Lernende",
+        "withEvidence": "Mit Belegen",
+        "evidenceFresh": "Belege aktuell",
+        "evidenceStale": "Belege veraltet",
+        "progressing": "Im Fortschritt",
+        "independentMastery": "Selbstständige Beherrschung",
+        "supportedMastery": "Beherrschung mit Unterstützung",
+        "plateau": "Stagnation",
+        "sustainedRegression": "Anhaltender Rückgang",
+        "accessBarrier": "Zugangshürden",
+        "prerequisiteGap": "Fehlende Bausteine",
+        "recsPending": "Offene Vorschläge",
+        "recsApplied": "Übernommen",
+        "recsFailed": "Fehlgeschlagen",
+        "rebaselines": "Angefragte Zwischenstände",
+        "modelCoverage": "Modellabdeckung"
+      }
     }
   },
   "caregiver": {
@@ -10724,7 +10892,8 @@
       "reports": "Berichte",
       "resources": "Tipps",
       "sessions": "Sitzungen",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "brain": "Hauptgehirn"
     },
     "noAccessBody": "Bitten Sie das einladende Elternteil, Ihnen eine Einladung zu senden, und kommen Sie dann hierher zurück.",
     "noAccessTitle": "Sie haben noch keine Betreuungseinladungen",

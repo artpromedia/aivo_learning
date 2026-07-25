@@ -18,7 +18,8 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Activity } from "lucide-react";
 import { useResult } from "@/lib/api/useResult";
-import { listFindings, type MainBrainFinding } from "@/lib/api/main-brain";
+import { listFindings } from "@/lib/api";
+import type { MainBrainFinding } from "@/lib/api/main-brain";
 import { Card } from "@/components/primitives/Card";
 import {
   ConfidencePhrase,

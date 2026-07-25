@@ -14,12 +14,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, BellRing, Check, Inbox } from "lucide-react";
 import { useResult } from "@/lib/api/useResult";
-import {
-  completeBrainTask,
-  listBrainTasks,
-  markBrainTaskRead,
-  type BrainTask,
-} from "@/lib/api/main-brain";
+import { completeBrainTask, listBrainTasks, markBrainTaskRead } from "@/lib/api";
+import type { BrainTask } from "@/lib/api/main-brain";
 import { Card } from "@/components/primitives/Card";
 import { HonestState } from "@/components/brain/state-kit";
 

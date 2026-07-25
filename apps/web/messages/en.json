@@ -3080,6 +3080,7 @@
       "progress": "Progress",
       "assignments": "Assignments",
       "goals": "Goals",
+      "brain": "Main Brain",
       "sessions": "Sessions",
       "messages": "Messages",
       "calendar": "Calendar",
@@ -8569,6 +8570,7 @@
       "syllabus": "Syllabus",
       "clients": "Clients",
       "goals": "Goals",
+      "brain": "Main Brain",
       "notes": "Notes",
       "play": "Play",
       "access": "Access",
@@ -10160,6 +10162,47 @@
         "careTeamSub": "Everyone sees only what you allow.",
         "manageCareTeam": "Manage care team"
       },
+      "brainInsights": {
+        "title": "Learning insights",
+        "titleFor": "{name}'s learning insights",
+        "subtitle": "What the evidence shows, and exactly where it comes from.",
+        "pickTitle": "Pick a learner first",
+        "pickBody": "Open a learner from your roster or home screen to see their learning insights.",
+        "findingsTitle": "Findings",
+        "noFindingsTitle": "Not enough evidence for a finding",
+        "noFindingsBody": "There isn't enough recent evidence to support a finding yet. That is different from \"no concerns\" — it means more practice sessions are needed before the evidence can say anything either way.",
+        "evidenceTitle": "Recent skill evidence",
+        "noEvidenceTitle": "No practice evidence yet",
+        "noEvidenceBody": "No lesson evidence has been recorded yet. Evidence appears here after practice sessions.",
+        "showResolved": "Show resolved findings",
+        "hideResolved": "Hide resolved findings",
+        "period": "Window {period}",
+        "confHigh": "High confidence",
+        "confModerate": "Moderate confidence",
+        "confEarly": "Early signal — interpret with care",
+        "resolved": "Resolved: {reason}",
+        "provenance": "Method {model} · policy {policy}",
+        "freshness_fresh": "Evidence fresh",
+        "freshness_aging": "Evidence aging",
+        "freshness_stale": "Evidence stale",
+        "bridge": "Bridge skill",
+        "correctOf": "{correct}/{attempted} correct",
+        "supportRung": "Support rung {level}",
+        "hints": "Hints {hints}",
+        "input": "Input {mode}"
+      },
+      "parentBrain": {
+        "title": "Main Brain",
+        "subtitle": "Your tasks, plus what your child's learning evidence shows.",
+        "tasksTitle": "Your tasks",
+        "counts": "{unread} unread · {escalated} escalated",
+        "noTasks": "No open tasks right now. New tasks appear here when something needs your review.",
+        "escalated": "Needs attention",
+        "priorityHigh": "High priority",
+        "deliveryFailed": "Delivery failed — shown here so it isn't lost",
+        "open": "Open",
+        "markDone": "Mark done"
+      },
       "brainCloneWatch": {
         "confHigh": "High confidence",
         "confMedium": "Medium confidence",
@@ -11591,6 +11634,145 @@
     "genItems": "Generate practice items"
   },
   "brain": {
+    "console": {
+      "back": "Platform admin",
+      "title": "The AIVO Brain",
+      "subtitle": "The adaptive engine — one master knowledge model, cloned per learner, improving under human review.",
+      "tab": {
+        "master": "Master Brain",
+        "fleet": "Clone fleet",
+        "pipeline": "Improvement pipeline",
+        "personalization": "Personalization"
+      },
+      "stat": {
+        "domains": "Knowledge domains",
+        "domainsSub": "tutor brains",
+        "skills": "Skills mapped",
+        "skillsSub": "standards-aligned",
+        "clones": "Active clones",
+        "clonesSub": "+{count} this week",
+        "version": "Model version",
+        "versionSub": "brain-svc"
+      },
+      "master": {
+        "title": "Master knowledge model",
+        "body": "Holds all curriculum knowledge across the tutor domains. Every learner clone inherits this and personalizes it — the master never sees child data."
+      },
+      "cloning": {
+        "title": "How cloning works",
+        "sub": "At onboarding, the master forks into a learner clone.",
+        "step1Title": "Fork the master",
+        "step1Detail": "A learner gets a private copy of the full knowledge model.",
+        "step2Title": "Imprint the profile",
+        "step2Detail": "Parent assessment + baseline discovery shape how it teaches.",
+        "step3Title": "Personalize delivery",
+        "step3Detail": "It brings grade-level content down to the learners ability.",
+        "step4Title": "Learn + propose",
+        "step4Detail": "As the learner grows, it proposes improvements for review."
+      },
+      "privacy": {
+        "title": "Privacy by design",
+        "body": "The master model trains on curriculum, never on child PII. Learner clones are tenant-isolated and never feed data back automatically — only human-approved, de-identified patterns."
+      },
+      "fleet": {
+        "search": "Search clones by learner, tenant, status…",
+        "allTenants": "All tenants",
+        "colLearner": "Learner clone",
+        "colTenant": "Tenant",
+        "colLevel": "Func. level",
+        "colMastery": "Mastery",
+        "colRecs": "Pending recs",
+        "view": "View",
+        "pending": "{count} pending",
+        "empty": "No learner clones yet."
+      },
+      "pipeline": {
+        "bannerTitle": "Improvements never auto-apply",
+        "bannerBody": "As a clone learns, it proposes an improvement — but every change is reported to the parent (or teacher) as a recommendation. They approve, amend, or deny. Only then does the clone update."
+      },
+      "stage": {
+        "proposes": "Clone proposes",
+        "proposesDetail": "Improvement detected from engagement.",
+        "reported": "Reported to parent",
+        "reportedDetail": "Surfaced as a recommendation.",
+        "decide": "Approve · amend · deny",
+        "decideDetail": "Human decides — or edits the change.",
+        "updates": "Clone updates",
+        "updatesDetail": "Applied + logged to the audit trail."
+      },
+      "queue": {
+        "title": "Live improvement queue",
+        "empty": "No improvements proposed right now.",
+        "proposedChange": "Proposed change:",
+        "approve": "Approve",
+        "amend": "Amend",
+        "deny": "Deny",
+        "save": "Save & apply",
+        "cancel": "Cancel",
+        "amendPlaceholder": "Edit the value…",
+        "applied": "Applied: {value}"
+      },
+      "badge": {
+        "approved": "Approved",
+        "amended": "Amended",
+        "denied": "Denied",
+        "awaitingParent": "Awaiting parent",
+        "awaitingTeacher": "Awaiting teacher"
+      },
+      "personalization": {
+        "bannerTitle": "Per-student personalization",
+        "bannerBody": "Now: Claude tutors each learner with their cached context profile. Later: when a learner has enough accepted examples, switch that learner to a fine-tuned per-student LoRA adapter — everyone else stays on Claude.",
+        "pickLearner": "Search learner clones…",
+        "selectPrompt": "Select a learner to view their personalization profile and LoRA readiness.",
+        "servingClaude": "Serving: Claude + context",
+        "servingAdapter": "Serving: per-student adapter",
+        "profile": {
+          "title": "Cached context profile",
+          "version": "v{version}",
+          "functioningLevel": "Functioning level",
+          "subjects": "Subjects",
+          "accommodations": "Accommodations",
+          "strategies": "Strategies that work",
+          "goals": "IEP goals",
+          "memories": "What we know",
+          "none": "—",
+          "strategyItem": "{action} · {rate}% over {samples}"
+        },
+        "readiness": {
+          "title": "Per-student LoRA readiness",
+          "accepted": "{accepted} / {threshold} accepted examples",
+          "samples": "{samples} turns recorded · reward ≥ {minReward}",
+          "ready": "Ready to train",
+          "collecting": "Collecting — Claude + context is serving"
+        },
+        "adapter": {
+          "title": "Adapter",
+          "none": "No adapter yet",
+          "model": "Adapter: {id}",
+          "base": "Base model: {model}",
+          "dataset": "{count} examples",
+          "pending": "Pending",
+          "training": "Training",
+          "ready": "Ready",
+          "failed": "Failed"
+        },
+        "train": {
+          "button": "Train per-student adapter",
+          "busy": "Submitting…",
+          "notReadyHint": "Available once enough accepted examples are collected."
+        },
+        "result": {
+          "submitted": "Training submitted — the adapter will serve this learner when ready.",
+          "deferred": "Dataset is ready. Set LORA_TRAINER_URL to start training.",
+          "not_ready": "Not enough accepted examples yet — keep collecting.",
+          "error": "Training request failed. Try again."
+        }
+      },
+      "errors": {
+        "decide": "Could not record that decision. Try again.",
+        "load": "Could not load personalization. Try again."
+      }
+    },
     "states": {
       "mastered_independent": "Mastered independently",
       "mastered_with_support": "Mastered with support",

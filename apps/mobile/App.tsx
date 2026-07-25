@@ -80,6 +80,8 @@ import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
 import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
+import { BrainInsights } from "@mobile/screens/BrainInsights";
+import { ParentBrain } from "@mobile/screens/ParentBrain";
 
 /** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
  *  screens cap at 760 so content doesn't stretch across empty gutters. */
@@ -211,6 +213,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   const body =
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :
+    // Main Brain role surfaces (design handoff MB-11): parent gets the task
+    // center + insights; teacher/therapist get the professional insights view.
+    (role === "parent" || role === "caregiver") && screen === "brain" ? <ParentBrain tablet={tablet} /> :
+    (role === "teacher" || role === "therapist") && screen === "adaptive" ? <BrainInsights tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :

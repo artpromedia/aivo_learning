@@ -8009,7 +8009,8 @@
       "notifications": "Actualités",
       "team": "Équipe d'accompagnement",
       "privacy": "Confidentialité",
-      "sectionUtility": "Plus"
+      "sectionUtility": "Plus",
+      "brain": "Cerveau principal"
     },
     "actions": {
       "close": "Fermer",
@@ -10307,6 +10308,47 @@
         "title": "Calendrier",
         "sub": "Votre planning de séances, regroupé par jour.",
         "pastSuffix": " · passé"
+      },
+      "brainInsights": {
+        "title": "Aperçus sur l’apprentissage",
+        "titleFor": "Aperçus sur l’apprentissage de {name}",
+        "subtitle": "Ce que montrent les preuves, et d’où elles viennent exactement.",
+        "pickTitle": "Choisissez d’abord un apprenant",
+        "pickBody": "Ouvrez un apprenant depuis votre liste ou l’écran d’accueil pour voir ses aperçus sur l’apprentissage.",
+        "findingsTitle": "Constats",
+        "noFindingsTitle": "Pas assez de preuves pour établir un constat",
+        "noFindingsBody": "Les preuves récentes ne suffisent pas encore pour établir un constat. Ce n’est pas la même chose que « aucune inquiétude » — cela signifie qu’il faut d’autres séances de pratique avant que les preuves puissent dire quoi que ce soit dans un sens ou dans l’autre.",
+        "evidenceTitle": "Preuves récentes par compétence",
+        "noEvidenceTitle": "Aucune preuve de pratique pour le moment",
+        "noEvidenceBody": "Aucune preuve issue des leçons n’a encore été enregistrée. Les preuves apparaissent ici après les séances de pratique.",
+        "showResolved": "Afficher les constats résolus",
+        "hideResolved": "Masquer les constats résolus",
+        "period": "Fenêtre {period}",
+        "confHigh": "Confiance élevée",
+        "confModerate": "Confiance modérée",
+        "confEarly": "Signal précoce — à interpréter avec prudence",
+        "resolved": "Résolu : {reason}",
+        "provenance": "Méthode {model} · politique {policy}",
+        "freshness_fresh": "Preuves récentes",
+        "freshness_aging": "Preuves vieillissantes",
+        "freshness_stale": "Preuves obsolètes",
+        "bridge": "Compétence passerelle",
+        "correctOf": "{correct}/{attempted} réussis",
+        "supportRung": "Échelon de soutien {level}",
+        "hints": "Indices {hints}",
+        "input": "Saisie {mode}"
+      },
+      "parentBrain": {
+        "title": "Cerveau principal",
+        "subtitle": "Vos tâches, ainsi que ce que montrent les preuves d’apprentissage de votre enfant.",
+        "tasksTitle": "Vos tâches",
+        "counts": "{unread} non lues · {escalated} en attente prolongée",
+        "noTasks": "Aucune tâche en cours pour le moment. Les nouvelles tâches apparaissent ici lorsque quelque chose nécessite votre examen.",
+        "escalated": "Nécessite votre attention",
+        "priorityHigh": "Priorité élevée",
+        "deliveryFailed": "Échec de l’envoi — affiché ici pour que rien ne se perde",
+        "open": "Ouvrir",
+        "markDone": "Marquer comme terminée"
       }
     },
     "roleName": {
@@ -10624,6 +10666,132 @@
         "pipeline": "Pipeline d’améliorations"
       },
       "title": "Le cerveau AIVO"
+    },
+    "states": {
+      "mastered_independent": "Maîtrisé en autonomie",
+      "mastered_with_support": "Maîtrisé avec soutien",
+      "emerging": "En émergence",
+      "prerequisite_gap": "Base manquante",
+      "access_barrier": "Obstacle d’accès",
+      "not_assessed": "Pas encore évalué"
+    },
+    "findings": {
+      "title": "Ce qu’AIVO observe",
+      "resolved": "Résolu",
+      "period": "Période {window}",
+      "evidence": "Preuves : {level}",
+      "provenance": "Analyse {model} · politique {policy}",
+      "resolvedBecause": "Résolu : {reason}",
+      "types": {
+        "progressing": "Progression en cours",
+        "mastered_independent": "Maîtrisé en autonomie",
+        "mastered_with_support": "Maîtrisé avec soutien",
+        "plateau": "Les progrès stagnent",
+        "volatile": "Résultats en dents de scie",
+        "sustained_regression": "Baisse durable",
+        "access_barrier": "Obstacle d’accès",
+        "prerequisite_gap": "Base manquante",
+        "stale_evidence": "Les preuves ne sont plus à jour",
+        "rebaseline_due": "Point d’étape à faire",
+        "insufficient_evidence": "Collecte de preuves en cours",
+        "not_assessed": "Pas encore évalué"
+      }
+    },
+    "freshness": {
+      "noEvidence": "Aucune preuve pour le moment",
+      "current": "À jour (il y a {rel})",
+      "lastUpdated": "Dernière mise à jour il y a {rel}",
+      "stale": "Date d’il y a {rel} et n’est peut-être plus à jour"
+    },
+    "honest": {
+      "theLearner": "cet apprenant",
+      "insufficientEvidence": "Collecte de preuves en cours — il faut encore quelques séances de pratique à {name} avant qu’AIVO puisse se prononcer.",
+      "monitoringOff": "Le suivi de progression approfondi d’AIVO n’est pas encore activé pour {name}. Les preuves issues des leçons continuent d’être enregistrées.",
+      "modelNotCertified": "L’analyse avancée d’AIVO n’est pas encore disponible. Ce que vous voyez ici provient de preuves de leçons vérifiées.",
+      "unavailable": "Impossible de charger ceci pour le moment. Rien n’est perdu — réessayez dans un instant.",
+      "partial": "Certaines sections ont été mises à jour plus récemment que d’autres.",
+      "retry": "Réessayer",
+      "suppressed": "Non affiché",
+      "suppressedTitle": "Non affiché pour protéger la confidentialité des apprenants"
+    },
+    "confidence": {
+      "high": "AIVO est confiant sur ce point ({pct} %)",
+      "moderate": "AIVO est moyennement confiant ({pct} %)",
+      "early": "Un signal précoce — davantage de preuves l’affineront ({pct} %)"
+    },
+    "evidence": {
+      "title": "Les preuves derrière les conclusions",
+      "colSkill": "Compétence",
+      "colOutcome": "Résultat",
+      "colCorrect": "Réussis",
+      "colSupport": "Soutien",
+      "colHints": "Indices",
+      "colInput": "Saisie",
+      "colProfileVersion": "Profil",
+      "colWhen": "Date",
+      "bridge": "Compétence passerelle",
+      "rung": "Échelon {rung}"
+    },
+    "tasks": {
+      "title": "Vos tâches",
+      "escalated": "{count} en attente depuis un moment",
+      "empty": "Rien ne nécessite votre attention pour le moment.",
+      "open": "Ouvrir",
+      "markDone": "Terminé",
+      "deliveryFailed": "Échec de l’envoi de la notification — la tâche reste ici",
+      "kinds": {
+        "recommendation_ready_for_review": "Examiner le changement proposé",
+        "recommendation_applied": "Changement appliqué",
+        "recommendation_failed": "Le changement n’a pas pu être appliqué",
+        "recommendation_declined": "Décision enregistrée",
+        "recommendation_decided": "Décision enregistrée",
+        "teacher_review_request": "Examen en classe demandé"
+      }
+    },
+    "parent": {
+      "title": "Cerveau principal",
+      "subtitle": "Comment AIVO s’adapte, ce qu’il observe et ce qui vous attend. Rien ne change sans votre accord."
+    },
+    "teacher": {
+      "title": "Apprentissage adaptatif",
+      "subtitle": "Normes visées, maîtrise avec et sans soutien, bases manquantes et demandes d’examen pour cet élève."
+    },
+    "therapist": {
+      "title": "Accès et soutiens",
+      "subtitle": "Obstacles d’accès, réactivité aux soutiens et constats pertinents pour vos interventions."
+    },
+    "caregiver": {
+      "title": "Mises à jour sur l’apprentissage",
+      "subtitle": "Mises à jour et tâches partagées avec vous. Les décisions reviennent au parent."
+    },
+    "district": {
+      "title": "État de l’apprentissage adaptatif",
+      "subtitle": "Totaux quotidiens agrégés. Les cellules comptant moins de {threshold} apprenants ne sont pas affichées afin de protéger la confidentialité.",
+      "fresh": "À jour · {time}",
+      "delayed": "Les mises à jour prennent plus de temps que d’habitude. Les informations affichées datent de {time}.",
+      "districtTotals": "Totaux du district · {day}",
+      "bySchool": "Par école",
+      "school": "École",
+      "noSchools": "Aucune ligne par école pour cette journée pour le moment.",
+      "reconciliationNote": "Les totaux du district correspondent aux lignes des écoles, auxquelles s’ajoutent les apprenants sans école attribuée, sur les mêmes fenêtres.",
+      "metrics": {
+        "learnersTotal": "Apprenants",
+        "withEvidence": "Avec preuves",
+        "evidenceFresh": "Preuves récentes",
+        "evidenceStale": "Preuves obsolètes",
+        "progressing": "En progression",
+        "independentMastery": "Maîtrise en autonomie",
+        "supportedMastery": "Maîtrise avec soutien",
+        "plateau": "Stagnation",
+        "sustainedRegression": "Baisse durable",
+        "accessBarrier": "Obstacles d’accès",
+        "prerequisiteGap": "Bases manquantes",
+        "recsPending": "Suggestions en attente",
+        "recsApplied": "Appliquées",
+        "recsFailed": "Échecs",
+        "rebaselines": "Points d’étape demandés",
+        "modelCoverage": "Couverture du modèle"
+      }
     }
   },
   "caregiver": {
@@ -10724,7 +10892,8 @@
       "reports": "Rapports",
       "resources": "Conseils",
       "sessions": "Séances",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "brain": "Cerveau principal"
     },
     "noAccessBody": "Demandez au parent qui vous invite de vous envoyer une invitation, puis revenez ici.",
     "noAccessTitle": "Vous n’avez pas encore d’invitation d’aidant",

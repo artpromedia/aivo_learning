@@ -402,6 +402,16 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     deepLink: "/caregiver/goals",
   },
   {
+    // Main Brain caregiver view (design handoff MB-05/MB-11): assigned tasks +
+    // caregiver-projected findings. Parent-approved scope only — the server
+    // strips professional detail by relationship.
+    role: "caregiver", id: "brain", route: "/caregiver/brain", mobileScreen: "brain",
+    labelKey: "caregiver.nav.brain", nativeLabelKey: "mobile.nav.brain",
+    icon: "Brain", nativeIcon: "brain",
+    learnerScoped: true, priority: 1, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/caregiver/brain",
+  },
+  {
     role: "caregiver", id: "sessions", route: "/caregiver/sessions", mobileScreen: "sessions",
     labelKey: "caregiver.nav.sessions", nativeLabelKey: "mobile.nav.sessions",
     icon: "CalendarClock", nativeIcon: "sessions",

@@ -8009,7 +8009,8 @@
       "notifications": "Novedades",
       "team": "Equipo de apoyo",
       "privacy": "Privacidad",
-      "sectionUtility": "Más"
+      "sectionUtility": "Más",
+      "brain": "Cerebro principal"
     },
     "actions": {
       "close": "Cerrar",
@@ -10307,6 +10308,47 @@
         "title": "Calendario",
         "sub": "Tu agenda de sesiones, agrupada por día.",
         "pastSuffix": " · pasado"
+      },
+      "brainInsights": {
+        "title": "Claves del aprendizaje",
+        "titleFor": "Claves del aprendizaje de {name}",
+        "subtitle": "Lo que muestra la evidencia y de dónde procede exactamente.",
+        "pickTitle": "Primero elige a un estudiante",
+        "pickBody": "Abre un estudiante desde tu lista o desde la pantalla de inicio para ver sus claves del aprendizaje.",
+        "findingsTitle": "Observaciones",
+        "noFindingsTitle": "No hay evidencia suficiente para una observación",
+        "noFindingsBody": "Todavía no hay suficiente evidencia reciente para respaldar una observación. Eso es distinto de «sin problemas»: significa que hacen falta más sesiones de práctica antes de que la evidencia pueda decir algo en un sentido o en otro.",
+        "evidenceTitle": "Evidencia reciente por habilidad",
+        "noEvidenceTitle": "Todavía no hay evidencia de práctica",
+        "noEvidenceBody": "Aún no se ha registrado evidencia de las lecciones. La evidencia aparece aquí después de las sesiones de práctica.",
+        "showResolved": "Mostrar observaciones resueltas",
+        "hideResolved": "Ocultar observaciones resueltas",
+        "period": "Ventana {period}",
+        "confHigh": "Confianza alta",
+        "confModerate": "Confianza moderada",
+        "confEarly": "Señal temprana — interprétala con cautela",
+        "resolved": "Resuelta: {reason}",
+        "provenance": "Método {model} · política {policy}",
+        "freshness_fresh": "Evidencia reciente",
+        "freshness_aging": "Evidencia algo antigua",
+        "freshness_stale": "Evidencia desactualizada",
+        "bridge": "Habilidad puente",
+        "correctOf": "{correct}/{attempted} correctos",
+        "supportRung": "Peldaño de apoyo {level}",
+        "hints": "Pistas {hints}",
+        "input": "Entrada {mode}"
+      },
+      "parentBrain": {
+        "title": "Cerebro principal",
+        "subtitle": "Tus tareas y lo que muestra la evidencia de aprendizaje de tu hijo.",
+        "tasksTitle": "Tus tareas",
+        "counts": "{unread} sin leer · {escalated} en espera prolongada",
+        "noTasks": "Ahora mismo no hay tareas abiertas. Las tareas nuevas aparecen aquí cuando algo necesita tu revisión.",
+        "escalated": "Requiere atención",
+        "priorityHigh": "Prioridad alta",
+        "deliveryFailed": "No se pudo entregar el aviso — se muestra aquí para que no se pierda",
+        "open": "Abrir",
+        "markDone": "Marcar como hecha"
       }
     },
     "roleName": {
@@ -10624,6 +10666,132 @@
         "pipeline": "Flujo de mejoras"
       },
       "title": "El cerebro de AIVO"
+    },
+    "states": {
+      "mastered_independent": "Dominado de forma autónoma",
+      "mastered_with_support": "Dominado con apoyo",
+      "emerging": "Emergente",
+      "prerequisite_gap": "Falta una pieza base",
+      "access_barrier": "Barrera de acceso",
+      "not_assessed": "Todavía sin evaluar"
+    },
+    "findings": {
+      "title": "Lo que AIVO está observando",
+      "resolved": "Resuelta",
+      "period": "Periodo {window}",
+      "evidence": "Evidencia: {level}",
+      "provenance": "Análisis {model} · política {policy}",
+      "resolvedBecause": "Resuelta: {reason}",
+      "types": {
+        "progressing": "Avanzando",
+        "mastered_independent": "Dominado de forma autónoma",
+        "mastered_with_support": "Dominado con apoyo",
+        "plateau": "El avance se ha estancado",
+        "volatile": "Resultados que suben y bajan",
+        "sustained_regression": "Bajada sostenida",
+        "access_barrier": "Barrera de acceso",
+        "prerequisite_gap": "Falta una pieza base",
+        "stale_evidence": "La evidencia está desactualizada",
+        "rebaseline_due": "Toca una comprobación",
+        "insufficient_evidence": "Todavía reuniendo evidencia",
+        "not_assessed": "Todavía sin evaluar"
+      }
+    },
+    "freshness": {
+      "noEvidence": "Aún no hay evidencia",
+      "current": "Al día (hace {rel})",
+      "lastUpdated": "Última actualización hace {rel}",
+      "stale": "De hace {rel}; puede estar desactualizada"
+    },
+    "honest": {
+      "theLearner": "este estudiante",
+      "insufficientEvidence": "Todavía reuniendo evidencia: {name} necesita algunas sesiones de práctica más antes de que AIVO pueda decir nada.",
+      "monitoringOff": "El seguimiento adicional del progreso de AIVO aún no está activado para {name}. La evidencia de las lecciones se sigue registrando.",
+      "modelNotCertified": "El análisis avanzado de AIVO todavía no está disponible. Lo que ves aquí procede de evidencia verificada de las lecciones.",
+      "unavailable": "Ahora mismo no podemos cargar esto. No se ha perdido nada: inténtalo de nuevo en un momento.",
+      "partial": "Algunas secciones se han actualizado más recientemente que otras.",
+      "retry": "Intentar de nuevo",
+      "suppressed": "No se muestra",
+      "suppressedTitle": "No se muestra para proteger la privacidad del estudiante"
+    },
+    "confidence": {
+      "high": "AIVO tiene confianza en esto ({pct}%)",
+      "moderate": "AIVO tiene una confianza moderada ({pct}%)",
+      "early": "Una señal temprana — más evidencia la hará más precisa ({pct}%)"
+    },
+    "evidence": {
+      "title": "La evidencia detrás de las conclusiones",
+      "colSkill": "Habilidad",
+      "colOutcome": "Resultado",
+      "colCorrect": "Aciertos",
+      "colSupport": "Apoyo",
+      "colHints": "Pistas",
+      "colInput": "Entrada",
+      "colProfileVersion": "Perfil",
+      "colWhen": "Cuándo",
+      "bridge": "Pieza base",
+      "rung": "Peldaño {rung}"
+    },
+    "tasks": {
+      "title": "Tus tareas",
+      "escalated": "{count} en espera desde hace tiempo",
+      "empty": "Ahora mismo nada requiere tu atención.",
+      "open": "Abrir",
+      "markDone": "Hecha",
+      "deliveryFailed": "No se pudo entregar la notificación — la tarea sigue aquí",
+      "kinds": {
+        "recommendation_ready_for_review": "Revisar el cambio sugerido",
+        "recommendation_applied": "Cambio aplicado",
+        "recommendation_failed": "No se pudo aplicar el cambio",
+        "recommendation_declined": "Decisión registrada",
+        "recommendation_decided": "Decisión registrada",
+        "teacher_review_request": "Revisión en el aula solicitada"
+      }
+    },
+    "parent": {
+      "title": "Cerebro principal",
+      "subtitle": "Cómo se está adaptando AIVO, qué está observando y qué te espera. Nada cambia sin tu aprobación."
+    },
+    "teacher": {
+      "title": "Aprendizaje adaptativo",
+      "subtitle": "Estándares objetivo, dominio con y sin apoyo, piezas base que faltan y solicitudes de revisión de este estudiante."
+    },
+    "therapist": {
+      "title": "Acceso y apoyos",
+      "subtitle": "Barreras de acceso, respuesta a los apoyos y observaciones relevantes para la prestación de tu servicio."
+    },
+    "caregiver": {
+      "title": "Novedades del aprendizaje",
+      "subtitle": "Novedades y tareas que se comparten contigo. Las decisiones las toma el padre o la madre."
+    },
+    "district": {
+      "title": "Panorama del aprendizaje adaptativo",
+      "subtitle": "Recuentos agregados diarios. Las celdas con menos de {threshold} estudiantes no se muestran para proteger la privacidad.",
+      "fresh": "Al día · {time}",
+      "delayed": "Las actualizaciones están tardando más de lo habitual. Se muestra información de {time}.",
+      "districtTotals": "Totales del distrito · {day}",
+      "bySchool": "Por escuela",
+      "school": "Escuela",
+      "noSchools": "Todavía no hay filas por escuela para este día.",
+      "reconciliationNote": "Los totales del distrito equivalen a las filas de las escuelas más los estudiantes sin escuela asignada, en las mismas ventanas.",
+      "metrics": {
+        "learnersTotal": "Estudiantes",
+        "withEvidence": "Con evidencia",
+        "evidenceFresh": "Evidencia reciente",
+        "evidenceStale": "Evidencia desactualizada",
+        "progressing": "Con avance",
+        "independentMastery": "Dominio autónomo",
+        "supportedMastery": "Dominio con apoyo",
+        "plateau": "Estancamiento",
+        "sustainedRegression": "Bajada sostenida",
+        "accessBarrier": "Barreras de acceso",
+        "prerequisiteGap": "Piezas base que faltan",
+        "recsPending": "Sugerencias pendientes",
+        "recsApplied": "Aplicadas",
+        "recsFailed": "Fallidas",
+        "rebaselines": "Comprobaciones solicitadas",
+        "modelCoverage": "Cobertura del modelo"
+      }
     }
   },
   "caregiver": {
@@ -10724,7 +10892,8 @@
       "reports": "Informes",
       "resources": "Consejos",
       "sessions": "Sesiones",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "brain": "Cerebro principal"
     },
     "noAccessBody": "Pide al padre/madre que te invitó que te envíe una invitación y vuelve aquí.",
     "noAccessTitle": "Aún no tienes ninguna invitación de cuidador",
