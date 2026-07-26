@@ -58,6 +58,12 @@ describe("resolveEnterpriseFlags", () => {
       // Evidence-ledger synthesis ships ON — submissions still persist when
       // an operator turns it off, so the safe default is enabled.
       evidenceProfileSynthesis: true,
+      // Role Home Framework waves: staged rollout, legacy homes render until
+      // a deployment opts in (rollback = unset the var).
+      homeFrameworkW2: false,
+      homeFrameworkW3: false,
+      homeFrameworkW4: false,
+      homeFrameworkW5: false,
     });
   });
 

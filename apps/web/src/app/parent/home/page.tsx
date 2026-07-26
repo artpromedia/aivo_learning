@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { homeFrameworkWaveEnabled } from "@aivo/feature-flags";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getSession, type SessionData } from "@/lib/auth/session";
 import { fetchIdentityMe } from "@/lib/auth/identity";
 import { mintServiceToken } from "@/lib/services/auth";
@@ -34,7 +34,7 @@ export default async function ParentHomePage() {
   const firstName = await resolveFirstName(session);
   // Role Home Framework W2 (design_handoff_home_experience): the recomposed
   // parent home ships behind the wave flag; rollback = flag off.
-  if (homeFrameworkWaveEnabled("w2")) {
+  if (resolveEnterpriseFlags().homeFrameworkW2) {
     return <ParentHomeV2 parentName={firstName} />;
   }
   return <ParentHomeView parentName={firstName} />;

@@ -146,6 +146,12 @@ export function CaregiverScopeProvider({
     // another learner's modules, even for a frame (doc 08 leak rules).
     setEffective(null);
     if (!activeLearnerId) return;
+    // ...and it re-enters `loading` for the refetch. Without this, consumers
+    // that read `has()` while the status still says `ready` would treat the
+    // cleared snapshot as a REFUSAL: PermissionGuarded renders its denied
+    // panel, and the sidebar drops permission-gated items, for the length of
+    // the round-trip. Loading is the honest state for "not known yet".
+    setStatus("loading");
     let cancelled = false;
     getEffectivePermissions(activeLearnerId)
       .then((res) => {

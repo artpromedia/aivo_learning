@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
-import { homeFrameworkWaveEnabled } from "@aivo/feature-flags";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
 import { HearMeButton } from "@/components/learner/HearMeButton";
 import { LearnerHomeV2 } from "@/components/learner/LearnerHomeV2";
@@ -13,7 +13,7 @@ export default async function LearnerHomePage() {
   // Role Home Framework W3 (design_handoff_home_experience board 1c): the
   // real-lesson-state learner home ships behind the wave flag; rollback =
   // flag off, which renders the legacy static composition below unchanged.
-  if (homeFrameworkWaveEnabled("w3")) {
+  if (resolveEnterpriseFlags().homeFrameworkW3) {
     return <LearnerHomeV2 userId={user.id} name={user.name} />;
   }
   const t = await getTranslations("learner.home");

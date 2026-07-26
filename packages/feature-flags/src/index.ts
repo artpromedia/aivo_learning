@@ -29,10 +29,3 @@ export {
   type TenantFlagResolver,
   type TenantOverrides,
 } from "./tenant-flags.js";
-export {
-  HOME_FRAMEWORK_FLAG_ENV_VARS,
-  homeFrameworkWaveEnabled,
-  resolveHomeFrameworkFlags,
-  type HomeFrameworkFlags,
-  type HomeFrameworkWave,
-} from "./home-framework.js";
