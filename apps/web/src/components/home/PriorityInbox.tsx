@@ -1,0 +1,140 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/cn";
+import {
+  aboveFoldTasks,
+  trackHomeEvent,
+  type HomeTask,
+} from "./contract";
+import { CompactEmptyState } from "./HomeBits";
+
+/**
+ * L2 — ≤3 PriorityTaskCards above the fold, ordered by the shared contract
+ * (safety → required → due → intervention → communication → continuation).
+ * Empty renders ONE consolidated compact row — never a stack of empty cards,
+ * and never hidden entirely on adult homes.
+ */
+export function PriorityInbox({
+  role,
+  tasks,
+  allTasksHref,
+  className,
+}: {
+  role: string;
+  tasks: HomeTask[];
+  /** Destination for the "All tasks (n)" overflow link. */
+  allTasksHref?: string;
+  className?: string;
+}) {
+  const t = useTranslations("home.common");
+  const { visible, totalCount } = aboveFoldTasks(tasks);
+
+  React.useEffect(() => {
+    if (totalCount === 0) {
+      trackHomeEvent({ event: "home.inbox.emptyShown", role, consolidated: true });
+    } else {
+      trackHomeEvent({
+        event: "home.inbox.shown",
+        role,
+        taskTypes: visible.map((task) => task.category),
+        totalCount,
+      });
+    }
+    // Fire on first paint of a given inbox composition only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role, totalCount]);
+
+  return (
+    <section aria-label={t("needsAttention")} className={className}>
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h2 className="font-heading text-[15px] font-bold text-ink">{t("needsAttention")}</h2>
+        {totalCount > visible.length && allTasksHref && (
+          <Link
+            href={allTasksHref}
+            className="text-[13px] font-extrabold text-primary hover:underline"
+          >
+            {t("allTasks", { count: totalCount })} →
+          </Link>
+        )}
+      </div>
+      {visible.length === 0 ? (
+        <CompactEmptyState message={t("nothingNeedsAttention")} icon="🌤" />
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {visible.map((task, position) => (
+            <PriorityTaskCard key={task.id} role={role} task={task} position={position} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/**
+ * One row: tinted icon · what needs attention · context (learner · why ·
+ * due IF server-provided) · status chip · one action. The row is a single
+ * screen-reader item; the action button carries verb+object.
+ */
+export function PriorityTaskCard({
+  role,
+  task,
+  position,
+}: {
+  role: string;
+  task: HomeTask;
+  position: number;
+}) {
+  const open = () => {
+    trackHomeEvent({
+      event: "home.task.opened",
+      role,
+      taskType: task.category,
+      position,
+      category: task.category,
+    });
+  };
+
+  const meta = [task.context, task.dueLabel].filter(Boolean).join(" · ");
+
+  return (
+    <li className="flex items-center gap-3 rounded-[16px] border border-default bg-card px-4 py-3 shadow-card">
+      {task.icon && (
+        <span
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary/10 text-[17px]"
+        >
+          {task.icon}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="truncate text-[13.5px] font-extrabold text-ink" title={task.title}>
+            {task.title}
+          </span>
+          {task.statusChip && (
+            <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
+              {task.statusChip}
+            </span>
+          )}
+        </div>
+        {meta && <p className="mt-0.5 truncate text-[12.5px] text-muted">{meta}</p>}
+      </div>
+      {task.href && (
+        <Link
+          href={task.href}
+          onClick={open}
+          className={cn(
+            "shrink-0 rounded-[10px] border-[1.5px] border-primary-light/60 bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary",
+            "hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          )}
+          aria-label={`${task.actionLabel}: ${task.title}`}
+        >
+          {task.actionLabel}
+        </Link>
+      )}
+    </li>
+  );
+}

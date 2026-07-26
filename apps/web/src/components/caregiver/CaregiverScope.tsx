@@ -86,7 +86,19 @@ export function useCaregiverGrantedKeys(keys: readonly string[]): string[] {
   return keys.filter((k) => catalogueHasPermission(effective, k));
 }
 
-export function CaregiverScopeProvider({ children }: { children: React.ReactNode }) {
+export function CaregiverScopeProvider({
+  children,
+  requireExplicitPick = false,
+}: {
+  children: React.ReactNode;
+  /**
+   * Doc-08 grant policy (Role Home Framework W5): with more than one
+   * accepted caregiver grant, select NOTHING until the caregiver makes a
+   * deliberate pick — no implicit cross-learner reads. Off by default so the
+   * legacy home keeps its first-grant behavior until the wave flag turns on.
+   */
+  requireExplicitPick?: boolean;
+}) {
   const [learners, setLearners] = React.useState<AccessibleLearner[]>([]);
   const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
   const [effective, setEffective] = React.useState<EffectivePermissionResult | null>(null);
@@ -106,10 +118,20 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
           setStatus("no-access");
           return;
         }
-        const initial = activeLearnerId && onlyCaregiver.some((l) => l.learnerId === activeLearnerId)
-          ? activeLearnerId
-          : onlyCaregiver[0].learnerId;
-        setActiveLearnerId(initial);
+        const current =
+          activeLearnerId && onlyCaregiver.some((l) => l.learnerId === activeLearnerId)
+            ? activeLearnerId
+            : null;
+        if (current) {
+          setActiveLearnerId(current);
+        } else if (onlyCaregiver.length === 1 || !requireExplicitPick) {
+          setActiveLearnerId(onlyCaregiver[0].learnerId);
+        } else {
+          // Multiple grants, no explicit choice yet: nothing is selected and
+          // nothing learner-scoped may load until the caregiver picks.
+          setActiveLearnerId(null);
+          setStatus("ready");
+        }
       })
       .catch(() => !cancelled && setStatus("error"));
     return () => {
@@ -119,6 +141,10 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
   }, [version]);
 
   React.useEffect(() => {
+    // Re-scoping clears the previous learner's permission snapshot
+    // immediately — a switch must never let one learner's grants gate
+    // another learner's modules, even for a frame (doc 08 leak rules).
+    setEffective(null);
     if (!activeLearnerId) return;
     let cancelled = false;
     getEffectivePermissions(activeLearnerId)

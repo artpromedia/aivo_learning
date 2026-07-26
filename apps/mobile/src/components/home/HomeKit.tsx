@@ -1,0 +1,477 @@
+import * as React from "react";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
+import { Skeleton } from "@mobile/components/StateKit";
+import {
+  aboveFoldTasks,
+  freshnessBadge,
+  type FreshnessInput,
+  type HomeTask,
+} from "@/components/home/contract";
+
+/**
+ * Role Home Framework — native composition kit (docs 03/10/11).
+ *
+ * Same semantic contract as `apps/web/src/components/home/*` (the resolvers
+ * and vocabulary are imported from the shared contract file), composed with
+ * native idioms: one column, a pinned context row, ≤2 inbox rows + "All (n)",
+ * progressive disclosure below. Copy arrives pre-localized from the screens;
+ * the kit itself only owns the shared `home.*` strings.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Context row + freshness                                             */
+/* ------------------------------------------------------------------ */
+
+export function DataFreshnessBadge({ input }: { input: FreshnessInput }) {
+  const t = useTranslations("home.freshness");
+  const badge = freshnessBadge(input);
+  const label =
+    badge.kind === "updated"
+      ? t("updated", { time: badge.time ?? "" })
+      : badge.kind === "offline"
+        ? t("offline", { day: badge.day ?? "" })
+        : t(badge.kind);
+  const tone =
+    badge.kind === "live" ? C.green : badge.kind === "unavailable" || badge.kind === "delayed" ? C.amber : C.muted;
+  return (
+    <View style={s.freshRow} accessibilityLiveRegion="polite">
+      {badge.pulse ? <View style={[s.freshDot, { backgroundColor: C.green }]} /> : null}
+      <Text style={[s.freshText, { color: tone }]}>{label}</Text>
+    </View>
+  );
+}
+
+/**
+ * Pinned context row: the one switcher pill + freshness. The greeting
+ * renders beneath, once — never a repeated identity block.
+ */
+export function HomeContextHeader({
+  greeting,
+  switcher,
+  freshness,
+}: {
+  greeting: string;
+  switcher?: React.ReactNode;
+  freshness?: FreshnessInput;
+}) {
+  return (
+    <View>
+      {(switcher || freshness) && (
+        <View style={s.contextRow}>
+          <View style={{ flex: 1, minWidth: 0 }}>{switcher}</View>
+          {freshness && <DataFreshnessBadge input={freshness} />}
+        </View>
+      )}
+      <Text accessibilityRole="header" style={s.greeting}>
+        {greeting}
+      </Text>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* L1 — PrimaryActionCard                                              */
+/* ------------------------------------------------------------------ */
+
+export function PrimaryActionCard({
+  icon,
+  eyebrow,
+  title,
+  why,
+  ctaLabel,
+  onAct,
+  reassurance,
+  hitTarget = 48,
+}: {
+  icon?: string;
+  /** Pre-localized "Next for you" (screens pass `home.common.nextForYou`). */
+  eyebrow?: string;
+  title: string;
+  why?: string;
+  ctaLabel: string;
+  onAct: () => void;
+  reassurance?: string;
+  hitTarget?: number;
+}) {
+  const t = useTranslations("home.common");
+  return (
+    <View style={[s.primaryCard, shadow(8)]}>
+      <View style={s.primaryTop}>
+        {icon ? (
+          <View style={s.primaryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text style={{ fontSize: 24 }}>{icon}</Text>
+          </View>
+        ) : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.primaryEyebrow}>{eyebrow ?? t("nextForYou")}</Text>
+          <Text style={s.primaryTitle}>{title}</Text>
+          {why ? <Text style={s.primaryWhy}>{why}</Text> : null}
+        </View>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={ctaLabel}
+        accessibilityHint={why}
+        onPress={onAct}
+        style={({ pressed }) => [s.primaryCta, { minHeight: hitTarget }, pressed && { opacity: 0.85 }]}
+      >
+        <Text style={s.primaryCtaText}>{ctaLabel}</Text>
+      </Pressable>
+      {reassurance ? <Text style={s.primaryReassurance}>{reassurance}</Text> : null}
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* L2 — PriorityInbox (≤2 visible on phones + "All (n)")               */
+/* ------------------------------------------------------------------ */
+
+export function PriorityInbox({
+  tasks,
+  visibleCount = 2,
+  onOpenTask,
+  onOpenAll,
+}: {
+  tasks: HomeTask[];
+  visibleCount?: number;
+  onOpenTask: (task: HomeTask) => void;
+  onOpenAll?: () => void;
+}) {
+  const t = useTranslations("home.common");
+  const { visible, totalCount } = aboveFoldTasks(tasks, visibleCount);
+
+  return (
+    <View>
+      <View style={s.sectionRow}>
+        <Text accessibilityRole="header" style={s.sectionTitle}>
+          {t("needsAttention")}
+        </Text>
+        {totalCount > visible.length && onOpenAll ? (
+          <Pressable accessibilityRole="button" onPress={onOpenAll} hitSlop={8}>
+            <Text style={s.sectionLink}>{t("allTasks", { count: totalCount })}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {visible.length === 0 ? (
+        <CompactEmptyState icon="🌤" message={t("nothingNeedsAttention")} />
+      ) : (
+        visible.map((task) => <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} />)
+      )}
+    </View>
+  );
+}
+
+export function PriorityTaskCard({
+  task,
+  onOpen,
+}: {
+  task: HomeTask;
+  onOpen: (task: HomeTask) => void;
+}) {
+  const meta = [task.context, task.dueLabel].filter(Boolean).join(" · ");
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[task.title, meta, task.statusChip, task.actionLabel]
+        .filter(Boolean)
+        .join(", ")}
+      onPress={() => onOpen(task)}
+      style={({ pressed }) => [s.taskRow, shadow(4), pressed && { opacity: 0.9 }]}
+    >
+      {task.icon ? (
+        <View style={s.taskIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={{ fontSize: 16 }}>{task.icon}</Text>
+        </View>
+      ) : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={s.taskTitleRow}>
+          <Text numberOfLines={1} style={s.taskTitle}>
+            {task.title}
+          </Text>
+          {task.statusChip ? (
+            <View style={s.taskChip}>
+              <Text style={s.taskChipText}>{task.statusChip}</Text>
+            </View>
+          ) : null}
+        </View>
+        {meta ? (
+          <Text numberOfLines={1} style={s.taskMeta}>
+            {meta}
+          </Text>
+        ) : null}
+      </View>
+      <Text style={s.taskAction}>{task.actionLabel}</Text>
+    </Pressable>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* States — compact vocabulary (doc 13)                                */
+/* ------------------------------------------------------------------ */
+
+/** One quiet row — never a full-size empty card on a recomposed home. */
+export function CompactEmptyState({ icon, message }: { icon?: string; message: string }) {
+  return (
+    <View accessibilityRole="text" style={s.emptyRow}>
+      {icon ? <Text style={{ fontSize: 14 }}>{icon}</Text> : null}
+      <Text style={s.emptyText}>{message}</Text>
+    </View>
+  );
+}
+
+/** Module-level degradation with recovery — the page never dies with it. */
+export function PartialDataState({
+  message,
+  retryLabel,
+  onRetry,
+}: {
+  message: string;
+  retryLabel?: string;
+  onRetry?: () => void;
+}) {
+  const t = useTranslations("home.common");
+  return (
+    <View style={s.partialRow}>
+      <Text style={s.partialText}>{message}</Text>
+      {onRetry ? (
+        <Pressable accessibilityRole="button" onPress={onRetry} hitSlop={8}>
+          <Text style={s.sectionLink}>{retryLabel ?? t("tryAgain")}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** Zero-leak restricted row: no counts, titles, previews, or cached echo. */
+export function AccessRestrictedState({ message, detail }: { message: string; detail?: string }) {
+  return (
+    <View accessibilityRole="text" style={s.emptyRow}>
+      <Text style={{ fontSize: 14 }}>🔒</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={[s.emptyText, { color: C.ink, fontFamily: FONT.adultBold }]}>{message}</Text>
+        {detail ? <Text style={s.emptyText}>{detail}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* L3 helpers                                                          */
+/* ------------------------------------------------------------------ */
+
+export interface MetricChipData {
+  key: string;
+  value: string;
+  label: string;
+  /** Full-sentence VoiceOver/TalkBack label. */
+  a11yLabel: string;
+  icon?: string;
+}
+
+/** Decision chips — replaces KPI grids on homes. Unavailable data is a
+ *  labeled state at the call site, never a zero-defaulted chip. */
+export function MetricChipRow({ metrics }: { metrics: MetricChipData[] }) {
+  if (metrics.length === 0) return null;
+  return (
+    <View style={s.chipRow}>
+      {metrics.map((m) => (
+        <View key={m.key} accessible accessibilityLabel={m.a11yLabel} style={s.metricChip}>
+          {m.icon ? <Text style={{ fontSize: 13 }}>{m.icon}</Text> : null}
+          <Text style={s.metricValue}>{m.value}</Text>
+          <Text style={s.metricLabel}>{m.label}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function HomeSectionHeader({
+  title,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <View style={s.sectionRow}>
+      <Text accessibilityRole="header" style={s.sectionTitle}>
+        {title}
+      </Text>
+      {actionLabel && onAction ? (
+        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8}>
+          <Text style={s.sectionLink}>{actionLabel}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Progressive-disclosure wrapper (doc 11): spacing container for the mobile
+ * one-column stack; callers gate children by density/role rules.
+ */
+export function HomeMobileSection({ children }: { children: React.ReactNode }) {
+  return <View style={{ marginTop: 14 }}>{children}</View>;
+}
+
+/** Structure-true loading (L1 → L2 → L3), no spinners. */
+export function HomeSkeleton() {
+  const t = useTranslations("home.common");
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={t("loadingHome")}>
+      <View style={[s.primaryCard, { minHeight: 120, justifyContent: "center" }]}>
+        <Skeleton lines={2} card={false} />
+      </View>
+      <View style={[s.taskRow, { minHeight: 56 }]}>
+        <Skeleton lines={1} card={false} />
+      </View>
+      <View style={[s.taskRow, { minHeight: 56 }]}>
+        <Skeleton lines={1} card={false} />
+      </View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+const s = StyleSheet.create({
+  contextRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 8,
+  },
+  greeting: {
+    fontFamily: FONT.heading,
+    fontSize: 24,
+    color: C.ink,
+    marginBottom: 12,
+  },
+  freshRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  freshDot: { width: 7, height: 7, borderRadius: 4 },
+  freshText: { fontFamily: FONT.adultBold, fontSize: 11.5 },
+
+  primaryCard: {
+    backgroundColor: C.primaryWash,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1.5,
+    borderColor: C.primaryLight,
+    padding: 16,
+    marginBottom: 14,
+  },
+  primaryTop: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  primaryIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: C.card,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  primaryEyebrow: {
+    fontFamily: FONT.adultExtraBold,
+    fontSize: 10.5,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    color: C.primary,
+  },
+  primaryTitle: { fontFamily: FONT.heading, fontSize: 16.5, color: C.ink, marginTop: 2 },
+  primaryWhy: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, marginTop: 3 },
+  primaryCta: {
+    marginTop: 12,
+    backgroundColor: C.primary,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  primaryCtaText: { fontFamily: FONT.adultExtraBold, fontSize: 14.5, color: C.card },
+  primaryReassurance: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted2, marginTop: 8 },
+
+  sectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+    gap: 8,
+  },
+  sectionTitle: { fontFamily: FONT.heading, fontSize: 14.5, color: C.ink },
+  sectionLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.primary },
+
+  taskRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: C.card,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    marginBottom: 8,
+    minHeight: 48,
+  },
+  taskIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: C.primaryWash2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  taskTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  taskTitle: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.ink, flexShrink: 1 },
+  taskChip: {
+    backgroundColor: C.warnWashAmber,
+    borderRadius: 999,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  taskChipText: { fontFamily: FONT.adultExtraBold, fontSize: 10, color: C.ink },
+  taskMeta: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted, marginTop: 1 },
+  taskAction: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.primary },
+
+  emptyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: C.bg,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.borderSoft,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+  },
+  emptyText: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, flexShrink: 1 },
+
+  partialRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: C.warnWashAmber,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+  },
+  partialText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink, flex: 1 },
+
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  metricChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: C.card,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: C.border,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+  },
+  metricValue: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.ink },
+  metricLabel: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted },
+});
