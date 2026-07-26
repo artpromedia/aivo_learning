@@ -17,7 +17,7 @@ import { storeSyllabus } from "../lib/syllabus-storage.js";
 import { extractSyllabusText, alignSyllabus, type SyllabusAlignmentEntry } from "../lib/syllabus-alignment.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
-import { getTeacherSyllabusSchema, postTeacherSyllabusSchema } from "./schemas.js";
+import { getTeacherAttentionCountSchema, getTeacherSyllabusSchema, postTeacherSyllabusSchema } from "./schemas.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -146,7 +146,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
    * destination all along; there was no endpoint behind it, so the badge
    * rendered nothing rather than a number invented on the device.
    */
-  app.get("/api/family/teacher/attention-count", async (request, reply) => {
+  app.get("/api/family/teacher/attention-count", { schema: getTeacherAttentionCountSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const students = await roster(claims.sub);

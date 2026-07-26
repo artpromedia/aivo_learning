@@ -1099,6 +1099,30 @@ export const getLearnersByLearnerIdLessonRunsSchema = {
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
+/** Navigation-badge counters. Both return a single non-negative integer the
+ *  clients render as a badge; the shape is pinned so a client can rely on
+ *  `count` rather than probing the payload. */
+const countResponse = {
+  type: "object",
+  required: ["count"],
+  properties: { count: { type: "integer", minimum: 0 } },
+  additionalProperties: false,
+} as const;
+
+export const getTeacherAttentionCountSchema = {
+  tags: ["Family"],
+  operationId: "getTeacherAttentionCount",
+  summary: "GET /api/family/teacher/attention-count",
+  response: { 200: countResponse, 401: errorResponse },
+} as const;
+
+export const getTherapistNotesDueCountSchema = {
+  tags: ["Family"],
+  operationId: "getTherapistNotesDueCount",
+  summary: "GET /api/family/therapist/notes-due-count",
+  response: { 200: countResponse, 401: errorResponse },
+} as const;
+
 export const getTherapistTodaySchema = {
   tags: ["Family"],
   operationId: "getTherapistToday",

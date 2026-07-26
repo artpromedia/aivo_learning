@@ -73,7 +73,32 @@ describe("web ↔ native parity", () => {
   };
 
   it("emits the same colour values the mobile theme shipped", () => {
-    expect(NATIVE_TOKENS.color).toEqual(LEGACY_NATIVE_COLORS);
+    // Every legacy name must still resolve to its exact original value — that
+    // is the guarantee this block exists for, and a changed hex still fails
+    // here loudly.
+    //
+    // It is deliberately a SUBSET check rather than `toEqual`. Exact equality
+    // also forbade ever ADDING a token, which is a stricter claim than the
+    // round-trip guarantee above and is not what the package is for: the
+    // apps/mobile colour-literal migration added ~120 semantic tokens without
+    // touching any of these values. `toEqual` would have forced that additive
+    // work to either edit this list (defeating it as a frozen record of what
+    // shipped) or weaken it wholesale.
+    for (const [name, value] of Object.entries(LEGACY_NATIVE_COLORS)) {
+      expect(
+        (NATIVE_TOKENS.color as Record<string, string>)[name],
+        `native colour "${name}" drifted from the value apps/mobile shipped`,
+      ).toBe(value);
+    }
+  });
+
+  it("never drops a colour the mobile theme shipped", () => {
+    // The other half of the subset check: additions are fine, removals are not
+    // — a deleted token is a screen that stops rendering its colour.
+    const missing = Object.keys(LEGACY_NATIVE_COLORS).filter(
+      (name) => !(name in (NATIVE_TOKENS.color as Record<string, string>)),
+    );
+    expect(missing).toEqual([]);
   });
 
   it("shares the brand ramp and tutor palette with the web variables", () => {

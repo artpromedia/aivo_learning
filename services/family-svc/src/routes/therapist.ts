@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
-import { getTherapistTodaySchema } from "./schemas.js";
+import { getTherapistNotesDueCountSchema, getTherapistTodaySchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
 
@@ -181,7 +181,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
    * destination all along with no endpoint behind it, so the badge stayed
    * dark rather than showing an obligation derived on the device.
    */
-  app.get("/api/family/therapist/notes-due-count", async (request, reply) => {
+  app.get("/api/family/therapist/notes-due-count", { schema: getTherapistNotesDueCountSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const ids = await caseloadIds(claims.sub);

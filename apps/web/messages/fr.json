@@ -10402,8 +10402,8 @@
         "noHomework": "Aucun devoir pour le moment.",
         "upcomingSessions": "Prochaines séances",
         "noSessions": "Aucune séance programmée.",
-        "iepGoals": "Objectifs du PEI",
-        "noIep": "Aucun PEI enregistré.",
+        "iepGoals": "Objectifs IEP",
+        "noIep": "Aucun IEP enregistré.",
         "reports": "Rapports",
         "noReports": "Aucun rapport pour l'instant.",
         "notificationsOn": "Notifications : e-mails activés",
@@ -10507,7 +10507,7 @@
       "therapistGoals": {
         "title": "Objectifs thérapeutiques",
         "titleWithClient": "Objectifs thérapeutiques · {name}",
-        "sub": "Suivez les objectifs d'articulation et de langage ; contribuez au PEI."
+        "sub": "Suivez les objectifs d'articulation et de langage ; contribuez à l'IEP."
       }
     },
     "roleName": {

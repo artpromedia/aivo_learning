@@ -292,15 +292,18 @@ const s = StyleSheet.create({
   scenarioLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
   segment: { flexDirection: "row", backgroundColor: C.primaryWash2, borderRadius: 12, padding: 4, gap: 4 },
   segBtn: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 9 },
+  // Geometry follows the type: the count is rendered at the same 11sp floor
+  // the nav labels use, because a badge nobody can read is the same defect as
+  // a label nobody can read. The pip is sized from that, not the reverse.
   badge: {
-    position: "absolute", top: -6, left: 12, minWidth: 17, height: 17, borderRadius: 9,
-    paddingHorizontal: 4, backgroundColor: C.badge, alignItems: "center", justifyContent: "center",
+    position: "absolute", top: -7, left: 12, minWidth: 19, height: 19, borderRadius: 10,
+    paddingHorizontal: 4.5, backgroundColor: C.badge, alignItems: "center", justifyContent: "center",
     borderWidth: 1.5, borderColor: "#fff",
   },
   // In a list row the pip sits in the flow at the trailing edge rather than
   // clipped over the icon.
-  badgeInline: { position: "relative", top: 0, left: 0, borderWidth: 0, height: 18, minWidth: 18, borderRadius: 9 },
-  badgeText: { color: C.badgeInk, fontSize: 10.5, fontWeight: "800", lineHeight: 13 },
+  badgeInline: { position: "relative", top: 0, left: 0, borderWidth: 0, height: 20, minWidth: 20, borderRadius: 10 },
+  badgeText: { color: C.badgeInk, fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", lineHeight: 14 },
   rail: { width: 88, backgroundColor: "#fff", borderRightWidth: 1, borderRightColor: C.border },
   railBtn: { width: 76, minHeight: TARGET.min, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 4 },
 });
