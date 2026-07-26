@@ -8580,11 +8580,17 @@
       "notifications": "Updates",
       "team": "Care team",
       "privacy": "Privacy",
-      "sectionUtility": "More"
+      "sectionUtility": "More",
+      "badgeLabel": "{label}, {count} new"
     },
     "actions": {
       "close": "Close",
-      "more": "More"
+      "more": "More",
+      "back": "Back",
+      "discardTitle": "Discard changes?",
+      "discardBody": "You have unsaved changes on this screen. Leaving now discards them.",
+      "discardConfirm": "Discard",
+      "discardCancel": "Keep editing"
     },
     "scenario": {
       "label": "Data scenario",

@@ -8010,11 +8010,17 @@
       "team": "فريق الرعاية",
       "privacy": "الخصوصية",
       "sectionUtility": "المزيد",
-      "brain": "العقل الرئيسي"
+      "brain": "العقل الرئيسي",
+      "badgeLabel": "{label}، {count} جديد"
     },
     "actions": {
       "close": "إغلاق",
-      "more": "المزيد"
+      "more": "المزيد",
+      "back": "رجوع",
+      "discardTitle": "تجاهل التغييرات؟",
+      "discardBody": "توجد تغييرات غير محفوظة في هذه الشاشة. الخروج الآن سيتجاهلها.",
+      "discardConfirm": "تجاهل",
+      "discardCancel": "متابعة التحرير"
     },
     "avatarName": {
       "caregiver": "الجدة لي",

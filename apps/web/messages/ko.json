@@ -8010,11 +8010,17 @@
       "team": "돌봄 팀",
       "privacy": "개인정보",
       "sectionUtility": "더보기",
-      "brain": "중앙 두뇌"
+      "brain": "중앙 두뇌",
+      "badgeLabel": "{label}, 새 항목 {count}개"
     },
     "actions": {
       "close": "닫기",
-      "more": "더 보기"
+      "more": "더 보기",
+      "back": "뒤로",
+      "discardTitle": "변경 사항을 취소할까요?",
+      "discardBody": "이 화면에 저장하지 않은 변경 사항이 있습니다. 지금 나가면 취소됩니다.",
+      "discardConfirm": "취소",
+      "discardCancel": "계속 편집"
     },
     "avatarName": {
       "caregiver": "이 할머니",

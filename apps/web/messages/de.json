@@ -8010,11 +8010,17 @@
       "team": "Betreuungsteam",
       "privacy": "Datenschutz",
       "sectionUtility": "Mehr",
-      "brain": "Hauptgehirn"
+      "brain": "Hauptgehirn",
+      "badgeLabel": "{label}, {count} neue"
     },
     "actions": {
       "close": "Schließen",
-      "more": "Mehr"
+      "more": "Mehr",
+      "back": "Zurück",
+      "discardTitle": "Änderungen verwerfen?",
+      "discardBody": "Auf diesem Bildschirm gibt es ungespeicherte Änderungen. Wenn Sie jetzt zurückgehen, gehen sie verloren.",
+      "discardConfirm": "Verwerfen",
+      "discardCancel": "Weiter bearbeiten"
     },
     "avatarName": {
       "caregiver": "Oma Lee",

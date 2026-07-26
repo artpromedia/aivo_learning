@@ -8010,11 +8010,17 @@
       "team": "Equipo de apoyo",
       "privacy": "Privacidad",
       "sectionUtility": "Más",
-      "brain": "Cerebro principal"
+      "brain": "Cerebro principal",
+      "badgeLabel": "{label}, {count} nuevos"
     },
     "actions": {
       "close": "Cerrar",
-      "more": "Más"
+      "more": "Más",
+      "back": "Atrás",
+      "discardTitle": "¿Descartar cambios?",
+      "discardBody": "Tienes cambios sin guardar en esta pantalla. Si sales ahora, se descartarán.",
+      "discardConfirm": "Descartar",
+      "discardCancel": "Seguir editando"
     },
     "avatarName": {
       "caregiver": "Abuela Lee",

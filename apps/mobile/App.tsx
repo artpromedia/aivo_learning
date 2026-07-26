@@ -76,6 +76,8 @@ import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { parseDeepLink } from "@mobile/linking";
 import { resolveDeepRoute } from "@mobile/routeParity";
+import { NavBadgeProvider } from "@mobile/navigation/navBadges";
+import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
 import { Assessment } from "@mobile/screens/Assessment";
@@ -118,6 +120,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: theme.bg }}>
         <NavRail role="learner" tier={theme} />
         <View style={{ flex: 1 }}>
+          <NavGuardDialog />
+          <LearnerBackRow tint={theme.text} />
           <LearnerHeader tablet />
           <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
             {body}
@@ -128,10 +132,25 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   }
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
+      <NavGuardDialog />
+      <LearnerBackRow tint={theme.text} />
       <LearnerHeader />
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
         {body}
       </ScrollView>
+    </View>
+  );
+}
+
+/** Learner back row — the learner header is a full-bleed greeting card with no
+ *  chrome to host a control, so back sits above it and collapses to nothing at
+ *  the root of the trail. */
+function LearnerBackRow({ tint }: { tint?: string }) {
+  const { canGoBack } = useApp();
+  if (!canGoBack) return null;
+  return (
+    <View style={{ paddingHorizontal: 12, paddingTop: 6 }}>
+      <BackButton tint={tint} />
     </View>
   );
 }
@@ -276,7 +295,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     <ParentHome tablet={tablet} />;
   const header = (
     <View style={s.adultBar}>
-      <Text style={s.brand}>AIVO Learning</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
+        <BackButton />
+        <Text style={s.brand} numberOfLines={1}>AIVO Learning</Text>
+      </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <RoleSwitcher />
         <Pressable onPress={logout} accessibilityRole="button" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
@@ -288,6 +310,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.slateSurface }}>
         <NavRail role={role} />
         <View style={{ flex: 1 }}>
+          <NavGuardDialog />
           {header}
           <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
             {body}
@@ -298,6 +321,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   }
   return (
     <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
+      <NavGuardDialog />
       {header}
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false}>
         {body}
@@ -309,7 +333,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, setScreen, setDetail, setStageTutor } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
@@ -330,12 +354,17 @@ function Shell() {
       if (!role) return false;
       const target = resolveDeepRoute(role, segments);
       if (!target) return false;
-      if (target.learnerId) setDetail({ kind: "learner", id: target.learnerId, title: "" });
-      if (target.stageTutor) setStageTutor(target.stageTutor);
-      setScreen(target.screen);
+      // One navigation carrying its own context, rather than three separate
+      // setters: the pushed history entry owns the learner/tutor it was opened
+      // for, so backing out of a deep link restores the previous screen's
+      // learner instead of leaving this one's id set globally.
+      navigate(target.screen, {
+        detail: target.learnerId ? { kind: "learner", id: target.learnerId, title: "" } : undefined,
+        stageTutor: target.stageTutor ?? undefined,
+      });
       return true;
     },
-    [setDetail, setScreen, setStageTutor],
+    [navigate],
   );
   const authRoleRef = React.useRef(authRole);
   authRoleRef.current = authRole;
@@ -405,6 +434,7 @@ function Shell() {
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
       {authRole === "learner"
         ? (
+          <NavBadgeProvider>
           <LearnerProfileProvider>
             <SwitchScanProvider>
               {/* Lesson Lock (AIVO Pad): engages the native app lock while a
@@ -415,8 +445,9 @@ function Shell() {
               </LessonLockProvider>
             </SwitchScanProvider>
           </LearnerProfileProvider>
+          </NavBadgeProvider>
         )
-        : <AdultApp tablet={tablet} />}
+        : <NavBadgeProvider><AdultApp tablet={tablet} /></NavBadgeProvider>}
     </SafeAreaView>
   );
 }

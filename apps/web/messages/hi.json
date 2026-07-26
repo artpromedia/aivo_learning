@@ -8010,11 +8010,17 @@
       "team": "देखभाल टीम",
       "privacy": "गोपनीयता",
       "sectionUtility": "और",
-      "brain": "मुख्य मस्तिष्क"
+      "brain": "मुख्य मस्तिष्क",
+      "badgeLabel": "{label}, {count} नए"
     },
     "actions": {
       "close": "बंद करें",
-      "more": "और"
+      "more": "और",
+      "back": "वापस",
+      "discardTitle": "बदलाव छोड़ें?",
+      "discardBody": "इस स्क्रीन पर सहेजे नहीं गए बदलाव हैं. अभी जाने पर वे छूट जाएंगे.",
+      "discardConfirm": "छोड़ें",
+      "discardCancel": "संपादन जारी रखें"
     },
     "avatarName": {
       "caregiver": "ली दादी",

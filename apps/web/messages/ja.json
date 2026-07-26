@@ -8010,11 +8010,17 @@
       "team": "ケアチーム",
       "privacy": "プライバシー",
       "sectionUtility": "その他",
-      "brain": "メインブレイン"
+      "brain": "メインブレイン",
+      "badgeLabel": "{label}、新着 {count} 件"
     },
     "actions": {
       "close": "閉じる",
-      "more": "その他"
+      "more": "その他",
+      "back": "戻る",
+      "discardTitle": "変更を破棄しますか？",
+      "discardBody": "この画面には保存していない変更があります。今戻ると破棄されます。",
+      "discardConfirm": "破棄",
+      "discardCancel": "編集を続ける"
     },
     "avatarName": {
       "caregiver": "リー おばあちゃん",

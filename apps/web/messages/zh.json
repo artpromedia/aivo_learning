@@ -8010,11 +8010,17 @@
       "team": "关怀团队",
       "privacy": "隐私",
       "sectionUtility": "更多",
-      "brain": "核心大脑"
+      "brain": "核心大脑",
+      "badgeLabel": "{label}，{count} 条新内容"
     },
     "actions": {
       "close": "关闭",
-      "more": "更多"
+      "more": "更多",
+      "back": "返回",
+      "discardTitle": "放弃更改？",
+      "discardBody": "此页面有未保存的更改。现在离开将会放弃这些更改。",
+      "discardConfirm": "放弃",
+      "discardCancel": "继续编辑"
     },
     "avatarName": {
       "caregiver": "李奶奶",

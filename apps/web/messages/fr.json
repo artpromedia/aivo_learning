@@ -8010,11 +8010,17 @@
       "team": "Équipe d'accompagnement",
       "privacy": "Confidentialité",
       "sectionUtility": "Plus",
-      "brain": "Cerveau principal"
+      "brain": "Cerveau principal",
+      "badgeLabel": "{label}, {count} nouveaux"
     },
     "actions": {
       "close": "Fermer",
-      "more": "Plus"
+      "more": "Plus",
+      "back": "Retour",
+      "discardTitle": "Annuler les modifications ?",
+      "discardBody": "Cet écran contient des modifications non enregistrées. Les quitter maintenant les supprimera.",
+      "discardConfirm": "Annuler",
+      "discardCancel": "Continuer la modification"
     },
     "avatarName": {
       "caregiver": "Mamie Lee",

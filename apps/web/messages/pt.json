@@ -8010,11 +8010,17 @@
       "team": "Equipe de apoio",
       "privacy": "Privacidade",
       "sectionUtility": "Mais",
-      "brain": "Cérebro Principal"
+      "brain": "Cérebro Principal",
+      "badgeLabel": "{label}, {count} novos"
     },
     "actions": {
       "close": "Fechar",
-      "more": "Mais"
+      "more": "Mais",
+      "back": "Voltar",
+      "discardTitle": "Descartar alterações?",
+      "discardBody": "Há alterações não salvas nesta tela. Sair agora vai descartá-las.",
+      "discardConfirm": "Descartar",
+      "discardCancel": "Continuar editando"
     },
     "avatarName": {
       "caregiver": "Vovó Lee",

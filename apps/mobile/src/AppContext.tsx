@@ -1,13 +1,38 @@
 import * as React from "react";
 // Aliased: this file's context-state interface is already named AppState.
-import { AppState as RNAppState } from "react-native";
+import { AppState as RNAppState, BackHandler } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
 import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
+import {
+  activeDestination,
+  canGoBack as canGoBackOf,
+  currentEntry,
+  deserializeNav,
+  goBack as goBackIn,
+  initialNavState,
+  navigate as navigateIn,
+  pruneForRole,
+  serializeNav,
+  type NavigateOptions,
+  type NavState,
+} from "@mobile/navigation/navState";
+import { contextualScreens, topLevelScreens } from "@mobile/navigation/destinations";
 
 export type Scenario = "populated" | "empty" | "error";
+
+/**
+ * Where the shell resumed from, per signed-in user AND role.
+ *
+ * Keyed by role as well as user because a multi-role account (ADR 0020) must
+ * never come back into the *other* role's last screen — and because the
+ * restored trail is re-validated against the current role's declared
+ * destinations before it is rendered (`pruneForRole`), a stale or tampered
+ * value can only ever collapse to the role's home.
+ */
+const navStateKey = (userId: string, role: Role) => `aivo.nav.${userId}.${role}`;
 
 /**
  * The guardian's learner choice survives app restarts.
@@ -43,8 +68,38 @@ interface AppState {
   /** Switch the active role (sends the x-aivo-active-role header; server re-validates + re-scopes). */
   switchRole: (r: Role) => Promise<void>;
   role: Role; // convenience: authRole ?? "learner" (never read before login)
+  /** The screen on top of the active destination's stack. */
   screen: string;
+  /** Navigate to `s`, inheriting the current entry's learner/tutor context.
+   *  Compatibility surface for the many call sites that pair it with
+   *  `setDetail`; new code should prefer `navigate` and pass context in one go. */
   setScreen: (s: string) => void;
+  /**
+   * Push (or switch to) `screen` with an explicit context.
+   *
+   * Preferred over setScreen+setDetail because the context travels WITH the
+   * history entry: popping back restores the learner that entry was rendered
+   * for instead of whatever was set globally afterwards.
+   */
+  navigate: (screen: string, options?: NavigateOptions) => void;
+  /** Pop one level. Returns false when there was nothing to pop (Android then
+   *  lets the OS close the app). */
+  goBack: () => boolean;
+  /** Whether a back affordance should render / hardware back is consumed. */
+  canGoBack: boolean;
+  /** The active top-level destination — what the tab bar and rail highlight,
+   *  so a contextual screen keeps its parent tab selected. */
+  activeTab: string;
+  /**
+   * Block back navigation while a screen holds unsaved work.
+   *
+   * The screen registers a predicate; when it returns a message, `goBack`
+   * (including Android hardware back) hands that message to the confirm
+   * handler instead of discarding the edit silently.
+   */
+  registerNavGuard: (id: string, guard: () => string | null) => () => void;
+  /** Set by the shell: shows the "discard changes?" prompt for a blocked back. */
+  setNavConfirm: (fn: ((message: string, proceed: () => void) => void) | null) => void;
   detail: DetailRef | null;
   setDetail: (d: DetailRef | null) => void;
   /** Token from an `accept-invite` deep link, pending acceptance. Cleared after the invite surface handles it. */
@@ -74,13 +129,151 @@ const Ctx = React.createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [authRole, setAuthRole] = React.useState<Role | null>(null);
   const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
-  const [screen, setScreen] = React.useState("home");
-  const [detail, setDetail] = React.useState<DetailRef | null>(null);
-  const [stageTutor, setStageTutor] = React.useState("sage");
+  const [nav, setNav] = React.useState<NavState>(() => initialNavState("home"));
   const [activeLearnerId, setActiveLearnerIdState] = React.useState<string | null>(null);
   const [scenario, setScenario] = React.useState<Scenario>("populated");
   const [pendingInviteToken, setPendingInviteToken] = React.useState<string | null>(null);
   const [pendingResetToken, setPendingResetToken] = React.useState<string | null>(null);
+
+  // ── Navigation ───────────────────────────────────────────────────────────
+  // `screen`/`detail`/`stageTutor` are DERIVED from the stack's top entry, so a
+  // pop restores the context that entry was rendered with rather than whatever
+  // was assigned globally afterwards.
+  const entry = currentEntry(nav);
+  const screen = entry.screen;
+  const detail = entry.detail;
+  const stageTutor = entry.stageTutor ?? "sage";
+  const activeTab = activeDestination(nav);
+  const canGoBack = canGoBackOf(nav);
+
+  const navRole: Role = authRole ?? "learner";
+  const topLevel = React.useMemo(() => topLevelScreens(navRole), [navRole]);
+
+  const navigate = React.useCallback(
+    (target: string, options: NavigateOptions = {}) => {
+      setNav((prev) => navigateIn(prev, target, topLevel, options));
+    },
+    [topLevel],
+  );
+
+  // Compatibility: setScreen carries the CURRENT entry's context forward, which
+  // is what the long-standing `setDetail(...); setScreen(...)` pairing relies on.
+  const setScreen = React.useCallback(
+    (target: string) => {
+      setNav((prev) => {
+        const top = currentEntry(prev);
+        return navigateIn(prev, target, topLevel, { detail: top.detail, stageTutor: top.stageTutor });
+      });
+    },
+    [topLevel],
+  );
+
+  const setDetail = React.useCallback((d: DetailRef | null) => {
+    setNav((prev) => {
+      const active = activeDestination(prev);
+      const stack = prev.stacks[active];
+      const top = stack[stack.length - 1];
+      if (top.detail?.id === d?.id && top.detail?.title === d?.title) return prev;
+      return {
+        trail: prev.trail,
+        stacks: { ...prev.stacks, [active]: [...stack.slice(0, -1), { ...top, detail: d }] },
+      };
+    });
+  }, []);
+
+  const setStageTutor = React.useCallback((tutor: string) => {
+    setNav((prev) => {
+      const active = activeDestination(prev);
+      const stack = prev.stacks[active];
+      const top = stack[stack.length - 1];
+      if (top.stageTutor === tutor) return prev;
+      return {
+        trail: prev.trail,
+        stacks: { ...prev.stacks, [active]: [...stack.slice(0, -1), { ...top, stageTutor: tutor }] },
+      };
+    });
+  }, []);
+
+  // Unsaved-work guards. A screen registers a predicate; a blocked back is
+  // handed to the shell's confirm handler rather than dropping the edit.
+  const guards = React.useRef(new Map<string, () => string | null>());
+  const navConfirm = React.useRef<((message: string, proceed: () => void) => void) | null>(null);
+  const registerNavGuard = React.useCallback((id: string, guard: () => string | null) => {
+    guards.current.set(id, guard);
+    return () => { guards.current.delete(id); };
+  }, []);
+  const setNavConfirm = React.useCallback((fn: ((message: string, proceed: () => void) => void) | null) => {
+    navConfirm.current = fn;
+  }, []);
+
+  const popNow = React.useCallback(() => {
+    setNav((prev) => goBackIn(prev) ?? prev);
+  }, []);
+
+  /** Drop ALL history and start again at home. Every session transition
+   *  (sign-in, sign-out, role switch) uses this: pushing "home" onto the
+   *  previous session's stack would leave another user's — or another role's —
+   *  screens one back-press away. */
+  const resetNav = React.useCallback(() => {
+    navRestored.current = null;
+    guards.current.clear();
+    setNav(initialNavState("home"));
+  }, []);
+
+  const goBack = React.useCallback((): boolean => {
+    if (!canGoBackOf(nav)) return false;
+    for (const guard of guards.current.values()) {
+      const message = guard();
+      if (message) {
+        // A guard fired: ask, then pop only on confirm. Without a confirm
+        // handler mounted we refuse rather than silently discarding the edit.
+        navConfirm.current?.(message, popNow);
+        return true;
+      }
+    }
+    popNow();
+    return true;
+  }, [nav, popNow]);
+
+  // Android hardware back. Returning true consumes the press; returning false
+  // at the root lets the OS close the app, which is the behaviour users expect.
+  React.useEffect(() => {
+    if (!authRole) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => goBack());
+    return () => sub.remove();
+  }, [authRole, goBack]);
+
+  // Restore the last route for this user+role, validated against what the role
+  // may actually reach today.
+  const navRestored = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const userId = currentUser?.userId;
+    if (!userId || !authRole) return;
+    const key = navStateKey(userId, authRole);
+    if (navRestored.current === key) return;
+    navRestored.current = key;
+    let alive = true;
+    void SecureStore.getItemAsync(key)
+      .then((raw) => {
+        const restored = deserializeNav(raw);
+        if (!alive || !restored) return;
+        setNav(pruneForRole(restored, topLevelScreens(authRole), contextualScreens(authRole)));
+      })
+      .catch(() => {
+        /* storage unavailable — start at home, which is always valid */
+      });
+    return () => { alive = false; };
+  }, [currentUser?.userId, authRole]);
+
+  // Persist it. Skipped until a restore has been attempted for this key so the
+  // initial "home" state can't overwrite a route we are about to restore.
+  React.useEffect(() => {
+    const userId = currentUser?.userId;
+    if (!userId || !authRole) return;
+    const key = navStateKey(userId, authRole);
+    if (navRestored.current !== key) return;
+    void SecureStore.setItemAsync(key, serializeNav(nav)).catch(() => {});
+  }, [nav, currentUser?.userId, authRole]);
 
   // Rehydrate a persisted token on cold start (the Splash covers this latency).
   React.useEffect(() => {
@@ -144,32 +337,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (res.ok) {
       setCurrentUser(res.user);
       setAuthRole(res.user.role);
-      setScreen("home");
+      resetNav();
       // Remember the family on this device so the signed-out learner picker
       // can offer this parent's kids (each still PIN-verified server-side).
       if (res.user.role === "parent") void rememberDeviceFamily(res.user.userId);
     }
     return res;
-  }, []);
+  }, [resetNav]);
 
   // Completes a pending MFA challenge. Only a verified code flips the app into
   // the signed-in state — a wrong/locked/expired result changes nothing here.
   const verifyMfa = React.useCallback(async (mfaToken: string, code: string) => {
     const res = await authVerifyMfa(mfaToken, code);
-    if (res.ok) { setCurrentUser(res.user); setAuthRole(res.user.role); setScreen("home"); }
+    if (res.ok) { setCurrentUser(res.user); setAuthRole(res.user.role); resetNav(); }
     return res;
-  }, []);
+  }, [resetNav]);
 
   const signInLearner = React.useCallback(async (parentId: string, learnerId: string, pin: string) => {
     const res = await authPinLogin(parentId, learnerId, pin);
-    if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); setScreen("home"); return res; }
+    if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); resetNav(); return res; }
     // NO fail-open. A network error / 503 must NOT grant a learner session — the
     // old "demo fallback" let anyone enter a sibling's stage by entering any PIN
     // in airplane mode. Every non-ok result (wrong PIN, locked, offline) is
     // surfaced to the screen so PIN verification is never bypassed.
     return res;
-  }, []);
-  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); setScreen("home"); setActiveLearnerIdState(null); }, []);
+  }, [resetNav]);
+  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null); }, [resetNav]);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
     const r = await authAcceptInvite(token, password);
@@ -179,15 +372,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAuthRole(r.user.role);
       // Guardian onboarding hand-off → assessment + baseline for their child;
       // everyone else lands on their role home.
+      resetNav();
       if (r.onboarding?.learnerId) {
-        setDetail({ kind: "learner", id: r.onboarding.learnerId, title: r.onboarding.learnerName ?? "your child" });
-        setScreen("onboarding");
-      } else {
-        setScreen("home");
+        navigate("onboarding", {
+          detail: { kind: "learner", id: r.onboarding.learnerId, title: r.onboarding.learnerName ?? "" },
+        });
       }
     }
     return r;
-  }, []);
+  }, [resetNav, navigate]);
 
   const availableRoles = React.useMemo<Role[]>(
     () => currentUser?.availableRoles ?? (authRole ? [authRole] : []),
@@ -196,12 +389,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const switchRole = React.useCallback(async (r: Role) => {
     if (r === authRole) return;
     const ok = await authSetActiveRole(r, availableRoles);
-    if (ok) { setDetail(null); setActiveLearnerIdState(null); setAuthRole(r); setScreen("home"); }
-  }, [authRole, availableRoles]);
+    if (ok) { setActiveLearnerIdState(null); setAuthRole(r); resetNav(); }
+  }, [authRole, availableRoles, resetNav]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, detail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -37,6 +37,8 @@ export const NATIVE_TOKENS = {
     slateMutedLight: "#94A3B8",
     slateBorder: "#E2E8F0",
     slateBorderSoft: "#F1F5F9",
+    badge: "#EF4444",
+    badgeInk: "#FFFFFF",
   },
   gradient: {
     brand: [
