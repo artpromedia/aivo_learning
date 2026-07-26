@@ -168,7 +168,7 @@ const s = StyleSheet.create({
   setRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 11, paddingHorizontal: 8 },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
   title: { fontWeight: "800", fontSize: 14, color: C.slateInk },
-  sub: { fontSize: 12.5, color: C.slateMuted, fontFamily: FONT.body },
+  sub: { fontSize: 12.5, color: C.slateMuted, fontFamily: FONT.adultRegular },
   unread: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: C.pink, alignItems: "center", justifyContent: "center" },
   unreadText: { color: "#fff", fontWeight: "800", fontSize: 11 },
   timeChip: { width: 64, alignItems: "center", backgroundColor: C.slateBorderSoft, borderRadius: RADIUS.sm, paddingVertical: 6 },

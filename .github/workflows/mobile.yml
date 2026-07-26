@@ -137,6 +137,14 @@ jobs:
       - name: Localization audit (no hardcoded user-visible copy)
         run: npm run audit:copy
 
+      # Design-system gate. BLOCKING on the typeface rule only: nine adult
+      # surfaces were setting body copy in the learner's rounded face while the
+      # rest of the adult app used Nunito. The raw-colour-literal count is
+      # REPORTED, not enforced — that migration is real work per screen and
+      # failing the build on it would only teach people to skip the job.
+      - name: Design-system audit (typeface blocking, raw colours reported)
+        run: npm run audit:design
+
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist
 

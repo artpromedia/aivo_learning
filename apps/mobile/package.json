@@ -13,6 +13,7 @@
     "test": "node --experimental-strip-types --test \"src/__tests__/**/*.test.ts\"",
     "test:components": "jest --config jest.config.cjs",
     "audit:copy": "node scripts/audit-hardcoded-copy.mjs",
+    "audit:design": "node scripts/audit-design-tokens.mjs",
     "export:store": "node scripts/export-store-assets.mjs"
   },
   "dependencies": {

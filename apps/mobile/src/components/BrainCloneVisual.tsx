@@ -138,7 +138,7 @@ export function BrainCloneVisual({
 const st = StyleSheet.create({
   labels: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginTop: 4, gap: 6 },
   labelCol: { flex: 1, alignItems: "center" },
-  labelTitle: { fontFamily: FONT.bodyBold, fontWeight: "800", fontSize: 11.5, color: C.slateInk, textAlign: "center" },
+  labelTitle: { fontFamily: FONT.adultBold, fontWeight: "800", fontSize: 11.5, color: C.slateInk, textAlign: "center" },
   labelSub: { fontSize: 10, color: C.slateMuted, textAlign: "center" },
   arrow: { alignSelf: "center", fontSize: 9, fontWeight: "700", color: C.slateMutedLight, maxWidth: 70, textAlign: "center" },
 });

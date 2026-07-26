@@ -63,7 +63,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
     return (
       <View>
         <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
-        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.body }}>{t("pickLearnerSub", { roster })}</Text>
+        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerSub", { roster })}</Text>
         <Pressable onPress={() => setScreen(roster)} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
           <Text style={{ color: "#fff", fontWeight: "800" }}>{t("chooseLearner")}</Text>
         </Pressable>
@@ -506,7 +506,7 @@ const s = StyleSheet.create({
   kpiValue: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginTop: 2 },
   kpiSub: { fontSize: 11, color: C.muted, fontWeight: "700" },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 6 },
-  cardSub: { fontSize: 13, color: C.muted, marginBottom: 6, lineHeight: 19, fontFamily: FONT.body },
+  cardSub: { fontSize: 13, color: C.muted, marginBottom: 6, lineHeight: 19, fontFamily: FONT.adultRegular },
   focusRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
   checkRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 6 },
   focusText: { flex: 1, fontSize: 14, color: C.ink2, fontWeight: "600" },

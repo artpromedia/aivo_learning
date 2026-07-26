@@ -171,7 +171,7 @@ const s = StyleSheet.create({
   pill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.tealWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 12 },
   pillText: { fontWeight: "800", fontSize: 12.5, color: C.teal },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.slateInk, textAlign: "center" },
-  sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 20, fontFamily: FONT.body },
+  sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
   seeBox: { alignSelf: "stretch", backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 16, marginTop: 18 },
   seeHead: { fontWeight: "800", fontSize: 11, color: C.slateMutedLight, letterSpacing: 0.8, marginBottom: 11 },
   seeRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },

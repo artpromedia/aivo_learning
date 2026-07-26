@@ -330,7 +330,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
   logo: { width: 116, height: 34, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk, textAlign: "center" },
-  sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 20, lineHeight: 20, fontFamily: FONT.body },
+  sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 20, lineHeight: 20, fontFamily: FONT.adultRegular },
   label: { fontWeight: "800", fontSize: 13, color: C.slateInk2, marginBottom: 8 },
   input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   hint: { fontSize: 12, fontWeight: "700", marginTop: 7, marginBottom: 4 },

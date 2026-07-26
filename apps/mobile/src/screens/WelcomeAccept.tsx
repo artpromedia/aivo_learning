@@ -83,7 +83,7 @@ const s = StyleSheet.create({
   secure: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
   secureText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
-  sub: { fontSize: 14, color: C.slateMuted, marginTop: 8, lineHeight: 20, fontFamily: FONT.body },
+  sub: { fontSize: 14, color: C.slateMuted, marginTop: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
   emailBox: { backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14 },
   emailText: { fontSize: 13, color: C.slateMuted },
   label: { fontWeight: "800", fontSize: 13, color: C.slateInk2, marginTop: 16, marginBottom: 8 },

@@ -728,7 +728,7 @@ const s = StyleSheet.create({
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.body },
+  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
   banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   current: { flexDirection: "row", alignItems: "center", backgroundColor: C.primary, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
@@ -783,7 +783,7 @@ const s = StyleSheet.create({
   errText: { color: "#DC2626", fontWeight: "700", fontSize: 13 },
 
   // ---- per-learner plan management ----
-  sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.body },
+  sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.adultRegular },
   planLearnerChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   learnerChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7 },
   learnerChipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
@@ -813,7 +813,7 @@ const s = StyleSheet.create({
   subjectsHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 2 },
   subjectsTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15.5, color: C.ink },
   subjectsCount: { fontSize: 12, fontWeight: "800", color: C.muted },
-  subjectsSub: { fontSize: 12.5, color: C.muted, marginBottom: 12, lineHeight: 18, fontFamily: FONT.body },
+  subjectsSub: { fontSize: 12.5, color: C.muted, marginBottom: 12, lineHeight: 18, fontFamily: FONT.adultRegular },
   subjectChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   subjectChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 7 },
   subjectChipOn: { borderColor: C.primary, backgroundColor: C.primary },

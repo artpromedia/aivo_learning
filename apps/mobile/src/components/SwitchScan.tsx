@@ -58,6 +58,14 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   }, [order, idx]);
   const next = React.useCallback(() => setIdx((i) => (order.length ? (i + 1) % order.length : 0)), [order.length]);
 
+  // Web/tablet-browser keyboards. On NATIVE, hardware key events are not
+  // delivered to React Native views without a native module, so this listener
+  // is genuinely web-only — and it is not the native switch story. Native
+  // switch users are served by the platform pathway instead: every ScanTarget
+  // is an accessibility element with an activate action, so iOS Switch Control
+  // and Android Switch Access drive the app directly, with the learner's own
+  // switch mapping and timings. See docs/mobile-app/06-accessibility.md for
+  // what each pathway covers.
   React.useEffect(() => {
     if (!scanning || Platform.OS !== "web" || typeof window === "undefined") return;
     const h = (e: any) => {
@@ -85,10 +93,27 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   );
 }
 
-/** Wrap an interactive element to make it a scan target. Highlights itself when scanning lands on it.
- *  `enabled` (default true) removes the target from the scan cycle while the underlying control
- *  cannot be operated (e.g. lesson choices while the shell awaits "Next") — a switch user must
- *  never burn scan passes on a control that would no-op. */
+/**
+ * Wrap an interactive element to make it a scan target.
+ *
+ * TWO independent pathways reach the same action, which is the point:
+ *
+ *   • AIVO's own single-switch scanner — the highlight auto-advances and the
+ *     on-screen bar activates whatever it has landed on.
+ *   • The PLATFORM's switch technology — iOS Switch Control and Android Switch
+ *     Access. These drive the accessibility tree, not key events, so a target
+ *     has to BE an accessibility element with a name, a role and an activation
+ *     action for them to reach it. This wrapper used to render a bare `View`,
+ *     which meant the AIVO scanner was the only way in and a learner who
+ *     already had Switch Control configured — the setup they know, with their
+ *     own timings and switch mapping — could only navigate whatever the child
+ *     happened to expose.
+ *
+ * `enabled` (default true) removes the target from BOTH pathways while the
+ * underlying control cannot be operated (e.g. lesson choices while the shell
+ * awaits "Next"): a switch user must never burn a scan pass — or a platform
+ * focus step — on a control that would no-op.
+ */
 export function ScanTarget({ onActivate, label, radius = 16, enabled = true, children, style }: {
   onActivate: () => void; label?: string; radius?: number; enabled?: boolean; children: React.ReactNode; style?: object;
 }) {
@@ -102,12 +127,29 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
   }, [ctx?.enabled, enabled, label]);
 
   const active = ctx?.enabled && enabled && ctx.activeId === id;
+  const activate = React.useCallback(() => fnRef.current(), []);
+
   return (
-    <View style={[style, active && { borderRadius: radius + 4, ...s.activeRing }]}>
+    <View
+      style={[style, active && { borderRadius: radius + 4, ...s.activeRing }]}
+      // Only claim to be a control when it can actually be operated; a
+      // disabled target stays out of the platform's focus order entirely
+      // rather than being focusable-but-dead.
+      accessible={enabled}
+      accessibilityRole={enabled ? "button" : undefined}
+      accessibilityLabel={enabled ? label : undefined}
+      accessibilityState={enabled ? { selected: !!active } : undefined}
+      // Switch Control / Switch Access / VoiceOver double-tap all end here.
+      onAccessibilityTap={enabled ? activate : undefined}
+      accessibilityActions={enabled ? ACTIVATE_ACTION : undefined}
+      onAccessibilityAction={enabled ? (e) => { if (e.nativeEvent.actionName === "activate") activate(); } : undefined}
+    >
       {children}
     </View>
   );
 }
+
+const ACTIVATE_ACTION = [{ name: "activate" as const }];
 
 const s = StyleSheet.create({
   activeRing: { borderWidth: 3, borderColor: "#FFB700", padding: 2, backgroundColor: "rgba(255,183,0,0.10)" },

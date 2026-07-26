@@ -154,7 +154,7 @@ const s = StyleSheet.create({
   scroll: { padding: 18, paddingBottom: 24 },
   eyebrow: { fontWeight: "800", fontSize: 11, color: C.teal, letterSpacing: 1, marginBottom: 6 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 26, color: C.slateInk },
-  sub: { fontSize: 14.5, color: C.slateMuted, marginTop: 6, lineHeight: 21, fontFamily: FONT.body },
+  sub: { fontSize: 14.5, color: C.slateMuted, marginTop: 6, lineHeight: 21, fontFamily: FONT.adultRegular },
   qLabel: { fontFamily: FONT.heading, fontWeight: "600", fontSize: 18, color: C.slateInk },
   helper: { fontSize: 13, color: C.slateMutedLight, marginTop: 2, marginBottom: 10 },
   opt: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.slateBorder, borderRadius: RADIUS.lg, padding: 14, ...shadow(3) },
