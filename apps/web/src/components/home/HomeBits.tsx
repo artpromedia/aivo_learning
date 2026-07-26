@@ -1,0 +1,307 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/cn";
+import { Skeleton } from "@/components/states/Skeleton";
+import { trackHomeEvent } from "./contract";
+
+/* ------------------------------------------------------------------ */
+/* ForwardArrow — decorative see-all arrow                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Decorative forward-arrow for "All →"-style links: hidden from screen
+ * readers and mirrored under RTL (doc 15 — chevrons/arrows mirror).
+ */
+export function ForwardArrow() {
+  return (
+    <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+      →
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* CompactEmptyState — doc 13: empties are rows, never full cards      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The one legal empty on a recomposed home: a single quiet row. Full-size
+ * empty cards are allowed ONLY when they carry a real onboarding action
+ * (parent first-run, board 1b) — that variant lives with the role home.
+ */
+export function CompactEmptyState({
+  message,
+  icon,
+  action,
+  className,
+}: {
+  message: string;
+  icon?: string;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex items-center gap-2.5 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[13px] text-muted",
+        className,
+      )}
+    >
+      {icon && <span aria-hidden>{icon}</span>}
+      <span className="flex-1">{message}</span>
+      {action}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* PartialDataState — module-level degradation, page stays up          */
+/* ------------------------------------------------------------------ */
+
+export function PartialDataState({
+  message,
+  onRetry,
+  retryLabel,
+  className,
+}: {
+  message: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+  className?: string;
+}) {
+  const t = useTranslations("common");
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex items-center gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50/60 px-4 py-3 text-[13px] text-amber-800",
+        className,
+      )}
+    >
+      <span className="flex-1">{message}</span>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="shrink-0 font-extrabold text-primary hover:underline"
+        >
+          {retryLabel ?? t("actions.tryAgain")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* AccessRestrictedState — restricted = absent or ONE quiet row        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Zero-leak restricted row: no counts, no titles, no previews of what is
+ * withheld — only that access is managed elsewhere (docs 08/13).
+ */
+export function AccessRestrictedState({
+  message,
+  detail,
+  className,
+}: {
+  message: string;
+  detail?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex items-start gap-2.5 rounded-[14px] border border-subtle bg-surface px-4 py-3",
+        className,
+      )}
+    >
+      <span aria-hidden>🔒</span>
+      <div className="min-w-0">
+        <p className="text-[13px] font-bold text-ink">{message}</p>
+        {detail && <p className="mt-0.5 text-[12.5px] text-muted">{detail}</p>}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* CompactMetricStrip — decision chips, not vanity KPI cards           */
+/* ------------------------------------------------------------------ */
+
+export interface MetricPillData {
+  key: string;
+  /** Rendered value ("6-day", "2", "24 min"). */
+  value: string;
+  /** Short label under/beside the value. */
+  label: string;
+  /** Full-sentence a11y label ("Six-day learning streak"). */
+  ariaLabel: string;
+  icon?: string;
+  /**
+   * When the read failed, pass unavailable + a reason INSTEAD of a zero —
+   * zero-defaulting unavailable data is a defect (doc 13).
+   */
+  unavailable?: boolean;
+  reason?: string;
+}
+
+export function MetricPill({ metric }: { metric: MetricPillData }) {
+  if (metric.unavailable) {
+    return (
+      <span
+        role="status"
+        title={metric.reason}
+        className="inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-surface px-3 py-1.5 text-[12.5px] text-muted"
+      >
+        {metric.icon && <span aria-hidden>{metric.icon}</span>}
+        <span>{metric.label}</span>
+        <span aria-hidden>—</span>
+        <span className="sr-only">{metric.reason ?? metric.ariaLabel}</span>
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-label={metric.ariaLabel}
+      className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-1.5"
+    >
+      {metric.icon && <span aria-hidden>{metric.icon}</span>}
+      <span className="text-[13px] font-extrabold text-ink">{metric.value}</span>
+      <span className="text-[12.5px] text-muted">{metric.label}</span>
+    </span>
+  );
+}
+
+export function CompactMetricStrip({
+  metrics,
+  trailing,
+  className,
+}: {
+  metrics: MetricPillData[];
+  /** Optional trailing chip (live in-a-lesson chip, homework row link). */
+  trailing?: React.ReactNode;
+  className?: string;
+}) {
+  if (metrics.length === 0 && !trailing) return null;
+  return (
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+      {metrics.map((m) => (
+        <MetricPill key={m.key} metric={m} />
+      ))}
+      {trailing}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* HomeSectionHeader                                                   */
+/* ------------------------------------------------------------------ */
+
+export function HomeSectionHeader({
+  title,
+  action,
+  className,
+}: {
+  title: string;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mb-2.5 flex items-center justify-between gap-2", className)}>
+      <h2 className="font-heading text-[15px] font-bold text-ink">{title}</h2>
+      {action}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* RoleQuickActions — L4 chips; low-frequency destinations go to nav   */
+/* ------------------------------------------------------------------ */
+
+export interface QuickAction {
+  id: string;
+  label: string;
+  href?: string;
+  onClick?: () => void;
+  icon?: string;
+}
+
+export function RoleQuickActions({
+  actions,
+  className,
+}: {
+  actions: QuickAction[];
+  className?: string;
+}) {
+  if (actions.length === 0) return null;
+  return (
+    <nav className={cn("flex flex-wrap gap-2", className)}>
+      {actions.slice(0, 5).map((a) => {
+        const inner = (
+          <>
+            {a.icon && <span aria-hidden>{a.icon}</span>}
+            {a.label}
+          </>
+        );
+        const cls =
+          "inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 py-2 text-[13px] font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+        return a.href ? (
+          <Link
+            key={a.id}
+            href={a.href}
+            className={cls}
+            onClick={() => trackHomeEvent({ event: "quickaction.used", id: a.id })}
+          >
+            {inner}
+          </Link>
+        ) : (
+          <button
+            key={a.id}
+            type="button"
+            className={cls}
+            onClick={() => {
+              trackHomeEvent({ event: "quickaction.used", id: a.id });
+              a.onClick?.();
+            }}
+          >
+            {inner}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* HomeSkeleton — structure-true (L1 → L2 → L3), no spinners           */
+/* ------------------------------------------------------------------ */
+
+export function HomeSkeleton({ label }: { label: string }) {
+  return (
+    <div className="space-y-[18px]" role="status" aria-busy="true" aria-label={label}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1">
+          <Skeleton className="mb-2 h-3 w-40" />
+          <Skeleton className="h-7 w-64" />
+        </div>
+        <Skeleton className="h-9 w-36 rounded-pill" />
+      </div>
+      <div className="h-[120px] rounded-[22px] border border-default bg-card shadow-card" />
+      <div className="space-y-2.5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-[62px] rounded-[16px] border border-default bg-card shadow-card" />
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
+        <div className="h-[220px] rounded-[18px] border border-default bg-card shadow-card" />
+        <div className="h-[220px] rounded-[18px] border border-default bg-card shadow-card" />
+      </div>
+    </div>
+  );
+}

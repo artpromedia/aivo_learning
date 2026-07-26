@@ -191,6 +191,16 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // is imported but not name-matched by the single-hop follow.
   "Messages:api.listConversations",
   "Messages:api.listMessages",
+  // (B) ParentHome ↔ /parent/home: the Role Home Framework W2 recomposition
+  // (mobile board 1g) mirrors the web ParentHomeV2 component, which performs
+  // these exact reads (task center, sessions for the meeting-soon rung,
+  // unread conversations for the priority inbox). ParentHomeV2 carries none
+  // of the followed page-backing suffixes ("V2"), so the single-hop follow
+  // only sees the legacy ParentHomeView's read set — the capability exists on
+  // both platforms; the divergence is extraction-only.
+  "ParentHome:api.listBrainTasks",
+  "ParentHome:api.listSessions",
+  "ParentHome:api.listConversations",
   // (A) ParentCalendar backs parent+caregiver calendar. The caregiver calendar
   // web route reads calendar events via the shared caregiver surface; mobile
   // reads listCalendarEvents for the active learner (parent parity) which is
@@ -252,6 +262,15 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "TherapistHome:api.getTherapistKpis",
   // The TherapistHome dashboard component also renders the today-sessions card.
   "TherapistHome:api.listTodaySessions",
+  // (B) Role Home Framework wave 4: the recomposed web homes (TeacherHomeV2 /
+  // TherapistHomeV2, rendered by /teacher and /therapist behind the W4 flag)
+  // read unread conversations and the therapist notes-due count for the
+  // primary-action ladder + priority inbox; neither component name carries a
+  // followed suffix, so the single-hop follow can't see the reads. The mobile
+  // homes perform the SAME reads behind the same wave flag (board 1i/1j).
+  "TeacherHome:api.listConversations",
+  "TherapistHome:api.listConversations",
+  "TherapistHome:api.getTherapistNotesDueCount",
   "LearnerDetail:api.getLearnerEngagement",
   "LearnerDetail:api.getLearnerProgress",
   "Gradebook:api.getMasteryMap",

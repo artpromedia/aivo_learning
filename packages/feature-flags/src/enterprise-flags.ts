@@ -44,6 +44,16 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   stageRealSpeechCapture: "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
   legacyClientBaseline: "AIVO_FEATURE_LEGACY_CLIENT_BASELINE",
   evidenceProfileSynthesis: "AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS",
+  // Role Home Framework rollout (design_handoff_home_experience doc 18). One
+  // flag per implementation wave; the legacy home composition renders while a
+  // wave is off, so rollback is "unset the var" with nothing on the read path
+  // to migrate. Waves W1 (shared component kit) and W6 (a11y/l10n/VRT gates)
+  // carry no runtime gate — W1 is a library the gated homes import, W6 is a
+  // CI/QA stage — so they deliberately have no env var here.
+  homeFrameworkW2: "AIVO_FEATURE_HOME_FRAMEWORK_W2",
+  homeFrameworkW3: "AIVO_FEATURE_HOME_FRAMEWORK_W3",
+  homeFrameworkW4: "AIVO_FEATURE_HOME_FRAMEWORK_W4",
+  homeFrameworkW5: "AIVO_FEATURE_HOME_FRAMEWORK_W5",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -143,6 +153,26 @@ export function resolveEnterpriseFlags(
       source,
       ENTERPRISE_FLAG_ENV_VARS.evidenceProfileSynthesis,
       true,
+    ),
+    homeFrameworkW2: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW2,
+      false,
+    ),
+    homeFrameworkW3: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW3,
+      false,
+    ),
+    homeFrameworkW4: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW4,
+      false,
+    ),
+    homeFrameworkW5: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW5,
+      false,
     ),
   };
 }
@@ -388,6 +418,46 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     surface: "ai",
     riskBand: "medium",
     defaultValue: true,
+  },
+  homeFrameworkW2: {
+    key: "homeFrameworkW2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW2,
+    label: "Role home framework — parent (W2)",
+    description:
+      "Renders the recomposed parent home (context header → one state-driven primary action → ≤3-item priority inbox → progress story → quiet plan-usage meter, boards 1a/1b) instead of the legacy KPI-grid composition. Off → ParentHomeView renders unchanged.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  homeFrameworkW3: {
+    key: "homeFrameworkW3",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW3,
+    label: "Role home framework — learner (W3)",
+    description:
+      "Renders the learner home from REAL lesson state (current-lesson mission card + quest trail from lesson runs, density variants per accessibility profile, board 1c) instead of the static catalog copy. Off → the legacy static quest page renders.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  homeFrameworkW4: {
+    key: "homeFrameworkW4",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW4,
+    label: "Role home framework — teacher + therapist (W4)",
+    description:
+      "Renders the teacher and therapist work-queue homes (primary-action ladder, priority inbox, attention/watchlist rows with evidence freshness, boards 1d/1e); the 4-KPI strips retire from the homes and stay on Reports. Off → both legacy KPI-first homes render.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  homeFrameworkW5: {
+    key: "homeFrameworkW5",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.homeFrameworkW5,
+    label: "Role home framework — caregiver (W5)",
+    description:
+      "Renders the permission-first caregiver home (scope chip instead of the permanent access banner, leak-proof restricted states, board 1f) AND enforces the doc-08 grant policy: with multiple accepted grants nothing learner-scoped loads until the caregiver makes a deliberate pick. Off → the legacy banner+KPI home renders and the first grant auto-selects.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
   },
 };
 

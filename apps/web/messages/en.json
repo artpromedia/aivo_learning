@@ -954,7 +954,107 @@
       "errorTitle": "We couldn’t load {learner}’s dashboard",
       "emptyTitle": "No learners yet",
       "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
-      "addFirstLearner": "Add a learner"
+      "addFirstLearner": "Add a learner",
+      "primary": {
+        "brainReview": {
+          "title": "{name}'s learning profile was updated — your review unlocks the changes",
+          "why": "A review from you is needed before the changes take effect",
+          "cta": "Review the changes",
+          "reassurance": "Lessons keep running meanwhile"
+        },
+        "profileAck": {
+          "cta": "See what changed"
+        },
+        "recommendation": {
+          "title": "New recommendation: {title}",
+          "cta": "Review"
+        },
+        "meetingSoon": {
+          "title": "Starting soon: {title}",
+          "why": "Starts at {time}",
+          "cta": "See details"
+        },
+        "openLearning": {
+          "cta": "Open learning",
+          "whyActive": "{name} is in a lesson right now",
+          "whyReady": "A lesson is ready for {name}"
+        },
+        "seeProgress": {
+          "title": "See {name}'s recent progress",
+          "why": "Nothing needs your attention — a good moment to look at the story so far",
+          "cta": "See progress"
+        }
+      },
+      "inbox": {
+        "open": "Open",
+        "review": "Review",
+        "reply": "Reply",
+        "see": "See",
+        "due": "Due {date}",
+        "recommendation": "Recommendation: {title}",
+        "sessionToday": "Today: {title}",
+        "message": "Message from {name}",
+        "sourcesUnavailable": "Some of your tasks couldn't be loaded right now."
+      },
+      "story": {
+        "title": "{name}'s progress story",
+        "seeAll": "Full progress",
+        "narrative": "{name} learned on {days, plural, one {# day} other {# days}} this week.",
+        "noticed": "AIVO noticed: {text}",
+        "seeEvidence": "See the evidence",
+        "noActivity": "{name}'s story starts with the first lesson — nothing to show yet.",
+        "insightUnavailable": "Insights aren't available right now."
+      },
+      "today": {
+        "inLessonNow": "In a lesson now — {title}",
+        "homeworkRow": "Homework: {count, plural, one {# task} other {# tasks}} to support",
+        "streakValue": "{count}-day",
+        "streakLabel": "streak",
+        "streakAria": "{count, plural, one {#-day} other {#-day}} learning streak",
+        "lessonsLabel": "lessons done",
+        "lessonsAria": "{count, plural, one {# lesson} other {# lessons}} done today",
+        "minutesLabel": "min focused",
+        "minutesAria": "{count, plural, one {# minute} other {# minutes}} focused today",
+        "unavailable": "Today's activity is unavailable right now."
+      },
+      "livingIep": {
+        "title": "Living IEP",
+        "statusActive": "Active",
+        "statusDraft": "In review",
+        "goalsOnTrack": "{onTrack} of {total} goals on track",
+        "nextReview": "review {date}",
+        "noGoals": "No goals are set up yet"
+      },
+      "plan": {
+        "title": "Tutor time this week",
+        "details": "Plan details",
+        "used": "{used} of {limit} min",
+        "resets": "resets {day}",
+        "limitReached": "Weekly tutor time is used up — resets {day}",
+        "unavailable": "{name} is on the Free plan. Weekly usage isn't available right now — check back shortly."
+      },
+      "firstRun": {
+        "eyebrow": "Getting set up",
+        "title": "{name} is ready to begin",
+        "body": "Two steps left before lessons can adapt to {name}. There's no progress story yet — it starts with the baseline.",
+        "stepAccount": "Create your family account",
+        "stepLearner": "Add {name}",
+        "stepBaseline": "Take the 15-minute baseline together",
+        "stepBaselineWhy": "Playful activities that find a starting point — pause anytime",
+        "startBaseline": "Start the baseline",
+        "stepFirstLesson": "First lesson — unlocks after the baseline",
+        "stepInvite": "Invite your care team — optional, anytime",
+        "invite": "Invite",
+        "whatNext": "What happens next",
+        "whatNextBody": "After the baseline, AIVO builds {name}'s starting learning profile. You review it first — nothing adapts until you've seen it.",
+        "ghostStory": "Progress story",
+        "ghostStoryBody": "Appears after {name}'s first lessons",
+        "ghostInbox": "Needs your attention",
+        "ghostInboxBody": "Stays empty unless something needs you",
+        "ghostInsight": "What AIVO noticed",
+        "ghostInsightBody": "Insights come from real evidence — never guesses"
+      },
+      "nextSessionOpen": "All sessions"
     },
     "shell": {
       "familyWorkspace": "Family workspace",
@@ -1956,7 +2056,33 @@
       "surfacesTitle": "Draw & Solve",
       "surfacesBody": "Ink, shapes, number lines, and a scratchpad.",
       "supportTitle": "Learning Support",
-      "supportBody": "Reading help, speech practice, focus, and feelings."
+      "supportBody": "Reading help, speech practice, focus, and feelings.",
+      "mission": {
+        "continue": "Keep going",
+        "start": "Start {title}",
+        "withTutor": "with {tutor}",
+        "pickTutor": "Pick a tutor",
+        "pickTutorBody": "Choose who you’d like to learn with and begin a fresh quest.",
+        "pickTutorCta": "Meet your tutors",
+        "orDifferentTutor": "or pick a different tutor"
+      },
+      "homework": {
+        "waiting": "{count, plural, one {# task waiting} other {# tasks waiting}}"
+      },
+      "trail": {
+        "title": "Your quest today",
+        "youAreHere": "you are here",
+        "done": "finished",
+        "upNext": "up next",
+        "newReward": "New reward: {name}"
+      },
+      "tiles": {
+        "rewardsStars": "{stars} ⭐ earned"
+      },
+      "errorTitle": "Oops! Cloud couldn’t find your quests",
+      "errorBody": "Don’t worry — it happens sometimes. Let’s give it another go.",
+      "errorRetry": "Let’s try that again",
+      "errorHelp": "Ask a grown-up"
     },
     "stages": {
       "back": "Home",
@@ -2727,7 +2853,49 @@
           "tag": "Support",
           "note": "Mastery below 40%"
         }
-      }
+      },
+      "noClass": {
+        "title": "No class connected yet",
+        "body": "We couldn’t load your roster. Your class list comes from your district or school’s provisioning — try again, and if this keeps happening, contact your district administrator.",
+        "emptyBody": "Your roster is connected but has no students yet. Students appear here once your district provisions them or a parent accepts your invite."
+      },
+      "primary": {
+        "support": {
+          "title": "Plan support for {name}",
+          "cta": "Plan support"
+        },
+        "message": {
+          "title": "Reply to {name}",
+          "cta": "Open messages"
+        },
+        "snapshot": {
+          "title": "Review your class snapshot",
+          "why": "No urgent items right now — see how your class is doing and who might need you next.",
+          "cta": "See students"
+        }
+      },
+      "inbox": {
+        "updated": "Updated {when}",
+        "open": "Open",
+        "message": "Message from {name}",
+        "reply": "Reply"
+      },
+      "attention": {
+        "title": "Learners to check in on",
+        "allStudents": "All students ({count})",
+        "count": "{count, plural, one {# flagged} other {# flagged}}",
+        "updated": "Updated {when}",
+        "planSupport": "Plan support",
+        "allClear": "Everyone’s on track — no learners are flagged right now."
+      },
+      "snapshot": {
+        "title": "Class snapshot",
+        "iepLine": "{active, plural, one {# active IEP} other {# active IEPs}} in your class",
+        "iepWorkspace": "IEP workspace",
+        "students": "{count, plural, one {# student} other {# students}} on your roster"
+      },
+      "createAssignment": "Create an assignment",
+      "syllabusMatched": "Syllabus matched: {list}"
     },
     "students": {
       "title": "Students",
@@ -2957,7 +3125,56 @@
       "updateGoals": "Update therapy goals",
       "logNote": "Log a session note",
       "messageFamily": "Message a family",
-      "errorTitle": "We couldn’t load your practice"
+      "errorTitle": "We couldn’t load your practice",
+      "caseloadLabel": "{count, plural, one {# client} other {# clients}} on your caseload",
+      "primary": {
+        "notes": {
+          "title": "{count, plural, one {Complete # session note} other {Complete # session notes}}",
+          "why": "Completed sessions are missing their notes — families and care teams rely on them.",
+          "cta": "Log notes"
+        },
+        "message": {
+          "title": "Reply to {name}",
+          "cta": "Open messages"
+        },
+        "nextSession": {
+          "title": "Next session: {name}",
+          "at": "at {time}",
+          "cta": "Open sessions"
+        },
+        "schedule": {
+          "title": "Review your schedule",
+          "why": "No sessions today and nothing is waiting on you — a good moment to look ahead.",
+          "cta": "Open sessions",
+          "whyPartial": "Some of today's information couldn't load — open your schedule to check directly."
+        }
+      },
+      "inbox": {
+        "notesDue": "{count, plural, one {# session note to complete} other {# session notes to complete}}",
+        "logNotes": "Log notes",
+        "message": "Message from {name}",
+        "reply": "Reply",
+        "sourcesUnavailable": "Some of your tasks couldn't be loaded right now."
+      },
+      "schedule": {
+        "title": "Today’s sessions ({count})",
+        "all": "All sessions",
+        "unavailable": "Today’s sessions couldn’t load."
+      },
+      "watchlist": {
+        "title": "Clients to check in on",
+        "allClients": "All clients ({count})",
+        "updated": "Updated {when}",
+        "open": "Open client",
+        "allClear": "No clients are flagged right now.",
+        "unavailable": "Your caseload couldn’t load."
+      },
+      "service": {
+        "title": "Service summary",
+        "sessionsToday": "{count, plural, one {# session today} other {# sessions today}}",
+        "notesDue": "{count, plural, one {# note due} other {# notes due}}",
+        "openNotes": "Open notes"
+      }
     },
     "clients": {
       "title": "Caseload",
@@ -3198,7 +3415,55 @@
       ],
       "cheerSent": "Sent to {learner}!",
       "cheerNoThread": "No care-team conversation is available yet — open Messages to start one.",
-      "errorTitle": "We couldn’t load {learner}’s updates"
+      "errorTitle": "We couldn’t load {learner}’s updates",
+      "grants": {
+        "choose": "Choose which learner to view",
+        "chooseBody": "You support more than one learner. Pick one to see what has been shared with you.",
+        "switchLearner": "Switch learner"
+      },
+      "scope": {
+        "summary": "You can see: {list} · shared by {inviter}",
+        "details": "Details",
+        "labels": {
+          "progress": "progress",
+          "assignments": "assignments",
+          "schedule": "schedule",
+          "reports": "reports"
+        }
+      },
+      "primaryAssignment": {
+        "title": "{name} has homework shared with you",
+        "count": "{count, plural, one {# assignment} other {# assignments}}",
+        "cta": "See assignments"
+      },
+      "primarySession": {
+        "cta": "See sessions"
+      },
+      "primaryUpdate": {
+        "title": "Something new from {name} today",
+        "cta": "See progress"
+      },
+      "primaryCheer": {
+        "title": "Cheer {name} on",
+        "why": "A little encouragement from you can make their whole day.",
+        "cta": "Send a cheer"
+      },
+      "week": {
+        "title": "This week",
+        "narrative": "{days, plural, =0 {{name} hasn't had an active learning day yet this week.} one {{name} was active # day this week.} other {{name} was active # days this week.}}",
+        "unavailable": "This week's summary isn't available right now.",
+        "noSessions": "No upcoming sessions on the shared schedule.",
+        "upcomingTitle": "Upcoming"
+      },
+      "restricted": {
+        "notShared": "Some areas aren't shared with you",
+        "managedBy": "{name} manages what caregivers can see."
+      },
+      "qa": {
+        "message": "Message the care team",
+        "notifications": "Notifications",
+        "access": "Your access"
+      }
     },
     "progress": {
       "title": "Progress",
@@ -10096,7 +10361,20 @@
       "therapistHome": {
         "caseloadTitle": "My caseload",
         "welcomeTitle": "Welcome back",
-        "sub": "Your caseload clients and their goals at a glance."
+        "sub": "Your caseload clients and their goals at a glance.",
+        "notesDueTitle": "{count, plural, one {# session note to log} other {# session notes to log}}",
+        "notesDueCta": "Log notes",
+        "notesOpenRow": "{count, plural, one {# note open} other {# notes open}}",
+        "messageTitle": "New message from {name}",
+        "messageCta": "Open Messages",
+        "startSessionCta": "Start session",
+        "emptyPrimaryWhy": "Plan ahead or review past sessions.",
+        "reviewScheduleCta": "Review schedule",
+        "todayUnavailable": "Today's schedule isn't available right now.",
+        "watchlistTitle": "Check in on",
+        "watchlistClear": "No one on your caseload is flagged right now.",
+        "caseloadUnavailable": "Your caseload isn't available right now.",
+        "caseloadCaption": "See your full caseload in Clients"
       },
       "baseline": {
         "eyebrow": "PARENT PART COMPLETE",
@@ -10459,7 +10737,20 @@
         "myClass": "My class",
         "welcomeBack": "Welcome back",
         "sub": "Your students' progress at a glance.",
-        "addLearner": "Add learner"
+        "addLearner": "Add learner",
+        "noClassTitle": "No learners in your class yet",
+        "noClassBody": "When learners join your class — through your district or a parent invite — they will appear here.",
+        "supportCta": "Plan support",
+        "messageTitle": "New message from {name}",
+        "messageCta": "Open Messages",
+        "snapshotTitle": "Take stock of your class",
+        "snapshotWhy": "See who has been active and who could use a check-in.",
+        "snapshotCta": "Open My class",
+        "inboxOpen": "Open",
+        "inboxReply": "Reply",
+        "snapshotStudents": "{count, plural, one {# student} other {# students}}",
+        "snapshotIeps": "{count, plural, one {# active IEP} other {# active IEPs}}",
+        "iepLink": "IEP workspace"
       },
       "settings": {
         "title": "{role} settings",
@@ -11011,7 +11302,29 @@
         "cheerLoveYou": "Love you!",
         "atAGlance": "{name} AT A GLANCE",
         "homeworkStatus": "{count} problems · {status}",
-        "goalsOnTrack": "{onTrack} of {total} on track"
+        "goalsOnTrack": "{onTrack} of {total} on track",
+        "scope": {
+          "summary": "You can see: {list}",
+          "progress": "progress",
+          "assignments": "assignments",
+          "schedule": "schedule",
+          "reports": "reports"
+        },
+        "primaryAssignmentTitle": "{name} has homework shared with you",
+        "primaryAssignmentWhy": "{count, plural, one {# assignment to look at together} other {# assignments to look at together}}",
+        "primaryAssignmentCta": "See homework",
+        "primarySessionCta": "See sessions",
+        "primaryUpdateTitle": "Something new from {name} today",
+        "primaryUpdateCta": "See progress",
+        "primaryCheerTitle": "Cheer {name} on",
+        "primaryCheerWhy": "A little encouragement can make their whole day.",
+        "primaryCheerCta": "Message the care team",
+        "weekTitle": "This week",
+        "weekNarrative": "{name} learned on {days, plural, one {# day} other {# days}} this week.",
+        "weekUnavailable": "This week's summary isn't available right now.",
+        "accessUnavailable": "We couldn't check what's shared with you right now.",
+        "restrictedMessage": "Some things aren't shared with you",
+        "restrictedDetail": "The family manages what caregivers can see."
       },
       "careTeam": {
         "pickLearnerTitle": "Pick a learner first",
@@ -11092,7 +11405,16 @@
         "lessonsDone": "{done} of {total} lessons done — keep going!",
         "firstLesson": "Let's start your first lesson!",
         "encouragement": "You're capable, you're learning, and you're not alone. I'm here for you.",
-        "spokenGreeting": "Hi {name}! I'm Cloud. I'm so happy to see you. Tap a card to start learning."
+        "spokenGreeting": "Hi {name}! I'm Cloud. I'm so happy to see you. Tap a card to start learning.",
+        "friendFallback": "friend",
+        "tiles": {
+          "tutorsTitle": "Tutors",
+          "tutorsSub": "Explore your subjects",
+          "rewardsTitle": "Rewards",
+          "rewardsSub": "See what you've earned",
+          "calmTitle": "Calm Space",
+          "calmSub": "Take a breath & reset"
+        }
       },
       "therapistGoals": {
         "title": "Therapy goals",
@@ -12955,6 +13277,28 @@
         "office": "Grants office",
         "unitAdmin": "Program Admin"
       }
+    }
+  },
+  "home": {
+    "common": {
+      "nextForYou": "Next for you",
+      "needsAttention": "Needs your attention",
+      "nothingNeedsAttention": "Nothing needs your attention today",
+      "allTasks": "All tasks ({count})",
+      "stillGatheringEvidence": "Still gathering evidence",
+      "tryAgain": "Try again",
+      "loadingHome": "Loading your home",
+      "today": "Today",
+      "showingLearner": "Showing {name}'s home"
+    },
+    "freshness": {
+      "live": "Live",
+      "updatedJustNow": "Updated just now",
+      "updated": "Last updated {time}",
+      "processing": "Processing new activity",
+      "delayed": "Delayed",
+      "offline": "Offline — showing {day}'s data",
+      "unavailable": "Temporarily unavailable"
     }
   }
 }

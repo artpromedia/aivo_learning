@@ -815,7 +815,33 @@
       "surfacesTitle": "绘图与解题",
       "surfacesBody": "墨迹、图形、数轴和草稿板。",
       "supportTitle": "学习支持",
-      "supportBody": "阅读帮助、说话练习、专注和情绪。"
+      "supportBody": "阅读帮助、说话练习、专注和情绪。",
+      "mission": {
+        "continue": "继续加油",
+        "start": "开始 {title}",
+        "withTutor": "和 {tutor} 一起",
+        "pickTutor": "选一位导师",
+        "pickTutorBody": "选一位你想一起学习的导师，开始新的探险吧。",
+        "pickTutorCta": "认识你的导师",
+        "orDifferentTutor": "或者换一位导师"
+      },
+      "homework": {
+        "waiting": "{count, plural, other {还有 # 项作业在等你}}"
+      },
+      "trail": {
+        "title": "今天的探险",
+        "youAreHere": "你在这里",
+        "done": "已完成",
+        "upNext": "接下来",
+        "newReward": "新奖励：{name}"
+      },
+      "tiles": {
+        "rewardsStars": "已获得 {stars} ⭐"
+      },
+      "errorTitle": "哎呀！Cloud 没找到你的探险",
+      "errorBody": "别担心——有时会这样。我们再试一次吧。",
+      "errorRetry": "再试一次",
+      "errorHelp": "问问大人"
     },
     "stages": {
       "back": "首页",
@@ -1498,7 +1524,107 @@
       "switchLearner": "切换学习者",
       "thisWeek": "本周",
       "viewFullIep": "查看完整 IEP 报告",
-      "iepUnavailableBody": "IEP 详情暂时无法加载。仪表板的其他部分是最新的——请稍后重试。"
+      "iepUnavailableBody": "IEP 详情暂时无法加载。仪表板的其他部分是最新的——请稍后重试。",
+      "primary": {
+        "brainReview": {
+          "title": "{name} 的学习档案已更新——经你审阅后变更才会生效",
+          "why": "变更生效前需要你先审阅",
+          "cta": "审阅变更",
+          "reassurance": "期间课程照常进行"
+        },
+        "profileAck": {
+          "cta": "查看变更内容"
+        },
+        "recommendation": {
+          "title": "新建议：{title}",
+          "cta": "审阅"
+        },
+        "meetingSoon": {
+          "title": "即将开始：{title}",
+          "why": "{time} 开始",
+          "cta": "查看详情"
+        },
+        "openLearning": {
+          "cta": "打开学习",
+          "whyActive": "{name} 正在上课",
+          "whyReady": "已为 {name} 准备好一节课"
+        },
+        "seeProgress": {
+          "title": "查看 {name} 的近期进展",
+          "why": "目前没有需要你关注的事——正好回顾一下这段学习历程",
+          "cta": "查看进展"
+        }
+      },
+      "inbox": {
+        "open": "打开",
+        "review": "审阅",
+        "reply": "回复",
+        "see": "查看",
+        "due": "截止 {date}",
+        "recommendation": "建议：{title}",
+        "sessionToday": "今天：{title}",
+        "message": "来自 {name} 的消息",
+        "sourcesUnavailable": "部分任务暂时无法加载。"
+      },
+      "story": {
+        "title": "{name} 的成长故事",
+        "seeAll": "完整进展",
+        "narrative": "{name} 本周学习了 {days, plural, other {# 天}}。",
+        "noticed": "AIVO 注意到：{text}",
+        "seeEvidence": "查看依据",
+        "noActivity": "{name} 的故事将从第一节课开始——目前还没有内容。",
+        "insightUnavailable": "洞察暂时无法获取。"
+      },
+      "today": {
+        "inLessonNow": "正在上课——{title}",
+        "homeworkRow": "作业：{count, plural, other {# 项}}需要你陪伴完成",
+        "streakValue": "{count} 天",
+        "streakLabel": "连续学习",
+        "streakAria": "连续学习 {count, plural, other {# 天}}",
+        "lessonsLabel": "已完成课程",
+        "lessonsAria": "今天已完成 {count, plural, other {# 节课}}",
+        "minutesLabel": "专注分钟数",
+        "minutesAria": "今天专注了 {count, plural, other {# 分钟}}",
+        "unavailable": "今天的动态暂时无法获取。"
+      },
+      "livingIep": {
+        "title": "Living IEP 动态计划",
+        "statusActive": "进行中",
+        "statusDraft": "审阅中",
+        "goalsOnTrack": "{total} 个目标中有 {onTrack} 个进展顺利",
+        "nextReview": "{date} 复审",
+        "noGoals": "尚未设置目标"
+      },
+      "plan": {
+        "title": "本周导师时长",
+        "details": "套餐详情",
+        "used": "{used}/{limit} 分钟",
+        "resets": "{day} 重置",
+        "limitReached": "本周导师时长已用完——{day} 重置",
+        "unavailable": "{name} 使用的是免费套餐。本周用量暂时无法获取——请稍后再看。"
+      },
+      "firstRun": {
+        "eyebrow": "正在设置",
+        "title": "{name} 已准备好开始",
+        "body": "还有两步，课程就能适应 {name} 的节奏。目前还没有成长故事——它将从基线评估开始。",
+        "stepAccount": "创建你的家庭账户",
+        "stepLearner": "添加 {name}",
+        "stepBaseline": "一起完成 15 分钟基线评估",
+        "stepBaselineWhy": "用轻松的小活动找到起点——随时可以暂停",
+        "startBaseline": "开始基线评估",
+        "stepFirstLesson": "第一节课——完成基线评估后解锁",
+        "stepInvite": "邀请你的关怀团队——可选，随时都行",
+        "invite": "邀请",
+        "whatNext": "接下来会发生什么",
+        "whatNextBody": "基线评估之后，AIVO 会为 {name} 建立初始学习档案。你先审阅——在你看过之前，不会有任何调整。",
+        "ghostStory": "成长故事",
+        "ghostStoryBody": "{name} 上完最初几节课后显示",
+        "ghostInbox": "需要关注",
+        "ghostInboxBody": "没有事情需要你时，这里保持为空",
+        "ghostInsight": "AIVO 的观察",
+        "ghostInsightBody": "洞察来自真实依据——绝不猜测"
+      },
+      "nextSessionOpen": "所有会话"
     },
     "learnerProfile": {
       "activeLearning": "正在学习",
@@ -2584,7 +2710,49 @@
           "tag": "支持",
           "note": "掌握度低于40%"
         }
-      }
+      },
+      "noClass": {
+        "title": "尚未连接班级",
+        "body": "我们无法加载您的班级名单。名单来自学区或学校的账号配置——请重试；如果反复出现，请联系您的学区管理员。",
+        "emptyBody": "班级名单已连接，但还没有学生。学区完成配置或家长接受邀请后，学生会显示在这里。"
+      },
+      "primary": {
+        "support": {
+          "title": "为 {name} 制定支持方案",
+          "cta": "制定支持方案"
+        },
+        "message": {
+          "title": "回复 {name}",
+          "cta": "打开消息"
+        },
+        "snapshot": {
+          "title": "查看班级概览",
+          "why": "目前没有紧急事项——看看班级近况，以及接下来谁可能需要您。",
+          "cta": "查看学生"
+        }
+      },
+      "inbox": {
+        "updated": "{when} 更新",
+        "open": "打开",
+        "message": "来自 {name} 的消息",
+        "reply": "回复"
+      },
+      "attention": {
+        "title": "需要关心的学习者",
+        "allStudents": "所有学生（{count}）",
+        "count": "{count, plural, other {# 人被标记}}",
+        "updated": "{when} 更新",
+        "planSupport": "制定支持方案",
+        "allClear": "所有人进展顺利——目前没有学习者被标记。"
+      },
+      "snapshot": {
+        "title": "班级概览",
+        "iepLine": "班里有 {active, plural, other {# 份进行中的 IEP}}",
+        "iepWorkspace": "IEP 工作区",
+        "students": "名单上有 {count, plural, other {# 名学生}}"
+      },
+      "createAssignment": "创建作业",
+      "syllabusMatched": "已匹配教学大纲：{list}"
     },
     "iep": {
       "accom": {
@@ -9506,7 +9674,20 @@
       "therapistHome": {
         "caseloadTitle": "我的个案列表",
         "welcomeTitle": "欢迎回来",
-        "sub": "一览您的个案客户及其目标。"
+        "sub": "一览您的个案客户及其目标。",
+        "notesDueTitle": "{count, plural, other {# 份会谈笔记待记录}}",
+        "notesDueCta": "记录笔记",
+        "notesOpenRow": "{count, plural, other {# 份笔记未完成}}",
+        "messageTitle": "来自 {name} 的新消息",
+        "messageCta": "打开消息",
+        "startSessionCta": "开始会谈",
+        "emptyPrimaryWhy": "提前安排，或回顾过往会谈。",
+        "reviewScheduleCta": "查看日程",
+        "todayUnavailable": "今天的日程暂时无法获取。",
+        "watchlistTitle": "需要关注",
+        "watchlistClear": "您的个案中目前没有人被标记。",
+        "caseloadUnavailable": "您的个案暂时无法获取。",
+        "caseloadCaption": "在“客户”中查看完整个案"
       },
       "baseline": {
         "eyebrow": "家长部分已完成",
@@ -9828,7 +10009,20 @@
         "myClass": "我的班级",
         "welcomeBack": "欢迎回来",
         "sub": "一目了然地查看学生的进度。",
-        "addLearner": "添加学习者"
+        "addLearner": "添加学习者",
+        "noClassTitle": "班里还没有学习者",
+        "noClassBody": "当学习者通过学区或家长邀请加入您的班级后，会显示在这里。",
+        "supportCta": "制定支持方案",
+        "messageTitle": "来自 {name} 的新消息",
+        "messageCta": "打开消息",
+        "snapshotTitle": "了解班级近况",
+        "snapshotWhy": "看看谁最近活跃，谁需要关心一下。",
+        "snapshotCta": "打开“我的班级”",
+        "inboxOpen": "打开",
+        "inboxReply": "回复",
+        "snapshotStudents": "{count, plural, other {# 名学生}}",
+        "snapshotIeps": "{count, plural, other {# 份进行中的 IEP}}",
+        "iepLink": "IEP 工作区"
       },
       "settings": {
         "title": "{role} 设置",
@@ -10421,7 +10615,29 @@
         "cheerLoveYou": "爱你！",
         "atAGlance": "{name} 概览",
         "homeworkStatus": "{count} 道题 · {status}",
-        "goalsOnTrack": "{total} 项中 {onTrack} 项进展良好"
+        "goalsOnTrack": "{total} 项中 {onTrack} 项进展良好",
+        "scope": {
+          "summary": "您可以查看：{list}",
+          "progress": "进展",
+          "assignments": "作业",
+          "schedule": "日程",
+          "reports": "报告"
+        },
+        "primaryAssignmentTitle": "{name} 有作业与您分享",
+        "primaryAssignmentWhy": "{count, plural, other {# 项作业可以一起看看}}",
+        "primaryAssignmentCta": "查看作业",
+        "primarySessionCta": "查看会谈",
+        "primaryUpdateTitle": "{name} 今天有新动态",
+        "primaryUpdateCta": "查看进展",
+        "primaryCheerTitle": "为 {name} 加油",
+        "primaryCheerWhy": "一点鼓励，就能温暖对方一整天。",
+        "primaryCheerCta": "给关怀团队发消息",
+        "weekTitle": "本周",
+        "weekNarrative": "{name} 本周学习了 {days, plural, other {# 天}}。",
+        "weekUnavailable": "本周的摘要暂时无法获取。",
+        "accessUnavailable": "我们暂时无法确认与您分享的内容。",
+        "restrictedMessage": "部分内容未与您分享",
+        "restrictedDetail": "由家庭决定看护人可以查看的内容。"
       },
       "careTeam": {
         "pickLearnerTitle": "请先选择一名学习者",
@@ -10502,7 +10718,16 @@
         "lessonsDone": "已完成 {total} 节课中的 {done} 节，继续加油！",
         "firstLesson": "我们来开始你的第一节课吧！",
         "encouragement": "你很有能力，你在学习，而且你并不孤单。我一直在你身边。",
-        "spokenGreeting": "你好，{name}！我是 Cloud，很高兴见到你。点一张卡片开始学习吧。"
+        "spokenGreeting": "你好，{name}！我是 Cloud，很高兴见到你。点一张卡片开始学习吧。",
+        "friendFallback": "小伙伴",
+        "tiles": {
+          "tutorsTitle": "导师",
+          "tutorsSub": "探索你的学科",
+          "rewardsTitle": "奖励",
+          "rewardsSub": "看看你获得了什么",
+          "calmTitle": "平静空间",
+          "calmSub": "深呼吸，重新出发"
+        }
       },
       "therapistGoals": {
         "title": "治疗目标",
@@ -11096,7 +11321,55 @@
       "liveEmpty": "今天还没有活动。",
       "liveSubtitle": "{learner} 最近在做什么。",
       "liveTitle": "实时更新",
-      "subtitle": "以下是 {learner} 的近况。"
+      "subtitle": "以下是 {learner} 的近况。",
+      "grants": {
+        "choose": "选择要查看的学习者",
+        "chooseBody": "您在支持多位学习者。选择一位，查看已与您分享的内容。",
+        "switchLearner": "切换学习者"
+      },
+      "scope": {
+        "summary": "您可以查看：{list} · 由 {inviter} 分享",
+        "details": "详情",
+        "labels": {
+          "progress": "进展",
+          "assignments": "作业",
+          "schedule": "日程",
+          "reports": "报告"
+        }
+      },
+      "primaryAssignment": {
+        "title": "{name} 有作业与您分享",
+        "count": "{count, plural, other {# 项作业}}",
+        "cta": "查看作业"
+      },
+      "primarySession": {
+        "cta": "查看会谈"
+      },
+      "primaryUpdate": {
+        "title": "{name} 今天有新动态",
+        "cta": "查看进展"
+      },
+      "primaryCheer": {
+        "title": "为 {name} 加油",
+        "why": "您的一点鼓励，就能温暖对方一整天。",
+        "cta": "送出鼓励"
+      },
+      "week": {
+        "title": "本周",
+        "narrative": "{days, plural, =0 {{name} 本周还没有学习活动。} other {{name} 本周有 # 天在学习。}}",
+        "unavailable": "本周的摘要暂时无法获取。",
+        "noSessions": "共享日程上没有即将开始的会谈。",
+        "upcomingTitle": "即将开始"
+      },
+      "restricted": {
+        "notShared": "部分内容未与您分享",
+        "managedBy": "{name} 决定看护人可以查看的内容。"
+      },
+      "qa": {
+        "message": "给关怀团队发消息",
+        "notifications": "通知",
+        "access": "您的权限"
+      }
     },
     "learnersPicker": {
       "subtitle": "在您受邀支持的学员之间切换。",
@@ -11898,7 +12171,56 @@
       "quickActions": "快捷操作",
       "subtitle": "您治疗执业的概览。",
       "todayTitle": "今天的会谈",
-      "updateGoals": "更新治疗目标"
+      "updateGoals": "更新治疗目标",
+      "caseloadLabel": "您的个案中有 {count, plural, other {# 位客户}}",
+      "primary": {
+        "notes": {
+          "title": "{count, plural, other {完成 # 份会谈笔记}}",
+          "why": "已结束的会谈还缺笔记——家庭和关怀团队需要它们。",
+          "cta": "记录笔记"
+        },
+        "message": {
+          "title": "回复 {name}",
+          "cta": "打开消息"
+        },
+        "nextSession": {
+          "title": "下一场会谈：{name}",
+          "at": "{time} 开始",
+          "cta": "打开会谈"
+        },
+        "schedule": {
+          "title": "查看您的日程",
+          "why": "今天没有会谈，也没有待办——正好可以提前安排。",
+          "cta": "打开会谈",
+          "whyPartial": "今天的部分信息未能加载——请打开日程直接查看。"
+        }
+      },
+      "inbox": {
+        "notesDue": "{count, plural, other {# 份会谈笔记待完成}}",
+        "logNotes": "记录笔记",
+        "message": "来自 {name} 的消息",
+        "reply": "回复",
+        "sourcesUnavailable": "部分任务暂时无法加载。"
+      },
+      "schedule": {
+        "title": "今天的会谈（{count}）",
+        "all": "所有会谈",
+        "unavailable": "今天的会谈未能加载。"
+      },
+      "watchlist": {
+        "title": "需要关注的客户",
+        "allClients": "所有客户（{count}）",
+        "updated": "{when} 更新",
+        "open": "打开客户",
+        "allClear": "目前没有客户被标记。",
+        "unavailable": "您的个案未能加载。"
+      },
+      "service": {
+        "title": "服务概要",
+        "sessionsToday": "{count, plural, other {今天 # 场会谈}}",
+        "notesDue": "{count, plural, other {# 份笔记待完成}}",
+        "openNotes": "打开笔记"
+      }
     },
     "mixedBody": "部分客户由学区资助，其他为私人（家长邀请）。账单仅对私人客户显示。",
     "mixedTitle": "混合个案量",
@@ -12957,6 +13279,28 @@
         "office": "资助办公室",
         "unitAdmin": "项目管理员"
       }
+    }
+  },
+  "home": {
+    "common": {
+      "nextForYou": "下一步",
+      "needsAttention": "需要关注",
+      "nothingNeedsAttention": "今天没有需要关注的事项",
+      "allTasks": "所有任务（{count}）",
+      "stillGatheringEvidence": "仍在收集依据",
+      "tryAgain": "重试",
+      "loadingHome": "正在加载主页",
+      "today": "今天",
+      "showingLearner": "正在显示 {name} 的主页"
+    },
+    "freshness": {
+      "live": "实时",
+      "updatedJustNow": "刚刚更新",
+      "updated": "上次更新 {time}",
+      "processing": "正在处理新动态",
+      "delayed": "有延迟",
+      "offline": "离线——显示 {day} 的数据",
+      "unavailable": "暂时无法获取"
     }
   }
 }

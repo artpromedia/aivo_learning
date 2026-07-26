@@ -466,6 +466,7 @@ export const WEB_NAMESPACES = [
   "content",
   "brain",
   "demo",
+  "home",
 ] as const;
 
 /** Top-level message namespaces in the help-center catalog (apps/help-center/messages/*.json). */
@@ -489,7 +490,7 @@ export const TONE_CRITICAL_NAMESPACES: ReadonlySet<string> = new Set([
 /** Which app owns which catalog + namespaces. Drives the audit inventory. */
 export const NAMESPACE_MANIFEST = Object.freeze({
   "apps/web": { catalog: "apps/web/messages", namespaces: WEB_NAMESPACES },
-  "apps/mobile": { catalog: "apps/web/messages", namespaces: ["mobile", "common", "auth"] },
+  "apps/mobile": { catalog: "apps/web/messages", namespaces: ["mobile", "common", "auth", "home"] },
   "apps/help-center": {
     catalog: "apps/help-center/messages",
     namespaces: HELP_CENTER_NAMESPACES,

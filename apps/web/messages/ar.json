@@ -815,7 +815,33 @@
       "surfacesTitle": "ارسم وحُلّ",
       "surfacesBody": "حبر وأشكال وخطوط أعداد ودفتر مسودة.",
       "supportTitle": "دعم التعلّم",
-      "supportBody": "مساعدة في القراءة وتمارين النطق والتركيز والمشاعر."
+      "supportBody": "مساعدة في القراءة وتمارين النطق والتركيز والمشاعر.",
+      "mission": {
+        "continue": "واصِل التقدّم",
+        "start": "ابدأ {title}",
+        "withTutor": "مع {tutor}",
+        "pickTutor": "اختر معلّمك",
+        "pickTutorBody": "اختر من تحب أن تتعلّم معه وابدأ مغامرة جديدة.",
+        "pickTutorCta": "تعرّف على معلّميك",
+        "orDifferentTutor": "أو اختر معلّمًا آخر"
+      },
+      "homework": {
+        "waiting": "{count, plural, one {مهمة واحدة تنتظرك} two {مهمتان تنتظرانك} few {# مهام تنتظرك} many {# مهمة تنتظرك} other {# مهمة تنتظرك}}"
+      },
+      "trail": {
+        "title": "مغامرتك اليوم",
+        "youAreHere": "أنت هنا",
+        "done": "انتهى",
+        "upNext": "التالي",
+        "newReward": "مكافأة جديدة: {name}"
+      },
+      "tiles": {
+        "rewardsStars": "حصلت على {stars} ⭐"
+      },
+      "errorTitle": "أوه! لم يجد Cloud مغامراتك",
+      "errorBody": "لا تقلق — يحدث هذا أحيانًا. لنجرّب مرة أخرى.",
+      "errorRetry": "لنحاول مرة أخرى",
+      "errorHelp": "اطلب مساعدة شخص كبير"
     },
     "stages": {
       "back": "الرئيسية",
@@ -1498,7 +1524,107 @@
       "switchLearner": "تبديل المتعلم",
       "thisWeek": "هذا الأسبوع",
       "viewFullIep": "عرض تقرير IEP الكامل",
-      "iepUnavailableBody": "تفاصيل الخطة التعليمية الفردية (IEP) غير متاحة الآن. بقية لوحة المعلومات محدّثة — حاول مرة أخرى بعد قليل."
+      "iepUnavailableBody": "تفاصيل الخطة التعليمية الفردية (IEP) غير متاحة الآن. بقية لوحة المعلومات محدّثة — حاول مرة أخرى بعد قليل.",
+      "primary": {
+        "brainReview": {
+          "title": "تم تحديث ملف التعلّم الخاص بـ {name} — مراجعتك تُفعّل التغييرات",
+          "why": "نحتاج مراجعتك قبل أن تدخل التغييرات حيّز التنفيذ",
+          "cta": "مراجعة التغييرات",
+          "reassurance": "تستمر الدروس كالمعتاد في هذه الأثناء"
+        },
+        "profileAck": {
+          "cta": "عرض ما تغيّر"
+        },
+        "recommendation": {
+          "title": "توصية جديدة: {title}",
+          "cta": "مراجعة"
+        },
+        "meetingSoon": {
+          "title": "يبدأ قريبًا: {title}",
+          "why": "يبدأ في {time}",
+          "cta": "عرض التفاصيل"
+        },
+        "openLearning": {
+          "cta": "فتح التعلّم",
+          "whyActive": "{name} في درس الآن",
+          "whyReady": "هناك درس جاهز لـ {name}"
+        },
+        "seeProgress": {
+          "title": "اطّلع على تقدّم {name} الأخير",
+          "why": "لا شيء يحتاج انتباهك — لحظة مناسبة لمطالعة القصة حتى الآن",
+          "cta": "عرض التقدّم"
+        }
+      },
+      "inbox": {
+        "open": "فتح",
+        "review": "مراجعة",
+        "reply": "رد",
+        "see": "عرض",
+        "due": "الموعد {date}",
+        "recommendation": "توصية: {title}",
+        "sessionToday": "اليوم: {title}",
+        "message": "رسالة من {name}",
+        "sourcesUnavailable": "تعذّر تحميل بعض مهامك في الوقت الحالي."
+      },
+      "story": {
+        "title": "قصة تقدّم {name}",
+        "narrative": "تعلّم {name} في {days, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} هذا الأسبوع.",
+        "seeAll": "التقدّم الكامل",
+        "noticed": "لاحظ AIVO: {text}",
+        "seeEvidence": "عرض الأدلة",
+        "noActivity": "تبدأ قصة {name} مع الدرس الأول — لا شيء لعرضه بعد.",
+        "insightUnavailable": "الملاحظات غير متاحة في الوقت الحالي."
+      },
+      "today": {
+        "inLessonNow": "في درس الآن — {title}",
+        "homeworkRow": "الواجبات: {count, plural, one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}} بحاجة إلى دعمك",
+        "streakValue": "{count} يوم",
+        "streakLabel": "سلسلة تعلّم",
+        "streakAria": "سلسلة تعلّم لمدة {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+        "lessonsLabel": "دروس مكتملة",
+        "lessonsAria": "{count, plural, one {درس واحد مكتمل} two {درسان مكتملان} few {# دروس مكتملة} many {# درسًا مكتملًا} other {# درس مكتمل}} اليوم",
+        "minutesLabel": "دقيقة تركيز",
+        "minutesAria": "{count, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} من التركيز اليوم",
+        "unavailable": "نشاط اليوم غير متاح في الوقت الحالي."
+      },
+      "livingIep": {
+        "title": "خطة Living IEP",
+        "statusActive": "نشطة",
+        "statusDraft": "قيد المراجعة",
+        "goalsOnTrack": "{onTrack} من {total} أهداف في المسار الصحيح",
+        "nextReview": "المراجعة {date}",
+        "noGoals": "لم يتم إعداد أي أهداف بعد"
+      },
+      "plan": {
+        "title": "وقت التدريس هذا الأسبوع",
+        "details": "تفاصيل الخطة",
+        "used": "{used} من {limit} دقيقة",
+        "resets": "يتجدد {day}",
+        "limitReached": "انتهى وقت التدريس الأسبوعي — يتجدد {day}",
+        "unavailable": "{name} على خطة Free. الاستخدام الأسبوعي غير متاح حاليًا — عاود التحقق بعد قليل."
+      },
+      "firstRun": {
+        "eyebrow": "جارٍ الإعداد",
+        "title": "{name} جاهز للبدء",
+        "body": "خطوتان متبقيتان قبل أن تتكيّف الدروس مع {name}. لا توجد قصة تقدّم بعد — تبدأ مع التقييم المبدئي.",
+        "stepAccount": "أنشئ حساب عائلتك",
+        "stepLearner": "أضِف {name}",
+        "stepBaseline": "أجريا التقييم المبدئي معًا (15 دقيقة)",
+        "stepBaselineWhy": "أنشطة ممتعة تحدد نقطة البداية — يمكن الإيقاف المؤقت في أي وقت",
+        "startBaseline": "ابدأ التقييم المبدئي",
+        "stepFirstLesson": "الدرس الأول — يُفتح بعد التقييم المبدئي",
+        "stepInvite": "ادعُ فريق الرعاية — اختياري، في أي وقت",
+        "invite": "دعوة",
+        "whatNext": "ما الذي سيحدث بعد ذلك",
+        "whatNextBody": "بعد التقييم المبدئي، يبني AIVO ملف التعلّم الأولي لـ {name}. تراجعه أنت أولًا — ولا يتكيّف شيء قبل أن تطّلع عليه.",
+        "ghostStory": "قصة التقدّم",
+        "ghostStoryBody": "تظهر بعد دروس {name} الأولى",
+        "ghostInbox": "يحتاج انتباهك",
+        "ghostInboxBody": "يبقى فارغًا ما لم يكن هناك ما يستدعي انتباهك",
+        "ghostInsight": "ما لاحظه AIVO",
+        "ghostInsightBody": "تأتي الملاحظات من أدلة حقيقية — لا من التخمين"
+      },
+      "nextSessionOpen": "كل الجلسات"
     },
     "learnerProfile": {
       "activeLearning": "تعلّم نشط",
@@ -2584,7 +2710,49 @@
           "tag": "دعم",
           "note": "الإتقان أقل من 40٪"
         }
-      }
+      },
+      "noClass": {
+        "title": "لا يوجد صف متصل بعد",
+        "body": "تعذّر تحميل قائمة صفك. تأتي قائمة الصف من إعدادات منطقتك التعليمية أو مدرستك — حاول مرة أخرى، وإذا تكرر ذلك فتواصل مع مسؤول منطقتك التعليمية.",
+        "emptyBody": "قائمة صفك متصلة لكن لا يوجد طلاب بعد. يظهر الطلاب هنا بمجرد أن تضيفهم منطقتك التعليمية أو يقبل أحد أولياء الأمور دعوتك."
+      },
+      "primary": {
+        "support": {
+          "title": "خطّط للدعم المناسب لـ {name}",
+          "cta": "تخطيط الدعم"
+        },
+        "message": {
+          "title": "الرد على {name}",
+          "cta": "فتح الرسائل"
+        },
+        "snapshot": {
+          "title": "راجع لمحة صفك",
+          "why": "لا توجد أمور عاجلة الآن — اطّلع على حال صفك ومن قد يحتاجك تاليًا.",
+          "cta": "عرض الطلاب"
+        }
+      },
+      "inbox": {
+        "updated": "آخر تحديث {when}",
+        "open": "فتح",
+        "message": "رسالة من {name}",
+        "reply": "رد"
+      },
+      "attention": {
+        "title": "متعلّمون يستحقون المتابعة",
+        "allStudents": "كل الطلاب ({count})",
+        "count": "{count, plural, one {واحد للمتابعة} two {اثنان للمتابعة} few {# للمتابعة} many {# للمتابعة} other {# للمتابعة}}",
+        "updated": "آخر تحديث {when}",
+        "planSupport": "تخطيط الدعم",
+        "allClear": "الجميع في المسار الصحيح — لا يوجد متعلّمون بحاجة إلى متابعة الآن."
+      },
+      "snapshot": {
+        "title": "لمحة عن الصف",
+        "iepLine": "{active, plural, one {خطة IEP نشطة واحدة} two {خطتا IEP نشطتان} few {# خطط IEP نشطة} many {# خطة IEP نشطة} other {# خطة IEP نشطة}} في صفك",
+        "iepWorkspace": "مساحة عمل IEP",
+        "students": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} many {# طالبًا} other {# طالب}} في قائمة صفك"
+      },
+      "createAssignment": "إنشاء واجب",
+      "syllabusMatched": "مطابق للمنهج: {list}"
     },
     "iep": {
       "accom": {
@@ -9506,7 +9674,20 @@
       "therapistHome": {
         "caseloadTitle": "قائمة حالاتي",
         "welcomeTitle": "مرحبًا بعودتك",
-        "sub": "عملاء حالاتك وأهدافهم في لمحة."
+        "sub": "عملاء حالاتك وأهدافهم في لمحة.",
+        "notesDueTitle": "{count, plural, one {ملاحظة جلسة واحدة بحاجة إلى تسجيل} two {ملاحظتان بحاجة إلى تسجيل} few {# ملاحظات جلسات بحاجة إلى تسجيل} many {# ملاحظة جلسة بحاجة إلى تسجيل} other {# ملاحظة جلسة بحاجة إلى تسجيل}}",
+        "notesDueCta": "تسجيل الملاحظات",
+        "notesOpenRow": "{count, plural, one {ملاحظة واحدة مفتوحة} two {ملاحظتان مفتوحتان} few {# ملاحظات مفتوحة} many {# ملاحظة مفتوحة} other {# ملاحظة مفتوحة}}",
+        "messageTitle": "رسالة جديدة من {name}",
+        "messageCta": "فتح الرسائل",
+        "startSessionCta": "بدء الجلسة",
+        "emptyPrimaryWhy": "خطّط لما هو قادم أو راجع الجلسات السابقة.",
+        "reviewScheduleCta": "مراجعة الجدول",
+        "todayUnavailable": "جدول اليوم غير متاح في الوقت الحالي.",
+        "watchlistTitle": "تابِع هؤلاء",
+        "watchlistClear": "لا أحد في قائمة حالاتك بحاجة إلى متابعة الآن.",
+        "caseloadUnavailable": "قائمة حالاتك غير متاحة في الوقت الحالي.",
+        "caseloadCaption": "اطّلع على قائمة حالاتك الكاملة في قسم العملاء"
       },
       "baseline": {
         "eyebrow": "انتهى جزء الوالدين",
@@ -9828,7 +10009,20 @@
         "myClass": "صفّي",
         "welcomeBack": "مرحبًا بعودتك",
         "sub": "تقدّم طلابك في لمحة.",
-        "addLearner": "إضافة متعلّم"
+        "addLearner": "إضافة متعلّم",
+        "noClassTitle": "لا يوجد متعلّمون في صفك بعد",
+        "noClassBody": "عندما ينضم المتعلّمون إلى صفك — عبر منطقتك التعليمية أو دعوة من أحد أولياء الأمور — سيظهرون هنا.",
+        "supportCta": "تخطيط الدعم",
+        "messageTitle": "رسالة جديدة من {name}",
+        "messageCta": "فتح الرسائل",
+        "snapshotTitle": "ألقِ نظرة على حال صفك",
+        "snapshotWhy": "اعرف من كان نشطًا ومن قد يحتاج إلى متابعة.",
+        "snapshotCta": "فتح صفي",
+        "inboxOpen": "فتح",
+        "inboxReply": "رد",
+        "snapshotStudents": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} many {# طالبًا} other {# طالب}}",
+        "snapshotIeps": "{count, plural, one {خطة IEP نشطة واحدة} two {خطتا IEP نشطتان} few {# خطط IEP نشطة} many {# خطة IEP نشطة} other {# خطة IEP نشطة}}",
+        "iepLink": "مساحة عمل IEP"
       },
       "settings": {
         "title": "إعدادات {role}",
@@ -10421,7 +10615,29 @@
         "cheerLoveYou": "أحبك!",
         "atAGlance": "{name} — نظرة سريعة",
         "homeworkStatus": "{count} مسائل · {status}",
-        "goalsOnTrack": "{onTrack} من {total} على المسار الصحيح"
+        "goalsOnTrack": "{onTrack} من {total} على المسار الصحيح",
+        "scope": {
+          "summary": "يمكنك الاطّلاع على: {list}",
+          "progress": "التقدّم",
+          "assignments": "الواجبات",
+          "schedule": "الجدول",
+          "reports": "التقارير"
+        },
+        "primaryAssignmentTitle": "تمت مشاركة واجبات {name} معك",
+        "primaryAssignmentWhy": "{count, plural, one {واجب واحد لتطّلعا عليه معًا} two {واجبان لتطّلعا عليهما معًا} few {# واجبات لتطّلعا عليها معًا} many {# واجبًا لتطّلعا عليه معًا} other {# واجب لتطّلعا عليه معًا}}",
+        "primaryAssignmentCta": "عرض الواجبات",
+        "primarySessionCta": "عرض الجلسات",
+        "primaryUpdateTitle": "هناك جديد من {name} اليوم",
+        "primaryUpdateCta": "عرض التقدّم",
+        "primaryCheerTitle": "شجّع {name}",
+        "primaryCheerWhy": "قليل من التشجيع قد يضيء يومه بالكامل.",
+        "primaryCheerCta": "مراسلة فريق الرعاية",
+        "weekTitle": "هذا الأسبوع",
+        "weekNarrative": "تعلّم {name} في {days, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} هذا الأسبوع.",
+        "weekUnavailable": "ملخص هذا الأسبوع غير متاح في الوقت الحالي.",
+        "accessUnavailable": "تعذّر التحقق مما تمت مشاركته معك في الوقت الحالي.",
+        "restrictedMessage": "بعض الأمور غير مشاركة معك",
+        "restrictedDetail": "تحدد العائلة ما يمكن لمقدّمي الرعاية الاطّلاع عليه."
       },
       "careTeam": {
         "pickLearnerTitle": "اختر متعلّمًا أولًا",
@@ -10502,7 +10718,16 @@
         "lessonsDone": "أنجزت {done} من {total} دروس — واصل!",
         "firstLesson": "لنبدأ درسك الأول!",
         "encouragement": "أنت قادر، وأنت تتعلّم، ولست وحدك. أنا هنا من أجلك.",
-        "spokenGreeting": "مرحبًا {name}! أنا كلاود. سعيد برؤيتك. اضغط على بطاقة لتبدأ التعلّم."
+        "spokenGreeting": "مرحبًا {name}! أنا كلاود. سعيد برؤيتك. اضغط على بطاقة لتبدأ التعلّم.",
+        "friendFallback": "صديقي",
+        "tiles": {
+          "tutorsTitle": "المعلّمون",
+          "tutorsSub": "استكشف موادك",
+          "rewardsTitle": "المكافآت",
+          "rewardsSub": "شاهد ما حصلت عليه",
+          "calmTitle": "مساحة الهدوء",
+          "calmSub": "خذ نفسًا واسترخِ"
+        }
       },
       "therapistGoals": {
         "title": "أهداف العلاج",
@@ -11096,7 +11321,55 @@
       "liveEmpty": "لا يوجد نشاط اليوم بعد.",
       "liveSubtitle": "ما كان يفعله {learner}.",
       "liveTitle": "التحديثات المباشرة",
-      "subtitle": "إليك كيف يبلي {learner}."
+      "subtitle": "إليك كيف يبلي {learner}.",
+      "grants": {
+        "choose": "اختر المتعلّم الذي تريد عرضه",
+        "chooseBody": "أنت تدعم أكثر من متعلّم. اختر واحدًا لترى ما تمت مشاركته معك.",
+        "switchLearner": "تبديل المتعلّم"
+      },
+      "scope": {
+        "summary": "يمكنك الاطّلاع على: {list} · بمشاركة من {inviter}",
+        "details": "التفاصيل",
+        "labels": {
+          "progress": "التقدّم",
+          "assignments": "الواجبات",
+          "schedule": "الجدول",
+          "reports": "التقارير"
+        }
+      },
+      "primaryAssignment": {
+        "title": "تمت مشاركة واجبات {name} معك",
+        "count": "{count, plural, one {واجب واحد} two {واجبان} few {# واجبات} many {# واجبًا} other {# واجب}}",
+        "cta": "عرض الواجبات"
+      },
+      "primarySession": {
+        "cta": "عرض الجلسات"
+      },
+      "primaryUpdate": {
+        "title": "هناك جديد من {name} اليوم",
+        "cta": "عرض التقدّم"
+      },
+      "primaryCheer": {
+        "title": "شجّع {name}",
+        "why": "قليل من التشجيع منك قد يضيء يومه بالكامل.",
+        "cta": "إرسال تشجيع"
+      },
+      "week": {
+        "title": "هذا الأسبوع",
+        "narrative": "{days, plural, =0 {لم يقضِ {name} أي يوم تعلّم نشط هذا الأسبوع بعد.} one {كان {name} نشطًا في يوم واحد هذا الأسبوع.} two {كان {name} نشطًا في يومين هذا الأسبوع.} few {كان {name} نشطًا في # أيام هذا الأسبوع.} many {كان {name} نشطًا في # يومًا هذا الأسبوع.} other {كان {name} نشطًا في # يوم هذا الأسبوع.}}",
+        "unavailable": "ملخص هذا الأسبوع غير متاح في الوقت الحالي.",
+        "noSessions": "لا جلسات قادمة في الجدول المشترك.",
+        "upcomingTitle": "القادم"
+      },
+      "restricted": {
+        "notShared": "بعض الأقسام غير مشاركة معك",
+        "managedBy": "{name} يحدد ما يمكن لمقدّمي الرعاية الاطّلاع عليه."
+      },
+      "qa": {
+        "message": "مراسلة فريق الرعاية",
+        "notifications": "الإشعارات",
+        "access": "صلاحياتك"
+      }
     },
     "learnersPicker": {
       "subtitle": "التبديل بين المتعلمين الذين دُعيت لدعمهم.",
@@ -11898,7 +12171,56 @@
       "quickActions": "إجراءات سريعة",
       "subtitle": "لمحة سريعة عن عيادتك العلاجية.",
       "todayTitle": "جلسات اليوم",
-      "updateGoals": "تحديث الأهداف العلاجية"
+      "updateGoals": "تحديث الأهداف العلاجية",
+      "caseloadLabel": "{count, plural, one {عميل واحد} two {عميلان} few {# عملاء} many {# عميلًا} other {# عميل}} في قائمة حالاتك",
+      "primary": {
+        "notes": {
+          "title": "{count, plural, one {أكمِل ملاحظة جلسة واحدة} two {أكمِل ملاحظتين للجلسات} few {أكمِل # ملاحظات جلسات} many {أكمِل # ملاحظة جلسة} other {أكمِل # ملاحظة جلسة}}",
+          "why": "جلسات مكتملة تنقصها ملاحظاتها — تعتمد عليها العائلات وفرق الرعاية.",
+          "cta": "تسجيل الملاحظات"
+        },
+        "message": {
+          "title": "الرد على {name}",
+          "cta": "فتح الرسائل"
+        },
+        "nextSession": {
+          "title": "الجلسة التالية: {name}",
+          "at": "في {time}",
+          "cta": "فتح الجلسات"
+        },
+        "schedule": {
+          "title": "راجع جدولك",
+          "why": "لا جلسات اليوم ولا شيء ينتظرك — لحظة مناسبة للتخطيط لما هو قادم.",
+          "cta": "فتح الجلسات",
+          "whyPartial": "تعذّر تحميل بعض معلومات اليوم — افتح جدولك للاطّلاع مباشرة."
+        }
+      },
+      "inbox": {
+        "notesDue": "{count, plural, one {ملاحظة جلسة واحدة بانتظار الإكمال} two {ملاحظتان بانتظار الإكمال} few {# ملاحظات جلسات بانتظار الإكمال} many {# ملاحظة جلسة بانتظار الإكمال} other {# ملاحظة جلسة بانتظار الإكمال}}",
+        "logNotes": "تسجيل الملاحظات",
+        "message": "رسالة من {name}",
+        "reply": "رد",
+        "sourcesUnavailable": "تعذّر تحميل بعض مهامك في الوقت الحالي."
+      },
+      "schedule": {
+        "title": "جلسات اليوم ({count})",
+        "all": "كل الجلسات",
+        "unavailable": "تعذّر تحميل جلسات اليوم."
+      },
+      "watchlist": {
+        "title": "عملاء يستحقون المتابعة",
+        "allClients": "كل العملاء ({count})",
+        "updated": "آخر تحديث {when}",
+        "open": "فتح ملف العميل",
+        "allClear": "لا يوجد عملاء بحاجة إلى متابعة الآن.",
+        "unavailable": "تعذّر تحميل قائمة حالاتك."
+      },
+      "service": {
+        "title": "ملخص الخدمة",
+        "sessionsToday": "{count, plural, one {جلسة واحدة اليوم} two {جلستان اليوم} few {# جلسات اليوم} many {# جلسة اليوم} other {# جلسة اليوم}}",
+        "notesDue": "{count, plural, one {ملاحظة واحدة مستحقة} two {ملاحظتان مستحقتان} few {# ملاحظات مستحقة} many {# ملاحظة مستحقة} other {# ملاحظة مستحقة}}",
+        "openNotes": "فتح الملاحظات"
+      }
     },
     "mixedBody": "بعض العملاء ممولون من المنطقة، وآخرون خاصون (مدعوون من ولي الأمر). تظهر الفوترة للعملاء الخاصين فقط.",
     "mixedTitle": "حالات مختلطة",
@@ -12957,6 +13279,28 @@
         "office": "مكتب المنح",
         "unitAdmin": "مسؤول البرنامج"
       }
+    }
+  },
+  "home": {
+    "common": {
+      "nextForYou": "التالي لك",
+      "needsAttention": "يحتاج انتباهك",
+      "nothingNeedsAttention": "لا شيء يحتاج انتباهك اليوم",
+      "allTasks": "كل المهام ({count})",
+      "stillGatheringEvidence": "ما زلنا نجمع الأدلة",
+      "tryAgain": "إعادة المحاولة",
+      "loadingHome": "جارٍ تحميل صفحتك الرئيسية",
+      "today": "اليوم",
+      "showingLearner": "عرض الصفحة الرئيسية لـ {name}"
+    },
+    "freshness": {
+      "live": "مباشر",
+      "updatedJustNow": "تم التحديث للتو",
+      "updated": "آخر تحديث {time}",
+      "processing": "جارٍ معالجة النشاط الجديد",
+      "delayed": "متأخر",
+      "offline": "غير متصل — عرض بيانات {day}",
+      "unavailable": "غير متاح مؤقتًا"
     }
   }
 }
