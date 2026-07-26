@@ -91,16 +91,24 @@ shells never rendered one; they do now, from real server counts:
 | `messages.unread` | sum of `Conversation.unread` from `listConversations()` | live |
 | `notifications.unread` | unread rows from `listNotifications()` | live |
 | `iep.tasks` | `TaskCenter.unreadCount` from `listBrainTasks("active")` | live |
-| `attention.count` | — | **dark: no server counter exists** |
-| `notes.due` | — | **dark: no server counter exists** |
+| `attention.count` | `getTeacherAttentionCount()` — family-svc applies the roster's own `flag` rule | live |
+| `notes.due` | `getTherapistNotesDueCount()` — sessions held with an empty notes column | live |
 
 Two rules, both from the registry's own comment that *a badge never renders
 from a guess*:
 
 1. A failed read shows **no badge**, never a fabricated `0` — "no badge" means
    "nothing to tell you", and a 0 would state that as fact.
-2. The two sources with no server counter stay dark. Deriving them on-device
-   would be the app inventing an "overdue" state the services never asserted.
+2. Every count is the **server's** assertion. `attention.count` and `notes.due`
+   were dark precisely because no endpoint returned them, and the only way to
+   fill them would have been to derive an "attention" or "overdue" state on the
+   phone. They now read family-svc endpoints that apply rules the service
+   already owns — the roster's `flag`, and a session whose date has passed with
+   an empty notes column — so the app still renders only what the service says.
+
+Reads are role-scoped: a parent has no attention count and a teacher has no
+brain-task inbox, so firing those calls anyway would be a guaranteed 403 on
+every foreground.
 
 Counts refresh on mount and on every foreground transition, and clear on
 sign-out and role switch. The number goes in the control's **accessible name**

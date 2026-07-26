@@ -14,12 +14,14 @@
  *      the badge absent, never zero and never a stale number: "no badge" means
  *      "nothing to tell you", and inventing a 0 from a 500 would say exactly
  *      that when it isn't known.
- *   2. Sources with no server-side counter are not rendered at all. Two of the
- *      five declared sources are in that state today — `attention.count`
- *      (teacher) and `notes.due` (therapist) have no endpoint that returns a
- *      count, and deriving one on the device would be the app inventing an
- *      "overdue" state the services never asserted. They stay dark until a
- *      counter exists; see docs/mobile-app/02-navigation-and-deep-links.md.
+ *   2. Every count is the SERVER's assertion, never the device's reading of a
+ *      list. `attention.count` and `notes.due` were dark for exactly this
+ *      reason — the registry declared them and no endpoint returned them, so
+ *      the only way to fill them would have been to derive an "overdue" state
+ *      on the phone. They are now backed by real family-svc endpoints that
+ *      apply rules the service already owns (the roster's `flag`; a session
+ *      whose date has passed with an empty notes column), so the app renders
+ *      what the service says and nothing more.
  *
  * Counts refresh on mount and on every foreground transition, and are cleared
  * on sign-out / role switch so one session's numbers never outlive it.
@@ -36,9 +38,11 @@ export type BadgeCounts = Partial<Record<BadgeSource, number>>;
 
 const Ctx = React.createContext<BadgeCounts>({});
 
-/** Sources with no server-side counter. Declared here so the omission is
- *  explicit and testable rather than an accident of what got wired. */
-export const UNSOURCED_BADGES: readonly BadgeSource[] = ["attention.count", "notes.due"];
+/** Sources with no server-side counter. Empty — every source the registry
+ *  declares is now backed by an endpoint. Kept (rather than deleted) so a
+ *  newly declared source with no counter has an explicit place to be listed
+ *  instead of silently rendering nothing. */
+export const UNSOURCED_BADGES: readonly BadgeSource[] = [];
 
 export function NavBadgeProvider({ children }: { children: React.ReactNode }) {
   const { authRole, currentUser } = useApp();
@@ -52,10 +56,17 @@ export function NavBadgeProvider({ children }: { children: React.ReactNode }) {
 
     let alive = true;
     const load = async () => {
-      const [threads, notifications, tasks] = await Promise.all([
+      // Role-scoped: a parent has no attention count and a teacher has no
+      // brain-task inbox. Fetching them anyway would be a guaranteed 403 per
+      // foreground and would tell the server the client does not know its own
+      // role.
+      const wantsTasks = authRole === "parent" || authRole === "caregiver";
+      const [threads, notifications, tasks, attention, notesDue] = await Promise.all([
         api.listConversations().catch(() => null),
         api.listNotifications().catch(() => null),
-        api.listBrainTasks("active").catch(() => null),
+        wantsTasks ? api.listBrainTasks("active").catch(() => null) : Promise.resolve(null),
+        authRole === "teacher" ? api.getTeacherAttentionCount().catch(() => null) : Promise.resolve(null),
+        authRole === "therapist" ? api.getTherapistNotesDueCount().catch(() => null) : Promise.resolve(null),
       ]);
       if (!alive) return;
       const next: BadgeCounts = {};
@@ -70,6 +81,12 @@ export function NavBadgeProvider({ children }: { children: React.ReactNode }) {
       }
       if (tasks?.status === "success" && tasks.data && typeof tasks.data.unreadCount === "number") {
         next["iep.tasks"] = tasks.data.unreadCount;
+      }
+      if (attention?.status === "success" && typeof attention.data?.count === "number") {
+        next["attention.count"] = attention.data.count;
+      }
+      if (notesDue?.status === "success" && typeof notesDue.data?.count === "number") {
+        next["notes.due"] = notesDue.data.count;
       }
       setCounts(next);
     };

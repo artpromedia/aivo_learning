@@ -1452,6 +1452,32 @@ export const getTeacherKpis = () =>
 export const listStudentsForTeacher = () =>
   viaService<RosterStudent[], RosterStudent[]>("family", "/api/family/teacher/students", (w) => w, () => resolve<RosterStudent[]>([], []));
 // Flipped → family-svc teacher report composites (from the roster).
+/**
+ * Learners on the teacher's roster that need attention — the count behind the
+ * nav badge. The service applies the same `flag` rule the roster returns
+ * ("never started" / "below 40% mastery"), so the number is its assertion, not
+ * a client's reading of the list.
+ *
+ * Unavailable rather than 0 when the service is down: a badge that renders 0
+ * from a failed read states "nothing needs you", which is not what a failure
+ * means.
+ */
+export const getTeacherAttentionCount = () =>
+  viaService<{ count: number }, { count: number }>(
+    "family", "/api/family/teacher/attention-count", (w) => ({ count: Number(w?.count ?? 0) }),
+    () => unavailable<{ count: number }>("FAMILY_SERVICE_UNAVAILABLE", "The attention count is unavailable right now.", "AIVO-FAMILY-503"));
+
+/**
+ * Completed therapy sessions still missing their note. "Due" is a stored fact
+ * — the session date has passed and the notes column is empty — not an
+ * inferred deadline. Unavailable rather than 0 on failure, for the same reason
+ * as above.
+ */
+export const getTherapistNotesDueCount = () =>
+  viaService<{ count: number }, { count: number }>(
+    "family", "/api/family/therapist/notes-due-count", (w) => ({ count: Number(w?.count ?? 0) }),
+    () => unavailable<{ count: number }>("FAMILY_SERVICE_UNAVAILABLE", "The notes-due count is unavailable right now.", "AIVO-FAMILY-503"));
+
 export const getTeacherReportKpis = () =>
   viaService<Kpi[], Kpi[]>("family", "/api/family/teacher/report-kpis", (w) => w, () => ok<Kpi[]>([]));
 export const listTeacherReports = () =>

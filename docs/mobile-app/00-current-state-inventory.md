@@ -214,21 +214,21 @@ icon-only after labels were added.
 
 Stated plainly rather than implied complete:
 
-1. **410 raw colour literals across 60 files** are not yet tokens.
-   `npm run audit:design` reports the count and `--strict` lists them. Each
-   needs a named semantic token plus a visual check on its screen.
-2. **Offline write coverage** is two operations. Extending it needs a stable
+1. **Offline write coverage** is two operations. Extending it needs a stable
    operation id and a server-side idempotency contract per operation type.
-3. **Two declared badge sources have no server counter** — `attention.count`
-   (teacher home) and `notes.due` (therapist notes). They render nothing rather
-   than a number derived on-device, which would be the app inventing an
-   "overdue" state the services never asserted.
-4. **Scan order follows mount order**, not visual order. Correct for today's
+2. **Scan order follows mount order**, not visual order. Correct for today's
    single-column learner screens; a reading-order pass is needed before any
    multi-column learner layout ships.
-5. **Native iOS/Android binary builds and Maestro runs were not executed here**
-   — this environment has no simulator, device or EAS credentials. See
-   `IMPLEMENTATION-REPORT.md` for exactly what was and was not run.
+3. **No visual-regression coverage.** Needs an animation-freeze hook and a
+   screenshot runner.
+
+Two items that were on this list are now done: the 410 raw colour literals are
+all tokens (provably value-preserving — see `05-design-system.md`), and both
+previously-dark badge sources are backed by real family-svc endpoints with
+tests that run against a live database.
+
+See `IMPLEMENTATION-REPORT.md` for exactly which build and test commands were
+executed and which were not.
 
 ## Implementation waves
 
@@ -237,5 +237,7 @@ Stated plainly rather than implied complete:
 - **Wave 2 (done)** — localization of all visible copy + CI gate; adult
   typeface; native switch-access pathway.
 - **Wave 3 (done)** — E2E journeys for all five roles + coverage floor.
-- **Wave 4 (next)** — colour-token migration; offline write coverage; server
-  counters for the two dark badge sources.
+- **Wave 4 (done)** — colour-token migration; server counters for the two dark
+  badge sources; native Android build and E2E runnability.
+- **Wave 5 (next)** — offline write coverage; visual-regression harness;
+  scan-order pass ahead of multi-column learner layouts.

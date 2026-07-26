@@ -31,6 +31,8 @@ note would fail it.
 
 ## Badge
 
-`notes.due` is declared on Notes but **renders nothing** — no server counter
-exists for it. Deriving a "due" state on-device would fabricate an obligation
-the services never asserted. Tracked as residual work.
+`notes.due` on Notes reads `GET /api/family/therapist/notes-due-count`. "Due"
+is a stored fact, not an inferred deadline: a session whose date has passed
+whose notes column is empty. A whitespace-only note counts as missing — a
+saved-but-blank note is not a written note. A future session is never due. A
+failed read shows no badge rather than a 0.

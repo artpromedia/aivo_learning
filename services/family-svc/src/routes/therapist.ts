@@ -169,6 +169,36 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     });
   });
 
+  /**
+   * Count of completed sessions still missing their note.
+   *
+   * "Due" is a fact the database already holds, not a judgement: a session
+   * whose `sessionDate` has passed and whose `notes` column is null or blank.
+   * Nothing here infers lateness from a schedule or a policy the services do
+   * not encode.
+   *
+   * The nav registry has declared `notes.due` on the therapist's Notes
+   * destination all along with no endpoint behind it, so the badge stayed
+   * dark rather than showing an obligation derived on the device.
+   */
+  app.get("/api/family/therapist/notes-due-count", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const ids = await caseloadIds(claims.sub);
+    if (ids.length === 0) return { count: 0 };
+    const rows = await db
+      .select({ sessionDate: therapySessions.sessionDate, notes: therapySessions.notes })
+      .from(therapySessions)
+      .where(inArray(therapySessions.learnerId, ids));
+    const now = Date.now();
+    const count = rows.filter((r) => {
+      const at = r.sessionDate instanceof Date ? r.sessionDate : new Date(r.sessionDate as unknown as string);
+      if (!Number.isFinite(at.getTime()) || at.getTime() > now) return false; // not held yet
+      return !r.notes || r.notes.trim().length === 0;
+    }).length;
+    return { count };
+  });
+
   // Therapist reports across the caseload → frontend Report[] (listTherapistReports).
   // Only learners with at least one REAL session get a summary, stamped with
   // that session's date (was: a fabricated list-index date for every learner).

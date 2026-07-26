@@ -26,7 +26,9 @@ directly — changes go through amendments.
 
 ## Badge
 
-`attention.count` is declared on teacher home but **renders nothing**: no
-server endpoint returns that count, and deriving one on-device would be the app
-asserting an attention state the services never produced. Tracked as residual
-work.
+`attention.count` on teacher home reads
+`GET /api/family/teacher/attention-count`. The service applies the **same
+`flag` rule the roster already returns** — a learner who has never started, or
+one working below 40% mastery — so the badge and the needs-attention list can
+never disagree, and the number is the service's assertion rather than the
+device's reading of a list. A failed read shows no badge rather than a 0.
