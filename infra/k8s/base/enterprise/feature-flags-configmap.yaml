@@ -73,14 +73,8 @@ data:
   # Agentic Main Brain monitor: OFF until monitor-agent@<version> holds a
   # passing production scorecard (runtime ceiling is shadow mode even when on).
   AIVO_FEATURE_MONITOR_AGENTIC_MODE: "false"
-  # Role Home Framework (design_handoff_home_experience doc 18) — one flag per
-  # implementation wave, each rendering the recomposed role home instead of the
-  # legacy composition. Enabled 2026-07-26 (all four waves shipped together
-  # through the 38-gate release certification); rollback is flipping a wave
-  # back to "false" (no data migration sits on the read path). Only the web
-  # app reads these. W1 (shared component kit) and W6 (a11y/l10n/VRT gates)
-  # have no runtime flag by design.
-  AIVO_FEATURE_HOME_FRAMEWORK_W2: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W3: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W4: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W5: "true"
+  # Role Home Framework waves (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5) do NOT
+  # live here: only the web app reads them, and the web frontends deploy from
+  # infra/k8s/web (never this enterprise base), so entries here would be dead
+  # config. The operative values are in
+  # infra/k8s/web/base/feature-flags-configmap.yaml (aivo-web-flags).

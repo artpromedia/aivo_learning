@@ -76,11 +76,13 @@ env:
   # language; quality-gated, schema-validated, cached per cell). Any failure
   # falls back to the authored static template. Only learning-svc reads this.
   AIVO_FEATURE_GENERATED_LESSONS: "true"
-  # Role Home Framework (design_handoff_home_experience doc 18) — renders the
-  # recomposed role homes instead of the legacy compositions. Only the web
-  # app reads these; harmless for every other chart consumer. Rollback is
-  # flipping a wave back to "false" — no data migration sits on the read
-  # path. W2 parent · W3 learner · W4 teacher+therapist · W5 caregiver.
+  # Role Home Framework waves — W2 parent · W3 learner · W4 teacher+therapist
+  # · W5 caregiver. The web app does NOT deploy from this chart; the values
+  # that actually switch the role homes live in
+  # infra/k8s/web/base/feature-flags-configmap.yaml (aivo-web-flags). These
+  # copies exist so chart services that snapshot resolveEnterpriseFlags()
+  # (identity/admin flag reporting) show the deployed state; keep them in
+  # lockstep with aivo-web-flags.
   AIVO_FEATURE_HOME_FRAMEWORK_W2: "true"
   AIVO_FEATURE_HOME_FRAMEWORK_W3: "true"
   AIVO_FEATURE_HOME_FRAMEWORK_W4: "true"
