@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, shadow, ART } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { QuestWorld, QuestProgress, ShopItem, EngagementState, Challenge, LeaderboardEntry } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
@@ -20,11 +20,11 @@ const TABS: { id: TabId; label: string; emoji: string }[] = [
   { id: "leaderboard", label: "Stars", emoji: "🏆" },
 ];
 const WORLD_GRAD: Record<string, readonly [string, string]> = {
-  nova: ["#818CF8", "#6366F1"], sage: ["#34D399", "#0D9488"], spark: ["#F472B6", "#DB2777"],
-  chrono: ["#FBBF24", "#D97706"], pixel: ["#22D3EE", "#0891B2"],
-  echo: ["#2DD4BF", "#0D9488"], harmony: ["#C084FC", "#9333EA"], atlas: ["#34D399", "#059669"],
-  cadence: ["#F472B6", "#DB2777"], vigor: ["#FB7185", "#E11D48"], lingua: ["#60A5FA", "#2563EB"],
-  forge: ["#94A3B8", "#475569"], compass: ["#FBBF24", "#D97706"], muse: ["#F0ABFC", "#C026D3"],
+  nova: [C.indigoLight, C.indigo], sage: [C.successAccent, C.teal], spark: [ART.pink400, C.dangerInkMagenta],
+  chrono: [C.warnAccent, C.warnInkStrong], pixel: [C.cyanLight, C.cyan],
+  echo: [C.successAccentTeal, C.teal], harmony: [ART.purple400, ART.purple600], atlas: [C.successAccent, C.successInk],
+  cadence: [ART.pink400, C.dangerInkMagenta], vigor: [C.dangerAccentRose, C.dangerInkRose], lingua: [C.infoAccent, C.blue],
+  forge: [C.slateMutedLight, C.slateInkMid], compass: [C.warnAccent, C.warnInkStrong], muse: [ART.fuchsia300, ART.fuchsia600],
 };
 const WORLD_EMOJI: Record<string, string> = {
   nova: "🚀", sage: "🌳", spark: "🔬", chrono: "🏛️", pixel: "💡",
@@ -81,7 +81,7 @@ export function Play({ tablet }: { tablet?: boolean }) {
 
       {banner ? (
         <View style={[s.banner, banner.tone === "ok" ? s.bannerOk : s.bannerWarn]} accessibilityLiveRegion="polite">
-          <Text style={[s.bannerText, { color: banner.tone === "ok" ? C.teal : "#B45309" }]}>{banner.text}</Text>
+          <Text style={[s.bannerText, { color: banner.tone === "ok" ? C.teal : C.warnInk }]}>{banner.text}</Text>
         </View>
       ) : null}
 
@@ -99,7 +99,7 @@ export function Play({ tablet }: { tablet?: boolean }) {
             <View style={{ gap: 12 }}>
               {list.map((w) => (
                 <Pressable key={w.key} onPress={() => playWorld(w)} accessibilityRole="button" style={[s.world, card]}>
-                  <LinearGradient colors={WORLD_GRAD[w.tutorKey] ?? (["#A78BFA", "#7C3AED"] as const)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
+                  <LinearGradient colors={WORLD_GRAD[w.tutorKey] ?? ([C.primaryTint, C.primary] as const)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
                     <Text style={{ fontSize: 34 }}>{WORLD_EMOJI[w.tutorKey] ?? "🎮"}</Text>
                   </LinearGradient>
                   <View style={{ flex: 1, justifyContent: "center" }}>
@@ -144,7 +144,7 @@ export function Play({ tablet }: { tablet?: boolean }) {
             <View style={{ gap: 12 }}>
               {list.map((c) => (
                 <View key={c.id} style={[s.world, card]}>
-                  <LinearGradient colors={["#F59E0B", "#D97706"] as const} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
+                  <LinearGradient colors={[C.amber, C.warnInkStrong] as const} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
                     <Text style={{ fontSize: 30 }}>⚡</Text>
                   </LinearGradient>
                   <View style={{ flex: 1, justifyContent: "center" }}>
@@ -211,8 +211,8 @@ const s = StyleSheet.create({
   starText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 16 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24 },
   banner: { borderRadius: RADIUS.md, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
-  bannerOk: { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" },
-  bannerWarn: { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" },
+  bannerOk: { backgroundColor: C.successWash, borderColor: C.successBorder },
+  bannerWarn: { backgroundColor: C.warnWash, borderColor: C.warnBorderSand },
   bannerText: { fontWeight: "800", fontSize: 13.5 },
   tab: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.pill, borderWidth: 1 },
   tabText: { fontWeight: "800", fontSize: 13 },

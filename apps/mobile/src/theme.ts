@@ -20,6 +20,17 @@ const T = NATIVE_TOKENS;
 /** Palette — learner (playful) surfaces first, then the adult slate set. */
 export const C = T.color;
 
+/**
+ * Artwork palette.
+ *
+ * Colours where the colour IS the content — brain-region hues, stage-scene
+ * props, reward-rarity tiers, gradient stops. They are tokens (one source,
+ * themeable, greppable) but deliberately NOT in `C`: naming a brain region
+ * "successWash" would be a lie, and putting it next to the semantic roles
+ * would invite someone to reach for it as one.
+ */
+export const ART = T.illustration;
+
 /** Brand gradients. */
 export const GRADIENT = T.gradient.brand;
 export const GRADIENT_CTA = T.gradient.cta;

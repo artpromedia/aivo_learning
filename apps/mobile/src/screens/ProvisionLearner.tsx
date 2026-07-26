@@ -159,7 +159,7 @@ function Field({
 }) {
   return (
     <View style={{ marginBottom: 12 }}>
-      <Text style={s.label}>{label}{required ? <Text style={{ color: "#E11D48" }}> *</Text> : null}</Text>
+      <Text style={s.label}>{label}{required ? <Text style={{ color: C.dangerInkRose }}> *</Text> : null}</Text>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -191,13 +191,13 @@ const s = StyleSheet.create({
   section: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 16, marginBottom: 8 },
   label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
-  fieldErr: { color: "#E11D48", fontWeight: "700", fontSize: 12.5, marginTop: -6, marginBottom: 8 },
+  fieldErr: { color: C.dangerInkRose, fontWeight: "700", fontSize: 12.5, marginTop: -6, marginBottom: 8 },
   hint: { fontSize: 12.5, color: C.muted, marginTop: 2 },
   preview: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 8 },
   previewLabel: { fontWeight: "800", fontSize: 11.5, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   previewValue: { fontWeight: "800", fontSize: 14.5, color: C.ink, marginTop: 2 },
-  errBox: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#F6CDCD", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
-  errText: { color: "#B42318", fontWeight: "800", fontSize: 13.5 },
+  errBox: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorderSoft, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
+  errText: { color: C.dangerInkBrick, fontWeight: "800", fontSize: 13.5 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, paddingVertical: 7 },
   rowK: { fontWeight: "800", fontSize: 12.5, color: C.muted },
   rowV: { fontWeight: "700", fontSize: 13.5, color: C.ink, flexShrink: 1, textAlign: "right" },

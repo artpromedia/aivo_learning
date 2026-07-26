@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { useTranslations } from "@mobile/i18n";
+import { C, ART } from "@mobile/theme";
 
 export interface RhythmPadsNativeProps {
   scene: SceneSpec;
@@ -138,14 +139,14 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
 }
 
 const r = StyleSheet.create({
-  card: { backgroundColor: "#4A044E", borderRadius: 18, padding: 14, gap: 12 },
+  card: { backgroundColor: ART.purple950, borderRadius: 18, padding: 14, gap: 12 },
   status: { color: "rgba(255,255,255,.92)", fontWeight: "700", fontSize: 14.5, lineHeight: 20 },
   progress: { flexDirection: "row", justifyContent: "center", gap: 8 },
   progressDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(255,255,255,.15)", alignItems: "center", justifyContent: "center" },
   progressDone: { backgroundColor: "rgba(255,255,255,.9)" },
   padsRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
   pad: { width: 88, height: 88, borderRadius: 20, borderWidth: 2, borderColor: "rgba(255,255,255,.35)", backgroundColor: "rgba(255,255,255,.1)", alignItems: "center", justifyContent: "center", gap: 2 },
-  padLit: { borderColor: "#FDE68A", backgroundColor: "rgba(255,255,255,.35)" },
+  padLit: { borderColor: C.warnBorder, backgroundColor: "rgba(255,255,255,.35)" },
   padLabel: { color: "rgba(255,255,255,.85)", fontWeight: "800", fontSize: 11 },
   actionsRow: { flexDirection: "row", justifyContent: "center", gap: 8 },
   hearBtn: { height: 46, paddingHorizontal: 20, borderRadius: 999, alignItems: "center", justifyContent: "center" },

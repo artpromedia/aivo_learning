@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple, ART } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
@@ -22,7 +22,7 @@ const ADULT_ROLES: { role: Role; label: string; icon: string }[] = [
   { role: "teacher", label: "Teacher", icon: "students" },
   { role: "therapist", label: "Therapist", icon: "notes" },
 ];
-const KID_PALETTE = ["#7C3AED", "#0EA5E9", "#0D9488", "#D946EF", "#F59E0B"];
+const KID_PALETTE = [C.primary, C.infoAccentSky, C.teal, ART.fuchsia500, C.amber];
 const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_PALETTE.length];
 
 /**
@@ -303,23 +303,23 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   helper: { fontSize: 12, color: C.slateMutedLight, marginTop: 6 },
   forgot: { color: C.primary, fontWeight: "800", fontSize: 14, marginTop: 10 },
-  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 16 },
   line: { flex: 1, height: 1, backgroundColor: C.slateBorder },
   or: { color: C.slateMutedLight, fontWeight: "700", fontSize: 13 },
-  sso: { borderWidth: 1, borderColor: "#DDD6FE", borderRadius: RADIUS.lg, padding: 15, alignItems: "center" },
+  sso: { borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.lg, padding: 15, alignItems: "center" },
   ssoText: { color: C.primary, fontWeight: "800", fontSize: 14.5 },
   cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginVertical: 8 },
   profileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
   profile: { alignItems: "center", gap: 8, width: "40%", flexGrow: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16 },
-  profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: "#F1EEFA", resizeMode: "cover" },
+  profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: C.primaryWash3, resizeMode: "cover" },
   profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
   newAcct: { alignItems: "center", paddingTop: 14, paddingBottom: 4 },
   inviteLink: { alignItems: "center", paddingBottom: 10 },
-  inviteNotice: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: "#DDD6FE", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  inviteNotice: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   inviteNoticeText: { color: C.primary, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   newAcctText: { fontSize: 14, color: C.slateMuted, fontWeight: "700" },
   secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },

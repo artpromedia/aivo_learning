@@ -113,7 +113,7 @@ const s = StyleSheet.create({
   chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   chipText: { fontWeight: "800", fontSize: 13, color: C.muted },
   chipTextActive: { color: C.primary },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   cardHead: { fontWeight: "800", fontSize: 14, color: C.ink2, marginBottom: 10 },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, minHeight: 96, fontSize: 14.5, color: C.ink, fontWeight: "600", textAlignVertical: "top" },

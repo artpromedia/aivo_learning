@@ -282,7 +282,7 @@ function ReviewItem({ it, onDecide }: {
                 <Text style={s.miniBtnText}>{t("item.edit")}</Text>
               </Pressable>
               <Pressable onPress={() => void onDecide(it.id, "rejected")} accessibilityRole="button" accessibilityLabel={`${t("item.reject")}: ${it.text}`} style={s.miniBtn}>
-                <Text style={[s.miniBtnText, { color: "#B91C1C" }]}>{t("item.reject")}</Text>
+                <Text style={[s.miniBtnText, { color: C.dangerInkDeep }]}>{t("item.reject")}</Text>
               </Pressable>
             </View>
           ) : (
@@ -304,18 +304,18 @@ const s = StyleSheet.create({
   stepRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 12 },
   stepPill: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   stepPillActive: { borderColor: C.primary, backgroundColor: C.primary },
-  stepPillDone: { borderColor: "#C7F0DF", backgroundColor: "#ECFDF5" },
+  stepPillDone: { borderColor: C.successBorder, backgroundColor: C.successWash },
   stepPillText: { fontWeight: "800", fontSize: 11, color: C.muted },
   stepPillTextActive: { color: "#fff" },
-  stepPillTextDone: { color: "#047857" },
-  errBanner: { backgroundColor: "#FEECEB", borderWidth: 1, borderColor: "#FCA5A5", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
-  errBannerText: { color: "#B91C1C", fontWeight: "800", fontSize: 13 },
+  stepPillTextDone: { color: C.successInkDeep },
+  errBanner: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderStrong, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  errBannerText: { color: C.dangerInkDeep, fontWeight: "800", fontSize: 13 },
   cardHead: { fontWeight: "800", fontSize: 14, color: C.ink2, marginBottom: 4 },
   mutedNote: { fontSize: 12.5, color: C.muted, lineHeight: 18 },
   pasteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 140, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top", marginTop: 8 },
   photoRow: { flexDirection: "row", gap: 8, marginTop: 10 },
-  infoCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#DBEAFE", borderRadius: RADIUS.lg, padding: 14 },
-  infoText: { flex: 1, color: "#1E40AF", fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
+  infoCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.infoWash, borderWidth: 1, borderColor: C.infoWashStrong, borderRadius: RADIUS.lg, padding: 14 },
+  infoText: { flex: 1, color: C.infoInkDeep, fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
   extractTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 17, color: C.ink, textAlign: "center", marginTop: 4, marginBottom: 4 },
   countRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   fileRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 },
@@ -323,8 +323,8 @@ const s = StyleSheet.create({
   sourceText: { fontSize: 12, color: C.slateInk2, lineHeight: 17, fontWeight: "500" },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
   itemText: { fontSize: 13.5, color: C.ink, fontWeight: "600", lineHeight: 19 },
-  flagCard: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 8, marginTop: 8 },
-  flagText: { color: "#B45309", fontWeight: "700", fontSize: 11.5, lineHeight: 16 },
+  flagCard: { backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 8, marginTop: 8 },
+  flagText: { color: C.warnInk, fontWeight: "700", fontSize: 11.5, lineHeight: 16 },
   decisionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   editInput: { borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 76, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top" },
   miniBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
@@ -332,6 +332,6 @@ const s = StyleSheet.create({
   miniPrimary: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
   miniPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 12 },
   undoText: { color: C.muted, fontWeight: "800", fontSize: 12 },
-  doneCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#ECFDF5", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  doneCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   doneTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.ink, marginBottom: 6, textAlign: "center" },
 });

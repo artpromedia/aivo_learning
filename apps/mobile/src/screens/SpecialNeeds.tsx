@@ -160,7 +160,7 @@ function Sel({ data, onRecord }: { data: SpecialNeedsData["sel"]; onRecord: (emo
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 3, marginBottom: 14, lineHeight: 19 },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   tab: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: "#fff" },
@@ -182,8 +182,8 @@ const s = StyleSheet.create({
   primaryText: { color: "#fff", fontWeight: "800" },
   feedback: { marginTop: 12, color: C.teal, fontWeight: "700", lineHeight: 19 },
   // SLP articulation detail (web SlpPanel parity: placement cue + progress)
-  slpDetail: { marginTop: 12, backgroundColor: "#FDF2F8", borderWidth: 1, borderColor: "#FBCFE8", borderRadius: RADIUS.md, padding: 12 },
-  slpDetailTitle: { fontSize: 11, fontWeight: "800", color: "#BE185D", textTransform: "uppercase", letterSpacing: 0.6 },
+  slpDetail: { marginTop: 12, backgroundColor: C.dangerWashPink, borderWidth: 1, borderColor: C.dangerBorderPink, borderRadius: RADIUS.md, padding: 12 },
+  slpDetailTitle: { fontSize: 11, fontWeight: "800", color: C.dangerInkPink, textTransform: "uppercase", letterSpacing: 0.6 },
   slpDetailCue: { marginTop: 4, fontSize: 13.5, color: C.ink, fontWeight: "600", lineHeight: 19 },
   slpDetailProgress: { marginTop: 6, fontSize: 12, color: C.muted, fontWeight: "700" },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.divider },

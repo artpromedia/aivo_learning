@@ -173,6 +173,6 @@ const s = StyleSheet.create({
   smallBtnGhostText: { color: C.ink, fontWeight: "800", fontSize: 12 },
   smallBtnPrimary: { borderColor: C.primary, backgroundColor: C.primary },
   smallBtnPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 12 },
-  smallBtnDanger: { borderColor: "#DC2626", backgroundColor: "#DC2626" },
+  smallBtnDanger: { borderColor: C.dangerInk, backgroundColor: C.dangerInk },
   feedback: { marginTop: 10, color: C.teal, fontWeight: "700", fontSize: 12.5 },
 });

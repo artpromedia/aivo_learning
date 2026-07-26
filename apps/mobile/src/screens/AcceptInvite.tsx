@@ -185,7 +185,7 @@ const s = StyleSheet.create({
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16.5 },
   decline: { alignItems: "center", padding: 14 },
   declineText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
-  acceptErr: { color: "#DC2626", fontSize: 13, textAlign: "center", marginBottom: 8 },
+  acceptErr: { color: C.dangerInk, fontSize: 13, textAlign: "center", marginBottom: 8 },
   note: { flexDirection: "row", gap: 9, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   noteText: { flex: 1, fontSize: 12, color: C.slateMuted, lineHeight: 17 },
   tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1, borderColor: C.slateBorder },

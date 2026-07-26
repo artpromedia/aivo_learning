@@ -16,18 +16,19 @@
  *    the slate palette is an adult surface, so it must not use the learner
  *    face.
  *
- * 2. RAW COLOUR LITERALS — REPORTED, not blocking (pass --strict to enforce).
+ * 2. RAW COLOUR LITERALS — BLOCKING, and currently clean.
  *    `packages/design-tokens/tokens.json` is the one source for both
  *    platforms, and a hex typed into a StyleSheet is a value the web will
- *    never get and a theme change will never reach. There are still several
- *    hundred in the app. Converting them is a real migration — each needs a
- *    named semantic token and a visual check on the screen that uses it — so
- *    this reports the count and the sites instead of failing the build on work
- *    that has not been done. It is tracked in
- *    docs/mobile-app/05-design-system.md; making it blocking is the last step
- *    of that migration, not a way to start it.
+ *    never get and a theme change will never reach. There were 410 across 60
+ *    files; all 410 are now tokens, and the replacement was proven
+ *    value-preserving (every token resolves to the exact hex it replaced), so
+ *    the migration changed no rendered colour.
  *
- * Usage:  node scripts/audit-design-tokens.mjs [--json] [--strict]
+ *    Exempt: theme.ts / tierTheme.ts, which re-export the generated tokens,
+ *    and pure white/black, which are compositing values rather than brand
+ *    colours.
+ *
+ * Usage:  node scripts/audit-design-tokens.mjs [--json]
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -84,10 +85,8 @@ for (const file of walk(SRC)) {
   });
 }
 
-const strict = process.argv.includes("--strict");
 const rawColour = findings.filter((f) => f.rule === "raw-colour");
 const typeface = findings.filter((f) => f.rule === "learner-face-on-adult-surface");
-const blocking = strict ? findings : typeface;
 
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify({ findings, summary: { rawColour: rawColour.length, typeface: typeface.length } }, null, 2));
@@ -102,13 +101,14 @@ if (process.argv.includes("--json")) {
 
   if (rawColour.length) {
     const files = new Set(rawColour.map((f) => f.file)).size;
-    const level = strict ? "✗" : "!";
-    console.error(`\n${level} ${rawColour.length} raw colour literal(s) across ${files} file(s) — not yet migrated to @aivo/design-tokens.`);
-    if (strict) for (const f of rawColour) console.error(`  ${f.file}:${f.line}  ${f.detail}`);
-    else console.error("  Run with --strict to list them. Tracked in docs/mobile-app/05-design-system.md.");
+    console.error(`\n✗ ${rawColour.length} raw colour literal(s) across ${files} file(s):\n`);
+    for (const f of rawColour) console.error(`  ${f.file}:${f.line}  ${f.detail}`);
+    console.error("\nAdd it to packages/design-tokens/tokens.json (native.color for a semantic role,");
+    console.error("native.illustration when the colour IS the artwork), then");
+    console.error("`pnpm --filter @aivo/design-tokens build` and use C.<token> / ART.<token>.");
   } else {
     console.log("✓ no raw colour literals");
   }
 }
 
-process.exit(blocking.length ? 1 : 0);
+process.exit(findings.length ? 1 : 0);

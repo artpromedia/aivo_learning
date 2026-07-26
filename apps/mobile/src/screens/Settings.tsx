@@ -320,7 +320,7 @@ const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
   twoCol: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   profileHead: { flexDirection: "row", alignItems: "center", gap: 13, marginBottom: 16 },
   avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
@@ -337,7 +337,7 @@ const s = StyleSheet.create({
   billVal: { fontSize: 13, color: C.ink2, fontWeight: "800", textTransform: "capitalize" },
   rowTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
   rowSub: { fontSize: 12.2, color: C.muted, marginTop: 2, lineHeight: 16 },
-  dangerText: { color: "#DC2626", fontSize: 12.5, fontWeight: "800" },
+  dangerText: { color: C.dangerInk, fontSize: 12.5, fontWeight: "800" },
   outline: { marginTop: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
   outlineText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
 });

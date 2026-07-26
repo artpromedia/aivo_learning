@@ -11,10 +11,10 @@ import { useLearnerProfile } from "@mobile/learnerProfile";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
 const RARITY: Record<string, { emoji: string; bg: string }> = {
-  common: { emoji: "🥉", bg: "#EFF6FF" },
-  rare: { emoji: "🥈", bg: "#F3EEFE" },
-  epic: { emoji: "🥇", bg: "#FEF7E6" },
-  legendary: { emoji: "🏆", bg: "#FEECEB" },
+  common: { emoji: "🥉", bg: C.infoWash },
+  rare: { emoji: "🥈", bg: C.primaryWash },
+  epic: { emoji: "🥇", bg: C.warnWash },
+  legendary: { emoji: "🏆", bg: C.dangerWashWarm },
 };
 
 /** Learner badges — REAL: getEngagementState (earned badges). */

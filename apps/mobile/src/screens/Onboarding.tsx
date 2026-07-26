@@ -152,12 +152,12 @@ function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string;
           <Text style={s.error}>{t("profileError")}</Text>
         ) : (
           <View style={s.brainGrid}>
-            <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
+            <View style={[s.brainCol, { backgroundColor: C.successWash, borderColor: C.successBorder }]}>
               <Text style={[s.brainHead, { color: C.teal }]}>✦ {t("superpowers")}</Text>
               {(superpowers.length ? superpowers : [t("discoverTogether")]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
             </View>
-            <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
-              <Text style={[s.brainHead, { color: "#B45309" }]}>◇ {t("supportAreas")}</Text>
+            <View style={[s.brainCol, { backgroundColor: C.warnWash, borderColor: C.warnBorderSand }]}>
+              <Text style={[s.brainHead, { color: C.warnInk }]}>◇ {t("supportAreas")}</Text>
               {(supportAreas.length ? supportAreas : [t("setDuringLessons")]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
             </View>
           </View>
@@ -251,7 +251,7 @@ const s = StyleSheet.create({
   chipText: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: C.tealWash, borderRadius: RADIUS.md, padding: 12, marginTop: 18 },
   privacyText: { flex: 1, fontSize: 12.5, color: C.teal, fontWeight: "600" },
-  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },

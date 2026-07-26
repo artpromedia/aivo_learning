@@ -41,7 +41,7 @@ export function PinPad({ length = 4, onComplete }: { length?: number; onComplete
 
 const s = StyleSheet.create({
   dots: { flexDirection: "row", gap: 14, marginBottom: 26 },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: "#C9C2DC", backgroundColor: "transparent" },
+  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: C.primaryOnDark, backgroundColor: "transparent" },
   dotFilled: { backgroundColor: C.primary, borderColor: C.primary },
   pad: { width: 252, flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
   key: { width: 72, height: 72, borderRadius: RADIUS.lg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", ...shadow(3) },

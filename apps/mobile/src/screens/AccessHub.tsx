@@ -154,7 +154,7 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: C.slateLine,
     color: C.slateInk,
     fontSize: 14,
   },
@@ -162,7 +162,7 @@ const s = StyleSheet.create({
   primary: { backgroundColor: C.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
   primaryText: { color: "#fff", fontWeight: "800" },
   disabled: { opacity: 0.5 },
-  secondary: { borderWidth: 1, borderColor: "#E5E7EB", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
+  secondary: { borderWidth: 1, borderColor: C.slateLine, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
   secondaryText: { color: C.slateInk, fontWeight: "800" },
   perm: { color: C.slateMuted, fontSize: 12, marginTop: 2 },
 });

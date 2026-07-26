@@ -431,12 +431,12 @@ function Brain({
       )}
       <GradientButton label={t("watchBrain", { name })} onPress={() => setScreen("brain-clone-watch")} />
       <View style={s.brainGrid}>
-        <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
+        <View style={[s.brainCol, { backgroundColor: C.successWash, borderColor: C.successBorder }]}>
           <Text style={[s.brainHead, { color: C.teal }]}>✦ {t("superpowers")}</Text>
           {brain.superpowers.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
         </View>
-        <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
-          <Text style={[s.brainHead, { color: "#B45309" }]}>◇ {t("supportAreas")}</Text>
+        <View style={[s.brainCol, { backgroundColor: C.warnWash, borderColor: C.warnBorderSand }]}>
+          <Text style={[s.brainHead, { color: C.warnInk }]}>◇ {t("supportAreas")}</Text>
           {brain.supportAreas.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
         </View>
       </View>
@@ -497,7 +497,7 @@ const s = StyleSheet.create({
   inviteSub: { fontSize: 13, color: C.muted, marginTop: 3 },
   inviteLabel: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
   inviteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
-  inviteBanner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
+  inviteBanner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
   inviteBannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   inviteCancel: { textAlign: "center", fontWeight: "800", fontSize: 13.5, color: C.muted, paddingVertical: 12 },
   kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

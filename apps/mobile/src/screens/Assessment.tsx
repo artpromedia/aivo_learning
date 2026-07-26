@@ -57,7 +57,7 @@ export function Assessment() {
 
 const s = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28, gap: 12, backgroundColor: "#fff" },
-  tick: { width: 74, height: 74, borderRadius: 37, backgroundColor: "#ECFDF5", alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  tick: { width: 74, height: 74, borderRadius: 37, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk, textAlign: "center" },
   sub: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultRegular, maxWidth: 360 },
   linkBtn: { marginTop: 8, paddingHorizontal: 18, paddingVertical: 10, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.primary },

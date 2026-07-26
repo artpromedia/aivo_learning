@@ -44,11 +44,11 @@ const s = StyleSheet.create({
   cloud: { width: 100, height: 100, resizeMode: "contain" },
   hi: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
   avatar: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  avatarImg: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#F1EEFA", resizeMode: "cover" },
+  avatarImg: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.primaryWash3, resizeMode: "cover" },
   avatarText: { color: "#fff", fontWeight: "800", fontSize: 13 },
   hiText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink2 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink, marginTop: 6 },
   sub: { fontSize: 14, color: C.muted, textAlign: "center", marginTop: 4, fontFamily: FONT.body },
   forgot: { fontSize: 13, color: C.muted, fontWeight: "700", marginTop: 22 },
-  error: { color: "#DC2626", fontWeight: "800", fontSize: 13.5, marginTop: 14, textAlign: "center" },
+  error: { color: C.dangerInk, fontWeight: "800", fontSize: 13.5, marginTop: 14, textAlign: "center" },
 });

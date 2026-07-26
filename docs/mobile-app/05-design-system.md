@@ -62,3 +62,29 @@ NavRail, badges), `components/StateKit.tsx` (the 22-state taxonomy from
 (`useGuardianLearners`, `LearnerSwitcher`, `ScopeGate`).
 
 Semantic variants, not role-specific duplicates.
+
+## Migration record
+
+The 410 raw literals are gone. How, and why it was safe:
+
+- **80 were exact duplicates** of tokens the app already had — `#7C3AED` next
+  to `C.primary`, `#E2E8F0` next to `C.slateBorder`. Those needed no new token
+  at all, which is the clearest sign the problem was drift rather than a
+  missing palette.
+- **114 new semantic tokens** cover the status families that had grown
+  ad-hoc: success / danger / warning / info, each with wash, border, accent and
+  ink shades, plus the brand surfaces and neutrals beyond the existing scales.
+- **10 illustration tokens** in a separate `native.illustration` group,
+  exposed as `ART` rather than `C`. These are colours where the colour IS the
+  content — brain-region hues, stage-scene props, reward-rarity tiers, gradient
+  stops. Naming a brain region `successWash` would be a lie, and sitting it
+  next to the semantic roles would invite someone to reach for it as one.
+
+Every replacement was **proven value-preserving**: a checker walked the diff,
+paired each removed hex with the token that replaced it (accounting for tokens
+already on the line and for the deliberately-untokenized `#fff`), and resolved
+that token against the generated palette. 410 checked, 0 mismatches. The
+migration therefore cannot have changed a rendered colour, which is what made
+it safe to do without a device to look at.
+
+`npm run audit:design` now fails on **both** rules.

@@ -2,7 +2,7 @@ import * as React from "react";
 import { useTranslations } from "@mobile/i18n";
 import { View, Text, StyleSheet } from "react-native";
 import Svg, { Defs, RadialGradient, LinearGradient, Stop, Ellipse, Path, Line, Polygon, Circle } from "react-native-svg";
-import { C, FONT } from "@mobile/theme";
+import { C, FONT, ART } from "@mobile/theme";
 import type { ProfileCategory } from "@/lib/brain-clone";
 
 /**
@@ -15,17 +15,17 @@ import type { ProfileCategory } from "@/lib/brain-clone";
  */
 
 const CATEGORY_COLOR: Record<ProfileCategory, string> = {
-  strengths: "#F59E0B",
-  interests: "#F472B6",
-  academic_starting_points: "#3B82F6",
-  communication: "#8B5CF6",
-  accessibility: "#06B6D4",
-  sensory_support: "#14B8A6",
-  attention_pacing: "#6366F1",
-  motivation: "#EC4899",
-  accommodations: "#10B981",
-  curriculum_context: "#0EA5E9",
-  tutor_strategies: "#A855F7",
+  strengths: C.amber,
+  interests: ART.pink400,
+  academic_starting_points: C.infoAccentStrong,
+  communication: C.primaryLight,
+  accessibility: C.cyanAccent,
+  sensory_support: C.tealDot,
+  attention_pacing: C.indigo,
+  motivation: C.pink,
+  accommodations: C.green,
+  curriculum_context: C.infoAccentSky,
+  tutor_strategies: ART.purple500,
 };
 const ALL_CATEGORIES = Object.keys(CATEGORY_COLOR) as ProfileCategory[];
 
@@ -62,8 +62,8 @@ export function BrainCloneVisual({
       <Svg width="100%" height={150} viewBox="0 0 320 150">
         <Defs>
           <RadialGradient id="bcMaster" cx="50%" cy="45%" r="60%">
-            <Stop offset="0%" stopColor="#EDE9FE" />
-            <Stop offset="100%" stopColor="#C4B5FD" />
+            <Stop offset="0%" stopColor={C.primaryWashDeep} />
+            <Stop offset="100%" stopColor={C.primaryTintSoft} />
           </RadialGradient>
           <LinearGradient id="bcStream" x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0%" stopColor={hsl(primaryHue, 80, 70)} stopOpacity={0.15} />
@@ -86,8 +86,8 @@ export function BrainCloneVisual({
         <Polygon points="188,75 176,69 176,81" fill={hsl(accentHue, 85, 58)} opacity={0.6 + ratio * 0.4} />
 
         {/* master (AIVO) brain — complete, stable, softly lit */}
-        <Ellipse cx={84} cy={75} rx={44} ry={36} fill="url(#bcMaster)" stroke="#A78BFA" strokeWidth={2} />
-        <Path d="M84 41 V109 M67 54 Q84 75 67 96 M101 54 Q84 75 101 96" stroke="#8B5CF6" strokeWidth={1.5} fill="none" opacity={0.55} />
+        <Ellipse cx={84} cy={75} rx={44} ry={36} fill="url(#bcMaster)" stroke={C.primaryTint} strokeWidth={2} />
+        <Path d="M84 41 V109 M67 54 Q84 75 67 96 M101 54 Q84 75 101 96" stroke={C.primaryLight} strokeWidth={1.5} fill="none" opacity={0.55} />
 
         {/* learner brain — dim wireframe → personalized + lit domains */}
         <Ellipse
@@ -114,7 +114,7 @@ export function BrainCloneVisual({
           const y = 75 + Math.sin(angle) * 22;
           const lit = revealed.has(cat);
           return (
-            <Circle key={cat} cx={x} cy={y} r={lit ? 5 : 2.5} fill={lit ? CATEGORY_COLOR[cat] : "#CBD5E1"} opacity={lit ? 0.95 : 0.35} />
+            <Circle key={cat} cx={x} cy={y} r={lit ? 5 : 2.5} fill={lit ? CATEGORY_COLOR[cat] : C.slateBorderStrong} opacity={lit ? 0.95 : 0.35} />
           );
         })}
       </Svg>

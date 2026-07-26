@@ -349,7 +349,7 @@ const s = StyleSheet.create({
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
-  mfaError: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
+  mfaError: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   mfaNotice: { color: C.teal, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   linkRow: { alignItems: "center", paddingVertical: 14 },
   linkText: { fontSize: 13.5, color: C.slateMuted, fontWeight: "700" },

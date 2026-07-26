@@ -58,7 +58,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
               const active = screen === it.id;
               return (
                 <Pressable key={it.id} onPress={() => go(it.id)} style={[s.item, active && { backgroundColor: C.primaryWash }]}>
-                  <View style={[s.itemIcon, { backgroundColor: active ? C.primary : "#F1EEFA" }]}>
+                  <View style={[s.itemIcon, { backgroundColor: active ? C.primary : C.primaryWash3 }]}>
                     <Icon name={it.icon} size={16} color={active ? "#fff" : C.primary} />
                   </View>
                   <Text style={s.itemLabel}>{it.label}</Text>

@@ -212,7 +212,7 @@ const s = StyleSheet.create({
   choice: {
     minHeight: 54,
     borderWidth: 1.5,
-    borderColor: "#EFEAFA",
+    borderColor: C.primaryWash8,
     borderRadius: RADIUS.md,
     backgroundColor: "#fff",
     paddingHorizontal: 15,
@@ -221,7 +221,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  choiceActive: { borderColor: C.green, backgroundColor: "#F1FBF6" },
+  choiceActive: { borderColor: C.green, backgroundColor: C.successWashTint },
   choiceText: {
     flex: 1,
     fontFamily: FONT.headingMd,
@@ -243,7 +243,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     borderWidth: 1,
-    borderColor: "#E6DFF6",
+    borderColor: C.primaryBorderMuted,
     backgroundColor: C.primaryWash2,
     borderRadius: RADIUS.pill,
     paddingLeft: 10,

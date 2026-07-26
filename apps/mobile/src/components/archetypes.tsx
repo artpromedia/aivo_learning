@@ -25,7 +25,7 @@ export function ThreadList({ sections }: { sections: PageSection[] }) {
           {sec.title ? <HeadingText style={{ fontSize: 16, marginBottom: 8 }}>{sec.title}</HeadingText> : null}
           {sec.items.map((it, i) => (
             <View key={i} style={[s.row, i < sec.items.length - 1 && s.divider]}>
-              {it.av ? <Avatar text={it.av} size={42} /> : <EmojiTile emoji={it.icon || "💬"} bg="#EAF4FE" size={42} />}
+              {it.av ? <Avatar text={it.av} size={42} /> : <EmojiTile emoji={it.icon || "💬"} bg={C.blueWash} size={42} />}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.title} numberOfLines={1}>{it.title}</Text>
                 <Text style={s.sub} numberOfLines={1}>{it.sub}</Text>
@@ -58,7 +58,7 @@ export function Agenda({ sections }: { sections: PageSection[] }) {
                   <Text style={s.timeDay}>{day || ""}</Text>
                   <Text style={s.timeVal}>{time || it.sub}</Text>
                 </View>
-                <EmojiTile emoji={it.icon || "📅"} bg="#F3EEFE" size={36} />
+                <EmojiTile emoji={it.icon || "📅"} bg={C.primaryWash} size={36} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={s.title} numberOfLines={1}>{it.title}</Text>
                 </View>
@@ -81,7 +81,7 @@ export function DocumentList({ sections }: { sections: PageSection[] }) {
           {sec.title ? <HeadingText style={{ fontSize: 16, marginBottom: 8 }}>{sec.title}</HeadingText> : null}
           {sec.items.map((it, i) => (
             <View key={i} style={[s.row, i < sec.items.length - 1 && s.divider]}>
-              <EmojiTile emoji={it.icon || "📄"} bg="#F3EEFE" size={40} />
+              <EmojiTile emoji={it.icon || "📄"} bg={C.primaryWash} size={40} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.title} numberOfLines={1}>{it.title}</Text>
                 <Text style={s.sub} numberOfLines={1}>{it.sub}</Text>
@@ -145,7 +145,7 @@ export function ProgressList({ sections }: { sections: PageSection[] }) {
             return (
               <View key={i} style={{ paddingVertical: 11, borderBottomWidth: i < sec.items.length - 1 ? 1 : 0, borderBottomColor: C.divider }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
-                  {it.av ? <Avatar text={it.av} size={34} /> : <EmojiTile emoji={it.icon || "•"} bg="#F3EEFE" size={34} />}
+                  {it.av ? <Avatar text={it.av} size={34} /> : <EmojiTile emoji={it.icon || "•"} bg={C.primaryWash} size={34} />}
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.title} numberOfLines={1}>{it.title}</Text>
                     <Text style={s.sub} numberOfLines={1}>{it.sub}</Text>

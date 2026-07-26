@@ -141,8 +141,8 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                   const label = rs.limit == null ? `${occupied(rs)}` : `${occupied(rs)}/${rs.limit}`;
                   return (
                     <View key={rk} style={[s.seatPill, full && s.seatPillFull]}>
-                      <Text style={[s.seatRole, full && { color: "#B45309" }]}>{rk}</Text>
-                      <Text style={[s.seatCount, full && { color: "#B45309" }]}>{label}</Text>
+                      <Text style={[s.seatRole, full && { color: C.warnInk }]}>{rk}</Text>
+                      <Text style={[s.seatCount, full && { color: C.warnInk }]}>{label}</Text>
                     </View>
                   );
                 })}
@@ -254,17 +254,17 @@ const s = StyleSheet.create({
   headIcon: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 3, lineHeight: 19, fontFamily: FONT.adultRegular },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.ink },
   cardSub: { fontSize: 13, color: C.muted, marginTop: 3, marginBottom: 6, fontFamily: FONT.adultRegular },
   seatStrip: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4, marginBottom: 4 },
   seatPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 6 },
-  seatPillFull: { borderColor: "#FCD9A8", backgroundColor: "#FFF7ED" },
+  seatPillFull: { borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach },
   seatRole: { fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "capitalize" },
   seatCount: { fontSize: 12, fontWeight: "800", color: C.ink },
-  seatBlocked: { marginTop: 12, borderWidth: 1, borderColor: "#FCD9A8", backgroundColor: "#FFF7ED", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
-  seatBlockedText: { color: "#B45309", fontWeight: "700", fontSize: 13, lineHeight: 18 },
+  seatBlocked: { marginTop: 12, borderWidth: 1, borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
+  seatBlockedText: { color: C.warnInk, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 15, marginBottom: 9 },
   role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
   roleActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
@@ -279,7 +279,7 @@ const s = StyleSheet.create({
   statusLine: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
   actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 10 },
   remind: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 7 },
-  remindDone: { borderColor: "#C7F0DF", backgroundColor: "#ECFDF5" },
+  remindDone: { borderColor: C.successBorder, backgroundColor: C.successWash },
   remindText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
-  remove: { fontWeight: "800", fontSize: 13, color: "#DC2626" },
+  remove: { fontWeight: "800", fontSize: 13, color: C.dangerInk },
 });

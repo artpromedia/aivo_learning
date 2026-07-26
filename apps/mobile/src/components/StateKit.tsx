@@ -69,7 +69,7 @@ export function ErrorState({ onRetry }: { onRetry?: () => void }) {
   useAnnounce(t("errorTitle"));
   return (
     <View style={s.wrap}>
-      <View style={[s.bubble, { backgroundColor: "#FEECEB" }]}><Icon name="shield" size={22} color="#DC2626" /></View>
+      <View style={[s.bubble, { backgroundColor: C.dangerWashWarm }]}><Icon name="shield" size={22} color={C.dangerInk} /></View>
       <Text style={s.title}>{t("errorTitle")}</Text>
       <Text style={s.body}>{t("errorBody")}</Text>
       {onRetry ? (
@@ -87,7 +87,7 @@ export function PermissionDenied({ title, body }: { title?: string; body?: strin
   return (
     <View style={s.wrap}>
       <View style={s.lockBubble}>
-        <Icon name="lock" size={22} color="#8A8378" />
+        <Icon name="lock" size={22} color={C.inkWarmMuted} />
       </View>
       <Text style={s.title}>{title ?? t("permTitle")}</Text>
       <Text style={s.body}>{body ?? t("permBody")}</Text>
@@ -115,8 +115,8 @@ export function OfflineBanner({ queued = 0, onSyncNow }: { queued?: number; onSy
   const t = useTranslations("mobile.states");
   useAnnounce(t("offlineTitle"));
   return (
-    <View style={[s.banner, { backgroundColor: "#F1ECE2", borderColor: "#E4D9C2" }]} accessibilityRole="alert">
-      <Icon name="refresh" size={15} color="#8A6D3B" />
+    <View style={[s.banner, { backgroundColor: C.warnWashSand, borderColor: C.warnBorderStone }]} accessibilityRole="alert">
+      <Icon name="refresh" size={15} color={C.warnInkTaupe} />
       <Text style={s.bannerText}>{queued > 0 ? t("offlineQueued", { count: queued }) : t("offlineTitle")}</Text>
       {onSyncNow && queued > 0 ? (
         <Pressable onPress={onSyncNow} accessibilityRole="button" style={s.bannerBtn}>
@@ -132,7 +132,7 @@ export function StaleChip({ minutes, onRefresh }: { minutes: number; onRefresh?:
   const t = useTranslations("mobile.states");
   return (
     <View style={s.chip} accessibilityRole="text">
-      <Icon name="refresh" size={12} color="#B45309" />
+      <Icon name="refresh" size={12} color={C.warnInk} />
       <Text style={s.chipText}>{t("updatedAgo", { minutes })}</Text>
       {onRefresh ? (
         <Pressable onPress={onRefresh} accessibilityRole="button" hitSlop={8}>
@@ -147,9 +147,9 @@ export function StaleChip({ minutes, onRefresh }: { minutes: number; onRefresh?:
 export function SyncPendingBadge() {
   const t = useTranslations("mobile.states");
   return (
-    <View style={[s.chip, { backgroundColor: "#EAF4FE", borderColor: "#CFE4FA" }]}>
-      <Icon name="refresh" size={12} color="#1D4ED8" />
-      <Text style={[s.chipText, { color: "#1D4ED8" }]}>{t("willSync")}</Text>
+    <View style={[s.chip, { backgroundColor: C.blueWash, borderColor: C.infoBorder }]}>
+      <Icon name="refresh" size={12} color={C.infoInk} />
+      <Text style={[s.chipText, { color: C.infoInk }]}>{t("willSync")}</Text>
     </View>
   );
 }
@@ -178,9 +178,9 @@ export function AccessRevoked({ learner, contact }: { learner?: string | null; c
   const t = useTranslations("mobile.states");
   useAnnounce(t("revokedTitle"));
   return (
-    <View style={[s.banner, { backgroundColor: "#FEECEB", borderColor: "#F7C9C6" }]} accessibilityRole="alert">
-      <Icon name="lock" size={15} color="#B91C1C" />
-      <Text style={[s.bannerText, { color: "#7F1D1D" }]}>
+    <View style={[s.banner, { backgroundColor: C.dangerWashWarm, borderColor: C.dangerBorderWarm }]} accessibilityRole="alert">
+      <Icon name="lock" size={15} color={C.dangerInkDeep} />
+      <Text style={[s.bannerText, { color: C.dangerInkDeepest }]}>
         {learner ? t("revokedNamed", { learner }) : t("revokedTitle")}
         {contact ? ` ${t("revokedContact", { contact })}` : ""}
       </Text>
@@ -219,7 +219,7 @@ export function InviteUnavailable({ onRequestNew }: { onRequestNew?: () => void 
   const t = useTranslations("mobile.states");
   return (
     <View style={s.wrap}>
-      <View style={s.lockBubble}><Icon name="mail" size={22} color="#8A8378" /></View>
+      <View style={s.lockBubble}><Icon name="mail" size={22} color={C.inkWarmMuted} /></View>
       <Text style={s.title}>{t("inviteExpiredTitle")}</Text>
       <Text style={s.body}>{t("inviteExpiredBody")}</Text>
       {onRequestNew ? (
@@ -234,7 +234,7 @@ export function InviteUnavailable({ onRequestNew }: { onRequestNew?: () => void 
 export function FieldError({ children }: { children: React.ReactNode }) {
   return (
     <View style={s.fieldErr} accessibilityLiveRegion="polite">
-      <Icon name="shield" size={13} color="#DC2626" />
+      <Icon name="shield" size={13} color={C.dangerInk} />
       <Text style={s.fieldErrText}>{children}</Text>
     </View>
   );
@@ -281,7 +281,7 @@ export const NATIVE_STATE_COVERAGE: readonly StateId[] = [
 
 const s = StyleSheet.create({
   wrap: { padding: 34, alignItems: "center", justifyContent: "center" },
-  bubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#F1EEFA", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  bubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.primaryWash3, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   title: { fontWeight: "800", fontSize: 16, color: C.ink, marginBottom: 4, textAlign: "center" },
   body: { fontSize: 13.5, color: C.muted, textAlign: "center", lineHeight: 19, maxWidth: 280 },
   sub: { marginTop: 10, color: C.muted, fontWeight: "700" },
@@ -289,18 +289,18 @@ const s = StyleSheet.create({
   retryText: { color: "#fff", fontWeight: "800", fontSize: 13 },
   ghostBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: TARGET.min, marginTop: 14 },
   ghostBtnText: { color: C.ink, fontWeight: "800", fontSize: 13 },
-  lockBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#F1ECE2", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  lockBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.warnWashSand, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   fieldErr: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
-  fieldErrText: { color: "#DC2626", fontWeight: "700", fontSize: 12.5 },
+  fieldErrText: { color: C.dangerInk, fontWeight: "700", fontSize: 12.5 },
   skeletonCard: { backgroundColor: C.card, borderRadius: RADIUS.card, borderWidth: 1, borderColor: C.border, padding: 16, gap: 10 },
   skeletonBar: { height: 12, borderRadius: 9999, backgroundColor: C.divider, marginBottom: 8 },
   banner: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10 },
   bannerText: { flex: 1, fontSize: 13, fontWeight: "700", color: C.ink2 },
   bannerBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: C.primary },
   bannerBtnText: { color: "#fff", fontWeight: "800", fontSize: 12 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderWidth: 1, borderColor: "#F3E3C2", backgroundColor: "#FEF7E6", borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 5 },
-  chipText: { fontSize: 12, fontWeight: "800", color: "#B45309" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderWidth: 1, borderColor: C.warnBorderTan, backgroundColor: C.warnWash, borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 5 },
+  chipText: { fontSize: 12, fontWeight: "800", color: C.warnInk },
   restricted: { borderWidth: 1, borderStyle: "dashed", borderColor: C.border, backgroundColor: C.divider, borderRadius: RADIUS.lg, padding: 16, gap: 4 },
   restrictedTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
-  conflict: { borderWidth: 1, borderColor: "#F3E3C2", backgroundColor: "#FEF7E6", borderRadius: RADIUS.lg, padding: 16 },
+  conflict: { borderWidth: 1, borderColor: C.warnBorderTan, backgroundColor: C.warnWash, borderRadius: RADIUS.lg, padding: 16 },
 });

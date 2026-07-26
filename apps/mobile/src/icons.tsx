@@ -1,6 +1,7 @@
 import * as React from "react";
 import { I18nManager } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { C } from "@mobile/theme";
 
 /** Stroke-icon paths ported from the mobile design (lucide-style, 24×24). */
 export const ICON_PATHS: Record<string, string> = {
@@ -52,7 +53,7 @@ const MIRROR_IN_RTL = new Set(["chevron", "chevronLeft", "send"]);
 export function Icon({
   name,
   size = 20,
-  color = "#7C3AED",
+  color = C.primary,
   strokeWidth = 2,
 }: {
   name: string;

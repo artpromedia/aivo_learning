@@ -25,7 +25,7 @@ function GrowthRing({ pct }: { pct: number }) {
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
       <Svg width={size} height={size} style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke="#E4DDF4" strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.borderSoft} strokeWidth={stroke} fill="none" />
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={C.primary} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${(circ * pct) / 100} ${circ}`} />
       </Svg>
       <View style={s.ringInner}>
@@ -94,7 +94,7 @@ export function Complete({ tablet }: { tablet?: boolean }) {
         <Text style={{ fontSize: 15, color: theme.textMuted, marginBottom: 18 }}>{t("sub")}</Text>
         <View style={s.row}>
           <View style={{ flex: 1 }}>{recapCard}</View>
-          <LinearGradient colors={["#F1ECFD", "#EDE7FB"]} style={s.ringPanel}>
+          <LinearGradient colors={[C.primaryWash6, C.primaryWash7]} style={s.ringPanel}>
             <GrowthRing pct={ringPct} />
             {rewardLine}
             {badgesLine}

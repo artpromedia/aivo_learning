@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, shadow, ART } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, MasteryMap } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session, Report, IEP } from "@/lib/contracts/types";
@@ -18,10 +18,10 @@ import type { Result } from "@/lib/contracts/types";
  *  body that is sent, so the family receives it in the caregiver's language
  *  rather than the English literal this used to hardcode. */
 const CHEERS = [
-  { key: "cheerGreatJob", bg: "#FEF3C7" },
-  { key: "cheerKeepGoing", bg: "#E0E7FF" },
-  { key: "cheerSoProud", bg: "#FCE7F3" },
-  { key: "cheerLoveYou", bg: "#FEE2E2" },
+  { key: "cheerGreatJob", bg: C.warnWashAmber },
+  { key: "cheerKeepGoing", bg: ART.indigo100 },
+  { key: "cheerSoProud", bg: ART.pink100 },
+  { key: "cheerLoveYou", bg: C.dangerWashStrong },
 ];
 
 const activityIcon = (kind: ActivityEvent["kind"]) =>
@@ -109,7 +109,7 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
 
   return (
     <View>
-      <LinearGradient colors={["#FFF7ED", "#FAF5FF"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
+      <LinearGradient colors={[C.warnWashPeach, C.primaryWash9]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
         <Text style={s.hi}>{t("hi")}</Text>
         <Text style={s.heroTitle}>{t("heroTitle", { name })}</Text>
         <Text style={s.heroSub}>{t("heroSub", { name })}</Text>
@@ -325,7 +325,7 @@ const s = StyleSheet.create({
   switchChipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   switchChipText: { fontWeight: "800", fontSize: 13, color: C.muted },
   switchChipTextActive: { color: C.primary },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   section: { fontSize: 11, fontWeight: "800", color: C.slateMutedLight, letterSpacing: 0.8, marginBottom: 10 },
   kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -348,6 +348,6 @@ const s = StyleSheet.create({
   cheer: { flexGrow: 1, flexBasis: "45%", alignItems: "center", justifyContent: "center", borderRadius: RADIUS.md, paddingVertical: 14 },
   cheerSent: { opacity: 0.65 },
   cheerText: { fontWeight: "800", fontSize: 14, color: C.ink2 },
-  note: { backgroundColor: "#FFF7ED", borderRadius: RADIUS.md, padding: 13, marginTop: 16 },
-  noteText: { fontSize: 12.5, color: "#B45309", fontWeight: "600", lineHeight: 18 },
+  note: { backgroundColor: C.warnWashPeach, borderRadius: RADIUS.md, padding: 13, marginTop: 16 },
+  noteText: { fontSize: 12.5, color: C.warnInk, fontWeight: "600", lineHeight: 18 },
 });

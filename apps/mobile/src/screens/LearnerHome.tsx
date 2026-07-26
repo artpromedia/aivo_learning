@@ -129,7 +129,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
         <View style={s.steps}>
           {journeyLessons.map((l, i) => (
             <React.Fragment key={l.id}>
-              {i > 0 ? <View style={[s.conn, { backgroundColor: "#E0DAEE" }]} /> : null}
+              {i > 0 ? <View style={[s.conn, { backgroundColor: C.primaryBorderSoft }]} /> : null}
               <Step kind={l.status === "completed" ? "done" : l.status === "in_progress" ? "current" : "todo"} />
             </React.Fragment>
           ))}
@@ -177,7 +177,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
 function Step({ kind }: { kind: "done" | "current" | "todo" }) {
   if (kind === "done") return <View style={[s.dot, { backgroundColor: C.tealDot }]}><Icon name="check" size={13} color="#fff" strokeWidth={2.6} /></View>;
   if (kind === "current") return <View style={[s.dotLg, { backgroundColor: C.primary }]}><Text style={{ color: "#fff", fontSize: 13 }}>★</Text></View>;
-  return <View style={[s.dot, { backgroundColor: "#fff", borderWidth: 2, borderColor: "#E0DAEE" }]} />;
+  return <View style={[s.dot, { backgroundColor: "#fff", borderWidth: 2, borderColor: C.primaryBorderSoft }]} />;
 }
 
 const s = StyleSheet.create({
@@ -196,7 +196,7 @@ const s = StyleSheet.create({
   heroBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
   heroEmoji: { fontSize: 64, marginLeft: 6 },
 
-  homework: { flexDirection: "row", alignItems: "center", gap: 14, borderWidth: 1, borderColor: "#CDEBE4", borderRadius: RADIUS.banner, padding: 16 },
+  homework: { flexDirection: "row", alignItems: "center", gap: 14, borderWidth: 1, borderColor: C.successBorderTint, borderRadius: RADIUS.banner, padding: 16 },
   hwTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink },
   hwBody: { fontSize: 13, color: C.ink2, marginTop: 2, fontFamily: FONT.body },
   hwCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },

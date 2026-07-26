@@ -68,12 +68,12 @@ function TabButton({
       style={s.tabBtn}
     >
       <View>
-        <Icon name={item.icon} size={20} color={active ? C.primary : "#8A82A0"} />
+        <Icon name={item.icon} size={20} color={active ? C.primary : C.muted} />
         <Badge count={badge} />
       </View>
       <Text
         numberOfLines={1}
-        style={[s.tabLabel, { color: active ? C.primary : "#8A82A0", fontWeight: active ? "800" : "700" }]}
+        style={[s.tabLabel, { color: active ? C.primary : C.muted, fontWeight: active ? "800" : "700" }]}
       >
         {label}
       </Text>
@@ -185,9 +185,9 @@ function MoreRow({ item, active, onPress }: { item: NavItem; active: boolean; on
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
-      style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: "#F6F1FE" } : null]}
+      style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: C.primaryWash5 } : null]}
     >
-      <View style={[s.icoWrap, { backgroundColor: active ? C.primary : "#F1EEFA" }]}>
+      <View style={[s.icoWrap, { backgroundColor: active ? C.primary : C.primaryWash3 }]}>
         <Icon name={item.icon} size={16} color={active ? "#fff" : C.primary} />
       </View>
       <Text style={{ fontWeight: "800", fontSize: 13, color: C.ink, flexShrink: 1 }}>{label}</Text>
@@ -215,9 +215,9 @@ export function NavRail({
   const items = [...tabsFor(role), ...top, ...utility];
   const bg = tier?.card ?? "#fff";
   const border = tier?.cardBorder ?? C.border;
-  const idle = tier?.textMuted ?? "#8A82A0";
+  const idle = tier?.textMuted ?? C.muted;
   const activeColor = tier?.accent ?? C.primary;
-  const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : "#F1EEFA";
+  const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : C.primaryWash3;
 
   return (
     <View style={[s.rail, { backgroundColor: bg, borderRightColor: border }]}>
@@ -282,15 +282,15 @@ const s = StyleSheet.create({
   tabLabel: { fontSize: TYPE_MIN.navLabelMin, textAlign: "center" },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 30 },
-  grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: "#E0DAEE", alignSelf: "center", marginBottom: 16 },
+  grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: C.primaryBorderSoft, alignSelf: "center", marginBottom: 16 },
   sheetHead: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16, paddingHorizontal: 6 },
   groupHeading: { marginTop: 14, marginBottom: 6, paddingHorizontal: 6, fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   gridBtn: { width: "48%", flexGrow: 1, minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12, backgroundColor: "#fff" },
   icoWrap: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  closeBtn: { marginTop: 14, backgroundColor: "#F4F1FB", borderRadius: 14, padding: 14, alignItems: "center" },
+  closeBtn: { marginTop: 14, backgroundColor: C.primaryWash2, borderRadius: 14, padding: 14, alignItems: "center" },
   scenarioLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
-  segment: { flexDirection: "row", backgroundColor: "#F4F1FB", borderRadius: 12, padding: 4, gap: 4 },
+  segment: { flexDirection: "row", backgroundColor: C.primaryWash2, borderRadius: 12, padding: 4, gap: 4 },
   segBtn: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 9 },
   badge: {
     position: "absolute", top: -6, left: 12, minWidth: 17, height: 17, borderRadius: 9,

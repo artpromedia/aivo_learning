@@ -121,6 +121,6 @@ const s = StyleSheet.create({
   chipTextOn: { color: C.primaryDeep },
   input: { minHeight: 72, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, marginBottom: 8, color: C.slateInk, fontSize: 14, textAlignVertical: "top" },
   note: { marginTop: 8, fontSize: 12.5, fontWeight: "700", color: C.teal },
-  noteErr: { color: "#9F1239" },
+  noteErr: { color: C.dangerInkRoseDeep },
   ackBlock: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.border },
 });

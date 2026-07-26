@@ -521,7 +521,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           ) : null}
           {learnersR.status === "error" ? (
             <Pressable onPress={learnersR.reload} style={s.learnerRetry} accessibilityRole="button">
-              <Icon name="refresh" size={13} color="#DC2626" />
+              <Icon name="refresh" size={13} color={C.dangerInk} />
               <Text style={s.learnerRetryText}>{t("learnersLoadFailed")}</Text>
             </Pressable>
           ) : learnersR.status === "success" && learners.length === 0 ? (
@@ -729,7 +729,7 @@ const s = StyleSheet.create({
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   current: { flexDirection: "row", alignItems: "center", backgroundColor: C.primary, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
   curRow: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -763,15 +763,15 @@ const s = StyleSheet.create({
   chipTextOn: { color: C.primary },
   learnerHint: { fontSize: 13, color: C.muted, fontWeight: "600" },
   learnerRetry: { flexDirection: "row", alignItems: "center", gap: 6 },
-  learnerRetryText: { color: "#DC2626", fontWeight: "700", fontSize: 12.5 },
+  learnerRetryText: { color: C.dangerInk, fontWeight: "700", fontSize: 12.5 },
   consentRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center", marginTop: 1, backgroundColor: "#fff" },
   checkboxOn: { backgroundColor: C.primary, borderColor: C.primary },
   consentText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "600", lineHeight: 18 },
   // waiting-for-payment state
-  waitCard: { backgroundColor: "#FEF7E6", borderWidth: 1, borderColor: "#F5E3B8", borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
-  waitTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: "#B45309" },
-  waitBody: { fontSize: 13, color: "#8A6A1F", fontWeight: "600", marginTop: 4, lineHeight: 18 },
+  waitCard: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGoldSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
+  waitTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.warnInk },
+  waitBody: { fontSize: 13, color: C.warnInkBronze, fontWeight: "600", marginTop: 4, lineHeight: 18 },
   // iOS store-policy fallback + web hints
   webFallback: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
   webFallbackText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "700", lineHeight: 18 },
@@ -779,8 +779,8 @@ const s = StyleSheet.create({
   restoreText: { fontSize: 13.5, fontWeight: "800", color: C.primary },
   webHint: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
   // honest action errors (checkout / portal) — retry is the CTA itself
-  errBanner: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
-  errText: { color: "#DC2626", fontWeight: "700", fontSize: 13 },
+  errBanner: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
+  errText: { color: C.dangerInk, fontWeight: "700", fontSize: 13 },
 
   // ---- per-learner plan management ----
   sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.adultRegular },
@@ -796,8 +796,8 @@ const s = StyleSheet.create({
   learnerCardPrice: { fontSize: 12.5, color: C.muted, marginTop: 2, fontWeight: "600" },
   statusPill: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
   statusPillText: { color: C.primary, fontWeight: "800", fontSize: 11.5, textTransform: "capitalize" },
-  planTrialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#0369A1" },
-  cancelNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#B45309" },
+  planTrialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: C.infoInkOcean },
+  cancelNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: C.warnInk },
   orgNote: { marginTop: 10, fontSize: 12.5, color: C.muted, fontWeight: "600", lineHeight: 18 },
   usageCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 12, ...shadow(2) },
   usageRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
@@ -826,9 +826,9 @@ const s = StyleSheet.create({
   saveBtnDim: { opacity: 0.45 },
   saveBtnText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
   unsavedHint: { fontSize: 12, color: C.muted, fontWeight: "700" },
-  savedRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
+  savedRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
   savedText: { color: C.teal, fontWeight: "800", fontSize: 12.5, flex: 1 },
-  saveError: { marginTop: 12, color: "#DC2626", fontWeight: "800", fontSize: 12.5 },
+  saveError: { marginTop: 12, color: C.dangerInk, fontWeight: "800", fontSize: 12.5 },
 });
 
 /**

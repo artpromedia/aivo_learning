@@ -11,10 +11,10 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { useTranslations } from "@mobile/i18n";
 
 const RARITY: Record<string, { emoji: string; bg: string }> = {
-  common: { emoji: "🥉", bg: "#EFF6FF" },
-  rare: { emoji: "🥈", bg: "#F3EEFE" },
-  epic: { emoji: "🥇", bg: "#FEF7E6" },
-  legendary: { emoji: "🏆", bg: "#FEECEB" },
+  common: { emoji: "🥉", bg: C.infoWash },
+  rare: { emoji: "🥈", bg: C.primaryWash },
+  epic: { emoji: "🥇", bg: C.warnWash },
+  legendary: { emoji: "🏆", bg: C.dangerWashWarm },
 };
 
 /** Learner rewards — REAL: getEngagementState (xp / streak / badges / coins). */
@@ -56,11 +56,11 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
           const stars = rew.data?.stars;
           const STATS = [
             typeof stars === "number"
-              ? { emoji: "⭐", value: String(stars), label: t("stars"), color: "#F59E0B" }
-              : { emoji: "⭐", value: String(st!.xp), label: t("xp"), color: "#F59E0B" },
-            { emoji: "🔥", value: String(streakDays), label: t("dayStreak"), color: "#0D9488" },
-            { emoji: "🏅", value: String(st!.badges.length), label: t("badges"), color: "#7C3AED" },
-            { emoji: "🪙", value: String(st!.currency.coins), label: t("coins"), color: "#0EA5E9" },
+              ? { emoji: "⭐", value: String(stars), label: t("stars"), color: C.amber }
+              : { emoji: "⭐", value: String(st!.xp), label: t("xp"), color: C.amber },
+            { emoji: "🔥", value: String(streakDays), label: t("dayStreak"), color: C.teal },
+            { emoji: "🏅", value: String(st!.badges.length), label: t("badges"), color: C.primary },
+            { emoji: "🪙", value: String(st!.currency.coins), label: t("coins"), color: C.infoAccentSky },
           ];
           return (
             <>

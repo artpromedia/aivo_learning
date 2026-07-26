@@ -152,12 +152,12 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
 const ACTIVATE_ACTION = [{ name: "activate" as const }];
 
 const s = StyleSheet.create({
-  activeRing: { borderWidth: 3, borderColor: "#FFB700", padding: 2, backgroundColor: "rgba(255,183,0,0.10)" },
-  bar: { position: "absolute", left: 14, right: 14, bottom: 18, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#1C1733", borderRadius: RADIUS.lg, paddingVertical: 12, paddingHorizontal: 14, ...shadow(14) },
+  activeRing: { borderWidth: 3, borderColor: C.scanHighlight, padding: 2, backgroundColor: "rgba(255,183,0,0.10)" },
+  bar: { position: "absolute", left: 14, right: 14, bottom: 18, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.ink, borderRadius: RADIUS.lg, paddingVertical: 12, paddingHorizontal: 14, ...shadow(14) },
   barTitle: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
-  barHint: { color: "#C9C2DC", fontSize: 11.5, marginTop: 1 },
+  barHint: { color: C.primaryOnDark, fontSize: 11.5, marginTop: 1 },
   nextBtn: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
   nextText: { color: "#fff", fontWeight: "800", fontSize: 13 },
-  selectBtn: { backgroundColor: "#FFB700", borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
-  selectText: { color: "#1C1733", fontWeight: "800", fontSize: 14 },
+  selectBtn: { backgroundColor: C.scanHighlight, borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  selectText: { color: C.ink, fontWeight: "800", fontSize: 14 },
 });

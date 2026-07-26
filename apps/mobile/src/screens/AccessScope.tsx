@@ -199,8 +199,8 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   learner: { fontWeight: "800", fontSize: 14, color: C.ink },
   status: { fontWeight: "800", fontSize: 11.5, overflow: "hidden", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, textTransform: "uppercase" },
-  ok: { color: C.teal, backgroundColor: "#ECFDF5" },
-  pending: { color: C.amber, backgroundColor: "#FEF3C7" },
+  ok: { color: C.teal, backgroundColor: C.successWash },
+  pending: { color: C.amber, backgroundColor: C.warnWashAmber },
   rel: { fontSize: 12.5, color: C.muted, marginTop: 3, textTransform: "capitalize" },
   section: { fontSize: 11, fontWeight: "800", color: C.muted, letterSpacing: 0.8, marginTop: 18, marginBottom: 10 },
   perms: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 8 },
@@ -212,5 +212,5 @@ const s = StyleSheet.create({
   btnGhost: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center", marginTop: 0 },
   btnGhostText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
   btnDim: { opacity: 0.6 },
-  error: { color: "#DC2626", fontWeight: "700", fontSize: 13, marginBottom: 8 },
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginBottom: 8 },
 });

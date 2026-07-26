@@ -461,7 +461,7 @@ function GoalBankPanel({ iep, onOk, onErr, reload, onClose }: TabProps & { onClo
   );
 }
 
-const GOAL_TINT: Record<string, string> = { on_track: "#10B981", monitor: "#D97706", off_track: "#EF4444" };
+const GOAL_TINT: Record<string, string> = { on_track: C.green, monitor: C.warnInkStrong, off_track: C.badge };
 
 function GoalCard({ iep, goalId, onOk, onErr, reload }: TabProps & { goalId: string }) {
   const t = useTranslations("iep");
@@ -650,7 +650,7 @@ function AccomRow({ iep, accomId, onOk, onErr, reload }: TabProps & { accomId: s
         disabled={busy}
         onValueChange={toggle}
         accessibilityLabel={a.name}
-        trackColor={{ true: C.primary, false: "#CBD5E1" }}
+        trackColor={{ true: C.primary, false: C.slateBorderStrong }}
       />
     </View>
   );
@@ -916,10 +916,10 @@ const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink },
   sub: { fontSize: 12.5, color: C.muted, marginTop: 2, lineHeight: 17 },
   badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 12 },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
-  bannerErr: { backgroundColor: "#FEECEB", borderColor: "#FCA5A5" },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  bannerErr: { backgroundColor: C.dangerWashWarm, borderColor: C.dangerBorderStrong },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13 },
-  bannerTextErr: { color: "#B91C1C" },
+  bannerTextErr: { color: C.dangerInkDeep },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   tabRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 14 },
   tabChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
@@ -940,8 +940,8 @@ const s = StyleSheet.create({
   proposalBody: { fontSize: 12.5, color: C.muted, marginTop: 2, lineHeight: 18 },
   proposalRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 10 },
   proposalCount: { fontSize: 12, fontWeight: "700", color: C.slateMuted },
-  agreedCard: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  agreedText: { flex: 1, color: "#047857", fontWeight: "700", fontSize: 12.5, lineHeight: 17 },
+  agreedCard: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  agreedText: { flex: 1, color: C.successInkDeep, fontWeight: "700", fontSize: 12.5, lineHeight: 17 },
   miniBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
   miniBtnText: { color: C.ink2, fontWeight: "800", fontSize: 12 },
   miniPrimary: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
@@ -950,7 +950,7 @@ const s = StyleSheet.create({
   goalText: { fontSize: 14, color: C.ink, fontWeight: "700", lineHeight: 20, marginTop: 2 },
   goalPctRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 8 },
   goalPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22 },
-  meter: { height: 8, borderRadius: 999, backgroundColor: "#F1F5F9", overflow: "hidden", marginVertical: 8 },
+  meter: { height: 8, borderRadius: 999, backgroundColor: C.slateBorderSoft, overflow: "hidden", marginVertical: 8 },
   meterFill: { height: "100%", borderRadius: 999 },
   historyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   historyValue: { fontWeight: "800", fontSize: 13, color: C.ink, minWidth: 28 },
@@ -959,9 +959,9 @@ const s = StyleSheet.create({
   itemTitle: { fontWeight: "800", fontSize: 13.5, color: C.ink },
   modRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.primary },
-  warnCard: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: RADIUS.lg, padding: 14 },
-  warnTitle: { color: "#B45309", fontWeight: "800", fontSize: 13, marginBottom: 4 },
-  warnBody: { color: "#8A6A2C", fontSize: 12.5, lineHeight: 18 },
+  warnCard: { backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.lg, padding: 14 },
+  warnTitle: { color: C.warnInk, fontWeight: "800", fontSize: 13, marginBottom: 4 },
+  warnBody: { color: C.warnInkOlive, fontSize: 12.5, lineHeight: 18 },
   kpiGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   kpiTile: { flexBasis: "47%", flexGrow: 1, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 12 },
   kpiLabel: { fontSize: 11, fontWeight: "800", color: C.muted },
@@ -972,8 +972,8 @@ const s = StyleSheet.create({
   meetingMon: { fontSize: 10, fontWeight: "800", color: C.muted, textTransform: "uppercase" },
   meetingDay: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink },
   complianceRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  infoCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#DBEAFE", borderRadius: RADIUS.lg, padding: 14 },
-  infoText: { flex: 1, color: "#1E40AF", fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
+  infoCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.infoWash, borderWidth: 1, borderColor: C.infoWashStrong, borderRadius: RADIUS.lg, padding: 14 },
+  infoText: { flex: 1, color: C.infoInkDeep, fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
   signerBlock: { borderBottomWidth: 1, borderBottomColor: C.divider, paddingVertical: 8 },
   signerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   consentRow: { flexDirection: "row", alignItems: "center", gap: 10 },
