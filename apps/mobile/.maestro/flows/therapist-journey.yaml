@@ -1,0 +1,75 @@
+# Therapist journey — PAST the login assertion.
+#
+# `login-therapist.yaml` signs in and asserts the caseload strapline, then
+# stops. This walks the therapist's real destinations — caseload, sessions,
+# notes, goals — and writes a session note, which is the one step that proves
+# the write path and not just the read path.
+#
+# The note assertion is on "Note saved.", which the screen renders ONLY after
+# the create call returns the server's success envelope. A locally-optimistic
+# note would not produce it.
+#
+# Prerequisites (staging seed): MAESTRO_THERAPIST_EMAIL / _PASSWORD exist, the
+# account holds the therapist role, and the caseload has at least one assigned
+# learner (the notes composer is scoped to an assigned learner).
+appId: com.aivo.mobile
+name: therapist-journey
+tags:
+  - therapist
+  - journey
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Therapist"
+      EMAIL: ${MAESTRO_THERAPIST_EMAIL}
+      PASSWORD: ${MAESTRO_THERAPIST_PASSWORD}
+
+# ── Home: caseload dashboard ─────────────────────────────────────────────────
+- extendedWaitUntil:
+    visible: "Your caseload clients and their goals at a glance."
+    timeout: 20000
+
+# ── Tab 2: Clients (caseload) ────────────────────────────────────────────────
+- tapOn: "Clients"
+- extendedWaitUntil:
+    visible: "My caseload"
+    timeout: 20000
+
+# ── Tab 3: Sessions ──────────────────────────────────────────────────────────
+- tapOn: "Sessions"
+- extendedWaitUntil:
+    visible: "Scheduled and past therapy sessions with session notes."
+    timeout: 20000
+
+# ── More menu: Notes — read, then WRITE ──────────────────────────────────────
+- tapOn: "More"
+- tapOn: "Notes"
+- extendedWaitUntil:
+    visible: "Therapy and support notes for your caseload. Only assigned learners are shown."
+    timeout: 20000
+
+- tapOn: "Session observations, progress, recommendations…"
+- inputText: "Maestro journey check — articulation practice, /s/ blends in structured play."
+- hideKeyboard
+- tapOn: "Save note"
+# Server-confirmed only: the banner is rendered from the create call's success
+# envelope, so asserting it asserts the real persisted write.
+- extendedWaitUntil:
+    visible: "Note saved."
+    timeout: 30000
+
+# ── More menu: Goals ─────────────────────────────────────────────────────────
+- tapOn: "More"
+- tapOn: "Goals"
+- extendedWaitUntil:
+    visible: "Track articulation and language goals; contribute to the IEP."
+    timeout: 20000
+
+# ── Back unwinds the trail rather than closing the app ───────────────────────
+- back
+- assertVisible: "Therapy and support notes for your caseload. Only assigned learners are shown."
+- back
+- extendedWaitUntil:
+    visible: "Scheduled and past therapy sessions with session notes."
+    timeout: 20000

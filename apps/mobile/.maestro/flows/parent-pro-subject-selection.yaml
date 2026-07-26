@@ -25,8 +25,8 @@ tags:
       ROLE_LABEL: "Parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
-# Bottom tab bar is icon-only; the "More" button (accessibility label) opens
-# the labelled navigation sheet.
+# Every bottom tab carries a visible label; "More" opens the full destination
+# sheet for the role.
 - tapOn: "More"
 - tapOn: "Settings"
 - scrollUntilVisible:

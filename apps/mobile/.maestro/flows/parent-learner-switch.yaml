@@ -1,0 +1,65 @@
+# Parent multi-learner isolation — E2E-PAR-01.
+#
+# This is the end-to-end half of the two-learner regression suite. The parent
+# home read `learners[0]` for its at-a-glance strip while Progress, Sessions,
+# Calendar, Reports and Notifications all honoured the guardian's selection: a
+# parent of two who chose their second child came back to a home screen
+# summarising the FIRST child's lessons, IEP goals, homework and care team —
+# captioned with the second child's name. One roster, two answers to "whose
+# data am I looking at".
+#
+# The component suite pins the reads; this pins what the parent actually SEES,
+# including that the selection survives navigating away and back.
+#
+# Prerequisites (staging seed): MAESTRO_PARENT_EMAIL's account has at least TWO
+# learners, named by MAESTRO_LEARNER_A_NAME and MAESTRO_LEARNER_B_NAME (first
+# names, as the switcher chips render them).
+appId: com.aivo.mobile
+name: parent-learner-switch
+tags:
+  - parent
+  - journey
+  - multi-learner
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+
+# ── Learner A is the initial selection ───────────────────────────────────────
+- extendedWaitUntil:
+    visible: "${MAESTRO_LEARNER_A_NAME} at a glance"
+    timeout: 30000
+
+# ── Switch to learner B ──────────────────────────────────────────────────────
+- tapOn: ${MAESTRO_LEARNER_B_NAME}
+# The caption and the summary underneath must move together. Asserting the
+# caption alone is what the old bug would have passed: it flipped to B while
+# the counts stayed A's.
+- extendedWaitUntil:
+    visible: "${MAESTRO_LEARNER_B_NAME} at a glance"
+    timeout: 30000
+- assertNotVisible: "${MAESTRO_LEARNER_A_NAME} at a glance"
+
+# ── The selection follows the parent across surfaces ─────────────────────────
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: ".*${MAESTRO_LEARNER_B_NAME}.*"
+    timeout: 30000
+
+- tapOn: "IEP"
+- extendedWaitUntil:
+    visible: ".*${MAESTRO_LEARNER_B_NAME}.*"
+    timeout: 30000
+# IEP review is a learner-scoped TAB. It used to resolve only from the drill-in
+# detail, so tapping the tab always landed on a roster picker — even for a
+# parent with one child. It must open the ACTIVE learner's IEP directly.
+- assertNotVisible: "Choose a learner"
+
+# ── And back on home, B is still selected ────────────────────────────────────
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible: "${MAESTRO_LEARNER_B_NAME} at a glance"
+    timeout: 30000

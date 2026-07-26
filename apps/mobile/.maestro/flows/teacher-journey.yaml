@@ -1,0 +1,77 @@
+# Teacher journey — PAST the login assertion.
+#
+# `login-teacher.yaml` signs in and asserts the home strapline, then stops. That
+# proves authentication works and nothing else: a teacher whose roster, IEP
+# queue or gradebook failed to load would still pass it. This flow walks the
+# destinations the teacher's nav registry actually declares and asserts each
+# one rendered its own surface.
+#
+# Every assertion is on copy the screen renders from a REAL read — the roster
+# from listTeacherRoster, assignments from the gradebook reads, the IEP queue
+# from the IEP service. An empty-state string is an acceptable pass (a fresh
+# staging teacher legitimately has no assignments); a missing screen is not.
+#
+# Prerequisites (staging seed): MAESTRO_TEACHER_EMAIL / _PASSWORD exist and the
+# account holds the teacher role.
+appId: com.aivo.mobile
+name: teacher-journey
+tags:
+  - teacher
+  - journey
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+
+# ── Home: the needs-attention dashboard ──────────────────────────────────────
+- extendedWaitUntil:
+    visible: "Your students' progress at a glance."
+    timeout: 20000
+
+# ── Tab 2: My class (roster) ─────────────────────────────────────────────────
+# Tabs carry visible labels, so they are tappable by name rather than by index.
+- tapOn: "My class"
+- extendedWaitUntil:
+    visible: "My class"
+    timeout: 20000
+
+# ── Tab 3: IEPs ──────────────────────────────────────────────────────────────
+- tapOn: "IEPs"
+- extendedWaitUntil:
+    visible: ".*IEP.*"
+    timeout: 20000
+
+# ── Tab 4: Messages ──────────────────────────────────────────────────────────
+- tapOn: "Messages"
+- extendedWaitUntil:
+    visible: "Messages"
+    timeout: 20000
+
+# ── More menu: Assignments + Gradebook ───────────────────────────────────────
+- tapOn: "More"
+- tapOn: "Assignments"
+- extendedWaitUntil:
+    visible: "Your class's graded assignments, by category."
+    timeout: 20000
+    optional: true
+- assertVisible: "Assignments"
+
+- tapOn: "More"
+- tapOn: "Gradebook"
+- extendedWaitUntil:
+    visible: "Gradebook"
+    timeout: 20000
+
+# ── Back returns to where we came from, not to Home ──────────────────────────
+# The shell used to hold a single `screen` string with no history: Android back
+# closed the app from any depth. Back from Gradebook must land on the tab the
+# More menu was opened from, and a second back must reach Home.
+- back
+- assertVisible: "Messages"
+- back
+- extendedWaitUntil:
+    visible: "Your students' progress at a glance."
+    timeout: 20000

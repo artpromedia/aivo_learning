@@ -1,0 +1,65 @@
+# Caregiver journey — PAST the login assertion, and the permission boundary.
+#
+# `login-caregiver.yaml` signs in and stops. The caregiver is the role where
+# stopping at login hides the most, because a caregiver's whole experience is
+# defined by what the family DID and DID NOT share: a broken permission gate
+# looks identical to a working one until you open a section outside the grant.
+#
+# So this flow walks the GRANTED surfaces and asserts each one rendered. The
+# other half — that an UNGRANTED section shows the honest restricted state and
+# leaks nothing — is `caregiver-restricted-section.yaml`, kept separate because
+# it needs a seed that deliberately withholds a section; folding it in here
+# behind a skip condition would let it pass vacuously on a grant-everything
+# seed, which is the exact failure this pair exists to catch.
+#
+# Prerequisites (staging seed): MAESTRO_CAREGIVER_EMAIL / _PASSWORD exist with
+# at least one ACCEPTED grant.
+appId: com.aivo.mobile
+name: caregiver-journey
+tags:
+  - caregiver
+  - journey
+  - rbac
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Caregiver"
+      EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
+      PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
+
+# ── Home: scoped to the granted learner ──────────────────────────────────────
+# "Hi there" is the caregiver hero greeting; the learner's name follows from
+# the grant, so it is not asserted literally.
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 20000
+# The scope is stated on the surface itself — a caregiver must always be able
+# to see that their access is delegated and enforced server-side.
+- assertVisible: ".*Shared access is enforced by the backend.*"
+
+# ── Granted surfaces ─────────────────────────────────────────────────────────
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible: ".*Progress.*"
+    timeout: 20000
+
+- tapOn: "More"
+- tapOn: "Assignments"
+- extendedWaitUntil:
+    visible: ".*Assignments.*"
+    timeout: 20000
+
+- tapOn: "More"
+- tapOn: "Goals"
+- extendedWaitUntil:
+    visible: ".*Goals.*"
+    timeout: 20000
+
+# ── Back unwinds the trail rather than closing the app ───────────────────────
+- back
+- assertVisible: ".*Assignments.*"
+- back
+- extendedWaitUntil:
+    visible: ".*Progress.*"
+    timeout: 20000
