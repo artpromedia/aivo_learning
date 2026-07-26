@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+/**
+ * Keeps the Maestro flows runnable between actual device runs.
+ *
+ * These flows assert on English copy — "Your students' progress at a glance.",
+ * "Note saved.", "{name} at a glance". None of that is checked by anything at
+ * build time, so the failure mode is silent and slow: someone reasonably
+ * rewords a heading, every test still passes locally and in CI, and the E2E
+ * suite only breaks hours later on a runner that has a device — or, worse,
+ * keeps passing because the assertion was on a substring that still matches
+ * something else on screen.
+ *
+ * A device is not needed to catch that. Every literal a flow waits for should
+ * exist in the app's English catalog, so this cross-checks them and reports
+ * the ones that don't.
+ *
+ * Checks:
+ *   1. COPY DRIFT — each literal a flow asserts resolves to a real string in
+ *      apps/web/messages/en.json (exactly, or as a prefix/suffix of one after
+ *      interpolation holes are accounted for).
+ *   2. CREDENTIALS — no flow hardcodes an email or password; they come from
+ *      ${MAESTRO_*} placeholders.
+ *   3. APP ID — every flow targets the app id in app.json, so a renamed
+ *      bundle cannot leave flows pointed at nothing.
+ *
+ * Regex-shaped assertions (".*Progress.*") are reported as unverifiable rather
+ * than passed silently: they are legitimate, but the check cannot vouch for
+ * them and should say so instead of implying coverage it doesn't have.
+ *
+ * Usage:  node scripts/audit-maestro-flows.mjs [--json]
+ */
+import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const FLOW_DIRS = [join(ROOT, ".maestro", "flows"), join(ROOT, ".maestro", "helpers")];
+const CATALOG = join(ROOT, "..", "..", "apps", "web", "messages", "en.json");
+const APP_JSON = join(ROOT, "app.json");
+
+const appId = JSON.parse(readFileSync(APP_JSON, "utf8")).expo?.android?.package;
+
+/** Every leaf string in the English catalog, with its `{var}` holes removed so
+ *  "Ada at a glance" matches the template "{name} at a glance". */
+function catalogStrings() {
+  const out = new Set();
+  const walk = (node) => {
+    if (typeof node === "string") { out.add(node); return; }
+    if (node && typeof node === "object") for (const v of Object.values(node)) walk(v);
+  };
+  walk(JSON.parse(readFileSync(CATALOG, "utf8")));
+  return [...out];
+}
+
+const STRINGS = catalogStrings();
+
+/**
+ * Does this asserted literal appear in the app's copy?
+ *
+ * Containment runs ONE way: the assertion must be a substring of a message the
+ * app renders. Maestro matches substrings, so asserting part of a longer
+ * message is legitimate — but the reverse is not. An earlier version accepted
+ * either direction, which meant "Your students progress at a glance TYPO."
+ * passed because the catalog contains the fragment "at a glance": the check
+ * reported 99 verified strings while silently blessing copy the app never
+ * renders. A test that cannot fail is worse than no test, so this direction is
+ * load-bearing.
+ */
+function resolves(literal) {
+  const text = literal.trim();
+  if (!text) return true;
+  if (STRINGS.some((s) => s === text || s.includes(text))) return true;
+  // A bare "." is ambiguous: sentence punctuation, or a wildcard dodging
+  // characters that would need escaping ("Additional subjects .Pro." for
+  // "(Pro)"). Try it as a pattern before calling it drift — but only as a
+  // fallback, so a genuine typo still fails.
+  if (!text.includes(".")) return false;
+  try {
+    const rx = new RegExp(text);
+    return STRINGS.some((s) => rx.test(s));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Is this a pattern assertion rather than literal copy?
+ *
+ * Only regex-DISTINCTIVE constructs count. An earlier version treated any "."
+ * as regex syntax, which meant every assertion ending in a full stop — i.e.
+ * most real sentences — was silently filed as "unverifiable" and never
+ * checked. Mutating "Note saved." to "Note stored." passed. A period on its
+ * own is punctuation; `.*`, an anchor, a class, a group or an alternation is
+ * a pattern.
+ */
+const isRegexish = (s) => /\.[*+?]|[\^$[\]()|\\]|\{\d+(,\d*)?\}/.test(s);
+/** A literal made only of ${MAESTRO_*} placeholders carries no copy. */
+const isPlaceholderOnly = (s) => !s.replace(/\$\{[^}]*\}/g, "").trim();
+
+const findings = [];
+let verified = 0;
+let unverifiable = 0;
+
+for (const dir of FLOW_DIRS) {
+  if (!existsSync(dir)) continue;
+  for (const name of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
+    const file = relative(ROOT, join(dir, name));
+    const source = readFileSync(join(dir, name), "utf8");
+    const lines = source.split("\n");
+
+    const declared = /^appId:\s*(\S+)/m.exec(source)?.[1];
+    if (appId && declared && declared !== appId) {
+      findings.push({ file, line: 1, kind: "app-id", detail: `targets ${declared}, app.json says ${appId}` });
+    }
+
+    lines.forEach((line, i) => {
+      // Credentials must come from the environment.
+      if (/\b(PASSWORD|EMAIL)\s*:\s*(?!\$\{)["']?[^\s"'$]/.test(line) && !line.trim().startsWith("#")) {
+        findings.push({ file, line: i + 1, kind: "credential", detail: line.trim().slice(0, 60) });
+      }
+
+      // Strings the flow waits for or asserts.
+      const m = /^\s*-?\s*(?:visible|text|assertVisible|assertNotVisible|tapOn|extendedWaitUntil):\s*(.+)$/.exec(line);
+      if (!m) return;
+      const raw = m[1].trim();
+      if (!raw || raw === "|" || raw.startsWith("{") || raw.endsWith(":")) return;
+      const literal = raw.replace(/^["']|["']$/g, "");
+      if (!literal || isPlaceholderOnly(literal)) return;
+      // A pure ${VAR} tapOn target (a learner's name from the seed) is not copy.
+      if (/^\$\{[^}]*\}$/.test(literal)) return;
+
+      if (isRegexish(literal)) { unverifiable++; return; }
+      // Strip placeholders before matching: "${NAME} at a glance" → "at a glance".
+      const stripped = literal.replace(/\$\{[^}]*\}/g, "{}").trim();
+      const probe = stripped.split(/\{\}/g).map((s) => s.trim()).filter((s) => s.length >= 4);
+      const ok = probe.length === 0 ? true : probe.every((p) => resolves(p));
+      if (ok) verified++;
+      else findings.push({ file, line: i + 1, kind: "copy-drift", detail: literal.slice(0, 80) });
+    });
+  }
+}
+
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify({ findings, verified, unverifiable }, null, 2));
+} else if (findings.length) {
+  console.error(`✗ ${findings.length} Maestro flow problem(s):\n`);
+  for (const f of findings) console.error(`  ${f.file}:${f.line}  [${f.kind}]  ${f.detail}`);
+  console.error(
+    "\ncopy-drift means a flow waits for a string the app no longer renders — the flow " +
+      "would hang on a device until it timed out. Update the flow, or the message key it tracks.",
+  );
+} else {
+  console.log(
+    `✓ Maestro flows consistent with the app: ${verified} asserted string(s) matched the ` +
+      `English catalog, ${unverifiable} pattern assertion(s) not machine-checkable, ` +
+      "no hardcoded credentials, app ids aligned.",
+  );
+}
+
+process.exit(findings.length ? 1 : 0);

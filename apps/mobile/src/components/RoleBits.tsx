@@ -4,6 +4,7 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import type { Kpi, RosterStudent, Report, Session, IEPGoal, MasteryMap } from "@mobile/shared";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
 
 const barColor = (v: number) => (v >= 75 ? C.teal : v >= 60 ? C.blue : v >= 40 ? C.amber : C.pink);
 const time = (iso: string) => {
@@ -34,10 +35,11 @@ const masteryTone = (pct: number): "ok" | "warn" | "info" => (pct >= 75 ? "ok" :
 
 /** Roster of students/clients → tap opens the shared LearnerDetail. */
 export function RosterList({ students, onOpen }: { students: RosterStudent[]; onOpen: (s: RosterStudent) => void }) {
+  const t = useTranslations("mobile.components.roleBits");
   return (
     <View style={{ gap: 12 }}>
       {students.map((st) => (
-        <Pressable key={st.id} onPress={() => onOpen(st)} accessibilityRole="button" accessibilityLabel={`Open ${st.name}`}>
+        <Pressable key={st.id} onPress={() => onOpen(st)} accessibilityRole="button" accessibilityLabel={t("openLearner", { name: st.name })}>
           <Card>
             <View style={s.row}>
               <Avatar text={st.initials} bg={st.avatarColor} size={44} />
@@ -63,6 +65,7 @@ const reportLabel: Record<Report["type"], string> = { progress: "Progress", iep:
 
 /** Generated-report cards (shared by teacher/therapist reports). */
 export function ReportList({ reports }: { reports: Report[] }) {
+  const t = useTranslations("mobile.components.roleBits");
   return (
     <View style={{ gap: 10 }}>
       {reports.map((r) => (
@@ -70,7 +73,7 @@ export function ReportList({ reports }: { reports: Report[] }) {
           <View style={s.row}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.name} numberOfLines={2}>{r.title}</Text>
-              <Text style={s.meta}>Generated {day(r.generatedAt)}</Text>
+              <Text style={s.meta}>{t("generated", { date: day(r.generatedAt) })}</Text>
             </View>
             <Tag label={reportLabel[r.type]} tone={reportTone[r.type]} />
           </View>
@@ -107,6 +110,7 @@ const goalTone: Record<IEPGoal["status"], "ok" | "warn" | "info"> = { on_track: 
 
 /** IEP/therapy goal cards with a progress bar. */
 export function GoalList({ goals }: { goals: IEPGoal[] }) {
+  const t = useTranslations("mobile.components.roleBits");
   return (
     <View style={{ gap: 12 }}>
       {goals.map((g) => (
@@ -118,7 +122,7 @@ export function GoalList({ goals }: { goals: IEPGoal[] }) {
           <Text style={s.meta}>{g.description}</Text>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10, marginBottom: 6 }}>
             <Text style={[s.pct, { color: barColor(g.progressPct) }]}>{g.progressPct}%</Text>
-            <Text style={s.meta}>{g.sessionsDone}/{g.sessionsTotal} sessions · review {g.nextReview}</Text>
+            <Text style={s.meta}>{t("sessionsReview", { done: g.sessionsDone, total: g.sessionsTotal, date: g.nextReview })}</Text>
           </View>
           <View style={s.track}><View style={[s.fill, { width: `${g.progressPct}%`, backgroundColor: barColor(g.progressPct) }]} /></View>
         </Card>
@@ -127,26 +131,29 @@ export function GoalList({ goals }: { goals: IEPGoal[] }) {
   );
 }
 
-const masteryLabel: Record<string, string> = { new: "Emerging", building: "Building", on_grade: "On grade", advanced: "Advanced" };
+/** Server mastery level → message key. An unrecognised level renders the raw
+ *  value rather than a guessed translation. */
+const masteryKey: Record<string, string> = { new: "masteryNew", building: "masteryBuilding", on_grade: "masteryOnGrade", advanced: "masteryAdvanced" };
 
 /** Overall + per-subject mastery (guardian progress). */
 export function MasteryView({ mastery }: { mastery: MasteryMap }) {
+  const t = useTranslations("mobile.components.roleBits");
   return (
     <View style={{ gap: 14 }}>
       <Card>
-        <Text style={s.cardHead}>Overall mastery</Text>
+        <Text style={s.cardHead}>{t("overallMastery")}</Text>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginVertical: 6 }}>
           <Text style={s.bigPct}>{mastery.overallPct}%</Text>
-          <Text style={s.delta}>▲ {mastery.deltaPct}% vs last period</Text>
+          <Text style={s.delta}>{t("vsLastPeriod", { pct: mastery.deltaPct })}</Text>
         </View>
         <View style={s.track}><View style={[s.fill, { width: `${mastery.overallPct}%`, backgroundColor: C.teal }]} /></View>
       </Card>
       <Card>
-        <Text style={s.cardHead}>By subject</Text>
+        <Text style={s.cardHead}>{t("bySubject")}</Text>
         {mastery.bySubject.map((b, i) => (
           <View key={b.subject} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 7 }}>
-              <Text style={s.subjName}>{b.subject.toUpperCase()} · {masteryLabel[b.level] ?? b.level}</Text>
+              <Text style={s.subjName}>{b.subject.toUpperCase()} · {masteryKey[b.level] ? t(masteryKey[b.level]) : b.level}</Text>
               <Text style={[s.pct, { color: barColor(b.pct) }]}>{b.pct}%</Text>
             </View>
             <View style={s.track}><View style={[s.fill, { width: `${b.pct}%`, backgroundColor: barColor(b.pct) }]} /></View>

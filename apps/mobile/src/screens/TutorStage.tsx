@@ -319,12 +319,12 @@ const s = StyleSheet.create({
   nextBtn: { borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 13, alignItems: "center", marginBottom: 12 },
   nextBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
   twoCol: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
-  usageBanner: { backgroundColor: "#FEF7E6", borderWidth: 1, borderColor: "#F6E3B8", borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
-  usageBannerText: { fontWeight: "800", fontSize: 13, color: "#9A6A1F" },
+  usageBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
+  usageBannerText: { fontWeight: "800", fontSize: 13, color: C.warnInkBrown },
 
   // Break-nudge banner (web LessonShellClient parity): gentle prompt after a
   // few steps without a break, always dismissible.
-  nudgeBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#0F172A", borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, marginTop: 14, ...shadow(3) },
+  nudgeBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.slateInk, borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, marginTop: 14, ...shadow(3) },
   nudgeText: { flex: 1, color: "#fff", fontSize: 13, fontWeight: "700" },
   nudgeTakeBtn: { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 999, paddingHorizontal: 12, minHeight: 36, justifyContent: "center" },
   nudgeTakeText: { color: "#fff", fontSize: 12.5, fontWeight: "800" },

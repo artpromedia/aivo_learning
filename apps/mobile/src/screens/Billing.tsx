@@ -9,6 +9,7 @@ import type {
 import { useApp, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
@@ -520,7 +521,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           ) : null}
           {learnersR.status === "error" ? (
             <Pressable onPress={learnersR.reload} style={s.learnerRetry} accessibilityRole="button">
-              <Icon name="refresh" size={13} color="#DC2626" />
+              <Icon name="refresh" size={13} color={C.dangerInk} />
               <Text style={s.learnerRetryText}>{t("learnersLoadFailed")}</Text>
             </Pressable>
           ) : learnersR.status === "success" && learners.length === 0 ? (
@@ -625,8 +626,8 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
       {/* ---- Manage learning plan (per learner) — web upgrade-page parity ---- */}
-      <Text style={s.section}>Manage learning plan</Text>
-      <Text style={s.sectionSub}>Review each learner's plan, included subjects, and weekly time.</Text>
+      <Text style={s.section}>{t("managePlan")}</Text>
+      <Text style={s.sectionSub}>{t("managePlanSub")}</Text>
 
       {learnerList.length > 1 ? (
         <View style={s.planLearnerChips}>
@@ -652,22 +653,22 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           <View style={s.learnerCard}>
             <View style={s.learnerCardHead}>
               <View style={{ flex: 1 }}>
-                <Text style={s.learnerCardKicker}>{learner ? `${learner.firstName}'s plan` : "Current plan"}</Text>
+                <Text style={s.learnerCardKicker}>{learner ? t("learnerPlanKicker", { name: learner.firstName }) : t("currentPlan")}</Text>
                 <Text style={s.learnerCardName}>{p!.displayName}</Text>
                 <Text style={s.learnerCardPrice}>{p!.priceLabel}</Text>
               </View>
               <View style={s.statusPill}>
-                <Text style={s.statusPillText}>{p!.status === "trialing" ? "Trial" : p!.status.replace(/_/g, " ")}</Text>
+                <Text style={s.statusPillText}>{p!.status === "trialing" ? t("trial") : p!.status.replace(/_/g, " ")}</Text>
               </View>
             </View>
             {p!.status === "trialing" ? (
-              <Text style={s.planTrialNote}>Trial — ends {periodEnd ?? "at the end of the trial period"}. You won't be charged before then.</Text>
+              <Text style={s.planTrialNote}>{t("trialNote", { date: periodEnd ?? t("trialEndFallback") })}</Text>
             ) : null}
             {p!.cancelAtPeriodEnd ? (
-              <Text style={s.cancelNote}>Won't renew after {periodEnd ?? "the current period"}.</Text>
+              <Text style={s.cancelNote}>{t("cancelNote", { date: periodEnd ?? t("currentPeriodFallback") })}</Text>
             ) : null}
             {p!.sponsorshipType === "enterprise" ? (
-              <Text style={s.orgNote}>This learner is sponsored by an organization. Contact your school or district administrator to change access.</Text>
+              <Text style={s.orgNote}>{t("orgNote")}</Text>
             ) : null}
           </View>
         )}
@@ -678,20 +679,20 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       {usage?.usageLimited && limitMins != null ? (
         <View style={s.usageCard}>
           <View style={s.usageRow}>
-            <Text style={s.usageTitle}>This week's learning time</Text>
-            <Text style={s.usageCount}>{usedMins} / {limitMins} min</Text>
+            <Text style={s.usageTitle}>{t("weeklyTime")}</Text>
+            <Text style={s.usageCount}>{t("weeklyUsed", { used: usedMins ?? 0, limit: limitMins ?? 0 })}</Text>
           </View>
           <View style={s.usageTrack}>
             <View style={[s.usageFill, { width: `${usagePct}%` }]} />
           </View>
-          {usage.resetsAt ? <Text style={s.usageResets}>Resets {new Date(usage.resetsAt).toLocaleDateString()}</Text> : null}
+          {usage.resetsAt ? <Text style={s.usageResets}>{t("resets", { date: new Date(usage.resetsAt).toLocaleDateString() })}</Text> : null}
         </View>
       ) : null}
       {/* Weekly usage metering lives in billing-svc; without it the rest of this
           surface still renders real plan state — say so instead of erroring. */}
       {usageR.status === "error" ? (
         <View style={s.usageCard}>
-          <Text style={s.usageUnavailable}>Weekly usage tracking isn't available right now. The plan and subjects here are up to date.</Text>
+          <Text style={s.usageUnavailable}>{t("usageUnavailable")}</Text>
         </View>
       ) : null}
 
@@ -710,7 +711,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       {lp?.planId === "pro" && learner && subjectsSavedFor === learner.id ? (
         <View style={s.savedRow} accessibilityLiveRegion="polite">
           <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} />
-          <Text style={s.savedText}>Subjects saved — your choices are active.</Text>
+          <Text style={s.savedText}>{t("subjectsSaved")}</Text>
         </View>
       ) : null}
 
@@ -727,8 +728,8 @@ const s = StyleSheet.create({
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.body },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   current: { flexDirection: "row", alignItems: "center", backgroundColor: C.primary, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
   curRow: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -762,15 +763,15 @@ const s = StyleSheet.create({
   chipTextOn: { color: C.primary },
   learnerHint: { fontSize: 13, color: C.muted, fontWeight: "600" },
   learnerRetry: { flexDirection: "row", alignItems: "center", gap: 6 },
-  learnerRetryText: { color: "#DC2626", fontWeight: "700", fontSize: 12.5 },
+  learnerRetryText: { color: C.dangerInk, fontWeight: "700", fontSize: 12.5 },
   consentRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center", marginTop: 1, backgroundColor: "#fff" },
   checkboxOn: { backgroundColor: C.primary, borderColor: C.primary },
   consentText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "600", lineHeight: 18 },
   // waiting-for-payment state
-  waitCard: { backgroundColor: "#FEF7E6", borderWidth: 1, borderColor: "#F5E3B8", borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
-  waitTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: "#B45309" },
-  waitBody: { fontSize: 13, color: "#8A6A1F", fontWeight: "600", marginTop: 4, lineHeight: 18 },
+  waitCard: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGoldSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
+  waitTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.warnInk },
+  waitBody: { fontSize: 13, color: C.warnInkBronze, fontWeight: "600", marginTop: 4, lineHeight: 18 },
   // iOS store-policy fallback + web hints
   webFallback: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
   webFallbackText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "700", lineHeight: 18 },
@@ -778,11 +779,11 @@ const s = StyleSheet.create({
   restoreText: { fontSize: 13.5, fontWeight: "800", color: C.primary },
   webHint: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
   // honest action errors (checkout / portal) — retry is the CTA itself
-  errBanner: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
-  errText: { color: "#DC2626", fontWeight: "700", fontSize: 13 },
+  errBanner: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
+  errText: { color: C.dangerInk, fontWeight: "700", fontSize: 13 },
 
   // ---- per-learner plan management ----
-  sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.body },
+  sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.adultRegular },
   planLearnerChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   learnerChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7 },
   learnerChipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
@@ -795,8 +796,8 @@ const s = StyleSheet.create({
   learnerCardPrice: { fontSize: 12.5, color: C.muted, marginTop: 2, fontWeight: "600" },
   statusPill: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
   statusPillText: { color: C.primary, fontWeight: "800", fontSize: 11.5, textTransform: "capitalize" },
-  planTrialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#0369A1" },
-  cancelNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: "#B45309" },
+  planTrialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: C.infoInkOcean },
+  cancelNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: C.warnInk },
   orgNote: { marginTop: 10, fontSize: 12.5, color: C.muted, fontWeight: "600", lineHeight: 18 },
   usageCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 12, ...shadow(2) },
   usageRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
@@ -812,7 +813,7 @@ const s = StyleSheet.create({
   subjectsHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 2 },
   subjectsTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15.5, color: C.ink },
   subjectsCount: { fontSize: 12, fontWeight: "800", color: C.muted },
-  subjectsSub: { fontSize: 12.5, color: C.muted, marginBottom: 12, lineHeight: 18, fontFamily: FONT.body },
+  subjectsSub: { fontSize: 12.5, color: C.muted, marginBottom: 12, lineHeight: 18, fontFamily: FONT.adultRegular },
   subjectChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   subjectChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 7 },
   subjectChipOn: { borderColor: C.primary, backgroundColor: C.primary },
@@ -825,9 +826,9 @@ const s = StyleSheet.create({
   saveBtnDim: { opacity: 0.45 },
   saveBtnText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
   unsavedHint: { fontSize: 12, color: C.muted, fontWeight: "700" },
-  savedRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
+  savedRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
   savedText: { color: C.teal, fontWeight: "800", fontSize: 12.5, flex: 1 },
-  saveError: { marginTop: 12, color: "#DC2626", fontWeight: "800", fontSize: 12.5 },
+  saveError: { marginTop: 12, color: C.dangerInk, fontWeight: "800", fontSize: 12.5 },
 });
 
 /**
@@ -851,6 +852,7 @@ function ProSubjectPicker({
   /** The server confirmed the write — the caller reloads + confirms. */
   onSaved: () => void;
 }) {
+  const t = useTranslations("mobile.pages.billing");
   const initial = data.selectedSubjects.map((sub) => sub.id);
   const initialKey = initial.slice().sort().join(",");
   const [pending, setPending] = React.useState<string[]>(initial);
@@ -866,6 +868,9 @@ function ProSubjectPicker({
   const limit = data.selectableSubjectLimit; // server-authoritative
   const chosen = new Set(pending);
   const changed = [...chosen].sort().join(",") !== initialKey;
+  // Back (including Android hardware back) now asks before dropping a subject
+  // selection the parent has changed but not saved.
+  useUnsavedChanges(`billing-subjects:${learnerId}`, changed && !saving, t("unsavedGuard"));
 
   function toggle(id: string) {
     onDirty();
@@ -890,18 +895,16 @@ function ProSubjectPicker({
     }
     // Fail LOUD: surface the server's rejection (400/403/409/503) instead of
     // silently reloading as if the selection had been applied.
-    setSaveError(res.error?.message ?? "Your subject selection couldn't be saved. Please try again.");
+    setSaveError(res.error?.message ?? t("saveFailed"));
   }
 
   return (
     <View style={s.subjectsCard}>
       <View style={s.subjectsHead}>
-        <Text style={s.subjectsTitle}>Additional subjects (Pro)</Text>
-        <Text style={s.subjectsCount}>{chosen.size} / {limit} chosen</Text>
+        <Text style={s.subjectsTitle}>{t("additionalSubjects")}</Text>
+        <Text style={s.subjectsCount}>{t("subjectsChosen", { chosen: chosen.size, limit })}</Text>
       </View>
-      <Text style={s.subjectsSub}>
-        Choose up to {limit} subjects for this learner. Speech and Social-Emotional are Premium-only.
-      </Text>
+      <Text style={s.subjectsSub}>{t("subjectsSub", { limit })}</Text>
       <View style={s.subjectChips}>
         {data.eligibleSubjects.map((sub) => {
           const on = chosen.has(sub.id);
@@ -928,9 +931,9 @@ function ProSubjectPicker({
           accessibilityState={{ disabled: !changed || saving }}
           style={[s.saveBtn, (!changed || saving) && s.saveBtnDim]}
         >
-          <Text style={s.saveBtnText}>{saving ? "Saving…" : "Save subjects"}</Text>
+          <Text style={s.saveBtnText}>{saving ? t("saving") : t("saveSubjects")}</Text>
         </Pressable>
-        {changed ? <Text style={s.unsavedHint}>Unsaved changes</Text> : null}
+        {changed ? <Text style={s.unsavedHint}>{t("unsavedChanges")}</Text> : null}
       </View>
       {saveError ? (
         <Text style={s.saveError} accessibilityLiveRegion="polite" accessibilityRole="alert">{saveError}</Text>

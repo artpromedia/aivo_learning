@@ -90,7 +90,7 @@ export function CaregiverAssignments() {
       <Text style={s.title}>{t("assignmentsTitle")}</Text>
       <Text style={s.sub}>{t("assignmentsSub")}</Text>
       <LearnerSwitcher list={list} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} label="assignments">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} sectionKey="assignments">
         <CaregiverContextStrip ctx={ctx} />
         <DataState<any[]> r={hw} isEmpty={(d) => !d || d.length === 0}>
           {(items) => (
@@ -129,7 +129,7 @@ export function CaregiverGoals() {
       <Text style={s.title}>{t("goalsTitle")}</Text>
       <Text style={s.sub}>{t("goalsSub")}</Text>
       <LearnerSwitcher list={list} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} label="goals">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} sectionKey="goals">
         <CaregiverContextStrip ctx={ctx} />
         <DataState<IEP | undefined> r={iep} isEmpty={() => goals.length === 0}>
           {() => (

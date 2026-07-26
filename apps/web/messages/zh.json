@@ -1030,7 +1030,10 @@
       "emptyTitle": "老师还没有发布测验",
       "emptyBody": "老师发布测验后，会显示在这里。",
       "homeTitle": "测验",
-      "homeBody": "做老师布置的测验"
+      "homeBody": "做老师布置的测验",
+      "sending": "发送中…",
+      "submitQuiz": "提交测验  →",
+      "answerPlaceholder": "你的答案"
     },
     "lesson": {
       "stages": {
@@ -1786,7 +1789,9 @@
       "subprocessorsBody": "帮助我们运营 AIVO 的可信服务。我们只共享必要的内容。",
       "subprocessorsTitle": "子处理方",
       "subtitle": "管理授权、导出数据并申请删除——你始终掌控一切。",
-      "title": "隐私与数据"
+      "title": "隐私与数据",
+      "activeSessions": "活动会话",
+      "thisDevice": "此设备"
     },
     "recommendations": {
       "accept": "接受",
@@ -8010,11 +8015,17 @@
       "team": "关怀团队",
       "privacy": "隐私",
       "sectionUtility": "更多",
-      "brain": "核心大脑"
+      "brain": "核心大脑",
+      "badgeLabel": "{label}，{count} 条新内容"
     },
     "actions": {
       "close": "关闭",
-      "more": "更多"
+      "more": "更多",
+      "back": "返回",
+      "discardTitle": "放弃更改？",
+      "discardBody": "此页面有未保存的更改。现在离开将会放弃这些更改。",
+      "discardConfirm": "放弃",
+      "discardCancel": "继续编辑"
     },
     "avatarName": {
       "caregiver": "李奶奶",
@@ -8118,7 +8129,12 @@
         "recapTitle": "这是你完成的内容",
         "seeRewards": "查看我的奖励",
         "sub": "你今天展现了专注和坚持。",
-        "title": "作业完成\n做得很棒，Jordan！"
+        "title": "作业完成\n做得很棒，Jordan！",
+        "growth": "成长",
+        "starsEarned": "获得 +{stars} 颗星 ⭐",
+        "levelSuffix": "  ·  等级 {level}",
+        "newBadge": "🏅 新徽章：{names}",
+        "newBadges": "🏅 新徽章：{names}"
       },
       "home": {
         "calm": "平静",
@@ -9390,12 +9406,12 @@
         "manageBillingWeb": "在网页版 aivo 中管理账单（银行卡、发票、取消）。",
         "choosePlan": "选择套餐",
         "perMonth": "/月",
-        "currentPlan": "当前套餐",
+        "currentPlan": "当前方案",
         "waitingPayment": "正在等待付款确认…",
         "waitingBody": "请在浏览器中完成结账，然后返回这里。付款尚未确认——付款后可能需要一分钟；套餐一旦生效便会立即更新。",
         "checkAgain": "再次检查",
         "backToPlans": "返回套餐",
-        "trialNote": "{days} 天免费试用——需要银行卡，试用结束前不会扣费。",
+        "trialNote": "试用 — 于 {date} 结束。在此之前不会扣费。",
         "learnersLoadFailed": "无法加载您的学习者——点按重试。",
         "addLearnerFirst": "套餐按学习者计费——开始套餐前请先添加学习者。",
         "planFor": "此套餐适用于",
@@ -9432,7 +9448,28 @@
         "alreadyOnPlan": "您已经在使用 {plan} 套餐。",
         "manageFreeEnterprise": "在网页版套餐设置中管理转为 Free 或 Enterprise 的变更。",
         "switchFailed": "无法切换套餐——请重试。",
-        "switchedToPlan": "已切换到 {plan} 套餐。"
+        "switchedToPlan": "已切换到 {plan} 套餐。",
+        "managePlan": "管理学习方案",
+        "managePlanSub": "查看每位学习者的方案、包含的科目和每周时长。",
+        "learnerPlanKicker": "{name} 的方案",
+        "trial": "试用",
+        "trialEndFallback": "试用期结束时",
+        "cancelNote": "{date} 之后将不再续订。",
+        "currentPeriodFallback": "当前周期",
+        "orgNote": "该学习者由机构赞助。如需更改访问权限，请联系你的学校或学区管理员。",
+        "weeklyTime": "本周学习时长",
+        "weeklyUsed": "{used} / {limit} 分钟",
+        "resets": "{date} 重置",
+        "usageUnavailable": "目前无法获取每周用量统计。此处的方案和科目均为最新。",
+        "subjectsSaved": "科目已保存 — 你的选择已生效。",
+        "additionalSubjects": "附加科目（Pro）",
+        "subjectsChosen": "已选 {chosen} / {limit}",
+        "subjectsSub": "最多为该学习者选择 {limit} 个科目。言语与社交情感为 Premium 专属。",
+        "saving": "保存中…",
+        "saveSubjects": "保存科目",
+        "unsavedChanges": "有未保存的更改",
+        "saveFailed": "无法保存你的科目选择，请重试。",
+        "unsavedGuard": "你的科目选择尚未保存。"
       },
       "parentCalendar": {
         "title": "日历",
@@ -9570,7 +9607,8 @@
         "motivators": "激励因素",
         "careTeam": "{name}的关护团队",
         "careTeamSub": "每个人只能看到您允许的内容。",
-        "manageCareTeam": "管理关护团队"
+        "manageCareTeam": "管理关护团队",
+        "parentEmailPlaceholder": "parent@email.com"
       },
       "brainCloneWatch": {
         "confHigh": "高置信度",
@@ -9724,7 +9762,8 @@
         "confirmPasswordLabel": "确认密码",
         "passwordsDontMatch": "两次输入的密码不一致",
         "resetting": "正在重置…",
-        "resetPassword": "重置密码"
+        "resetPassword": "重置密码",
+        "recoveryCodePlaceholder": "XXXX-XXXX-XXXX"
       },
       "login": {
         "parent": "家长",
@@ -9857,7 +9896,8 @@
         "deviceSignedOut": "已退出设备会话。",
         "deviceSignOutFailed": "无法退出设备会话。",
         "otherSignedOut": "已退出其他会话。",
-        "sessionsSignOutFailed": "无法退出会话。"
+        "sessionsSignOutFailed": "无法退出会话。",
+        "emailPlaceholder": "name@email.com"
       },
       "play": {
         "quests": "任务",
@@ -10254,7 +10294,8 @@
         "saving": "保存中…",
         "saveNote": "保存笔记",
         "recentNotes": "最近的笔记",
-        "by": "由 {role}"
+        "by": "由 {role}",
+        "defaultCategory": "治疗"
       },
       "rewards": {
         "earnedHeading": "看看你已经获得了多少！",
@@ -10349,6 +10390,124 @@
         "deliveryFailed": "推送失败 — 在此显示，以免遗漏",
         "open": "打开",
         "markDone": "标记为完成"
+      },
+      "caregiverHome": {
+        "hi": "你好",
+        "heroTitle": "{name} 的近况。",
+        "heroSub": "你可以关注 {name} 的进展并为他们加油。共享访问权限由后端强制执行。",
+        "liveUpdates": "实时动态",
+        "live": "实时",
+        "noActivity": "暂无最近活动。",
+        "homework": "作业",
+        "noHomework": "目前没有作业。",
+        "upcomingSessions": "即将进行的课程",
+        "noSessions": "没有安排课程。",
+        "iepGoals": "IEP 目标",
+        "noIep": "没有 IEP 记录。",
+        "reports": "报告",
+        "noReports": "暂无报告。",
+        "notificationsOn": "通知：已开启邮件更新",
+        "notificationsOff": "通知：已关闭邮件更新",
+        "sendEncouragement": "发送鼓励",
+        "encouragementSub": "一点鼓励大有帮助。",
+        "sent": "已发送",
+        "cheerSentA11y": "已发送{label}",
+        "cheerSendA11y": "发送{label}",
+        "sentBanner": "已向 {name} 发送“{label}”。",
+        "sendFailed": "无法发送鼓励。",
+        "cheerGreatJob": "做得好！",
+        "cheerKeepGoing": "继续加油！",
+        "cheerSoProud": "真为你骄傲！",
+        "cheerLoveYou": "爱你！",
+        "atAGlance": "{name} 概览",
+        "homeworkStatus": "{count} 道题 · {status}",
+        "goalsOnTrack": "{total} 项中 {onTrack} 项进展良好"
+      },
+      "careTeam": {
+        "pickLearnerTitle": "请先选择一名学习者",
+        "pickLearnerBody": "在主页打开一名学习者，即可管理其支持团队。",
+        "backHome": "返回主页",
+        "backTo": "返回 {name}",
+        "title": "{name} 的支持团队",
+        "sub": "邀请支持 {name} 的人。每个人只能看到你允许的内容。",
+        "inviteHead": "邀请成员",
+        "inviteSub": "选择角色、填写邮箱，我们会发送邀请。",
+        "theirRole": "角色",
+        "emailAddress": "电子邮箱",
+        "sendInvite": "发送邀请",
+        "onTeam": "团队成员",
+        "peopleCount": "{count} 人",
+        "remind": "提醒",
+        "reminded": "已提醒",
+        "remindA11y": "提醒 {name}",
+        "remove": "移除",
+        "removeA11y": "移除 {name}",
+        "inviteFailed": "邀请发送失败，请重试。",
+        "inviteSent": "已向 {email} 发送 {role} 邀请。",
+        "remindFailed": "无法提醒 {name}。",
+        "remindSent": "已提醒 {name}。",
+        "removeFailed": "无法移除 {name}。",
+        "removed": "已将 {name} 从团队中移除。",
+        "seatsNoneOrg": "该学习者的合约中没有剩余的 {role} 席位，请联系你的组织管理员。",
+        "seatsUpgrade": "{role} 席位已用完。升级到 {plan} 以增加席位，或替换成员。",
+        "seatsFull": "{role} 席位已用完。请移除或暂停现有 {role}，再邀请新成员。",
+        "roleTeacher": "教师",
+        "roleTeacherSub": "课堂与作业",
+        "roleCaregiver": "照护者",
+        "roleCaregiverSub": "家人或助理",
+        "roleTherapist": "治疗师",
+        "roleTherapistSub": "言语、职能治疗、心理辅导",
+        "statusContributed": "已提供意见",
+        "statusAccepted": "已加入",
+        "statusInvited": "邀请已发送 · 等待加入",
+        "statusExpired": "邀请已过期 · 请重新发送",
+        "statusRevoked": "访问权限已移除",
+        "statusDeclined": "邀请已拒绝",
+        "emailPlaceholder": "teammate@email.com"
+      },
+      "scopeGate": {
+        "noAccessTitle": "目前还没有内容与你共享",
+        "noAccessBody": "需要有家庭先与你共享一名学习者，这里才会显示内容。请他们向你发送照护者邀请。",
+        "chooseTitle": "选择一名学习者",
+        "chooseBody": "在上方选择一名已与你共享的学习者以继续。",
+        "notSharedTitle": "未共享",
+        "notSharedBody": "该家庭尚未与你共享这名学习者的{section}。如需访问，请他们更新你的照护者权限。",
+        "sections": {
+          "goals": "目标",
+          "assignments": "作业",
+          "progress": "进度",
+          "calendar": "日历",
+          "notifications": "通知",
+          "sessions": "课程",
+          "reports": "报告"
+        }
+      },
+      "learnerHome": {
+        "greeting": "你好，{name}！☁️",
+        "cloudIntro": "我是 Cloud，很高兴见到你！",
+        "listen": "收听",
+        "hearMeSpeak": "听我说",
+        "nextStep": "今天的下一步",
+        "startNewLesson": "开始新课程",
+        "onARoll": "你状态很好！让我们继续你的故事。",
+        "pickATutor": "选择一位导师，开始新的探险。",
+        "continueQuest": "继续探险  →",
+        "browseTutors": "浏览导师  →",
+        "continueLessonA11y": "继续你的课程",
+        "homeworkHelper": "作业助手",
+        "homeworkSub": "有作业吗？拍张照片，我们一起来做。",
+        "yourJourney": "你的旅程",
+        "keepGoing": "继续加油，你做得很棒！",
+        "makingProgress": "你正在进步！",
+        "lessonsDone": "已完成 {total} 节课中的 {done} 节，继续加油！",
+        "firstLesson": "我们来开始你的第一节课吧！",
+        "encouragement": "你很有能力，你在学习，而且你并不孤单。我一直在你身边。",
+        "spokenGreeting": "你好，{name}！我是 Cloud，很高兴见到你。点一张卡片开始学习吧。"
+      },
+      "therapistGoals": {
+        "title": "治疗目标",
+        "titleWithClient": "治疗目标 · {name}",
+        "sub": "跟踪构音与语言目标，并为 IEP 提供意见。"
       }
     },
     "roleName": {
@@ -10409,6 +10568,73 @@
     },
     "identity": {
       "unnamed": "你的账户"
+    },
+    "components": {
+      "assessmentForm": {
+        "loadError": "无法加载评估。",
+        "tryAgain": "重试",
+        "saveError": "保存失败，请重试。",
+        "back": "返回",
+        "stepOf": "第 {step} 步，共 {total} 步",
+        "saving": "保存中…",
+        "continue": "继续"
+      },
+      "errorBoundary": {
+        "title": "出错了",
+        "body": "别担心，你的进度会随时保存。我们再试一次。",
+        "tryAgain": "重试"
+      },
+      "pinPad": {
+        "delete": "删除"
+      },
+      "switchScan": {
+        "scanning": "扫描中 · {index}/{total}",
+        "hint": "点按“选择”（或按空格键）进行选择",
+        "next": "下一个",
+        "select": "选择",
+        "scanNextA11y": "扫描下一个",
+        "selectA11y": "选择高亮项"
+      },
+      "tutorSurface": {
+        "sayOrType": "说出或输入你的答案",
+        "typeAnswer": "输入你的答案",
+        "submit": "提交"
+      },
+      "learnerHeader": {
+        "safeSpace": "安全空间",
+        "greeting": "你好，{name}！👋",
+        "learningTheme": "学习主题",
+        "supportLevelLabel": "支持级别 · {label}",
+        "access": "无障碍",
+        "switchScan": "⦿ 开关扫描 {state}",
+        "audioFirst": "🔊 语音优先 {state}",
+        "on": "开",
+        "off": "关",
+        "signOut": "退出登录",
+        "menu": "菜单",
+        "supportLevelA11y": "支持级别 {level}"
+      },
+      "roleBits": {
+        "generated": "生成于 {date}",
+        "sessionsReview": "{done}/{total} 次课程 · {date} 复核",
+        "overallMastery": "总体掌握度",
+        "vsLastPeriod": "▲ 较上一周期 {pct}%",
+        "bySubject": "按科目",
+        "openLearner": "打开 {name}",
+        "masteryNew": "起步",
+        "masteryBuilding": "发展中",
+        "masteryOnGrade": "达到年级水平",
+        "masteryAdvanced": "超前"
+      },
+      "brainClone": {
+        "mainBrain": "AIVO 主脑",
+        "mainBrainSub": "共享的教学基础",
+        "synthesizes": "综合并个性化 →",
+        "learnerBrain": "{name} 的学习脑",
+        "personalizedDistinct": "已个性化且独立",
+        "becomingPersonalized": "正在个性化",
+        "visualA11y": "左侧的 AIVO 主脑正在综合并个性化右侧 {name} 的学习脑。"
+      }
     }
   },
   "homeworkHelper": {

@@ -104,8 +104,11 @@ async function connect(): Promise<{ db: DbExecutor; end: () => Promise<void> }> 
 test("per-user hourly guard blocks the 11th invite and survives a 'new replica'", { skip: SKIP }, async () => {
   const { db, end } = await connect();
   try {
-    await resetInviteRateLimitsForTest(db);
     const user = `u-solo-${Date.now()}`;
+    // "tenant-X" is a fixed subject, so clear it up front: a prior run inside
+    // the same hour (or one that crashed before its own cleanup) would
+    // otherwise leave a partly-filled tenant bucket behind.
+    await resetInviteRateLimitsForTest(db, [user, "tenant-X"]);
     for (let i = 0; i < INVITE_RATE_HOUR_LIMIT; i++) {
       const r = await checkInviteRateLimit(db, user, "tenant-X");
       assert.equal(r.ok, true, `invite ${i} should pass`);
@@ -128,7 +131,7 @@ test("per-user hourly guard blocks the 11th invite and survives a 'new replica'"
     } finally {
       await replica.end();
     }
-    await resetInviteRateLimitsForTest(db);
+    await resetInviteRateLimitsForTest(db, [user, "tenant-X"]);
   } finally {
     await end();
   }
@@ -137,8 +140,14 @@ test("per-user hourly guard blocks the 11th invite and survives a 'new replica'"
 test("per-tenant ceiling trips across DISTINCT users; other tenants unaffected", { skip: SKIP }, async () => {
   const { db, end } = await connect();
   try {
-    await resetInviteRateLimitsForTest(db);
     const tenant = `t-ceiling-${Date.now()}`;
+    const subjects = [
+      tenant,
+      `${tenant}-other`,
+      `u-${tenant}-fresh`,
+      ...Array.from({ length: TENANT_INVITE_RATE_HOUR_LIMIT }, (_, i) => `u-${tenant}-${i}`),
+    ];
+    await resetInviteRateLimitsForTest(db, subjects);
     for (let i = 0; i < TENANT_INVITE_RATE_HOUR_LIMIT; i++) {
       const r = await checkInviteRateLimit(db, `u-${tenant}-${i}`, tenant);
       assert.equal(r.ok, true, `invite ${i} should pass`);
@@ -152,7 +161,7 @@ test("per-tenant ceiling trips across DISTINCT users; other tenants unaffected",
     // Independent tenant is unaffected.
     const other = await checkInviteRateLimit(db, `u-${tenant}-fresh`, `${tenant}-other`);
     assert.equal(other.ok, true);
-    await resetInviteRateLimitsForTest(db);
+    await resetInviteRateLimitsForTest(db, subjects);
   } finally {
     await end();
   }
@@ -161,8 +170,8 @@ test("per-tenant ceiling trips across DISTINCT users; other tenants unaffected",
 test("windows roll over: a fresh hour restarts the bucket", { skip: SKIP }, async () => {
   const { db, end } = await connect();
   try {
-    await resetInviteRateLimitsForTest(db);
     const user = `u-roll-${Date.now()}`;
+    await resetInviteRateLimitsForTest(db, [user]);
     const t0 = new Date();
     for (let i = 0; i < INVITE_RATE_HOUR_LIMIT; i++) {
       await checkInviteRateLimit(db, user, undefined, t0);
@@ -173,7 +182,7 @@ test("windows roll over: a fresh hour restarts the bucket", { skip: SKIP }, asyn
     const t1 = new Date(t0.getTime() + HOUR_MS + 1000);
     const afterRollover = await checkInviteRateLimit(db, user, undefined, t1);
     assert.equal(afterRollover.ok, true, "hour window should reset");
-    await resetInviteRateLimitsForTest(db);
+    await resetInviteRateLimitsForTest(db, [user]);
   } finally {
     await end();
   }
@@ -182,8 +191,8 @@ test("windows roll over: a fresh hour restarts the bucket", { skip: SKIP }, asyn
 test("daily guard holds even when hourly windows keep resetting", { skip: SKIP }, async () => {
   const { db, end } = await connect();
   try {
-    await resetInviteRateLimitsForTest(db);
     const user = `u-daily-${Date.now()}`;
+    await resetInviteRateLimitsForTest(db, [user]);
     const t0 = new Date();
     // Spread INVITE_RATE_DAY_LIMIT invites across many "hours" of the same day.
     let sent = 0;
@@ -201,7 +210,7 @@ test("daily guard holds even when hourly windows keep resetting", { skip: SKIP }
     assert.equal(blocked.ok, false);
     if (!blocked.ok) assert.equal(blocked.window, "day");
     assert.ok(hour * (HOUR_MS + 1000) < DAY_MS, "test stayed within one day window");
-    await resetInviteRateLimitsForTest(db);
+    await resetInviteRateLimitsForTest(db, [user]);
   } finally {
     await end();
   }
@@ -210,8 +219,8 @@ test("daily guard holds even when hourly windows keep resetting", { skip: SKIP }
 test("concurrent invites cannot race past the limit (atomic upsert)", { skip: SKIP }, async () => {
   const { db, end } = await connect();
   try {
-    await resetInviteRateLimitsForTest(db);
     const user = `u-conc-${Date.now()}`;
+    await resetInviteRateLimitsForTest(db, [user]);
     const results = await Promise.all(
       Array.from({ length: INVITE_RATE_HOUR_LIMIT + 5 }, () =>
         checkInviteRateLimit(db, user, undefined),
@@ -223,7 +232,7 @@ test("concurrent invites cannot race past the limit (atomic upsert)", { skip: SK
       INVITE_RATE_HOUR_LIMIT,
       `exactly ${INVITE_RATE_HOUR_LIMIT} of ${results.length} parallel invites may pass`,
     );
-    await resetInviteRateLimitsForTest(db);
+    await resetInviteRateLimitsForTest(db, [user]);
   } finally {
     await end();
   }

@@ -17,7 +17,7 @@ import { storeSyllabus } from "../lib/syllabus-storage.js";
 import { extractSyllabusText, alignSyllabus, type SyllabusAlignmentEntry } from "../lib/syllabus-alignment.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
-import { getTeacherSyllabusSchema, postTeacherSyllabusSchema } from "./schemas.js";
+import { getTeacherAttentionCountSchema, getTeacherSyllabusSchema, postTeacherSyllabusSchema } from "./schemas.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -131,6 +131,26 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       { label: "Avg mastery", value: `${avg}%` },
       { label: "Active today", value: String(activeToday) },
     ];
+  });
+
+  /**
+   * Count of roster learners that need the teacher's attention.
+   *
+   * This is the SAME rule the roster already applies — `flag` is set for a
+   * learner who has never started, or one working below 40% mastery — counted
+   * server-side so a client can render the nav badge without pulling the whole
+   * roster on every foreground, and so the number is the service's assertion
+   * rather than a client's interpretation of it.
+   *
+   * The nav registry has declared `attention.count` on the teacher's home
+   * destination all along; there was no endpoint behind it, so the badge
+   * rendered nothing rather than a number invented on the device.
+   */
+  app.get("/api/family/teacher/attention-count", { schema: getTeacherAttentionCountSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const students = await roster(claims.sub);
+    return { count: students.filter((s) => Boolean(s.flag)).length };
   });
 
   // Teacher reports KPIs + list (getTeacherReportKpis / listTeacherReports), from the roster.

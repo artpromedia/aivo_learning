@@ -66,7 +66,7 @@ export function ParentNotifications() {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{learner ? t("subWithLearner", { name: learner.firstName }) : t("sub")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="notifications">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="notifications">
       {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
       {canRecommendations ? (
         <>
@@ -226,13 +226,13 @@ const s = StyleSheet.create({
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
   action: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10, backgroundColor: "#fff" },
   primary: { backgroundColor: C.primary, borderColor: C.primary },
-  danger: { borderColor: "#FECACA", backgroundColor: "#FEF2F2" },
+  danger: { borderColor: C.dangerBorder, backgroundColor: C.dangerWash },
   actionText: { color: C.ink, fontWeight: "800" },
   primaryText: { color: "#fff", fontWeight: "800" },
-  dangerText: { color: "#DC2626", fontWeight: "800" },
+  dangerText: { color: C.dangerInk, fontWeight: "800" },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: 46, color: C.ink, fontWeight: "700" },
   multiline: { minHeight: 82, paddingTop: 12, textAlignVertical: "top" },
   saved: { color: C.teal, fontWeight: "800", marginTop: 10 },
-  error: { color: "#DC2626", fontWeight: "800", marginTop: 10 },
+  error: { color: C.dangerInk, fontWeight: "800", marginTop: 10 },
   readOnly: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 12 },
 });

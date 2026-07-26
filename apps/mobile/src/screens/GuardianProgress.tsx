@@ -29,7 +29,7 @@ export function GuardianProgress() {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{learner ? t("masteryFor", { learner: learner.firstName }) : t("learnerProgress")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="progress">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="progress">
         <DataState<MasteryMap | undefined> r={r} isEmpty={(d) => !d}>
           {(m) => <MasteryView mastery={m!} />}
         </DataState>

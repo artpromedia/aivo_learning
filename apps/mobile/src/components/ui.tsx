@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple, avatarBg, tagStyle, isCountTag } from "@mobile/theme";
+import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple, avatarBg, tagStyle, isCountTag, ART } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 
 /** White rounded card with the soft purple-tinted shadow + hairline border. */
@@ -29,9 +29,9 @@ export function EmojiTile({ emoji, bg, size = 36, radius }: { emoji: string; bg:
 
 /** Status/count tag pill. Numeric labels render as the pink count bubble. */
 const TONE: Record<string, { bg: string; color: string }> = {
-  ok: { bg: "#DCFCE7", color: "#15803D" },
-  warn: { bg: "#FEF3C7", color: "#B45309" },
-  info: { bg: "#E0E7FF", color: "#4338CA" },
+  ok: { bg: C.successWashStrong, color: C.successInkGreen },
+  warn: { bg: C.warnWashAmber, color: C.warnInk },
+  info: { bg: ART.indigo100, color: C.indigoDeep },
 };
 export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "info" }) {
   if (isCountTag(label)) {
@@ -76,7 +76,7 @@ export function ProgressDots({ filled, total = 4 }: { filled: number; total?: nu
   return (
     <View style={{ flexDirection: "row", gap: 6 }}>
       {Array.from({ length: total }).map((_, i) => (
-        <View key={i} style={{ flex: 1, height: 9, borderRadius: 9999, backgroundColor: i < filled ? C.primary : i === filled ? "#D8CEF3" : "#EDEAF7" }} />
+        <View key={i} style={{ flex: 1, height: 9, borderRadius: 9999, backgroundColor: i < filled ? C.primary : i === filled ? C.primaryBorderVivid : C.primarySurfaceMuted }} />
       ))}
     </View>
   );

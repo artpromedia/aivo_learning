@@ -219,7 +219,7 @@ const s = StyleSheet.create({
   starPillText: { fontWeight: "800", fontSize: 14.5 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.ink, textAlign: "center", marginTop: 4 },
   body: { fontSize: 14.5, color: C.ink2, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 21, fontFamily: FONT.body },
-  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginBottom: 12, textAlign: "center" },
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginBottom: 12, textAlign: "center" },
   primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden", marginBottom: 12 },
   primaryGrad: { flexDirection: "row", gap: 10, height: 54, alignItems: "center", justifyContent: "center" },
   busy: { flexDirection: "row", height: 54, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },

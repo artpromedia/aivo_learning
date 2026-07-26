@@ -1,5 +1,7 @@
 import * as React from "react";
+import { I18nManager } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { C } from "@mobile/theme";
 
 /** Stroke-icon paths ported from the mobile design (lucide-style, 24×24). */
 export const ICON_PATHS: Record<string, string> = {
@@ -26,6 +28,9 @@ export const ICON_PATHS: Record<string, string> = {
   shield: "M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z",
   check: "M20 6 9 17l-5-5",
   chevron: "m9 6 6 6-6 6",
+  // Back affordance. Mirrored for RTL by the Icon component, so an Arabic
+  // layout gets a chevron that points the way "back" actually goes.
+  chevronLeft: "m15 6-6 6 6 6",
   send: "m22 2-7 20-4-9-9-4ZM22 2 11 13",
   mic: "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
   hash: "M4 9h16M4 15h16M10 3 8 21M16 3l-2 18",
@@ -36,10 +41,19 @@ export const ICON_PATHS: Record<string, string> = {
   refresh: "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5",
 };
 
+/**
+ * Icons whose meaning is DIRECTIONAL — "forward", "back", "send". In a
+ * right-to-left layout these must mirror or they point the wrong way: an
+ * Arabic reader tapping a back chevron that still points left is being told to
+ * go forward. Symbolic icons (home, bell, lock…) must NOT mirror, which is why
+ * this is an explicit list rather than a blanket flip.
+ */
+const MIRROR_IN_RTL = new Set(["chevron", "chevronLeft", "send"]);
+
 export function Icon({
   name,
   size = 20,
-  color = "#7C3AED",
+  color = C.primary,
   strokeWidth = 2,
 }: {
   name: string;
@@ -48,9 +62,18 @@ export function Icon({
   strokeWidth?: number;
 }) {
   const d = ICON_PATHS[name] || ICON_PATHS.home;
+  const mirror = I18nManager.isRTL && MIRROR_IN_RTL.has(name);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <Path
+        d={d}
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        // Mirror about the 24-unit viewBox centre.
+        transform={mirror ? "translate(24, 0) scale(-1, 1)" : undefined}
+      />
     </Svg>
   );
 }

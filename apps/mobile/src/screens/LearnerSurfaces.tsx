@@ -169,7 +169,7 @@ function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 3, marginBottom: 14, lineHeight: 19 },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   tab: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: "#fff" },

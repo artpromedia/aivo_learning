@@ -1,0 +1,59 @@
+# Caregiver permission boundary — the leak check.
+#
+# A caregiver's whole experience is defined by what the family did and did NOT
+# share, and a broken permission gate looks identical to a working one until
+# you open a section outside the grant. This flow opens one and asserts the
+# honest restricted state: it names who controls access, offers a safe next
+# action, and shows NO data — no row, no count, no cached preview, not even the
+# section's own content headings.
+#
+# Kept separate from `caregiver-journey.yaml` on purpose. It needs a seed that
+# deliberately withholds a section, and a skip-if-missing condition inside the
+# journey flow would let this pass vacuously on a grant-everything seed —
+# exactly the failure this test exists to catch.
+#
+# Prerequisites (staging seed):
+#   - MAESTRO_CAREGIVER_EMAIL / _PASSWORD hold at least one ACCEPTED grant;
+#   - MAESTRO_CAREGIVER_UNGRANTED_SECTION names a nav destination that grant
+#     does NOT include (e.g. "Reports"). Required — if the seed grants
+#     everything, fix the seed rather than skipping this flow.
+appId: com.aivo.mobile
+name: caregiver-restricted-section
+tags:
+  - caregiver
+  - rbac
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Caregiver"
+      EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
+      PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 20000
+
+- tapOn: "More"
+- tapOn: ${MAESTRO_CAREGIVER_UNGRANTED_SECTION}
+
+# The restricted state, rendered by ScopeGate from the caregiver's REAL
+# effective permissions for the active learner (re-read on every mount — no
+# cached permission decision).
+- extendedWaitUntil:
+    visible: "Not shared"
+    timeout: 20000
+- assertVisible: ".*ask them to update your caregiver permissions.*"
+
+# The leak check. None of the section's own data chrome may appear: these are
+# headings and counters the GRANTED version renders, and seeing any of them
+# here would mean the gate hid the data visually while still loading it.
+- assertNotVisible: "Live updates"
+- assertNotVisible: "IEP goals"
+- assertNotVisible: ".* of .* on track"
+- assertNotVisible: ".* problems · .*"
+
+# Leaving the restricted section returns to a surface the caregiver DOES hold.
+- back
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 20000

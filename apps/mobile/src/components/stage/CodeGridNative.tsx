@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { useTranslations } from "@mobile/i18n";
+import { C } from "@mobile/theme";
 
 export interface CodeGridNativeProps {
   scene: SceneSpec;
@@ -155,7 +156,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
 }
 
 const c = StyleSheet.create({
-  card: { backgroundColor: "#111827", borderRadius: 18, padding: 14, gap: 12 },
+  card: { backgroundColor: C.inkNeutral, borderRadius: 18, padding: 14, gap: 12 },
   status: { color: "rgba(255,255,255,.92)", fontWeight: "700", fontSize: 14.5, lineHeight: 20 },
   grid: { flexDirection: "row", flexWrap: "wrap", alignSelf: "center", width: 5 * 50 + 4 * 5, gap: 5 },
   cell: { width: 50, height: 50, borderRadius: 9, borderWidth: 1, borderColor: "rgba(255,255,255,.15)", backgroundColor: "rgba(255,255,255,.08)", alignItems: "center", justifyContent: "center" },

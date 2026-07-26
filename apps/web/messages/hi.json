@@ -1030,7 +1030,10 @@
       "emptyTitle": "आपके शिक्षक की ओर से अभी कोई प्रश्नोत्तरी नहीं है",
       "emptyBody": "जब आपके शिक्षक कोई प्रश्नोत्तरी प्रकाशित करेंगे, तो वह यहीं दिखाई देगी।",
       "homeTitle": "प्रश्नोत्तरियाँ",
-      "homeBody": "अपने शिक्षक की प्रश्नोत्तरियाँ हल करें"
+      "homeBody": "अपने शिक्षक की प्रश्नोत्तरियाँ हल करें",
+      "sending": "भेजा जा रहा है…",
+      "submitQuiz": "क्विज़ सबमिट करें  →",
+      "answerPlaceholder": "तुम्हारा उत्तर"
     },
     "lesson": {
       "stages": {
@@ -1786,7 +1789,9 @@
       "subprocessorsBody": "विश्वसनीय सेवाएँ जो AIVO चलाने में हमारी मदद करती हैं। हम केवल वही साझा करते हैं जो आवश्यक है।",
       "subprocessorsTitle": "सब-प्रोसेसर",
       "subtitle": "सहमति प्रबंधित करें, अपना डेटा निर्यात करें और हटाने का अनुरोध करें — नियंत्रण हमेशा आपके पास है।",
-      "title": "गोपनीयता और डेटा"
+      "title": "गोपनीयता और डेटा",
+      "activeSessions": "सक्रिय सत्र",
+      "thisDevice": "यह डिवाइस"
     },
     "recommendations": {
       "accept": "स्वीकार करें",
@@ -8010,11 +8015,17 @@
       "team": "देखभाल टीम",
       "privacy": "गोपनीयता",
       "sectionUtility": "और",
-      "brain": "मुख्य मस्तिष्क"
+      "brain": "मुख्य मस्तिष्क",
+      "badgeLabel": "{label}, {count} नए"
     },
     "actions": {
       "close": "बंद करें",
-      "more": "और"
+      "more": "और",
+      "back": "वापस",
+      "discardTitle": "बदलाव छोड़ें?",
+      "discardBody": "इस स्क्रीन पर सहेजे नहीं गए बदलाव हैं. अभी जाने पर वे छूट जाएंगे.",
+      "discardConfirm": "छोड़ें",
+      "discardCancel": "संपादन जारी रखें"
     },
     "avatarName": {
       "caregiver": "ली दादी",
@@ -8118,7 +8129,12 @@
         "recapTitle": "आपने जो पूरा किया, वह यहाँ है",
         "seeRewards": "मेरे पुरस्कार देखें",
         "sub": "आपने आज एकाग्रता और लगन दिखाई।",
-        "title": "होमवर्क पूरा हुआ\nबहुत बढ़िया काम, Jordan!"
+        "title": "होमवर्क पूरा हुआ\nबहुत बढ़िया काम, Jordan!",
+        "growth": "प्रगति",
+        "starsEarned": "+{stars} सितारे मिले ⭐",
+        "levelSuffix": "  ·  स्तर {level}",
+        "newBadge": "🏅 नया बैज: {names}",
+        "newBadges": "🏅 नए बैज: {names}"
       },
       "home": {
         "calm": "शांत",
@@ -9395,7 +9411,7 @@
         "waitingBody": "अपने ब्राउज़र में चेकआउट पूरा करें, फिर यहाँ वापस आएँ। भुगतान अभी तक पुष्ट नहीं हुआ है — भुगतान के बाद इसमें एक मिनट लग सकता है; सक्रिय होते ही आपका प्लान अपडेट हो जाएगा।",
         "checkAgain": "फिर से जाँचें",
         "backToPlans": "प्लान पर वापस जाएँ",
-        "trialNote": "{days}-दिन का मुफ़्त परीक्षण — कार्ड आवश्यक है, परीक्षण समाप्त होने तक आपसे शुल्क नहीं लिया जाएगा।",
+        "trialNote": "ट्रायल — {date} को समाप्त होगा. उससे पहले कोई शुल्क नहीं लगेगा.",
         "learnersLoadFailed": "आपके शिक्षार्थियों को लोड नहीं किया जा सका — पुनः प्रयास के लिए टैप करें।",
         "addLearnerFirst": "प्लान प्रति शिक्षार्थी हैं — प्लान शुरू करने से पहले एक शिक्षार्थी जोड़ें।",
         "planFor": "यह प्लान किसके लिए है",
@@ -9432,7 +9448,28 @@
         "alreadyOnPlan": "आप पहले से ही {plan} प्लान पर हैं।",
         "manageFreeEnterprise": "Free या Enterprise में बदलाव अपने प्लान सेटिंग में वेब से प्रबंधित करें।",
         "switchFailed": "प्लान नहीं बदला जा सका — फिर से प्रयास करें।",
-        "switchedToPlan": "{plan} प्लान पर स्विच किया गया।"
+        "switchedToPlan": "{plan} प्लान पर स्विच किया गया।",
+        "managePlan": "लर्निंग प्लान प्रबंधित करें",
+        "managePlanSub": "हर शिक्षार्थी का प्लान, शामिल विषय और साप्ताहिक समय देखें.",
+        "learnerPlanKicker": "{name} का प्लान",
+        "trial": "ट्रायल",
+        "trialEndFallback": "ट्रायल अवधि के अंत में",
+        "cancelNote": "{date} के बाद नवीनीकरण नहीं होगा.",
+        "currentPeriodFallback": "मौजूदा अवधि",
+        "orgNote": "इस शिक्षार्थी को किसी संगठन द्वारा प्रायोजित किया गया है. पहुँच बदलने के लिए अपने स्कूल या ज़िले के व्यवस्थापक से संपर्क करें.",
+        "weeklyTime": "इस सप्ताह का सीखने का समय",
+        "weeklyUsed": "{used} / {limit} मिनट",
+        "resets": "{date} को रीसेट",
+        "usageUnavailable": "साप्ताहिक उपयोग ट्रैकिंग अभी उपलब्ध नहीं है. यहाँ दिखाया गया प्लान और विषय अद्यतित हैं.",
+        "subjectsSaved": "विषय सहेजे गए — आपके चयन सक्रिय हैं.",
+        "additionalSubjects": "अतिरिक्त विषय (Pro)",
+        "subjectsChosen": "{chosen} / {limit} चुने गए",
+        "subjectsSub": "इस शिक्षार्थी के लिए अधिकतम {limit} विषय चुनें. स्पीच और सामाजिक-भावनात्मक केवल Premium में हैं.",
+        "saving": "सहेजा जा रहा है…",
+        "saveSubjects": "विषय सहेजें",
+        "unsavedChanges": "सहेजे नहीं गए बदलाव",
+        "saveFailed": "आपका विषय चयन सहेजा नहीं जा सका. कृपया फिर से कोशिश करें.",
+        "unsavedGuard": "आपका विषय चयन अभी सहेजा नहीं गया है."
       },
       "parentCalendar": {
         "title": "कैलेंडर",
@@ -9570,7 +9607,8 @@
         "motivators": "प्रेरक",
         "careTeam": "{name} की देखभाल टीम",
         "careTeamSub": "हर कोई केवल वही देखता है जिसकी आप अनुमति देते हैं।",
-        "manageCareTeam": "देखभाल टीम प्रबंधित करें"
+        "manageCareTeam": "देखभाल टीम प्रबंधित करें",
+        "parentEmailPlaceholder": "parent@email.com"
       },
       "brainCloneWatch": {
         "confHigh": "उच्च विश्वास",
@@ -9724,7 +9762,8 @@
         "confirmPasswordLabel": "पासवर्ड की पुष्टि करें",
         "passwordsDontMatch": "पासवर्ड मेल नहीं खाते",
         "resetting": "रीसेट किया जा रहा है…",
-        "resetPassword": "पासवर्ड रीसेट करें"
+        "resetPassword": "पासवर्ड रीसेट करें",
+        "recoveryCodePlaceholder": "XXXX-XXXX-XXXX"
       },
       "login": {
         "parent": "अभिभावक",
@@ -9857,7 +9896,8 @@
         "deviceSignedOut": "डिवाइस सत्र से साइन आउट किया गया।",
         "deviceSignOutFailed": "डिवाइस सत्र से साइन आउट नहीं किया जा सका।",
         "otherSignedOut": "अन्य सत्रों से साइन आउट किया गया।",
-        "sessionsSignOutFailed": "सत्रों से साइन आउट नहीं किया जा सका।"
+        "sessionsSignOutFailed": "सत्रों से साइन आउट नहीं किया जा सका।",
+        "emailPlaceholder": "name@email.com"
       },
       "play": {
         "quests": "क्वेस्ट",
@@ -10254,7 +10294,8 @@
         "saving": "सहेजा जा रहा है…",
         "saveNote": "नोट सहेजें",
         "recentNotes": "हाल के नोट्स",
-        "by": "द्वारा {role}"
+        "by": "द्वारा {role}",
+        "defaultCategory": "थेरेपी"
       },
       "rewards": {
         "earnedHeading": "देखो तुमने कितना कमाया है!",
@@ -10349,6 +10390,124 @@
         "deliveryFailed": "सूचना भेजी नहीं जा सकी — यहाँ इसलिए दिखाई गई है ताकि खो न जाए",
         "open": "खोलें",
         "markDone": "पूर्ण चिह्नित करें"
+      },
+      "caregiverHome": {
+        "hi": "नमस्ते",
+        "heroTitle": "{name} की प्रगति इस तरह है.",
+        "heroSub": "आप {name} की प्रगति देख सकते हैं और उनका हौसला बढ़ा सकते हैं. साझा पहुँच सर्वर पर लागू होती है.",
+        "liveUpdates": "लाइव अपडेट",
+        "live": "लाइव",
+        "noActivity": "अभी कोई हाल की गतिविधि नहीं है.",
+        "homework": "होमवर्क",
+        "noHomework": "अभी कोई होमवर्क नहीं है.",
+        "upcomingSessions": "आगामी सत्र",
+        "noSessions": "कोई सत्र निर्धारित नहीं है.",
+        "iepGoals": "IEP लक्ष्य",
+        "noIep": "कोई IEP दर्ज नहीं है.",
+        "reports": "रिपोर्ट",
+        "noReports": "अभी कोई रिपोर्ट नहीं है.",
+        "notificationsOn": "सूचनाएँ: ईमेल अपडेट चालू",
+        "notificationsOff": "सूचनाएँ: ईमेल अपडेट बंद",
+        "sendEncouragement": "प्रोत्साहन भेजें",
+        "encouragementSub": "थोड़ा हौसला बहुत काम आता है.",
+        "sent": "भेजा गया",
+        "cheerSentA11y": "{label} भेजा गया",
+        "cheerSendA11y": "{label} भेजें",
+        "sentBanner": "{name} को “{label}” भेजा गया.",
+        "sendFailed": "प्रोत्साहन नहीं भेजा जा सका.",
+        "cheerGreatJob": "बहुत बढ़िया!",
+        "cheerKeepGoing": "ऐसे ही चलते रहो!",
+        "cheerSoProud": "बहुत गर्व है!",
+        "cheerLoveYou": "तुमसे प्यार है!",
+        "atAGlance": "{name} एक नज़र में",
+        "homeworkStatus": "{count} सवाल · {status}",
+        "goalsOnTrack": "{total} में से {onTrack} सही राह पर"
+      },
+      "careTeam": {
+        "pickLearnerTitle": "पहले एक शिक्षार्थी चुनें",
+        "pickLearnerBody": "उनकी सहायता टीम प्रबंधित करने के लिए होम स्क्रीन से कोई शिक्षार्थी खोलें.",
+        "backHome": "होम पर वापस",
+        "backTo": "{name} पर वापस",
+        "title": "{name} की सहायता टीम",
+        "sub": "{name} का साथ देने वालों को आमंत्रित करें. हर किसी को केवल वही दिखेगा जिसकी आप अनुमति देंगे.",
+        "inviteHead": "साथी को आमंत्रित करें",
+        "inviteSub": "भूमिका चुनें, ईमेल जोड़ें, और हम आमंत्रण भेज देंगे.",
+        "theirRole": "उनकी भूमिका",
+        "emailAddress": "ईमेल पता",
+        "sendInvite": "आमंत्रण भेजें",
+        "onTeam": "टीम में",
+        "peopleCount": "{count} लोग",
+        "remind": "याद दिलाएँ",
+        "reminded": "याद दिलाया",
+        "remindA11y": "{name} को याद दिलाएँ",
+        "remove": "हटाएँ",
+        "removeA11y": "{name} को हटाएँ",
+        "inviteFailed": "आमंत्रण नहीं भेजा जा सका — फिर कोशिश करें.",
+        "inviteSent": "{email} को {role} का आमंत्रण भेजा गया.",
+        "remindFailed": "{name} को याद नहीं दिलाया जा सका.",
+        "remindSent": "हमने {name} को याद दिलाया.",
+        "removeFailed": "{name} को हटाया नहीं जा सका.",
+        "removed": "{name} को टीम से हटा दिया गया.",
+        "seatsNoneOrg": "इस शिक्षार्थी के अनुबंध में {role} के लिए कोई सीट नहीं बची — अपने संगठन के व्यवस्थापक से संपर्क करें.",
+        "seatsUpgrade": "सभी {role} सीटें भरी हैं. एक और जोड़ने के लिए {plan} पर अपग्रेड करें, या किसी को बदलें.",
+        "seatsFull": "सभी {role} सीटें भरी हैं. किसी नए को आमंत्रित करने के लिए मौजूदा {role} को हटाएँ या रोकें.",
+        "roleTeacher": "शिक्षक",
+        "roleTeacherSub": "कक्षा और असाइनमेंट",
+        "roleCaregiver": "देखभालकर्ता",
+        "roleCaregiverSub": "परिवारजन या सहायक",
+        "roleTherapist": "चिकित्सक",
+        "roleTherapistSub": "वाक्, व्यावसायिक चिकित्सा, परामर्श",
+        "statusContributed": "राय साझा की",
+        "statusAccepted": "जुड़ गए",
+        "statusInvited": "आमंत्रण भेजा गया · जुड़ने की प्रतीक्षा",
+        "statusExpired": "आमंत्रण समाप्त · फिर से भेजें",
+        "statusRevoked": "पहुँच हटाई गई",
+        "statusDeclined": "आमंत्रण अस्वीकृत",
+        "emailPlaceholder": "teammate@email.com"
+      },
+      "scopeGate": {
+        "noAccessTitle": "अभी आपके साथ कुछ भी साझा नहीं किया गया",
+        "noAccessBody": "यह दिखने से पहले किसी परिवार को आपके साथ एक शिक्षार्थी साझा करना होगा. उनसे देखभालकर्ता आमंत्रण भेजने के लिए कहें.",
+        "chooseTitle": "एक शिक्षार्थी चुनें",
+        "chooseBody": "जारी रखने के लिए ऊपर साझा किए गए शिक्षार्थियों में से एक चुनें.",
+        "notSharedTitle": "साझा नहीं किया गया",
+        "notSharedBody": "परिवार ने इस शिक्षार्थी का {section} आपके साथ साझा नहीं किया है. यदि आपको पहुँच चाहिए, तो उनसे अपनी देखभालकर्ता अनुमतियाँ अपडेट करने के लिए कहें.",
+        "sections": {
+          "goals": "लक्ष्य",
+          "assignments": "असाइनमेंट",
+          "progress": "प्रगति",
+          "calendar": "कैलेंडर",
+          "notifications": "सूचनाएँ",
+          "sessions": "सत्र",
+          "reports": "रिपोर्ट"
+        }
+      },
+      "learnerHome": {
+        "greeting": "नमस्ते {name}! ☁️",
+        "cloudIntro": "मैं क्लाउड हूँ. तुमसे मिलकर बहुत खुशी हुई!",
+        "listen": "सुनें",
+        "hearMeSpeak": "मुझे बोलते सुनो",
+        "nextStep": "आज का अगला कदम",
+        "startNewLesson": "नया पाठ शुरू करें",
+        "onARoll": "तुम बढ़िया कर रहे हो! चलो कहानी आगे बढ़ाते हैं.",
+        "pickATutor": "एक ट्यूटर चुनो और नया सफ़र शुरू करो.",
+        "continueQuest": "सफ़र जारी रखो  →",
+        "browseTutors": "ट्यूटर देखो  →",
+        "continueLessonA11y": "अपना पाठ जारी रखो",
+        "homeworkHelper": "होमवर्क हेल्पर",
+        "homeworkSub": "होमवर्क है? फ़ोटो लो, हम साथ मिलकर करेंगे.",
+        "yourJourney": "तुम्हारा सफ़र",
+        "keepGoing": "लगे रहो, तुम बहुत अच्छा कर रहे हो!",
+        "makingProgress": "तुम आगे बढ़ रहे हो!",
+        "lessonsDone": "{total} में से {done} पाठ पूरे — लगे रहो!",
+        "firstLesson": "चलो तुम्हारा पहला पाठ शुरू करें!",
+        "encouragement": "तुम सक्षम हो, तुम सीख रहे हो, और तुम अकेले नहीं हो. मैं तुम्हारे साथ हूँ.",
+        "spokenGreeting": "नमस्ते {name}! मैं क्लाउड हूँ. तुमसे मिलकर खुशी हुई. सीखना शुरू करने के लिए कोई कार्ड छुओ."
+      },
+      "therapistGoals": {
+        "title": "थेरेपी लक्ष्य",
+        "titleWithClient": "थेरेपी लक्ष्य · {name}",
+        "sub": "उच्चारण और भाषा लक्ष्यों को ट्रैक करें; IEP में योगदान दें."
       }
     },
     "roleName": {
@@ -10409,6 +10568,73 @@
     },
     "identity": {
       "unnamed": "आपका खाता"
+    },
+    "components": {
+      "assessmentForm": {
+        "loadError": "हम मूल्यांकन लोड नहीं कर सके.",
+        "tryAgain": "फिर कोशिश करें",
+        "saveError": "सहेजा नहीं जा सका — कृपया फिर कोशिश करें.",
+        "back": "वापस",
+        "stepOf": "चरण {step} / {total}",
+        "saving": "सहेजा जा रहा है…",
+        "continue": "जारी रखें"
+      },
+      "errorBoundary": {
+        "title": "कुछ गड़बड़ हो गई",
+        "body": "चिंता न करें — आपका काम साथ-साथ सहेजा जाता है. चलिए फिर कोशिश करते हैं.",
+        "tryAgain": "फिर कोशिश करें"
+      },
+      "pinPad": {
+        "delete": "मिटाएँ"
+      },
+      "switchScan": {
+        "scanning": "स्कैनिंग · {index}/{total}",
+        "hint": "चुनने के लिए ‘चुनें’ दबाएँ (या स्पेस दबाएँ)",
+        "next": "अगला",
+        "select": "चुनें",
+        "scanNextA11y": "अगला स्कैन करें",
+        "selectA11y": "हाइलाइट किया गया चुनें"
+      },
+      "tutorSurface": {
+        "sayOrType": "अपना उत्तर बोलें या टाइप करें",
+        "typeAnswer": "अपना उत्तर टाइप करें",
+        "submit": "सबमिट करें"
+      },
+      "learnerHeader": {
+        "safeSpace": "सुरक्षित स्थान",
+        "greeting": "नमस्ते {name}! 👋",
+        "learningTheme": "लर्निंग थीम",
+        "supportLevelLabel": "सहायता स्तर · {label}",
+        "access": "पहुँच",
+        "switchScan": "⦿ स्विच स्कैन {state}",
+        "audioFirst": "🔊 ऑडियो-पहले {state}",
+        "on": "चालू",
+        "off": "बंद",
+        "signOut": "साइन आउट",
+        "menu": "मेन्यू",
+        "supportLevelA11y": "सहायता स्तर {level}"
+      },
+      "roleBits": {
+        "generated": "{date} को बनाया गया",
+        "sessionsReview": "{done}/{total} सत्र · समीक्षा {date}",
+        "overallMastery": "समग्र दक्षता",
+        "vsLastPeriod": "▲ पिछली अवधि से {pct}%",
+        "bySubject": "विषय अनुसार",
+        "openLearner": "{name} खोलें",
+        "masteryNew": "उभरता",
+        "masteryBuilding": "विकसित हो रहा",
+        "masteryOnGrade": "ग्रेड स्तर पर",
+        "masteryAdvanced": "उन्नत"
+      },
+      "brainClone": {
+        "mainBrain": "AIVO मेन ब्रेन",
+        "mainBrainSub": "साझा शिक्षण आधार",
+        "synthesizes": "संश्लेषित और वैयक्तिकृत करता है →",
+        "learnerBrain": "{name} का लर्निंग ब्रेन",
+        "personalizedDistinct": "वैयक्तिकृत और विशिष्ट",
+        "becomingPersonalized": "वैयक्तिकृत हो रहा है",
+        "visualA11y": "बाईं ओर AIVO मेन ब्रेन दाईं ओर {name} के लर्निंग ब्रेन को संश्लेषित और वैयक्तिकृत कर रहा है."
+      }
     }
   },
   "homeworkHelper": {

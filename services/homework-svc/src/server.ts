@@ -42,7 +42,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     registerEnterpriseAuthHook(app, { sourceService: "homework-svc" });
   }
 
-  const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+  // `??` only falls through on null/undefined, so an EXPLICIT `db: null` was
+  // indistinguishable from "not provided" and an ambient DATABASE_URL silently
+  // won — meaning a caller could not ask this service for a dbless instance at
+  // all. Presence of the key is what distinguishes the two: pass `db: null` to
+  // mean "no database", omit it to mean "use DATABASE_URL if it is set".
+  const db = "db" in options
+    ? options.db ?? null
+    : process.env.DATABASE_URL
+      ? createDb(process.env.DATABASE_URL)
+      : null;
   if (!db && process.env.NODE_ENV === "production") {
     throw new Error(
       "homework-svc: DATABASE_URL required in production. In-memory-only " +

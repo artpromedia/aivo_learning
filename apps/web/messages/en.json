@@ -1800,7 +1800,9 @@
       "confirmDelete": "Yes, delete",
       "deleting": "Deleting…",
       "deleteRequested": "Deletion request received.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "activeSessions": "Active sessions",
+      "thisDevice": "This device"
     },
     "notifications": {
       "title": "Notifications",
@@ -2159,7 +2161,10 @@
       "emptyTitle": "No quizzes from your teacher yet",
       "emptyBody": "When your teacher publishes a quiz, it will pop up right here.",
       "homeTitle": "Quizzes",
-      "homeBody": "Take quizzes from your teacher"
+      "homeBody": "Take quizzes from your teacher",
+      "sending": "Sending…",
+      "submitQuiz": "Submit quiz  →",
+      "answerPlaceholder": "Your answer"
     },
     "lesson": {
       "stages": {
@@ -8580,11 +8585,17 @@
       "notifications": "Updates",
       "team": "Care team",
       "privacy": "Privacy",
-      "sectionUtility": "More"
+      "sectionUtility": "More",
+      "badgeLabel": "{label}, {count} new"
     },
     "actions": {
       "close": "Close",
-      "more": "More"
+      "more": "More",
+      "back": "Back",
+      "discardTitle": "Discard changes?",
+      "discardBody": "You have unsaved changes on this screen. Leaving now discards them.",
+      "discardConfirm": "Discard",
+      "discardCancel": "Keep editing"
     },
     "scenario": {
       "label": "Data scenario",
@@ -8680,7 +8691,12 @@
           "Asked for a hint when needed"
         ],
         "seeRewards": "See my rewards",
-        "calmBreak": "Take a calm break"
+        "calmBreak": "Take a calm break",
+        "growth": "growth",
+        "starsEarned": "+{stars} stars earned ⭐",
+        "levelSuffix": "  ·  Level {level}",
+        "newBadge": "🏅 New badge: {names}",
+        "newBadges": "🏅 New badges: {names}"
       },
       "calm": {
         "title": "Take a calm moment",
@@ -9985,7 +10001,7 @@
         "waitingBody": "Finish checkout in your browser, then come back here. Payment not confirmed yet — it can take a minute after you pay; your plan updates the moment it's active.",
         "checkAgain": "Check again",
         "backToPlans": "Back to plans",
-        "trialNote": "{days}-day free trial — card required, you won't be charged until the trial ends.",
+        "trialNote": "Trial — ends {date}. You won't be charged before then.",
         "learnersLoadFailed": "Couldn't load your learners — tap to retry.",
         "addLearnerFirst": "Plans are per learner — add a learner before starting a plan.",
         "planFor": "This plan is for",
@@ -10022,7 +10038,28 @@
         "alreadyOnPlan": "You're already on the {plan} plan.",
         "manageFreeEnterprise": "Manage Free or Enterprise moves from your plan settings on the web.",
         "switchFailed": "Couldn't switch plans — try again.",
-        "switchedToPlan": "Switched to the {plan} plan."
+        "switchedToPlan": "Switched to the {plan} plan.",
+        "managePlan": "Manage learning plan",
+        "managePlanSub": "Review each learner's plan, included subjects, and weekly time.",
+        "learnerPlanKicker": "{name}'s plan",
+        "trial": "Trial",
+        "trialEndFallback": "at the end of the trial period",
+        "cancelNote": "Won't renew after {date}.",
+        "currentPeriodFallback": "the current period",
+        "orgNote": "This learner is sponsored by an organization. Contact your school or district administrator to change access.",
+        "weeklyTime": "This week's learning time",
+        "weeklyUsed": "{used} / {limit} min",
+        "resets": "Resets {date}",
+        "usageUnavailable": "Weekly usage tracking isn't available right now. The plan and subjects here are up to date.",
+        "subjectsSaved": "Subjects saved — your choices are active.",
+        "additionalSubjects": "Additional subjects (Pro)",
+        "subjectsChosen": "{chosen} / {limit} chosen",
+        "subjectsSub": "Choose up to {limit} subjects for this learner. Speech and Social-Emotional are Premium-only.",
+        "saving": "Saving…",
+        "saveSubjects": "Save subjects",
+        "unsavedChanges": "Unsaved changes",
+        "saveFailed": "Your subject selection couldn't be saved. Please try again.",
+        "unsavedGuard": "Your subject selection hasn't been saved yet."
       },
       "parentCalendar": {
         "title": "Calendar",
@@ -10160,7 +10197,8 @@
         "motivators": "Motivators",
         "careTeam": "{name}'s care team",
         "careTeamSub": "Everyone sees only what you allow.",
-        "manageCareTeam": "Manage care team"
+        "manageCareTeam": "Manage care team",
+        "parentEmailPlaceholder": "parent@email.com"
       },
       "brainInsights": {
         "title": "Learning insights",
@@ -10355,7 +10393,8 @@
         "confirmPasswordLabel": "Confirm password",
         "passwordsDontMatch": "Passwords don't match",
         "resetting": "Resetting…",
-        "resetPassword": "Reset password"
+        "resetPassword": "Reset password",
+        "recoveryCodePlaceholder": "XXXX-XXXX-XXXX"
       },
       "login": {
         "parent": "Parent",
@@ -10488,7 +10527,8 @@
         "deviceSignedOut": "Device session signed out.",
         "deviceSignOutFailed": "Device session could not be signed out.",
         "otherSignedOut": "Other sessions signed out.",
-        "sessionsSignOutFailed": "Sessions could not be signed out."
+        "sessionsSignOutFailed": "Sessions could not be signed out.",
+        "emailPlaceholder": "name@email.com"
       },
       "play": {
         "quests": "Quests",
@@ -10885,7 +10925,8 @@
         "saving": "Saving…",
         "saveNote": "Save note",
         "recentNotes": "RECENT NOTES",
-        "by": "by {role}"
+        "by": "by {role}",
+        "defaultCategory": "Therapy"
       },
       "rewards": {
         "earnedHeading": "Look how much you've earned!",
@@ -10939,6 +10980,124 @@
         "title": "Calendar",
         "sub": "Your session schedule, grouped by day.",
         "pastSuffix": " · past"
+      },
+      "caregiverHome": {
+        "hi": "Hi there",
+        "heroTitle": "Here's how {name} is doing.",
+        "heroSub": "You can follow {name}'s progress and cheer them on. Shared access is enforced by the backend.",
+        "liveUpdates": "Live updates",
+        "live": "Live",
+        "noActivity": "No recent activity yet.",
+        "homework": "Homework",
+        "noHomework": "No homework right now.",
+        "upcomingSessions": "Upcoming sessions",
+        "noSessions": "No sessions scheduled.",
+        "iepGoals": "IEP goals",
+        "noIep": "No IEP on file.",
+        "reports": "Reports",
+        "noReports": "No reports yet.",
+        "notificationsOn": "Notifications: email updates on",
+        "notificationsOff": "Notifications: email updates off",
+        "sendEncouragement": "Send encouragement",
+        "encouragementSub": "A little cheer goes a long way.",
+        "sent": "Sent",
+        "cheerSentA11y": "{label} sent",
+        "cheerSendA11y": "Send {label}",
+        "sentBanner": "Sent “{label}” to {name}.",
+        "sendFailed": "Could not send encouragement.",
+        "cheerGreatJob": "Great job!",
+        "cheerKeepGoing": "Keep going!",
+        "cheerSoProud": "So proud!",
+        "cheerLoveYou": "Love you!",
+        "atAGlance": "{name} AT A GLANCE",
+        "homeworkStatus": "{count} problems · {status}",
+        "goalsOnTrack": "{onTrack} of {total} on track"
+      },
+      "careTeam": {
+        "pickLearnerTitle": "Pick a learner first",
+        "pickLearnerBody": "Open a learner from your home screen to manage their care team.",
+        "backHome": "Back to home",
+        "backTo": "Back to {name}",
+        "title": "{name}'s care team",
+        "sub": "Invite the people who support {name}. Everyone sees only what you allow.",
+        "inviteHead": "Invite a teammate",
+        "inviteSub": "Pick a role, add their email, and we'll send a warm invitation.",
+        "theirRole": "Their role",
+        "emailAddress": "Email address",
+        "sendInvite": "Send invite",
+        "onTeam": "On the team",
+        "peopleCount": "{count} people",
+        "remind": "Remind",
+        "reminded": "Reminded",
+        "remindA11y": "Remind {name}",
+        "remove": "Remove",
+        "removeA11y": "Remove {name}",
+        "inviteFailed": "Couldn't send the invite — try again.",
+        "inviteSent": "Sent a {role} invite to {email}.",
+        "remindFailed": "Couldn't remind {name}.",
+        "remindSent": "We nudged {name}.",
+        "removeFailed": "Couldn't remove {name}.",
+        "removed": "Removed {name} from the team.",
+        "seatsNoneOrg": "No {role} seats left on this learner's contract — contact your organization admin.",
+        "seatsUpgrade": "All {role} seats are in use. Upgrade to {plan} to add another, or replace someone.",
+        "seatsFull": "All {role} seats are in use. Remove or pause an existing {role} to invite someone new.",
+        "roleTeacher": "Teacher",
+        "roleTeacherSub": "Classroom + assignments",
+        "roleCaregiver": "Caregiver",
+        "roleCaregiverSub": "Family member or aide",
+        "roleTherapist": "Therapist",
+        "roleTherapistSub": "Speech, OT, counseling",
+        "statusContributed": "Shared input",
+        "statusAccepted": "Joined",
+        "statusInvited": "Invitation sent · waiting to join",
+        "statusExpired": "Invitation expired · resend to try again",
+        "statusRevoked": "Access removed",
+        "statusDeclined": "Invitation declined",
+        "emailPlaceholder": "teammate@email.com"
+      },
+      "scopeGate": {
+        "noAccessTitle": "Nothing shared with you yet",
+        "noAccessBody": "A family needs to share a learner with you before this appears. Ask them to send you a caregiver invitation.",
+        "chooseTitle": "Choose a learner",
+        "chooseBody": "Select one of the learners shared with you above to continue.",
+        "notSharedTitle": "Not shared",
+        "notSharedBody": "The family hasn't shared {section} for this learner with you. If you need access, ask them to update your caregiver permissions.",
+        "sections": {
+          "goals": "goals",
+          "assignments": "assignments",
+          "progress": "progress",
+          "calendar": "the calendar",
+          "notifications": "notifications",
+          "sessions": "sessions",
+          "reports": "reports"
+        }
+      },
+      "learnerHome": {
+        "greeting": "Hi {name}! ☁️",
+        "cloudIntro": "I'm Cloud. I'm so happy to see you!",
+        "listen": "Listen",
+        "hearMeSpeak": "Hear me speak",
+        "nextStep": "TODAY'S NEXT STEP",
+        "startNewLesson": "Start a new lesson",
+        "onARoll": "You're on a roll! Let's keep your story going.",
+        "pickATutor": "Pick a tutor and begin a fresh quest.",
+        "continueQuest": "Continue Quest  →",
+        "browseTutors": "Browse tutors  →",
+        "continueLessonA11y": "Continue your lesson",
+        "homeworkHelper": "Homework Helper",
+        "homeworkSub": "Got homework? Snap a photo and we'll work through it together.",
+        "yourJourney": "Your journey",
+        "keepGoing": "Keep going, you're doing great!",
+        "makingProgress": "You're making progress!",
+        "lessonsDone": "{done} of {total} lessons done — keep going!",
+        "firstLesson": "Let's start your first lesson!",
+        "encouragement": "You're capable, you're learning, and you're not alone. I'm here for you.",
+        "spokenGreeting": "Hi {name}! I'm Cloud. I'm so happy to see you. Tap a card to start learning."
+      },
+      "therapistGoals": {
+        "title": "Therapy goals",
+        "titleWithClient": "Therapy goals · {name}",
+        "sub": "Track articulation and language goals; contribute to the IEP."
       }
     },
     "caregiverExtras": {
@@ -10957,6 +11116,73 @@
     },
     "identity": {
       "unnamed": "Your account"
+    },
+    "components": {
+      "assessmentForm": {
+        "loadError": "We couldn’t load the assessment.",
+        "tryAgain": "Try again",
+        "saveError": "Couldn’t save — please try again.",
+        "back": "Back",
+        "stepOf": "Step {step} of {total}",
+        "saving": "Saving…",
+        "continue": "Continue"
+      },
+      "errorBoundary": {
+        "title": "Something went wrong",
+        "body": "Don't worry — your work is saved as you go. Let's try that again.",
+        "tryAgain": "Try again"
+      },
+      "pinPad": {
+        "delete": "Delete"
+      },
+      "switchScan": {
+        "scanning": "Scanning · {index}/{total}",
+        "hint": "Tap Select (or press Space) to choose",
+        "next": "Next",
+        "select": "Select",
+        "scanNextA11y": "Scan next",
+        "selectA11y": "Select highlighted"
+      },
+      "tutorSurface": {
+        "sayOrType": "Say or type your answer",
+        "typeAnswer": "Type your answer",
+        "submit": "Submit"
+      },
+      "learnerHeader": {
+        "safeSpace": "Safe Space",
+        "greeting": "Hi {name}! 👋",
+        "learningTheme": "LEARNING THEME",
+        "supportLevelLabel": "SUPPORT LEVEL · {label}",
+        "access": "ACCESS",
+        "switchScan": "⦿ Switch scan {state}",
+        "audioFirst": "🔊 Audio-first {state}",
+        "on": "ON",
+        "off": "OFF",
+        "signOut": "Sign out",
+        "menu": "Menu",
+        "supportLevelA11y": "Support level {level}"
+      },
+      "roleBits": {
+        "generated": "Generated {date}",
+        "sessionsReview": "{done}/{total} sessions · review {date}",
+        "overallMastery": "Overall mastery",
+        "vsLastPeriod": "▲ {pct}% vs last period",
+        "bySubject": "By subject",
+        "openLearner": "Open {name}",
+        "masteryNew": "Emerging",
+        "masteryBuilding": "Building",
+        "masteryOnGrade": "On grade",
+        "masteryAdvanced": "Advanced"
+      },
+      "brainClone": {
+        "mainBrain": "AIVO Main Brain",
+        "mainBrainSub": "The shared teaching foundation",
+        "synthesizes": "synthesizes & personalizes →",
+        "learnerBrain": "{name}'s Learning Brain",
+        "personalizedDistinct": "Personalized & distinct",
+        "becomingPersonalized": "Becoming personalized",
+        "visualA11y": "The AIVO Main Brain on the left synthesizes and personalizes {name}'s Learning Brain on the right."
+      }
     }
   },
   "iep": {

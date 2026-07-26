@@ -128,8 +128,14 @@ test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
   assert.match(screen("SpecialNeeds.tsx"), /tw\("slp\.howToTitle"\)/);
   assert.match(screen("SpecialNeeds.tsx"), /tw\("slp\.progress"/);
   // The billing subject reads must drive the Pro picker UI, not sit unused.
-  assert.match(screen("Billing.tsx"), /Additional subjects \(Pro\)/);
-  assert.match(screen("Billing.tsx"), /Manage learning plan/);
+  // Localized like Settings above: assert the t() wiring PLUS the English the
+  // key resolves to, so the check still pins the surface the E2E flow taps
+  // rather than a literal that no longer exists in the source.
+  assert.match(screen("Billing.tsx"), /t\("additionalSubjects"\)/);
+  assert.match(screen("Billing.tsx"), /t\("managePlan"\)/);
+  const billingCopy = JSON.parse(read("apps/web/messages/en.json")).mobile.pages.billing;
+  assert.equal(billingCopy.additionalSubjects, "Additional subjects (Pro)");
+  assert.equal(billingCopy.managePlan, "Manage learning plan");
 });
 
 test("Billing Pro subject picker is server-authoritative (web ProSubjectPicker parity)", () => {
@@ -145,7 +151,12 @@ test("Billing Pro subject picker is server-authoritative (web ProSubjectPicker p
   // (which sets the confirmation + reloads) runs inside the success branch only.
   const successGuard = /if \(res\.status === "success"\) \{[\s\S]{0,220}?onSaved\(\)/;
   assert.match(src, successGuard, "the saved confirmation must be gated on the server's success envelope");
-  assert.match(src, /Subjects saved — your choices are active\./, "the server-confirmed banner must exist for the E2E flow to assert");
+  assert.match(src, /t\("subjectsSaved"\)/, "the server-confirmed banner must exist for the E2E flow to assert");
+  assert.equal(
+    JSON.parse(read("apps/web/messages/en.json")).mobile.pages.billing.subjectsSaved,
+    "Subjects saved — your choices are active.",
+    "the banner's English copy is what the Maestro flow waits for",
+  );
 });
 
 test("strict mobile↔web read-parity audit reports zero open findings", () => {

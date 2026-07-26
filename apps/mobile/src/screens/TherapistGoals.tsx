@@ -19,6 +19,7 @@ import { useTranslations } from "@mobile/i18n";
  */
 export function TherapistGoals() {
   const ti = useTranslations("iep");
+  const tg = useTranslations("mobile.pages.therapistGoals");
   // Tenant-scoped: real tenant required, never a synthetic "family" (RS-P1-04).
   const tid = useSessionTenantId();
   const { setDetail, setScreen } = useApp();
@@ -44,8 +45,8 @@ export function TherapistGoals() {
   };
   return (
     <View>
-      <Text style={s.title}>{client ? `Therapy goals · ${client.name}` : "Therapy goals"}</Text>
-      <Text style={s.sub}>Track articulation and language goals; contribute to the IEP.</Text>
+      <Text style={s.title}>{client ? tg("titleWithClient", { name: client.name }) : tg("title")}</Text>
+      <Text style={s.sub}>{tg("sub")}</Text>
 
       {list.length > 1 ? (
         <View style={s.switchRow}>

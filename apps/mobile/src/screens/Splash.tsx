@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Image, Animated, Easing, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { FONT } from "@mobile/theme";
+import { FONT, C } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 
 const LOGO = require("@assets/aivo-logo-white.png");
@@ -37,7 +37,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
   const translateY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
 
   return (
-    <LinearGradient colors={["#3A2A6E", "#241848", "#1A1133"]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={s.fill}>
+    <LinearGradient colors={[C.primaryDark, C.primaryDarker, C.primaryDarkest]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={s.fill}>
       <View style={s.center}>
         <Image source={LOGO} style={s.logo} />
         <Animated.Image source={CLOUD} style={[s.cloud, { transform: [{ translateY }] }]} />
@@ -57,5 +57,5 @@ const s = StyleSheet.create({
   cloud: { width: 150, height: 150, resizeMode: "contain", marginBottom: 22 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: "#fff", marginBottom: 20 },
   dots: { flexDirection: "row", gap: 9 },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#C4B5FD" },
+  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.primaryTintSoft },
 });

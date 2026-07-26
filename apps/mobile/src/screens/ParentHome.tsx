@@ -9,11 +9,20 @@ import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
+import { LearnerSwitcher } from "@mobile/components/LearnerPicker";
 
 /**
- * Parent home / learners roster — REAL data via api.listLearnersForParent(currentUser.userId).
- * Tapping a learner opens the (already-wired) LearnerDetail with the real learner id. Falls back to
- * the demo parent ("sarah") when signed in via the demo SSO path (no real session).
+ * Parent home / learners roster — REAL data via api.listLearnersForParent().
+ * Tapping a learner opens LearnerDetail with the real learner id.
+ *
+ * The at-a-glance strip follows the ACTIVE learner. It used to read
+ * `learners[0]` unconditionally: a parent of two who selected their second
+ * child anywhere else in the app — Progress, Sessions, Calendar, Reports and
+ * Notifications all honour the selection — came back to a home screen still
+ * summarising the first child, under that child's name. One roster, two
+ * different answers to "whose data am I looking at". The selection lives in
+ * AppContext and is resolved here through the same `useGuardianLearners` hook
+ * every other guardian surface uses, so there is now one answer.
  */
 export function ParentHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, screen, setScreen, setDetail } = useApp();
@@ -21,57 +30,64 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   const parentId = useSessionUserId();
   const r = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const rosterView = screen === "learners";
-  const firstLearnerId = r.data?.[0]?.id ?? "";
+  const { activeLearnerId: selectedId, setActiveLearnerId } = useApp();
+  const list = r.data ?? [];
+  // Explicit choice wins; the first learner is the initial fallback only (a
+  // parent owns their whole roster, so there is no "must choose" state here).
+  // Re-resolved against the roster on every read, so a learner that is no
+  // longer returned — removed, or access changed — cannot stay selected.
+  const active = list.find((l) => l.id === selectedId) ?? list[0];
+  const activeLearnerId = active?.id ?? "";
+  const activeLearnerName = active?.firstName;
 
   // Web parity: the parent home (ParentHomeView) + learners overview (LearnersView)
-  // read the first learner's dashboard, IEP, activity feed, homework, mastery,
+  // read the selected learner's dashboard, IEP, activity feed, homework, mastery,
   // team members and family recommendations to build the at-a-glance summary.
-  // We fetch the same reads for the primary learner and surface a compact strip.
   const dash = useData<any>(
-    () => (firstLearnerId ? (api.getLearnerDashboard(firstLearnerId) as any) : present<any>(undefined)),
-    [firstLearnerId],
+    () => (activeLearnerId ? (api.getLearnerDashboard(activeLearnerId) as any) : present<any>(undefined)),
+    [activeLearnerId],
     undefined as never,
   );
   const iep = useData<any>(
-    () => (firstLearnerId ? (api.getIEPForLearner(firstLearnerId) as any) : present<any>(undefined)),
-    [firstLearnerId],
+    () => (activeLearnerId ? (api.getIEPForLearner(activeLearnerId) as any) : present<any>(undefined)),
+    [activeLearnerId],
     undefined as never,
   );
   const activity = useData<any[]>(
-    () => (firstLearnerId ? (api.getActivityFeed(firstLearnerId) as any) : present<any[]>([])),
-    [firstLearnerId],
+    () => (activeLearnerId ? (api.getActivityFeed(activeLearnerId) as any) : present<any[]>([])),
+    [activeLearnerId],
     [],
   );
   const homework = useData<any[]>(
-    () => (firstLearnerId ? (api.listHomework(firstLearnerId) as any) : present<any[]>([])),
-    [firstLearnerId],
+    () => (activeLearnerId ? (api.listHomework(activeLearnerId) as any) : present<any[]>([])),
+    [activeLearnerId],
     [],
   );
   const mastery = useData<any>(
-    () => (firstLearnerId ? (api.getMasteryMap(firstLearnerId) as any) : present<any>(undefined)),
-    [firstLearnerId],
+    () => (activeLearnerId ? (api.getMasteryMap(activeLearnerId) as any) : present<any>(undefined)),
+    [activeLearnerId],
     undefined as never,
   );
   const team = useData<any[]>(
-    () => (firstLearnerId ? (api.listTeamMembers(firstLearnerId) as any) : present<any[]>([])),
-    [firstLearnerId],
+    () => (activeLearnerId ? (api.listTeamMembers(activeLearnerId) as any) : present<any[]>([])),
+    [activeLearnerId],
     [],
   );
   const recs = useData<any[]>(
-    () => (firstLearnerId ? (api.listRecommendations(firstLearnerId) as any) : present<any[]>([])),
-    [firstLearnerId],
+    () => (activeLearnerId ? (api.listRecommendations(activeLearnerId) as any) : present<any[]>([])),
+    [activeLearnerId],
     [],
   );
   // Web parity (ParentHomeView TutorTimeCard): the Free-plan weekly tutor-time
   // meter reads the REAL usage + entitlement snapshots for the primary learner.
   const usage = useData<LearnerUsageInfo | undefined>(
-    () => (firstLearnerId ? api.getLearnerUsage(firstLearnerId) : present<LearnerUsageInfo | undefined>(undefined)),
-    [firstLearnerId],
+    () => (activeLearnerId ? api.getLearnerUsage(activeLearnerId) : present<LearnerUsageInfo | undefined>(undefined)),
+    [activeLearnerId],
     undefined,
   );
   const ents = useData<LearnerEntitlementSnapshot | undefined>(
-    () => (firstLearnerId ? api.getLearnerEntitlements(firstLearnerId) : present<LearnerEntitlementSnapshot | undefined>(undefined)),
-    [firstLearnerId],
+    () => (activeLearnerId ? api.getLearnerEntitlements(activeLearnerId) : present<LearnerEntitlementSnapshot | undefined>(undefined)),
+    [activeLearnerId],
     undefined,
   );
 
@@ -88,6 +104,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   ].filter(Boolean);
 
   const open = (l: Learner) => {
+    setActiveLearnerId(l.id);
     setDetail({ kind: "learner", id: l.id, title: `${l.firstName} ${l.lastName}` });
     setScreen("learner-detail");
   };
@@ -123,9 +140,12 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     <View>
       <Text style={s.title}>{rosterView ? t("yourLearners") : t("greeting", { name: currentUser?.firstName ?? t("there") })}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
+      {/* Multi-learner families: the same chip row every other guardian surface
+          renders, so "whose data is this?" is answered on the screen itself. */}
+      <LearnerSwitcher list={list} activeId={activeLearnerId} onPick={setActiveLearnerId} />
       {!rosterView && summaryBits.length > 0 ? (
         <Card>
-          <Text style={s.summaryHeading}>{t("atAGlance", { name: r.data?.[0]?.firstName ?? t("yourLearner") })}</Text>
+          <Text style={s.summaryHeading}>{t("atAGlance", { name: activeLearnerName ?? t("yourLearner") })}</Text>
           <Text style={s.summaryBits}>{summaryBits.join(" · ")}</Text>
         </Card>
       ) : null}

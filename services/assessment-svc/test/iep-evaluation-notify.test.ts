@@ -175,11 +175,40 @@ function installFetchSpy(): { calls: FetchCall[]; restore: () => void } {
   };
 }
 
-async function settle(): Promise<void> {
-  // Fire-and-forget dispatches use `void (async () => { ... })()` — yield
-  // a few microtasks so the comms-svc fetch and the latch UPDATE both
-  // complete before we assert.
-  await new Promise((r) => setTimeout(r, 100));
+/**
+ * Wait for a fire-and-forget dispatch to finish.
+ *
+ * The chain is I/O, not microtasks: the parent email round-trip, the in-app
+ * round-trip, a SELECT for the tenant's district admins, one round-trip per
+ * admin, then the latch UPDATE. The old implementation slept a flat 100ms,
+ * which is a guess at how long all of that takes — and a guess that loses.
+ * Running the monorepo suite via `turbo test` puts ~100 tasks on one Postgres;
+ * the admin SELECT alone then exceeds the budget and the test asserts
+ * mid-flight, seeing parent email 1, in-app 1, admin emails 0. Shrinking the
+ * sleep to 5ms reproduces it on an idle machine one step earlier in the same
+ * chain (parent email 0), which is what identifies it as a race in the test
+ * rather than a defect in the service.
+ *
+ * So wait for the expected calls to actually land, then hold a quiet period.
+ * The quiet period is what keeps the idempotency assertions honest: a
+ * duplicate dispatch arrives AFTER the legitimate one, so returning the
+ * instant the count is satisfied would stop watching at exactly the moment
+ * the bug these tests exist to catch would show up.
+ */
+const SETTLE_TIMEOUT_MS = 15_000;
+const SETTLE_QUIET_MS = 250;
+
+async function settle(until?: () => boolean): Promise<void> {
+  const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+  while (until && !until() && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  await new Promise((r) => setTimeout(r, SETTLE_QUIET_MS));
+}
+
+/** Count stubbed comms-svc calls by endpoint + template. */
+function countCalls(calls: FetchCall[], endpoint: string, template: string): number {
+  return calls.filter((c) => c.url.includes(endpoint) && c.body?.template === template).length;
 }
 
 test(
@@ -219,7 +248,14 @@ test(
       const losers = responses.filter((r: any) => r.statusCode === 409);
       assert.equal(losers.length, 4, "the other four retries must 409");
 
-      await settle();
+      // The full submit fan-out: one parent email, one parent in-app, and one
+      // email per same-tenant district admin (the seed creates two).
+      await settle(
+        () =>
+          countCalls(spy.calls, "/iep-notify", "evaluation_submitted") >= 1 &&
+          countCalls(spy.calls, "/in-app-notify", "evaluation_submitted") >= 1 &&
+          countCalls(spy.calls, "/iep-notify", "evaluation_submitted_admin") >= 2,
+      );
 
       const parentEmailCalls = spy.calls.filter(
         (c) => c.url.includes("/iep-notify") && c.body?.template === "evaluation_submitted",
@@ -274,6 +310,8 @@ test(
         headers: { Authorization: `Bearer ${token}` },
       });
       assert.equal(retry.statusCode, 409);
+      // Nothing new is expected here, so there is no arrival to wait for —
+      // only the quiet period, during which a re-dispatch would show up.
       await settle();
       const afterRetryParent = spy.calls.filter(
         (c) => c.url.includes("/iep-notify") && c.body?.template === "evaluation_submitted",
@@ -332,7 +370,12 @@ test(
       const winners = responses.filter((r: any) => r.statusCode === 200);
       assert.equal(winners.length, 1, "exactly one decision call must succeed");
 
-      await settle();
+      // The decision fan-out is parent-only: one email, one in-app.
+      await settle(
+        () =>
+          countCalls(spy.calls, "/iep-notify", "evaluation_decided") >= 1 &&
+          countCalls(spy.calls, "/in-app-notify", "evaluation_decided") >= 1,
+      );
 
       const parentDecidedEmails = spy.calls.filter(
         (c) => c.url.includes("/iep-notify") && c.body?.template === "evaluation_decided",

@@ -87,7 +87,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, width: `${100 / cols - 3}%` }, !tutor.unlocked && { opacity: 0.92 }]}
                 >
                   <LinearGradient
-                    colors={tutor.unlocked ? [color, color + "CC"] : ["#A8B0C0", "#8A93A6"]}
+                    colors={tutor.unlocked ? [color, color + "CC"] : [C.strokeStrong, C.inkCoolMuted]}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.banner}
                   >
                     <Text style={{ fontSize: 22 }}>{tutor.emoji}</Text>
@@ -98,7 +98,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                     <Text style={[s.subject, { color: theme.textMuted }]} numberOfLines={1}>{meta ? t(meta.subject) : tutor.subject}</Text>
                     <View style={s.meta}>
                       <Text style={[s.metaText, { color: tutor.unlocked ? color : C.slateMutedLight }]}>{tutor.unlocked ? t("start") : asking === tutor.id ? t("asking") : t("askGrownUp")}</Text>
-                      <View style={[s.metaBtn, { backgroundColor: tutor.unlocked ? color : "#EEF1F5" }]}>
+                      <View style={[s.metaBtn, { backgroundColor: tutor.unlocked ? color : C.slateLineSoft }]}>
                         <Icon name={tutor.unlocked ? "chevron" : "lock"} size={13} color={tutor.unlocked ? "#fff" : C.slateMutedLight} />
                       </View>
                     </View>

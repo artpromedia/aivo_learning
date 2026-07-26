@@ -3,6 +3,7 @@ import { View, Text, Pressable, Platform, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";
+import { useTranslations } from "@mobile/i18n";
 
 interface Target { id: string; fn: () => void; label?: string }
 interface ScanCtx {
@@ -18,6 +19,7 @@ const Ctx = React.createContext<ScanCtx | null>(null);
  *  CANONICAL accessibility contract (learner-tunable, clamped, synced across
  *  devices via learnerProfile) — not a hardcoded constant. */
 export function SwitchScanProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("mobile.components.switchScan");
   const { scanning, audioFirst, scanDelayMs } = useLearnerProfile();
   const targets = React.useRef<Target[]>([]);
   const [order, setOrder] = React.useState<string[]>([]);
@@ -56,6 +58,14 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   }, [order, idx]);
   const next = React.useCallback(() => setIdx((i) => (order.length ? (i + 1) % order.length : 0)), [order.length]);
 
+  // Web/tablet-browser keyboards. On NATIVE, hardware key events are not
+  // delivered to React Native views without a native module, so this listener
+  // is genuinely web-only — and it is not the native switch story. Native
+  // switch users are served by the platform pathway instead: every ScanTarget
+  // is an accessibility element with an activate action, so iOS Switch Control
+  // and Android Switch Access drive the app directly, with the learner's own
+  // switch mapping and timings. See docs/mobile-app/06-accessibility.md for
+  // what each pathway covers.
   React.useEffect(() => {
     if (!scanning || Platform.OS !== "web" || typeof window === "undefined") return;
     const h = (e: any) => {
@@ -72,21 +82,38 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
       {scanning && order.length ? (
         <View style={s.bar} accessibilityRole="toolbar">
           <View style={{ flex: 1 }}>
-            <Text style={s.barTitle}>Scanning · {(idx % order.length) + 1}/{order.length}</Text>
-            <Text style={s.barHint}>Tap Select (or press Space) to choose</Text>
+            <Text style={s.barTitle}>{t("scanning", { index: (idx % order.length) + 1, total: order.length })}</Text>
+            <Text style={s.barHint}>{t("hint")}</Text>
           </View>
-          <Pressable onPress={next} accessibilityRole="button" accessibilityLabel="Scan next" style={s.nextBtn}><Text style={s.nextText}>Next</Text></Pressable>
-          <Pressable onPress={select} accessibilityRole="button" accessibilityLabel="Select highlighted" style={s.selectBtn}><Text style={s.selectText}>● Select</Text></Pressable>
+          <Pressable onPress={next} accessibilityRole="button" accessibilityLabel={t("scanNextA11y")} style={s.nextBtn}><Text style={s.nextText}>{t("next")}</Text></Pressable>
+          <Pressable onPress={select} accessibilityRole="button" accessibilityLabel={t("selectA11y")} style={s.selectBtn}><Text style={s.selectText}>{`● ${t("select")}`}</Text></Pressable>
         </View>
       ) : null}
     </Ctx.Provider>
   );
 }
 
-/** Wrap an interactive element to make it a scan target. Highlights itself when scanning lands on it.
- *  `enabled` (default true) removes the target from the scan cycle while the underlying control
- *  cannot be operated (e.g. lesson choices while the shell awaits "Next") — a switch user must
- *  never burn scan passes on a control that would no-op. */
+/**
+ * Wrap an interactive element to make it a scan target.
+ *
+ * TWO independent pathways reach the same action, which is the point:
+ *
+ *   • AIVO's own single-switch scanner — the highlight auto-advances and the
+ *     on-screen bar activates whatever it has landed on.
+ *   • The PLATFORM's switch technology — iOS Switch Control and Android Switch
+ *     Access. These drive the accessibility tree, not key events, so a target
+ *     has to BE an accessibility element with a name, a role and an activation
+ *     action for them to reach it. This wrapper used to render a bare `View`,
+ *     which meant the AIVO scanner was the only way in and a learner who
+ *     already had Switch Control configured — the setup they know, with their
+ *     own timings and switch mapping — could only navigate whatever the child
+ *     happened to expose.
+ *
+ * `enabled` (default true) removes the target from BOTH pathways while the
+ * underlying control cannot be operated (e.g. lesson choices while the shell
+ * awaits "Next"): a switch user must never burn a scan pass — or a platform
+ * focus step — on a control that would no-op.
+ */
 export function ScanTarget({ onActivate, label, radius = 16, enabled = true, children, style }: {
   onActivate: () => void; label?: string; radius?: number; enabled?: boolean; children: React.ReactNode; style?: object;
 }) {
@@ -100,20 +127,37 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
   }, [ctx?.enabled, enabled, label]);
 
   const active = ctx?.enabled && enabled && ctx.activeId === id;
+  const activate = React.useCallback(() => fnRef.current(), []);
+
   return (
-    <View style={[style, active && { borderRadius: radius + 4, ...s.activeRing }]}>
+    <View
+      style={[style, active && { borderRadius: radius + 4, ...s.activeRing }]}
+      // Only claim to be a control when it can actually be operated; a
+      // disabled target stays out of the platform's focus order entirely
+      // rather than being focusable-but-dead.
+      accessible={enabled}
+      accessibilityRole={enabled ? "button" : undefined}
+      accessibilityLabel={enabled ? label : undefined}
+      accessibilityState={enabled ? { selected: !!active } : undefined}
+      // Switch Control / Switch Access / VoiceOver double-tap all end here.
+      onAccessibilityTap={enabled ? activate : undefined}
+      accessibilityActions={enabled ? ACTIVATE_ACTION : undefined}
+      onAccessibilityAction={enabled ? (e) => { if (e.nativeEvent.actionName === "activate") activate(); } : undefined}
+    >
       {children}
     </View>
   );
 }
 
+const ACTIVATE_ACTION = [{ name: "activate" as const }];
+
 const s = StyleSheet.create({
-  activeRing: { borderWidth: 3, borderColor: "#FFB700", padding: 2, backgroundColor: "rgba(255,183,0,0.10)" },
-  bar: { position: "absolute", left: 14, right: 14, bottom: 18, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#1C1733", borderRadius: RADIUS.lg, paddingVertical: 12, paddingHorizontal: 14, ...shadow(14) },
+  activeRing: { borderWidth: 3, borderColor: C.scanHighlight, padding: 2, backgroundColor: "rgba(255,183,0,0.10)" },
+  bar: { position: "absolute", left: 14, right: 14, bottom: 18, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.ink, borderRadius: RADIUS.lg, paddingVertical: 12, paddingHorizontal: 14, ...shadow(14) },
   barTitle: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
-  barHint: { color: "#C9C2DC", fontSize: 11.5, marginTop: 1 },
+  barHint: { color: C.primaryOnDark, fontSize: 11.5, marginTop: 1 },
   nextBtn: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
   nextText: { color: "#fff", fontWeight: "800", fontSize: 13 },
-  selectBtn: { backgroundColor: "#FFB700", borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
-  selectText: { color: "#1C1733", fontWeight: "800", fontSize: 14 },
+  selectBtn: { backgroundColor: C.scanHighlight, borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  selectText: { color: C.ink, fontWeight: "800", fontSize: 14 },
 });

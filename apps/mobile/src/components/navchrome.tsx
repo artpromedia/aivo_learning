@@ -9,6 +9,7 @@ import { useApp, type Scenario } from "@mobile/AppContext";
 import { moreFor, tabsFor, type NavItem } from "@mobile/nav";
 import { shellIdentity } from "@mobile/identity";
 import { Avatar } from "@mobile/components/ui";
+import { useNavBadge } from "@mobile/navigation/navBadges";
 
 /**
  * Bottom tab bar: the role's four primary destinations plus More.
@@ -19,7 +20,10 @@ import { Avatar } from "@mobile/components/ui";
  * respects the device's bottom safe area.
  */
 export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void }) {
-  const { screen, setScreen } = useApp();
+  // `activeTab` — not `screen`. A learner drilled into a tutor stage is still
+  // "in" the Stages tab; highlighting the raw screen id left every contextual
+  // screen with no tab selected at all.
+  const { activeTab, navigate } = useApp();
   const t = useTranslations();
   const insets = useSafeAreaInsets();
   const tabs = tabsFor(role);
@@ -27,7 +31,7 @@ export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void })
   return (
     <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {tabs.map((it) => (
-        <TabButton key={it.id} item={it} active={screen === it.id} onPress={() => setScreen(it.id)} label={t(it.labelKey)} />
+        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} />
       ))}
       <TabButton
         item={{ id: "__more", labelKey: "mobile.nav.more", icon: "more" }}
@@ -50,22 +54,45 @@ function TabButton({
   onPress: () => void;
   label: string;
 }) {
+  const t = useTranslations();
+  const badge = useNavBadge(item.badgeSource);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={label}
+      // The count belongs in the accessible NAME: a screen-reader user gets
+      // "Messages, 3 unread" from the tab itself rather than a stray "3" that
+      // reads out with no idea what it counts.
+      accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
       style={s.tabBtn}
     >
-      <Icon name={item.icon} size={20} color={active ? C.primary : "#8A82A0"} />
+      <View>
+        <Icon name={item.icon} size={20} color={active ? C.primary : C.muted} />
+        <Badge count={badge} />
+      </View>
       <Text
         numberOfLines={1}
-        style={[s.tabLabel, { color: active ? C.primary : "#8A82A0", fontWeight: active ? "800" : "700" }]}
+        style={[s.tabLabel, { color: active ? C.primary : C.muted, fontWeight: active ? "800" : "700" }]}
       >
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+/**
+ * The count pip. Rendered only for a real, positive, server-returned number
+ * (see navBadges) and hidden from assistive tech because the count is already
+ * in the control's accessible name — announcing it twice is noise. Counts above
+ * 99 cap so a long number can't blow out the tab's layout.
+ */
+function Badge({ count, inline = false }: { count: number | null; inline?: boolean }) {
+  if (count == null) return null;
+  return (
+    <View style={[s.badge, inline && s.badgeInline]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Text style={s.badgeText} numberOfLines={1}>{count > 99 ? "99+" : String(count)}</Text>
+    </View>
   );
 }
 
@@ -99,33 +126,17 @@ export function ScenarioToggle() {
  * AUTHENTICATED user — their name, their generated initials, their active role.
  */
 export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; onClose: () => void }) {
-  const { screen, setScreen, currentUser } = useApp();
+  const { activeTab, navigate, currentUser } = useApp();
   const t = useTranslations();
   const identity = shellIdentity(currentUser, role);
   const { top, utility } = moreFor(role);
-  const select = (id: string) => { setScreen(id); onClose(); };
+  const select = (id: string) => { navigate(id); onClose(); };
 
   const group = (items: NavItem[]) => (
     <View style={s.grid}>
-      {items.map((it) => {
-        const active = screen === it.id;
-        const label = t(it.labelKey);
-        return (
-          <Pressable
-            key={it.id}
-            onPress={() => select(it.id)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={label}
-            style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: "#F6F1FE" } : null]}
-          >
-            <View style={[s.icoWrap, { backgroundColor: active ? C.primary : "#F1EEFA" }]}>
-              <Icon name={it.icon} size={16} color={active ? "#fff" : C.primary} />
-            </View>
-            <Text style={{ fontWeight: "800", fontSize: 13, color: C.ink }}>{label}</Text>
-          </Pressable>
-        );
-      })}
+      {items.map((it) => (
+        <MoreRow key={it.id} item={it} active={activeTab === it.id} onPress={() => select(it.id)} />
+      ))}
     </View>
   );
 
@@ -163,6 +174,28 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
   );
 }
 
+/** One More-menu row, with its live badge. */
+function MoreRow({ item, active, onPress }: { item: NavItem; active: boolean; onPress: () => void }) {
+  const t = useTranslations();
+  const badge = useNavBadge(item.badgeSource);
+  const label = t(item.labelKey);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
+      style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: C.primaryWash5 } : null]}
+    >
+      <View style={[s.icoWrap, { backgroundColor: active ? C.primary : C.primaryWash3 }]}>
+        <Icon name={item.icon} size={16} color={active ? "#fff" : C.primary} />
+      </View>
+      <Text style={{ fontWeight: "800", fontSize: 13, color: C.ink, flexShrink: 1 }}>{label}</Text>
+      <View style={{ marginLeft: "auto" }}><Badge count={badge} inline /></View>
+    </Pressable>
+  );
+}
+
 /**
  * Tablet left nav rail (88px, icon + label). Labels render at the 11sp floor
  * from the type scale — they used to be 9px, which is below every platform
@@ -175,47 +208,68 @@ export function NavRail({
   role: Role;
   tier?: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; dark: boolean };
 }) {
-  const { screen, setScreen, currentUser } = useApp();
+  const { activeTab, navigate, currentUser } = useApp();
   const t = useTranslations();
   const identity = shellIdentity(currentUser, role);
   const { top, utility } = moreFor(role);
   const items = [...tabsFor(role), ...top, ...utility];
   const bg = tier?.card ?? "#fff";
   const border = tier?.cardBorder ?? C.border;
-  const idle = tier?.textMuted ?? "#8A82A0";
+  const idle = tier?.textMuted ?? C.muted;
   const activeColor = tier?.accent ?? C.primary;
-  const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : "#F1EEFA";
+  const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : C.primaryWash3;
 
   return (
     <View style={[s.rail, { backgroundColor: bg, borderRightColor: border }]}>
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingVertical: 18, gap: 4 }} showsVerticalScrollIndicator={false}>
-        {items.map((it) => {
-          const active = screen === it.id;
-          const label = t(it.labelKey);
-          return (
-            <Pressable
-              key={it.id}
-              onPress={() => setScreen(it.id)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={label}
-              style={[s.railBtn, active && { backgroundColor: activeBg }]}
-            >
-              <Icon name={it.icon} size={20} color={active ? activeColor : idle} />
-              <Text
-                numberOfLines={2}
-                style={{ fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", color: active ? activeColor : idle, textAlign: "center" }}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {items.map((it) => (
+          <RailButton
+            key={it.id}
+            item={it}
+            active={activeTab === it.id}
+            onPress={() => navigate(it.id)}
+            activeColor={activeColor}
+            idle={idle}
+            activeBg={activeBg}
+          />
+        ))}
         <View style={{ marginTop: 10 }}>
           <Avatar text={identity.initials} bg={identity.background} size={42} radius={21} />
         </View>
       </ScrollView>
     </View>
+  );
+}
+
+/** One rail item, with its live badge. */
+function RailButton({
+  item, active, onPress, activeColor, idle, activeBg,
+}: {
+  item: NavItem; active: boolean; onPress: () => void;
+  activeColor: string; idle: string; activeBg: string;
+}) {
+  const t = useTranslations();
+  const badge = useNavBadge(item.badgeSource);
+  const label = t(item.labelKey);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
+      style={[s.railBtn, active && { backgroundColor: activeBg }]}
+    >
+      <View>
+        <Icon name={item.icon} size={20} color={active ? activeColor : idle} />
+        <Badge count={badge} />
+      </View>
+      <Text
+        numberOfLines={2}
+        style={{ fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", color: active ? activeColor : idle, textAlign: "center" }}
+      >
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -228,16 +282,28 @@ const s = StyleSheet.create({
   tabLabel: { fontSize: TYPE_MIN.navLabelMin, textAlign: "center" },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 30 },
-  grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: "#E0DAEE", alignSelf: "center", marginBottom: 16 },
+  grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: C.primaryBorderSoft, alignSelf: "center", marginBottom: 16 },
   sheetHead: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16, paddingHorizontal: 6 },
   groupHeading: { marginTop: 14, marginBottom: 6, paddingHorizontal: 6, fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   gridBtn: { width: "48%", flexGrow: 1, minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12, backgroundColor: "#fff" },
   icoWrap: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  closeBtn: { marginTop: 14, backgroundColor: "#F4F1FB", borderRadius: 14, padding: 14, alignItems: "center" },
+  closeBtn: { marginTop: 14, backgroundColor: C.primaryWash2, borderRadius: 14, padding: 14, alignItems: "center" },
   scenarioLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
-  segment: { flexDirection: "row", backgroundColor: "#F4F1FB", borderRadius: 12, padding: 4, gap: 4 },
+  segment: { flexDirection: "row", backgroundColor: C.primaryWash2, borderRadius: 12, padding: 4, gap: 4 },
   segBtn: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 9 },
+  // Geometry follows the type: the count is rendered at the same 11sp floor
+  // the nav labels use, because a badge nobody can read is the same defect as
+  // a label nobody can read. The pip is sized from that, not the reverse.
+  badge: {
+    position: "absolute", top: -7, left: 12, minWidth: 19, height: 19, borderRadius: 10,
+    paddingHorizontal: 4.5, backgroundColor: C.badge, alignItems: "center", justifyContent: "center",
+    borderWidth: 1.5, borderColor: "#fff",
+  },
+  // In a list row the pip sits in the flow at the trailing edge rather than
+  // clipped over the icon.
+  badgeInline: { position: "relative", top: 0, left: 0, borderWidth: 0, height: 20, minWidth: 20, borderRadius: 10 },
+  badgeText: { color: C.badgeInk, fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", lineHeight: 14 },
   rail: { width: 88, backgroundColor: "#fff", borderRightWidth: 1, borderRightColor: C.border },
   railBtn: { width: 76, minHeight: TARGET.min, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 4 },
 });

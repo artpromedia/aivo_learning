@@ -76,7 +76,7 @@ export function TeacherSyllabus() {
                     <Text style={s.fileMeta}>{new Date(u.uploadedAt).toDateString()}</Text>
                   </View>
                   <View style={[s.statusChip, u.status === "aligned" ? s.statusAligned : s.statusStored]}>
-                    <Text style={[s.statusChipText, { color: u.status === "aligned" ? "#047857" : "#B45309" }]}>
+                    <Text style={[s.statusChipText, { color: u.status === "aligned" ? C.successInkDeep : C.warnInk }]}>
                       {u.status === "aligned" ? t("aligned") : t("noSubjectMatch")}
                     </Text>
                   </View>
@@ -123,7 +123,7 @@ function toBase64Utf8(input: string): string {
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 9 },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
@@ -133,10 +133,10 @@ const s = StyleSheet.create({
   fileName: { fontWeight: "800", fontSize: 14, color: C.ink },
   fileMeta: { fontSize: 11.5, color: C.muted, marginTop: 1 },
   statusChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  statusAligned: { borderColor: "#C7F0DF", backgroundColor: "#ECFDF5" },
-  statusStored: { borderColor: "#FCD9A8", backgroundColor: "#FFF7ED" },
+  statusAligned: { borderColor: C.successBorder, backgroundColor: C.successWash },
+  statusStored: { borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach },
   statusChipText: { fontWeight: "800", fontSize: 11.5 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 10 },
-  alignChip: { borderWidth: 1, borderColor: C.border, backgroundColor: "#F8FAFC", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  alignChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   alignChipText: { fontWeight: "700", fontSize: 11.5, color: C.ink2 },
 });

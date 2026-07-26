@@ -51,6 +51,7 @@ import {
 import { nearestZone } from "@aivo/stage-engine/geometry";
 import { STAGE_THEME_KEYS, getThemePack } from "@aivo/stage-engine/theme-packs";
 import { useTranslations } from "@mobile/i18n";
+import { C } from "@mobile/theme";
 
 export interface StageSceneNativeProps {
   step: Step;
@@ -67,12 +68,12 @@ export interface StageSceneNativeProps {
 const DESIGN_W = 1280;
 const DESIGN_H = 800;
 const MIN_SCALE = 0.55;
-const RING_COLORS = ["#A78BFA", "#67E8F9"];
+const RING_COLORS = [C.primaryTint, C.cyanBright];
 
 const WORLD_GRADIENTS: Record<string, [string, string, string, string]> = {
-  space: ["#0B1026", "#1E1B4B", "#312E81", "#3730A3"],
-  ocean: ["#083344", "#155E75", "#0E7490", "#0891B2"],
-  dinosaurs: ["#065F46", "#047857", "#059669", "#10B981"],
+  space: [C.canvasNight, C.indigoNight, C.indigoDarkest, C.indigoDeeper],
+  ocean: [C.cyanNight, C.cyanDeeper, C.cyanDeep, C.cyan],
+  dinosaurs: [C.successInkDeepest, C.successInkDeep, C.successInk, C.green],
 };
 
 export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: StageSceneNativeProps) {
@@ -349,7 +350,7 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: Stage
               <Text style={n.scaffoldTitle}>✦ {t("stage.tenFrame")}</Text>
               <View style={n.tenFrame}>
                 {Array.from({ length: 10 }, (_, i) => (
-                  <View key={i} style={[n.tenCell, i < placedCount(state) && { backgroundColor: "#7C3AED" }]} />
+                  <View key={i} style={[n.tenCell, i < placedCount(state) && { backgroundColor: C.primary }]} />
                 ))}
               </View>
             </View>
@@ -513,43 +514,43 @@ const n = StyleSheet.create({
   item: { position: "absolute", borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.14)" },
   itemSelected: { shadowColor: "#fff", shadowOpacity: 0.9, shadowRadius: 6, elevation: 8, borderColor: "#fff" },
   itemText: { color: "#fff", fontWeight: "800", fontSize: 13, textAlign: "center" },
-  badge: { position: "absolute", right: -5, top: -5, width: 24, height: 24, borderRadius: 12, backgroundColor: "#7C3AED", borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", right: -5, top: -5, width: 24, height: 24, borderRadius: 12, backgroundColor: C.primary, borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center" },
   badgeText: { color: "#fff", fontWeight: "800", fontSize: 12 },
   scaffold: { position: "absolute", backgroundColor: "rgba(255,255,255,.95)", borderRadius: 14, padding: 8 },
-  scaffoldTitle: { fontSize: 10, fontWeight: "800", color: "#64748B", textTransform: "uppercase", marginBottom: 5 },
+  scaffoldTitle: { fontSize: 10, fontWeight: "800", color: C.slateMuted, textTransform: "uppercase", marginBottom: 5 },
   tenFrame: { flexDirection: "row", flexWrap: "wrap", width: 24 * 5 + 4 * 4, gap: 4 },
-  tenCell: { width: 24, height: 24, borderRadius: 5, borderWidth: 2, borderColor: "#E2E8F0", backgroundColor: "#fff" },
+  tenCell: { width: 24, height: 24, borderRadius: 5, borderWidth: 2, borderColor: C.slateBorder, backgroundColor: "#fff" },
   celebrate: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(11,16,38,.45)" },
   celebrateParts: { fontSize: 28, marginBottom: 6 },
   celebrateBig: { color: "#fff", fontSize: 64, fontWeight: "800", textShadowColor: "rgba(124,58,237,.75)", textShadowRadius: 24 },
   celebrateLine: { color: "rgba(255,255,255,.95)", fontSize: 17, fontWeight: "700", textAlign: "center", paddingHorizontal: 20, marginTop: 4 },
   instructionWrap: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(15,23,42,.5)", padding: 14 },
   instructionCard: { backgroundColor: "rgba(255,255,255,.97)", borderRadius: 20, padding: 18, maxWidth: 460, width: "94%" },
-  instructionEyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase", color: "#7C3AED", marginBottom: 8 },
-  instructionPrompt: { fontSize: 17, fontWeight: "700", color: "#0F172A", lineHeight: 24 },
+  instructionEyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase", color: C.primary, marginBottom: 8 },
+  instructionPrompt: { fontSize: 17, fontWeight: "700", color: C.slateInk, lineHeight: 24 },
   instructionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 14 },
-  speakBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#EDE9FE", alignItems: "center", justifyContent: "center" },
-  speakBtnLight: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#EDE9FE", alignItems: "center", justifyContent: "center" },
-  goBtn: { height: 48, paddingHorizontal: 26, borderRadius: 999, backgroundColor: "#7C3AED", alignItems: "center", justifyContent: "center" },
+  speakBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.primaryWashDeep, alignItems: "center", justifyContent: "center" },
+  speakBtnLight: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.primaryWashDeep, alignItems: "center", justifyContent: "center" },
+  goBtn: { height: 48, paddingHorizontal: 26, borderRadius: 999, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   goBtnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
   loading: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(11,16,38,.88)", gap: 8 },
   loadingText: { color: "rgba(255,255,255,.85)", fontWeight: "700", fontSize: 15 },
   themeDots: { position: "absolute", right: 8, top: 8, flexDirection: "row", gap: 6, backgroundColor: "rgba(255,255,255,.12)", borderRadius: 999, padding: 6 },
   themeDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5 },
   promptRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  promptText: { flex: 1, fontSize: 14.5, fontWeight: "700", color: "#1E293B", lineHeight: 20 },
+  promptText: { flex: 1, fontSize: 14.5, fontWeight: "700", color: C.slateInkDeep, lineHeight: 20 },
   coachRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  coachBubble: { flex: 1, backgroundColor: "#fff", borderRadius: 14, borderTopLeftRadius: 4, padding: 10, fontSize: 13.5, fontWeight: "700", color: "#334155", borderWidth: 1, borderColor: "#E2E8F0" },
+  coachBubble: { flex: 1, backgroundColor: "#fff", borderRadius: 14, borderTopLeftRadius: 4, padding: 10, fontSize: 13.5, fontWeight: "700", color: C.slateInk2, borderWidth: 1, borderColor: C.slateBorder },
   ladderRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
-  ladderChip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#E2E8F0", alignItems: "center", justifyContent: "center" },
+  ladderChip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
   ladderChipText: { fontWeight: "800", fontSize: 12.5 },
-  dock: { backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: "#E2E8F0", padding: 12, gap: 8 },
+  dock: { backgroundColor: "#fff", borderRadius: 16, borderWidth: 1, borderColor: C.slateBorder, padding: 12, gap: 8 },
   dockHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  dockLabel: { fontSize: 11, fontWeight: "800", textTransform: "uppercase", color: "#64748B" },
-  dockEntry: { minWidth: 56, textAlign: "center", fontSize: 22, fontWeight: "800", color: "#0F172A", backgroundColor: "#F8FAFC", borderRadius: 10, borderWidth: 2, borderColor: "#E2E8F0", paddingHorizontal: 8, paddingVertical: 2 },
+  dockLabel: { fontSize: 11, fontWeight: "800", textTransform: "uppercase", color: C.slateMuted },
+  dockEntry: { minWidth: 56, textAlign: "center", fontSize: 22, fontWeight: "800", color: C.slateInk, backgroundColor: C.slateSurface, borderRadius: 10, borderWidth: 2, borderColor: C.slateBorder, paddingHorizontal: 8, paddingVertical: 2 },
   padGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  padKey: { width: "31%", height: 46, borderRadius: 12, borderWidth: 1, borderColor: "#F1F5F9", backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 1 },
-  padKeyText: { fontSize: 19, fontWeight: "700", color: "#0F172A" },
-  checkBtn: { height: 48, borderRadius: 999, backgroundColor: "#7C3AED", alignItems: "center", justifyContent: "center" },
+  padKey: { width: "31%", height: 46, borderRadius: 12, borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 1 },
+  padKeyText: { fontSize: 19, fontWeight: "700", color: C.slateInk },
+  checkBtn: { height: 48, borderRadius: 999, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   checkBtnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
 });

@@ -12,6 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test \"src/__tests__/**/*.test.ts\"",
     "test:components": "jest --config jest.config.cjs",
+    "audit:copy": "node scripts/audit-hardcoded-copy.mjs",
+    "audit:design": "node scripts/audit-design-tokens.mjs",
+    "audit:e2e": "node scripts/audit-maestro-flows.mjs",
     "export:store": "node scripts/export-store-assets.mjs"
   },
   "dependencies": {
@@ -51,6 +54,6 @@
     "typescript": "~5.3.3"
   },
   "overrides": {
-    "tar": "^7.5.19"
+    "tar": "^6.2.1"
   }
 }

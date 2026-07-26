@@ -28,11 +28,14 @@ const masteryLabel: Record<string, string> = { new: "masteryNew", building: "mas
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
-  const { detail, role, setScreen } = useApp();
+  const { detail, role, activeLearnerId, setScreen } = useApp();
   const t = useTranslations("mobile.pages.learnerDetail");
   // No learner in context → honest pick-a-learner guard below; never a
   // hardcoded fallback identity.
-  const id = detail?.id ?? "";
+  // Learner in context, else the guardian's active learner — so arriving here
+  // from a restored route or a bare link resolves to the same learner the rest
+  // of the app is showing rather than the pick-a-learner state.
+  const id = detail?.id ?? activeLearnerId ?? "";
   const [tab, setTab] = React.useState<TabId>("overview");
   const roster = role === "teacher" || role === "therapist" ? "students" : "learners";
 
@@ -60,7 +63,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
     return (
       <View>
         <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
-        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.body }}>{t("pickLearnerSub", { roster })}</Text>
+        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerSub", { roster })}</Text>
         <Pressable onPress={() => setScreen(roster)} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
           <Text style={{ color: "#fff", fontWeight: "800" }}>{t("chooseLearner")}</Text>
         </Pressable>
@@ -184,7 +187,7 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
           <Text style={s.inviteLabel}>{t("parentNameLabel")}</Text>
           <TextInput value={parentName} onChangeText={setParentName} editable={!busy} placeholder={t("parentNamePlaceholder")} placeholderTextColor={C.muted} style={s.inviteInput} />
           <Text style={[s.inviteLabel, { marginTop: 12 }]}>{t("parentEmailLabel")}</Text>
-          <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder="parent@email.com" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
+          <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder={t("parentEmailPlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
           <View style={{ marginTop: 14 }}>
             <GradientButton label={busy ? t("sending") : t("sendInvitation")} icon="care-team" onPress={submit} />
           </View>
@@ -428,12 +431,12 @@ function Brain({
       )}
       <GradientButton label={t("watchBrain", { name })} onPress={() => setScreen("brain-clone-watch")} />
       <View style={s.brainGrid}>
-        <View style={[s.brainCol, { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" }]}>
+        <View style={[s.brainCol, { backgroundColor: C.successWash, borderColor: C.successBorder }]}>
           <Text style={[s.brainHead, { color: C.teal }]}>✦ {t("superpowers")}</Text>
           {brain.superpowers.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
         </View>
-        <View style={[s.brainCol, { backgroundColor: "#FEF7E6", borderColor: "#F6E6BE" }]}>
-          <Text style={[s.brainHead, { color: "#B45309" }]}>◇ {t("supportAreas")}</Text>
+        <View style={[s.brainCol, { backgroundColor: C.warnWash, borderColor: C.warnBorderSand }]}>
+          <Text style={[s.brainHead, { color: C.warnInk }]}>◇ {t("supportAreas")}</Text>
           {brain.supportAreas.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
         </View>
       </View>
@@ -494,7 +497,7 @@ const s = StyleSheet.create({
   inviteSub: { fontSize: 13, color: C.muted, marginTop: 3 },
   inviteLabel: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
   inviteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
-  inviteBanner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
+  inviteBanner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
   inviteBannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   inviteCancel: { textAlign: "center", fontWeight: "800", fontSize: 13.5, color: C.muted, paddingVertical: 12 },
   kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -503,7 +506,7 @@ const s = StyleSheet.create({
   kpiValue: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginTop: 2 },
   kpiSub: { fontSize: 11, color: C.muted, fontWeight: "700" },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 6 },
-  cardSub: { fontSize: 13, color: C.muted, marginBottom: 6, lineHeight: 19, fontFamily: FONT.body },
+  cardSub: { fontSize: 13, color: C.muted, marginBottom: 6, lineHeight: 19, fontFamily: FONT.adultRegular },
   focusRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
   checkRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 6 },
   focusText: { flex: 1, fontSize: 14, color: C.ink2, fontWeight: "600" },

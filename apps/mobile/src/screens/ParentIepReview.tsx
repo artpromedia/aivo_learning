@@ -32,13 +32,18 @@ export function ParentIepReview() {
   const t = useTranslations("iep.parentReview");
   const tl = useTranslations("iep.lifecycle");
   const tc = useTranslations("mobile");
-  const { detail, setDetail } = useApp();
+  const { detail, setDetail, activeLearnerId, setActiveLearnerId } = useApp();
   // Fail closed: an empty id must never reach listLearnersForParent (it would
   // ask the server for "the roster of nobody") and must never be compared
   // against team member ids, where "" could match a malformed row and expose
   // another guardian's consent/signature actions as the parent's own.
   const parentId = useSessionUserId();
-  const learnerId = detail?.kind === "learner" ? detail.id : null;
+  // Learner in context, else the guardian's ACTIVE learner. IEP review is a
+  // learner-scoped PHONE TAB in the parent nav registry, so it is opened with
+  // no `detail` on every single tap of that tab; resolving only from `detail`
+  // made the tab a roster picker every time, even for a parent with one child.
+  // Null (neither set) still falls through to the picker below.
+  const learnerId = (detail?.kind === "learner" ? detail.id : null) ?? activeLearnerId;
 
   const roster = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const iepR = useData<LivingIEP | null>(
@@ -84,7 +89,13 @@ export function ParentIepReview() {
           <Pressable
             key={l.id}
             accessibilityRole="button"
-            onPress={() => setDetail({ kind: "learner", id: l.id, title: `${l.firstName} ${l.lastName}` })}
+            onPress={() => {
+              // Record the choice app-wide: picking a learner here is the same
+              // decision as picking one on Progress or Sessions, and leaving it
+              // local would put this screen back out of step with the rest.
+              setActiveLearnerId(l.id);
+              setDetail({ kind: "learner", id: l.id, title: `${l.firstName} ${l.lastName}` });
+            }}
             style={s.pickRow}
           >
             <Avatar text={`${l.firstName[0] ?? ""}${l.lastName[0] ?? ""}`} bg={C.primary} size={40} />
@@ -357,10 +368,10 @@ const s = StyleSheet.create({
   stepNum: { fontSize: 13, fontWeight: "800", color: C.slateMuted },
   stepNumOn: { color: "#fff" },
   stepLabel: { fontSize: 11, textAlign: "center", color: C.slateMuted },
-  banner: { backgroundColor: "#ECFDF5", borderRadius: RADIUS.md, padding: 10, marginBottom: 12 },
-  bannerErr: { backgroundColor: "#FFE4E6" },
-  bannerText: { color: "#065F46", fontSize: 13, fontWeight: "700" },
-  bannerTextErr: { color: "#9F1239" },
+  banner: { backgroundColor: C.successWash, borderRadius: RADIUS.md, padding: 10, marginBottom: 12 },
+  bannerErr: { backgroundColor: C.dangerWashRose },
+  bannerText: { color: C.successInkDeepest, fontSize: 13, fontWeight: "700" },
+  bannerTextErr: { color: C.dangerInkRoseDeep },
   input: { minHeight: 72, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, marginVertical: 8, color: C.slateInk, fontSize: 14, textAlignVertical: "top" },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: C.border, minHeight: 44, justifyContent: "center" },

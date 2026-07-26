@@ -58,7 +58,7 @@ function HighlightsCard() {
   const rows: { label: string; val: string; valColor: string; iconName: string; iconColor: string }[] = [
     { label: t("hlReading"), val: "↑ 18%", valColor: C.teal, iconName: "check", iconColor: C.teal },
     { label: t("hlTimeOnTask"), val: "↑ 15 min", valColor: C.teal, iconName: "check", iconColor: C.teal },
-    { label: t("hlSightWords"), val: t("hlGreatJob"), valColor: "#D97706", iconName: "rewards", iconColor: "#D97706" },
+    { label: t("hlSightWords"), val: t("hlGreatJob"), valColor: C.warnInkStrong, iconName: "rewards", iconColor: C.warnInkStrong },
   ];
   return (
     <View style={s.highlights}>
@@ -146,13 +146,13 @@ const s = StyleSheet.create({
   mine: { alignSelf: "flex-end", backgroundColor: C.primary, borderBottomRightRadius: 4 },
   theirs: { alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderBottomLeftRadius: 4 },
   bubbleText: { fontSize: 14, color: C.ink, lineHeight: 19 },
-  sendErr: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 12 },
-  sendErrText: { color: "#B91C1C", fontWeight: "700", fontSize: 12.5 },
+  sendErr: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 12 },
+  sendErrText: { color: C.dangerInkDeep, fontWeight: "700", fontSize: 12.5 },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 14 },
   input: { flex: 1, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 14.5, color: C.ink, maxHeight: 120 },
   sendBtn: { backgroundColor: C.primary, borderRadius: RADIUS.lg, paddingHorizontal: 18, height: 44, alignItems: "center", justifyContent: "center" },
   sendText: { color: "#fff", fontWeight: "800", fontSize: 14.5 },
-  highlights: { borderWidth: 1, borderColor: "#A7E5D5", backgroundColor: C.tealWash, borderRadius: RADIUS.lg, padding: 13, marginBottom: 12 },
+  highlights: { borderWidth: 1, borderColor: C.successBorderStrong, backgroundColor: C.tealWash, borderRadius: RADIUS.lg, padding: 13, marginBottom: 12 },
   highlightsTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 13, color: C.teal, marginBottom: 8 },
   highlightsRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   highlightsLabel: { flex: 1, fontSize: 13, color: C.ink, fontWeight: "600" },

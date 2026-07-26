@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { api, useResult } from "@mobile/shared";
+import { useTranslations } from "@mobile/i18n";
 import {
   ASSESSMENT_SECTIONS as SECTIONS,
   ASSESSMENT_TOTAL as TOTAL,
@@ -29,6 +30,7 @@ export function AssessmentForm({
   finalLabel?: string;
   onComplete: () => void;
 }) {
+  const t = useTranslations("mobile.components.assessmentForm");
   const loaded = useResult(() => api.getOrCreateParentAssessment(learnerId), [learnerId]);
   const [answers, setAnswers] = React.useState<AssessmentAnswers>({});
   const [step, setStep] = React.useState(0);
@@ -46,8 +48,8 @@ export function AssessmentForm({
   if (loaded.status === "error") {
     return (
       <View style={s.center}>
-        <Text style={s.errTitle}>We couldn’t load the assessment.</Text>
-        <Pressable onPress={loaded.reload} style={s.retry}><Text style={s.retryText}>Try again</Text></Pressable>
+        <Text style={s.errTitle}>{t("loadError")}</Text>
+        <Pressable onPress={loaded.reload} style={s.retry}><Text style={s.retryText}>{t("tryAgain")}</Text></Pressable>
       </View>
     );
   }
@@ -124,17 +126,17 @@ export function AssessmentForm({
             {errors.has(q.id) ? <Text style={s.fieldErr}>{HELPER_LABELS[q.helper]}</Text> : null}
           </View>
         ))}
-        {saveErr ? <Text style={s.fieldErr}>Couldn’t save — please try again.</Text> : null}
+        {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
       </ScrollView>
 
       <View style={s.footer}>
         {step > 0 ? (
-          <Pressable onPress={() => setStep(step - 1)} style={s.back}><Text style={s.backText}>Back</Text></Pressable>
+          <Pressable onPress={() => setStep(step - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
         ) : <View style={{ width: 60 }} />}
-        <Text style={s.stepLabel}>Step {step + 1} of {TOTAL}</Text>
+        <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: TOTAL })}</Text>
         <Pressable onPress={advance} disabled={saving} accessibilityRole="button" style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-            <Text style={s.ctaText}>{saving ? "Saving…" : step < TOTAL - 1 ? "Continue" : finalLabel}</Text>
+            <Text style={s.ctaText}>{saving ? t("saving") : step < TOTAL - 1 ? t("continue") : finalLabel}</Text>
           </LinearGradient>
         </Pressable>
       </View>
@@ -148,19 +150,19 @@ const s = StyleSheet.create({
   retry: { borderWidth: 1, borderColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, paddingVertical: 10 },
   retryText: { color: C.primary, fontWeight: "800", fontSize: 14 },
   progress: { flexDirection: "row", gap: 6, paddingHorizontal: 18, paddingTop: 12 },
-  seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: "#E2DCF0" },
+  seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: C.primaryBorderTint },
   scroll: { padding: 18, paddingBottom: 24 },
   eyebrow: { fontWeight: "800", fontSize: 11, color: C.teal, letterSpacing: 1, marginBottom: 6 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 26, color: C.slateInk },
-  sub: { fontSize: 14.5, color: C.slateMuted, marginTop: 6, lineHeight: 21, fontFamily: FONT.body },
+  sub: { fontSize: 14.5, color: C.slateMuted, marginTop: 6, lineHeight: 21, fontFamily: FONT.adultRegular },
   qLabel: { fontFamily: FONT.heading, fontWeight: "600", fontSize: 18, color: C.slateInk },
   helper: { fontSize: 13, color: C.slateMutedLight, marginTop: 2, marginBottom: 10 },
   opt: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.slateBorder, borderRadius: RADIUS.lg, padding: 14, ...shadow(3) },
   optSel: { borderColor: C.primary },
   optEmoji: { fontSize: 20, width: 26, textAlign: "center" },
   optLabel: { flex: 1, fontWeight: "800", fontSize: 15, color: C.slateInk2 },
-  checkDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: "#D8D0EA", alignItems: "center", justifyContent: "center" },
-  fieldErr: { color: "#DC2626", fontWeight: "700", fontSize: 13, marginTop: 8 },
+  checkDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.primaryBorderStrong, alignItems: "center", justifyContent: "center" },
+  fieldErr: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginTop: 8 },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, borderTopWidth: 1, borderTopColor: C.slateBorder, backgroundColor: "#fff" },
   back: { width: 60 },
   backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },

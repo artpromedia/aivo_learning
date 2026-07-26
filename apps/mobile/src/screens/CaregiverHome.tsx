@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, shadow, ART } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, MasteryMap } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session, Report, IEP } from "@/lib/contracts/types";
@@ -14,11 +14,14 @@ import { getCaregiverEffective, hasPermission, listCaregiverLearners, type Careg
 import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 import type { Result } from "@/lib/contracts/types";
 
+/** The cheer buttons. `key` resolves the caregiver-facing label AND the message
+ *  body that is sent, so the family receives it in the caregiver's language
+ *  rather than the English literal this used to hardcode. */
 const CHEERS = [
-  { label: "Great job!", bg: "#FEF3C7" },
-  { label: "Keep going!", bg: "#E0E7FF" },
-  { label: "So proud!", bg: "#FCE7F3" },
-  { label: "Love you!", bg: "#FEE2E2" },
+  { key: "cheerGreatJob", bg: C.warnWashAmber },
+  { key: "cheerKeepGoing", bg: ART.indigo100 },
+  { key: "cheerSoProud", bg: ART.pink100 },
+  { key: "cheerLoveYou", bg: C.dangerWashStrong },
 ];
 
 const activityIcon = (kind: ActivityEvent["kind"]) =>
@@ -34,6 +37,7 @@ import { CaregiverIepAdvisory } from "@mobile/screens/CaregiverIepAdvisory";
 export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const tc = useTranslations("common");
   const tx = useTranslations("mobile.caregiverExtras");
+  const t = useTranslations("mobile.pages.caregiverHome");
   const caregiverId = useSessionUserId();
   // CGV-01: a caregiver's learners come from their ACCEPTED access grants —
   // the same resolver web's CaregiverScope uses — never from a parent-style
@@ -96,19 +100,19 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
     const res = await api.sendMessage(firstThread.id, label);
     if (res.status === "success") {
       setSent((s) => new Set(s).add(label));
-      setBanner(`Sent "${label}" to ${name}.`);
+      setBanner(t("sentBanner", { label, name }));
       timers.current.push(setTimeout(() => setSent((s) => { const n = new Set(s); n.delete(label); return n; }), 2000));
     } else {
-      setBanner(res.error?.message ?? "Could not send encouragement.");
+      setBanner(res.error?.message ?? t("sendFailed"));
     }
   };
 
   return (
     <View>
-      <LinearGradient colors={["#FFF7ED", "#FAF5FF"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
-        <Text style={s.hi}>Hi there</Text>
-        <Text style={s.heroTitle}>Here's how {name} is doing.</Text>
-        <Text style={s.heroSub}>You can follow {name}'s progress and cheer them on. Shared access is enforced by the backend.</Text>
+      <LinearGradient colors={[C.warnWashPeach, C.primaryWash9]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
+        <Text style={s.hi}>{t("hi")}</Text>
+        <Text style={s.heroTitle}>{t("heroTitle", { name })}</Text>
+        <Text style={s.heroSub}>{t("heroSub", { name })}</Text>
       </LinearGradient>
 
       {list.length > 1 ? (
@@ -154,7 +158,7 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
           PermissionGuarded. An un-granted section is absent, not greyed. */}
       {learnerId && can("caregiver.progress.view") ? (
         <>
-          <Text style={s.section}>{name.toUpperCase()} AT A GLANCE</Text>
+          <Text style={s.section}>{t("atAGlance", { name })}</Text>
           <View style={s.kpiRow}>
             {kpis.map((k) => (
               <View key={k.label} style={[s.kpi, tablet && { flexBasis: "22%" }]}>
@@ -166,8 +170,8 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
 
           <Card style={{ marginTop: 14 }}>
             <View style={s.liveHead}>
-              <Text style={s.cardHead}>Live updates</Text>
-              <View style={s.liveDot}><View style={s.dot} /><Text style={s.liveText}>Live</Text></View>
+              <Text style={s.cardHead}>{t("liveUpdates")}</Text>
+              <View style={s.liveDot}><View style={s.dot} /><Text style={s.liveText}>{t("live")}</Text></View>
             </View>
             {(activity.data ?? []).slice(0, 5).map((u, i, rows) => (
               <View key={u.id} style={[s.update, i < rows.length - 1 && s.divider]}>
@@ -178,21 +182,21 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
                 </View>
               </View>
             ))}
-            {activity.status === "success" && !(activity.data ?? []).length ? <Text style={s.updateWhen}>No recent activity yet.</Text> : null}
+            {activity.status === "success" && !(activity.data ?? []).length ? <Text style={s.updateWhen}>{t("noActivity")}</Text> : null}
           </Card>
         </>
       ) : null}
 
       {learnerId && can("caregiver.assignments.view") ? (
       <Card style={{ marginTop: 14 }}>
-        <Text style={s.cardHead}>Homework</Text>
+        <Text style={s.cardHead}>{t("homework")}</Text>
         {(homework.data ?? []).length === 0 ? (
-          <Text style={s.updateWhen}>No homework right now.</Text>
+          <Text style={s.updateWhen}>{t("noHomework")}</Text>
         ) : (homework.data ?? []).slice(0, 3).map((h, i, l) => (
           <View key={h.id} style={[s.update, i < l.length - 1 && s.divider]}>
             <View style={{ flex: 1 }}>
               <Text style={s.updateText}>{h.subject}</Text>
-              <Text style={s.updateWhen}>{h.problemCount} problems · {h.status}</Text>
+              <Text style={s.updateWhen}>{t("homeworkStatus", { count: h.problemCount, status: h.status })}</Text>
             </View>
           </View>
         ))}
@@ -201,9 +205,9 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
 
       {learnerId && can("caregiver.schedule.view") ? (
       <Card style={{ marginTop: 14 }}>
-        <Text style={s.cardHead}>Upcoming sessions</Text>
+        <Text style={s.cardHead}>{t("upcomingSessions")}</Text>
         {(sessions.data ?? []).length === 0 ? (
-          <Text style={s.updateWhen}>No sessions scheduled.</Text>
+          <Text style={s.updateWhen}>{t("noSessions")}</Text>
         ) : (sessions.data ?? []).slice(0, 3).map((ss, i, l) => (
           <View key={ss.id} style={[s.update, i < l.length - 1 && s.divider]}>
             <View style={{ flex: 1 }}>
@@ -217,11 +221,11 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
 
       {learnerId && can("caregiver.goals.view") ? (
       <Card style={{ marginTop: 14 }}>
-        <Text style={s.cardHead}>IEP goals</Text>
+        <Text style={s.cardHead}>{t("iepGoals")}</Text>
         {iep.data && iep.data.goals.length ? (
           <>
             <Text style={s.updateText}>
-              {iep.data.goals.filter((g) => g.status === "on_track").length} of {iep.data.goals.length} on track
+              {t("goalsOnTrack", { onTrack: iep.data.goals.filter((g) => g.status === "on_track").length, total: iep.data.goals.length })}
             </Text>
             {iep.data.goals.slice(0, 2).map((g) => (
               <View key={g.id} style={s.update}>
@@ -233,16 +237,16 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
             ))}
           </>
         ) : (
-          <Text style={s.updateWhen}>No IEP on file.</Text>
+          <Text style={s.updateWhen}>{t("noIep")}</Text>
         )}
       </Card>
       ) : null}
 
       {learnerId && can("caregiver.reports.view") ? (
       <Card style={{ marginTop: 14 }}>
-        <Text style={s.cardHead}>Reports</Text>
+        <Text style={s.cardHead}>{t("reports")}</Text>
         {(reports.data ?? []).length === 0 ? (
-          <Text style={s.updateWhen}>No reports yet.</Text>
+          <Text style={s.updateWhen}>{t("noReports")}</Text>
         ) : (reports.data ?? []).slice(0, 3).map((rp, i, l) => (
           <View key={rp.id} style={[s.update, i < l.length - 1 && s.divider]}>
             <View style={{ flex: 1 }}>
@@ -253,7 +257,7 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
         ))}
         {notifPrefs.data ? (
           <Text style={[s.updateWhen, { marginTop: 8 }]}>
-            Notifications: {notifPrefs.data.email?.enabled ? "email updates on" : "email updates off"}
+            {notifPrefs.data.email?.enabled ? t("notificationsOn") : t("notificationsOff")}
           </Text>
         ) : null}
       </Card>
@@ -261,22 +265,23 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
 
       {learnerId && (can("caregiver.message.teacher") || can("caregiver.message.therapist")) ? (
       <Card style={{ marginTop: 14 }}>
-        <Text style={s.cardHead}>Send encouragement</Text>
-        <Text style={s.cardSub}>A little cheer goes a long way.</Text>
+        <Text style={s.cardHead}>{t("sendEncouragement")}</Text>
+        <Text style={s.cardSub}>{t("encouragementSub")}</Text>
         <View style={s.cheers}>
           {CHEERS.map((c) => {
-            const isSent = sent.has(c.label);
+            const label = t(c.key);
+            const isSent = sent.has(label);
             return (
               <Pressable
-                key={c.label}
-                onPress={() => void cheer(c.label)}
+                key={c.key}
+                onPress={() => void cheer(label)}
                 disabled={isSent}
                 style={[s.cheer, { backgroundColor: c.bg }, isSent && s.cheerSent]}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: isSent }}
-                accessibilityLabel={isSent ? `${c.label} sent` : `Send ${c.label}`}
+                accessibilityLabel={isSent ? t("cheerSentA11y", { label }) : t("cheerSendA11y", { label })}
               >
-                <Text style={s.cheerText}>{isSent ? "Sent" : c.label}</Text>
+                <Text style={s.cheerText}>{isSent ? t("sent") : label}</Text>
               </Pressable>
             );
           })}
@@ -314,13 +319,13 @@ const s = StyleSheet.create({
   hero: { borderRadius: RADIUS.card, padding: 20, marginBottom: 14 },
   hi: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15, color: C.ink2 },
   heroTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink, marginTop: 4 },
-  heroSub: { fontSize: 13.5, color: C.muted, marginTop: 6, lineHeight: 19, fontFamily: FONT.body },
+  heroSub: { fontSize: 13.5, color: C.muted, marginTop: 6, lineHeight: 19, fontFamily: FONT.adultRegular },
   switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   switchChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   switchChipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   switchChipText: { fontWeight: "800", fontSize: 13, color: C.muted },
   switchChipTextActive: { color: C.primary },
-  banner: { backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#C7F0DF", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   section: { fontSize: 11, fontWeight: "800", color: C.slateMutedLight, letterSpacing: 0.8, marginBottom: 10 },
   kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -328,7 +333,7 @@ const s = StyleSheet.create({
   kpiLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted },
   kpiValue: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, marginTop: 3 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink },
-  cardSub: { fontSize: 13, color: C.muted, marginTop: 2, marginBottom: 10, fontFamily: FONT.body },
+  cardSub: { fontSize: 13, color: C.muted, marginTop: 2, marginBottom: 10, fontFamily: FONT.adultRegular },
   liveHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 },
   liveDot: { flexDirection: "row", alignItems: "center", gap: 5 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.teal },
@@ -343,6 +348,6 @@ const s = StyleSheet.create({
   cheer: { flexGrow: 1, flexBasis: "45%", alignItems: "center", justifyContent: "center", borderRadius: RADIUS.md, paddingVertical: 14 },
   cheerSent: { opacity: 0.65 },
   cheerText: { fontWeight: "800", fontSize: 14, color: C.ink2 },
-  note: { backgroundColor: "#FFF7ED", borderRadius: RADIUS.md, padding: 13, marginTop: 16 },
-  noteText: { fontSize: 12.5, color: "#B45309", fontWeight: "600", lineHeight: 18 },
+  note: { backgroundColor: C.warnWashPeach, borderRadius: RADIUS.md, padding: 13, marginTop: 16 },
+  noteText: { fontSize: 12.5, color: C.warnInk, fontWeight: "600", lineHeight: 18 },
 });

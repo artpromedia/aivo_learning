@@ -854,6 +854,20 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "Mode",
   "Display",
   "New",
+  // These two lived only in the generated locales.json (hand-added there,
+  // never in this source array), so the next `gen:json` would have silently
+  // dropped them and re-opened the audit findings they resolve. "Touchscreen"
+  // is a de homograph from the Pad specs; the other is an ICU-only template.
+  "Touchscreen",
+  "{learner} · {status}",
+  // Verified identical after translation (mobile localization pass):
+  // an ASCII recovery-code input mask that is locale-invariant by design,
+  // the minutes-abbreviation ICU template ("min" is the correct abbreviation
+  // in es/fr/pt; de/zh/ja/ko/ar/hi translate it), and the fr/pt "Menu"
+  // homograph (es "Menú" / de "Menü" differ).
+  "XXXX-XXXX-XXXX",
+  "{used} / {limit} min",
+  "Menu",
 ];
 
 /* ============================================================================

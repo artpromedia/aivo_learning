@@ -1030,7 +1030,10 @@
       "emptyTitle": "لا توجد اختبارات من معلمك بعد",
       "emptyBody": "عندما ينشر معلمك اختبارًا، سيظهر هنا.",
       "homeTitle": "الاختبارات",
-      "homeBody": "حِلّ اختبارات معلمك"
+      "homeBody": "حِلّ اختبارات معلمك",
+      "sending": "جارٍ الإرسال…",
+      "submitQuiz": "إرسال الاختبار  ←",
+      "answerPlaceholder": "إجابتك"
     },
     "lesson": {
       "stages": {
@@ -1786,7 +1789,9 @@
       "subprocessorsBody": "خدمات موثوقة تساعدنا في تشغيل AIVO. نشارك فقط ما هو ضروري.",
       "subprocessorsTitle": "المعالِجون الفرعيون",
       "subtitle": "أدِر الموافقة، وصدّر بياناتك، واطلب الحذف — أنت دائمًا المتحكّم.",
-      "title": "الخصوصية والبيانات"
+      "title": "الخصوصية والبيانات",
+      "activeSessions": "الجلسات النشطة",
+      "thisDevice": "هذا الجهاز"
     },
     "recommendations": {
       "accept": "قبول",
@@ -8010,11 +8015,17 @@
       "team": "فريق الرعاية",
       "privacy": "الخصوصية",
       "sectionUtility": "المزيد",
-      "brain": "العقل الرئيسي"
+      "brain": "العقل الرئيسي",
+      "badgeLabel": "{label}، {count} جديد"
     },
     "actions": {
       "close": "إغلاق",
-      "more": "المزيد"
+      "more": "المزيد",
+      "back": "رجوع",
+      "discardTitle": "تجاهل التغييرات؟",
+      "discardBody": "توجد تغييرات غير محفوظة في هذه الشاشة. الخروج الآن سيتجاهلها.",
+      "discardConfirm": "تجاهل",
+      "discardCancel": "متابعة التحرير"
     },
     "avatarName": {
       "caregiver": "الجدة لي",
@@ -8118,7 +8129,12 @@
         "recapTitle": "إليك ما أنجزته",
         "seeRewards": "عرض مكافآتي",
         "sub": "أظهرت تركيزاً ومثابرة اليوم.",
-        "title": "اكتمل الواجب\nعمل رائع يا Jordan!"
+        "title": "اكتمل الواجب\nعمل رائع يا Jordan!",
+        "growth": "نموّ",
+        "starsEarned": "حصلت على {stars} نجوم ⭐",
+        "levelSuffix": "  ·  المستوى {level}",
+        "newBadge": "🏅 شارة جديدة: {names}",
+        "newBadges": "🏅 شارات جديدة: {names}"
       },
       "home": {
         "calm": "هدوء",
@@ -9395,7 +9411,7 @@
         "waitingBody": "أكمِل الدفع في متصفحك ثم عُد إلى هنا. لم يتم تأكيد الدفع بعد — قد يستغرق ذلك دقيقة بعد الدفع؛ ستُحدَّث خطتك بمجرد أن تصبح نشطة.",
         "checkAgain": "تحقّق مرة أخرى",
         "backToPlans": "العودة إلى الخطط",
-        "trialNote": "تجربة مجانية لمدة {days} يومًا — البطاقة مطلوبة، ولن يتم خصم أي مبلغ حتى تنتهي التجربة.",
+        "trialNote": "تجربة — تنتهي في {date}. لن يتم تحصيل أي مبلغ قبل ذلك.",
         "learnersLoadFailed": "تعذّر تحميل المتعلّمين لديك — انقر لإعادة المحاولة.",
         "addLearnerFirst": "الخطط لكل متعلّم — أضِف متعلّمًا قبل بدء خطة.",
         "planFor": "هذه الخطة مخصّصة لـ",
@@ -9432,7 +9448,28 @@
         "alreadyOnPlan": "أنت مشترك بالفعل في خطة {plan}.",
         "manageFreeEnterprise": "أدِر التغييرات إلى Free أو Enterprise من إعدادات خطتك على الويب.",
         "switchFailed": "تعذّر تبديل الخطط — حاوِل مرة أخرى.",
-        "switchedToPlan": "تم التبديل إلى خطة {plan}."
+        "switchedToPlan": "تم التبديل إلى خطة {plan}.",
+        "managePlan": "إدارة خطة التعلّم",
+        "managePlanSub": "راجع خطة كل متعلّم والمواد المشمولة والوقت الأسبوعي.",
+        "learnerPlanKicker": "خطة {name}",
+        "trial": "تجربة",
+        "trialEndFallback": "في نهاية الفترة التجريبية",
+        "cancelNote": "لن يتم التجديد بعد {date}.",
+        "currentPeriodFallback": "الفترة الحالية",
+        "orgNote": "هذا المتعلّم مموَّل من مؤسسة. تواصل مع مسؤول المدرسة أو المنطقة التعليمية لتغيير الوصول.",
+        "weeklyTime": "وقت التعلّم هذا الأسبوع",
+        "weeklyUsed": "{used} / {limit} دقيقة",
+        "resets": "يُعاد الضبط في {date}",
+        "usageUnavailable": "تتبّع الاستخدام الأسبوعي غير متاح حاليًا. الخطة والمواد المعروضة هنا محدّثة.",
+        "subjectsSaved": "تم حفظ المواد — اختياراتك فعّالة.",
+        "additionalSubjects": "مواد إضافية (Pro)",
+        "subjectsChosen": "{chosen} / {limit} مختارة",
+        "subjectsSub": "اختر حتى {limit} مواد لهذا المتعلّم. النطق والاجتماعي-العاطفي متاحان في Premium فقط.",
+        "saving": "جارٍ الحفظ…",
+        "saveSubjects": "حفظ المواد",
+        "unsavedChanges": "تغييرات غير محفوظة",
+        "saveFailed": "تعذّر حفظ اختيارك للمواد. حاول مرة أخرى.",
+        "unsavedGuard": "لم يتم حفظ اختيارك للمواد بعد."
       },
       "parentCalendar": {
         "title": "التقويم",
@@ -9570,7 +9607,8 @@
         "motivators": "المحفّزات",
         "careTeam": "فريق رعاية {name}",
         "careTeamSub": "لا يرى أحد سوى ما تسمح به.",
-        "manageCareTeam": "إدارة فريق الرعاية"
+        "manageCareTeam": "إدارة فريق الرعاية",
+        "parentEmailPlaceholder": "parent@email.com"
       },
       "brainCloneWatch": {
         "confHigh": "ثقة عالية",
@@ -9724,7 +9762,8 @@
         "confirmPasswordLabel": "تأكيد كلمة المرور",
         "passwordsDontMatch": "كلمتا المرور غير متطابقتين",
         "resetting": "جارٍ إعادة التعيين…",
-        "resetPassword": "إعادة تعيين كلمة المرور"
+        "resetPassword": "إعادة تعيين كلمة المرور",
+        "recoveryCodePlaceholder": "XXXX-XXXX-XXXX"
       },
       "login": {
         "parent": "ولي الأمر",
@@ -9857,7 +9896,8 @@
         "deviceSignedOut": "تم تسجيل الخروج من جلسة الجهاز.",
         "deviceSignOutFailed": "تعذّر تسجيل الخروج من جلسة الجهاز.",
         "otherSignedOut": "تم تسجيل الخروج من الجلسات الأخرى.",
-        "sessionsSignOutFailed": "تعذّر تسجيل الخروج من الجلسات."
+        "sessionsSignOutFailed": "تعذّر تسجيل الخروج من الجلسات.",
+        "emailPlaceholder": "name@email.com"
       },
       "play": {
         "quests": "المهام",
@@ -10254,7 +10294,8 @@
         "saving": "جارٍ الحفظ…",
         "saveNote": "حفظ الملاحظة",
         "recentNotes": "أحدث الملاحظات",
-        "by": "بواسطة {role}"
+        "by": "بواسطة {role}",
+        "defaultCategory": "علاج"
       },
       "rewards": {
         "earnedHeading": "انظر كم ربحت!",
@@ -10349,6 +10390,124 @@
         "deliveryFailed": "فشل الإرسال — معروضة هنا كي لا تضيع",
         "open": "فتح",
         "markDone": "تحديد كمنجَزة"
+      },
+      "caregiverHome": {
+        "hi": "مرحبًا",
+        "heroTitle": "إليك كيف يسير {name}.",
+        "heroSub": "يمكنك متابعة تقدّم {name} وتشجيعه. يُطبَّق الوصول المشترك من جانب الخادم.",
+        "liveUpdates": "تحديثات مباشرة",
+        "live": "مباشر",
+        "noActivity": "لا يوجد نشاط حديث بعد.",
+        "homework": "الواجبات",
+        "noHomework": "لا توجد واجبات حاليًا.",
+        "upcomingSessions": "الجلسات القادمة",
+        "noSessions": "لا توجد جلسات مجدولة.",
+        "iepGoals": "أهداف IEP",
+        "noIep": "لا يوجد IEP مسجّل.",
+        "reports": "التقارير",
+        "noReports": "لا توجد تقارير بعد.",
+        "notificationsOn": "الإشعارات: تحديثات البريد مفعّلة",
+        "notificationsOff": "الإشعارات: تحديثات البريد متوقفة",
+        "sendEncouragement": "إرسال تشجيع",
+        "encouragementSub": "كلمة تشجيع تصنع فرقًا.",
+        "sent": "تم الإرسال",
+        "cheerSentA11y": "تم إرسال {label}",
+        "cheerSendA11y": "إرسال {label}",
+        "sentBanner": "تم إرسال «{label}» إلى {name}.",
+        "sendFailed": "تعذّر إرسال التشجيع.",
+        "cheerGreatJob": "عمل رائع!",
+        "cheerKeepGoing": "واصل التقدّم!",
+        "cheerSoProud": "فخور بك جدًا!",
+        "cheerLoveYou": "أحبك!",
+        "atAGlance": "{name} — نظرة سريعة",
+        "homeworkStatus": "{count} مسائل · {status}",
+        "goalsOnTrack": "{onTrack} من {total} على المسار الصحيح"
+      },
+      "careTeam": {
+        "pickLearnerTitle": "اختر متعلّمًا أولًا",
+        "pickLearnerBody": "افتح متعلّمًا من الشاشة الرئيسية لإدارة فريق الدعم الخاص به.",
+        "backHome": "العودة إلى الرئيسية",
+        "backTo": "العودة إلى {name}",
+        "title": "فريق دعم {name}",
+        "sub": "ادعُ الأشخاص الذين يدعمون {name}. كل شخص يرى ما تسمح به فقط.",
+        "inviteHead": "دعوة عضو",
+        "inviteSub": "اختر دورًا وأضف بريده الإلكتروني وسنرسل دعوة.",
+        "theirRole": "الدور",
+        "emailAddress": "البريد الإلكتروني",
+        "sendInvite": "إرسال الدعوة",
+        "onTeam": "أعضاء الفريق",
+        "peopleCount": "{count} أشخاص",
+        "remind": "تذكير",
+        "reminded": "تم التذكير",
+        "remindA11y": "تذكير {name}",
+        "remove": "إزالة",
+        "removeA11y": "إزالة {name}",
+        "inviteFailed": "تعذّر إرسال الدعوة — حاول مرة أخرى.",
+        "inviteSent": "تم إرسال دعوة {role} إلى {email}.",
+        "remindFailed": "تعذّر تذكير {name}.",
+        "remindSent": "تم تذكير {name}.",
+        "removeFailed": "تعذّر إزالة {name}.",
+        "removed": "تمت إزالة {name} من الفريق.",
+        "seatsNoneOrg": "لا توجد مقاعد {role} متبقية في عقد هذا المتعلّم — تواصل مع مسؤول مؤسستك.",
+        "seatsUpgrade": "جميع مقاعد {role} مستخدمة. قم بالترقية إلى {plan} لإضافة مقعد أو استبدل أحد الأعضاء.",
+        "seatsFull": "جميع مقاعد {role} مستخدمة. أزل أو أوقف {role} حاليًا لدعوة شخص جديد.",
+        "roleTeacher": "معلّم",
+        "roleTeacherSub": "الصف والواجبات",
+        "roleCaregiver": "مقدّم رعاية",
+        "roleCaregiverSub": "أحد أفراد الأسرة أو مساعد",
+        "roleTherapist": "معالج",
+        "roleTherapistSub": "النطق والعلاج الوظيفي والإرشاد",
+        "statusContributed": "شارك بملاحظات",
+        "statusAccepted": "انضم",
+        "statusInvited": "تم إرسال الدعوة · في انتظار الانضمام",
+        "statusExpired": "انتهت صلاحية الدعوة · أعد الإرسال",
+        "statusRevoked": "تمت إزالة الوصول",
+        "statusDeclined": "تم رفض الدعوة",
+        "emailPlaceholder": "teammate@email.com"
+      },
+      "scopeGate": {
+        "noAccessTitle": "لم تتم مشاركة أي شيء معك بعد",
+        "noAccessBody": "يجب أن تشارك إحدى العائلات متعلّمًا معك قبل أن يظهر هذا. اطلب منهم إرسال دعوة مقدّم رعاية.",
+        "chooseTitle": "اختر متعلّمًا",
+        "chooseBody": "اختر أحد المتعلّمين الذين تمت مشاركتهم معك أعلاه للمتابعة.",
+        "notSharedTitle": "غير مشارَك",
+        "notSharedBody": "لم تشارك العائلة {section} لهذا المتعلّم معك. إذا كنت بحاجة إلى الوصول، اطلب منهم تحديث أذونات مقدّم الرعاية.",
+        "sections": {
+          "goals": "الأهداف",
+          "assignments": "الواجبات",
+          "progress": "التقدّم",
+          "calendar": "التقويم",
+          "notifications": "الإشعارات",
+          "sessions": "الجلسات",
+          "reports": "التقارير"
+        }
+      },
+      "learnerHome": {
+        "greeting": "مرحبًا {name}! ☁️",
+        "cloudIntro": "أنا كلاود. سعيد جدًا برؤيتك!",
+        "listen": "استمع",
+        "hearMeSpeak": "استمع إليّ",
+        "nextStep": "خطوتك التالية اليوم",
+        "startNewLesson": "ابدأ درسًا جديدًا",
+        "onARoll": "أنت في تقدّم رائع! لنكمل قصتك.",
+        "pickATutor": "اختر معلّمًا وابدأ مغامرة جديدة.",
+        "continueQuest": "تابع المغامرة  ←",
+        "browseTutors": "تصفّح المعلّمين  ←",
+        "continueLessonA11y": "تابع درسك",
+        "homeworkHelper": "مساعد الواجبات",
+        "homeworkSub": "لديك واجب؟ التقط صورة ولنحلّه معًا.",
+        "yourJourney": "رحلتك",
+        "keepGoing": "واصل، أنت تبلي بلاءً رائعًا!",
+        "makingProgress": "أنت تحرز تقدّمًا!",
+        "lessonsDone": "أنجزت {done} من {total} دروس — واصل!",
+        "firstLesson": "لنبدأ درسك الأول!",
+        "encouragement": "أنت قادر، وأنت تتعلّم، ولست وحدك. أنا هنا من أجلك.",
+        "spokenGreeting": "مرحبًا {name}! أنا كلاود. سعيد برؤيتك. اضغط على بطاقة لتبدأ التعلّم."
+      },
+      "therapistGoals": {
+        "title": "أهداف العلاج",
+        "titleWithClient": "أهداف العلاج · {name}",
+        "sub": "تابع أهداف النطق واللغة، وساهم في IEP."
       }
     },
     "roleName": {
@@ -10409,6 +10568,73 @@
     },
     "identity": {
       "unnamed": "حسابك"
+    },
+    "components": {
+      "assessmentForm": {
+        "loadError": "تعذّر تحميل التقييم.",
+        "tryAgain": "حاول مرة أخرى",
+        "saveError": "تعذّر الحفظ — حاول مرة أخرى.",
+        "back": "رجوع",
+        "stepOf": "الخطوة {step} من {total}",
+        "saving": "جارٍ الحفظ…",
+        "continue": "متابعة"
+      },
+      "errorBoundary": {
+        "title": "حدث خطأ ما",
+        "body": "لا تقلق — يتم حفظ عملك أولًا بأول. لنحاول مرة أخرى.",
+        "tryAgain": "حاول مرة أخرى"
+      },
+      "pinPad": {
+        "delete": "حذف"
+      },
+      "switchScan": {
+        "scanning": "المسح · {index}/{total}",
+        "hint": "اضغط على «اختيار» (أو مفتاح المسافة) للاختيار",
+        "next": "التالي",
+        "select": "اختيار",
+        "scanNextA11y": "مسح التالي",
+        "selectA11y": "اختيار العنصر المميّز"
+      },
+      "tutorSurface": {
+        "sayOrType": "قل إجابتك أو اكتبها",
+        "typeAnswer": "اكتب إجابتك",
+        "submit": "إرسال"
+      },
+      "learnerHeader": {
+        "safeSpace": "مساحة آمنة",
+        "greeting": "مرحبًا {name}! 👋",
+        "learningTheme": "سمة التعلّم",
+        "supportLevelLabel": "مستوى الدعم · {label}",
+        "access": "إمكانية الوصول",
+        "switchScan": "⦿ مسح المفتاح {state}",
+        "audioFirst": "🔊 الصوت أولًا {state}",
+        "on": "تشغيل",
+        "off": "إيقاف",
+        "signOut": "تسجيل الخروج",
+        "menu": "القائمة",
+        "supportLevelA11y": "مستوى الدعم {level}"
+      },
+      "roleBits": {
+        "generated": "تم الإنشاء في {date}",
+        "sessionsReview": "{done}/{total} جلسات · مراجعة {date}",
+        "overallMastery": "الإتقان العام",
+        "vsLastPeriod": "▲ {pct}% مقارنةً بالفترة السابقة",
+        "bySubject": "حسب المادة",
+        "openLearner": "فتح {name}",
+        "masteryNew": "ناشئ",
+        "masteryBuilding": "قيد البناء",
+        "masteryOnGrade": "في المستوى",
+        "masteryAdvanced": "متقدّم"
+      },
+      "brainClone": {
+        "mainBrain": "الدماغ الرئيسي لـ AIVO",
+        "mainBrainSub": "الأساس التعليمي المشترك",
+        "synthesizes": "يجمع ويخصّص →",
+        "learnerBrain": "دماغ التعلّم الخاص بـ {name}",
+        "personalizedDistinct": "مخصّص ومميّز",
+        "becomingPersonalized": "قيد التخصيص",
+        "visualA11y": "الدماغ الرئيسي لـ AIVO على اليسار يجمع ويخصّص دماغ التعلّم الخاص بـ {name} على اليمين."
+      }
     }
   },
   "homeworkHelper": {

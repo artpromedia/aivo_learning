@@ -188,7 +188,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                 return (
                   <View
                     key={q.id}
-                    style={[s.qCard, cardStyle, verdict ? { borderColor: verdict.isCorrect ? "#34D399" : "#F87171", borderWidth: 1.5 } : null]}
+                    style={[s.qCard, cardStyle, verdict ? { borderColor: verdict.isCorrect ? C.successAccent : C.dangerAccent, borderWidth: 1.5 } : null]}
                   >
                     <View style={s.qHead}>
                       <View style={[s.qNum, { backgroundColor: theme.dark ? "rgba(255,255,255,0.10)" : C.primaryWash }]}>
@@ -206,7 +206,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                         value={picked ?? ""}
                         editable={!result}
                         onChangeText={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
-                        placeholder="Your answer"
+                        placeholder={t("answerPlaceholder")}
                         placeholderTextColor={theme.textMuted}
                         accessibilityLabel={q.prompt}
                         style={[s.input, { backgroundColor: theme.card, borderColor: theme.cardBorder, color: theme.text }]}
@@ -259,12 +259,12 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
               submitting ? (
                 <View style={[s.primary, s.busy, shadowPurple(12)]}>
                   <ActivityIndicator color="#fff" />
-                  <Text style={s.primaryText}>  Sending…</Text>
+                  <Text style={s.primaryText}>{`  ${t("sending")}`}</Text>
                 </View>
               ) : (
                 <Pressable onPress={() => submit(data!.questions)} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
-                    <Text style={s.primaryText}>Submit quiz  →</Text>
+                    <Text style={s.primaryText}>{t("submitQuiz")}</Text>
                   </LinearGradient>
                 </Pressable>
               )
@@ -289,8 +289,8 @@ const s = StyleSheet.create({
   cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
   cardMeta: { fontSize: 12.5, fontFamily: FONT.body, marginTop: 1 },
   chipRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
-  doneChip: { flexDirection: "row", alignItems: "center", backgroundColor: "#ECFDF5", borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
-  doneChipText: { color: "#059669", fontWeight: "800", fontSize: 11.5 },
+  doneChip: { flexDirection: "row", alignItems: "center", backgroundColor: C.successWash, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  doneChipText: { color: C.successInk, fontWeight: "800", fontSize: 11.5 },
   newChip: { backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
   newChipText: { color: C.primary, fontWeight: "800", fontSize: 11.5 },
   scoreText: { fontWeight: "800", fontSize: 12.5 },
@@ -314,7 +314,7 @@ const s = StyleSheet.create({
   optDotCheck: { color: "#fff", fontSize: 11, fontWeight: "800" },
   optText: { flex: 1, fontSize: 14.5, fontWeight: "600", fontFamily: FONT.body },
   input: { borderWidth: 1, borderRadius: RADIUS.md, padding: 12, minHeight: 48, fontSize: 15, fontFamily: FONT.body },
-  error: { color: "#DC2626", fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
   primaryGrad: { flexDirection: "row", gap: 10, height: 54, alignItems: "center", justifyContent: "center" },
   busy: { flexDirection: "row", height: 54, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },

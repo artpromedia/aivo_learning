@@ -1,0 +1,63 @@
+# Android hardware back — the affordance that did not exist.
+#
+# The shell held a single `screen` string with no history, so there was nothing
+# to pop: Android's back button closed the app from ANY depth, including
+# mid-form, and a push notification that deep-linked three levels in was a
+# one-way trip. This flow walks in and back out again, and only then lets back
+# close the app — which is the behaviour Android users expect and the one the
+# stack now provides.
+#
+# Runs on Android only (`back` maps to the hardware key). Uses the parent role
+# because its nav has the deepest reachable trail.
+#
+# Prerequisites (staging seed): MAESTRO_PARENT_EMAIL / _PASSWORD, with at least
+# one learner on the roster.
+appId: com.aivo.mobile
+name: android-back-navigation
+tags:
+  - parent
+  - navigation
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+
+# ── Depth 1: another destination ─────────────────────────────────────────────
+- tapOn: "Messages"
+- extendedWaitUntil:
+    visible: "Messages"
+    timeout: 20000
+
+# ── Depth 2: a contextual screen pushed from the More menu ───────────────────
+- tapOn: "More"
+- tapOn: "Care team"
+- extendedWaitUntil:
+    visible: ".*care team.*"
+    timeout: 20000
+
+# ── Back unwinds one level at a time ─────────────────────────────────────────
+# Care team was opened from Messages, so back returns THERE — not to Home, and
+# not out of the app.
+- back
+- extendedWaitUntil:
+    visible: "Messages"
+    timeout: 20000
+
+# Back again leaves Messages for the destination it was launched from.
+- back
+- extendedWaitUntil:
+    visible: ".*at a glance.*"
+    timeout: 20000
+
+# ── Only at the root does back reach the OS ──────────────────────────────────
+# Nothing left to pop: the app is backgrounded rather than consuming the press,
+# and relaunching restores the session (no re-authentication).
+- back
+- launchApp
+- extendedWaitUntil:
+    visible: ".*at a glance.*"
+    timeout: 30000

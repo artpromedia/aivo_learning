@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 
 /**
  * Top-level native error boundary.
@@ -42,21 +43,36 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
   render(): React.ReactNode {
     if (!this.state.error) return this.props.children;
-    return (
-      <View style={s.wrap}>
-        <View style={s.card}>
-          <Text style={s.emoji} accessibilityElementsHidden>☁️</Text>
-          <Text style={s.title}>Something went wrong</Text>
-          <Text style={s.body}>
-            Don't worry — your work is saved as you go. Let's try that again.
-          </Text>
-          <Pressable onPress={this.reset} accessibilityRole="button" style={s.btn}>
-            <Text style={s.btnText}>Try again</Text>
-          </Pressable>
-        </View>
-      </View>
-    );
+    return <ErrorFallback onRetry={this.reset} />;
   }
+}
+
+/**
+ * The fallback UI, as a FUNCTION component.
+ *
+ * The boundary itself has to be a class (only classes can catch render
+ * errors), and a class cannot call `useTranslations` — which is why this copy
+ * was hardcoded English and stayed that way: the one screen a user sees when
+ * everything else has failed was the one screen guaranteed not to be in their
+ * language. Splitting the fallback out puts it back under the translator.
+ *
+ * If the locale provider is what failed, `useTranslations` still resolves
+ * against English rather than throwing, so the boundary cannot itself crash.
+ */
+function ErrorFallback({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("mobile.components.errorBoundary");
+  return (
+    <View style={s.wrap}>
+      <View style={s.card}>
+        <Text style={s.emoji} accessibilityElementsHidden>☁️</Text>
+        <Text style={s.title}>{t("title")}</Text>
+        <Text style={s.body}>{t("body")}</Text>
+        <Pressable onPress={onRetry} accessibilityRole="button" style={s.btn}>
+          <Text style={s.btnText}>{t("tryAgain")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
 }
 
 const s = StyleSheet.create({

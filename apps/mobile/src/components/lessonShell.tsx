@@ -39,11 +39,11 @@ export function LessonRoadmap({ stageIndex }: { stageIndex: number }) {
                 s.roadmapDot,
                 state === "done" && { backgroundColor: C.tealDot },
                 state === "current" && { backgroundColor: C.primary },
-                state === "todo" && { backgroundColor: "#E0DAEE" },
+                state === "todo" && { backgroundColor: C.primaryBorderSoft },
               ]}
               accessibilityLabel={t(state === "done" ? "a11y.stageDone" : state === "current" ? "a11y.stageCurrent" : "a11y.stageUpcoming", { stage: t(`stages.${key}`) })}
             />
-            {i < STAGE_KEYS.length - 1 ? <View style={[s.roadmapConn, { backgroundColor: i < stageIndex ? C.tealDot : "#E0DAEE" }]} /> : null}
+            {i < STAGE_KEYS.length - 1 ? <View style={[s.roadmapConn, { backgroundColor: i < stageIndex ? C.tealDot : C.primaryBorderSoft }]} /> : null}
           </View>
         );
       })}
@@ -666,10 +666,10 @@ export function SupportToolbar({ onStuck, onAnotherWay, onReadAloud, onBreak, di
   );
   return (
     <View style={s.chipRow}>
-      {chip(t("imStuck"), onStuck, "#FEF7E6", "#9A6A1F")}
-      {chip(t("supportAnotherWay"), onAnotherWay, "#EAF4FE", "#2563EB")}
-      {chip(t("supportReadAloud"), onReadAloud, "#EAF7EF", "#0D9488")}
-      {chip(t("takeBreak"), onBreak, "#F4F1FB", "#7C3AED")}
+      {chip(t("imStuck"), onStuck, C.warnWash, C.warnInkBrown)}
+      {chip(t("supportAnotherWay"), onAnotherWay, C.blueWash, C.blue)}
+      {chip(t("supportReadAloud"), onReadAloud, C.successWashCool, C.teal)}
+      {chip(t("takeBreak"), onBreak, C.primaryWash2, C.primary)}
     </View>
   );
 }
@@ -807,7 +807,7 @@ const s = StyleSheet.create({
   roadmapConn: { flex: 1, height: 3, marginHorizontal: 2 },
   masteryRow: { flexDirection: "row", alignItems: "flex-end", gap: 10, marginBottom: 14 },
   masteryLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 4 },
-  masteryTrack: { height: 8, borderRadius: 4, backgroundColor: "#EDE9F8", overflow: "hidden" },
+  masteryTrack: { height: 8, borderRadius: 4, backgroundColor: C.primarySurfaceAlt, overflow: "hidden" },
   masteryFill: { height: 8, borderRadius: 4, backgroundColor: C.primary },
   masteryUp: { fontSize: 12, fontWeight: "800", color: C.teal },
   stars: { fontSize: 13, fontWeight: "800", color: C.ink },
@@ -823,19 +823,19 @@ const s = StyleSheet.create({
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
   vocabChip: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 5 },
   vocabChipText: { fontSize: 12.5, fontWeight: "700", color: C.primary },
-  subjectChip: { backgroundColor: "#EAF4FE", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
-  subjectChipText: { fontSize: 14, fontWeight: "800", color: "#2563EB" },
+  subjectChip: { backgroundColor: C.blueWash, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
+  subjectChipText: { fontSize: 14, fontWeight: "800", color: C.blue },
   choiceWrap: { gap: 9, marginBottom: 12 },
   choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: "#fff" },
   choicePicked: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  choiceCorrect: { borderColor: "#10B981", backgroundColor: "#ECFDF5" },
-  moveBtn: { alignSelf: "center", width: 130, height: 130, borderRadius: 65, backgroundColor: "#22C55E", alignItems: "center", justifyContent: "center", marginVertical: 8 },
+  choiceCorrect: { borderColor: C.green, backgroundColor: C.successWash },
+  moveBtn: { alignSelf: "center", width: 130, height: 130, borderRadius: 65, backgroundColor: C.successAccentBright, alignItems: "center", justifyContent: "center", marginVertical: 8 },
   moveBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 17, textAlign: "center", paddingHorizontal: 8 },
   moveStars: { flexDirection: "row", justifyContent: "center", gap: 8, marginVertical: 10 },
   moveStar: { width: 44, height: 44, borderRadius: 12, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
-  moveStarDone: { backgroundColor: "#F0FDF4", borderColor: "#BBF7D0" },
+  moveStarDone: { backgroundColor: C.successWashSoft, borderColor: C.successBorderSoft },
   sceneEntry: { borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 14, fontSize: 22, fontWeight: "700", textAlign: "center", color: C.ink, backgroundColor: "#fff", marginBottom: 10 },
-  choiceWrong: { borderColor: "#F59E0B", backgroundColor: "#FEF7E6" },
+  choiceWrong: { borderColor: C.amber, backgroundColor: C.warnWash },
   choiceText: { fontSize: 15, fontWeight: "700", color: C.ink },
   input: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, minHeight: 64, fontSize: 15, color: C.ink, fontFamily: FONT.body, marginBottom: 10, textAlignVertical: "top" },
   primaryBtn: { marginTop: 12, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 13, alignItems: "center" },
@@ -844,10 +844,10 @@ const s = StyleSheet.create({
   ghostBtnText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
   btnDisabled: { opacity: 0.5 },
   banner: { borderRadius: RADIUS.md, borderWidth: 1, padding: 12, marginBottom: 12 },
-  bannerRight: { backgroundColor: "#ECFDF5", borderColor: "#C7F0DF" },
-  bannerWrong: { backgroundColor: "#FEF7E6", borderColor: "#F6E3B8" },
-  bannerSupport: { backgroundColor: "#EAF4FE", borderColor: "#CBE4FB" },
-  bannerNeutral: { backgroundColor: "#F4F1FB", borderColor: "#E6DFF6" },
+  bannerRight: { backgroundColor: C.successWash, borderColor: C.successBorder },
+  bannerWrong: { backgroundColor: C.warnWash, borderColor: C.warnBorderGold },
+  bannerSupport: { backgroundColor: C.blueWash, borderColor: C.infoBorderSoft },
+  bannerNeutral: { backgroundColor: C.primaryWash2, borderColor: C.primaryBorderMuted },
   bannerText: { fontWeight: "800", fontSize: 14, color: C.ink },
   bannerHint: { marginTop: 6, fontSize: 13.5, color: C.ink2, fontFamily: FONT.body, lineHeight: 19 },
   supportChip: { borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
@@ -856,12 +856,12 @@ const s = StyleSheet.create({
   sceneEmoji: { fontSize: 44 },
   sceneCaption: { fontSize: 13.5, color: C.muted, fontWeight: "700", marginTop: 4 },
   sentence: { fontSize: 17, lineHeight: 26, color: C.ink, fontFamily: FONT.body, marginBottom: 10 },
-  hotWord: { backgroundColor: "#FEF3C7", fontWeight: "800" },
+  hotWord: { backgroundColor: C.warnWashAmber, fontWeight: "800" },
   barRow: { flexDirection: "row", gap: 3 },
-  barCell: { flex: 1, height: 22, borderRadius: 4, backgroundColor: "#EDE9F8", borderWidth: 1, borderColor: "#E0DAEE" },
+  barCell: { flex: 1, height: 22, borderRadius: 4, backgroundColor: C.primarySurfaceAlt, borderWidth: 1, borderColor: C.primaryBorderSoft },
   barCellFill: { backgroundColor: C.primary, borderColor: C.primary },
   statRow: { flexDirection: "row", gap: 8, marginVertical: 10 },
-  stat: { flex: 1, backgroundColor: "#FAF8FE", borderRadius: RADIUS.md, padding: 10, alignItems: "center" },
+  stat: { flex: 1, backgroundColor: C.primaryWash4, borderRadius: RADIUS.md, padding: 10, alignItems: "center" },
   statValue: { fontWeight: "800", fontSize: 15, color: C.ink },
   statLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
 });

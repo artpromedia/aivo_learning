@@ -196,10 +196,10 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
   const guides: React.ReactNode[] = [];
   if (props.template === "math_grid" || props.template === "geometry_grid") {
     for (let y = 32; y < CANVAS_H; y += 32) {
-      guides.push(<Line key={`h${y}`} x1={0} y1={y} x2={CANVAS_W} y2={y} stroke="#d9dee8" strokeWidth={1} />);
+      guides.push(<Line key={`h${y}`} x1={0} y1={y} x2={CANVAS_W} y2={y} stroke={C.strokeSoft} strokeWidth={1} />);
     }
     for (let x = 32; x < CANVAS_W; x += 32) {
-      guides.push(<Line key={`v${x}`} x1={x} y1={0} x2={x} y2={CANVAS_H} stroke="#d9dee8" strokeWidth={1} />);
+      guides.push(<Line key={`v${x}`} x1={x} y1={0} x2={x} y2={CANVAS_H} stroke={C.strokeSoft} strokeWidth={1} />);
     }
   } else if (
     props.template === "primary_lines" ||
@@ -207,9 +207,9 @@ export function ScratchPadCanvasNative(props: ScratchPadCanvasNativeProps) {
     props.template === "handwriting_lines"
   ) {
     for (let y = 72; y < CANVAS_H; y += 72) {
-      guides.push(<Line key={`b${y}`} x1={0} y1={y} x2={CANVAS_W} y2={y} stroke="#b7bfd0" strokeWidth={2} />);
+      guides.push(<Line key={`b${y}`} x1={0} y1={y} x2={CANVAS_W} y2={y} stroke={C.strokeMuted} strokeWidth={2} />);
       guides.push(
-        <Line key={`m${y}`} x1={0} y1={y - 36} x2={CANVAS_W} y2={y - 36} stroke="#d9dee8" strokeWidth={1} strokeDasharray="6 6" />,
+        <Line key={`m${y}`} x1={0} y1={y - 36} x2={CANVAS_W} y2={y - 36} stroke={C.strokeSoft} strokeWidth={1} strokeDasharray="6 6" />,
       );
     }
   }
@@ -394,11 +394,11 @@ const s = StyleSheet.create({
   toolOn: { backgroundColor: C.primary },
   toolDisabled: { opacity: 0.4 },
   toolText: { fontSize: 14, fontWeight: "700", color: C.ink },
-  confirmRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#FEF7E6", borderRadius: RADIUS.md, padding: 10, marginBottom: 8 },
-  confirmText: { flex: 1, fontSize: 12.5, fontWeight: "700", color: "#9A6A1F" },
+  confirmRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.warnWash, borderRadius: RADIUS.md, padding: 10, marginBottom: 8 },
+  confirmText: { flex: 1, fontSize: 12.5, fontWeight: "700", color: C.warnInkBrown },
   confirmKeep: { backgroundColor: C.card, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 8 },
   confirmKeepText: { fontSize: 12.5, fontWeight: "800", color: C.ink },
-  confirmDiscard: { backgroundColor: "#D97706", borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 8 },
+  confirmDiscard: { backgroundColor: C.warnInkStrong, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 8 },
   confirmDiscardText: { fontSize: 12.5, fontWeight: "800", color: "#fff" },
   typedRow: { marginBottom: 8 },
   typedInput: { backgroundColor: C.card, borderRadius: RADIUS.md, padding: 10, minHeight: 64, fontSize: 15, color: C.ink, textAlignVertical: "top" },
