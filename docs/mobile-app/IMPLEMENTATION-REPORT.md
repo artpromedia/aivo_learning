@@ -182,6 +182,35 @@ were tests that only passed by accident of the environment they ran in.
    a *late* duplicate still fails the idempotency assertions. Mutation-verified
    both ways: dispatching to one admin instead of two fails `1 !== 2`, and a
    duplicate parent email 150ms late fails `2 !== 1`.
+4. **family-svc's invite rate-limit tests wiped each other's state.**
+   `resetInviteRateLimitsForTest(db)` deleted every `family_invite%` row, and
+   `node --test` runs test files in parallel processes against one database —
+   so one file's ten global wipes could land mid-way through another file's
+   "11th create is 429" counting loop, which then saw 400 (the caregiver cap)
+   instead of 429. The helper now requires the subject ids the test owns and
+   throws on a subject-less call, making the global-wipe bug class
+   unexpressible. family-svc: 126/126 (+2 intentionally skipped) three runs
+   in a row.
+5. **The i18n registry's generated mirror had silently drifted.**
+   "Touchscreen" and `"{learner} · {status}"` existed only in the generated
+   `locales.json`, not in the TypeScript source that generates it — the next
+   `gen:json` run would have dropped them and re-opened resolved audit
+   findings. Both are now in the source array and the JSON is regenerated
+   output again. (Found while resolving the release gate's i18n findings
+   against four values from this branch's own localization pass: three were
+   verified-correct identicals moved to `IDENTICAL_ALLOWED`, and one was a
+   real gap — de now renders "Stufe {level}", matching its own catalog's
+   convention, instead of untranslated "Level {level}".)
+
+One finding from these runs is a harness rule, not a defect: the web BFF
+keeps its own schema and migration journal, so `apps/web` must get its **own**
+database when `DATABASE_URL` is set — pointing the whole monorepo suite at the
+single services database makes web's text-id demo seed collide with
+packages/db's uuid columns (`invalid input syntax for type uuid:
+"tenant-demo"`), landing as an unhandled rejection on whichever suites are
+collecting. `apps/web/src/server/db/client.ts` documents exactly this. CI is
+unaffected (its `verify` job sets no `DATABASE_URL`); the DB-backed
+verification here runs web against a separate `aivo_web_test` database.
 
 ## Still not run — and why
 
