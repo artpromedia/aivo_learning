@@ -815,7 +815,33 @@
       "surfacesTitle": "बनाओ और हल करो",
       "surfacesBody": "इंक, आकृतियाँ, संख्या-रेखाएँ और एक स्क्रैचपैड।",
       "supportTitle": "सीखने में सहायता",
-      "supportBody": "पढ़ने में मदद, बोलने का अभ्यास, ध्यान और भावनाएँ।"
+      "supportBody": "पढ़ने में मदद, बोलने का अभ्यास, ध्यान और भावनाएँ।",
+      "mission": {
+        "continue": "आगे बढ़ो",
+        "start": "{title} शुरू करो",
+        "withTutor": "{tutor} के साथ",
+        "pickTutor": "एक ट्यूटर चुनो",
+        "pickTutorBody": "चुनो कि तुम किसके साथ सीखना चाहते हो और नई क्वेस्ट शुरू करो।",
+        "pickTutorCta": "अपने ट्यूटर से मिलो",
+        "orDifferentTutor": "या कोई दूसरा ट्यूटर चुनो"
+      },
+      "homework": {
+        "waiting": "{count, plural, one {# काम बाकी} other {# काम बाकी}}"
+      },
+      "trail": {
+        "title": "आज की तुम्हारी क्वेस्ट",
+        "youAreHere": "तुम यहाँ हो",
+        "done": "हो गया",
+        "upNext": "अगला",
+        "newReward": "नया इनाम: {name}"
+      },
+      "tiles": {
+        "rewardsStars": "{stars} ⭐ मिले"
+      },
+      "errorTitle": "ओह! Cloud तुम्हारी क्वेस्ट नहीं ढूँढ पाया",
+      "errorBody": "चिंता मत करो — ऐसा कभी-कभी होता है। चलो एक बार फिर कोशिश करते हैं।",
+      "errorRetry": "चलो फिर से कोशिश करें",
+      "errorHelp": "किसी बड़े से पूछो"
     },
     "stages": {
       "back": "होम",
@@ -1498,7 +1524,107 @@
       "switchLearner": "शिक्षार्थी बदलें",
       "thisWeek": "इस सप्ताह",
       "viewFullIep": "पूरी IEP रिपोर्ट देखें",
-      "iepUnavailableBody": "IEP विवरण अभी उपलब्ध नहीं हैं। बाकी डैशबोर्ड अद्यतित है — कुछ देर में फिर से प्रयास करें।"
+      "iepUnavailableBody": "IEP विवरण अभी उपलब्ध नहीं हैं। बाकी डैशबोर्ड अद्यतित है — कुछ देर में फिर से प्रयास करें।",
+      "primary": {
+        "brainReview": {
+          "title": "{name} की सीखने की प्रोफ़ाइल अपडेट हुई — आपकी समीक्षा से बदलाव लागू होंगे",
+          "why": "बदलाव लागू होने से पहले आपकी समीक्षा ज़रूरी है",
+          "cta": "बदलावों की समीक्षा करें",
+          "reassurance": "इस बीच पाठ चलते रहेंगे"
+        },
+        "profileAck": {
+          "cta": "देखें क्या बदला"
+        },
+        "recommendation": {
+          "title": "नई अनुशंसा: {title}",
+          "cta": "समीक्षा करें"
+        },
+        "meetingSoon": {
+          "title": "जल्द शुरू: {title}",
+          "why": "{time} बजे शुरू",
+          "cta": "विवरण देखें"
+        },
+        "openLearning": {
+          "cta": "पढ़ाई खोलें",
+          "whyActive": "{name} अभी एक पाठ में हैं",
+          "whyReady": "{name} के लिए एक पाठ तैयार है"
+        },
+        "seeProgress": {
+          "title": "{name} की हाल की प्रगति देखें",
+          "why": "आपके ध्यान की कोई ज़रूरत नहीं — अब तक की कहानी देखने का अच्छा मौका",
+          "cta": "प्रगति देखें"
+        }
+      },
+      "inbox": {
+        "open": "खोलें",
+        "review": "समीक्षा करें",
+        "reply": "जवाब दें",
+        "see": "देखें",
+        "due": "{date} तक देय",
+        "recommendation": "अनुशंसा: {title}",
+        "sessionToday": "आज: {title}",
+        "message": "{name} का संदेश",
+        "sourcesUnavailable": "आपके कुछ कार्य अभी लोड नहीं हो सके।"
+      },
+      "story": {
+        "title": "{name} की प्रगति की कहानी",
+        "seeAll": "पूरी प्रगति",
+        "narrative": "{name} ने इस सप्ताह {days, plural, one {# दिन} other {# दिन}} पढ़ाई की।",
+        "noticed": "AIVO ने देखा: {text}",
+        "seeEvidence": "प्रमाण देखें",
+        "noActivity": "{name} की कहानी पहले पाठ से शुरू होगी — अभी दिखाने को कुछ नहीं।",
+        "insightUnavailable": "अंतर्दृष्टि अभी उपलब्ध नहीं है।"
+      },
+      "today": {
+        "inLessonNow": "अभी पाठ में — {title}",
+        "homeworkRow": "होमवर्क: मदद के लिए {count, plural, one {# काम} other {# काम}}",
+        "streakValue": "{count} दिन",
+        "streakLabel": "श्रृंखला",
+        "streakAria": "{count, plural, one {# दिन} other {# दिन}} की सीखने की श्रृंखला",
+        "lessonsLabel": "पाठ पूरे",
+        "lessonsAria": "आज {count, plural, one {# पाठ} other {# पाठ}} पूरे",
+        "minutesLabel": "मिनट केंद्रित",
+        "minutesAria": "आज {count, plural, one {# मिनट} other {# मिनट}} केंद्रित रहे",
+        "unavailable": "आज की गतिविधि अभी उपलब्ध नहीं है।"
+      },
+      "livingIep": {
+        "title": "Living IEP योजना",
+        "statusActive": "सक्रिय",
+        "statusDraft": "समीक्षा में",
+        "goalsOnTrack": "{total} में से {onTrack} लक्ष्य सही राह पर",
+        "nextReview": "समीक्षा {date}",
+        "noGoals": "अभी तक कोई लक्ष्य तय नहीं"
+      },
+      "plan": {
+        "title": "इस सप्ताह ट्यूटर समय",
+        "details": "प्लान विवरण",
+        "used": "{limit} में से {used} मिनट",
+        "resets": "{day} को रीसेट",
+        "limitReached": "साप्ताहिक ट्यूटर समय खत्म — {day} को रीसेट होगा",
+        "unavailable": "{name} फ़्री प्लान पर हैं। साप्ताहिक उपयोग अभी उपलब्ध नहीं — थोड़ी देर में फिर देखें।"
+      },
+      "firstRun": {
+        "eyebrow": "सेटअप हो रहा है",
+        "title": "{name} शुरू करने के लिए तैयार हैं",
+        "body": "पाठ {name} के अनुसार ढलें, इसके लिए दो कदम बाकी हैं। अभी कोई प्रगति कहानी नहीं — वह बेसलाइन से शुरू होती है।",
+        "stepAccount": "अपना पारिवारिक खाता बनाएँ",
+        "stepLearner": "{name} को जोड़ें",
+        "stepBaseline": "साथ मिलकर 15 मिनट की बेसलाइन करें",
+        "stepBaselineWhy": "मज़ेदार गतिविधियाँ जो शुरुआती स्तर बताती हैं — कभी भी रोक सकते हैं",
+        "startBaseline": "बेसलाइन शुरू करें",
+        "stepFirstLesson": "पहला पाठ — बेसलाइन के बाद खुलेगा",
+        "stepInvite": "अपनी देखभाल टीम को आमंत्रित करें — वैकल्पिक, कभी भी",
+        "invite": "आमंत्रित करें",
+        "whatNext": "आगे क्या होगा",
+        "whatNextBody": "बेसलाइन के बाद AIVO {name} की शुरुआती सीखने की प्रोफ़ाइल बनाता है। पहले आप उसकी समीक्षा करते हैं — आपके देखने तक कुछ नहीं बदलता।",
+        "ghostStory": "प्रगति की कहानी",
+        "ghostStoryBody": "{name} के पहले पाठों के बाद दिखेगी",
+        "ghostInbox": "आपके ध्यान की ज़रूरत",
+        "ghostInboxBody": "जब तक कुछ ज़रूरी न हो, खाली रहेगा",
+        "ghostInsight": "AIVO ने क्या देखा",
+        "ghostInsightBody": "अंतर्दृष्टि असली प्रमाण से आती है — अंदाज़े से नहीं"
+      },
+      "nextSessionOpen": "सभी सत्र"
     },
     "learnerProfile": {
       "activeLearning": "सक्रिय सीखना",
@@ -2584,7 +2710,49 @@
           "tag": "सहायता",
           "note": "महारत 40% से कम"
         }
-      }
+      },
+      "noClass": {
+        "title": "अभी कोई कक्षा जुड़ी नहीं है",
+        "body": "हम आपका रोस्टर लोड नहीं कर सके। आपकी कक्षा सूची आपके डिस्ट्रिक्ट या स्कूल से आती है — फिर से प्रयास करें, और अगर यह बार-बार हो तो अपने डिस्ट्रिक्ट प्रशासक से संपर्क करें।",
+        "emptyBody": "आपका रोस्टर जुड़ा है, पर उसमें अभी कोई छात्र नहीं। जैसे ही डिस्ट्रिक्ट उन्हें जोड़ता है या कोई अभिभावक आपका आमंत्रण स्वीकार करता है, छात्र यहाँ दिखेंगे।"
+      },
+      "primary": {
+        "support": {
+          "title": "{name} के लिए सहायता की योजना बनाएँ",
+          "cta": "सहायता की योजना बनाएँ"
+        },
+        "message": {
+          "title": "{name} को जवाब दें",
+          "cta": "संदेश खोलें"
+        },
+        "snapshot": {
+          "title": "अपनी कक्षा का सारांश देखें",
+          "why": "अभी कुछ भी ज़रूरी नहीं — देखें कि आपकी कक्षा कैसी चल रही है और आगे किसे आपकी ज़रूरत हो सकती है।",
+          "cta": "छात्र देखें"
+        }
+      },
+      "inbox": {
+        "updated": "{when} अपडेट हुआ",
+        "open": "खोलें",
+        "message": "{name} का संदेश",
+        "reply": "जवाब दें"
+      },
+      "attention": {
+        "title": "जिन शिक्षार्थियों की खबर लेनी है",
+        "allStudents": "सभी छात्र ({count})",
+        "count": "{count, plural, one {# चिह्नित} other {# चिह्नित}}",
+        "updated": "{when} अपडेट हुआ",
+        "planSupport": "सहायता की योजना बनाएँ",
+        "allClear": "सब सही राह पर हैं — अभी कोई शिक्षार्थी चिह्नित नहीं है।"
+      },
+      "snapshot": {
+        "title": "कक्षा सारांश",
+        "iepLine": "आपकी कक्षा में {active, plural, one {# सक्रिय IEP} other {# सक्रिय IEP}}",
+        "iepWorkspace": "IEP वर्कस्पेस",
+        "students": "आपके रोस्टर में {count, plural, one {# छात्र} other {# छात्र}}"
+      },
+      "createAssignment": "एक असाइनमेंट बनाएँ",
+      "syllabusMatched": "पाठ्यक्रम से मेल: {list}"
     },
     "iep": {
       "accom": {
@@ -9506,7 +9674,20 @@
       "therapistHome": {
         "caseloadTitle": "मेरी केसलोड सूची",
         "welcomeTitle": "वापसी पर स्वागत है",
-        "sub": "आपके केसलोड क्लाइंट और उनके लक्ष्य एक नज़र में।"
+        "sub": "आपके केसलोड क्लाइंट और उनके लक्ष्य एक नज़र में।",
+        "notesDueTitle": "{count, plural, one {# सत्र नोट दर्ज करना है} other {# सत्र नोट दर्ज करने हैं}}",
+        "notesDueCta": "नोट दर्ज करें",
+        "notesOpenRow": "{count, plural, one {# नोट बाकी} other {# नोट बाकी}}",
+        "messageTitle": "{name} का नया संदेश",
+        "messageCta": "संदेश खोलें",
+        "startSessionCta": "सत्र शुरू करें",
+        "emptyPrimaryWhy": "आगे की योजना बनाएँ या पिछले सत्र देखें।",
+        "reviewScheduleCta": "शेड्यूल देखें",
+        "todayUnavailable": "आज का शेड्यूल अभी उपलब्ध नहीं है।",
+        "watchlistTitle": "इनकी खबर लें",
+        "watchlistClear": "अभी आपके केसलोड में कोई चिह्नित नहीं है।",
+        "caseloadUnavailable": "आपका केसलोड अभी उपलब्ध नहीं है।",
+        "caseloadCaption": "अपना पूरा केसलोड क्लाइंट में देखें"
       },
       "baseline": {
         "eyebrow": "अभिभावक भाग पूरा हुआ",
@@ -9828,7 +10009,20 @@
         "myClass": "मेरी कक्षा",
         "welcomeBack": "वापसी पर स्वागत है",
         "sub": "आपके छात्रों की प्रगति एक नज़र में।",
-        "addLearner": "शिक्षार्थी जोड़ें"
+        "addLearner": "शिक्षार्थी जोड़ें",
+        "noClassTitle": "आपकी कक्षा में अभी कोई शिक्षार्थी नहीं",
+        "noClassBody": "जब शिक्षार्थी आपकी कक्षा में जुड़ेंगे — डिस्ट्रिक्ट के ज़रिए या अभिभावक के आमंत्रण से — वे यहाँ दिखेंगे।",
+        "supportCta": "सहायता की योजना बनाएँ",
+        "messageTitle": "{name} का नया संदेश",
+        "messageCta": "संदेश खोलें",
+        "snapshotTitle": "अपनी कक्षा का जायज़ा लें",
+        "snapshotWhy": "देखें कौन सक्रिय रहा है और किसकी खबर लेना ज़रूरी है।",
+        "snapshotCta": "मेरी कक्षा खोलें",
+        "inboxOpen": "खोलें",
+        "inboxReply": "जवाब दें",
+        "snapshotStudents": "{count, plural, one {# छात्र} other {# छात्र}}",
+        "snapshotIeps": "{count, plural, one {# सक्रिय IEP} other {# सक्रिय IEP}}",
+        "iepLink": "IEP वर्कस्पेस"
       },
       "settings": {
         "title": "{role} सेटिंग्स",
@@ -10421,7 +10615,29 @@
         "cheerLoveYou": "तुमसे प्यार है!",
         "atAGlance": "{name} एक नज़र में",
         "homeworkStatus": "{count} सवाल · {status}",
-        "goalsOnTrack": "{total} में से {onTrack} सही राह पर"
+        "goalsOnTrack": "{total} में से {onTrack} सही राह पर",
+        "scope": {
+          "summary": "आप देख सकते हैं: {list}",
+          "progress": "प्रगति",
+          "assignments": "असाइनमेंट",
+          "schedule": "शेड्यूल",
+          "reports": "रिपोर्ट"
+        },
+        "primaryAssignmentTitle": "{name} का होमवर्क आपके साथ साझा है",
+        "primaryAssignmentWhy": "{count, plural, one {साथ मिलकर देखने के लिए # असाइनमेंट} other {साथ मिलकर देखने के लिए # असाइनमेंट}}",
+        "primaryAssignmentCta": "होमवर्क देखें",
+        "primarySessionCta": "सत्र देखें",
+        "primaryUpdateTitle": "आज {name} की ओर से कुछ नया",
+        "primaryUpdateCta": "प्रगति देखें",
+        "primaryCheerTitle": "{name} का हौसला बढ़ाएँ",
+        "primaryCheerWhy": "थोड़ा-सा प्रोत्साहन उनका पूरा दिन बना सकता है।",
+        "primaryCheerCta": "देखभाल टीम को संदेश भेजें",
+        "weekTitle": "इस सप्ताह",
+        "weekNarrative": "{name} ने इस सप्ताह {days, plural, one {# दिन} other {# दिन}} पढ़ाई की।",
+        "weekUnavailable": "इस सप्ताह का सारांश अभी उपलब्ध नहीं है।",
+        "accessUnavailable": "हम अभी यह नहीं देख सके कि आपके साथ क्या साझा है।",
+        "restrictedMessage": "कुछ चीज़ें आपके साथ साझा नहीं हैं",
+        "restrictedDetail": "देखभालकर्ता क्या देख सकते हैं, यह परिवार तय करता है।"
       },
       "careTeam": {
         "pickLearnerTitle": "पहले एक शिक्षार्थी चुनें",
@@ -10502,7 +10718,16 @@
         "lessonsDone": "{total} में से {done} पाठ पूरे — लगे रहो!",
         "firstLesson": "चलो तुम्हारा पहला पाठ शुरू करें!",
         "encouragement": "तुम सक्षम हो, तुम सीख रहे हो, और तुम अकेले नहीं हो. मैं तुम्हारे साथ हूँ.",
-        "spokenGreeting": "नमस्ते {name}! मैं क्लाउड हूँ. तुमसे मिलकर खुशी हुई. सीखना शुरू करने के लिए कोई कार्ड छुओ."
+        "spokenGreeting": "नमस्ते {name}! मैं क्लाउड हूँ. तुमसे मिलकर खुशी हुई. सीखना शुरू करने के लिए कोई कार्ड छुओ.",
+        "friendFallback": "दोस्त",
+        "tiles": {
+          "tutorsTitle": "ट्यूटर",
+          "tutorsSub": "अपने विषय खोजो",
+          "rewardsTitle": "इनाम",
+          "rewardsSub": "देखो तुमने क्या कमाया",
+          "calmTitle": "शांत जगह",
+          "calmSub": "एक साँस लो और शांत हो जाओ"
+        }
       },
       "therapistGoals": {
         "title": "थेरेपी लक्ष्य",
@@ -11096,7 +11321,55 @@
       "liveEmpty": "आज अभी तक कोई गतिविधि नहीं।",
       "liveSubtitle": "{learner} क्या कर रहा है।",
       "liveTitle": "लाइव अपडेट",
-      "subtitle": "यहां है कि {learner} कैसा कर रहा है।"
+      "subtitle": "यहां है कि {learner} कैसा कर रहा है।",
+      "grants": {
+        "choose": "चुनें किस शिक्षार्थी को देखना है",
+        "chooseBody": "आप एक से अधिक शिक्षार्थियों की मदद करते हैं। किसी एक को चुनें और देखें कि आपके साथ क्या साझा किया गया है।",
+        "switchLearner": "शिक्षार्थी बदलें"
+      },
+      "scope": {
+        "summary": "आप देख सकते हैं: {list} · {inviter} द्वारा साझा",
+        "details": "विवरण",
+        "labels": {
+          "progress": "प्रगति",
+          "assignments": "असाइनमेंट",
+          "schedule": "शेड्यूल",
+          "reports": "रिपोर्ट"
+        }
+      },
+      "primaryAssignment": {
+        "title": "{name} का होमवर्क आपके साथ साझा है",
+        "count": "{count, plural, one {# असाइनमेंट} other {# असाइनमेंट}}",
+        "cta": "असाइनमेंट देखें"
+      },
+      "primarySession": {
+        "cta": "सत्र देखें"
+      },
+      "primaryUpdate": {
+        "title": "आज {name} की ओर से कुछ नया",
+        "cta": "प्रगति देखें"
+      },
+      "primaryCheer": {
+        "title": "{name} का हौसला बढ़ाएँ",
+        "why": "आपका थोड़ा-सा प्रोत्साहन उनका पूरा दिन बना सकता है।",
+        "cta": "प्रोत्साहन भेजें"
+      },
+      "week": {
+        "title": "इस सप्ताह",
+        "narrative": "{days, plural, =0 {{name} का इस सप्ताह अभी तक कोई सक्रिय पढ़ाई का दिन नहीं रहा।} one {{name} इस सप्ताह # दिन सक्रिय रहे।} other {{name} इस सप्ताह # दिन सक्रिय रहे।}}",
+        "unavailable": "इस सप्ताह का सारांश अभी उपलब्ध नहीं है।",
+        "noSessions": "साझा शेड्यूल में कोई आगामी सत्र नहीं।",
+        "upcomingTitle": "आगामी"
+      },
+      "restricted": {
+        "notShared": "कुछ हिस्से आपके साथ साझा नहीं हैं",
+        "managedBy": "देखभालकर्ता क्या देख सकते हैं, यह {name} तय करते हैं।"
+      },
+      "qa": {
+        "message": "देखभाल टीम को संदेश भेजें",
+        "notifications": "सूचनाएँ",
+        "access": "आपकी पहुँच"
+      }
     },
     "learnersPicker": {
       "subtitle": "उन शिक्षार्थियों के बीच स्विच करें जिनका समर्थन करने के लिए आपको आमंत्रित किया गया है।",
@@ -11898,7 +12171,56 @@
       "quickActions": "त्वरित क्रियाएँ",
       "subtitle": "आपका थेरेपी अभ्यास एक नज़र में।",
       "todayTitle": "आज के सत्र",
-      "updateGoals": "थेरेपी लक्ष्य अपडेट करें"
+      "updateGoals": "थेरेपी लक्ष्य अपडेट करें",
+      "caseloadLabel": "आपके केसलोड में {count, plural, one {# क्लाइंट} other {# क्लाइंट}}",
+      "primary": {
+        "notes": {
+          "title": "{count, plural, one {# सत्र नोट पूरा करें} other {# सत्र नोट पूरे करें}}",
+          "why": "पूरे हो चुके सत्रों के नोट बाकी हैं — परिवार और देखभाल टीमें इन पर भरोसा करती हैं।",
+          "cta": "नोट दर्ज करें"
+        },
+        "message": {
+          "title": "{name} को जवाब दें",
+          "cta": "संदेश खोलें"
+        },
+        "nextSession": {
+          "title": "अगला सत्र: {name}",
+          "at": "{time} बजे",
+          "cta": "सत्र खोलें"
+        },
+        "schedule": {
+          "title": "अपना शेड्यूल देखें",
+          "why": "आज कोई सत्र नहीं और कुछ भी आप पर लंबित नहीं — आगे की योजना देखने का अच्छा मौका।",
+          "cta": "सत्र खोलें",
+          "whyPartial": "आज की कुछ जानकारी लोड नहीं हो सकी — सीधे जाँचने के लिए अपना शेड्यूल खोलें।"
+        }
+      },
+      "inbox": {
+        "notesDue": "{count, plural, one {# सत्र नोट पूरा करना है} other {# सत्र नोट पूरे करने हैं}}",
+        "logNotes": "नोट दर्ज करें",
+        "message": "{name} का संदेश",
+        "reply": "जवाब दें",
+        "sourcesUnavailable": "आपके कुछ कार्य अभी लोड नहीं हो सके।"
+      },
+      "schedule": {
+        "title": "आज के सत्र ({count})",
+        "all": "सभी सत्र",
+        "unavailable": "आज के सत्र लोड नहीं हो सके।"
+      },
+      "watchlist": {
+        "title": "जिन क्लाइंट की खबर लेनी है",
+        "allClients": "सभी क्लाइंट ({count})",
+        "updated": "{when} अपडेट हुआ",
+        "open": "क्लाइंट खोलें",
+        "allClear": "अभी कोई क्लाइंट चिह्नित नहीं है।",
+        "unavailable": "आपका केसलोड लोड नहीं हो सका।"
+      },
+      "service": {
+        "title": "सेवा सारांश",
+        "sessionsToday": "आज {count, plural, one {# सत्र} other {# सत्र}}",
+        "notesDue": "{count, plural, one {# नोट देय} other {# नोट देय}}",
+        "openNotes": "नोट खोलें"
+      }
     },
     "mixedBody": "कुछ क्लाइंट डिस्ट्रिक्ट-वित्तपोषित हैं, अन्य निजी (अभिभावक-आमंत्रित) हैं। बिलिंग केवल निजी क्लाइंट के लिए दिखती है।",
     "mixedTitle": "मिश्रित केसलोड",
@@ -12957,6 +13279,28 @@
         "office": "अनुदान कार्यालय",
         "unitAdmin": "कार्यक्रम एडमिन"
       }
+    }
+  },
+  "home": {
+    "common": {
+      "nextForYou": "आपके लिए अगला",
+      "needsAttention": "आपके ध्यान की ज़रूरत",
+      "nothingNeedsAttention": "आज आपके ध्यान की कोई ज़रूरत नहीं",
+      "allTasks": "सभी कार्य ({count})",
+      "stillGatheringEvidence": "अभी प्रमाण जुटाए जा रहे हैं",
+      "tryAgain": "फिर से प्रयास करें",
+      "loadingHome": "आपका होम लोड हो रहा है",
+      "today": "आज",
+      "showingLearner": "{name} का होम दिखाया जा रहा है"
+    },
+    "freshness": {
+      "live": "लाइव",
+      "updatedJustNow": "अभी-अभी अपडेट हुआ",
+      "updated": "पिछला अपडेट {time}",
+      "processing": "नई गतिविधि जोड़ी जा रही है",
+      "delayed": "विलंबित",
+      "offline": "ऑफ़लाइन — {day} का डेटा दिख रहा है",
+      "unavailable": "अस्थायी रूप से अनुपलब्ध"
     }
   }
 }

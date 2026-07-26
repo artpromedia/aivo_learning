@@ -815,7 +815,33 @@
       "surfacesTitle": "Dessine et résous",
       "surfacesBody": "Encre, formes, droites numériques et un brouillon.",
       "supportTitle": "Aide à l’apprentissage",
-      "supportBody": "Aide à la lecture, pratique de la parole, concentration et émotions."
+      "supportBody": "Aide à la lecture, pratique de la parole, concentration et émotions.",
+      "mission": {
+        "continue": "Continue",
+        "start": "Commence {title}",
+        "withTutor": "avec {tutor}",
+        "pickTutor": "Choisis un tuteur",
+        "pickTutorBody": "Choisis avec qui tu veux apprendre et commence une nouvelle quête.",
+        "pickTutorCta": "Rencontre tes tuteurs",
+        "orDifferentTutor": "ou choisis un autre tuteur"
+      },
+      "homework": {
+        "waiting": "{count, plural, one {# tâche en attente} other {# tâches en attente}}"
+      },
+      "trail": {
+        "title": "Ta quête du jour",
+        "youAreHere": "tu es ici",
+        "done": "terminé",
+        "upNext": "à suivre",
+        "newReward": "Nouvelle récompense : {name}"
+      },
+      "tiles": {
+        "rewardsStars": "{stars} ⭐ gagnées"
+      },
+      "errorTitle": "Oups ! Cloud n’a pas trouvé tes quêtes",
+      "errorBody": "Pas d’inquiétude — ça arrive parfois. On réessaie ensemble.",
+      "errorRetry": "On réessaie",
+      "errorHelp": "Demande à un adulte"
     },
     "stages": {
       "back": "Accueil",
@@ -1498,7 +1524,107 @@
       "switchLearner": "Changer d’apprenant",
       "thisWeek": "Cette semaine",
       "viewFullIep": "Voir le rapport IEP complet",
-      "iepUnavailableBody": "Les détails IEP ne sont pas disponibles pour le moment. Le reste du tableau de bord est à jour — réessayez dans un instant."
+      "iepUnavailableBody": "Les détails IEP ne sont pas disponibles pour le moment. Le reste du tableau de bord est à jour — réessayez dans un instant.",
+      "primary": {
+        "brainReview": {
+          "title": "Le profil d’apprentissage de {name} a été mis à jour — votre validation active les changements",
+          "why": "Votre validation est nécessaire avant que les changements prennent effet",
+          "cta": "Examiner les changements",
+          "reassurance": "Les leçons continuent entre-temps"
+        },
+        "profileAck": {
+          "cta": "Voir ce qui a changé"
+        },
+        "recommendation": {
+          "title": "Nouvelle recommandation : {title}",
+          "cta": "Examiner"
+        },
+        "meetingSoon": {
+          "title": "Bientôt : {title}",
+          "why": "Commence à {time}",
+          "cta": "Voir les détails"
+        },
+        "openLearning": {
+          "cta": "Ouvrir l’apprentissage",
+          "whyActive": "{name} est en pleine leçon en ce moment",
+          "whyReady": "Une leçon est prête pour {name}"
+        },
+        "seeProgress": {
+          "title": "Voir les progrès récents de {name}",
+          "why": "Rien ne requiert votre attention — un bon moment pour revoir le parcours jusqu’ici",
+          "cta": "Voir les progrès"
+        }
+      },
+      "inbox": {
+        "open": "Ouvrir",
+        "review": "Examiner",
+        "reply": "Répondre",
+        "see": "Voir",
+        "due": "Échéance {date}",
+        "recommendation": "Recommandation : {title}",
+        "sessionToday": "Aujourd’hui : {title}",
+        "message": "Message de {name}",
+        "sourcesUnavailable": "Certaines de vos tâches n’ont pas pu être chargées pour le moment."
+      },
+      "story": {
+        "title": "L’histoire des progrès de {name}",
+        "seeAll": "Tous les progrès",
+        "narrative": "{name} a appris {days, plural, one {# jour} other {# jours}} cette semaine.",
+        "noticed": "AIVO a remarqué : {text}",
+        "seeEvidence": "Voir les preuves",
+        "noActivity": "L’histoire de {name} commence avec la première leçon — rien à afficher pour l’instant.",
+        "insightUnavailable": "Les observations ne sont pas disponibles pour le moment."
+      },
+      "today": {
+        "inLessonNow": "En leçon en ce moment — {title}",
+        "homeworkRow": "Devoirs : {count, plural, one {# tâche} other {# tâches}} à accompagner",
+        "streakValue": "{count, plural, one {# jour} other {# jours}}",
+        "streakLabel": "de série",
+        "streakAria": "Série d’apprentissage de {count, plural, one {# jour} other {# jours}}",
+        "lessonsLabel": "leçons faites",
+        "lessonsAria": "{count, plural, one {# leçon faite} other {# leçons faites}} aujourd’hui",
+        "minutesLabel": "min de concentration",
+        "minutesAria": "{count, plural, one {# minute} other {# minutes}} de concentration aujourd’hui",
+        "unavailable": "L’activité du jour n’est pas disponible pour le moment."
+      },
+      "livingIep": {
+        "title": "IEP vivant",
+        "statusActive": "Actif",
+        "statusDraft": "En cours d’examen",
+        "goalsOnTrack": "{onTrack} objectifs sur {total} sur la bonne voie",
+        "nextReview": "révision {date}",
+        "noGoals": "Aucun objectif n’est encore défini"
+      },
+      "plan": {
+        "title": "Temps de tutorat cette semaine",
+        "details": "Détails du forfait",
+        "used": "{used} sur {limit} min",
+        "resets": "réinitialisation {day}",
+        "limitReached": "Le temps de tutorat hebdomadaire est épuisé — réinitialisation {day}",
+        "unavailable": "{name} est sur le forfait Free. L’utilisation hebdomadaire n’est pas disponible pour le moment — revenez dans un instant."
+      },
+      "firstRun": {
+        "eyebrow": "Mise en route",
+        "title": "{name} est prêt·e à commencer",
+        "body": "Deux étapes avant que les leçons puissent s’adapter à {name}. Il n’y a pas encore d’histoire des progrès — elle commence avec l’évaluation de référence.",
+        "stepAccount": "Créer votre compte famille",
+        "stepLearner": "Ajouter {name}",
+        "stepBaseline": "Faire ensemble l’évaluation de référence de 15 minutes",
+        "stepBaselineWhy": "Des activités ludiques qui trouvent un point de départ — pause possible à tout moment",
+        "startBaseline": "Commencer l’évaluation de référence",
+        "stepFirstLesson": "Première leçon — accessible après l’évaluation de référence",
+        "stepInvite": "Inviter votre équipe d’accompagnement — facultatif, à tout moment",
+        "invite": "Inviter",
+        "whatNext": "La suite",
+        "whatNextBody": "Après l’évaluation de référence, AIVO crée le profil d’apprentissage initial de {name}. Vous l’examinez d’abord — rien ne s’adapte tant que vous ne l’avez pas vu.",
+        "ghostStory": "Histoire des progrès",
+        "ghostStoryBody": "Apparaît après les premières leçons de {name}",
+        "ghostInbox": "Requiert votre attention",
+        "ghostInboxBody": "Reste vide sauf si quelque chose vous attend",
+        "ghostInsight": "Ce qu’AIVO a remarqué",
+        "ghostInsightBody": "Les observations viennent de preuves réelles — jamais de suppositions"
+      },
+      "nextSessionOpen": "Toutes les séances"
     },
     "learnerProfile": {
       "activeLearning": "Apprentissage actif",
@@ -2584,7 +2710,49 @@
           "tag": "Soutien",
           "note": "Maîtrise inférieure à 40 %"
         }
-      }
+      },
+      "noClass": {
+        "title": "Aucune classe connectée pour l’instant",
+        "body": "Nous n’avons pas pu charger votre liste d’élèves. Elle provient du provisionnement de votre district ou de votre école — réessayez, et si le problème persiste, contactez l’administrateur de votre district.",
+        "emptyBody": "Votre liste d’élèves est connectée mais ne contient encore aucun élève. Les élèves apparaissent ici une fois provisionnés par votre district ou lorsqu’un parent accepte votre invitation."
+      },
+      "primary": {
+        "support": {
+          "title": "Planifier un accompagnement pour {name}",
+          "cta": "Planifier l’accompagnement"
+        },
+        "message": {
+          "title": "Répondre à {name}",
+          "cta": "Ouvrir les messages"
+        },
+        "snapshot": {
+          "title": "Consulter l’aperçu de votre classe",
+          "why": "Rien d’urgent pour le moment — voyez comment va votre classe et qui pourrait avoir besoin de vous.",
+          "cta": "Voir les élèves"
+        }
+      },
+      "inbox": {
+        "updated": "Mis à jour {when}",
+        "open": "Ouvrir",
+        "message": "Message de {name}",
+        "reply": "Répondre"
+      },
+      "attention": {
+        "title": "Apprenants à suivre de près",
+        "allStudents": "Tous les élèves ({count})",
+        "count": "{count, plural, one {# signalé} other {# signalés}}",
+        "updated": "Mis à jour {when}",
+        "planSupport": "Planifier l’accompagnement",
+        "allClear": "Tout le monde est sur la bonne voie — aucun apprenant n’est signalé pour le moment."
+      },
+      "snapshot": {
+        "title": "Aperçu de la classe",
+        "iepLine": "{active, plural, one {# IEP actif} other {# IEP actifs}} dans votre classe",
+        "iepWorkspace": "Espace de travail IEP",
+        "students": "{count, plural, one {# élève} other {# élèves}} dans votre liste"
+      },
+      "createAssignment": "Créer un devoir",
+      "syllabusMatched": "Programme associé : {list}"
     },
     "iep": {
       "accom": {
@@ -9506,7 +9674,20 @@
       "therapistHome": {
         "caseloadTitle": "Ma liste de cas",
         "welcomeTitle": "Bon retour",
-        "sub": "Vos clients suivis et leurs objectifs en un coup d'œil."
+        "sub": "Vos clients suivis et leurs objectifs en un coup d'œil.",
+        "notesDueTitle": "{count, plural, one {# note de séance à consigner} other {# notes de séance à consigner}}",
+        "notesDueCta": "Consigner les notes",
+        "notesOpenRow": "{count, plural, one {# note en cours} other {# notes en cours}}",
+        "messageTitle": "Nouveau message de {name}",
+        "messageCta": "Ouvrir Messages",
+        "startSessionCta": "Démarrer la séance",
+        "emptyPrimaryWhy": "Préparez la suite ou revoyez les séances passées.",
+        "reviewScheduleCta": "Consulter le planning",
+        "todayUnavailable": "Le planning du jour n’est pas disponible pour le moment.",
+        "watchlistTitle": "À suivre de près",
+        "watchlistClear": "Personne dans votre file active n’est signalé pour le moment.",
+        "caseloadUnavailable": "Votre file active n’est pas disponible pour le moment.",
+        "caseloadCaption": "Voir toute votre file active dans Clients"
       },
       "baseline": {
         "eyebrow": "PARTIE DES PARENTS TERMINÉE",
@@ -9828,7 +10009,20 @@
         "myClass": "Ma classe",
         "welcomeBack": "Bon retour",
         "sub": "Les progrès de vos élèves en un coup d'œil.",
-        "addLearner": "Ajouter un apprenant"
+        "addLearner": "Ajouter un apprenant",
+        "noClassTitle": "Aucun apprenant dans votre classe pour l’instant",
+        "noClassBody": "Lorsque des apprenants rejoindront votre classe — via votre district ou une invitation de parent — ils apparaîtront ici.",
+        "supportCta": "Planifier l’accompagnement",
+        "messageTitle": "Nouveau message de {name}",
+        "messageCta": "Ouvrir Messages",
+        "snapshotTitle": "Faites le point sur votre classe",
+        "snapshotWhy": "Voyez qui a été actif et qui aurait besoin d’un petit suivi.",
+        "snapshotCta": "Ouvrir Ma classe",
+        "inboxOpen": "Ouvrir",
+        "inboxReply": "Répondre",
+        "snapshotStudents": "{count, plural, one {# élève} other {# élèves}}",
+        "snapshotIeps": "{count, plural, one {# IEP actif} other {# IEP actifs}}",
+        "iepLink": "Espace de travail IEP"
       },
       "settings": {
         "title": "Paramètres {role}",
@@ -10421,7 +10615,29 @@
         "cheerLoveYou": "Je t'aime !",
         "atAGlance": "{name} EN UN COUP D'ŒIL",
         "homeworkStatus": "{count} exercices · {status}",
-        "goalsOnTrack": "{onTrack} sur {total} en bonne voie"
+        "goalsOnTrack": "{onTrack} sur {total} en bonne voie",
+        "scope": {
+          "summary": "Vous pouvez voir : {list}",
+          "progress": "progrès",
+          "assignments": "devoirs",
+          "schedule": "planning",
+          "reports": "rapports"
+        },
+        "primaryAssignmentTitle": "Des devoirs de {name} ont été partagés avec vous",
+        "primaryAssignmentWhy": "{count, plural, one {# devoir à regarder ensemble} other {# devoirs à regarder ensemble}}",
+        "primaryAssignmentCta": "Voir les devoirs",
+        "primarySessionCta": "Voir les séances",
+        "primaryUpdateTitle": "Du nouveau du côté de {name} aujourd’hui",
+        "primaryUpdateCta": "Voir les progrès",
+        "primaryCheerTitle": "Encouragez {name}",
+        "primaryCheerWhy": "Un petit encouragement peut illuminer toute sa journée.",
+        "primaryCheerCta": "Écrire à l’équipe d’accompagnement",
+        "weekTitle": "Cette semaine",
+        "weekNarrative": "{name} a appris {days, plural, one {# jour} other {# jours}} cette semaine.",
+        "weekUnavailable": "Le résumé de la semaine n’est pas disponible pour le moment.",
+        "accessUnavailable": "Nous n’avons pas pu vérifier ce qui est partagé avec vous pour le moment.",
+        "restrictedMessage": "Certains éléments ne sont pas partagés avec vous",
+        "restrictedDetail": "La famille décide de ce que les aidants peuvent voir."
       },
       "careTeam": {
         "pickLearnerTitle": "Choisissez d'abord un apprenant",
@@ -10502,7 +10718,16 @@
         "lessonsDone": "{done} leçons sur {total} terminées — continue !",
         "firstLesson": "Commençons ta première leçon !",
         "encouragement": "Tu es capable, tu apprends, et tu n'es pas seul. Je suis là pour toi.",
-        "spokenGreeting": "Salut {name} ! Je suis Cloud. Je suis ravi de te voir. Touche une carte pour commencer à apprendre."
+        "spokenGreeting": "Salut {name} ! Je suis Cloud. Je suis ravi de te voir. Touche une carte pour commencer à apprendre.",
+        "friendFallback": "ami·e",
+        "tiles": {
+          "tutorsTitle": "Tuteurs",
+          "tutorsSub": "Explore tes matières",
+          "rewardsTitle": "Récompenses",
+          "rewardsSub": "Vois ce que tu as gagné",
+          "calmTitle": "Espace calme",
+          "calmSub": "Respire et reprends-toi"
+        }
       },
       "therapistGoals": {
         "title": "Objectifs thérapeutiques",
@@ -11096,7 +11321,55 @@
       "liveEmpty": "Aucune activité aujourd’hui pour le moment.",
       "liveSubtitle": "Ce que {learner} a fait récemment.",
       "liveTitle": "Mises à jour en direct",
-      "subtitle": "Voici comment se porte {learner}."
+      "subtitle": "Voici comment se porte {learner}.",
+      "grants": {
+        "choose": "Choisissez l’apprenant à consulter",
+        "chooseBody": "Vous accompagnez plusieurs apprenants. Choisissez-en un pour voir ce qui a été partagé avec vous.",
+        "switchLearner": "Changer d’apprenant"
+      },
+      "scope": {
+        "summary": "Vous pouvez voir : {list} · partagé par {inviter}",
+        "details": "Détails",
+        "labels": {
+          "progress": "progrès",
+          "assignments": "devoirs",
+          "schedule": "planning",
+          "reports": "rapports"
+        }
+      },
+      "primaryAssignment": {
+        "title": "Des devoirs de {name} ont été partagés avec vous",
+        "count": "{count, plural, one {# devoir} other {# devoirs}}",
+        "cta": "Voir les devoirs"
+      },
+      "primarySession": {
+        "cta": "Voir les séances"
+      },
+      "primaryUpdate": {
+        "title": "Du nouveau du côté de {name} aujourd’hui",
+        "cta": "Voir les progrès"
+      },
+      "primaryCheer": {
+        "title": "Encouragez {name}",
+        "why": "Un petit encouragement de votre part peut illuminer toute sa journée.",
+        "cta": "Envoyer un encouragement"
+      },
+      "week": {
+        "title": "Cette semaine",
+        "narrative": "{days, plural, =0 {{name} n’a pas encore eu de journée d’apprentissage cette semaine.} one {{name} a été actif·ve # jour cette semaine.} other {{name} a été actif·ve # jours cette semaine.}}",
+        "unavailable": "Le résumé de la semaine n’est pas disponible pour le moment.",
+        "noSessions": "Aucune séance à venir dans le planning partagé.",
+        "upcomingTitle": "À venir"
+      },
+      "restricted": {
+        "notShared": "Certains espaces ne sont pas partagés avec vous",
+        "managedBy": "{name} décide de ce que les aidants peuvent voir."
+      },
+      "qa": {
+        "message": "Écrire à l’équipe d’accompagnement",
+        "notifications": "Notifications",
+        "access": "Vos accès"
+      }
     },
     "learnersPicker": {
       "subtitle": "Basculez entre les apprenants que vous avez été invité à accompagner.",
@@ -11898,7 +12171,56 @@
       "quickActions": "Actions rapides",
       "subtitle": "Un aperçu de votre pratique thérapeutique.",
       "todayTitle": "Séances du jour",
-      "updateGoals": "Mettre à jour les objectifs thérapeutiques"
+      "updateGoals": "Mettre à jour les objectifs thérapeutiques",
+      "caseloadLabel": "{count, plural, one {# client} other {# clients}} dans votre file active",
+      "primary": {
+        "notes": {
+          "title": "{count, plural, one {Compléter # note de séance} other {Compléter # notes de séance}}",
+          "why": "Des séances terminées n’ont pas encore leurs notes — les familles et les équipes d’accompagnement s’appuient dessus.",
+          "cta": "Consigner les notes"
+        },
+        "message": {
+          "title": "Répondre à {name}",
+          "cta": "Ouvrir les messages"
+        },
+        "nextSession": {
+          "title": "Prochaine séance : {name}",
+          "at": "à {time}",
+          "cta": "Ouvrir les séances"
+        },
+        "schedule": {
+          "title": "Consulter votre planning",
+          "why": "Aucune séance aujourd’hui et rien ne vous attend — un bon moment pour préparer la suite.",
+          "cta": "Ouvrir les séances",
+          "whyPartial": "Certaines informations du jour n’ont pas pu être chargées — ouvrez votre planning pour vérifier directement."
+        }
+      },
+      "inbox": {
+        "notesDue": "{count, plural, one {# note de séance à compléter} other {# notes de séance à compléter}}",
+        "logNotes": "Consigner les notes",
+        "message": "Message de {name}",
+        "reply": "Répondre",
+        "sourcesUnavailable": "Certaines de vos tâches n’ont pas pu être chargées pour le moment."
+      },
+      "schedule": {
+        "title": "Séances du jour ({count})",
+        "all": "Toutes les séances",
+        "unavailable": "Les séances du jour n’ont pas pu être chargées."
+      },
+      "watchlist": {
+        "title": "Clients à suivre de près",
+        "allClients": "Tous les clients ({count})",
+        "updated": "Mis à jour {when}",
+        "open": "Ouvrir le dossier",
+        "allClear": "Aucun client n’est signalé pour le moment.",
+        "unavailable": "Votre file active n’a pas pu être chargée."
+      },
+      "service": {
+        "title": "Résumé des services",
+        "sessionsToday": "{count, plural, one {# séance aujourd’hui} other {# séances aujourd’hui}}",
+        "notesDue": "{count, plural, one {# note à rendre} other {# notes à rendre}}",
+        "openNotes": "Ouvrir les notes"
+      }
     },
     "mixedBody": "Certains clients sont financés par la circonscription, d'autres sont privés (invités par un parent). La facturation ne s'affiche que pour les clients privés.",
     "mixedTitle": "Suivi mixte",
@@ -12957,6 +13279,28 @@
         "office": "Bureau des subventions",
         "unitAdmin": "Administrateur de programme"
       }
+    }
+  },
+  "home": {
+    "common": {
+      "nextForYou": "Votre prochaine étape",
+      "needsAttention": "Requiert votre attention",
+      "nothingNeedsAttention": "Rien ne requiert votre attention aujourd’hui",
+      "allTasks": "Toutes les tâches ({count})",
+      "stillGatheringEvidence": "Collecte de preuves en cours",
+      "tryAgain": "Réessayer",
+      "loadingHome": "Chargement de votre accueil",
+      "today": "Aujourd’hui",
+      "showingLearner": "Accueil de {name} affiché"
+    },
+    "freshness": {
+      "live": "En direct",
+      "updatedJustNow": "Mis à jour à l’instant",
+      "updated": "Dernière mise à jour {time}",
+      "processing": "Traitement en cours",
+      "delayed": "Différé",
+      "offline": "Hors ligne — données de {day}",
+      "unavailable": "Temporairement indisponible"
     }
   }
 }

@@ -815,7 +815,33 @@
       "surfacesTitle": "かいて・とこう",
       "surfacesBody": "ペン、ずけい、すうちょくせん、メモ帳。",
       "supportTitle": "がくしゅうサポート",
-      "supportBody": "よむ・はなす・しゅうちゅう・きもちのサポート。"
+      "supportBody": "よむ・はなす・しゅうちゅう・きもちのサポート。",
+      "mission": {
+        "continue": "つづける",
+        "start": "{title}をはじめる",
+        "withTutor": "{tutor}といっしょに",
+        "pickTutor": "先生をえらぼう",
+        "pickTutorBody": "いっしょに学びたい先生をえらんで、新しいクエストをはじめよう。",
+        "pickTutorCta": "先生に会ってみる",
+        "orDifferentTutor": "べつの先生をえらぶ"
+      },
+      "homework": {
+        "waiting": "しゅくだいが{count, plural, other {#つ}}まっているよ"
+      },
+      "trail": {
+        "title": "きょうのクエスト",
+        "youAreHere": "いまここ",
+        "done": "おわった",
+        "upNext": "つぎは",
+        "newReward": "新しいごほうび: {name}"
+      },
+      "tiles": {
+        "rewardsStars": "{stars} ⭐ ゲット"
+      },
+      "errorTitle": "おっと！ クエストが見つからなかったよ",
+      "errorBody": "だいじょうぶ — たまにあることだよ。もういちどやってみよう。",
+      "errorRetry": "もういちどやってみる",
+      "errorHelp": "おとなの人にきく"
     },
     "stages": {
       "back": "ホーム",
@@ -1498,7 +1524,107 @@
       "switchLearner": "学習者を切り替え",
       "thisWeek": "今週",
       "viewFullIep": "IEPレポート全体を表示",
-      "iepUnavailableBody": "IEPの詳細は現在利用できません。ダッシュボードの他の部分は最新です。しばらくしてからもう一度お試しください。"
+      "iepUnavailableBody": "IEPの詳細は現在利用できません。ダッシュボードの他の部分は最新です。しばらくしてからもう一度お試しください。",
+      "primary": {
+        "brainReview": {
+          "title": "{name}さんの学習プロファイルを更新しました — あなたの確認で変更が反映されます",
+          "why": "変更が反映される前に、あなたの確認が必要です",
+          "cta": "変更を確認する",
+          "reassurance": "その間もレッスンは続きます"
+        },
+        "profileAck": {
+          "cta": "変更点を見る"
+        },
+        "recommendation": {
+          "title": "新しい提案: {title}",
+          "cta": "確認する"
+        },
+        "meetingSoon": {
+          "title": "まもなく開始: {title}",
+          "why": "{time}に始まります",
+          "cta": "詳細を見る"
+        },
+        "openLearning": {
+          "cta": "学習を開く",
+          "whyActive": "{name}さんは今レッスン中です",
+          "whyReady": "{name}さんのレッスンの準備ができています"
+        },
+        "seeProgress": {
+          "title": "{name}さんの最近の様子を見る",
+          "why": "対応が必要なことはありません — これまでの歩みを振り返る良い機会です",
+          "cta": "学習の様子を見る"
+        }
+      },
+      "inbox": {
+        "open": "開く",
+        "review": "確認する",
+        "reply": "返信する",
+        "see": "見る",
+        "due": "期限 {date}",
+        "recommendation": "提案: {title}",
+        "sessionToday": "本日: {title}",
+        "message": "{name}さんからのメッセージ",
+        "sourcesUnavailable": "一部のタスクを今は読み込めませんでした。"
+      },
+      "story": {
+        "title": "{name}さんの学びの記録",
+        "seeAll": "記録をすべて見る",
+        "narrative": "{name}さんは今週{days, plural, other {#日}}学習しました。",
+        "noticed": "AIVOが気づいたこと: {text}",
+        "seeEvidence": "根拠を見る",
+        "noActivity": "{name}さんの記録は最初のレッスンから始まります — まだ表示できるものはありません。",
+        "insightUnavailable": "気づきは今は表示できません。"
+      },
+      "today": {
+        "inLessonNow": "レッスン中 — {title}",
+        "homeworkRow": "宿題: サポートが必要な課題 {count, plural, other {#件}}",
+        "streakValue": "{count}日",
+        "streakLabel": "連続学習",
+        "streakAria": "{count, plural, other {#日}}連続で学習しています",
+        "lessonsLabel": "レッスン完了",
+        "lessonsAria": "本日は{count, plural, other {#件}}のレッスンが完了しました",
+        "minutesLabel": "分の集中",
+        "minutesAria": "本日は{count, plural, other {#分}}集中しました",
+        "unavailable": "本日の活動は今は表示できません。"
+      },
+      "livingIep": {
+        "title": "Living IEP（進化するIEP）",
+        "statusActive": "運用中",
+        "statusDraft": "確認中",
+        "goalsOnTrack": "{total}件中{onTrack}件の目標が順調です",
+        "nextReview": "次回の見直し {date}",
+        "noGoals": "目標はまだ設定されていません"
+      },
+      "plan": {
+        "title": "今週のチューター時間",
+        "details": "プランの詳細",
+        "used": "{limit}分中{used}分",
+        "resets": "{day}にリセット",
+        "limitReached": "今週のチューター時間を使い切りました — {day}にリセットされます",
+        "unavailable": "{name}さんは無料プランをご利用中です。今週の利用状況は今は表示できません — しばらくしてからご確認ください。"
+      },
+      "firstRun": {
+        "eyebrow": "セットアップ中",
+        "title": "{name}さんを迎える準備ができました",
+        "body": "レッスンが{name}さんに合わせて変わるまで、あと2ステップです。記録はまだありません — ベースライン診断から始まります。",
+        "stepAccount": "ご家族のアカウントを作成する",
+        "stepLearner": "{name}さんを追加する",
+        "stepBaseline": "15分のベースライン診断を一緒に受ける",
+        "stepBaselineWhy": "遊びながら出発点を見つける活動です — いつでも中断できます",
+        "startBaseline": "ベースライン診断を始める",
+        "stepFirstLesson": "最初のレッスン — ベースライン診断のあとに開きます",
+        "stepInvite": "ケアチームを招待する — 任意、いつでもできます",
+        "invite": "招待する",
+        "whatNext": "このあとの流れ",
+        "whatNextBody": "ベースライン診断のあと、AIVOが{name}さんの最初の学習プロファイルを作成します。まずあなたが確認します — 確認するまで何も変わりません。",
+        "ghostStory": "学びの記録",
+        "ghostStoryBody": "{name}さんが最初のレッスンを終えると表示されます",
+        "ghostInbox": "対応が必要なこと",
+        "ghostInboxBody": "あなたの対応が必要になるまで空のままです",
+        "ghostInsight": "AIVOが気づいたこと",
+        "ghostInsightBody": "気づきは実際の記録にもとづきます — 推測ではありません"
+      },
+      "nextSessionOpen": "すべてのセッション"
     },
     "learnerProfile": {
       "activeLearning": "アクティブな学習",
@@ -2584,7 +2710,49 @@
           "tag": "サポート",
           "note": "習熟度が40%未満"
         }
-      }
+      },
+      "noClass": {
+        "title": "クラスがまだ連携されていません",
+        "body": "名簿を読み込めませんでした。クラス名簿は学区または学校のプロビジョニングから取得されます — もう一度お試しください。繰り返し起きる場合は学区の管理者にご連絡ください。",
+        "emptyBody": "名簿は連携済みですが、まだ児童生徒がいません。学区が登録するか、保護者が招待を承認すると、ここに表示されます。"
+      },
+      "primary": {
+        "support": {
+          "title": "{name}さんの支援を計画する",
+          "cta": "支援を計画する"
+        },
+        "message": {
+          "title": "{name}さんに返信する",
+          "cta": "メッセージを開く"
+        },
+        "snapshot": {
+          "title": "クラスの概況を確認する",
+          "why": "急ぎの用件はありません — クラスの様子と、次にサポートが必要な児童生徒を見てみましょう。",
+          "cta": "児童生徒を見る"
+        }
+      },
+      "inbox": {
+        "updated": "{when}に更新",
+        "open": "開く",
+        "message": "{name}さんからのメッセージ",
+        "reply": "返信する"
+      },
+      "attention": {
+        "title": "様子を確認したい学習者",
+        "allStudents": "すべての児童生徒（{count}）",
+        "count": "要確認 {count, plural, other {#人}}",
+        "updated": "{when}に更新",
+        "planSupport": "支援を計画する",
+        "allClear": "全員順調です — 今のところ確認が必要な学習者はいません。"
+      },
+      "snapshot": {
+        "title": "クラスの概況",
+        "iepLine": "クラス内で運用中のIEP {active, plural, other {#件}}",
+        "iepWorkspace": "IEPワークスペース",
+        "students": "名簿に{count, plural, other {#人}}の児童生徒"
+      },
+      "createAssignment": "課題を作成する",
+      "syllabusMatched": "対応するシラバス: {list}"
     },
     "iep": {
       "accom": {
@@ -9506,7 +9674,20 @@
       "therapistHome": {
         "caseloadTitle": "担当ケース一覧",
         "welcomeTitle": "おかえりなさい",
-        "sub": "担当クライアントとその目標をひと目で確認。"
+        "sub": "担当クライアントとその目標をひと目で確認。",
+        "notesDueTitle": "入力が必要なセッション記録 {count, plural, other {#件}}",
+        "notesDueCta": "記録を入力する",
+        "notesOpenRow": "未完了の記録 {count, plural, other {#件}}",
+        "messageTitle": "{name}さんからの新しいメッセージ",
+        "messageCta": "メッセージを開く",
+        "startSessionCta": "セッションを始める",
+        "emptyPrimaryWhy": "先の予定を立てるか、これまでのセッションを振り返りましょう。",
+        "reviewScheduleCta": "スケジュールを確認する",
+        "todayUnavailable": "本日のスケジュールは今は表示できません。",
+        "watchlistTitle": "様子を確認する",
+        "watchlistClear": "今のところ担当ケースに確認が必要な方はいません。",
+        "caseloadUnavailable": "担当ケースは今は表示できません。",
+        "caseloadCaption": "担当ケース全体は「クライアント」で見られます"
       },
       "baseline": {
         "eyebrow": "保護者パート完了",
@@ -9828,7 +10009,20 @@
         "myClass": "私のクラス",
         "welcomeBack": "おかえりなさい",
         "sub": "生徒の進捗をひと目で確認できます。",
-        "addLearner": "学習者を追加"
+        "addLearner": "学習者を追加",
+        "noClassTitle": "クラスにまだ学習者がいません",
+        "noClassBody": "学区の登録または保護者の招待でクラスに学習者が加わると、ここに表示されます。",
+        "supportCta": "支援を計画する",
+        "messageTitle": "{name}さんからの新しいメッセージ",
+        "messageCta": "メッセージを開く",
+        "snapshotTitle": "クラスの状況を把握する",
+        "snapshotWhy": "活動している児童生徒と、声かけが必要な児童生徒を見てみましょう。",
+        "snapshotCta": "「マイクラス」を開く",
+        "inboxOpen": "開く",
+        "inboxReply": "返信する",
+        "snapshotStudents": "{count, plural, other {#人}}の児童生徒",
+        "snapshotIeps": "運用中のIEP {count, plural, other {#件}}",
+        "iepLink": "IEPワークスペース"
       },
       "settings": {
         "title": "{role}の設定",
@@ -10421,7 +10615,29 @@
         "cheerLoveYou": "大好き！",
         "atAGlance": "{name} さんのようす",
         "homeworkStatus": "{count} もん · {status}",
-        "goalsOnTrack": "{total} 件中 {onTrack} 件が順調"
+        "goalsOnTrack": "{total} 件中 {onTrack} 件が順調",
+        "scope": {
+          "summary": "表示できる情報: {list}",
+          "progress": "学習の様子",
+          "assignments": "課題",
+          "schedule": "予定",
+          "reports": "レポート"
+        },
+        "primaryAssignmentTitle": "{name}さんの宿題が共有されています",
+        "primaryAssignmentWhy": "一緒に取り組む課題 {count, plural, other {#件}}",
+        "primaryAssignmentCta": "宿題を見る",
+        "primarySessionCta": "セッションを見る",
+        "primaryUpdateTitle": "今日、{name}さんに新しい動きがあります",
+        "primaryUpdateCta": "学習の様子を見る",
+        "primaryCheerTitle": "{name}さんを応援しましょう",
+        "primaryCheerWhy": "ちょっとした励ましが、一日を明るくします。",
+        "primaryCheerCta": "ケアチームにメッセージを送る",
+        "weekTitle": "今週",
+        "weekNarrative": "{name}さんは今週{days, plural, other {#日}}学習しました。",
+        "weekUnavailable": "今週のまとめは今は表示できません。",
+        "accessUnavailable": "共有されている内容を今は確認できませんでした。",
+        "restrictedMessage": "共有されていない項目があります",
+        "restrictedDetail": "サポーターが見られる範囲はご家族が管理しています。"
       },
       "careTeam": {
         "pickLearnerTitle": "先に学習者を選んでください",
@@ -10502,7 +10718,16 @@
         "lessonsDone": "{total} レッスン中 {done} こかんりょう — このちょうしで！",
         "firstLesson": "さいしょのレッスンをはじめよう！",
         "encouragement": "きみならできる。まなんでいるし、ひとりじゃないよ。ぼくがそばにいる。",
-        "spokenGreeting": "こんにちは、{name} さん！ぼくはクラウド。会えてうれしいよ。カードをタップして、まなびをはじめよう。"
+        "spokenGreeting": "こんにちは、{name} さん！ぼくはクラウド。会えてうれしいよ。カードをタップして、まなびをはじめよう。",
+        "friendFallback": "きみ",
+        "tiles": {
+          "tutorsTitle": "先生",
+          "tutorsSub": "きょうかをのぞいてみよう",
+          "rewardsTitle": "ごほうび",
+          "rewardsSub": "ゲットしたものを見る",
+          "calmTitle": "おちつきスペース",
+          "calmSub": "ひと息ついてリセット"
+        }
       },
       "therapistGoals": {
         "title": "セラピー目標",
@@ -11096,7 +11321,55 @@
       "liveEmpty": "今日はまだアクティビティがありません。",
       "liveSubtitle": "{learner}の最近の様子。",
       "liveTitle": "ライブ更新",
-      "subtitle": "{learner}の様子はこちらです。"
+      "subtitle": "{learner}の様子はこちらです。",
+      "grants": {
+        "choose": "表示する学習者を選ぶ",
+        "chooseBody": "複数の学習者をサポートしています。共有されている内容を見るには、一人選んでください。",
+        "switchLearner": "学習者を切り替える"
+      },
+      "scope": {
+        "summary": "表示できる情報: {list} · 共有者 {inviter}",
+        "details": "詳細",
+        "labels": {
+          "progress": "学習の様子",
+          "assignments": "課題",
+          "schedule": "予定",
+          "reports": "レポート"
+        }
+      },
+      "primaryAssignment": {
+        "title": "{name}さんの宿題が共有されています",
+        "count": "{count, plural, other {#件}}の課題",
+        "cta": "課題を見る"
+      },
+      "primarySession": {
+        "cta": "セッションを見る"
+      },
+      "primaryUpdate": {
+        "title": "今日、{name}さんに新しい動きがあります",
+        "cta": "学習の様子を見る"
+      },
+      "primaryCheer": {
+        "title": "{name}さんを応援しましょう",
+        "why": "あなたからのひと言の励ましが、一日を明るくします。",
+        "cta": "応援を送る"
+      },
+      "week": {
+        "title": "今週",
+        "narrative": "{days, plural, =0 {{name}さんは今週まだ学習した日がありません。} other {{name}さんは今週#日学習しました。}}",
+        "unavailable": "今週のまとめは今は表示できません。",
+        "noSessions": "共有された予定に、今後のセッションはありません。",
+        "upcomingTitle": "今後の予定"
+      },
+      "restricted": {
+        "notShared": "共有されていない項目があります",
+        "managedBy": "サポーターが見られる範囲は{name}さんが管理しています。"
+      },
+      "qa": {
+        "message": "ケアチームにメッセージを送る",
+        "notifications": "通知",
+        "access": "あなたのアクセス範囲"
+      }
     },
     "learnersPicker": {
       "subtitle": "サポートを依頼された学習者を切り替えます。",
@@ -11898,7 +12171,56 @@
       "quickActions": "クイックアクション",
       "subtitle": "あなたのセラピープラクティスの概要です。",
       "todayTitle": "本日のセッション",
-      "updateGoals": "セラピー目標を更新"
+      "updateGoals": "セラピー目標を更新",
+      "caseloadLabel": "担当ケースに{count, plural, other {#名}}のクライアント",
+      "primary": {
+        "notes": {
+          "title": "セッション記録を{count, plural, other {#件}}作成する",
+          "why": "終了したセッションの記録が未作成です — ご家族とケアチームが必要としています。",
+          "cta": "記録を入力する"
+        },
+        "message": {
+          "title": "{name}さんに返信する",
+          "cta": "メッセージを開く"
+        },
+        "nextSession": {
+          "title": "次のセッション: {name}さん",
+          "at": "{time}開始",
+          "cta": "セッションを開く"
+        },
+        "schedule": {
+          "title": "スケジュールを確認する",
+          "why": "本日のセッションはなく、対応待ちのものもありません — 先の予定を見る良い機会です。",
+          "cta": "セッションを開く",
+          "whyPartial": "本日の情報の一部を読み込めませんでした — スケジュールを開いて直接ご確認ください。"
+        }
+      },
+      "inbox": {
+        "notesDue": "未作成のセッション記録 {count, plural, other {#件}}",
+        "logNotes": "記録を入力する",
+        "message": "{name}さんからのメッセージ",
+        "reply": "返信する",
+        "sourcesUnavailable": "一部のタスクを今は読み込めませんでした。"
+      },
+      "schedule": {
+        "title": "本日のセッション（{count}）",
+        "all": "すべてのセッション",
+        "unavailable": "本日のセッションを読み込めませんでした。"
+      },
+      "watchlist": {
+        "title": "様子を確認したいクライアント",
+        "allClients": "すべてのクライアント（{count}）",
+        "updated": "{when}に更新",
+        "open": "クライアントを開く",
+        "allClear": "今のところ確認が必要なクライアントはいません。",
+        "unavailable": "担当ケースを読み込めませんでした。"
+      },
+      "service": {
+        "title": "サービスの概要",
+        "sessionsToday": "本日のセッション {count, plural, other {#件}}",
+        "notesDue": "未作成の記録 {count, plural, other {#件}}",
+        "openNotes": "記録を開く"
+      }
     },
     "mixedBody": "一部のクライアントは地区負担で、その他は自費（保護者が招待）です。請求は自費クライアントのみに表示されます。",
     "mixedTitle": "混合ケースロード",
@@ -12957,6 +13279,28 @@
         "office": "助成金事務局",
         "unitAdmin": "プログラム管理者"
       }
+    }
+  },
+  "home": {
+    "common": {
+      "nextForYou": "次にすること",
+      "needsAttention": "対応が必要なこと",
+      "nothingNeedsAttention": "今日は対応が必要なことはありません",
+      "allTasks": "すべてのタスク（{count}）",
+      "stillGatheringEvidence": "まだ情報を集めています",
+      "tryAgain": "もう一度試す",
+      "loadingHome": "ホームを読み込んでいます",
+      "today": "今日",
+      "showingLearner": "{name}さんのホームを表示しています"
+    },
+    "freshness": {
+      "live": "リアルタイム",
+      "updatedJustNow": "たった今更新",
+      "updated": "最終更新 {time}",
+      "processing": "新しい活動を反映中",
+      "delayed": "遅れています",
+      "offline": "オフライン — {day}のデータを表示中",
+      "unavailable": "一時的に利用できません"
     }
   }
 }
