@@ -144,6 +144,15 @@ jobs:
       - name: Design-system audit (typeface + colour tokens)
         run: npm run audit:design
 
+      # E2E flow gate. The Maestro flows assert on English copy, and nothing
+      # checked it: reword a heading and every test still passes, while the
+      # flow silently hangs on the next runner that has a device. This
+      # cross-checks every asserted literal against the message catalog, plus
+      # credentials and app ids. It caught a wrong string in the teacher
+      # journey the day it was written. Needs no device.
+      - name: E2E flow audit (copy drift, credentials, app id)
+        run: npm run audit:e2e
+
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist
 

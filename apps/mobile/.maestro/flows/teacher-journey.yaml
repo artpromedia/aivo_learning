@@ -54,7 +54,7 @@ tags:
 - tapOn: "More"
 - tapOn: "Assignments"
 - extendedWaitUntil:
-    visible: "Your class's graded assignments, by category."
+    visible: "Graded assignments for your class, by category."
     timeout: 20000
     optional: true
 - assertVisible: "Assignments"

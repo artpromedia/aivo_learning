@@ -90,23 +90,36 @@ as residual work. The full table is in
 | `node scripts/build-tokens.mjs` | regenerated `tokens.css` + `tokens.ts` |
 | catalog completeness check | 0 missing mobile-scope keys in all 9 non-English locales |
 
-### Not run — and why
+### Second pass — builds and E2E
 
-These are **not** claimed as passing:
+An Android SDK/NDK and Postgres were installed and the build actually
+attempted, which found two blockers that reading the code could not:
+
+| Step | Result |
+| --- | --- |
+| `expo export --platform all` | ✅ Android 8.33 MB / iOS 8.47 MB Hermes + web |
+| `expo prebuild --platform android` | ✅ — **was broken**; the `tar` override made `@expo/cli` call `.extract` on `undefined`, so `eas build` could not run either |
+| Gradle `assembleDebug` | ❌ at one third-party native step; 479 tasks including all Kotlin/Java succeed |
+| family-svc badge-counter tests | ✅ 2/2 against a live Postgres |
+| `maestro check-syntax` (20 files) | ✅ |
+| `npm run audit:e2e` | ✅ 120 asserted strings matched |
+
+Full detail, including the exact prefab CLI command that *succeeds* where AGP
+fails, is in `18-build-and-e2e-runbook.md`.
+
+### Still not run — and why
 
 | Step | Why not |
 | --- | --- |
-| Android build (`eas build -p android`) | no EAS credentials or Android SDK in this environment |
-| iOS build | same, plus no macOS runner |
-| Maestro Android / iOS | no emulator, device, or seeded staging account |
-| `expo export` bundle check | not run locally; it is a blocking step in the Mobile workflow and will run on push |
+| Android APK | AGP's prefab glue rejects packages the prefab CLI accepts with identical arguments — a local toolchain issue, not a repo defect. Diagnosis recorded. |
+| iOS build | no macOS runner |
+| Maestro execution | `/dev/kvm` absent and no CPU virtualization exposed, so no emulator can start |
 | `expo-doctor` | not run |
 | Store submission / privacy manifest verification | requires account access; an ops task |
 
-The Maestro flows are therefore **authored and structurally checked** (all
-parse; the coverage floor test asserts their shape) but **not executed**. No
-release-critical suite is marked skipped in code — they simply have not run
-here, and that distinction is the point of this table.
+The Maestro flows are therefore **authored, syntax-checked and copy-verified,
+but not executed**. No release-critical suite is marked skipped in code — they
+have not run here, and that distinction is the point of this table.
 
 ## Residual risks
 
