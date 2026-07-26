@@ -33,7 +33,9 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { ErrorState } from "@/components/states/ErrorState";
 import {
+  CaseloadWatchlist,
   CompactEmptyState,
+  ForwardArrow,
   HomeContextHeader,
   HomeSectionHeader,
   HomeSkeleton,
@@ -161,13 +163,20 @@ export function TherapistHomeV2({ name }: { name: string }) {
       />
     );
   } else {
+    // "No sessions today and nothing waiting" is an ASSERTION — it may only
+    // be made when every underlying read actually answered (doc 13). With a
+    // failed source, the copy makes no state claims.
+    const allClearKnown =
+      sessions.status === "success" &&
+      notesDue.status === "success" &&
+      convos.status === "success";
     primary = (
       <PrimaryActionCard
         role="therapist"
         actionType="scheduleFocus"
         icon="🗓"
         title={t("primary.schedule.title")}
-        why={t("primary.schedule.why")}
+        why={allClearKnown ? t("primary.schedule.why") : t("primary.schedule.whyPartial")}
         ctaLabel={t("primary.schedule.cta")}
         href="/therapist/sessions"
       />
@@ -207,7 +216,23 @@ export function TherapistHomeV2({ name }: { name: string }) {
       role="therapist"
       header={header}
       primary={primary}
-      inbox={<PriorityInbox role="therapist" tasks={inboxTasks} />}
+      inbox={
+        <PriorityInbox
+          role="therapist"
+          tasks={inboxTasks}
+          degraded={
+            notesDue.status === "error" || convos.status === "error"
+              ? {
+                  message: t("inbox.sourcesUnavailable"),
+                  onRetry: () => {
+                    if (notesDue.status === "error") notesDue.reload();
+                    if (convos.status === "error") convos.reload();
+                  },
+                }
+              : undefined
+          }
+        />
+      }
       story={
         <>
           {/* L3a — today's schedule (module degrades on its own). */}
@@ -251,21 +276,32 @@ export function TherapistHomeV2({ name }: { name: string }) {
                     href="/therapist/clients"
                     className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    {t("watchlist.allClients", { count: caseloadClients.length })} →
+                    {t("watchlist.allClients", { count: caseloadClients.length })} <ForwardArrow />
                   </Link>
                 ) : undefined
               }
             />
             {caseload.status !== "success" ? (
               <PartialDataState message={t("watchlist.unavailable")} onRetry={caseload.reload} />
-            ) : flaggedClients.length === 0 ? (
-              <CompactEmptyState message={t("watchlist.allClear")} icon="✅" />
             ) : (
-              <ul className="flex flex-col gap-2.5">
-                {flaggedClients.slice(0, 5).map((c) => (
-                  <WatchlistRow key={c.id} client={c} />
-                ))}
-              </ul>
+              <CaseloadWatchlist
+                emptyMessage={t("watchlist.allClear")}
+                items={flaggedClients.slice(0, 5).map((c) => ({
+                  id: c.id,
+                  initials: c.initials,
+                  avatarColor: c.avatarColor,
+                  name: c.name,
+                  // Service-scoped flag text straight from the wire (doc 07).
+                  reasonTag: c.flag!.tag,
+                  reasonTone: c.flag!.tone,
+                  reasonNote: c.flag!.note,
+                  freshnessLabel: c.lastActive
+                    ? t("watchlist.updated", { when: c.lastActive })
+                    : undefined,
+                  actionLabel: t("watchlist.open"),
+                  actionHref: "/therapist/clients",
+                }))}
+              />
             )}
           </section>
 
@@ -294,7 +330,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
                       href="/therapist/notes"
                       className="font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      {t("service.openNotes")} →
+                      {t("service.openNotes")} <ForwardArrow />
                     </Link>
                   </p>
                 )}
@@ -322,7 +358,7 @@ function AllSessionsLink({ label }: { label: string }) {
       href="/therapist/sessions"
       className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      {label} →
+      {label} <ForwardArrow />
     </Link>
   );
 }
@@ -358,47 +394,3 @@ function ScheduleRow({ session, highlight }: { session: RosterStudent; highlight
   );
 }
 
-/** One watchlist row. Reason = flag tag + note together (never a bare badge);
- *  freshness only from the server-provided lastActive label. */
-function WatchlistRow({ client }: { client: RosterStudent }) {
-  const t = useTranslations("therapist.home");
-  const flag = client.flag!;
-  return (
-    <li className="flex items-center gap-3.5 rounded-[16px] border border-default bg-card px-4 py-3 shadow-card">
-      <span
-        aria-hidden
-        className="grid size-[38px] shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white"
-        style={{ background: client.avatarColor }}
-      >
-        {client.initials}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] font-extrabold text-ink">{client.name}</div>
-        <p className="mt-0.5 truncate text-[12.5px] text-muted">
-          <span
-            className={cn(
-              "font-extrabold",
-              flag.tone === "warn"
-                ? "text-amber-700"
-                : flag.tone === "info"
-                  ? "text-sky-600"
-                  : "text-emerald-600",
-            )}
-          >
-            {flag.tag}
-          </span>
-          {" · "}
-          {flag.note}
-          {client.lastActive ? ` · ${t("watchlist.updated", { when: client.lastActive })}` : null}
-        </p>
-      </div>
-      <Link
-        href="/therapist/clients"
-        className="inline-flex min-h-[44px] shrink-0 items-center rounded-[10px] border-[1.5px] border-primary-light/60 bg-card px-3.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label={`${t("watchlist.open")}: ${client.name}`}
-      >
-        {t("watchlist.open")}
-      </Link>
-    </li>
-  );
-}

@@ -31,15 +31,23 @@ import {
   CompactEmptyState,
   CompactMetricStrip,
   ContextSwitcher,
+  ForwardArrow,
   HomeContextHeader,
   HomeSectionHeader,
   HomeSkeleton,
+  NextSessionCard,
   PartialDataState,
   PrimaryActionCard,
   PriorityInbox,
   RoleHomeShell,
   RoleQuickActions,
+  dateLabel,
+  dateTimeLabel,
+  isOpenHomework,
+  isToday,
+  nextUpcomingSession,
   resolveParentPrimary,
+  timeLabel,
   trackHomeEvent,
   type ContextOption,
   type HomeTask,
@@ -86,7 +94,33 @@ export function ParentHomeV2({ parentName }: { parentName: string }) {
     );
   }
   return (
-    <ParentHomeV2Content key={activeLearner.id} parentName={parentName} learner={activeLearner} />
+    <>
+      {/* The announcer lives OUTSIDE the keyed subtree: a live region that
+          remounts with the content it announces never fires (doc 14). */}
+      <LearnerSwitchAnnouncer learnerId={activeLearner.id} name={activeLearner.firstName} />
+      <ParentHomeV2Content key={activeLearner.id} parentName={parentName} learner={activeLearner} />
+    </>
+  );
+}
+
+/** Polite announcement on learner switch only — silent on first mount. */
+function LearnerSwitchAnnouncer({ learnerId, name }: { learnerId: string; name: string }) {
+  const th = useTranslations("home.common");
+  const prev = React.useRef<string | null>(null);
+  const [announcement, setAnnouncement] = React.useState("");
+
+  React.useEffect(() => {
+    if (prev.current !== null && prev.current !== learnerId) {
+      setAnnouncement(th("showingLearner", { name }));
+    }
+    prev.current = learnerId;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [learnerId]);
+
+  return (
+    <p className="sr-only" aria-live="polite">
+      {announcement}
+    </p>
   );
 }
 
@@ -140,13 +174,9 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
       <HomeContextHeader
         greeting={t("greeting", { name: parentName })}
         dateLine={dateLine}
-        freshness={firstRun ? undefined : { justNow: true }}
+        freshness={firstRun ? undefined : dash.data.degraded ? { unavailable: true } : { justNow: true }}
         switcher={<ParentLearnerSwitcher />}
       />
-      {/* Announce the re-scope politely after a learner switch. */}
-      <p className="sr-only" aria-live="polite">
-        {th("showingLearner", { name: learner.firstName })}
-      </p>
     </>
   );
 
@@ -162,10 +192,22 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
   }
 
   const engagement = dash.data.engagement;
+  const dashDegraded = dash.data.degraded === true;
   const runs = dash.data.lessonRuns ?? [];
-  const openTasks = openBrainTasks(brainTasks.data?.tasks);
+  // Invariant 3: every module binds to the ACTIVE learner. The task-center
+  // feed is account-wide, so tasks are filtered to this learner here (tasks
+  // with no learner attribution are account-level and stay).
+  const openTasks = openBrainTasks(brainTasks.data?.tasks).filter((task) => {
+    const owner = task.learnerId ?? task.deepLink?.learnerId ?? null;
+    return owner === null || owner === id;
+  });
   const pendingRecs = (recs.data ?? []).filter((r: Recommendation) => r.status === "pending");
   const upcoming = nextUpcomingSession(sessions.data ?? []);
+  // A failed task source means the inbox state is UNKNOWN — never all-clear.
+  const failedTaskSources = [brainTasks, recs, sessions, convos].filter(
+    (r) => r.status === "error",
+  );
+  const retryTaskSources = () => failedTaskSources.forEach((r) => r.reload());
   const meetingSoon =
     upcoming?.kind === "meeting" &&
     minutesUntil(upcoming.startsAt) !== null &&
@@ -192,6 +234,10 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
     firstRec: pendingRecs[0],
     meeting: meetingSoon ? upcoming : undefined,
     lessonActive: runs.some((r) => r.status === "in_progress"),
+    locale,
+    // With failed task sources, "nothing needs your attention" would be a
+    // false all-clear — the default card drops its why-line instead.
+    taskStateUnknown: failedTaskSources.length > 0,
   });
 
   const inboxTasks = buildInboxTasks({
@@ -202,24 +248,38 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
     pendingRecs,
     upcoming,
     unread: (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived),
+    locale,
   });
 
-  const metrics = todayMetrics({ t, engagement });
+  const metrics = todayMetrics({ t, engagement, degraded: dashDegraded });
   const activeRun = runs.find((r) => r.status === "in_progress");
-  const hwCount = (homework.data ?? []).length;
+  const hwCount = (homework.data ?? []).filter((h) => isOpenHomework(h.status)).length;
 
   return (
     <RoleHomeShell
       role="parent"
       header={header}
       primary={primary}
-      inbox={<PriorityInbox role="parent" tasks={inboxTasks} allTasksHref="/parent/notifications" />}
+      inbox={
+        <PriorityInbox
+          role="parent"
+          tasks={inboxTasks}
+          allTasksHref="/parent/notifications"
+          degraded={
+            failedTaskSources.length > 0
+              ? { message: t("inbox.sourcesUnavailable"), onRetry: retryTaskSources }
+              : undefined
+          }
+        />
+      }
       story={
         <>
           <ProgressStoryCard
             learner={learner}
             dash={dash.data}
             insightEvents={insight.status === "success" ? (insight.data ?? []) : []}
+            insightFailed={insight.status === "error"}
+            onRetryInsight={insight.reload}
           />
           <section aria-label={th("today")}>
             <HomeSectionHeader title={th("today")} />
@@ -243,7 +303,9 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
                   <span aria-hidden>📸 </span>
                   {t("today.homeworkRow", { count: hwCount })}
                 </span>
-                <span className="font-extrabold text-primary">{tc("actions.view")} →</span>
+                <span className="font-extrabold text-primary">
+                  {tc("actions.view")} <ForwardArrow />
+                </span>
               </Link>
             )}
           </section>
@@ -262,9 +324,16 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
       rail={
         <>
           <LearnerContextCard learner={learner} />
-          <NextSessionCard session={upcoming} />
-          {iep.status === "success" && iep.data ? (
-            <LivingIepModule learner={learner} iep={iep.data} />
+          <NextSessionCard
+            session={upcoming}
+            title={t("nextSession")}
+            emptyLabel={t("noNextSession")}
+            href="/parent/sessions"
+            openLabel={t("nextSessionOpen")}
+            locale={locale}
+          />
+          {iep.status === "success" && iep.data && !iep.data.degraded ? (
+            <LivingIepModule learner={learner} iep={iep.data} locale={locale} />
           ) : (
             <PartialDataState message={t("iepUnavailableBody")} onRetry={iep.reload} />
           )}
@@ -326,6 +395,8 @@ function buildPrimaryCard({
   firstRec,
   meeting,
   lessonActive,
+  locale,
+  taskStateUnknown,
 }: {
   kind: ParentPrimaryKind;
   t: ParentT;
@@ -334,6 +405,8 @@ function buildPrimaryCard({
   firstRec?: Recommendation;
   meeting?: Session;
   lessonActive: boolean;
+  locale: string;
+  taskStateUnknown?: boolean;
 }) {
   const name = learner.firstName;
   const common = { role: "parent", actionType: kind } as const;
@@ -371,7 +444,7 @@ function buildPrimaryCard({
           {...common}
           icon="🗓"
           title={t("primary.meetingSoon.title", { title: meeting?.title ?? "" })}
-          why={meeting ? t("primary.meetingSoon.why", { time: timeLabel(meeting.startsAt) }) : undefined}
+          why={meeting ? t("primary.meetingSoon.why", { time: timeLabel(meeting.startsAt, locale) }) : undefined}
           ctaLabel={t("primary.meetingSoon.cta")}
           href="/parent/sessions"
         />
@@ -393,7 +466,9 @@ function buildPrimaryCard({
           {...common}
           icon="📈"
           title={t("primary.seeProgress.title", { name })}
-          why={t("primary.seeProgress.why")}
+          // "Nothing needs your attention" may only be claimed when every
+          // task source actually answered (doc 13 — no false all-clear).
+          why={taskStateUnknown ? undefined : t("primary.seeProgress.why")}
           ctaLabel={t("primary.seeProgress.cta")}
           href={`/parent/learners/${learner.id}/progress`}
         />
@@ -413,6 +488,7 @@ function buildInboxTasks({
   pendingRecs,
   upcoming,
   unread,
+  locale,
 }: {
   t: ParentT;
   learner: Learner;
@@ -421,6 +497,7 @@ function buildInboxTasks({
   pendingRecs: Recommendation[];
   upcoming: Session | undefined;
   unread: { id: string; name: string; preview: string }[];
+  locale: string;
 }): HomeTask[] {
   const tasks: HomeTask[] = [];
 
@@ -441,7 +518,7 @@ function buildInboxTasks({
       title: task.title,
       context: task.body || undefined,
       // Due renders ONLY from the server-provided expiry.
-      dueLabel: task.expiresAt ? t("inbox.due", { date: dateLabel(task.expiresAt) }) : undefined,
+      dueLabel: task.expiresAt ? t("inbox.due", { date: dateLabel(task.expiresAt, locale) }) : undefined,
       actionLabel: t("inbox.open"),
       href: task.deepLink?.path || `/parent/learners/${learner.id}/brain-profile`,
     });
@@ -467,7 +544,7 @@ function buildInboxTasks({
       category: "due",
       icon: "🗓",
       title: t("inbox.sessionToday", { title: upcoming.title }),
-      context: timeLabel(upcoming.startsAt),
+      context: timeLabel(upcoming.startsAt, locale),
       actionLabel: t("inbox.see"),
       href: "/parent/sessions",
     });
@@ -496,15 +573,18 @@ function ProgressStoryCard({
   learner,
   dash,
   insightEvents,
+  insightFailed,
+  onRetryInsight,
 }: {
   learner: Learner;
   dash: LearnerDashboard;
   insightEvents: { parentFacingSummary: string; createdAt: string | null }[];
+  insightFailed?: boolean;
+  onRetryInsight?: () => void;
 }) {
   const t = useTranslations("parent.home");
   const th = useTranslations("home.common");
   const engagement = dash.engagement;
-  const mastery = dash.mastery;
   const activeDays = engagement.week.filter((d) => d.active).length;
   const hasActivity = activeDays > 0 || (dash.lessonRuns ?? []).some((r) => r.status === "completed");
   const latestInsight = insightEvents.find((e) => e.parentFacingSummary);
@@ -523,18 +603,18 @@ function ProgressStoryCard({
             href={`/parent/learners/${learner.id}/progress`}
             className="text-[13px] font-extrabold text-primary hover:underline"
           >
-            {t("story.seeAll")} →
+            {t("story.seeAll")} <ForwardArrow />
           </Link>
         }
       />
       {hasActivity ? (
         <>
           <p className="text-[13.5px] leading-relaxed text-muted">
-            {t("story.narrative", {
-              name: learner.firstName,
-              days: activeDays,
-              delta: `${mastery.deltaPct >= 0 ? "↑" : "↓"}${Math.abs(mastery.deltaPct)}%`,
-            })}
+            {/* Wire-backed facts only: active days come from real engagement
+                data. The 30-day mastery-delta clause returns when a real
+                windowed delta ships (G4a) — deltaPct is a server placeholder
+                today and must not be narrated as a trend. */}
+            {t("story.narrative", { name: learner.firstName, days: activeDays })}
           </p>
           {/* G4a: independent-vs-supported bars stay hidden until the split
               exists on the wire — the two-bar summary must never be derived
@@ -550,9 +630,17 @@ function ProgressStoryCard({
                 className="mt-1.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline"
                 onClick={() => trackHomeEvent({ event: "quickaction.used", id: "insight.evidence" })}
               >
-                {t("story.seeEvidence")} →
+                {t("story.seeEvidence")} <ForwardArrow />
               </Link>
             </div>
+          ) : insightFailed ? (
+            // A FAILED explainability read is "unavailable", never the
+            // insufficient-evidence state (doc 13 keeps them distinct).
+            <PartialDataState
+              className="mt-3"
+              message={t("story.insightUnavailable")}
+              onRetry={onRetryInsight}
+            />
           ) : (
             <CompactEmptyState className="mt-3" icon="✨" message={th("stillGatheringEvidence")} />
           )}
@@ -603,34 +691,12 @@ function LearnerContextCard({ learner }: { learner: Learner }) {
   );
 }
 
-function NextSessionCard({ session }: { session: Session | undefined }) {
+function LivingIepModule({ learner, iep, locale }: { learner: Learner; iep: IEP; locale: string }) {
   const t = useTranslations("parent.home");
-  return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <HomeSectionHeader title={t("nextSession")} />
-      {session ? (
-        <>
-          <div className="text-sm font-extrabold text-ink">{session.title}</div>
-          <div className="mt-0.5 text-[13px] text-muted">
-            <time dateTime={session.startsAt}>{dateTimeLabel(session.startsAt)}</time>
-            {session.provider ? ` · ${session.provider}` : null}
-          </div>
-          <Link
-            href="/parent/sessions"
-            className="mt-2 inline-block text-[13px] font-extrabold text-primary hover:underline"
-          >
-            {t("nextSessionOpen")} →
-          </Link>
-        </>
-      ) : (
-        <p className="text-[13px] text-muted">{t("noNextSession")}</p>
-      )}
-    </section>
+  const percent = React.useMemo(
+    () => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }),
+    [locale],
   );
-}
-
-function LivingIepModule({ learner, iep }: { learner: Learner; iep: IEP }) {
-  const t = useTranslations("parent.home");
   const goals = iep.goals ?? [];
   const onTrack = goals.filter((g) => g.status === "on_track" || g.status === "completed").length;
   const nextReview = goals
@@ -652,7 +718,7 @@ function LivingIepModule({ learner, iep }: { learner: Learner; iep: IEP }) {
         <>
           <p className="text-[13px] text-muted">
             {t("livingIep.goalsOnTrack", { onTrack, total: goals.length })}
-            {nextReview ? ` · ${t("livingIep.nextReview", { date: dateLabel(nextReview) })}` : null}
+            {nextReview ? ` · ${t("livingIep.nextReview", { date: dateLabel(nextReview, locale) })}` : null}
           </p>
           <div className="mt-3 flex flex-col gap-2.5">
             {goals.slice(0, 2).map((g) => (
@@ -661,14 +727,16 @@ function LivingIepModule({ learner, iep }: { learner: Learner; iep: IEP }) {
                   <span className="truncate font-bold text-ink" title={g.title}>
                     {g.title}
                   </span>
-                  <span className="font-extrabold text-primary">{g.progressPct}%</span>
+                  <span className="font-extrabold text-primary">
+                    {percent.format(g.progressPct / 100)}
+                  </span>
                 </div>
                 <div
                   role="progressbar"
                   aria-valuenow={g.progressPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-valuetext={`${g.progressPct}%`}
+                  aria-valuetext={percent.format(g.progressPct / 100)}
                   aria-label={g.title}
                   className="h-1.5 overflow-hidden rounded-full bg-surface"
                 >
@@ -685,7 +753,7 @@ function LivingIepModule({ learner, iep }: { learner: Learner; iep: IEP }) {
         href={`/parent/learners/${learner.id}/iep`}
         className="mt-3 inline-block text-[13px] font-extrabold text-primary hover:underline"
       >
-        {t("viewFullIep")} →
+        {t("viewFullIep")} <ForwardArrow />
       </Link>
     </section>
   );
@@ -700,6 +768,7 @@ function LivingIepModule({ learner, iep }: { learner: Learner; iep: IEP }) {
  */
 function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.home");
+  const locale = useLocale();
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const ents = useResult(() => api.getLearnerEntitlements(learnerId), [learnerId]);
 
@@ -728,7 +797,7 @@ function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learner
   const remainingSecs = usage.data!.remainingSeconds;
   const pct = limitMins > 0 ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
   const resetDay = usage.data!.resetsAt
-    ? new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(new Date(usage.data!.resetsAt))
+    ? new Intl.DateTimeFormat(locale, { weekday: "long" }).format(new Date(usage.data!.resetsAt))
     : null;
   const atBoundary =
     remainingSecs != null && (remainingSecs <= 0 || limitSecs * 0.1 >= remainingSecs);
@@ -892,10 +961,21 @@ function FirstRunRail({ learnerName }: { learnerName: string }) {
 function todayMetrics({
   t,
   engagement,
+  degraded,
 }: {
   t: ParentT;
   engagement: LearnerDashboard["engagement"];
+  /** The dashboard read degraded to empty — values are unknown, not zero. */
+  degraded?: boolean;
 }): MetricPillData[] {
+  if (degraded) {
+    const reason = t("today.unavailable");
+    return [
+      { key: "streak", icon: "🔥", value: "", label: t("today.streakLabel"), ariaLabel: reason, unavailable: true, reason },
+      { key: "lessons", value: "", label: t("today.lessonsLabel"), ariaLabel: reason, unavailable: true, reason },
+      { key: "minutes", value: "", label: t("today.minutesLabel"), ariaLabel: reason, unavailable: true, reason },
+    ];
+  }
   return [
     {
       key: "streak",
@@ -919,50 +999,11 @@ function todayMetrics({
   ];
 }
 
-/* ------------------------------------------------------------------ */
-/* Small date helpers (client-side rendering of server-provided times)  */
-/* ------------------------------------------------------------------ */
-
+/* Session/date helpers live in the shared kit; only the meeting-window
+   check is home-specific. */
 function minutesUntil(iso: string): number | null {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return null;
   const mins = Math.round((at - Date.now()) / 60000);
   return mins >= -15 ? mins : null; // still "now" a few minutes in
-}
-
-function nextUpcomingSession(sessions: Session[]): Session | undefined {
-  const now = Date.now();
-  return [...sessions]
-    .filter((s) => Date.parse(s.endsAt ?? s.startsAt) >= now - 15 * 60000)
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
-}
-
-function isToday(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  return (
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate()
-  );
-}
-
-function timeLabel(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(
-    new Date(iso),
-  );
-}
-
-function dateLabel(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
-    new Date(iso),
-  );
-}
-
-function dateTimeLabel(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "long",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
 }

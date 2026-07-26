@@ -28,10 +28,10 @@ import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { TUTORS } from "@/lib/tutors";
-import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
 import {
-  CompactEmptyState,
+  CaseloadWatchlist,
+  ForwardArrow,
   HomeContextHeader,
   HomeSectionHeader,
   HomeSkeleton,
@@ -60,12 +60,6 @@ function flagText(
     ? { tag: t(`flags.${flag.kind}.tag`), note: t(`flags.${flag.kind}.note`) }
     : { tag: flag.tag, note: flag.note };
 }
-
-const FLAG_TONE_TEXT: Record<string, string> = {
-  warn: "text-amber-700",
-  info: "text-sky-600",
-  ok: "text-emerald-600",
-};
 
 export function TeacherHomeV2({ name }: { name: string }) {
   const t = useTranslations("teacher.home");
@@ -253,20 +247,31 @@ export function TeacherHomeV2({ name }: { name: string }) {
                       href="/teacher/students"
                       className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      {t("attention.allStudents", { count: students.length })} →
+                      {t("attention.allStudents", { count: students.length })} <ForwardArrow />
                     </Link>
                   </span>
                 }
               />
-              {flagged.length === 0 ? (
-                <CompactEmptyState message={t("attention.allClear")} icon="✅" />
-              ) : (
-                <ul className="flex flex-col gap-2.5">
-                  {flagged.slice(0, 5).map((s) => (
-                    <AttentionRow key={s.id} student={s} />
-                  ))}
-                </ul>
-              )}
+              <CaseloadWatchlist
+                emptyMessage={t("attention.allClear")}
+                items={flagged.slice(0, 5).map((s) => {
+                  const { tag, note } = flagText(t, s.flag!);
+                  return {
+                    id: s.id,
+                    initials: s.initials,
+                    avatarColor: s.avatarColor,
+                    name: s.name,
+                    reasonTag: tag,
+                    reasonTone: s.flag!.tone,
+                    reasonNote: note,
+                    freshnessLabel: s.lastActive
+                      ? t("attention.updated", { when: s.lastActive })
+                      : undefined,
+                    actionLabel: t("attention.planSupport"),
+                    actionHref: "/teacher/students",
+                  };
+                })}
+              />
             </section>
 
             {/* L3b — class snapshot. G3c: the mastery-distribution bar is
@@ -286,7 +291,7 @@ export function TeacherHomeV2({ name }: { name: string }) {
                     href="/teacher/iep"
                     className="font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    {t("snapshot.iepWorkspace")} →
+                    {t("snapshot.iepWorkspace")} <ForwardArrow />
                   </Link>
                 </p>
                 <p>
@@ -332,38 +337,3 @@ export function TeacherHomeV2({ name }: { name: string }) {
   );
 }
 
-/**
- * One check-in row: avatar · name · reason (tag + note together — the reason
- * is never a bare badge, doc 13) · server-provided freshness · one action.
- */
-function AttentionRow({ student }: { student: RosterStudent }) {
-  const t = useTranslations("teacher.home");
-  const { tag, note } = flagText(t, student.flag!);
-  return (
-    <li className="flex items-center gap-3.5 rounded-[16px] border border-default bg-card px-4 py-3 shadow-card">
-      <span
-        aria-hidden
-        className="grid size-[38px] shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white"
-        style={{ background: student.avatarColor }}
-      >
-        {student.initials}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] font-extrabold text-ink">{student.name}</div>
-        <p className="mt-0.5 truncate text-[12.5px] text-muted">
-          <span className={cn("font-extrabold", FLAG_TONE_TEXT[student.flag!.tone])}>{tag}</span>
-          {" · "}
-          {note}
-          {student.lastActive ? ` · ${t("attention.updated", { when: student.lastActive })}` : null}
-        </p>
-      </div>
-      <Link
-        href="/teacher/students"
-        className="inline-flex min-h-[44px] shrink-0 items-center rounded-[10px] border-[1.5px] border-primary-light/60 bg-card px-3.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        aria-label={`${t("attention.planSupport")}: ${student.name}`}
-      >
-        {t("attention.planSupport")}
-      </Link>
-    </li>
-  );
-}

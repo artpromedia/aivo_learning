@@ -310,6 +310,12 @@ export interface LearnerHomeDensity {
   hitTarget: number;
   /** Concurrent-animation budget (Standard 8 → pre-symbolic 0, doc 16). */
   motionBudget: number;
+  /**
+   * Looping/idle animation (mascot bob) is legal only at Standard/Level-2
+   * density — doc 16 forbids loops from Level 3 down, and reduced motion
+   * kills them everywhere.
+   */
+  loopsAllowed: boolean;
 }
 
 const HIT_TARGET_BY_LEVEL: Record<LearnerSupportLevel, number> = {
@@ -338,7 +344,22 @@ export function learnerHomeDensity(
     showTertiary: level <= 2,
     hitTarget: HIT_TARGET_BY_LEVEL[level],
     motionBudget,
+    loopsAllowed: !systemReduceMotion && level <= 2,
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Homework openness — shared web/native filter                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * An assignment "waiting" for the learner is one still workable. COMPLETED /
+ * FAILED assignments must never count toward "n tasks waiting" banners or
+ * drive a support rung (same set the Homework Helper treats as workable).
+ */
+export function isOpenHomework(status: string): boolean {
+  const s = status.toUpperCase();
+  return s === "READY" || s === "IN_PROGRESS";
 }
 
 /* ------------------------------------------------------------------ */

@@ -9,7 +9,7 @@ import {
   trackHomeEvent,
   type HomeTask,
 } from "./contract";
-import { CompactEmptyState } from "./HomeBits";
+import { CompactEmptyState, ForwardArrow, PartialDataState } from "./HomeBits";
 
 /**
  * L2 — ≤3 PriorityTaskCards above the fold, ordered by the shared contract
@@ -21,12 +21,19 @@ export function PriorityInbox({
   role,
   tasks,
   allTasksHref,
+  degraded,
   className,
 }: {
   role: string;
   tasks: HomeTask[];
   /** Destination for the "All tasks (n)" overflow link. */
   allTasksHref?: string;
+  /**
+   * Set when one or more task-source reads FAILED: the inbox must never
+   * claim "nothing needs your attention" over unknown state (doc 13). Renders
+   * in place of the all-clear row, or appended beneath a partial list.
+   */
+  degraded?: { message: string; onRetry?: () => void };
   className?: string;
 }) {
   const t = useTranslations("home.common");
@@ -56,18 +63,31 @@ export function PriorityInbox({
             href={allTasksHref}
             className="text-[13px] font-extrabold text-primary hover:underline"
           >
-            {t("allTasks", { count: totalCount })} →
+            {t("allTasks", { count: totalCount })} <ForwardArrow />
           </Link>
         )}
       </div>
       {visible.length === 0 ? (
-        <CompactEmptyState message={t("nothingNeedsAttention")} icon="🌤" />
+        degraded ? (
+          <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
+        ) : (
+          <CompactEmptyState message={t("nothingNeedsAttention")} icon="🌤" />
+        )
       ) : (
-        <ul className="flex flex-col gap-2.5">
-          {visible.map((task, position) => (
-            <PriorityTaskCard key={task.id} role={role} task={task} position={position} />
-          ))}
-        </ul>
+        <>
+          <ul className="flex flex-col gap-2.5">
+            {visible.map((task, position) => (
+              <PriorityTaskCard key={task.id} role={role} task={task} position={position} />
+            ))}
+          </ul>
+          {degraded && (
+            <PartialDataState
+              className="mt-2.5"
+              message={degraded.message}
+              onRetry={degraded.onRetry}
+            />
+          )}
+        </>
       )}
     </section>
   );

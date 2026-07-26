@@ -23,7 +23,7 @@ import {
   PartialDataState,
   PrimaryActionCard,
 } from "@mobile/components/home/HomeKit";
-import { resolveCaregiverPrimary } from "@/components/home/contract";
+import { isOpenHomework, resolveCaregiverPrimary } from "@/components/home/contract";
 
 /** Role Home Framework wave 5 (board 1k). Build-time constant: Expo inlines
  *  the env read, so branching on it can never change hook order at runtime. */
@@ -153,7 +153,11 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
       canReports ? t("scope.reports") : null,
     ].filter((v): v is string => v !== null);
 
-    const hwList = homework.data ?? [];
+    // "Today's shared assignment to support" (doc 08): only OPEN assignments
+    // created today drive the rung — never COMPLETED/FAILED or last week's.
+    const hwList = (homework.data ?? []).filter(
+      (a) => isOpenHomework(a.status) && isToday(a.createdAt),
+    );
     const nextSession = (sessions.data ?? [])
       .filter((ss) => new Date(ss.startsAt).getTime() >= Date.now())
       .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0];

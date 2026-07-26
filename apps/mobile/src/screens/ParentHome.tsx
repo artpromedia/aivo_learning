@@ -28,6 +28,7 @@ import {
   type MetricChipData,
 } from "@mobile/components/home/HomeKit";
 import {
+  isOpenHomework,
   resolveParentPrimary,
   type HomeTask,
   type ParentPrimaryKind,
@@ -262,7 +263,13 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       const engagement = dashFailed ? undefined : (dash.data as any)?.engagement;
       const runs: { status: string; title: string }[] = dashFailed ? [] : ((dash.data as any)?.lessonRuns ?? []);
 
-      const openTasks = openBrainTasks(brainTasks.data?.tasks);
+      // Invariant 3: the task-center feed is account-wide — only this
+      // learner's tasks (or truly learner-less account tasks) may drive the
+      // active learner's home (same filter as web ParentHomeV2).
+      const openTasks = openBrainTasks(brainTasks.data?.tasks).filter((task) => {
+        const owner = task.learnerId ?? task.deepLink?.learnerId ?? null;
+        return owner === null || owner === activeLearnerId;
+      });
       const brainReviewTask = openTasks.find((task) => task.kind === "brain_review");
       const profileAckTask = openTasks.find((task) => task.kind === "profile_change");
       const pendingRecs = (recs.data ?? []).filter((rec) => rec.status === "pending");
@@ -327,7 +334,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           ]
         : [];
       const activeRun = runs.find((run) => run.status === "in_progress");
-      const hwCount = homework.data?.length ?? 0;
+      // Only workable assignments count as "to support" (doc 13).
+      const hwCount = (homework.data ?? []).filter((h) => isOpenHomework(h.status)).length;
 
       // Insight (L3): only when the task center surfaced nothing — an open
       // brain task already IS the insight, promoted to L1/L2.

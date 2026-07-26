@@ -8,6 +8,22 @@ import { Skeleton } from "@/components/states/Skeleton";
 import { trackHomeEvent } from "./contract";
 
 /* ------------------------------------------------------------------ */
+/* ForwardArrow — decorative see-all arrow                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Decorative forward-arrow for "All →"-style links: hidden from screen
+ * readers and mirrored under RTL (doc 15 — chevrons/arrows mirror).
+ */
+export function ForwardArrow() {
+  return (
+    <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+      →
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* CompactEmptyState — doc 13: empties are rows, never full cards      */
 /* ------------------------------------------------------------------ */
 

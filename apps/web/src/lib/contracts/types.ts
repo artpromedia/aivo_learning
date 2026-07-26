@@ -144,6 +144,13 @@ export interface IEP {
   accommodations: string[];
   acceptedAccommodations: string[];
   confirmedAt?: ISODate;
+  /**
+   * Set when the read degraded because the service was unreachable or
+   * unconfigured (502/503): the empty goal list is UNKNOWN state, not a
+   * genuine no-goals-yet — state-honest surfaces render "unavailable"
+   * instead (doc 13). Absent for real reads and clean setup states.
+   */
+  degraded?: true;
 }
 
 // ---------- brain profile ----------

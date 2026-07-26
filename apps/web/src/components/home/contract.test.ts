@@ -3,6 +3,7 @@ import {
   aboveFoldTasks,
   freshnessBadge,
   HOME_INBOX_CAP,
+  isOpenHomework,
   learnerHomeDensity,
   orderHomeTasks,
   resolveCaregiverPrimary,
@@ -153,6 +154,7 @@ describe("learner density gates (board 1n parity with native tierTheme)", () => 
       showTertiary: true,
       hitTarget: 48,
       motionBudget: 8,
+      loopsAllowed: true,
     });
     expect(learnerHomeDensity(4).showSecondary).toBe(true);
     expect(learnerHomeDensity(4).showTertiary).toBe(false);
@@ -161,11 +163,28 @@ describe("learner density gates (board 1n parity with native tierTheme)", () => 
       showTertiary: false,
       hitTarget: 96,
       motionBudget: 0,
+      loopsAllowed: false,
     });
   });
 
   it("system reduced motion zeroes the budget at every level", () => {
     expect(learnerHomeDensity(1, true).motionBudget).toBe(0);
     expect(learnerHomeDensity(3, true).motionBudget).toBe(0);
+  });
+
+  it("loops (mascot bob) die at level 3+ and under reduced motion (doc 16)", () => {
+    expect(learnerHomeDensity(2).loopsAllowed).toBe(true);
+    expect(learnerHomeDensity(3).loopsAllowed).toBe(false);
+    expect(learnerHomeDensity(1, true).loopsAllowed).toBe(false);
+  });
+});
+
+describe("isOpenHomework — only workable assignments count as waiting", () => {
+  it("accepts ready/in-progress, rejects completed/failed", () => {
+    expect(isOpenHomework("READY")).toBe(true);
+    expect(isOpenHomework("IN_PROGRESS")).toBe(true);
+    expect(isOpenHomework("in_progress")).toBe(true);
+    expect(isOpenHomework("COMPLETED")).toBe(false);
+    expect(isOpenHomework("FAILED")).toBe(false);
   });
 });

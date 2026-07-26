@@ -32,6 +32,7 @@ import { cn } from "@/lib/cn";
 import { ErrorState } from "@/components/states/ErrorState";
 import { HomeSkeleton } from "@/components/home";
 import {
+  isOpenHomework,
   learnerHomeDensity,
   resolveLearnerMission,
   trackHomeEvent,
@@ -102,7 +103,12 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
     learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
   const density = learnerHomeDensity(level);
 
-  const hwCount = homework.status === "success" ? (homework.data ?? []).length : 0;
+  // Only workable assignments count as "waiting" — a COMPLETED or FAILED
+  // task must never inflate the banner (doc 13 genuine values only).
+  const hwCount =
+    homework.status === "success"
+      ? (homework.data ?? []).filter((h) => isOpenHomework(h.status)).length
+      : 0;
   // Real stars only: a failed/loading read (or the degrade-to-empty zero)
   // falls back to the generic subtitle — never a rendered "0".
   const starsSubtitle =
@@ -137,7 +143,18 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
               <p className="mb-3 mt-1.5 text-base text-muted">{t("cloudIntro")}</p>
               <HearMeButton label={t("hearMe")} said={t("cloudIntro")} />
             </div>
-            <img src="/assets/cloud-coach.png" alt="" className="h-[140px] w-auto shrink-0 animate-floaty" aria-hidden />
+            {/* The mascot bob is a LOOP: legal only where the learner's
+                profile allows loops (doc 16 — none from level 3 down), and
+                motion-safe covers the OS reduced-motion setting. */}
+            <img
+              src="/assets/cloud-coach.png"
+              alt=""
+              className={cn(
+                "h-[140px] w-auto shrink-0",
+                density.loopsAllowed && "motion-safe:animate-floaty",
+              )}
+              aria-hidden
+            />
           </div>
 
           <MissionCard mission={mission} hitTarget={density.hitTarget} />

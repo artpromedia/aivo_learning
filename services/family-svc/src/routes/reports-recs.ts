@@ -122,6 +122,18 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Learner detail → frontend Learner (getLearner).
+  // Same STANDARD→1 … PRE_SYMBOLIC→5 mapping the web BFF DTO uses
+  // (apps/web/src/server/services/family/learner-dto.ts) — the learner-home
+  // density gates key off this number, so a hardcoded 1 would render every
+  // learner at Standard density regardless of their stored profile.
+  const FUNCTIONING_LEVEL_NUM: Record<string, number> = {
+    STANDARD: 1,
+    SUPPORTED: 2,
+    LOW_VERBAL: 3,
+    NON_VERBAL: 4,
+    PRE_SYMBOLIC: 5,
+  };
+
   app.get("/api/family/learners/:learnerId/detail", { schema: getLearnersByLearnerIdDetailSchema }, async (request, reply) => {
     const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
@@ -134,7 +146,8 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const age = lr.dateOfBirth ? Math.max(0, Math.floor((Date.now() - new Date(lr.dateOfBirth).getTime()) / (365.25 * 86_400_000))) : 0;
     return {
       id: lr.id, firstName: firstName || name, lastName: rest.join(" "), age,
-      gradeBand: lr.gradeLevel ? `Grade ${lr.gradeLevel}` : "", functioningLevel: 1,
+      gradeBand: lr.gradeLevel ? `Grade ${lr.gradeLevel}` : "",
+      functioningLevel: FUNCTIONING_LEVEL_NUM[lr.functioningLevel ?? "STANDARD"] ?? 1,
       status: "active", streakDays: streak?.currentStreak ?? 0, hasIep: goals.length > 0,
       guardianIds: lr.parentId ? [lr.parentId] : [],
     };

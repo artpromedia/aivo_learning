@@ -7,6 +7,7 @@ export {
   AccessRestrictedState,
   CompactEmptyState,
   CompactMetricStrip,
+  ForwardArrow,
   HomeSectionHeader,
   HomeSkeleton,
   MetricPill,
@@ -15,4 +16,13 @@ export {
   type MetricPillData,
   type QuickAction,
 } from "./HomeBits";
+export { CaseloadWatchlist, type WatchlistItem } from "./CaseloadWatchlist";
+export {
+  NextSessionCard,
+  dateLabel,
+  dateTimeLabel,
+  isToday,
+  nextUpcomingSession,
+  timeLabel,
+} from "./NextSessionCard";
 export { RoleHomeShell } from "./RoleHomeShell";

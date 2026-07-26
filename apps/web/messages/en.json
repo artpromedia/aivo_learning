@@ -993,15 +993,17 @@
         "due": "Due {date}",
         "recommendation": "Recommendation: {title}",
         "sessionToday": "Today: {title}",
-        "message": "Message from {name}"
+        "message": "Message from {name}",
+        "sourcesUnavailable": "Some of your tasks couldn't be loaded right now."
       },
       "story": {
         "title": "{name}'s progress story",
         "seeAll": "Full progress",
-        "narrative": "{name} learned on {days, plural, one {# day} other {# days}} this week. Overall mastery is {delta} over the last 30 days.",
+        "narrative": "{name} learned on {days, plural, one {# day} other {# days}} this week.",
         "noticed": "AIVO noticed: {text}",
         "seeEvidence": "See the evidence",
-        "noActivity": "{name}'s story starts with the first lesson — nothing to show yet."
+        "noActivity": "{name}'s story starts with the first lesson — nothing to show yet.",
+        "insightUnavailable": "Insights aren't available right now."
       },
       "today": {
         "inLessonNow": "In a lesson now — {title}",
@@ -1012,7 +1014,8 @@
         "lessonsLabel": "lessons done",
         "lessonsAria": "{count, plural, one {# lesson} other {# lessons}} done today",
         "minutesLabel": "min focused",
-        "minutesAria": "{count, plural, one {# minute} other {# minutes}} focused today"
+        "minutesAria": "{count, plural, one {# minute} other {# minutes}} focused today",
+        "unavailable": "Today's activity is unavailable right now."
       },
       "livingIep": {
         "title": "Living IEP",
@@ -3142,14 +3145,16 @@
         "schedule": {
           "title": "Review your schedule",
           "why": "No sessions today and nothing is waiting on you — a good moment to look ahead.",
-          "cta": "Open sessions"
+          "cta": "Open sessions",
+          "whyPartial": "Some of today's information couldn't load — open your schedule to check directly."
         }
       },
       "inbox": {
         "notesDue": "{count, plural, one {# session note to complete} other {# session notes to complete}}",
         "logNotes": "Log notes",
         "message": "Message from {name}",
-        "reply": "Reply"
+        "reply": "Reply",
+        "sourcesUnavailable": "Some of your tasks couldn't be loaded right now."
       },
       "schedule": {
         "title": "Today’s sessions ({count})",

@@ -373,8 +373,15 @@ export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
       // (503) or unreachable (502), or the forwarded token may not be accepted yet
       // (401). None of these mean the parent's data is broken — an IEP simply
       // isn't available yet. Keep the parent dashboard usable with the same empty
-      // learner-specific shape instead of surfacing AIVO-5XX-home.
-      return ok<IEP>({ learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [] });
+      // learner-specific shape instead of surfacing AIVO-5XX-home. Service-side
+      // problems (502/503) additionally carry `degraded` so state-honest surfaces
+      // can say "unavailable" instead of presenting the empty IEP as a genuine
+      // no-goals-yet state (doc 13); setup states (401/403/404) stay clean.
+      const serviceProblem = pr.status === 502 || pr.status === 503;
+      return ok<IEP>({
+        learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [],
+        ...(serviceProblem ? { degraded: true as const } : {}),
+      });
     }
     if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
     const progress = (await pr.json()) as IepProgressWire;
@@ -451,9 +458,22 @@ export const listLessonRuns = (id: ID) =>
 // Composite dashboard read: engagement + mastery + lesson history in ONE call
 // (family-svc /dashboard), so the parent home makes a single round-trip instead
 // of three. Fallback composes the same fixtures the individual reads use.
-export interface LearnerDashboard { engagement: LearnerEngagement; mastery: MasteryMap; lessonRuns: LessonRun[] }
+export interface LearnerDashboard {
+  engagement: LearnerEngagement;
+  mastery: MasteryMap;
+  lessonRuns: LessonRun[];
+  /**
+   * Set when the read degraded to the empty shape (service unconfigured/
+   * unreachable or the learner unknown to family-svc). Lets state-honest
+   * surfaces render "unavailable" instead of presenting the zeros as real
+   * activity (doc 13); legacy consumers ignore it.
+   */
+  degraded?: true;
+}
 export const getLearnerDashboard = async (id: ID) => {
-  const empty = { engagement: emptyEngagement(id), mastery: emptyMastery(id), lessonRuns: [] };
+  const empty: LearnerDashboard = {
+    engagement: emptyEngagement(id), mastery: emptyMastery(id), lessonRuns: [], degraded: true,
+  };
   const res = await viaService<LearnerDashboard, LearnerDashboard>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/dashboard`,
     (w) => w,

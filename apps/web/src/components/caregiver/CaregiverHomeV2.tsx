@@ -51,6 +51,10 @@ import {
   PrimaryActionCard,
   RoleHomeShell,
   RoleQuickActions,
+  dateTimeLabel,
+  isOpenHomework,
+  isToday,
+  nextUpcomingSession,
   resolveCaregiverPrimary,
   trackHomeEvent,
   type ContextOption,
@@ -137,12 +141,41 @@ export function CaregiverHomeV2({ name }: { name: string }) {
   }
 
   return (
-    <CaregiverHomeV2Content
-      key={scope.activeLearnerId}
-      name={name}
-      learnerId={scope.activeLearnerId}
-      dateLine={dateLine}
-    />
+    <>
+      {/* Announcer lives OUTSIDE the keyed subtree — a live region that
+          remounts with the content it announces never fires (doc 14). */}
+      <CaregiverSwitchAnnouncer
+        learnerId={scope.activeLearnerId}
+        name={scope.nameFor(scope.activeLearnerId) ?? tc("aLearner")}
+      />
+      <CaregiverHomeV2Content
+        key={scope.activeLearnerId}
+        name={name}
+        learnerId={scope.activeLearnerId}
+        dateLine={dateLine}
+      />
+    </>
+  );
+}
+
+/** Polite announcement on learner switch only — silent on first mount. */
+function CaregiverSwitchAnnouncer({ learnerId, name }: { learnerId: string; name: string }) {
+  const th = useTranslations("home.common");
+  const prev = React.useRef<string | null>(null);
+  const [announcement, setAnnouncement] = React.useState("");
+
+  React.useEffect(() => {
+    if (prev.current !== null && prev.current !== learnerId) {
+      setAnnouncement(th("showingLearner", { name }));
+    }
+    prev.current = learnerId;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [learnerId]);
+
+  return (
+    <p className="sr-only" aria-live="polite">
+      {announcement}
+    </p>
   );
 }
 
@@ -228,7 +261,12 @@ function CaregiverHomeV2Content({
     window.setTimeout(() => setCheerSent(false), 2600);
   };
 
-  const hwList = homework.data ?? [];
+  // "Today's shared assignment to support" (doc 08): only OPEN assignments
+  // created today may drive the rung — a COMPLETED/FAILED task, or last
+  // week's, is not a support action.
+  const activeHwToday = (homework.data ?? []).filter(
+    (a) => isOpenHomework(a.status) && isToday(a.createdAt),
+  );
   const nextSession = nextUpcomingSession(sessions.data ?? []);
   const todaysUpdate = (feed.data ?? []).find((e) => isToday(e.occurredAt));
 
@@ -236,19 +274,19 @@ function CaregiverHomeV2Content({
     // G2d: observation requests are not on the wire yet — safe state; the
     // observation composer is NOT built, so this rung stays unreachable.
     observationRequested: false,
-    sharedAssignmentToday: canAssignments && hwList.length > 0,
+    sharedAssignmentToday: canAssignments && activeHwToday.length > 0,
     upcomingSession: canSchedule && Boolean(nextSession),
     unreadSharedUpdate: canProgress && Boolean(todaysUpdate),
   });
   const common = { role: "caregiver", actionType: primaryKind } as const;
 
   const primary =
-    primaryKind === "sharedAssignment" && hwList[0] ? (
+    primaryKind === "sharedAssignment" && activeHwToday[0] ? (
       <PrimaryActionCard
         {...common}
         icon="📚"
         title={t("primaryAssignment.title", { name: learnerName })}
-        why={`${hwList[0].subject} · ${t("primaryAssignment.count", { count: hwList.length })}`}
+        why={`${activeHwToday[0].subject} · ${t("primaryAssignment.count", { count: activeHwToday.length })}`}
         ctaLabel={t("primaryAssignment.cta")}
         href="/caregiver/assignments"
       />
@@ -257,7 +295,7 @@ function CaregiverHomeV2Content({
         {...common}
         icon="🗣️"
         title={nextSession.title}
-        why={dateTimeLabel(nextSession.startsAt)}
+        why={dateTimeLabel(nextSession.startsAt, locale)}
         ctaLabel={t("primarySession.cta")}
         href="/caregiver/sessions"
       />
@@ -324,10 +362,6 @@ function CaregiverHomeV2Content({
           </span>
         </div>
       )}
-      {/* Announce the re-scope politely after a learner switch. */}
-      <p className="sr-only" aria-live="polite">
-        {th("showingLearner", { name: learnerName })}
-      </p>
     </>
   );
 
@@ -400,7 +434,7 @@ function CaregiverHomeV2Content({
                       {nextSession.title}
                     </div>
                     <time dateTime={nextSession.startsAt} className="text-[12.5px] text-muted">
-                      {dateTimeLabel(nextSession.startsAt)}
+                      {dateTimeLabel(nextSession.startsAt, locale)}
                     </time>
                   </div>
                 </div>
@@ -529,31 +563,4 @@ function GrantPickCard() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Small date helpers (client-side rendering of server-provided times)  */
-/* ------------------------------------------------------------------ */
-
-function nextUpcomingSession(sessions: Session[]): Session | undefined {
-  const now = Date.now();
-  return [...sessions]
-    .filter((s) => Date.parse(s.endsAt ?? s.startsAt) >= now - 15 * 60000)
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
-}
-
-function isToday(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  return (
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate()
-  );
-}
-
-function dateTimeLabel(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "long",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(iso));
-}
+/* Session/date helpers come from the shared kit (locale threaded). */
