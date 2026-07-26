@@ -3,9 +3,9 @@
  * an in-process TTL+LRU store (zero infra); set REDIS_URL to share a cache across instances. Ported
  * from the legacy prompt/response caching pattern (see the `aivo_llm_cache_hit_total` SLO).
  *
- * Zero new dependencies / green CI: the `ioredis` client is loaded via a non-literal dynamic import
- * invisible to the typechecker + bundler, only when REDIS_URL is set. To enable:
- *   pnpm --filter @aivo/web add ioredis   &&   REDIS_URL=redis://redis:6379
+ * The `ioredis` client is imported lazily (only when REDIS_URL is set), but with a LITERAL
+ * specifier: it is a real dependency of this app, and hiding it behind a non-literal import
+ * kept it out of the traced standalone build entirely. To enable: set REDIS_URL.
  *
  * Test safety: under vitest, `cached()` bypasses the store (always runs the loader) UNLESS a test
  * injects a store via `_setCacheStore`. This prevents a tenant-keyed entry from one test bleeding
@@ -74,15 +74,24 @@ class RedisCache implements CacheStore {
   }
 }
 
-const optionalImport = new Function("specifier", "return import(specifier);") as (
-  specifier: string,
-) => Promise<unknown>;
+/**
+ * Literal specifier so Next's file tracer can see the dependency — the former
+ * `new Function(...)` indirection made it invisible, so `output: "standalone"`
+ * shipped without ioredis and this resolveStore() always hit the catch below.
+ * Unlike the rate limiter (which fails CLOSED and therefore 500'd every
+ * authenticated request), this one fails OPEN: production silently ran a
+ * per-pod MemoryCache instead of the shared Redis cache. Still wrong — a
+ * per-replica cache voids the cross-instance hit-rate the SLO assumes.
+ */
+async function loadIoredis(): Promise<unknown> {
+  return import("ioredis");
+}
 
 async function resolveStore(): Promise<CacheStore> {
   const url = process.env.REDIS_URL;
   if (!url) return new MemoryCache();
   try {
-    const mod = (await optionalImport("ioredis")) as { default?: new (u: string) => never } & (new (u: string) => never);
+    const mod = (await loadIoredis()) as { default?: new (u: string) => never } & (new (u: string) => never);
     const Ctor = (mod.default ?? mod) as new (u: string) => RedisCache["client" & never];
     return new RedisCache(new Ctor(url) as never);
   } catch (err) {
