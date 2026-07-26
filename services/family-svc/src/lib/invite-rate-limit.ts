@@ -230,14 +230,37 @@ async function maybeSweepExpired(db: DbExecutor, now: Date): Promise<void> {
 }
 
 /**
- * Test helper: clear this service's buckets so suites that assert exact
- * 429 boundaries start from a clean slate. No-op without a db handle (the
- * pure window-math tests don't need one).
+ * Test helper: clear the buckets for the SUBJECTS A TEST OWNS so suites that
+ * assert exact 429 boundaries start from a clean slate. No-op without a db
+ * handle (the pure window-math tests don't need one).
+ *
+ * `subjects` is mandatory when a db is passed. This helper used to wipe every
+ * `family_invite%` row, and because `node --test` runs test FILES in parallel
+ * processes against the same database, that wipe landed in the middle of
+ * another file's counting loop: invite-hygiene's "11th create is 429" saw its
+ * counter restart mid-loop and the 11th call fell through to the caregiver-cap
+ * 400 instead. A global wipe of shared cross-process state is not expressible
+ * on purpose.
  */
-export async function resetInviteRateLimitsForTest(db?: DbExecutor): Promise<void> {
+export async function resetInviteRateLimitsForTest(
+  db?: DbExecutor,
+  subjects?: string[],
+): Promise<void> {
   if (!db) return;
+  if (!subjects || subjects.length === 0) {
+    throw new Error(
+      "resetInviteRateLimitsForTest: pass the subject ids your test owns. " +
+        "Test files run in parallel processes against one database, so a " +
+        "global wipe erases another file's in-progress rate-limit counters.",
+    );
+  }
   await db.execute(
-    sql`DELETE FROM invite_rate_limits WHERE scope LIKE ${USER_INVITE_SCOPE + "%"} OR scope LIKE ${TENANT_INVITE_SCOPE + "%"}`,
+    sql`DELETE FROM invite_rate_limits
+        WHERE (scope LIKE ${USER_INVITE_SCOPE + "%"} OR scope LIKE ${TENANT_INVITE_SCOPE + "%"})
+          AND subject IN (${sql.join(
+            subjects.map((s) => sql`${s}`),
+            sql`, `,
+          )})`,
   );
 }
 

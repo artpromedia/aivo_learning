@@ -8132,7 +8132,7 @@
         "title": "Hausaufgabe erledigt\nTolle Arbeit, Jordan!",
         "growth": "Fortschritt",
         "starsEarned": "+{stars} Sterne verdient ⭐",
-        "levelSuffix": "  ·  Level {level}",
+        "levelSuffix": "  ·  Stufe {level}",
         "newBadge": "🏅 Neues Abzeichen: {names}",
         "newBadges": "🏅 Neue Abzeichen: {names}"
       },
