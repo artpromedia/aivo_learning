@@ -1030,7 +1030,10 @@
       "emptyTitle": "Pas encore de quiz de ton prof",
       "emptyBody": "Quand ton prof publiera un quiz, il apparaîtra ici.",
       "homeTitle": "Quiz",
-      "homeBody": "Fais les quiz de ton prof"
+      "homeBody": "Fais les quiz de ton prof",
+      "sending": "Envoi…",
+      "submitQuiz": "Envoyer le quiz  →",
+      "answerPlaceholder": "Ta réponse"
     },
     "lesson": {
       "stages": {
@@ -1786,7 +1789,9 @@
       "subprocessorsBody": "Services de confiance qui nous aident à faire fonctionner AIVO. Nous ne partageons que le strict nécessaire.",
       "subprocessorsTitle": "Sous-traitants",
       "subtitle": "Gérez le consentement, exportez vos données et demandez leur suppression — vous gardez toujours le contrôle.",
-      "title": "Confidentialité et données"
+      "title": "Confidentialité et données",
+      "activeSessions": "Sessions actives",
+      "thisDevice": "Cet appareil"
     },
     "recommendations": {
       "accept": "Accepter",
@@ -8124,7 +8129,12 @@
         "recapTitle": "Voici ce que tu as accompli",
         "seeRewards": "Voir mes récompenses",
         "sub": "Tu as fait preuve de concentration et de persévérance aujourd'hui.",
-        "title": "Devoirs terminés\nBeau travail, Jordan !"
+        "title": "Devoirs terminés\nBeau travail, Jordan !",
+        "growth": "progression",
+        "starsEarned": "+{stars} étoiles gagnées ⭐",
+        "levelSuffix": "  ·  Niveau {level}",
+        "newBadge": "🏅 Nouveau badge : {names}",
+        "newBadges": "🏅 Nouveaux badges : {names}"
       },
       "home": {
         "calm": "Calme",
@@ -9396,12 +9406,12 @@
         "manageBillingWeb": "Gérez la facturation (carte, factures, annulation) depuis aivo sur le web.",
         "choosePlan": "Choisissez un forfait",
         "perMonth": "/mois",
-        "currentPlan": "Forfait actuel",
+        "currentPlan": "Formule actuelle",
         "waitingPayment": "En attente de la confirmation du paiement…",
         "waitingBody": "Terminez le paiement dans votre navigateur, puis revenez ici. Paiement pas encore confirmé — cela peut prendre une minute après le paiement ; votre forfait se met à jour dès qu'il est actif.",
         "checkAgain": "Vérifier à nouveau",
         "backToPlans": "Retour aux forfaits",
-        "trialNote": "Essai gratuit de {days} jours — carte requise, aucun débit avant la fin de l'essai.",
+        "trialNote": "Essai — se termine le {date}. Aucun prélèvement avant cette date.",
         "learnersLoadFailed": "Impossible de charger vos apprenants — appuyez pour réessayer.",
         "addLearnerFirst": "Les forfaits sont par apprenant — ajoutez un apprenant avant de commencer un forfait.",
         "planFor": "Ce forfait est pour",
@@ -9438,7 +9448,28 @@
         "alreadyOnPlan": "Vous avez déjà le forfait {plan}.",
         "manageFreeEnterprise": "Gérez les changements vers Free ou Enterprise depuis les paramètres de votre forfait sur le web.",
         "switchFailed": "Impossible de changer de forfait — réessayez.",
-        "switchedToPlan": "Vous êtes passé au forfait {plan}."
+        "switchedToPlan": "Vous êtes passé au forfait {plan}.",
+        "managePlan": "Gérer la formule",
+        "managePlanSub": "Consultez la formule de chaque apprenant, les matières incluses et le temps hebdomadaire.",
+        "learnerPlanKicker": "Formule de {name}",
+        "trial": "Essai",
+        "trialEndFallback": "à la fin de la période d'essai",
+        "cancelNote": "Ne sera pas renouvelé après le {date}.",
+        "currentPeriodFallback": "la période en cours",
+        "orgNote": "Cet apprenant est parrainé par un établissement. Contactez l'administrateur de votre école ou de votre district pour modifier l'accès.",
+        "weeklyTime": "Temps d'apprentissage cette semaine",
+        "weeklyUsed": "{used} / {limit} min",
+        "resets": "Réinitialisation le {date}",
+        "usageUnavailable": "Le suivi hebdomadaire n'est pas disponible pour le moment. La formule et les matières affichées sont à jour.",
+        "subjectsSaved": "Matières enregistrées — vos choix sont actifs.",
+        "additionalSubjects": "Matières supplémentaires (Pro)",
+        "subjectsChosen": "{chosen} / {limit} choisies",
+        "subjectsSub": "Choisissez jusqu'à {limit} matières pour cet apprenant. Orthophonie et Socio-émotionnel sont réservées à Premium.",
+        "saving": "Enregistrement…",
+        "saveSubjects": "Enregistrer les matières",
+        "unsavedChanges": "Modifications non enregistrées",
+        "saveFailed": "Votre sélection de matières n'a pas pu être enregistrée. Veuillez réessayer.",
+        "unsavedGuard": "Votre sélection de matières n'est pas encore enregistrée."
       },
       "parentCalendar": {
         "title": "Calendrier",
@@ -9576,7 +9607,8 @@
         "motivators": "Facteurs de motivation",
         "careTeam": "L'équipe de soin de {name}",
         "careTeamSub": "Chacun ne voit que ce que vous autorisez.",
-        "manageCareTeam": "Gérer l'équipe de soin"
+        "manageCareTeam": "Gérer l'équipe de soin",
+        "parentEmailPlaceholder": "parent@email.com"
       },
       "brainCloneWatch": {
         "confHigh": "Confiance élevée",
@@ -9730,7 +9762,8 @@
         "confirmPasswordLabel": "Confirmer le mot de passe",
         "passwordsDontMatch": "Les mots de passe ne correspondent pas",
         "resetting": "Réinitialisation…",
-        "resetPassword": "Réinitialiser le mot de passe"
+        "resetPassword": "Réinitialiser le mot de passe",
+        "recoveryCodePlaceholder": "XXXX-XXXX-XXXX"
       },
       "login": {
         "parent": "Parent",
@@ -9863,7 +9896,8 @@
         "deviceSignedOut": "Session de l'appareil déconnectée.",
         "deviceSignOutFailed": "Impossible de déconnecter la session de l'appareil.",
         "otherSignedOut": "Autres sessions déconnectées.",
-        "sessionsSignOutFailed": "Impossible de déconnecter les sessions."
+        "sessionsSignOutFailed": "Impossible de déconnecter les sessions.",
+        "emailPlaceholder": "nom@email.com"
       },
       "play": {
         "quests": "Quêtes",
@@ -10260,7 +10294,8 @@
         "saving": "Enregistrement…",
         "saveNote": "Enregistrer la note",
         "recentNotes": "NOTES RÉCENTES",
-        "by": "par {role}"
+        "by": "par {role}",
+        "defaultCategory": "Thérapie"
       },
       "rewards": {
         "earnedHeading": "Regarde tout ce que tu as gagné !",
@@ -10355,6 +10390,124 @@
         "deliveryFailed": "Échec de l’envoi — affiché ici pour que rien ne se perde",
         "open": "Ouvrir",
         "markDone": "Marquer comme terminée"
+      },
+      "caregiverHome": {
+        "hi": "Bonjour",
+        "heroTitle": "Voici où en est {name}.",
+        "heroSub": "Vous pouvez suivre les progrès de {name} et l'encourager. L'accès partagé est appliqué côté serveur.",
+        "liveUpdates": "Actualités en direct",
+        "live": "En direct",
+        "noActivity": "Aucune activité récente pour l'instant.",
+        "homework": "Devoirs",
+        "noHomework": "Aucun devoir pour le moment.",
+        "upcomingSessions": "Prochaines séances",
+        "noSessions": "Aucune séance programmée.",
+        "iepGoals": "Objectifs du PEI",
+        "noIep": "Aucun PEI enregistré.",
+        "reports": "Rapports",
+        "noReports": "Aucun rapport pour l'instant.",
+        "notificationsOn": "Notifications : e-mails activés",
+        "notificationsOff": "Notifications : e-mails désactivés",
+        "sendEncouragement": "Envoyer un encouragement",
+        "encouragementSub": "Un petit mot fait beaucoup.",
+        "sent": "Envoyé",
+        "cheerSentA11y": "{label} envoyé",
+        "cheerSendA11y": "Envoyer {label}",
+        "sentBanner": "« {label} » envoyé à {name}.",
+        "sendFailed": "Impossible d'envoyer l'encouragement.",
+        "cheerGreatJob": "Bravo !",
+        "cheerKeepGoing": "Continue !",
+        "cheerSoProud": "Très fier de toi !",
+        "cheerLoveYou": "Je t'aime !",
+        "atAGlance": "{name} EN UN COUP D'ŒIL",
+        "homeworkStatus": "{count} exercices · {status}",
+        "goalsOnTrack": "{onTrack} sur {total} en bonne voie"
+      },
+      "careTeam": {
+        "pickLearnerTitle": "Choisissez d'abord un apprenant",
+        "pickLearnerBody": "Ouvrez un apprenant depuis votre accueil pour gérer son équipe.",
+        "backHome": "Retour à l'accueil",
+        "backTo": "Retour à {name}",
+        "title": "Équipe de {name}",
+        "sub": "Invitez les personnes qui accompagnent {name}. Chacune ne voit que ce que vous autorisez.",
+        "inviteHead": "Inviter un membre",
+        "inviteSub": "Choisissez un rôle, ajoutez son e-mail et nous enverrons une invitation.",
+        "theirRole": "Son rôle",
+        "emailAddress": "Adresse e-mail",
+        "sendInvite": "Envoyer l'invitation",
+        "onTeam": "Dans l'équipe",
+        "peopleCount": "{count} personnes",
+        "remind": "Relancer",
+        "reminded": "Relancé",
+        "remindA11y": "Relancer {name}",
+        "remove": "Retirer",
+        "removeA11y": "Retirer {name}",
+        "inviteFailed": "Impossible d'envoyer l'invitation — réessayez.",
+        "inviteSent": "Invitation {role} envoyée à {email}.",
+        "remindFailed": "Impossible de relancer {name}.",
+        "remindSent": "Nous avons relancé {name}.",
+        "removeFailed": "Impossible de retirer {name}.",
+        "removed": "{name} a été retiré de l'équipe.",
+        "seatsNoneOrg": "Plus de place {role} sur le contrat de cet apprenant — contactez l'administrateur de votre organisation.",
+        "seatsUpgrade": "Toutes les places {role} sont occupées. Passez à {plan} pour en ajouter une, ou remplacez quelqu'un.",
+        "seatsFull": "Toutes les places {role} sont occupées. Retirez ou suspendez un {role} pour inviter quelqu'un.",
+        "roleTeacher": "Enseignant",
+        "roleTeacherSub": "Classe et devoirs",
+        "roleCaregiver": "Aidant",
+        "roleCaregiverSub": "Proche ou assistant",
+        "roleTherapist": "Thérapeute",
+        "roleTherapistSub": "Orthophonie, ergothérapie, accompagnement",
+        "statusContributed": "A contribué",
+        "statusAccepted": "A rejoint",
+        "statusInvited": "Invitation envoyée · en attente",
+        "statusExpired": "Invitation expirée · renvoyez-la",
+        "statusRevoked": "Accès retiré",
+        "statusDeclined": "Invitation refusée",
+        "emailPlaceholder": "collegue@email.com"
+      },
+      "scopeGate": {
+        "noAccessTitle": "Rien ne vous a encore été partagé",
+        "noAccessBody": "Une famille doit d'abord vous partager un apprenant. Demandez-leur de vous envoyer une invitation d'aidant.",
+        "chooseTitle": "Choisissez un apprenant",
+        "chooseBody": "Sélectionnez ci-dessus l'un des apprenants partagés avec vous pour continuer.",
+        "notSharedTitle": "Non partagé",
+        "notSharedBody": "La famille ne vous a pas partagé {section} pour cet apprenant. Si vous avez besoin d'y accéder, demandez-leur de mettre à jour vos autorisations d'aidant.",
+        "sections": {
+          "goals": "les objectifs",
+          "assignments": "les devoirs",
+          "progress": "les progrès",
+          "calendar": "le calendrier",
+          "notifications": "les notifications",
+          "sessions": "les séances",
+          "reports": "les rapports"
+        }
+      },
+      "learnerHome": {
+        "greeting": "Salut {name} ! ☁️",
+        "cloudIntro": "Je suis Cloud. Je suis ravi de te voir !",
+        "listen": "Écouter",
+        "hearMeSpeak": "Écoute-moi",
+        "nextStep": "TA PROCHAINE ÉTAPE",
+        "startNewLesson": "Commence une nouvelle leçon",
+        "onARoll": "Tu es lancé ! Continuons ton histoire.",
+        "pickATutor": "Choisis un tuteur et commence une nouvelle quête.",
+        "continueQuest": "Continuer la quête  →",
+        "browseTutors": "Voir les tuteurs  →",
+        "continueLessonA11y": "Continuer ta leçon",
+        "homeworkHelper": "Aide aux devoirs",
+        "homeworkSub": "Tu as des devoirs ? Prends une photo et on les fait ensemble.",
+        "yourJourney": "Ton parcours",
+        "keepGoing": "Continue, tu t'en sors très bien !",
+        "makingProgress": "Tu progresses !",
+        "lessonsDone": "{done} leçons sur {total} terminées — continue !",
+        "firstLesson": "Commençons ta première leçon !",
+        "encouragement": "Tu es capable, tu apprends, et tu n'es pas seul. Je suis là pour toi.",
+        "spokenGreeting": "Salut {name} ! Je suis Cloud. Je suis ravi de te voir. Touche une carte pour commencer à apprendre."
+      },
+      "therapistGoals": {
+        "title": "Objectifs thérapeutiques",
+        "titleWithClient": "Objectifs thérapeutiques · {name}",
+        "sub": "Suivez les objectifs d'articulation et de langage ; contribuez au PEI."
       }
     },
     "roleName": {
@@ -10415,6 +10568,73 @@
     },
     "identity": {
       "unnamed": "Votre compte"
+    },
+    "components": {
+      "assessmentForm": {
+        "loadError": "Nous n'avons pas pu charger l'évaluation.",
+        "tryAgain": "Réessayer",
+        "saveError": "Enregistrement impossible — veuillez réessayer.",
+        "back": "Retour",
+        "stepOf": "Étape {step} sur {total}",
+        "saving": "Enregistrement…",
+        "continue": "Continuer"
+      },
+      "errorBoundary": {
+        "title": "Un problème est survenu",
+        "body": "Pas d'inquiétude : votre travail est enregistré au fur et à mesure. Réessayons.",
+        "tryAgain": "Réessayer"
+      },
+      "pinPad": {
+        "delete": "Supprimer"
+      },
+      "switchScan": {
+        "scanning": "Balayage · {index}/{total}",
+        "hint": "Appuyez sur Sélectionner (ou la barre d'espace) pour choisir",
+        "next": "Suivant",
+        "select": "Sélectionner",
+        "scanNextA11y": "Balayer le suivant",
+        "selectA11y": "Sélectionner l'élément en surbrillance"
+      },
+      "tutorSurface": {
+        "sayOrType": "Dites ou saisissez votre réponse",
+        "typeAnswer": "Saisissez votre réponse",
+        "submit": "Envoyer"
+      },
+      "learnerHeader": {
+        "safeSpace": "Espace sûr",
+        "greeting": "Salut {name} ! 👋",
+        "learningTheme": "THÈME D'APPRENTISSAGE",
+        "supportLevelLabel": "NIVEAU D'AIDE · {label}",
+        "access": "ACCESSIBILITÉ",
+        "switchScan": "⦿ Balayage {state}",
+        "audioFirst": "🔊 Audio d'abord {state}",
+        "on": "ACTIVÉ",
+        "off": "DÉSACTIVÉ",
+        "signOut": "Se déconnecter",
+        "menu": "Menu",
+        "supportLevelA11y": "Niveau d'aide {level}"
+      },
+      "roleBits": {
+        "generated": "Généré le {date}",
+        "sessionsReview": "{done}/{total} séances · révision {date}",
+        "overallMastery": "Maîtrise globale",
+        "vsLastPeriod": "▲ {pct}% par rapport à la période précédente",
+        "bySubject": "Par matière",
+        "openLearner": "Ouvrir {name}",
+        "masteryNew": "Émergent",
+        "masteryBuilding": "En progression",
+        "masteryOnGrade": "Au niveau",
+        "masteryAdvanced": "Avancé"
+      },
+      "brainClone": {
+        "mainBrain": "Cerveau principal AIVO",
+        "mainBrainSub": "La base pédagogique commune",
+        "synthesizes": "synthétise et personnalise →",
+        "learnerBrain": "Cerveau d'apprentissage de {name}",
+        "personalizedDistinct": "Personnalisé et unique",
+        "becomingPersonalized": "En cours de personnalisation",
+        "visualA11y": "Le cerveau principal AIVO, à gauche, synthétise et personnalise le cerveau d'apprentissage de {name}, à droite."
+      }
     }
   },
   "homeworkHelper": {

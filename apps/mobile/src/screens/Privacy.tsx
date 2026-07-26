@@ -111,11 +111,11 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
       </Card>
       {sessions.data?.length ? (
         <Card style={{ marginTop: 14 }}>
-          <Text style={s.section}>Active sessions</Text>
+          <Text style={s.section}>{t("activeSessions")}</Text>
           {sessions.data?.map((sess, index) => (
             <View key={sess.id} style={[s.row, index < (sessions.data?.length ?? 0) - 1 && s.divider]}>
               <View style={{ flex: 1 }}>
-                <Text style={s.rowTitle}>{sess.current ? "This device" : sess.id}</Text>
+                <Text style={s.rowTitle}>{sess.current ? t("thisDevice") : sess.id}</Text>
                 <Text style={s.rowSub}>{new Date(sess.createdAt).toLocaleString()}</Text>
               </View>
               {sess.current ? <Tag label={t("active")} tone="ok" /> : null}

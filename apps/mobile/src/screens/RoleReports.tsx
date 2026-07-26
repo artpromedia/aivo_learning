@@ -146,7 +146,7 @@ function CaregiverReportsView() {
         hasActive={!!active}
         permitted={permitted}
         loading={loading}
-        label="reports"
+        sectionKey="reports"
       >
         {bits.length ? <Text style={s.strip}>{bits.join(" · ")}</Text> : null}
         <DataState<Report[]> r={reports} isEmpty={(d) => !d || d.length === 0}>

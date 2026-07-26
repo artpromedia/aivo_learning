@@ -3,6 +3,7 @@ import { View, Text, Pressable, Platform, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";
+import { useTranslations } from "@mobile/i18n";
 
 interface Target { id: string; fn: () => void; label?: string }
 interface ScanCtx {
@@ -18,6 +19,7 @@ const Ctx = React.createContext<ScanCtx | null>(null);
  *  CANONICAL accessibility contract (learner-tunable, clamped, synced across
  *  devices via learnerProfile) — not a hardcoded constant. */
 export function SwitchScanProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("mobile.components.switchScan");
   const { scanning, audioFirst, scanDelayMs } = useLearnerProfile();
   const targets = React.useRef<Target[]>([]);
   const [order, setOrder] = React.useState<string[]>([]);
@@ -72,11 +74,11 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
       {scanning && order.length ? (
         <View style={s.bar} accessibilityRole="toolbar">
           <View style={{ flex: 1 }}>
-            <Text style={s.barTitle}>Scanning · {(idx % order.length) + 1}/{order.length}</Text>
-            <Text style={s.barHint}>Tap Select (or press Space) to choose</Text>
+            <Text style={s.barTitle}>{t("scanning", { index: (idx % order.length) + 1, total: order.length })}</Text>
+            <Text style={s.barHint}>{t("hint")}</Text>
           </View>
-          <Pressable onPress={next} accessibilityRole="button" accessibilityLabel="Scan next" style={s.nextBtn}><Text style={s.nextText}>Next</Text></Pressable>
-          <Pressable onPress={select} accessibilityRole="button" accessibilityLabel="Select highlighted" style={s.selectBtn}><Text style={s.selectText}>● Select</Text></Pressable>
+          <Pressable onPress={next} accessibilityRole="button" accessibilityLabel={t("scanNextA11y")} style={s.nextBtn}><Text style={s.nextText}>{t("next")}</Text></Pressable>
+          <Pressable onPress={select} accessibilityRole="button" accessibilityLabel={t("selectA11y")} style={s.selectBtn}><Text style={s.selectText}>{`● ${t("select")}`}</Text></Pressable>
         </View>
       ) : null}
     </Ctx.Provider>

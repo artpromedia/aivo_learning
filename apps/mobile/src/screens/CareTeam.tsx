@@ -10,19 +10,24 @@ import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 
-const ROLES: { id: TeamMember["teamRole"]; label: string; sub: string; icon: string }[] = [
-  { id: "teacher", label: "Teacher", sub: "Classroom + assignments", icon: "students" },
-  { id: "caregiver", label: "Caregiver", sub: "Family member or aide", icon: "shield" },
-  { id: "therapist", label: "Therapist", sub: "Speech, OT, counseling", icon: "notes" },
+/** Invitable roles. Labels are message KEYS: the card is the parent's first
+ *  read of what each role can see, and it was shipping English to every
+ *  locale. */
+const ROLES: { id: TeamMember["teamRole"]; labelKey: string; subKey: string; icon: string }[] = [
+  { id: "teacher", labelKey: "roleTeacher", subKey: "roleTeacherSub", icon: "students" },
+  { id: "caregiver", labelKey: "roleCaregiver", subKey: "roleCaregiverSub", icon: "shield" },
+  { id: "therapist", labelKey: "roleTherapist", subKey: "roleTherapistSub", icon: "notes" },
 ];
 const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accepted: "info", invited: "warn", expired: "warn", revoked: "info", declined: "warn" };
-const statusLine: Record<string, string> = { contributed: "Shared input", accepted: "Joined", invited: "Invitation sent · waiting to join", expired: "Invitation expired · resend to try again", revoked: "Access removed", declined: "Invitation declined" };
+/** Invitation-status lines, by server status value → message key. */
+const statusKey: Record<string, string> = { contributed: "statusContributed", accepted: "statusAccepted", invited: "statusInvited", expired: "statusExpired", revoked: "statusRevoked", declined: "statusDeclined" };
 const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
 
 /** Care-team hub: invite teammates + manage the team. Wired to @/lib/api (TeamHub.dc.html). */
 export function CareTeam({ tablet }: { tablet?: boolean }) {
   const { detail, activeLearnerId, setScreen } = useApp();
   const tc = useTranslations("common");
+  const t = useTranslations("mobile.pages.careTeam");
   // Learner in context, else the guardian's ACTIVE learner.
   //
   // The nav registry lists Care team as a learner-scoped parent destination, so
@@ -44,6 +49,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   const ent = useData<TeamEntitlements | null>(() => api.getTeamEntitlements(id), [id], null);
   const seat = ent.data?.roles?.[role as CollaborationSeatRole] ?? null;
   const seatBlocked = ent.status === "success" && seat ? !seat.allowed : false;
+  const roleLabel = t(ROLES.find((rr) => rr.id === role)?.labelKey ?? "roleTeacher");
   const SEAT_ROLES: CollaborationSeatRole[] = ["parent", "caregiver", "therapist", "teacher"];
   const occupied = (rs: { activeCount: number; pendingReservedCount: number; suspendedCount: number }) =>
     rs.activeCount + rs.pendingReservedCount + rs.suspendedCount;
@@ -65,8 +71,8 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     const to = email.trim();
     if (!to) return;
     const res = await api.sendInvite({ learnerId: id, role, inviteeEmail: to });
-    if (res.status === "error") { flash(`Couldn't send the invite — try again.`); return; }
-    flash(`Sent a ${role} invite to ${to}.`);
+    if (res.status === "error") { flash(t("inviteFailed")); return; }
+    flash(t("inviteSent", { role: t(`role${role.charAt(0).toUpperCase()}${role.slice(1)}`), email: to }));
     setEmail("");
     r.reload(); // show the new "invited" member
     ent.reload(); // refresh server-authoritative seat usage
@@ -76,14 +82,14 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     const res = await api.remindTeamMember(id, m.teamRole, m.id);
     if (res.status === "error") {
       setReminded((s) => { const n = new Set(s); n.delete(m.id); return n; });
-      flash(`Couldn't remind ${m.name}.`);
-    } else flash(`We nudged ${m.name}.`);
+      flash(t("remindFailed", { name: m.name }));
+    } else flash(t("remindSent", { name: m.name }));
   };
   const remove = async (m: TeamMember) => {
     const res = await api.revokeTeamMember(id, m.teamRole, m.id);
-    if (res.status === "error") { flash(`Couldn't remove ${m.name}.`); return; }
+    if (res.status === "error") { flash(t("removeFailed", { name: m.name })); return; }
     setRemoved((s) => new Set(s).add(m.id));
-    flash(`Removed ${m.name} from the team.`);
+    flash(t("removed", { name: m.name }));
   };
 
   // Honest guard: reached without a learner in context (e.g. a bare "team"
@@ -91,10 +97,10 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   if (!id) {
     return (
       <View>
-        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>Pick a learner first</Text>
-        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.body }}>Open a learner from your home screen to manage their care team.</Text>
+        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
+        <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerBody")}</Text>
         <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Text style={{ color: "#fff", fontWeight: "800" }}>Back to home</Text>
+          <Text style={{ color: "#fff", fontWeight: "800" }}>{t("backHome")}</Text>
         </Pressable>
       </View>
     );
@@ -104,14 +110,14 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     <View>
       <Pressable onPress={() => setScreen("learner-detail")} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
-        <Text style={s.backText}>Back to {name}</Text>
+        <Text style={s.backText}>{t("backTo", { name })}</Text>
       </Pressable>
 
       <View style={s.head}>
         <View style={s.headIcon}><Icon name="learners" size={20} color={C.primary} /></View>
         <View style={{ flex: 1 }}>
-          <Text style={s.title}>{name}'s care team</Text>
-          <Text style={s.sub}>Invite the people who support {name}. Everyone sees only what you allow.</Text>
+          <Text style={s.title}>{t("title", { name })}</Text>
+          <Text style={s.sub}>{t("sub", { name })}</Text>
         </View>
       </View>
 
@@ -122,8 +128,8 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
       {(() => {
         const inviteCard = (
           <Card>
-            <Text style={s.cardHead}>Invite a teammate</Text>
-            <Text style={s.cardSub}>Pick a role, add their email, and we'll send a warm invitation.</Text>
+            <Text style={s.cardHead}>{t("inviteHead")}</Text>
+            <Text style={s.cardSub}>{t("inviteSub")}</Text>
 
             {/* Per-role seat usage (server-authoritative; parity with web). */}
             {ent.status === "success" && ent.data ? (
@@ -143,7 +149,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
               </View>
             ) : null}
 
-            <Text style={s.label}>Their role</Text>
+            <Text style={s.label}>{t("theirRole")}</Text>
             <View style={{ gap: 9 }}>
               {ROLES.map((rr) => (
                 <Pressable key={rr.id} onPress={() => setRole(rr.id)} style={[s.role, role === rr.id && s.roleActive]}>
@@ -151,36 +157,36 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                     <Icon name={rr.icon} size={17} color={role === rr.id ? C.primary : C.muted} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.roleLabel}>{rr.label}</Text>
-                    <Text style={s.roleSub}>{rr.sub}</Text>
+                    <Text style={s.roleLabel}>{t(rr.labelKey)}</Text>
+                    <Text style={s.roleSub}>{t(rr.subKey)}</Text>
                   </View>
                   {role === rr.id ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
                 </Pressable>
               ))}
             </View>
-            <Text style={s.label}>Email address</Text>
-            <TextInput value={email} onChangeText={setEmail} placeholder="teammate@email.com" placeholderTextColor={C.slateMutedLight}
+            <Text style={s.label}>{t("emailAddress")}</Text>
+            <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
               autoCapitalize="none" keyboardType="email-address" style={s.input} />
             {seatBlocked ? (
               <View style={s.seatBlocked} accessibilityLiveRegion="polite">
                 <Text style={s.seatBlockedText}>
                   {ent.data?.sponsorshipType === "enterprise"
-                    ? `No ${role} seats left on this learner's contract — contact your organization admin.`
+                    ? t("seatsNoneOrg", { role: roleLabel })
                     : seat?.recommendedPlanId
-                      ? `All ${role} seats are in use. Upgrade to ${seat.recommendedPlanId} to add another, or replace someone.`
-                      : `All ${role} seats are in use. Remove or pause an existing ${role} to invite someone new.`}
+                      ? t("seatsUpgrade", { role: roleLabel, plan: seat.recommendedPlanId })
+                      : t("seatsFull", { role: roleLabel })}
                 </Text>
               </View>
             ) : (
-              <View style={{ marginTop: 12 }}><GradientButton label="Send invite" icon="messages" onPress={send} /></View>
+              <View style={{ marginTop: 12 }}><GradientButton label={t("sendInvite")} icon="messages" onPress={send} /></View>
             )}
           </Card>
         );
         const teamSection = (
           <View>
             <View style={[s.onTeamHead, tablet && { marginTop: 0 }]}>
-              <Text style={s.cardHead}>On the team</Text>
-              <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{team.filter((m) => !removed.has(m.id)).length} people</Text>}</DataState>
+              <Text style={s.cardHead}>{t("onTeam")}</Text>
+              <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{t("peopleCount", { count: team.filter((m) => !removed.has(m.id)).length })}</Text>}</DataState>
             </View>
             <DataState<TeamMember[]> r={r} isEmpty={(d) => d.filter((m) => !removed.has(m.id)).length === 0}>
               {(team) => (
@@ -198,22 +204,25 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                           <Text style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
                         </View>
                       </View>
-                      <Text style={s.statusLine}>{statusLine[m.status] ?? m.status}</Text>
+                      {/* Unknown server status falls back to the raw value
+                          rather than a guessed translation — an unrecognised
+                          state should look unrecognised, not invented. */}
+                      <Text style={s.statusLine}>{statusKey[m.status] ? t(statusKey[m.status]) : m.status}</Text>
                       <View style={s.actions}>
                         {m.status === "invited" || m.status === "expired" ? (
                           reminded.has(m.id) ? (
                             <View style={[s.remind, s.remindDone]} accessibilityRole="text">
-                              <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={[s.remindText, { color: C.teal }]}>Reminded</Text>
+                              <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={[s.remindText, { color: C.teal }]}>{t("reminded")}</Text>
                             </View>
                           ) : (
-                            <Pressable onPress={() => remind(m)} accessibilityRole="button" accessibilityLabel={`Remind ${m.name}`} style={s.remind}>
-                              <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>Remind</Text>
+                            <Pressable onPress={() => remind(m)} accessibilityRole="button" accessibilityLabel={t("remindA11y", { name: m.name })} style={s.remind}>
+                              <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>{t("remind")}</Text>
                             </Pressable>
                           )
                         ) : null}
                         {ACTIVE_STATUS.includes(m.status) ? (
-                          <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={`Remove ${m.name}`}>
-                            <Text style={s.remove}>Remove</Text>
+                          <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
+                            <Text style={s.remove}>{t("remove")}</Text>
                           </Pressable>
                         ) : null}
                       </View>

@@ -58,7 +58,7 @@ export function ParentSessions() {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{learner ? t("subForLearner", { name: learner.firstName }) : t("sub")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="sessions">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="sessions">
         {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
         {ready ? (
           <Pressable onPress={openReady} accessibilityRole="button">

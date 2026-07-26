@@ -5,6 +5,7 @@ import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { TIER_ORDER, TIERS, type SupportLevel } from "@mobile/tierTheme";
 import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 
@@ -27,13 +28,14 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
   const { screen, setScreen, logout } = useApp();
   const { tierId, setTierId, level, setLevel, a11y, scanning, setScanning, audioFirst, setAudioFirst } = useLearnerProfile();
   const [menu, setMenu] = React.useState(false);
+  const t = useTranslations("mobile.components.learnerHeader");
   const go = (id: string) => { setScreen(id); setMenu(false); };
 
   return (
     <View style={s.header}>
       <View style={s.left}>
         {tablet ? null : (
-          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Menu" style={s.menuBtn}>
+          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} style={s.menuBtn}>
             <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
           </Pressable>
         )}
@@ -42,7 +44,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
       <View style={s.right}>
         <View style={s.badge}>
           <Icon name="shield" size={14} color={C.teal} />
-          <Text style={s.badgeText}>Safe Space</Text>
+          <Text style={s.badgeText}>{t("safeSpace")}</Text>
         </View>
         <View style={s.avatar}><Text style={s.avatarText}>{name[0]}</Text></View>
       </View>
@@ -51,7 +53,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
         <Pressable style={s.scrim} onPress={() => setMenu(false)}>
           {/* Sheet absorbs the press so taps inside don't trigger the scrim's close. */}
           <Pressable style={s.sheet} onPress={undefined}>
-            <Text style={s.sheetName}>Hi {name}! 👋</Text>
+            <Text style={s.sheetName}>{t("greeting", { name })}</Text>
             {NAV.map((it) => {
               const active = screen === it.id;
               return (
@@ -64,7 +66,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
               );
             })}
             <View style={s.prefBlock}>
-              <Text style={s.prefLabel}>LEARNING THEME</Text>
+              <Text style={s.prefLabel}>{t("learningTheme")}</Text>
               <View style={s.prefRow}>
                 {TIER_ORDER.map((id) => {
                   const active = tierId === id;
@@ -77,12 +79,12 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
               </View>
             </View>
             <View style={s.prefBlock}>
-              <Text style={s.prefLabel}>SUPPORT LEVEL · {a11y.label}</Text>
+              <Text style={s.prefLabel}>{t("supportLevelLabel", { label: a11y.label })}</Text>
               <View style={s.prefRow}>
                 {([1, 2, 3, 4, 5] as SupportLevel[]).map((l) => {
                   const active = level === l;
                   return (
-                    <Pressable key={l} onPress={() => setLevel(l)} accessibilityLabel={`Support level ${l}`} style={[s.levelBtn, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                    <Pressable key={l} onPress={() => setLevel(l)} accessibilityLabel={t("supportLevelA11y", { level: l })} style={[s.levelBtn, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
                       <Text style={[s.levelText, active && { color: "#fff" }]}>{l}</Text>
                     </Pressable>
                   );
@@ -90,18 +92,18 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
               </View>
             </View>
             <View style={s.prefBlock}>
-              <Text style={s.prefLabel}>ACCESS</Text>
+              <Text style={s.prefLabel}>{t("access")}</Text>
               <View style={s.prefRow}>
                 <Pressable onPress={() => setScanning(!scanning)} accessibilityRole="switch" accessibilityState={{ checked: scanning }} style={[s.togglePill, scanning && { backgroundColor: C.primary, borderColor: C.primary }]}>
-                  <Text style={[s.togglePillText, scanning && { color: "#fff" }]}>⦿ Switch scan {scanning ? "ON" : "OFF"}</Text>
+                  <Text style={[s.togglePillText, scanning && { color: "#fff" }]}>{t("switchScan", { state: scanning ? t("on") : t("off") })}</Text>
                 </Pressable>
                 <Pressable onPress={() => setAudioFirst(!audioFirst)} accessibilityRole="switch" accessibilityState={{ checked: audioFirst }} style={[s.togglePill, audioFirst && { backgroundColor: C.primary, borderColor: C.primary }]}>
-                  <Text style={[s.togglePillText, audioFirst && { color: "#fff" }]}>🔊 Audio-first {audioFirst ? "ON" : "OFF"}</Text>
+                  <Text style={[s.togglePillText, audioFirst && { color: "#fff" }]}>{t("audioFirst", { state: audioFirst ? t("on") : t("off") })}</Text>
                 </Pressable>
               </View>
             </View>
             <Pressable onPress={logout} style={s.signout}>
-              <Text style={s.signoutText}>Sign out</Text>
+              <Text style={s.signoutText}>{t("signOut")}</Text>
             </Pressable>
           </Pressable>
         </Pressable>

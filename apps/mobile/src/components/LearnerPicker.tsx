@@ -30,6 +30,7 @@ import { C, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { useData, present } from "@mobile/useData";
 import {
   getCaregiverEffective,
@@ -200,7 +201,7 @@ export function ScopeGate({
   hasActive,
   permitted,
   loading,
-  label,
+  sectionKey,
   children,
 }: {
   scope: LearnerScope;
@@ -209,29 +210,24 @@ export function ScopeGate({
   hasActive: boolean;
   permitted: boolean;
   loading: boolean;
-  label: string;
+  /** Section key under mobile.pages.scopeGate.sections. A KEY, not a phrase:
+   *  it is interpolated into a sentence, and passing an English fragment
+   *  ("the calendar") meant every locale produced a half-translated message
+   *  with English grammar embedded in it. */
+  sectionKey: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("mobile.pages.scopeGate");
   if (scope === "parent") return <>{children}</>;
   if (loading && !hasActive) return null;
   if (noAccess) {
-    return (
-      <Notice
-        title="Nothing shared with you yet"
-        body="A family needs to share a learner with you before this appears. Ask them to send you a caregiver invitation."
-      />
-    );
+    return <Notice title={t("noAccessTitle")} body={t("noAccessBody")} />;
   }
   if (mustChoose) {
-    return <Notice title="Choose a learner" body="Select one of the learners shared with you above to continue." />;
+    return <Notice title={t("chooseTitle")} body={t("chooseBody")} />;
   }
   if (hasActive && !permitted) {
-    return (
-      <Notice
-        title="Not shared"
-        body={`The family hasn't shared ${label} for this learner with you. If you need access, ask them to update your caregiver permissions.`}
-      />
-    );
+    return <Notice title={t("notSharedTitle")} body={t("notSharedBody", { section: t(`sections.${sectionKey}`) })} />;
   }
   if (!hasActive) return null;
   return <>{children}</>;

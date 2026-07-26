@@ -91,7 +91,7 @@ export function TherapistNotes() {
             {items.map((o) => (
               <Card key={o.id}>
                 <View style={s.noteHead}>
-                  <Text style={s.noteCat}>{o.category || "Therapy"}</Text>
+                  <Text style={s.noteCat}>{o.category || t("defaultCategory")}</Text>
                   {o.date ? <Text style={s.noteDate}>{new Date(o.date).toLocaleDateString()}</Text> : null}
                 </View>
                 <Text style={s.noteBody}>{o.notes}</Text>

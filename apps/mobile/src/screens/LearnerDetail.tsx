@@ -187,7 +187,7 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
           <Text style={s.inviteLabel}>{t("parentNameLabel")}</Text>
           <TextInput value={parentName} onChangeText={setParentName} editable={!busy} placeholder={t("parentNamePlaceholder")} placeholderTextColor={C.muted} style={s.inviteInput} />
           <Text style={[s.inviteLabel, { marginTop: 12 }]}>{t("parentEmailLabel")}</Text>
-          <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder="parent@email.com" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
+          <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder={t("parentEmailPlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
           <View style={{ marginTop: 14 }}>
             <GradientButton label={busy ? t("sending") : t("sendInvitation")} icon="care-team" onPress={submit} />
           </View>

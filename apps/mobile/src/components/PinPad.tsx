@@ -2,9 +2,11 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
 
 /** 4-dot indicator + number pad. Calls onComplete when `length` digits are entered. */
 export function PinPad({ length = 4, onComplete }: { length?: number; onComplete?: (pin: string) => void }) {
+  const t = useTranslations("mobile.components.pinPad");
   const [pin, setPin] = React.useState("");
   const press = (d: string) => {
     if (pin.length >= length) return;
@@ -29,7 +31,7 @@ export function PinPad({ length = 4, onComplete }: { length?: number; onComplete
         ))}
         <View style={s.key} />
         <Pressable onPress={() => press("0")} accessibilityRole="button" style={s.key}><Text style={s.keyText}>0</Text></Pressable>
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel="Delete" style={[s.key, s.keyMuted]}>
+        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t("delete")} style={[s.key, s.keyMuted]}>
           <Icon name="more" size={20} color={C.slateMuted} />
         </Pressable>
       </View>

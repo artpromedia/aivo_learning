@@ -132,7 +132,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
             <Text style={s.label}>{t("nameLabel")}</Text>
             <TextInput value={draft.name} onChangeText={setDraftName} style={s.input} placeholder={t("fullNamePlaceholder")} placeholderTextColor={C.slateMutedLight} />
             <Text style={[s.label, { marginTop: 12 }]}>{t("emailLabel")}</Text>
-            <TextInput value={draft.email} onChangeText={setDraftEmail} style={s.input} placeholder="name@email.com" placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" />
+            <TextInput value={draft.email} onChangeText={setDraftEmail} style={s.input} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" />
             <View style={{ marginTop: 14 }}>
               <GradientButton label={saving ? t("saving") : t("saveProfile")} onPress={saveProfile} />
             </View>

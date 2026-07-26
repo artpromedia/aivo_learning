@@ -206,7 +206,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                         value={picked ?? ""}
                         editable={!result}
                         onChangeText={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
-                        placeholder="Your answer"
+                        placeholder={t("answerPlaceholder")}
                         placeholderTextColor={theme.textMuted}
                         accessibilityLabel={q.prompt}
                         style={[s.input, { backgroundColor: theme.card, borderColor: theme.cardBorder, color: theme.text }]}
@@ -259,12 +259,12 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
               submitting ? (
                 <View style={[s.primary, s.busy, shadowPurple(12)]}>
                   <ActivityIndicator color="#fff" />
-                  <Text style={s.primaryText}>  Sending…</Text>
+                  <Text style={s.primaryText}>{`  ${t("sending")}`}</Text>
                 </View>
               ) : (
                 <Pressable onPress={() => submit(data!.questions)} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
-                    <Text style={s.primaryText}>Submit quiz  →</Text>
+                    <Text style={s.primaryText}>{t("submitQuiz")}</Text>
                   </LinearGradient>
                 </Pressable>
               )

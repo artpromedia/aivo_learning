@@ -2,6 +2,7 @@ import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
+import { useTranslations } from "@mobile/i18n";
 import type {
   RenderableStageBeat,
   StageSurfaceResponse,
@@ -16,18 +17,19 @@ export function TutorSurfaceRenderer({
   disabled?: boolean;
   onCapture: (response: StageSurfaceResponse) => void;
 }) {
+  const t = useTranslations("mobile.components.tutorSurface");
   switch (beat.renderMode) {
     case "choice_grid":
       return <ChoiceGrid beat={beat} disabled={disabled} onCapture={onCapture} />;
     case "math_expression":
       return <TextAnswer beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "math", value })} icon="hash" placeholder="2/4" />;
     case "voice_response":
-      return <TextAnswer beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "voice", transcript: value })} icon="mic" placeholder="Say or type your answer" />;
+      return <TextAnswer beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "voice", transcript: value })} icon="mic" placeholder={t("sayOrType")} />;
     case "number_line":
       return <NumberLine beat={beat} disabled={disabled} onCapture={onCapture} />;
     case "free_text":
     default:
-      return <TextAnswer beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "free_text", value })} icon="send" placeholder="Type your answer" multiline />;
+      return <TextAnswer beat={beat} disabled={disabled} onCapture={(value) => onCapture({ kind: "free_text", value })} icon="send" placeholder={t("typeAnswer")} multiline />;
   }
 }
 
@@ -102,6 +104,7 @@ function TextAnswer({
   placeholder: string;
   multiline?: boolean;
 }) {
+  const t = useTranslations("mobile.components.tutorSurface");
   const [value, setValue] = React.useState("");
   const submit = () => {
     const trimmed = value.trim();
@@ -127,7 +130,7 @@ function TextAnswer({
         <Pressable
           disabled={disabled || (!value.trim() && icon !== "mic")}
           accessibilityRole="button"
-          accessibilityLabel="Submit"
+          accessibilityLabel={t("submit")}
           onPress={submit}
           style={[s.circleBtn, (disabled || (!value.trim() && icon !== "mic")) && s.disabled]}
         >

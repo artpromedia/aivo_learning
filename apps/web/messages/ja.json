@@ -1030,7 +1030,10 @@
       "emptyTitle": "先生からのクイズはまだありません",
       "emptyBody": "先生がクイズを公開すると、ここに表示されます。",
       "homeTitle": "クイズ",
-      "homeBody": "先生のクイズにちょうせんしよう"
+      "homeBody": "先生のクイズにちょうせんしよう",
+      "sending": "そうしんちゅう…",
+      "submitQuiz": "クイズをそうしん  →",
+      "answerPlaceholder": "きみのこたえ"
     },
     "lesson": {
       "stages": {
@@ -1786,7 +1789,9 @@
       "subprocessorsBody": "AIVOの運営を支える信頼できるサービスです。必要な情報のみを共有します。",
       "subprocessorsTitle": "サブプロセッサー",
       "subtitle": "同意の管理、データのエクスポート、削除の依頼 — 常にあなたが主導権を握ります。",
-      "title": "プライバシーとデータ"
+      "title": "プライバシーとデータ",
+      "activeSessions": "アクティブなセッション",
+      "thisDevice": "このデバイス"
     },
     "recommendations": {
       "accept": "承認",
@@ -8124,7 +8129,12 @@
         "recapTitle": "今日取り組んだこと",
         "seeRewards": "ごほうびを見る",
         "sub": "今日は集中して、最後までやり抜いたね。",
-        "title": "宿題が完了\nよくがんばったね、Jordan！"
+        "title": "宿題が完了\nよくがんばったね、Jordan！",
+        "growth": "せいちょう",
+        "starsEarned": "スター +{stars} こ ⭐",
+        "levelSuffix": "  ·  レベル {level}",
+        "newBadge": "🏅 あたらしいバッジ：{names}",
+        "newBadges": "🏅 あたらしいバッジ：{names}"
       },
       "home": {
         "calm": "おだやか",
@@ -9401,7 +9411,7 @@
         "waitingBody": "ブラウザで支払いを完了してから、ここに戻ってください。支払いはまだ確認されていません。支払い後に1分ほどかかる場合があります。プランは有効になり次第すぐに更新されます。",
         "checkAgain": "再確認",
         "backToPlans": "プランに戻る",
-        "trialNote": "{days} 日間の無料トライアル — カードが必要ですが、トライアル終了までは請求されません。",
+        "trialNote": "体験版 — {date} に終了します。それまで請求は発生しません。",
         "learnersLoadFailed": "学習者を読み込めませんでした — タップして再試行してください。",
         "addLearnerFirst": "プランは学習者ごとです — プランを開始する前に学習者を追加してください。",
         "planFor": "このプランの対象",
@@ -9438,7 +9448,28 @@
         "alreadyOnPlan": "すでに {plan} プランをご利用中です。",
         "manageFreeEnterprise": "Free または Enterprise への変更は、ウェブのプラン設定から管理してください。",
         "switchFailed": "プランを切り替えできませんでした — もう一度お試しください。",
-        "switchedToPlan": "{plan} プランに切り替えました。"
+        "switchedToPlan": "{plan} プランに切り替えました。",
+        "managePlan": "学習プランの管理",
+        "managePlanSub": "学習者ごとのプラン、含まれる教科、週あたりの時間を確認します。",
+        "learnerPlanKicker": "{name} さんのプラン",
+        "trial": "体験",
+        "trialEndFallback": "体験期間の終了時",
+        "cancelNote": "{date} 以降は更新されません。",
+        "currentPeriodFallback": "現在の期間",
+        "orgNote": "この学習者は組織が費用を負担しています。アクセスの変更は学校または学区の管理者にご連絡ください。",
+        "weeklyTime": "今週の学習時間",
+        "weeklyUsed": "{used} / {limit} 分",
+        "resets": "{date} にリセット",
+        "usageUnavailable": "週次の利用状況は現在取得できません。ここに表示されているプランと教科は最新です。",
+        "subjectsSaved": "教科を保存しました — 選択が有効です。",
+        "additionalSubjects": "追加教科（Pro）",
+        "subjectsChosen": "{chosen} / {limit} 選択中",
+        "subjectsSub": "この学習者に最大 {limit} 教科まで選べます。ことばと社会性・情動は Premium 限定です。",
+        "saving": "保存中…",
+        "saveSubjects": "教科を保存",
+        "unsavedChanges": "未保存の変更があります",
+        "saveFailed": "教科の選択を保存できませんでした。もう一度お試しください。",
+        "unsavedGuard": "教科の選択がまだ保存されていません。"
       },
       "parentCalendar": {
         "title": "カレンダー",
@@ -9576,7 +9607,8 @@
         "motivators": "モチベーション要因",
         "careTeam": "{name}のケアチーム",
         "careTeamSub": "誰もがあなたが許可した情報だけを見られます。",
-        "manageCareTeam": "ケアチームを管理"
+        "manageCareTeam": "ケアチームを管理",
+        "parentEmailPlaceholder": "parent@email.com"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",
@@ -9730,7 +9762,8 @@
         "confirmPasswordLabel": "パスワードを確認",
         "passwordsDontMatch": "パスワードが一致しません",
         "resetting": "リセット中…",
-        "resetPassword": "パスワードをリセット"
+        "resetPassword": "パスワードをリセット",
+        "recoveryCodePlaceholder": "XXXX-XXXX-XXXX"
       },
       "login": {
         "parent": "保護者",
@@ -9863,7 +9896,8 @@
         "deviceSignedOut": "デバイスのセッションからサインアウトしました。",
         "deviceSignOutFailed": "デバイスのセッションからサインアウトできませんでした。",
         "otherSignedOut": "他のセッションからサインアウトしました。",
-        "sessionsSignOutFailed": "セッションからサインアウトできませんでした。"
+        "sessionsSignOutFailed": "セッションからサインアウトできませんでした。",
+        "emailPlaceholder": "name@email.com"
       },
       "play": {
         "quests": "クエスト",
@@ -10260,7 +10294,8 @@
         "saving": "保存中…",
         "saveNote": "ノートを保存",
         "recentNotes": "最近のノート",
-        "by": "作成者: {role}"
+        "by": "作成者: {role}",
+        "defaultCategory": "セラピー"
       },
       "rewards": {
         "earnedHeading": "こんなにたくさん獲得したよ！",
@@ -10355,6 +10390,124 @@
         "deliveryFailed": "通知の送信に失敗しました — 見落とさないよう、ここに表示しています",
         "open": "開く",
         "markDone": "完了にする"
+      },
+      "caregiverHome": {
+        "hi": "こんにちは",
+        "heroTitle": "{name} さんの様子です。",
+        "heroSub": "{name} さんの進み具合を見守り、応援できます。共有アクセスはサーバー側で管理されます。",
+        "liveUpdates": "最新の動き",
+        "live": "ライブ",
+        "noActivity": "最近の活動はまだありません。",
+        "homework": "宿題",
+        "noHomework": "今は宿題はありません。",
+        "upcomingSessions": "今後のセッション",
+        "noSessions": "予定されているセッションはありません。",
+        "iepGoals": "IEP の目標",
+        "noIep": "IEP は登録されていません。",
+        "reports": "レポート",
+        "noReports": "レポートはまだありません。",
+        "notificationsOn": "通知：メール更新オン",
+        "notificationsOff": "通知：メール更新オフ",
+        "sendEncouragement": "応援を送る",
+        "encouragementSub": "ひとことの応援が力になります。",
+        "sent": "送信済み",
+        "cheerSentA11y": "{label} を送信しました",
+        "cheerSendA11y": "{label} を送る",
+        "sentBanner": "{name} さんに「{label}」を送りました。",
+        "sendFailed": "応援を送信できませんでした。",
+        "cheerGreatJob": "よくできました！",
+        "cheerKeepGoing": "その調子！",
+        "cheerSoProud": "誇りに思うよ！",
+        "cheerLoveYou": "大好き！",
+        "atAGlance": "{name} さんのようす",
+        "homeworkStatus": "{count} もん · {status}",
+        "goalsOnTrack": "{total} 件中 {onTrack} 件が順調"
+      },
+      "careTeam": {
+        "pickLearnerTitle": "先に学習者を選んでください",
+        "pickLearnerBody": "ホーム画面から学習者を開くと、支援チームを管理できます。",
+        "backHome": "ホームに戻る",
+        "backTo": "{name} に戻る",
+        "title": "{name} の支援チーム",
+        "sub": "{name} を支える方を招待しましょう。各自には許可した範囲だけが表示されます。",
+        "inviteHead": "メンバーを招待",
+        "inviteSub": "役割を選び、メールアドレスを入力すると招待を送ります。",
+        "theirRole": "役割",
+        "emailAddress": "メールアドレス",
+        "sendInvite": "招待を送る",
+        "onTeam": "チームの一覧",
+        "peopleCount": "{count} 人",
+        "remind": "リマインド",
+        "reminded": "リマインド済み",
+        "remindA11y": "{name} にリマインド",
+        "remove": "削除",
+        "removeA11y": "{name} を削除",
+        "inviteFailed": "招待を送信できませんでした。もう一度お試しください。",
+        "inviteSent": "{email} に {role} の招待を送りました。",
+        "remindFailed": "{name} にリマインドできませんでした。",
+        "remindSent": "{name} にリマインドしました。",
+        "removeFailed": "{name} を削除できませんでした。",
+        "removed": "{name} をチームから削除しました。",
+        "seatsNoneOrg": "この学習者の契約に {role} の枠が残っていません。組織の管理者にご連絡ください。",
+        "seatsUpgrade": "{role} の枠がすべて使用中です。{plan} にアップグレードして追加するか、メンバーを入れ替えてください。",
+        "seatsFull": "{role} の枠がすべて使用中です。既存の {role} を削除または一時停止してから招待してください。",
+        "roleTeacher": "教師",
+        "roleTeacherSub": "授業と課題",
+        "roleCaregiver": "ケアギバー",
+        "roleCaregiverSub": "家族または支援者",
+        "roleTherapist": "セラピスト",
+        "roleTherapistSub": "言語・作業療法・カウンセリング",
+        "statusContributed": "意見を共有済み",
+        "statusAccepted": "参加済み",
+        "statusInvited": "招待送信済み · 参加待ち",
+        "statusExpired": "招待の期限切れ · 再送してください",
+        "statusRevoked": "アクセスを解除",
+        "statusDeclined": "招待を辞退",
+        "emailPlaceholder": "teammate@email.com"
+      },
+      "scopeGate": {
+        "noAccessTitle": "まだ共有されているものはありません",
+        "noAccessBody": "ご家族が学習者を共有すると、ここに表示されます。ケアギバー招待を送ってもらってください。",
+        "chooseTitle": "学習者を選択",
+        "chooseBody": "上で共有されている学習者を選ぶと続行できます。",
+        "notSharedTitle": "共有されていません",
+        "notSharedBody": "ご家族はこの学習者の{section}をあなたに共有していません。必要な場合は、ケアギバー権限の更新を依頼してください。",
+        "sections": {
+          "goals": "目標",
+          "assignments": "課題",
+          "progress": "進捗",
+          "calendar": "カレンダー",
+          "notifications": "通知",
+          "sessions": "セッション",
+          "reports": "レポート"
+        }
+      },
+      "learnerHome": {
+        "greeting": "こんにちは、{name} さん！☁️",
+        "cloudIntro": "ぼくはクラウド。会えてうれしいよ！",
+        "listen": "聞く",
+        "hearMeSpeak": "読み上げる",
+        "nextStep": "きょうのつぎのステップ",
+        "startNewLesson": "新しいレッスンをはじめる",
+        "onARoll": "いい調子！つづきをはじめよう。",
+        "pickATutor": "チューターをえらんで、あたらしいクエストをはじめよう。",
+        "continueQuest": "クエストをつづける  →",
+        "browseTutors": "チューターをさがす  →",
+        "continueLessonA11y": "レッスンをつづける",
+        "homeworkHelper": "しゅくだいヘルパー",
+        "homeworkSub": "しゅくだいがある？しゃしんをとって、いっしょにやろう。",
+        "yourJourney": "きみのあゆみ",
+        "keepGoing": "このちょうしでがんばろう、とてもいいよ！",
+        "makingProgress": "じょうずになってきたね！",
+        "lessonsDone": "{total} レッスン中 {done} こかんりょう — このちょうしで！",
+        "firstLesson": "さいしょのレッスンをはじめよう！",
+        "encouragement": "きみならできる。まなんでいるし、ひとりじゃないよ。ぼくがそばにいる。",
+        "spokenGreeting": "こんにちは、{name} さん！ぼくはクラウド。会えてうれしいよ。カードをタップして、まなびをはじめよう。"
+      },
+      "therapistGoals": {
+        "title": "セラピー目標",
+        "titleWithClient": "セラピー目標 · {name}",
+        "sub": "構音・言語の目標を追跡し、IEP に反映します。"
       }
     },
     "roleName": {
@@ -10415,6 +10568,73 @@
     },
     "identity": {
       "unnamed": "あなたのアカウント"
+    },
+    "components": {
+      "assessmentForm": {
+        "loadError": "アセスメントを読み込めませんでした。",
+        "tryAgain": "再試行",
+        "saveError": "保存できませんでした。もう一度お試しください。",
+        "back": "戻る",
+        "stepOf": "ステップ {step} / {total}",
+        "saving": "保存中…",
+        "continue": "続ける"
+      },
+      "errorBoundary": {
+        "title": "問題が発生しました",
+        "body": "ご安心ください。作業は随時保存されています。もう一度試しましょう。",
+        "tryAgain": "再試行"
+      },
+      "pinPad": {
+        "delete": "削除"
+      },
+      "switchScan": {
+        "scanning": "スキャン中 · {index}/{total}",
+        "hint": "「選択」をタップ（またはスペースキー）で決定",
+        "next": "次へ",
+        "select": "選択",
+        "scanNextA11y": "次をスキャン",
+        "selectA11y": "ハイライト中の項目を選択"
+      },
+      "tutorSurface": {
+        "sayOrType": "答えを話すか入力してください",
+        "typeAnswer": "答えを入力してください",
+        "submit": "送信"
+      },
+      "learnerHeader": {
+        "safeSpace": "セーフスペース",
+        "greeting": "こんにちは、{name} さん！👋",
+        "learningTheme": "がくしゅうテーマ",
+        "supportLevelLabel": "サポートレベル · {label}",
+        "access": "アクセシビリティ",
+        "switchScan": "⦿ スイッチスキャン {state}",
+        "audioFirst": "🔊 音声優先 {state}",
+        "on": "オン",
+        "off": "オフ",
+        "signOut": "サインアウト",
+        "menu": "メニュー",
+        "supportLevelA11y": "サポートレベル {level}"
+      },
+      "roleBits": {
+        "generated": "{date} に作成",
+        "sessionsReview": "{done}/{total} セッション · 見直し {date}",
+        "overallMastery": "全体の習得度",
+        "vsLastPeriod": "▲ 前期比 {pct}%",
+        "bySubject": "教科別",
+        "openLearner": "{name} を開く",
+        "masteryNew": "芽生え",
+        "masteryBuilding": "習得中",
+        "masteryOnGrade": "学年相当",
+        "masteryAdvanced": "上級"
+      },
+      "brainClone": {
+        "mainBrain": "AIVO メインブレイン",
+        "mainBrainSub": "共有の指導基盤",
+        "synthesizes": "統合してパーソナライズ →",
+        "learnerBrain": "{name} さんのラーニングブレイン",
+        "personalizedDistinct": "パーソナライズ済み",
+        "becomingPersonalized": "パーソナライズ中",
+        "visualA11y": "左側の AIVO メインブレインが、右側の {name} さんのラーニングブレインを統合してパーソナライズしています。"
+      }
     }
   },
   "homeworkHelper": {

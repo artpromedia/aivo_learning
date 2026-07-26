@@ -162,7 +162,7 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
           ref={inputRef}
           value={recovery}
           onChangeText={setRecovery}
-          placeholder="XXXX-XXXX-XXXX"
+          placeholder={t("recoveryCodePlaceholder")}
           placeholderTextColor={C.slateMutedLight}
           autoCapitalize="none"
           autoCorrect={false}

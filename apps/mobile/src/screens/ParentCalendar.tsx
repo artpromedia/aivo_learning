@@ -53,7 +53,7 @@ export function ParentCalendar() {
           : t("upcomingGeneric")}
       </Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="the calendar">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="calendar">
         <DataState<CalendarEvent[]> r={r} isEmpty={(d) => !d || d.length === 0}>
           {(events) => (
             <View style={{ gap: 10 }}>

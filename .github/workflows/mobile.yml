@@ -127,6 +127,16 @@ jobs:
       - name: Component + persona tests (jest-expo, blocking)
         run: npm run test:components
 
+      # Localization gate. Every screen imports useTranslations, which made the
+      # app LOOK localized while Billing, Care team, Caregiver home, the learner
+      # home and the caregiver permission notices still rendered English
+      # literals — so a Spanish-speaking parent read their plan, their child's
+      # care team and their access explanations in English. Importing the
+      # translator is not the same claim as shipping translated copy, and only a
+      # check that reads the rendered strings can tell them apart. BLOCKING.
+      - name: Localization audit (no hardcoded user-visible copy)
+        run: npm run audit:copy
+
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist
 

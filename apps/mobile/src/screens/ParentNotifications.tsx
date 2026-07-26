@@ -66,7 +66,7 @@ export function ParentNotifications() {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{learner ? t("subWithLearner", { name: learner.firstName }) : t("sub")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} label="notifications">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="notifications">
       {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
       {canRecommendations ? (
         <>

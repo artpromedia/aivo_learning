@@ -20,6 +20,7 @@ const awardedResults = new Map<string, XpAwardResult>();
 
 /** Growth ring (the tablet panel), drawn with an SVG stroke arc. */
 function GrowthRing({ pct }: { pct: number }) {
+  const t = useTranslations("mobile.learner.complete");
   const size = 150, stroke = 19, r = (size - stroke) / 2, circ = 2 * Math.PI * r;
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
@@ -29,7 +30,7 @@ function GrowthRing({ pct }: { pct: number }) {
       </Svg>
       <View style={s.ringInner}>
         <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 32, color: C.primary }}>{pct}%</Text>
-        <Text style={{ fontSize: 12, color: C.muted, fontWeight: "700" }}>growth</Text>
+        <Text style={{ fontSize: 12, color: C.muted, fontWeight: "700" }}>{t("growth")}</Text>
       </View>
     </View>
   );
@@ -63,12 +64,14 @@ export function Complete({ tablet }: { tablet?: boolean }) {
 
   const rewardLine = (
     <Text style={{ fontWeight: "700", fontSize: 15, color: theme.text, marginTop: 8, textAlign: "center" }}>
-      +{stars} stars earned ⭐{level ? `  ·  Level ${level}` : ""}
+      {t("starsEarned", { stars })}{level ? t("levelSuffix", { level }) : ""}
     </Text>
   );
   const badgesLine = newBadges.length ? (
     <Text style={{ fontWeight: "800", fontSize: 13.5, color: C.teal, marginTop: 4, textAlign: "center" }}>
-      🏅 New badge{newBadges.length > 1 ? "s" : ""}: {newBadges.join(", ")}
+      {newBadges.length > 1
+        ? t("newBadges", { names: newBadges.join(", ") })
+        : t("newBadge", { names: newBadges.join(", ") })}
     </Text>
   ) : null;
 

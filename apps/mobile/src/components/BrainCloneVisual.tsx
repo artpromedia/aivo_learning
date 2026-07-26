@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTranslations } from "@mobile/i18n";
 import { View, Text, StyleSheet } from "react-native";
 import Svg, { Defs, RadialGradient, LinearGradient, Stop, Ellipse, Path, Line, Polygon, Circle } from "react-native-svg";
 import { C, FONT } from "@mobile/theme";
@@ -45,6 +46,7 @@ export function BrainCloneVisual({
   revealRatio: number;
   revealedRegions: ProfileCategory[];
 }) {
+  const t = useTranslations("mobile.components.brainClone");
   const ratio = Math.max(0, Math.min(1, revealRatio));
   const revealed = new Set(revealedRegions);
   const learnerFill = hsl(primaryHue, 70, 90 - ratio * 35);
@@ -55,7 +57,7 @@ export function BrainCloneVisual({
       accessible
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      accessibilityLabel={`The AIVO Main Brain on the left synthesizes and personalizes ${learnerFirstName}'s Learning Brain on the right.`}
+      accessibilityLabel={t("visualA11y", { name: learnerFirstName })}
     >
       <Svg width="100%" height={150} viewBox="0 0 320 150">
         <Defs>
@@ -120,13 +122,13 @@ export function BrainCloneVisual({
       {/* labels — meaning is in text, not color (copy law doc 11: never "copies") */}
       <View style={st.labels}>
         <View style={st.labelCol}>
-          <Text style={st.labelTitle}>AIVO Main Brain</Text>
-          <Text style={st.labelSub}>The shared teaching foundation</Text>
+          <Text style={st.labelTitle}>{t("mainBrain")}</Text>
+          <Text style={st.labelSub}>{t("mainBrainSub")}</Text>
         </View>
-        <Text style={st.arrow}>synthesizes &amp; personalizes →</Text>
+        <Text style={st.arrow}>{t("synthesizes")}</Text>
         <View style={st.labelCol}>
-          <Text style={st.labelTitle}>{learnerFirstName}&apos;s Learning Brain</Text>
-          <Text style={st.labelSub}>{ratio >= 0.98 ? "Personalized & distinct" : "Becoming personalized"}</Text>
+          <Text style={st.labelTitle}>{t("learnerBrain", { name: learnerFirstName })}</Text>
+          <Text style={st.labelSub}>{ratio >= 0.98 ? t("personalizedDistinct") : t("becomingPersonalized")}</Text>
         </View>
       </View>
     </View>

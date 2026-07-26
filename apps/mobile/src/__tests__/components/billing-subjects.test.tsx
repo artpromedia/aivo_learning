@@ -91,6 +91,12 @@ jest.mock("@mobile/AppContext", () => {
       role: "parent",
       scenario: "populated",
       currentUser: { userId: "parent-1", tenantId: "tenant-1", role: "parent" },
+      // The picker registers an unsaved-changes guard so a back press can't
+      // silently discard a subject selection. NOT optional-chained in the
+      // component: a missing registration would mean the protection isn't
+      // wired at all, and the stub here has to provide it like the real
+      // provider does.
+      registerNavGuard: () => () => {},
     }),
     useSessionTenantId: () => "tenant-1",
     useSessionUserId: () => "parent-1",
