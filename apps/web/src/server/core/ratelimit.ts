@@ -173,9 +173,22 @@ export class RedisRateLimitStore implements RateLimitStore {
   }
 }
 
-const optionalImport = new Function("specifier", "return import(specifier);") as (
-  specifier: string,
-) => Promise<unknown>;
+/**
+ * ioredis is loaded lazily (only production configures REDIS_URL), but the
+ * import specifier MUST stay a literal.
+ *
+ * This was previously `new Function("specifier", "return import(specifier)")`,
+ * which hides the dependency from Next's file tracer. `output: "standalone"`
+ * then shipped an image WITHOUT ioredis, so in production `resolveStore()`
+ * threw MODULE_NOT_FOUND, and because the rate limiter fails closed there,
+ * EVERY authenticated request 500'd (`authorize()` → `checkRateLimitPolicy()`
+ * → throw → `guard()` → 500). Signed-out traffic still 401'd and /api/health
+ * still reported ok, so the pod looked healthy while the app was unusable.
+ * A literal specifier keeps the laziness and lets the tracer bundle it.
+ */
+async function loadIoredis(): Promise<unknown> {
+  return import("ioredis");
+}
 
 let override: RateLimitStore | null = null;
 let storePromise: Promise<RateLimitStore> | null = null;
@@ -194,7 +207,7 @@ async function resolveStore(): Promise<RateLimitStore> {
   }
   try {
     type RedisCtor = new (u: string) => RedisLikeClient;
-    const mod = (await optionalImport("ioredis")) as { default?: RedisCtor } | RedisCtor;
+    const mod = (await loadIoredis()) as { default?: RedisCtor } | RedisCtor;
     const Ctor = ((mod as { default?: RedisCtor }).default ?? mod) as RedisCtor;
     return new RedisRateLimitStore(new Ctor(url));
   } catch (err) {
