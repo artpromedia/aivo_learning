@@ -6,13 +6,36 @@ import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, MasteryMap } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session, Report, IEP } from "@/lib/contracts/types";
 import type { NotificationPreferences } from "@/lib/api";
-import { useSessionUserId } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
+import { Skeleton } from "@mobile/components/StateKit";
 import { getCaregiverEffective, hasPermission, listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
 import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 import type { Result } from "@/lib/contracts/types";
+import { homeWaveEnabled } from "@mobile/homeFlags";
+import {
+  AccessRestrictedState,
+  HomeContextHeader,
+  HomeSectionHeader,
+  HomeSkeleton,
+  PartialDataState,
+  PrimaryActionCard,
+} from "@mobile/components/home/HomeKit";
+import { resolveCaregiverPrimary } from "@/components/home/contract";
+
+/** Role Home Framework wave 5 (board 1k). Build-time constant: Expo inlines
+ *  the env read, so branching on it can never change hook order at runtime. */
+const HOME_W5 = homeWaveEnabled("w5");
+
+/** Local calendar-day check for the "shared update today" ladder input (same
+ *  client-side comparison web CaregiverHomeV2 performs). */
+const isToday = (iso: string) => {
+  const d = new Date(iso);
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+};
 
 /** The cheer buttons. `key` resolves the caregiver-facing label AND the message
  *  body that is sent, so the family receives it in the caregiver's language
@@ -38,6 +61,9 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
   const tc = useTranslations("common");
   const tx = useTranslations("mobile.caregiverExtras");
   const t = useTranslations("mobile.pages.caregiverHome");
+  // Shared web catalog keys (caregiver.home.*) — e.g. the no-thread cheer copy.
+  const tch = useTranslations("caregiver.home");
+  const { navigate } = useApp();
   const caregiverId = useSessionUserId();
   // CGV-01: a caregiver's learners come from their ACCEPTED access grants —
   // the same resolver web's CaregiverScope uses — never from a parent-style
@@ -94,7 +120,9 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
     if (sent.has(label)) return;
     const firstThread = conversations.data?.[0];
     if (!firstThread) {
-      setBanner("No care-team conversation is available yet.");
+      // Localized via the SAME catalog key web's cheer flow uses — this used
+      // to be a hardcoded English literal.
+      setBanner(tch("cheerNoThread"));
       return;
     }
     const res = await api.sendMessage(firstThread.id, label);
@@ -106,6 +134,212 @@ export function CaregiverHome({ tablet }: { tablet?: boolean }) {
       setBanner(res.error?.message ?? t("sendFailed"));
     }
   };
+
+  if (HOME_W5) {
+    // Board 1k: a permission-aware SUPPORT view, not a smaller parent
+    // dashboard. The grant policy above is untouched: explicit pick when >1
+    // grant, no learner-scoped read before the pick (withLearner guard).
+    const canProgress = can("caregiver.progress.view");
+    const canAssignments = can("caregiver.assignments.view");
+    const canSchedule = can("caregiver.schedule.view");
+    const canReports = can("caregiver.reports.view");
+    const canMessage = can("caregiver.message.teacher") || can("caregiver.message.therapist");
+    const permsReady = effective.status === "success" && !!effective.data;
+
+    const scopeLabels = [
+      canProgress ? t("scope.progress") : null,
+      canAssignments ? t("scope.assignments") : null,
+      canSchedule ? t("scope.schedule") : null,
+      canReports ? t("scope.reports") : null,
+    ].filter((v): v is string => v !== null);
+
+    const hwList = homework.data ?? [];
+    const nextSession = (sessions.data ?? [])
+      .filter((ss) => new Date(ss.startsAt).getTime() >= Date.now())
+      .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0];
+    const todaysUpdate = (activity.data ?? []).find((u) => isToday(u.occurredAt));
+
+    const primaryKind = resolveCaregiverPrimary({
+      // G2d: observation requests are not on the wire yet — this rung stays
+      // honestly unreachable rather than fabricating a task.
+      observationRequested: false,
+      sharedAssignmentToday: canAssignments && hwList.length > 0,
+      upcomingSession: canSchedule && !!nextSession,
+      unreadSharedUpdate: canProgress && !!todaysUpdate,
+    });
+
+    const primary =
+      primaryKind === "sharedAssignment" && hwList[0] ? (
+        <PrimaryActionCard
+          icon="📚"
+          title={t("primaryAssignmentTitle", { name })}
+          why={`${hwList[0].subject} · ${t("primaryAssignmentWhy", { count: hwList.length })}`}
+          ctaLabel={t("primaryAssignmentCta")}
+          onAct={() => navigate("assignments")}
+        />
+      ) : primaryKind === "upcomingSession" && nextSession ? (
+        <PrimaryActionCard
+          icon="🗣️"
+          title={nextSession.title}
+          why={new Date(nextSession.startsAt).toLocaleString()}
+          ctaLabel={t("primarySessionCta")}
+          onAct={() => navigate("sessions")}
+        />
+      ) : primaryKind === "sharedUpdate" && todaysUpdate ? (
+        <PrimaryActionCard
+          icon="📖"
+          title={t("primaryUpdateTitle", { name })}
+          why={todaysUpdate.text}
+          ctaLabel={t("primaryUpdateCta")}
+          onAct={() => navigate("progress")}
+        />
+      ) : (
+        <PrimaryActionCard
+          icon="💛"
+          title={t("primaryCheerTitle", { name })}
+          why={t("primaryCheerWhy")}
+          ctaLabel={t("primaryCheerCta")}
+          onAct={() => navigate("messages")}
+        />
+      );
+
+    return (
+      <View>
+        <HomeContextHeader greeting={t("hi")} />
+
+        {/* Grant chips: the existing explicit-pick mechanism (PR3-P1-07). */}
+        {list.length > 1 ? (
+          <View style={s.switchRow} accessibilityRole="tablist">
+            {list.map((l) => (
+              <LearnerChip
+                key={l.learnerId}
+                learnerId={l.learnerId}
+                active={l.learnerId === learnerId}
+                onPress={() => setActiveId(l.learnerId)}
+              />
+            ))}
+          </View>
+        ) : null}
+
+        {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
+
+        {/* No ACCEPTED grants → the honest ask-the-family state. */}
+        {grantRefs.status === "success" && list.length === 0 ? (
+          <Card style={{ marginTop: 4 }}>
+            <Text style={s.cardHead}>{tx("noneSharedTitle")}</Text>
+            <Text style={s.cardSub}>{tx("noneSharedBody")}</Text>
+          </Card>
+        ) : null}
+
+        {/* Multiple grants, none chosen: force the explicit pick — nothing
+            learner-scoped mounts until the caregiver selects. */}
+        {mustChoose ? (
+          <Card style={{ marginTop: 4 }}>
+            <Text style={s.cardHead}>{tx("chooseLearnerTitle")}</Text>
+            <Text style={s.cardSub}>{tx("chooseLearnerBody")}</Text>
+          </Card>
+        ) : null}
+
+        {grantRefs.status === "loading" || (learnerId && effective.status === "loading") ? <HomeSkeleton /> : null}
+
+        {/* The effective-permission read failed: an honest degraded state with
+            retry — never a guessed scope and never silently empty. */}
+        {learnerId && effective.status === "error" ? (
+          <PartialDataState message={t("accessUnavailable")} onRetry={effective.reload} />
+        ) : null}
+
+        {learnerId && permsReady ? (
+          <>
+            {/* Scope chip (audit C1): ONE quiet pill naming what IS shared,
+                built from the REAL granted keys — the permanent amber banner
+                is gone (this screen models no suspended/revoked state; a
+                revoked grant simply disappears from the grant list). */}
+            {scopeLabels.length > 0 ? (
+              <View style={s.scopeChip} accessibilityRole="text">
+                <Text style={s.scopeChipText}>🛡 {t("scope.summary", { list: scopeLabels.join(" · ") })}</Text>
+              </View>
+            ) : null}
+
+            {primary}
+
+            {/* Week summary — narrative from REAL engagement fields only.
+                Replaces the legacy zero-defaulted KPI grid (audit C2): a
+                failed read degrades in place, never renders `?? 0`. */}
+            {canProgress ? (
+              <Card style={{ marginTop: 14 }}>
+                <HomeSectionHeader title={t("weekTitle")} />
+                {engagement.status === "loading" ? (
+                  <Skeleton lines={2} card={false} />
+                ) : engagement.status === "success" && e ? (
+                  <Text style={s.weekNarrative}>
+                    {t("weekNarrative", { name, days: e.week.filter((d) => d.active).length })}
+                  </Text>
+                ) : (
+                  <PartialDataState message={t("weekUnavailable")} onRetry={engagement.reload} />
+                )}
+              </Card>
+            ) : null}
+
+            {/* Upcoming session row — only when permitted, one exists, and it
+                was not already promoted to L1. */}
+            {canSchedule && nextSession && primaryKind !== "upcomingSession" ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${nextSession.title} — ${new Date(nextSession.startsAt).toLocaleString()}`}
+                onPress={() => navigate("sessions")}
+                style={({ pressed }) => [s.upcomingRow, pressed && { opacity: 0.9 }]}
+              >
+                <Text style={s.upcomingText} numberOfLines={1}>
+                  🗣️ {nextSession.title} — {new Date(nextSession.startsAt).toLocaleString()}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {/* Cheers: exactly TWO chips on the recomposed home; same real
+                send mechanics (listConversations → sendMessage). */}
+            {canMessage ? (
+              <Card style={{ marginTop: 14 }}>
+                <Text style={s.cardHead}>{t("sendEncouragement")}</Text>
+                <Text style={s.cardSub}>{t("encouragementSub")}</Text>
+                <View style={s.cheers}>
+                  {CHEERS.slice(0, 2).map((c) => {
+                    const label = t(c.key);
+                    const isSent = sent.has(label);
+                    return (
+                      <Pressable
+                        key={c.key}
+                        onPress={() => void cheer(label)}
+                        disabled={isSent}
+                        style={[s.cheer, { backgroundColor: c.bg }, isSent && s.cheerSent]}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: isSent }}
+                        accessibilityLabel={isSent ? t("cheerSentA11y", { label }) : t("cheerSendA11y", { label })}
+                      >
+                        <Text style={s.cheerText}>{isSent ? t("sent") : label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </Card>
+            ) : null}
+
+            {/* Restricted modules are ABSENT (board 1m) — at most this ONE
+                consolidated row, which never enumerates what is hidden. */}
+            {!(canProgress && canAssignments && canSchedule && canReports) ? (
+              <View style={{ marginTop: 14 }}>
+                <AccessRestrictedState message={t("restrictedMessage")} detail={t("restrictedDetail")} />
+              </View>
+            ) : null}
+          </>
+        ) : null}
+        {/* The recomposed home is a short stack: reports, IEP goals, the
+            notifications note and the full activity feed live in their tabs /
+            More — not here. The IEP advisory composer stays on the IEP
+            surfaces (observation requests themselves are G2d — not on the
+            wire yet). */}
+      </View>
+    );
+  }
 
   return (
     <View>
@@ -350,4 +584,10 @@ const s = StyleSheet.create({
   cheerText: { fontWeight: "800", fontSize: 14, color: C.ink2 },
   note: { backgroundColor: C.warnWashPeach, borderRadius: RADIUS.md, padding: 13, marginTop: 16 },
   noteText: { fontSize: 12.5, color: C.warnInk, fontWeight: "600", lineHeight: 18 },
+  // W5 recomposition (board 1k)
+  scopeChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, marginBottom: 12 },
+  scopeChipText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
+  weekNarrative: { fontFamily: FONT.adultRegular, fontSize: 13.5, color: C.ink2, lineHeight: 19 },
+  upcomingRow: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 12, marginTop: 14, minHeight: 48, justifyContent: "center" },
+  upcomingText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
 });

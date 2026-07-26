@@ -7,7 +7,9 @@ import { api } from "@mobile/shared";
 import type { Learner, LessonRun } from "@mobile/shared";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
-import { useTranslations } from "@mobile/i18n";
+import { useTranslations, type TFn } from "@mobile/i18n";
+import { homeWaveEnabled } from "@mobile/homeFlags";
+import { resolveLearnerMission } from "@/components/home/contract";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak } from "@mobile/speak";
 import { Bob } from "@mobile/components/Bob";
@@ -15,10 +17,15 @@ import { Icon } from "@mobile/icons";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-const TRIO = [
-  { id: "tutors", emoji: "📚", title: "Tutors", sub: "Explore your subjects" },
-  { id: "rewards", emoji: "🏆", title: "Rewards", sub: "See what you've earned" },
-  { id: "calm", emoji: "🫧", title: "Calm Space", sub: "Take a breath & reset" },
+/**
+ * Quick-tile trio. Ids and emoji are structural (screen ids + signifiers);
+ * every user-visible string resolves through the catalog — the previous
+ * hardcoded English here shipped untranslated to every locale.
+ */
+const trioTiles = (t: TFn) => [
+  { id: "tutors", emoji: "📚", title: t("tiles.tutorsTitle"), sub: t("tiles.tutorsSub") },
+  { id: "rewards", emoji: "🏆", title: t("tiles.rewardsTitle"), sub: t("tiles.rewardsSub") },
+  { id: "calm", emoji: "🫧", title: t("tiles.calmTitle"), sub: t("tiles.calmSub") },
 ];
 
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
@@ -31,10 +38,17 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const learnerId = useSessionUserId();
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
-  const name = learner.data?.firstName ?? "friend";
+  // Localized fallback address (never a hardcoded English "friend") until the
+  // real first name resolves.
+  const name = learner.data?.firstName ?? t("friendFallback");
   // Continue Quest = the in-progress lesson (else the next "ready"); journey = the lesson sequence.
   const lessons = runs.data ?? [];
-  const continueLesson = lessons.find((l) => l.status === "in_progress") ?? lessons.find((l) => l.status === "ready");
+  // W3 (board 1h): the shared web/native mission resolver replaces the ad-hoc
+  // find pair — behavior-identical ("continue" → in-progress run, "start" →
+  // ready run, no run → tutor chooser via the undefined-run branch below).
+  const continueLesson = homeWaveEnabled("w3")
+    ? resolveLearnerMission(lessons).run
+    : lessons.find((l) => l.status === "in_progress") ?? lessons.find((l) => l.status === "ready");
   const journeyLessons = lessons.slice(0, 4);
   const doneCount = lessons.filter((l) => l.status === "completed").length;
   const startLesson = (l?: LessonRun) => { if (l) { setStageTutor(l.tutorId); setScreen("stage"); } else { setScreen("tutors"); } };
@@ -97,6 +111,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
 
   // Quick tiles — mirrors the web learner home quick cards; the 📝 Quizzes tile
   // deep-links into the native quiz list (web: /learner/quizzes).
+  const TRIO = trioTiles(t);
   const tiles = [
     TRIO[0],
     { id: "quizzes", emoji: "📝", title: tq("homeTitle"), sub: tq("homeBody") },

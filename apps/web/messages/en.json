@@ -10356,7 +10356,20 @@
       "therapistHome": {
         "caseloadTitle": "My caseload",
         "welcomeTitle": "Welcome back",
-        "sub": "Your caseload clients and their goals at a glance."
+        "sub": "Your caseload clients and their goals at a glance.",
+        "notesDueTitle": "{count, plural, one {# session note to log} other {# session notes to log}}",
+        "notesDueCta": "Log notes",
+        "notesOpenRow": "{count, plural, one {# note open} other {# notes open}}",
+        "messageTitle": "New message from {name}",
+        "messageCta": "Open Messages",
+        "startSessionCta": "Start session",
+        "emptyPrimaryWhy": "Plan ahead or review past sessions.",
+        "reviewScheduleCta": "Review schedule",
+        "todayUnavailable": "Today's schedule isn't available right now.",
+        "watchlistTitle": "Check in on",
+        "watchlistClear": "No one on your caseload is flagged right now.",
+        "caseloadUnavailable": "Your caseload isn't available right now.",
+        "caseloadCaption": "See your full caseload in Clients"
       },
       "baseline": {
         "eyebrow": "PARENT PART COMPLETE",
@@ -10719,7 +10732,20 @@
         "myClass": "My class",
         "welcomeBack": "Welcome back",
         "sub": "Your students' progress at a glance.",
-        "addLearner": "Add learner"
+        "addLearner": "Add learner",
+        "noClassTitle": "No learners in your class yet",
+        "noClassBody": "When learners join your class — through your district or a parent invite — they will appear here.",
+        "supportCta": "Plan support",
+        "messageTitle": "New message from {name}",
+        "messageCta": "Open Messages",
+        "snapshotTitle": "Take stock of your class",
+        "snapshotWhy": "See who has been active and who could use a check-in.",
+        "snapshotCta": "Open My class",
+        "inboxOpen": "Open",
+        "inboxReply": "Reply",
+        "snapshotStudents": "{count, plural, one {# student} other {# students}}",
+        "snapshotIeps": "{count, plural, one {# active IEP} other {# active IEPs}}",
+        "iepLink": "IEP workspace"
       },
       "settings": {
         "title": "{role} settings",
@@ -11271,7 +11297,29 @@
         "cheerLoveYou": "Love you!",
         "atAGlance": "{name} AT A GLANCE",
         "homeworkStatus": "{count} problems · {status}",
-        "goalsOnTrack": "{onTrack} of {total} on track"
+        "goalsOnTrack": "{onTrack} of {total} on track",
+        "scope": {
+          "summary": "You can see: {list}",
+          "progress": "progress",
+          "assignments": "assignments",
+          "schedule": "schedule",
+          "reports": "reports"
+        },
+        "primaryAssignmentTitle": "{name} has homework shared with you",
+        "primaryAssignmentWhy": "{count, plural, one {# assignment to look at together} other {# assignments to look at together}}",
+        "primaryAssignmentCta": "See homework",
+        "primarySessionCta": "See sessions",
+        "primaryUpdateTitle": "Something new from {name} today",
+        "primaryUpdateCta": "See progress",
+        "primaryCheerTitle": "Cheer {name} on",
+        "primaryCheerWhy": "A little encouragement can make their whole day.",
+        "primaryCheerCta": "Message the care team",
+        "weekTitle": "This week",
+        "weekNarrative": "{name} learned on {days, plural, one {# day} other {# days}} this week.",
+        "weekUnavailable": "This week's summary isn't available right now.",
+        "accessUnavailable": "We couldn't check what's shared with you right now.",
+        "restrictedMessage": "Some things aren't shared with you",
+        "restrictedDetail": "The family manages what caregivers can see."
       },
       "careTeam": {
         "pickLearnerTitle": "Pick a learner first",
@@ -11352,7 +11400,16 @@
         "lessonsDone": "{done} of {total} lessons done — keep going!",
         "firstLesson": "Let's start your first lesson!",
         "encouragement": "You're capable, you're learning, and you're not alone. I'm here for you.",
-        "spokenGreeting": "Hi {name}! I'm Cloud. I'm so happy to see you. Tap a card to start learning."
+        "spokenGreeting": "Hi {name}! I'm Cloud. I'm so happy to see you. Tap a card to start learning.",
+        "friendFallback": "friend",
+        "tiles": {
+          "tutorsTitle": "Tutors",
+          "tutorsSub": "Explore your subjects",
+          "rewardsTitle": "Rewards",
+          "rewardsSub": "See what you've earned",
+          "calmTitle": "Calm Space",
+          "calmSub": "Take a breath & reset"
+        }
       },
       "therapistGoals": {
         "title": "Therapy goals",
