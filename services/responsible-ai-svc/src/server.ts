@@ -35,7 +35,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Registry persistence: Postgres in production (DATABASE_URL), seeded
   // in-memory for tests/local dev. selectRegistryRepository() throws if a
   // production deploy is missing the database client.
-  const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+  // `??` only falls through on null/undefined, so an EXPLICIT `db: null` was
+  // indistinguishable from "not provided" and an ambient DATABASE_URL silently
+  // won — meaning a caller could not ask this service for a dbless instance at
+  // all. Presence of the key is what distinguishes the two: pass `db: null` to
+  // mean "no database", omit it to mean "use DATABASE_URL if it is set".
+  const db = "db" in options
+    ? options.db ?? null
+    : process.env.DATABASE_URL
+      ? createDb(process.env.DATABASE_URL)
+      : null;
   initRegistryRepository(db);
 
   registerEnterpriseHealth(app, "responsible-ai-svc");

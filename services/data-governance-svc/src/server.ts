@@ -62,7 +62,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Pick the DPA store implementation. Production uses Postgres (records
   // must survive restart and remain queryable for compliance audits);
   // tests and local dev tolerate the in-memory store.
-  const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+  // `??` only falls through on null/undefined, so an EXPLICIT `db: null` was
+  // indistinguishable from "not provided" and an ambient DATABASE_URL silently
+  // won — meaning a caller could not ask this service for a dbless instance at
+  // all. Presence of the key is what distinguishes the two: pass `db: null` to
+  // mean "no database", omit it to mean "use DATABASE_URL if it is set".
+  const db = "db" in options
+    ? options.db ?? null
+    : process.env.DATABASE_URL
+      ? createDb(process.env.DATABASE_URL)
+      : null;
   initDpaStoreFromDb(db);
   initDsarStoreFromDb(db);
   initExportArtifactStoreFromDb(db);

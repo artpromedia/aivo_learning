@@ -59,7 +59,16 @@ export async function buildApp(
   // in Postgres (one row per entity, optimistic locking) so state survives
   // restarts and holds across replicas. The in-memory repository backs only
   // the db-less dev/test seam and is seeded with deterministic fixtures.
-  const db = options.db ?? (process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null);
+  // `??` only falls through on null/undefined, so an EXPLICIT `db: null` was
+  // indistinguishable from "not provided" and an ambient DATABASE_URL silently
+  // won — meaning a caller could not ask this service for a dbless instance at
+  // all. Presence of the key is what distinguishes the two: pass `db: null` to
+  // mean "no database", omit it to mean "use DATABASE_URL if it is set".
+  const db = "db" in options
+    ? options.db ?? null
+    : process.env.DATABASE_URL
+      ? createDb(process.env.DATABASE_URL)
+      : null;
   if (!db && !options.repository && process.env.NODE_ENV === "production") {
     throw new Error(
       "status-page-svc: DATABASE_URL is required in production; process-local status is forbidden",

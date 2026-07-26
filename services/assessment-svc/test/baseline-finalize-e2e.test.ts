@@ -69,8 +69,19 @@ async function driveToFinalizeReady(): Promise<string> {
   return sessionId;
 }
 
+/** Restored in `after` so this file cannot leak the flag into another suite. */
+let flagBefore: string | undefined;
+
 before(async () => {
   if (SKIP) return;
+  // Every route this file drives sits behind the adaptiveBaselineV2
+  // kill-switch, which defaults OFF — so the suite has to turn on the feature
+  // it is testing. It never did: the whole file only passed where something
+  // ambient happened to export AIVO_FEATURE_ADAPTIVE_BASELINE_V2, and answered
+  // 503 feature_disabled everywhere else, including CI. A test must carry its
+  // own prerequisites.
+  flagBefore = process.env.AIVO_FEATURE_ADAPTIVE_BASELINE_V2;
+  process.env.AIVO_FEATURE_ADAPTIVE_BASELINE_V2 = "true";
   const { createDb } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
   const { buildApp } = await import("../src/index.js");
@@ -92,6 +103,8 @@ before(async () => {
 
 after(async () => {
   if (SKIP) return;
+  if (flagBefore === undefined) delete process.env.AIVO_FEATURE_ADAPTIVE_BASELINE_V2;
+  else process.env.AIVO_FEATURE_ADAPTIVE_BASELINE_V2 = flagBefore;
   await db.execute(sql`DELETE FROM learner_skill_mastery WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learner_profiles WHERE learner_id = ${learnerId}`);

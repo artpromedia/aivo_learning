@@ -9,6 +9,7 @@ machine this one isn't.
 | --- | --- | --- |
 | JS bundle, all platforms | `npx expo export --platform all` | ✅ Android 8.33 MB / iOS 8.47 MB Hermes + web |
 | Native project generation | `npx expo prebuild --platform android` | ✅ (after the tar fix below) |
+| **Android APK** | `env -u JAVA_TOOL_OPTIONS ./gradlew assembleDebug` | ✅ 125 MB, 4 ABIs, 738 tasks |
 | Typecheck | `npm run typecheck` | ✅ clean |
 | Unit + contract | `npm test` | ✅ 234 pass |
 | Component | `npm run test:components` | ✅ 24 pass |
@@ -57,39 +58,60 @@ Declaring `minSdkVersion: 24` (plus `compileSdkVersion` 35 /
 it propagates on **every** prebuild, local and EAS, rather than being patched
 into a generated directory that is regenerated and gitignored.
 
-## Not completed here: the native APK
+## The native APK — built
 
-With both fixes, the Gradle build compiles everything — 479 tasks, all Kotlin
-and Java — and stops at one third-party native step:
+`app-debug.apk`, 125 MB, all four ABIs (arm64-v8a, armeabi-v7a, x86, x86_64),
+`com.aivo.mobile`, compileSdk 35 / targetSdk 34, containing
+`libreactnative.so`, `libexpo-modules-core.so` and `classes.dex`. 738 Gradle
+tasks, BUILD SUCCESSFUL.
 
-```
-:expo-modules-core:configureCMakeDebug[arm64-v8a]
-[CXX1210] .../expo-modules-core/android/CMakeLists.txt : No compatible library found
-```
+Getting there needed a third fix beyond the two above, and it is worth writing
+down because the error message points nowhere near the cause.
 
-It fails identically for `x86_64`, so it is not ABI-specific.
+### `[CXX1210] No compatible library found` — caused by `JAVA_TOOL_OPTIONS`
 
-**This is not a repo defect, and the diagnosis is worth keeping.** Running the
-prefab CLI by hand with the exact arguments Gradle passes — same packages, same
-ABI, `--os-version 24 --stl c++_shared --ndk-version 26` — **succeeds and emits
-the libraries**:
+The build failed at `:expo-modules-core:configureCMakeDebug`, for every ABI,
+with:
 
 ```
-java -jar <gradle-cache>/com.google.prefab/cli/2.1.0/cli-2.1.0-all.jar \
-  --build-system cmake --platform android --abi x86_64 \
-  --os-version 24 --stl c++_shared --ndk-version 26 --output /tmp/pf \
-  <react-android-0.76.9-debug/prefab> <fbjni-0.6.0/prefab>
+[CXX1210] .../expo-modules-core/android/CMakeLists.txt debug|arm64-v8a
+        : No compatible library found
 ```
 
-So the prefab packages are compatible; it is AGP's own
-`GeneratePrefabPackages` glue that rejects them in this container. That points
-at the local AGP/NDK/CMake installation, not the project — EAS builds in
-Expo's pinned image. Anyone reproducing this should start from that CLI
-command: if it succeeds and Gradle still fails, the toolchain is the variable.
+That message means "prefab rejected the native packages" — and prefab had not
+rejected anything. AGP's debug log shows its own prefab invocation exiting **0**,
+with exactly the arguments the packages support (`--os-version 24 --stl
+c++_shared --ndk-version 26`).
 
-Environment used: Ubuntu 24.04, JDK 21, Android SDK cmdline-tools 11076708,
-platforms 35, build-tools 35.0.0, NDK 26.1.10909125, SDK CMake 3.22.1,
-Gradle 8.10.2.
+The cause is that AGP reads the prefab process's **stderr** to decide whether it
+succeeded. This environment exports `JAVA_TOOL_OPTIONS` (proxy + truststore
+settings), so every JVM it launches prints
+
+```
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=... -Dhttps.proxyHost=...
+```
+
+to stderr before doing anything. AGP treats that line as prefab output and
+reports a rejection that never happened.
+
+**Fix: clear `JAVA_TOOL_OPTIONS` for the Gradle invocation.**
+
+```bash
+env -u JAVA_TOOL_OPTIONS ./gradlew assembleDebug
+```
+
+This is an environment interaction, not a repo defect — but it will bite any CI
+image or corporate proxy setup that sets `JAVA_TOOL_OPTIONS` globally, and the
+diagnosis is otherwise a long dead end. How it was isolated, in case it recurs
+in another form:
+
+1. Run the prefab CLI by hand with AGP's exact arguments → it succeeds.
+2. Vary only `--stl` → `c++_static` / `none` reproduce AGP's exact message,
+   proving the message means "STL mismatch" and nothing else.
+3. Read AGP's `--debug` log → its own prefab call used `c++_shared` and exited
+   0, so the message could not be about the arguments.
+4. Read `build/intermediates/cxx/.../logs/<abi>/prefab_stderr.txt` → it contains
+   only the `Picked up JAVA_TOOL_OPTIONS` line.
 
 ## Not completed here: running Maestro against a device
 
@@ -137,10 +159,11 @@ sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" \
            "ndk;26.1.10909125" "cmake;3.22.1" "emulator" \
            "system-images;android-35;google_apis;x86_64"
 
-# 2. Build (both fixes above are already in the repo)
+# 2. Build (the repo-side fixes are already committed). Clear
+#    JAVA_TOOL_OPTIONS — see the CXX1210 section above.
 cd apps/mobile
 npm ci && npx expo prebuild --platform android
-(cd android && ./gradlew assembleDebug)
+(cd android && env -u JAVA_TOOL_OPTIONS ./gradlew assembleDebug)
 
 # 3. Device
 avdmanager create avd -n aivo -k "system-images;android-35;google_apis;x86_64"

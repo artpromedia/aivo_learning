@@ -90,7 +90,12 @@ describe("POST /api/deletion-requests scope + audit wiring", () => {
   });
 
   async function bootApp(): Promise<FastifyInstance> {
-    const built = await buildApp({ skipAuth: true });
+    // `db: null` is deliberate and now load-bearing: this suite exercises
+    // actor-identity wiring, not persistence, and its fixture ids are not
+    // seeded anywhere. Without it, an ambient DATABASE_URL swapped the
+    // in-memory store for Postgres and the inserts died on a tenant foreign
+    // key — a failure about the environment, not about the behaviour asserted.
+    const built = await buildApp({ skipAuth: true, db: null });
     // skipAuth bypasses the auth hook entirely, so inject the same
     // enterpriseContext shape the hook would have built. The principal is
     // forced per-request via a header so each test can swap it.
