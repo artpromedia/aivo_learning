@@ -4,8 +4,9 @@
 | --- | --- |
 | Branch | `claude/aivo-react-native-productionize-g97u3m` |
 | Starting SHA | `1fe3f7bd184c45bfca24f94350919ba595cb872a` |
-| Ending SHA | see `git log -1` on the branch (five commits, listed below) |
-| Diff | 71 files changed, +5058 / −448 |
+| Ending SHA | `b180bd9` (12 commits) |
+| Diff | 142 files changed, +8189 / −813 |
+| Touched | 96 files in `apps/mobile`, 20 docs, 11 services, 11 `apps/web`, 3 packages, 1 workflow |
 
 ## What this pass actually was
 
@@ -31,6 +32,13 @@ as residual work. The full table is in
 | `f0b7f1c` | Localize remaining English copy; blocking CI gate |
 | `db67ef1` | Adult typeface on adult surfaces; native switch-access pathway |
 | `9d191f1` | E2E journeys past login for teacher, therapist, caregiver |
+| `3883196` | Current-state inventory and the 18-document set |
+| `a8ccbca` | Migrate all 410 colour literals to design tokens |
+| `7bfa586` | Real server counters for the two previously-dark nav badges |
+| `9a84bfa` | Unbreak `expo prebuild` / `eas build`; add the E2E copy-drift gate |
+| `ab840f7` | Satisfy four main-branch CI gates the mobile work would have tripped |
+| `56998c0` | Make `db: null` expressible; give the baseline E2E its own feature flag |
+| `b180bd9` | Wait for the notify dispatch instead of sleeping 100ms |
 
 ## Defects fixed
 
@@ -56,6 +64,14 @@ as residual work. The full table is in
    `View`, invisible to iOS Switch Control and Android Switch Access; the only
    keyboard listener was web-only.
 8. **Three release-critical roles had login-only E2E.**
+9. **410 raw colour literals across 60 files** meant a theme change did not
+   reach mobile. All migrated to named semantic tokens.
+10. **`expo prebuild` and `eas build` were both broken** by a `tar: ^7.5.19`
+    override: tar 7 sets `__esModule: true` with no `default`, so `@expo/cli`'s
+    `_interopRequireDefault(require("tar")).default` was `undefined` and the
+    CLI called `.extract` on it.
+11. **No `minSdkVersion` was declared**, so prefab rejected libraries built for
+    API 24 against a default of 21.
 
 ## Added
 
@@ -65,53 +81,112 @@ as residual work. The full table is in
 - `src/navigation/navBadges.tsx` — live counts from real server reads.
 - `src/components/NavChromeBits.tsx` — BackButton, NavGuardDialog,
   `useUnsavedChanges`.
-- `scripts/audit-hardcoded-copy.mjs`, `scripts/audit-design-tokens.mjs` — both
-  wired into `.github/workflows/mobile.yml`.
+- `scripts/audit-hardcoded-copy.mjs`, `scripts/audit-design-tokens.mjs`,
+  `scripts/audit-maestro-flows.mjs` — all three blocking in
+  `.github/workflows/mobile.yml`.
 - `src/__tests__/nav-state.test.ts`, `src/__tests__/e2e-coverage.test.ts`,
   `src/__tests__/components/two-learner-isolation.test.tsx`.
 - Six Maestro flows: teacher/therapist/caregiver journeys, the caregiver
   permission boundary, parent learner-switch, Android back.
 - Eighteen documents under `docs/mobile-app/`.
-- `badge` / `badgeInk` native tokens in `packages/design-tokens`.
+- `badge` / `badgeInk` native tokens, 114 semantic colour tokens and a
+  10-token `native.illustration` group in `packages/design-tokens`.
+- Two new family-svc endpoints — `GET /api/family/teacher/attention-count`
+  and `GET /api/family/therapist/notes-due-count` — with typed response
+  schemas, so the last two nav badges read a server count instead of being
+  derived on-device.
 - New message keys across **all ten** locale catalogs (verified: zero missing
   mobile-scope keys in any non-English catalog).
 
+## Judgement calls, and how they were resolved
+
+Two items were initially deferred as "residual risk" and then implemented,
+because leaving them would have made the design-system and badge claims
+untrue in practice:
+
+**The 410 colour literals** were migrated mechanically, but a codemod that
+changes rendered colour is not safe without a device to look at. So the
+migration carries a **value-preservation proof**: every replacement was
+checked to resolve to the identical hex it replaced — 410 verified, 0
+mismatches. No pixel can have moved. (The codemod's first pass emitted
+`stroke=C.strokeSoft` inside JSX; 22 attributes needed brace-wrapping and
+several files needed the `@mobile/theme` import. Caught by typecheck.)
+
+**The two dark badges** (`attention.count`, `notes.due`) were made real by
+adding *server* endpoints that encode rules family-svc already owns — a
+flagged student, a past session with an empty note — rather than deriving
+"overdue" on the device. The client helpers return `unavailable(...)`, not
+`0`, when the read fails, so a network error cannot render as "nothing needs
+attention". `UNSOURCED_BADGES` is now `[]`.
+
 ## Commands run, and their exact output
+
+### Mobile
 
 | Command | Result |
 | --- | --- |
 | `pnpm install --frozen-lockfile` (root) | exit 0 |
 | `npm ci` (apps/mobile) | exit 0 |
-| `npm run typecheck` | **clean, no output** |
-| `npm test` | **229 pass, 0 fail, 0 skipped, 0 todo** (baseline was 204) |
+| `npm run typecheck` | clean, no output |
+| `npm test` | **234 pass, 0 fail, 0 skipped, 0 todo** (baseline was 204) |
 | `npm run test:components` | **24 pass, 6 suites** (baseline was 18 / 5) |
-| `npm run audit:copy` | **✓ no hardcoded user-visible copy** |
-| `npm run audit:design` | **✓ typeface clean**; 410 raw colour literals reported |
+| `npm run audit:copy` | ✅ `no hardcoded user-visible copy in apps/mobile` |
+| `npm run audit:design` | ✅ `every adult surface uses the adult typeface` / `no raw colour literals` |
+| `npm run audit:e2e` | ✅ 120 asserted strings matched the English catalog, 27 pattern assertions not machine-checkable, no hardcoded credentials, app ids aligned |
 | `node scripts/build-tokens.mjs` | regenerated `tokens.css` + `tokens.ts` |
 | catalog completeness check | 0 missing mobile-scope keys in all 9 non-English locales |
 
-### Second pass — builds and E2E
-
-An Android SDK/NDK and Postgres were installed and the build actually
-attempted, which found two blockers that reading the code could not:
+### Builds
 
 | Step | Result |
 | --- | --- |
 | `expo export --platform all` | ✅ Android 8.33 MB / iOS 8.47 MB Hermes + web |
-| `expo prebuild --platform android` | ✅ — **was broken**; the `tar` override made `@expo/cli` call `.extract` on `undefined`, so `eas build` could not run either |
-| Gradle `assembleDebug` | ❌ at one third-party native step; 479 tasks including all Kotlin/Java succeed |
-| family-svc badge-counter tests | ✅ 2/2 against a live Postgres |
+| `expo prebuild --platform android` | ✅ — **was broken**, see defect 10 |
+| `env -u JAVA_TOOL_OPTIONS ./gradlew assembleDebug` | ✅ **APK built** — 125 MB, 4 ABIs, 738 tasks, `com.aivo.mobile`, compileSdk 35 / targetSdk 34 |
 | `maestro check-syntax` (20 files) | ✅ |
-| `npm run audit:e2e` | ✅ 120 asserted strings matched |
 
-Full detail, including the exact prefab CLI command that *succeeds* where AGP
-fails, is in `18-build-and-e2e-runbook.md`.
+The APK needed a third fix beyond the two above, and the error message points
+nowhere near the cause: `[CXX1210] No compatible library found` is AGP parsing
+prefab's **stderr**, which this environment pollutes with a
+`Picked up JAVA_TOOL_OPTIONS:` line. Prefab itself exits 0. The four isolation
+steps are recorded in `18-build-and-e2e-runbook.md`; it will bite any proxied
+CI image.
 
-### Still not run — and why
+## Pre-existing failures found and fixed
+
+Running the full monorepo suite against a real Postgres — which CI's `verify`
+job does not do — surfaced three failures that predate this branch. All three
+were tests that only passed by accident of the environment they ran in.
+
+1. **`db: null` was not expressible.** Four services resolved their database
+   client with `options.db ?? (DATABASE_URL ? createDb(...) : null)`. `??`
+   only falls through on null/undefined, so an explicit `db: null` was
+   indistinguishable from "key absent" and an ambient `DATABASE_URL` won
+   anyway. `data-governance-svc`, `homework-svc`, `responsible-ai-svc` and
+   `status-page-svc` all carried the shape; the check is now `"db" in options`.
+   (`problem-session-svc` has the same `??` but never consults `DATABASE_URL`,
+   so it has no ambiguity and was left alone.)
+2. **`baseline-finalize-e2e.test.ts` never enabled the feature it tests.**
+   Every route it drives sits behind the `adaptiveBaselineV2` kill-switch,
+   which defaults OFF, so the file answered 503 `feature_disabled` unless
+   something ambient had exported the flag — which CI does not. It now sets
+   the flag in `before` and restores the prior value in `after`.
+3. **`iep-evaluation-notify.test.ts` slept 100ms and hoped.** The dispatch it
+   asserts on is I/O — two comms-svc round-trips, a SELECT for the tenant's
+   district admins, one round-trip per admin, then the latch UPDATE. Under
+   `turbo test` (~100 tasks on one Postgres) the admin SELECT alone exceeded
+   the budget and the test asserted mid-flight. Confirmed as a test race, not
+   a service defect, by shrinking the sleep to 5ms on an idle machine — it
+   then fails one step earlier in the same chain. `settle()` now polls for
+   the expected calls with a 15s ceiling, then holds a 250ms quiet period so
+   a *late* duplicate still fails the idempotency assertions. Mutation-verified
+   both ways: dispatching to one admin instead of two fails `1 !== 2`, and a
+   duplicate parent email 150ms late fails `2 !== 1`.
+
+## Still not run — and why
 
 | Step | Why not |
 | --- | --- |
-| Android APK | AGP's prefab glue rejects packages the prefab CLI accepts with identical arguments — a local toolchain issue, not a repo defect. Diagnosis recorded. |
 | iOS build | no macOS runner |
 | Maestro execution | `/dev/kvm` absent and no CPU virtualization exposed, so no emulator can start |
 | `expo-doctor` | not run |
@@ -121,24 +196,28 @@ The Maestro flows are therefore **authored, syntax-checked and copy-verified,
 but not executed**. No release-critical suite is marked skipped in code — they
 have not run here, and that distinction is the point of this table.
 
+The copy verification is not decorative: `audit:e2e` caught a real drift where
+`teacher-journey.yaml` waited for `"Your class's graded assignments, by
+category."` while the app renders `"Graded assignments for your class, by
+category."` — a flow that would have hung on a device until it timed out.
+
 ## Residual risks
 
-1. **410 raw colour literals across 60 files.** Reported by
-   `audit:design`; `--strict` lists them. Each needs a named semantic token and
-   a visual check. Until then a theme change does not fully reach mobile.
-2. **Offline write coverage is two operations.** Everything else is
+1. **Offline write coverage is two operations.** Everything else is
    online-required and says so. Extending it needs a per-operation
    server-side idempotency contract.
-3. **Two badge sources are dark** — `attention.count`, `notes.due`. No server
-   counter exists. Deriving them on-device would fabricate an "overdue" state.
-4. **Scan order follows mount order.** Fine for today's single-column learner
+2. **Scan order follows mount order.** Fine for today's single-column learner
    screens; needs a reading-order pass before multi-column learner layouts.
-5. **No visual-regression coverage.** Needs an animation-freeze hook and a
+3. **No visual-regression coverage.** Needs an animation-freeze hook and a
    screenshot runner.
-6. **Native external-keyboard switch input is unhandled.** RN does not deliver
+4. **Native external-keyboard switch input is unhandled.** RN does not deliver
    hardware key events to views without a native module. Platform Switch
    Control / Switch Access is fully supported and is the pathway those users
    actually use; this is a documented gap, not a silent one.
+5. **The `tar` pin is a build fix, not a security fix.** The advisory that
+   motivated the `^7.5.19` override (GHSA-r292-9mhp-454m) lists `<=7.5.20` as
+   vulnerable, so pinning to `^6.2.1` buys no security either way — it buys a
+   working `expo prebuild`. Revisit when a fixed tar 7 ships.
 
 ## Rollout
 
@@ -148,7 +227,8 @@ screen id, deep link and route-parity row precisely so it can be reverted
 independently, and the 16 reducer tests plus the Android-back E2E flow are the
 signal to watch.
 
-Localization, typeface and badges are low-risk and independently revertible.
+Localization, typeface, badges and the colour-token migration are low-risk and
+independently revertible; the token migration is provably colour-preserving.
 
 ## Rollback
 
@@ -160,6 +240,9 @@ Each commit is self-contained and reverts cleanly:
 - Localization (`f0b7f1c`) — catalog additions are additive; reverting the code
   restores English literals and would fail `audit:copy`, which is the intended
   signal.
+- Colour tokens (`a8ccbca`) — pure substitution, value-preserving both ways.
+- Badge counters (`7bfa586`) — the endpoints are additive; reverting the
+  client restores `UNSOURCED_BADGES` and the badges go dark again.
 - Typeface / switch access (`db67ef1`), E2E (`9d191f1`) — no runtime coupling.
 
 For a shipped build: OTA rollback via `eas update:rollback` on the `production`
