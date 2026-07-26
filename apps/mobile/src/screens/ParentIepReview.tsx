@@ -32,13 +32,18 @@ export function ParentIepReview() {
   const t = useTranslations("iep.parentReview");
   const tl = useTranslations("iep.lifecycle");
   const tc = useTranslations("mobile");
-  const { detail, setDetail } = useApp();
+  const { detail, setDetail, activeLearnerId, setActiveLearnerId } = useApp();
   // Fail closed: an empty id must never reach listLearnersForParent (it would
   // ask the server for "the roster of nobody") and must never be compared
   // against team member ids, where "" could match a malformed row and expose
   // another guardian's consent/signature actions as the parent's own.
   const parentId = useSessionUserId();
-  const learnerId = detail?.kind === "learner" ? detail.id : null;
+  // Learner in context, else the guardian's ACTIVE learner. IEP review is a
+  // learner-scoped PHONE TAB in the parent nav registry, so it is opened with
+  // no `detail` on every single tap of that tab; resolving only from `detail`
+  // made the tab a roster picker every time, even for a parent with one child.
+  // Null (neither set) still falls through to the picker below.
+  const learnerId = (detail?.kind === "learner" ? detail.id : null) ?? activeLearnerId;
 
   const roster = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const iepR = useData<LivingIEP | null>(
@@ -84,7 +89,13 @@ export function ParentIepReview() {
           <Pressable
             key={l.id}
             accessibilityRole="button"
-            onPress={() => setDetail({ kind: "learner", id: l.id, title: `${l.firstName} ${l.lastName}` })}
+            onPress={() => {
+              // Record the choice app-wide: picking a learner here is the same
+              // decision as picking one on Progress or Sessions, and leaving it
+              // local would put this screen back out of step with the rest.
+              setActiveLearnerId(l.id);
+              setDetail({ kind: "learner", id: l.id, title: `${l.firstName} ${l.lastName}` });
+            }}
             style={s.pickRow}
           >
             <Avatar text={`${l.firstName[0] ?? ""}${l.lastName[0] ?? ""}`} bg={C.primary} size={40} />

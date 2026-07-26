@@ -28,11 +28,14 @@ const masteryLabel: Record<string, string> = { new: "masteryNew", building: "mas
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
-  const { detail, role, setScreen } = useApp();
+  const { detail, role, activeLearnerId, setScreen } = useApp();
   const t = useTranslations("mobile.pages.learnerDetail");
   // No learner in context → honest pick-a-learner guard below; never a
   // hardcoded fallback identity.
-  const id = detail?.id ?? "";
+  // Learner in context, else the guardian's active learner — so arriving here
+  // from a restored route or a bare link resolves to the same learner the rest
+  // of the app is showing rather than the pick-a-learner state.
+  const id = detail?.id ?? activeLearnerId ?? "";
   const [tab, setTab] = React.useState<TabId>("overview");
   const roster = role === "teacher" || role === "therapist" ? "students" : "learners";
 

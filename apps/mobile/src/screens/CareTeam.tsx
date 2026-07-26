@@ -21,12 +21,18 @@ const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
 
 /** Care-team hub: invite teammates + manage the team. Wired to @/lib/api (TeamHub.dc.html). */
 export function CareTeam({ tablet }: { tablet?: boolean }) {
-  const { detail, setScreen } = useApp();
+  const { detail, activeLearnerId, setScreen } = useApp();
   const tc = useTranslations("common");
-  // No learner in context → no team to manage. There is NO fallback identity:
-  // the guard after the hooks renders an honest pick-a-learner state instead
-  // of quietly loading a demo persona's care team.
-  const id = detail?.id ?? "";
+  // Learner in context, else the guardian's ACTIVE learner.
+  //
+  // The nav registry lists Care team as a learner-scoped parent destination, so
+  // it is reachable straight from the More menu with no `detail` set — and this
+  // read `detail?.id ?? ""`, which meant the menu entry always landed on
+  // "pick a learner first" even for a parent with one child. The active-learner
+  // selection is the app-wide answer to "which learner", so it is the fallback.
+  // Still no fallback IDENTITY: with neither, the guard below asks rather than
+  // loading someone's team, and every read is re-authorized server-side.
+  const id = detail?.id ?? activeLearnerId ?? "";
   // Web parity (team view): resolve the learner record so the header uses the
   // canonical first name rather than only the nav-passed detail title.
   const learner = useData<Learner | undefined>(() => (id ? api.getLearner(id) : Promise.resolve({ status: "success" as const, data: undefined })), [id], undefined);
