@@ -17,8 +17,8 @@
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 478,
-    "serviceWired": 310,
+    "controls": 492,
+    "serviceWired": 324,
     "nextLocal": 146,
     "auditedNextLocalHandlers": 22
   },
@@ -1221,6 +1221,20 @@
           "auditWired": null
         },
         {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+          "auditWired": null
+        },
+        {
           "name": "sendMessage",
           "wire": "service",
           "store": "services/comms-svc",
@@ -2023,7 +2037,36 @@
       "route": "/learner",
       "file": "apps/web/src/app/learner/page.tsx",
       "persona": "learner",
-      "controls": []
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerRewards",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/rewards",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listLessonRuns",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/learner/calm",
@@ -2903,6 +2946,20 @@
           "auditWired": null
         },
         {
+          "name": "listBrainTasks",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/tasks?status=${status}",
+          "auditWired": null
+        },
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
           "name": "listHomework",
           "wire": "service",
           "store": "services/tutor-svc",
@@ -2921,6 +2978,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
           "auditWired": null
         }
       ]
@@ -3941,6 +4005,13 @@
       "persona": "teacher",
       "controls": [
         {
+          "name": "getTeacherAttentionCount",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/attention-count",
+          "auditWired": null
+        },
+        {
           "name": "getTeacherKpis",
           "wire": "service",
           "store": "services/family-svc",
@@ -3952,6 +4023,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/collaboration/invite-parent",
+          "auditWired": null
+        },
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
           "auditWired": null
         },
         {
@@ -4392,6 +4470,27 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/therapist/kpis",
+          "auditWired": null
+        },
+        {
+          "name": "getTherapistNotesDueCount",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/notes-due-count",
+          "auditWired": null
+        },
+        {
+          "name": "listCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/caseload",
+          "auditWired": null
+        },
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
           "auditWired": null
         },
         {
