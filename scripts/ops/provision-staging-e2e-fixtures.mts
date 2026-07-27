@@ -66,6 +66,8 @@ interface Args {
   foreignEmail: string | null;
   foreignPassword: string | null;
   verifyOnly: boolean;
+  /** Write `E2E_STAGING_LEARNER_ID=...` lines here (CI/automation seam). */
+  idsOut: string | null;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -91,6 +93,7 @@ function parseArgs(argv: string[]): Args {
     foreignEmail: get("--foreign-email"),
     foreignPassword: get("--foreign-password"),
     verifyOnly: argv.includes("--verify-only"),
+    idsOut: get("--ids-out"),
   };
 }
 
@@ -128,6 +131,15 @@ function cookieHeader(setCookies: string[]): string {
     .map((c) => c.split(";")[0])
     .filter(Boolean)
     .join("; ");
+}
+
+async function getJson<T>(url: string, cookie: string): Promise<Envelope<T> | null> {
+  try {
+    const res = await fetch(url, { headers: { cookie, accept: "application/json" } });
+    return (await res.json().catch(() => null)) as Envelope<T> | null;
+  } catch {
+    return null;
+  }
 }
 
 function explainLoginFailure(status: number, code: string | undefined, message: string | undefined): string {
@@ -205,6 +217,18 @@ async function ensureFamily(
 
   if (verifyOnly) return { learnerId: null, tenantId };
 
+  // Idempotent re-runs: reuse an existing learner rather than growing the
+  // roster on every invocation — the journeys only need ONE stable id.
+  const roster = await getJson<Array<{ id?: string }>>(`${base}/api/parent/learners`, cookie);
+  const existing =
+    roster?.status === "success" && Array.isArray(roster.data) && roster.data[0]?.id
+      ? roster.data[0].id
+      : null;
+  if (existing) {
+    console.log(`[${label}] reusing existing learner: ${existing}`);
+    return { learnerId: existing, tenantId };
+  }
+
   // g35 maps to "Grade 4" server-side — inside the approved v1 bank's ±3-grade
   // adequacy window, so the baseline journey isn't refused by the coverage gate.
   const learner = await post<{ id: string; firstName: string }>(
@@ -247,9 +271,17 @@ async function main() {
 
   console.log("\n──── paste into the repo's Actions secrets ────");
   console.log(`E2E_STAGING_PARENT_EMAIL      = ${args.parentEmail}`);
-  console.log(`E2E_STAGING_PARENT_PASSWORD   = ${args.parentPassword}`);
+  console.log("E2E_STAGING_PARENT_PASSWORD   = (the password you provided — not echoed)");
   if (parent.learnerId) console.log(`E2E_STAGING_LEARNER_ID        = ${parent.learnerId}`);
   if (foreign.learnerId) console.log(`E2E_STAGING_FOREIGN_LEARNER_ID = ${foreign.learnerId}`);
+  if (args.idsOut) {
+    const lines = [
+      parent.learnerId ? `E2E_STAGING_LEARNER_ID=${parent.learnerId}` : null,
+      foreign.learnerId ? `E2E_STAGING_FOREIGN_LEARNER_ID=${foreign.learnerId}` : null,
+    ].filter(Boolean);
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(args.idsOut, lines.join("\n") + "\n");
+  }
   console.log("\nRemaining staging prerequisites the journeys check next (see the runbook):");
   console.log("  - a frozen, review-APPROVED assessment bank imported into the staging platform DB");
   console.log("    (pnpm assessment:bank:import against STAGING_DATABASE_URL — v1 is the approved bank)");

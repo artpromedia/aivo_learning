@@ -1,0 +1,123 @@
+# Provision the staging journey-evidence fixture accounts USING THE SECRETS
+# ALREADY STORED in this repo — no local setup, no password pasted anywhere.
+#
+# Why a workflow: the journey-evidence job and this workflow read the SAME
+# E2E_STAGING_* secrets, so provisioning here guarantees the account staging
+# ends up with is exactly the one the journeys will sign in as. The script
+# drives the product's own public staging API (register → login → create
+# learner) and is idempotent: existing accounts are verified, existing
+# learners reused.
+#
+# After a green run, the job summary says whether the two learner-ID secrets
+# already match; if not, it prints the values to paste (learner ids are not
+# sensitive). Then re-run the journey-evidence job on Deploy — Staging.
+#
+# Runbook: scripts/ops/provision-staging-e2e-fixtures.md
+name: Provision — Staging E2E fixtures
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Staging base URL
+        type: string
+        default: https://staging.aivolearning.com
+      import_bank:
+        description: Also import the approved v1 assessment bank into the staging platform DB (idempotent; needs STAGING_DATABASE_URL)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    name: Provision fixture families via the staging API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Provision (idempotent) with the repo's own secrets
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+          CURRENT_LEARNER_ID: ${{ secrets.E2E_STAGING_LEARNER_ID }}
+          CURRENT_FOREIGN_ID: ${{ secrets.E2E_STAGING_FOREIGN_LEARNER_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PARENT_EMAIL}" ] || [ -z "${PARENT_PASSWORD}" ]; then
+            echo "::error title=Secrets missing::E2E_STAGING_PARENT_EMAIL / E2E_STAGING_PARENT_PASSWORD are not set — set them first, then re-run."
+            exit 1
+          fi
+          # The foreign family only exists to own a learner in ANOTHER tenant —
+          # the journeys never sign in as it. Stable derivation keeps re-runs
+          # idempotent; its password is derived from the parent secret and
+          # never printed (GitHub masks the secret substring regardless).
+          local_part="${PARENT_EMAIL%%@*}"; domain_part="${PARENT_EMAIL#*@}"
+          FOREIGN_EMAIL="${local_part}+e2e-foreign@${domain_part}"
+          FOREIGN_PASSWORD="${PARENT_PASSWORD}Fx9!"
+          node --experimental-strip-types scripts/ops/provision-staging-e2e-fixtures.mts \
+            --base "${BASE_URL}" \
+            --parent-email "${PARENT_EMAIL}" --parent-password "${PARENT_PASSWORD}" \
+            --foreign-email "${FOREIGN_EMAIL}" --foreign-password "${FOREIGN_PASSWORD}" \
+            --ids-out /tmp/fixture-ids.env
+
+          # shellcheck disable=SC1091
+          source /tmp/fixture-ids.env
+          {
+            echo "## Staging E2E fixtures provisioned"
+            echo ""
+            echo "Parent login VERIFIED against \`${BASE_URL}\` for the stored secret credentials."
+            echo ""
+            if [ "${CURRENT_LEARNER_ID}" = "${E2E_STAGING_LEARNER_ID:-}" ]; then
+              echo "- \`E2E_STAGING_LEARNER_ID\` already matches — no update needed."
+            else
+              echo "- Set \`E2E_STAGING_LEARNER_ID\` to: \`${E2E_STAGING_LEARNER_ID:-<missing>}\`"
+            fi
+            if [ "${CURRENT_FOREIGN_ID}" = "${E2E_STAGING_FOREIGN_LEARNER_ID:-}" ]; then
+              echo "- \`E2E_STAGING_FOREIGN_LEARNER_ID\` already matches — no update needed."
+            else
+              echo "- Set \`E2E_STAGING_FOREIGN_LEARNER_ID\` to: \`${E2E_STAGING_FOREIGN_LEARNER_ID:-<missing>}\`"
+            fi
+            echo ""
+            echo "Then re-run the journey-evidence job on the latest Deploy — Staging run."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  import-bank:
+    name: Import approved v1 bank into staging (idempotent)
+    if: ${{ inputs.import_bank }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Preflight — fail closed on missing STAGING_DATABASE_URL
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::error title=No STAGING_DATABASE_URL::the bank import needs the staging platform DB. Re-run with import_bank unchecked, or set the secret."
+            exit 1
+          fi
+
+      - name: Install (lockfile-pinned, db workspace only)
+        run: pnpm install --frozen-lockfile --filter @aivo/db...
+
+      - name: Import assessment-bank-v1 (frozen versions are immutable — identical re-import is a no-op)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          pnpm assessment:bank:import
+          echo "## Assessment bank import" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "v1 bank imported (or already present) in the staging platform DB." >> "$GITHUB_STEP_SUMMARY"

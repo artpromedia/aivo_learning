@@ -26,9 +26,24 @@ named by the secrets simply does not exist.
 | `E2E_STAGING_LEARNER_ID` | canonical `learners.id` whose parent is that account |
 | `E2E_STAGING_FOREIGN_LEARNER_ID` | a real learner in a **different** tenant (cross-tenant fail-closed journey) |
 
-## Provision (no DB access needed)
+## Fastest path: the dispatch workflow (uses the secrets you already stored)
 
-The script drives the product's own staging API — register, login (verifying
+Actions → **Provision — Staging E2E fixtures** → Run workflow. It provisions
+against the *stored* `E2E_STAGING_PARENT_EMAIL/_PASSWORD` values (the same
+ones journey-evidence reads), so the account is guaranteed to match; it's
+idempotent (existing accounts verified, existing learners reused); and the
+job summary tells you whether the two learner-ID secrets already match or
+prints the values to paste. The `import_bank` input (default on) also imports
+the approved v1 assessment bank into the staging platform DB via
+`STAGING_DATABASE_URL` — the prerequisite the journeys hit right after login.
+
+If the workflow's provision step fails with a 401 explanation, the stored
+password doesn't match an existing account of that email — pick a fresh
+email or fix the password secret, then re-run.
+
+## Provision from a laptop instead (no DB access needed)
+
+The same script drives the product's staging API — register, login (verifying
 the exact credential pair), create learner — and prints the values to paste:
 
 ```bash
