@@ -9701,6 +9701,8 @@
         "gettingReady": "Préparation en cours…",
         "errorTitle": "Nous n'avons pas pu démarrer la découverte",
         "errorSub": "Vous pouvez réessayer, ou continuer et {name} pourra le faire plus tard.",
+        "finalizeErrorTitle": "Nous n’avons pas pu créer le profil d’apprentissage",
+        "finalizeErrorSub": "Les réponses de {name} sont enregistrées — seule la dernière étape a échoué.",
         "tryAgain": "Réessayer",
         "continueForNow": "Continuer pour l'instant",
         "answeredDone": "{answered} terminées"

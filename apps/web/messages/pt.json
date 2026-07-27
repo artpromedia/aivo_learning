@@ -9701,6 +9701,8 @@
         "gettingReady": "Preparando…",
         "errorTitle": "Não conseguimos iniciar a descoberta",
         "errorSub": "Você pode tentar novamente ou continuar, e {name} pode fazer isso mais tarde.",
+        "finalizeErrorTitle": "Não conseguimos criar o perfil de aprendizagem",
+        "finalizeErrorSub": "As respostas de {name} estão salvas — só a última etapa não foi concluída.",
         "tryAgain": "Tentar novamente",
         "continueForNow": "Continuar por enquanto",
         "answeredDone": "{answered} concluídas"

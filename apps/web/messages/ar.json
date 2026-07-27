@@ -9701,6 +9701,8 @@
         "gettingReady": "جارٍ التحضير…",
         "errorTitle": "لم نتمكن من بدء الاكتشاف",
         "errorSub": "يمكنك المحاولة مرة أخرى، أو المتابعة ويمكن لـ {name} فعل ذلك لاحقًا.",
+        "finalizeErrorTitle": "تعذّر إنشاء ملف التعلّم",
+        "finalizeErrorSub": "إجابات {name} محفوظة — لم تكتمل الخطوة الأخيرة فقط.",
         "tryAgain": "حاول مرة أخرى",
         "continueForNow": "المتابعة الآن",
         "answeredDone": "{answered} مكتملة"

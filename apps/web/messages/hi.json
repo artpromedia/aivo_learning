@@ -9701,6 +9701,8 @@
         "gettingReady": "तैयारी हो रही है…",
         "errorTitle": "हम खोज शुरू नहीं कर सके",
         "errorSub": "आप फिर से कोशिश कर सकते हैं, या जारी रख सकते हैं और {name} इसे बाद में कर सकते हैं।",
+        "finalizeErrorTitle": "हम लर्निंग प्रोफ़ाइल नहीं बना सके",
+        "finalizeErrorSub": "{name} के उत्तर सहेजे गए हैं — बस आख़िरी चरण पूरा नहीं हो सका.",
         "tryAgain": "फिर से कोशिश करें",
         "continueForNow": "अभी जारी रखें",
         "answeredDone": "{answered} पूर्ण"

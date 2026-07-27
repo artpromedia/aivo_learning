@@ -9701,6 +9701,8 @@
         "gettingReady": "正在准备…",
         "errorTitle": "我们无法开始探索",
         "errorSub": "您可以重试，或者继续，{name}可以稍后再做。",
+        "finalizeErrorTitle": "我们无法生成学习档案",
+        "finalizeErrorSub": "{name} 的答案已保存，只是最后一步没有完成。",
         "tryAgain": "重试",
         "continueForNow": "暂时继续",
         "answeredDone": "已完成 {answered}"

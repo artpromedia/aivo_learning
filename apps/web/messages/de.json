@@ -9701,6 +9701,8 @@
         "gettingReady": "Wird vorbereitet…",
         "errorTitle": "Wir konnten die Entdeckung nicht starten",
         "errorSub": "Sie können es erneut versuchen oder fortfahren, und {name} kann dies später erledigen.",
+        "finalizeErrorTitle": "Wir konnten das Lernprofil nicht erstellen",
+        "finalizeErrorSub": "Die Antworten von {name} sind gespeichert — nur der letzte Schritt hat nicht geklappt.",
         "tryAgain": "Erneut versuchen",
         "continueForNow": "Vorerst fortfahren",
         "answeredDone": "{answered} erledigt"

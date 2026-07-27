@@ -10388,6 +10388,8 @@
         "gettingReady": "Getting ready…",
         "errorTitle": "We couldn't start the discovery",
         "errorSub": "You can try again, or continue and {name} can do this later.",
+        "finalizeErrorTitle": "We couldn’t build the learning profile",
+        "finalizeErrorSub": "{name}’s answers are saved — the last step just didn’t go through.",
         "tryAgain": "Try again",
         "continueForNow": "Continue for now",
         "answeredDone": "{answered} done"

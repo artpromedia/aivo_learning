@@ -9701,6 +9701,8 @@
         "gettingReady": "Preparando todo…",
         "errorTitle": "No pudimos comenzar el descubrimiento",
         "errorSub": "Puedes intentarlo de nuevo, o continuar y {name} puede hacerlo más tarde.",
+        "finalizeErrorTitle": "No pudimos crear el perfil de aprendizaje",
+        "finalizeErrorSub": "Las respuestas de {name} están guardadas: solo falló el último paso.",
         "tryAgain": "Intentar de nuevo",
         "continueForNow": "Continuar por ahora",
         "answeredDone": "{answered} completadas"

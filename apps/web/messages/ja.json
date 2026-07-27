@@ -9701,6 +9701,8 @@
         "gettingReady": "準備しています…",
         "errorTitle": "発見を開始できませんでした",
         "errorSub": "もう一度お試しいただくか、続行して{name}が後で行うこともできます。",
+        "finalizeErrorTitle": "学習プロファイルを作成できませんでした",
+        "finalizeErrorSub": "{name} さんの回答は保存されています。最後のステップだけが完了しませんでした。",
         "tryAgain": "もう一度試す",
         "continueForNow": "今は続ける",
         "answeredDone": "{answered} 完了"
