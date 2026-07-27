@@ -17,9 +17,9 @@
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 492,
-    "serviceWired": 324,
-    "nextLocal": 146,
+    "controls": 501,
+    "serviceWired": 332,
+    "nextLocal": 147,
     "auditedNextLocalHandlers": 22
   },
   "routes": [
@@ -3665,6 +3665,34 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "getIEPForLearner",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerDashboard",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/dashboard",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerEntitlements",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/entitlements",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerUsage",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/usage",
+          "auditWired": null
+        },
+        {
           "name": "getResourceLibrary",
           "wire": "next-local",
           "store": "web-bff",
@@ -3672,10 +3700,45 @@
           "auditWired": null
         },
         {
+          "name": "listBrainTasks",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/tasks?status=${status}",
+          "auditWired": null
+        },
+        {
+          "name": "listConversations",
+          "wire": "service",
+          "store": "services/comms-svc",
+          "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
           "name": "listLearnersForParent",
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "listRecommendations",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/recommendations",
+          "auditWired": null
+        },
+        {
+          "name": "listSessions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
           "auditWired": null
         },
         {
