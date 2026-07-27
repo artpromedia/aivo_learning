@@ -18,9 +18,10 @@
       "therapist": 11
     },
     "controls": 501,
-    "serviceWired": 332,
-    "nextLocal": 147,
-    "auditedNextLocalHandlers": 22
+    "serviceWired": 344,
+    "nextLocal": 157,
+    "unwired": 0,
+    "auditedNextLocalHandlers": 25
   },
   "routes": [
     {
@@ -112,10 +113,10 @@
         },
         {
           "name": "runRosterSync",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/integrations/${encodeURIComponent(id)}/sync",
-          "auditWired": null
+          "auditWired": false
         },
         {
           "name": "switchWorkspace",
@@ -175,8 +176,8 @@
       "controls": [
         {
           "name": "listDistrictActivity",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/activity${districtQs(params)}",
           "auditWired": null
         }
@@ -224,8 +225,8 @@
         },
         {
           "name": "listDistrictStaff",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/staff${districtQs(params)}",
           "auditWired": null
         },
@@ -301,8 +302,8 @@
         },
         {
           "name": "listDistrictCurriculumUnmapped",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/curriculum/unmapped${districtQs(params)}",
           "auditWired": null
         },
@@ -454,10 +455,10 @@
         },
         {
           "name": "getIepAdminAnalytics",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/iep/admin/analytics",
-          "auditWired": null
+          "auditWired": false
         }
       ]
     },
@@ -510,8 +511,8 @@
       "controls": [
         {
           "name": "listDistrictLearners",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/learners${districtQs(params)}",
           "auditWired": null
         }
@@ -629,8 +630,8 @@
         },
         {
           "name": "listProvisioningBatches",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/provisioning/batches${districtQs(params)}",
           "auditWired": null
         }
@@ -704,15 +705,15 @@
       "controls": [
         {
           "name": "getDistrictSettings",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/settings",
           "auditWired": null
         },
         {
           "name": "updateDistrictSettings",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/settings",
           "auditWired": null
         }
@@ -745,8 +746,8 @@
         },
         {
           "name": "listDistrictStaff",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/staff${districtQs(params)}",
           "auditWired": null
         }
@@ -786,15 +787,15 @@
         },
         {
           "name": "listSeatRequests",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/seats/requests",
           "auditWired": null
         },
         {
           "name": "requestSeats",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/identity-svc",
           "path": "/api/district/seats/request",
           "auditWired": null
         }
@@ -1066,8 +1067,8 @@
       "controls": [
         {
           "name": "getAdminSettings",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/admin-svc",
           "path": "/api/admin-svc/settings/platform",
           "auditWired": null
         },
@@ -1080,8 +1081,8 @@
         },
         {
           "name": "getAdminTenant",
-          "wire": "none",
-          "store": null,
+          "wire": "service",
+          "store": "services/admin-svc",
           "path": "/api/admin-svc/tenants/${encodeURIComponent(id)}",
           "auditWired": null
         },
@@ -1956,10 +1957,10 @@
         },
         {
           "name": "getIepRecommendation",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/iep/recommendations/${encodeURIComponent(recommendationId)}",
-          "auditWired": null
+          "auditWired": false
         },
         {
           "name": "listAuthorableLearners",
@@ -2192,10 +2193,10 @@
         },
         {
           "name": "recordSpecialNeeds",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/learn/special-needs/${encodeURIComponent(learnerId)}",
-          "auditWired": null
+          "auditWired": false
         }
       ]
     },
@@ -2290,10 +2291,10 @@
       "controls": [
         {
           "name": "actOnIepComment",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(learnerId)}/comments/${encodeURIComponent(commentId)}",
-          "auditWired": null
+          "auditWired": false
         },
         {
           "name": "activateIep",
@@ -2388,10 +2389,10 @@
         },
         {
           "name": "getIepVersion",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(learnerId)}/versions/${encodeURIComponent(versionId)}",
-          "auditWired": null
+          "auditWired": true
         },
         {
           "name": "getLivingIep",
@@ -2402,10 +2403,10 @@
         },
         {
           "name": "iepArtifactUrl",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(learnerId)}/artifact/${encodeURIComponent(versionId)}",
-          "auditWired": null
+          "auditWired": true
         },
         {
           "name": "listGoalBank",
@@ -2584,10 +2585,10 @@
         },
         {
           "name": "exportTrace",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/progress/${encodeURIComponent(subjectId)}/trace/export",
-          "auditWired": null
+          "auditWired": false
         },
         {
           "name": "flagDecision",
@@ -3282,10 +3283,10 @@
         },
         {
           "name": "getIepRecommendation",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/iep/recommendations/${encodeURIComponent(recommendationId)}",
-          "auditWired": null
+          "auditWired": false
         },
         {
           "name": "getIepTeam",
@@ -3303,10 +3304,10 @@
         },
         {
           "name": "iepArtifactUrl",
-          "wire": "none",
-          "store": null,
+          "wire": "next-local",
+          "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(learnerId)}/artifact/${encodeURIComponent(versionId)}",
-          "auditWired": null
+          "auditWired": true
         },
         {
           "name": "listIepComments",

@@ -110,22 +110,52 @@ function parseApiDefs() {
   const starts = [];
   let m;
   while ((m = defRe.exec(text)) !== null) starts.push({ name: m[1] ?? m[2], idx: m.index });
+  // Strip the generic type-argument list that may sit between a transport
+  // helper and its call parens BEFORE classifying. The old inline matcher
+  // `(?:<[^>]*>)?` could not span a NESTED generic — `viaService<Partial<T>,
+  // T>(...)` halts at the first inner `>`, matches neither branch, and the
+  // control silently lands in the `none` bucket. 22 genuinely service-wired
+  // controls were mis-reported as unwired this way (and the summary never
+  // disclosed a `none` count, so nobody saw it). Handles three levels of
+  // nesting, which covers every shape in api/index.ts, including multi-line
+  // `call<{...Record<string, Foo<T>>}>(...)` literals.
+  const GENERIC_ARGS = "<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>";
+  const stripGenerics = (s) =>
+    s.replace(
+      new RegExp(`\\b(viaServiceWrite|viaService|callDownload|call|downloadArtifact)\\s*${GENERIC_ARGS}`, "g"),
+      "$1",
+    );
   starts.forEach((s, i) => {
-    const body = text.slice(s.idx, i + 1 < starts.length ? starts[i + 1].idx : text.length);
-    const svc = body.match(/\bviaService(?:Write)?\s*(?:<[^>]*>)?\s*\(\s*["'`]([a-z0-9-]+)["'`]/);
+    const body = stripGenerics(text.slice(s.idx, i + 1 < starts.length ? starts[i + 1].idx : text.length));
+    const svc = body.match(/\bviaService(?:Write)?\s*\(\s*["'`]([a-z0-9-]+)["'`]/);
     const pathLit = body.match(/["'`](\/api\/[^"'`\s]+)/);
     let wire = "none";
     let service = null;
     if (svc) {
       wire = "service";
       service = svc[1];
-    } else if (/\bcall(?:Download)?\s*(?:<[^>]*>)?\s*\(/.test(body) || /\bfetch\s*\(/.test(body)) {
+    } else if (/\bcall(?:Download)?\s*\(/.test(body) || /\bdownloadArtifact\s*\(/.test(body) || /\bfetch\s*\(/.test(body)) {
+      // downloadArtifact wraps fetch against a Next handler — it was missing
+      // from this list, so exportTrace landed in `none`.
+      wire = "next-local";
+    } else if (pathLit) {
+      // Pure href builders (e.g. iepArtifactUrl) return an /api/** path for an
+      // <a href> download. The transport is the browser's own navigation to the
+      // Next route handler — that IS a wire, not an unwired control.
       wire = "next-local";
     }
     defs.set(s.name, { wire, service, path: pathLit ? pathLit[1] : null });
   });
   return defs;
 }
+
+// Controls that legitimately terminate in the client (no backend seam at all).
+// Every entry needs a justification; an UNLISTED `wire: none` control fails
+// the gate as P1 — after the classifier fix above, `none` means "this api
+// method reaches no transport", which is either dead code or a masked defect.
+const UNWIRED_ALLOWLIST = new Map([
+  // e.g. ["copyToClipboard", "pure browser API, no server effect"],
+]);
 
 // ── import graph BFS (page → components → api.* references) ─────────────────
 const IMPORT_RE = /import\s+[^"']*from\s+["']([^"']+)["']/g;
@@ -236,6 +266,15 @@ const routes = pages.map(({ file, route, routeSegs }) => {
         auditWired = handler ? handlerAudits(handler) : null;
       }
     }
+    if (def.wire === "none" && !UNWIRED_ALLOWLIST.has(name)) {
+      add(
+        "P1",
+        file,
+        1,
+        `control api.${name}(...) on ${route} is wire:none — it reaches no transport. ` +
+          `Wire it, remove it, or allowlist it with a justification in UNWIRED_ALLOWLIST.`,
+      );
+    }
     return { name, wire: def.wire, store, path: def.path, auditWired };
   });
   return { route, file: fromRoot(file), persona: persona ?? "unclassified", controls: methods };
@@ -249,6 +288,10 @@ const summary = {
   controls: routes.reduce((n, r) => n + r.controls.length, 0),
   serviceWired: routes.reduce((n, r) => n + r.controls.filter((c) => c.wire === "service").length, 0),
   nextLocal: routes.reduce((n, r) => n + r.controls.filter((c) => c.wire === "next-local").length, 0),
+  // Disclosed on purpose: this bucket was previously non-zero (22 classifier
+  // false-negatives) and invisible — the summary published only the two happy
+  // counts, so a wrong-but-stable inventory diffed clean forever.
+  unwired: routes.reduce((n, r) => n + r.controls.filter((c) => c.wire === "none").length, 0),
   auditedNextLocalHandlers: routes.reduce((n, r) => n + r.controls.filter((c) => c.auditWired === true).length, 0),
 };
 
