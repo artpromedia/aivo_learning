@@ -20,6 +20,11 @@ import {
 
 interface BankItem {
   itemKey: string;
+  /** Per-item calibration claim; overrides the bank-level method (v2 banks
+   * mix field-calibrated v1 anchors with authored_provisional new items). */
+  calibrationMethod?: string;
+  /** Review provenance: {status: "approved"|"pending_human_review", ...}. */
+  review?: { status?: string };
   subject: string;
   skillId: string;
   gradeBand?: string;
@@ -39,7 +44,8 @@ interface AssessmentBank {
   bankId: string;
   version: string;
   reviewedBy: string;
-  reviewedAt: string;
+  reviewedAt: string | null;
+  contentReview?: { status?: string };
   notes?: string;
   calibration?: {
     method?: string;
@@ -85,7 +91,7 @@ async function insertItems(db: Database, bankVersionId: string, bank: Assessment
       irtA: item.irt.a,
       irtB: item.irt.b,
       irtC: item.irt.c ?? 0,
-      calibrationMethod: calibration.method ?? "authored",
+      calibrationMethod: item.calibrationMethod ?? calibration.method ?? "authored",
       calibrationSampleSize: item.calibrationSampleSize ?? 0,
       calibrationRunId: calibration.runId ?? null,
       calibratedAt: calibration.calibratedAt ? new Date(calibration.calibratedAt) : null,
@@ -138,6 +144,13 @@ async function main() {
     return;
   }
 
+  // Review gate (AIVO-P0-06 follow-through): the version's review_state is
+  // COMPUTED from the items — a bank cannot claim more review than its items
+  // carry. Freezing still happens (immutability pins the exact contents for
+  // the review queue); production SERVING additionally requires approved
+  // (services/assessment-svc assessment-bank-db.ts).
+  const allApproved = bank.items.every((i) => i.review?.status === "approved");
+  const reviewState = allApproved ? "approved" : "pending_review";
   const [version] = await db
     .insert(assessmentBankVersions)
     .values({
@@ -145,7 +158,10 @@ async function main() {
       version: bank.version,
       contentHash: hash,
       reviewedBy: bank.reviewedBy,
-      reviewedAt: new Date(bank.reviewedAt),
+      // For a pending bank this timestamps the review-state computation; the
+      // reviewedBy text states PENDING explicitly.
+      reviewedAt: bank.reviewedAt ? new Date(bank.reviewedAt) : new Date(),
+      reviewState,
       notes: bank.notes ?? null,
       frozen: false,
     })
@@ -153,7 +169,8 @@ async function main() {
   await insertItems(db, version.id, bank);
   await freeze(db, version.id, hash);
   console.log(
-    `Imported and froze ${bank.bankId}@${bank.version}: ${bank.items.length} authored items, hash ${hash}.`,
+    `Imported and froze ${bank.bankId}@${bank.version}: ${bank.items.length} authored items, ` +
+      `review_state=${reviewState}, hash ${hash}.`,
   );
 }
 

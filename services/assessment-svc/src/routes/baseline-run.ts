@@ -43,6 +43,7 @@ import {
   loadBaselineAccessContext,
   type BaselineAccessContext,
 } from "../services/baseline-access-context.js";
+import { parseGrade } from "../services/baseline-bank-readiness.js";
 
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
 const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
@@ -257,8 +258,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         }
       }
 
+      // The ENROLLED grade (server record) wins over a client-supplied band:
+      // with grade-window selection and grade-derived priors live, the band is
+      // now a measurement-adjacent input, and a caller must not be able to
+      // shift a learner's item window by sending a different grade. The body
+      // field remains only as a fallback for genuinely ungraded learners.
       const bankParams: BankParams = {
-        gradeBand: body.gradeBand ?? learner.gradeLevel ?? null,
+        gradeBand: learner.gradeLevel ?? body.gradeBand ?? null,
         countPerSubject: 6,
       };
       // A bank that cannot measure this learner's grade band is an explicit,
@@ -304,6 +310,17 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         .limit(1);
       if (profileRow && Number.isFinite(profileRow.thetaPlacement)) {
         priorTheta = profileRow.thetaPlacement;
+      } else {
+        // No prior measurement → seed from the ENROLLED grade on the bank's
+        // difficulty ladder (b ≈ (grade-4)·0.55), so a 10th grader's first
+        // items are grade-appropriate instead of θ=0 (≈ grade 4). This is a
+        // STARTING HYPOTHESIS from a server-held enrollment record — standard
+        // CAT practice, not a measurement input: the estimate walks freely
+        // from it and the learner's responses alone determine the placement.
+        const grade = parseGrade(bankParams.gradeBand);
+        if (grade !== null) {
+          priorTheta = Math.max(-2.5, Math.min(3.5, (grade - 4) * 0.55));
+        }
       }
 
       // ACCESS PREFERENCES — presentation only, never a measurement input.

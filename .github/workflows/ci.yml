@@ -170,6 +170,14 @@ jobs:
       - name: Web feature-flag ConfigMap reachability gate
         run: pnpm ci:web-feature-flags
 
+      # Item-bank contract: structure, answer keys, K-12 coverage floors
+      # (mirroring the runtime adequacy gate), answer-letter balance, the
+      # difficulty ladder, and REVIEW HONESTY — a bank containing any
+      # pending_human_review item cannot claim approved review at the top
+      # level, and the serving layer refuses non-approved banks in production.
+      - name: Assessment bank validation gate
+        run: pnpm assessment:bank:validate
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

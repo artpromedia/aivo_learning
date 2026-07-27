@@ -104,7 +104,28 @@ test("ungraded ITEMS stay usable at any grade (metadata gaps are not the target)
  * When a properly sized bank is authored, this test is expected to change —
  * update it deliberately, with the new coverage numbers.
  */
-test("the shipped production bank cannot support grades 7-12 (documented gap)", () => {
+test("the v2 bank covers EVERY grade K-12 — the capability now exists, gated on human review", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const bankPath = path.resolve(here, "../../../packages/item-bank/data/assessment-bank-v2.json");
+  const bank = JSON.parse(readFileSync(bankPath, "utf8")) as {
+    contentReview?: { status?: string };
+    items: Array<{ subject: string; gradeBand?: string | null }>;
+  };
+  const coverage: CoverageItem[] = bank.items.map((it) => ({
+    subject: it.subject,
+    gradeBand: it.gradeBand ?? null,
+  }));
+  for (const grade of ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]) {
+    const r = assessBankCoverage(coverage, grade);
+    assert.equal(r.adequate, true, `grade ${grade} must be coverable by v2: ${r.blockers.join("; ")}`);
+  }
+  // ...and the bank tells the truth about its review state: 309 AI-authored
+  // items are pending human review, so it must declare itself pending — the
+  // serving layer refuses it in production until review approves it.
+  assert.equal(bank.contentReview?.status, "pending_human_review");
+});
+
+test("the shipped v1 (production-approved) bank cannot support grades 7-12 (documented gap)", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const bankPath = path.resolve(here, "../../../packages/item-bank/data/assessment-bank-v1.json");
   const bank = JSON.parse(readFileSync(bankPath, "utf8")) as {

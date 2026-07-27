@@ -13,11 +13,11 @@
  * learnerId, so the snapshot content hash is stable across start/respond/
  * finalize (verifySnapshot rejects drift).
  */
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { assessmentBankVersions, assessmentBankItems } from "@aivo/db";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
-import { assessBankCoverage, BankInsufficientError } from "./baseline-bank-readiness.js";
+import { assessBankCoverage, BankInsufficientError, GRADE_WINDOW, parseGrade } from "./baseline-bank-readiness.js";
 
 export const BASELINE_BANK_ID = "baseline-core";
 
@@ -49,15 +49,35 @@ function isProdLike(): boolean {
   return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
 }
 
-/** Load the latest FROZEN bank version + items (cached; immutable). */
+/**
+ * Load the latest FROZEN, REVIEW-APPROVED bank version + items (cached).
+ *
+ * Two fixes live here (AIVO-P0-06 follow-through):
+ *   1. Latest-version selection. The old query ordered by version ASCENDING
+ *      and took the first row — correct only while exactly one version
+ *      existed; the moment v2 was imported it would have served the OLDEST
+ *      bank forever.
+ *   2. The review gate. Production/staging serve ONLY review_state='approved'
+ *      versions: a frozen-but-pending bank (e.g. v2's 309 AI-authored items
+ *      awaiting human curriculum review) is pinned and reviewable but must
+ *      not reach children. Dev/test fall back to the latest frozen version
+ *      with a loud warning so the pending bank is exercisable locally.
+ */
 export async function loadFrozenBank(db: any, bankId = BASELINE_BANK_ID): Promise<LoadedBank | null> {
   if (cache.has(bankId)) return cache.get(bankId)!;
-  const [version] = await db
+  const frozenVersions = await db
     .select()
     .from(assessmentBankVersions)
     .where(and(eq(assessmentBankVersions.bankId, bankId), eq(assessmentBankVersions.frozen, true)))
-    .orderBy(assessmentBankVersions.version)
-    .limit(1);
+    .orderBy(desc(assessmentBankVersions.version));
+  let version = frozenVersions.find((v: any) => v.reviewState === "approved");
+  if (!version && frozenVersions.length > 0 && !isProdLike()) {
+    version = frozenVersions[0];
+    console.warn(
+      `[assessment-svc] serving UNREVIEWED bank ${bankId}@${version.version} ` +
+        `(review_state=${version.reviewState}) because NODE_ENV is not production/staging.`,
+    );
+  }
   if (!version) return null;
   const rows = await db
     .select()
@@ -165,21 +185,47 @@ export async function buildBaselineSnapshotFromDb(
     );
   }
 
+  // GRADE-WINDOW SELECTION. The pool a learner draws from is bounded to
+  // +/-GRADE_WINDOW grades of their band (the same window the adequacy gate
+  // proved covered): with a full K-12 bank, subject-only rotation would put a
+  // kindergarten counting item in a 9th grader's draw. Ungraded items and
+  // unknown learner grades keep the whole bank in scope — the gate's rules,
+  // mirrored exactly. Within the window, nearest-grade items are preferred so
+  // the pool centres on the learner before the CAT walks outward via theta.
+  const learnerGrade = parseGrade(gradeBand);
+  const inWindow = bank.items.filter((it) => {
+    if (learnerGrade === null) return true;
+    const g = parseGrade(it.gradeBand);
+    if (g === null) return true;
+    return Math.abs(g - learnerGrade) <= GRADE_WINDOW;
+  });
+
   const bySubject = new Map<string, LoadedItem[]>();
-  for (const it of bank.items) {
+  for (const it of inWindow) {
     const list = bySubject.get(it.subject) ?? [];
     list.push(it);
     bySubject.set(it.subject, list);
   }
   const chosen: LoadedItem[] = [];
   for (const [subject, list] of [...bySubject.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    // Deterministic rotation seeded by (learnerId, subject) so the same learner
-    // always sees the same items (stable content hash) but different learners
-    // spread across the pool.
-    const sorted = [...list].sort((a, b) => a.itemKey.localeCompare(b.itemKey));
+    // Nearest-grade first, then a deterministic rotation seeded by
+    // (learnerId, subject) INSIDE each distance band — the same learner
+    // always sees the same items (stable content hash) while different
+    // learners spread across the band's pool.
+    const distance = (it: LoadedItem) => {
+      const g = parseGrade(it.gradeBand);
+      return learnerGrade === null || g === null ? 0 : Math.abs(g - learnerGrade);
+    };
+    const sorted = [...list].sort(
+      (a, b) => distance(a) - distance(b) || a.itemKey.localeCompare(b.itemKey),
+    );
     const offset = hash32(`${params.learnerId}:${subject}`) % sorted.length;
-    for (let i = 0; i < Math.min(countPerSubject, sorted.length); i++) {
-      chosen.push(sorted[(offset + i) % sorted.length]);
+    const take = Math.min(countPerSubject, sorted.length);
+    // Rotate within the nearest `take * 2` candidates so selection stays
+    // centred on the learner's band instead of wrapping to the window edge.
+    const poolSize = Math.min(sorted.length, Math.max(take, take * 2));
+    for (let i = 0; i < take; i++) {
+      chosen.push(sorted[(offset + i) % poolSize]);
     }
   }
   const items = chosen.map((it) => toScored(it, gradeBand));
