@@ -25,6 +25,8 @@ import { publish } from "../../events/bus";
 import { subscribeDurable } from "../../events/durable";
 import { EVENTS, type BrainClonedPayload } from "../../events/types";
 import { cloneFieldsFromRevision, fetchApprovedProfileRevision } from "./profileRevision";
+import type { Actor } from "../../core/rbac";
+import { assertCanReadLearner } from "../../core/scope";
 
 /** Stable trace id for a learner's initial-clone decision trace — keeps the seed idempotent. */
 export function initialCloneTraceId(learnerId: string): string {
@@ -348,4 +350,106 @@ function _wireBrainClonedConsumer(): void {
       });
     }
   });
+}
+
+/** Outcome of a parent-initiated build attempt (AIVO-P1-12). */
+export interface InitiateBuildResult {
+  outcome: "built" | "already_built" | "blocked";
+  /** Which prerequisite is missing when blocked (plain-language, UI-ready). */
+  blockers?: string[];
+}
+
+/**
+ * Parent-initiated Brain Clone build (AIVO-P1-12 — the missing recovery path).
+ *
+ * The watch UI's "everything needed is ready" state used to say the build was
+ * "starting shortly" while NOTHING initiated it: buildCloneIfReady runs only on
+ * the baseline-completed event and the consent grant, so a learner whose
+ * triggers had already fired-and-missed (crash between consent and build, or a
+ * baseline finalized in the canonical stores that the web event spine never
+ * saw) had no in-product way to start the build — and since approval now
+ * refuses to fabricate a clone, they were stuck at an honest dead end.
+ *
+ * This is the SAME gated build, human-initiated: every precondition
+ * buildCloneIfReady enforces (no existing clone, active COPPA consent) still
+ * holds — a parent clicking "build" cannot bypass a gate, only re-run the
+ * trigger. Baseline evidence is accepted from either topology: the web-local
+ * learner_baselines row, or the canonical approved profile revision.
+ */
+export async function initiateBrainCloneBuild(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+): Promise<InitiateBuildResult> {
+  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const tenantId = actor.tenantId;
+
+  const audit = async (outcome: string) =>
+    appendAudit(db, {
+      tenantId,
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "initiate_brain_clone_build",
+      resource: `brain/${learnerId}`,
+      subjectId: learnerId,
+      details: { outcome },
+    });
+
+  const [existing] = await db
+    .select({ id: s.brainStates.id })
+    .from(s.brainStates)
+    .where(and(eq(s.brainStates.tenantId, tenantId), eq(s.brainStates.learnerId, learnerId)));
+  if (existing) {
+    await audit("already_built");
+    return { outcome: "already_built" };
+  }
+
+  // Baseline evidence from either topology (mirrors readiness.ts).
+  const [baseline] = await db
+    .select({ id: s.learnerBaselines.id })
+    .from(s.learnerBaselines)
+    .where(and(eq(s.learnerBaselines.tenantId, tenantId), eq(s.learnerBaselines.learnerId, learnerId)))
+    .limit(1);
+  const canonicalRevision = baseline ? null : await fetchApprovedProfileRevision(learnerId);
+  if (!baseline && !canonicalRevision) {
+    await audit("blocked_no_baseline");
+    return {
+      outcome: "blocked",
+      blockers: ["The learner's baseline discovery has not been completed yet."],
+    };
+  }
+
+  // Access-compat level from the learner row — never from any score.
+  const [learnerRow] = await db
+    .select({ functioningLevel: s.learners.functioningLevel })
+    .from(s.learners)
+    .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
+
+  const created = await buildCloneIfReady(db, {
+    tenantId,
+    learnerId,
+    functioningLevel: learnerRow?.functioningLevel ?? "STANDARD",
+    source: "parent-initiated",
+    sourceBaselineId: baseline?.id ?? null,
+  });
+  if (created) {
+    await audit("built");
+    return { outcome: "built" };
+  }
+
+  // buildCloneIfReady declined: its only remaining precondition is consent
+  // (the no-existing-clone gate was checked above; a race means already_built).
+  const [raceRow] = await db
+    .select({ id: s.brainStates.id })
+    .from(s.brainStates)
+    .where(and(eq(s.brainStates.tenantId, tenantId), eq(s.brainStates.learnerId, learnerId)));
+  if (raceRow) {
+    await audit("already_built");
+    return { outcome: "already_built" };
+  }
+  await audit("blocked_no_consent");
+  return {
+    outcome: "blocked",
+    blockers: ["A guardian consent is required before a Learning Brain can be created."],
+  };
 }

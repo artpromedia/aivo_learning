@@ -197,6 +197,9 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const [approving, setApproving] = React.useState(false);
   const [retrying, setRetrying] = React.useState(false);
   const [retryCount, setRetryCount] = React.useState(0);
+  // AIVO-P1-12 — parent-initiated build state (the pre-build recovery path).
+  const [building, setBuilding] = React.useState(false);
+  const [buildBlockers, setBuildBlockers] = React.useState<string[]>([]);
   const [adjustOpen, setAdjustOpen] = React.useState(false);
   const [adjustNote, setAdjustNote] = React.useState("");
   const [adjustSaving, setAdjustSaving] = React.useState(false);
@@ -289,11 +292,47 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
               <span className="text-[13px] font-extrabold text-ink">Everything needed is ready</span>
             </div>
             <p className="mt-1 text-[13px] text-muted">
-              AIVO will create {label} from the evidence you authorized — starting shortly. You&apos;ll
-              review and approve it before it changes any lessons.
+              AIVO will create {label} from the evidence you authorized. You&apos;ll review and
+              approve it before it changes any lessons.
             </p>
-            <div className="mt-3">
-              <Button onClick={() => router.push(`/parent/learners/${learnerId}/brain-profile`)}>
+            {buildBlockers.length > 0 && (
+              <ul className="mt-2 ml-4 list-disc text-[13px] text-red-700" role="alert">
+                {buildBlockers.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-3 flex gap-2">
+              {/* AIVO-P1-12: the REAL initiation — this state used to say the
+                  build was "starting shortly" while nothing anywhere started
+                  it. Same gated build the event triggers run; a blocked
+                  outcome renders its blockers instead of a fake promise. */}
+              <Button
+                disabled={building}
+                onClick={async () => {
+                  setBuilding(true);
+                  setBuildBlockers([]);
+                  const r = await api.buildBrainClone(learnerId);
+                  setBuilding(false);
+                  if (r.status === "success" && r.data) {
+                    if (r.data.outcome === "blocked") {
+                      setBuildBlockers(r.data.blockers ?? ["The build cannot start yet."]);
+                    } else {
+                      toast(
+                        r.data.outcome === "built" ? "Build started" : "Already built — refreshing",
+                        { tone: "success" },
+                      );
+                      readiness.reload();
+                      brain.reload();
+                    }
+                  } else {
+                    toast("Could not start the build", { tone: "error" });
+                  }
+                }}
+              >
+                {building ? "Starting…" : `Build ${firstName}'s Learning Brain`}
+              </Button>
+              <Button variant="secondary" onClick={() => router.push(`/parent/learners/${learnerId}/brain-profile`)}>
                 Go to {firstName}&apos;s profile
               </Button>
             </div>

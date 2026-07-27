@@ -423,6 +423,12 @@ export const regenerateBrainClone = (id: ID, note?: string) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: JSON.stringify(note ? { note } : {}) });
 export const approveBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+// Parent-initiated build (AIVO-P1-12): re-runs the SAME gated build the event
+// triggers use — it can only re-run the trigger, never bypass a gate. Blocked
+// outcomes carry plain-language blockers the UI renders truthfully.
+export interface InitiateBuildResult { outcome: "built" | "already_built" | "blocked"; blockers?: string[]; }
+export const buildBrainClone = (id: ID) =>
+  call<InitiateBuildResult>(`/api/brain/${encodeURIComponent(id)}/build`, { method: "POST", body: "{}" });
 // Authoritative Brain Clone readiness (status on the durable state machine + evidence sources) →
 // drives the parent watch experience (truthful live vs. explanatory replay). See lib/brain-clone.
 export const getBrainCloneReadiness = (id: ID) =>
