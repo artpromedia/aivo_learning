@@ -35,9 +35,10 @@ import logging
 import os
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import text
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger("brain-svc.clone-job-worker")
@@ -100,11 +101,13 @@ def _has_active_consent(db: Session, learner_id: str) -> bool:
     placeholders = ", ".join(f":t{i}" for i in range(len(types)))
     params: dict[str, Any] = {f"t{i}": t for i, t in enumerate(types)}
     params["lid"] = learner_id
+    # S608: the interpolated fragment is ":t0, :t1, ..." — parameter NAMES
+    # generated from enumerate() above, never input text; every VALUE is bound.
     row = db.execute(
         text(
             f"""SELECT 1 FROM consents
                 WHERE subject_id = :lid AND granted = true AND revoked_at IS NULL
-                AND consent_type IN ({placeholders}) LIMIT 1"""
+                AND consent_type IN ({placeholders}) LIMIT 1"""  # noqa: S608
         ),
         params,
     ).first()
@@ -143,12 +146,16 @@ def _append_event(
 
 def _set_status(db: Session, job_id: str, expected: str, **fields: Any) -> bool:
     """Optimistic single-row transition; returns False when a peer won."""
+    # S608: `sets` interpolates COLUMN NAMES supplied by this module's own
+    # call sites (status/started_at/...), never external input; values bound.
     sets = ", ".join(f"{k} = :{k}" for k in fields)
     result = db.execute(
-        text(f"UPDATE brain_clone_jobs SET {sets} WHERE id = :id AND status = :expected"),
+        text(f"UPDATE brain_clone_jobs SET {sets} WHERE id = :id AND status = :expected"),  # noqa: S608
         {**fields, "id": job_id, "expected": expected},
     )
-    return result.rowcount > 0
+    # DML executes return a CursorResult at runtime; the base Result type the
+    # stubs infer has no rowcount, so narrow explicitly.
+    return cast("CursorResult[Any]", result).rowcount > 0
 
 
 def process_one_job(db: Session, job: dict[str, Any]) -> str:

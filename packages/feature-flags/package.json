@@ -2,7 +2,7 @@
   "name": "@aivo/feature-flags",
   "version": "0.1.0",
   "private": true,
-  "description": "Feature flag registry for AIVO enterprise capabilities. Flags default off and parse from env so legacy learner, parent, baseline, tutor, and dashboard flows remain unchanged unless explicitly enabled.",
+  "description": "Feature flag registry for AIVO enterprise capabilities. Rollout flags default off and parse from env; shipped-feature kill-switches (e.g. adaptiveBaselineV2) default on so a missing configmap cannot silently disable production behavior.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

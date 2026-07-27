@@ -49,7 +49,7 @@ describe("resolveEnterpriseFlags", () => {
       // Agentic Main Brain monitor: scorecard-gated, OFF until a passing
       // production scorecard exists for monitor-agent@<version>.
       monitorAgenticMode: false,
-      adaptiveBaselineV2: false,
+      adaptiveBaselineV2: true,
       generatedLessons: false,
       stageRealSpeechCapture: false,
       // ADR 0009: the retired client-authoritative baseline stays OFF (410)

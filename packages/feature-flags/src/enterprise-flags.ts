@@ -129,10 +129,14 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.monitorAgenticMode,
       false,
     ),
+    // Default TRUE: this IS the shipped production onboarding baseline, so the
+    // flag is a KILL-SWITCH, not a rollout gate. Defaulting it off meant any
+    // environment that failed to mount the configmap silently locked out a
+    // shipped feature (exactly the class of outage AIVO-P0-01 documented).
     adaptiveBaselineV2: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.adaptiveBaselineV2,
-      false,
+      true,
     ),
     generatedLessons: readBooleanFromSource(
       source,
@@ -377,7 +381,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Routes the learner baseline through the server-authoritative adaptive session (assessment-svc /api/baseline/*): no client-owned item bank, render-safe items, server-side scoring, immutable bank snapshot, item-by-item selection. ON in production (this IS the production onboarding baseline; the k8s configmap sets it). Acts as a kill-switch: OFF makes assessment-svc answer 503 feature_disabled and the web onboarding routes fall back to the legacy local baseline. Requires ASSESSMENT_SVC_URL.",
     surface: "ai",
     riskBand: "medium",
-    defaultValue: false,
+    defaultValue: true,
   },
   generatedLessons: {
     key: "generatedLessons",

@@ -16,7 +16,6 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import brain_svc.services.clone_job_worker as worker
 from brain_svc.services.clone_job_worker import (
     MAX_RETRIES,
     backoff_seconds,
