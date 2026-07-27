@@ -1236,6 +1236,7 @@
       "hearIt": "Anhören",
       "ccLine": "CC: „{text}“",
       "speakFallback": "Ich hab’s gesagt — Tippen zählt auch",
+      "sayItPractice": "Sag es laut — und wenn du fertig bist, tippe auf den Knopf unten!",
       "stage": {
         "a11yDelete": "Löschen",
         "a11yEraser": "Radierer",

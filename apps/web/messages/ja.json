@@ -1236,6 +1236,7 @@
       "hearIt": "聞いてみる",
       "ccLine": "字幕: 「{text}」",
       "speakFallback": "言えたよ — タップでもOK",
+      "sayItPractice": "声に出して言ってみよう。言えたら、下のボタンをタップしてね！",
       "stage": {
         "a11yDelete": "けす",
         "a11yEraser": "けしゴム",

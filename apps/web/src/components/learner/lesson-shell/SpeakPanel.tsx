@@ -14,10 +14,14 @@ export interface SpeakPanelProps {
   awaitingNext: boolean;
   largeText: boolean;
   /**
-   * ADR-003 §1 — the renderer's one switch. Off (default): the designed
-   * simulated recording (2.2–2.6 s timer + waveform → warm acceptance);
-   * nothing is captured. On (org-enabled, consent flow TBD): live speech
-   * recognition. The tap-to-continue fallback is permanent in both modes.
+   * ADR-003 §1 — the renderer's one switch. On (org flag AND a recorded
+   * speech-capture consent for this learner — see stage/[tutorId]/page.tsx):
+   * live speech recognition. Off (default): the HONEST practice mode — the
+   * learner is invited to say it out loud and attests with a tap. Nothing on
+   * screen pretends to record: the previous "simulated recording" (mic lights
+   * up, 2.4 s setTimeout, waveform, warm acceptance) presented a timer to a
+   * child as their spoken answer being heard, and is removed
+   * (AIVO-P1-14). The tap and type fallbacks are permanent in both modes.
    */
   realSpeechCapture: boolean;
   onAnswer: (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice") => void;
@@ -27,11 +31,10 @@ export interface SpeakPanelProps {
   onHearModel?: () => void;
 }
 
-/** Simulated-recording length: mid of the designed 2.2–2.6 s window. */
-const SIM_RECORD_MS = 2400;
-
 /**
- * Speak-step activity: 112px mic + live transcript, with an ALWAYS-present
+ * Speak-step activity. Capture mode: 112px mic + live transcript. Practice
+ * mode (no capture consent): an honest say-it-out-loud invitation with a tap
+ * attestation — no recording pretense. Both keep an ALWAYS-present
  * equal-status type path. When voice is unsupported this renders the
  * tap/type note instead of a dead end and reports the fallback once.
  */
@@ -39,8 +42,6 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
   const t = useTranslations("learner.lesson");
   const [typed, setTyped] = React.useState("");
   const [heard, setHeard] = React.useState<string | null>(null);
-  const [simRecording, setSimRecording] = React.useState(false);
-  const simTimerRef = React.useRef<number | null>(null);
 
   const onAnswerRef = React.useRef(onAnswer);
   onAnswerRef.current = onAnswer;
@@ -56,22 +57,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
     if (realSpeechCapture && !supported) onVoiceUnsupported();
   }, [realSpeechCapture, supported, onVoiceUnsupported]);
 
-  React.useEffect(() => () => {
-    if (simTimerRef.current !== null) window.clearTimeout(simTimerRef.current);
-  }, []);
-
-  // Simulated recording: the mic lights up and "records" for the designed
-  // window, then warmly accepts — the learner spoke, nothing was captured.
-  const startSimulated = () => {
-    if (awaitingNext || simRecording) return;
-    setSimRecording(true);
-    simTimerRef.current = window.setTimeout(() => {
-      setSimRecording(false);
-      onAnswerRef.current({ saidAloud: true }, "tap");
-    }, SIM_RECORD_MS);
-  };
-
-  const micActive = realSpeechCapture ? listening : simRecording;
+  const micActive = realSpeechCapture && listening;
 
   const sendTyped = (event: React.FormEvent) => {
     event.preventDefault();
@@ -103,14 +89,14 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
           <p className="text-[12px] font-extrabold text-muted">{t("ccLine", { text: step.micSeed })}</p>
         </div>
       )}
-      {!realSpeechCapture || supported ? (
+      {realSpeechCapture && supported ? (
         <>
           <button
             type="button"
-            disabled={awaitingNext || (!realSpeechCapture && simRecording)}
+            disabled={awaitingNext}
             aria-label={t("a11y.micButton")}
             aria-pressed={micActive}
-            onClick={realSpeechCapture ? () => (listening ? stop() : start()) : startSimulated}
+            onClick={() => (listening ? stop() : start())}
             className={cn(
               "grid size-28 place-items-center rounded-full bg-gradient-primary text-white shadow-purple transition disabled:opacity-60",
               micActive && "ring-8 ring-primary/20 motion-safe:animate-pulse-soft",
@@ -135,9 +121,17 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
             {micActive ? t("micListening") : t("micTap")}
           </div>
           {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
-          {realSpeechCapture && heard && (
+          {heard && (
             <p className="rounded-pill bg-surface px-4 py-1.5 text-[13px] font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
           )}
+        </>
+      ) : !realSpeechCapture ? (
+        <>
+          {/* HONEST practice mode (AIVO-P1-14): no capture consent → no mic on
+              screen. The learner is invited to speak and attests with the tap
+              button below — nothing pretends to listen or record. */}
+          <p className="text-center text-[15px] font-bold text-ink">{t("sayItPractice")}</p>
+          {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
         </>
       ) : (
         <div className="w-full rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5" role="note">

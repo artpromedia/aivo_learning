@@ -1236,6 +1236,7 @@
       "hearIt": "Ouça",
       "ccLine": "Legenda: “{text}”",
       "speakFallback": "Eu disse — tocar também conta",
+      "sayItPractice": "Diga em voz alta — e quando tiver dito, toque no botão abaixo!",
       "stage": {
         "a11yDelete": "Apagar",
         "a11yEraser": "Borracha",

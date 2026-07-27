@@ -1236,6 +1236,7 @@
       "hearIt": "들어 보기",
       "ccLine": "자막: “{text}”",
       "speakFallback": "말했어요 — 탭도 인정돼요",
+      "sayItPractice": "소리 내어 말해 보세요. 다 말했으면 아래 버튼을 눌러 주세요!",
       "stage": {
         "a11yDelete": "지우기",
         "a11yEraser": "지우개",

@@ -2469,6 +2469,7 @@
       "hearIt": "Hear it",
       "ccLine": "CC: “{text}”",
       "speakFallback": "I said it — tap counts too",
+      "sayItPractice": "Say it out loud — and when you have, tap the button below!",
       "stage": {
         "a11yDelete": "Delete",
         "a11yEraser": "Eraser",

@@ -1236,6 +1236,7 @@
       "hearIt": "听一听",
       "ccLine": "字幕:“{text}”",
       "speakFallback": "我说过了 — 点按也算数",
+      "sayItPractice": "大声说出来——说完后，点击下面的按钮！",
       "stage": {
         "a11yDelete": "删除",
         "a11yEraser": "橡皮擦",

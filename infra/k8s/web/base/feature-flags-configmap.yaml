@@ -55,12 +55,12 @@ data:
   # declared explicitly so the "off" is an auditable platform decision rather
   # than an accidental absence (which is what it was before).
   #
-  # It must stay off until the guardian-consent flow exists (ADR-003 §1,
-  # "consent flow TBD"): turning it on would capture a child's voice with no
-  # recorded consent basis, which COPPA/FERPA and the platform's own consent
-  # rules forbid. Note this does NOT make the current speak step honest — with
-  # the flag off, SpeakPanel renders a simulated recording that accepts after a
-  # setTimeout without capturing anything. That semantic no-op is tracked as
-  # AIVO-P1-SPEAK-SIM in docs/production-readiness/deep-sweep-gap-ledger.md;
-  # the fix is the consent flow + real capture, not flipping this flag.
+  # The gate is now structural, not just this flag (AIVO-P1-14): capture also
+  # requires a per-learner speech_capture consent scope
+  # (hasSpeechCaptureConsent), which no UI grants yet — so even flipping this
+  # to "true" cannot record a child without a guardian's explicit,
+  # speech-specific consent. With capture off, SpeakPanel renders the HONEST
+  # practice mode (say it out loud + tap attestation); the former simulated
+  # recording — a mic that "recorded" on a setTimeout while capturing
+  # nothing — is removed.
   AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"

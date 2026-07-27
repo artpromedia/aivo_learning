@@ -28,6 +28,26 @@ export async function hasActiveConsent(db: Db, tenantId: string, learnerId: stri
   return rows.length > 0;
 }
 
+/**
+ * True iff an active consent explicitly scoped to SPEECH CAPTURE exists.
+ *
+ * ADR-003 §1 / AIVO-P1-14: recording a child's voice needs its OWN consent
+ * basis — the general "ai_tutoring,data_processing" grant from onboarding does
+ * NOT cover it. Real microphone capture on speak steps therefore requires the
+ * org flag AND this per-learner scope. No UI grants the scope yet (the
+ * guardian consent flow for it is unbuilt), so this returns false everywhere
+ * today — which is exactly right: the gate is structural, enforced in code,
+ * and lights up per-learner the day the consent flow ships. Never widen the
+ * general scope to satisfy it.
+ */
+export async function hasSpeechCaptureConsent(db: Db, tenantId: string, learnerId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: consents.id, scope: consents.scope })
+    .from(consents)
+    .where(and(eq(consents.tenantId, tenantId), eq(consents.learnerId, learnerId), eq(consents.status, "active"), isNull(consents.revokedAt)));
+  return rows.some((r) => (r.scope ?? "").split(",").map((s) => s.trim()).includes("speech_capture"));
+}
+
 /** Record a verifiable parental consent. Audited; idempotent-friendly (re-recording extends scope). */
 export async function recordConsent(db: Db, actor: Actor, input: { learnerId: string; guardianId: string; method: ConsentMethod; scope?: string; evidenceRef?: string }): Promise<{ id: string; status: "active" }> {
   const [row] = await db.insert(consents).values({
