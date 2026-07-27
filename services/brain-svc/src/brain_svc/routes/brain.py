@@ -265,14 +265,56 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
     if not completed_pa:
         raise HTTPException(status_code=403, detail="Parent assessment must be completed before building a Brain")
 
+    # Baseline prerequisite — CURRENT tables first (P1 fix: this used to check
+    # only assessment_attempts.type='discovery_adventure', a retired flow, so a
+    # learner who completed the production server-authoritative adaptive
+    # baseline could never build a Brain here). Order of proof:
+    #   1. a learner_adaptive_profiles revision (written by adaptive finalize —
+    #      the canonical "baseline produced a profile" record);
+    #   2. a finalized adaptive_baseline_sessions row (finalized_at is set only
+    #      after every downstream write committed);
+    #   3. the legacy discovery_adventure attempt, kept ONLY as a fallback for
+    #      pre-migration learners.
     completed_baseline = db.execute(
-        text("""SELECT id FROM assessment_attempts
-                WHERE learner_id = :lid AND type = 'discovery_adventure' AND status = 'COMPLETED'
-                ORDER BY created_at DESC LIMIT 1"""),
+        text("""SELECT id FROM learner_adaptive_profiles WHERE learner_id = :lid
+                ORDER BY profile_version DESC LIMIT 1"""),
         {"lid": request.learner_id}
     ).first()
     if not completed_baseline:
+        completed_baseline = db.execute(
+            text("""SELECT id FROM adaptive_baseline_sessions
+                    WHERE learner_id = :lid AND finalized_at IS NOT NULL
+                    ORDER BY finalized_at DESC LIMIT 1"""),
+            {"lid": request.learner_id}
+        ).first()
+    if not completed_baseline:
+        completed_baseline = db.execute(
+            text("""SELECT id FROM assessment_attempts
+                    WHERE learner_id = :lid AND type = 'discovery_adventure' AND status = 'COMPLETED'
+                    ORDER BY created_at DESC LIMIT 1"""),
+            {"lid": request.learner_id}
+        ).first()
+    if not completed_baseline:
         raise HTTPException(status_code=403, detail="Baseline assessment must be completed before building a Brain")
+
+    # ADR 0009 §6 — resolve the PRIMARY clone input server-side. The request
+    # model has carried the revision pin all along, but nothing resolved it
+    # when the caller did not supply one, so clones built without a pinned
+    # revision even when an approved one existed. Only an APPROVED revision
+    # may drive the clone; an unapproved one must not leak into instruction.
+    if not request.learning_profile_revision_id:
+        approved_revision = db.execute(
+            text("""SELECT id, profile_version, bundle_snapshot_id
+                    FROM learner_adaptive_profiles
+                    WHERE learner_id = :lid AND review_status = 'approved'
+                    ORDER BY profile_version DESC LIMIT 1"""),
+            {"lid": request.learner_id}
+        ).mappings().first()
+        if approved_revision:
+            request.learning_profile_revision_id = str(approved_revision["id"])
+            request.learning_profile_version = approved_revision["profile_version"]
+            if approved_revision["bundle_snapshot_id"]:
+                request.bundle_snapshot_id = str(approved_revision["bundle_snapshot_id"])
 
     if not request.tenant_id:
         learner = db.execute(
@@ -339,14 +381,61 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
 
     return result
 
-@router.get("/{learner_id}")
-async def get_brain_state(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+@router.get("/{learner_id}/approved")
+async def get_approved_brain_state(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """The ACTIVE TEACHING revision — the highest-version brain state whose
+    approval_status passes the teach gate ('approved' | 'amended', mirroring
+    canTeach in packages/db approval-contract). 404 when no approved revision
+    exists, even if unapproved revisions do: a consumer asking for the teaching
+    revision must never be handed one a human has not approved.
+
+    This endpoint exists because GET /{learner_id} serves LATEST-not-approved
+    (by design, for review surfaces) — before it was added, no consumer could
+    request the approved revision at all, so tutors/learning pinned whatever
+    was newest, approved or not."""
     verify_learner_access(db, auth, learner_id)
 
     result = db.execute(
-        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+        text("""SELECT * FROM brain_states WHERE learner_id = :lid
+                AND approval_status IN ('approved', 'amended')
+                ORDER BY version DESC LIMIT 1"""),
         {"lid": learner_id}
     ).mappings().first()
+
+    if not result:
+        raise HTTPException(status_code=404, detail="No approved brain revision")
+
+    await _maybe_record_disclosure(
+        auth, learner_id, surface="brain-svc:GET /api/brain/{learner_id}/approved", data_class="brain_state"
+    )
+
+    return _to_camel_case(dict(result))
+
+@router.get("/{learner_id}")
+async def get_brain_state(
+    learner_id: str,
+    approved: bool = False,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    verify_learner_access(db, auth, learner_id)
+
+    # `?approved=true` narrows to the teach-gate-passing revision — identical
+    # semantics to GET /{learner_id}/approved (kept as a query form so existing
+    # clients can opt in without a new path). The default remains latest-wins
+    # for review surfaces, which legitimately show the pending revision.
+    if approved:
+        result = db.execute(
+            text("""SELECT * FROM brain_states WHERE learner_id = :lid
+                    AND approval_status IN ('approved', 'amended')
+                    ORDER BY version DESC LIMIT 1"""),
+            {"lid": learner_id}
+        ).mappings().first()
+    else:
+        result = db.execute(
+            text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+            {"lid": learner_id}
+        ).mappings().first()
 
     if not result:
         raise HTTPException(status_code=404, detail="Brain state not found")
