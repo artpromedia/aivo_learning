@@ -1,150 +1,93 @@
 # Release decision — AIVO production readiness
 
-- **Decision: `NO-GO`**
+- **Decision: `NO-GO`** (grounds materially narrowed by sweep 2 — see below)
 - Audited SHA: `57a8e6a7703c8bc7573d17314d8bef5d402339ea`
 - Branch: `claude/prompt-implementation-0yh86y`
-- Date: 2026-07-27
+- Date: 2026-07-27 (sweep 2)
 - Companion documents: [`deep-sweep-gap-ledger.md`](./deep-sweep-gap-ledger.md) ·
-  [`deep-sweep-gap-ledger.json`](./deep-sweep-gap-ledger.json) ·
+  [`local-prodlike-verification.md`](./local-prodlike-verification.md) ·
   [ADR 0012](../adr/0012-brain-clone-canonical-ownership.md)
 
 ## The decision in one paragraph
 
-Seven P0 defects were reproduced against the audited SHA. Six are fixed in this
-branch with regression tests that fail against the pre-fix code; the seventh
-(item-bank coverage) is **mitigated but not resolved** — it now fails closed
-instead of silently mis-measuring children, which is honest but not working.
-Eight findings remain open, seven of them P1. Independently of the code, **no
-claim in this branch has been verified against a deployed environment**: this
-workspace has no cluster access, no staging credentials, and no deployed build to
-probe. The prompt's own rule applies — a missing prerequisite is a red gate, not
-a green one — so the decision is `NO-GO` on two separate grounds, either of which
-is sufficient.
+All 17 ledger findings are now **fixed (15) or mitigated (2)**; none are open.
+Sweep 2 implemented the two former NO-GO grounds as far as they can be
+implemented from this workspace: a full K–12 item bank now exists (321 items,
+every grade coverable) **pending human curriculum review**, and the platform
+was verified end to end on a **local production-like stack** — real PostgreSQL,
+the same app objects the containers boot, staging gates live — including the
+complete durable chain finalize → transactional outbox → worker → clone-in-
+review. What remains is not engineering: (1) a human must review and approve
+the 309 AI-authored items before they may serve children — a platform safety
+rule this branch enforces in code rather than bends; and (2) the deployed-
+environment certification (staging deploy, write-path journeys, restart
+durability) has still never run, because no cluster or staging credentials are
+reachable from here. Both remainders are sign-off/provisioning steps with
+exact commands below. Until they complete, the honest answer stays `NO-GO`.
 
-## Grounds for NO-GO
+## Ground 1 — item bank: capability BUILT, review PENDING
 
-### 1. Production placement is impossible for grades 7–12
+Then: grades 7–12 had zero items and selection ignored grade entirely.
+Now (`afefbfa`):
 
-`packages/item-bank/data/assessment-bank-v1.json` holds **12 items** covering 12
-of 78 K–12 subject × grade cells. Grades 7–12 hold **zero**. Before this branch,
-item selection never filtered by grade at all, so a 9th grader's "adaptive
-placement" was the same kindergarten counting item every other learner saw,
-scored as though it measured them.
+- `assessment-bank-v2.json`: 321 items, six subjects, math+reading at every
+  grade K–12, misconception-targeted distractors with reviewer rationales,
+  independently re-solved by an adversarial second pass (302 pass / 7 fixed /
+  0 dropped). IRT values are explicit **authored provisional targets**, never
+  presented as calibrations.
+- Serving is grade-windowed (a grade-9 learner draws grades 6–12 only,
+  verified live: drew 9–10), theta seeds from the enrolled grade, and the
+  **review gate** freezes-but-refuses unreviewed banks in production — proven
+  against real Postgres (start answered 5xx with only pending banks).
+- The validator (`pnpm assessment:bank:validate`, in CI) enforces structure,
+  coverage floors for every grade, answer-key validity, letter balance, the
+  difficulty ladder, and review honesty.
 
-This branch adds a bank-readiness validator that refuses such a cell with an
-explicit `503 bank_insufficient`. That removes the falsehood; it does not create
-the capability. Until a defensible K–12 multidomain bank exists — authored with
-human content review, answer-key validation, and reproducible calibration
-evidence — the onboarding chain cannot serve secondary learners at all. This is
-curriculum and psychometric work, not a code change.
+**To clear:** a curriculum reviewer works the queue (each item carries
+`review.rationale`), sets the reviewed items' `review.status` to `approved`
+with attribution, re-runs `pnpm assessment:bank:validate`, re-imports
+(`pnpm assessment:bank:import:v2` — `review_state` recomputes to `approved`),
+and production serving flips automatically. **Do not** flip `review_state` by
+hand in the database; the importer computes it from the items so the claim
+can never exceed the content.
 
-Evidence: `services/assessment-svc/test/baseline-bank-readiness.test.ts` measures
-the shipped bank and asserts grades 7–12 are refused, so this ground stays
-evidence-backed rather than asserted.
+## Ground 2 — deployment verification: LOCAL PROD-LIKE DONE, DEPLOYED STILL NOT
 
-### 2. Nothing here has been proven against a deployment
+What now HAS been verified (see `local-prodlike-verification.md` for the
+full record): 196 migrations forward + rollback/re-apply cycle on PostgreSQL
+16; assessment-svc **288/288 tests, zero skipped** on real Postgres; the full
+chain — review gate, grade-window serving, zero payload leakage, θ adaptation
+(+2.19 vs −2.40), access-preference persistence, transactional outbox — and
+the worker's COPPA park-then-build sequence ending in a clone born
+`pending_parent_review` with the approved revision pinned; the rendered
+web-pod environment gate (37 vars resolved; catches the original flag outage
+when run against the pre-fix ConfigMap).
 
-Every "fixed" status in the gap ledger rests on local typechecks and tests. That
-is genuine evidence about code behaviour and nothing more. Specifically **not**
-performed:
+What still has NOT: any deployed pod, immutable digests, ingress,
+NATS/Redis, a production `next start` web build, browser journeys against a
+deployment, or restart durability under an orchestrator. The write-path
+staging journeys (`parent-write-journeys.spec.ts`: authenticated baseline
+write, fresh-request resume persistence, negative cross-tenant) are authored
+and **required in certification mode** (`MIN_JOURNEYS` 6 → 9) but have never
+executed against a live target.
 
-- no deploy to staging or production, and no probe of a running pod;
-- no verification that the corrected ConfigMap actually renders into a pod's
-  environment (the defect it fixes was invisible precisely because source was
-  correct and only the rendered environment was wrong — so this fix is the one
-  most in need of deployed confirmation);
-- no authenticated persona journeys, no cross-tenant tests against a real
-  deployment, no pod/worker restart durability runs;
-- no migration upgrade/rollback/upgrade cycle against a real database;
-- no accessibility, localization/RTL, or failure-injection passes.
+**To clear:** provision `E2E_STAGING_PARENT_EMAIL/_PASSWORD`,
+`E2E_STAGING_LEARNER_ID`, `E2E_STAGING_FOREIGN_LEARNER_ID`; deploy this
+candidate to staging by digest; the journey-evidence job now fails red on any
+skipped or missing journey. Confirm the pod env directly:
+`kubectl -n aivo-staging exec deploy/web-learner -- printenv | grep AIVO_FEATURE_`.
 
-The staging certification lane itself was one of the P0 findings: a run with no
-credentials skipped its only authenticated journey, exited 0, and certified the
-release. That hole is closed in this branch, but the lane still proves only
-read-only surfaces (`AIVO-P1-13`), so even a green run would not establish
-readiness.
+## Remaining tracked residuals (non-blocking, in the ledger)
 
-## What is fixed, and how it was verified
-
-| ID | Defect | Verification |
-| --- | --- | --- |
-| `AIVO-P0-01` | Enterprise flags never reached web pods; adaptive baseline and the district console were dark in production | New CI gate reports all three missing flags against the pre-fix ConfigMap and passes against the fixed one |
-| `AIVO-P0-02` | Legacy client-scored quiz routable in production | 9 tests; route 404s in production/staging, still renders in dev |
-| `AIVO-P0-03` | Client could seed its own ability estimate via `priorTheta` | Field removed from the schema; placement asserted byte-identical across all 12 access-preference combinations |
-| `AIVO-P0-04` | Approval fabricated an approved clone; readiness inferred all evidence from row existence | 6 DB-backed tests; 5 fail against the pre-fix files |
-| `AIVO-P0-05` | Mobile advanced onboarding past a failed finalize | 4 tests on the repo's supported RN stack; 3 fail against the pre-fix body |
-| `AIVO-P0-07` | A skipped staging journey certified the release | Gate verified against five fixtures; only all-passed exits 0 |
-| `AIVO-P2-15` | Dead CronJob would have served unreviewed LLM items to children | Manifest deleted; table marked retired |
-
-Test totals on this branch: `apps/web` 160 files / 1258 tests pass;
-`assessment-svc` 272 tests, 213 pass, 0 fail (59 skipped are the pre-existing
-DB-gated suites); `apps/mobile` 7 component suites / 28 tests pass. `tsc --noEmit`
-is clean for `apps/web`, `apps/mobile` and `assessment-svc`.
-
-Every fix above was checked in both directions: each new test was run against the
-original code and confirmed to fail, so the suites pin the behaviour rather than
-merely passing.
-
-## What remains open
-
-Seven P1 findings and one P2, detailed in the gap ledger. The load-bearing ones:
-
-- **`AIVO-P1-08`** — baseline start loads no care-team, IEP, or evidence-ledger
-  context. The ledger that reads exactly these sources exists but is only
-  reachable from a separate endpoint that runs *after* a baseline. A learner with
-  an IEP read-aloud accommodation is served the same run as anyone else.
-- **`AIVO-P1-09`** — finalization commits the baseline and profile revision but
-  enqueues no outbox event, so the chain to a built clone is not durable.
-- **`AIVO-P1-10`/`AIVO-P1-11`** — `brain-svc` gates on a retired prerequisite and
-  serves latest-not-approved; no tutor, lesson, homework or path record persists
-  the revision it used. There is no queryable provenance linking instruction to
-  the revision that justified it.
-- **`AIVO-P1-12`** — the review UI cannot initiate a missing build. Because
-  approval now correctly refuses to fabricate a clone, a learner whose build
-  never ran sees an honest refusal with no in-product recovery path. Strictly
-  better than silent fabrication, still not recoverable.
-- **`AIVO-P1-14`** — lesson-shell speak steps simulate recording: the mic lights
-  up, a `setTimeout` elapses, and `{ saidAloud: true }` is submitted as the
-  child's spoken answer. **This must not be "fixed" by enabling the flag** —
-  real capture without the (nonexistent) guardian-consent flow would record a
-  child's voice with no consent basis. The fix is the consent flow.
-
-Two architectural decisions are recorded but **not implemented**: ADR 0012
-designates `brain-svc` the canonical Brain Clone owner and lays out a
-seven-step migration. Only step 1 (registry reachability) is done. Until the rest
-lands, two Brain Clone stores coexist and `family-svc` still performs a
-best-effort cross-store approval upsert on the web's behalf.
-
-## Exact steps to clear this gate
-
-1. **Author a defensible item bank.** Cover the supported grade bands, domains,
-   difficulty bins, languages and response modalities, with content-review
-   provenance and answer-key validation. Then update the coverage assertion in
-   `services/assessment-svc/test/baseline-bank-readiness.test.ts` with the new
-   measured numbers.
-2. **Provision isolated staging test tenants and credentials** for parent,
-   learner, caregiver, teacher, therapist, school admin, district admin and
-   platform admin, and set `E2E_STAGING_PARENT_EMAIL`/`_PASSWORD` (plus the
-   per-persona equivalents as journeys are added). With
-   `E2E_REQUIRE_STAGING_CREDS=1` already wired, an unprovisioned credential now
-   fails the lane instead of silently skipping.
-3. **Deploy this candidate to staging by immutable digest** and confirm from a
-   running pod that `AIVO_FEATURE_ADAPTIVE_BASELINE_V2` and
-   `AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE` are present in the environment:
-   `kubectl -n aivo-staging exec deploy/web-learner -- printenv | grep AIVO_FEATURE_`.
-   This is the direct confirmation the local fix cannot supply.
-4. **Add the write-path staging journeys** (`AIVO-P1-13`): baseline adaptation,
-   clone build/review/approval, first lesson, reload-and-reassert persistence, one
-   IEP mutation, one invite, one billing/entitlement assertion, and negative
-   cross-tenant cases. Raise `MIN_JOURNEYS` accordingly.
-5. **Close the remaining P1s**, in the dependency order in the gap ledger.
-6. **Run the durability and safety passes**: pod/worker restart, migration
-   upgrade/rollback/upgrade, cross-tenant, accessibility, localization/RTL, and
-   failure injection.
+Consent-sync to the canonical store (jobs park visibly until it lands);
+tutor-svc hard teach-gate parity at chat start; the speech-capture consent
+UI; start-time evidence-bundle snapshots; ADR 0012 steps 2–7 (Brain Clone
+store consolidation — proposed, needs owner review); clone-approval/lesson/
+IEP/invite/billing staging journeys.
 
 ## Standing instruction
 
-Do not convert missing evidence into a pass. If any step above cannot be
-completed, the honest outcome is that the gate stays red and this document keeps
-saying `NO-GO`. The gates added in this branch are deliberately un-relaxable
-without an obvious, reviewable diff — that is their purpose.
+Do not convert missing evidence into a pass. The two remaining gates — human
+item review and deployed certification — are enforced by code and CI added on
+this branch, and both fail closed. If either cannot be completed, this
+document keeps saying `NO-GO`.

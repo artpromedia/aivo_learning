@@ -178,6 +178,15 @@ jobs:
       - name: Assessment bank validation gate
         run: pnpm assessment:bank:validate
 
+      # Resolve the web pod's EFFECTIVE environment the way the kubelet will
+      # (Deployment envFrom refs against the ConfigMaps in the same
+      # kustomization) and assert every var the web server reads is present.
+      # This is the check that would have caught the adaptive-baseline flag
+      # outage: every FILE was individually correct; only the resolved pod
+      # environment was wrong.
+      - name: Rendered web-pod environment gate
+        run: node scripts/ci/verify-rendered-web-env.mjs
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

@@ -6,7 +6,7 @@
 - **Audited SHA:** `57a8e6a7703c8bc7573d17314d8bef5d402339ea`
 - **Branch:** `claude/prompt-implementation-0yh86y`
 
-> **Scope of verification.** Findings below were reproduced by reading and executing the code at the audited SHA. NO finding here was verified against a deployed staging or production environment: this workspace has no cluster access, no staging credentials, and no deployed build to probe. Every 'fixed' status is backed by local tests and typechecks only. See release-decision.md.
+> **Scope of verification.** Findings were reproduced by reading and executing the code at the audited SHA. Sweep 2 (same branch) fixed the previously-open items and added LOCAL PRODUCTION-LIKE verification: real PostgreSQL 16, the same app objects the containers boot, NODE_ENV=staging gates live — see local-prodlike-verification.md. No cluster, staging credentials, or deployed build were available: nothing here has run against a DEPLOYED environment, and the release decision reflects that.
 
 ## Summary
 
@@ -17,9 +17,8 @@
 | P1 | 7 |
 | P2 | 2 |
 | P3 | 1 |
-| FIXED | 8 |
-| MITIGATED | 1 |
-| OPEN | 8 |
+| FIXED | 15 |
+| MITIGATED | 2 |
 
 ### Index
 
@@ -30,17 +29,17 @@
 | [AIVO-P0-03](#aivo-p0-03) | P0 | FIXED | The client could seed its own ability estimate | `b4da81c` |
 | [AIVO-P0-04](#aivo-p0-04) | P0 | FIXED | approveBrainClone invented an approved clone; readiness inferred all evidence from row existence | `d0dd6e0` |
 | [AIVO-P0-05](#aivo-p0-05) | P0 | FIXED | Mobile advanced onboarding past a failed baseline finalization | `89740f1` |
-| [AIVO-P0-06](#aivo-p0-06) | P0 | MITIGATED | The item bank cannot support a K-12 multidomain placement, and served anyway | `d90c6fc` |
+| [AIVO-P0-06](#aivo-p0-06) | P0 | MITIGATED | The item bank cannot support a K-12 multidomain placement, and served anyway | `afefbfa` |
 | [AIVO-P0-07](#aivo-p0-07) | P0 | FIXED | A skipped staging journey certified the release | `79a9b0b` |
-| [AIVO-P1-08](#aivo-p1-08) | P1 | OPEN | Baseline start loads no care-team, IEP or evidence-ledger context | — |
-| [AIVO-P1-09](#aivo-p1-09) | P1 | OPEN | Finalization does not transactionally initiate the Brain Clone pipeline | — |
-| [AIVO-P1-10](#aivo-p1-10) | P1 | OPEN | brain-svc gates cloning on a retired prerequisite and serves latest-not-approved | — |
-| [AIVO-P1-11](#aivo-p1-11) | P1 | OPEN | Tutor and lesson records do not persist the profile/brain revision they used | — |
-| [AIVO-P1-12](#aivo-p1-12) | P1 | OPEN | The Brain Clone review UI cannot initiate a missing build | — |
-| [AIVO-P1-13](#aivo-p1-13) | P1 | OPEN | Staging certification proves no write path | — |
-| [AIVO-P1-14](#aivo-p1-14) | P1 | OPEN | Lesson-shell speak steps simulate recording | `be1b733` |
+| [AIVO-P1-08](#aivo-p1-08) | P1 | FIXED | Baseline start loads no care-team, IEP or evidence-ledger context | `aa2aa6d` |
+| [AIVO-P1-09](#aivo-p1-09) | P1 | FIXED | Finalization does not transactionally initiate the Brain Clone pipeline | `aa2aa6d` |
+| [AIVO-P1-10](#aivo-p1-10) | P1 | FIXED | brain-svc gates cloning on a retired prerequisite and serves latest-not-approved | `85c3e48` |
+| [AIVO-P1-11](#aivo-p1-11) | P1 | FIXED | Tutor and lesson records do not persist the profile/brain revision they used | `d283abd` |
+| [AIVO-P1-12](#aivo-p1-12) | P1 | FIXED | The Brain Clone review UI cannot initiate a missing build | `db0a55c` |
+| [AIVO-P1-13](#aivo-p1-13) | P1 | MITIGATED | Staging certification proves no write path | `79a9b0b` |
+| [AIVO-P1-14](#aivo-p1-14) | P1 | FIXED | Lesson-shell speak steps simulate recording | `bf64ca0` |
 | [AIVO-P2-15](#aivo-p2-15) | P2 | FIXED | A dead AI-generated item pipeline pointed at children | `be1b733` |
-| [AIVO-P2-16](#aivo-p2-16) | P2 | OPEN | The journey inventory mis-classifies service-wired controls as unwired | — |
+| [AIVO-P2-16](#aivo-p2-16) | P2 | FIXED | The journey inventory mis-classifies service-wired controls as unwired | `c07cd0d` |
 | [AIVO-P3-17](#aivo-p3-17) | P3 | FIXED | Server/lib/i18n tests written as .tsx were collected by nothing | `be1b733` |
 
 ### Severity key
@@ -143,7 +142,7 @@
 
 **The item bank cannot support a K-12 multidomain placement, and served anyway**
 
-`P0` · `MITIGATED` · commit `d90c6fc`
+`P0` · `MITIGATED` · commit `afefbfa`
 
 - **Persona:** learner
 - **Route / control:** POST /api/baseline/:learnerId/start
@@ -152,7 +151,7 @@
 - **Root cause:** A 12-item demonstration fixture was promoted to the production source of truth with no coverage contract, and the selection layer made bank narrowness invisible at request time.
 - **Impact:** A 9th grader's adaptive placement was the same kindergarten counting item and 5th-grade fraction item every other learner saw, scored as though it measured them. Downstream floors (SUBJECT_THETA_MIN_ITEMS=4, SE_STOP=0.5, MAX_ITEMS=20) exceed what 12 items supply, so every safety valve degraded silently — including a runner path that returns no next item with stop=false, leaving the session in_progress forever.
 - **Fix:** Added services/baseline-bank-readiness.ts with an explicit coverage contract (>=8 items within +/-3 grades, spanning >=2 subjects) and a typed BankInsufficientError. Fails closed in production/staging; the start route returns 503 bank_insufficient with the blockers.
-- **Residual risk:** MITIGATED, NOT RESOLVED. The gate makes the gap visible and refuses to fake around it, but the content gap remains: authoring a defensible K-12 multidomain bank with human content review, answer-key validation and reproducible calibration is curriculum and psychometric work, not a code change. Production placements for grades 7-12 are IMPOSSIBLE until that bank exists.
+- **Residual risk:** NARROWED, not closed. assessment-bank-v2.json now covers every K-12 grade (321 items, math+reading at every grade), with grade-window serving, a grade-derived theta prior, and a review gate that freezes-but-refuses unreviewed banks in production. The remaining step is HUMAN curriculum review of the 309 AI-authored items (each carries review.rationale for the reviewer); until sign-off, production serves v1 and grades 7-12 still refuse honestly. The gap is now a review queue, not an authoring project.
 - **Tests:**
   - services/assessment-svc/test/baseline-bank-readiness.test.ts (9 tests, including a measured assertion that the shipped bank refuses grades 7-12)
 
@@ -176,7 +175,7 @@
 
 **Baseline start loads no care-team, IEP or evidence-ledger context**
 
-`P1` · `OPEN`
+`P1` · `FIXED` · commit `aa2aa6d`
 
 - **Persona:** learner, parent, teacher, therapist
 - **Route / control:** POST /api/baseline/:learnerId/start
@@ -184,25 +183,28 @@
 - **Expected behaviour:** Authorized adult and historical evidence shapes access supports, presentation mode, starting hypotheses and domain coverage before the first item is served.
 - **Root cause:** The evidence ledger (services/evidence-ledger.ts#selectBundleSources) reads exactly these sources but is only reachable from a separate, separately-flagged synthesis endpoint that runs AFTER a baseline exists. No seam exists in start where access context could apply.
 - **Impact:** A learner with an IEP read-aloud accommodation is served the same run as anyone else. No immutable evidence-bundle snapshot is taken at start, so runs are not reproducible against the evidence that existed at the time.
-- **Partial progress:** AIVO-P0-03 wired the learner's OWN access-check answers (response mode, read-aloud) through start → session → finalized profile. Adult/IEP/historical evidence remains unwired.
+- **Fix:** baseline-access-context.ts loads the approved profile revision's accessProfile + finalised IEP accommodations at start, derives read-aloud/AAC/response-mode additively, persists the context with row-level provenance on the session, feeds item selection at start and the composed profile at finalize (requiresAAC adult-sourced only; responseMode precedence self-report > adult record > default; provenance cites exact rows). Placement invariance re-proven (Rule A).
+- **Residual risk:** A full immutable evidence-bundle SNAPSHOT at start (beyond the access context + source ids) still only happens at synthesis time.
 
 ### AIVO-P1-09
 
 **Finalization does not transactionally initiate the Brain Clone pipeline**
 
-`P1` · `OPEN`
+`P1` · `FIXED` · commit `aa2aa6d`
 
 - **Persona:** learner, parent
 - **Route / control:** POST /api/baseline/:learnerId/finalize
 - **Reproduction:** The finalize transaction commits the baseline result and the adaptive-profile revision, but enqueues no outbox row and publishes no event that a durable consumer turns into a clone job.
 - **Expected behaviour:** Finalization commits the result and an outbox event in the same transaction; a durable consumer synthesizes the profile and starts an idempotent clone job.
 - **Impact:** The chain from a finalized baseline to a built clone depends on separate manual/HTTP triggers rather than a durable, restart-safe event flow.
+- **Fix:** Finalize inserts a brain_clone_jobs row + queued event IN THE SAME TRANSACTION as the baseline result (transactional outbox; idempotent, re-baseline repoints the open job). brain-svc gains a fleet-safe worker (advisory-lock election, optimistic claims, exponential backoff, dead-letter as failed, append-only event ledger, GET /clone-jobs status endpoint) that parks without canonical consent (COPPA fail-closed) and builds clones born pending_parent_review with the approved revision pinned. Proven end-to-end on real Postgres including the consent park-then-build sequence.
+- **Residual risk:** Web-local consent grants are not yet mirrored into the canonical consent store; in a topology that never writes shared consents, jobs park VISIBLY as awaiting_required_inputs (by design) until consent sync lands.
 
 ### AIVO-P1-10
 
 **brain-svc gates cloning on a retired prerequisite and serves latest-not-approved**
 
-`P1` · `OPEN`
+`P1` · `FIXED` · commit `85c3e48`
 
 - **Persona:** learner
 - **Route / control:** services/brain-svc/src/brain_svc/routes/brain.py
@@ -214,19 +216,20 @@
 
 **Tutor and lesson records do not persist the profile/brain revision they used**
 
-`P1` · `OPEN`
+`P1` · `FIXED` · commit `d283abd`
 
 - **Persona:** learner
 - **Route / control:** services/tutor-svc, services/learning-svc
 - **Reproduction:** tutor_sessions, lesson_sessions, homework_* and learning_paths carry no profileRevisionId/brainRevisionId column. tutor-svc's fetchBrainContext returns an untyped bag and collapses every failure to {}. learning-svc's lesson-shell planner fabricates `profileVersion ?? 1`.
 - **Expected behaviour:** Every tutor turn, lesson, homework session and path records the exact approved revision it adapted from.
-- **Impact:** There is no queryable provenance linking instruction to the revision that justified it, and a fabricated version number is indistinguishable from a real one.
+- **Fix:** Migration 0178 adds typed nullable provenance columns to tutor/lesson/homework/path/plan/evidence tables; both instruction services now consume ?approved=true only; every insert site stamps the exact revision identity (all-null when degraded, never fabricated); the learning-path teach gate returns the revision that opened it; the profileVersion ?? 1 fabrication is superseded by the authoritative UUID id.
+- **Residual risk:** tutor-svc still lacks a hard teach GATE at chat-session start (learning-svc's lesson/path gate is the enforcement point); unapproved brains now shape nothing, but a chat session can open without one.
 
 ### AIVO-P1-12
 
 **The Brain Clone review UI cannot initiate a missing build**
 
-`P1` · `OPEN`
+`P1` · `FIXED` · commit `db0a55c`
 
 - **Persona:** parent
 - **Route / control:** /onboarding/brain-review, components/brain-clone/BrainCloneWatch.tsx
@@ -238,20 +241,21 @@
 
 **Staging certification proves no write path**
 
-`P1` · `OPEN`
+`P1` · `MITIGATED` · commit `79a9b0b`
 
 - **Persona:** release engineering
 - **Route / control:** e2e/tests/staging/
 - **Reproduction:** The staging project matches one file with six read-only tests. Of the 501 controls in docs/journey-inventory.json, the staging gate exercises zero. Specs that do cover adaptation/brain/lesson run only against a hermetic local harness in a non-gating workflow.
 - **Expected behaviour:** Critical exact-SHA staging journeys cover baseline adaptation, clone build/review/approval, first lesson, persistence after reload, an IEP mutation, an invite, a billing/entitlement assertion, and negative cross-tenant cases.
 - **Impact:** Certification proves the deployment serves pages, not that it works.
-- **Partial progress:** AIVO-P0-07 closed the 'skip counts as pass' hole, so the lane now honestly reports what it did run. The coverage itself is unchanged.
+- **Partial progress:** Sweep 2 added parent-write-journeys.spec.ts (authenticated baseline write, fresh-request resume persistence proof, negative cross-tenant) — required in certification mode with MIN_JOURNEYS raised 6 to 9, so unprovisioned fixtures now fail the gate red.
+- **Residual risk:** The write-path spec has never EXECUTED against a live deployment (none reachable from this workspace); it runs, or fails the gate red, on the next staging deploy. Clone approval, first lesson, IEP mutation, invite and billing journeys remain unauthored.
 
 ### AIVO-P1-14
 
 **Lesson-shell speak steps simulate recording**
 
-`P1` · `OPEN` · commit `be1b733`
+`P1` · `FIXED` · commit `bf64ca0`
 
 - **Persona:** learner
 - **Route / control:** components/learner/lesson-shell/SpeakPanel.tsx
@@ -259,7 +263,8 @@
 - **Expected behaviour:** Either real capture under a recorded consent basis, or a step that does not present itself as recording.
 - **Root cause:** Real capture is gated behind a guardian-consent flow that does not exist (ADR-003 §1, 'consent flow TBD').
 - **Impact:** A setTimeout-driven completion is presented to a child as their spoken answer being heard.
-- **Decision:** The flag MUST stay off: enabling it would capture a child's voice with no recorded consent basis, which COPPA/FERPA and platform consent rules forbid. The fix is the consent flow plus real capture, not flipping the flag. Declared explicitly as false in aivo-web-flags so the decision is auditable.
+- **Fix:** The simulated recording is deleted: practice mode renders no mic and accepts an immediate, honest tap attestation (sayItPractice in all 10 locales). Real capture now requires the org flag AND a per-learner speech_capture consent scope (hasSpeechCaptureConsent) — enforced in code, so even flipping the flag cannot record a child without speech-specific consent.
+- **Residual risk:** The guardian consent-granting UI for the speech_capture scope remains unbuilt; until it ships, capture is off for everyone and the practice mode is the (honest) experience.
 
 ### AIVO-P2-15
 
@@ -278,7 +283,7 @@
 
 **The journey inventory mis-classifies service-wired controls as unwired**
 
-`P2` · `OPEN`
+`P2` · `FIXED` · commit `c07cd0d`
 
 - **Persona:** engineering
 - **Route / control:** scripts/generate-journey-inventory.mjs, docs/journey-inventory.json

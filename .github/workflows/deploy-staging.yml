@@ -430,6 +430,11 @@ jobs:
           # skipped the only authenticated journey, exited 0, and certified a
           # release that had proved no login at all.
           E2E_REQUIRE_STAGING_CREDS: "1"
+          # Write-path fixtures (parent-write-journeys.spec.ts): a learner of
+          # the fixture parent and a learner of a DIFFERENT tenant for the
+          # negative cross-tenant journey. Cert mode fails closed without them.
+          E2E_STAGING_LEARNER_ID: ${{ secrets.E2E_STAGING_LEARNER_ID }}
+          E2E_STAGING_FOREIGN_LEARNER_ID: ${{ secrets.E2E_STAGING_FOREIGN_LEARNER_ID }}
         run: npx playwright test --project=staging-chromium
 
       # A skipped Playwright test is not a failure, so the step above exits 0
@@ -440,7 +445,7 @@ jobs:
       - name: Assert every staging journey actually ran (fail closed)
         working-directory: e2e
         env:
-          MIN_JOURNEYS: "6"
+          MIN_JOURNEYS: "9"
         run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
 
       - name: Upload journey report

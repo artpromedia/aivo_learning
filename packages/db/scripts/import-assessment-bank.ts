@@ -146,10 +146,16 @@ async function main() {
 
   // Review gate (AIVO-P0-06 follow-through): the version's review_state is
   // COMPUTED from the items — a bank cannot claim more review than its items
-  // carry. Freezing still happens (immutability pins the exact contents for
-  // the review queue); production SERVING additionally requires approved
-  // (services/assessment-svc assessment-bank-db.ts).
-  const allApproved = bank.items.every((i) => i.review?.status === "approved");
+  // carry. An item WITHOUT a per-item review block inherits the bank-level
+  // claim (v1-style banks put reviewedBy/reviewedAt at the top only); an item
+  // WITH one speaks for itself. Freezing still happens (immutability pins the
+  // exact contents for the review queue); production SERVING additionally
+  // requires approved (services/assessment-svc assessment-bank-db.ts).
+  const bankLevelApproved =
+    bank.contentReview?.status !== "pending_human_review" && Boolean(bank.reviewedAt);
+  const itemApproved = (i: BankItem) =>
+    i.review ? i.review.status === "approved" : bankLevelApproved;
+  const allApproved = bank.items.every(itemApproved);
   const reviewState = allApproved ? "approved" : "pending_review";
   const [version] = await db
     .insert(assessmentBankVersions)
