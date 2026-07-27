@@ -72,7 +72,10 @@ and **required in certification mode** (`MIN_JOURNEYS` 6 → 9) but have never
 executed against a live target.
 
 **To clear:** provision `E2E_STAGING_PARENT_EMAIL/_PASSWORD`,
-`E2E_STAGING_LEARNER_ID`, `E2E_STAGING_FOREIGN_LEARNER_ID`; deploy this
+`E2E_STAGING_LEARNER_ID`, `E2E_STAGING_FOREIGN_LEARNER_ID` — runbook +
+API-driven fixture script: `scripts/ops/provision-staging-e2e-fixtures.md`
+(the secrets must name a REAL staging parent/learners; nothing in the deploy
+seeds accounts, so unprovisioned secrets fail as `login_failed`); deploy this
 candidate to staging by digest; the journey-evidence job now fails red on any
 skipped or missing journey. Confirm the pod env directly:
 `kubectl -n aivo-staging exec deploy/web-learner -- printenv | grep AIVO_FEATURE_`.

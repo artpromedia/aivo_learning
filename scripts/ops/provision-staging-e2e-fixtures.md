@@ -1,0 +1,99 @@
+# Staging journey-evidence credentials — provisioning runbook
+
+The `journey-evidence` job in **Deploy — Staging** runs authenticated
+write-path Playwright journeys against the live staging deployment and fails
+closed (`E2E_REQUIRE_STAGING_CREDS=1`): a red gate withholds the
+`staging-certified-<sha>` marker that production promotion requires. It never
+blocks the staging deploy itself — deploys and smoke run before it.
+
+## Symptom this runbook fixes
+
+Journeys fail with the browser stuck on
+`/signin?error=login_failed&role=parent`. That query param is a catch-all
+(`apps/web/src/lib/auth/actions.ts`) for *every* identity-svc rejection —
+no-such-user, wrong password, deactivated account, rate limit, backend error
+are black-box indistinguishable. The usual cause: **nothing in the staging
+deploy ever seeds user accounts** (demo seeding is hard-disabled in deployed
+pods), so unless the fixture parent was provisioned out-of-band, the account
+named by the secrets simply does not exist.
+
+## The four repo Actions secrets
+
+| Secret | Meaning |
+| --- | --- |
+| `E2E_STAGING_PARENT_EMAIL` | fixture parent's sign-in email |
+| `E2E_STAGING_PARENT_PASSWORD` | its password (exact bytes — watch for trailing newlines) |
+| `E2E_STAGING_LEARNER_ID` | canonical `learners.id` whose parent is that account |
+| `E2E_STAGING_FOREIGN_LEARNER_ID` | a real learner in a **different** tenant (cross-tenant fail-closed journey) |
+
+## Provision (no DB access needed)
+
+The script drives the product's own staging API — register, login (verifying
+the exact credential pair), create learner — and prints the values to paste:
+
+```bash
+node --experimental-strip-types scripts/ops/provision-staging-e2e-fixtures.mts \
+  --base https://staging.aivolearning.com \
+  --parent-email  e2e-parent@<your-domain>  --parent-password  '<strong pw>' \
+  --foreign-email e2e-foreign@<your-domain> --foreign-password '<strong pw>'
+```
+
+(The script has zero dependencies — plain Node ≥22.6; `tsx` works too.)
+
+Notes:
+
+- Accounts are usable immediately (login does not gate on the verification
+  email). Re-running is safe: an existing email 409s and the script verifies
+  the password instead.
+- The learner is created at **Grade 4** deliberately: the approved v1 bank
+  covers grades 1–5 under the ±3-grade adequacy gate, so any other band gets
+  `503 bank_insufficient` at baseline start.
+- The fixture parent must have **MFA disabled** (fresh parent accounts do);
+  an MFA challenge keeps the journey on `/signin` until timeout.
+
+Then set the secrets (from stdin — avoids file trailing-newline surprises):
+
+```bash
+printf '%s' 'e2e-parent@<your-domain>' | gh secret set E2E_STAGING_PARENT_EMAIL
+printf '%s' '<strong pw>'              | gh secret set E2E_STAGING_PARENT_PASSWORD
+printf '%s' '<learner id>'             | gh secret set E2E_STAGING_LEARNER_ID
+printf '%s' '<foreign learner id>'     | gh secret set E2E_STAGING_FOREIGN_LEARNER_ID
+```
+
+Re-run the `journey-evidence` job (re-run from the failed run is fine — it
+tests the deployed sha, not the workflow ref).
+
+## Diagnosing a red login without changing anything
+
+```bash
+node --experimental-strip-types scripts/ops/provision-staging-e2e-fixtures.mts \
+  --base https://staging.aivolearning.com --verify-only \
+  --parent-email '<secret value>' --parent-password '<secret value>'
+```
+
+The JSON login route surfaces the true status the browser flow hides:
+
+- `401` — account missing or password mismatch (the login_failed case)
+- `429` — BFF rate limit (per IP+email, default 10 attempts / 5 min)
+- `5xx` — identity-svc errored (an unmigrated staging DB makes the users
+  query throw while `/health`'s `SELECT 1` stays green) or unreachable;
+  check identity-svc pod logs. The web pod logs nothing on this path.
+
+## Prerequisites the journeys hit AFTER login works
+
+1. **Approved assessment bank in the staging platform DB.** Staging fails
+   closed without a frozen, review-**approved** bank
+   (`services/assessment-svc/src/services/assessment-bank-db.ts`). v1 is the
+   approved bank; v2 stays `pending_human_review` until curriculum sign-off.
+   Import with `pnpm assessment:bank:import` against `STAGING_DATABASE_URL`.
+2. **Staging platform DB migrated** — migrations are operator-dispatched
+   (`migrations.yml` → `migrate-staging`), not automatic.
+3. `ASSESSMENT_SVC_URL` reachable from the web pod, JWT key parity between
+   web (`JWT_PRIVATE_KEY`) and assessment-svc (`JWT_PUBLIC_KEY`).
+4. Do **not** finalize the fixture learner's baseline by hand: the
+   respond-and-resume journey needs an open run. Each certification run
+   consumes one item of the snapshot; when the run eventually completes,
+   reset the fixture learner (or re-create it) so resume has a fresh run.
+
+These credentials are real staging accounts while they exist — rotate or
+deactivate them per security policy when no longer needed.
