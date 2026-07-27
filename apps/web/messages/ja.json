@@ -1508,6 +1508,7 @@
       "openLearning": "{learner}さんの学習を開く",
       "qa": {
         "careTeam": "ケアチーム",
+        "resources": "リソース",
         "messageTeam": "チームにメッセージ",
         "schedule": "スケジュール",
         "viewReports": "レポートを表示"
@@ -2058,6 +2059,7 @@
         "learningTips": "学習のヒント"
       },
       "empty": "リソースはまだありません",
+      "noMatches": "検索や絞り込みに一致するリソースはありません。",
       "emptyBody": "{learner}さん向けのガイドを準備中です。しばらくしてからご確認ください。",
       "helpBody": "私たちのケアチームが、リソースや方略、次のステップをご用意してお手伝いします。",
       "helpTitle": "個別のサポートが必要ですか？",

@@ -945,7 +945,8 @@
         "viewReports": "View reports",
         "schedule": "Schedule",
         "messageTeam": "Message team",
-        "careTeam": "Care team"
+        "careTeam": "Care team",
+        "resources": "Resources"
       },
       "viewFullIep": "View full IEP report",
       "iepUnavailableBody": "IEP details aren’t available right now. The rest of the dashboard is up to date — try again in a moment.",
@@ -1844,6 +1845,7 @@
         }
       ],
       "empty": "No resources yet",
+      "noMatches": "No resources match your search or filter.",
       "emptyBody": "We’re curating guides for {learner}. Check back soon."
     },
     "privacy": {

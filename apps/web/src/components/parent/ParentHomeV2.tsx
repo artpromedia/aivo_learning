@@ -318,6 +318,7 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
             { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: "🗓" },
             { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: "💬" },
             { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: "👥" },
+            { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: "📚" },
           ]}
         />
       }
@@ -348,7 +349,7 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
 /* Context switcher bound to ParentLearnerContext                      */
 /* ------------------------------------------------------------------ */
 
-function ParentLearnerSwitcher() {
+export function ParentLearnerSwitcher() {
   const t = useTranslations("parent.home");
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
 

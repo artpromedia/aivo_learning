@@ -1465,7 +1465,8 @@
         "viewReports": "Berichte ansehen",
         "schedule": "Termin planen",
         "messageTeam": "Team benachrichtigen",
-        "careTeam": "Betreuungsteam"
+        "careTeam": "Betreuungsteam",
+        "resources": "Ressourcen"
       },
       "viewFullIep": "Vollständigen IEP-Bericht ansehen",
       "iepUnavailableBody": "IEP-Details sind derzeit nicht verfügbar. Der Rest des Dashboards ist aktuell – versuchen Sie es gleich noch einmal.",
@@ -2058,6 +2059,7 @@
         "learningTips": "Lerntipps"
       },
       "empty": "Noch keine Ressourcen",
+      "noMatches": "Keine Ressourcen entsprechen deiner Suche oder deinem Filter.",
       "emptyBody": "Wir stellen Leitfäden für {learner} zusammen. Schauen Sie bald wieder vorbei.",
       "helpBody": "Unser Betreuungsteam steht Ihnen mit Ressourcen, Strategien und nächsten Schritten zur Seite.",
       "helpTitle": "Brauchen Sie persönliche Unterstützung?",

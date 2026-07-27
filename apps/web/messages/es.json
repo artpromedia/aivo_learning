@@ -1508,6 +1508,7 @@
       "openLearning": "Abrir el aprendizaje de {learner}",
       "qa": {
         "careTeam": "Equipo de atención",
+        "resources": "Recursos",
         "messageTeam": "Enviar mensaje al equipo",
         "schedule": "Programar",
         "viewReports": "Ver informes"
@@ -2058,6 +2059,7 @@
         "learningTips": "Consejos de aprendizaje"
       },
       "empty": "Aún no hay recursos",
+      "noMatches": "Ningún recurso coincide con tu búsqueda o filtro.",
       "emptyBody": "Estamos seleccionando guías para {learner}. Vuelve pronto.",
       "helpBody": "Nuestro equipo de apoyo está aquí con recursos, estrategias y próximos pasos.",
       "helpTitle": "¿Necesitas ayuda personalizada?",

@@ -1508,6 +1508,7 @@
       "openLearning": "打开 {learner} 的学习",
       "qa": {
         "careTeam": "关怀团队",
+        "resources": "资源",
         "messageTeam": "给团队发消息",
         "schedule": "日程安排",
         "viewReports": "查看报告"
@@ -2032,6 +2033,7 @@
         "learningTips": "学习技巧"
       },
       "empty": "暂无资源",
+      "noMatches": "没有与搜索或筛选条件匹配的资源。",
       "emptyBody": "我们正在为 {learner} 精选指南。请稍后再来查看。",
       "helpBody": "我们的关怀团队随时为你提供资源、策略和后续步骤。",
       "helpTitle": "需要个性化帮助？",
