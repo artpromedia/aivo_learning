@@ -1471,6 +1471,9 @@
       "errorTitle": "我们无法加载 {learner} 的仪表板",
       "glance": "今日概览",
       "greeting": "你好，{name}。",
+      "greetingMorning": "早上好，{name}",
+      "greetingAfternoon": "下午好，{name}",
+      "greetingEvening": "晚上好，{name}",
       "homework": "作业",
       "homeworkEmpty": "暂无作业。",
       "homeworkMeta": "{count, plural, one {# 道题} other {# 道题}}",
@@ -1541,6 +1544,11 @@
           "title": "新建议：{title}",
           "cta": "审阅"
         },
+        "iepSignature": {
+          "title": "{name}的 IEP 更新等待您的签名",
+          "why": "阅读并签署后，商定的更改即刻生效",
+          "cta": "阅读并签署"
+        },
         "meetingSoon": {
           "title": "即将开始：{title}",
           "why": "{time} 开始",
@@ -1560,6 +1568,7 @@
       "inbox": {
         "open": "打开",
         "review": "审阅",
+        "seeWhy": "查看原因",
         "reply": "回复",
         "see": "查看",
         "due": "截止 {date}",
@@ -1572,6 +1581,8 @@
         "title": "{name} 的成长故事",
         "seeAll": "完整进展",
         "narrative": "{name} 本周学习了 {days, plural, other {# 天}}。",
+        "onOwn": "独立完成",
+        "withSupport": "在支持下",
         "noticed": "AIVO 注意到：{text}",
         "seeEvidence": "查看依据",
         "noActivity": "{name} 的故事将从第一节课开始——目前还没有内容。",
@@ -1579,6 +1590,7 @@
       },
       "today": {
         "inLessonNow": "正在上课——{title}",
+        "inLessonNowWith": "正在上课 — 与{tutor}学习{subject}",
         "homeworkRow": "作业：{count, plural, other {# 项}}需要你陪伴完成",
         "streakValue": "{count} 天",
         "streakLabel": "连续学习",
@@ -1596,6 +1608,12 @@
         "goalsOnTrack": "{total} 个目标中有 {onTrack} 个进展顺利",
         "nextReview": "{date} 复审",
         "noGoals": "尚未设置目标"
+      },
+      "iepSignature": {
+        "title": "IEP 更新已可签署",
+        "waiting": "{count, plural, other {# 个签名待完成}}",
+        "chip": "签名",
+        "cta": "阅读并签署"
       },
       "plan": {
         "title": "本周导师时长",

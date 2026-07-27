@@ -1471,6 +1471,9 @@
       "errorTitle": "Nous n’avons pas pu charger le tableau de bord de {learner}",
       "glance": "Aujourd’hui en un coup d’œil",
       "greeting": "Bonjour, {name}.",
+      "greetingMorning": "Bonjour, {name}",
+      "greetingAfternoon": "Bon après-midi, {name}",
+      "greetingEvening": "Bonsoir, {name}",
       "homework": "Devoirs",
       "homeworkEmpty": "Aucun devoir pour l’instant.",
       "homeworkMeta": "{count, plural, one {# problème} other {# problèmes}}",
@@ -1541,6 +1544,11 @@
           "title": "Nouvelle recommandation : {title}",
           "cta": "Examiner"
         },
+        "iepSignature": {
+          "title": "La mise à jour du PEI de {name} attend votre signature",
+          "why": "La lire et la signer met en vigueur les changements convenus",
+          "cta": "Lire et signer"
+        },
         "meetingSoon": {
           "title": "Bientôt : {title}",
           "why": "Commence à {time}",
@@ -1560,6 +1568,7 @@
       "inbox": {
         "open": "Ouvrir",
         "review": "Examiner",
+        "seeWhy": "Voir pourquoi",
         "reply": "Répondre",
         "see": "Voir",
         "due": "Échéance {date}",
@@ -1572,6 +1581,8 @@
         "title": "L’histoire des progrès de {name}",
         "seeAll": "Tous les progrès",
         "narrative": "{name} a appris {days, plural, one {# jour} other {# jours}} cette semaine.",
+        "onOwn": "En autonomie",
+        "withSupport": "Avec soutien",
         "noticed": "AIVO a remarqué : {text}",
         "seeEvidence": "Voir les preuves",
         "noActivity": "L’histoire de {name} commence avec la première leçon — rien à afficher pour l’instant.",
@@ -1579,6 +1590,7 @@
       },
       "today": {
         "inLessonNow": "En leçon en ce moment — {title}",
+        "inLessonNowWith": "En leçon en ce moment — {subject} avec {tutor}",
         "homeworkRow": "Devoirs : {count, plural, one {# tâche} other {# tâches}} à accompagner",
         "streakValue": "{count, plural, one {# jour} other {# jours}}",
         "streakLabel": "de série",
@@ -1596,6 +1608,12 @@
         "goalsOnTrack": "{onTrack} objectifs sur {total} sur la bonne voie",
         "nextReview": "révision {date}",
         "noGoals": "Aucun objectif n’est encore défini"
+      },
+      "iepSignature": {
+        "title": "Une mise à jour du PEI est prête à signer",
+        "waiting": "{count, plural, one {# signature en attente} other {# signatures en attente}}",
+        "chip": "Signature",
+        "cta": "Lire et signer"
       },
       "plan": {
         "title": "Temps de tutorat cette semaine",

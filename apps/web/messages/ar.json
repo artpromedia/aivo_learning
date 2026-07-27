@@ -1471,6 +1471,9 @@
       "errorTitle": "لم نتمكن من تحميل لوحة تحكم {learner}",
       "glance": "اليوم في لمحة",
       "greeting": "مرحباً، {name}.",
+      "greetingMorning": "صباح الخير، {name}",
+      "greetingAfternoon": "مساء الخير، {name}",
+      "greetingEvening": "مساء الخير، {name}",
       "homework": "الواجبات المنزلية",
       "homeworkEmpty": "لا توجد واجبات منزلية بعد.",
       "homeworkMeta": "{count, plural, one {مسألة واحدة} other {# مسائل}}",
@@ -1541,6 +1544,11 @@
           "title": "توصية جديدة: {title}",
           "cta": "مراجعة"
         },
+        "iepSignature": {
+          "title": "تحديث الخطة التعليمية الفردية لـ{name} بانتظار توقيعك",
+          "why": "قراءته وتوقيعه يجعلان التغييرات المتفق عليها سارية",
+          "cta": "اقرأ ووقّع"
+        },
         "meetingSoon": {
           "title": "يبدأ قريبًا: {title}",
           "why": "يبدأ في {time}",
@@ -1560,6 +1568,7 @@
       "inbox": {
         "open": "فتح",
         "review": "مراجعة",
+        "seeWhy": "اعرف السبب",
         "reply": "رد",
         "see": "عرض",
         "due": "الموعد {date}",
@@ -1571,6 +1580,8 @@
       "story": {
         "title": "قصة تقدّم {name}",
         "narrative": "تعلّم {name} في {days, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} هذا الأسبوع.",
+        "onOwn": "بشكل مستقل",
+        "withSupport": "مع الدعم",
         "seeAll": "التقدّم الكامل",
         "noticed": "لاحظ AIVO: {text}",
         "seeEvidence": "عرض الأدلة",
@@ -1579,6 +1590,7 @@
       },
       "today": {
         "inLessonNow": "في درس الآن — {title}",
+        "inLessonNowWith": "في درس الآن — {subject} مع {tutor}",
         "homeworkRow": "الواجبات: {count, plural, one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}} بحاجة إلى دعمك",
         "streakValue": "{count} يوم",
         "streakLabel": "سلسلة تعلّم",
@@ -1596,6 +1608,12 @@
         "goalsOnTrack": "{onTrack} من {total} أهداف في المسار الصحيح",
         "nextReview": "المراجعة {date}",
         "noGoals": "لم يتم إعداد أي أهداف بعد"
+      },
+      "iepSignature": {
+        "title": "تحديث الخطة التعليمية الفردية جاهز للتوقيع",
+        "waiting": "{count, plural, one {# توقيع بالانتظار} other {# توقيعات بالانتظار}}",
+        "chip": "توقيع",
+        "cta": "اقرأ ووقّع"
       },
       "plan": {
         "title": "وقت التدريس هذا الأسبوع",

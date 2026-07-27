@@ -1471,6 +1471,9 @@
       "errorTitle": "हम {learner} का डैशबोर्ड लोड नहीं कर सके",
       "glance": "आज एक नज़र में",
       "greeting": "नमस्ते, {name}।",
+      "greetingMorning": "सुप्रभात, {name}",
+      "greetingAfternoon": "नमस्ते, {name}",
+      "greetingEvening": "शुभ संध्या, {name}",
       "homework": "होमवर्क",
       "homeworkEmpty": "अभी कोई होमवर्क नहीं।",
       "homeworkMeta": "{count, plural, one {# सवाल} other {# सवाल}}",
@@ -1541,6 +1544,11 @@
           "title": "नई अनुशंसा: {title}",
           "cta": "समीक्षा करें"
         },
+        "iepSignature": {
+          "title": "{name} का IEP अपडेट आपके हस्ताक्षर की प्रतीक्षा में है",
+          "why": "पढ़ने और हस्ताक्षर करने से सहमत बदलाव लागू हो जाते हैं",
+          "cta": "पढ़ें और हस्ताक्षर करें"
+        },
         "meetingSoon": {
           "title": "जल्द शुरू: {title}",
           "why": "{time} बजे शुरू",
@@ -1560,6 +1568,7 @@
       "inbox": {
         "open": "खोलें",
         "review": "समीक्षा करें",
+        "seeWhy": "कारण देखें",
         "reply": "जवाब दें",
         "see": "देखें",
         "due": "{date} तक देय",
@@ -1572,6 +1581,8 @@
         "title": "{name} की प्रगति की कहानी",
         "seeAll": "पूरी प्रगति",
         "narrative": "{name} ने इस सप्ताह {days, plural, one {# दिन} other {# दिन}} पढ़ाई की।",
+        "onOwn": "अपने दम पर",
+        "withSupport": "सहायता के साथ",
         "noticed": "AIVO ने देखा: {text}",
         "seeEvidence": "प्रमाण देखें",
         "noActivity": "{name} की कहानी पहले पाठ से शुरू होगी — अभी दिखाने को कुछ नहीं।",
@@ -1579,6 +1590,7 @@
       },
       "today": {
         "inLessonNow": "अभी पाठ में — {title}",
+        "inLessonNowWith": "अभी पाठ चल रहा है — {tutor} के साथ {subject}",
         "homeworkRow": "होमवर्क: मदद के लिए {count, plural, one {# काम} other {# काम}}",
         "streakValue": "{count} दिन",
         "streakLabel": "श्रृंखला",
@@ -1596,6 +1608,12 @@
         "goalsOnTrack": "{total} में से {onTrack} लक्ष्य सही राह पर",
         "nextReview": "समीक्षा {date}",
         "noGoals": "अभी तक कोई लक्ष्य तय नहीं"
+      },
+      "iepSignature": {
+        "title": "IEP अपडेट हस्ताक्षर के लिए तैयार है",
+        "waiting": "{count, plural, one {# हस्ताक्षर बाकी} other {# हस्ताक्षर बाकी}}",
+        "chip": "हस्ताक्षर",
+        "cta": "पढ़ें और हस्ताक्षर करें"
       },
       "plan": {
         "title": "इस सप्ताह ट्यूटर समय",

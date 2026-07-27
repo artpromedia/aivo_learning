@@ -158,7 +158,7 @@ export interface ParentPrimaryInput {
   brainReviewPending?: boolean;
   profileAckPending?: boolean;
   recommendationPending?: boolean;
-  /** G2a — stays false until the signature/consent task ships. */
+  /** A signature is still owed on the current IEP version (server-computed approval state). */
   iepSignatureRequired?: boolean;
   meetingWithinHour?: boolean;
   /** A lesson run is mid-flight or ready. */

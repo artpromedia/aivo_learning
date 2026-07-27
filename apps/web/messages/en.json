@@ -891,6 +891,9 @@
     },
     "home": {
       "greeting": "Hi, {name}.",
+      "greetingMorning": "Good morning, {name}",
+      "greetingAfternoon": "Good afternoon, {name}",
+      "greetingEvening": "Good evening, {name}",
       "subgreeting": "{learner} is ready for today’s mission.",
       "subtitle": "A warm snapshot of how your learner is doing — and the next helpful step.",
       "openLearning": "Open learning for {learner}",
@@ -970,6 +973,11 @@
           "title": "New recommendation: {title}",
           "cta": "Review"
         },
+        "iepSignature": {
+          "title": "{name}'s IEP update is ready for your signature",
+          "why": "Reading and signing puts the agreed changes into effect",
+          "cta": "Read & sign"
+        },
         "meetingSoon": {
           "title": "Starting soon: {title}",
           "why": "Starts at {time}",
@@ -989,6 +997,7 @@
       "inbox": {
         "open": "Open",
         "review": "Review",
+        "seeWhy": "See why",
         "reply": "Reply",
         "see": "See",
         "due": "Due {date}",
@@ -1001,6 +1010,8 @@
         "title": "{name}'s progress story",
         "seeAll": "Full progress",
         "narrative": "{name} learned on {days, plural, one {# day} other {# days}} this week.",
+        "onOwn": "On their own",
+        "withSupport": "With support",
         "noticed": "AIVO noticed: {text}",
         "seeEvidence": "See the evidence",
         "noActivity": "{name}'s story starts with the first lesson — nothing to show yet.",
@@ -1008,6 +1019,7 @@
       },
       "today": {
         "inLessonNow": "In a lesson now — {title}",
+        "inLessonNowWith": "In a lesson now — {subject} with {tutor}",
         "homeworkRow": "Homework: {count, plural, one {# task} other {# tasks}} to support",
         "streakValue": "{count}-day",
         "streakLabel": "streak",
@@ -1025,6 +1037,12 @@
         "goalsOnTrack": "{onTrack} of {total} goals on track",
         "nextReview": "review {date}",
         "noGoals": "No goals are set up yet"
+      },
+      "iepSignature": {
+        "title": "An IEP update is ready to sign",
+        "waiting": "{count, plural, one {# signature waiting} other {# signatures waiting}}",
+        "chip": "Signature",
+        "cta": "Read & sign"
       },
       "plan": {
         "title": "Tutor time this week",

@@ -1471,6 +1471,9 @@
       "errorTitle": "{learner}さんのダッシュボードを読み込めませんでした",
       "glance": "今日のひと目で分かる概要",
       "greeting": "こんにちは、{name}さん。",
+      "greetingMorning": "おはようございます、{name}さん",
+      "greetingAfternoon": "こんにちは、{name}さん",
+      "greetingEvening": "こんばんは、{name}さん",
       "homework": "宿題",
       "homeworkEmpty": "まだ宿題はありません。",
       "homeworkMeta": "{count, plural, one {# 問} other {# 問}}",
@@ -1541,6 +1544,11 @@
           "title": "新しい提案: {title}",
           "cta": "確認する"
         },
+        "iepSignature": {
+          "title": "{name}さんのIEP更新が署名を待っています",
+          "why": "確認して署名すると、合意した変更が有効になります",
+          "cta": "確認して署名"
+        },
         "meetingSoon": {
           "title": "まもなく開始: {title}",
           "why": "{time}に始まります",
@@ -1560,6 +1568,7 @@
       "inbox": {
         "open": "開く",
         "review": "確認する",
+        "seeWhy": "理由を見る",
         "reply": "返信する",
         "see": "見る",
         "due": "期限 {date}",
@@ -1572,6 +1581,8 @@
         "title": "{name}さんの学びの記録",
         "seeAll": "記録をすべて見る",
         "narrative": "{name}さんは今週{days, plural, other {#日}}学習しました。",
+        "onOwn": "自力で",
+        "withSupport": "サポートあり",
         "noticed": "AIVOが気づいたこと: {text}",
         "seeEvidence": "根拠を見る",
         "noActivity": "{name}さんの記録は最初のレッスンから始まります — まだ表示できるものはありません。",
@@ -1579,6 +1590,7 @@
       },
       "today": {
         "inLessonNow": "レッスン中 — {title}",
+        "inLessonNowWith": "ただいまレッスン中 — {tutor}と{subject}",
         "homeworkRow": "宿題: サポートが必要な課題 {count, plural, other {#件}}",
         "streakValue": "{count}日",
         "streakLabel": "連続学習",
@@ -1596,6 +1608,12 @@
         "goalsOnTrack": "{total}件中{onTrack}件の目標が順調です",
         "nextReview": "次回の見直し {date}",
         "noGoals": "目標はまだ設定されていません"
+      },
+      "iepSignature": {
+        "title": "IEPの更新が署名待ちです",
+        "waiting": "{count, plural, other {署名待ち #件}}",
+        "chip": "署名",
+        "cta": "確認して署名"
       },
       "plan": {
         "title": "今週のチューター時間",

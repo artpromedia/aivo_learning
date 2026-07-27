@@ -1471,6 +1471,9 @@
       "errorTitle": "Não conseguimos carregar o painel de {learner}",
       "glance": "Hoje em resumo",
       "greeting": "Oi, {name}.",
+      "greetingMorning": "Bom dia, {name}",
+      "greetingAfternoon": "Boa tarde, {name}",
+      "greetingEvening": "Boa noite, {name}",
       "homework": "Lição de casa",
       "homeworkEmpty": "Nenhuma lição de casa ainda.",
       "homeworkMeta": "{count, plural, one {# problema} other {# problemas}}",
@@ -1541,6 +1544,11 @@
           "title": "Nova recomendação: {title}",
           "cta": "Revisar"
         },
+        "iepSignature": {
+          "title": "A atualização do PEI de {name} está pronta para sua assinatura",
+          "why": "Ler e assinar coloca as mudanças acordadas em vigor",
+          "cta": "Ler e assinar"
+        },
         "meetingSoon": {
           "title": "Começa em breve: {title}",
           "why": "Começa às {time}",
@@ -1560,6 +1568,7 @@
       "inbox": {
         "open": "Abrir",
         "review": "Revisar",
+        "seeWhy": "Ver por quê",
         "reply": "Responder",
         "see": "Ver",
         "due": "Prazo {date}",
@@ -1572,6 +1581,8 @@
         "title": "A história de progresso de {name}",
         "seeAll": "Progresso completo",
         "narrative": "{name} aprendeu em {days, plural, one {# dia} other {# dias}} esta semana.",
+        "onOwn": "Por conta própria",
+        "withSupport": "Com apoio",
         "noticed": "A AIVO notou: {text}",
         "seeEvidence": "Ver as evidências",
         "noActivity": "A história de {name} começa com a primeira aula — ainda não há nada para mostrar.",
@@ -1579,6 +1590,7 @@
       },
       "today": {
         "inLessonNow": "Em aula agora — {title}",
+        "inLessonNowWith": "Em uma lição agora — {subject} com {tutor}",
         "homeworkRow": "Lição de casa: {count, plural, one {# tarefa} other {# tarefas}} para apoiar",
         "streakValue": "{count} dias",
         "streakLabel": "seguidos",
@@ -1596,6 +1608,12 @@
         "goalsOnTrack": "{onTrack} de {total} metas no caminho certo",
         "nextReview": "revisão em {date}",
         "noGoals": "Ainda não há metas definidas"
+      },
+      "iepSignature": {
+        "title": "Uma atualização do PEI está pronta para assinar",
+        "waiting": "{count, plural, one {# assinatura pendente} other {# assinaturas pendentes}}",
+        "chip": "Assinatura",
+        "cta": "Ler e assinar"
       },
       "plan": {
         "title": "Tempo com tutor esta semana",

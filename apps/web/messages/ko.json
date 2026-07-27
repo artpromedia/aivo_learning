@@ -1471,6 +1471,9 @@
       "errorTitle": "{learner}의 대시보드를 불러올 수 없었습니다",
       "glance": "오늘 한눈에 보기",
       "greeting": "안녕하세요, {name}님.",
+      "greetingMorning": "좋은 아침이에요, {name}님",
+      "greetingAfternoon": "좋은 오후예요, {name}님",
+      "greetingEvening": "좋은 저녁이에요, {name}님",
       "homework": "숙제",
       "homeworkEmpty": "아직 숙제가 없습니다.",
       "homeworkMeta": "{count, plural, one {문제 #개} other {문제 #개}}",
@@ -1541,6 +1544,11 @@
           "title": "새로운 제안: {title}",
           "cta": "검토하기"
         },
+        "iepSignature": {
+          "title": "{name}님의 IEP 업데이트가 서명을 기다리고 있어요",
+          "why": "읽고 서명하면 합의된 변경 사항이 적용돼요",
+          "cta": "읽고 서명하기"
+        },
         "meetingSoon": {
           "title": "곧 시작: {title}",
           "why": "{time}에 시작해요",
@@ -1560,6 +1568,7 @@
       "inbox": {
         "open": "열기",
         "review": "검토하기",
+        "seeWhy": "이유 보기",
         "reply": "답장하기",
         "see": "보기",
         "due": "{date}까지",
@@ -1572,6 +1581,8 @@
         "title": "{name}님의 학습 이야기",
         "seeAll": "전체 학습 현황",
         "narrative": "{name}님은 이번 주에 {days, plural, other {#일}} 학습했어요.",
+        "onOwn": "스스로",
+        "withSupport": "도움 받아",
         "noticed": "AIVO가 발견한 점: {text}",
         "seeEvidence": "근거 보기",
         "noActivity": "{name}님의 이야기는 첫 수업에서 시작돼요 — 아직 보여드릴 내용이 없어요.",
@@ -1579,6 +1590,7 @@
       },
       "today": {
         "inLessonNow": "지금 수업 중 — {title}",
+        "inLessonNowWith": "지금 수업 중 — {tutor}와 함께 {subject}",
         "homeworkRow": "숙제: 도와줄 과제 {count, plural, other {#개}}",
         "streakValue": "{count}일",
         "streakLabel": "연속 학습",
@@ -1596,6 +1608,12 @@
         "goalsOnTrack": "목표 {total}개 중 {onTrack}개가 순조로워요",
         "nextReview": "{date} 검토 예정",
         "noGoals": "아직 설정된 목표가 없어요"
+      },
+      "iepSignature": {
+        "title": "IEP 업데이트에 서명할 수 있어요",
+        "waiting": "{count, plural, other {서명 #건 대기 중}}",
+        "chip": "서명",
+        "cta": "읽고 서명하기"
       },
       "plan": {
         "title": "이번 주 튜터 시간",

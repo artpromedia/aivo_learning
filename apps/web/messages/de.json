@@ -1419,6 +1419,9 @@
     },
     "home": {
       "greeting": "Hallo, {name}.",
+      "greetingMorning": "Guten Morgen, {name}",
+      "greetingAfternoon": "Guten Tag, {name}",
+      "greetingEvening": "Guten Abend, {name}",
       "subgreeting": "{learner} ist bereit für die heutige Mission.",
       "subtitle": "Ein freundlicher Überblick darüber, wie es deinem Kind geht — und der nächste hilfreiche Schritt.",
       "openLearning": "Lernen für {learner} öffnen",
@@ -1498,6 +1501,11 @@
           "title": "Neue Empfehlung: {title}",
           "cta": "Prüfen"
         },
+        "iepSignature": {
+          "title": "{name}s IEP-Aktualisierung wartet auf Ihre Unterschrift",
+          "why": "Lesen und Unterschreiben setzt die vereinbarten Änderungen in Kraft",
+          "cta": "Lesen & unterschreiben"
+        },
         "meetingSoon": {
           "title": "Beginnt bald: {title}",
           "why": "Beginnt um {time}",
@@ -1517,6 +1525,7 @@
       "inbox": {
         "open": "Öffnen",
         "review": "Prüfen",
+        "seeWhy": "Warum ansehen",
         "reply": "Antworten",
         "see": "Ansehen",
         "due": "Fällig am {date}",
@@ -1529,6 +1538,8 @@
         "title": "Fortschrittsverlauf von {name}",
         "seeAll": "Gesamter Fortschritt",
         "narrative": "{name} hat diese Woche an {days, plural, one {# Tag} other {# Tagen}} gelernt.",
+        "onOwn": "Selbstständig",
+        "withSupport": "Mit Unterstützung",
         "noticed": "AIVO hat bemerkt: {text}",
         "seeEvidence": "Belege ansehen",
         "noActivity": "Der Verlauf von {name} beginnt mit der ersten Lektion — bisher gibt es noch nichts zu zeigen.",
@@ -1536,6 +1547,7 @@
       },
       "today": {
         "inLessonNow": "Gerade in einer Lektion — {title}",
+        "inLessonNowWith": "Gerade in einer Lektion — {subject} mit {tutor}",
         "homeworkRow": "Hausaufgaben: {count, plural, one {# Aufgabe} other {# Aufgaben}} zum Begleiten",
         "streakValue": "{count} Tage",
         "streakLabel": "Lernserie",
@@ -1553,6 +1565,12 @@
         "goalsOnTrack": "{onTrack} von {total} Zielen auf Kurs",
         "nextReview": "Prüfung am {date}",
         "noGoals": "Noch keine Ziele festgelegt"
+      },
+      "iepSignature": {
+        "title": "Eine IEP-Aktualisierung ist bereit zur Unterschrift",
+        "waiting": "{count, plural, one {# Unterschrift ausstehend} other {# Unterschriften ausstehend}}",
+        "chip": "Unterschrift",
+        "cta": "Lesen & unterschreiben"
       },
       "plan": {
         "title": "Tutor-Zeit diese Woche",
