@@ -62,6 +62,17 @@ export interface ComposeProfileInput {
   subjectItemCounts: Record<string, number>;
   /** Independent-run reading-difficulty flag carried on the session state. */
   readingDifficulty: boolean;
+  /**
+   * The learner's OWN access choices from the pre-run access check, carried on
+   * the session state. Learner self-report is first-party evidence about how
+   * the learner prefers to respond — it is not a placement signal and never
+   * touches theta. Absent (learner skipped the check) → the neutral defaults
+   * below stand, and adult/therapist evidence still refines them in synthesis.
+   */
+  accessPreferences?: {
+    responseMode?: "touch" | "keyboard" | "speech" | "partner";
+    readAloud?: "always" | "onRequest" | "off";
+  };
   /** ISO timestamp for this revision (injected for determinism in tests). */
   now: string;
 }
@@ -165,17 +176,22 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
   // EVIDENCE refines them in the synthesized revision (profile-synthesizer),
   // each with citations. Response-mode/AAC/sensory needs are adult-sourced —
   // asserting them from a placement score would be diagnosis-by-θ.
+  // The learner's own access check answers, when they made them. This is
+  // self-report, not a θ-derived assertion, so it may set the response/audio
+  // dimensions directly; everything else stays neutral for synthesis to refine.
+  const prefs = input.accessPreferences;
+  const wantsReadAloud = prefs?.readAloud === "always";
   const accessProfile = {
     readingAccessLevel: readingPlacement?.currentIndependentLevel ?? globalIndependent,
     languageComplexityLevel: globalIndependent,
     visualSupportLevel: "light",
-    audioSupportRequired: input.readingDifficulty,
-    responseMode: "touch",
+    audioSupportRequired: input.readingDifficulty || wantsReadAloud,
+    responseMode: prefs?.responseMode ?? "touch",
     choiceCountMax: 4,
     instructionChunkSize: "medium",
     processingTimeMultiplier:
       profile.processingSpeedMs > 20_000 ? 1.5 : profile.processingSpeedMs > 12_000 ? 1.25 : 1,
-    requiresReadAloud: input.readingDifficulty,
+    requiresReadAloud: input.readingDifficulty || wantsReadAloud,
     requiresVisualSchedule: false,
     requiresSensoryBreaks: false,
     requiresAAC: false,

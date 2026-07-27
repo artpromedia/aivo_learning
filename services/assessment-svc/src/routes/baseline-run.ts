@@ -106,8 +106,30 @@ interface BankParams {
   gradeBand: string | null;
   countPerSubject: number;
 }
+/**
+ * The learner's own access/response choices from the pre-run access check.
+ *
+ * PRESENTATION ONLY. These steer how an item is offered (read-aloud, response
+ * surface, partner/AAC support) and are recorded as run provenance. They must
+ * never be scored, and must never move theta — ADR 0009 Rule A. `responseMode`
+ * in particular records HOW the learner answered, not how well.
+ */
+export interface AccessPreferences {
+  responseMode?: "touch" | "keyboard" | "speech" | "partner";
+  readAloud?: "always" | "onRequest" | "off";
+}
+
 interface PersistedState extends SerializedServerSession {
   bankParams: BankParams;
+  /**
+   * The access choices the learner/parent made before the first item. The web
+   * and mobile runners used to collect these (response mode, read-aloud) and
+   * then throw them away — the start request carried no arguments at all, so
+   * the server never learned that a learner needed read-aloud or answered via
+   * a partner, could not honour them in item selection, and the finalized
+   * profile recorded a hardcoded neutral default instead of the real choice.
+   */
+  accessPreferences?: AccessPreferences;
   /** Learner exit ticket (self-report) + break telemetry, set at finalize. */
   exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
 }
@@ -143,9 +165,19 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         body: {
           type: "object",
           properties: {
-            priorTheta: { type: "number" },
             readingDifficulty: { type: "boolean" },
             gradeBand: { type: "string" },
+            // The access check the learner/parent just completed. PRESENTATION
+            // ONLY — see the accessPreferences note below. `priorTheta` is
+            // deliberately NOT accepted here: see the seeding note below.
+            accessPreferences: {
+              type: "object",
+              properties: {
+                responseMode: { type: "string", enum: ["touch", "keyboard", "speech", "partner"] },
+                readAloud: { type: "string", enum: ["always", "onRequest", "off"] },
+              },
+              additionalProperties: false,
+            },
           },
         },
       },
@@ -155,7 +187,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
-      const body = (req.body ?? {}) as { priorTheta?: number; readingDifficulty?: boolean; gradeBand?: string };
+      const body = (req.body ?? {}) as {
+        readingDifficulty?: boolean;
+        gradeBand?: string;
+        accessPreferences?: AccessPreferences;
+      };
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
@@ -212,13 +248,50 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         countPerSubject: 6,
       };
       const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...bankParams });
+
+      // θ SEED — SERVER-SIDE ONLY.
+      //
+      // `priorTheta` used to be read straight off the request body and fed into
+      // the run's starting theta. The runner walks theta from that seed
+      // (packages/adaptive-baseline: `theta: opts.priorTheta ?? 0`, then a plain
+      // SGD update per response with no shrinkage), so ANY caller holding a
+      // learner or parent JWT could set the learner's starting ability estimate
+      // and materially bias the committed placement — in a route whose own
+      // header promises the client supplies no measurement input.
+      //
+      // The seed now comes only from the learner's own prior server-measured
+      // placement, matching the re-baseline pattern in learner-profile.ts.
+      // Absent a prior baseline it stays undefined and the run starts at 0.
+      let priorTheta: number | undefined;
+      const [profileRow] = await db
+        .select({ thetaPlacement: learnerProfiles.thetaPlacement })
+        .from(learnerProfiles)
+        .where(eq(learnerProfiles.learnerId, learner.id))
+        .limit(1);
+      if (profileRow && Number.isFinite(profileRow.thetaPlacement)) {
+        priorTheta = profileRow.thetaPlacement;
+      }
+
+      // ACCESS PREFERENCES — presentation only, never a measurement input.
+      // A learner who asked for read-aloud is a light-reading learner for item
+      // SELECTION purposes (the runner's lightReading tie-break), which is the
+      // same lever the explicit readingDifficulty flag pulls. It changes which
+      // equally-informative item is offered, never the theta update.
+      const accessPreferences: AccessPreferences | undefined = body.accessPreferences;
+      const readingDifficulty =
+        body.readingDifficulty === true || accessPreferences?.readAloud === "always";
+
       const { session, item, done } = startServerSession({
         snapshot,
-        priorTheta: body.priorTheta,
-        readingDifficulty: body.readingDifficulty,
+        priorTheta,
+        readingDifficulty,
       });
 
-      const state: PersistedState = { ...serializeServerSession(session), bankParams };
+      const state: PersistedState = {
+        ...serializeServerSession(session),
+        bankParams,
+        ...(accessPreferences ? { accessPreferences } : {}),
+      };
       const [row] = await db
         .insert(adaptiveBaselineSessions)
         .values({
@@ -341,9 +414,15 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         return reply.status(409).send({ error: "response_rejected", reason: outcome.reason });
       }
 
+      // Rebuild the persisted state from the new run state, carrying forward
+      // every start-time field. accessPreferences MUST be preserved here: this
+      // runs on every answer, so dropping it would erase the learner's access
+      // choices on their first response and leave finalize composing the
+      // profile from neutral defaults again.
       const nextState: PersistedState = {
         ...serializeServerSession(outcome.session),
         bankParams: persisted.bankParams,
+        ...(persisted.accessPreferences ? { accessPreferences: persisted.accessPreferences } : {}),
       };
       await db
         .update(adaptiveBaselineSessions)
@@ -527,6 +606,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             retestSummaries,
             subjectItemCounts,
             readingDifficulty: session.run.state.readingDifficulty,
+            // Carried from the pre-run access check through the session state,
+            // so the finalized profile records what the learner actually chose
+            // instead of a hardcoded neutral default.
+            accessPreferences: persisted.accessPreferences,
             now: new Date().toISOString(),
           });
           if (composed) {

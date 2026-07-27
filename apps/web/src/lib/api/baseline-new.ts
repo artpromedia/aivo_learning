@@ -75,7 +75,20 @@ export interface BaselineExitTicket {
   breaksTaken?: number;
 }
 
-export const startAdaptiveBaseline = (learnerId: ID, input?: { gradeBand?: string; readingDifficulty?: boolean }) =>
+/**
+ * The learner's access-check answers. Presentation only — the server records
+ * them as run provenance and lets them steer read-aloud / response surface,
+ * never the ability estimate (ADR 0009 Rule A).
+ */
+export interface AccessPreferences {
+  responseMode?: "touch" | "keyboard" | "speech" | "partner";
+  readAloud?: "always" | "onRequest" | "off";
+}
+
+export const startAdaptiveBaseline = (
+  learnerId: ID,
+  input?: { gradeBand?: string; readingDifficulty?: boolean; accessPreferences?: AccessPreferences },
+) =>
   viaServiceWrite<StartBaselineResult, StartBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/start`,

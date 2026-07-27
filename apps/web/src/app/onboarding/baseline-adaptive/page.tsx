@@ -103,7 +103,17 @@ export default function AdaptiveBaselinePage() {
       return;
     }
     setPhase("loading");
-    const r = await startAdaptiveBaseline(learnerId);
+    // Send the access check the learner just completed. These choices used to
+    // be collected and then dropped on the floor — start took no arguments, so
+    // the server never learned that a learner wanted read-aloud or answers via
+    // a partner, could not honour it when choosing items, and the finalized
+    // profile recorded a hardcoded "touch" default over the real answer.
+    const r = await startAdaptiveBaseline(learnerId, {
+      accessPreferences: {
+        ...(responseMode ? { responseMode: responseMode as "touch" | "keyboard" | "speech" | "partner" } : {}),
+        readAloud,
+      },
+    });
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
       if (r.data.done || !r.data.item) {
