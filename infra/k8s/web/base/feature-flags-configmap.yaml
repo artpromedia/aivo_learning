@@ -12,6 +12,28 @@
 # "false" and redeploying — no data migration sits on the read path. W1
 # (shared component kit) and W6 (a11y/l10n/VRT gates) have no runtime flag by
 # design.
+#
+# ENTERPRISE FLAGS READ BY THE WEB SERVER (P0 — deployment reachability).
+# apps/web resolves enterprise flags through @aivo/feature-flags
+# (resolveEnterpriseFlags / districtEnterpriseModeEnabled), which reads
+# process.env INSIDE THE WEB POD. Any enterprise flag a web server component
+# reads must therefore be present in THIS map — the map web-learner envFroms.
+# It is not enough for it to be in infra/k8s/base/enterprise (aivo-enterprise-flags):
+# that ConfigMap is mounted only by the Helm-deployed backend services and is
+# never visible to a web pod, so a flag that lives only there resolves to its
+# code default (false) in production.
+#
+# This bit us twice at once, both silently:
+#   • AIVO_FEATURE_ADAPTIVE_BASELINE_V2 — /api/onboarding/baseline-config
+#     reported adaptive:false in production, so onboarding never advertised the
+#     server-authoritative adaptive baseline.
+#   • AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE — /admin/district rendered its
+#     "not enabled for this deployment" wall in production even though the
+#     district workflows are shipped and enabled platform-wide.
+#
+# scripts/ci/check-web-feature-flags.mjs fails CI when apps/web reads an
+# enterprise flag that is absent here, so this class of drift cannot return.
+# Keep the values in lockstep with infra/k8s/base/enterprise/feature-flags-configmap.yaml.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -23,3 +45,22 @@ data:
   AIVO_FEATURE_HOME_FRAMEWORK_W3: "true"
   AIVO_FEATURE_HOME_FRAMEWORK_W4: "true"
   AIVO_FEATURE_HOME_FRAMEWORK_W5: "true"
+  # Server-authoritative IRT baseline (assessment-svc /api/baseline/*) is THE
+  # production onboarding baseline. Mirrors aivo-enterprise-flags.
+  AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"
+  # District/school lifecycle console + APIs (/admin/district).
+  # Mirrors aivo-enterprise-flags.
+  AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "true"
+  # Real microphone capture on lesson-shell speak steps. DELIBERATELY OFF and
+  # declared explicitly so the "off" is an auditable platform decision rather
+  # than an accidental absence (which is what it was before).
+  #
+  # It must stay off until the guardian-consent flow exists (ADR-003 §1,
+  # "consent flow TBD"): turning it on would capture a child's voice with no
+  # recorded consent basis, which COPPA/FERPA and the platform's own consent
+  # rules forbid. Note this does NOT make the current speak step honest — with
+  # the flag off, SpeakPanel renders a simulated recording that accepts after a
+  # setTimeout without capturing anything. That semantic no-op is tracked as
+  # AIVO-P1-SPEAK-SIM in docs/production-readiness/deep-sweep-gap-ledger.md;
+  # the fix is the consent flow + real capture, not flipping this flag.
+  AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"

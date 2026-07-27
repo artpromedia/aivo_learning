@@ -159,6 +159,17 @@ jobs:
       - name: Design-system + identity gate
         run: pnpm ci:design-system
 
+      # An enterprise flag the web SERVER reads must live in the ConfigMap the
+      # web pods actually envFrom (aivo-web-flags). A flag that sits only in
+      # aivo-enterprise-flags is never visible to a web pod and resolves to its
+      # code default (false) — silently dark in production while code, tests
+      # and the enterprise ConfigMap all look correct. This shipped twice:
+      # ADAPTIVE_BASELINE_V2 (adaptive baseline never advertised) and
+      # DISTRICT_ENTERPRISE_MODE (/admin/district walled off). Only the pod's
+      # rendered environment shows it, so no source scanner can.
+      - name: Web feature-flag ConfigMap reachability gate
+        run: pnpm ci:web-feature-flags
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

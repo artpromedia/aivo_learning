@@ -71,13 +71,33 @@ export const webCurriculumImportJobs = pgTable("web_curriculum_import_jobs", {
 });
 
 /**
- * Pre-generated baseline question bank. Each row is ONE bank item (a question
- * tagged with its subject × grade band × functioning level × difficulty cell),
- * stored as the full object in `data`. Grown daily by the
- * `baseline-bank-generator` CronJob (it calls assessment-svc/ai-svc and upserts
- * new questions here) and read by web-v2 `createBaseline` to serve baselines
- * instantly without an on-request LLM call. Platform-global reference data ⇒ no
- * RLS, like the rest of this file.
+ * RETIRED (production-readiness sweep, 2026-07). Do not add readers.
+ *
+ * This was a second, competing baseline-item source: grown daily by a
+ * `baseline-bank-generator` CronJob that called ai-svc `/api/ai/generate-baseline`
+ * and UPSERTed the raw LLM output straight into this table. It was retired for
+ * three independent reasons:
+ *
+ *   1. It never worked. The CronJob (infra/k8s/baseline-bank-cron.yaml, now
+ *      deleted) mounted its script from a ConfigMap built out of
+ *      `scripts/generate-baseline-bank-db.mjs` — a file that has never existed
+ *      on main. It also pinned the mutable tag `assessment-svc:latest`.
+ *   2. Nothing read it. The described web-v2 `createBaseline` consumer does not
+ *      exist; a repo-wide search finds no read of this table.
+ *   3. It was unsafe by design. Serving these rows would have put unreviewed,
+ *      uncalibrated, LLM-generated questions in front of children with no
+ *      human content review, answer-key validation, safety/accessibility check
+ *      or version freeze.
+ *
+ * The canonical, reviewed bank is packages/item-bank (imported by
+ * packages/db/scripts/import-assessment-bank.ts, served by assessment-svc's
+ * baseline-bank-provider). AI-generated items may only enter an authoring/review
+ * queue — never a serving table. See
+ * docs/adr/0012-brain-clone-canonical-ownership.md §"Retired duplicate paths".
+ *
+ * The table itself is kept (empty, unread) rather than dropped so the migration
+ * journal stays linear; a later migration may drop it once confirmed empty in
+ * every environment.
  */
 export const webBaselineBank = pgTable("web_baseline_bank", {
   id: text("id").primaryKey(),
