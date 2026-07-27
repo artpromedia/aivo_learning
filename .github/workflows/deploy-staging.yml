@@ -425,14 +425,32 @@ jobs:
           E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+          # Certification mode: an unprovisioned prerequisite must fail the gate
+          # rather than self-skip. Without this a run with no staging credentials
+          # skipped the only authenticated journey, exited 0, and certified a
+          # release that had proved no login at all.
+          E2E_REQUIRE_STAGING_CREDS: "1"
         run: npx playwright test --project=staging-chromium
+
+      # A skipped Playwright test is not a failure, so the step above exits 0
+      # even if every journey self-skipped. This asserts the run produced real
+      # evidence: nothing skipped, nothing failed, and at least MIN_JOURNEYS
+      # tests actually executed (so a spec dropped from the project matcher is
+      # red rather than invisible). Raise MIN_JOURNEYS when adding specs.
+      - name: Assert every staging journey actually ran (fail closed)
+        working-directory: e2e
+        env:
+          MIN_JOURNEYS: "6"
+        run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
 
       - name: Upload journey report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: staging-journey-report
-          path: e2e/playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/journey-results.json
           retention-days: 14
           if-no-files-found: ignore
 

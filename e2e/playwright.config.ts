@@ -49,7 +49,12 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  // The JSON reporter is what makes "did every journey actually run?" checkable
+  // in CI. Without it the staging lane could only report a process exit code,
+  // and a fully-skipped run exits 0 — see scripts/ci/assert-journeys-ran.mjs.
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never" }], ["json", { outputFile: "journey-results.json" }]]
+    : "list",
   timeout: 60_000,
   expect: { timeout: 15_000 },
   use: {

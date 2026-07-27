@@ -4,3 +4,7 @@ test-results/
 playwright-report/
 blob-report/
 .aivo-e2e-data/
+# JSON reporter output the staging certification gate asserts against
+# (scripts/ci/assert-journeys-ran.mjs) — per-run evidence, uploaded as a CI
+# artifact, never committed.
+journey-results.json
