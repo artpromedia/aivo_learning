@@ -32,6 +32,7 @@ import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { evaluateReadiness, type CloneStatus, type ReadinessReport } from "@/lib/brain-clone";
+import { fetchApprovedProfileRevision } from "./profileRevision";
 
 /** Map the brain_states.approval_status onto the durable Brain Clone state machine. */
 function mapApprovalStatus(approvalStatus: string): CloneStatus {
@@ -80,6 +81,13 @@ export async function getBrainCloneReadiness(
     )
     .limit(1);
 
+  // Baseline completeness has TWO legitimate sources, one per topology:
+  // the web-local learner_baselines row (self-contained topology), and the
+  // canonical adaptive-profile revision in assessment-svc (microservices
+  // topology — the adaptive finalize writes ONLY the canonical stores, so
+  // without this check an adaptive-baseline learner was reported
+  // baseline-incomplete forever). fetchApprovedProfileRevision never throws
+  // and returns null when assessment-svc is unconfigured.
   const [baseline] = await db
     .select({ id: s.learnerBaselines.id })
     .from(s.learnerBaselines)
@@ -87,6 +95,7 @@ export async function getBrainCloneReadiness(
       and(eq(s.learnerBaselines.tenantId, tenantId), eq(s.learnerBaselines.learnerId, learnerId)),
     )
     .limit(1);
+  const canonicalRevision = baseline ? null : await fetchApprovedProfileRevision(learnerId);
 
   const [consent] = await db
     .select({ id: s.consents.id })
@@ -112,7 +121,7 @@ export async function getBrainCloneReadiness(
   return evaluateReadiness({
     learnerId,
     parentAssessmentSubmitted: Boolean(parentAssessment),
-    learnerBaselineComplete: Boolean(baseline),
+    learnerBaselineComplete: Boolean(baseline) || canonicalRevision !== null,
     consentPresent: Boolean(consent),
     // Only a real build carries a job status; without a row the report stays in
     // its pre-build state driven by the prerequisites above.

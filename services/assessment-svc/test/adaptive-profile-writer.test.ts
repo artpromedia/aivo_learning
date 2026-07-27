@@ -190,6 +190,48 @@ test("no access check answers ⇒ the neutral defaults still stand", () => {
   assert.equal(access.requiresReadAloud, false);
 });
 
+test("adult/official access context sets AAC + read-aloud, cites its sources, and yields to self-report", () => {
+  const ctx = {
+    requiresReadAloud: true,
+    requiresAAC: true,
+    responseMode: "keyboard",
+    sources: { profileRevisionId: "rev-1", profileVersion: 2, iepProfileIds: ["iep-1", "iep-2"] },
+  };
+  const row = composeAdaptiveProfileRow(inputWith({ accessContext: ctx }))!;
+  const access = row.accessProfile as Record<string, unknown>;
+  // requiresAAC is legitimately adult-sourced — the one place it may be set.
+  assert.equal(access.requiresAAC, true);
+  assert.equal(access.requiresReadAloud, true);
+  assert.equal(access.responseMode, "keyboard"); // no self-report → adult record
+  // Every adult-sourced fact cites its rows.
+  const provenance = row.evidenceProvenance.map((p) => p.detail).join(" | ");
+  assert.match(provenance, /rev-1/);
+  assert.match(provenance, /iep-1/);
+  assert.match(provenance, /iep-2/);
+
+  // Self-advocacy wins over the file: the learner's own choice beats ctx.
+  const withPrefs = composeAdaptiveProfileRow(
+    inputWith({ accessContext: ctx, accessPreferences: { responseMode: "speech" } }),
+  )!;
+  assert.equal((withPrefs.accessProfile as Record<string, unknown>).responseMode, "speech");
+});
+
+test("access context NEVER moves placement (ADR 0009 Rule A holds for adult evidence too)", () => {
+  const base = composeAdaptiveProfileRow(inputWith({}))!;
+  const withCtx = composeAdaptiveProfileRow(
+    inputWith({
+      accessContext: {
+        requiresReadAloud: true,
+        requiresAAC: true,
+        responseMode: "partner",
+        sources: { profileRevisionId: "rev-9", profileVersion: 1, iepProfileIds: ["iep-9"] },
+      },
+    }),
+  )!;
+  assert.deepEqual(withCtx.academicPlacements, base.academicPlacements);
+  assert.equal(withCtx.targetCurriculumGrade, base.targetCurriculumGrade);
+});
+
 test("access preferences NEVER move placement (ADR 0009 Rule A)", () => {
   const base = composeAdaptiveProfileRow(inputWith({ accessPreferences: undefined }))!;
   for (const responseMode of ["touch", "keyboard", "speech", "partner"] as const) {

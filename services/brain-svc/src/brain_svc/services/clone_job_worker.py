@@ -1,0 +1,329 @@
+"""Durable Brain Clone job worker (AIVO-P1-09 — the consumer half).
+
+assessment-svc's baseline finalize commits a `brain_clone_jobs` row in THE SAME
+transaction as the baseline result and profile revision (the transactional
+outbox). This worker is the durable consumer: it claims queued jobs, re-checks
+the consent gate, resolves the approved profile revision, and runs the clone
+pipeline — turning "a baseline was finalized" into "a Brain Clone exists in
+review" without any fire-and-forget HTTP call between services.
+
+Design constraints, stated so they cannot rot silently:
+
+  * STATUS VOCABULARY is the canonical CLONE_STATUSES set
+    (docs/brain-clone-state-machine.md). In-flight is `generating_profile`;
+    a consent-blocked job parks in `awaiting_required_inputs` and is re-checked
+    every pass; a retry goes back to `queued` (backoff = retry_count +
+    updated_at); terminal states are `review_required` (built, awaiting the
+    human gate), `superseded` (a brain already exists), and `failed`
+    (retry budget exhausted — the dead-letter state, carrying failure_code).
+  * COPPA GATE: no child's brain is built without a granted, unrevoked consent
+    row in the shared `consents` store (data-governance-svc's table). No row =
+    fail closed = `awaiting_required_inputs`, with an explanation event a
+    parent-facing surface can show truthfully. This is deliberate: if a
+    deployment does not sync consent into the canonical store, jobs park
+    visibly instead of silently building an AI model of a child.
+  * CLAIMING is a single-row optimistic UPDATE ... WHERE status = :expected —
+    atomic under READ COMMITTED, so N replicas never double-build. The loop
+    itself is additionally elected by a pg advisory lock, mirroring
+    services/outbox.py.
+  * EVERY transition appends a brain_clone_job_events row — the append-only
+    ledger the watch UI replays instead of invented percentages.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import uuid
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+logger = logging.getLogger("brain-svc.clone-job-worker")
+
+# Advisory-lock key for single-drainer election (distinct from the adaptive
+# outbox drain key in services/outbox.py).
+_WORKER_LOCK_KEY = 0x41F0_C10E
+
+MAX_RETRIES = 5
+_BASE_BACKOFF_SECONDS = 15
+_MAX_BACKOFF_SECONDS = 600
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _iso(dt: datetime) -> str:
+    return dt.isoformat()
+
+
+def backoff_seconds(retry_count: int) -> int:
+    """Exponential backoff, capped: 15s, 30s, 60s, ... up to 10 minutes."""
+    return min(_MAX_BACKOFF_SECONDS, _BASE_BACKOFF_SECONDS * (2 ** max(0, retry_count)))
+
+
+def is_due(status: str, retry_count: int, updated_at: str | None, now: datetime | None = None) -> bool:
+    """Claim-eligibility for a candidate row (pure — unit-tested).
+
+    `queued` with retries waits out its backoff (updated_at is the time of the
+    last failure); `awaiting_required_inputs` is re-checked on a fixed cadence
+    so a consent granted later un-parks the job without any extra signal.
+    """
+    now = now or _now()
+    if status not in ("queued", "awaiting_required_inputs"):
+        return False
+    if updated_at is None:
+        return True
+    try:
+        last = datetime.fromisoformat(updated_at)
+        if last.tzinfo is None:
+            last = last.replace(tzinfo=UTC)
+    except ValueError:
+        return True
+    if status == "awaiting_required_inputs":
+        return now - last >= timedelta(seconds=_BASE_BACKOFF_SECONDS)
+    if retry_count <= 0:
+        return True
+    return now - last >= timedelta(seconds=backoff_seconds(retry_count - 1))
+
+
+def consent_types() -> list[str]:
+    raw = os.environ.get("BRAIN_CLONE_CONSENT_TYPES", "child_data_collection,ai_personalization")
+    return [t.strip() for t in raw.split(",") if t.strip()]
+
+
+def _has_active_consent(db: Session, learner_id: str) -> bool:
+    """Granted, unrevoked consent in the SHARED consent store (fail closed)."""
+    types = consent_types()
+    placeholders = ", ".join(f":t{i}" for i in range(len(types)))
+    params: dict[str, Any] = {f"t{i}": t for i, t in enumerate(types)}
+    params["lid"] = learner_id
+    row = db.execute(
+        text(
+            f"""SELECT 1 FROM consents
+                WHERE subject_id = :lid AND granted = true AND revoked_at IS NULL
+                AND consent_type IN ({placeholders}) LIMIT 1"""
+        ),
+        params,
+    ).first()
+    return row is not None
+
+
+def _append_event(
+    db: Session,
+    job: dict[str, Any],
+    status: str,
+    explanation: str,
+    failure_reason: str | None = None,
+) -> None:
+    db.execute(
+        text(
+            """INSERT INTO brain_clone_job_events
+               (id, job_id, tenant_id, learner_id, status, source, explanation,
+                failure_reason, profile_revision, created_at)
+               VALUES (:id, :jid, :tid, :lid, :status, :source, :explanation,
+                       :failure, :rev, :now)"""
+        ),
+        {
+            "id": f"bcje_{uuid.uuid4()}",
+            "jid": job["id"],
+            "tid": job["tenant_id"],
+            "lid": job["learner_id"],
+            "status": status,
+            "source": "brain-svc:clone-job-worker",
+            "explanation": explanation,
+            "failure": failure_reason,
+            "rev": job.get("profile_revision"),
+            "now": _iso(_now()),
+        },
+    )
+
+
+def _set_status(db: Session, job_id: str, expected: str, **fields: Any) -> bool:
+    """Optimistic single-row transition; returns False when a peer won."""
+    sets = ", ".join(f"{k} = :{k}" for k in fields)
+    result = db.execute(
+        text(f"UPDATE brain_clone_jobs SET {sets} WHERE id = :id AND status = :expected"),
+        {**fields, "id": job_id, "expected": expected},
+    )
+    return result.rowcount > 0
+
+
+def process_one_job(db: Session, job: dict[str, Any]) -> str:
+    """Drive one claimed job to its next state. Returns the resulting status.
+
+    The job is already in `generating_profile` (claimed by the caller). This
+    function must not raise for business outcomes — only for infrastructure
+    errors, which the caller converts into a retry/failed transition.
+    """
+    from brain_svc.models.schemas import BrainCloneRequest
+    from brain_svc.services.clone_pipeline import clone_brain
+
+    now_iso = _iso(_now())
+    learner_id = job["learner_id"]
+
+    # COPPA gate — fail closed on the canonical consent store.
+    if not _has_active_consent(db, learner_id):
+        _set_status(
+            db, job["id"], "generating_profile",
+            status="awaiting_required_inputs", updated_at=now_iso,
+        )
+        _append_event(
+            db, job, "awaiting_required_inputs",
+            "Waiting for a guardian consent record before building — no granted, "
+            "unrevoked consent found in the consent store.",
+        )
+        db.commit()
+        return "awaiting_required_inputs"
+
+    # Resolve the approved revision pin (same rule as the clone route: only a
+    # human-approved revision may drive instruction-facing content).
+    request = BrainCloneRequest(learner_id=learner_id, tenant_id=job["tenant_id"])
+    approved = db.execute(
+        text(
+            """SELECT id, profile_version, bundle_snapshot_id
+               FROM learner_adaptive_profiles
+               WHERE learner_id = :lid AND review_status = 'approved'
+               ORDER BY profile_version DESC LIMIT 1"""
+        ),
+        {"lid": learner_id},
+    ).mappings().first()
+    if approved:
+        request.learning_profile_revision_id = str(approved["id"])
+        request.learning_profile_version = approved["profile_version"]
+        if approved["bundle_snapshot_id"]:
+            request.bundle_snapshot_id = str(approved["bundle_snapshot_id"])
+
+    result = clone_brain(db, request)
+
+    if isinstance(result, dict) and result.get("error"):
+        # "Brain state already exists" — built by another path (e.g. the web
+        # onboarding flow). The job's work is moot, not failed.
+        _set_status(
+            db, job["id"], "generating_profile",
+            status="superseded", completed_at=now_iso, updated_at=now_iso,
+        )
+        _append_event(
+            db, job, "superseded",
+            f"A brain already exists for this learner ({result.get('brain_state_id', 'unknown')}); "
+            "this build is superseded, not failed.",
+        )
+        db.commit()
+        return "superseded"
+
+    # Built. The clone is born pending_parent_review — the job parks at
+    # review_required and the HUMAN gate takes over from here.
+    _set_status(
+        db, job["id"], "generating_profile",
+        status="review_required", completed_at=now_iso, updated_at=now_iso,
+    )
+    _append_event(
+        db, job, "review_required",
+        "Brain Clone generated and validated; waiting for guardian review and approval.",
+    )
+    db.commit()
+    return "review_required"
+
+
+def _handle_failure(db: Session, job: dict[str, Any], err: Exception) -> str:
+    db.rollback()
+    now_iso = _iso(_now())
+    retry_count = int(job.get("retry_count") or 0) + 1
+    if retry_count > MAX_RETRIES:
+        _set_status(
+            db, job["id"], "generating_profile",
+            status="failed", failed_at=now_iso, updated_at=now_iso,
+            retry_count=retry_count, failure_code="max_retries_exceeded",
+        )
+        _append_event(
+            db, job, "failed",
+            f"Build failed {retry_count} times; giving up (dead-letter). Last error: {err}",
+            failure_reason="max_retries_exceeded",
+        )
+        db.commit()
+        return "failed"
+    _set_status(
+        db, job["id"], "generating_profile",
+        status="queued", updated_at=now_iso, retry_count=retry_count,
+    )
+    _append_event(
+        db, job, "queued",
+        f"Build attempt {retry_count} failed; retrying in ~{backoff_seconds(retry_count - 1)}s. Error: {err}",
+        failure_reason=str(err)[:500],
+    )
+    db.commit()
+    return "queued"
+
+
+def run_worker_pass(db: Session, batch_limit: int = 10) -> dict[str, int]:
+    """Claim and process due jobs once. Returns counters for logging/tests."""
+    stats = {"claimed": 0, "review_required": 0, "superseded": 0, "awaiting": 0, "requeued": 0, "failed": 0}
+    rows = db.execute(
+        text(
+            """SELECT id, tenant_id, learner_id, profile_revision, retry_count, status, updated_at
+               FROM brain_clone_jobs
+               WHERE status IN ('queued', 'awaiting_required_inputs')
+               ORDER BY created_at LIMIT :n"""
+        ),
+        {"n": batch_limit},
+    ).mappings().all()
+
+    for row in rows:
+        job = dict(row)
+        if not is_due(job["status"], int(job.get("retry_count") or 0), job.get("updated_at")):
+            continue
+        claimed = _set_status(
+            db, job["id"], job["status"],
+            status="generating_profile", started_at=_iso(_now()), updated_at=_iso(_now()),
+        )
+        db.commit()
+        if not claimed:
+            continue  # a peer worker won the row
+        stats["claimed"] += 1
+        try:
+            outcome = process_one_job(db, job)
+        except Exception as err:  # infrastructure failure → retry/dead-letter
+            logger.exception("clone job %s failed", job["id"])
+            outcome = _handle_failure(db, job, err)
+        if outcome == "review_required":
+            stats["review_required"] += 1
+        elif outcome == "superseded":
+            stats["superseded"] += 1
+        elif outcome == "awaiting_required_inputs":
+            stats["awaiting"] += 1
+        elif outcome == "queued":
+            stats["requeued"] += 1
+        elif outcome == "failed":
+            stats["failed"] += 1
+    return stats
+
+
+async def run_clone_job_worker_loop(session_factory, interval_seconds: int = 10) -> None:
+    """Fleet-safe worker loop: pg advisory lock elects one worker at a time
+    (mirrors services/outbox.py run_outbox_drain_loop)."""
+    import asyncio
+
+    while True:
+        try:
+            db: Session = session_factory()
+            try:
+                acquired = db.execute(
+                    text("SELECT pg_try_advisory_lock(:key)"), {"key": _WORKER_LOCK_KEY}
+                ).scalar()
+                if acquired:
+                    try:
+                        stats = run_worker_pass(db)
+                        if stats["claimed"]:
+                            logger.info("clone-job worker pass: %s", stats)
+                    finally:
+                        db.execute(
+                            text("SELECT pg_advisory_unlock(:key)"), {"key": _WORKER_LOCK_KEY}
+                        )
+                        db.commit()
+            finally:
+                db.close()
+        except Exception:  # loop must survive transient DB outages / absent tables
+            logger.exception("clone-job worker pass failed")
+        await asyncio.sleep(interval_seconds)

@@ -381,6 +381,33 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
 
     return result
 
+@router.get("/{learner_id}/clone-jobs")
+async def get_clone_jobs(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """Durable clone-job status: the latest job plus its append-only event
+    ledger. This is the REAL state a watch UI renders — no invented
+    percentages, no fake timers; each event is a stage the worker actually
+    reached, with its explanation (and failure reason when honest)."""
+    verify_learner_access(db, auth, learner_id)
+
+    job = db.execute(
+        text("""SELECT * FROM brain_clone_jobs WHERE learner_id = :lid
+                ORDER BY created_at DESC LIMIT 1"""),
+        {"lid": learner_id}
+    ).mappings().first()
+    if not job:
+        raise HTTPException(status_code=404, detail="No clone job for learner")
+
+    events = db.execute(
+        text("""SELECT * FROM brain_clone_job_events WHERE job_id = :jid
+                ORDER BY created_at ASC"""),
+        {"jid": job["id"]}
+    ).mappings().all()
+
+    return {
+        "job": _to_camel_case(dict(job)),
+        "events": [_to_camel_case(dict(e)) for e in events],
+    }
+
 @router.get("/{learner_id}/approved")
 async def get_approved_brain_state(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     """The ACTIVE TEACHING revision — the highest-version brain state whose

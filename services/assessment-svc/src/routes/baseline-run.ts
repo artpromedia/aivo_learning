@@ -25,16 +25,24 @@ import {
   learnerProfiles,
   adaptiveBaselineSessions,
   brainProfileChanges,
+  brainCloneJobs,
+  brainCloneJobEvents,
   learnerSkillMastery,
 } from "@aivo/db";
+import { randomUUID } from "node:crypto";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "../services/baseline-decision-provenance.js";
 import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
+import {
+  EMPTY_ACCESS_CONTEXT,
+  loadBaselineAccessContext,
+  type BaselineAccessContext,
+} from "../services/baseline-access-context.js";
 
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
 const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
@@ -130,6 +138,12 @@ interface PersistedState extends SerializedServerSession {
    * profile recorded a hardcoded neutral default instead of the real choice.
    */
   accessPreferences?: AccessPreferences;
+  /**
+   * Adult/official access evidence loaded server-side at start (approved
+   * profile revision + finalised IEP accommodations), with row-level
+   * provenance. Presentation only — see baseline-access-context.ts.
+   */
+  accessContext?: BaselineAccessContext;
   /** Learner exit ticket (self-report) + break telemetry, set at finalize. */
   exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
 }
@@ -298,8 +312,27 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // same lever the explicit readingDifficulty flag pulls. It changes which
       // equally-informative item is offered, never the theta update.
       const accessPreferences: AccessPreferences | undefined = body.accessPreferences;
+
+      // ADULT/OFFICIAL ACCESS CONTEXT (AIVO-P1-08). Load the learner's
+      // authorized access evidence — the approved profile revision's access
+      // profile and finalised IEP accommodations — so a documented read-aloud
+      // or AAC need shapes presentation even when nobody re-declares it in the
+      // pre-run access check. Additive only: it can turn supports ON, never
+      // override the learner's own choices off. A failed load degrades to
+      // no-context with a warning (supports are additive; the run must not be
+      // blocked by an unreadable side store), and provenance is persisted on
+      // the session either way.
+      let accessContext = EMPTY_ACCESS_CONTEXT;
+      try {
+        accessContext = await loadBaselineAccessContext(db, learner.id);
+      } catch (err: any) {
+        req.log?.warn?.({ err_message: err?.message }, "baseline_access_context_load_failed");
+      }
+
       const readingDifficulty =
-        body.readingDifficulty === true || accessPreferences?.readAloud === "always";
+        body.readingDifficulty === true ||
+        accessPreferences?.readAloud === "always" ||
+        accessContext.requiresReadAloud;
 
       const { session, item, done } = startServerSession({
         snapshot,
@@ -311,6 +344,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         ...serializeServerSession(session),
         bankParams,
         ...(accessPreferences ? { accessPreferences } : {}),
+        accessContext,
       };
       const [row] = await db
         .insert(adaptiveBaselineSessions)
@@ -435,14 +469,16 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       }
 
       // Rebuild the persisted state from the new run state, carrying forward
-      // every start-time field. accessPreferences MUST be preserved here: this
-      // runs on every answer, so dropping it would erase the learner's access
-      // choices on their first response and leave finalize composing the
-      // profile from neutral defaults again.
+      // every start-time field. accessPreferences and accessContext MUST be
+      // preserved here: this runs on every answer, so dropping them would
+      // erase the learner's access choices (and the adult-evidence provenance)
+      // on their first response and leave finalize composing the profile from
+      // neutral defaults again.
       const nextState: PersistedState = {
         ...serializeServerSession(outcome.session),
         bankParams: persisted.bankParams,
         ...(persisted.accessPreferences ? { accessPreferences: persisted.accessPreferences } : {}),
+        ...(persisted.accessContext ? { accessContext: persisted.accessContext } : {}),
       };
       await db
         .update(adaptiveBaselineSessions)
@@ -630,6 +666,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             // so the finalized profile records what the learner actually chose
             // instead of a hardcoded neutral default.
             accessPreferences: persisted.accessPreferences,
+            // Adult/official access evidence loaded at start (with row-level
+            // provenance) — the legitimate source for requiresAAC etc.
+            accessContext: persisted.accessContext,
             now: new Date().toISOString(),
           });
           if (composed) {
@@ -715,7 +754,78 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             }
           }
 
-          // 6) Mark the session FINALIZED — ONLY reached if every write above
+          // 6) DURABLE BRAIN CLONE JOB — the transactional outbox
+          // (AIVO-P1-09). A row in brain_clone_jobs commits ATOMICALLY with
+          // the baseline result and profile revision above: if this insert
+          // fails the whole finalize rolls back, and if finalize commits the
+          // job is durably queued — no fire-and-forget HTTP call, no event
+          // that can be lost between commit and publish. brain-svc's
+          // clone-job worker claims it, re-checks consent, and builds the
+          // clone (services/brain-svc clone_job_worker.py).
+          //
+          // Idempotency: one non-terminal job per (tenant, learner). A
+          // crash-and-retry finalize re-enters this transaction (finalizedAt
+          // still null) and finds its own previous job row only if the prior
+          // attempt committed — in which case finalizedAt would be set and the
+          // replay path above answers. A learner re-baselining after a
+          // completed job gets a NEW job for the new revision.
+          if (learner.tenantId && version != null) {
+            // Status vocabulary is the canonical CLONE_STATUSES set
+            // (docs/brain-clone-state-machine.md): a retry is "queued" again
+            // (backoff rides on retry_count + updated_at), a consent-blocked
+            // job is "awaiting_required_inputs".
+            const [openJob] = await tx
+              .select({ id: brainCloneJobs.id })
+              .from(brainCloneJobs)
+              .where(
+                and(
+                  eq(brainCloneJobs.tenantId, learner.tenantId),
+                  eq(brainCloneJobs.learnerId, learner.id),
+                  inArray(brainCloneJobs.status, [
+                    "queued",
+                    "awaiting_required_inputs",
+                    "generating_profile",
+                  ]),
+                ),
+              )
+              .limit(1);
+            if (openJob) {
+              // A re-baseline while a job is still open: point the open job at
+              // the NEW revision so the build never consumes a stale one.
+              await tx
+                .update(brainCloneJobs)
+                .set({ profileRevision: version, updatedAt: new Date().toISOString() })
+                .where(eq(brainCloneJobs.id, openJob.id));
+            }
+            if (!openJob) {
+              const jobId = `bcj_${randomUUID()}`;
+              const nowIso = new Date().toISOString();
+              await tx.insert(brainCloneJobs).values({
+                id: jobId,
+                tenantId: learner.tenantId,
+                learnerId: learner.id,
+                profileRevision: version,
+                status: "queued",
+                assessmentVersions: { adaptiveProfileVersion: version, bankVersion: snapshot.bankVersion },
+                createdBy: "assessment-svc:baseline-finalize",
+                createdAt: nowIso,
+                updatedAt: nowIso,
+              });
+              await tx.insert(brainCloneJobEvents).values({
+                id: `bcje_${randomUUID()}`,
+                jobId,
+                tenantId: learner.tenantId,
+                learnerId: learner.id,
+                status: "queued",
+                source: "assessment-svc:baseline-finalize",
+                explanation: `Queued by baseline finalization (profile revision v${version}).`,
+                profileRevision: version,
+                createdAt: nowIso,
+              });
+            }
+          }
+
+          // 7) Mark the session FINALIZED — ONLY reached if every write above
           // succeeded (otherwise the whole transaction rolls back, finalizedAt
           // stays null, and the finalize is safely retryable). The exit ticket
           // (learner voice + break telemetry) rides in the session state so
