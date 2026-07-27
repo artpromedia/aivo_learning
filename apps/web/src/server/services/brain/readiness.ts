@@ -1,11 +1,26 @@
 /**
  * Brain Clone readiness (server) — derives the authoritative ReadinessReport for a learner.
  *
- * The durable brain-state row is the source of truth once a build has happened: its existence proves
- * the required evidence was present, and its approval_status maps onto the Brain Clone state machine.
- * Before a build exists we report `awaiting_required_inputs` with plain-language blockers rather than
- * guessing — richer pre-build signals (assessment-svc / consent / optional contributors) are wired in
- * docs/brain-clone-state-machine.md §"Pre-build readiness".
+ * READS THE EVIDENCE STORES (P0 — AIVO-P0-04). This used to infer every
+ * prerequisite from whether a brain_states row existed:
+ *
+ *   no row  → parentAssessment=false, baseline=false, consent=false  (all blocked)
+ *   any row → parentAssessment=true,  baseline=true,  consent=true   (all satisfied)
+ *
+ * Row existence proved none of that. A clone built through a fallback path, or
+ * (before the sibling fix in clone.ts) conjured by approving a learner with no
+ * clone at all, reported "parent assessment complete, baseline complete,
+ * consent on file" to the parent-facing readiness surface without a single one
+ * of those records existing. In the other direction, a learner who HAD
+ * completed everything but whose build had not run yet was told all three were
+ * missing. The report was a restatement of one boolean.
+ *
+ * Each prerequisite is now a real query against the store that owns it:
+ *   parent assessment → learner_assessments (submitted)
+ *   learner baseline  → learner_baselines
+ *   consent           → consents (active)
+ * All three are tenant-scoped. The brain_states row still supplies the job
+ * status once a build exists, which is the one thing it does attest to.
  *
  * Mirrors the access + audit pattern of services/brain/clone.ts (FERPA: every read is scoped + logged).
  */
@@ -44,13 +59,49 @@ export async function getBrainCloneReadiness(
 ): Promise<ReadinessReport | null> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
 
+  const tenantId = actor.tenantId;
+
+  // Each prerequisite from the store that owns it — never inferred from the
+  // existence of the clone row. All tenant-scoped.
   const [row] = await db
     .select()
     .from(s.brainStates)
-    .where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)));
+    .where(and(eq(s.brainStates.tenantId, tenantId), eq(s.brainStates.learnerId, learnerId)));
+
+  const [parentAssessment] = await db
+    .select({ id: s.learnerAssessments.id })
+    .from(s.learnerAssessments)
+    .where(
+      and(
+        eq(s.learnerAssessments.tenantId, tenantId),
+        eq(s.learnerAssessments.learnerId, learnerId),
+        eq(s.learnerAssessments.submitted, true),
+      ),
+    )
+    .limit(1);
+
+  const [baseline] = await db
+    .select({ id: s.learnerBaselines.id })
+    .from(s.learnerBaselines)
+    .where(
+      and(eq(s.learnerBaselines.tenantId, tenantId), eq(s.learnerBaselines.learnerId, learnerId)),
+    )
+    .limit(1);
+
+  const [consent] = await db
+    .select({ id: s.consents.id })
+    .from(s.consents)
+    .where(
+      and(
+        eq(s.consents.tenantId, tenantId),
+        eq(s.consents.learnerId, learnerId),
+        eq(s.consents.status, "active"),
+      ),
+    )
+    .limit(1);
 
   await appendAudit(db, {
-    tenantId: actor.tenantId,
+    tenantId,
     actorId: actor.id,
     actorRole: actor.role,
     action: "view_brain_clone_readiness",
@@ -58,22 +109,13 @@ export async function getBrainCloneReadiness(
     subjectId: learnerId,
   });
 
-  if (!row) {
-    // No durable profile yet — we cannot assert the required evidence is complete.
-    return evaluateReadiness({
-      learnerId,
-      parentAssessmentSubmitted: false,
-      learnerBaselineComplete: false,
-      consentPresent: false,
-    });
-  }
-
-  // A built profile exists → required evidence was necessarily present to produce it.
   return evaluateReadiness({
     learnerId,
-    parentAssessmentSubmitted: true,
-    learnerBaselineComplete: true,
-    consentPresent: true,
-    jobStatus: mapApprovalStatus(row.approvalStatus),
+    parentAssessmentSubmitted: Boolean(parentAssessment),
+    learnerBaselineComplete: Boolean(baseline),
+    consentPresent: Boolean(consent),
+    // Only a real build carries a job status; without a row the report stays in
+    // its pre-build state driven by the prerequisites above.
+    ...(row ? { jobStatus: mapApprovalStatus(row.approvalStatus) } : {}),
   });
 }
