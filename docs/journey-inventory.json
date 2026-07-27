@@ -17,9 +17,9 @@
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 501,
+    "controls": 502,
     "serviceWired": 344,
-    "nextLocal": 157,
+    "nextLocal": 158,
     "unwired": 0,
     "auditedNextLocalHandlers": 25
   },
@@ -3090,6 +3090,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/brain/${encodeURIComponent(id)}/approve",
+          "auditWired": false
+        },
+        {
+          "name": "buildBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/build",
           "auditWired": false
         },
         {
