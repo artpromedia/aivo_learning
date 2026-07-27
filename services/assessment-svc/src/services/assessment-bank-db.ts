@@ -17,6 +17,7 @@ import { and, eq } from "drizzle-orm";
 import { assessmentBankVersions, assessmentBankItems } from "@aivo/db";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
+import { assessBankCoverage, BankInsufficientError } from "./baseline-bank-readiness.js";
 
 export const BASELINE_BANK_ID = "baseline-core";
 
@@ -146,6 +147,24 @@ export async function buildBaselineSnapshotFromDb(
   }
   const gradeBand = params.gradeBand ?? null;
   const countPerSubject = params.countPerSubject ?? 6;
+
+  // BANK ADEQUACY GATE (P0). The check above proves a bank EXISTS; it does not
+  // prove the bank can measure THIS learner. The production bank covers 12 of
+  // 78 K-12 subject x grade cells with grades 7-12 empty, and selection below
+  // buckets by subject only — so without this gate a 9th grader was served
+  // kindergarten counting and scored as if it placed them.
+  //
+  // Fails closed in production/staging (mirroring the missing-bank branch); in
+  // dev/test it warns and proceeds so the 12-item demo bank stays usable.
+  const coverage = assessBankCoverage(bank.items, gradeBand);
+  if (!coverage.adequate) {
+    if (isProdLike()) throw new BankInsufficientError(coverage);
+    console.warn(
+      `[assessment-svc] bank coverage is inadequate for grade band "${gradeBand ?? "unknown"}": ` +
+        `${coverage.blockers.join("; ")}. Serving anyway because NODE_ENV is not production/staging.`,
+    );
+  }
+
   const bySubject = new Map<string, LoadedItem[]>();
   for (const it of bank.items) {
     const list = bySubject.get(it.subject) ?? [];

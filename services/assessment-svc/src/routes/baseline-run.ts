@@ -247,7 +247,27 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         gradeBand: body.gradeBand ?? learner.gradeLevel ?? null,
         countPerSubject: 6,
       };
-      const snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...bankParams });
+      // A bank that cannot measure this learner's grade band is an explicit,
+      // operator-actionable UNAVAILABLE state — never a silently mis-levelled
+      // run. 503 (not 500): the deployment is misconfigured, not broken, and
+      // the condition clears by importing an adequate bank.
+      let snapshot;
+      try {
+        snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...bankParams });
+      } catch (err: any) {
+        if (err?.code === "bank_insufficient") {
+          req.log?.error?.(
+            { learner_grade_band: bankParams.gradeBand, coverage: err.report },
+            "baseline_bank_insufficient",
+          );
+          return reply.status(503).send({
+            error: "bank_insufficient",
+            gradeBand: bankParams.gradeBand,
+            blockers: err.report?.blockers ?? [],
+          });
+        }
+        throw err;
+      }
 
       // θ SEED — SERVER-SIDE ONLY.
       //
