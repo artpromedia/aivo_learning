@@ -5,7 +5,7 @@ import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
-import { fetchBrainContext, getFunctioningLevel } from "../lib/brain.js";
+import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
 import {
   checkLearnerSessionAccess,
   meterTutorSessionStart,
@@ -568,12 +568,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // AIVO-P1-11: record which approved brain/profile revision this homework
+      // session adapts from (all-null when degraded, never fabricated).
+      const brainIdentity = brainIdentityFrom(await fetchBrainContext(learnerId));
       const [session] = await db
         .insert(homeworkSessions)
         .values({
           homeworkAssignmentId: assignmentId,
           learnerId,
           tutorSku,
+          ...brainIdentity,
           messages: [],
         })
         .returning();

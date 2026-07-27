@@ -18,7 +18,7 @@ import { computeTutorXp, computeTutorQuality, type TutorSignals } from "../servi
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { safeChatFallback } from "../lib/safe-chat-fallback.js";
-import { fetchBrainContext as fetchBrainState } from "../lib/brain.js";
+import { fetchBrainContext as fetchBrainState, brainIdentityFrom } from "../lib/brain.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { loadDapeProfile } from "../lib/dape.js";
@@ -336,6 +336,10 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         sessionType: sessionType || "standard",
         functioningLevel,
         brainContext,
+        // AIVO-P1-11: typed, queryable revision provenance — which approved
+        // brain/profile revision this session's adaptation came from (all-null
+        // when the tutor ran degraded, never fabricated).
+        ...brainIdentityFrom(brainContext),
         messages: [],
       })
       .returning();

@@ -218,6 +218,9 @@ export async function persistAdaptiveLessonPlan(
     tutorSlug: string;
     subject: string;
     profileVersion?: number;
+    /** AIVO-P1-11: the authoritative UUID revision id — NULL means "no
+     * approved revision existed", visibly, unlike the integer's default. */
+    profileRevisionId?: string | null;
     adaptationsApplied: string[];
   },
 ): Promise<void> {
@@ -228,6 +231,7 @@ export async function persistAdaptiveLessonPlan(
     subjectId: args.subject,
     tutorKey: args.tutorSlug,
     profileVersion: args.profileVersion ?? 1,
+    profileRevisionId: args.profileRevisionId ?? null,
     plannerVersion: args.plan.plannerVersion,
     targetStandard: args.plan.curriculumTarget ?? {
       subjectId: args.subject,
@@ -310,6 +314,8 @@ export async function persistMasteryEvidence(
     >;
     /** Governed profile version that shaped this lesson (Phase 4). */
     profileVersion?: number | null;
+    /** AIVO-P1-11: the authoritative UUID revision id (null = unknown). */
+    profileRevisionId?: string | null;
     /** Observed-state checkpoint version in force at lesson time. */
     observedStateVersion?: number | null;
     /** Dominant client input mode for the session (captured, not inferred). */
@@ -347,6 +353,7 @@ export async function persistMasteryEvidence(
     }),
     confidence: Math.min(0.95, 0.4 + 0.1 * s.n),
     profileVersion: args.profileVersion ?? null,
+    profileRevisionId: args.profileRevisionId ?? null,
     observedStateVersion: args.observedStateVersion ?? null,
     sourceSurface: args.sourceSurface ?? "lesson_shell",
     sourceService: "learning-svc",

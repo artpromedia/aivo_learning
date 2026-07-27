@@ -101,6 +101,11 @@ export const learningPaths = pgTable("learning_paths", {
   completedTopics: jsonb("completed_topics").default([]),
   masteryMap: jsonb("mastery_map").default({}),
   curriculumAlignment: jsonb("curriculum_alignment").default({}),
+  // ── AIVO-P1-11: revision provenance (migration 0178). See lesson_sessions.
+  brainStateId: text("brain_state_id"),
+  brainVersion: integer("brain_version"),
+  brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+  profileRevisionId: uuid("profile_revision_id"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -120,6 +125,14 @@ export const gradebookEntries = pgTable("gradebook_entries", {
   lastAssessedAt: timestamp("last_assessed_at"),
   trend: varchar("trend", { length: 20 }).default("stable"),
   metadata: jsonb("metadata").default({}),
+  // ── AIVO-P1-11: revision provenance (migration 0178). The exact brain/
+  // profile revision this instruction consumed, recorded AT CONSUMPTION TIME.
+  // Nullable: a NULL reads as "provenance unrecorded" (historical rows),
+  // never fabricated.
+  brainStateId: text("brain_state_id"),
+  brainVersion: integer("brain_version"),
+  brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+  profileRevisionId: uuid("profile_revision_id"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -145,6 +158,14 @@ export const tutorSessions = pgTable("tutor_sessions", {
   /** Wave E (S9): agent loop state between turns — token envelope, ladder
    *  rung + counters, turn seq. NULL for non-agent sessions. */
   agentState: jsonb("agent_state"),
+  // ── AIVO-P1-11: revision provenance (migration 0178). The exact brain/
+  // profile revision this instruction consumed, recorded AT CONSUMPTION TIME.
+  // Nullable: a NULL reads as "provenance unrecorded" (historical rows),
+  // never fabricated.
+  brainStateId: text("brain_state_id"),
+  brainVersion: integer("brain_version"),
+  brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+  profileRevisionId: uuid("profile_revision_id"),
   startedAt: timestamp("started_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
 });

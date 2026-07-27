@@ -82,6 +82,20 @@ function normalizeBrainRow(data: Record<string, unknown>): Record<string, unknow
   return out;
 }
 
+/** AIVO-P1-11: the typed brain/profile revision identity an instruction
+ * record persists — all-null when degraded, never fabricated. */
+function brainIdentityFrom(context: Record<string, unknown>) {
+  return {
+    brainStateId: typeof context.id === "string" ? context.id : null,
+    brainVersion: typeof context.version === "number" ? context.version : null,
+    brainApprovalStatus: typeof context.approval_status === "string" ? context.approval_status : null,
+    profileRevisionId:
+      typeof context.learning_profile_revision_id === "string" && context.learning_profile_revision_id
+        ? context.learning_profile_revision_id
+        : null,
+  };
+}
+
 async function fetchBrainContext(
   learnerId: string,
   ctx: DowntreamCallContext = {},
@@ -96,7 +110,10 @@ async function fetchBrainContext(
   const headers: Record<string, string> = {};
   if (token) headers["X-Service-Token"] = token;
   try {
-    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}`, { headers });
+    // AIVO-P1-11: request the APPROVED (teach-gate-passing) revision — the
+    // latest-wins default could let a newer, unapproved revision shape a
+    // lesson before any human approved it.
+    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}?approved=true`, { headers });
     if (res.ok) {
       const data = (await res.json()) as Record<string, unknown>;
       const row = (data && typeof data.state === "object" && data.state)
@@ -408,19 +425,26 @@ async function ensureBrainApprovedForTeaching(
   db: any,
   reply: any,
   learnerId: string,
-): Promise<boolean> {
-  let status: string | null = null;
+): Promise<{ brainStateId: string; brainVersion: number | null; brainApprovalStatus: string | null; profileRevisionId: string | null } | false> {
+  // Returns the exact APPROVED revision identity on success (AIVO-P1-11), so
+  // the caller records which revision opened the gate — not just that one did.
+  let brain: { id: string; version: number | null; approvalStatus: string | null; learningProfileRevisionId: string | null } | undefined;
   try {
-    const [brain] = await db
-      .select({ approvalStatus: brainStates.approvalStatus })
+    [brain] = await db
+      .select({
+        id: brainStates.id,
+        version: brainStates.version,
+        approvalStatus: brainStates.approvalStatus,
+        learningProfileRevisionId: brainStates.learningProfileRevisionId,
+      })
       .from(brainStates)
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(desc(brainStates.version));
-    status = brain?.approvalStatus ?? null;
   } catch {
-    status = null;
+    brain = undefined;
   }
-  if (!canTeach(status)) {
+  const status = brain?.approvalStatus ?? null;
+  if (!brain || !canTeach(status)) {
     reply.code(403).send({
       error: "Brain profile awaiting parent approval before lesson generation",
       code: "brain_not_approved",
@@ -428,7 +452,12 @@ async function ensureBrainApprovedForTeaching(
     });
     return false;
   }
-  return true;
+  return {
+    brainStateId: brain.id,
+    brainVersion: brain.version ?? null,
+    brainApprovalStatus: status,
+    profileRevisionId: brain.learningProfileRevisionId ?? null,
+  };
 }
 
 export function registerSessionRoutes(app: FastifyInstance, db: any) {
@@ -721,6 +750,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         functioningLevel,
         deliveryLevel: effectiveDeliveryLevel,
         brainContextSnapshot: enrichedBrainContext,
+        // AIVO-P1-11: typed, queryable revision provenance.
+        ...brainIdentityFrom(brainContext),
         schoolingMode: provenance.schoolingMode,
         deliveryMode: provenance.deliveryMode,
         curriculumSource: provenance.curriculumSource,
@@ -1400,6 +1431,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // half of the cross-stack teach gate proven by the integration test.
       const approved = await ensureBrainApprovedForTeaching(db, reply, learnerId);
       if (!approved) return;
+      // AIVO-P1-11: the path records which approved revision opened the gate.
+      const brainIdentity = approved;
 
       const [existing] = await db
         .select()
@@ -1422,6 +1455,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           topicSequence: getDefaultTopics(subject),
           completedTopics: [],
           masteryMap: {},
+          ...brainIdentity,
         })
         .returning();
 

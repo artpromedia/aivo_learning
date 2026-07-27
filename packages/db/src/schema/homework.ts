@@ -1,5 +1,6 @@
 import {
   pgTable,
+  text,
   uuid,
   varchar,
   integer,
@@ -54,6 +55,11 @@ export const homeworkSessions = pgTable(
     problemsCompleted: integer("problems_completed").default(0),
     hintsUsed: integer("hints_used").default(0),
     durationSeconds: integer("duration_seconds").default(0),
+    // ── AIVO-P1-11: revision provenance (migration 0178). See lesson_sessions.
+    brainStateId: text("brain_state_id"),
+    brainVersion: integer("brain_version"),
+    brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+    profileRevisionId: uuid("profile_revision_id"),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     endedAt: timestamp("ended_at", { withTimezone: true }),
   },

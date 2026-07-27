@@ -667,6 +667,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         status: "IN_PROGRESS",
         contentType: mode === "homework" ? "HOMEWORK" : "LESSON",
         functioningLevel: (normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null,
+        // AIVO-P1-11: typed revision provenance — brainRow already passed the
+        // approved/amended gate above, so this records the exact revision
+        // that shaped the lesson.
+        brainStateId: (brainRow as any).id ?? null,
+        brainVersion: (brainRow as any).version ?? null,
+        brainApprovalStatus: (brainRow as any).approvalStatus ?? null,
+        profileRevisionId: (brainRow as any).learningProfileRevisionId ?? null,
         brainContextSnapshot: { adaptationProvenance: adaptation.provenance, difficultyBand: adaptation.difficultyBand },
         sessionData,
         masteryBefore: { [selection.context.skillCode]: shellState.masteryStart },
@@ -692,10 +699,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // profile a lesson was built from).
         const { learnerAdaptiveProfiles } = await import("@aivo/db");
         const [approvedProfile] = await db
-          .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
+          .select({
+            id: learnerAdaptiveProfiles.id,
+            profileVersion: learnerAdaptiveProfiles.profileVersion,
+          })
           .from(learnerAdaptiveProfiles)
           .where(and(
             eq(learnerAdaptiveProfiles.learnerId, learnerId),
+            eq(learnerAdaptiveProfiles.tenantId, tenantId),
             eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
           ))
           .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
@@ -707,6 +718,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           tenantId,
           tutorSlug,
           subject: identity.subject,
+          // AIVO-P1-11: the UUID revision id is the authoritative provenance
+          // key — NULL when no approved revision exists (visibly unknown),
+          // never fabricated. The integer version keeps its legacy default
+          // for old readers but is no longer the source of truth.
+          profileRevisionId: approvedProfile?.id ?? null,
           profileVersion: approvedProfile?.profileVersion ?? 1,
           adaptationsApplied: [
             composed.templateId.startsWith("gen-") ? "generated_leveled_script" : "authored_template",
@@ -1298,6 +1314,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             prerequisiteBridge: adaptiveLessonPlans.prerequisiteBridge,
             scaffoldStart: adaptiveLessonPlans.scaffoldStart,
             profileVersion: adaptiveLessonPlans.profileVersion,
+            profileRevisionId: adaptiveLessonPlans.profileRevisionId,
             plannerVersion: adaptiveLessonPlans.plannerVersion,
           })
           .from(adaptiveLessonPlans)
@@ -1381,6 +1398,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             accessibilityFallbackEvents,
             perSkill: perSkillWithSupports,
             profileVersion: planRow.profileVersion ?? null,
+            // AIVO-P1-11: evidence cites the exact revision, plan-row-sourced.
+            profileRevisionId: planRow.profileRevisionId ?? null,
             observedStateVersion: checkpointRow?.version ?? null,
             inputMode: dominantInputMode,
             responseLatencyMs: meanLatencyMs,

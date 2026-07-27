@@ -37,16 +37,23 @@ function normalizeBrainRow(data: Record<string, unknown>): Record<string, unknow
 }
 
 /**
- * Fetch a learner's approved learning brain as a snake_case context object.
- * Best-effort: on 401/404/network/timeout returns `{}` so the caller degrades
- * gracefully (the tutor still runs, just without brain-driven adaptation).
+ * Fetch a learner's APPROVED learning brain as a snake_case context object.
+ *
+ * AIVO-P1-11: requests `?approved=true` — the teach-gate-passing revision —
+ * where it previously fetched latest-wins, so a NEWER, UNAPPROVED revision
+ * could silently shape instruction before any human approved it. No approved
+ * revision → `{}` (the tutor runs without brain-driven adaptation, and the
+ * identity fields below stay null so the session records that honestly).
+ *
+ * Best-effort on infrastructure errors: 401/timeout/network return `{}` so
+ * the tutor still runs; provenance stays null rather than fabricated.
  */
 export async function fetchBrainContext(
   learnerId: string,
   opts: { timeoutMs?: number } = {},
 ): Promise<Record<string, unknown>> {
   try {
-    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}`, {
+    const res = await fetch(`${BRAIN_SVC_URL}/api/brain/${learnerId}?approved=true`, {
       headers: { "x-service-token": serviceToken() },
       signal: AbortSignal.timeout(opts.timeoutMs ?? 2_500),
     });
@@ -60,6 +67,31 @@ export async function fetchBrainContext(
   } catch {
     return {};
   }
+}
+
+/**
+ * The exact brain/profile revision a fetched context represents — the typed
+ * identity every instruction record must persist (AIVO-P1-11). All-null when
+ * the context is empty or degraded: provenance is recorded or absent, never
+ * fabricated.
+ */
+export interface BrainIdentity {
+  brainStateId: string | null;
+  brainVersion: number | null;
+  brainApprovalStatus: string | null;
+  profileRevisionId: string | null;
+}
+
+export function brainIdentityFrom(context: Record<string, unknown>): BrainIdentity {
+  return {
+    brainStateId: typeof context.id === "string" ? context.id : null,
+    brainVersion: typeof context.version === "number" ? context.version : null,
+    brainApprovalStatus: typeof context.approval_status === "string" ? context.approval_status : null,
+    profileRevisionId:
+      typeof context.learning_profile_revision_id === "string" && context.learning_profile_revision_id
+        ? context.learning_profile_revision_id
+        : null,
+  };
 }
 
 /** The learner's functioning level from a normalized brain context (default STANDARD). */

@@ -32,7 +32,7 @@ import {
   type LessonObservation,
   type OrchestratorDeps,
 } from "../agent/orchestrator.js";
-import { fetchBrainContext as fetchBrainContextShared } from "../lib/brain.js";
+import { fetchBrainContext as fetchBrainContextShared, brainIdentityFrom } from "../lib/brain.js";
 import { executeDomainTool } from "../agent/tools.js";
 import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
@@ -508,6 +508,8 @@ export function registerAgentSessionRoutes(
         sessionType: "agent_lesson",
         functioningLevel: negotiated,
         brainContext,
+        // AIVO-P1-11: typed revision provenance (see chat.ts).
+        ...brainIdentityFrom(brainContext),
         messages: [],
         agentState,
       })
