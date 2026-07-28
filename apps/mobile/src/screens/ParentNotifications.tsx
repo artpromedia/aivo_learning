@@ -9,6 +9,8 @@ import { useData, present } from "@mobile/useData";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
+import { PriorityInbox } from "@mobile/components/home/HomeKit";
+import type { HomeTask } from "@/components/home/contract";
 import type { Recommendation } from "@/lib/contracts/types";
 
 type Mode = "open" | "amend" | "context" | "decline" | "done";
@@ -40,6 +42,15 @@ export function ParentNotifications() {
   const canReports = can("caregiver.reports.view");
   const canRespond = scope !== "caregiver";
   const recs = useData<Recommendation[]>(() => (learner && canRecommendations ? api.listRecommendations(learner.id) : present<Recommendation[]>([])), [learner?.id, canRecommendations], []);
+  // G1 aggregate — this screen is the home's "All tasks" destination; the
+  // same server-composed task list the web notifications page consumes.
+  // Parents only: the aggregate route is guardian-scoped and a narrowed
+  // caregiver grant must not trigger it.
+  const aggregate = useData<Awaited<ReturnType<typeof api.listParentTasks>>["data"] | null>(
+    () => (learnerId && scope !== "caregiver" ? (api.listParentTasks(learnerId) as any) : present<null>(null)),
+    [learnerId, scope],
+    null,
+  );
   const notifications = useData<Notification[]>(() => api.listNotifications(), [], []);
   // Web parity (caregiver notifications delegate to the shared caregiver surface,
   // which reads mastery, homework, IEP goals, sessions, reports and notification
@@ -68,6 +79,11 @@ export function ParentNotifications() {
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="notifications">
       {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
+      {scope !== "caregiver" && learnerId ? (
+        <View style={{ marginBottom: 14 }}>
+          <AllTasksList aggregate={aggregate} learnerId={learnerId} />
+        </View>
+      ) : null}
       {canRecommendations ? (
         <>
           <Text style={s.section}>{t("recommendations")}</Text>
@@ -236,3 +252,93 @@ const s = StyleSheet.create({
   error: { color: C.dangerInk, fontWeight: "800", marginTop: 10 },
   readOnly: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 12 },
 });
+
+/* ------------------------------------------------------------------ */
+/* All tasks — the G1 aggregate (the home inbox's "All tasks" target)  */
+/* ------------------------------------------------------------------ */
+
+function AllTasksList({
+  aggregate,
+  learnerId,
+}: {
+  aggregate: ReturnType<typeof useData<Awaited<ReturnType<typeof api.listParentTasks>>["data"] | null>>;
+  learnerId: string;
+}) {
+  const tp = useTranslations("parent.home");
+  const { navigate } = useApp();
+  const data = aggregate.status === "success" ? aggregate.data : null;
+  const rows = data?.tasks ?? [];
+  // No false all-clear: a failed aggregate read or ANY not-ok source means
+  // the task state is unknown (doc 13).
+  const degraded =
+    aggregate.status === "error" || (data?.sources ?? []).some((src) => !src.ok);
+
+  // Localize with the SAME parent.home vocabulary the home inbox uses, and
+  // map each typed row onto its native destination.
+  const SCREEN: Record<string, string> = {
+    iep_signature: "iep-review",
+    assessment: "onboarding",
+    brain: "brain",
+    recommendation: "brain",
+    session: "sessions",
+    message: "messages",
+  };
+  const tasks: HomeTask[] = rows.map((row) => {
+    const base = { id: row.id, category: row.category as HomeTask["category"], screen: SCREEN[row.type] ?? "notifications" };
+    switch (row.type) {
+      case "iep_signature":
+        return {
+          ...base,
+          icon: "✍️",
+          title: tp("iepSignature.title"),
+          context: tp("iepSignature.waiting", { count: Number(row.params?.count ?? 1) }),
+          statusChip: tp("iepSignature.chip"),
+          actionLabel: tp("iepSignature.cta"),
+        };
+      case "assessment":
+        return { ...base, icon: "🧭", title: tp("inbox.rebaseline"), context: row.context, actionLabel: tp("inbox.start") };
+      case "recommendation":
+        return {
+          ...base,
+          icon: "💡",
+          title: tp("inbox.recommendation", { title: row.title ?? "" }),
+          context: row.context,
+          actionLabel: tp("inbox.seeWhy"),
+        };
+      case "session":
+        return { ...base, icon: "🗓", title: tp("inbox.sessionToday", { title: row.title ?? "" }), actionLabel: tp("inbox.see") };
+      case "message":
+        return {
+          ...base,
+          icon: "💬",
+          title: tp("inbox.message", { name: String(row.params?.name ?? "") }),
+          context: row.context,
+          actionLabel: tp("inbox.reply"),
+        };
+      default:
+        return { ...base, icon: "🧠", title: row.title ?? "", context: row.context, actionLabel: tp("inbox.open") };
+    }
+  });
+
+  return (
+    <PriorityInbox
+      tasks={tasks}
+      visibleCount={Math.max(tasks.length, 1)}
+      onOpenTask={(task) => {
+        if (!task.screen) return;
+        const learnerScoped = new Set(["brain", "learner-detail", "onboarding", "iep-review"]);
+        navigate(
+          task.screen,
+          learnerScoped.has(task.screen)
+            ? { detail: { kind: "learner", id: learnerId, title: "" } }
+            : undefined,
+        );
+      }}
+      degraded={
+        degraded
+          ? { message: tp("inbox.sourcesUnavailable"), onRetry: aggregate.reload }
+          : undefined
+      }
+    />
+  );
+}

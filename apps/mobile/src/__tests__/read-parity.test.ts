@@ -46,6 +46,7 @@ const REQUIRED_READS: Record<string, string[]> = {
   "ParentNotifications.tsx": [
     "api.listRecommendations",
     "api.listNotifications",
+    "api.listParentTasks",
     "api.getMasteryMap",
     "api.listHomework",
     "api.getIEPForLearner",

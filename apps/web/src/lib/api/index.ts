@@ -3783,6 +3783,31 @@ export interface IepApprovalState {
   consentComplete: boolean; signaturesComplete: boolean;
   openBlockingDiscussions: number; declines: number; approvalsSatisfied: boolean;
 }
+/**
+ * G1 parent task aggregate (doc 12 row 58): every inbox source composed
+ * server-side into typed rows + per-source ok flags. Rows are TYPED — the
+ * consumer localizes titles; strings that ARE data (task/rec titles, message
+ * previews, projected finding explanations) travel verbatim. A consumer must
+ * never claim all-clear while any source is not ok.
+ */
+export interface ParentAggregateTask {
+  id: ID;
+  category: string;
+  type: "brain" | "iep_signature" | "assessment" | "recommendation" | "session" | "message";
+  learnerId: ID;
+  title?: string;
+  context?: string;
+  dueAt?: string;
+  params?: Record<string, string | number>;
+  href?: string;
+}
+export interface ParentTaskAggregate {
+  tasks: ParentAggregateTask[];
+  sources: Array<{ name: string; ok: boolean }>;
+}
+export const listParentTasks = (learnerId: ID) =>
+  call<ParentTaskAggregate>(`/api/parent/tasks?learnerId=${encodeURIComponent(learnerId)}`);
+
 /** Team roster + SERVER-computed approval state for the current version. */
 export const getIepTeam = (learnerId: ID) =>
   call<{ profileId: ID; lifecycleState: string; currentVersionId: string; approval: IepApprovalState | null }>(`/api/iep/${encodeURIComponent(learnerId)}/team`);

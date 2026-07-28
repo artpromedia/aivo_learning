@@ -15,6 +15,7 @@ import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { useToast } from "@/components/primitives/Toast";
 import { BrainProfileSummary } from "@/components/brain-clone/BrainProfileSummary";
 import { BrainChangeSummary } from "@/components/brain-clone/BrainChangeSummary";
+import { ProfileVersionTimeline } from "@/components/brain-clone/ProfileVersionTimeline";
 import { signatureForLearner } from "@/components/brain-clone/brain-visual";
 import {
   learnerLabel,
@@ -184,6 +185,11 @@ export default function BrainProfileTab() {
           without your approval.
         </p>
       )}
+
+      {/* BD-05 — canonical profile-version timeline: every revision with its
+          trigger (baseline · new evidence · applied recommendation) and review
+          state; quiet when there is no history. */}
+      <ProfileVersionTimeline learnerId={learnerId} />
 
       {/* persona */}
       <div className="flex flex-wrap items-start gap-4 rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-[#F3EEFE] to-[#FBF4EA] p-[22px]">

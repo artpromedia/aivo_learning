@@ -228,6 +228,10 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // notifications. Each set is parity for one route, mobile-only for the other.
   "ParentNotifications:api.listRecommendations",
   "ParentNotifications:api.listNotifications",
+  // (A) The G1 parent-task aggregate is parent parity (web /parent/notifications
+  // AllTasksSection). The mobile screen gates it behind scope !== "caregiver",
+  // so the caregiver route never issues this read at runtime.
+  "ParentNotifications:api.listParentTasks",
   "ParentNotifications:api.getMasteryMap",
   "ParentNotifications:api.listHomework",
   "ParentNotifications:api.getIEPForLearner",
