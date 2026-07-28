@@ -489,7 +489,11 @@ async function main() {
     let assumePos = null;
     if (args.assumeThrough !== null) {
       const t = entries.find((e) => e.tag === args.assumeThrough);
-      if (!t) fail(`--assume-applied-through: tag '${args.assumeThrough}' not in the journal`);
+      if (!t) {
+        console.error(`ERROR: --assume-applied-through: tag '${args.assumeThrough}' not in the journal`);
+        process.exitCode = 1;
+        return;
+      }
       assumePos = t.pos;
       console.log(`operator override: unknown entries through ${args.assumeThrough} are assumed applied`);
     }
@@ -597,10 +601,15 @@ async function main() {
     }
     if (args.mode !== "apply") return;
 
-    if (healSet.length && !args.heal)
-      fail(
-        `${healSet.length} migration(s) need healing (partially applied or unreachable by the migrator): ${healSet.map((p) => p.tag).join(", ")} — re-run with --heal-gaps to execute exactly their missing statements, or resolve manually`,
+    if (healSet.length && !args.heal) {
+      // exitCode (not process.exit) so the finally block still writes the
+      // classification report — a refusal without its audit is useless.
+      console.error(
+        `ERROR: ${healSet.length} migration(s) need healing (partially applied or unreachable by the migrator): ${healSet.map((p) => p.tag).join(", ")} — re-run with --heal-gaps to execute exactly their missing statements, or resolve manually`,
       );
+      process.exitCode = 1;
+      return;
+    }
 
     if (!rowSet.length && !healSet.length) {
       console.log("nothing to do — journal and schema already consistent up to the migrator tail.");
