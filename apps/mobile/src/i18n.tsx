@@ -33,6 +33,7 @@ import {
   isRTL,
   type SupportedLocale,
 } from "@aivo/i18n-contract";
+import { formatMessage } from "./i18n-format";
 
 import en from "@messages/en.json";
 import es from "@messages/es.json";
@@ -64,19 +65,10 @@ function lookup(locale: SupportedLocale, path: string): Json | undefined {
   return lookupIn(CATALOGS.en, path);
 }
 
-/** Replace {var} tokens; supports a minimal {n, plural, one {…} other {…}} form. */
-function format(str: string, vals?: Record<string, string | number>): string {
-  if (!vals) return str;
-  let out = str.replace(
-    /\{(\w+),\s*plural,\s*one\s*\{([^}]*)\}\s*other\s*\{([^}]*)\}\}/g,
-    (_, k, one, other) => {
-      const n = Number(vals[k]);
-      return (n === 1 ? one : other).replaceAll("#", String(vals[k]));
-    },
-  );
-  out = out.replace(/\{(\w+)\}/g, (_, k) => (k in vals ? String(vals[k]) : `{${k}}`));
-  return out;
-}
+// Formatting lives in ./i18n-format (pure, node-testable): full CLDR plural
+// support — other-only (ja/zh/ko), multi-branch (ar), `=N` — via
+// Intl.PluralRules, replacing the old one/other-only regex that rendered
+// every other legal ICU plural as raw source on device.
 
 /** Zero-dependency device-language detection (Hermes Intl). Falls back to English. */
 export function detectDeviceLocale(): SupportedLocale {
@@ -205,7 +197,7 @@ export function useTranslations(ns?: string): TFn {
   const base = ns ? ns + "." : "";
   const t = ((key: string, vals?: Record<string, string | number>) => {
     const v = lookup(locale, base + key);
-    return typeof v === "string" ? format(v, vals) : base + key;
+    return typeof v === "string" ? formatMessage(v, locale, vals) : base + key;
   }) as TFn;
   t.raw = <T,>(key: string) => lookup(locale, base + key) as T;
   return t;

@@ -34,6 +34,12 @@ export default function AssessmentPage() {
 
   const learnerId = qpLearnerId || firstOwned?.id || "";
   const name = params.get("name") || firstOwned?.firstName || "your child";
+  // Optional post-submit destination for callers whose baseline is already
+  // complete (first-run checklist, Brain Clone watch) — chaining those into
+  // the baseline runner would mint a duplicate session. Same-origin paths
+  // only; anything else falls back to the baseline chain.
+  const rawReturnTo = params.get("returnTo") ?? "";
+  const returnTo = rawReturnTo.startsWith("/") && !rawReturnTo.startsWith("//") ? rawReturnTo : "";
 
   const syncStep = (n: number) => {
     const sp = new URLSearchParams(Array.from(params.entries()));
@@ -69,6 +75,12 @@ export default function AssessmentPage() {
           await api.submitAssessment(learnerId, { relationship: "parent" });
         } catch {
           /* submission is retryable; the draft is already saved */
+        }
+        // The caller said the baseline is already complete — return there
+        // instead of chaining into a duplicate baseline session.
+        if (returnTo) {
+          router.push(returnTo);
+          return;
         }
         // Topology-aware baseline routing: the adaptive runner hard-requires
         // assessment-svc. Ask the server (the same signal behind the BFF's

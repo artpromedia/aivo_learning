@@ -558,7 +558,9 @@ function auditTenantContext() {
 function auditFirstAction() {
   const candidates = [
     "apps/web/src/app/parent/home/page.tsx",
-    "apps/web/src/components/parent/ParentHomeView.tsx",
+    // ParentHomeV2 is the only parent home since the W6 cleanup retired
+    // ParentHomeView — the audit must scan the composition that renders.
+    "apps/web/src/components/parent/ParentHomeV2.tsx",
     "apps/web/src/app/learner/page.tsx",
     "apps/web/src/app/teacher/page.tsx",
     "apps/web/src/app/admin/page.tsx",

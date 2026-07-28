@@ -154,6 +154,17 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     setScreen("learner-detail");
   };
 
+  // Stamp of the last successful dashboard read — ages honestly instead of
+  // claiming "just now" forever (web ParentHomeV2 parity).
+  const dashUpdatedAtLabel = React.useMemo(
+    () =>
+      dash.status === "success"
+        ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dash.status, dash.data],
+  );
+
   // ── Home composition (board 1g) ───────────────────────────────────────────
   if (!rosterView) {
     // Time-of-day greeting (board 1a/1g parity with web).
@@ -180,6 +191,18 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         title: `${active.firstName} ${active.lastName}`,
       };
       const name = active.firstName;
+
+      // The readiness read decides WHICH composition renders (first-run card
+      // vs the active home) — web parity: never decide before it answers, or
+      // the wrong composition flashes with a live CTA in it.
+      if (readiness.status === "loading") {
+        return (
+          <View>
+            <HomeContextHeader greeting={greeting} switcher={switcher} />
+            <HomeSkeleton />
+          </View>
+        );
+      }
 
       // Real assessment state via the SHARED doc-04 resolver; when the read
       // failed the answer is unknown and the legacy learner.status heuristic
@@ -245,16 +268,32 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         minutesUntil(upcoming.startsAt) !== null &&
         (minutesUntil(upcoming.startsAt) as number) <= 60;
       // Server-computed approval state only — never derived from goal data.
+      // Only PARENT-role signature rows drive this parent-facing rung: a
+      // case manager's pending signature is the team's task, not something
+      // the parent can "Read & sign".
       const approval = iepTeam.status === "success" ? (iepTeam.data as any)?.approval ?? null : null;
       const signaturesWaiting =
         approval && !approval.signaturesComplete
-          ? approval.members.filter((m: any) => m.active && m.signatureRequired && !m.signed).length
+          ? approval.members.filter(
+              (m: any) => m.active && m.role === "parent" && m.signatureRequired && !m.signed,
+            ).length
           : 0;
       // Assessment/data-requirement inbox source (doc 04): server-projected
       // parent copy only.
       const assessmentFinding = (findings.data ?? []).find(
         (f) => f.status === "open" && (f.findingType === "rebaseline_due" || f.findingType === "stale_evidence"),
       );
+      // A failed task source means the inbox state is UNKNOWN — never render
+      // an all-clear built from errored reads (web ParentHomeV2 parity).
+      // NOT_FOUND on the IEP team read is a real no-IEP answer, not a failure.
+      const iepTeamFailed =
+        iepTeam.status === "error" && (iepTeam as any).error?.code !== "NOT_FOUND";
+      const failedTaskSources = [
+        ...[brainTasks, recs, sessions, convos, findings].filter((r) => r.status === "error"),
+        ...(iepTeamFailed ? [iepTeam] : []),
+      ];
+      const taskStateUnknown = failedTaskSources.length > 0;
+      const retryTaskSources = () => failedTaskSources.forEach((r) => (r as any).reload?.());
 
       const primaryKind = resolveParentPrimary({
         // Unreachable here (needsBaseline rendered the first-run card above)
@@ -276,6 +315,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         firstRec: pendingRecs[0],
         meeting: meetingSoon ? upcoming : undefined,
         lessonActive: runs.some((run) => run.status === "in_progress"),
+        taskStateUnknown,
       });
 
       const inboxTasks = buildInboxTasks({
@@ -328,11 +368,12 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       const openInboxTask = (task: HomeTask) => {
         if (!task.screen) return;
         // Learner-scoped destinations carry the active learner's detail ref so
-        // popping back restores the learner the entry was rendered for.
-        navigate(
-          task.screen,
-          task.screen === "brain" || task.screen === "learner-detail" ? { detail: activeDetail } : undefined,
-        );
+        // popping back restores the learner the entry was rendered for —
+        // and so Onboarding resumes THIS learner's assessment/baseline
+        // instead of opening the add-a-learner form, and the IEP review
+        // resolves THIS learner's plan.
+        const learnerScoped = new Set(["brain", "learner-detail", "onboarding", "iep-review"]);
+        navigate(task.screen, learnerScoped.has(task.screen) ? { detail: activeDetail } : undefined);
       };
 
       // NOTE (board 1g): no summaryBits sentence, no roster list, no
@@ -345,7 +386,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           <HomeContextHeader
             greeting={greeting}
             switcher={switcher}
-            freshness={dashFailed ? { unavailable: true } : { justNow: true }}
+            freshness={dashFailed ? { unavailable: true } : { updatedAtLabel: dashUpdatedAtLabel }}
           />
 
           <PrimaryActionCard
@@ -363,6 +404,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
               visibleCount={2}
               onOpenTask={openInboxTask}
               onOpenAll={() => navigate("notifications")}
+              degraded={
+                taskStateUnknown
+                  ? { message: tp("inbox.sourcesUnavailable"), onRetry: retryTaskSources }
+                  : undefined
+              }
             />
           </HomeMobileSection>
 
@@ -517,6 +563,7 @@ function primaryContent({
   firstRec,
   meeting,
   lessonActive,
+  taskStateUnknown,
 }: {
   kind: ParentPrimaryKind;
   tp: TFn;
@@ -525,6 +572,8 @@ function primaryContent({
   firstRec?: Recommendation;
   meeting?: Session;
   lessonActive: boolean;
+  /** A task-source read failed — "nothing needs your attention" is unprovable. */
+  taskStateUnknown?: boolean;
 }): PrimaryContent {
   switch (kind) {
     case "baseline":
@@ -559,15 +608,15 @@ function primaryContent({
         withDetail: true,
       };
     case "iepSignature":
-      // Web parity: the signature CTA. No parent-side mobile IEP screen
-      // exists, so LearnerDetail (which surfaces the IEP goals) is the honest
-      // in-role destination.
+      // Web parity: the signature CTA routes to ParentIepReview ("iep-review",
+      // the mobile twin of /parent/learners/[id]/iep) — the screen that
+      // actually captures signatures.
       return {
         icon: "✍️",
         title: tp("primary.iepSignature.title", { name }),
         why: tp("primary.iepSignature.why"),
         ctaLabel: tp("primary.iepSignature.cta"),
-        screen: "learner-detail",
+        screen: "iep-review",
         withDetail: true,
       };
     case "meetingSoon":
@@ -593,7 +642,9 @@ function primaryContent({
       return {
         icon: "📈",
         title: tp("primary.seeProgress.title", { name }),
-        why: tp("primary.seeProgress.why"),
+        // "Nothing needs your attention" may only be claimed when every task
+        // source actually answered (doc 13 — no false all-clear).
+        why: taskStateUnknown ? undefined : tp("primary.seeProgress.why"),
         ctaLabel: tp("primary.seeProgress.cta"),
         screen: "progress",
       };
@@ -648,7 +699,7 @@ function buildInboxTasks({
       context: tp("iepSignature.waiting", { count: signaturesWaiting }),
       statusChip: tp("iepSignature.chip"),
       actionLabel: tp("iepSignature.cta"),
-      screen: "learner-detail",
+      screen: "iep-review",
     });
   }
 

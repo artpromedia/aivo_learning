@@ -47,6 +47,16 @@ export function TherapistHome() {
   // there, not on the home.
   const rosterView = screen === "students" || screen === "clients";
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
+  // Stamp of the last successful today-schedule read — ages honestly instead
+  // of claiming "just now" forever (web parity).
+  const todayUpdatedAtLabel = React.useMemo(
+    () =>
+      today.status === "success"
+        ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [today.status, today.data],
+  );
 
   if (!rosterView) {
     const header = (
@@ -56,7 +66,7 @@ export function TherapistHome() {
         // unavailable on failure — never a badge beside data that isn't there.
         freshness={
           today.status === "success"
-            ? { justNow: true }
+            ? { updatedAtLabel: todayUpdatedAtLabel }
             : today.status === "error"
               ? { unavailable: true }
               : undefined

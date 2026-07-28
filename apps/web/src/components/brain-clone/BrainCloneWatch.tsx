@@ -358,7 +358,14 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                   size="sm"
                   shape="rounded"
                   variant="secondary"
-                  href={`/onboarding/assessment?learnerId=${encodeURIComponent(learnerId)}`}
+                  // Name travels (the chained baseline copy interpolates it);
+                  // when the baseline is already in, come back here after
+                  // submitting instead of chaining into a duplicate session.
+                  href={`/onboarding/assessment?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(firstName)}${
+                    ready.sources.some((s) => s.type === "learner_baseline" && s.status === "complete")
+                      ? `&returnTo=${encodeURIComponent(`/parent/learners/${learnerId}/brain-clone-watch`)}`
+                      : ""
+                  }`}
                 >
                   Finish the parent assessment
                 </Button>

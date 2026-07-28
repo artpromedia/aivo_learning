@@ -48,6 +48,16 @@ export function TeacherHome() {
   const sourceLabel: Record<string, string> = { classroom: t("sourceDistrict"), parent_invite: t("sourceParentInvite"), both: t("sourceDistrictParent") };
   const rosterSummary = Object.entries(sourceCounts).map(([src, n]) => `${n} ${sourceLabel[src] ?? src}`).join(" · ");
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
+  // Stamp of the last successful roster read — ages honestly instead of
+  // claiming "just now" forever (web parity).
+  const rosterUpdatedAtLabel = React.useMemo(
+    () =>
+      students.status === "success"
+        ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [students.status, students.data],
+  );
 
   if (!rosterView) {
     // Known flag kinds render the catalog translation; unknown kinds fall back
@@ -67,7 +77,7 @@ export function TeacherHome() {
         // No class switcher: no multi-class read exists (one context only).
         freshness={
           students.status === "success"
-            ? { justNow: true }
+            ? { updatedAtLabel: rosterUpdatedAtLabel }
             : students.status === "error"
               ? { unavailable: true }
               : undefined

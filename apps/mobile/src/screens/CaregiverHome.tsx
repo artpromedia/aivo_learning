@@ -254,6 +254,17 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
               ) : (
                 <PartialDataState message={t("weekUnavailable")} onRetry={engagement.reload} />
               )}
+              {/* Recent shared updates — the history the legacy home listed;
+                  renders only real rows (a failed read shows nothing extra,
+                  the narrative/degraded state above stays authoritative). */}
+              {(activity.data ?? []).slice(0, 3).map((u) => (
+                <View key={u.id} style={s.recentUpdateRow}>
+                  <Text style={s.recentUpdateText} numberOfLines={2}>
+                    {u.text}
+                  </Text>
+                  <Text style={s.recentUpdateWhen}>{new Date(u.occurredAt).toLocaleString()}</Text>
+                </View>
+              ))}
             </Card>
           ) : null}
 
@@ -309,11 +320,12 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
           ) : null}
         </>
       ) : null}
-      {/* The recomposed home is a short stack: reports, IEP goals, the
-          notifications note and the full activity feed live in their tabs /
-          More — not here. The IEP advisory composer stays on the IEP
-          surfaces (observation requests themselves are G2d — not on the
-          wire yet). */}
+      {/* The recomposed home is a short stack: reports, IEP goals and the
+          notifications note live in their tabs / More — not here. The IEP
+          advisory composer (observations + acknowledgement) lives on the
+          Goals surface (CaregiverExtras → CaregiverGoals), mirroring web
+          caregiver/goals. Recent shared updates render inside the week card
+          above. */}
     </View>
 );
 }
@@ -355,6 +367,9 @@ const s = StyleSheet.create({
   scopeChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, marginBottom: 12 },
   scopeChipText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
   weekNarrative: { fontFamily: FONT.adultRegular, fontSize: 13.5, color: C.ink2, lineHeight: 19 },
+  recentUpdateRow: { borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 9, marginTop: 9 },
+  recentUpdateText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink2 },
+  recentUpdateWhen: { fontSize: 11.5, color: C.muted, marginTop: 1 },
   upcomingRow: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 12, marginTop: 14, minHeight: 48, justifyContent: "center" },
   upcomingText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
 });

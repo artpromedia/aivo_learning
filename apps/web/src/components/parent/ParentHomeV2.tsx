@@ -264,11 +264,15 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
   const upcoming = nextUpcomingSession(sessions.data ?? []);
   // Signatures still owed on the current IEP version, from the SERVER-computed
   // approval state (never derived client-side). NOT_FOUND is a real answer —
-  // no IEP on file — not a failed source.
+  // no IEP on file — not a failed source. Only PARENT-role rows drive this
+  // parent-facing rung: a case manager's pending signature is the team's
+  // task, not something this parent can "Read & sign".
   const approval = iepTeam.status === "success" ? (iepTeam.data?.approval ?? null) : null;
   const signaturesWaiting =
     approval && !approval.signaturesComplete
-      ? approval.members.filter((m) => m.active && m.signatureRequired && !m.signed).length
+      ? approval.members.filter(
+          (m) => m.active && m.role === "parent" && m.signatureRequired && !m.signed,
+        ).length
       : 0;
   const iepTeamFailed = iepTeam.status === "error" && iepTeam.error?.code !== "NOT_FOUND";
   // The assessment/data-requirement inbox source (doc 04): open rebaseline /
@@ -510,7 +514,7 @@ function buildPrimaryCard({
           title={t("primary.baseline.title", { name })}
           why={t("primary.baseline.why", { name })}
           ctaLabel={t("primary.baseline.cta")}
-          href={`/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}`}
+          href={`/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
         />
       );
     case "brainReview":
@@ -569,7 +573,9 @@ function buildPrimaryCard({
           title={t("openLearning", { learner: name })}
           why={lessonActive ? t("primary.openLearning.whyActive", { name }) : t("primary.openLearning.whyReady", { name })}
           ctaLabel={t("primary.openLearning.cta")}
-          href="/onboarding/pin-gate"
+          // Always carry the learner: a bare pin-gate resolves roster[0],
+          // which is the WRONG child for any multi-learner family.
+          href={`/onboarding/pin-gate?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
         />
       );
     default:
@@ -903,7 +909,7 @@ function LearnerContextCard({ learner }: { learner: Learner }) {
         variant="secondary"
         size="sm"
         shape="rounded"
-        href="/onboarding/pin-gate"
+        href={`/onboarding/pin-gate?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(learner.firstName)}`}
         className="mt-3.5 w-full"
         leftIcon={<Shield className="size-4" aria-hidden />}
       >
@@ -1110,8 +1116,10 @@ function FirstRunChecklist({
   const name = learner.firstName;
   // Step 3 targets the actually-next input: the parent assessment first (its
   // flow chains into the topology-aware baseline runner on submit), else the
-  // adaptive baseline directly. Never the retired legacy quiz route.
-  const assessmentHref = `/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}`;
+  // adaptive baseline directly. Never the retired legacy quiz route. The
+  // learner's name always travels — the child-facing baseline copy
+  // interpolates it, and without it the whole chain says "your child".
+  const assessmentHref = `/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`;
   const baselineHref = `/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`;
   const stepThree = !assessmentDone
     ? baselineDone
@@ -1119,7 +1127,9 @@ function FirstRunChecklist({
           label: t("firstRun.stepAssessment"),
           why: t("firstRun.stepAssessmentWhy", { name }),
           cta: t("firstRun.finishAssessment"),
-          href: assessmentHref,
+          // The baseline is already in: come back home after submitting
+          // instead of chaining into a duplicate baseline session.
+          href: `${assessmentHref}&returnTo=${encodeURIComponent("/parent/home")}`,
         }
       : {
           label: t("firstRun.stepBaseline", { name }),
@@ -1173,7 +1183,12 @@ function FirstRunChecklist({
             <span className="flex-1 text-[13px] font-bold text-ink">
               {t("firstRun.stepFirstLessonReady")}
             </span>
-            <Button shape="rounded" size="sm" variant="secondary" href="/onboarding/pin-gate">
+            <Button
+              shape="rounded"
+              size="sm"
+              variant="secondary"
+              href={`/onboarding/pin-gate?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
+            >
               {t("firstRun.startFirstLesson")}
             </Button>
           </li>

@@ -193,10 +193,15 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "Messages:api.listMessages",
   // (A) ParentHome backs /parent/{,home,learners}. The web home's plan-usage
   // quiet meter (PlanUsagePanel in ParentHomeV2) reads usage + entitlements;
-  // the mobile board-1g home deliberately carries no plan meter — mobile plan
-  // usage lives on the Billing screen, which performs the same reads. The
-  // roster overview reads (mastery, care team) belong to /parent/learners
-  // (web LearnersView); the mobile roster defers them to LearnerDetail.
+  // the mobile board-1g home deliberately carries no plan meter. Mobile plan
+  // state lives on the Billing screen: it reads getLearnerUsage directly and
+  // resolves the plan through getLearnerPlan — the plan-id answer the
+  // entitlements snapshot provides on web (no mobile surface reads
+  // getLearnerEntitlements itself; web's remaining uses of it are the
+  // usage-meter fallback copy and the included-tutors list, both web-rail
+  // concerns). The roster overview reads (mastery, care team) belong to
+  // /parent/learners (web LearnersView); the mobile roster defers them to
+  // LearnerDetail.
   "ParentHome:api.getLearnerUsage",
   "ParentHome:api.getLearnerEntitlements",
   "ParentHome:api.getMasteryMap",
@@ -255,7 +260,8 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // (A) TeacherHome ↔ /teacher: the desktop home carries the syllabus-matched
   // quick-actions caption and the attention count; the mobile board-1i home
   // derives its attention list from the roster flags it already reads, and
-  // syllabus management is a desktop-only surface.
+  // syllabus uploads are read on mobile by the dedicated TeacherSyllabus
+  // screen, not the home.
   "TeacherHome:api.listSyllabusUploads",
   "TeacherHome:api.getTeacherAttentionCount",
   // (B) These web pages read the same method via an untracked component name:
