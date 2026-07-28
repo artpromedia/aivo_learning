@@ -142,6 +142,33 @@ async function getJson<T>(url: string, cookie: string): Promise<Envelope<T> | nu
   }
 }
 
+/**
+ * Canonical (services-visible) learner ids for this guardian, read through the
+ * same family-svc feed the platform's own guardianship checks use. The web
+ * roster (`/api/parent/learners`) prefers the BFF-local table, which can carry
+ * dev/legacy rows that exist ONLY in the web database — assessment-svc answers
+ * 404 "Learner not found" for those, which is exactly the journey failure this
+ * probe screens out before an id is ever reused or printed. Fail-closed: a
+ * probe that cannot answer is an error, not a pass.
+ */
+async function canonicalLearnerIds(base: string, userId: string, cookie: string): Promise<Set<string>> {
+  const res = await fetch(
+    `${base}/api/bff/family/api/family/activity-feed/${encodeURIComponent(userId)}`,
+    { headers: { cookie, accept: "application/json" } },
+  );
+  if (!res.ok) {
+    throw new Error(
+      `canonical roster probe failed (${res.status}) — family-svc must answer before a learner id ` +
+        `can be trusted; an unverified id reproduces the journeys' 404 "Learner not found".`,
+    );
+  }
+  const wire = (await res.json().catch(() => null)) as { learners?: Array<{ id?: string }> } | null;
+  if (!Array.isArray(wire?.learners)) {
+    throw new Error("canonical roster probe returned an unexpected shape (no learners[]) — refusing to guess.");
+  }
+  return new Set(wire.learners.map((l) => l?.id).filter((id): id is string => Boolean(id)));
+}
+
 function explainLoginFailure(status: number, code: string | undefined, message: string | undefined): string {
   const detail = `${status}${code ? ` ${code}` : ""}${message ? ` — ${message}` : ""}`;
   if (status === 401) {
@@ -217,16 +244,28 @@ async function ensureFamily(
 
   if (verifyOnly) return { learnerId: null, tenantId };
 
+  const userId = login.json.data?.userId ?? null;
+  if (!userId) {
+    throw new Error(`[${label}] login response carried no userId — cannot verify canonical learners.`);
+  }
+
   // Idempotent re-runs: reuse an existing learner rather than growing the
-  // roster on every invocation — the journeys only need ONE stable id.
+  // roster on every invocation — but ONLY a canonical one. The web roster can
+  // surface stale BFF-local rows the services have never heard of (baseline
+  // start → 404 "Learner not found"), so every candidate is screened against
+  // the family-svc feed first.
+  const canonical = await canonicalLearnerIds(base, userId, cookie);
   const roster = await getJson<Array<{ id?: string }>>(`${base}/api/parent/learners`, cookie);
-  const existing =
-    roster?.status === "success" && Array.isArray(roster.data) && roster.data[0]?.id
-      ? roster.data[0].id
-      : null;
-  if (existing) {
-    console.log(`[${label}] reusing existing learner: ${existing}`);
-    return { learnerId: existing, tenantId };
+  const candidates = roster?.status === "success" && Array.isArray(roster.data) ? roster.data : [];
+  for (const cand of candidates) {
+    if (!cand?.id) continue;
+    if (canonical.has(cand.id)) {
+      console.log(`[${label}] reusing existing canonical learner: ${cand.id}`);
+      return { learnerId: cand.id, tenantId };
+    }
+    console.log(
+      `[${label}] skipping roster learner ${cand.id} — web-local only, invisible to the services`,
+    );
   }
 
   // g35 maps to "Grade 4" server-side — inside the approved v1 bank's ±3-grade
@@ -242,8 +281,20 @@ async function ensureFamily(
         `${learner.json?.error?.code ?? ""} ${learner.json?.error?.message ?? ""}`,
     );
   }
-  console.log(`[${label}] learner created: ${learner.json.data.id} (Grade 4)`);
-  return { learnerId: learner.json.data.id, tenantId };
+  const created = learner.json.data.id;
+  // The create route falls back to a web-local insert when identity-svc is
+  // unreachable — an id the services would 404. Certify the id is canonical
+  // before printing it as a secret value; fail loudly otherwise.
+  const after = await canonicalLearnerIds(base, userId, cookie);
+  if (!after.has(created)) {
+    throw new Error(
+      `[${label}] learner ${created} was created but is NOT visible to family-svc — the web BFF ` +
+        `fell back to its local store (identity-svc unset/unreachable from the web pod). The ` +
+        `baseline journeys would 404 on this id; fix IDENTITY_SVC_URL on the web deployment and re-run.`,
+    );
+  }
+  console.log(`[${label}] learner created: ${created} (Grade 4, canonical)`);
+  return { learnerId: created, tenantId };
 }
 
 async function main() {

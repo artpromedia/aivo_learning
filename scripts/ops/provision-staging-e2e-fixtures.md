@@ -31,7 +31,10 @@ named by the secrets simply does not exist.
 Actions → **Provision — Staging E2E fixtures** → Run workflow. It provisions
 against the *stored* `E2E_STAGING_PARENT_EMAIL/_PASSWORD` values (the same
 ones journey-evidence reads), so the account is guaranteed to match; it's
-idempotent (existing accounts verified, existing learners reused); and the
+idempotent (existing accounts verified; existing learners reused only after a
+canonical-visibility screen against family-svc, so a stale web-local roster row
+— which assessment-svc would 404 as "Learner not found" — is never reused or
+printed as a secret value); and the
 job summary tells you whether the two learner-ID secrets already match or
 prints the values to paste. The `import_bank` input (default on) also imports
 the approved v1 assessment bank into the staging platform DB via
