@@ -150,15 +150,24 @@ jobs:
         run: |
           set -euo pipefail
           TUNNELED_URL="$(python3 -c '
-          import os
+          import os, sys
           from urllib.parse import urlsplit, urlunsplit
-          u = urlsplit(os.environ["DATABASE_URL"])
+          u = urlsplit(os.environ["DATABASE_URL"].strip())
+          if u.scheme not in ("postgres", "postgresql") or not u.hostname:
+              print(
+                  "::error title=Secret is not a postgres URL::the stored DB-URL secret does not "
+                  "parse as postgresql://user:pass@host/db. Most common cause: the base64-encoded "
+                  "value was pasted without decoding - re-run the runbook kubectl command INCLUDING "
+                  "the trailing | base64 -d and paste that output.",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
           netloc = "127.0.0.1:6432"
           if u.username:
               cred = u.username if u.password is None else f"{u.username}:{u.password}"
               netloc = f"{cred}@{netloc}"
           print(urlunsplit((u.scheme, netloc, u.path, u.query, u.fragment)))
-          ')"
+          ' )"
           echo "::add-mask::${TUNNELED_URL}"
           echo "DATABASE_URL=${TUNNELED_URL}" >> "$GITHUB_ENV"
 
