@@ -48,6 +48,7 @@ import {
   type StoryboardStage,
   PROFILE_CATEGORIES,
 } from "@/lib/brain-clone";
+import { getParentInsightSummary } from "@/lib/api/parent-insights";
 import { CATEGORY_COLOR, signatureForLearner } from "./brain-visual";
 import { BrainCloneHero } from "./BrainCloneHero";
 import { BrainInsightCard } from "./BrainInsightCard";
@@ -190,6 +191,9 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const readiness = useResult(() => api.getBrainCloneReadiness(learnerId), [learnerId]);
   const cloneState = useResult(() => api.getBrainCloneState(learnerId), [learnerId]);
+  // Referral-safe parent-assessment insights (doc 07 row 13 — the audited
+  // insights route, reused). Quiet surface: loading/error/none renders nothing.
+  const parentInsights = useResult(() => getParentInsightSummary(learnerId), [learnerId]);
 
   const [visibleCount, setVisibleCount] = React.useState(1);
   const [playing, setPlaying] = React.useState(true);
@@ -567,6 +571,44 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                   </ul>
                 </article>
               )}
+              {/* Referral-safe parent-assessment insights (doc 07 row 13): the
+                  audited assessment-svc insights read. Strengths + interests
+                  only — reported evidence with calibrated confidence and the
+                  verbatim non-diagnostic boundary. Quiet when absent. */}
+              {parentInsights.status === "success" &&
+                parentInsights.data &&
+                (parentInsights.data.strengths.length > 0 ||
+                  parentInsights.data.interests.length > 0) && (
+                  <article className="rounded-[14px] border border-default bg-card px-4 py-3.5 lg:col-span-2">
+                    <h3 className="text-[13px] font-bold text-ink">From your assessment</h3>
+                    <p className="mt-0.5 text-[12.5px] text-muted">
+                      What you (and any invited team members) shared — treated as starting
+                      hypotheses the baseline verifies, never as measurements.
+                    </p>
+                    <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+                      {[...parentInsights.data.strengths, ...parentInsights.data.interests]
+                        .slice(0, 5)
+                        .map((insight, i) => (
+                          <li key={i} className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden>✦</span>
+                            <span className="font-semibold">{insight.claim}</span>
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                              {insight.confidence >= 0.7
+                                ? "High confidence"
+                                : insight.confidence >= 0.5
+                                  ? "Medium confidence"
+                                  : "Early signal"}
+                            </span>
+                          </li>
+                        ))}
+                    </ul>
+                    {parentInsights.data.disclaimer && (
+                      <p className="mt-2 text-[11.5px] text-muted-faint">
+                        {parentInsights.data.disclaimer}
+                      </p>
+                    )}
+                  </article>
+                )}
             </div>
           </section>
 
