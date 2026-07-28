@@ -36,8 +36,12 @@ const BREAK_EVERY = 5;
 
 const SHELL = "font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-[#1C1733]";
 // The learner-facing item beats run on the calm dark stage (design handoff
-// `AivoBaselineStage`): no correctness reveal, no timers, no XP.
-const STAGE = "font-rounded flex min-h-screen flex-col bg-[#1e1b4b] text-[#f1f5f9]";
+// `AivoBaselineStage`): no correctness reveal, no timers, no XP. The heading
+// variant is load-bearing: globals.css colors h1–h5 with the LIGHT-theme ink
+// (var(--fg-1)) at the element level, which beats the wrapper's inherited
+// text color and rendered dark-on-dark headings on every stage screen.
+const STAGE =
+  "font-rounded flex min-h-screen flex-col bg-[#1e1b4b] text-[#f1f5f9] [&_:is(h1,h2,h3,h4,h5)]:text-[#f1f5f9]";
 
 /** Response-mode choices for the access check beat (design spec §5 subset). */
 const RESPONSE_MODES = [
@@ -287,21 +291,23 @@ export default function AdaptiveBaselinePage() {
     );
   }
 
-  // ── Assent beat (design `AivoBaselineStage`): the learner's own yes.
-  // "Not now" is a SAFE EXIT — celebrated, never penalized, nothing recorded.
+  // ── Assent beat: the learner's own yes. "Not now" is a SAFE EXIT —
+  // celebrated, never penalized, nothing recorded. The discovery beats
+  // (assent/access/declined) run on the LIGHT shell like the intro and
+  // error cards — the calm dark stage is reserved for the item run itself.
   if (phase === "assent" || phase === "declined") {
     if (phase === "declined") {
       return (
-        <div className={cn(STAGE, "items-center justify-center px-6 text-center")}>
-          <div className="max-w-[560px] rounded-[28px] border border-white/15 bg-white/[0.07] p-9 backdrop-blur-md">
-            <h1 className="font-heading text-[30px] font-bold">{t("declinedTitle")}</h1>
-            <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#c7c3e6]">
+        <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+          <div className="max-w-[560px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+            <h1 className="font-heading text-[30px] font-bold text-[#1C1733]">{t("declinedTitle")}</h1>
+            <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#5B5470]">
               {t("declinedBody", { name })}
             </p>
             <button
               type="button"
               onClick={() => router.push("/parent/home")}
-              className="mt-7 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#9333EA] px-8 py-4 font-heading text-lg font-semibold text-white shadow-[0_10px_30px_rgba(124,58,237,0.45)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+              className="mt-7 rounded-full bg-gradient-primary px-8 py-4 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("backHome")}
             </button>
@@ -310,17 +316,17 @@ export default function AdaptiveBaselinePage() {
       );
     }
     return (
-      <div className={cn(STAGE, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[640px] rounded-[28px] border border-white/15 bg-white/[0.07] p-9 backdrop-blur-md">
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[640px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
-          <h1 className="font-heading text-[clamp(26px,4vw,38px)] font-semibold">
+          <h1 className="font-heading text-[clamp(26px,4vw,38px)] font-semibold text-[#1C1733]">
             {t("assentTitle", { name })}
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#c7c3e6]">
+          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#5B5470]">
             {t("assentSub")}
           </p>
           {assentInfo && (
-            <p className="mx-auto mt-3 max-w-md rounded-[18px] bg-white/10 p-4 text-[15px] leading-relaxed text-[#dcd9f2]">
+            <p className="mx-auto mt-3 max-w-md rounded-[18px] bg-[#F4F1FB] p-4 text-[15px] leading-relaxed text-[#5B5470]">
               {t("assentMore")}
             </p>
           )}
@@ -328,21 +334,21 @@ export default function AdaptiveBaselinePage() {
             <button
               type="button"
               onClick={() => setPhase("access")}
-              className="min-h-[56px] rounded-full bg-gradient-to-r from-[#7C3AED] to-[#9333EA] px-8 font-heading text-xl font-semibold text-white shadow-[0_10px_30px_rgba(124,58,237,0.45)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+              className="min-h-[56px] rounded-full bg-gradient-primary px-8 font-heading text-xl font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("assentYes")}
             </button>
             <button
               type="button"
               onClick={() => setAssentInfo((v) => !v)}
-              className="min-h-[56px] rounded-full border border-white/25 px-6 font-bold text-[#dcd9f2] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+              className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 font-bold text-[#5B5470] hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("assentTellMe")}
             </button>
             <button
               type="button"
               onClick={() => setPhase("declined")}
-              className="min-h-[56px] rounded-full border border-white/25 px-6 font-bold text-[#dcd9f2] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]"
+              className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 font-bold text-[#5B5470] hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("assentNotNow")}
             </button>
@@ -356,10 +362,10 @@ export default function AdaptiveBaselinePage() {
   // Drives PRESENTATION only — never an ability signal (ADR 0009 §4).
   if (phase === "access") {
     return (
-      <div className={cn(STAGE, "items-center justify-center px-6 text-center")}>
-        <div className="w-full max-w-[720px] rounded-[28px] border border-white/15 bg-white/[0.07] p-9 backdrop-blur-md">
-          <h1 className="font-heading text-[clamp(24px,3.5vw,34px)] font-semibold">{t("accessTitle")}</h1>
-          <p className="mt-2 text-lg text-[#c7c3e6]">{t("accessSub")}</p>
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="w-full max-w-[720px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <h1 className="font-heading text-[clamp(24px,3.5vw,34px)] font-semibold text-[#1C1733]">{t("accessTitle")}</h1>
+          <p className="mt-2 text-lg text-[#5B5470]">{t("accessSub")}</p>
           <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {RESPONSE_MODES.map((m) => (
               <button
@@ -368,17 +374,17 @@ export default function AdaptiveBaselinePage() {
                 aria-pressed={responseMode === m.id}
                 onClick={() => setResponseMode(m.id)}
                 className={cn(
-                  "flex min-h-[76px] items-center gap-4 rounded-[20px] border-[3px] p-4 text-left text-xl font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
+                  "flex min-h-[76px] items-center gap-4 rounded-[20px] border-[3px] p-4 text-left text-xl font-semibold text-[#1C1733] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                   responseMode === m.id
-                    ? "border-[#a78bfa] bg-[rgba(124,58,237,0.4)]"
-                    : "border-white/15 bg-white/[0.06] hover:border-white/35",
+                    ? "border-[#7C3AED] bg-[#F4F1FB]"
+                    : "border-[#E7E2F5] bg-white hover:border-[#C9BFEA]",
                 )}
               >
                 <span className="text-3xl" aria-hidden>{m.emoji}</span> {t(m.labelKey)}
               </button>
             ))}
           </div>
-          <p className="mt-7 font-heading text-xl font-semibold">{t("readAloudTitle")}</p>
+          <p className="mt-7 font-heading text-xl font-semibold text-[#1C1733]">{t("readAloudTitle")}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-3">
             {([
               ["always", t("readAloudAlways")],
@@ -391,8 +397,8 @@ export default function AdaptiveBaselinePage() {
                 aria-pressed={readAloud === id}
                 onClick={() => setReadAloud(id)}
                 className={cn(
-                  "min-h-[56px] rounded-full border-[3px] px-6 text-lg font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
-                  readAloud === id ? "border-[#a78bfa] bg-[rgba(124,58,237,0.4)]" : "border-white/15 bg-white/[0.06]",
+                  "min-h-[56px] rounded-full border-[3px] px-6 text-lg font-semibold text-[#1C1733] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  readAloud === id ? "border-[#7C3AED] bg-[#F4F1FB]" : "border-[#E7E2F5] bg-white hover:border-[#C9BFEA]",
                 )}
               >
                 {label}
@@ -404,10 +410,10 @@ export default function AdaptiveBaselinePage() {
             disabled={!responseMode}
             onClick={start}
             className={cn(
-              "mt-8 min-h-[56px] rounded-full px-9 font-heading text-xl font-semibold text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#22d3ee]",
+              "mt-8 min-h-[56px] rounded-full px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
               responseMode
-                ? "bg-gradient-to-r from-[#7C3AED] to-[#9333EA] shadow-[0_10px_30px_rgba(124,58,237,0.45)]"
-                : "cursor-not-allowed bg-white/15 text-[#8f89b3]",
+                ? "bg-gradient-primary text-white shadow-purple"
+                : "cursor-not-allowed bg-[#EFEBFA] text-[#A79FC0]",
             )}
           >
             {t("letsStart")} <ArrowRight className="ml-1 inline size-5" aria-hidden />
