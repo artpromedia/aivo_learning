@@ -1550,7 +1550,7 @@
           "cta": "Examiner"
         },
         "iepSignature": {
-          "title": "La mise à jour du PEI de {name} attend votre signature",
+          "title": "La mise à jour de l'IEP de {name} attend votre signature",
           "why": "La lire et la signer met en vigueur les changements convenus",
           "cta": "Lire et signer"
         },
@@ -1617,7 +1617,7 @@
         "noGoals": "Aucun objectif n’est encore défini"
       },
       "iepSignature": {
-        "title": "Une mise à jour du PEI est prête à signer",
+        "title": "Une mise à jour de l'IEP est prête à signer",
         "waiting": "{count, plural, one {# signature en attente} other {# signatures en attente}}",
         "chip": "Signature",
         "cta": "Lire et signer"

@@ -1550,7 +1550,7 @@
           "cta": "Revisar"
         },
         "iepSignature": {
-          "title": "A atualização do PEI de {name} está pronta para sua assinatura",
+          "title": "A atualização do IEP de {name} está pronta para sua assinatura",
           "why": "Ler e assinar coloca as mudanças acordadas em vigor",
           "cta": "Ler e assinar"
         },
@@ -1617,7 +1617,7 @@
         "noGoals": "Ainda não há metas definidas"
       },
       "iepSignature": {
-        "title": "Uma atualização do PEI está pronta para assinar",
+        "title": "Uma atualização do IEP está pronta para assinar",
         "waiting": "{count, plural, one {# assinatura pendente} other {# assinaturas pendentes}}",
         "chip": "Assinatura",
         "cta": "Ler e assinar"
