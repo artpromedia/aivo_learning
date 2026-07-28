@@ -118,6 +118,8 @@ jobs:
         run: |
           set -euo pipefail
           pnpm assessment:bank:import
-          echo "## Assessment bank import" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "v1 bank imported (or already present) in the staging platform DB." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Assessment bank import"
+            echo ""
+            echo "v1 bank imported (or already present) in the staging platform DB."
+          } >> "$GITHUB_STEP_SUMMARY"
