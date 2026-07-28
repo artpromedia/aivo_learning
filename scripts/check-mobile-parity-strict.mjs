@@ -191,16 +191,16 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // is imported but not name-matched by the single-hop follow.
   "Messages:api.listConversations",
   "Messages:api.listMessages",
-  // (B) ParentHome ↔ /parent/home: the Role Home Framework W2 recomposition
-  // (mobile board 1g) mirrors the web ParentHomeV2 component, which performs
-  // these exact reads (task center, sessions for the meeting-soon rung,
-  // unread conversations for the priority inbox). ParentHomeV2 carries none
-  // of the followed page-backing suffixes ("V2"), so the single-hop follow
-  // only sees the legacy ParentHomeView's read set — the capability exists on
-  // both platforms; the divergence is extraction-only.
-  "ParentHome:api.listBrainTasks",
-  "ParentHome:api.listSessions",
-  "ParentHome:api.listConversations",
+  // (A) ParentHome backs /parent/{,home,learners}. The web home's plan-usage
+  // quiet meter (PlanUsagePanel in ParentHomeV2) reads usage + entitlements;
+  // the mobile board-1g home deliberately carries no plan meter — mobile plan
+  // usage lives on the Billing screen, which performs the same reads. The
+  // roster overview reads (mastery, care team) belong to /parent/learners
+  // (web LearnersView); the mobile roster defers them to LearnerDetail.
+  "ParentHome:api.getLearnerUsage",
+  "ParentHome:api.getLearnerEntitlements",
+  "ParentHome:api.getMasteryMap",
+  "ParentHome:api.listTeamMembers",
   // (A) ParentCalendar backs parent+caregiver calendar. The caregiver calendar
   // web route reads calendar events via the shared caregiver surface; mobile
   // reads listCalendarEvents for the active learner (parent parity) which is
@@ -238,13 +238,26 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "ParentSessions:api.getIEPForLearner",
   "ParentSessions:api.listReports",
   "ParentSessions:api.getNotificationPreferences",
-  // (B) CaregiverHome ↔ /caregiver: the web caregiver home reads engagement,
-  // activity and conversations through the caregiver dashboard component (a
-  // bare feature name outside FOLLOWED_IMPORT_SUFFIX), so the follow misses
-  // them; mobile calls the same methods.
-  "CaregiverHome:api.getLearnerEngagement",
-  "CaregiverHome:api.getActivityFeed",
-  "CaregiverHome:api.listConversations",
+  // (A) CaregiverHome backs /caregiver/{,learners}. The board-1k mobile home
+  // is a deliberately short permission-aware stack (week summary, primary
+  // action, cheers); goals, reports, mastery and notification preferences
+  // moved to their tabs — mobile CaregiverExtras/RoleReports perform these
+  // exact reads for the routes that show them.
+  "CaregiverHome:api.getMasteryMap",
+  "CaregiverHome:api.getIEPForLearner",
+  "CaregiverHome:api.listReports",
+  "CaregiverHome:api.getNotificationPreferences",
+  // (A) LearnerHome ↔ /learner: the web learner home folds in a homework
+  // banner and a rewards stars tile; the mobile board-1h home links to the
+  // Homework and Rewards screens instead, which perform the same reads.
+  "LearnerHome:api.listHomework",
+  "LearnerHome:api.getLearnerRewards",
+  // (A) TeacherHome ↔ /teacher: the desktop home carries the syllabus-matched
+  // quick-actions caption and the attention count; the mobile board-1i home
+  // derives its attention list from the roster flags it already reads, and
+  // syllabus management is a desktop-only surface.
+  "TeacherHome:api.listSyllabusUploads",
+  "TeacherHome:api.getTeacherAttentionCount",
   // (B) These web pages read the same method via an untracked component name:
   //   learner/special-needs  → SpecialNeedsExperience
   //   learner/surfaces       → SpecialNeedsSurfaces/WorkSurfaces client
@@ -611,7 +624,11 @@ function apiCalls(text) {
 // read through such components are documented per entry in
 // ALLOW_API_DIVERGENCE_BY_COMPONENT as case (B).
 // ---------------------------------------------------------------------------
-const FOLLOWED_IMPORT_SUFFIX = /(?:View|Client|Page|Manager|Picker|Panel|Widget)$/;
+// V2: the Role Home Framework compositions (ParentHomeV2, ResourcesViewV2, …)
+// became the ONLY page-backing components when the W6 cleanup retired the
+// legacy homes — following them keeps the web read sets real instead of
+// re-documenting every home read as a case-(B) blind spot.
+const FOLLOWED_IMPORT_SUFFIX = /(?:View|Client|Page|Manager|Picker|Panel|Widget|V2)$/;
 
 /** Page text + the source of every followed page-level component import. */
 function withFollowedImports(pageFile, pageText) {

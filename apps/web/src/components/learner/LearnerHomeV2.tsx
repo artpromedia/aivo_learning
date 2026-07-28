@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Learner home — Role Home Framework W3 recomposition (design board 1c,
- * docs 03/05). Renders behind `homeFramework.w3`; the legacy static quest
- * home in app/learner/page.tsx stays intact for rollback.
+ * Learner home — Role Home Framework recomposition (design board 1c,
+ * docs 03/05). The only learner home — the legacy static quest page was
+ * retired in the W6 cleanup.
  *
  * Every module reads REAL learner state (audit defect L1 — the old home
  * pretended catalog strings were lesson state):

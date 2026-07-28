@@ -29,14 +29,25 @@ export function gradeBand(grade: string): string {
   return "9-12";
 }
 
-export function toLearnerDto(row: {
-  id: string;
-  firstName: string;
-  lastName: string;
-  grade: string;
-  functioningLevel: string;
-  guardianIds: string[];
-}, hasIep: boolean): Learner {
+export function toLearnerDto(
+  row: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    grade: string;
+    functioningLevel: string;
+    guardianIds: string[];
+  },
+  input: {
+    hasIep: boolean;
+    /**
+     * Both required first-run inputs (submitted parent assessment + completed
+     * baseline) are in — the doc-12 row-17 semantic. `status` used to be
+     * derived from IEP existence, which answered a different question.
+     */
+    setupComplete: boolean;
+  },
+): Learner {
   return {
     id: row.id,
     firstName: row.firstName,
@@ -44,9 +55,9 @@ export function toLearnerDto(row: {
     age: gradeAge(row.grade),
     gradeBand: gradeBand(row.grade),
     functioningLevel: LEVEL[row.functioningLevel] ?? 1,
-    status: hasIep ? "active" : "setup_needed",
+    status: input.setupComplete ? "active" : "setup_needed",
     streakDays: 0,
-    hasIep,
+    hasIep: input.hasIep,
     guardianIds: row.guardianIds,
   };
 }

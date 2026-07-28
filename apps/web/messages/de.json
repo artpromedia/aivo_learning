@@ -1488,6 +1488,11 @@
       "recommendationsEmpty": "Derzeit keine neuen Empfehlungen.",
       "recommendationsProposed": "Vorgeschlagen: {from} → {to}",
       "primary": {
+        "baseline": {
+          "title": "Machen Sie die 15-minütige Ersteinschätzung mit {name}",
+          "why": "Spielerische Aktivitäten, die den richtigen Startpunkt finden — {name}s Lektionen passen sich daran an",
+          "cta": "Ersteinschätzung starten"
+        },
         "brainReview": {
           "title": "Das Lernprofil von {name} wurde aktualisiert — Ihre Prüfung gibt die Änderungen frei",
           "why": "Die Änderungen werden erst nach Ihrer Prüfung wirksam",
@@ -1526,6 +1531,8 @@
         "open": "Öffnen",
         "review": "Prüfen",
         "seeWhy": "Warum ansehen",
+        "rebaseline": "Zeit für einen frischen Kompetenz-Check",
+        "start": "Starten",
         "reply": "Antworten",
         "see": "Ansehen",
         "due": "Fällig am {date}",
@@ -1589,7 +1596,12 @@
         "stepBaseline": "Die 15-minütige Standortbestimmung gemeinsam machen",
         "stepBaselineWhy": "Spielerische Aufgaben, die den Startpunkt finden — jederzeit pausierbar",
         "startBaseline": "Standortbestimmung starten",
+        "stepAssessment": "Schließen Sie Ihren Elternfragebogen ab",
+        "stepAssessmentWhy": "Ein paar Fragen an Sie — {name}s Lektionen passen sich Ihren Antworten an",
+        "finishAssessment": "Fragebogen abschließen",
         "stepFirstLesson": "Erste Lektion — wird nach der Standortbestimmung freigeschaltet",
+        "stepFirstLessonReady": "Erste Lektion — bereit, wenn Sie es sind",
+        "startFirstLesson": "Lernen öffnen",
         "stepInvite": "Betreuungsteam einladen — optional, jederzeit",
         "invite": "Einladen",
         "whatNext": "Wie es weitergeht",

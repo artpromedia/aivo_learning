@@ -2,8 +2,8 @@
 
 /**
  * Teacher home — Role Home Framework recomposition (board 1d, docs 03/06).
- * Renders behind `homeFramework.w4`; the legacy TeacherHome stays intact for
- * rollback.
+ * The only teacher home — the legacy KPI-first composition was retired in
+ * the W6 cleanup.
  *
  * Composition: context header (greeting + date + freshness; no class switcher
  * — no multi-class read exists) → L1 PrimaryActionCard resolved by the doc-06

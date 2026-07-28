@@ -16,10 +16,9 @@ import {
 import { useParentLearners } from "../ParentLearnerContext";
 import { ParentLearnerSwitcher } from "../ParentHomeV2";
 
-// Home-framework recomposition of the parent Resources library (follow-up to
-// the W2 home wave, same flag): identical data flow to ResourcesView — the
-// editorial catalog + the user's durable saved list — recomposed onto the
-// shared home kit. Layer order mirrors the role homes: context header with
+// Home-framework recomposition of the parent Resources library (the only
+// composition since the W6 cleanup): the editorial catalog + the user's
+// durable saved list — recomposed onto the shared home kit. Layer order mirrors the role homes: context header with
 // the ONE learner switcher (the recommended module binds to the active
 // learner) → learner-bound recommended module in the primary emphasis → the
 // filterable library → doc-09 340px utility rail.

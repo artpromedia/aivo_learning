@@ -1531,6 +1531,11 @@
       "viewFullIep": "IEPレポート全体を表示",
       "iepUnavailableBody": "IEPの詳細は現在利用できません。ダッシュボードの他の部分は最新です。しばらくしてからもう一度お試しください。",
       "primary": {
+        "baseline": {
+          "title": "{name}さんと15分のベースライン評価をしましょう",
+          "why": "遊び感覚のアクティビティで最適なスタート地点を見つけます — {name}さんのレッスンはそこから調整されます",
+          "cta": "ベースラインを始める"
+        },
         "brainReview": {
           "title": "{name}さんの学習プロファイルを更新しました — あなたの確認で変更が反映されます",
           "why": "変更が反映される前に、あなたの確認が必要です",
@@ -1569,6 +1574,8 @@
         "open": "開く",
         "review": "確認する",
         "seeWhy": "理由を見る",
+        "rebaseline": "スキルの再チェックの時期です",
+        "start": "開始",
         "reply": "返信する",
         "see": "見る",
         "due": "期限 {date}",
@@ -1632,7 +1639,12 @@
         "stepBaseline": "15分のベースライン診断を一緒に受ける",
         "stepBaselineWhy": "遊びながら出発点を見つける活動です — いつでも中断できます",
         "startBaseline": "ベースライン診断を始める",
+        "stepAssessment": "保護者アンケートを完了しましょう",
+        "stepAssessmentWhy": "いくつかの質問に答えると、{name}さんのレッスンが回答に合わせて調整されます",
+        "finishAssessment": "アンケートを完了する",
         "stepFirstLesson": "最初のレッスン — ベースライン診断のあとに開きます",
+        "stepFirstLessonReady": "最初のレッスン — いつでも始められます",
+        "startFirstLesson": "学習を開く",
         "stepInvite": "ケアチームを招待する — 任意、いつでもできます",
         "invite": "招待する",
         "whatNext": "このあとの流れ",

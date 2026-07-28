@@ -4,15 +4,6 @@
 # deploy from infra/k8s/web via reusable-deploy.yml, not the aivo-service
 # chart).
 #
-# Role Home Framework (design_handoff_home_experience doc 18) — one flag per
-# implementation wave, each rendering the recomposed role home instead of the
-# legacy composition. W2 parent · W3 learner · W4 teacher+therapist ·
-# W5 caregiver. Enabled 2026-07-26 (all four waves shipped together through
-# the 38-gate release certification). Rollback is flipping a wave back to
-# "false" and redeploying — no data migration sits on the read path. W1
-# (shared component kit) and W6 (a11y/l10n/VRT gates) have no runtime flag by
-# design.
-#
 # ENTERPRISE FLAGS READ BY THE WEB SERVER (P0 — deployment reachability).
 # apps/web resolves enterprise flags through @aivo/feature-flags
 # (resolveEnterpriseFlags / districtEnterpriseModeEnabled), which reads
@@ -41,10 +32,6 @@ metadata:
   labels:
     app.kubernetes.io/part-of: aivo-web
 data:
-  AIVO_FEATURE_HOME_FRAMEWORK_W2: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W3: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W4: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W5: "true"
   # Server-authoritative IRT baseline (assessment-svc /api/baseline/*) is THE
   # production onboarding baseline. Mirrors aivo-enterprise-flags.
   AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"

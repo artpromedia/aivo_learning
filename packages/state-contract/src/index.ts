@@ -220,3 +220,15 @@ export function isFailure(id: StateId): boolean {
 export function isAdminStateId(id: string): id is AdminStateId {
   return (ADMIN_STATE_IDS as readonly string[]).includes(id);
 }
+
+/* ------------------------------------------------------------------ */
+/* Evidence freshness (design_handoff_main_brain doc 15)               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Doc-15 evidence-freshness thresholds, shared by every surface that labels
+ * evidence age (web brain kit, mobile) so the vocabulary cannot drift:
+ * fresh < 24h · aging < 7d · stale ≥ 7d.
+ */
+export const EVIDENCE_FRESH_HOURS = 24;
+export const EVIDENCE_AGING_DAYS = 7;

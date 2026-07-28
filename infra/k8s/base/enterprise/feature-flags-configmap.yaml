@@ -73,8 +73,6 @@ data:
   # Agentic Main Brain monitor: OFF until monitor-agent@<version> holds a
   # passing production scorecard (runtime ceiling is shadow mode even when on).
   AIVO_FEATURE_MONITOR_AGENTIC_MODE: "false"
-  # Role Home Framework waves (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5) do NOT
-  # live here: only the web app reads them, and the web frontends deploy from
-  # infra/k8s/web (never this enterprise base), so entries here would be dead
-  # config. The operative values are in
-  # infra/k8s/web/base/feature-flags-configmap.yaml (aivo-web-flags).
+  # The Role Home Framework wave flags (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5)
+  # were removed in the W6 cleanup: the recomposed role homes are the only
+  # composition, so the flags no longer exist in @aivo/feature-flags.

@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Caregiver home — Role Home Framework recomposition (wave 5, board 1f;
- * docs 03/08). Renders behind `homeFramework.w5`; the legacy CaregiverHome
- * stays intact for rollback.
+ * Caregiver home — Role Home Framework recomposition (board 1f, docs 03/08).
+ * The only caregiver home — the legacy banner+KPI composition was retired in
+ * the W6 cleanup.
  *
  * A permission-aware SUPPORT view, not a smaller parent dashboard:
  *   context header (greeting, freshness, one switcher) → scope chip row

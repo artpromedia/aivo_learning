@@ -2,8 +2,8 @@
 
 /**
  * Parent home — Role Home Framework recomposition (boards 1a active,
- * 1b first-run; docs 03/04). Renders behind `homeFramework.w2`; the legacy
- * ParentHomeView stays intact for rollback.
+ * 1b first-run; docs 03/04). The only parent home — the legacy KPI-grid
+ * composition was retired in the W6 cleanup.
  *
  * Composition: context header (one greeting, one switcher, freshness) →
  * L1 PrimaryActionCard resolved by the doc-04 ladder → L2 PriorityInbox
@@ -27,7 +27,7 @@ import {
   listAdaptationExplainability,
   type ProgressToGradeLevel,
 } from "@/lib/api/adaptive-learning";
-import type { BrainTask } from "@/lib/api/main-brain";
+import type { BrainTask, MainBrainFinding } from "@/lib/api/main-brain";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
@@ -52,6 +52,7 @@ import {
   isOpenHomework,
   isToday,
   nextUpcomingSession,
+  resolveNeedsBaseline,
   resolveParentPrimary,
   timeLabel,
   trackHomeEvent,
@@ -152,6 +153,14 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
   const insight = useResult(() => listAdaptationExplainability(id), [id]);
   const progress = useResult(() => getProgressToGradeLevel(id), [id]);
   const iepTeam = useResult(() => api.getIepTeam(id), [id]);
+  // Assessment truth (doc 04 rung 1 / board 1b): the audited readiness report
+  // reads learner_assessments + learner_baselines (+ the canonical adaptive-
+  // profile revision) — the first-run decision comes from HERE, never from
+  // the IEP-derived learner.status.
+  const readiness = useResult(() => api.getBrainCloneReadiness(id), [id]);
+  // Open Main Brain findings feed the inbox (rebaseline_due / stale_evidence
+  // are the "assessment/data requirement" task source, doc 04 §inbox).
+  const findings = useResult(() => api.listFindings(id), [id]);
   // Stamp of the last successful dashboard read — the header's "Updated
   // 9:41 AM" pill ages honestly instead of claiming "just now" forever.
   const dashUpdatedAtLabel = React.useMemo(
@@ -162,7 +171,10 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
 
   // Only the composite dashboard read is page-critical; everything else
   // degrades card-level (the AIVO-5XX-home failure class stays page-only).
-  if (dash.status === "loading" || iep.status === "loading") {
+  // Readiness joins the gate because it decides WHICH page renders (first-run
+  // checklist vs the active home) — deciding before it answers would flash
+  // the wrong composition.
+  if (dash.status === "loading" || iep.status === "loading" || readiness.status === "loading") {
     return <HomeSkeleton label={th("loadingHome")} />;
   }
   if (dash.status === "error" || !dash.data) {
@@ -178,7 +190,21 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
     );
   }
 
-  const firstRun = learner.status === "setup_needed";
+  // Real assessment state from the readiness sources (shared resolver). When
+  // the readiness read failed, the answers are UNKNOWN and the legacy
+  // learner.status heuristic is the honest fallback — never a fabricated
+  // "all done".
+  const readinessSources = readiness.status === "success" ? (readiness.data?.sources ?? null) : null;
+  const sourceComplete = (type: string): boolean | null => {
+    if (!readinessSources) return null;
+    const source = readinessSources.find((s) => s.type === type);
+    return source ? source.status === "complete" : null;
+  };
+  const parentAssessmentDone = sourceComplete("parent_report");
+  const baselineDone = sourceComplete("learner_baseline");
+  const needsBaseline = resolveNeedsBaseline(readinessSources, learner.status === "setup_needed");
+
+  const firstRun = needsBaseline;
   const dateLine = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     month: "long",
@@ -212,7 +238,13 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
       <RoleHomeShell
         role="parent"
         header={header}
-        primary={<FirstRunChecklist learner={learner} />}
+        primary={
+          <FirstRunChecklist
+            learner={learner}
+            assessmentDone={parentAssessmentDone === true}
+            baselineDone={baselineDone === true}
+          />
+        }
         rail={<FirstRunRail learnerName={learner.firstName} />}
       />
     );
@@ -239,9 +271,14 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
       ? approval.members.filter((m) => m.active && m.signatureRequired && !m.signed).length
       : 0;
   const iepTeamFailed = iepTeam.status === "error" && iepTeam.error?.code !== "NOT_FOUND";
+  // The assessment/data-requirement inbox source (doc 04): open rebaseline /
+  // stale-evidence findings, server-projected parent copy only.
+  const assessmentFinding = (findings.data ?? []).find(
+    (f) => f.status === "open" && (f.findingType === "rebaseline_due" || f.findingType === "stale_evidence"),
+  );
   // A failed task source means the inbox state is UNKNOWN — never all-clear.
   const failedTaskSources = [
-    ...[brainTasks, recs, sessions, convos].filter((r) => r.status === "error"),
+    ...[brainTasks, recs, sessions, convos, findings].filter((r) => r.status === "error"),
     ...(iepTeamFailed ? [iepTeam] : []),
   ];
   const retryTaskSources = () => failedTaskSources.forEach((r) => r.reload());
@@ -254,6 +291,9 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
   const profileAckTask = openTasks.find((task) => task.kind === "profile_change");
 
   const primaryKind = resolveParentPrimary({
+    // Unreachable here in practice (needsBaseline routes to the first-run
+    // page above) — passed anyway so the ladder input is never a lie.
+    needsBaseline,
     brainReviewPending: Boolean(brainReviewTask),
     profileAckPending: Boolean(profileAckTask),
     recommendationPending: pendingRecs.length > 0,
@@ -283,6 +323,7 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
     openTasks,
     pendingRecs,
     signaturesWaiting,
+    assessmentFinding,
     upcoming,
     unread: (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived),
     locale,
@@ -459,6 +500,19 @@ function buildPrimaryCard({
   const common = { role: "parent", actionType: kind } as const;
 
   switch (kind) {
+    case "baseline":
+      // Doc-04 rung 1. Assessment-first routing: the onboarding assessment
+      // flow chains into the (topology-aware) baseline runner after submit.
+      return (
+        <PrimaryActionCard
+          {...common}
+          icon="🌱"
+          title={t("primary.baseline.title", { name })}
+          why={t("primary.baseline.why", { name })}
+          ctaLabel={t("primary.baseline.cta")}
+          href={`/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}`}
+        />
+      );
     case "brainReview":
     case "profileAck":
       return (
@@ -545,6 +599,7 @@ function buildInboxTasks({
   openTasks,
   pendingRecs,
   signaturesWaiting,
+  assessmentFinding,
   upcoming,
   unread,
   locale,
@@ -555,11 +610,27 @@ function buildInboxTasks({
   openTasks: BrainTask[];
   pendingRecs: Recommendation[];
   signaturesWaiting: number;
+  /** Open rebaseline_due / stale_evidence finding (doc 04 assessment source). */
+  assessmentFinding?: MainBrainFinding;
   upcoming: Session | undefined;
   unread: { id: string; name: string; preview: string }[];
   locale: string;
 }): HomeTask[] {
   const tasks: HomeTask[] = [];
+
+  // Assessment / data requirement: a fresh skills check is due. The context
+  // line is the server-projected parent explanation — never client-invented.
+  if (assessmentFinding) {
+    tasks.push({
+      id: `finding:${assessmentFinding.id}`,
+      category: "required",
+      icon: "🧭",
+      title: t("inbox.rebaseline"),
+      context: assessmentFinding.explanation || undefined,
+      actionLabel: t("inbox.start"),
+      href: `/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(learner.firstName)}`,
+    });
+  }
 
   // IEP signature (server-computed approval state), unless already promoted
   // to L1 by the ladder.
@@ -1024,9 +1095,45 @@ function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learner
 /* First-run (board 1b) — checklist replaces every stat                */
 /* ------------------------------------------------------------------ */
 
-function FirstRunChecklist({ learner }: { learner: Learner }) {
+function FirstRunChecklist({
+  learner,
+  assessmentDone,
+  baselineDone,
+}: {
+  learner: Learner;
+  /** Parent assessment submitted (readiness source `parent_report`). */
+  assessmentDone: boolean;
+  /** Learner baseline finalized (readiness source `learner_baseline`). */
+  baselineDone: boolean;
+}) {
   const t = useTranslations("parent.home");
   const name = learner.firstName;
+  // Step 3 targets the actually-next input: the parent assessment first (its
+  // flow chains into the topology-aware baseline runner on submit), else the
+  // adaptive baseline directly. Never the retired legacy quiz route.
+  const assessmentHref = `/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}`;
+  const baselineHref = `/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`;
+  const stepThree = !assessmentDone
+    ? baselineDone
+      ? {
+          label: t("firstRun.stepAssessment"),
+          why: t("firstRun.stepAssessmentWhy", { name }),
+          cta: t("firstRun.finishAssessment"),
+          href: assessmentHref,
+        }
+      : {
+          label: t("firstRun.stepBaseline", { name }),
+          why: t("firstRun.stepBaselineWhy"),
+          cta: t("firstRun.startBaseline"),
+          href: assessmentHref,
+        }
+    : {
+        label: t("firstRun.stepBaseline", { name }),
+        why: t("firstRun.stepBaselineWhy"),
+        cta: t("firstRun.startBaseline"),
+        href: baselineHref,
+      };
+  const stepThreeDone = assessmentDone && baselineDone;
 
   return (
     <section className="rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
@@ -1040,27 +1147,45 @@ function FirstRunChecklist({ learner }: { learner: Learner }) {
       <ol className="mt-4 flex flex-col gap-2.5">
         <ChecklistRow done label={t("firstRun.stepAccount")} />
         <ChecklistRow done label={t("firstRun.stepLearner", { name })} />
-        <li className="flex flex-wrap items-center gap-3 rounded-[16px] border-[1.5px] border-primary bg-card px-4 py-3.5">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-white">
-            3
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-extrabold text-ink">
-              {t("firstRun.stepBaseline", { name })}
+        {stepThreeDone ? (
+          <ChecklistRow done label={t("firstRun.stepBaseline", { name })} />
+        ) : (
+          <li className="flex flex-wrap items-center gap-3 rounded-[16px] border-[1.5px] border-primary bg-card px-4 py-3.5">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-white">
+              3
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-[13.5px] font-extrabold text-ink">{stepThree.label}</div>
+              <div className="text-[12.5px] text-muted">{stepThree.why}</div>
             </div>
-            <div className="text-[12.5px] text-muted">{t("firstRun.stepBaselineWhy")}</div>
-          </div>
-          <Button shape="rounded" size="sm" href="/onboarding/baseline">
-            {t("firstRun.startBaseline")}
-          </Button>
-        </li>
-        <li className="flex items-center gap-3 rounded-[16px] border border-subtle bg-surface px-4 py-3 text-muted">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--border-default)] text-[13px] font-extrabold">
-            4
-          </span>
-          <span className="flex-1 text-[13px] font-bold">{t("firstRun.stepFirstLesson")}</span>
-          <span aria-hidden>🔒</span>
-        </li>
+            <Button shape="rounded" size="sm" href={stepThree.href}>
+              {stepThree.cta}
+            </Button>
+          </li>
+        )}
+        {baselineDone ? (
+          // The baseline is in: the first lesson unlocks (learning-svc's
+          // baseline_required gate opens on the same state).
+          <li className="flex flex-wrap items-center gap-3 rounded-[16px] border border-subtle bg-card px-4 py-3">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-[13px] font-extrabold text-emerald-600">
+              4
+            </span>
+            <span className="flex-1 text-[13px] font-bold text-ink">
+              {t("firstRun.stepFirstLessonReady")}
+            </span>
+            <Button shape="rounded" size="sm" variant="secondary" href="/onboarding/pin-gate">
+              {t("firstRun.startFirstLesson")}
+            </Button>
+          </li>
+        ) : (
+          <li className="flex items-center gap-3 rounded-[16px] border border-subtle bg-surface px-4 py-3 text-muted">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--border-default)] text-[13px] font-extrabold">
+              4
+            </span>
+            <span className="flex-1 text-[13px] font-bold">{t("firstRun.stepFirstLesson")}</span>
+            <span aria-hidden>🔒</span>
+          </li>
+        )}
         <li className="flex items-center gap-3 rounded-[16px] border border-subtle bg-card px-4 py-3">
           <span aria-hidden>＋</span>
           <span className="flex-1 text-[13px] font-bold text-ink">{t("firstRun.stepInvite")}</span>

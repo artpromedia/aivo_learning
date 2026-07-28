@@ -401,9 +401,12 @@ test("caregiver home uses the access-grant model, not the parent roster", () => 
   assert.match(home, /caregiver\.progress\.view/);
   assert.match(home, /caregiver\.assignments\.view/);
   assert.match(home, /caregiver\.schedule\.view/);
-  assert.match(home, /caregiver\.goals\.view/);
   assert.match(home, /caregiver\.reports\.view/);
   assert.doesNotMatch(home, /listLearnersForParent/);
+  // The IEP-goals module moved off the recomposed home (board 1k) — its
+  // permission gate lives with the goals surface now.
+  const extras = read("apps/mobile/src/screens/CaregiverExtras.tsx");
+  assert.match(extras, /caregiver\.goals\.view/);
   const scope = read("apps/mobile/src/caregiverScope.ts");
   assert.match(scope, /listAccessibleLearners/);
   assert.match(scope, /getEffectivePermissions/);

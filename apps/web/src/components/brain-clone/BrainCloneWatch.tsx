@@ -345,6 +345,31 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                 <li key={i}>{b}</li>
               ))}
             </ul>
+            {/* Per-item CTAs (design §8.1): each missing required input links
+                straight to its real flow — assessment first (it chains into
+                the baseline runner), the adaptive baseline directly otherwise. */}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ready.sources.some((s) => s.type === "parent_report" && s.status !== "complete") && (
+                <Button
+                  size="sm"
+                  shape="rounded"
+                  variant="secondary"
+                  href={`/onboarding/assessment?learnerId=${encodeURIComponent(learnerId)}`}
+                >
+                  Finish the parent assessment
+                </Button>
+              )}
+              {ready.sources.some((s) => s.type === "learner_baseline" && s.status !== "complete") && (
+                <Button
+                  size="sm"
+                  shape="rounded"
+                  variant="secondary"
+                  href={`/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(firstName)}`}
+                >
+                  Take the baseline with {firstName}
+                </Button>
+              )}
+            </div>
           </Card>
         )}
         <BrainInputSourcesPanel readiness={ready} />

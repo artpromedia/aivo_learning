@@ -2,9 +2,9 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, LearnerUsageInfo, LearnerEntitlementSnapshot, Session, Conversation } from "@mobile/shared";
+import type { Learner, Session, Conversation } from "@mobile/shared";
 import type { Recommendation } from "@/lib/contracts/types";
-import type { BrainTask, TaskCenter } from "@/lib/api/main-brain";
+import type { BrainTask, MainBrainFinding, TaskCenter } from "@/lib/api/main-brain";
 import { listAdaptationExplainability, type AdaptationExplainabilityEvent } from "@/lib/api/adaptive-learning";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import type { DetailRef } from "@mobile/AppContext";
@@ -14,7 +14,6 @@ import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { LearnerSwitcher } from "@mobile/components/LearnerPicker";
-import { homeWaveEnabled } from "@mobile/homeFlags";
 import {
   CompactEmptyState,
   HomeContextHeader,
@@ -29,6 +28,7 @@ import {
 } from "@mobile/components/home/HomeKit";
 import {
   isOpenHomework,
+  resolveNeedsBaseline,
   resolveParentPrimary,
   type HomeTask,
   type ParentPrimaryKind,
@@ -47,12 +47,11 @@ import {
  * AppContext and is resolved here through the same `useGuardianLearners` hook
  * every other guardian surface uses, so there is now one answer.
  *
- * Role Home Framework W2 (board 1g, docs 03/04): behind `homeWaveEnabled("w2")`
- * the HOME view recomposes into the ladder home — context header → L1
- * PrimaryActionCard (doc-04 ladder via the shared resolver) → L2 PriorityInbox
- * → Today chips → insight. The roster view (`screen === "learners"`, the
- * Learners tab) and the entire flag-off path keep the legacy composition —
- * rollback is a build with the flag unset.
+ * Role Home Framework (board 1g, docs 03/04): the HOME view is the ladder
+ * home — context header → L1 PrimaryActionCard (doc-04 ladder via the shared
+ * resolver) → L2 PriorityInbox → Today chips → insight. The roster view
+ * (`screen === "learners"`, the Learners tab) keeps the roster composition
+ * below; the legacy flag-off home was retired in the W6 cleanup.
  */
 
 /* A brain task that still needs the parent (task-center statuses). */
@@ -60,14 +59,13 @@ const OPEN_TASK_STATUSES = new Set(["pending", "delivered", "failed", "read"]);
 const openBrainTasks = (tasks: BrainTask[] | null | undefined): BrainTask[] =>
   (tasks ?? []).filter((task) => OPEN_TASK_STATUSES.has(task.status));
 
-const W2 = homeWaveEnabled("w2");
-
 export function ParentHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, screen, setScreen, setDetail, navigate } = useApp();
   const t = useTranslations("mobile.pages.parentHome");
   const tp = useTranslations("parent.home");
   const th = useTranslations("home.common");
   const tf = useTranslations("home.freshness");
+  const tTutors = useTranslations("tutors");
   const parentId = useSessionUserId();
   const r = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
   const rosterView = screen === "learners";
@@ -79,11 +77,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   // longer returned — removed, or access changed — cannot stay selected.
   const active = list.find((l) => l.id === selectedId) ?? list[0];
   const activeLearnerId = active?.id ?? "";
-  const activeLearnerName = active?.firstName;
 
-  // Web parity: the parent home (ParentHomeView) + learners overview (LearnersView)
-  // read the selected learner's dashboard, IEP, activity feed, homework, mastery,
-  // team members and family recommendations to build the at-a-glance summary.
+  // Web ParentHomeV2 parity: the selected learner's dashboard, IEP, homework
+  // and family recommendations drive the ladder home. (The legacy at-a-glance
+  // strip and its activity/mastery/team reads retired with the W6 cleanup;
+  // the weekly tutor-time meter lives on the billing surface.)
   const dash = useData<any>(
     () => (activeLearnerId ? (api.getLearnerDashboard(activeLearnerId) as any) : present<any>(undefined)),
     [activeLearnerId],
@@ -94,23 +92,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     [activeLearnerId],
     undefined as never,
   );
-  const activity = useData<any[]>(
-    () => (activeLearnerId ? (api.getActivityFeed(activeLearnerId) as any) : present<any[]>([])),
-    [activeLearnerId],
-    [],
-  );
   const homework = useData<any[]>(
     () => (activeLearnerId ? (api.listHomework(activeLearnerId) as any) : present<any[]>([])),
-    [activeLearnerId],
-    [],
-  );
-  const mastery = useData<any>(
-    () => (activeLearnerId ? (api.getMasteryMap(activeLearnerId) as any) : present<any>(undefined)),
-    [activeLearnerId],
-    undefined as never,
-  );
-  const team = useData<any[]>(
-    () => (activeLearnerId ? (api.listTeamMembers(activeLearnerId) as any) : present<any[]>([])),
     [activeLearnerId],
     [],
   );
@@ -119,56 +102,51 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     [activeLearnerId],
     [],
   );
-  // Web parity (ParentHomeView TutorTimeCard): the Free-plan weekly tutor-time
-  // meter reads the REAL usage + entitlement snapshots for the primary learner.
-  const usage = useData<LearnerUsageInfo | undefined>(
-    () => (activeLearnerId ? api.getLearnerUsage(activeLearnerId) : present<LearnerUsageInfo | undefined>(undefined)),
-    [activeLearnerId],
-    undefined,
-  );
-  const ents = useData<LearnerEntitlementSnapshot | undefined>(
-    () => (activeLearnerId ? api.getLearnerEntitlements(activeLearnerId) : present<LearnerEntitlementSnapshot | undefined>(undefined)),
-    [activeLearnerId],
-    undefined,
-  );
-
-  // ── W2 reads (ParentHomeV2 parity; gated so the legacy build issues no new
-  // fetches). All keyed to the resolved activeLearnerId like everything above.
   const brainTasks = useData<TaskCenter | null>(
-    () => (W2 && activeLearnerId ? api.listBrainTasks("active") : present<TaskCenter | null>(null)),
+    () => (activeLearnerId ? api.listBrainTasks("active") : present<TaskCenter | null>(null)),
     [activeLearnerId],
     null,
   );
   const sessions = useData<Session[]>(
-    () => (W2 && activeLearnerId ? api.listSessions(activeLearnerId) : present<Session[]>([])),
+    () => (activeLearnerId ? api.listSessions(activeLearnerId) : present<Session[]>([])),
     [activeLearnerId],
     [],
   );
   const convos = useData<Conversation[]>(
-    () => (W2 && activeLearnerId ? api.listConversations() : present<Conversation[]>([])),
+    () => (activeLearnerId ? api.listConversations() : present<Conversation[]>([])),
     [activeLearnerId],
     [],
   );
   const insight = useData<AdaptationExplainabilityEvent[]>(
     () =>
-      W2 && activeLearnerId
+      activeLearnerId
         ? listAdaptationExplainability(activeLearnerId)
         : present<AdaptationExplainabilityEvent[]>([]),
     [activeLearnerId],
     [],
   );
-
-  const summaryBits = [
-    (dash.data as any)?.lessonRuns?.length ? t("recentLessonsCount", { count: (dash.data as any).lessonRuns.length }) : null,
-    ((iep.data as any)?.goals?.length) ? t("iepGoalsCount", { count: (iep.data as any).goals.length }) : null,
-    homework.data?.length ? t("homeworkCount", { count: homework.data.length }) : null,
-    activity.data?.length ? t("updatesCount", { count: activity.data.length }) : null,
-    ((mastery.data as any)?.skills?.length ?? (mastery.data as any)?.subjects?.length)
-      ? t("skillsTrackedCount", { count: (mastery.data as any).skills?.length ?? (mastery.data as any).subjects?.length })
-      : null,
-    team.data?.length ? t("careTeamCount", { count: team.data.length }) : null,
-    recs.data?.length ? t("tipsCount", { count: recs.data.length }) : null,
-  ].filter(Boolean);
+  // Signatures still owed on the current IEP version — the SERVER-computed
+  // approval state (web ParentHomeV2 parity). NOT_FOUND means no IEP on file.
+  const iepTeam = useData<Awaited<ReturnType<typeof api.getIepTeam>>["data"] | null>(
+    () => (activeLearnerId ? (api.getIepTeam(activeLearnerId) as any) : present<null>(null)),
+    [activeLearnerId],
+    null,
+  );
+  // Assessment truth (doc 04 rung 1 / board 1b): the readiness report reads
+  // the real assessment/baseline stores — first-run is decided from HERE,
+  // never from the IEP-derived learner.status (web ParentHomeV2 parity).
+  const readiness = useData<Awaited<ReturnType<typeof api.getBrainCloneReadiness>>["data"] | null>(
+    () => (activeLearnerId ? (api.getBrainCloneReadiness(activeLearnerId) as any) : present<null>(null)),
+    [activeLearnerId],
+    null,
+  );
+  // Open Main Brain findings — rebaseline_due / stale_evidence feed the inbox
+  // as the assessment/data-requirement task source.
+  const findings = useData<MainBrainFinding[]>(
+    () => (activeLearnerId ? (api.listFindings(activeLearnerId) as any) : present<MainBrainFinding[]>([])),
+    [activeLearnerId],
+    [],
+  );
 
   const open = (l: Learner) => {
     setActiveLearnerId(l.id);
@@ -176,36 +154,13 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     setScreen("learner-detail");
   };
 
-  // Weekly tutor-time meter (web TutorTimeCard parity): only metered (Free) plans
-  // render it; unlimited plans stay quiet. When usage is unreachable but the
-  // entitlement snapshot says Free, show an honest "unavailable" hint instead of
-  // fabricated numbers.
-  const metered =
-    usage.status === "success" && usage.data?.usageLimited === true && usage.data.weeklyLimitSeconds != null;
-  const freeByEntitlements = ents.status === "success" && ents.data?.planId === "free";
-  const showTutorTime =
-    usage.status !== "loading" && (metered || (usage.status === "error" && freeByEntitlements));
-  const includedTutors: string[] = [];
-  if (ents.status === "success" && ents.data) {
-    const seen = new Set<string>();
-    for (const subj of ents.data.subjects) {
-      if (!subj.allowed || seen.has(subj.tutorKey)) continue;
-      seen.add(subj.tutorKey);
-      includedTutors.push(`${subj.tutorKey.charAt(0).toUpperCase() + subj.tutorKey.slice(1)} — ${subj.subjectName}`);
-    }
-  }
-  const limitMins = metered ? Math.round((usage.data!.weeklyLimitSeconds ?? 0) / 60) : null;
-  const usedMins = metered ? Math.round((usage.data!.usedSeconds + usage.data!.reservedSeconds) / 60) : null;
-  const remainingMins =
-    metered && usage.data!.remainingSeconds != null ? Math.max(0, Math.floor(usage.data!.remainingSeconds / 60)) : null;
-  const usedPct =
-    limitMins && usedMins != null ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
-  const resetDate =
-    metered && usage.data!.resetsAt ? new Date(usage.data!.resetsAt).toLocaleDateString() : null;
-
-  // ── W2 home composition (board 1g) ────────────────────────────────────────
-  if (W2 && !rosterView) {
-    const greeting = t("greeting", { name: currentUser?.firstName ?? t("there") });
+  // ── Home composition (board 1g) ───────────────────────────────────────────
+  if (!rosterView) {
+    // Time-of-day greeting (board 1a/1g parity with web).
+    const hour = new Date().getHours();
+    const greetingKey =
+      hour < 12 ? "greetingMorning" : hour < 18 ? "greetingAfternoon" : "greetingEvening";
+    const greeting = tp(greetingKey, { name: currentUser?.firstName ?? t("there") });
     const switcher = <LearnerSwitcher list={list} activeId={activeLearnerId} onPick={setActiveLearnerId} />;
 
     // Roster still resolving — structure-true skeleton under the one greeting.
@@ -226,9 +181,19 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       };
       const name = active.firstName;
 
+      // Real assessment state via the SHARED doc-04 resolver; when the read
+      // failed the answer is unknown and the legacy learner.status heuristic
+      // is the honest fallback (web ParentHomeV2 parity).
+      const readinessSources =
+        readiness.status === "success" ? ((readiness.data as any)?.sources ?? null) : null;
+      const needsBaseline = resolveNeedsBaseline(
+        readinessSources,
+        active.status === "setup_needed",
+      );
+
       // First-run (board 1b): the baseline card IS the home — no zeros, no
       // stats, one quiet line where the story will grow.
-      if (active.status === "setup_needed") {
+      if (needsBaseline) {
         return (
           <View>
             <HomeContextHeader greeting={greeting} switcher={switcher} />
@@ -261,7 +226,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
 
       const dashFailed = dash.status === "error";
       const engagement = dashFailed ? undefined : (dash.data as any)?.engagement;
-      const runs: { status: string; title: string }[] = dashFailed ? [] : ((dash.data as any)?.lessonRuns ?? []);
+      const runs: { status: string; title: string; subject?: string; tutorId?: string }[] =
+        dashFailed ? [] : ((dash.data as any)?.lessonRuns ?? []);
 
       // Invariant 3: the task-center feed is account-wide — only this
       // learner's tasks (or truly learner-less account tasks) may drive the
@@ -278,13 +244,26 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         upcoming?.kind === "meeting" &&
         minutesUntil(upcoming.startsAt) !== null &&
         (minutesUntil(upcoming.startsAt) as number) <= 60;
+      // Server-computed approval state only — never derived from goal data.
+      const approval = iepTeam.status === "success" ? (iepTeam.data as any)?.approval ?? null : null;
+      const signaturesWaiting =
+        approval && !approval.signaturesComplete
+          ? approval.members.filter((m: any) => m.active && m.signatureRequired && !m.signed).length
+          : 0;
+      // Assessment/data-requirement inbox source (doc 04): server-projected
+      // parent copy only.
+      const assessmentFinding = (findings.data ?? []).find(
+        (f) => f.status === "open" && (f.findingType === "rebaseline_due" || f.findingType === "stale_evidence"),
+      );
 
       const primaryKind = resolveParentPrimary({
+        // Unreachable here (needsBaseline rendered the first-run card above)
+        // — passed anyway so the ladder input is never a lie.
+        needsBaseline,
         brainReviewPending: Boolean(brainReviewTask),
         profileAckPending: Boolean(profileAckTask),
         recommendationPending: pendingRecs.length > 0,
-        // G2a: no signature/consent task exists on the wire yet — safe state.
-        iepSignatureRequired: false,
+        iepSignatureRequired: signaturesWaiting > 0,
         meetingWithinHour: Boolean(meetingSoon),
         lessonActiveOrReady: runs.some((run) => run.status === "in_progress" || run.status === "ready"),
       });
@@ -304,6 +283,8 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         primaryKind,
         openTasks,
         pendingRecs,
+        signaturesWaiting,
+        assessmentFinding,
         upcoming,
         unread: (convos.data ?? []).filter((c) => c.unread > 0 && !c.archived),
       });
@@ -396,7 +377,12 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                   <View style={s.inLessonRow}>
                     <View style={s.inLessonDot} />
                     <Text style={s.inLessonText} numberOfLines={1}>
-                      {tp("today.inLessonNow", { title: activeRun.title })}
+                      {activeRun.subject && activeRun.tutorId
+                        ? tp("today.inLessonNowWith", {
+                            subject: tTutors(`subjects.${activeRun.subject}`),
+                            tutor: tTutors(activeRun.tutorId),
+                          })
+                        : tp("today.inLessonNow", { title: activeRun.title })}
                     </Text>
                   </View>
                 ) : null}
@@ -440,7 +426,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       );
     }
     // No resolvable learner (empty roster or a failed roster read): fall
-    // through to the legacy composition — its DataState carries the honest
+    // through to the roster composition — its DataState carries the honest
     // error/empty states and the one allowed onboarding action (add learner).
   }
 
@@ -451,46 +437,6 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       {/* Multi-learner families: the same chip row every other guardian surface
           renders, so "whose data is this?" is answered on the screen itself. */}
       <LearnerSwitcher list={list} activeId={activeLearnerId} onPick={setActiveLearnerId} />
-      {!rosterView && summaryBits.length > 0 ? (
-        <Card>
-          <Text style={s.summaryHeading}>{t("atAGlance", { name: activeLearnerName ?? t("yourLearner") })}</Text>
-          <Text style={s.summaryBits}>{summaryBits.join(" · ")}</Text>
-        </Card>
-      ) : null}
-
-      {!rosterView && showTutorTime ? (
-        <Card>
-          <View style={s.tutorTimeHead}>
-            <Text style={s.summaryHeading}>{t("weeklyTutorTime")}</Text>
-            <Pressable
-              onPress={() => setScreen("billing")}
-              accessibilityRole="button"
-              accessibilityLabel={t("upgradeA11y")}
-              style={s.upgradeBtn}
-            >
-              <Text style={s.upgradeText}>{t("upgrade")}</Text>
-            </Pressable>
-          </View>
-          {metered ? (
-            <>
-              <Text style={s.tutorTimeUsed}>
-                {t("usedThisWeek", { used: usedMins ?? 0, limit: limitMins ?? 0 })}
-                {remainingMins != null ? ` · ${t("minLeft", { mins: remainingMins })}` : ""}
-                {resetDate ? ` · ${t("resets", { date: resetDate })}` : ""}
-              </Text>
-              <View style={s.meterTrack} accessibilityRole="progressbar">
-                <View style={[s.meterFill, { width: `${usedPct}%` }]} />
-              </View>
-            </>
-          ) : (
-            <Text style={s.tutorTimeUsed}>{t("usageUnavailable")}</Text>
-          )}
-          {includedTutors.length > 0 ? (
-            <Text style={s.summaryBits}>{t("includedTutors", { list: includedTutors.join(" · ") })}</Text>
-          ) : null}
-        </Card>
-      ) : null}
-
       <Pressable onPress={() => setScreen("onboarding")} accessibilityRole="button" style={s.addBtn}>
         <Text style={s.addPlus}>＋</Text>
         <Text style={s.addText}>{t("addLearner")}</Text>
@@ -531,7 +477,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* W2 builders — web ParentHomeV2 parity, native screen ids            */
+/* Home builders — web ParentHomeV2 parity, native screen ids          */
 /* ------------------------------------------------------------------ */
 
 interface PrimaryContent {
@@ -581,6 +527,17 @@ function primaryContent({
   lessonActive: boolean;
 }): PrimaryContent {
   switch (kind) {
+    case "baseline":
+      // Doc-04 rung 1 (defensive: first-run normally renders its own card).
+      // The mobile onboarding flow chains assessment → baseline.
+      return {
+        icon: "🌱",
+        title: tp("primary.baseline.title", { name }),
+        why: tp("primary.baseline.why", { name }),
+        ctaLabel: tp("primary.baseline.cta"),
+        screen: "onboarding",
+        withDetail: true,
+      };
     case "brainReview":
     case "profileAck":
       return {
@@ -599,6 +556,18 @@ function primaryContent({
         why: firstRec?.summary,
         ctaLabel: tp("primary.recommendation.cta"),
         screen: "brain",
+        withDetail: true,
+      };
+    case "iepSignature":
+      // Web parity: the signature CTA. No parent-side mobile IEP screen
+      // exists, so LearnerDetail (which surfaces the IEP goals) is the honest
+      // in-role destination.
+      return {
+        icon: "✍️",
+        title: tp("primary.iepSignature.title", { name }),
+        why: tp("primary.iepSignature.why"),
+        ctaLabel: tp("primary.iepSignature.cta"),
+        screen: "learner-detail",
         withDetail: true,
       };
     case "meetingSoon":
@@ -637,6 +606,8 @@ function buildInboxTasks({
   primaryKind,
   openTasks,
   pendingRecs,
+  signaturesWaiting,
+  assessmentFinding,
   upcoming,
   unread,
 }: {
@@ -644,10 +615,42 @@ function buildInboxTasks({
   primaryKind: ParentPrimaryKind;
   openTasks: BrainTask[];
   pendingRecs: Recommendation[];
+  signaturesWaiting: number;
+  /** Open rebaseline_due / stale_evidence finding (doc 04 assessment source). */
+  assessmentFinding?: MainBrainFinding;
   upcoming: Session | undefined;
   unread: Conversation[];
 }): HomeTask[] {
   const tasks: HomeTask[] = [];
+
+  // Assessment / data requirement: a fresh skills check is due. The context
+  // is the server-projected parent explanation — never client-invented. The
+  // mobile baseline runs inside the onboarding flow.
+  if (assessmentFinding) {
+    tasks.push({
+      id: `finding:${assessmentFinding.id}`,
+      category: "required",
+      icon: "🧭",
+      title: tp("inbox.rebaseline"),
+      context: assessmentFinding.explanation || undefined,
+      actionLabel: tp("inbox.start"),
+      screen: "onboarding",
+    });
+  }
+
+  // IEP signature (server-computed approval state), unless promoted to L1.
+  if (signaturesWaiting > 0 && primaryKind !== "iepSignature") {
+    tasks.push({
+      id: "iep:signature",
+      category: "required",
+      icon: "✍️",
+      title: tp("iepSignature.title"),
+      context: tp("iepSignature.waiting", { count: signaturesWaiting }),
+      statusChip: tp("iepSignature.chip"),
+      actionLabel: tp("iepSignature.cta"),
+      screen: "learner-detail",
+    });
+  }
 
   // Brain/profile tasks not already promoted to L1.
   const promoted = new Set<string>();
@@ -680,7 +683,7 @@ function buildInboxTasks({
         icon: "💡",
         title: tp("inbox.recommendation", { title: rec.title }),
         context: rec.summary,
-        actionLabel: tp("inbox.review"),
+        actionLabel: tp("inbox.seeWhy"),
         screen: "brain",
       });
     }
@@ -762,16 +765,8 @@ const s = StyleSheet.create({
   addBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1.5, borderColor: C.primaryLight, borderStyle: "dashed", borderRadius: 14, paddingVertical: 13, marginBottom: 14 },
   addPlus: { color: C.primary, fontWeight: "800", fontSize: 18, lineHeight: 20 },
   addText: { color: C.primary, fontWeight: "800", fontSize: 14.5 },
-  summaryHeading: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  summaryBits: { fontSize: 12.5, color: C.muted, marginTop: 4 },
-  tutorTimeHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  tutorTimeUsed: { fontSize: 12.5, color: C.ink, fontWeight: "700", marginTop: 6 },
-  meterTrack: { height: 8, borderRadius: 4, backgroundColor: C.borderSoft, marginTop: 6, overflow: "hidden" },
-  meterFill: { height: 8, borderRadius: 4, backgroundColor: C.primary },
-  upgradeBtn: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
-  upgradeText: { color: "#fff", fontWeight: "800", fontSize: 12.5 },
 
-  // W2 home (board 1g)
+  // Home (board 1g)
   inLessonRow: {
     flexDirection: "row",
     alignItems: "center",

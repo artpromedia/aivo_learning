@@ -8,6 +8,7 @@ import {
   orderHomeTasks,
   resolveCaregiverPrimary,
   resolveLearnerMission,
+  resolveNeedsBaseline,
   resolveParentPrimary,
   resolveTeacherPrimary,
   resolveTherapistPrimary,
@@ -77,6 +78,36 @@ describe("priority inbox ordering", () => {
     expect(HOME_INBOX_CAP).toBe(3);
     expect(visible.map((t) => t.id)).toEqual(["2", "4", "3"]);
     expect(totalCount).toBe(5);
+  });
+});
+
+describe("resolveNeedsBaseline — doc-04 rung-1 truth from the readiness report", () => {
+  const complete = (type: string) => ({ type, status: "complete" });
+  const pending = (type: string) => ({ type, status: "pending" });
+
+  it("both required sources complete → no baseline needed (fallback ignored)", () => {
+    expect(
+      resolveNeedsBaseline([complete("parent_report"), complete("learner_baseline")], true),
+    ).toBe(false);
+  });
+
+  it("either required source pending → baseline needed", () => {
+    expect(
+      resolveNeedsBaseline([pending("parent_report"), complete("learner_baseline")], false),
+    ).toBe(true);
+    expect(
+      resolveNeedsBaseline([complete("parent_report"), pending("learner_baseline")], false),
+    ).toBe(true);
+  });
+
+  it("failed read (null) falls back to the caller's heuristic — never fabricated", () => {
+    expect(resolveNeedsBaseline(null, true)).toBe(true);
+    expect(resolveNeedsBaseline(null, false)).toBe(false);
+  });
+
+  it("a malformed report missing a required row falls back instead of guessing", () => {
+    expect(resolveNeedsBaseline([complete("parent_report")], false)).toBe(false);
+    expect(resolveNeedsBaseline([], true)).toBe(true);
   });
 });
 

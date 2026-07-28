@@ -165,6 +165,31 @@ export interface ParentPrimaryInput {
   lessonActiveOrReady?: boolean;
 }
 
+/** The readiness-report source rows the baseline resolver reads. */
+export interface ReadinessSourceLike {
+  type: string;
+  status: string;
+}
+
+/**
+ * Doc-04 rung-1 truth, shared web/native: whether the required first-run
+ * inputs (submitted parent assessment + completed baseline) are still
+ * outstanding, resolved from the brain-readiness report's required source
+ * rows. `sources: null` means the readiness read FAILED — the caller's
+ * legacy heuristic is the honest fallback. A report missing either required
+ * row is malformed, and the resolver refuses to guess from it.
+ */
+export function resolveNeedsBaseline(
+  sources: ReadinessSourceLike[] | null,
+  fallback: boolean,
+): boolean {
+  if (!sources) return fallback;
+  const parent = sources.find((s) => s.type === "parent_report");
+  const baseline = sources.find((s) => s.type === "learner_baseline");
+  if (!parent || !baseline) return fallback;
+  return parent.status !== "complete" || baseline.status !== "complete";
+}
+
 /**
  * Doc 04 ladder. "Open learning" NEVER outranks a required review (rungs
  * 2–5) — that ordering is the point of the redesign.

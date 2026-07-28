@@ -2,8 +2,8 @@
 
 /**
  * Therapist home — Role Home Framework recomposition (board 1e, docs 03/07).
- * Renders behind `homeFramework.w4`; the legacy TherapistHome stays intact
- * for rollback.
+ * The only therapist home — the legacy KPI-first composition was retired in
+ * the W6 cleanup.
  *
  * Composition: context header (greeting + date + caseload context line) →
  * L1 PrimaryActionCard resolved by the doc-07 ladder → L2 PriorityInbox

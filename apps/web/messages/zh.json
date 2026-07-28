@@ -1531,6 +1531,11 @@
       "viewFullIep": "查看完整 IEP 报告",
       "iepUnavailableBody": "IEP 详情暂时无法加载。仪表板的其他部分是最新的——请稍后重试。",
       "primary": {
+        "baseline": {
+          "title": "和{name}一起完成15分钟的基线评估",
+          "why": "趣味活动帮助找到合适的起点 — {name}的课程将据此调整",
+          "cta": "开始基线评估"
+        },
         "brainReview": {
           "title": "{name} 的学习档案已更新——经你审阅后变更才会生效",
           "why": "变更生效前需要你先审阅",
@@ -1569,6 +1574,8 @@
         "open": "打开",
         "review": "审阅",
         "seeWhy": "查看原因",
+        "rebaseline": "该做一次新的技能检查了",
+        "start": "开始",
         "reply": "回复",
         "see": "查看",
         "due": "截止 {date}",
@@ -1632,7 +1639,12 @@
         "stepBaseline": "一起完成 15 分钟基线评估",
         "stepBaselineWhy": "用轻松的小活动找到起点——随时可以暂停",
         "startBaseline": "开始基线评估",
+        "stepAssessment": "完成您的家长问卷",
+        "stepAssessmentWhy": "回答几个问题 — {name}的课程将根据您的回答进行调整",
+        "finishAssessment": "完成问卷",
         "stepFirstLesson": "第一节课——完成基线评估后解锁",
+        "stepFirstLessonReady": "第一节课 — 随时可以开始",
+        "startFirstLesson": "打开学习",
         "stepInvite": "邀请你的关怀团队——可选，随时都行",
         "invite": "邀请",
         "whatNext": "接下来会发生什么",

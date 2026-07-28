@@ -9,6 +9,7 @@ import { getSession } from "@/lib/auth/session";
 import { mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
+import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -185,8 +186,14 @@ export async function GET() {
         ))
       : [];
     const learnersWithIep = new Set(ieps.map((row) => row.learnerId));
+    const setup = await resolveSetupState(db, auth.actor.tenantId, learnerIds);
 
-    const data: Learner[] = rows.map((row) => toLearnerDto(row, learnersWithIep.has(row.id)));
+    const data: Learner[] = rows.map((row) =>
+      toLearnerDto(row, {
+        hasIep: learnersWithIep.has(row.id),
+        setupComplete: setupComplete(setup, row.id),
+      }),
+    );
 
     // When the legacy local roster is empty, fall through to family-svc — that's where a real
     // parent's learners actually live in production. Bug repro: a learner created via the
@@ -275,6 +282,7 @@ export async function POST(req: Request) {
       details: { gradeBand: String(body?.grade ?? "") },
     });
 
-    return ok(toLearnerDto(row, false));
+    // A just-created learner has no assessment or baseline yet: setup pending.
+    return ok(toLearnerDto(row, { hasIep: false, setupComplete: false }));
   });
 }

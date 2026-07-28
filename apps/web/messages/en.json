@@ -960,6 +960,11 @@
       "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
       "addFirstLearner": "Add a learner",
       "primary": {
+        "baseline": {
+          "title": "Take the 15-minute baseline with {name}",
+          "why": "Playful activities that find the right starting point — {name}'s lessons adapt from it",
+          "cta": "Start the baseline"
+        },
         "brainReview": {
           "title": "{name}'s learning profile was updated — your review unlocks the changes",
           "why": "A review from you is needed before the changes take effect",
@@ -998,6 +1003,8 @@
         "open": "Open",
         "review": "Review",
         "seeWhy": "See why",
+        "rebaseline": "Time for a fresh skills check",
+        "start": "Start",
         "reply": "Reply",
         "see": "See",
         "due": "Due {date}",
@@ -1061,7 +1068,12 @@
         "stepBaseline": "Take the 15-minute baseline together",
         "stepBaselineWhy": "Playful activities that find a starting point — pause anytime",
         "startBaseline": "Start the baseline",
+        "stepAssessment": "Finish your parent assessment",
+        "stepAssessmentWhy": "A few questions from you — {name}'s lessons adapt from your answers",
+        "finishAssessment": "Finish the assessment",
         "stepFirstLesson": "First lesson — unlocks after the baseline",
+        "stepFirstLessonReady": "First lesson — ready when you are",
+        "startFirstLesson": "Open learning",
         "stepInvite": "Invite your care team — optional, anytime",
         "invite": "Invite",
         "whatNext": "What happens next",

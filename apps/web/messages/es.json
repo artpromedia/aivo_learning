@@ -1531,6 +1531,11 @@
       "viewFullIep": "Ver el informe completo del IEP",
       "iepUnavailableBody": "Los detalles del IEP no están disponibles en este momento. El resto del panel está actualizado; inténtalo de nuevo en un momento.",
       "primary": {
+        "baseline": {
+          "title": "Haz la evaluación inicial de 15 minutos con {name}",
+          "why": "Actividades lúdicas que encuentran el punto de partida adecuado — las lecciones de {name} se adaptan a partir de ella",
+          "cta": "Empezar la evaluación inicial"
+        },
         "brainReview": {
           "title": "Se actualizó el perfil de aprendizaje de {name} — tu revisión activa los cambios",
           "why": "Hace falta tu revisión antes de que los cambios se apliquen",
@@ -1569,6 +1574,8 @@
         "open": "Abrir",
         "review": "Revisar",
         "seeWhy": "Ver por qué",
+        "rebaseline": "Es hora de una nueva revisión de habilidades",
+        "start": "Empezar",
         "reply": "Responder",
         "see": "Ver",
         "due": "Vence {date}",
@@ -1632,7 +1639,12 @@
         "stepBaseline": "Hagan juntos la evaluación inicial de 15 minutos",
         "stepBaselineWhy": "Actividades divertidas que encuentran un punto de partida — pueden pausar cuando quieran",
         "startBaseline": "Comenzar la evaluación inicial",
+        "stepAssessment": "Termina tu cuestionario para padres",
+        "stepAssessmentWhy": "Unas preguntas para ti — las lecciones de {name} se adaptan con tus respuestas",
+        "finishAssessment": "Terminar el cuestionario",
         "stepFirstLesson": "Primera lección — se desbloquea después de la evaluación inicial",
+        "stepFirstLessonReady": "Primera lección — lista cuando quieras",
+        "startFirstLesson": "Abrir el aprendizaje",
         "stepInvite": "Invita a tu equipo de apoyo — opcional, cuando quieras",
         "invite": "Invitar",
         "whatNext": "Qué sigue",

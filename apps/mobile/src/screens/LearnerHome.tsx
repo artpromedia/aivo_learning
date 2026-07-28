@@ -8,7 +8,6 @@ import type { Learner, LessonRun } from "@mobile/shared";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations, type TFn } from "@mobile/i18n";
-import { homeWaveEnabled } from "@mobile/homeFlags";
 import { resolveLearnerMission } from "@/components/home/contract";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak } from "@mobile/speak";
@@ -43,12 +42,10 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const name = learner.data?.firstName ?? t("friendFallback");
   // Continue Quest = the in-progress lesson (else the next "ready"); journey = the lesson sequence.
   const lessons = runs.data ?? [];
-  // W3 (board 1h): the shared web/native mission resolver replaces the ad-hoc
-  // find pair — behavior-identical ("continue" → in-progress run, "start" →
-  // ready run, no run → tutor chooser via the undefined-run branch below).
-  const continueLesson = homeWaveEnabled("w3")
-    ? resolveLearnerMission(lessons).run
-    : lessons.find((l) => l.status === "in_progress") ?? lessons.find((l) => l.status === "ready");
+  // Board 1h: the shared web/native mission resolver ("continue" → the
+  // in-progress run, "start" → the next ready run, no run → tutor chooser
+  // via the undefined-run branch below).
+  const continueLesson = resolveLearnerMission(lessons).run;
   const journeyLessons = lessons.slice(0, 4);
   const doneCount = lessons.filter((l) => l.status === "completed").length;
   const startLesson = (l?: LessonRun) => { if (l) { setStageTutor(l.tutorId); setScreen("stage"); } else { setScreen("tutors"); } };

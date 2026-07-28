@@ -84,18 +84,6 @@ env:
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring:4317"
   RATE_LIMIT_ENABLED: "true"
   CACHE_TTL: "3600"
-  # Role Home Framework waves — W2 parent · W3 learner · W4 teacher+therapist
-  # · W5 caregiver. The web app does NOT deploy from this chart; the values
-  # that actually switch the role homes live in
-  # infra/k8s/web/base/feature-flags-configmap.yaml (aivo-web-flags). These
-  # copies exist so chart services that snapshot resolveEnterpriseFlags()
-  # (identity/admin flag reporting) show the deployed state; keep them in
-  # lockstep with aivo-web-flags.
-  AIVO_FEATURE_HOME_FRAMEWORK_W2: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W3: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W4: "true"
-  AIVO_FEATURE_HOME_FRAMEWORK_W5: "true"
-
   # ---------------------------------------------------------------------------
   # Non-secret runtime configuration (decisions recorded in the credential
   # matrix; secrets NEVER go here — they live in the externalSecrets block).
