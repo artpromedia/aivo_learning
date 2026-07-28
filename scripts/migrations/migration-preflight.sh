@@ -97,7 +97,11 @@ command -v jq >/dev/null 2>&1 || die "jq is required"
 [ -n "${DATABASE_URL:-}" ] || die "DATABASE_URL is not set"
 
 # psql runs fail-closed: stop on first error, no implicit transaction wrapping.
-PSQL=(psql "${DATABASE_URL}" -v ON_ERROR_STOP=1 --no-psqlrc -At)
+# -q is REQUIRED: without it psql prints command tags ("SET") for non-SELECT
+# statements, so a multi -c capture like the advisory-lock probe yields
+# "SET SET t" instead of "t" and the lock check fails closed on a lock nobody
+# holds. Quiet mode suppresses tags/notices; query RESULTS still print.
+PSQL=(psql "${DATABASE_URL}" -v ON_ERROR_STOP=1 --no-psqlrc -Atq)
 
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 AUDIT_STATUS="started"
