@@ -17,9 +17,9 @@
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 502,
-    "serviceWired": 344,
-    "nextLocal": 158,
+    "controls": 505,
+    "serviceWired": 342,
+    "nextLocal": 163,
     "unwired": 0,
     "auditedNextLocalHandlers": 25
   },
@@ -1205,13 +1205,6 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/engagement",
-          "auditWired": null
-        },
-        {
-          "name": "getMasteryMap",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/mastery",
           "auditWired": null
         },
         {
@@ -2912,11 +2905,11 @@
       "persona": "parent",
       "controls": [
         {
-          "name": "getActivityFeed",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/activity",
-          "auditWired": null
+          "name": "getBrainCloneReadiness",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/readiness",
+          "auditWired": false
         },
         {
           "name": "getIEPForLearner",
@@ -2924,6 +2917,13 @@
           "store": "web-bff",
           "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
           "auditWired": null
+        },
+        {
+          "name": "getIepTeam",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/team",
+          "auditWired": false
         },
         {
           "name": "getLearnerDashboard",
@@ -2958,6 +2958,13 @@
           "wire": "service",
           "store": "services/comms-svc",
           "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "listFindings",
+          "wire": "service",
+          "store": "services/recommendations-svc",
+          "path": "/api/findings/learner/${encodeURIComponent(learnerId)}?status=${status}",
           "auditWired": null
         },
         {
@@ -3499,6 +3506,13 @@
           "auditWired": null
         },
         {
+          "name": "listParentTasks",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/tasks?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
           "name": "listRecommendations",
           "wire": "service",
           "store": "services/family-svc",
@@ -3673,11 +3687,25 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "getBrainCloneReadiness",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/readiness",
+          "auditWired": false
+        },
+        {
           "name": "getIEPForLearner",
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
           "auditWired": null
+        },
+        {
+          "name": "getIepTeam",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/${encodeURIComponent(learnerId)}/team",
+          "auditWired": false
         },
         {
           "name": "getLearnerDashboard",
@@ -3719,6 +3747,13 @@
           "wire": "service",
           "store": "services/comms-svc",
           "path": "/api/comms/threads",
+          "auditWired": null
+        },
+        {
+          "name": "listFindings",
+          "wire": "service",
+          "store": "services/recommendations-svc",
+          "path": "/api/findings/learner/${encodeURIComponent(learnerId)}?status=${status}",
           "auditWired": null
         },
         {
@@ -4080,13 +4115,6 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/teacher/attention-count",
-          "auditWired": null
-        },
-        {
-          "name": "getTeacherKpis",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/teacher/kpis",
           "auditWired": null
         },
         {
@@ -4536,13 +4564,6 @@
       "file": "apps/web/src/app/therapist/page.tsx",
       "persona": "therapist",
       "controls": [
-        {
-          "name": "getTherapistKpis",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/therapist/kpis",
-          "auditWired": null
-        },
         {
           "name": "getTherapistNotesDueCount",
           "wire": "service",
