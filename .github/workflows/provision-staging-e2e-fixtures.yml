@@ -115,16 +115,12 @@ jobs:
             fail=1
           fi
           if [ -z "${KUBE_CONFIG}" ]; then
-            echo "::error title=No STAGING_KUBE_CONFIG::the staging database is in-cluster (CNPG, no public endpoint) — the import reaches it through a kubectl tunnel."
+            echo "::error title=No STAGING_KUBE_CONFIG::the staging database has no public endpoint — the import reaches it through an in-cluster relay, which needs the kubeconfig."
             fail=1
           fi
           [ "${fail}" -eq 0 ] || exit 1
 
-      # Same reachability reality as reusable-db-migrate.yml: the staging
-      # platform DB is in-cluster CloudNativePG with no public endpoint, so
-      # the import tunnels through the rw Service. The secret stays the
-      # canonical in-cluster URL from `kubectl get secret aivo-common-env`.
-      - name: Tunnel to the in-cluster database
+      - name: Write kubeconfig
         env:
           KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
         run: |
@@ -132,50 +128,19 @@ jobs:
           mkdir -p "$HOME/.kube"
           echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
           chmod 600 "$HOME/.kube/config"
-          RW_SVC="$(kubectl -n aivo-staging get svc -o name | grep -E -- '-rw$' | head -n 1 || true)"
-          if [ -z "${RW_SVC}" ]; then
-            echo "::error title=No rw Service::no CNPG '-rw' Service in namespace 'aivo-staging' — cannot reach the database."
-            exit 1
-          fi
-          kubectl -n aivo-staging port-forward "${RW_SVC}" 6432:5432 >/tmp/db-tunnel.log 2>&1 &
-          ready=0
-          for _ in $(seq 1 30); do
-            if (exec 3<>/dev/tcp/127.0.0.1/6432) 2>/dev/null; then exec 3>&-; ready=1; break; fi
-            sleep 1
-          done
-          if [ "${ready}" -ne 1 ]; then
-            echo "::error title=Tunnel failed::port-forward to ${RW_SVC} never became ready."
-            cat /tmp/db-tunnel.log
-            exit 1
-          fi
-          echo "tunnel ready: ${RW_SVC} -> 127.0.0.1:6432"
 
-      - name: Point DATABASE_URL through the tunnel
+      # Same reachability reality as reusable-db-migrate.yml: staging's
+      # Postgres is a VM on the Hetzner private VLAN — reachable from inside
+      # the cluster but not from this runner, and not a Kubernetes Service,
+      # so there is nothing to port-forward to directly. The shared script
+      # relays through a throwaway in-cluster socat pod aimed at the host:port
+      # the secret names, and rewrites DATABASE_URL through the tunnel. The
+      # secret stays the canonical URL from `kubectl get secret aivo-common-env`.
+      - name: Tunnel to the database through the cluster (relay pod)
         env:
+          NAMESPACE: aivo-staging
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: |
-          set -euo pipefail
-          TUNNELED_URL="$(python3 -c '
-          import os, sys
-          from urllib.parse import urlsplit, urlunsplit
-          u = urlsplit(os.environ["DATABASE_URL"].strip())
-          if u.scheme not in ("postgres", "postgresql") or not u.hostname:
-              print(
-                  "::error title=Secret is not a postgres URL::the stored DB-URL secret does not "
-                  "parse as postgresql://user:pass@host/db. Most common cause: the base64-encoded "
-                  "value was pasted without decoding - re-run the runbook kubectl command INCLUDING "
-                  "the trailing | base64 -d and paste that output.",
-                  file=sys.stderr,
-              )
-              sys.exit(1)
-          netloc = "127.0.0.1:6432"
-          if u.username:
-              cred = u.username if u.password is None else f"{u.username}:{u.password}"
-              netloc = f"{cred}@{netloc}"
-          print(urlunsplit((u.scheme, netloc, u.path, u.query, u.fragment)))
-          ' )"
-          echo "::add-mask::${TUNNELED_URL}"
-          echo "DATABASE_URL=${TUNNELED_URL}" >> "$GITHUB_ENV"
+        run: bash scripts/ops/db-cluster-tunnel.sh up
 
       - name: Install (lockfile-pinned, db workspace only)
         run: pnpm install --frozen-lockfile --filter @aivo/db...
@@ -189,3 +154,15 @@ jobs:
             echo ""
             echo "v1 bank imported (or already present) in the staging platform DB."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
+        if: failure()
+        env:
+          NAMESPACE: aivo-staging
+        run: bash scripts/ops/db-cluster-tunnel.sh diagnose
+
+      - name: Tear down the relay pod
+        if: always()
+        env:
+          NAMESPACE: aivo-staging
+        run: bash scripts/ops/db-cluster-tunnel.sh down

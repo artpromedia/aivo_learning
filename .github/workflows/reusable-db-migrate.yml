@@ -113,63 +113,24 @@ jobs:
           echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
           chmod 600 "$HOME/.kube/config"
 
-      # The platform database is in-cluster CloudNativePG with NO public
-      # endpoint (infra/terraform/modules/postgres-cnpg exposes only
-      # <cluster>-rw.<namespace>.svc.cluster.local). psql on this runner can
-      # only reach it through a tunnel, so forward the rw Service locally and
-      # point DATABASE_URL at the tunnel. The stored secret stays the
-      # canonical in-cluster URL — exactly what `kubectl get secret
-      # aivo-common-env` yields — with no runner-specific rewriting asked of
-      # the operator.
-      - name: Tunnel to the in-cluster database (CNPG has no public endpoint)
+      # The platform database has no public endpoint, and WHERE it lives
+      # differs per environment: staging's Postgres is a VM on the Hetzner
+      # private VLAN (not a Kubernetes Service at all — Database Migrations
+      # #14 proved the namespace has no '-rw' Service to forward to), while
+      # production's is in-cluster CNPG. scripts/ops/db-cluster-tunnel.sh
+      # covers both: it runs a throwaway socat relay pod inside the cluster
+      # pointed at exactly the host:port the DATABASE_URL secret names (pods
+      # reach the private VLAN via node egress AND in-cluster Service DNS),
+      # port-forwards to the relay, proves the postgres handshake end-to-end,
+      # and rewrites DATABASE_URL through the tunnel via GITHUB_ENV. The
+      # stored secret stays the canonical URL — exactly what `kubectl get
+      # secret aivo-common-env` yields — with no runner-specific rewriting
+      # asked of the operator.
+      - name: Tunnel to the database through the cluster (relay pod)
         env:
           NAMESPACE: ${{ inputs.namespace }}
-        run: |
-          set -euo pipefail
-          RW_SVC="$(kubectl -n "${NAMESPACE}" get svc -o name | grep -E -- '-rw$' | head -n 1 || true)"
-          if [ -z "${RW_SVC}" ]; then
-            echo "::error title=No rw Service::no CNPG '-rw' Service in namespace '${NAMESPACE}' — cannot reach the database."
-            exit 1
-          fi
-          kubectl -n "${NAMESPACE}" port-forward "${RW_SVC}" 6432:5432 >/tmp/db-tunnel.log 2>&1 &
-          ready=0
-          for _ in $(seq 1 30); do
-            if (exec 3<>/dev/tcp/127.0.0.1/6432) 2>/dev/null; then exec 3>&-; ready=1; break; fi
-            sleep 1
-          done
-          if [ "${ready}" -ne 1 ]; then
-            echo "::error title=Tunnel failed::port-forward to ${RW_SVC} never became ready."
-            cat /tmp/db-tunnel.log
-            exit 1
-          fi
-          echo "tunnel ready: ${RW_SVC} -> 127.0.0.1:6432"
-
-      - name: Point DATABASE_URL through the tunnel
-        env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          set -euo pipefail
-          TUNNELED_URL="$(python3 -c '
-          import os, sys
-          from urllib.parse import urlsplit, urlunsplit
-          u = urlsplit(os.environ["DATABASE_URL"].strip())
-          if u.scheme not in ("postgres", "postgresql") or not u.hostname:
-              print(
-                  "::error title=Secret is not a postgres URL::the stored DB-URL secret does not "
-                  "parse as postgresql://user:pass@host/db. Most common cause: the base64-encoded "
-                  "value was pasted without decoding - re-run the runbook kubectl command INCLUDING "
-                  "the trailing | base64 -d and paste that output.",
-                  file=sys.stderr,
-              )
-              sys.exit(1)
-          netloc = "127.0.0.1:6432"
-          if u.username:
-              cred = u.username if u.password is None else f"{u.username}:{u.password}"
-              netloc = f"{cred}@{netloc}"
-          print(urlunsplit((u.scheme, netloc, u.path, u.query, u.fragment)))
-          ' )"
-          echo "::add-mask::${TUNNELED_URL}"
-          echo "DATABASE_URL=${TUNNELED_URL}" >> "$GITHUB_ENV"
+        run: bash scripts/ops/db-cluster-tunnel.sh up
 
       - name: Run migration preflight (fail closed)
         env:
@@ -181,6 +142,18 @@ jobs:
           # scripts/migrations/migration-preflight.sh is authored by another stream.
           # DATABASE_URL arrives via GITHUB_ENV from the tunnel step above.
           bash scripts/migrations/migration-preflight.sh --env "${ENVIRONMENT}" --action "${ACTION}"
+
+      - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
+        if: failure()
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+        run: bash scripts/ops/db-cluster-tunnel.sh diagnose
+
+      - name: Tear down the relay pod
+        if: always()
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+        run: bash scripts/ops/db-cluster-tunnel.sh down
 
       # Migration-cycle evidence MUST exist. This runs even on preflight failure
       # (if: always) so we capture the audit record, and it is a HARD ERROR when

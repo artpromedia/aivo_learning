@@ -47,11 +47,14 @@ kubectl -n aivo-staging get secret aivo-common-env \
   -o jsonpath='{.data.DATABASE_URL}' | base64 -d
 ```
 
-Paste that value as the repo secret unchanged. The staging database is
-in-cluster CloudNativePG with no public endpoint, so the import job (and the
-Database Migrations workflow) reach it through a `kubectl port-forward`
-tunnel using `STAGING_KUBE_CONFIG` and rewrite the URL's host to the tunnel
-at run time — no runner-reachable hostname is asked of the operator.
+Paste that value as the repo secret unchanged. The staging database has no
+public endpoint (it is a VM on the cluster's private network, not a
+Kubernetes Service), so the import job (and the Database Migrations
+workflow) reach it via `scripts/ops/db-cluster-tunnel.sh`: a throwaway socat
+relay pod inside the cluster forwards to the host:port the secret names,
+the runner port-forwards to the relay using `STAGING_KUBE_CONFIG`, and the
+URL's host is rewritten to the tunnel at run time — no runner-reachable
+hostname is asked of the operator.
 
 If the workflow's provision step fails with a 401 explanation, the stored
 password doesn't match an existing account of that email — pick a fresh
