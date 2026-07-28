@@ -40,6 +40,19 @@ prints the values to paste. The `import_bank` input (default on) also imports
 the approved v1 assessment bank into the staging platform DB via
 `STAGING_DATABASE_URL` — the prerequisite the journeys hit right after login.
 
+`STAGING_DATABASE_URL` is the canonical in-cluster URL, verbatim:
+
+```sh
+kubectl -n aivo-staging get secret aivo-common-env \
+  -o jsonpath='{.data.DATABASE_URL}' | base64 -d
+```
+
+Paste that value as the repo secret unchanged. The staging database is
+in-cluster CloudNativePG with no public endpoint, so the import job (and the
+Database Migrations workflow) reach it through a `kubectl port-forward`
+tunnel using `STAGING_KUBE_CONFIG` and rewrite the URL's host to the tunnel
+at run time — no runner-reachable hostname is asked of the operator.
+
 If the workflow's provision step fails with a 401 explanation, the stored
 password doesn't match an existing account of that email — pick a fresh
 email or fix the password secret, then re-run.

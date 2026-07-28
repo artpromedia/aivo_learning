@@ -103,22 +103,75 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      - name: Preflight — fail closed on missing STAGING_DATABASE_URL
+      - name: Preflight — fail closed on missing STAGING_DATABASE_URL / kubeconfig
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          fail=0
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::error title=No STAGING_DATABASE_URL::the bank import needs the staging platform DB. Re-run with import_bank unchecked, or set the secret."
+            fail=1
+          fi
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No STAGING_KUBE_CONFIG::the staging database is in-cluster (CNPG, no public endpoint) — the import reaches it through a kubectl tunnel."
+            fail=1
+          fi
+          [ "${fail}" -eq 0 ] || exit 1
+
+      # Same reachability reality as reusable-db-migrate.yml: the staging
+      # platform DB is in-cluster CloudNativePG with no public endpoint, so
+      # the import tunnels through the rw Service. The secret stays the
+      # canonical in-cluster URL from `kubectl get secret aivo-common-env`.
+      - name: Tunnel to the in-cluster database
+        env:
+          KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          RW_SVC="$(kubectl -n aivo-staging get svc -o name | grep -E -- '-rw$' | head -n 1 || true)"
+          if [ -z "${RW_SVC}" ]; then
+            echo "::error title=No rw Service::no CNPG '-rw' Service in namespace 'aivo-staging' — cannot reach the database."
+            exit 1
+          fi
+          kubectl -n aivo-staging port-forward "${RW_SVC}" 6432:5432 >/tmp/db-tunnel.log 2>&1 &
+          ready=0
+          for _ in $(seq 1 30); do
+            if (exec 3<>/dev/tcp/127.0.0.1/6432) 2>/dev/null; then exec 3>&-; ready=1; break; fi
+            sleep 1
+          done
+          if [ "${ready}" -ne 1 ]; then
+            echo "::error title=Tunnel failed::port-forward to ${RW_SVC} never became ready."
+            cat /tmp/db-tunnel.log
+            exit 1
+          fi
+          echo "tunnel ready: ${RW_SVC} -> 127.0.0.1:6432"
+
+      - name: Point DATABASE_URL through the tunnel
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: |
           set -euo pipefail
-          if [ -z "${DATABASE_URL}" ]; then
-            echo "::error title=No STAGING_DATABASE_URL::the bank import needs the staging platform DB. Re-run with import_bank unchecked, or set the secret."
-            exit 1
-          fi
+          TUNNELED_URL="$(python3 -c '
+          import os
+          from urllib.parse import urlsplit, urlunsplit
+          u = urlsplit(os.environ["DATABASE_URL"])
+          netloc = "127.0.0.1:6432"
+          if u.username:
+              cred = u.username if u.password is None else f"{u.username}:{u.password}"
+              netloc = f"{cred}@{netloc}"
+          print(urlunsplit((u.scheme, netloc, u.path, u.query, u.fragment)))
+          ')"
+          echo "::add-mask::${TUNNELED_URL}"
+          echo "DATABASE_URL=${TUNNELED_URL}" >> "$GITHUB_ENV"
 
       - name: Install (lockfile-pinned, db workspace only)
         run: pnpm install --frozen-lockfile --filter @aivo/db...
 
       - name: Import assessment-bank-v1 (frozen versions are immutable — identical re-import is a no-op)
-        env:
-          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: |
           set -euo pipefail
           pnpm assessment:bank:import
