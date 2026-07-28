@@ -370,7 +370,12 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                   Finish the parent assessment
                 </Button>
               )}
-              {ready.sources.some((s) => s.type === "learner_baseline" && s.status !== "complete") && (
+              {ready.sources.some(
+                (s) =>
+                  s.type === "learner_baseline" &&
+                  s.status !== "complete" &&
+                  s.status !== "awaiting_review",
+              ) && (
                 <Button
                   size="sm"
                   shape="rounded"
@@ -378,6 +383,20 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                   href={`/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(firstName)}`}
                 >
                   Take the baseline with {firstName}
+                </Button>
+              )}
+              {/* Finalized baseline, profile review pending: the next step is
+                  the REVIEW, never a re-run of the baseline. */}
+              {ready.sources.some(
+                (s) => s.type === "learner_baseline" && s.status === "awaiting_review",
+              ) && (
+                <Button
+                  size="sm"
+                  shape="rounded"
+                  variant="secondary"
+                  href={`/profile-review/${encodeURIComponent(learnerId)}`}
+                >
+                  Review the profile changes
                 </Button>
               )}
             </div>

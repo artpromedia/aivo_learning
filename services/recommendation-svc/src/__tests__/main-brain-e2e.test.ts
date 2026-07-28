@@ -491,8 +491,15 @@ describeDb("Main Brain closed loop (Postgres)", () => {
       headers: parentHeaders(),
     });
     expect(asParent.statusCode).toBe(200);
-    const parentFindings = (asParent.json() as { findings: Array<Record<string, unknown>> })
-      .findings;
+    const parentBody = asParent.json() as {
+      findings: Array<Record<string, unknown>>;
+      monitoring?: string;
+    };
+    const parentFindings = parentBody.findings;
+    // ATM-08 discriminator: with a DB the deterministic monitor runs (the
+    // agent flag is unset in tests), and the UI can tell "monitoring off"
+    // from "monitoring found nothing".
+    expect(parentBody.monitoring).toBe("deterministic");
     expect(parentFindings.length).toBeGreaterThanOrEqual(2);
     const regression = parentFindings.find(
       (f) => f.findingType === "sustained_regression",

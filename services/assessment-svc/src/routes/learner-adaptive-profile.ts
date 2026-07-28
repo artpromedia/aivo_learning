@@ -367,6 +367,12 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
         details: { profileVersion: revision.profileVersion, action: body.action, note: body.note ?? null },
       });
 
+      // The recorded decision closes the open brain_review task(s) so the
+      // parent home's rung-2 primary action clears (best-effort; never
+      // fails the review).
+      const { resolveProfileReviewTasks } = await import("../services/brain-review-notifier.js");
+      await resolveProfileReviewTasks(db, { learnerId: learner.id }, req.log ?? undefined);
+
       return reply.send({ revision: revisionSummary(updated) });
     },
   );

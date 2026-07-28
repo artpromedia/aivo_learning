@@ -32,7 +32,7 @@ import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { evaluateReadiness, type CloneStatus, type ReadinessReport } from "@/lib/brain-clone";
-import { fetchApprovedProfileRevision } from "./profileRevision";
+import { fetchApprovedProfileRevision, fetchLatestRevisionReviewStatus } from "./profileRevision";
 
 /** Map the brain_states.approval_status onto the durable Brain Clone state machine. */
 function mapApprovalStatus(approvalStatus: string): CloneStatus {
@@ -58,7 +58,21 @@ export async function getBrainCloneReadiness(
   actor: Actor,
   learnerId: string,
 ): Promise<ReadinessReport | null> {
-  if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
+  if (!(await assertCanReadLearner(db, actor, learnerId))) {
+    // A local-roster miss is NOT proof of no relationship: production
+    // learners can exist only in family-svc (the roster route adapts its
+    // canonical list for exactly this case). For guardian roles, verify
+    // guardianship canonically and proceed — every read below is keyed by
+    // learnerId+tenantId and simply answers "not yet" from empty local
+    // stores, while the baseline truth comes from assessment-svc's canonical
+    // revision. Anything else stays a fail-closed null.
+    const guardianRole = actor.role === "parent" || actor.role === "caregiver";
+    if (!guardianRole) return null;
+    const { verifyFamilyGuardianship } = await import(
+      "../family/family-guardianship"
+    );
+    if (!(await verifyFamilyGuardianship(actor, learnerId))) return null;
+  }
 
   const tenantId = actor.tenantId;
 
@@ -96,6 +110,12 @@ export async function getBrainCloneReadiness(
     )
     .limit(1);
   const canonicalRevision = baseline ? null : await fetchApprovedProfileRevision(learnerId);
+  // No local row and no APPROVED revision: the baseline may still be
+  // FINALIZED with its synthesized revision awaiting human review
+  // (pending_review). That is "done, review pending" — reporting it as
+  // not-taken sends parents back into the runner for a duplicate session.
+  const latestReviewStatus =
+    baseline || canonicalRevision ? null : await fetchLatestRevisionReviewStatus(learnerId);
 
   const [consent] = await db
     .select({ id: s.consents.id })
@@ -122,6 +142,7 @@ export async function getBrainCloneReadiness(
     learnerId,
     parentAssessmentSubmitted: Boolean(parentAssessment),
     learnerBaselineComplete: Boolean(baseline) || canonicalRevision !== null,
+    learnerBaselineAwaitingReview: latestReviewStatus === "pending_review",
     consentPresent: Boolean(consent),
     // Only a real build carries a job status; without a row the report stays in
     // its pre-build state driven by the prerequisites above.

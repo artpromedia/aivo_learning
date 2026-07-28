@@ -201,7 +201,13 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
     return source ? source.status === "complete" : null;
   };
   const parentAssessmentDone = sourceComplete("parent_report");
-  const baselineDone = sourceComplete("learner_baseline");
+  // "awaiting_review" = finalized baseline, profile review pending — done as
+  // far as the checklist is concerned (never re-offer the runner).
+  const baselineDone = readinessSources
+    ? readinessSources.some(
+        (s) => s.type === "learner_baseline" && (s.status === "complete" || s.status === "awaiting_review"),
+      )
+    : null;
   const needsBaseline = resolveNeedsBaseline(readinessSources, learner.status === "setup_needed");
 
   const firstRun = needsBaseline;

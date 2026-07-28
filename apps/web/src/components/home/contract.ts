@@ -187,7 +187,10 @@ export function resolveNeedsBaseline(
   const parent = sources.find((s) => s.type === "parent_report");
   const baseline = sources.find((s) => s.type === "learner_baseline");
   if (!parent || !baseline) return fallback;
-  return parent.status !== "complete" || baseline.status !== "complete";
+  // A finalized baseline whose profile revision awaits human review is DONE
+  // for rung-1 purposes — the parent must never be told to re-take it.
+  const baselineDone = baseline.status === "complete" || baseline.status === "awaiting_review";
+  return parent.status !== "complete" || !baselineDone;
 }
 
 /**

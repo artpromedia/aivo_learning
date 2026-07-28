@@ -109,6 +109,15 @@ describe("resolveNeedsBaseline — doc-04 rung-1 truth from the readiness report
     expect(resolveNeedsBaseline([complete("parent_report")], false)).toBe(false);
     expect(resolveNeedsBaseline([], true)).toBe(true);
   });
+
+  it("a finalized baseline awaiting review is DONE for rung-1 — never re-offer the runner", () => {
+    expect(
+      resolveNeedsBaseline(
+        [complete("parent_report"), { type: "learner_baseline", status: "awaiting_review" }],
+        true,
+      ),
+    ).toBe(false);
+  });
 });
 
 describe("parent ladder — open learning never outranks a required review", () => {

@@ -43,11 +43,11 @@ import type {
 } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 export type {
-  MainBrainFinding, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
+  MainBrainFinding, FindingsReport, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
   DistrictAdaptiveDaily, DistrictAdaptiveRow,
 } from "./main-brain";
 import type {
-  MainBrainFinding, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
+  MainBrainFinding, FindingsReport, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
 } from "./main-brain";
 import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
@@ -4311,6 +4311,19 @@ export const listFindings = (learnerId: ID, status: "open" | "all" = "open") =>
     `/api/findings/learner/${encodeURIComponent(learnerId)}?status=${status}`,
     (w) => (Array.isArray(w?.findings) ? w.findings : []),
     () => unavailable<MainBrainFinding[]>(
+      "RECOMMENDATION_SERVICE_UNAVAILABLE", "Findings are unavailable right now.", "AIVO-REC-503"));
+
+/** The findings envelope WITH the monitoring discriminator (ATM-08): lets the
+ *  feed distinguish "monitoring is off" from "monitoring found nothing". */
+export const getFindingsReport = (learnerId: ID, status: "open" | "all" = "open") =>
+  viaService<FindingsReport, FindingsReport>(
+    "recommendations",
+    `/api/findings/learner/${encodeURIComponent(learnerId)}?status=${status}`,
+    (w) => ({
+      findings: Array.isArray(w?.findings) ? w.findings : [],
+      monitoring: w?.monitoring,
+    }),
+    () => unavailable<FindingsReport>(
       "RECOMMENDATION_SERVICE_UNAVAILABLE", "Findings are unavailable right now.", "AIVO-REC-503"));
 
 export const listMasteryEvidence = (

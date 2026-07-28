@@ -371,5 +371,17 @@ export async function runProfileSynthesis(
     })
     .returning();
 
+  // Doc-04 rung 2: the pending revision IS the parent's review task — write
+  // the durable brain_review notification so the home ladder can fire.
+  // Best-effort by contract; never fails the synthesis.
+  const { notifyProfileReviewPending } = await import("./brain-review-notifier.js");
+  await notifyProfileReviewPending(db, {
+    tenantId: args.tenantId,
+    learnerId: args.learnerId,
+    revisionId: revision.id,
+    profileVersion: revision.profileVersion,
+    revisionReason: synthesis.revisionReason,
+  });
+
   return { revision, snapshot, evidenceCount: evidence.length, contributorSummary };
 }

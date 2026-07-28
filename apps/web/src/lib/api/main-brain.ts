@@ -30,6 +30,19 @@ export type FindingType =
   | "stale_evidence"
   | "rebaseline_due";
 
+/**
+ * Whether progress monitoring actually runs for this deployment (ATM-08):
+ * "off" → the sweep never registered (findings absent ≠ all clear);
+ * "deterministic" → rules-based monitor; "model" → agent-assisted.
+ */
+export type MonitoringStatus = "off" | "deterministic" | "model";
+
+export interface FindingsReport {
+  findings: MainBrainFinding[];
+  /** Absent on older servers — treat as unknown, never as "off". */
+  monitoring?: MonitoringStatus;
+}
+
 export interface MainBrainFinding {
   id: string;
   findingType: FindingType;

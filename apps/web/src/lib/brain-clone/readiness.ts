@@ -41,6 +41,12 @@ export interface ReadinessInput {
    * baseline when the learner cannot complete a conventional direct assessment.
    */
   learnerBaselineComplete: boolean;
+  /**
+   * The baseline is FINALIZED but its synthesized profile revision still
+   * awaits human review (assessment-svc `pending_review`). The build stays
+   * blocked, but the parent must never be told to re-take a taken baseline.
+   */
+  learnerBaselineAwaitingReview?: boolean;
   /** How the baseline was completed — surfaced for transparency, does not change eligibility. */
   baselineMode?: "direct" | "observational" | "assisted";
   /** Required: parental consent is on file. */
@@ -92,7 +98,13 @@ function deriveStatus(requiredComplete: boolean, jobStatus?: CloneStatus): Clone
 export function evaluateReadiness(input: ReadinessInput): ReadinessReport {
   const blockers: string[] = [];
   if (!input.parentAssessmentSubmitted) blockers.push("Parent assessment has not been submitted yet.");
-  if (!input.learnerBaselineComplete) blockers.push("Learner baseline has not been completed yet.");
+  if (!input.learnerBaselineComplete) {
+    blockers.push(
+      input.learnerBaselineAwaitingReview
+        ? "The baseline is done — the learning profile is waiting for review before the build can start."
+        : "Learner baseline has not been completed yet.",
+    );
+  }
   if (!input.consentPresent) blockers.push("Parental consent is required before AIVO can build the profile.");
 
   const required = new Set(input.requiredContributions ?? []);
@@ -123,7 +135,11 @@ export function evaluateReadiness(input: ReadinessInput): ReadinessReport {
             ? "Learner baseline (assisted)"
             : "Learner baseline",
       required: true,
-      status: input.learnerBaselineComplete ? "complete" : "pending",
+      status: input.learnerBaselineComplete
+        ? "complete"
+        : input.learnerBaselineAwaitingReview
+          ? "awaiting_review"
+          : "pending",
     },
   ];
 
