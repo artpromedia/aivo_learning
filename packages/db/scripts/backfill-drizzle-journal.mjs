@@ -1,0 +1,677 @@
+/**
+ * One-time drizzle-journal backfill for long-lived databases whose
+ * `drizzle.__drizzle_migrations` bookkeeping fell behind the schema.
+ *
+ * Why this exists: staging's journal has a handful of rows while the repo's
+ * journal has 180 entries — the schema received most migrations out-of-band
+ * (db:push / manual SQL), so running the drizzle migrator blind would
+ * re-execute months of already-applied files against live data. The migrator
+ * (drizzle-orm pg-core dialect) skips exactly those entries whose journal
+ * `when` is <= the MAX `created_at` row, so the safe remediation is to insert
+ * the missing bookkeeping rows up to the last migration whose effects are
+ * PROVEN present in the live schema — never executing any migration SQL.
+ *
+ * Fail-closed evidence model:
+ *   Every journal entry's SQL is scanned statement by statement (breakpoint
+ *   chunks split further at top-level semicolons) for objects it
+ *   creates (tables, columns, indexes, constraints, enum types/values,
+ *   renames) and each is probed against the live catalog. Probes whose
+ *   object a LATER migration drops/renames are excluded (superseded) —
+ *   absence then proves nothing. Per entry that yields:
+ *     recorded  when <= DB head (the migrator already skips it)
+ *     applied   every probe present            -> bookkeeping row
+ *     pending   every probe absent             -> migrator tail, or heal
+ *     mixed     some statements present, some absent -> heal (missing only)
+ *     unknown   nothing probeable (data-only)  -> assumed applied when at or
+ *               below the last evidence, treated as pending above it
+ *   An entry the migrator cannot reach (its `when` is at or below the
+ *   post-backfill head — e.g. back-journaled files, or holes behind newer
+ *   applied migrations) is only fixable by healing. A statement with BOTH
+ *   present and absent objects aborts — that needs a human.
+ *
+ * Modes:
+ *   (default)          read-only plan: classify, print, write report
+ *   --apply            insert bookkeeping rows (advisory-locked txn); refuses
+ *                      if any entry needs healing
+ *   --apply --heal-gaps  additionally EXECUTE exactly the missing statements
+ *                      of heal entries, verify the objects appeared,
+ *                      then write the bookkeeping — one transaction
+ *   --expect-clean     exit 0 iff NO journal entry is newer than the DB head
+ *                      (post-migrate verification hook)
+ * Options:
+ *   --gate                     (plan mode) exit 1 when any backfill/heal work
+ *                              exists — wired as the preflight DRIFT_CMD so
+ *                              action=migrate cannot run on a behind journal
+ *   --report <path>            write the JSON classification/audit report
+ *   --assume-applied-through <tag>  place UNKNOWN (data-only) entries: those
+ *                              at or below <tag> are assumed applied. Never
+ *                              overrides positive schema evidence.
+ *
+ * Env: DATABASE_URL (required); ADVISORY_LOCK_KEY (default 4242042042, the
+ * same key scripts/migrations/migration-preflight.sh serializes on);
+ * STATEMENT_TIMEOUT_MS (300000), LOCK_TIMEOUT_MS (15000).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+import postgres from "postgres";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DRIZZLE_DIR = path.resolve(here, "..", "drizzle");
+
+const ADVISORY_LOCK_KEY = BigInt(process.env.ADVISORY_LOCK_KEY ?? "4242042042");
+const STATEMENT_TIMEOUT_MS = Number(process.env.STATEMENT_TIMEOUT_MS ?? 300000);
+const LOCK_TIMEOUT_MS = Number(process.env.LOCK_TIMEOUT_MS ?? 15000);
+
+function parseArgs(argv) {
+  const args = { mode: "plan", report: null, assumeThrough: null, heal: false, gate: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--apply") args.mode = "apply";
+    else if (a === "--expect-clean") args.mode = "expect-clean";
+    else if (a === "--heal-gaps") args.heal = true;
+    else if (a === "--gate") args.gate = true;
+    else if (a === "--report") args.report = argv[++i] ?? fail("--report needs a path");
+    else if (a === "--assume-applied-through")
+      args.assumeThrough = argv[++i] ?? fail("--assume-applied-through needs a tag");
+    else fail(`unknown argument: ${a}`);
+  }
+  return args;
+}
+
+function fail(msg) {
+  console.error(`ERROR: ${msg}`);
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// Journal + SQL loading (mirrors drizzle-orm readMigrationFiles: hash is the
+// sha256 of the FULL file text; `when` is the journal entry's folderMillis).
+// ---------------------------------------------------------------------------
+function loadJournal() {
+  const journalPath = path.join(DRIZZLE_DIR, "meta", "_journal.json");
+  const journal = JSON.parse(fs.readFileSync(journalPath, "utf8"));
+  // NOTE: the journal's `idx` FIELD is not unique (renumbering left
+  // duplicates, e.g. 73/74) — `pos` (array position) is the only reliable
+  // identity and ordering key.
+  const entries = journal.entries.map((e, i) => {
+    const sqlPath = path.join(DRIZZLE_DIR, `${e.tag}.sql`);
+    const sql = fs.readFileSync(sqlPath, "utf8");
+    return {
+      pos: i,
+      journalIdx: e.idx,
+      tag: e.tag,
+      when: e.when,
+      hash: crypto.createHash("sha256").update(sql).digest("hex"),
+      sql,
+      // Individual top-level statements. The migrator executes breakpoint
+      // chunks, but hand-written (back-journaled) files carry many statements
+      // per chunk, so healing needs statement granularity; executing the same
+      // statements in the same order inside one transaction is equivalent.
+      units: sql.split("--> statement-breakpoint").flatMap(splitStatements),
+    };
+  });
+  // The journal is INTENTIONALLY non-monotonic: the unification described in
+  // src/migrate.ts back-journaled 16 historically out-of-band files at their
+  // numeric position with EARLY `when` timestamps so long-lived environments
+  // skip them. Surface them (they need special care in boundary math) but do
+  // not fail.
+  const backdated = entries.filter((e, i) => i > 0 && e.when < entries[i - 1].when);
+  if (backdated.length)
+    console.log(
+      `note: ${backdated.length} back-journaled entr${backdated.length === 1 ? "y" : "ies"} with out-of-order 'when' (intentional; the migrator skips them once the head passes): ${backdated.map((e) => e.tag).join(", ")}`,
+    );
+  return entries;
+}
+
+// Split SQL text into top-level statements, respecting single-quoted
+// strings, quoted identifiers, line/block comments, and dollar-quoted bodies
+// (DO $$ ... $$) so their internal semicolons never split.
+function splitStatements(text) {
+  const out = [];
+  let cur = "";
+  let i = 0;
+  let mode = null; // 'sq' | 'dq' | 'line' | 'block' | 'dollar'
+  let dollarTag = null;
+  while (i < text.length) {
+    const ch = text[i];
+    const two = text.slice(i, i + 2);
+    if (mode === null) {
+      if (ch === ";") {
+        out.push(cur);
+        cur = "";
+        i++;
+        continue;
+      }
+      if (ch === "'") mode = "sq";
+      else if (ch === '"') mode = "dq";
+      else if (two === "--") mode = "line";
+      else if (two === "/*") mode = "block";
+      else if (ch === "$") {
+        const m = /^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/.exec(text.slice(i));
+        if (m) {
+          mode = "dollar";
+          dollarTag = m[0];
+          cur += m[0];
+          i += m[0].length;
+          continue;
+        }
+      }
+    } else if (mode === "sq" && ch === "'") {
+      if (text[i + 1] === "'") {
+        cur += "''";
+        i += 2;
+        continue;
+      }
+      mode = null;
+    } else if (mode === "dq" && ch === '"') mode = null;
+    else if (mode === "line" && ch === "\n") mode = null;
+    else if (mode === "block" && two === "*/") {
+      cur += "*/";
+      i += 2;
+      mode = null;
+      continue;
+    } else if (mode === "dollar" && text.startsWith(dollarTag, i)) {
+      cur += dollarTag;
+      i += dollarTag.length;
+      mode = null;
+      dollarTag = null;
+      continue;
+    }
+    cur += ch;
+    i++;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.filter((s) => s.trim());
+}
+
+// ---------------------------------------------------------------------------
+// Static evidence extraction. Only POSITIVE creations are probes; drops are
+// never treated as evidence of application (an absent object could equally
+// mean "never created").
+// ---------------------------------------------------------------------------
+function stripSqlNoise(sql) {
+  return sql
+    .replace(/--[^\n]*/g, " ") // line comments (incl. --> statement-breakpoint)
+    .replace(/\/\*[\s\S]*?\*\//g, " ");
+}
+
+const ID = String.raw`(?:"(?:[^"]+)"|[A-Za-z_][A-Za-z0-9_$]*)`;
+const unq = (s) => (s?.startsWith('"') ? s.slice(1, -1) : s);
+// captures optional schema + name from a (schema-)qualified identifier
+const QNAME = String.raw`(?:("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)\s*\.\s*)?("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)`;
+
+function extractProbes(sql) {
+  const s = stripSqlNoise(sql);
+  const probes = [];
+  let m;
+
+  const tableRe = new RegExp(String.raw`CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?${QNAME}`, "gi");
+  while ((m = tableRe.exec(s)))
+    probes.push({ kind: "table", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
+
+  const colRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?(${ID})`,
+    "gi",
+  );
+  while ((m = colRe.exec(s)))
+    probes.push({ kind: "column", schema: unq(m[1]) ?? "public", table: unq(m[2]), name: unq(m[3]) });
+
+  const idxRe = new RegExp(
+    String.raw`CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(${ID})`,
+    "gi",
+  );
+  while ((m = idxRe.exec(s))) probes.push({ kind: "index", name: unq(m[1]) });
+
+  const typeRe = new RegExp(String.raw`CREATE\s+TYPE\s+${QNAME}\s+AS\s+ENUM`, "gi");
+  while ((m = typeRe.exec(s)))
+    probes.push({ kind: "type", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
+
+  const enumValRe = new RegExp(
+    String.raw`ALTER\s+TYPE\s+${QNAME}\s+ADD\s+VALUE\s+(?:IF\s+NOT\s+EXISTS\s+)?'([^']+)'`,
+    "gi",
+  );
+  while ((m = enumValRe.exec(s)))
+    probes.push({ kind: "enum-value", schema: unq(m[1]) ?? "public", type: unq(m[2]), name: m[3] });
+
+  const conRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+ADD\s+CONSTRAINT\s+(${ID})`,
+    "gi",
+  );
+  while ((m = conRe.exec(s)))
+    probes.push({ kind: "constraint", schema: unq(m[1]) ?? "public", table: unq(m[2]), name: unq(m[3]) });
+
+  const renColRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+RENAME\s+COLUMN\s+(${ID})\s+TO\s+(${ID})`,
+    "gi",
+  );
+  while ((m = renColRe.exec(s)))
+    probes.push({ kind: "column", schema: unq(m[1]) ?? "public", table: unq(m[2]), name: unq(m[4]) });
+
+  const renTblRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+RENAME\s+TO\s+(${ID})`,
+    "gi",
+  );
+  while ((m = renTblRe.exec(s)))
+    probes.push({ kind: "table", schema: unq(m[1]) ?? "public", name: unq(m[3]) });
+
+  return probes;
+}
+
+// Names later migrations remove or rename away — absence of these proves
+// nothing about earlier migrations, so matching probes are excluded.
+function extractSupersessions(sql) {
+  const s = stripSqlNoise(sql);
+  const gone = new Set();
+  let m;
+  const add = (v) => v && gone.add(v.toLowerCase());
+
+  const dropRe = new RegExp(String.raw`DROP\s+(TABLE|INDEX|TYPE)\s+(?:IF\s+EXISTS\s+)?([^;]+)`, "gi");
+  while ((m = dropRe.exec(s)))
+    for (const part of m[2].split(","))
+      add(unq(part.trim().split(/\s+/)[0]?.split(".").pop() ?? ""));
+
+  const dropColRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?(${ID})`,
+    "gi",
+  );
+  while ((m = dropColRe.exec(s))) add(`${unq(m[2])}.${unq(m[3])}`);
+
+  const dropConRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?(${ID})`,
+    "gi",
+  );
+  while ((m = dropConRe.exec(s))) add(unq(m[3]));
+
+  const renColRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+RENAME\s+COLUMN\s+(${ID})\s+TO\s+`,
+    "gi",
+  );
+  while ((m = renColRe.exec(s))) add(`${unq(m[2])}.${unq(m[3])}`);
+
+  const renTblRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+RENAME\s+TO\s+`,
+    "gi",
+  );
+  while ((m = renTblRe.exec(s))) add(unq(m[2]));
+
+  return gone;
+}
+
+function probeKey(p) {
+  switch (p.kind) {
+    case "table":
+    case "type":
+      return p.name.toLowerCase();
+    case "index":
+      return p.name.toLowerCase();
+    case "column":
+      return `${p.table}.${p.name}`.toLowerCase();
+    case "constraint":
+      return p.name.toLowerCase();
+    case "enum-value":
+      return p.type.toLowerCase();
+    default:
+      return p.name.toLowerCase();
+  }
+}
+
+function probeLabel(p) {
+  switch (p.kind) {
+    case "column":
+      return `column ${p.table}.${p.name}`;
+    case "constraint":
+      return `constraint ${p.name} on ${p.table}`;
+    case "enum-value":
+      return `enum value '${p.name}' on ${p.type}`;
+    default:
+      return `${p.kind} ${p.name}`;
+  }
+}
+
+async function probeExists(sql, p) {
+  switch (p.kind) {
+    case "table": {
+      const r = await sql`SELECT to_regclass(${`"${p.schema}"."${p.name}"`}) IS NOT NULL AS ok`;
+      return r[0].ok;
+    }
+    case "column": {
+      const r = await sql`
+        SELECT EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = ${p.schema} AND table_name = ${p.table} AND column_name = ${p.name}
+        ) AS ok`;
+      return r[0].ok;
+    }
+    case "index": {
+      const r = await sql`
+        SELECT EXISTS (SELECT 1 FROM pg_class WHERE relname = ${p.name} AND relkind = 'i') AS ok`;
+      return r[0].ok;
+    }
+    case "type": {
+      const r = await sql`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+          WHERE t.typname = ${p.name} AND n.nspname = ${p.schema}
+        ) AS ok`;
+      return r[0].ok;
+    }
+    case "enum-value": {
+      const r = await sql`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_enum e
+          JOIN pg_type t ON t.oid = e.enumtypid
+          JOIN pg_namespace n ON n.oid = t.typnamespace
+          WHERE t.typname = ${p.type} AND n.nspname = ${p.schema} AND e.enumlabel = ${p.name}
+        ) AS ok`;
+      return r[0].ok;
+    }
+    case "constraint": {
+      const r = await sql`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_constraint c
+          JOIN pg_class rel ON rel.oid = c.conrelid
+          WHERE c.conname = ${p.name} AND rel.relname = ${p.table}
+        ) AS ok`;
+      return r[0].ok;
+    }
+    default:
+      return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const url = process.env.DATABASE_URL;
+  if (!url) fail("DATABASE_URL is not set");
+
+  const entries = loadJournal();
+  const sql = postgres(url, { max: 1, onnotice: () => {} });
+  const report = {
+    schemaVersion: 1,
+    tool: "backfill-drizzle-journal",
+    mode: args.mode,
+    journalEntries: entries.length,
+    generatedAt: new Date().toISOString(),
+    entries: [],
+  };
+
+  try {
+    await sql`CREATE SCHEMA IF NOT EXISTS drizzle`;
+    await sql`CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
+      id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint
+    )`;
+    const rows = await sql`SELECT hash, created_at FROM drizzle.__drizzle_migrations ORDER BY created_at`;
+    const maxDb = rows.length ? Number(rows[rows.length - 1].created_at) : null;
+    report.db = { rowCount: rows.length, maxCreatedAt: maxDb };
+    console.log(
+      `journal: ${entries.length} entries in repo; DB has ${rows.length} rows (head created_at=${maxDb ?? "none"})`,
+    );
+
+    if (args.mode === "expect-clean") {
+      const pending = entries.filter((e) => maxDb === null || e.when > maxDb);
+      if (pending.length) {
+        console.error(
+          `NOT CLEAN: ${pending.length} journal entr${pending.length === 1 ? "y is" : "ies are"} newer than the DB head: ${pending.map((e) => e.tag).join(", ")}`,
+        );
+        process.exit(1);
+      }
+      console.log("clean: every journal entry is at or below the DB head — nothing pending.");
+      return;
+    }
+
+    // Build supersession sets so a probe dropped/renamed by a LATER migration
+    // is never counted as missing evidence.
+    const supersededAfter = new Array(entries.length);
+    let acc = new Set();
+    for (let i = entries.length - 1; i >= 0; i--) {
+      supersededAfter[i] = acc;
+      acc = new Set([...acc, ...extractSupersessions(entries[i].sql)]);
+    }
+
+    // Classify each entry, probing at STATEMENT granularity so a partially
+    // applied migration can be healed surgically — execute only the
+    // statements whose objects are missing.
+    const classified = [];
+    for (const e of entries) {
+      const rec = {
+        pos: e.pos,
+        tag: e.tag,
+        when: e.when,
+        status: null,
+        present: [],
+        missing: [],
+        superseded: [],
+        unitStates: [], // { i, state: present|missing|data, present:[], missing:[] }
+      };
+      const recorded = maxDb !== null && e.when <= maxDb; // migrator already skips it
+      const later = supersededAfter[e.pos];
+      for (let i = 0; i < e.units.length; i++) {
+        const cs = { i, state: null, present: [], missing: [] };
+        for (const p of extractProbes(e.units[i])) {
+          const key = probeKey(p);
+          // A dropped/renamed table also supersedes probes for its columns
+          // and constraints.
+          const parentKey = p.table ? p.table.toLowerCase() : null;
+          if (later.has(key) || (parentKey && later.has(parentKey))) {
+            rec.superseded.push(probeLabel(p));
+            continue;
+          }
+          if (await probeExists(sql, p)) cs.present.push(probeLabel(p));
+          else cs.missing.push(probeLabel(p));
+        }
+        if (cs.present.length && cs.missing.length) cs.state = "mixed";
+        else if (cs.present.length) cs.state = "present";
+        else if (cs.missing.length) cs.state = "missing";
+        else cs.state = "data"; // nothing probeable (data-only or noise)
+        rec.unitStates.push(cs);
+        rec.present.push(...cs.present);
+        rec.missing.push(...cs.missing);
+      }
+      if (recorded) rec.status = "recorded";
+      else if (rec.present.length && rec.missing.length) rec.status = "mixed";
+      else if (rec.present.length) rec.status = "applied";
+      else if (rec.missing.length) rec.status = "pending";
+      else rec.status = "unknown";
+      classified.push(rec);
+      report.entries.push({ ...rec, unitStates: rec.unitStates.map(({ i, state }) => ({ i, state })) });
+    }
+
+    const byStatus = (s) => classified.filter((c) => c.status === s);
+    console.log(
+      `classification: recorded=${byStatus("recorded").length} applied-evidence=${byStatus("applied").length} pending=${byStatus("pending").length} unknown=${byStatus("unknown").length} mixed=${byStatus("mixed").length}`,
+    );
+
+    // Operator override: an explicit boundary for placing UNKNOWN (data-only)
+    // entries. It never overrides positive evidence in either direction.
+    let assumePos = null;
+    if (args.assumeThrough !== null) {
+      const t = entries.find((e) => e.tag === args.assumeThrough);
+      if (!t) fail(`--assume-applied-through: tag '${args.assumeThrough}' not in the journal`);
+      assumePos = t.pos;
+      console.log(`operator override: unknown entries through ${args.assumeThrough} are assumed applied`);
+    }
+
+    // -----------------------------------------------------------------------
+    // Per-entry action plan.
+    //   row        proven applied (or assumed) -> bookkeeping row only
+    //   skip       recorded (when <= DB head) and schema complete
+    //   migrator   pending tail the normal migrator can run
+    //   heal       requires --heal-gaps: execute missing statements here
+    //   ambiguous  cannot be decided -> abort
+    // Unknown (no probeable statement) entries are assumed applied when they
+    // sit at or below the last entry with applied/recorded evidence (the app
+    // has run against this schema for months), and treated as never-applied
+    // when they sit in the pending tail above it.
+    // -----------------------------------------------------------------------
+    const lastEvidencePos = Math.max(
+      -1,
+      assumePos ?? -1,
+      ...classified.filter((c) => c.status === "applied" || c.status === "recorded").map((c) => c.pos),
+    );
+    const plan = [];
+    const problems = [];
+    for (const c of classified) {
+      const e = entries[c.pos];
+      let action;
+      if (c.status === "recorded") {
+        if (c.missing.length) {
+          action = "heal"; // journal already covers it; only the schema gap needs closing
+        } else action = "skip";
+      } else if (c.status === "applied") {
+        action = "row";
+      } else if (c.status === "unknown") {
+        action = c.pos <= lastEvidencePos ? "row" : "migrator";
+      } else {
+        // pending or mixed — something is genuinely missing
+        const undecidable = c.unitStates.filter((cs) => cs.state === "mixed");
+        if (undecidable.length) {
+          problems.push(
+            `${c.tag}: statement(s) ${undecidable.map((cs) => cs.i).join(",")} are internally mixed — present: [${undecidable.flatMap((cs) => cs.present).join("; ")}], missing: [${undecidable.flatMap((cs) => cs.missing).join("; ")}]`,
+          );
+          action = "ambiguous";
+        } else if (c.status === "pending" && c.pos > lastEvidencePos) {
+          action = "migrator"; // clean tail candidate
+        } else {
+          action = "heal"; // pending-below-evidence or partially applied
+        }
+      }
+      plan.push({ ...c, action, entry: e });
+    }
+
+    // The migrator applies an entry iff its `when` is strictly above the max
+    // recorded created_at (the head). After backfill the head is the max
+    // covered `when`, so any "migrator" entry at or below it would be
+    // silently skipped — demote it to heal. Demotion extends coverage (the
+    // healed entry gets a bookkeeping row), so iterate to a fixpoint.
+    for (let changed = true; changed; ) {
+      changed = false;
+      const covered = plan.filter((p) => p.action !== "migrator" && p.action !== "ambiguous");
+      const coveredWhen = Math.max(maxDb ?? 0, ...covered.map((p) => p.when));
+      for (const p of plan) {
+        if (p.action === "migrator" && p.when <= coveredWhen) {
+          p.action = "heal";
+          changed = true;
+        }
+      }
+    }
+
+    const acts = (a) => plan.filter((p) => p.action === a);
+    const healSet = acts("heal");
+    const migratorTail = acts("migrator");
+    const rowSet = plan.filter((p) => (p.action === "row" || p.action === "heal") && p.when > (maxDb ?? -1));
+
+    report.plan = {
+      rows: rowSet.length,
+      heal: healSet.map((p) => p.tag),
+      migratorTail: migratorTail.map((p) => p.tag),
+      ambiguous: acts("ambiguous").map((p) => p.tag),
+      assumedApplied: plan.filter((p) => p.action === "row" && p.status === "unknown").map((p) => p.tag),
+    };
+
+    console.log(
+      `plan: ${rowSet.length} bookkeeping row(s); heal=${healSet.length} [${healSet.map((p) => p.tag).join(", ") || "-"}]; migrator tail=${migratorTail.length} [${migratorTail.map((p) => p.tag).join(", ") || "-"}]`,
+    );
+    if (report.plan.assumedApplied.length)
+      console.log(
+        `NOTE: ${report.plan.assumedApplied.length} data-only migration(s) assumed applied (no probeable schema evidence): ${report.plan.assumedApplied.join(", ")}`,
+      );
+
+    if (problems.length) {
+      console.error("AMBIGUOUS STATE — refusing:");
+      for (const p of problems) console.error(`  - ${p}`);
+      process.exitCode = 1;
+      return;
+    }
+    // Gate mode (wired as the preflight's DRIFT_CMD): a database whose
+    // bookkeeping is behind must NOT be migrated — the migrator would replay
+    // already-applied files. Fail closed and name the remediation.
+    if (args.gate && (rowSet.length || healSet.length)) {
+      console.error(
+        `DRIFT GATE: the journal is behind the live schema (${rowSet.length} row(s) to backfill, ${healSet.length} to heal) — run the Database Migrations workflow with action=backfill-journal${healSet.length ? "-heal" : ""} before migrate.`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    if (args.mode !== "apply") return;
+
+    if (healSet.length && !args.heal)
+      fail(
+        `${healSet.length} migration(s) need healing (partially applied or unreachable by the migrator): ${healSet.map((p) => p.tag).join(", ")} — re-run with --heal-gaps to execute exactly their missing statements, or resolve manually`,
+      );
+
+    if (!rowSet.length && !healSet.length) {
+      console.log("nothing to do — journal and schema already consistent up to the migrator tail.");
+      return;
+    }
+
+    await sql.begin(async (tx) => {
+      await tx.unsafe(`SET LOCAL statement_timeout = '${STATEMENT_TIMEOUT_MS}ms'`);
+      await tx.unsafe(`SET LOCAL lock_timeout = '${LOCK_TIMEOUT_MS}ms'`);
+      const got = await tx`SELECT pg_try_advisory_xact_lock(${ADVISORY_LOCK_KEY}) AS ok`;
+      if (!got[0].ok)
+        throw new Error(
+          `another migration runner holds advisory lock ${ADVISORY_LOCK_KEY} — refusing to run concurrently`,
+        );
+      const check = await tx`SELECT COALESCE(MAX(created_at), 0)::bigint AS m FROM drizzle.__drizzle_migrations`;
+      if (Number(check[0].m) !== (maxDb ?? 0)) throw new Error("journal changed while planning — re-run");
+
+      // Heal first, in journal order: execute exactly the statements whose
+      // objects are missing. For a fully-pending heal entry every statement
+      // runs (matching the migrator); for a partially-applied one, only the
+      // missing-evidence statements run; data-only ones are skipped with a
+      // warning (the entry's present objects testify the file ran before —
+      // its data statements ran with it).
+      for (const p of healSet) {
+        const fullExec = p.unitStates.every((cs) => cs.state !== "present");
+        p.execUnits = p.unitStates.filter((cs) => fullExec || cs.state === "missing").map((cs) => cs.i);
+        for (const cs of p.unitStates) {
+          if (!p.execUnits.includes(cs.i)) {
+            if (cs.state === "data")
+              console.log(`WARNING: heal ${p.tag}: skipping data-only statement ${cs.i} (entry is partially applied)`);
+            continue;
+          }
+          const stmt = p.entry.units[cs.i];
+          if (stmt.trim()) await tx.unsafe(stmt);
+        }
+        console.log(`healed: ${p.tag}${fullExec ? " (all statements)" : " (missing statements only)"}`);
+      }
+
+      // Verify healing actually produced the missing objects before the
+      // bookkeeping is written — a heal that did not converge aborts the txn.
+      for (const p of healSet) {
+        const later = supersededAfter[p.pos];
+        for (const i of p.execUnits) {
+          for (const probe of extractProbes(p.entry.units[i])) {
+            const key = probeKey(probe);
+            const parentKey = probe.table ? probe.table.toLowerCase() : null;
+            if (later.has(key) || (parentKey && later.has(parentKey))) continue;
+            if (!(await probeExists(tx, probe)))
+              throw new Error(`heal verification failed: ${p.tag} still lacks ${probeLabel(probe)}`);
+          }
+        }
+      }
+
+      for (const p of rowSet)
+        await tx`INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES (${p.entry.hash}, ${p.when})`;
+    });
+    console.log(
+      `applied: ${healSet.length} healed, ${rowSet.length} bookkeeping row(s) inserted; ${migratorTail.length} migration(s) left for the migrator.`,
+    );
+    report.applied = { healed: healSet.map((p) => p.tag), inserted: rowSet.length };
+  } finally {
+    if (args.report) {
+      fs.mkdirSync(path.dirname(path.resolve(args.report)), { recursive: true });
+      fs.writeFileSync(args.report, JSON.stringify(report, null, 2));
+      console.log(`report: ${args.report}`);
+    }
+    await sql.end({ timeout: 5 });
+  }
+}
+
+main().catch((err) => {
+  console.error("backfill-drizzle-journal failed:", err);
+  process.exit(1);
+});

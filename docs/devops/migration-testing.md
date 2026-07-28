@@ -158,3 +158,33 @@ evaluated and NOT adopted because the reports-svc live suite pins
 reports-svc stream. If that pin moves to ≥8 chars, swap the moto step for a
 `minio/minio` container and set `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD` to
 match.
+
+## Deploy-time runner + the journal backfill (long-lived databases)
+
+The operator-dispatched path (`Database Migrations` → `workflow_dispatch`)
+delegates to `scripts/migrations/migration-preflight.sh` with the real
+runners wired in `reusable-db-migrate.yml`:
+
+- `migrate` runs the forward-only drizzle migrator
+  (`pnpm --filter @aivo/db run db:migrate`) under the preflight's advisory
+  lock, then verifies with
+  `backfill-drizzle-journal.mjs --expect-clean`.
+- The preflight's drift check is
+  `backfill-drizzle-journal.mjs --gate`: it fails closed when
+  `drizzle.__drizzle_migrations` is behind the live schema, because the
+  migrator would replay months of already-applied files (staging had 5
+  bookkeeping rows against 180 journal entries).
+
+To remediate a behind journal, dispatch the workflow with
+**action=backfill-journal**: `packages/db/scripts/backfill-drizzle-journal.mjs`
+probes every journal entry statement-by-statement against the live catalog
+(tables, columns, indexes, constraints, enum types/values; probes superseded
+by later drops/renames are excluded), inserts bookkeeping rows only for
+migrations whose effects are PROVEN present, and leaves genuinely-pending
+migrations for `action=migrate`. Partially-applied or migrator-unreachable
+entries (back-journaled `when` values, holes behind newer applied
+migrations) require **action=backfill-journal-heal**, which executes exactly
+the missing statements and verifies the objects appeared before committing.
+Anything ambiguous aborts with a full classification report (also uploaded
+as a `migrations-audit/` artifact on every run). Everything runs in one
+advisory-locked transaction on the same key the preflight serializes on.

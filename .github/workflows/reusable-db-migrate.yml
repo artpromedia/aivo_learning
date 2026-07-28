@@ -3,7 +3,9 @@ name: reusable-db-migrate
 # Reusable database migration gate. Delegates to the migration preflight script
 # (authored by another stream, referenced by path):
 #   - scripts/migrations/migration-preflight.sh
-# which supports status | validate | dry-run | migrate.
+# which supports status | validate | dry-run | migrate, plus the repo's
+# evidence-based journal backfill (backfill-journal / backfill-journal-heal,
+# packages/db/scripts/backfill-drizzle-journal.mjs).
 #
 # Contract:
 #   - Binds the GitHub Environment so approval applies; for environment=production
@@ -22,7 +24,7 @@ on:
         type: string
         required: true
       action:
-        description: "Migration action: status | validate | dry-run | migrate"
+        description: "Migration action: status | validate | dry-run | migrate | backfill-journal | backfill-journal-heal"
         type: string
         required: true
       namespace:
@@ -58,8 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           case "${ACTION}" in
-            status|validate|dry-run|migrate) : ;; # OK
-            *) echo "::error title=Invalid action::'${ACTION}' must be status | validate | dry-run | migrate"; exit 1 ;;
+            status|validate|dry-run|migrate|backfill-journal|backfill-journal-heal) : ;; # OK
+            *) echo "::error title=Invalid action::'${ACTION}' must be status | validate | dry-run | migrate | backfill-journal | backfill-journal-heal"; exit 1 ;;
           esac
           # Defense in depth: the preflight script refuses forceful schema push in
           # production too, but reject obviously dangerous inputs early.
@@ -100,6 +102,20 @@ jobs:
           kubectl version --client
           jq --version
 
+      # The migration runner (@aivo/db drizzle migrator) and the journal
+      # backfill/verification tooling are Node programs in this repo.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install @aivo/db workspace (lockfile-pinned)
+        run: pnpm install --frozen-lockfile --filter @aivo/db...
+
       - name: Write kubeconfig (fail closed if empty)
         env:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
@@ -132,11 +148,51 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: bash scripts/ops/db-cluster-tunnel.sh up
 
+      # One-time journal remediation for long-lived databases whose
+      # drizzle bookkeeping fell behind the schema (staging: 5 rows vs 180
+      # journal entries). backfill-journal proves per statement which
+      # migrations are already reflected in the live schema, inserts only the
+      # missing bookkeeping rows, and leaves genuinely-pending migrations for
+      # action=migrate. backfill-journal-heal additionally EXECUTES exactly
+      # the missing statements of partially-applied or migrator-unreachable
+      # entries (verified before commit). Both write a full classification
+      # report into migrations-audit/ (picked up by the artifact upload).
+      - name: Backfill drizzle journal (evidence-based, fail closed)
+        if: ${{ inputs.action == 'backfill-journal' || inputs.action == 'backfill-journal-heal' }}
+        env:
+          ACTION: ${{ inputs.action }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          heal=""
+          [ "${ACTION}" = "backfill-journal-heal" ] && heal="--heal-gaps"
+          # shellcheck disable=SC2086 # $heal is deliberately empty or one flag
+          node packages/db/scripts/backfill-drizzle-journal.mjs \
+            --apply ${heal} \
+            --report "migrations-audit/${stamp}-${ENVIRONMENT}-${ACTION}.json"
+
       - name: Run migration preflight (fail closed)
+        if: ${{ inputs.action != 'backfill-journal' && inputs.action != 'backfill-journal-heal' }}
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           ACTION: ${{ inputs.action }}
           NAMESPACE: ${{ inputs.namespace }}
+          # The real runners, wired per the journal-backfill remediation:
+          #  - migrate: forward-only drizzle migrator (packages/db journal).
+          #    Run action=backfill-journal FIRST on a long-lived database
+          #    whose bookkeeping is behind, or the migrator would re-apply
+          #    months of already-applied files — the preflight's drift check
+          #    below fails closed on exactly that state.
+          #  - drift: evidence-based classification (read-only plan) — fails
+          #    when the journal/schema state is ambiguous.
+          #  - dry-run: same read-only plan, rendered without applying.
+          #  - post-migrate verify: every journal entry must be at or below
+          #    the DB head afterwards.
+          MIGRATION_CMD: "pnpm --filter @aivo/db run db:migrate"
+          DRIFT_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs --gate"
+          DRYRUN_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs"
+          POSTMIGRATE_VERIFY_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs --expect-clean"
         run: |
           set -euo pipefail
           # scripts/migrations/migration-preflight.sh is authored by another stream.
