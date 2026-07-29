@@ -884,9 +884,13 @@ export const sendMessage = (cid: ID, body: string) =>
 export const listReports = (id: ID) =>
   degradeSetupToEmpty(viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>([], [])), () => []);
 export const requestReport = (id: ID, type: string) =>
-  viaServiceWrite<{ requested: boolean; runId?: string }, { requested: true }>(
-    "reports", "/api/reports/request", { method: "POST", body: { learnerId: id, type } },
-    // "Requested" must mean a report run actually exists — never fabricate it.
+  viaServiceWrite<{ requested: boolean; ticketId?: string }, { requested: true }>(
+    // family-svc owns the parent reports surface. reports-svc is the ADMIN
+    // analytics catalog (school/district/platform scopes) — a parent posting
+    // there gets 403 "No reporting scope". The family route opens a real
+    // support ticket for the team that tailors the report.
+    "family", `/api/family/learners/${encodeURIComponent(id)}/reports/request`, { method: "POST", body: { type } },
+    // "Requested" must mean a durable request actually exists — never fabricate it.
     () => ({ requested: true }), () => reportsBackendUnavailable<{ requested: true }>());
 
 // ---------- guardian resource library (server-provided content + real saved state) ----------

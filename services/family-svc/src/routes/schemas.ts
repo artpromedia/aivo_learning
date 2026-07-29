@@ -1067,6 +1067,35 @@ export const getLearnersByLearnerIdReportsSchema = {
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
+export const postLearnersByLearnerIdReportsRequestSchema = {
+  tags: ["Family"],
+  operationId: "postLearnersByLearnerIdReportsRequest",
+  summary: "POST /api/family/learners/:learnerId/reports/request",
+  params: learnerIdParam,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      type: { type: "string", maxLength: 64 },
+      note: { type: "string", maxLength: 2000 },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["requested", "ticketId"],
+      additionalProperties: false,
+      properties: {
+        requested: { type: "boolean" },
+        ticketId: { type: "string" },
+        deduped: { type: "boolean" },
+      },
+    },
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
 export const getLearnersByLearnerIdRecommendationsSchema = {
   tags: ["Family"],
   operationId: "getLearnersByLearnerIdRecommendations",

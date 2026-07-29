@@ -18,8 +18,8 @@
       "therapist": 11
     },
     "controls": 528,
-    "serviceWired": 365,
-    "nextLocal": 163,
+    "serviceWired": 364,
+    "nextLocal": 164,
     "unwired": 0,
     "auditedNextLocalHandlers": 25
   },
@@ -3772,9 +3772,9 @@
         },
         {
           "name": "requestReport",
-          "wire": "service",
-          "store": "services/reports-svc",
-          "path": "/api/reports/request",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/reports/request",
           "auditWired": null
         }
       ]

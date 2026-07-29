@@ -85,6 +85,8 @@ export type FamilyAuditEventType =
   // caregiver observation, and free-text plan/profile change requests.
   | "PARENT_AIVO_CONTEXT_SUBMITTED"
   | "PARENT_CHANGE_REQUEST_SUBMITTED"
+  // Parent "Request custom report" — opens a support ticket for the team.
+  | "CUSTOM_REPORT_REQUESTED"
   // Parent-created family calendar event.
   | "FAMILY_CALENDAR_EVENT_CREATED"
   // Teacher syllabus document upload (object store).
