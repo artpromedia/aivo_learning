@@ -302,7 +302,8 @@
       "addLearner": "学習者を追加",
       "assessment": "アセスメント",
       "ready": "準備完了",
-      "plan": "プラン選択"
+      "plan": "プラン選択",
+      "school": "学校とカリキュラム"
     },
     "maybeLater": "あとで",
     "back": "戻る",
@@ -787,6 +788,59 @@
       "continueFreeInstead": "ひとまず Free で続ける",
       "retry": "もう一度試す",
       "canceledNotice": "決済がキャンセルされました——カードへの請求はありません。準備ができたらプランを選んでください。"
+    },
+    "school": {
+      "title": "{name}さんはどちらの学校に通っていますか？",
+      "titleGeneric": "お子さまはどちらの学校に通っていますか？",
+      "subtitle": "これにより、AIVO はクラスで実際に学んでいる内容を教えられるようになります。スキップして、後で接続することもできます。",
+      "modeLabel": "お子さまはどのような形で学んでいますか？",
+      "modes": {
+        "in_school": "学校に通っている",
+        "homeschool": "ホームスクール",
+        "hybrid": "両方の組み合わせ",
+        "not_in_school": "今は学校に通っていない",
+        "unknown": "まだわからない"
+      },
+      "locationLabel": "学校の所在地",
+      "zipLabel": "郵便番号",
+      "cityLabel": "市区町村",
+      "regionLabel": "州 / 地域",
+      "countryLabel": "国",
+      "privacy": "郵便番号だけで十分です——番地までの住所をおたずねすることは決してありません。",
+      "findDistricts": "学区を探す",
+      "searching": "学区を検索しています…",
+      "candidatesTitle": "{location} 周辺の学区",
+      "candidateSource": "NCES 学区ディレクトリ",
+      "confidenceMost": "{zip} の大部分をカバー",
+      "confidenceBorders": "{zip} に隣接",
+      "noneOfThese": "どれでもない——名前で検索",
+      "searchDistrictPlaceholder": "学区名",
+      "schoolLabel": "学校（任意）",
+      "schoolPlaceholder": "学校名",
+      "externalSchoolHint": "学校が見つかりませんか？ 名前を入力していただくだけで大丈夫です。",
+      "schoolTypes": {
+        "public": "公立",
+        "charter": "チャータースクール",
+        "private": "私立",
+        "virtual": "バーチャル",
+        "homeschool_program": "ホームスクールプログラム"
+      },
+      "gradeLabel": "学年",
+      "yearLabel": "学年度",
+      "classroomLabel": "先生またはクラス（任意）",
+      "confirmCheck": "はい、これが子どもの通う学区と学校です",
+      "confirmCta": "学校を確定する",
+      "skipCta": "今はスキップ",
+      "noMatchTitle": "学区を確認できませんでした",
+      "noMatchBody": "大丈夫です——{name}さんはまず {framework} 基準に沿った学年相当の学習から始めます。学校はいつでも接続できます。",
+      "noMatchBodyNoFramework": "大丈夫です——お子さまはまず学年相当の学習から始めます。学校はいつでも接続できます。",
+      "previewAligned": "{framework} 基準に対応しています。",
+      "previewDisclaimer": "学校の進度とは接続されていません。",
+      "homeschoolNote": "AIVO は学年相当の目標と、お選びいただいたフレームワークに沿って進めます——他の学校の進度に合わせることは決してありません。",
+      "confirmedToast": "{name}さんの学校を確定しました",
+      "skippedToast": "「カリキュラム」タブからいつでも学校を接続できます",
+      "resolveError": "現在、学区を検索できません。再試行するか、名前で検索するか、スキップできます。",
+      "confirmError": "学校の接続を保存できませんでした。変更は行われていません——もう一度お試しください。"
     }
   },
   "learner": {
@@ -1399,6 +1453,12 @@
       "surfaces": "画面",
       "supports": "私のサポート",
       "settings": "設定"
+    },
+    "whyLesson": {
+      "chip": "なんでこのレッスン？",
+      "classPlan": "きみのクラスは今{unit}に取り組んでいるよ——このレッスンがその力になるよ！🎯",
+      "standards": "これは{grade}年生が学ぶ内容にぴったり——きみならできる！🌟",
+      "fallback": "今のきみにちょうどいい内容だよ——その調子！🚀"
     }
   },
   "parent": {
@@ -2628,6 +2688,80 @@
       "emptyTitle": "まだ学習者がいません",
       "emptyBody": "学習者を追加すると進捗の記録が始まります。",
       "addLearner": "学習者を追加"
+    },
+    "curriculum": {
+      "title": "カリキュラム",
+      "subtitle": "{name}さんが今学んでいること、その出どころ、そして最新に保たれる仕組み。",
+      "states": {
+        "DISTRICT_CONNECTED": "{district} のカリキュラムに接続済み",
+        "CLASSROOM_CONNECTED": "{teacherOrClass} のプランに沿って学習中",
+        "STANDARDS_ALIGNED": "{framework} 基準に対応",
+        "STANDARDS_ALIGNED_disclaimer": "学校の進度とは接続されていません。",
+        "TEACHER_REQUESTED": "{teacher} 先生にカリキュラムをリクエスト済み",
+        "TEACHER_WORKING": "{teacher} 先生がプランを準備しています",
+        "NEEDS_REVIEW": "指導に使う前に確認が必要です",
+        "SCHEDULED": "{date} に開始",
+        "STALE_OR_EXPIRED": "昨年度のもの——更新が必要です",
+        "NO_MATCH": "学区を確認できませんでした",
+        "FALLBACK": "学校との接続が完了するまで、学年相当の学習を行います"
+      },
+      "nowLearning": "今学んでいること",
+      "sourceLabel": "出典",
+      "verifiedLabel": "{date} に確認済み",
+      "notVerified": "まだ確認されていません",
+      "requestCta": "先生にクラスのプランを依頼する",
+      "requestAgain": "もう一度リクエスト",
+      "cancelRequest": "リクエストを取り消す",
+      "resendRequest": "再送信",
+      "changeSchool": "学校または所在地を変更",
+      "history": "カリキュラム履歴",
+      "affiliationHistory": "学校の変更履歴",
+      "upcoming": "{date} に開始予定",
+      "requestTimeline": {
+        "sent": "リクエスト送信済み",
+        "accepted": "先生が承諾しました",
+        "working": "プラン作成中",
+        "published": "公開済み"
+      },
+      "requestExpires": "{date} に期限切れ",
+      "requestSentToast": "{teacher} 先生にリクエストを送信しました——有効期限は {date} です",
+      "requestCancelledToast": "リクエストを取り消しました",
+      "requestResentToast": "リクエストを再送信しました——有効期限は {date} です",
+      "composer": {
+        "title": "先生にクラスのプランを依頼する",
+        "subtitle": "先生はクラスで取り組んでいる内容を共有します。先生に見えるのは、{name}さんの名前・学年・この教科だけです。",
+        "existingTeacher": "すでにチームにいる先生",
+        "byEmail": "メールで先生を招待",
+        "emailLabel": "先生の学校メールアドレス",
+        "subjectLabel": "教科",
+        "gradeLabel": "学年",
+        "courseLabel": "コース（任意）",
+        "yearLabel": "学年度",
+        "termLabel": "学期",
+        "messageLabel": "先生へのメッセージ（任意）",
+        "messagePlaceholder": "先生が適切なプランを共有するために役立つことなら、何でもお書きください。",
+        "send": "リクエストを送信",
+        "seatLimit": "現在のプランでは、この学習者のチームにこれ以上先生を追加できません。",
+        "manageTeam": "チームを管理",
+        "duplicate": "すでに招待済みのため、リクエストを再送信しました。",
+        "deliveryFailed": "リクエストは保存されましたが、メールを届けられませんでした。再送信できます。"
+      },
+      "empty": {
+        "title": "まだ学校が接続されていません",
+        "body": "{name}さんの学校を接続すると、レッスンがクラスで学んでいる内容に沿って進みます。",
+        "cta": "学校を接続"
+      },
+      "resolverDown": "現在カリキュラムサービスに接続できません——最後に確認できた状態を表示しています。",
+      "readOnly": "閲覧のみの権限です。変更は{name}さんの保護者にご依頼ください。",
+      "whyThis": "なぜこの内容？",
+      "sources": {
+        "teacher_uploaded_plan": "先生のプラン",
+        "school_curriculum": "学校のカリキュラム",
+        "district_curriculum": "学区のカリキュラム",
+        "jurisdictional_curriculum": "州の学習基準",
+        "homeschool_framework": "お選びいただいたフレームワーク",
+        "grade_level_fallback": "学年相当のベースライン"
+      }
     }
   },
   "teacher": {
@@ -2932,6 +3066,141 @@
       "title": "シラバスとカリキュラム",
       "uploadedTitle": "アップロード済みシラバス",
       "uploadedToast": "シラバスをアップロードしました — AIVOがレッスンを整合中です"
+    },
+    "curriculum": {
+      "title": "カリキュラム",
+      "subtitle": "クラスのプランを、生徒が学ぶ公開カリキュラムに変えましょう。",
+      "tabs": {
+        "requests": "リクエスト",
+        "mine": "自分のカリキュラム",
+        "needsReview": "要確認",
+        "published": "公開済み"
+      },
+      "inbox": {
+        "empty": "現在、カリキュラムのリクエストはありません。",
+        "from": "{parent} さんから {learner} さんのためのリクエスト",
+        "accept": "承諾",
+        "decline": "辞退",
+        "declineReason": "ご家族に理由を伝える（任意）",
+        "start": "プランを開始",
+        "acceptedToast": "リクエストを承諾しました",
+        "declinedToast": "リクエストを辞退しました",
+        "status": {
+          "new": "新着",
+          "accepted": "承諾済み",
+          "inProgress": "進行中",
+          "needsReview": "要確認",
+          "published": "公開済み",
+          "declined": "辞退済み",
+          "expired": "期限切れ"
+        },
+        "grade": "{grade}年生",
+        "expires": "{date} に期限切れ"
+      },
+      "intake": {
+        "title": "カリキュラムを追加",
+        "upload": "ファイルをアップロード",
+        "paste": "テキストを貼り付け",
+        "author": "最初から作成",
+        "formats": "PDF、DOCX、TXT、CSV、または写真——最大 20 MB。",
+        "subjectLabel": "教科",
+        "titleLabel": "タイトル",
+        "gradeLabel": "学年",
+        "yearLabel": "学年度",
+        "termsLabel": "学期",
+        "uploading": "アップロード中…",
+        "stageExtract": "ファイルを読み取っています",
+        "stageParse": "単元を構成しています",
+        "uploadedToast": "アップロード完了——解析を開始しました",
+        "errors": {
+          "too_large": "このファイルは 20 MB を超えています。より小さい形式で書き出すか、テキストを貼り付けてください。",
+          "unsupported_type": "このファイル形式には対応していません。PDF、DOCX、TXT、CSV、または画像をお試しください。",
+          "mime_mismatch": "ファイルの内容が形式と一致しません。書き出し直してから、もう一度お試しください。",
+          "magic_mismatch": "ファイルが破損しているようです。書き出し直して再試行するか、テキストを貼り付けてください。",
+          "empty_file": "このファイルは空です。",
+          "av_infected": "このファイルはマルウェア検査に不合格となったため、拒否されました。",
+          "parse_failed": "このファイルからプランを読み取れませんでした。代わりにテキストの貼り付けをお試しください。"
+        }
+      },
+      "review": {
+        "title": "解析されたプランを確認",
+        "banner": "下書きを保存しました——まだ指導には使われていません。内容が整ったら公開してください。",
+        "confidence": "解析の信頼度",
+        "lowConfidence": "この単元をご確認ください——解析に自信が持てませんでした。",
+        "unitTitle": "単元タイトル",
+        "duration": "週数",
+        "topics": "トピック",
+        "objectives": "学習目標",
+        "vocabulary": "語彙",
+        "standards": "学習基準",
+        "addUnit": "単元を追加",
+        "removeUnit": "単元を削除",
+        "addObjective": "目標を追加",
+        "validate": "基準を検証",
+        "validating": "基準カタログと照合しています…",
+        "validName": "検証済み",
+        "invalidName": "認識できません——修正または削除してください",
+        "pendingName": "まだ検証されていません",
+        "catalogueDown": "検証できませんでした（サービス利用不可）",
+        "savedToast": "下書きを保存しました",
+        "validatedToast": "{valid} 件検証済み、{invalid} 件要対応",
+        "term": "第{n}学期",
+        "moveUp": "上へ移動",
+        "moveDown": "下へ移動",
+        "empty": "確認待ちのものはありません。"
+      },
+      "publish": {
+        "cta": "公開",
+        "title": "このプランを公開",
+        "scopeLearners": "生徒",
+        "scopeClassroom": "クラス全体",
+        "effectiveFrom": "開始日",
+        "effectiveTo": "終了日（任意）",
+        "changeSummary": "変更内容（任意）",
+        "invariantImmutable": "公開済みのバージョンは編集できません——修正する場合は新しいバージョンが作成されます。",
+        "invariantHistory": "完了したレッスンは、更新後も元の記録を保持します。",
+        "invariantStandards": "検証済みと表示されるのは、検証された基準だけです。",
+        "ackUnverified": "検証済み基準の表示なしで公開する",
+        "publishedToast": "公開しました——現在 {count} 名の生徒がこのプランで学習しています",
+        "scheduledToast": "予約しました——{date} に開始します",
+        "blockedInvalid": "公開する前に、認識できない基準を修正または削除してください。",
+        "blockedUnverified": "基準を検証するか、検証済みの表示なしで公開することを確認してください。"
+      },
+      "versions": {
+        "title": "バージョン履歴",
+        "active": "有効",
+        "archived": "アーカイブ済み",
+        "superseded": "置き換え済み",
+        "archive": "アーカイブ",
+        "archiveConfirm": "生徒は次のカリキュラムソースに切り替わります。完了したレッスンの履歴は保持されます。",
+        "archivedToast": "バージョンをアーカイブしました",
+        "historicalNote": "完了したセッションは、指導に使われた当時のバージョンを保持します。",
+        "draft": "下書き",
+        "approved": "承認済み",
+        "emptyBody": "公開したプランはここに表示されます。"
+      },
+      "documents": {
+        "title": "元の文書",
+        "parseFailed": "このファイルを読み取れませんでした",
+        "retryParse": "解析を再試行",
+        "queued": "解析待ち",
+        "parsing": "解析中…",
+        "parsed": "解析済み",
+        "infected": "マルウェア検査に不合格",
+        "download": "ダウンロード",
+        "empty": "まだ元の文書はありません。"
+      },
+      "subjects": {
+        "math": "算数・数学",
+        "reading": "読解",
+        "science": "理科",
+        "social_studies": "社会科",
+        "ela": "英語（言語技能）",
+        "other": "その他"
+      },
+      "mine": {
+        "empty": "まだカリキュラムがありません——アップロードするか、作成して始めましょう。"
+      }
     }
   },
   "marketing": {
@@ -8178,6 +8447,63 @@
       "platformNote": "プラットフォームのコンプライアンスは AIVO が管理しています。",
       "platformLink": "トラストセンターを見る",
       "close": "閉じる"
+    },
+    "curriculumLibrary": {
+      "title": "カリキュラムライブラリ",
+      "subtitle": "学区の正式なバージョン、割り当て、カバレッジを管理します。",
+      "tabs": {
+        "library": "ライブラリ",
+        "mapping": "所在地マッピングとポリシー",
+        "coverage": "カバレッジ"
+      },
+      "sources": "ソースと文書",
+      "versions": "バージョン",
+      "reviewQueue": "レビューキュー",
+      "assignments": "割り当て",
+      "coverage": {
+        "assigned": "{pct}% 割り当て済み",
+        "overrides": "教師による上書き {count} 件",
+        "unmapped": "ソース未設定の学習者 {count} 名",
+        "stale": "30 日以内に期限切れ {count} 件"
+      },
+      "approve": "承認",
+      "reject": "却下",
+      "publish": "公開",
+      "assign": "割り当て",
+      "assignScope": {
+        "district": "学区全体",
+        "school": "学校",
+        "grade": "学年"
+      },
+      "effectiveFrom": "適用開始日",
+      "effectiveTo": "適用終了日",
+      "rollback": "ロールバック",
+      "rollbackConfirm": "今後のレッスンには前のバージョンが使われます。完了したレッスンの履歴は保持されます。",
+      "publishedToast": "バージョンを公開しました",
+      "assignedToast": "{count} 件の範囲に割り当てました",
+      "rollbackToast": "ロールバックしました——前のバージョンが有効です",
+      "emptyLibrary": "まだカリキュラムのバージョンがありません。文書をアップロードするか、教師の提出物を承認してください。",
+      "distinctions": "所在地マッピングは、どの学習基準が適用されるかを決めます。ライブラリはカリキュラムの内容を保管します。割り当ては、誰がどのバージョンで学ぶかを決めます。レッスンには実際に使われた内容が正確に記録されます。",
+      "approvedToast": "バージョンを承認しました",
+      "rejectedToast": "バージョンを却下しました",
+      "endedToast": "割り当てを終了しました",
+      "rejectReason": "却下する理由をご記入ください",
+      "endReason": "この割り当てを終了する理由をご記入ください",
+      "changeSummary": "変更内容",
+      "acceptUnverified": "検証済み基準の表示なしで公開する",
+      "secondApprovalAck": "私はこのバージョンの承認者と公開者を兼ねており、単独承認での公開に責任を負います。",
+      "readyToPublish": "公開の準備完了",
+      "publishedTile": "公開済み",
+      "allStatuses": "すべてのステータス",
+      "columns": {
+        "subject": "教科",
+        "status": "ステータス"
+      },
+      "standardsSummary": "検証済み {valid} · 無効 {invalid} · 未検証 {pending}",
+      "objectivesCount": "学習目標 {count} 件",
+      "previousVersionHint": "前のバージョン {title} を再公開してロールバックできます。",
+      "noDistrictIds": "このテナントの学習者には、まだ学区の識別情報が見つかりません。",
+      "unassignedSchool": "学校なし"
     }
   },
   "mobile": {
@@ -9824,7 +10150,10 @@
         "careTeam": "{name}のケアチーム",
         "careTeamSub": "誰もがあなたが許可した情報だけを見られます。",
         "manageCareTeam": "ケアチームを管理",
-        "parentEmailPlaceholder": "parent@email.com"
+        "parentEmailPlaceholder": "parent@email.com",
+        "tabCurriculum": "カリキュラム",
+        "curriculumConnectHint": "ウェブ版の AIVO から学校を接続してください——設定が完了すると、このタブは自動的に更新されます。",
+        "curriculumChangeSchoolHint": "学校または所在地の変更は、ウェブ版の AIVO をご利用ください。"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",
@@ -10436,7 +10765,10 @@
         "noSubjectMatch": "一致する科目なし",
         "uploadedMatched": "{fileName} をアップロードしました — {subjects} に一致しました。",
         "uploadedStored": "{fileName} をアップロードしました — 保存済み、一致するチューター科目はまだありません。",
-        "uploadFailed": "アップロードに失敗しました - もう一度お試しください。"
+        "uploadFailed": "アップロードに失敗しました - もう一度お試しください。",
+        "back": "戻る",
+        "linkedRequest": "{learner} さんのリクエストに関連付けられています。",
+        "editOnWeb": "スマートフォンでは確認のみ可能です——単元の編集はウェブ版で行います。基準の検証、公開、アーカイブはここから行えます。"
       },
       "tutors": {
         "minLeftThisWeek": "今週は残り {min} 分",

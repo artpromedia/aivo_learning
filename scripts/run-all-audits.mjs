@@ -48,6 +48,7 @@ export const GATES = [
   // every surface, and stay in sync with the route tree (drift fails P1).
   { key: "journeys:inventory",     findings: ".sweep/findings-journey-inventory.json" },
   { key: "persistence:stubs",      findings: ".sweep/findings-persistence-stubs.json" },
+  { key: "curriculum:state-claims", findings: ".sweep/findings-check-curriculum-state-claims.json" },
   { key: "route:audit",            findings: ".sweep/findings-check-route-audit.json" },
   { key: "admin:separation",       findings: ".sweep/findings-admin-separation.json" },
   { key: "rbac:audit",             findings: ".sweep/findings-rbac-audit.json" },

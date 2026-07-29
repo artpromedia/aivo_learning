@@ -80,3 +80,6 @@ release/
 **/.terraform/
 *.tfstate
 *.tfstate.*
+
+# Local object-storage fallback for syllabus/curriculum uploads (dev/test)
+/data/

@@ -302,7 +302,8 @@
       "addLearner": "Lernende:n hinzufügen",
       "assessment": "Einschätzung",
       "ready": "Fertig",
-      "plan": "Tarif wählen"
+      "plan": "Tarif wählen",
+      "school": "Schule & Lehrplan"
     },
     "maybeLater": "Vielleicht später",
     "back": "Zurück",
@@ -787,6 +788,59 @@
       "continueFreeInstead": "Vorerst mit Free fortfahren",
       "retry": "Erneut versuchen",
       "canceledNotice": "Der Bezahlvorgang wurde abgebrochen — Ihre Karte wurde nicht belastet. Wählen Sie einen Tarif, wann immer Sie bereit sind."
+    },
+    "school": {
+      "title": "Wo geht {name} zur Schule?",
+      "titleGeneric": "Wo geht Ihr Kind zur Schule?",
+      "subtitle": "So kann AIVO genau das unterrichten, woran die Klasse gerade wirklich arbeitet. Sie können diesen Schritt überspringen und die Schule später verbinden.",
+      "modeLabel": "Wie wird Ihr Kind unterrichtet?",
+      "modes": {
+        "in_school": "Besucht eine Schule",
+        "homeschool": "Wird zu Hause unterrichtet",
+        "hybrid": "Eine Mischung aus beidem",
+        "not_in_school": "Zurzeit nicht in der Schule",
+        "unknown": "Noch unsicher"
+      },
+      "locationLabel": "Standort der Schule",
+      "zipLabel": "Postleitzahl",
+      "cityLabel": "Stadt",
+      "regionLabel": "Bundesstaat / Region",
+      "countryLabel": "Land",
+      "privacy": "Eine Postleitzahl genügt — nach Ihrer Straßenadresse fragen wir nie.",
+      "findDistricts": "Schulbezirke finden",
+      "searching": "Bezirke werden gesucht…",
+      "candidatesTitle": "Bezirke in der Nähe von {location}",
+      "candidateSource": "NCES-Bezirksverzeichnis",
+      "confidenceMost": "Deckt {zip} größtenteils ab",
+      "confidenceBorders": "Grenzt an {zip}",
+      "noneOfThese": "Keiner davon — nach Namen suchen",
+      "searchDistrictPlaceholder": "Name des Bezirks",
+      "schoolLabel": "Schule (optional)",
+      "schoolPlaceholder": "Name der Schule",
+      "externalSchoolHint": "Sie finden die Schule nicht? Geben Sie einfach ihren Namen ein — mehr brauchen wir nicht.",
+      "schoolTypes": {
+        "public": "Öffentlich",
+        "charter": "Charterschule",
+        "private": "Privat",
+        "virtual": "Virtuell",
+        "homeschool_program": "Homeschool-Programm"
+      },
+      "gradeLabel": "Klassenstufe",
+      "yearLabel": "Schuljahr",
+      "classroomLabel": "Lehrkraft oder Klasse (optional)",
+      "confirmCheck": "Ja, das sind der Bezirk und die Schule meines Kindes",
+      "confirmCta": "Schule bestätigen",
+      "skipCta": "Vorerst überspringen",
+      "noMatchTitle": "Wir konnten keinen Bezirk bestätigen",
+      "noMatchBody": "Kein Problem — {name} startet mit Lerninhalten der Klassenstufe, ausgerichtet an den {framework}-Standards, und Sie können die Schule jederzeit verbinden.",
+      "noMatchBodyNoFramework": "Kein Problem — Ihr Kind startet mit Lerninhalten der Klassenstufe, und Sie können die Schule jederzeit verbinden.",
+      "previewAligned": "Ausgerichtet an den {framework}-Standards.",
+      "previewDisclaimer": "Das Lerntempo der Schule ist nicht verbunden.",
+      "homeschoolNote": "AIVO folgt den Lernzielen der Klassenstufe und dem von Ihnen gewählten Rahmen — nie dem Tempo einer anderen Schule.",
+      "confirmedToast": "Schule für {name} bestätigt",
+      "skippedToast": "Sie können eine Schule jederzeit über den Lehrplan-Tab verbinden",
+      "resolveError": "Wir konnten gerade keine Bezirke abrufen. Sie können es erneut versuchen, nach dem Namen suchen oder den Schritt überspringen.",
+      "confirmError": "Wir konnten die Schulverbindung nicht speichern. Es wurde nichts geändert — bitte versuchen Sie es erneut."
     }
   },
   "learner": {
@@ -1399,6 +1453,12 @@
       "surfaces": "Oberflächen",
       "supports": "Meine Hilfen",
       "settings": "Einstellungen"
+    },
+    "whyLesson": {
+      "chip": "Warum diese Lektion?",
+      "classPlan": "Deine Klasse arbeitet an {unit} — diese Lektion hilft dir dabei! 🎯",
+      "standards": "Das passt zu dem, was Kinder in Klassenstufe {grade} lernen — du schaffst das! 🌟",
+      "fallback": "Das ist genau richtig für den Punkt, an dem du gerade stehst — weiter so! 🚀"
     }
   },
   "parent": {
@@ -2628,6 +2688,80 @@
       "emptyTitle": "Noch keine Kinder",
       "emptyBody": "Fügen Sie ein Kind hinzu, um den Fortschritt zu verfolgen.",
       "addLearner": "Kind hinzufügen"
+    },
+    "curriculum": {
+      "title": "Lehrplan",
+      "subtitle": "Was {name} lernt, woher es kommt und wie es aktuell bleibt.",
+      "states": {
+        "DISTRICT_CONNECTED": "Mit dem Lehrplan von {district} verbunden",
+        "CLASSROOM_CONNECTED": "Folgt dem Plan von {teacherOrClass}",
+        "STANDARDS_ALIGNED": "Ausgerichtet an den {framework}-Standards",
+        "STANDARDS_ALIGNED_disclaimer": "Das Lerntempo der Schule ist nicht verbunden.",
+        "TEACHER_REQUESTED": "Lehrplan bei {teacher} angefragt",
+        "TEACHER_WORKING": "{teacher} bereitet den Plan vor",
+        "NEEDS_REVIEW": "Muss geprüft werden, bevor damit unterrichtet werden kann",
+        "SCHEDULED": "Beginnt am {date}",
+        "STALE_OR_EXPIRED": "Aus dem letzten Schuljahr — braucht eine Aktualisierung",
+        "NO_MATCH": "Wir konnten keinen Bezirk bestätigen",
+        "FALLBACK": "Lernen auf Klassenstufen-Basis, während die Schulverbindung abgeschlossen wird"
+      },
+      "nowLearning": "Lernt gerade",
+      "sourceLabel": "Quelle",
+      "verifiedLabel": "Verifiziert am {date}",
+      "notVerified": "Noch nicht verifiziert",
+      "requestCta": "Die Lehrkraft nach dem Klassenplan fragen",
+      "requestAgain": "Erneut anfragen",
+      "cancelRequest": "Anfrage zurückziehen",
+      "resendRequest": "Erneut senden",
+      "changeSchool": "Schule oder Standort ändern",
+      "history": "Lehrplan-Verlauf",
+      "affiliationHistory": "Schulwechsel",
+      "upcoming": "Ab dem {date}",
+      "requestTimeline": {
+        "sent": "Anfrage gesendet",
+        "accepted": "Lehrkraft hat angenommen",
+        "working": "Plan in Arbeit",
+        "published": "Veröffentlicht"
+      },
+      "requestExpires": "Läuft am {date} ab",
+      "requestSentToast": "Anfrage an {teacher} gesendet — läuft am {date} ab",
+      "requestCancelledToast": "Anfrage zurückgezogen",
+      "requestResentToast": "Anfrage erneut gesendet — läuft am {date} ab",
+      "composer": {
+        "title": "Eine Lehrkraft nach dem Klassenplan fragen",
+        "subtitle": "Die Lehrkraft teilt, woran die Klasse arbeitet, und sieht nur den Namen von {name}, die Klassenstufe und dieses Fach.",
+        "existingTeacher": "Eine Lehrkraft, die schon im Team ist",
+        "byEmail": "Eine Lehrkraft per E-Mail einladen",
+        "emailLabel": "Schul-E-Mail-Adresse der Lehrkraft",
+        "subjectLabel": "Fach",
+        "gradeLabel": "Klassenstufe",
+        "courseLabel": "Kurs (optional)",
+        "yearLabel": "Schuljahr",
+        "termLabel": "Abschnitt",
+        "messageLabel": "Nachricht an die Lehrkraft (optional)",
+        "messagePlaceholder": "Alles, was der Lehrkraft hilft, den passenden Plan zu teilen.",
+        "send": "Anfrage senden",
+        "seatLimit": "Ihr Tarif hat keinen Platz für eine weitere Lehrkraft im Team dieses Kindes.",
+        "manageTeam": "Team verwalten",
+        "duplicate": "Bereits eingeladen — wir haben stattdessen die Anfrage erneut gesendet.",
+        "deliveryFailed": "Die Anfrage wurde gespeichert, aber die E-Mail konnte nicht zugestellt werden. Sie können sie erneut senden."
+      },
+      "empty": {
+        "title": "Noch keine Schule verbunden",
+        "body": "Verbinden Sie die Schule von {name}, damit die Lektionen dem folgen, woran die Klasse arbeitet.",
+        "cta": "Schule verbinden"
+      },
+      "resolverDown": "Wir erreichen den Lehrplan-Dienst gerade nicht — wir zeigen den letzten bekannten Stand.",
+      "readOnly": "Sie haben nur Lesezugriff. Bitten Sie den Elternteil von {name}, Änderungen vorzunehmen.",
+      "whyThis": "Warum das?",
+      "sources": {
+        "teacher_uploaded_plan": "Plan der Lehrkraft",
+        "school_curriculum": "Lehrplan der Schule",
+        "district_curriculum": "Lehrplan des Bezirks",
+        "jurisdictional_curriculum": "Standards des Bundesstaats",
+        "homeschool_framework": "Ihr gewählter Rahmen",
+        "grade_level_fallback": "Basis der Klassenstufe"
+      }
     }
   },
   "teacher": {
@@ -2932,6 +3066,141 @@
       "title": "Lehrplan & Curriculum",
       "uploadedTitle": "Hochgeladene Lehrpläne",
       "uploadedToast": "Lehrplan hochgeladen – AIVO richtet die Lektionen aus"
+    },
+    "curriculum": {
+      "title": "Lehrplan",
+      "subtitle": "Verwandeln Sie Klassenpläne in veröffentlichte Lehrpläne, mit denen Ihre Lernenden lernen.",
+      "tabs": {
+        "requests": "Anfragen",
+        "mine": "Meine Lehrpläne",
+        "needsReview": "Prüfung nötig",
+        "published": "Veröffentlicht"
+      },
+      "inbox": {
+        "empty": "Zurzeit keine Lehrplan-Anfragen.",
+        "from": "Angefragt von {parent} für {learner}",
+        "accept": "Annehmen",
+        "decline": "Ablehnen",
+        "declineReason": "Lassen Sie die Familie wissen, warum (optional)",
+        "start": "Plan starten",
+        "acceptedToast": "Anfrage angenommen",
+        "declinedToast": "Anfrage abgelehnt",
+        "status": {
+          "new": "Neu",
+          "accepted": "Angenommen",
+          "inProgress": "In Arbeit",
+          "needsReview": "Prüfung nötig",
+          "published": "Veröffentlicht",
+          "declined": "Abgelehnt",
+          "expired": "Abgelaufen"
+        },
+        "grade": "Klassenstufe {grade}",
+        "expires": "Läuft am {date} ab"
+      },
+      "intake": {
+        "title": "Lehrplan hinzufügen",
+        "upload": "Datei hochladen",
+        "paste": "Text einfügen",
+        "author": "Von Grund auf schreiben",
+        "formats": "PDF, DOCX, TXT, CSV oder ein Foto — bis zu 20 MB.",
+        "subjectLabel": "Fach",
+        "titleLabel": "Titel",
+        "gradeLabel": "Klassenstufe",
+        "yearLabel": "Schuljahr",
+        "termsLabel": "Abschnitte",
+        "uploading": "Wird hochgeladen…",
+        "stageExtract": "Datei wird gelesen",
+        "stageParse": "Einheiten werden strukturiert",
+        "uploadedToast": "Hochgeladen — die Auswertung hat begonnen",
+        "errors": {
+          "too_large": "Diese Datei ist größer als 20 MB. Versuchen Sie einen kleineren Export, oder fügen Sie den Text ein.",
+          "unsupported_type": "Dieser Dateityp wird nicht unterstützt. Versuchen Sie PDF, DOCX, TXT, CSV oder ein Bild.",
+          "mime_mismatch": "Die Datei passt nicht zu ihrem Typ. Exportieren Sie sie neu und versuchen Sie es noch einmal.",
+          "magic_mismatch": "Die Datei scheint beschädigt zu sein. Exportieren Sie sie neu und versuchen Sie es noch einmal, oder fügen Sie den Text ein.",
+          "empty_file": "Diese Datei ist leer.",
+          "av_infected": "Diese Datei hat den Malware-Scan nicht bestanden und wurde abgelehnt.",
+          "parse_failed": "Wir konnten aus dieser Datei keinen Plan auslesen. Fügen Sie stattdessen den Text ein."
+        }
+      },
+      "review": {
+        "title": "Ausgewerteten Plan prüfen",
+        "banner": "Entwurf gespeichert — damit wird noch nicht unterrichtet. Veröffentlichen Sie ihn, wenn alles passt.",
+        "confidence": "Zuverlässigkeit der Auswertung",
+        "lowConfidence": "Prüfen Sie diese Einheit — wir waren uns hier nicht sicher.",
+        "unitTitle": "Titel der Einheit",
+        "duration": "Wochen",
+        "topics": "Themen",
+        "objectives": "Lernziele",
+        "vocabulary": "Wortschatz",
+        "standards": "Bildungsstandards",
+        "addUnit": "Einheit hinzufügen",
+        "removeUnit": "Einheit entfernen",
+        "addObjective": "Lernziel hinzufügen",
+        "validate": "Standards verifizieren",
+        "validating": "Abgleich mit dem Standards-Katalog…",
+        "validName": "Verifiziert",
+        "invalidName": "Nicht erkannt — korrigieren oder entfernen",
+        "pendingName": "Noch nicht verifiziert",
+        "catalogueDown": "Verifizierung nicht möglich (Dienst nicht verfügbar)",
+        "savedToast": "Entwurf gespeichert",
+        "validatedToast": "{valid} verifiziert, {invalid} brauchen Aufmerksamkeit",
+        "term": "Abschnitt {n}",
+        "moveUp": "Nach oben",
+        "moveDown": "Nach unten",
+        "empty": "Nichts wartet auf Prüfung."
+      },
+      "publish": {
+        "cta": "Veröffentlichen",
+        "title": "Diesen Plan veröffentlichen",
+        "scopeLearners": "Lernende",
+        "scopeClassroom": "Ganze Klasse",
+        "effectiveFrom": "Beginnt",
+        "effectiveTo": "Endet (optional)",
+        "changeSummary": "Was sich geändert hat (optional)",
+        "invariantImmutable": "Veröffentlichte Versionen können nicht bearbeitet werden — Korrekturen erzeugen eine neue Version.",
+        "invariantHistory": "Abgeschlossene Lektionen behalten ihren ursprünglichen Eintrag, auch nach Aktualisierungen.",
+        "invariantStandards": "Nur verifizierte Standards werden als verifiziert ausgewiesen.",
+        "ackUnverified": "Ohne Angabe verifizierter Standards veröffentlichen",
+        "publishedToast": "Veröffentlicht — {count} Lernende folgen jetzt diesem Plan",
+        "scheduledToast": "Geplant — beginnt am {date}",
+        "blockedInvalid": "Korrigieren oder entfernen Sie die nicht erkannten Standards vor dem Veröffentlichen.",
+        "blockedUnverified": "Verifizieren Sie die Standards, oder bestätigen Sie die Veröffentlichung ohne verifizierte Angaben."
+      },
+      "versions": {
+        "title": "Versionsverlauf",
+        "active": "Aktiv",
+        "archived": "Archiviert",
+        "superseded": "Ersetzt",
+        "archive": "Archivieren",
+        "archiveConfirm": "Die Lernenden wechseln zur nächsten Lehrplan-Quelle. Abgeschlossene Lektionen behalten ihren Verlauf.",
+        "archivedToast": "Version archiviert",
+        "historicalNote": "Abgeschlossene Sitzungen behalten die Version, mit der sie unterrichtet wurden.",
+        "draft": "Entwurf",
+        "approved": "Genehmigt",
+        "emptyBody": "Veröffentlichte Pläne erscheinen hier."
+      },
+      "documents": {
+        "title": "Quelldokumente",
+        "parseFailed": "Diese Datei konnte nicht gelesen werden",
+        "retryParse": "Auswertung erneut versuchen",
+        "queued": "Wartet auf Auswertung",
+        "parsing": "Wird ausgewertet…",
+        "parsed": "Ausgewertet",
+        "infected": "Malware-Scan nicht bestanden",
+        "download": "Herunterladen",
+        "empty": "Noch keine Quelldokumente."
+      },
+      "subjects": {
+        "math": "Mathematik",
+        "reading": "Lesen",
+        "science": "Naturwissenschaften",
+        "social_studies": "Sozialkunde",
+        "ela": "Englisch & Sprachunterricht",
+        "other": "Sonstiges"
+      },
+      "mine": {
+        "empty": "Noch keine Lehrpläne — laden Sie einen hoch oder schreiben Sie einen, um loszulegen."
+      }
     }
   },
   "marketing": {
@@ -8178,6 +8447,63 @@
       "platformNote": "Die Plattform-Compliance wird von AIVO verwaltet.",
       "platformLink": "Trust Center besuchen",
       "close": "Schließen"
+    },
+    "curriculumLibrary": {
+      "title": "Lehrplan-Bibliothek",
+      "subtitle": "Verbindliche Versionen, Zuweisungen und Abdeckung für Ihren Bezirk.",
+      "tabs": {
+        "library": "Bibliothek",
+        "mapping": "Standort-Zuordnung & Richtlinien",
+        "coverage": "Abdeckung"
+      },
+      "sources": "Quellen & Dokumente",
+      "versions": "Versionen",
+      "reviewQueue": "Prüfwarteschlange",
+      "assignments": "Zuweisungen",
+      "coverage": {
+        "assigned": "{pct} % zugewiesen",
+        "overrides": "{count} Abweichungen durch Lehrkräfte",
+        "unmapped": "{count} Lernende ohne Quelle",
+        "stale": "{count} laufen innerhalb von 30 Tagen ab"
+      },
+      "approve": "Genehmigen",
+      "reject": "Ablehnen",
+      "publish": "Veröffentlichen",
+      "assign": "Zuweisen",
+      "assignScope": {
+        "district": "Gesamter Bezirk",
+        "school": "Schule",
+        "grade": "Klassenstufe"
+      },
+      "effectiveFrom": "Gültig ab",
+      "effectiveTo": "Gültig bis",
+      "rollback": "Zurücksetzen",
+      "rollbackConfirm": "Künftige Lektionen verwenden die vorherige Version. Abgeschlossene Lektionen behalten ihren Verlauf.",
+      "publishedToast": "Version veröffentlicht",
+      "assignedToast": "Zugewiesen an {count} Bereich(e)",
+      "rollbackToast": "Zurückgesetzt — vorherige Version aktiv",
+      "emptyLibrary": "Noch keine Lehrplan-Versionen. Laden Sie Dokumente hoch oder genehmigen Sie Einreichungen von Lehrkräften.",
+      "distinctions": "Die Standort-Zuordnung entscheidet, welche Standards gelten. Die Bibliothek enthält die Lehrplan-Inhalte. Zuweisungen entscheiden, wer nach welcher Version lernt. Lektionen halten genau fest, was verwendet wurde.",
+      "approvedToast": "Version genehmigt",
+      "rejectedToast": "Version abgelehnt",
+      "endedToast": "Zuweisung beendet",
+      "rejectReason": "Warum wird diese Version abgelehnt?",
+      "endReason": "Warum endet diese Zuweisung?",
+      "changeSummary": "Was sich geändert hat",
+      "acceptUnverified": "Ohne Angabe verifizierter Standards veröffentlichen",
+      "secondApprovalAck": "Ich genehmige und veröffentliche diese Version selbst und übernehme die Verantwortung für die Veröffentlichung mit nur einer genehmigenden Person.",
+      "readyToPublish": "Bereit zur Veröffentlichung",
+      "publishedTile": "Veröffentlicht",
+      "allStatuses": "Alle Status",
+      "columns": {
+        "subject": "Fach",
+        "status": "Status"
+      },
+      "standardsSummary": "{valid} verifiziert · {invalid} ungültig · {pending} nicht verifiziert",
+      "objectivesCount": "{count} Lernziele",
+      "previousVersionHint": "Die vorherige Version {title} kann erneut veröffentlicht werden, um zurückzusetzen.",
+      "noDistrictIds": "Für die Lernenden dieses Mandanten wurde noch keine Bezirks-Identität gefunden.",
+      "unassignedSchool": "Keine Schule"
     }
   },
   "mobile": {
@@ -9824,7 +10150,10 @@
         "careTeam": "{name}s Betreuungsteam",
         "careTeamSub": "Jeder sieht nur, was Sie erlauben.",
         "manageCareTeam": "Betreuungsteam verwalten",
-        "parentEmailPlaceholder": "eltern@email.com"
+        "parentEmailPlaceholder": "eltern@email.com",
+        "tabCurriculum": "Lehrplan",
+        "curriculumConnectHint": "Verbinden Sie die Schule über AIVO im Web — dieser Tab aktualisiert sich automatisch, sobald alles eingerichtet ist.",
+        "curriculumChangeSchoolHint": "Um Schule oder Standort zu ändern, nutzen Sie AIVO im Web."
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",
@@ -10436,7 +10765,10 @@
         "noSubjectMatch": "Kein passendes Fach",
         "uploadedMatched": "{fileName} hochgeladen — zugeordnet zu {subjects}.",
         "uploadedStored": "{fileName} hochgeladen — gespeichert, noch keine Tutor-Fächer zugeordnet.",
-        "uploadFailed": "Upload fehlgeschlagen – bitte erneut versuchen."
+        "uploadFailed": "Upload fehlgeschlagen – bitte erneut versuchen.",
+        "back": "Zurück",
+        "linkedRequest": "Mit der Anfrage für {learner} verknüpft.",
+        "editOnWeb": "Die Prüfung ist auf dem Handy schreibgeschützt — Einheiten bearbeitest du im Web. Standards verifizieren, veröffentlichen und archivieren kannst du von hier aus."
       },
       "tutors": {
         "minLeftThisWeek": "{min} Min. übrig diese Woche",

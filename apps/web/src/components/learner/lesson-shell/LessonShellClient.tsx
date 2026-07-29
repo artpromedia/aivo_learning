@@ -37,6 +37,7 @@ import { StepVisualView } from "./StepVisualView";
 import { SupportToolbar } from "./SupportToolbar";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
+import { WhyLessonChip } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, ringStyle, stepPromptText, stepReadAloudText, tutorOrFallback } from "./identity";
 
@@ -298,6 +299,8 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
+        {/* Curriculum transparency: reads the run's persisted provenance. */}
+        {view.sessionId && <WhyLessonChip sessionId={view.sessionId} />}
         {step.isCheck && step.noHintPenalty && (
           <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
             {t("noHintPenaltyBadge")}

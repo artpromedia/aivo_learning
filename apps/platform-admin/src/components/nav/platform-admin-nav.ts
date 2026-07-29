@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, Tablet, FileDown, type LucideIcon,
+  TicketPercent, Tablet, FileDown, BookOpenCheck, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -67,6 +67,9 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
       { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
       { navKey: "curriculum-mappings", label: "Curriculum mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
+      // Curriculum alignment ops: ingestion parse queues, cross-tenant
+      // coverage/fallback aggregates, stale sources, low-confidence drafts.
+      { navKey: "curriculum-ops", label: "Curriculum ops", href: "/platform/curriculum-ops", icon: BookOpenCheck },
       { navKey: "emails", label: "Email delivery", href: "/platform/emails", icon: Mail },
     ],
   },

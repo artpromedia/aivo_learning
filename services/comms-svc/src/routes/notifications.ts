@@ -35,6 +35,7 @@ import {
   internalInAppNotifySchema,
   internalIepNotifySchema,
   internalTeamInviteSchema,
+  internalCurriculumUpdateSchema,
   internalPasswordResetSchema,
   internalVerifyEmailSchema,
   internalDistrictAdminInviteSchema,
@@ -1021,6 +1022,64 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           eventType: "NOTIFICATION_FAILED",
           tenantId: null,
           details: { channel: "email", template: "collaboration_invite", to, role, error: err.message },
+        });
+        return { status: "failed" };
+      }
+    },
+  );
+
+  app.post(
+    "/api/comms/internal/curriculum-update",
+    { schema: internalCurriculumUpdateSchema },
+    async (request, reply) => {
+      const internalKey = request.headers["x-internal-key"];
+      const expectedKey =
+        process.env.INTERNAL_SERVICE_KEY ||
+        (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+      if (!internalKey || !expectedKey || internalKey !== expectedKey) {
+        return reply.status(401).send({ error: "Unauthorized" });
+      }
+      const { to, learnerName, subject, kind, actionUrl } = (request.body as any) || {};
+      if (!to || !subject) {
+        return reply.code(400).send({ error: "to and subject required" });
+      }
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ to, kind }, "Curriculum update requested but email not configured (dev mode)");
+        return { status: "dev_mode" };
+      }
+      const rendered = renderTemplate("curriculum_update", {
+        learnerName: learnerName || "Your learner",
+        subject,
+        kind: kind || "published",
+        actionUrl: actionUrl || "#",
+      });
+      try {
+        const result = await sendEmail({
+          to,
+          subject: rendered.subject,
+          htmlBody: rendered.html,
+          textBody: rendered.text,
+          tag: "curriculum_update",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "curriculum_update", to, kind, status: result.status },
+        });
+        return { status: result.status, messageId: result.messageId };
+      } catch (err: any) {
+        logger.error({ err, to }, "Failed to send curriculum update email");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "curriculum_update", to, kind, error: err.message },
         });
         return { status: "failed" };
       }

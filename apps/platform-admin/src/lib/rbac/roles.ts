@@ -77,6 +77,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
     impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
     pilots: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
+    "curriculum-ops": "manage",
   },
   devops: {
     overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
@@ -197,7 +198,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
     label: "Platform ops",
     keys: [
       "system-health", "jobs", "feature-flags", "platform-config", "support", "content",
-      "curriculum-mappings", "impersonation", "emails",
+      "curriculum-mappings", "curriculum-ops", "impersonation", "emails",
     ],
   },
   { label: "Governance", keys: ["access", "exports"] },
@@ -237,6 +238,10 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   support: Permission.SupportRead,
   content: Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
+  // Curriculum ingestion/coverage ops feed — read-only observability, so the
+  // broad platform-read permission gates the console; the identity-svc route
+  // itself is PLATFORM_ADMIN-only.
+  "curriculum-ops": Permission.PlatformRead,
   access: Permission.UserRead,
   // Reaching the export queue is broad on purpose — an operator should be able
   // to see the status of a job they requested. WHAT may be exported is decided

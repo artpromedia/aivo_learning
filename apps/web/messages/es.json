@@ -302,7 +302,8 @@
       "addLearner": "Agregar estudiante",
       "assessment": "Evaluación",
       "ready": "Listo",
-      "plan": "Elegir plan"
+      "plan": "Elegir plan",
+      "school": "Escuela y plan de estudios"
     },
     "maybeLater": "Quizás más tarde",
     "back": "Atrás",
@@ -787,6 +788,59 @@
       "continueFreeInstead": "Continuar con Free por ahora",
       "retry": "Intentar de nuevo",
       "canceledNotice": "El pago se canceló — no se cobró tu tarjeta. Elige un plan cuando quieras."
+    },
+    "school": {
+      "title": "¿A qué escuela va {name}?",
+      "titleGeneric": "¿A qué escuela va tu estudiante?",
+      "subtitle": "Esto ayuda a AIVO a enseñar lo que su clase realmente está trabajando. Puedes omitirlo y conectarla más adelante.",
+      "modeLabel": "¿Qué tipo de escolarización tiene tu estudiante?",
+      "modes": {
+        "in_school": "Asiste a una escuela",
+        "homeschool": "Educación en casa",
+        "hybrid": "Una combinación de ambas",
+        "not_in_school": "Sin escuela por ahora",
+        "unknown": "Aún no lo sé"
+      },
+      "locationLabel": "Ubicación de la escuela",
+      "zipLabel": "Código postal",
+      "cityLabel": "Ciudad",
+      "regionLabel": "Estado / región",
+      "countryLabel": "País",
+      "privacy": "Con el código postal basta — nunca te pediremos la dirección de tu casa.",
+      "findDistricts": "Buscar distritos escolares",
+      "searching": "Buscando distritos…",
+      "candidatesTitle": "Distritos cerca de {location}",
+      "candidateSource": "Directorio de distritos del NCES",
+      "confidenceMost": "La mayor parte de {zip}",
+      "confidenceBorders": "Limita con {zip}",
+      "noneOfThese": "Ninguno de estos — buscar por nombre",
+      "searchDistrictPlaceholder": "Nombre del distrito",
+      "schoolLabel": "Escuela (opcional)",
+      "schoolPlaceholder": "Nombre de la escuela",
+      "externalSchoolHint": "¿No encuentras la escuela? Escribe su nombre — con eso nos basta.",
+      "schoolTypes": {
+        "public": "Pública",
+        "charter": "Chárter",
+        "private": "Privada",
+        "virtual": "En línea",
+        "homeschool_program": "Programa de educación en casa"
+      },
+      "gradeLabel": "Grado",
+      "yearLabel": "Año escolar",
+      "classroomLabel": "Docente o clase (opcional)",
+      "confirmCheck": "Sí, este es el distrito y la escuela de mi hijo o hija",
+      "confirmCta": "Confirmar escuela",
+      "skipCta": "Omitir por ahora",
+      "noMatchTitle": "No pudimos confirmar un distrito",
+      "noMatchBody": "No pasa nada — {name} comenzará con aprendizaje de su grado alineado a los estándares {framework}, y puedes conectar la escuela cuando quieras.",
+      "noMatchBodyNoFramework": "No pasa nada — tu estudiante comenzará con aprendizaje de su grado, y puedes conectar la escuela cuando quieras.",
+      "previewAligned": "Alineado a los estándares {framework}.",
+      "previewDisclaimer": "El ritmo de la escuela no está conectado.",
+      "homeschoolNote": "AIVO seguirá los objetivos del grado y el marco que elijas — nunca el ritmo de otra escuela.",
+      "confirmedToast": "Escuela confirmada para {name}",
+      "skippedToast": "Puedes conectar una escuela cuando quieras desde la pestaña Plan de estudios",
+      "resolveError": "No pudimos buscar distritos en este momento. Puedes reintentar, buscar por nombre u omitir este paso.",
+      "confirmError": "No pudimos guardar la conexión con la escuela. No se cambió nada — inténtalo de nuevo."
     }
   },
   "learner": {
@@ -1399,6 +1453,12 @@
       "surfaces": "Superficies",
       "supports": "Mis apoyos",
       "settings": "Ajustes"
+    },
+    "whyLesson": {
+      "chip": "¿Por qué esta lección?",
+      "classPlan": "Tu clase está trabajando en {unit} — ¡esta lección te ayuda con eso! 🎯",
+      "standards": "Esto es lo que aprenden los estudiantes de grado {grade} — ¡tú puedes! 🌟",
+      "fallback": "Esto es justo lo que necesitas en el punto donde estás — ¡sigue así! 🚀"
     }
   },
   "parent": {
@@ -2628,6 +2688,80 @@
       "emptyTitle": "Aún no hay estudiantes",
       "emptyBody": "Añade un estudiante para empezar a seguir su progreso.",
       "addLearner": "Añadir un estudiante"
+    },
+    "curriculum": {
+      "title": "Plan de estudios",
+      "subtitle": "Qué está aprendiendo {name}, de dónde viene y cómo se mantiene al día.",
+      "states": {
+        "DISTRICT_CONNECTED": "Conectado al plan de estudios de {district}",
+        "CLASSROOM_CONNECTED": "Siguiendo el plan de {teacherOrClass}",
+        "STANDARDS_ALIGNED": "Alineado a los estándares {framework}",
+        "STANDARDS_ALIGNED_disclaimer": "El ritmo de la escuela no está conectado.",
+        "TEACHER_REQUESTED": "Plan de estudios solicitado a {teacher}",
+        "TEACHER_WORKING": "{teacher} está preparando el plan",
+        "NEEDS_REVIEW": "Necesita revisión antes de poder usarse para enseñar",
+        "SCHEDULED": "Comienza el {date}",
+        "STALE_OR_EXPIRED": "Es del año escolar pasado — necesita actualizarse",
+        "NO_MATCH": "No pudimos confirmar un distrito",
+        "FALLBACK": "Aprendizaje del nivel de grado mientras se completa la conexión con la escuela"
+      },
+      "nowLearning": "Aprendiendo ahora",
+      "sourceLabel": "Fuente",
+      "verifiedLabel": "Verificado el {date}",
+      "notVerified": "Aún sin verificar",
+      "requestCta": "Pídele al docente el plan de la clase",
+      "requestAgain": "Solicitar de nuevo",
+      "cancelRequest": "Cancelar solicitud",
+      "resendRequest": "Reenviar",
+      "changeSchool": "Cambiar de escuela o ubicación",
+      "history": "Historial del plan de estudios",
+      "affiliationHistory": "Cambios de escuela",
+      "upcoming": "A partir del {date}",
+      "requestTimeline": {
+        "sent": "Solicitud enviada",
+        "accepted": "El docente aceptó",
+        "working": "Plan en curso",
+        "published": "Publicado"
+      },
+      "requestExpires": "Vence el {date}",
+      "requestSentToast": "Solicitud enviada a {teacher} — vence el {date}",
+      "requestCancelledToast": "Solicitud cancelada",
+      "requestResentToast": "Solicitud reenviada — vence el {date}",
+      "composer": {
+        "title": "Pídele a un docente el plan de la clase",
+        "subtitle": "El docente comparte lo que la clase está trabajando. Solo ve el nombre de {name}, su grado y esta materia.",
+        "existingTeacher": "Un docente que ya está en el equipo",
+        "byEmail": "Invitar a un docente por correo electrónico",
+        "emailLabel": "Correo electrónico escolar del docente",
+        "subjectLabel": "Materia",
+        "gradeLabel": "Grado",
+        "courseLabel": "Curso (opcional)",
+        "yearLabel": "Año escolar",
+        "termLabel": "Periodo",
+        "messageLabel": "Mensaje para el docente (opcional)",
+        "messagePlaceholder": "Cualquier cosa que ayude al docente a compartir el plan correcto.",
+        "send": "Enviar solicitud",
+        "seatLimit": "Tu plan no tiene espacio para otro docente en el equipo de este estudiante.",
+        "manageTeam": "Gestionar el equipo",
+        "duplicate": "Ya se había invitado — en su lugar, reenviamos la solicitud.",
+        "deliveryFailed": "La solicitud se guardó, pero el correo no se pudo entregar. Puedes reenviarla."
+      },
+      "empty": {
+        "title": "Aún no hay una escuela conectada",
+        "body": "Conecta la escuela de {name} para que las lecciones sigan lo que su clase está trabajando.",
+        "cta": "Conectar una escuela"
+      },
+      "resolverDown": "No podemos conectar con el servicio de plan de estudios en este momento — mostramos el último estado conocido.",
+      "readOnly": "Tienes acceso de solo lectura. Pide al padre o madre de {name} que haga los cambios.",
+      "whyThis": "¿Por qué esto?",
+      "sources": {
+        "teacher_uploaded_plan": "Plan del docente",
+        "school_curriculum": "Plan de estudios de la escuela",
+        "district_curriculum": "Plan de estudios del distrito",
+        "jurisdictional_curriculum": "Estándares estatales",
+        "homeschool_framework": "El marco que elegiste",
+        "grade_level_fallback": "Base del nivel de grado"
+      }
     }
   },
   "teacher": {
@@ -2932,6 +3066,141 @@
       "title": "Plan de estudios y currículo",
       "uploadedTitle": "Planes de estudio subidos",
       "uploadedToast": "Plan de estudios subido: AIVO está alineando las lecciones"
+    },
+    "curriculum": {
+      "title": "Plan de estudios",
+      "subtitle": "Convierte los planes de clase en planes de estudios publicados con los que aprenden tus estudiantes.",
+      "tabs": {
+        "requests": "Solicitudes",
+        "mine": "Mis planes de estudios",
+        "needsReview": "Necesita revisión",
+        "published": "Publicados"
+      },
+      "inbox": {
+        "empty": "No hay solicitudes de plan de estudios por ahora.",
+        "from": "Solicitado por {parent} para {learner}",
+        "accept": "Aceptar",
+        "decline": "Rechazar",
+        "declineReason": "Cuéntale a la familia el motivo (opcional)",
+        "start": "Comenzar el plan",
+        "acceptedToast": "Solicitud aceptada",
+        "declinedToast": "Solicitud rechazada",
+        "status": {
+          "new": "Nueva",
+          "accepted": "Aceptada",
+          "inProgress": "En curso",
+          "needsReview": "Necesita revisión",
+          "published": "Publicada",
+          "declined": "Rechazada",
+          "expired": "Vencida"
+        },
+        "grade": "Grado {grade}",
+        "expires": "Vence el {date}"
+      },
+      "intake": {
+        "title": "Agregar plan de estudios",
+        "upload": "Cargar un archivo",
+        "paste": "Pegar texto",
+        "author": "Escribir desde cero",
+        "formats": "PDF, DOCX, TXT, CSV o una foto — hasta 20 MB.",
+        "subjectLabel": "Materia",
+        "titleLabel": "Título",
+        "gradeLabel": "Grado",
+        "yearLabel": "Año escolar",
+        "termsLabel": "Periodos",
+        "uploading": "Cargando…",
+        "stageExtract": "Leyendo el archivo",
+        "stageParse": "Estructurando las unidades",
+        "uploadedToast": "Cargado — el análisis ha comenzado",
+        "errors": {
+          "too_large": "Ese archivo supera los 20 MB. Prueba con una exportación más pequeña o pega el texto.",
+          "unsupported_type": "Ese tipo de archivo no es compatible. Prueba con PDF, DOCX, TXT, CSV o una imagen.",
+          "mime_mismatch": "El archivo no coincide con su tipo. Vuelve a exportarlo e inténtalo de nuevo.",
+          "magic_mismatch": "El archivo parece dañado. Vuelve a exportarlo e inténtalo de nuevo, o pega el texto.",
+          "empty_file": "Ese archivo está vacío.",
+          "av_infected": "Ese archivo no pasó el análisis de malware y fue rechazado.",
+          "parse_failed": "No pudimos extraer un plan de ese archivo. Mejor intenta pegar el texto."
+        }
+      },
+      "review": {
+        "title": "Revisa el plan analizado",
+        "banner": "Borrador guardado — todavía no se usa para enseñar. Publícalo cuando lo veas bien.",
+        "confidence": "Confianza del análisis",
+        "lowConfidence": "Revisa esta unidad — no estábamos seguros de ella.",
+        "unitTitle": "Título de la unidad",
+        "duration": "Semanas",
+        "topics": "Temas",
+        "objectives": "Objetivos",
+        "vocabulary": "Vocabulario",
+        "standards": "Estándares",
+        "addUnit": "Agregar unidad",
+        "removeUnit": "Eliminar unidad",
+        "addObjective": "Agregar objetivo",
+        "validate": "Verificar estándares",
+        "validating": "Comprobando contra el catálogo de estándares…",
+        "validName": "Verificado",
+        "invalidName": "No reconocido — corrígelo o elimínalo",
+        "pendingName": "Aún sin verificar",
+        "catalogueDown": "No se pudo verificar (servicio no disponible)",
+        "savedToast": "Borrador guardado",
+        "validatedToast": "{valid} verificados, {invalid} necesitan atención",
+        "term": "Periodo {n}",
+        "moveUp": "Subir",
+        "moveDown": "Bajar",
+        "empty": "No hay nada pendiente de revisión."
+      },
+      "publish": {
+        "cta": "Publicar",
+        "title": "Publicar este plan",
+        "scopeLearners": "Estudiantes",
+        "scopeClassroom": "Toda la clase",
+        "effectiveFrom": "Comienza",
+        "effectiveTo": "Termina (opcional)",
+        "changeSummary": "Qué cambió (opcional)",
+        "invariantImmutable": "Las versiones publicadas no se pueden editar — las correcciones crean una versión nueva.",
+        "invariantHistory": "Las lecciones completadas conservan su registro original, incluso después de actualizaciones.",
+        "invariantStandards": "Solo los estándares verificados se declaran como verificados.",
+        "ackUnverified": "Publicar sin declarar estándares verificados",
+        "publishedToast": "Publicado — {count} estudiante(s) ahora siguen este plan",
+        "scheduledToast": "Programado — comienza el {date}",
+        "blockedInvalid": "Corrige o elimina los estándares no reconocidos antes de publicar.",
+        "blockedUnverified": "Verifica los estándares o confirma que publicas sin declaraciones verificadas."
+      },
+      "versions": {
+        "title": "Historial de versiones",
+        "active": "Activa",
+        "archived": "Archivada",
+        "superseded": "Reemplazada",
+        "archive": "Archivar",
+        "archiveConfirm": "Los estudiantes pasarán a la siguiente fuente de plan de estudios. Las lecciones completadas conservan su historial.",
+        "archivedToast": "Versión archivada",
+        "historicalNote": "Las sesiones completadas conservan la versión con la que se enseñaron.",
+        "draft": "Borrador",
+        "approved": "Aprobada",
+        "emptyBody": "Los planes publicados aparecerán aquí."
+      },
+      "documents": {
+        "title": "Documentos de origen",
+        "parseFailed": "No se pudo leer este archivo",
+        "retryParse": "Reintentar el análisis",
+        "queued": "En espera de análisis",
+        "parsing": "Analizando…",
+        "parsed": "Analizado",
+        "infected": "No pasó el análisis de malware",
+        "download": "Descargar",
+        "empty": "Aún no hay documentos de origen."
+      },
+      "subjects": {
+        "math": "Matemáticas",
+        "reading": "Lectura",
+        "science": "Ciencias",
+        "social_studies": "Estudios sociales",
+        "ela": "Inglés y artes del lenguaje",
+        "other": "Otra"
+      },
+      "mine": {
+        "empty": "Aún no hay planes de estudios — carga o escribe uno para comenzar."
+      }
     }
   },
   "marketing": {
@@ -8178,6 +8447,63 @@
       "platformNote": "El cumplimiento de la plataforma lo gestiona AIVO.",
       "platformLink": "Visitar el centro de confianza",
       "close": "Cerrar"
+    },
+    "curriculumLibrary": {
+      "title": "Biblioteca de planes de estudios",
+      "subtitle": "Versiones oficiales, asignaciones y cobertura de tu distrito.",
+      "tabs": {
+        "library": "Biblioteca",
+        "mapping": "Mapeo de ubicaciones y políticas",
+        "coverage": "Cobertura"
+      },
+      "sources": "Fuentes y documentos",
+      "versions": "Versiones",
+      "reviewQueue": "Cola de revisión",
+      "assignments": "Asignaciones",
+      "coverage": {
+        "assigned": "{pct}% asignado",
+        "overrides": "{count} anulaciones de docentes",
+        "unmapped": "{count} estudiantes sin fuente",
+        "stale": "{count} vencen en menos de 30 días"
+      },
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "publish": "Publicar",
+      "assign": "Asignar",
+      "assignScope": {
+        "district": "Todo el distrito",
+        "school": "Escuela",
+        "grade": "Grado"
+      },
+      "effectiveFrom": "Vigente desde",
+      "effectiveTo": "Vigente hasta",
+      "rollback": "Revertir",
+      "rollbackConfirm": "Las lecciones futuras usarán la versión anterior. Las lecciones completadas conservan su historial.",
+      "publishedToast": "Versión publicada",
+      "assignedToast": "Asignado a {count} ámbito(s)",
+      "rollbackToast": "Revertido — la versión anterior está activa",
+      "emptyLibrary": "Aún no hay versiones de plan de estudios. Carga documentos o aprueba los envíos de docentes.",
+      "distinctions": "El mapeo de ubicaciones decide qué estándares aplican. La biblioteca guarda el contenido del plan de estudios. Las asignaciones deciden quién aprende con qué versión. Las lecciones registran exactamente lo que se usó.",
+      "approvedToast": "Versión aprobada",
+      "rejectedToast": "Versión rechazada",
+      "endedToast": "Asignación finalizada",
+      "rejectReason": "¿Por qué se rechaza?",
+      "endReason": "¿Por qué finaliza esta asignación?",
+      "changeSummary": "Qué cambió",
+      "acceptUnverified": "Publicar sin declarar estándares verificados",
+      "secondApprovalAck": "Soy a la vez quien aprueba y quien publica esta versión, y asumo la responsabilidad de publicarla con una sola aprobación.",
+      "readyToPublish": "Lista para publicar",
+      "publishedTile": "Publicadas",
+      "allStatuses": "Todos los estados",
+      "columns": {
+        "subject": "Materia",
+        "status": "Estado"
+      },
+      "standardsSummary": "{valid} verificados · {invalid} no válidos · {pending} sin verificar",
+      "objectivesCount": "{count} objetivos",
+      "previousVersionHint": "La versión anterior {title} puede publicarse de nuevo para revertir.",
+      "noDistrictIds": "Aún no se encontró una identidad de distrito en los estudiantes de este inquilino.",
+      "unassignedSchool": "Sin escuela"
     }
   },
   "mobile": {
@@ -9824,7 +10150,10 @@
         "careTeam": "El equipo de apoyo de {name}",
         "careTeamSub": "Cada persona solo ve lo que tú permitas.",
         "manageCareTeam": "Gestionar el equipo de apoyo",
-        "parentEmailPlaceholder": "madre@email.com"
+        "parentEmailPlaceholder": "madre@email.com",
+        "tabCurriculum": "Plan de estudios",
+        "curriculumConnectHint": "Conecta la escuela desde AIVO en la web — esta pestaña se actualizará automáticamente cuando esté configurada.",
+        "curriculumChangeSchoolHint": "Para cambiar la escuela o la ubicación, usa AIVO en la web."
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",
@@ -10436,7 +10765,10 @@
         "noSubjectMatch": "Sin coincidencia de materia",
         "uploadedMatched": "Se subió {fileName} — coincide con {subjects}.",
         "uploadedStored": "Se subió {fileName} — guardado, aún sin materias de tutor coincidentes.",
-        "uploadFailed": "Error al subir: inténtalo de nuevo."
+        "uploadFailed": "Error al subir: inténtalo de nuevo.",
+        "back": "Atrás",
+        "linkedRequest": "Vinculado a la solicitud de {learner}.",
+        "editOnWeb": "La revisión es de solo lectura en tu teléfono — las unidades se editan en la web. Desde aquí puedes verificar estándares, publicar y archivar."
       },
       "tutors": {
         "minLeftThisWeek": "{min} min restantes esta semana",

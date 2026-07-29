@@ -1,199 +1,129 @@
 "use client";
 
+/**
+ * TEACHER GEN-ED Curriculum workspace ("Curriculum replaces Syllabus" — the
+ * /teacher/syllabus route and nav id are kept for registry/mobile parity).
+ *
+ * One page, four tabs (teacher.curriculum.tabs): the parent request inbox,
+ * all of the teacher's curricula, drafts needing review, and published
+ * versions with the source-documents panel. Intake (upload / paste / author)
+ * lives in a modal reachable from the header and from a request's "Start the
+ * plan" action, which pre-links the upload to that curriculumRequestId.
+ * Opening a draft renders the review editor in-page over the tab area.
+ */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Upload, FileText, Info } from "lucide-react";
-import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
-import { cn } from "@/lib/cn";
-import { useToast } from "@/components/primitives/Toast";
+import { Plus } from "lucide-react";
+import type { CurriculumRequest } from "@/lib/api";
+import { Button, Tabs } from "@/components/primitives";
+import { RequestsInbox } from "@/components/teacher/curriculum/RequestsInbox";
+import { IntakeModal } from "@/components/teacher/curriculum/IntakeModal";
+import { ReviewEditor } from "@/components/teacher/curriculum/ReviewEditor";
+import { MineTab, NeedsReviewTab } from "@/components/teacher/curriculum/VersionLists";
+import { PublishedTab } from "@/components/teacher/curriculum/PublishedTab";
 
-/** Read a File into base64 (no data: prefix) for the family-svc syllabus upload. */
-function readFileBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
+type TabId = "requests" | "mine" | "needsReview" | "published";
 
-function humanSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+export default function TeacherCurriculumPage() {
+  const t = useTranslations("teacher.curriculum");
 
-/** Client-side cap matching the advertised "up to 20 MB" (family-svc allows 30 MB of JSON). */
-const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+  const [tab, setTab] = React.useState<TabId>("requests");
+  const [editorVersionId, setEditorVersionId] = React.useState<string | null>(null);
+  const [intakeOpen, setIntakeOpen] = React.useState(false);
+  const [intakeRequest, setIntakeRequest] = React.useState<CurriculumRequest | null>(null);
+  // Remounts the active tab content after cross-cutting writes (publish,
+  // parse-complete) so lists re-fetch real state.
+  const [refreshTick, setRefreshTick] = React.useState(0);
 
-export default function TeacherSyllabusPage() {
-  const t = useTranslations("teacher.syllabus");
-  const tc = useTranslations("common");
-  const { toast } = useToast();
-  // Real uploads from family-svc (GET /api/family/teacher/syllabus). Each row carries the
-  // subject alignment computed at upload time and an HONEST status — "aligned" (matched
-  // tutor subjects) or "stored" (no match). No fake forever-"processing" state.
-  const uploads = useResult(() => api.listSyllabusUploads(), []);
-  const [busy, setBusy] = React.useState(false);
-  const inputRef = React.useRef<HTMLInputElement>(null);
+  const tabs = [
+    { id: "requests", label: t("tabs.requests") },
+    { id: "mine", label: t("tabs.mine") },
+    { id: "needsReview", label: t("tabs.needsReview") },
+    { id: "published", label: t("tabs.published") },
+  ];
 
-  const onPick = () => inputRef.current?.click();
-
-  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // allow re-selecting the same file
-    if (!file) return;
-    if (file.size > MAX_UPLOAD_BYTES) {
-      // English source-of-truth copy; pending key teacher.syllabus.tooLarge.
-      toast("That file is over 20 MB — please upload a smaller one.", { tone: "error" });
-      return;
-    }
-    setBusy(true);
-    try {
-      const base64 = await readFileBase64(file);
-      const r = await api.uploadSyllabus(file.name, base64, file.type || "application/octet-stream");
-      if (r.status === "success") {
-        const matched = r.data?.alignment ?? [];
-        // Truthful result toasts — say exactly what the alignment pass found. English
-        // source-of-truth copy; pending keys teacher.syllabus.uploadMatchedToast /
-        // teacher.syllabus.uploadNoMatchToast.
-        toast(
-          matched.length > 0
-            ? `Syllabus uploaded — matched to ${matched.map((a) => `${a.subject} · ${a.tutorName}`).join(", ")}`
-            : "Syllabus uploaded — stored, no tutor subjects matched yet",
-          { tone: "success" },
-        );
-        uploads.reload();
-      } else {
-        toast(tc("validation.saveFailed"), { tone: "error" });
-      }
-    } catch {
-      toast(tc("validation.saveFailed"), { tone: "error" });
-    } finally {
-      setBusy(false);
-    }
+  const openIntake = (request: CurriculumRequest | null) => {
+    setIntakeRequest(request);
+    setIntakeOpen(true);
   };
 
-  const rows = uploads.status === "success" ? (uploads.data?.uploads ?? []) : [];
+  const onParsed = (versionId: string | null) => {
+    setIntakeOpen(false);
+    setIntakeRequest(null);
+    setRefreshTick((n) => n + 1);
+    setTab("needsReview");
+    setEditorVersionId(versionId);
+  };
+
+  const onPublished = () => {
+    setEditorVersionId(null);
+    setRefreshTick((n) => n + 1);
+    setTab("published");
+  };
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      {/* Truthful promise — the pipeline matches syllabus text to tutor subjects (it does
-          not rewrite lessons). English source of truth; pending key teacher.syllabus.subtitleMatch. */}
-      <p className="mt-1 text-[15px] text-muted">
-        Upload your class syllabus — AIVO matches it to the tutor subjects it covers.
-      </p>
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".pdf,.doc,.docx,.txt,.csv,.png,.jpg,.jpeg,application/pdf,text/plain,image/*"
-        className="hidden"
-        onChange={onFile}
-      />
-
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <button
-            type="button"
-            onClick={onPick}
-            disabled={busy}
-            className="mb-4 w-full rounded-[18px] border-2 border-dashed border-primary-light/50 bg-surface/60 p-10 text-center transition-colors hover:border-primary/50 hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="mb-3 inline-flex size-14 items-center justify-center rounded-[15px] bg-primary/10">
-              <Upload className="size-7 text-primary" aria-hidden />
-            </span>
-            <div className="font-heading text-lg font-bold text-ink">{t("drop")}</div>
-            <p className="mb-4 mt-1 text-[13.5px] text-muted">{t("formats")}</p>
-            <span className="inline-block rounded-xl bg-gradient-primary px-6 py-3 text-sm font-extrabold text-white shadow-purple">
-              {busy ? tc("states.loading") : t("choose")}
-            </span>
-          </button>
-
-          <div className="mb-3 font-heading text-base font-bold text-ink">{t("uploadedTitle")}</div>
-          {uploads.status === "loading" && (
-            <div className="flex flex-col gap-2.5">
-              {[0, 1].map((i) => (
-                <div key={i} className="h-[68px] rounded-[14px] border border-default bg-card" />
-              ))}
-            </div>
-          )}
-          {uploads.status === "error" && (
-            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-default bg-card px-4 py-3.5">
-              <span className="text-[13px] font-bold text-muted">{tc("validation.saveFailed")}</span>
-              <button
-                type="button"
-                onClick={uploads.reload}
-                className="rounded-[10px] border border-subtle bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-card"
-              >
-                {tc("actions.tryAgain")}
-              </button>
-            </div>
-          )}
-          {uploads.status === "success" && rows.length === 0 && (
-            // English source-of-truth copy; pending key teacher.syllabus.emptyState.
-            <p className="rounded-[14px] border border-dashed border-default bg-surface/40 px-4 py-6 text-center text-[13.5px] text-muted">
-              No syllabi uploaded yet — choose a file above and AIVO will match it to tutor subjects.
-            </p>
-          )}
-          {uploads.status === "success" && rows.length > 0 && (
-            <div className="flex flex-col gap-2.5">
-              {rows.map((f) => (
-                <div key={f.id} className="flex items-start gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-red-50">
-                    <FileText className="size-5 text-error" aria-hidden />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13.5px] font-extrabold text-ink">{f.filename}</div>
-                    <div className="text-xs text-muted">
-                      {humanSize(f.bytes)} · {f.uploadedAt.slice(0, 10)}
-                    </div>
-                    {f.alignment.length > 0 && (
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {f.alignment.map((a) => (
-                          <span
-                            key={a.tutorId}
-                            title={`${Math.round(a.confidence * 100)}% · ${a.matchedTerms.join(", ")}`}
-                            className="rounded-pill bg-primary/10 px-2 py-0.5 text-[11px] font-extrabold text-primary"
-                          >
-                            {a.subject} · {a.tutorName}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
-                      f.status === "aligned" ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-600",
-                    )}
-                  >
-                    {/* "stored" is the honest no-match state (EN source of truth; pending
-                        key teacher.syllabus.noMatch). */}
-                    {f.status === "aligned" ? t("aligned") : "No subject match"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
         </div>
-
-        <div className="rounded-[16px] border border-teal-200 bg-teal-50/60 p-[18px]">
-          <div className="mb-1.5 flex items-center gap-2 text-[13.5px] font-extrabold text-teal-700">
-            <Info className="size-4" aria-hidden /> {t("howTitle")}
-          </div>
-          {/* Truthful description of the pipeline (keyword scan → tutor-subject match).
-              English source of truth; pending key teacher.syllabus.howBody1Match. */}
-          <p className="mb-2.5 text-[12.5px] leading-relaxed text-teal-800">
-            AIVO scans your syllabus text for subject keywords and matches it to the tutor team —
-            for example Mathematics · Nova or Science · Spark. Matches appear next to each upload
-            and on your teacher home.
-          </p>
-          <p className="text-[12.5px] leading-relaxed text-teal-800">{t("howBody2")}</p>
-        </div>
+        <Button
+          size="sm"
+          shape="rounded"
+          leftIcon={<Plus className="size-4" aria-hidden />}
+          onClick={() => openIntake(null)}
+        >
+          {t("intake.title")}
+        </Button>
       </div>
+
+      <div className="mt-4 overflow-x-auto">
+        <Tabs
+          items={tabs}
+          value={tab}
+          onValueChange={(id) => {
+            setTab(id as TabId);
+            setEditorVersionId(null);
+          }}
+          aria-label={t("title")}
+        />
+      </div>
+
+      <div className="mt-4" role="tabpanel" aria-label={tabs.find((x) => x.id === tab)?.label as string}>
+        {editorVersionId ? (
+          <ReviewEditor
+            versionId={editorVersionId}
+            onBack={() => {
+              setEditorVersionId(null);
+              setRefreshTick((n) => n + 1);
+            }}
+            onPublished={onPublished}
+          />
+        ) : (
+          <React.Fragment key={refreshTick}>
+            {tab === "requests" && (
+              <RequestsInbox onStart={(request) => openIntake(request)} />
+            )}
+            {tab === "mine" && (
+              <MineTab onOpen={setEditorVersionId} onAdd={() => openIntake(null)} />
+            )}
+            {tab === "needsReview" && <NeedsReviewTab onOpen={setEditorVersionId} />}
+            {tab === "published" && <PublishedTab />}
+          </React.Fragment>
+        )}
+      </div>
+
+      <IntakeModal
+        open={intakeOpen}
+        onClose={() => {
+          setIntakeOpen(false);
+          setIntakeRequest(null);
+          setRefreshTick((n) => n + 1);
+        }}
+        linkedRequest={intakeRequest}
+        onParsed={onParsed}
+      />
     </div>
   );
 }

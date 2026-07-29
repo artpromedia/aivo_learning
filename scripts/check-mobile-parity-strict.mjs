@@ -263,9 +263,10 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "LearnerHome:api.getLearnerRewards",
   // (A) TeacherHome ↔ /teacher: the desktop home carries the syllabus-matched
   // quick-actions caption and the attention count; the mobile board-1i home
-  // derives its attention list from the roster flags it already reads, and
-  // syllabus uploads are read on mobile by the dedicated TeacherSyllabus
-  // screen, not the home.
+  // derives its attention list from the roster flags it already reads. The
+  // legacy syllabus-uploads read is now web-home-only: mobile TeacherSyllabus
+  // became the GEN-ED curriculum workspace (2026-07) and no longer reads the
+  // legacy syllabus pipeline.
   "TeacherHome:api.listSyllabusUploads",
   "TeacherHome:api.getTeacherAttentionCount",
   // (B) These web pages read the same method via an untracked component name:
@@ -341,6 +342,30 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "TeacherGradebook:api.getPointsGradebook",
   "TherapistNotes:api.listCaseload",
   "TherapistNotes:api.listObservations",
+  // (B) GEN-ED Curriculum workspace (ADR 0013): the web /teacher/syllabus page
+  // is a thin tab shell — ALL of its reads happen inside RequestsInbox,
+  // VersionLists (MineTab/NeedsReviewTab), PublishedTab, IntakeModal,
+  // ReviewEditor and DocumentsPanel, none of whose names carry a followed
+  // page-backing suffix, so the single-hop follow sees an EMPTY web read set.
+  // The mobile TeacherSyllabus screen performs the SAME shared api.* reads
+  // directly in-file (requests inbox, parse-progress polling, version lists,
+  // read-only review, publish targets) — capability exists on both platforms;
+  // the divergence is extraction-only.
+  "TeacherSyllabus:api.listTeacherCurriculumRequests",
+  "TeacherSyllabus:api.listCurriculumDocuments",
+  "TeacherSyllabus:api.listCurriculumVersions",
+  "TeacherSyllabus:api.getCurriculumVersion",
+  "TeacherSyllabus:api.listAssignableCurriculumTargets",
+  // (B, mirrored direction) Parent Curriculum hub: the web
+  // /parent/learners/[learnerId]/curriculum page performs these reads in the
+  // page file itself; MOBILE performs the exact same reads inside
+  // components/CurriculumTab.tsx — the Curriculum-tab body rendered by the
+  // LearnerDetail screen. The mobile side of the drift extraction reads ONLY
+  // the screen's own file (no import follow), so the reads look web-only.
+  // Same capability on both platforms; checker blind spot, not missing
+  // capability.
+  "LearnerDetail:api.getCurriculumHub",
+  "LearnerDetail:api.listCurriculumRequests",
   // (A) TutorStage ↔ /learner/stage/[tutorId]: web resolves the active tutor
   // from the URL param and defers name/entitlement resolution to the
   // lesson-shell runtime (LessonShellClient receives tutorSlug directly).

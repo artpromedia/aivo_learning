@@ -1,101 +1,1015 @@
 import * as React from "react";
-import { View, Text, TextInput, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { SyllabusUploadList } from "@mobile/shared";
+import type {
+  CurriculumRequest,
+  CurriculumTeacherDocument,
+  CurriculumVersionSummary,
+  CurriculumVersionUnit,
+} from "@mobile/shared";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
 
+/**
+ * TEACHER GEN-ED Curriculum workspace (ADR 0013) — mobile parity with web
+ * /teacher/syllabus ("Curriculum replaces Syllabus"; the route id is kept).
+ *
+ * Three segments: the parent request inbox (accept / decline / start), the
+ * working set (paste-text intake → real uploadCurriculumDocument + parse-
+ * progress polling, source documents, draft versions), and published versions
+ * (publish targets multi-select + the three publication invariants, archive).
+ * Reviewing a draft on the phone is deliberately READ-ONLY: the unit editor
+ * (saveCurriculumVersionUnits / updateCurriculumVersionMeta) stays web-only,
+ * while verify-standards, publish and archive are full parity here. All copy
+ * comes from the SAME teacher.curriculum.* catalog keys the web page uses.
+ */
+
+type Section = "requests" | "mine" | "published";
+
+const SUBJECT_OPTIONS = ["math", "reading", "science", "social_studies", "ela", "other"] as const;
+const EDITABLE_VERSION_STATUSES: ReadonlySet<string> = new Set(["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"]);
+const POLL_MS = 3000;
+const MAX_POLLS = 20; // ~60s, same budget as the web intake modal
+
+type Tone = "success" | "teal" | "info" | "warning" | "primary" | "error" | "neutral";
+const TONE_STYLE: Record<Tone, { bg: string; ink: string; dot: string }> = {
+  success: { bg: C.successWash, ink: C.successInkDeep, dot: C.successAccent },
+  teal: { bg: C.tealWash, ink: C.teal, dot: C.tealDot },
+  info: { bg: C.infoWash, ink: C.infoInk, dot: C.infoAccent },
+  warning: { bg: C.warnWash, ink: C.warnInk, dot: C.warnAccent },
+  primary: { bg: C.primaryWash, ink: C.primary, dot: C.primary },
+  error: { bg: C.dangerWash, ink: C.dangerInk, dot: C.dangerAccent },
+  neutral: { bg: C.slateSurface, ink: C.slateInk2, dot: C.slateMuted },
+};
+
+/** Status chip — dot + translated text, never color-only (web parity). */
+function Chip({ tone, label }: { tone: Tone; label: string }) {
+  const st = TONE_STYLE[tone];
+  return (
+    <View style={[s.chip, { backgroundColor: st.bg }]} accessibilityRole="text">
+      <View style={[s.chipDot, { backgroundColor: st.dot }]} />
+      <Text style={[s.chipText, { color: st.ink }]} numberOfLines={1}>{label}</Text>
+    </View>
+  );
+}
+
+type TFn = (key: string, vals?: Record<string, string | number>) => string;
+
+function subjectLabel(subject: string | null | undefined, t: TFn): string {
+  if (!subject) return t("subjects.other");
+  return (SUBJECT_OPTIONS as readonly string[]).includes(subject) ? t(`subjects.${subject}`) : subject;
+}
+
+/** Request lifecycle chip (teacher.curriculum.inbox.status.*). */
+function requestStatusChip(status: string, t: TFn): { tone: Tone; label: string } {
+  switch (status) {
+    case "ACCEPTED": return { tone: "info", label: t("inbox.status.accepted") };
+    case "IN_PROGRESS": return { tone: "primary", label: t("inbox.status.inProgress") };
+    case "NEEDS_REVIEW": return { tone: "warning", label: t("inbox.status.needsReview") };
+    case "PUBLISHED": return { tone: "success", label: t("inbox.status.published") };
+    case "DECLINED": return { tone: "error", label: t("inbox.status.declined") };
+    case "EXPIRED": return { tone: "neutral", label: t("inbox.status.expired") };
+    default: return { tone: "primary", label: t("inbox.status.new") };
+  }
+}
+
+/** Version lifecycle chip (mirrors web versionStatusChip). */
+function versionStatusChip(status: string, t: TFn): { tone: Tone; label: string } {
+  switch (status) {
+    case "PUBLISHED": return { tone: "success", label: t("versions.active") };
+    case "ARCHIVED": return { tone: "neutral", label: t("versions.archived") };
+    case "SUPERSEDED": return { tone: "warning", label: t("versions.superseded") };
+    case "NEEDS_REVIEW": return { tone: "warning", label: t("tabs.needsReview") };
+    case "PARSING": return { tone: "info", label: t("documents.parsing") };
+    case "APPROVED": return { tone: "info", label: t("versions.approved") };
+    case "DRAFT": return { tone: "neutral", label: t("versions.draft") };
+    default: return { tone: "neutral", label: status };
+  }
+}
+
+/** Document parse chip (mirrors web documentStatusChip). */
+function documentStatusChip(doc: CurriculumTeacherDocument, t: TFn): { tone: Tone; label: string } {
+  if (doc.malwareScanStatus === "infected") return { tone: "error", label: t("documents.infected") };
+  switch (doc.parseStatus) {
+    case "parsed": return { tone: "success", label: t("documents.parsed") };
+    case "parsing": return { tone: "info", label: t("documents.parsing") };
+    case "failed": return { tone: "error", label: t("documents.parseFailed") };
+    default: return { tone: "neutral", label: t("documents.queued") };
+  }
+}
+
+function fmtDate(value: string | null | undefined): string {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
+}
+
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function slugify(v: string): string {
+  return (
+    v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "curriculum"
+  );
+}
+
 export function TeacherSyllabus() {
-  const t = useTranslations("mobile.pages.teacherSyllabus");
-  const [name, setName] = React.useState("");
-  const [content, setContent] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [banner, setBanner] = React.useState<string | null>(null);
-  // Web parity (/teacher/syllabus): the page lists the teacher's real uploads
-  // with their honest alignment outcome (matched tutor subjects, or "stored").
-  const uploads = useData<SyllabusUploadList>(() => api.listSyllabusUploads(), [], { uploads: [], alignedSubjects: [] });
+  const t = useTranslations("teacher.curriculum");
+  const tc = useTranslations("common");
+  const tm = useTranslations("mobile.pages.teacherSyllabus");
+
+  const [section, setSection] = React.useState<Section>("requests");
+  const [reviewId, setReviewId] = React.useState<string | null>(null);
+  const [banner, setBanner] = React.useState<{ text: string; warn?: boolean } | null>(null);
+
+  const requests = useData<CurriculumRequest[]>(() => api.listTeacherCurriculumRequests(), [], []);
+  const docs = useData<CurriculumTeacherDocument[]>(() => api.listCurriculumDocuments(), [], []);
+  const versions = useData<CurriculumVersionSummary[]>(() => api.listCurriculumVersions(), [], []);
+
+  // ---- request inbox actions -------------------------------------------------
+  const [busyId, setBusyId] = React.useState<string | null>(null);
+  const [decliningId, setDecliningId] = React.useState<string | null>(null);
+  const [declineReason, setDeclineReason] = React.useState("");
+  // "Start the plan" pre-links the intake to that request (subject/grade/year).
+  const [linkedRequest, setLinkedRequest] = React.useState<CurriculumRequest | null>(null);
+
+  const act = async (request: CurriculumRequest, action: "accept" | "decline" | "start", reason?: string) => {
+    if (busyId) return;
+    setBusyId(request.id);
+    const r = await api.actOnCurriculumRequest(request.id, action, reason);
+    setBusyId(null);
+    if (r.status === "success" && r.data) {
+      if (action === "accept") setBanner({ text: t("inbox.acceptedToast") });
+      if (action === "decline") {
+        setBanner({ text: t("inbox.declinedToast") });
+        setDecliningId(null);
+        setDeclineReason("");
+      }
+      if (action === "start") {
+        setLinkedRequest({ ...request, status: r.data.status });
+        setSection("mine");
+      }
+      requests.reload();
+      return;
+    }
+    // Honest failure: surface the service's own 403/409 message when present.
+    setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
+    requests.reload();
+  };
+
+  // ---- intake (paste text — no document-picker dependency on the phone) ------
+  const [subject, setSubject] = React.useState<string>("other");
+  const [title, setTitle] = React.useState("");
+  const [termCount, setTermCount] = React.useState(1);
+  const [text, setText] = React.useState("");
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [uploadBusy, setUploadBusy] = React.useState(false);
+  // Parse-progress phase (polls the REAL documents list, like the web modal).
+  const [pollDocId, setPollDocId] = React.useState<string | null>(null);
+  const [pollDoc, setPollDoc] = React.useState<CurriculumTeacherDocument | null>(null);
+  const [pollCount, setPollCount] = React.useState(0);
+  const [polling, setPolling] = React.useState(false);
+  const [retrying, setRetrying] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!polling || !pollDocId) return;
+    if (pollCount >= MAX_POLLS) {
+      setPolling(false);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      const r = await api.listCurriculumDocuments();
+      if (r.status === "success") {
+        const row = (r.data ?? []).find((d) => d.id === pollDocId) ?? null;
+        if (row) {
+          setPollDoc(row);
+          if (row.parseStatus === "parsed") {
+            setPolling(false);
+            docs.reload();
+            versions.reload();
+            const versionId = row.parseJob?.resultVersionId ?? null;
+            if (versionId) setReviewId(versionId);
+            return;
+          }
+          if (row.parseStatus === "failed") {
+            setPolling(false);
+            docs.reload();
+            return;
+          }
+        }
+      }
+      setPollCount((n) => n + 1);
+    }, POLL_MS);
+    return () => clearTimeout(timer);
+    // docs/versions are stable useData handles; the poll only depends on ids.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [polling, pollDocId, pollCount]);
+
+  const prefillFromLinked = linkedRequest?.id ?? null;
+  React.useEffect(() => {
+    if (!linkedRequest) return;
+    setSubject((SUBJECT_OPTIONS as readonly string[]).includes(linkedRequest.subject) ? linkedRequest.subject : "other");
+    setTitle(linkedRequest.courseName ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefillFromLinked]);
 
   const upload = async () => {
-    const text = content.trim();
-    if (busy || !text) return;
-    const fileName = name.trim() || "syllabus.txt";
-    setBusy(true);
-    const res = await api.uploadSyllabus(fileName, toBase64Utf8(text), "text/plain");
-    setBusy(false);
-    if (res.status === "success") {
-      const matched = (res.data?.alignment ?? []).map((a) => a.subject);
-      setBanner(
-        matched.length
-          ? t("uploadedMatched", { fileName, subjects: matched.join(", ") })
-          : t("uploadedStored", { fileName }),
-      );
-      setName("");
-      setContent("");
-      uploads.reload();
+    const body = text.trim();
+    if (uploadBusy) return;
+    if (!body) {
+      setFormError(tc("validation.required"));
+      return;
+    }
+    setFormError(null);
+    setUploadBusy(true);
+    const r = await api.uploadCurriculumDocument({
+      filename: `${slugify(title)}.txt`,
+      contentBase64: toBase64Utf8(body),
+      contentType: "text/plain",
+      subject,
+      title: title.trim() || undefined,
+      gradeLevel: linkedRequest?.gradeLevel ?? linkedRequest?.learnerGrade ?? undefined,
+      academicYear: linkedRequest?.academicYear ?? undefined,
+      termCount: Math.min(4, Math.max(1, termCount)),
+      curriculumRequestId: linkedRequest?.id,
+    });
+    setUploadBusy(false);
+    if (r.status === "success" && r.data) {
+      setBanner({ text: t("intake.uploadedToast") });
+      setPollDocId(r.data.document.id);
+      setPollDoc(r.data.document);
+      setPollCount(0);
+      setPolling(true);
+      setText("");
+      setTitle("");
+      setLinkedRequest(null);
+      docs.reload();
+      return;
+    }
+    const code = r.error?.details?.code;
+    const known = typeof code === "string" &&
+      ["too_large", "unsupported_type", "mime_mismatch", "magic_mismatch", "empty_file", "av_infected", "parse_failed"].includes(code);
+    setFormError(known ? t(`intake.errors.${code}`) : r.error?.message || tc("states.errorToast"));
+  };
+
+  const retryParse = async (documentId: string) => {
+    if (retrying) return;
+    setRetrying(true);
+    const r = await api.retryCurriculumParse(documentId);
+    setRetrying(false);
+    if (r.status === "success" && r.data?.queued) {
+      // Persisted fact: the parse job is queued again.
+      setBanner({ text: t("documents.queued") });
+      if (documentId === pollDocId) {
+        setPollDoc((d) => (d ? { ...d, parseStatus: "queued" } : d));
+        setPollCount(0);
+        setPolling(true);
+      }
+      docs.reload();
     } else {
-      setBanner(res.error?.message ?? t("uploadFailed"));
+      setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
+    }
+  };
+
+  // Honest parse-progress line for the live region (web parity).
+  const parseFailed = pollDoc?.parseStatus === "failed";
+  const progressText = pollDocId
+    ? !pollDoc
+      ? t("intake.uploading")
+      : parseFailed
+        ? t("intake.errors.parse_failed")
+        : pollDoc.parseStatus === "parsed"
+          ? t("documents.parsed")
+          : pollDoc.parseStatus === "parsing"
+            ? pollDoc.extractionStatus === "extracted"
+              ? t("intake.stageParse")
+              : t("intake.stageExtract")
+            : t("documents.queued")
+    : null;
+
+  // ---- archive (published) ---------------------------------------------------
+  const [archivingId, setArchivingId] = React.useState<string | null>(null);
+  const [archiveBusy, setArchiveBusy] = React.useState(false);
+  const confirmArchive = async (versionId: string) => {
+    if (archiveBusy) return;
+    setArchiveBusy(true);
+    const r = await api.archiveCurriculumVersion(versionId);
+    setArchiveBusy(false);
+    setArchivingId(null);
+    if (r.status === "success" && r.data) {
+      setBanner({ text: t("versions.archivedToast") });
+      versions.reload();
+    } else {
+      setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
+    }
+  };
+
+  // ---- review overlay --------------------------------------------------------
+  if (reviewId) {
+    return (
+      <ReviewView
+        versionId={reviewId}
+        onBack={() => {
+          setReviewId(null);
+          versions.reload();
+        }}
+        onPublished={(outcome) => {
+          setReviewId(null);
+          setBanner({
+            text:
+              outcome.status === "SCHEDULED_ASSIGNMENTS"
+                ? t("publish.scheduledToast", { date: fmtDate(outcome.effectiveFrom) })
+                : t("publish.publishedToast", { count: outcome.count }),
+          });
+          versions.reload();
+          setSection("published");
+        }}
+      />
+    );
+  }
+
+  const versionRows = versions.data ?? [];
+  const publishedRows = versionRows.filter((v) => v.status === "PUBLISHED");
+  const workingRows = versionRows.filter((v) => v.status !== "PUBLISHED");
+
+  return (
+    <View>
+      <Text style={s.title}>{t("title")}</Text>
+      <Text style={s.sub}>{t("subtitle")}</Text>
+
+      {banner ? (
+        <View style={[s.banner, banner.warn && s.bannerWarn]} accessibilityLiveRegion="polite">
+          <Text style={[s.bannerText, banner.warn && s.bannerWarnText]}>{banner.text}</Text>
+        </View>
+      ) : null}
+
+      {/* segmented sections */}
+      <View style={s.segRow}>
+        {([
+          ["requests", t("tabs.requests")],
+          ["mine", t("tabs.mine")],
+          ["published", t("tabs.published")],
+        ] as [Section, string][]).map(([id, label]) => (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: section === id }}
+            onPress={() => setSection(id)}
+            style={[s.seg, section === id && s.segActive]}
+          >
+            <Text style={[s.segText, section === id && s.segTextActive]} numberOfLines={1}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {/* ---------------- requests inbox ---------------- */}
+      {section === "requests" ? (
+        <DataState<CurriculumRequest[]> r={requests}>
+          {(rows) => (
+            <View style={{ gap: 12 }}>
+              {rows.length === 0 ? <EmptyState title={t("inbox.empty")} /> : null}
+              {rows.map((req) => {
+                const chip = requestStatusChip(req.status, t);
+                const actionable = ["SENT", "DELIVERED", "ACCEPTED"].includes(req.status);
+                return (
+                  <Card key={req.id}>
+                    <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.reqLearner} numberOfLines={1}>
+                          {req.learnerName || "—"}
+                          {req.learnerGrade ? `  ·  ${t("inbox.grade", { grade: req.learnerGrade })}` : ""}
+                        </Text>
+                        <View style={s.chipRow}>
+                          <Chip tone="teal" label={subjectLabel(req.subject, t)} />
+                          {req.courseName ? <Chip tone="neutral" label={req.courseName} /> : null}
+                          {req.academicYear ? <Chip tone="neutral" label={req.academicYear} /> : null}
+                        </View>
+                      </View>
+                      <Chip tone={chip.tone} label={chip.label} />
+                    </View>
+
+                    {req.message ? (
+                      <View style={s.quote}><Text style={s.quoteText}>{req.message}</Text></View>
+                    ) : null}
+                    {req.status === "DECLINED" && req.declineReason ? (
+                      <Text style={s.metaLine}>{t("inbox.decline")}: {req.declineReason}</Text>
+                    ) : null}
+                    {req.expiresAt ? (
+                      <Text style={s.metaLine}>{t("inbox.expires", { date: fmtDate(req.expiresAt) })}</Text>
+                    ) : null}
+
+                    {actionable ? (
+                      decliningId === req.id ? (
+                        <View style={{ marginTop: 10 }}>
+                          <Text style={s.fieldLabel}>{t("inbox.declineReason")}</Text>
+                          <TextInput
+                            value={declineReason}
+                            onChangeText={setDeclineReason}
+                            editable={busyId !== req.id}
+                            multiline
+                            placeholderTextColor={C.muted}
+                            style={[s.input, s.declineInput]}
+                          />
+                          <View style={s.actionRow}>
+                            <Pressable
+                              accessibilityRole="button"
+                              disabled={busyId === req.id}
+                              onPress={() => act(req, "decline", declineReason.trim() || undefined)}
+                              style={[s.smallBtn, s.smallBtnDanger, busyId === req.id && s.btnDisabled]}
+                            >
+                              <Text style={s.smallBtnDangerText}>{t("inbox.decline")}</Text>
+                            </Pressable>
+                            <Pressable accessibilityRole="button" onPress={() => setDecliningId(null)} style={s.smallBtnGhost}>
+                              <Text style={s.smallBtnGhostText}>{tc("actions.cancel")}</Text>
+                            </Pressable>
+                          </View>
+                        </View>
+                      ) : (
+                        <View style={s.actionRow}>
+                          {["SENT", "DELIVERED"].includes(req.status) ? (
+                            <Pressable
+                              accessibilityRole="button"
+                              disabled={busyId === req.id}
+                              onPress={() => act(req, "accept")}
+                              style={[s.smallBtn, busyId === req.id && s.btnDisabled]}
+                            >
+                              <Text style={s.smallBtnText}>{t("inbox.accept")}</Text>
+                            </Pressable>
+                          ) : null}
+                          {req.status === "ACCEPTED" ? (
+                            <Pressable
+                              accessibilityRole="button"
+                              disabled={busyId === req.id}
+                              onPress={() => act(req, "start")}
+                              style={[s.smallBtn, busyId === req.id && s.btnDisabled]}
+                            >
+                              <Text style={s.smallBtnText}>{t("inbox.start")}</Text>
+                            </Pressable>
+                          ) : null}
+                          <Pressable
+                            accessibilityRole="button"
+                            disabled={busyId === req.id}
+                            onPress={() => { setDeclineReason(""); setDecliningId(req.id); }}
+                            style={s.smallBtnGhost}
+                          >
+                            <Text style={s.smallBtnGhostText}>{t("inbox.decline")}</Text>
+                          </Pressable>
+                        </View>
+                      )
+                    ) : null}
+                  </Card>
+                );
+              })}
+            </View>
+          )}
+        </DataState>
+      ) : null}
+
+      {/* ---------------- working set: intake + documents + drafts ---------------- */}
+      {section === "mine" ? (
+        <View style={{ gap: 14 }}>
+          <Card>
+            <Text style={s.cardHead}>{t("intake.title")}</Text>
+            <Text style={s.cardSub}>{t("intake.paste")}</Text>
+            {linkedRequest ? (
+              <View style={[s.banner, { marginBottom: 0, marginTop: 4 }]}>
+                <Text style={s.bannerText}>{tm("linkedRequest", { learner: linkedRequest.learnerName ?? "—" })}</Text>
+              </View>
+            ) : null}
+
+            <Text style={s.fieldLabel}>{t("intake.subjectLabel")}</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {SUBJECT_OPTIONS.map((sub) => (
+                <Pressable
+                  key={sub}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: subject === sub }}
+                  onPress={() => setSubject(sub)}
+                  style={[s.selChip, subject === sub && s.selChipActive]}
+                >
+                  <Text style={[s.selChipText, subject === sub && s.selChipTextActive]}>{subjectLabel(sub, t)}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={s.fieldLabel}>{t("intake.titleLabel")}</Text>
+            <TextInput value={title} onChangeText={setTitle} editable={!uploadBusy} placeholderTextColor={C.muted} style={s.input} />
+
+            <Text style={s.fieldLabel}>{t("intake.termsLabel")}</Text>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {[1, 2, 3, 4].map((n) => (
+                <Pressable
+                  key={n}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: termCount === n }}
+                  onPress={() => setTermCount(n)}
+                  style={[s.selChip, termCount === n && s.selChipActive]}
+                >
+                  <Text style={[s.selChipText, termCount === n && s.selChipTextActive]}>{n}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={s.fieldLabel}>{t("intake.paste")}</Text>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              editable={!uploadBusy}
+              multiline
+              placeholder={tm("contentPlaceholder")}
+              placeholderTextColor={C.muted}
+              style={[s.input, s.multiline]}
+            />
+
+            {formError ? <FieldError>{formError}</FieldError> : null}
+
+            <View style={{ marginTop: 12, opacity: text.trim() && !uploadBusy ? 1 : 0.5 }}>
+              <GradientButton label={uploadBusy ? t("intake.uploading") : t("intake.title")} icon="reports" onPress={upload} />
+            </View>
+
+            {progressText ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, flexWrap: "wrap" }} accessibilityLiveRegion="polite">
+                <Chip tone={parseFailed ? "error" : pollDoc?.parseStatus === "parsed" ? "success" : "info"} label={progressText} />
+                {parseFailed && pollDocId ? (
+                  <Pressable accessibilityRole="button" disabled={retrying} onPress={() => retryParse(pollDocId)} style={[s.smallBtnGhost, retrying && s.btnDisabled]}>
+                    <Text style={s.smallBtnGhostText}>{t("documents.retryParse")}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+          </Card>
+
+          {/* drafts / all versions */}
+          <DataState<CurriculumVersionSummary[]> r={versions}>
+            {() => (
+              <View style={{ gap: 10 }}>
+                {workingRows.length === 0 ? <EmptyState title={t("tabs.mine")} body={t("mine.empty")} /> : null}
+                {workingRows.map((v) => {
+                  const chip = versionStatusChip(v.status, t);
+                  const openable = EDITABLE_VERSION_STATUSES.has(v.status);
+                  return (
+                    <Pressable
+                      key={v.id}
+                      accessibilityRole={openable ? "button" : undefined}
+                      disabled={!openable}
+                      onPress={() => setReviewId(v.id)}
+                    >
+                      <Card>
+                        <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text style={s.reqLearner} numberOfLines={1}>{v.title}</Text>
+                            <View style={s.chipRow}>
+                              <Chip tone="teal" label={subjectLabel(v.subject, t)} />
+                              {v.gradeLevel ? <Chip tone="neutral" label={v.gradeLevel} /> : null}
+                              {v.academicYear ? <Chip tone="neutral" label={v.academicYear} /> : null}
+                              <Chip tone="neutral" label={`v${v.versionNumber}`} />
+                            </View>
+                            <Text style={s.metaLine}>{fmtDate(v.createdAt)}</Text>
+                          </View>
+                          <Chip tone={chip.tone} label={chip.label} />
+                        </View>
+                      </Card>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+          </DataState>
+
+          {/* source documents */}
+          <DataState<CurriculumTeacherDocument[]> r={docs} isEmpty={() => false}>
+            {(rows) => (
+              <Card>
+                <Text style={s.cardHead}>{t("documents.title")}</Text>
+                {rows.length === 0 ? <Text style={s.metaLine}>{t("documents.empty")}</Text> : null}
+                {rows.map((doc, i) => {
+                  const chip = documentStatusChip(doc, t);
+                  return (
+                    <View key={doc.id} style={[s.docRow, i > 0 && s.divider]}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.docName} numberOfLines={1}>{doc.fileName}</Text>
+                        <Text style={s.metaLine}>{fmtDate(doc.uploadedAt)}</Text>
+                      </View>
+                      <Chip tone={chip.tone} label={chip.label} />
+                      {doc.parseStatus === "failed" && doc.malwareScanStatus !== "infected" ? (
+                        <Pressable accessibilityRole="button" disabled={retrying} onPress={() => retryParse(doc.id)} style={[s.smallBtnGhost, retrying && s.btnDisabled]}>
+                          <Text style={s.smallBtnGhostText}>{t("documents.retryParse")}</Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </Card>
+            )}
+          </DataState>
+        </View>
+      ) : null}
+
+      {/* ---------------- published ---------------- */}
+      {section === "published" ? (
+        <DataState<CurriculumVersionSummary[]> r={versions} isEmpty={() => false}>
+          {() => (
+            <View style={{ gap: 12 }}>
+              {publishedRows.length === 0 ? (
+                <EmptyState title={t("tabs.published")} body={t("versions.emptyBody")} />
+              ) : null}
+              {publishedRows.map((v) => {
+                const chip = versionStatusChip(v.status, t);
+                return (
+                  <Card key={v.id}>
+                    <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.reqLearner} numberOfLines={1}>{v.title}</Text>
+                        <View style={s.chipRow}>
+                          <Chip tone="teal" label={subjectLabel(v.subject, t)} />
+                          {v.gradeLevel ? <Chip tone="neutral" label={v.gradeLevel} /> : null}
+                          {v.academicYear ? <Chip tone="neutral" label={v.academicYear} /> : null}
+                          <Chip tone="neutral" label={`v${v.versionNumber}`} />
+                        </View>
+                        {v.publishedAt ? <Text style={s.metaLine}>{t("publish.effectiveFrom")} · {fmtDate(v.publishedAt)}</Text> : null}
+                        {v.changeSummary ? <Text style={s.metaLine}>{v.changeSummary}</Text> : null}
+                      </View>
+                      <Chip tone={chip.tone} label={chip.label} />
+                    </View>
+                    {archivingId === v.id ? (
+                      <View style={{ marginTop: 10 }}>
+                        <Text style={s.metaLine}>{t("versions.archiveConfirm")}</Text>
+                        <View style={s.actionRow}>
+                          <Pressable
+                            accessibilityRole="button"
+                            disabled={archiveBusy}
+                            onPress={() => confirmArchive(v.id)}
+                            style={[s.smallBtn, s.smallBtnDanger, archiveBusy && s.btnDisabled]}
+                          >
+                            <Text style={s.smallBtnDangerText}>{t("versions.archive")}</Text>
+                          </Pressable>
+                          <Pressable accessibilityRole="button" onPress={() => setArchivingId(null)} style={s.smallBtnGhost}>
+                            <Text style={s.smallBtnGhostText}>{tc("actions.cancel")}</Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                    ) : (
+                      <View style={s.actionRow}>
+                        <Pressable accessibilityRole="button" onPress={() => setArchivingId(v.id)} style={s.smallBtnGhost}>
+                          <Text style={s.smallBtnGhostText}>{t("versions.archive")}</Text>
+                        </Pressable>
+                      </View>
+                    )}
+                  </Card>
+                );
+              })}
+              {publishedRows.length > 0 ? <Text style={s.metaLine}>{t("versions.historicalNote")}</Text> : null}
+            </View>
+          )}
+        </DataState>
+      ) : null}
+    </View>
+  );
+}
+
+interface PublishOutcome { status: string; count: number; effectiveFrom: string }
+
+/**
+ * Read-only draft review + verify-standards + publish. Unit/objective editing
+ * stays on the web (deliberate phone divergence — stated in-screen via
+ * mobile.pages.teacherSyllabus.editOnWeb).
+ */
+function ReviewView({
+  versionId,
+  onBack,
+  onPublished,
+}: {
+  versionId: string;
+  onBack: () => void;
+  onPublished: (outcome: PublishOutcome) => void;
+}) {
+  const t = useTranslations("teacher.curriculum");
+  const tc = useTranslations("common");
+  const tm = useTranslations("mobile.pages.teacherSyllabus");
+
+  const detail = useData<{ version: CurriculumVersionSummary & Record<string, unknown>; units: CurriculumVersionUnit[]; assignments: Array<Record<string, unknown>> } | null>(
+    () => api.getCurriculumVersion(versionId),
+    [versionId],
+    null,
+  );
+
+  const [banner, setBanner] = React.useState<{ text: string; warn?: boolean } | null>(null);
+  const [validating, setValidating] = React.useState(false);
+  const [publishOpen, setPublishOpen] = React.useState(false);
+
+  const validate = async () => {
+    if (validating) return;
+    setValidating(true);
+    const r = await api.validateCurriculumStandards(versionId);
+    setValidating(false);
+    if (r.status === "success" && r.data) {
+      setBanner(
+        r.data.catalogueAvailable
+          ? { text: t("review.validatedToast", { valid: r.data.valid, invalid: r.data.invalid }) }
+          : { text: t("review.catalogueDown"), warn: true },
+      );
+      detail.reload();
+    } else {
+      setBanner({ text: r.error?.message || tc("states.errorToast"), warn: true });
     }
   };
 
   return (
     <View>
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{t("sub")}</Text>
-      {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
-      <Card>
-        <Text style={s.label}>{t("fileNameLabel")}</Text>
-        <TextInput value={name} onChangeText={setName} editable={!busy} placeholder={t("fileNamePlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" style={s.input} />
-        <Text style={[s.label, { marginTop: 14 }]}>{t("contentLabel")}</Text>
-        <TextInput
-          value={content}
-          onChangeText={setContent}
-          editable={!busy}
-          multiline
-          placeholder={t("contentPlaceholder")}
-          placeholderTextColor={C.muted}
-          style={[s.input, s.multiline]}
-        />
-        <View style={{ marginTop: 12, opacity: content.trim() ? 1 : 0.45 }}>
-          <GradientButton label={busy ? t("uploading") : t("uploadSyllabus")} icon="reports" onPress={upload} />
-        </View>
-        <Text style={s.note}>{t("note")}</Text>
-      </Card>
+      <Pressable onPress={onBack} accessibilityRole="button" style={{ marginBottom: 12 }}>
+        <Text style={s.backText}>← {tm("back")}</Text>
+      </Pressable>
+      <DataState<{ version: CurriculumVersionSummary & Record<string, unknown>; units: CurriculumVersionUnit[]; assignments: Array<Record<string, unknown>> } | null>
+        r={detail}
+        isEmpty={(d) => !d}
+      >
+        {(data) => {
+          const version = data!.version;
+          const units = data!.units;
+          const serverStandards = units.flatMap((u) => u.objectives.flatMap((o) => o.standards));
+          const hasPendingStandards = serverStandards.some(
+            (st) => st.validationStatus !== "valid" && st.validationStatus !== "invalid",
+          );
+          const hasInvalidStandards = serverStandards.some((st) => st.validationStatus === "invalid");
+          const chip = versionStatusChip(version.status, t);
 
-      {uploads.data && uploads.data.uploads.length > 0 ? (
-        <View style={{ marginTop: 16 }}>
-          <Text style={s.listHead}>{t("uploadsHead")}</Text>
-          <View style={{ gap: 10 }}>
-            {uploads.data.uploads.map((u) => (
-              <Card key={u.id}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  <Text style={{ fontSize: 18 }}>📄</Text>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={s.fileName} numberOfLines={1}>{u.filename}</Text>
-                    <Text style={s.fileMeta}>{new Date(u.uploadedAt).toDateString()}</Text>
-                  </View>
-                  <View style={[s.statusChip, u.status === "aligned" ? s.statusAligned : s.statusStored]}>
-                    <Text style={[s.statusChipText, { color: u.status === "aligned" ? C.successInkDeep : C.warnInk }]}>
-                      {u.status === "aligned" ? t("aligned") : t("noSubjectMatch")}
-                    </Text>
-                  </View>
+          return (
+            <View style={{ gap: 14 }}>
+              <Card>
+                <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                  <Text style={[s.cardHead, { flex: 1, minWidth: 0 }]}>{version.title}</Text>
+                  <Chip tone={chip.tone} label={chip.label} />
                 </View>
-                {u.alignment.length > 0 ? (
-                  <View style={s.chipRow}>
-                    {u.alignment.map((a) => (
-                      <View key={`${u.id}-${a.subject}`} style={s.alignChip}>
-                        <Text style={s.alignChipText}>{a.subject} · {a.tutorName}</Text>
-                      </View>
-                    ))}
-                  </View>
-                ) : null}
+                <View style={s.chipRow}>
+                  <Chip tone="teal" label={subjectLabel(version.subject, t)} />
+                  {version.gradeLevel ? <Chip tone="neutral" label={version.gradeLevel} /> : null}
+                  {version.academicYear ? <Chip tone="neutral" label={version.academicYear} /> : null}
+                  <Chip tone="neutral" label={`v${version.versionNumber}`} />
+                </View>
+                <Text style={s.metaLine}>{t("review.banner")}</Text>
+                <Text style={s.metaLine}>{tm("editOnWeb")}</Text>
               </Card>
-            ))}
-          </View>
+
+              {banner ? (
+                <View style={[s.banner, banner.warn && s.bannerWarn, { marginBottom: 0 }]} accessibilityLiveRegion="polite">
+                  <Text style={[s.bannerText, banner.warn && s.bannerWarnText]}>{banner.text}</Text>
+                </View>
+              ) : null}
+
+              {units.map((unit) => {
+                const lowConfidence = unit.confidence != null && unit.confidence < 0.7;
+                return (
+                  <Card key={unit.id}>
+                    <Text style={s.metaLabel}>{t("review.term", { n: unit.termNumber })}</Text>
+                    <Text style={s.reqLearner}>{unit.title}</Text>
+                    <Text style={s.metaLine}>{unit.durationWeeks} · {t("review.duration")}</Text>
+                    {lowConfidence ? <Text style={s.lowConfidence}>{t("review.lowConfidence")}</Text> : null}
+                    {unit.topics.length > 0 ? (
+                      <View style={{ marginTop: 8 }}>
+                        <Text style={s.metaLabel}>{t("review.topics")}</Text>
+                        <Text style={s.bodyText}>{unit.topics.join(" · ")}</Text>
+                      </View>
+                    ) : null}
+                    {unit.objectives.length > 0 ? (
+                      <View style={{ marginTop: 8 }}>
+                        <Text style={s.metaLabel}>{t("review.objectives")}</Text>
+                        {unit.objectives.map((o) => (
+                          <View key={o.id} style={{ marginTop: 6 }}>
+                            <Text style={s.bodyText}>• {o.text}</Text>
+                            {o.standards.length > 0 ? (
+                              <View style={[s.chipRow, { marginLeft: 12 }]}>
+                                {o.standards.map((st) => (
+                                  <Chip
+                                    key={st.id}
+                                    tone={st.validationStatus === "valid" ? "success" : st.validationStatus === "invalid" ? "error" : "neutral"}
+                                    label={`${st.code} · ${
+                                      st.validationStatus === "valid"
+                                        ? t("review.validName")
+                                        : st.validationStatus === "invalid"
+                                          ? t("review.invalidName")
+                                          : t("review.pendingName")
+                                    }`}
+                                  />
+                                ))}
+                              </View>
+                            ) : null}
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+                    {unit.vocabulary.length > 0 ? (
+                      <View style={{ marginTop: 8 }}>
+                        <Text style={s.metaLabel}>{t("review.vocabulary")}</Text>
+                        <Text style={s.bodyText}>{unit.vocabulary.join(" · ")}</Text>
+                      </View>
+                    ) : null}
+                  </Card>
+                );
+              })}
+
+              <View style={s.actionRow}>
+                <Pressable accessibilityRole="button" disabled={validating} onPress={validate} style={[s.smallBtnGhost, validating && s.btnDisabled]}>
+                  <Text style={s.smallBtnGhostText}>{validating ? t("review.validating") : t("review.validate")}</Text>
+                </Pressable>
+                {!publishOpen ? (
+                  <Pressable accessibilityRole="button" onPress={() => setPublishOpen(true)} style={s.smallBtn}>
+                    <Text style={s.smallBtnText}>{t("publish.cta")}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+
+              {publishOpen ? (
+                <PublishPanel
+                  versionId={versionId}
+                  hasPendingStandards={hasPendingStandards}
+                  hasInvalidStandards={hasInvalidStandards}
+                  onClose={() => setPublishOpen(false)}
+                  onPublished={onPublished}
+                />
+              ) : null}
+            </View>
+          );
+        }}
+      </DataState>
+    </View>
+  );
+}
+
+/** Publish targets + the three publication invariants (web PublishSheet parity). */
+function PublishPanel({
+  versionId,
+  hasPendingStandards,
+  hasInvalidStandards,
+  onClose,
+  onPublished,
+}: {
+  versionId: string;
+  hasPendingStandards: boolean;
+  hasInvalidStandards: boolean;
+  onClose: () => void;
+  onPublished: (outcome: PublishOutcome) => void;
+}) {
+  const t = useTranslations("teacher.curriculum");
+  const tc = useTranslations("common");
+
+  const targets = useData<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>(
+    () => api.listAssignableCurriculumTargets(),
+    [],
+    { learners: [], classrooms: [] },
+  );
+
+  const [learnerIds, setLearnerIds] = React.useState<string[]>([]);
+  const [classroomId, setClassroomId] = React.useState("");
+  const [effectiveFrom, setEffectiveFrom] = React.useState(todayIso());
+  const [effectiveTo, setEffectiveTo] = React.useState("");
+  const [changeSummary, setChangeSummary] = React.useState("");
+  const [ackUnverified, setAckUnverified] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [errorText, setErrorText] = React.useState<string | null>(null);
+
+  const toggleLearner = (id: string) =>
+    setLearnerIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const hasScope = learnerIds.length > 0 || classroomId !== "";
+  const ackSatisfied = !hasPendingStandards || ackUnverified;
+  const canPublish = hasScope && ackSatisfied && !busy;
+
+  const submit = async () => {
+    if (!canPublish) return;
+    setErrorText(null);
+    setBusy(true);
+    const r = await api.publishCurriculumVersion(versionId, {
+      learnerIds: learnerIds.length > 0 ? learnerIds : undefined,
+      classroomId: classroomId || undefined,
+      effectiveFrom,
+      effectiveTo: effectiveTo || undefined,
+      changeSummary: changeSummary.trim() || undefined,
+      acceptUnverifiedStandards: hasPendingStandards && ackUnverified ? true : undefined,
+    });
+    setBusy(false);
+    if (r.status === "success" && r.data) {
+      onPublished({
+        status: r.data.status,
+        count: r.data.assignmentIds.length,
+        effectiveFrom: r.data.effectiveFrom || effectiveFrom,
+      });
+      return;
+    }
+    const code = r.error?.details?.code;
+    if (code === "invalid_standards") setErrorText(t("publish.blockedInvalid"));
+    else if (code === "unverified_standards") setErrorText(t("publish.blockedUnverified"));
+    // Honest 403/anything-else: the service's own message.
+    else setErrorText(r.error?.message || tc("states.errorToast"));
+  };
+
+  return (
+    <Card>
+      <Text style={s.cardHead}>{t("publish.title")}</Text>
+
+      <DataState<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>
+        r={targets}
+        isEmpty={() => false}
+      >
+        {(data) => (
+          <>
+            <Text style={s.fieldLabel}>{t("publish.scopeLearners")}</Text>
+            {data.learners.length === 0 ? <Text style={s.metaLine}>—</Text> : null}
+            {data.learners.map((l) => {
+              const selected = learnerIds.includes(l.id);
+              return (
+                <Pressable
+                  key={l.id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => toggleLearner(l.id)}
+                  style={[s.targetRow, selected && s.targetRowActive]}
+                >
+                  <View style={[s.checkbox, selected && s.checkboxActive]} />
+                  <Text style={s.targetName} numberOfLines={1}>
+                    {l.name}
+                    {l.gradeLevel ? `  ·  ${l.gradeLevel}` : ""}
+                  </Text>
+                </Pressable>
+              );
+            })}
+
+            {data.classrooms.length > 0 ? (
+              <>
+                <Text style={s.fieldLabel}>{t("publish.scopeClassroom")}</Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {data.classrooms.map((cl) => {
+                    const selected = classroomId === cl.id;
+                    return (
+                      <Pressable
+                        key={cl.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        onPress={() => setClassroomId(selected ? "" : cl.id)}
+                        style={[s.selChip, selected && s.selChipActive]}
+                      >
+                        <Text style={[s.selChipText, selected && s.selChipTextActive]}>
+                          {cl.name}{cl.gradeLevel ? ` · ${cl.gradeLevel}` : ""}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </>
+            ) : null}
+          </>
+        )}
+      </DataState>
+
+      <Text style={s.fieldLabel}>{t("publish.effectiveFrom")}</Text>
+      {/* ISO date fields (no native date-picker dependency): today's ISO date
+          doubles as the locale-neutral format example. */}
+      <TextInput value={effectiveFrom} onChangeText={setEffectiveFrom} editable={!busy} autoCapitalize="none" placeholder={todayIso()} placeholderTextColor={C.muted} style={s.input} />
+      <Text style={s.fieldLabel}>{t("publish.effectiveTo")}</Text>
+      <TextInput value={effectiveTo} onChangeText={setEffectiveTo} editable={!busy} autoCapitalize="none" placeholder={todayIso()} placeholderTextColor={C.muted} style={s.input} />
+      <Text style={s.fieldLabel}>{t("publish.changeSummary")}</Text>
+      <TextInput value={changeSummary} onChangeText={setChangeSummary} editable={!busy} placeholderTextColor={C.muted} style={s.input} />
+
+      {/* The three publication invariants — verbatim. */}
+      <View style={s.invariants}>
+        <Text style={s.invariantText}>• {t("publish.invariantImmutable")}</Text>
+        <Text style={s.invariantText}>• {t("publish.invariantHistory")}</Text>
+        <Text style={s.invariantText}>• {t("publish.invariantStandards")}</Text>
+      </View>
+
+      {hasPendingStandards ? (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: ackUnverified }}
+          onPress={() => setAckUnverified((v) => !v)}
+          style={[s.targetRow, { marginTop: 10 }, ackUnverified && s.targetRowActive]}
+        >
+          <View style={[s.checkbox, ackUnverified && s.checkboxActive]} />
+          <Text style={[s.targetName, { flex: 1 }]}>{t("publish.ackUnverified")}</Text>
+        </Pressable>
+      ) : null}
+
+      {hasInvalidStandards && !errorText ? (
+        <View style={[s.banner, s.bannerWarn, { marginTop: 12, marginBottom: 0 }]} accessibilityRole="alert">
+          <Text style={[s.bannerText, s.bannerWarnText]}>{t("publish.blockedInvalid")}</Text>
         </View>
       ) : null}
-    </View>
+      {errorText ? (
+        <View style={[s.banner, s.bannerWarn, { marginTop: 12, marginBottom: 0 }]} accessibilityRole="alert">
+          <Text style={[s.bannerText, s.bannerWarnText]}>{errorText}</Text>
+        </View>
+      ) : null}
+
+      <View style={{ marginTop: 14, opacity: canPublish ? 1 : 0.5 }}>
+        <GradientButton label={t("publish.cta")} onPress={submit} />
+      </View>
+      <Pressable accessibilityRole="button" onPress={onClose} disabled={busy}>
+        <Text style={s.cancelLink}>{tc("actions.cancel")}</Text>
+      </Pressable>
+    </Card>
   );
 }
 
@@ -122,21 +1036,55 @@ function toBase64Utf8(input: string): string {
 
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19, fontFamily: FONT.adultRegular },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 9 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  bannerText: { color: C.successInkDeep, fontFamily: FONT.adultBold, fontSize: 13, lineHeight: 18 },
+  bannerWarn: { backgroundColor: C.warnWash, borderColor: C.warnBorderSand },
+  bannerWarnText: { color: C.warnInk },
+  segRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
+  seg: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  segActive: { backgroundColor: C.primary, borderColor: C.primary },
+  segText: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.muted },
+  segTextActive: { color: "#fff" },
+  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 4 },
+  cardSub: { fontSize: 13, color: C.muted, marginBottom: 4, lineHeight: 19, fontFamily: FONT.adultRegular },
+  reqLearner: { fontFamily: FONT.adultExtraBold, fontSize: 15, color: C.ink },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 7 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 5, alignSelf: "flex-start" },
+  chipDot: { width: 6, height: 6, borderRadius: 3 },
+  chipText: { fontFamily: FONT.adultExtraBold, fontSize: 11.5, flexShrink: 1 },
+  quote: { borderLeftWidth: 3, borderLeftColor: C.primaryBorderLight, backgroundColor: C.slateSurface, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10 },
+  quoteText: { fontSize: 13, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
+  metaLine: { fontSize: 12, color: C.muted, marginTop: 6, fontFamily: FONT.adult, lineHeight: 17 },
+  metaLabel: { fontSize: 11, color: C.muted, fontFamily: FONT.adultExtraBold, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 3 },
+  bodyText: { fontSize: 13, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
+  lowConfidence: { fontSize: 12.5, color: C.warnInk, fontFamily: FONT.adultBold, marginTop: 6 },
+  actionRow: { flexDirection: "row", gap: 10, marginTop: 12, flexWrap: "wrap", alignItems: "center" },
+  smallBtn: { borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 14, paddingVertical: 9 },
+  smallBtnText: { color: "#fff", fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  smallBtnGhost: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 9 },
+  smallBtnGhostText: { color: C.ink2, fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  smallBtnDanger: { backgroundColor: C.dangerInk },
+  smallBtnDangerText: { color: "#fff", fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  btnDisabled: { opacity: 0.55 },
+  fieldLabel: { fontFamily: FONT.adultExtraBold, fontSize: 13, color: C.ink2, marginTop: 12, marginBottom: 8 },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontFamily: FONT.adultBold },
   multiline: { height: 132, paddingTop: 12, textAlignVertical: "top" },
-  note: { fontSize: 11.5, color: C.muted, marginTop: 12, lineHeight: 16 },
-  listHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 10 },
-  fileName: { fontWeight: "800", fontSize: 14, color: C.ink },
-  fileMeta: { fontSize: 11.5, color: C.muted, marginTop: 1 },
-  statusChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  statusAligned: { borderColor: C.successBorder, backgroundColor: C.successWash },
-  statusStored: { borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach },
-  statusChipText: { fontWeight: "800", fontSize: 11.5 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 10 },
-  alignChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  alignChipText: { fontWeight: "700", fontSize: 11.5, color: C.ink2 },
+  declineInput: { height: 84, paddingTop: 10, textAlignVertical: "top" },
+  selChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  selChipActive: { backgroundColor: C.primary, borderColor: C.primary },
+  selChipText: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.ink2 },
+  selChipTextActive: { color: "#fff" },
+  docRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
+  docName: { fontFamily: FONT.adultExtraBold, fontSize: 13.5, color: C.ink },
+  divider: { borderTopWidth: 1, borderTopColor: C.divider },
+  backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted },
+  targetRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 },
+  targetRowActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
+  targetName: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink, flexShrink: 1 },
+  checkbox: { width: 18, height: 18, borderRadius: 5, borderWidth: 2, borderColor: C.border, backgroundColor: C.card },
+  checkboxActive: { borderColor: C.primary, backgroundColor: C.primary },
+  invariants: { marginTop: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, gap: 5 },
+  invariantText: { fontSize: 12.5, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
+  cancelLink: { textAlign: "center", fontFamily: FONT.adultExtraBold, fontSize: 13, color: C.muted, paddingVertical: 12 },
 });

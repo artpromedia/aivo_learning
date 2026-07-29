@@ -114,6 +114,12 @@ services:
       # RLS policies the service itself runs under.
       FAMILY_TEST_MODE: "1"
       SEED_DATABASE_URL: postgresql://aivo:aivo@postgres:5432/aivo_e2e
+      # GEN-ED curriculum uploads: malware scanning is opt-in. Empty default
+      # keeps the bare Sprint 12 harness unchanged (scanStatus honestly
+      # "unavailable"); the AV job runs with `--profile av` and
+      # CLAMAV_HOST_E2E=clamav so uploads get real clamd verdicts.
+      CLAMAV_HOST: ${CLAMAV_HOST_E2E:-}
+      CLAMAV_PORT: "3310"
     depends_on:
       postgres: { condition: service_healthy }
       app-runtime-init: { condition: service_completed_successfully }
@@ -234,6 +240,29 @@ services:
       timeout: 3s
       retries: 30
       start_period: 10s
+
+  # GEN-ED curriculum-upload malware scanning (family-svc scanForMalware,
+  # INSTREAM protocol — same daemon contract as infra/k8s/base/clamav.yaml).
+  # Behind the `av` profile: the stable_base image ships the signature DB
+  # baked in (~1.5 GB, egress-independent) so the bare harness never pulls
+  # it. Bring up with:
+  #   CLAMAV_HOST_E2E=clamav docker compose -f docker-compose.e2e.yml \
+  #     --profile av up -d --wait
+  clamav:
+    profiles: ["av"]
+    image: clamav/clamav:stable_base
+    environment:
+      CLAMAV_NO_FRESHCLAMD: "true" # baked DB is enough for e2e verdicts
+    ports:
+      - "13310:3310"
+    healthcheck:
+      # clamd only listens once the signature DB is fully loaded, so a
+      # successful PING is an accurate readiness signal.
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
 
   # ---------------------------------------------------------------------------
   # District-pilot harness (Sprint 0+). These services sit behind the `pilot`

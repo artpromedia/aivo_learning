@@ -37,6 +37,7 @@ from brain_svc.routes.brain import (
     update_engagement_profile,
 )
 from brain_svc.routes.snapshots import get_snapshot, list_snapshots
+from brain_svc.services.access_control import verify_learner_access as _vla
 
 LEARNER_ID = "lr_1"
 OTHER_LEARNER_ID = "lr_2"
@@ -347,3 +348,57 @@ class TestSnapshotDetailScope:
         row = await get_snapshot(snapshot_id="snap_1", db=_fake_db(), auth=PARENT)
         assert row["id"] == "snap_1"
         assert row["learner_id"] == LEARNER_ID
+
+
+# ---------------------------------------------------------------------
+# CM-22 — tenant isolation (GEN-ED Curriculum Alignment prerequisite).
+# A relationship row must never bridge tenants: when the caller's JWT
+# carries a tenant, the learner must belong to it.
+# ---------------------------------------------------------------------
+
+def _tenant_db(learner_tenant: str | None):
+    db = MagicMock()
+
+    def execute(stmt, params=None):
+        sql = " ".join(str(stmt).split())
+        p = params or {}
+        if "SELECT tenant_id FROM learners" in sql:
+            return _result(first=(learner_tenant,) if p.get("lid") == LEARNER_ID else None)
+        if "SELECT parent_id FROM learners" in sql:
+            pid = _LEARNER_PARENTS.get(p.get("lid"))
+            return _result(first=(pid,) if pid else None)
+        if "FROM learner_teachers" in sql:
+            linked = (p.get("lid"), p.get("uid")) in _ACCEPTED_TEACHERS
+            return _result(first=(1,) if linked else None)
+        return _result()
+
+    db.execute.side_effect = execute
+    return db
+
+
+def _tenant_auth(sub: str, role: str, tenant_id: str | None):
+    return SimpleNamespace(sub=sub, role=role, tenant_id=tenant_id)
+
+
+def test_cross_tenant_parent_is_denied_even_with_matching_parent_id():
+    db = _tenant_db(learner_tenant="tenant-A")
+    with pytest.raises(HTTPException) as exc:
+        _vla(db, _tenant_auth(PARENT_ID, "PARENT", "tenant-B"), LEARNER_ID)
+    assert exc.value.status_code == 403
+
+
+def test_cross_tenant_accepted_teacher_is_denied():
+    db = _tenant_db(learner_tenant="tenant-A")
+    with pytest.raises(HTTPException) as exc:
+        _vla(db, _tenant_auth(TEACHER_ID, "TEACHER", "tenant-B"), LEARNER_ID)
+    assert exc.value.status_code == 403
+
+
+def test_same_tenant_parent_still_passes():
+    db = _tenant_db(learner_tenant="tenant-A")
+    _vla(db, _tenant_auth(PARENT_ID, "PARENT", "tenant-A"), LEARNER_ID)
+
+
+def test_tokens_without_tenant_claim_keep_relationship_behavior():
+    db = _tenant_db(learner_tenant="tenant-A")
+    _vla(db, SimpleNamespace(sub=PARENT_ID, role="PARENT"), LEARNER_ID)

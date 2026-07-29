@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 188,
+    "routes": 190,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
@@ -10,15 +10,15 @@
       "internal": 1,
       "learner": 12,
       "org_admin": 5,
-      "parent": 38,
+      "parent": 40,
       "public": 43,
       "school_admin": 11,
       "staff": 8,
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 505,
-    "serviceWired": 342,
+    "controls": 528,
+    "serviceWired": 365,
     "nextLocal": 163,
     "unwired": 0,
     "auditedNextLocalHandlers": 25
@@ -2199,6 +2199,13 @@
       "persona": "learner",
       "controls": [
         {
+          "name": "getLessonStageSession",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/sessions/${encodeURIComponent(sessionId)}",
+          "auditWired": null
+        },
+        {
           "name": "tutorTurn",
           "wire": "next-local",
           "store": "web-bff",
@@ -2770,6 +2777,27 @@
       ]
     },
     {
+      "route": "/onboarding/learner/school",
+      "file": "apps/web/src/app/onboarding/learner/school/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "confirmAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+          "auditWired": null
+        },
+        {
+          "name": "resolveAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/onboarding/pin-gate",
       "file": "apps/web/src/app/onboarding/pin-gate/page.tsx",
       "persona": "parent",
@@ -3203,6 +3231,76 @@
           "store": "web-bff",
           "path": "/api/brain/${encodeURIComponent(id)}/regenerate",
           "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/curriculum",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/curriculum/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "cancelCurriculumRequest",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/curriculum-requests/${encodeURIComponent(requestId)}/cancel",
+          "auditWired": null
+        },
+        {
+          "name": "confirmAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+          "auditWired": null
+        },
+        {
+          "name": "createCurriculumRequest",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/learners/${encodeURIComponent(learnerId)}/curriculum-requests",
+          "auditWired": null
+        },
+        {
+          "name": "getCurriculumHub",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(learnerId)}/curriculum",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "listCurriculumRequests",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/learners/${encodeURIComponent(learnerId)}/curriculum-requests",
+          "auditWired": null
+        },
+        {
+          "name": "listTeamMembers",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
+          "auditWired": null
+        },
+        {
+          "name": "resendCurriculumRequest",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/curriculum-requests/${encodeURIComponent(requestId)}/resend",
+          "auditWired": null
+        },
+        {
+          "name": "resolveAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
         }
       ]
     },
@@ -4538,17 +4636,94 @@
       "persona": "teacher",
       "controls": [
         {
-          "name": "listSyllabusUploads",
+          "name": "actOnCurriculumRequest",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/teacher/syllabus",
+          "path": "/api/curriculum-requests/${encodeURIComponent(requestId)}",
           "auditWired": null
         },
         {
-          "name": "uploadSyllabus",
+          "name": "archiveCurriculumVersion",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/teacher/syllabus",
+          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/archive",
+          "auditWired": null
+        },
+        {
+          "name": "getCurriculumVersion",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listAssignableCurriculumTargets",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/assignable-learners",
+          "auditWired": null
+        },
+        {
+          "name": "listCurriculumDocuments",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/documents",
+          "auditWired": null
+        },
+        {
+          "name": "listCurriculumVersions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/versions${qs}",
+          "auditWired": null
+        },
+        {
+          "name": "listTeacherCurriculumRequests",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum-requests",
+          "auditWired": null
+        },
+        {
+          "name": "publishCurriculumVersion",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/publish",
+          "auditWired": null
+        },
+        {
+          "name": "retryCurriculumParse",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/documents/${encodeURIComponent(documentId)}/parse",
+          "auditWired": null
+        },
+        {
+          "name": "saveCurriculumVersionUnits",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/units",
+          "auditWired": null
+        },
+        {
+          "name": "updateCurriculumVersionMeta",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "uploadCurriculumDocument",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/documents",
+          "auditWired": null
+        },
+        {
+          "name": "validateCurriculumStandards",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/validate-standards",
           "auditWired": null
         }
       ]

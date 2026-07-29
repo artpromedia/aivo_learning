@@ -73,6 +73,15 @@ const DISTRICT_ROUTES: Array<[string, string]> = [
   ["GET", "/api/district/curriculum/unmapped"],
   ["GET", "/api/district/curriculum/location-preview"],
   ["PUT", "/api/district/curriculum/policy"],
+  // Curriculum library console (ADR 0013).
+  ["GET", "/api/district/curriculum/library"],
+  ["GET", "/api/district/curriculum/library/versions/00000000-0000-0000-0000-000000000000"],
+  ["POST", "/api/district/curriculum/library/versions/00000000-0000-0000-0000-000000000000/review"],
+  ["POST", "/api/district/curriculum/library/versions/00000000-0000-0000-0000-000000000000/publish"],
+  ["POST", "/api/district/curriculum/library/assignments/00000000-0000-0000-0000-000000000000/end"],
+  ["GET", "/api/district/curriculum/library/coverage"],
+  ["GET", "/api/district/curriculum/library/documents"],
+  ["GET", "/api/district/curriculum/library/documents/00000000-0000-0000-0000-000000000000/download"],
   // Provisioning console (DoD §17).
   ["GET", "/api/district/provisioning/summary"],
   ["GET", "/api/district/provisioning/batches"],
@@ -93,6 +102,9 @@ async function bootstrapDistrictApp() {
   const { registerDistrictCurriculumRoutes } = await import(
     "../src/routes/district-curriculum.js"
   );
+  const { registerDistrictCurriculumLibraryRoutes } = await import(
+    "../src/routes/district-curriculum-library.js"
+  );
   const { registerDistrictProvisioningRoutes } = await import(
     "../src/routes/district-provisioning.js"
   );
@@ -108,6 +120,7 @@ async function bootstrapDistrictApp() {
   await registerDistrictAdminRoutes(app);
   await registerDistrictInvitationRoutes(app);
   await registerDistrictCurriculumRoutes(app);
+  await registerDistrictCurriculumLibraryRoutes(app);
   await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
   await app.ready();

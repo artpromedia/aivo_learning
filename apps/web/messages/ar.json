@@ -302,7 +302,8 @@
       "addLearner": "إضافة متعلّم",
       "assessment": "تقييم",
       "ready": "جاهز",
-      "plan": "اختيار الخطة"
+      "plan": "اختيار الخطة",
+      "school": "المدرسة والمنهج"
     },
     "maybeLater": "ربما لاحقًا",
     "back": "رجوع",
@@ -787,6 +788,59 @@
       "continueFreeInstead": "المتابعة بخطة Free الآن",
       "retry": "المحاولة مرة أخرى",
       "canceledNotice": "تم إلغاء الدفع — لم يُخصم أي مبلغ من بطاقتك. اختر خطة متى كنت جاهزًا."
+    },
+    "school": {
+      "title": "في أي مدرسة يدرس {name}؟",
+      "titleGeneric": "في أي مدرسة يدرس المتعلّم لديك؟",
+      "subtitle": "يساعد هذا AIVO على تدريس ما يعمل عليه صف طفلك فعلياً. يمكنك تخطي هذه الخطوة وربط المدرسة لاحقاً.",
+      "modeLabel": "كيف يتلقى المتعلّم لديك تعليمه؟",
+      "modes": {
+        "in_school": "منتظم في مدرسة",
+        "homeschool": "تعليم منزلي",
+        "hybrid": "مزيج من الاثنين",
+        "not_in_school": "ليس في مدرسة حالياً",
+        "unknown": "لست متأكداً بعد"
+      },
+      "locationLabel": "موقع المدرسة",
+      "zipLabel": "الرمز البريدي",
+      "cityLabel": "المدينة",
+      "regionLabel": "الولاية / المنطقة",
+      "countryLabel": "الدولة",
+      "privacy": "الرمز البريدي يكفي — لن نطلب عنوان منزلك أبداً.",
+      "findDistricts": "البحث عن المناطق التعليمية",
+      "searching": "جارٍ البحث عن المناطق التعليمية…",
+      "candidatesTitle": "المناطق التعليمية بالقرب من {location}",
+      "candidateSource": "دليل NCES للمناطق التعليمية",
+      "confidenceMost": "معظم منطقة {zip}",
+      "confidenceBorders": "على حدود {zip}",
+      "noneOfThese": "ليست أياً من هذه — ابحث بالاسم",
+      "searchDistrictPlaceholder": "اسم المنطقة التعليمية",
+      "schoolLabel": "المدرسة (اختياري)",
+      "schoolPlaceholder": "اسم المدرسة",
+      "externalSchoolHint": "لا تجد المدرسة؟ اكتب اسمها فقط — هذا كل ما نحتاج إليه.",
+      "schoolTypes": {
+        "public": "حكومية",
+        "charter": "تشارتر",
+        "private": "خاصة",
+        "virtual": "افتراضية",
+        "homeschool_program": "برنامج تعليم منزلي"
+      },
+      "gradeLabel": "الصف",
+      "yearLabel": "العام الدراسي",
+      "classroomLabel": "المعلّم أو الفصل (اختياري)",
+      "confirmCheck": "نعم، هذه منطقة طفلي التعليمية وهذه مدرسته",
+      "confirmCta": "تأكيد المدرسة",
+      "skipCta": "التخطي الآن",
+      "noMatchTitle": "لم نتمكن من تأكيد منطقة تعليمية",
+      "noMatchBody": "لا بأس — سيبدأ {name} بتعلّم على مستوى الصف متوافق مع معايير {framework}، ويمكنك ربط المدرسة في أي وقت.",
+      "noMatchBodyNoFramework": "لا بأس — سيبدأ المتعلّم لديك بتعلّم على مستوى الصف، ويمكنك ربط المدرسة في أي وقت.",
+      "previewAligned": "متوافق مع معايير {framework}.",
+      "previewDisclaimer": "وتيرة التدريس في المدرسة غير متصلة.",
+      "homeschoolNote": "سيتبع AIVO أهداف مستوى الصف والإطار الذي اخترته — ولن يتبع أبداً وتيرة مدرسة أخرى.",
+      "confirmedToast": "تم تأكيد مدرسة {name}",
+      "skippedToast": "يمكنك ربط مدرسة في أي وقت من تبويب المنهج",
+      "resolveError": "تعذّر البحث عن المناطق التعليمية الآن. يمكنك إعادة المحاولة أو البحث بالاسم أو التخطي.",
+      "confirmError": "تعذّر حفظ ربط المدرسة. لم يتغيّر أي شيء — يرجى المحاولة مرة أخرى."
     }
   },
   "learner": {
@@ -1399,6 +1453,12 @@
       "surfaces": "الأسطح",
       "supports": "أدوات دعمي",
       "settings": "الإعدادات"
+    },
+    "whyLesson": {
+      "chip": "لماذا هذا الدرس؟",
+      "classPlan": "صفّك يعمل الآن على {unit} — وهذا الدرس يساعدك فيه! 🎯",
+      "standards": "هذا يطابق ما يتعلمه طلاب الصف {grade} — أنت قادر على ذلك! 🌟",
+      "fallback": "هذا مناسب تماماً لمستواك الآن — واصل التقدم! 🚀"
     }
   },
   "parent": {
@@ -2628,6 +2688,80 @@
       "emptyTitle": "لا يوجد متعلّمون بعد",
       "emptyBody": "أضف متعلّمًا لبدء تتبّع التقدّم.",
       "addLearner": "إضافة متعلّم"
+    },
+    "curriculum": {
+      "title": "المنهج",
+      "subtitle": "ما يتعلمه {name}، ومن أين يأتي المحتوى، وكيف يبقى محدّثاً.",
+      "states": {
+        "DISTRICT_CONNECTED": "متصل بمنهج {district}",
+        "CLASSROOM_CONNECTED": "يتبع خطة {teacherOrClass}",
+        "STANDARDS_ALIGNED": "متوافق مع معايير {framework}",
+        "STANDARDS_ALIGNED_disclaimer": "وتيرة التدريس في المدرسة غير متصلة.",
+        "TEACHER_REQUESTED": "تم طلب المنهج من {teacher}",
+        "TEACHER_WORKING": "يعمل {teacher} على إعداد الخطة",
+        "NEEDS_REVIEW": "يحتاج إلى مراجعة قبل استخدامه في التدريس",
+        "SCHEDULED": "يبدأ في {date}",
+        "STALE_OR_EXPIRED": "من العام الدراسي الماضي — يحتاج إلى تحديث",
+        "NO_MATCH": "لم نتمكن من تأكيد منطقة تعليمية",
+        "FALLBACK": "تعلّم على مستوى الصف ريثما يكتمل ربط المدرسة"
+      },
+      "nowLearning": "يتعلم الآن",
+      "sourceLabel": "المصدر",
+      "verifiedLabel": "تم التحقق في {date}",
+      "notVerified": "لم يتم التحقق بعد",
+      "requestCta": "اطلب من المعلّم خطة الصف",
+      "requestAgain": "إعادة الطلب",
+      "cancelRequest": "إلغاء الطلب",
+      "resendRequest": "إعادة الإرسال",
+      "changeSchool": "تغيير المدرسة أو الموقع",
+      "history": "سجلّ المنهج",
+      "affiliationHistory": "تغييرات المدرسة",
+      "upcoming": "يبدأ في {date}",
+      "requestTimeline": {
+        "sent": "تم إرسال الطلب",
+        "accepted": "قبِل المعلّم الطلب",
+        "working": "الخطة قيد الإعداد",
+        "published": "تم النشر"
+      },
+      "requestExpires": "تنتهي الصلاحية في {date}",
+      "requestSentToast": "تم إرسال الطلب إلى {teacher} — تنتهي صلاحيته في {date}",
+      "requestCancelledToast": "تم إلغاء الطلب",
+      "requestResentToast": "تمت إعادة إرسال الطلب — تنتهي صلاحيته في {date}",
+      "composer": {
+        "title": "اطلب من معلّم خطة الصف",
+        "subtitle": "يشارك المعلّم ما يعمل عليه الصف، ولا يرى سوى اسم {name} وصفّه وهذه المادة.",
+        "existingTeacher": "معلّم موجود في الفريق بالفعل",
+        "byEmail": "دعوة معلّم عبر البريد الإلكتروني",
+        "emailLabel": "البريد الإلكتروني المدرسي للمعلّم",
+        "subjectLabel": "المادة",
+        "gradeLabel": "الصف",
+        "courseLabel": "المقرر (اختياري)",
+        "yearLabel": "العام الدراسي",
+        "termLabel": "الفصل الدراسي",
+        "messageLabel": "رسالة إلى المعلّم (اختياري)",
+        "messagePlaceholder": "أي معلومات تساعد المعلّم على مشاركة الخطة المناسبة.",
+        "send": "إرسال الطلب",
+        "seatLimit": "لا تتسع خطتك الحالية لمعلّم إضافي في فريق هذا المتعلّم.",
+        "manageTeam": "إدارة الفريق",
+        "duplicate": "تمت دعوته بالفعل — أعدنا إرسال الطلب بدلاً من ذلك.",
+        "deliveryFailed": "تم حفظ الطلب، لكن تعذّر تسليم البريد الإلكتروني. يمكنك إعادة إرساله."
+      },
+      "empty": {
+        "title": "لا توجد مدرسة مرتبطة بعد",
+        "body": "اربط مدرسة {name} لتتبع الدروس ما يعمل عليه صفّه.",
+        "cta": "ربط مدرسة"
+      },
+      "resolverDown": "تعذّر الوصول إلى خدمة المناهج الآن — نعرض آخر حالة معروفة.",
+      "readOnly": "لديك صلاحية العرض فقط. اطلب من ولي أمر {name} إجراء التغييرات.",
+      "whyThis": "لماذا هذا؟",
+      "sources": {
+        "teacher_uploaded_plan": "خطة المعلّم",
+        "school_curriculum": "منهج المدرسة",
+        "district_curriculum": "منهج المنطقة التعليمية",
+        "jurisdictional_curriculum": "معايير الولاية",
+        "homeschool_framework": "الإطار الذي اخترته",
+        "grade_level_fallback": "المستوى الأساسي للصف"
+      }
     }
   },
   "teacher": {
@@ -2932,6 +3066,141 @@
       "title": "المنهج الدراسي والمقرر",
       "uploadedTitle": "المناهج المرفوعة",
       "uploadedToast": "تم رفع المنهج — يقوم AIVO بمواءمة الدروس"
+    },
+    "curriculum": {
+      "title": "المنهج",
+      "subtitle": "حوّل خطط الصف إلى منهج منشور يتعلم منه طلابك.",
+      "tabs": {
+        "requests": "الطلبات",
+        "mine": "مناهجي",
+        "needsReview": "يحتاج إلى مراجعة",
+        "published": "المنشورة"
+      },
+      "inbox": {
+        "empty": "لا توجد طلبات مناهج حالياً.",
+        "from": "طلبه {parent} من أجل {learner}",
+        "accept": "قبول",
+        "decline": "رفض",
+        "declineReason": "أخبر العائلة بالسبب (اختياري)",
+        "start": "بدء الخطة",
+        "acceptedToast": "تم قبول الطلب",
+        "declinedToast": "تم رفض الطلب",
+        "status": {
+          "new": "جديد",
+          "accepted": "مقبول",
+          "inProgress": "قيد التنفيذ",
+          "needsReview": "يحتاج إلى مراجعة",
+          "published": "منشور",
+          "declined": "مرفوض",
+          "expired": "منتهي الصلاحية"
+        },
+        "grade": "الصف {grade}",
+        "expires": "تنتهي الصلاحية في {date}"
+      },
+      "intake": {
+        "title": "إضافة منهج",
+        "upload": "رفع ملف",
+        "paste": "لصق نص",
+        "author": "الكتابة من البداية",
+        "formats": "PDF أو DOCX أو TXT أو CSV أو صورة — حتى 20 MB.",
+        "subjectLabel": "المادة",
+        "titleLabel": "العنوان",
+        "gradeLabel": "الصف",
+        "yearLabel": "العام الدراسي",
+        "termsLabel": "الفصول الدراسية",
+        "uploading": "جارٍ الرفع…",
+        "stageExtract": "قراءة الملف",
+        "stageParse": "تنظيم الوحدات",
+        "uploadedToast": "تم الرفع — بدأ التحليل",
+        "errors": {
+          "too_large": "حجم الملف يتجاوز 20 MB. جرّب تصديراً أصغر أو الصق النص.",
+          "unsupported_type": "نوع الملف هذا غير مدعوم. جرّب PDF أو DOCX أو TXT أو CSV أو صورة.",
+          "mime_mismatch": "الملف لا يطابق نوعه المعلن. أعد تصديره وحاول مرة أخرى.",
+          "magic_mismatch": "يبدو الملف تالفاً. أعد تصديره وحاول مرة أخرى، أو الصق النص.",
+          "empty_file": "هذا الملف فارغ.",
+          "av_infected": "لم يجتز هذا الملف فحص البرمجيات الخبيثة وتم رفضه.",
+          "parse_failed": "لم نتمكن من استخراج خطة من هذا الملف. جرّب لصق النص بدلاً من ذلك."
+        }
+      },
+      "review": {
+        "title": "مراجعة الخطة المحلَّلة",
+        "banner": "تم حفظ المسودة — لا تُستخدم في التدريس بعد. انشرها عندما تصبح جاهزة.",
+        "confidence": "درجة الثقة في التحليل",
+        "lowConfidence": "راجع هذه الوحدة — لم نكن متأكدين منها.",
+        "unitTitle": "عنوان الوحدة",
+        "duration": "الأسابيع",
+        "topics": "الموضوعات",
+        "objectives": "الأهداف",
+        "vocabulary": "المفردات",
+        "standards": "المعايير",
+        "addUnit": "إضافة وحدة",
+        "removeUnit": "إزالة الوحدة",
+        "addObjective": "إضافة هدف",
+        "validate": "التحقق من المعايير",
+        "validating": "جارٍ المطابقة مع فهرس المعايير…",
+        "validName": "تم التحقق",
+        "invalidName": "غير معروف — صحّحه أو أزله",
+        "pendingName": "لم يتم التحقق بعد",
+        "catalogueDown": "تعذّر التحقق (الخدمة غير متاحة)",
+        "savedToast": "تم حفظ المسودة",
+        "validatedToast": "تم التحقق من {valid}، و{invalid} بحاجة إلى مراجعة",
+        "term": "الفصل الدراسي {n}",
+        "moveUp": "نقل لأعلى",
+        "moveDown": "نقل لأسفل",
+        "empty": "لا يوجد شيء بانتظار المراجعة."
+      },
+      "publish": {
+        "cta": "نشر",
+        "title": "نشر هذه الخطة",
+        "scopeLearners": "طلاب محددون",
+        "scopeClassroom": "الصف بأكمله",
+        "effectiveFrom": "يبدأ في",
+        "effectiveTo": "ينتهي في (اختياري)",
+        "changeSummary": "ما الذي تغيّر (اختياري)",
+        "invariantImmutable": "لا يمكن تعديل النسخ المنشورة — التصحيحات تنشئ نسخة جديدة.",
+        "invariantHistory": "تحتفظ الدروس المكتملة بسجلها الأصلي حتى بعد التحديثات.",
+        "invariantStandards": "لا تُعرض على أنها معايير موثّقة إلا المعايير التي تم التحقق منها.",
+        "ackUnverified": "النشر دون ادعاءات معايير موثّقة",
+        "publishedToast": "تم النشر — يتبع {count} من الطلاب هذه الخطة الآن",
+        "scheduledToast": "تمت الجدولة — يبدأ في {date}",
+        "blockedInvalid": "صحّح المعايير غير المعروفة أو أزلها قبل النشر.",
+        "blockedUnverified": "تحقق من المعايير، أو أقرّ بالنشر دون ادعاءات موثّقة."
+      },
+      "versions": {
+        "title": "سجلّ النسخ",
+        "active": "نشطة",
+        "archived": "مؤرشفة",
+        "superseded": "مستبدلة",
+        "archive": "أرشفة",
+        "archiveConfirm": "سيعود الطلاب إلى مصدر المنهج التالي. وتحتفظ الدروس المكتملة بسجلها.",
+        "archivedToast": "تمت أرشفة النسخة",
+        "historicalNote": "تحتفظ الجلسات المكتملة بالنسخة التي دُرّست منها.",
+        "draft": "مسودة",
+        "approved": "معتمدة",
+        "emptyBody": "ستظهر الخطط المنشورة هنا."
+      },
+      "documents": {
+        "title": "المستندات المصدرية",
+        "parseFailed": "تعذّرت قراءة هذا الملف",
+        "retryParse": "إعادة محاولة التحليل",
+        "queued": "في انتظار التحليل",
+        "parsing": "جارٍ التحليل…",
+        "parsed": "تم التحليل",
+        "infected": "لم يجتز فحص البرمجيات الخبيثة",
+        "download": "تنزيل",
+        "empty": "لا توجد مستندات مصدرية بعد."
+      },
+      "subjects": {
+        "math": "الرياضيات",
+        "reading": "القراءة",
+        "science": "العلوم",
+        "social_studies": "الدراسات الاجتماعية",
+        "ela": "اللغة الإنجليزية وفنونها",
+        "other": "أخرى"
+      },
+      "mine": {
+        "empty": "لا توجد مناهج بعد — ارفع منهجاً أو اكتب واحداً للبدء."
+      }
     }
   },
   "marketing": {
@@ -8178,6 +8447,63 @@
       "platformNote": "امتثال المنصة تديره AIVO.",
       "platformLink": "زيارة مركز الثقة",
       "close": "إغلاق"
+    },
+    "curriculumLibrary": {
+      "title": "مكتبة المناهج",
+      "subtitle": "النسخ المعتمدة والتعيينات والتغطية لمنطقتك التعليمية.",
+      "tabs": {
+        "library": "المكتبة",
+        "mapping": "ربط المواقع والسياسات",
+        "coverage": "التغطية"
+      },
+      "sources": "المصادر والمستندات",
+      "versions": "النسخ",
+      "reviewQueue": "قائمة المراجعة",
+      "assignments": "التعيينات",
+      "coverage": {
+        "assigned": "تم تعيين {pct}%",
+        "overrides": "{count} من تجاوزات المعلّمين",
+        "unmapped": "{count} من المتعلمين بدون مصدر",
+        "stale": "{count} تنتهي صلاحيتها خلال 30 يوماً"
+      },
+      "approve": "اعتماد",
+      "reject": "رفض",
+      "publish": "نشر",
+      "assign": "تعيين",
+      "assignScope": {
+        "district": "المنطقة التعليمية بأكملها",
+        "school": "المدرسة",
+        "grade": "الصف"
+      },
+      "effectiveFrom": "سارٍ من",
+      "effectiveTo": "سارٍ حتى",
+      "rollback": "التراجع",
+      "rollbackConfirm": "ستستخدم الدروس القادمة النسخة السابقة. وتحتفظ الدروس المكتملة بسجلها.",
+      "publishedToast": "تم نشر النسخة",
+      "assignedToast": "تم التعيين لعدد {count} من النطاقات",
+      "rollbackToast": "تم التراجع — النسخة السابقة نشطة الآن",
+      "emptyLibrary": "لا توجد نسخ مناهج بعد. ارفع مستندات أو اعتمد مقترحات المعلّمين.",
+      "distinctions": "ربط المواقع يحدد المعايير المطبّقة، والمكتبة تحفظ محتوى المناهج، والتعيينات تحدد من يتعلم من أي نسخة، والدروس تسجّل بدقة ما تم استخدامه.",
+      "approvedToast": "تم اعتماد النسخة",
+      "rejectedToast": "تم رفض النسخة",
+      "endedToast": "تم إنهاء التعيين",
+      "rejectReason": "ما سبب الرفض؟",
+      "endReason": "ما سبب إنهاء هذا التعيين؟",
+      "changeSummary": "ما الذي تغيّر",
+      "acceptUnverified": "النشر دون ادعاءات معايير موثّقة",
+      "secondApprovalAck": "أنا المعتمِد والناشر لهذه النسخة معاً، وأتحمل مسؤولية النشر بموافقة واحدة.",
+      "readyToPublish": "جاهزة للنشر",
+      "publishedTile": "منشورة",
+      "allStatuses": "جميع الحالات",
+      "columns": {
+        "subject": "المادة",
+        "status": "الحالة"
+      },
+      "standardsSummary": "{valid} تم التحقق منها · {invalid} غير صالحة · {pending} غير محقَّقة",
+      "objectivesCount": "{count} من الأهداف",
+      "previousVersionHint": "يمكن إعادة نشر النسخة السابقة {title} للتراجع.",
+      "noDistrictIds": "لم يتم العثور بعد على هوية منطقة تعليمية لدى متعلمي هذا المستأجر.",
+      "unassignedSchool": "بدون مدرسة"
     }
   },
   "mobile": {
@@ -9824,7 +10150,10 @@
         "careTeam": "فريق رعاية {name}",
         "careTeamSub": "لا يرى أحد سوى ما تسمح به.",
         "manageCareTeam": "إدارة فريق الرعاية",
-        "parentEmailPlaceholder": "parent@email.com"
+        "parentEmailPlaceholder": "parent@email.com",
+        "tabCurriculum": "المنهج",
+        "curriculumConnectHint": "اربط المدرسة من AIVO على الويب — يتحدّث هذا التبويب تلقائياً بعد اكتمال الإعداد.",
+        "curriculumChangeSchoolHint": "لتغيير المدرسة أو الموقع، استخدم AIVO على الويب."
       },
       "brainCloneWatch": {
         "confHigh": "ثقة عالية",
@@ -10436,7 +10765,10 @@
         "noSubjectMatch": "لا يوجد تطابق في المادة",
         "uploadedMatched": "تم رفع {fileName} — تمّت مطابقته مع {subjects}.",
         "uploadedStored": "تم رفع {fileName} — تم تخزينه، لا توجد مواد معلّمين مطابقة بعد.",
-        "uploadFailed": "فشل الرفع - حاول مرة أخرى."
+        "uploadFailed": "فشل الرفع - حاول مرة أخرى.",
+        "back": "رجوع",
+        "linkedRequest": "مرتبط بالطلب الخاص بـ {learner}.",
+        "editOnWeb": "المراجعة على هاتفك للعرض فقط — ويبقى تحرير الوحدات على الويب. يمكنك من هنا التحقق من المعايير والنشر والأرشفة."
       },
       "tutors": {
         "minLeftThisWeek": "بقي {min} دقيقة هذا الأسبوع",

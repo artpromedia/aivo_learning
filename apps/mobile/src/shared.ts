@@ -8,6 +8,13 @@ export * as api from "@/lib/api";
 export { useResult } from "@/lib/api/useResult";
 // Teacher syllabus pipeline types live in lib/api (wire-level shapes, not contracts).
 export type { SyllabusUpload, SyllabusUploadList, SyllabusAlignmentEntry } from "@/lib/api";
+// GEN-ED Curriculum Alignment (ADR 0013) wire shapes — parent hub + requests,
+// teacher documents/versions/publish targets (same lib/api layer as web).
+export type {
+  CurriculumHub, CurriculumHubSubject, CurriculumRequest, CurriculumEmailDelivery,
+  CurriculumTeacherDocument, CurriculumVersionSummary, CurriculumVersionUnit,
+  LearnerAffiliation,
+} from "@/lib/api";
 export type {
   Result, Role, User, Tutor, TutorId, Kpi, RosterStudent, Invite, ID,
   Learner, Conversation, Message, Report, Session, CalendarEvent, Notification,

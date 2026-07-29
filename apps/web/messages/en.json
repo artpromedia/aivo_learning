@@ -336,7 +336,8 @@
       "addLearner": "Add learner",
       "assessment": "Assessment",
       "ready": "Ready",
-      "plan": "Choose plan"
+      "plan": "Choose plan",
+      "school": "School & curriculum"
     },
     "maybeLater": "Maybe later",
     "back": "Back",
@@ -821,6 +822,59 @@
       "continueFreeInstead": "Continue on Free for now",
       "retry": "Try again",
       "canceledNotice": "Checkout was cancelled — your card was not charged. Pick a plan whenever you’re ready."
+    },
+    "school": {
+      "title": "Where does {name} go to school?",
+      "titleGeneric": "Where does your learner go to school?",
+      "subtitle": "This helps AIVO teach what their class is actually working on. You can skip it and connect later.",
+      "modeLabel": "How is your learner schooled?",
+      "modes": {
+        "in_school": "Attends a school",
+        "homeschool": "Homeschooled",
+        "hybrid": "A mix of both",
+        "not_in_school": "Not in school right now",
+        "unknown": "Not sure yet"
+      },
+      "locationLabel": "School location",
+      "zipLabel": "ZIP / postal code",
+      "cityLabel": "City",
+      "regionLabel": "State / region",
+      "countryLabel": "Country",
+      "privacy": "A ZIP code is enough — we never ask for your street address.",
+      "findDistricts": "Find school districts",
+      "searching": "Looking up districts…",
+      "candidatesTitle": "Districts near {location}",
+      "candidateSource": "NCES district directory",
+      "confidenceMost": "Most of {zip}",
+      "confidenceBorders": "Borders {zip}",
+      "noneOfThese": "None of these — search by name",
+      "searchDistrictPlaceholder": "District name",
+      "schoolLabel": "School (optional)",
+      "schoolPlaceholder": "School name",
+      "externalSchoolHint": "Can't find the school? Type its name — that's all we need.",
+      "schoolTypes": {
+        "public": "Public",
+        "charter": "Charter",
+        "private": "Private",
+        "virtual": "Virtual",
+        "homeschool_program": "Homeschool program"
+      },
+      "gradeLabel": "Grade",
+      "yearLabel": "School year",
+      "classroomLabel": "Teacher or classroom (optional)",
+      "confirmCheck": "Yes, this is my child's district and school",
+      "confirmCta": "Confirm school",
+      "skipCta": "Skip for now",
+      "noMatchTitle": "We couldn't confirm a district",
+      "noMatchBody": "That's okay — {name} will start with grade-level learning aligned to {framework} standards, and you can connect the school any time.",
+      "noMatchBodyNoFramework": "That's okay — your learner will start with grade-level learning, and you can connect the school any time.",
+      "previewAligned": "Aligned to {framework} standards.",
+      "previewDisclaimer": "School pacing is not connected.",
+      "homeschoolNote": "AIVO will follow grade-level objectives and your chosen framework — never another school's pacing.",
+      "confirmedToast": "School confirmed for {name}",
+      "skippedToast": "You can connect a school any time from the Curriculum tab",
+      "resolveError": "We couldn't look up districts right now. You can retry, search by name, or skip.",
+      "confirmError": "We couldn't save the school connection. Nothing was changed — please try again."
     }
   },
   "parent": {
@@ -2050,6 +2104,80 @@
       "emptyTitle": "No learners yet",
       "emptyBody": "Add a learner to start tracking progress.",
       "addLearner": "Add a learner"
+    },
+    "curriculum": {
+      "title": "Curriculum",
+      "subtitle": "What {name} is learning, where it comes from, and how it stays current.",
+      "states": {
+        "DISTRICT_CONNECTED": "Connected to {district} curriculum",
+        "CLASSROOM_CONNECTED": "Following {teacherOrClass}'s plan",
+        "STANDARDS_ALIGNED": "Aligned to {framework} standards",
+        "STANDARDS_ALIGNED_disclaimer": "School pacing is not connected.",
+        "TEACHER_REQUESTED": "Curriculum requested from {teacher}",
+        "TEACHER_WORKING": "{teacher} is preparing the plan",
+        "NEEDS_REVIEW": "Needs review before it can teach",
+        "SCHEDULED": "Starts {date}",
+        "STALE_OR_EXPIRED": "From last school year — needs an update",
+        "NO_MATCH": "We couldn't confirm a district",
+        "FALLBACK": "Grade-level learning while the school connection is completed"
+      },
+      "nowLearning": "Now learning",
+      "sourceLabel": "Source",
+      "verifiedLabel": "Verified {date}",
+      "notVerified": "Not verified yet",
+      "requestCta": "Ask the teacher for the class plan",
+      "requestAgain": "Request again",
+      "cancelRequest": "Cancel request",
+      "resendRequest": "Resend",
+      "changeSchool": "Change school or location",
+      "history": "Curriculum history",
+      "affiliationHistory": "School changes",
+      "upcoming": "Starting {date}",
+      "requestTimeline": {
+        "sent": "Request sent",
+        "accepted": "Teacher accepted",
+        "working": "Plan in progress",
+        "published": "Published"
+      },
+      "requestExpires": "Expires {date}",
+      "requestSentToast": "Request sent to {teacher} — expires {date}",
+      "requestCancelledToast": "Request cancelled",
+      "requestResentToast": "Request resent — expires {date}",
+      "composer": {
+        "title": "Ask a teacher for the class plan",
+        "subtitle": "The teacher shares what the class is working on. They only see {name}'s name, grade, and this subject.",
+        "existingTeacher": "A teacher already on the team",
+        "byEmail": "Invite a teacher by email",
+        "emailLabel": "Teacher's school email",
+        "subjectLabel": "Subject",
+        "gradeLabel": "Grade",
+        "courseLabel": "Course (optional)",
+        "yearLabel": "School year",
+        "termLabel": "Term",
+        "messageLabel": "Message to the teacher (optional)",
+        "messagePlaceholder": "Anything that helps the teacher share the right plan.",
+        "send": "Send request",
+        "seatLimit": "Your plan doesn't have room for another teacher on this learner's team.",
+        "manageTeam": "Manage the team",
+        "duplicate": "Already invited — we resent the request instead.",
+        "deliveryFailed": "The request was saved, but the email couldn't be delivered. You can resend it."
+      },
+      "empty": {
+        "title": "No school connected yet",
+        "body": "Connect {name}'s school so lessons follow what their class is working on.",
+        "cta": "Connect a school"
+      },
+      "resolverDown": "We can't reach the curriculum service right now — showing the last known status.",
+      "readOnly": "You have view-only access. Ask {name}'s parent to make changes.",
+      "whyThis": "Why this?",
+      "sources": {
+        "teacher_uploaded_plan": "Teacher's plan",
+        "school_curriculum": "School curriculum",
+        "district_curriculum": "District curriculum",
+        "jurisdictional_curriculum": "State standards",
+        "homeschool_framework": "Your chosen framework",
+        "grade_level_fallback": "Grade-level baseline"
+      }
     }
   },
   "learner": {
@@ -2662,6 +2790,12 @@
       "surfaces": "Surfaces",
       "supports": "My supports",
       "settings": "Settings"
+    },
+    "whyLesson": {
+      "chip": "Why this lesson?",
+      "classPlan": "Your class is working on {unit} — this lesson helps you with it! 🎯",
+      "standards": "This matches what {grade} graders learn — you've got this! 🌟",
+      "fallback": "This is just right for where you are — keep going! 🚀"
     }
   },
   "homeworkHelper": {
@@ -3115,7 +3249,142 @@
       "noStudents": "No students on your roster yet — add or enroll a learner first.",
       "sentNoEmail": "Invite for {email} was recorded, but the email couldn’t be delivered — resend it from your invitations."
     },
-    "footer": "© Aivo Learning · Lincoln Elementary School"
+    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "curriculum": {
+      "title": "Curriculum",
+      "subtitle": "Turn class plans into published curriculum your students learn from.",
+      "tabs": {
+        "requests": "Requests",
+        "mine": "My curricula",
+        "needsReview": "Needs review",
+        "published": "Published"
+      },
+      "inbox": {
+        "empty": "No curriculum requests right now.",
+        "from": "Requested by {parent} for {learner}",
+        "accept": "Accept",
+        "decline": "Decline",
+        "declineReason": "Let the family know why (optional)",
+        "start": "Start the plan",
+        "acceptedToast": "Request accepted",
+        "declinedToast": "Request declined",
+        "status": {
+          "new": "New",
+          "accepted": "Accepted",
+          "inProgress": "In progress",
+          "needsReview": "Needs review",
+          "published": "Published",
+          "declined": "Declined",
+          "expired": "Expired"
+        },
+        "grade": "Grade {grade}",
+        "expires": "Expires {date}"
+      },
+      "intake": {
+        "title": "Add curriculum",
+        "upload": "Upload a file",
+        "paste": "Paste text",
+        "author": "Write from scratch",
+        "formats": "PDF, DOCX, TXT, CSV, or a photo — up to 20 MB.",
+        "subjectLabel": "Subject",
+        "titleLabel": "Title",
+        "gradeLabel": "Grade",
+        "yearLabel": "School year",
+        "termsLabel": "Terms",
+        "uploading": "Uploading…",
+        "stageExtract": "Reading the file",
+        "stageParse": "Structuring units",
+        "uploadedToast": "Uploaded — parsing has started",
+        "errors": {
+          "too_large": "That file is over 20 MB. Try a smaller export, or paste the text.",
+          "unsupported_type": "That file type isn't supported. Try PDF, DOCX, TXT, CSV, or an image.",
+          "mime_mismatch": "The file doesn't match its type. Re-export it and try again.",
+          "magic_mismatch": "The file looks corrupted. Re-export it and try again, or paste the text.",
+          "empty_file": "That file is empty.",
+          "av_infected": "That file failed the malware scan and was rejected.",
+          "parse_failed": "We couldn't read a plan out of that file. Try pasting the text instead."
+        }
+      },
+      "review": {
+        "title": "Review the parsed plan",
+        "banner": "Draft saved — not teaching yet. Publish when it looks right.",
+        "confidence": "Parse confidence",
+        "lowConfidence": "Check this unit — we weren't sure about it.",
+        "unitTitle": "Unit title",
+        "duration": "Weeks",
+        "topics": "Topics",
+        "objectives": "Objectives",
+        "vocabulary": "Vocabulary",
+        "standards": "Standards",
+        "addUnit": "Add unit",
+        "removeUnit": "Remove unit",
+        "addObjective": "Add objective",
+        "validate": "Verify standards",
+        "validating": "Checking against the standards catalogue…",
+        "validName": "Verified",
+        "invalidName": "Not recognized — fix or remove",
+        "pendingName": "Not verified yet",
+        "catalogueDown": "Couldn't verify (service unavailable)",
+        "savedToast": "Draft saved",
+        "validatedToast": "{valid} verified, {invalid} need attention",
+        "term": "Term {n}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "empty": "Nothing waiting for review."
+      },
+      "publish": {
+        "cta": "Publish",
+        "title": "Publish this plan",
+        "scopeLearners": "Students",
+        "scopeClassroom": "Whole class",
+        "effectiveFrom": "Starts",
+        "effectiveTo": "Ends (optional)",
+        "changeSummary": "What changed (optional)",
+        "invariantImmutable": "Published versions can't be edited — corrections create a new version.",
+        "invariantHistory": "Completed lessons keep their original record, even after updates.",
+        "invariantStandards": "Only verified standards are claimed as verified.",
+        "ackUnverified": "Publish without verified-standards claims",
+        "publishedToast": "Published — {count} student(s) now follow this plan",
+        "scheduledToast": "Scheduled — starts {date}",
+        "blockedInvalid": "Fix or remove the unrecognized standards before publishing.",
+        "blockedUnverified": "Verify the standards, or acknowledge publishing without verified claims."
+      },
+      "versions": {
+        "title": "Version history",
+        "active": "Active",
+        "archived": "Archived",
+        "superseded": "Replaced",
+        "archive": "Archive",
+        "archiveConfirm": "Students will fall back to the next curriculum source. Completed lessons keep their history.",
+        "archivedToast": "Version archived",
+        "historicalNote": "Completed sessions keep the version they were taught from.",
+        "draft": "Draft",
+        "approved": "Approved",
+        "emptyBody": "Published plans will appear here."
+      },
+      "documents": {
+        "title": "Source documents",
+        "parseFailed": "Couldn't read this file",
+        "retryParse": "Try parsing again",
+        "queued": "Waiting to parse",
+        "parsing": "Parsing…",
+        "parsed": "Parsed",
+        "infected": "Failed malware scan",
+        "download": "Download",
+        "empty": "No source documents yet."
+      },
+      "subjects": {
+        "math": "Math",
+        "reading": "Reading",
+        "science": "Science",
+        "social_studies": "Social studies",
+        "ela": "English & language arts",
+        "other": "Other"
+      },
+      "mine": {
+        "empty": "No curricula yet — upload or write one to get started."
+      }
+    }
   },
   "therapist": {
     "nav": {
@@ -5337,6 +5606,63 @@
       "platformNote": "Platform compliance is managed by AIVO.",
       "platformLink": "Visit the trust center",
       "close": "Close"
+    },
+    "curriculumLibrary": {
+      "title": "Curriculum library",
+      "subtitle": "Authoritative versions, assignments, and coverage for your district.",
+      "tabs": {
+        "library": "Library",
+        "mapping": "Location mapping & policy",
+        "coverage": "Coverage"
+      },
+      "sources": "Sources & documents",
+      "versions": "Versions",
+      "reviewQueue": "Review queue",
+      "assignments": "Assignments",
+      "coverage": {
+        "assigned": "{pct}% assigned",
+        "overrides": "{count} teacher overrides",
+        "unmapped": "{count} learners without a source",
+        "stale": "{count} expiring within 30 days"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "publish": "Publish",
+      "assign": "Assign",
+      "assignScope": {
+        "district": "Whole district",
+        "school": "School",
+        "grade": "Grade"
+      },
+      "effectiveFrom": "Effective from",
+      "effectiveTo": "Effective to",
+      "rollback": "Roll back",
+      "rollbackConfirm": "Future lessons use the previous version. Completed lessons keep their history.",
+      "publishedToast": "Version published",
+      "assignedToast": "Assigned to {count} scope(s)",
+      "rollbackToast": "Rolled back — previous version active",
+      "emptyLibrary": "No curriculum versions yet. Upload documents or approve teacher submissions.",
+      "distinctions": "Location mapping decides which standards apply. The library holds curriculum content. Assignments decide who learns from which version. Lessons record exactly what was used.",
+      "approvedToast": "Version approved",
+      "rejectedToast": "Version rejected",
+      "endedToast": "Assignment ended",
+      "rejectReason": "Why is this being rejected?",
+      "endReason": "Why is this assignment ending?",
+      "changeSummary": "What changed",
+      "acceptUnverified": "Publish without verified-standards claims",
+      "secondApprovalAck": "I am both approver and publisher for this version and take responsibility for the single-approver publication.",
+      "readyToPublish": "Ready to publish",
+      "publishedTile": "Published",
+      "allStatuses": "All statuses",
+      "columns": {
+        "subject": "Subject",
+        "status": "Status"
+      },
+      "standardsSummary": "{valid} verified · {invalid} invalid · {pending} unverified",
+      "objectivesCount": "{count} objectives",
+      "previousVersionHint": "Previous version {title} can be re-published to roll back.",
+      "noDistrictIds": "No district identity found on this tenant's learners yet.",
+      "unassignedSchool": "No school"
     }
   },
   "marketing": {
@@ -10511,7 +10837,10 @@
         "careTeam": "{name}'s care team",
         "careTeamSub": "Everyone sees only what you allow.",
         "manageCareTeam": "Manage care team",
-        "parentEmailPlaceholder": "parent@email.com"
+        "parentEmailPlaceholder": "parent@email.com",
+        "tabCurriculum": "Curriculum",
+        "curriculumConnectHint": "Connect the school from AIVO on the web — this tab updates automatically once it's set up.",
+        "curriculumChangeSchoolHint": "To change the school or location, use AIVO on the web."
       },
       "brainInsights": {
         "title": "Learning insights",
@@ -11164,7 +11493,10 @@
         "noSubjectMatch": "No subject match",
         "uploadedMatched": "Uploaded {fileName} — matched to {subjects}.",
         "uploadedStored": "Uploaded {fileName} — stored, no tutor subjects matched yet.",
-        "uploadFailed": "Upload failed - try again."
+        "uploadFailed": "Upload failed - try again.",
+        "back": "Back",
+        "linkedRequest": "Linked to the request for {learner}.",
+        "editOnWeb": "Reviewing is read-only on your phone — unit editing stays on the web. Verify standards, publish, and archive from here."
       },
       "tutors": {
         "minLeftThisWeek": "{min} min left this week",

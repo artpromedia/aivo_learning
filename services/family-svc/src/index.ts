@@ -16,6 +16,9 @@ import { registerIepRoutes } from "./routes/iep.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
 import { registerRewardsRoutes } from "./routes/rewards.js";
 import { registerTeacherRoutes } from "./routes/teacher.js";
+import { registerCurriculumRequestRoutes } from "./routes/curriculum-requests.js";
+import { registerCurriculumWorkspaceRoutes } from "./routes/curriculum-workspace.js";
+import { registerCurriculumHubRoutes } from "./routes/curriculum-hub.js";
 import { registerTeacherGradebookRoutes } from "./routes/teacher-gradebook.js";
 import { registerTeacherQuizRoutes } from "./routes/teacher-quizzes.js";
 import { registerTherapistRoutes } from "./routes/therapist.js";
@@ -92,6 +95,9 @@ export async function buildApp() {
   await registerEngagementRoutes(app);
   await registerRewardsRoutes(app);
   await registerTeacherRoutes(app);
+  await registerCurriculumRequestRoutes(app);
+  await registerCurriculumWorkspaceRoutes(app);
+  await registerCurriculumHubRoutes(app);
   await registerTeacherGradebookRoutes(app);
   await registerTeacherQuizRoutes(app);
   await registerTherapistRoutes(app);
@@ -133,6 +139,30 @@ async function start() {
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Family service listening on port ${PORT}`);
+
+  // Curriculum parse-job sweep (ADR 0013): the durable queue's safety net.
+  // Uploads kick a parse inline, but a crashed pod / transient ai-svc outage
+  // leaves pending/retry rows behind — this drain guarantees they finish (or
+  // dead-letter visibly) without any external scheduler. Runs are cheap
+  // no-ops when the queue is empty; jitter keeps replicas from thundering.
+  const { runOneParseJob } = await import("./lib/curriculum-parse.js");
+  const PARSE_SWEEP_MS = Number.parseInt(process.env.CURRICULUM_PARSE_SWEEP_MS || "30000", 10);
+  const sweep = async () => {
+    try {
+      // Drain everything currently due, one job at a time.
+      for (let i = 0; i < 20; i++) {
+        const r = await runOneParseJob((app as any).db);
+        if (!r.ran) break;
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "curriculum parse sweep failed");
+    } finally {
+      timer = setTimeout(sweep, PARSE_SWEEP_MS + Math.floor(Math.random() * 5000));
+      timer.unref();
+    }
+  };
+  let timer = setTimeout(sweep, PARSE_SWEEP_MS + Math.floor(Math.random() * 5000));
+  timer.unref();
 }
 
 const isMain = (() => {

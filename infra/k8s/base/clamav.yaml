@@ -1,15 +1,23 @@
 # =============================================================================
-# ClamAV — in-cluster antivirus daemon for IEP document uploads (assessment-svc)
+# ClamAV — in-cluster antivirus daemon for document uploads
 # =============================================================================
-# assessment-svc POST /api/iep/upload-pdf streams each uploaded PDF to clamd over
-# the INSTREAM protocol (services/assessment-svc/src/lib/av-scan.ts). The scan is
-# OPT-IN: only active once `CLAMAV_HOST` is set on assessment-svc. Policy:
-#   * infected            → 422 (always rejected)
-#   * scanner unreachable  → 503 fail-CLOSED in prod (NODE_ENV=production) or when
-#                            IEP_AV_REQUIRED=true; otherwise the upload proceeds.
-# Because prod fails closed, clamd must stay healthy — hence a single durable
-# Deployment + Service here, enabled via scripts/setup-iep-clamav.sh (which proves
-# EICAR detection through this Service BEFORE flipping CLAMAV_HOST).
+# Two consumers stream uploads to clamd over the INSTREAM protocol:
+#   * assessment-svc POST /api/iep/upload-pdf
+#     (services/assessment-svc/src/lib/av-scan.ts). Policy:
+#       - infected            → 422 (always rejected)
+#       - scanner unreachable → 503 fail-CLOSED in prod (NODE_ENV=production) or
+#                               when IEP_AV_REQUIRED=true; otherwise proceeds.
+#   * family-svc curriculum document uploads (GEN-ED alignment;
+#     services/family-svc/src/lib/curriculum-storage.ts scanForMalware). Policy:
+#       - infected    → upload rejected, document row marked infected (410 on
+#                       later download attempts)
+#       - unreachable → scanStatus "unavailable" recorded honestly on the row;
+#                       the pipeline proceeds but never claims "clean".
+# The scan is OPT-IN per service: only active once `CLAMAV_HOST` is set.
+# Because assessment-svc prod fails closed, clamd must stay healthy — hence a
+# single durable Deployment + Service here, enabled via
+# scripts/setup-iep-clamav.sh (which proves EICAR detection through this
+# Service BEFORE flipping CLAMAV_HOST on either service).
 #
 # Apply: kubectl apply -f infra/k8s/base/clamav.yaml   (namespace aivo)
 # Image: clamav/clamav:stable_base ships the signature DB baked in, so clamd
