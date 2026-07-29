@@ -1,7 +1,8 @@
-import { requireConsole } from "@/lib/auth/console";
+import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader, Badge } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getCurriculumOpsFeed } from "@/lib/platform-api/curriculum-ops";
+import { SourceRegistryClient } from "./SourceRegistryClient";
 
 /**
  * Curriculum ops console (ADR 0013 — platform ops feeds for GEN-ED Curriculum
@@ -10,11 +11,14 @@ import { getCurriculumOpsFeed } from "@/lib/platform-api/curriculum-ops";
  * aggregate: parse-job queues (running / failed / dead-letter with retry
  * counts + lastError), coverage vs grade-level fallback counts (no learner
  * names ever cross this boundary), stale sources, and low-confidence parsed
- * versions (any unit < 0.7). Read-only v1 — retries/requeues stay with the
- * owning services.
+ * versions (any unit < 0.7). The observability feeds stay read-only
+ * (retries/requeues live with the owning services); the SOURCE REGISTRY
+ * section is the one write surface — dated human verification decisions and
+ * licensing metadata (SourceRegistryClient → identity-svc, audited).
  */
 export default async function CurriculumOpsPage() {
-  await requireConsole("curriculum-ops");
+  const view = await requireConsole("curriculum-ops");
+  const canManage = mayManage(view, "curriculum-ops");
   const feed = await getCurriculumOpsFeed();
 
   const jb = feed.jobs.byStatus;
@@ -29,8 +33,8 @@ export default async function CurriculumOpsPage() {
     <>
       <PageHeader
         title="Curriculum ops"
-        subtitle="Ingestion queues, cross-tenant coverage aggregates, stale sources, and low-confidence parses for the curriculum alignment domain."
-        actions={<ReadOnlyPill />}
+        subtitle="Ingestion queues, cross-tenant coverage aggregates, the source verification registry, and low-confidence parses for the curriculum alignment domain."
+        actions={canManage ? undefined : <ReadOnlyPill />}
       />
 
       {!feed.ok ? (
@@ -193,6 +197,9 @@ export default async function CurriculumOpsPage() {
           </dl>
         </div>
       </section>
+
+      {/* Source registry: verification decisions + licensing (write surface) */}
+      <SourceRegistryClient canManage={canManage} />
 
       {/* Stale sources */}
       <section className="mb-5 rounded-3xl border border-plane-200 bg-white p-5">
