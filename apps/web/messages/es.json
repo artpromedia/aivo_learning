@@ -720,6 +720,9 @@
       "supportAreas": "Áreas de apoyo",
       "title": "Conoce el Cerebro Virtual de {name}"
     },
+    "brainBuild": {
+      "continue": "Continuar a la configuración del PIN"
+    },
     "createPin": {
       "backToDashboard": "Volver al panel de padres",
       "confirmSubtitle": "Introduce los mismos 4 dígitos de nuevo para confirmar.",

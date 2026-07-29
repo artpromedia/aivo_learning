@@ -720,6 +720,9 @@
       "supportAreas": "Förderbereiche",
       "title": "Lernen Sie {name}s virtuelles Gehirn kennen"
     },
+    "brainBuild": {
+      "continue": "Weiter zur PIN-Einrichtung"
+    },
     "createPin": {
       "backToDashboard": "Zurück zum Eltern-Dashboard",
       "confirmSubtitle": "Gib dieselben 4 Ziffern erneut ein, um zu bestätigen.",

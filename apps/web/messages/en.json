@@ -754,6 +754,9 @@
       "approving": "Creating Virtual Brain…",
       "approveError": "We couldn’t create the Virtual Brain right now. Please try again."
     },
+    "brainBuild": {
+      "continue": "Continue to PIN setup"
+    },
     "createPin": {
       "setup": "Setup",
       "securePrivate": "Secure & Private",

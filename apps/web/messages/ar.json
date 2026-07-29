@@ -720,6 +720,9 @@
       "supportAreas": "مجالات الدعم",
       "title": "تعرّف على الدماغ الافتراضي لـ {name}"
     },
+    "brainBuild": {
+      "continue": "المتابعة إلى إعداد رمز PIN"
+    },
     "createPin": {
       "backToDashboard": "العودة إلى لوحة تحكم ولي الأمر",
       "confirmSubtitle": "أدخل الأرقام الأربعة نفسها مرة أخرى للتأكيد.",

@@ -720,6 +720,9 @@
       "supportAreas": "Domaines de soutien",
       "title": "Découvrez le cerveau virtuel de {name}"
     },
+    "brainBuild": {
+      "continue": "Continuer vers la création du code PIN"
+    },
     "createPin": {
       "backToDashboard": "Retour au tableau de bord parent",
       "confirmSubtitle": "Saisissez à nouveau les mêmes 4 chiffres pour confirmer.",

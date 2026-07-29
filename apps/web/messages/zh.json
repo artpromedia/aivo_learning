@@ -720,6 +720,9 @@
       "supportAreas": "支持领域",
       "title": "认识 {name} 的虚拟大脑"
     },
+    "brainBuild": {
+      "continue": "继续设置 PIN 码"
+    },
     "createPin": {
       "backToDashboard": "返回家长仪表板",
       "confirmSubtitle": "再次输入相同的 4 位数字以确认。",

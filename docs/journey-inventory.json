@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 190,
+    "routes": 191,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
@@ -10,16 +10,16 @@
       "internal": 1,
       "learner": 12,
       "org_admin": 5,
-      "parent": 40,
+      "parent": 41,
       "public": 43,
       "school_admin": 11,
       "staff": 8,
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 528,
-    "serviceWired": 364,
-    "nextLocal": 164,
+    "controls": 535,
+    "serviceWired": 366,
+    "nextLocal": 169,
     "unwired": 0,
     "auditedNextLocalHandlers": 25
   },
@@ -2698,6 +2698,62 @@
       "file": "apps/web/src/app/onboarding/baseline-adaptive/page.tsx",
       "persona": "parent",
       "controls": []
+    },
+    {
+      "route": "/onboarding/brain-build",
+      "file": "apps/web/src/app/onboarding/brain-build/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "approveBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/approve",
+          "auditWired": false
+        },
+        {
+          "name": "buildBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/build",
+          "auditWired": false
+        },
+        {
+          "name": "getBrainCloneReadiness",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/readiness",
+          "auditWired": false
+        },
+        {
+          "name": "getBrainCloneState",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/clone",
+          "auditWired": false
+        },
+        {
+          "name": "getBrainProfile",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "regenerateBrainClone",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/regenerate",
+          "auditWired": false
+        }
+      ]
     },
     {
       "route": "/onboarding/brain-review",

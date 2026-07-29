@@ -720,6 +720,9 @@
       "supportAreas": "सहायता क्षेत्र",
       "title": "{name} के वर्चुअल ब्रेन से मिलें"
     },
+    "brainBuild": {
+      "continue": "PIN सेटअप जारी रखें"
+    },
     "createPin": {
       "backToDashboard": "अभिभावक डैशबोर्ड पर वापस",
       "confirmSubtitle": "पुष्टि के लिए वही 4 अंक फिर से दर्ज करें।",

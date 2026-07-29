@@ -720,6 +720,9 @@
       "supportAreas": "サポート分野",
       "title": "{name}さんのバーチャルブレインに会いましょう"
     },
+    "brainBuild": {
+      "continue": "PIN設定に進む"
+    },
     "createPin": {
       "backToDashboard": "保護者ダッシュボードに戻る",
       "confirmSubtitle": "確認のため、同じ4桁をもう一度入力してください。",
