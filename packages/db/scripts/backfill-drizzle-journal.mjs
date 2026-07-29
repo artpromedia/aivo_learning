@@ -256,6 +256,40 @@ function extractProbes(sql) {
   while ((m = renTblRe.exec(s)))
     probes.push({ kind: "table", schema: unq(m[1]) ?? "public", name: unq(m[3]) });
 
+  // Policies, triggers, functions, RLS state, views, sequences — the object
+  // classes the first-generation prober could not see. Their absence made
+  // whole migrations look "data-only" (assumed applied) and made partially
+  // applied entries skip exactly these statements during heal.
+  const policyRe = new RegExp(String.raw`CREATE\s+POLICY\s+(${ID})\s+ON\s+${QNAME}`, "gi");
+  while ((m = policyRe.exec(s))) probes.push({ kind: "policy", name: unq(m[1]), table: unq(m[3]) });
+
+  const triggerRe = new RegExp(
+    String.raw`CREATE\s+(?:CONSTRAINT\s+)?TRIGGER\s+(${ID})[\s\S]{0,220}?\bON\s+${QNAME}`,
+    "gi",
+  );
+  while ((m = triggerRe.exec(s))) probes.push({ kind: "trigger", name: unq(m[1]), table: unq(m[3]) });
+
+  // CREATE OR REPLACE FUNCTION is safe to re-execute; presence is still the
+  // right skip signal for fully-present entries.
+  const funcRe = new RegExp(String.raw`CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+${QNAME}\s*\(`, "gi");
+  while ((m = funcRe.exec(s)))
+    probes.push({ kind: "function", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
+
+  const rlsRe = new RegExp(
+    String.raw`ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+(?:FORCE|ENABLE)\s+ROW\s+LEVEL\s+SECURITY`,
+    "gi",
+  );
+  while ((m = rlsRe.exec(s))) probes.push({ kind: "rls", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
+
+  const viewRe = new RegExp(
+    String.raw`CREATE\s+(?:OR\s+REPLACE\s+)?(?:MATERIALIZED\s+)?VIEW\s+(?:IF\s+NOT\s+EXISTS\s+)?${QNAME}`,
+    "gi",
+  );
+  while ((m = viewRe.exec(s))) probes.push({ kind: "table", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
+
+  const seqRe = new RegExp(String.raw`CREATE\s+SEQUENCE\s+(?:IF\s+NOT\s+EXISTS\s+)?${QNAME}`, "gi");
+  while ((m = seqRe.exec(s))) probes.push({ kind: "table", schema: unq(m[1]) ?? "public", name: unq(m[2]) });
+
   return probes;
 }
 
@@ -296,6 +330,13 @@ function extractSupersessions(sql) {
   );
   while ((m = renTblRe.exec(s))) add(unq(m[2]));
 
+  const dropPolRe = new RegExp(String.raw`DROP\s+POLICY\s+(?:IF\s+EXISTS\s+)?(${ID})\s+ON\s+${QNAME}`, "gi");
+  while ((m = dropPolRe.exec(s))) add(unq(m[1]));
+  const dropTrgRe = new RegExp(String.raw`DROP\s+TRIGGER\s+(?:IF\s+EXISTS\s+)?(${ID})\s+ON\s+${QNAME}`, "gi");
+  while ((m = dropTrgRe.exec(s))) add(unq(m[1]));
+  const dropFnRe = new RegExp(String.raw`DROP\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?${QNAME}`, "gi");
+  while ((m = dropFnRe.exec(s))) add(unq(m[2]));
+
   return gone;
 }
 
@@ -309,6 +350,11 @@ function probeKey(p) {
     case "column":
       return `${p.table}.${p.name}`.toLowerCase();
     case "constraint":
+    case "policy":
+    case "trigger":
+    case "function":
+      return p.name.toLowerCase();
+    case "rls":
       return p.name.toLowerCase();
     case "enum-value":
       return p.type.toLowerCase();
@@ -325,6 +371,12 @@ function probeLabel(p) {
       return `constraint ${p.name} on ${p.table}`;
     case "enum-value":
       return `enum value '${p.name}' on ${p.type}`;
+    case "policy":
+      return `policy ${p.name} on ${p.table}`;
+    case "trigger":
+      return `trigger ${p.name} on ${p.table}`;
+    case "rls":
+      return `row-level security on ${p.name}`;
     default:
       return `${p.kind} ${p.name}`;
   }
@@ -374,6 +426,40 @@ async function probeExists(sql, p) {
           JOIN pg_class rel ON rel.oid = c.conrelid
           WHERE c.conname = ${p.name} AND rel.relname = ${p.table}
         ) AS ok`;
+      return r[0].ok;
+    }
+    case "policy": {
+      const r = await sql`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_policies WHERE policyname = ${p.name} AND tablename = ${p.table}
+        ) AS ok`;
+      return r[0].ok;
+    }
+    case "trigger": {
+      const r = await sql`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_trigger t
+          JOIN pg_class rel ON rel.oid = t.tgrelid
+          WHERE t.tgname = ${p.name} AND rel.relname = ${p.table} AND NOT t.tgisinternal
+        ) AS ok`;
+      return r[0].ok;
+    }
+    case "function": {
+      const r = await sql`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_proc f
+          JOIN pg_namespace n ON n.oid = f.pronamespace
+          WHERE f.proname = ${p.name} AND n.nspname = ${p.schema}
+        ) AS ok`;
+      return r[0].ok;
+    }
+    case "rls": {
+      const r = await sql`
+        SELECT COALESCE((
+          SELECT c.relrowsecurity FROM pg_class c
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE c.relname = ${p.name} AND n.nspname = ${p.schema}
+        ), false) AS ok`;
       return r[0].ok;
     }
     default:
