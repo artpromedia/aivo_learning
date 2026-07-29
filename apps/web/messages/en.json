@@ -1928,6 +1928,270 @@
           "cat": "communication"
         }
       ],
+      "articleTakeaway": "Key takeaway",
+      "printGuide": "Print this guide",
+      "articles": {
+        "building-reading-stamina-at-home": {
+          "intro": "Reading stamina is your child's ability to stay with a book comfortably — without frustration, fidgeting, or giving up. Like physical stamina, it grows with short, consistent practice, not marathon sessions. These routines build it gently, a few calm minutes at a time.",
+          "sections": [
+            {
+              "heading": "Start smaller than feels necessary",
+              "body": "Begin with a stretch your child can already finish successfully — even three minutes counts. Ending a session with “that was easy” builds the confidence that makes tomorrow's session possible. Success, not struggle, is what stretches stamina."
+            },
+            {
+              "heading": "Same time, same place",
+              "body": "Attach reading to a moment that already happens every day: after snack, before bed, right after the backpack goes on its hook. A predictable slot removes the daily negotiation, and the familiar spot becomes a cue that says “we read now.”"
+            },
+            {
+              "heading": "Let them choose the book",
+              "body": "Stamina grows fastest on books your child actually wants to open — even if that means the same dinosaur book for two weeks or a comic instead of a chapter book. Rereading favorites builds fluency; choice builds ownership."
+            },
+            {
+              "heading": "Grow by one minute, not five",
+              "body": "When the current stretch feels easy for a full week, add a single minute. Tiny increases are invisible to your child but compound quickly: one added minute a week is an extra half hour of daily reading within a school year."
+            },
+            {
+              "heading": "Keep it warm, not graded",
+              "body": "Sit close, laugh at the funny parts, and let mistakes pass without correction unless your child asks. If a session goes badly, simply end it early and try again tomorrow — one hard day never undoes the habit, but dread can."
+            }
+          ],
+          "takeaway": "Short, successful, daily. Protect the warmth of the routine first, and the minutes will take care of themselves."
+        },
+        "understanding-your-child-s-iep": {
+          "intro": "An IEP (Individualized Education Program) is the written plan that describes how your child's school will support their learning. It can feel dense, but every IEP is built from the same few sections — and once you can read each one, you can advocate in all of them.",
+          "sections": [
+            {
+              "heading": "Present levels: where your child is now",
+              "body": "Often labeled PLAAFP, this section describes your child's current skills, strengths, and needs. Read it first and read it critically: everything else in the plan should flow from what is written here. If it doesn't sound like your child, say so."
+            },
+            {
+              "heading": "Goals: where your child is headed",
+              "body": "Annual goals state what your child is expected to achieve in a year, and each should be measurable — you should be able to tell whether it was met. Vague goals like “will improve reading” are worth questioning; “will read 60 words per minute with 95% accuracy” is a goal you can track."
+            },
+            {
+              "heading": "Services: the help your child receives",
+              "body": "This section lists the specific supports — specialized instruction, speech, occupational therapy — with minutes per week, group size, and where they happen. Minutes are commitments, not estimates. If a service changes, the IEP must be updated."
+            },
+            {
+              "heading": "Accommodations and modifications",
+              "body": "Accommodations change HOW your child learns the same material: extra time, movement breaks, text read aloud. Modifications change WHAT is taught, such as a reduced curriculum. The distinction matters for grading and diplomas, so make sure each support is labeled correctly."
+            },
+            {
+              "heading": "Progress reporting and your rights",
+              "body": "The IEP states how and when you'll hear about progress — at least as often as report cards. You can request an IEP meeting at any time, not just annually, and you must consent before major changes. Disagreeing is a protected part of the process, not a breach of it."
+            }
+          ],
+          "takeaway": "Read present levels first, insist on measurable goals, and remember: you are a full member of the IEP team, every day of the year."
+        },
+        "sensory-friendly-study-spaces": {
+          "intro": "For many learners, the hardest part of homework isn't the work — it's the environment. A sensory-friendly study space reduces the sights, sounds, and discomforts that quietly drain attention, so more of your child's energy goes to learning.",
+          "sections": [
+            {
+              "heading": "Pick the spot together",
+              "body": "Walk the home with your child and notice where they naturally settle. A corner of the kitchen can beat a dedicated desk if it feels safe and close to you. The best space is the one your child will actually return to tomorrow."
+            },
+            {
+              "heading": "Soften the light and sound",
+              "body": "Harsh overhead light and background noise are the two most common invisible drains. Try a warm desk lamp instead of ceiling light, and offer headphones or quiet instrumental music. Notice what your child does in the space — squinting, flinching, drifting toward silence — and adjust to it."
+            },
+            {
+              "heading": "Let the body move",
+              "body": "Stillness is not the same as focus. A wobble cushion, a resistance band across the chair legs, or permission to stand and work can give the body the input it needs so the mind can settle. If your child fidgets, build the fidget in rather than fighting it."
+            },
+            {
+              "heading": "Clear the visual field",
+              "body": "A cluttered desk is a wall of tiny distractions. Keep only the current task's materials in view and store the rest in a closed bin or drawer. A plain wall or a simple divider in front of the desk gives busy eyes a place to rest."
+            },
+            {
+              "heading": "Build a reset kit",
+              "body": "Keep a small box nearby with two or three calming items your child chooses — a fidget, noise-reducing headphones, a favorite photo, a water bottle. When overwhelm starts, the kit turns “calm down” from an instruction into a place to go."
+            }
+          ],
+          "takeaway": "Design with your child, not for them: lower the light, invite movement, clear the clutter, and keep a reset within reach."
+        },
+        "talking-about-feelings": {
+          "intro": "Emotional check-ins don't need to be big conversations. Short, predictable exchanges — with simple words and no pressure — teach your child that feelings are safe to name and share. These scripts give you somewhere to start.",
+          "sections": [
+            {
+              "heading": "Name it to tame it",
+              "body": "A feeling that has a name is easier to manage than a nameless storm. Offer gentle labels as observations, not verdicts: “Your fists are tight — I wonder if you're frustrated.” You're lending your child vocabulary until their own grows in."
+            },
+            {
+              "heading": "Pick the calm moments",
+              "body": "The middle of a meltdown is the worst time to discuss feelings — the thinking brain is offline. Save conversations for calm, connected moments: in the car, at bedtime, side by side rather than face to face. Talk ABOUT storms in the sunshine."
+            },
+            {
+              "heading": "Scripts that open doors",
+              "body": "Try “What was the best and hardest part of today?”, “That seemed tricky — want to tell me about it?”, or simply “I'm here when you're ready.” Avoid “Why did you do that?” — a why question asks a child to explain what they often don't understand yet themselves."
+            },
+            {
+              "heading": "Use pictures and scales",
+              "body": "Many children can point before they can explain. A feelings chart, emoji cards, or a simple 1-to-5 “how big is it?” scale gives them a way to answer without finding words. For minimally speaking children, these tools ARE the conversation — honor a pointed finger like a full sentence."
+            },
+            {
+              "heading": "Model it out loud",
+              "body": "Let your child hear you name your own feelings and handle them: “I'm feeling rushed, so I'm going to take three breaths.” You're proving that everyone has feelings, and everyone gets to have strategies too."
+            }
+          ],
+          "takeaway": "Keep it short, keep it calm, and let pointing count as talking. Every named feeling is a skill deposit for the harder days."
+        },
+        "visual-schedules-that-stick": {
+          "intro": "A visual schedule shows your child the shape of their day in pictures or words they can see, instead of instructions they have to hold in memory. Done well, it reduces battles over transitions because the schedule — not you — becomes the messenger.",
+          "sections": [
+            {
+              "heading": "Why seeing beats hearing",
+              "body": "Spoken instructions vanish the moment they're said, and working memory is often the weakest link for developing learners. A visual schedule stays put. Your child can check it as many times as they need without asking, being reminded, or feeling nagged."
+            },
+            {
+              "heading": "Match the format to your child",
+              "body": "Use photos of your actual routines for young or minimally reading children, simple icons for early readers, and short written checklists for confident readers. Fewer steps is better: three to five items covers most routines without overwhelming the eye."
+            },
+            {
+              "heading": "Build it together",
+              "body": "Let your child take the photos, place the cards, or write the words. A schedule they helped make is theirs — and children follow their own plans far more willingly than plans issued to them."
+            },
+            {
+              "heading": "Put it where the routine happens",
+              "body": "The morning schedule belongs at child height by the bedroom door, not on the family command center across the house. Add a way to mark progress — flipping cards over, moving a clothespin, checking a box. The small physical “done” is deeply satisfying and keeps the schedule alive."
+            },
+            {
+              "heading": "Plan for change with a change card",
+              "body": "Life deviates, and rigid schedules shatter. Introduce a special “something different today” card and place it on the schedule when plans change, ideally with warning. Practicing small planned surprises teaches flexibility — the change card makes the unexpected itself predictable."
+            }
+          ],
+          "takeaway": "Few steps, child height, built together — and a change card so the schedule bends instead of breaking."
+        },
+        "phonics-games-for-ages-6-8": {
+          "intro": "Phonics is the bridge between letters and sounds, and at ages six to eight it's best crossed at play speed. These games take minutes, need almost no materials, and turn sound practice into something your child asks to do again.",
+          "sections": [
+            {
+              "heading": "Sound hunts",
+              "body": "Pick a sound of the day — say /s/ — and hunt for it everywhere: on cereal boxes, street signs, in spoken words at dinner. Finding a target sound in the wild trains the ear far better than a worksheet, and the car ride becomes the classroom."
+            },
+            {
+              "heading": "Blending, but make it silly",
+              "body": "Say a word stretched into its sounds — “c…a…t” — and have your child snap it together, then swap roles. Use silly voices: robot voice for stretching, rocket voice for blending fast. Laughter keeps the repetitions coming, and repetitions build readers."
+            },
+            {
+              "heading": "Letter-sound hopscotch",
+              "body": "Chalk a few letters on the pavement or tape cards to the floor. Call a sound, and your child jumps to the letter that makes it. Movement anchors memory — many children hold letter-sound links faster through their feet than through flashcards."
+            },
+            {
+              "heading": "Magnet-word switcheroo",
+              "body": "Build a simple word like “cat” with magnet letters, then change one letter to make a new word: cat, bat, bag, big. One-letter swaps spotlight exactly how sounds map to print, which is the whole phonics game in miniature."
+            },
+            {
+              "heading": "Keep rounds short and end on a win",
+              "body": "Five focused minutes beat twenty reluctant ones. Stop while it's still fun, celebrate the words that worked, and let missed sounds pass without ceremony — they'll come around again tomorrow. The goal is a child who thinks sound games are a treat."
+            }
+          ],
+          "takeaway": "Minutes, movement, and silliness: short playful rounds build the letter-sound bridge faster than any drill."
+        },
+        "preparing-for-an-iep-meeting": {
+          "intro": "An IEP meeting goes best when you arrive as what you already are: the expert on your child. A little preparation — a folder, a few observations, and a short list of questions — changes the meeting from something that happens to you into something you help lead.",
+          "sections": [
+            {
+              "heading": "What to bring",
+              "body": "Bring the current IEP with your margin notes, recent report cards or work samples, any outside evaluations, and a notebook. If something at home shows the story — a video of a homework struggle, a reading log — bring that too. Paper makes your points durable."
+            },
+            {
+              "heading": "Write down your observations",
+              "body": "Before the meeting, jot five to ten specific things you see at home: what triggers frustration, what helps, what your child says about school. Specific beats general — “homework takes two hours and ends in tears on worksheet nights” moves a team more than “homework is hard.”"
+            },
+            {
+              "heading": "Questions worth asking",
+              "body": "How is progress on each goal measured, and can I see the data? What does this service look like in practice — who, where, how often? What would need to be true to add or increase support? If we disagree, what are the next steps? Write them down; meetings move fast."
+            },
+            {
+              "heading": "Know who's in the room",
+              "body": "A typical team includes a general educator, a special educator, someone qualified to interpret evaluations, and a district representative who can commit resources. You can bring anyone you like — a friend for notes, an advocate, a therapist. You never have to attend alone."
+            },
+            {
+              "heading": "Close the loop afterward",
+              "body": "Before leaving, restate what was agreed and who does what by when. Follow up with a short email summarizing your understanding — it becomes the written record. Then watch the next progress report against the new plan, and request a follow-up meeting if reality drifts from paper."
+            }
+          ],
+          "takeaway": "A folder, five observations, and written follow-up: preparation turns you from attendee into co-author of the plan."
+        },
+        "movement-breaks-that-refocus": {
+          "intro": "Attention is a muscle that tires, and for many learners the fastest way to restore it is through the body. A two-minute movement break between tasks isn't lost learning time — it's what makes the next stretch of learning possible.",
+          "sections": [
+            {
+              "heading": "Why movement resets attention",
+              "body": "Sitting still is itself effortful, and that effort competes with thinking. Brief bursts of movement increase alertness and release the physical restlessness that otherwise leaks out as fidgeting, slumping, or staring. Two minutes of motion often buys twenty minutes of focus."
+            },
+            {
+              "heading": "A two-minute menu",
+              "body": "Keep a short menu your child picks from: ten jumping jacks, animal walks down the hall, wall push-ups, a stair climb, freeze dance to one song, or five slow star jumps. Choosing from a menu keeps the break contained — the decision is WHICH movement, not WHETHER to return."
+            },
+            {
+              "heading": "Time it between, not during",
+              "body": "Place breaks at natural seams: after a finished worksheet, between subjects, when a hard task is about to begin. Mid-task breaks make re-entry harder. If you can see focus fraying, finish one small piece — “two more problems” — then move."
+            },
+            {
+              "heading": "Make it predictable",
+              "body": "Breaks work best as a scheduled part of the routine, not a reward for struggling or a response to misbehavior. “We do ten minutes of work, then a movement card” removes the negotiation. A visual timer during the break makes the ending fair instead of sudden."
+            },
+            {
+              "heading": "Notice what actually refocuses",
+              "body": "Children differ: some settle after big jumping energy, others need slow pushing or stretching, and some spin up rather than down after wild movement. Watch the five minutes AFTER each break type and keep what calms. The best menu is the one written by observation."
+            }
+          ],
+          "takeaway": "Schedule short movement at the seams of work, offer a menu, and keep whichever movements provably bring focus back."
+        },
+        "reading-together-10-minutes-a-day": {
+          "intro": "Ten minutes of shared reading a day is one of the highest-return habits a family can keep — small enough to survive busy nights, big enough to compound into thousands of words a year. This is the whole routine, ready to print and put on the fridge.",
+          "sections": [
+            {
+              "heading": "Set the anchor",
+              "body": "Choose one fixed slot — after dinner, before lights-out — and guard it like an appointment. The same time each day is what turns ten minutes into a habit; the habit, not any single session, is what builds the reader."
+            },
+            {
+              "heading": "The routine, step by step",
+              "body": "Minute 1: settle in, same cozy spot, child picks the book. Minutes 2–8: read together — you read, they read, or you alternate pages. Minute 9: talk about one thing — a favorite moment, a guess about what's next. Minute 10: mark the day done on the tracker and say what went well."
+            },
+            {
+              "heading": "Take turns that fit your reader",
+              "body": "For new readers, try echo reading (you read a line, they repeat it) or choral reading (both together). For growing readers, alternate pages. For any reader on a tired night, just read TO them — being read to still builds vocabulary, comprehension, and the warm associations that keep readers reading."
+            },
+            {
+              "heading": "Track streaks gently",
+              "body": "A paper chain, sticker row, or checklist makes the streak visible and satisfying. Keep it pressure-free: a missed day simply doesn't get a mark, and tomorrow starts fresh. The tracker exists to celebrate showing up, never to shame a gap."
+            },
+            {
+              "heading": "Your printable daily checklist",
+              "body": "Post this where you read: ☐ Same time, same spot ☐ Child picked the book ☐ We read for 8 minutes ☐ We talked about one moment ☐ We marked the tracker. Five checks, ten minutes, done — print this guide and the routine is on the wall tonight."
+            }
+          ],
+          "takeaway": "Same time, their book, eight minutes of reading, one minute of talk, one mark on the tracker — every day it fits."
+        },
+        "celebrating-small-wins": {
+          "intro": "For a child who works twice as hard for half the visible progress, motivation lives or dies on whether anyone notices the small stuff. Celebrating small wins isn't lowering the bar — it's lighting the staircase so your child keeps climbing.",
+          "sections": [
+            {
+              "heading": "Why small wins matter more",
+              "body": "Big milestones are rare by definition; if praise waits for them, weeks pass without a single success signal. Small wins — one more minute of focus, a restarted task after frustration — arrive daily. Noticing them teaches your child that effort is visible and progress is real."
+            },
+            {
+              "heading": "Praise the specific, not the general",
+              "body": "“Good job” washes over a child; “you kept going even when that page was hard” lands. Name exactly what you saw and what it took. Specific praise doubles as instruction — it tells your child precisely which behavior is worth repeating."
+            },
+            {
+              "heading": "Celebrate effort and strategy over outcome",
+              "body": "Praise the approach: trying a second strategy, asking for help, taking a calming breath before answering. Outcomes wobble for reasons children can't control; effort and strategy are always theirs. That's the engine you want to fuel."
+            },
+            {
+              "heading": "Make tiny rituals",
+              "body": "A special handshake, a win jar that gets a pom-pom, a “best moment” shared at dinner, a Friday look-back at the week's wins. Rituals cost nothing and give wins a place to live — the jar filling up IS the progress made visible."
+            },
+            {
+              "heading": "Keep rewards light",
+              "body": "Heavy prize systems can quietly teach that learning is only worth doing when paid. Let connection be the currency: your genuine delight, retelling the win to grandma, choosing the weekend pancakes. If you use tangible rewards, keep them small, occasional, and tied to effort."
+            }
+          ],
+          "takeaway": "Notice daily, praise specifically, ritualize lightly — a child who feels seen for small steps keeps taking them."
+        }
+      },
       "empty": "No resources yet",
       "noMatches": "No resources match your search or filter.",
       "emptyBody": "We’re curating guides for {learner}. Check back soon."

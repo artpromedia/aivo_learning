@@ -15,6 +15,11 @@ import {
 } from "@/components/home";
 import { useParentLearners } from "../ParentLearnerContext";
 import { ParentLearnerSwitcher } from "../ParentHomeV2";
+import {
+  LIBRARY_GUIDE_KEYS,
+  RECOMMENDED_GUIDE_KEYS,
+  withStableKeys,
+} from "@/lib/parent-resource-guides";
 
 // Home-framework recomposition of the parent Resources library (the only
 // composition since the W6 cleanup): the editorial catalog + the user's
@@ -23,10 +28,6 @@ import { ParentLearnerSwitcher } from "../ParentHomeV2";
 // learner) → learner-bound recommended module in the primary emphasis → the
 // filterable library → doc-09 340px utility rail.
 type Item = { key: string; title: string; desc: string; cat: string };
-
-function slugify(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
 
 const CATS = ["all", "learningTips", "iepSupport", "homeStrategies", "communication", "downloads"] as const;
 const CAT_TINT: Record<string, string> = {
@@ -50,8 +51,11 @@ export function ResourcesViewV2() {
   const savedList = savedOverride ?? lib?.saved ?? [];
   const savedKeys = new Set(savedList.map((r) => r.resourceKey));
 
-  const recommended: Item[] = lib?.recommended ?? (t.raw("recommended") as Omit<Item, "key">[]).map((r) => ({ ...r, key: slugify(r.title) }));
-  const list: Item[] = lib?.library ?? (t.raw("list") as Omit<Item, "key">[]).map((r) => ({ ...r, key: slugify(r.title) }));
+  // Stable keys by catalog position — never derived from the translated title
+  // (non-Latin titles slugify to "" / ambiguous stems, which broke links and
+  // saved-state keys off-English).
+  const recommended: Item[] = lib?.recommended ?? withStableKeys(t.raw("recommended") as Omit<Item, "key">[], RECOMMENDED_GUIDE_KEYS);
+  const list: Item[] = lib?.library ?? withStableKeys(t.raw("list") as Omit<Item, "key">[], LIBRARY_GUIDE_KEYS);
   const [cat, setCat] = React.useState<string>("all");
   const [query, setQuery] = React.useState("");
 
@@ -98,7 +102,7 @@ export function ResourcesViewV2() {
                   <div className="mt-2.5 text-sm font-extrabold text-ink">{r.title}</div>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{r.desc}</p>
                   <Link
-                    href={`/parent/resources/${slugify(r.title)}`}
+                    href={`/parent/resources/${r.key}`}
                     className="mt-2.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline"
                   >
                     {t("readGuide")} <ForwardArrow />
@@ -170,9 +174,17 @@ export function ResourcesViewV2() {
                         </button>
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-muted">{r.desc}</p>
-                      <span className={cn("mt-2 inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold", CAT_TINT[r.cat])}>
-                        {t(`categories.${r.cat}`)}
-                      </span>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <span className={cn("inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold", CAT_TINT[r.cat])}>
+                          {t(`categories.${r.cat}`)}
+                        </span>
+                        <Link
+                          href={`/parent/resources/${r.key}`}
+                          className="shrink-0 text-[12px] font-extrabold text-primary hover:underline"
+                        >
+                          {t("readGuide")} <ForwardArrow />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 ))}

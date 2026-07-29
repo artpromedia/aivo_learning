@@ -5,6 +5,11 @@ import { getDb } from "@/server/db/client";
 import { savedResources } from "@/server/db/schema";
 import { loadMessages } from "@/i18n/request";
 import { defaultLocale, isValidLocale, type Locale } from "@/i18n/config";
+import {
+  LIBRARY_GUIDE_KEYS,
+  RECOMMENDED_GUIDE_KEYS,
+  withStableKeys,
+} from "@/lib/parent-resource-guides";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,21 +27,14 @@ interface CaregiverCard {
   cta: string;
 }
 
-function toLibraryItems(raw: unknown): LibraryItem[] {
+function toLibraryItems(raw: unknown, keys: readonly string[]): LibraryItem[] {
   if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((r): r is Record<string, string> => !!r && typeof r === "object")
-    .map((r, i) => ({
-      key: r.key ?? slugify(r.title ?? String(i)),
-      title: r.title ?? "",
-      desc: r.desc ?? "",
-      cat: r.cat ?? "",
-    }))
-    .filter((r) => r.title.length > 0);
-}
-
-function slugify(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  return withStableKeys(
+    raw
+      .filter((r): r is Record<string, string> => !!r && typeof r === "object")
+      .map((r, i) => ({ title: r.title ?? String(i), desc: r.desc ?? "", cat: r.cat ?? "" })),
+    keys,
+  ).filter((r) => r.title.length > 0);
 }
 
 /**
@@ -70,8 +68,8 @@ export async function GET(req: Request): Promise<NextResponse> {
 
   return ok({
     locale,
-    recommended: toLibraryItems(parentNs.recommended),
-    library: toLibraryItems(parentNs.list),
+    recommended: toLibraryItems(parentNs.recommended, RECOMMENDED_GUIDE_KEYS),
+    library: toLibraryItems(parentNs.list, LIBRARY_GUIDE_KEYS),
     categories: (parentNs.categories ?? {}) as Record<string, string>,
     cards: (Array.isArray(caregiverNs.cards) ? caregiverNs.cards : []) as CaregiverCard[],
     saved,
