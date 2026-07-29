@@ -238,6 +238,42 @@ export async function enforceInviteRateLimit(
 }
 
 /**
+ * Generic fixed-window limiter for arbitrary public endpoints on the same
+ * durable table (GEN-ED affiliation resolution etc.): count one attempt for
+ * `subject` under `scope` against hourly + daily ceilings. Anonymous
+ * subjects should be an IP hash, never a raw IP.
+ */
+export async function checkEndpointRateLimit(
+  db: DbExecutor,
+  scope: string,
+  subject: string,
+  opts: { hourLimit: number; dayLimit: number },
+  now: Date = new Date(),
+): Promise<InviteRateLimitResult> {
+  const specs: BucketSpec[] = [
+    {
+      scope: `${scope}:h`,
+      subject,
+      limit: opts.hourLimit,
+      windowMs: HOUR_MS,
+      window: "hour",
+      kind: "admin",
+    },
+    {
+      scope: `${scope}:d`,
+      subject,
+      limit: opts.dayLimit,
+      windowMs: DAY_MS,
+      window: "day",
+      kind: "admin",
+    },
+  ];
+  const buckets = await consumeBuckets(db, specs, now);
+  await maybeSweepExpired(db, now);
+  return evaluateInviteBuckets(buckets, now.getTime());
+}
+
+/**
  * Delete buckets whose window expired more than 7 days ago. Cheap thanks to
  * the `invite_rate_limits_reset_idx` index; called opportunistically from
  * checkInviteRateLimit (~1-in-50) so no scheduler is needed.

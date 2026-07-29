@@ -57,6 +57,20 @@ export const lessonSessions = pgTable("lesson_sessions", {
   pacingPlanId: uuid("pacing_plan_id"),
   pacingWeekId: uuid("pacing_week_id"),
   effectiveDate: date("effective_date"),
+  // ---- GEN-ED Curriculum Alignment (migration 0182): exact published ----
+  // curriculum consumed. Immutable history: supersede/republish never
+  // rewrites these; they always name the version the learner actually saw.
+  curriculumVersionId: uuid("curriculum_version_id"),
+  curriculumUnitId: uuid("curriculum_unit_id"),
+  curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
+  // ---- Brain revision provenance (migration 0178). These columns exist in
+  // SQL since 0178 but were never declared here, so learning-svc's insert
+  // spread was silently dropped by drizzle — lesson runs recorded NULL brain
+  // provenance. Declaring them makes the existing write land.
+  brainStateId: text("brain_state_id"),
+  brainVersion: integer("brain_version"),
+  brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+  profileRevisionId: uuid("profile_revision_id"),
   sessionData: jsonb("session_data").default({}),
   masteryBefore: jsonb("mastery_before").default({}),
   masteryAfter: jsonb("mastery_after").default({}),
@@ -166,6 +180,13 @@ export const tutorSessions = pgTable("tutor_sessions", {
   brainVersion: integer("brain_version"),
   brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
   profileRevisionId: uuid("profile_revision_id"),
+  // ---- GEN-ED Curriculum Alignment (migration 0182): the resolved source
+  // + exact published curriculum this tutoring session taught from.
+  curriculumSource: varchar("curriculum_source", { length: 40 }),
+  curriculumProvenance: jsonb("curriculum_provenance").default({}),
+  curriculumVersionId: uuid("curriculum_version_id"),
+  curriculumUnitId: uuid("curriculum_unit_id"),
+  curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
   startedAt: timestamp("started_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
 });

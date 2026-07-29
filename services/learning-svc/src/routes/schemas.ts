@@ -103,10 +103,17 @@ export const createSessionSchema = {
     properties: {
       learnerId: { type: "string" },
       tutorSku: { type: "string" },
-      topic: { type: "string" },
+      topic: { type: "string", maxLength: 200 },
       contentType: { type: "string" },
       sessionDate: { type: "string" },
       durationMinutes: { type: ["number", "string"] },
+      /**
+       * GEN-ED Curriculum Alignment: when an authoritative curriculum is
+       * synced for the learner, a client-supplied topic is ignored unless
+       * this is true — the run is then an off-plan supplemental exploration
+       * and carries no published-objective provenance.
+       */
+      supplemental: { type: "boolean" },
     },
   },
   response: {

@@ -94,7 +94,26 @@ export type FamilyAuditEventType =
   | "IEP_GOAL_CONTRIBUTED"
   // Web-BFF onboarding approval propagated to the shared brain_states row
   // (the parent's teach-gate decision mirrored into the services store).
-  | "BRAIN_APPROVAL_SYNCED";
+  | "BRAIN_APPROVAL_SYNCED"
+  // GEN-ED Curriculum Alignment (ADR 0013) — parent↔teacher curriculum
+  // request lifecycle + the teacher curriculum pipeline (documents →
+  // review → publish → assign). Every transition is audited.
+  | "CURRICULUM_REQUEST_CREATED"
+  | "CURRICULUM_REQUEST_RESENT"
+  | "CURRICULUM_REQUEST_CANCELLED"
+  | "CURRICULUM_REQUEST_ACCEPTED"
+  | "CURRICULUM_REQUEST_DECLINED"
+  | "CURRICULUM_REQUEST_EXPIRED"
+  | "CURRICULUM_DOCUMENT_UPLOADED"
+  | "CURRICULUM_DOCUMENT_PARSE_REQUESTED"
+  | "CURRICULUM_VERSION_EDITED"
+  | "CURRICULUM_VERSION_SUBMITTED"
+  | "CURRICULUM_VERSION_PUBLISHED"
+  | "CURRICULUM_VERSION_ARCHIVED"
+  | "CURRICULUM_VERSION_SUPERSEDED"
+  | "CURRICULUM_STANDARDS_VALIDATED"
+  | "CURRICULUM_ASSIGNMENT_CREATED"
+  | "CURRICULUM_ASSIGNMENT_ENDED";
 
 export interface EmitFamilyAuditInput {
   db: any;

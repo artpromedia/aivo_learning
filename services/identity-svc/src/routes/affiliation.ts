@@ -1,0 +1,540 @@
+/**
+ * GEN-ED Curriculum Alignment — learner school-affiliation resolution +
+ * parent confirmation (ADR 0013; design boards 1b/2a).
+ *
+ * The product contract: location only SUGGESTS candidates; an affiliation
+ * becomes authoritative when a parent (or a provisioning admin) explicitly
+ * confirms it, and that act is recorded — who, when, from which evidence.
+ * A ZIP resolving to one district is never auto-confirmed, a street address
+ * is never collected, and NO_MATCH is an honest state with a standards
+ * fallback, not a dead end.
+ *
+ * Routes:
+ *   POST  /api/curriculum/affiliations/resolve   public, rate-limited
+ *   PATCH /api/users/learners/:learnerId/affiliation   parent/admin confirm
+ *   GET   /api/users/learners/:learnerId/affiliation   current + history
+ *   GET   /api/curriculum/schools/search   tenant-scoped school directory
+ */
+import { FastifyInstance } from "fastify";
+import crypto from "crypto";
+import { and, desc, eq, ilike } from "drizzle-orm";
+import {
+  appendAudit,
+  auditEvents,
+  learnerAffiliationHistory,
+  learners,
+  schools,
+} from "@aivo/db";
+import { verifyJWT } from "@aivo/security";
+import {
+  resolveZipToDistricts,
+  searchDistricts,
+  searchDistrictsByCity,
+  normalizeZip,
+} from "../services/zip-district-resolver.js";
+import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
+import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
+
+const SCHOOLING_MODES = ["in_school", "homeschool", "hybrid", "not_in_school"] as const;
+
+const CONFIRMATION_SOURCES = ["parent_selection", "admin_provisioning", "roster_import"] as const;
+
+/** Roles that may confirm/change an affiliation on behalf of a family. */
+const AFFILIATION_ADMIN_ROLES = [
+  "DISTRICT_ADMIN",
+  "SCHOOL_ADMIN",
+  "SPED_LEAD",
+  "NONPROFIT_ADMIN",
+  "FOUNDATION_ADMIN",
+  "PLATFORM_ADMIN",
+];
+
+const COUNTRY_RE = /^[A-Za-z]{2,8}$/;
+const REGION_RE = /^[A-Za-z0-9 .'-]{0,100}$/;
+
+function ipHashOf(req: any): string {
+  const ip =
+    req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || "unknown";
+  return crypto.createHash("sha256").update(String(ip)).digest("hex");
+}
+
+function clientIpOf(req: any): string | null {
+  return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+}
+
+async function authenticate(req: any, reply: any) {
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ")) {
+    return reply.status(401).send({ error: "Missing authorization header" });
+  }
+  try {
+    req.user = await verifyJWT(auth.slice(7));
+  } catch {
+    return reply.status(401).send({ error: "Invalid token" });
+  }
+}
+
+interface Candidate {
+  districtId: string;
+  districtName: string;
+  schoolId: string | null;
+  schoolName: string | null;
+  region: string | null;
+  confidence: number;
+  evidence: string[];
+  source: string;
+}
+
+function candidateFromDistrict(
+  d: { ncesId: string; name: string; state: string; weight: number; dominant: boolean },
+  evidence: string[],
+  confidence: number,
+): Candidate {
+  return {
+    districtId: d.ncesId,
+    districtName: d.name,
+    schoolId: null,
+    schoolName: null,
+    region: d.state || null,
+    confidence,
+    evidence,
+    source: "nces_database",
+  };
+}
+
+/** Snapshot of the affiliation fields used for history previous/next blobs. */
+function affiliationSnapshot(row: Record<string, any>): Record<string, unknown> {
+  return {
+    schoolingMode: row.schoolingMode ?? row.schooling_mode ?? null,
+    districtId: row.districtId ?? row.district_id ?? null,
+    districtName: row.districtName ?? row.district_name ?? null,
+    schoolId: row.schoolId ?? row.school_id ?? null,
+    externalSchool: row.externalSchool ?? row.external_school ?? null,
+    academicYear: row.academicYear ?? row.academic_year ?? null,
+    gradeLevel: row.gradeLevel ?? row.grade_level ?? null,
+    affiliationStatus: row.affiliationStatus ?? row.affiliation_status ?? null,
+    classroomHint: row.classroomHint ?? row.classroom_hint ?? null,
+    subjectSourcePolicies: row.subjectSourcePolicies ?? row.subject_source_policies ?? null,
+  };
+}
+
+export async function registerAffiliationRoutes(app: FastifyInstance) {
+  const db = (app as any).db;
+
+  /**
+   * Candidate resolution. Accepts ZIP/postal code OR city (+region) and
+   * returns confidence-ranked district candidates plus the honest
+   * standards-framework fallback for the location. Public (it powers
+   * pre-signup onboarding) but rate-limited per IP hash, and it only ever
+   * reads the public NCES directory — never tenant data.
+   */
+  app.post(
+    "/api/curriculum/affiliations/resolve",
+    {
+      schema: {
+        tags: ["Curriculum"],
+        body: {
+          type: "object",
+          required: ["country"],
+          properties: {
+            country: { type: "string", minLength: 2, maxLength: 8 },
+            postalCode: { type: "string", maxLength: 20 },
+            city: { type: "string", maxLength: 100 },
+            region: { type: "string", maxLength: 100 },
+            schoolName: { type: "string", maxLength: 255 },
+            gradeLevel: { type: "string", maxLength: 20 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const body = req.body as {
+        country: string;
+        postalCode?: string;
+        city?: string;
+        region?: string;
+        schoolName?: string;
+        gradeLevel?: string;
+      };
+
+      const rl = await checkEndpointRateLimit(db, "affiliation_resolve", ipHashOf(req), {
+        hourLimit: 60,
+        dayLimit: 300,
+      });
+      if (!rl.ok) {
+        return reply
+          .code(429)
+          .header("Retry-After", String(Math.ceil(rl.retryAfterMs / 1000)))
+          .send({ error: "Too many lookups. Try again later." });
+      }
+
+      const country = (body.country || "").trim().toUpperCase();
+      if (!COUNTRY_RE.test(country)) {
+        return reply.code(400).send({ error: "invalid_country" });
+      }
+      const region = (body.region || "").trim();
+      if (region && !REGION_RE.test(region)) {
+        return reply.code(400).send({ error: "invalid_region" });
+      }
+      const city = (body.city || "").trim();
+      const postal = (body.postalCode || "").trim();
+      if (!postal && !city) {
+        return reply.code(400).send({ error: "postal_code_or_city_required" });
+      }
+      if (country === "US" && postal && !normalizeZip(postal)) {
+        return reply.code(400).send({ error: "invalid_postal_code" });
+      }
+
+      const candidates: Candidate[] = [];
+      let queryKind: "zip" | "city" | "name" = postal ? "zip" : "city";
+
+      if (country === "US" && postal) {
+        const zip = await resolveZipToDistricts(postal);
+        if (zip.dominant) {
+          candidates.push(
+            candidateFromDistrict(
+              zip.dominant,
+              ["postal_code_overlap"],
+              // EDGE weight is 0..1 population overlap; a dominant match
+              // with no recorded weight still deserves a strong prior.
+              zip.dominant.weight > 0 ? Math.min(0.99, zip.dominant.weight) : 0.75,
+            ),
+          );
+        }
+        for (const alt of zip.alternates) {
+          candidates.push(
+            candidateFromDistrict(
+              alt,
+              ["postal_code_overlap"],
+              alt.weight > 0 ? Math.min(0.9, alt.weight) : 0.3,
+            ),
+          );
+        }
+      }
+
+      if (country === "US" && candidates.length === 0 && city) {
+        for (const d of await searchDistrictsByCity(city, region || undefined)) {
+          candidates.push(candidateFromDistrict(d, ["city_match"], 0.5));
+        }
+      }
+
+      // A school-name hint narrows by district-name search as a last resort
+      // (there is no public national school directory in this deployment).
+      if (country === "US" && candidates.length === 0 && body.schoolName?.trim()) {
+        for (const d of await searchDistricts(body.schoolName.trim(), region || undefined)) {
+          candidates.push(candidateFromDistrict(d, ["name_match"], 0.3));
+        }
+        queryKind = "name";
+      }
+
+      // Honest framework fallback for the location — what alignment looks
+      // like if no district is confirmed. `pending` means even the framework
+      // could not be resolved (manual-review path), surfaced as-is.
+      const lookup = await lookupCurriculumAsync({
+        zipCode: postal || undefined,
+        country,
+        region: region || undefined,
+      });
+      const frameworkFallback = {
+        framework: lookup.pending ? null : lookup.curriculumFramework || null,
+        status: lookup.pending ? "unresolved" : "standards_aligned",
+        jurisdiction: lookup.jurisdiction ?? null,
+      };
+
+      return {
+        // Confirmation is ALWAYS required — even a single candidate is never
+        // auto-confirmed (design invariant: only the parent confirms).
+        requiresConfirmation: true,
+        queryKind,
+        candidates,
+        frameworkFallback,
+      };
+    },
+  );
+
+  /**
+   * Tenant-scoped school directory search for the school picker. Returns
+   * ONLY schools in the caller's own tenant — a public national school
+   * directory does not exist in this deployment, so out-of-tenant schools
+   * are captured as `externalSchool` free entry instead. Never leaks other
+   * tenants' school names.
+   */
+  app.get(
+    "/api/curriculum/schools/search",
+    {
+      schema: {
+        tags: ["Curriculum"],
+        security: [{ bearerAuth: [] }],
+        querystring: {
+          type: "object",
+          required: ["q"],
+          properties: { q: { type: "string", minLength: 2, maxLength: 100 } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req) => {
+      const user = (req as any).user;
+      const { q } = req.query as { q: string };
+      if (!user.tenantId) return { schools: [] };
+      const rows = await db
+        .select({
+          id: schools.id,
+          name: schools.name,
+          city: schools.city,
+          state: schools.state,
+          gradeLevels: schools.gradeLevels,
+        })
+        .from(schools)
+        .where(and(eq(schools.tenantId, user.tenantId), ilike(schools.name, `%${q}%`)))
+        .limit(25);
+      return { schools: rows };
+    },
+  );
+
+  /**
+   * Confirm (or change) a learner's school affiliation. The ONLY write path
+   * that can mark an affiliation `confirmed`; it always records the acting
+   * human, the timestamp, and the resolution evidence, and appends to the
+   * affiliation history (old affiliations are end-dated there — completed
+   * sessions keep their original provenance regardless).
+   */
+  app.patch(
+    "/api/users/learners/:learnerId/affiliation",
+    {
+      schema: {
+        tags: ["Users"],
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: "object",
+          required: ["schoolingMode"],
+          properties: {
+            schoolingMode: { type: "string" },
+            districtId: { type: "string", maxLength: 100 },
+            districtName: { type: "string", maxLength: 255 },
+            schoolId: { type: "string", maxLength: 64 },
+            externalSchool: {
+              type: ["object", "null"],
+              properties: {
+                name: { type: "string", maxLength: 255 },
+                type: { type: "string", maxLength: 32 },
+                city: { type: "string", maxLength: 100 },
+                state: { type: "string", maxLength: 100 },
+              },
+              additionalProperties: false,
+            },
+            academicYear: { type: "string", maxLength: 20 },
+            gradeLevel: { type: "string", maxLength: 20 },
+            classroomHint: { type: "string", maxLength: 255 },
+            confirmed: { type: "boolean" },
+            confirmationSource: { type: "string", maxLength: 32 },
+            subjectSourcePolicies: { type: "object", additionalProperties: { type: "string" } },
+            evidence: { type: "object" },
+            dispute: { type: "boolean" },
+          },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+      const body = req.body as Record<string, any>;
+
+      const isAdmin = AFFILIATION_ADMIN_ROLES.includes(String(user.role));
+      if (user.role !== "PARENT" && !isAdmin) {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (user.role === "PARENT" && learner.parentId !== user.sub) {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+      if (learner.tenantId !== user.tenantId && user.role !== "PLATFORM_ADMIN") {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+
+      const rawMode = String(body.schoolingMode || "").trim().toLowerCase();
+      const schoolingMode = (SCHOOLING_MODES as readonly string[]).includes(rawMode)
+        ? rawMode
+        : rawMode === "unknown"
+          ? null
+          : undefined;
+      if (schoolingMode === undefined) {
+        return reply.status(400).send({ error: "invalid_schooling_mode" });
+      }
+
+      const confirmed = body.confirmed === true;
+      const dispute = body.dispute === true;
+      const confirmationSource = (CONFIRMATION_SOURCES as readonly string[]).includes(
+        String(body.confirmationSource || ""),
+      )
+        ? String(body.confirmationSource)
+        : user.role === "PARENT"
+          ? "parent_selection"
+          : "admin_provisioning";
+
+      // A tenant school id must exist in the learner's tenant — school
+      // affiliation can never point at another tenant's school.
+      let schoolId: string | null | undefined = undefined;
+      if (body.schoolId !== undefined) {
+        if (body.schoolId === null || body.schoolId === "") {
+          schoolId = null;
+        } else {
+          const [school] = await db
+            .select({ id: schools.id, tenantId: schools.tenantId })
+            .from(schools)
+            .where(eq(schools.id, String(body.schoolId)));
+          if (!school || school.tenantId !== learner.tenantId) {
+            return reply.status(400).send({ error: "invalid_school" });
+          }
+          schoolId = school.id;
+        }
+      }
+
+      // School/district identity only applies to modes that can be
+      // school-bound; a homeschool confirmation never records a district
+      // connection (invariant 5).
+      const schoolBoundMode = schoolingMode === "in_school" || schoolingMode === "hybrid";
+
+      const previous = affiliationSnapshot(learner);
+      const now = new Date();
+      const update: Record<string, unknown> = {
+        schoolingMode,
+        affiliationStatus: dispute ? "disputed" : confirmed ? "confirmed" : "unconfirmed",
+        confirmationSource,
+        affiliationEvidence: body.evidence && typeof body.evidence === "object" ? body.evidence : {},
+        updatedAt: now,
+      };
+      if (confirmed) {
+        update.parentConfirmedAt = now;
+        update.affiliationConfirmedBy = user.sub;
+      }
+      if (schoolBoundMode) {
+        if (body.districtId !== undefined) update.districtId = body.districtId || null;
+        if (body.districtName !== undefined) update.districtName = body.districtName || null;
+        if (schoolId !== undefined) update.schoolId = schoolId;
+        if (body.externalSchool !== undefined) update.externalSchool = body.externalSchool;
+        if (body.classroomHint !== undefined) update.classroomHint = body.classroomHint || null;
+      } else {
+        // Leaving school-bound modes clears the school linkage; the district
+        // hint is kept for jurisdiction/standards context only, and the
+        // resolver's home precedence never reads school sources anyway.
+        update.schoolId = null;
+        update.externalSchool = null;
+        update.classroomHint = null;
+      }
+      if (body.academicYear !== undefined) update.academicYear = body.academicYear || null;
+      if (body.gradeLevel !== undefined && body.gradeLevel) update.gradeLevel = body.gradeLevel;
+      if (body.subjectSourcePolicies !== undefined) {
+        update.subjectSourcePolicies =
+          body.subjectSourcePolicies && typeof body.subjectSourcePolicies === "object"
+            ? body.subjectSourcePolicies
+            : {};
+      }
+
+      await db.update(learners).set(update).where(eq(learners.id, learnerId));
+
+      const changeType = dispute
+        ? "disputed"
+        : previous.schoolingMode !== schoolingMode && previous.schoolingMode != null
+          ? "mode_changed"
+          : previous.schoolId && schoolId !== undefined && schoolId !== previous.schoolId
+            ? "school_changed"
+            : previous.districtId &&
+                body.districtId !== undefined &&
+                body.districtId !== previous.districtId
+              ? "district_changed"
+              : "confirmed";
+
+      const [updated] = await db.select().from(learners).where(eq(learners.id, learnerId));
+      await db.insert(learnerAffiliationHistory).values({
+        learnerId,
+        changedBy: user.sub,
+        changeType,
+        previous,
+        next: affiliationSnapshot(updated),
+        evidence: body.evidence && typeof body.evidence === "object" ? body.evidence : {},
+      });
+
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: learner.tenantId || null,
+        userId: user.sub,
+        eventType: dispute
+          ? "LEARNER_AFFILIATION_DISPUTED"
+          : confirmed
+            ? "LEARNER_AFFILIATION_CONFIRMED"
+            : "LEARNER_AFFILIATION_UPDATED",
+        resourceType: "learner",
+        resourceId: learnerId,
+        details: {
+          changeType,
+          schoolingMode,
+          districtId: updated.districtId ?? null,
+          schoolId: updated.schoolId ?? null,
+          confirmationSource,
+        },
+        ipAddress: clientIpOf(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+
+      return {
+        learnerId,
+        affiliation: affiliationSnapshot(updated),
+        confirmed,
+        parentConfirmedAt: updated.parentConfirmedAt ?? null,
+      };
+    },
+  );
+
+  /** Current affiliation + change history for the learner. */
+  app.get(
+    "/api/users/learners/:learnerId/affiliation",
+    {
+      schema: { tags: ["Users"], security: [{ bearerAuth: [] }] },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+
+      const isAdmin = AFFILIATION_ADMIN_ROLES.includes(String(user.role));
+      if (user.role !== "PARENT" && !isAdmin) {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (user.role === "PARENT" && learner.parentId !== user.sub) {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+      if (learner.tenantId !== user.tenantId && user.role !== "PLATFORM_ADMIN") {
+        return reply.status(403).send({ error: "Not authorized" });
+      }
+
+      const history = await db
+        .select()
+        .from(learnerAffiliationHistory)
+        .where(eq(learnerAffiliationHistory.learnerId, learnerId))
+        .orderBy(desc(learnerAffiliationHistory.createdAt))
+        .limit(50);
+
+      return {
+        learnerId,
+        affiliation: {
+          ...affiliationSnapshot(learner),
+          parentConfirmedAt: learner.parentConfirmedAt ?? null,
+          confirmationSource: learner.confirmationSource ?? null,
+        },
+        history: history.map((h: any) => ({
+          id: h.id,
+          changeType: h.changeType,
+          changedBy: h.changedBy,
+          previous: h.previous,
+          next: h.next,
+          at: h.createdAt,
+        })),
+      };
+    },
+  );
+}

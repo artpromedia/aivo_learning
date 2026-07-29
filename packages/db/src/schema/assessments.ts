@@ -30,6 +30,14 @@ export const assessmentAttempts = pgTable("assessment_attempts", {
   completedAt: timestamp("completed_at"),
   domainScores: jsonb("domain_scores").default({}),
   metadata: jsonb("metadata").default({}),
+  // ── GEN-ED Curriculum Alignment (migration 0182): what grounded this
+  // attempt. Source distinguishes published curriculum from standards-only
+  // alignment or grade fallback — never claimed as "district aligned" when
+  // grounding was absent.
+  curriculumSource: varchar("curriculum_source", { length: 40 }),
+  curriculumVersionId: uuid("curriculum_version_id"),
+  curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
+  curriculumProvenance: jsonb("curriculum_provenance").default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -44,6 +52,11 @@ export const assessmentResponses = pgTable("assessment_responses", {
   correct: integer("correct"),
   responseTimeMs: integer("response_time_ms"),
   confidence: real("confidence"),
+  // ── GEN-ED Curriculum Alignment (migration 0182): per-item anchors — the
+  // objective/standard/skill this item targeted, when curriculum-grounded.
+  curriculumObjectiveId: uuid("curriculum_objective_id"),
+  standardRef: varchar("standard_ref", { length: 64 }),
+  skillId: varchar("skill_id", { length: 128 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

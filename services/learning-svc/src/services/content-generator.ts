@@ -78,6 +78,10 @@ export async function generateLessonContent(params: {
    * block; omitted entirely when the model flag is off so the request is byte-identical to today. */
   currentMastery?: number;
   masteryTrend?: string;
+  /** GEN-ED Curriculum Alignment: resolved published-curriculum grounding
+   * (course/unit/objectives/standards) forwarded verbatim to ai-svc's prompt
+   * builder. Omitted when no curriculum resolved or the run is supplemental. */
+  curriculumContext?: Record<string, unknown> | null;
 }): Promise<{
   content: string;
   model: string;
@@ -100,6 +104,7 @@ export async function generateLessonContent(params: {
       content_type: params.contentType || "LESSON",
       ...(params.currentMastery !== undefined ? { current_mastery: params.currentMastery } : {}),
       ...(params.masteryTrend !== undefined ? { mastery_trend: params.masteryTrend } : {}),
+      ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
     }),
   });
 

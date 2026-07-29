@@ -21,6 +21,12 @@ import { safeChatFallback } from "../lib/safe-chat-fallback.js";
 import { fetchBrainContext as fetchBrainState, brainIdentityFrom } from "../lib/brain.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
+import {
+  fetchCurriculumContext,
+  isAuthoritativeCurriculumContext,
+  toCurriculumFocus,
+  curriculumProvenanceColumns,
+} from "../lib/curriculum-context.js";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getTutorDefinition } from "../modes/registry.js";
 import {
@@ -277,13 +283,23 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
     };
     const functioningLevel = (brainContext as any).functioning_level_profile?.level || "STANDARD";
 
+    // GEN-ED Phase 7: the shared brain-svc resolver decides the curriculum
+    // (source precedence: published district/school/teacher assignment wins
+    // over a stale upload). The legacy curriculum_uploads read survives only
+    // as the fallback when the resolver is unreachable or itself degraded.
     const subject = TUTOR_SKU_TO_SUBJECT[tutorSku];
+    let curriculumContext: Record<string, unknown> | null = null;
     if (subject) {
-      try {
-        const focus = await getActiveCurriculumFocus(db, learnerId, subject);
-        if (focus) (brainContext as any).curriculum_focus = focus;
-      } catch (err) {
-        logger.error("Failed to load curriculum focus (non-blocking)", { err: String(err) });
+      curriculumContext = await fetchCurriculumContext(learnerId, subject);
+      if (isAuthoritativeCurriculumContext(curriculumContext)) {
+        (brainContext as any).curriculum_focus = toCurriculumFocus(curriculumContext);
+      } else {
+        try {
+          const focus = await getActiveCurriculumFocus(db, learnerId, subject);
+          if (focus) (brainContext as any).curriculum_focus = focus;
+        } catch (err) {
+          logger.error("Failed to load curriculum focus (non-blocking)", { err: String(err) });
+        }
       }
     }
 
@@ -340,6 +356,11 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         // brain/profile revision this session's adaptation came from (all-null
         // when the tutor ran degraded, never fabricated).
         ...brainIdentityFrom(brainContext),
+        // GEN-ED Phase 7 (migration 0182): which resolved curriculum this
+        // session taught from. Only stamped when a subject mapping exists —
+        // an unmapped SKU never consulted the resolver, so its columns stay
+        // at their honest defaults instead of a fabricated degradation.
+        ...(subject ? curriculumProvenanceColumns(curriculumContext) : {}),
         messages: [],
       })
       .returning();
@@ -415,11 +436,18 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       };
       const liveSubject = TUTOR_SKU_TO_SUBJECT[session.tutorSku as string];
       if (liveSubject) {
-        try {
-          const focus = await getActiveCurriculumFocus(db, session.learnerId, liveSubject);
-          if (focus) liveBrainContext.curriculum_focus = focus;
-        } catch (err) {
-          logger.error("Failed to refresh curriculum focus (non-blocking)", { err: String(err) });
+        // GEN-ED Phase 7: resolver-first refresh; legacy upload read only
+        // when the resolver is unreachable or degraded (same as session start).
+        const liveContext = await fetchCurriculumContext(session.learnerId, liveSubject);
+        if (isAuthoritativeCurriculumContext(liveContext)) {
+          liveBrainContext.curriculum_focus = toCurriculumFocus(liveContext);
+        } else {
+          try {
+            const focus = await getActiveCurriculumFocus(db, session.learnerId, liveSubject);
+            if (focus) liveBrainContext.curriculum_focus = focus;
+          } catch (err) {
+            logger.error("Failed to refresh curriculum focus (non-blocking)", { err: String(err) });
+          }
         }
       }
 

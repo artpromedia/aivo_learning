@@ -614,6 +614,56 @@ def _build_scaffolding_instructions(
     return "\n".join(parts)
 
 
+def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
+    """GEN-ED Curriculum Alignment: render the resolved published-curriculum
+    grounding from learning-svc. Objective texts are quoted VERBATIM as the
+    lesson's target and the standard codes are the catalogue-validated set —
+    the model teaches THE objective and must never invent standards."""
+    if not curriculum_context or not isinstance(curriculum_context, dict):
+        return ""
+    lines = ["\n## Curriculum Grounding (published curriculum — the lesson's target)"]
+    course = curriculum_context.get("course")
+    if course:
+        lines.append(f"- Course: {course}")
+    unit = curriculum_context.get("activeUnit")
+    if unit:
+        lines.append(f"- Current unit: {unit}")
+    source = curriculum_context.get("curriculumSource")
+    if source:
+        status = curriculum_context.get("sourceStatus")
+        lines.append(f"- Source: {source}" + (f" ({status})" if status else ""))
+    objective_lines = []
+    for obj in (curriculum_context.get("objectives") or [])[:8]:
+        if not isinstance(obj, dict) or not obj.get("text"):
+            continue
+        codes = [str(c) for c in (obj.get("standardCodes") or []) if c]
+        suffix = f" [standards: {', '.join(codes[:6])}]" if codes else ""
+        objective_lines.append(f'  - "{obj["text"]}"{suffix}')
+    if objective_lines:
+        lines.append(
+            "- Target objectives (verbatim from the published curriculum — "
+            "this lesson exists to teach THESE):"
+        )
+        lines.extend(objective_lines)
+    standards = [str(c) for c in (curriculum_context.get("standards") or []) if c]
+    if standards:
+        lines.append("- Validated standard codes: " + ", ".join(standards[:12]))
+    if curriculum_context.get("fallbackUsed") or curriculum_context.get("degradationReason"):
+        reason = curriculum_context.get("degradationReason")
+        lines.append(
+            "- Grounding is degraded" + (f" ({reason})" if reason else "") + " — treat the "
+            "given topic as the target and do not cite any standard codes."
+        )
+    if len(lines) == 1:
+        return ""
+    lines.append(
+        "Teach THE objective(s) above: every explanation, example, and practice item "
+        "must serve them directly. Reference only the standard codes listed here — "
+        "NEVER invent, guess, or substitute standards."
+    )
+    return "\n".join(lines)
+
+
 def build_content_generation_prompt(
     subject: str,
     topic: str,
@@ -626,6 +676,7 @@ def build_content_generation_prompt(
     attempts_on_current_topic: int = 0,
     mastery_trend: str = "stable",
     current_mastery: float | None = None,
+    curriculum_context: dict | None = None,
 ) -> tuple[str, str]:
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"])
     normalized_locale = _normalize_locale(locale)
@@ -662,6 +713,10 @@ Never reference real children or specific personal situations."""
     access_plan_block = _build_access_plan_block(access_plan)
     if access_plan_block:
         system_prompt += f"\n{access_plan_block}"
+
+    curriculum_block = _build_curriculum_grounding_block(curriculum_context)
+    if curriculum_block:
+        system_prompt += f"\n{curriculum_block}"
 
     user_prompt_parts = [
         f"Generate a {content_type.lower()} for {subject} on the topic: {topic}",

@@ -29,6 +29,7 @@ import { registerAdminGrantRoutes } from "./routes/admin-grants.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerConsentRoutes } from "./routes/consent.js";
 import { registerCurriculumRoutes } from "./routes/curriculum.js";
+import { registerAffiliationRoutes } from "./routes/affiliation.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { registerPilotRoutes } from "./routes/pilots.js";
 import { registerParentRoutes } from "./routes/parents.js";
@@ -372,6 +373,7 @@ export async function buildApp() {
   await registerAdminGrantRoutes(app);
   await registerConsentRoutes(app);
   await registerCurriculumRoutes(app);
+  await registerAffiliationRoutes(app);
   await registerStepUpRoutes(app);
   await registerAdminRoutes(app);
   // Sprint 1 (district pilot): platform-admin "Provision pilot" orchestration.

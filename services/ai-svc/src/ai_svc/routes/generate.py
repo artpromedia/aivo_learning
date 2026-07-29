@@ -89,6 +89,11 @@ class ContentRequest(BaseModel):
     current_mastery: float | None = None
     mastery_trend: str = "stable"
     attempts_on_current_topic: int = 0
+    # GEN-ED Curriculum Alignment: resolved published-curriculum grounding
+    # from learning-svc (course/unit, verbatim objective texts, validated
+    # standard codes). Must be declared — pydantic silently drops undeclared
+    # fields, which would sever the curriculum from the prompt with no error.
+    curriculum_context: dict | None = None
 
 
 class ContentResponse(BaseModel):
@@ -143,6 +148,7 @@ async def generate_content(req: ContentRequest):
         attempts_on_current_topic=req.attempts_on_current_topic,
         mastery_trend=req.mastery_trend,
         current_mastery=req.current_mastery,
+        curriculum_context=req.curriculum_context,
     )
 
     # One corrective regeneration when (and only when) the readability gate
@@ -401,6 +407,21 @@ class BaselineResponse(BaseModel):
     completion_tokens: int
 
 
+def _district_location(district: dict | None) -> tuple[str | None, str | None]:
+    """Learner (country, region) from the district-context payload
+    (assessment-svc's buildDistrictContext already carries both). Without
+    them, non-US learners were silently grounded via the US/ZIP path even
+    though curriculum_client resolves intl jurisdictions natively."""
+    if not isinstance(district, dict):
+        return None, None
+    country = district.get("country")
+    region = district.get("region")
+    return (
+        country.strip() if isinstance(country, str) and country.strip() else None,
+        region.strip() if isinstance(region, str) and region.strip() else None,
+    )
+
+
 @router.post("/generate-baseline", response_model=BaselineResponse)
 async def generate_baseline(req: BaselineRequest):
     from ..services.baseline_generator import SUBJECTS
@@ -431,9 +452,12 @@ async def generate_baseline(req: BaselineRequest):
         if isinstance(req.district, dict)
         else None
     ) or (req.parent_assessment or {}).get("gradeLevel")
+    country, region = _district_location(req.district)
     curriculum_grounding = await load_curriculum_grounding(
         zip_code=req.zip_code,
         grade_level=grade_for_grounding,
+        country=country,
+        region=region,
     )
 
     system_prompt, user_prompt = build_baseline_generation_prompt(
@@ -608,9 +632,12 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
         if isinstance(req.district, dict)
         else None
     ) or (req.parent_assessment or {}).get("gradeLevel")
+    country, region = _district_location(req.district)
     curriculum_grounding = await load_curriculum_grounding(
         zip_code=req.zip_code,
         grade_level=grade_for_grounding,
+        country=country,
+        region=region,
         # Discovery chapters scope to one domain at a time — only fetch
         # anchors for that domain (cheaper, sharper prompt).
         subjects=(str(req.chapter["domain"]),) if req.chapter.get("domain") else (),

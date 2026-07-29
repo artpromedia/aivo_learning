@@ -203,6 +203,9 @@ function curriculumProvenanceValues(
   pacingPlanId: string | null;
   pacingWeekId: string | null;
   effectiveDate: string | null;
+  curriculumVersionId: string | null;
+  curriculumUnitId: string | null;
+  curriculumObjectiveIds: string[];
 } {
   if (!context) {
     return {
@@ -213,10 +216,19 @@ function curriculumProvenanceValues(
       pacingPlanId: null,
       pacingWeekId: null,
       effectiveDate: null,
+      curriculumVersionId: null,
+      curriculumUnitId: null,
+      curriculumObjectiveIds: [],
     };
   }
   const prov = (context.provenance as Record<string, unknown> | undefined) ?? {};
   const asStr = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+  // GEN-ED Curriculum Alignment: pin the exact PUBLISHED curriculum consumed.
+  // The resolver's provenance ids win; objectiveDetails ids are the fallback
+  // when an older resolver omits provenance.objectiveIds entirely.
+  const provObjectiveIds = Array.isArray(prov.objectiveIds)
+    ? (prov.objectiveIds as unknown[]).filter((v): v is string => typeof v === "string" && v !== "")
+    : null;
   return {
     schoolingMode: asStr(context.schoolingMode),
     deliveryMode: asStr(context.deliveryMode) ?? "degraded_fallback",
@@ -225,7 +237,41 @@ function curriculumProvenanceValues(
     pacingPlanId: asStr(prov.pacingPlanId),
     pacingWeekId: asStr(prov.pacingWeekId),
     effectiveDate: asStr(prov.effectiveDate),
+    curriculumVersionId: asStr(context.curriculumVersionId) ?? asStr(prov.curriculumVersionId),
+    curriculumUnitId: asStr(prov.unitId) ?? asStr(context.activeUnitId),
+    curriculumObjectiveIds:
+      provObjectiveIds ??
+      objectiveDetailsFrom(context)
+        .map((o) => o.id)
+        .filter((id): id is string => id !== null),
   };
+}
+
+// ---- GEN-ED Curriculum Alignment (Phase 7): curriculum-grounded topic -----
+// Sources that carry an authoritative curriculum-synced published plan. When
+// one resolves, the lesson topic comes from the published objective/unit; a
+// client-chosen topic may only override it via the explicit `supplemental`
+// mode — and a supplemental run must not claim the published-objective
+// provenance it does not follow.
+const AUTHORITATIVE_CURRICULUM_SOURCES = new Set([
+  "teacher_uploaded_plan",
+  "school_curriculum",
+  "district_curriculum",
+]);
+
+type ObjectiveDetail = { id: string | null; text: string | null; standardCodes: string[] };
+
+function objectiveDetailsFrom(context: Record<string, unknown> | null): ObjectiveDetail[] {
+  if (!context || !Array.isArray(context.objectiveDetails)) return [];
+  return (context.objectiveDetails as unknown[])
+    .filter((o): o is Record<string, unknown> => !!o && typeof o === "object")
+    .map((o) => ({
+      id: typeof o.id === "string" && o.id ? o.id : null,
+      text: typeof o.text === "string" && o.text ? o.text : null,
+      standardCodes: Array.isArray(o.standardCodes)
+        ? (o.standardCodes as unknown[]).filter((c): c is string => typeof c === "string")
+        : [],
+    }));
 }
 
 // ---- Sprint 02 adapter: problem-session ledger -------------------------
@@ -495,6 +541,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       contentType?: string;
       sessionDate?: string;
       durationMinutes?: number | string;
+      supplemental?: boolean;
     };
     const { learnerId, tutorSku, topic, contentType } = body;
     if (!learnerId || !tutorSku) {
@@ -738,6 +785,43 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       "resolved curriculum context for lesson run",
     );
 
+    // GEN-ED Phase 7 — curriculum-grounded topic selection. The published
+    // objective/unit drives the topic when an authoritative curriculum
+    // resolved; the client topic only wins via the explicit `supplemental`
+    // mode, and a supplemental run drops the objective claims it doesn't
+    // follow. No authoritative curriculum → legacy behavior unchanged.
+    const objectiveDetails = objectiveDetailsFrom(curriculumContext);
+    const activeUnit =
+      typeof curriculumContext?.activeUnit === "string" && curriculumContext.activeUnit
+        ? curriculumContext.activeUnit
+        : null;
+    const clientTopic = typeof topic === "string" && topic.trim() ? topic : null;
+    const authoritative =
+      provenance.curriculumSource !== null &&
+      AUTHORITATIVE_CURRICULUM_SOURCES.has(provenance.curriculumSource);
+    const objectiveTopic = objectiveDetails.find((o) => o.text !== null)?.text ?? null;
+    const resolvedTopic =
+      objectiveTopic ?? activeUnit ?? clientTopic ?? `Introduction to ${subject}`;
+    const supplementalRun =
+      authoritative &&
+      body.supplemental === true &&
+      clientTopic !== null &&
+      clientTopic !== resolvedTopic;
+    const lessonTopic = authoritative
+      ? supplementalRun
+        ? clientTopic!
+        : resolvedTopic
+      : (clientTopic ?? `Introduction to ${subject}`);
+    if (authoritative && !supplementalRun && clientTopic !== null && clientTopic !== lessonTopic) {
+      request.log.info(
+        { event: "curriculum_topic.client_topic_ignored", learnerId, subject, lessonTopic },
+        "curriculum-synced run: client topic ignored in favor of the resolved objective (send supplemental:true to explore off-plan)",
+      );
+    }
+    const curriculumProvenanceBlob = supplementalRun
+      ? { ...provenance.curriculumProvenance, supplementalTopic: true }
+      : provenance.curriculumProvenance;
+
     const [session] = await db
       .insert(lessonSessions)
       .values({
@@ -755,10 +839,15 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         schoolingMode: provenance.schoolingMode,
         deliveryMode: provenance.deliveryMode,
         curriculumSource: provenance.curriculumSource,
-        curriculumProvenance: provenance.curriculumProvenance,
+        curriculumProvenance: curriculumProvenanceBlob,
         pacingPlanId: provenance.pacingPlanId,
         pacingWeekId: provenance.pacingWeekId,
         effectiveDate: provenance.effectiveDate,
+        // A supplemental exploration lesson must not carry published-objective
+        // provenance it doesn't follow.
+        curriculumVersionId: supplementalRun ? null : provenance.curriculumVersionId,
+        curriculumUnitId: supplementalRun ? null : provenance.curriculumUnitId,
+        curriculumObjectiveIds: supplementalRun ? [] : provenance.curriculumObjectiveIds,
         ...(startedAt ? { startedAt } : {}),
         ...(durationSeconds > 0 ? { durationSeconds } : {}),
       })
@@ -783,15 +872,54 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         subject,
         sourceSessionId: session.id,
         tutorSku,
-        topic,
+        topic: lessonTopic,
       },
       downstreamCtx,
     );
 
     try {
+      // Curriculum grounding for the prompt builder. Withheld on supplemental
+      // runs — instructing the model to teach THE objective while generating
+      // an off-plan exploration topic would poison both.
+      const curriculumContextParam =
+        curriculumContext && !supplementalRun
+          ? {
+              curriculumSource: provenance.curriculumSource,
+              sourceStatus:
+                typeof curriculumContext.sourceStatus === "string"
+                  ? curriculumContext.sourceStatus
+                  : null,
+              activeUnit,
+              activeUnitId:
+                typeof curriculumContext.activeUnitId === "string"
+                  ? curriculumContext.activeUnitId
+                  : null,
+              curriculumVersionId: provenance.curriculumVersionId,
+              objectives: objectiveDetails.map((o) => ({
+                id: o.id,
+                text: o.text,
+                standardCodes: o.standardCodes,
+              })),
+              standards: Array.isArray(curriculumContext.standards)
+                ? (curriculumContext.standards as unknown[]).filter(
+                    (s): s is string => typeof s === "string",
+                  )
+                : [],
+              course:
+                typeof (curriculumContext.course as Record<string, unknown> | null)?.name ===
+                "string"
+                  ? ((curriculumContext.course as Record<string, unknown>).name as string)
+                  : null,
+              fallbackUsed: curriculumContext.fallbackUsed === true,
+              degradationReason:
+                typeof curriculumContext.degradationReason === "string"
+                  ? curriculumContext.degradationReason
+                  : null,
+            }
+          : null;
       const generationParams = {
         subject,
-        topic: topic || `Introduction to ${subject}`,
+        topic: lessonTopic,
         gradeTarget: gradeResolution.gradeTarget,
         deliveryLevel: effectiveDeliveryLevel,
         functioningLevel,
@@ -800,6 +928,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         ...(modelDelivery
           ? { currentMastery: modelDelivery.currentMastery, masteryTrend: modelDelivery.masteryTrend }
           : {}),
+        ...(curriculumContextParam ? { curriculumContext: curriculumContextParam } : {}),
       };
       let generated = await generateLessonContent(generationParams);
       // Generation is stochastic: a marginal quality-gate miss (e.g. readability
@@ -822,8 +951,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         {
           learnerId,
           contextType: "lesson",
-          inputSummary: topic || `Introduction to ${subject}`,
-          output: { content: generated.content, subject, topic },
+          inputSummary: lessonTopic,
+          output: { content: generated.content, subject, topic: lessonTopic },
           requiredSurfaces: (subjectBrainContext as { recommendedSurfaces?: string[] } | undefined)
             ?.recommendedSurfaces,
         },
@@ -840,7 +969,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         sessionId: session.id,
         contentType: contentType || "LESSON",
         subject,
-        topic: topic || `Introduction to ${subject}`,
+        topic: lessonTopic,
         gradeTarget: gradeResolution.gradeTarget,
         deliveryLevel: effectiveDeliveryLevel,
         generatedContent: { raw: generated.content },
@@ -869,18 +998,60 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      // Curriculum-synced runs must verifiably reference the intended
+      // objective before the row keeps its objective claims. Deterministic
+      // check (no LLM judge): the topic generated for IS the resolved
+      // objective/unit, and the generation request carried the objective text
+      // so the prompt could cite it. A failure downgrades the claim
+      // (objective ids dropped, validation_failed stamped) instead of
+      // shipping false provenance.
+      const curriculumSynced =
+        authoritative && !supplementalRun && objectiveDetails.some((o) => o.id !== null);
+      const groundingValid =
+        !curriculumSynced ||
+        (lessonTopic === resolvedTopic &&
+          curriculumContextParam !== null &&
+          curriculumContextParam.objectives.some(
+            (o) => o.text !== null && o.text === objectiveTopic,
+          ));
+      if (!groundingValid) {
+        request.log.warn(
+          {
+            event: "curriculum_grounding.validation_failed",
+            sessionId: session.id,
+            learnerId,
+            subject,
+            lessonTopic,
+            resolvedTopic,
+          },
+          "generated lesson could not be verified against the resolved objective; dropping objective claim",
+        );
+      }
+
       // Structure the generated content into the renderable beat sequence the
       // Tutor Stage runtime needs, and persist it under sessionData.stagePlan so
       // GET /sessions/:id returns real beats (no more EMPTY_STAGE_PLAN fail-close).
       const stagePlan = buildStagePlan(generated.content, {
         subject,
-        topic: topic || `Introduction to ${subject}`,
+        topic: lessonTopic,
         functioningLevel,
       });
 
       await db
         .update(lessonSessions)
-        .set({ status: "CONTENT_READY", sessionData: { stagePlan } })
+        .set({
+          status: "CONTENT_READY",
+          sessionData: { stagePlan, ...(supplementalRun ? { supplemental: true } : {}) },
+          ...(groundingValid
+            ? {}
+            : {
+                curriculumObjectiveIds: [],
+                curriculumProvenance: {
+                  ...curriculumProvenanceBlob,
+                  curriculumValidation: "validation_failed",
+                },
+              }),
+        })
         .where(eq(lessonSessions.id, session.id));
 
       // Usage-limited learners (Free weekly pool): open a reservation tied

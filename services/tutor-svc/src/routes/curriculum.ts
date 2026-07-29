@@ -124,6 +124,9 @@ async function verifyLearnerOwnership(
         and(
           eq(learnerTeachers.learnerId, learnerId),
           eq(learnerTeachers.teacherUserId, authUser.sub),
+          // Only an ACCEPTED link grants learner scope — a PENDING invite or
+          // a REVOKED/DECLINED link must not (family-svc parity).
+          eq(learnerTeachers.status, "ACCEPTED"),
         ),
       )
       .limit(1);

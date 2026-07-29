@@ -60,6 +60,13 @@ export const homeworkSessions = pgTable(
     brainVersion: integer("brain_version"),
     brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
     profileRevisionId: uuid("profile_revision_id"),
+    // ── GEN-ED Curriculum Alignment (migration 0182): the resolved source +
+    // exact published curriculum this homework session was supported against.
+    curriculumSource: varchar("curriculum_source", { length: 40 }),
+    curriculumProvenance: jsonb("curriculum_provenance").default({}),
+    curriculumVersionId: uuid("curriculum_version_id"),
+    curriculumUnitId: uuid("curriculum_unit_id"),
+    curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     endedAt: timestamp("ended_at", { withTimezone: true }),
   },
