@@ -137,7 +137,20 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   app.get("/api/family/learners/:learnerId/detail", { schema: getLearnersByLearnerIdDetailSchema }, async (request, reply) => {
     const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
-    const [lr] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    // Explicit projection (not select()): the detail read must not break when
+    // the deployed schema is ahead of the DB's applied migrations.
+    const [lr] = await db
+      .select({
+        id: learners.id,
+        name: learners.name,
+        dateOfBirth: learners.dateOfBirth,
+        gradeLevel: learners.gradeLevel,
+        functioningLevel: learners.functioningLevel,
+        parentId: learners.parentId,
+      })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
     if (!lr) return reply.code(404).send({ error: "Not found" });
     const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
     const [streak] = await db.select().from(learnerStreaks).where(eq(learnerStreaks.learnerId, learnerId)).limit(1);
