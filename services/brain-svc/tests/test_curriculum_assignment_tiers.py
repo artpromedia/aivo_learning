@@ -1,0 +1,499 @@
+"""GEN-ED Curriculum Alignment — assignment-backed resolver tiers.
+
+Regression tests for the verified defects in the pre-alignment resolver
+(docs/curriculum-mode-e2e-audit.md §16.8 + the alignment gap ledger):
+
+  * the school/district tiers claimed `school_curriculum` /
+    `district_curriculum` from mere `learners.school_id` / `district_id`
+    presence — no published assignment row required (invariant 1 violation);
+  * `_active_teacher_upload_id(db, learner_id, subject)` ignored its
+    ``subject`` argument and any date window, so a science upload drove math
+    lessons and an expired week drove today's;
+  * nothing checked that the teacher relationship behind a teacher plan was
+    still ACCEPTED, so a revoked teacher's plan kept teaching;
+  * scheduled/superseded versions had no activation semantics.
+
+These tests pin the corrected truth conditions:
+
+  school/district/classroom/learner tiers resolve ONLY from an
+  active-or-date-entered-scheduled `curriculum_assignments` row joined to a
+  PUBLISHED (or date-entered SCHEDULED) `curriculum_versions` row covering
+  (scope, subject, date) — with the legacy `curriculum_uploads` weekly focus
+  demoted to a subject+date-filtered compatibility fallback for the teacher
+  tier only.
+
+Run:  PYTHONPATH=services/brain-svc/src pytest services/brain-svc/tests/test_curriculum_assignment_tiers.py -v
+"""
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+
+from brain_svc.services.curriculum_resolver import (
+    SRC_DISTRICT,
+    SRC_JURISDICTION,
+    SRC_SCHOOL,
+    SRC_TEACHER_PLAN,
+    resolve_curriculum_context,
+    select_active_assignment,
+)
+
+
+class _Result:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def mappings(self):
+        return self
+
+    def first(self):
+        return self._rows[0] if self._rows else None
+
+    def all(self):
+        return list(self._rows)
+
+
+class FakeDB:
+    """Routes the resolver's SQL by keyword so the orchestration runs offline."""
+
+    def __init__(
+        self,
+        *,
+        learner=None,
+        plan=None,
+        current_week=None,
+        next_week=None,
+        breaks=None,
+        all_weeks=None,
+        teacher_upload=None,
+        teacher_uploads=None,
+        assignments=None,
+        teacher_relationships=None,
+        version_units=None,
+        unit_objectives=None,
+    ):
+        self.learner = learner
+        self.plan = plan
+        self.current_week = current_week
+        self.next_week = next_week
+        self.breaks = breaks or []
+        self.all_weeks = all_weeks or []
+        self.teacher_uploads = list(teacher_uploads or ([] if teacher_upload is None else [teacher_upload]))
+        self.assignments = assignments or []
+        self.teacher_relationships = teacher_relationships or []
+        self.version_units = version_units or []
+        self.unit_objectives = unit_objectives or []
+
+    def execute(self, stmt, params=None):
+        sql = str(stmt)
+        if "FROM learners WHERE id" in sql:
+            return _Result([self.learner] if self.learner else [])
+        if "FROM curriculum_assignments" in sql:
+            return _Result(self.assignments)
+        if "FROM learner_teachers" in sql:
+            return _Result(self.teacher_relationships)
+        if "FROM curriculum_version_units" in sql:
+            return _Result(self.version_units)
+        if "FROM curriculum_unit_objectives" in sql:
+            return _Result(self.unit_objectives)
+        if "FROM learner_pacing_plans" in sql:
+            return _Result([self.plan] if self.plan else [])
+        if "learner_pacing_weeks" in sql and "week_start <= :on" in sql:
+            return _Result([self.current_week] if self.current_week else [])
+        if "learner_pacing_weeks" in sql and "week_start > :on" in sql:
+            return _Result([self.next_week] if self.next_week else [])
+        if "school_calendar_breaks" in sql:
+            return _Result(self.breaks)
+        if "learner_pacing_weeks" in sql:
+            return _Result(self.all_weeks)
+        if "curriculum_uploads" in sql:
+            return _Result(self.teacher_uploads)
+        return _Result([])
+
+
+def _learner(**over):
+    base = {
+        "tenant_id": "t1",
+        "grade_level": "4",
+        "upcoming_grade": None,
+        "academic_year": "2025-2026",
+        "curriculum_framework": "Common Core State Standards",
+        "curriculum_alignment": {"framework": "CCSS", "grade_band": "4"},
+        "schooling_mode": "in_school",
+        "subject_source_policies": {},
+        "summer_bridge_preference": "optional",
+        "jurisdiction": "CA, US",
+        "district_id": "dist-1",
+        "district_name": "Unified",
+        "school_id": "sch-9",
+        "zip_code": "94110",
+        "country": "US",
+        "region": "CA",
+    }
+    base.update(over)
+    return base
+
+
+def _plan(**over):
+    base = {
+        "id": "p1",
+        "plan_start": "2025-08-25",
+        "framework": "CCSS",
+        "grade_level": "4",
+        "calendar_id": "c1",
+        "opt_in_summer_bridge": False,
+        "subject": "math",
+    }
+    base.update(over)
+    return base
+
+
+def _week(**over):
+    base = {
+        "id": "w5",
+        "kind": "instruction",
+        "week_index": 5,
+        "term_number": 1,
+        "unit_title": "Fractions",
+        "topics": ["compare fractions"],
+        "standards": ["4.NF.A.1"],
+        "objectives": ["compare fractions"],
+    }
+    base.update(over)
+    return base
+
+
+def _assignment(**over):
+    base = {
+        "assignment_id": "asg-1",
+        "scope_type": "SCHOOL",
+        "scope_id": "sch-9",
+        "subject": "math",
+        "grade_level": "4",
+        "effective_from": "2025-08-01",
+        "effective_to": "2026-06-30",
+        "precedence": 0,
+        "assignment_status": "active",
+        "version_id": "ver-1",
+        "version_status": "PUBLISHED",
+        "version_title": "Grade 4 Mathematics",
+        "version_subject": "math",
+        "academic_year": "2025-2026",
+        "course_name": "Grade 4 Mathematics",
+        "authority_type": "school",
+        "authority_ref": "sch-9",
+        "assigned_by": "admin-1",
+    }
+    base.update(over)
+    return base
+
+
+async def _accept_all(proposed, **kw):
+    return SimpleNamespace(accepted=list(proposed), rejected=[], catalogue_available=True)
+
+
+async def _no_units(*a, **k):
+    return []
+
+
+def _run(coro):
+    return asyncio.run(coro)
+
+
+def _resolve(db, subject="math", on="2025-10-01"):
+    return _run(
+        resolve_curriculum_context(
+            db, "L1", subject, on_date=on, fetch_units=_no_units, validate_codes=_accept_all
+        )
+    )
+
+
+# =====================================================================
+# Pure selection core — subject/date/status filtering must be provable
+# offline (this is the function the orchestration delegates to).
+# =====================================================================
+def test_select_active_assignment_filters_by_subject():
+    rows = [
+        _assignment(assignment_id="a-sci", subject="science", version_id="v-sci"),
+        _assignment(assignment_id="a-math", subject="math", version_id="v-math"),
+    ]
+    picked = select_active_assignment(rows, "math", "2025-10-01")
+    assert picked is not None and picked["assignment_id"] == "a-math"
+    assert select_active_assignment(
+        [_assignment(assignment_id="a-sci", subject="science")], "math", "2025-10-01"
+    ) is None
+
+
+def test_select_active_assignment_filters_by_effective_date():
+    expired = _assignment(assignment_id="a-old", effective_from="2024-08-01", effective_to="2025-06-30")
+    future = _assignment(assignment_id="a-next", effective_from="2026-08-01", effective_to=None)
+    active = _assignment(assignment_id="a-now", effective_from="2025-08-01", effective_to=None)
+    assert select_active_assignment([expired, future], "math", "2025-10-01") is None
+    picked = select_active_assignment([expired, future, active], "math", "2025-10-01")
+    assert picked is not None and picked["assignment_id"] == "a-now"
+
+
+def test_select_active_assignment_accepts_subject_display_aliases():
+    # learning-svc asks for "Mathematics"; assignments are stored as "math".
+    rows = [_assignment(assignment_id="a-math", subject="math")]
+    picked = select_active_assignment(rows, "Mathematics", "2025-10-01")
+    assert picked is not None and picked["assignment_id"] == "a-math"
+
+
+def test_select_active_assignment_requires_published_version():
+    draft = _assignment(assignment_id="a-draft", version_status="DRAFT")
+    superseded = _assignment(assignment_id="a-old", version_status="SUPERSEDED")
+    assert select_active_assignment([draft, superseded], "math", "2025-10-01") is None
+
+
+def test_select_active_assignment_activates_scheduled_on_effective_date():
+    scheduled = _assignment(
+        assignment_id="a-sched",
+        assignment_status="scheduled",
+        version_status="SCHEDULED",
+        effective_from="2026-08-18",
+        effective_to=None,
+    )
+    # Before the window opens: not selectable (academic-year rollover has not
+    # happened yet).
+    assert select_active_assignment([scheduled], "math", "2026-08-17") is None
+    # On/after effective_from the scheduled version activates.
+    picked = select_active_assignment([scheduled], "math", "2026-08-18")
+    assert picked is not None and picked["assignment_id"] == "a-sched"
+
+
+def test_select_active_assignment_ignores_revoked_and_ended():
+    revoked = _assignment(assignment_id="a-rev", assignment_status="revoked")
+    ended = _assignment(assignment_id="a-end", assignment_status="ended")
+    assert select_active_assignment([revoked, ended], "math", "2025-10-01") is None
+
+
+def test_select_active_assignment_prefers_higher_precedence_then_recency():
+    low = _assignment(assignment_id="a-low", precedence=0, effective_from="2025-08-01")
+    high = _assignment(assignment_id="a-high", precedence=5, effective_from="2025-08-01")
+    picked = select_active_assignment([low, high], "math", "2025-10-01")
+    assert picked is not None and picked["assignment_id"] == "a-high"
+
+
+# =====================================================================
+# Orchestration — truth conditions for each tier
+# =====================================================================
+def test_school_source_requires_published_school_assignment():
+    """A populated learners.school_id alone must NOT claim school curriculum
+    (invariant 1). With no assignment rows the source honestly falls to the
+    jurisdiction tier."""
+    db = FakeDB(
+        learner=_learner(school_id="sch-9", district_id=None, district_name=None),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[],
+    )
+    ctx = _resolve(db)
+    assert ctx["curriculumSource"] == SRC_JURISDICTION
+    assert ctx["curriculumSourceId"] != "sch-9"
+
+
+def test_district_source_requires_published_district_assignment():
+    """district_id presence must not claim district curriculum without an
+    active published DISTRICT assignment row."""
+    db = FakeDB(
+        learner=_learner(school_id=None),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[],
+    )
+    ctx = _resolve(db)
+    assert ctx["curriculumSource"] == SRC_JURISDICTION
+    assert ctx["curriculumSourceId"] != "dist-1"
+
+
+def test_published_school_assignment_resolves_school_tier_with_version():
+    asg = _assignment()
+    db = FakeDB(
+        learner=_learner(),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[asg],
+    )
+    ctx = _resolve(db)
+    assert ctx["curriculumSource"] == SRC_SCHOOL
+    assert ctx["curriculumVersionId"] == "ver-1"
+    assert ctx["provenance"]["curriculumVersionId"] == "ver-1"
+    assert ctx["sourceStatus"] == "published"
+
+
+def test_published_district_assignment_resolves_district_tier():
+    asg = _assignment(
+        assignment_id="asg-d", scope_type="DISTRICT", scope_id="dist-1", authority_type="district"
+    )
+    db = FakeDB(
+        learner=_learner(),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[asg],
+    )
+    ctx = _resolve(db)
+    assert ctx["curriculumSource"] == SRC_DISTRICT
+    assert ctx["curriculumVersionId"] == "ver-1"
+
+
+def test_teacher_assignment_beats_school_and_district():
+    school = _assignment()
+    district = _assignment(assignment_id="asg-d", scope_type="DISTRICT", scope_id="dist-1")
+    teacher = _assignment(
+        assignment_id="asg-t",
+        scope_type="LEARNER",
+        scope_id="L1",
+        version_id="ver-t",
+        authority_type="classroom_teacher",
+        authority_ref="teach-1",
+        assigned_by="teach-1",
+    )
+    db = FakeDB(
+        learner=_learner(),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[school, district, teacher],
+        teacher_relationships=[{"teacher_user_id": "teach-1", "status": "ACCEPTED"}],
+    )
+    ctx = _resolve(db)
+    assert ctx["curriculumSource"] == SRC_TEACHER_PLAN
+    assert ctx["curriculumVersionId"] == "ver-t"
+
+
+def test_teacher_assignment_for_other_subject_does_not_drive_lesson():
+    teacher_science = _assignment(
+        assignment_id="asg-t",
+        scope_type="LEARNER",
+        scope_id="L1",
+        subject="science",
+        version_subject="science",
+        version_id="ver-sci",
+        authority_type="classroom_teacher",
+        authority_ref="teach-1",
+        assigned_by="teach-1",
+    )
+    db = FakeDB(
+        learner=_learner(school_id=None, district_id=None, district_name=None),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[teacher_science],
+        teacher_relationships=[{"teacher_user_id": "teach-1", "status": "ACCEPTED"}],
+    )
+    ctx = _resolve(db, subject="math")
+    assert ctx["curriculumSource"] != SRC_TEACHER_PLAN
+
+
+def test_revoked_teacher_relationship_immediately_stops_teacher_tier():
+    teacher = _assignment(
+        assignment_id="asg-t",
+        scope_type="LEARNER",
+        scope_id="L1",
+        version_id="ver-t",
+        authority_type="classroom_teacher",
+        authority_ref="teach-1",
+        assigned_by="teach-1",
+    )
+    school = _assignment()
+    db = FakeDB(
+        learner=_learner(),
+        plan=_plan(),
+        current_week=_week(),
+        assignments=[teacher, school],
+        teacher_relationships=[{"teacher_user_id": "teach-1", "status": "REVOKED"}],
+    )
+    ctx = _resolve(db)
+    # The revoked teacher's plan must not teach; the school assignment wins.
+    assert ctx["curriculumSource"] == SRC_SCHOOL
+    assert ctx["curriculumVersionId"] == "ver-1"
+
+
+# =====================================================================
+# Legacy weekly-focus compatibility fallback (curriculum_uploads)
+# =====================================================================
+def test_legacy_teacher_upload_fallback_filters_by_subject():
+    """Pre-alignment defect: the latest ACTIVE curriculum_uploads row drove
+    every subject. The compatibility fallback must only match the requested
+    subject."""
+    db = FakeDB(
+        learner=_learner(school_id=None, district_id=None, district_name=None),
+        plan=_plan(),
+        current_week=_week(),
+        teacher_uploads=[{"id": "upload-sci", "subject": "science", "week_start": None, "week_end": None}],
+    )
+    ctx = _resolve(db, subject="math")
+    assert ctx["curriculumSource"] != SRC_TEACHER_PLAN
+
+
+def test_legacy_teacher_upload_fallback_matches_subject():
+    db = FakeDB(
+        learner=_learner(school_id=None, district_id=None, district_name=None),
+        plan=_plan(),
+        current_week=_week(),
+        teacher_uploads=[{"id": "upload-math", "subject": "math", "week_start": None, "week_end": None}],
+    )
+    ctx = _resolve(db, subject="Mathematics")
+    assert ctx["curriculumSource"] == SRC_TEACHER_PLAN
+    assert ctx["curriculumSourceId"] == "upload-math"
+
+
+def test_legacy_teacher_upload_fallback_respects_week_window():
+    stale = {
+        "id": "upload-old",
+        "subject": "math",
+        "week_start": "2025-09-01",
+        "week_end": "2025-09-07",
+    }
+    db = FakeDB(
+        learner=_learner(school_id=None, district_id=None, district_name=None),
+        plan=_plan(),
+        current_week=_week(),
+        teacher_uploads=[stale],
+    )
+    ctx = _resolve(db, subject="math", on="2025-10-01")
+    assert ctx["curriculumSource"] != SRC_TEACHER_PLAN
+
+
+# =====================================================================
+# Version-backed content + provenance
+# =====================================================================
+def test_assignment_backed_context_exposes_unit_and_objective_ids():
+    asg = _assignment()
+    units = [
+        {
+            "id": "unit-1",
+            "term_number": 1,
+            "order_index": 0,
+            "title": "Multi-Digit Multiplication",
+            "duration_weeks": 3,
+            "topics": ["area models"],
+            "vocabulary": ["product"],
+            "pacing_start": "2025-09-22",
+            "pacing_end": "2025-10-12",
+        }
+    ]
+    objectives = [
+        {
+            "id": "obj-1",
+            "unit_id": "unit-1",
+            "order_index": 0,
+            "objective_text": "Multiply a four-digit number by a one-digit number",
+            "requirement": "required",
+            "standard_codes": ["4.NBT.B.5"],
+        }
+    ]
+    db = FakeDB(
+        learner=_learner(),
+        plan=_plan(),
+        current_week=_week(unit_title="Multi-Digit Multiplication"),
+        assignments=[asg],
+        version_units=units,
+        unit_objectives=objectives,
+    )
+    ctx = _resolve(db, on="2025-10-01")
+    assert ctx["curriculumVersionId"] == "ver-1"
+    assert ctx["activeUnitId"] == "unit-1"
+    assert [o["id"] for o in ctx["objectiveDetails"]] == ["obj-1"]
+    assert ctx["provenance"]["objectiveIds"] == ["obj-1"]
+    assert ctx["provenance"]["assignmentId"] == "asg-1"
+    assert ctx["fallbackUsed"] is False

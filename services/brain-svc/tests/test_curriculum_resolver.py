@@ -136,6 +136,8 @@ class FakeDB:
         breaks=None,
         all_weeks=None,
         teacher_upload=None,
+        assignments=None,
+        teacher_relationships=None,
     ):
         self.learner = learner
         self.plan = plan
@@ -144,11 +146,17 @@ class FakeDB:
         self.breaks = breaks or []
         self.all_weeks = all_weeks or []
         self.teacher_upload = teacher_upload
+        self.assignments = assignments or []
+        self.teacher_relationships = teacher_relationships or []
 
     def execute(self, stmt, params=None):
         sql = str(stmt)
         if "FROM learners WHERE id" in sql:
             return _Result([self.learner] if self.learner else [])
+        if "FROM curriculum_assignments" in sql:
+            return _Result(self.assignments)
+        if "FROM learner_teachers" in sql:
+            return _Result(self.teacher_relationships)
         if "FROM learner_pacing_plans" in sql:
             return _Result([self.plan] if self.plan else [])
         if "learner_pacing_weeks" in sql and "week_start <= :on" in sql:
@@ -162,6 +170,34 @@ class FakeDB:
         if "curriculum_uploads" in sql:
             return _Result([self.teacher_upload] if self.teacher_upload else [])
         return _Result([])
+
+
+def _published_assignment(**over):
+    """An active published curriculum assignment row as the resolver's
+    assignment query returns it (post-alignment: id presence alone never
+    claims a school/district tier — these rows are the truth condition)."""
+    base = {
+        "assignment_id": "asg-1",
+        "scope_type": "SCHOOL",
+        "scope_id": "sch-9",
+        "subject": "math",
+        "grade_level": "4",
+        "effective_from": "2025-08-01",
+        "effective_to": None,
+        "precedence": 0,
+        "assignment_status": "active",
+        "version_id": "ver-1",
+        "version_status": "PUBLISHED",
+        "version_title": "Grade 4 Mathematics",
+        "version_subject": "math",
+        "academic_year": "2025-2026",
+        "course_name": "Grade 4 Mathematics",
+        "authority_type": "school",
+        "authority_ref": "sch-9",
+        "assigned_by": "admin-1",
+    }
+    base.update(over)
+    return base
 
 
 def _learner(**over):
@@ -201,6 +237,9 @@ def _run(coro):
 
 # ---- A. In-school active term ---------------------------------------
 def test_in_school_active_term_uses_current_unit_and_school_sync():
+    # Post-alignment truth condition: the school tier needs an ACTIVE
+    # PUBLISHED school assignment row — school_id presence alone no longer
+    # claims a school curriculum (invariant 1).
     db = FakeDB(
         learner=_learner(school_id="sch-9"),
         plan={"id": "p1", "plan_start": "2025-08-25", "framework": "CCSS",
@@ -210,6 +249,7 @@ def test_in_school_active_term_uses_current_unit_and_school_sync():
                       "standards": ["4.NF.A.1"], "objectives": ["compare fractions"]},
         next_week={"id": "w6", "kind": "instruction", "unit_title": "Decimals",
                    "topics": ["tenths"], "standards": ["4.NF.C.6"]},
+        assignments=[_published_assignment()],
     )
     ctx = _run(resolve_curriculum_context(db, "L1", "math", on_date="2025-10-01",
                                           fetch_units=_no_units, validate_codes=_accept_all))
@@ -225,6 +265,9 @@ def test_in_school_active_term_uses_current_unit_and_school_sync():
 
 
 def test_teacher_uploaded_plan_overrides_school_and_district():
+    # The legacy weekly-focus fallback still wins the teacher tier over the
+    # published school assignment — but only for a subject-matched, current
+    # upload (the pre-alignment any-subject/any-date behavior is gone).
     db = FakeDB(
         learner=_learner(school_id="sch-9"),
         plan={"id": "p1", "plan_start": "2025-08-25", "framework": "CCSS",
@@ -232,7 +275,9 @@ def test_teacher_uploaded_plan_overrides_school_and_district():
         current_week={"id": "w5", "kind": "instruction", "week_index": 5, "term_number": 2,
                       "unit_title": "Geometry", "topics": ["angles"], "standards": ["4.G.A.1"],
                       "objectives": []},
-        teacher_upload={"id": "upload-77"},
+        teacher_upload={"id": "upload-77", "subject": "math",
+                        "week_start": None, "week_end": None},
+        assignments=[_published_assignment()],
     )
     ctx = _run(resolve_curriculum_context(db, "L1", "math", on_date="2025-11-01",
                                           fetch_units=_no_units, validate_codes=_accept_all))
@@ -260,12 +305,18 @@ def test_plan_matched_across_subject_naming_difference():
 
 
 def test_district_curriculum_applies_when_no_school_override():
+    # District tier truth condition: an ACTIVE PUBLISHED district assignment
+    # row — district_id presence alone no longer claims district curriculum.
     db = FakeDB(
         learner=_learner(school_id=None, district_id="dist-1"),  # no school assignment
         plan={"id": "p1", "plan_start": "2025-08-25", "framework": "CCSS",
               "grade_level": "4", "calendar_id": "c1", "opt_in_summer_bridge": False},
         current_week={"id": "w5", "kind": "instruction", "week_index": 5, "term_number": 1,
                       "unit_title": "Fractions", "topics": [], "standards": [], "objectives": []},
+        assignments=[_published_assignment(
+            assignment_id="asg-d", scope_type="DISTRICT", scope_id="dist-1",
+            authority_type="district", authority_ref="dist-1",
+        )],
     )
     ctx = _run(resolve_curriculum_context(db, "L1", "math", on_date="2025-10-01",
                                           fetch_units=_no_units, validate_codes=_accept_all))
