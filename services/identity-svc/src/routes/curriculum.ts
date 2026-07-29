@@ -13,13 +13,22 @@ export async function registerCurriculumRoutes(app: FastifyInstance) {
           properties: {
             zipCode: { type: "string" },
             country: { type: "string" },
+            // Preview/create parity (GEN-ED alignment): learner creation
+            // resolves with region included, so the preview must accept the
+            // SAME normalized inputs or region-disambiguated jurisdictions
+            // preview differently than they persist.
+            region: { type: "string" },
           },
         },
       },
     },
     async (req) => {
-      const { zipCode, country } = req.query as { zipCode?: string; country?: string };
-      return lookupCurriculumAsync({ zipCode, country });
+      const { zipCode, country, region } = req.query as {
+        zipCode?: string;
+        country?: string;
+        region?: string;
+      };
+      return lookupCurriculumAsync({ zipCode, country, region });
     },
   );
 

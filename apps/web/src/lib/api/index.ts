@@ -254,10 +254,13 @@ export interface CurriculumPreview {
   country: string | null;
   region: string | null;
 }
-export const previewCurriculum = (opts: { zipCode?: string; country?: string }) => {
+export const previewCurriculum = (opts: { zipCode?: string; country?: string; region?: string }) => {
   const qs = new URLSearchParams();
   if (opts.zipCode) qs.set("zipCode", opts.zipCode);
   if (opts.country) qs.set("country", opts.country);
+  // Preview/create parity: creation resolves with region included, so the
+  // preview must send the SAME normalized inputs (GEN-ED alignment).
+  if (opts.region) qs.set("region", opts.region);
   return viaService<
     { curriculumFramework?: string; districtName?: string; country?: string; region?: string | null },
     CurriculumPreview

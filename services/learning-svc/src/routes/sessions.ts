@@ -1095,6 +1095,15 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         content: generated.content,
         stagePlan,
         qualityScore: generated.qualityScore,
+        // GEN-ED Curriculum Alignment: echo the provenance persisted on this
+        // run (exactly what the row records — grounding-failure marker
+        // included) so clients can answer "why this lesson?" without a
+        // second read.
+        schoolingMode: provenance.schoolingMode,
+        curriculumSource: provenance.curriculumSource,
+        curriculumProvenance: groundingValid
+          ? curriculumProvenanceBlob
+          : { ...curriculumProvenanceBlob, curriculumValidation: "validation_failed" },
         ...(usage ? { usage } : {}),
         ...(tracker.isDegraded()
           ? { degraded: true as const, degradedSubsystems: tracker.snapshot() }
@@ -1536,6 +1545,14 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         startedAt: row.startedAt?.toISOString?.() ?? null,
         completedAt: row.completedAt?.toISOString?.() ?? null,
         xpEarned: row.xpEarned ?? 0,
+        // GEN-ED Curriculum Alignment: expose the PERSISTED run provenance
+        // (columns written at create time) so the learner-facing "Why this
+        // lesson?" chip reads recorded truth — null when the row has none;
+        // nothing is ever synthesized here.
+        schoolingMode: row.schoolingMode ?? null,
+        curriculumSource: row.curriculumSource ?? null,
+        curriculumProvenance:
+          (row.curriculumProvenance as Record<string, unknown> | null) ?? null,
         stagePlan: { beats },
         beatProgress: (sessionData.beatProgress as Record<string, unknown> | undefined) ?? null,
       };

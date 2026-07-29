@@ -18,6 +18,7 @@ const IEPS = ["yes", "no", "unsure"] as const;
 export default function AddLearnerPage() {
   const t = useTranslations("onboarding");
   const ta = useTranslations("onboarding.addLearner");
+  const tc = useTranslations("common");
   const router = useRouter();
   const params = useSearchParams();
   // Plan carried from /signup?plan=… — forwarded to the Choose-plan step so it
@@ -61,9 +62,10 @@ export default function AddLearnerPage() {
   const steps: Step[] = [
     { label: t("steps.aboutYou"), state: "done" },
     { label: t("steps.addLearner"), state: phase === "done" ? "done" : "active", num: "2" },
-    { label: t("steps.plan"), state: phase === "done" ? "active" : "todo", num: "3" },
-    { label: t("steps.assessment"), state: "todo", num: "4" },
-    { label: t("steps.ready"), state: "todo", num: "5" },
+    { label: t("steps.school"), state: phase === "done" ? "active" : "todo", num: "3" },
+    { label: t("steps.plan"), state: "todo", num: "4" },
+    { label: t("steps.assessment"), state: "todo", num: "5" },
+    { label: t("steps.ready"), state: "todo", num: "6" },
   ];
 
   return (
@@ -213,14 +215,17 @@ export default function AddLearnerPage() {
               shape="rounded"
               rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
               onClick={() =>
-                // Next: the Choose-plan step (learnerId now exists for per-learner
-                // checkout). The signup-carried plan rides along to preselect there.
+                // Next: the School & curriculum step (GEN-ED Curriculum
+                // Alignment) — skippable there; it forwards learnerId/name and
+                // the signup-carried plan on to Choose-plan.
                 router.push(
-                  `/onboarding/plan?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}${carriedPlan ? `&plan=${carriedPlan}` : ""}`,
+                  `/onboarding/learner/school?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}${carriedPlan ? `&plan=${carriedPlan}` : ""}`,
                 )
               }
             >
-              {ta("choosePlan")}
+              {/* Next stop is now the School & curriculum step, not the plan
+                  picker — the generic continue label stays honest. */}
+              {tc("actions.continue")}
             </Button>
             <p className="mt-3.5">
               <Link href="/parent/home" className="text-[13px] font-bold text-muted">
