@@ -39,7 +39,8 @@ export function ParentTopbar({ user }: { user: User }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-default bg-canvas/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-4 px-5 sm:px-6">
+      {/* Aligned with the left-anchored <main> below (same gutter), not centered. */}
+      <div className="flex h-16 items-center gap-4 px-5 sm:px-6">
         <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[34px] w-auto" />
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           {/* Learner switcher */}

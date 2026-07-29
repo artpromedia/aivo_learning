@@ -48,7 +48,9 @@ function ParentChrome({ user, children }: { user: User; children: React.ReactNod
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <ParentTopbar user={user} />
-        <main id="main" className={`mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 ${CONTENT_BOTTOM_PADDING}`}>
+        {/* Left-anchored against the sidebar (design: one ~24px gutter, no
+            centered float) — max-w only stops ultra-wide stretching. */}
+        <main id="main" className={`w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 ${CONTENT_BOTTOM_PADDING}`}>
           <RevokedNotice />
           {children}
         </main>
