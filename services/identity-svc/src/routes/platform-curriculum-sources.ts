@@ -63,7 +63,13 @@ const LICENSING_FIELDS: Record<string, { maxLen: number }> = {
 };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-async function requirePlatformAdmin(req: any, reply: any): Promise<any | null> {
+/**
+ * Shared PLATFORM_ADMIN gate for /api/platform/* curriculum routes (also
+ * used by the curriculum-ops feed in district-curriculum-library.ts).
+ * Platform operators are cross-tenant by design; the JWT role — never a
+ * caller-supplied header — is the authority.
+ */
+export async function requirePlatformAdmin(req: any, reply: any): Promise<any | null> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
     reply.status(401).send({ error: "Missing authorization" });

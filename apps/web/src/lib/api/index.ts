@@ -4714,13 +4714,15 @@ export interface CurriculumVersionUnit {
   }>;
 }
 
-export const listCurriculumVersions = (status?: string) =>
-  viaService<{ versions?: CurriculumVersionSummary[] }, CurriculumVersionSummary[]>(
+export const listCurriculumVersions = (status?: string) => {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  return viaService<{ versions?: CurriculumVersionSummary[] }, CurriculumVersionSummary[]>(
     "family",
-    `/api/teacher/curriculum/versions${status ? `?status=${encodeURIComponent(status)}` : ""}`,
+    `/api/teacher/curriculum/versions${qs}`,
     (w) => (Array.isArray(w?.versions) ? w.versions : []),
     () => unavailable<CurriculumVersionSummary[]>(
       "FAMILY_SERVICE_UNAVAILABLE", "Curriculum versions are unavailable right now.", "AIVO-CURR-503"));
+};
 
 export const getCurriculumVersion = (versionId: ID) =>
   viaService<{ version?: CurriculumVersionSummary & Record<string, unknown>; units?: CurriculumVersionUnit[]; assignments?: Array<Record<string, unknown>> }, { version: CurriculumVersionSummary & Record<string, unknown>; units: CurriculumVersionUnit[]; assignments: Array<Record<string, unknown>> } | null>(

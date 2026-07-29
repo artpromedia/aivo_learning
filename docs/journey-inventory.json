@@ -4674,7 +4674,7 @@
           "name": "listCurriculumVersions",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/teacher/curriculum/versions${status",
+          "path": "/api/teacher/curriculum/versions${qs}",
           "auditWired": null
         },
         {

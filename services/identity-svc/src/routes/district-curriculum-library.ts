@@ -37,7 +37,8 @@ import {
   adminAuditLog,
   districtActivityLog,
 } from "@aivo/db";
-import { Permission, verifyJWT } from "@aivo/security";
+import { Permission } from "@aivo/security";
+import { requirePlatformAdmin } from "./platform-curriculum-sources.js";
 import { and, asc, count, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { existsSync, readFileSync } from "node:fs";
@@ -1157,19 +1158,10 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
   // bound (the district hook requires a tenant context). Read-only v1.
   // ==========================================================================
   app.get("/api/platform/curriculum-ops", async (req: any, reply: any) => {
-    const auth = req.headers.authorization;
-    if (!auth?.startsWith("Bearer ")) {
-      return reply.status(401).send({ error: "Missing authorization" });
-    }
-    let payload: any;
-    try {
-      payload = await verifyJWT(auth.slice(7));
-    } catch {
-      return reply.status(401).send({ error: "Invalid token" });
-    }
-    if (payload.role !== "PLATFORM_ADMIN") {
-      return reply.status(403).send({ error: "Platform admin access required" });
-    }
+    // Same PLATFORM_ADMIN gate the source-registry routes use — platform
+    // operators are cross-tenant by design (this feed returns counts only).
+    const payload = await requirePlatformAdmin(req, reply);
+    if (!payload) return;
 
     const today = todayIso();
 
