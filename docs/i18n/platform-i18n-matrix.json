@@ -196,32 +196,32 @@
         "ko": {
           "present": true,
           "totalKeys": 9889,
-          "missingKeys": 278,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
-          "translatedPct": 97.2,
-          "classification": "partially localized"
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "ar": {
           "present": true,
           "totalKeys": 9889,
-          "missingKeys": 278,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
-          "translatedPct": 97.2,
-          "classification": "partially localized"
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "hi": {
           "present": true,
           "totalKeys": 9889,
-          "missingKeys": 278,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
-          "translatedPct": 97.2,
-          "classification": "partially localized"
+          "translatedPct": 100,
+          "classification": "fully localized"
         }
       }
     },
@@ -377,16 +377,16 @@
     }
   ],
   "backlog": {
-    "missingKeys": 1668,
+    "missingKeys": 834,
     "emptyValues": 0,
     "englishIdentical": 0,
     "englishSeededServerMaps": 0
   },
   "summary": {
-    "total": 12,
+    "total": 6,
     "p0": 0,
-    "p1": 6,
-    "p2": 6,
+    "p1": 3,
+    "p2": 3,
     "p3": 0
   }
 }
