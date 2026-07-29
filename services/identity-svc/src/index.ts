@@ -42,6 +42,7 @@ import { registerPublicBrandingRoutes } from "./routes/branding-public.js";
 import { registerDistrictAdminRoutes } from "./routes/district-admins.js";
 import { registerDistrictInvitationRoutes } from "./routes/district-invitations.js";
 import { registerDistrictCurriculumRoutes } from "./routes/district-curriculum.js";
+import { registerDistrictCurriculumLibraryRoutes } from "./routes/district-curriculum-library.js";
 import { registerDistrictProvisioningRoutes } from "./routes/district-provisioning.js";
 import { registerDistrictSchoolAssignmentRoutes } from "./routes/district-school-assignments.js";
 import { registerSchoolRoutes } from "./routes/school.js";
@@ -396,6 +397,7 @@ export async function buildApp() {
   await registerDistrictAdminRoutes(app);
   await registerDistrictInvitationRoutes(app);
   await registerDistrictCurriculumRoutes(app);
+  await registerDistrictCurriculumLibraryRoutes(app);
   await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
   await registerSchoolRoutes(app);

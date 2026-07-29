@@ -3267,7 +3267,18 @@
         "declineReason": "Let the family know why (optional)",
         "start": "Start the plan",
         "acceptedToast": "Request accepted",
-        "declinedToast": "Request declined"
+        "declinedToast": "Request declined",
+        "status": {
+          "new": "New",
+          "accepted": "Accepted",
+          "inProgress": "In progress",
+          "needsReview": "Needs review",
+          "published": "Published",
+          "declined": "Declined",
+          "expired": "Expired"
+        },
+        "grade": "Grade {grade}",
+        "expires": "Expires {date}"
       },
       "intake": {
         "title": "Add curriculum",
@@ -3315,7 +3326,11 @@
         "pendingName": "Not verified yet",
         "catalogueDown": "Couldn't verify (service unavailable)",
         "savedToast": "Draft saved",
-        "validatedToast": "{valid} verified, {invalid} need attention"
+        "validatedToast": "{valid} verified, {invalid} need attention",
+        "term": "Term {n}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "empty": "Nothing waiting for review."
       },
       "publish": {
         "cta": "Publish",
@@ -3342,7 +3357,10 @@
         "archive": "Archive",
         "archiveConfirm": "Students will fall back to the next curriculum source. Completed lessons keep their history.",
         "archivedToast": "Version archived",
-        "historicalNote": "Completed sessions keep the version they were taught from."
+        "historicalNote": "Completed sessions keep the version they were taught from.",
+        "draft": "Draft",
+        "approved": "Approved",
+        "emptyBody": "Published plans will appear here."
       },
       "documents": {
         "title": "Source documents",
@@ -3352,7 +3370,19 @@
         "parsing": "Parsing…",
         "parsed": "Parsed",
         "infected": "Failed malware scan",
-        "download": "Download"
+        "download": "Download",
+        "empty": "No source documents yet."
+      },
+      "subjects": {
+        "math": "Math",
+        "reading": "Reading",
+        "science": "Science",
+        "social_studies": "Social studies",
+        "ela": "English & language arts",
+        "other": "Other"
+      },
+      "mine": {
+        "empty": "No curricula yet — upload or write one to get started."
       }
     }
   },
@@ -5612,7 +5642,27 @@
       "assignedToast": "Assigned to {count} scope(s)",
       "rollbackToast": "Rolled back — previous version active",
       "emptyLibrary": "No curriculum versions yet. Upload documents or approve teacher submissions.",
-      "distinctions": "Location mapping decides which standards apply. The library holds curriculum content. Assignments decide who learns from which version. Lessons record exactly what was used."
+      "distinctions": "Location mapping decides which standards apply. The library holds curriculum content. Assignments decide who learns from which version. Lessons record exactly what was used.",
+      "approvedToast": "Version approved",
+      "rejectedToast": "Version rejected",
+      "endedToast": "Assignment ended",
+      "rejectReason": "Why is this being rejected?",
+      "endReason": "Why is this assignment ending?",
+      "changeSummary": "What changed",
+      "acceptUnverified": "Publish without verified-standards claims",
+      "secondApprovalAck": "I am both approver and publisher for this version and take responsibility for the single-approver publication.",
+      "readyToPublish": "Ready to publish",
+      "publishedTile": "Published",
+      "allStatuses": "All statuses",
+      "columns": {
+        "subject": "Subject",
+        "status": "Status"
+      },
+      "standardsSummary": "{valid} verified · {invalid} invalid · {pending} unverified",
+      "objectivesCount": "{count} objectives",
+      "previousVersionHint": "Previous version {title} can be re-published to roll back.",
+      "noDistrictIds": "No district identity found on this tenant's learners yet.",
+      "unassignedSchool": "No school"
     }
   },
   "marketing": {

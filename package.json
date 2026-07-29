@@ -51,6 +51,7 @@
     "journeys:inventory": "node scripts/generate-journey-inventory.mjs",
     "journeys:inventory:write": "node scripts/generate-journey-inventory.mjs --write",
     "persistence:stubs": "node scripts/check-persistence-stubs.mjs",
+    "curriculum:state-claims": "node scripts/check-curriculum-state-claims.mjs",
     "route:audit": "node scripts/check-route-audit.mjs",
     "admin:separation": "node scripts/check-admin-separation.mjs",
     "rbac:audit": "node scripts/check-rbac-audit.mjs",
