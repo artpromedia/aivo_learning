@@ -302,7 +302,8 @@
       "addLearner": "添加学习者",
       "assessment": "评估",
       "ready": "完成",
-      "plan": "选择方案"
+      "plan": "选择方案",
+      "school": "学校与课程"
     },
     "maybeLater": "以后再说",
     "back": "返回",
@@ -787,6 +788,59 @@
       "continueFreeInstead": "先使用 Free 继续",
       "retry": "重试",
       "canceledNotice": "结账已取消——您的银行卡没有被扣款。准备好后再选择方案即可。"
+    },
+    "school": {
+      "title": "{name}在哪里上学？",
+      "titleGeneric": "您的孩子在哪里上学？",
+      "subtitle": "这能帮助 AIVO 教授班级正在学习的内容。您可以先跳过，之后再连接。",
+      "modeLabel": "您的孩子以哪种方式上学？",
+      "modes": {
+        "in_school": "在学校就读",
+        "homeschool": "在家上学",
+        "hybrid": "两者结合",
+        "not_in_school": "目前没有上学",
+        "unknown": "还不确定"
+      },
+      "locationLabel": "学校所在地",
+      "zipLabel": "邮政编码",
+      "cityLabel": "城市",
+      "regionLabel": "州 / 地区",
+      "countryLabel": "国家/地区",
+      "privacy": "只需邮政编码即可——我们绝不会询问您的街道地址。",
+      "findDistricts": "查找学区",
+      "searching": "正在查找学区……",
+      "candidatesTitle": "{location} 附近的学区",
+      "candidateSource": "NCES 学区名录",
+      "confidenceMost": "覆盖 {zip} 的大部分区域",
+      "confidenceBorders": "与 {zip} 接壤",
+      "noneOfThese": "都不是——按名称搜索",
+      "searchDistrictPlaceholder": "学区名称",
+      "schoolLabel": "学校（可选）",
+      "schoolPlaceholder": "学校名称",
+      "externalSchoolHint": "找不到这所学校？输入校名即可——这就足够了。",
+      "schoolTypes": {
+        "public": "公立",
+        "charter": "特许学校",
+        "private": "私立",
+        "virtual": "虚拟学校",
+        "homeschool_program": "在家上学项目"
+      },
+      "gradeLabel": "年级",
+      "yearLabel": "学年",
+      "classroomLabel": "教师或班级（可选）",
+      "confirmCheck": "是的，这是我孩子的学区和学校",
+      "confirmCta": "确认学校",
+      "skipCta": "暂时跳过",
+      "noMatchTitle": "我们无法确认学区",
+      "noMatchBody": "没关系——{name} 会先从与 {framework} 标准对齐的年级水平内容开始学习，您可以随时连接学校。",
+      "noMatchBodyNoFramework": "没关系——您的孩子会先从年级水平的内容开始学习，您可以随时连接学校。",
+      "previewAligned": "已与 {framework} 标准对齐。",
+      "previewDisclaimer": "尚未连接学校的教学进度。",
+      "homeschoolNote": "AIVO 将遵循年级学习目标和您选择的课程框架——绝不会采用其他学校的进度。",
+      "confirmedToast": "已为 {name} 确认学校",
+      "skippedToast": "您可以随时在“课程”标签页中连接学校",
+      "resolveError": "目前无法查找学区。您可以重试、按名称搜索或跳过。",
+      "confirmError": "无法保存学校连接。没有任何更改——请重试。"
     }
   },
   "learner": {
@@ -1399,6 +1453,12 @@
       "surfaces": "界面",
       "supports": "我的支持",
       "settings": "设置"
+    },
+    "whyLesson": {
+      "chip": "为什么学这一课？",
+      "classPlan": "你们班正在学习{unit}——这节课能帮你跟上！🎯",
+      "standards": "这正是{grade}年级同学学的内容——你可以的！🌟",
+      "fallback": "这正适合你现在的水平——继续加油！🚀"
     }
   },
   "parent": {
@@ -2628,6 +2688,80 @@
       "emptyTitle": "还没有学生",
       "emptyBody": "添加一名学生即可开始跟踪进度。",
       "addLearner": "添加学生"
+    },
+    "curriculum": {
+      "title": "课程",
+      "subtitle": "{name} 正在学习什么、内容来自哪里，以及如何保持最新。",
+      "states": {
+        "DISTRICT_CONNECTED": "已连接到 {district} 的课程",
+        "CLASSROOM_CONNECTED": "正在按照 {teacherOrClass} 的计划学习",
+        "STANDARDS_ALIGNED": "已与 {framework} 标准对齐",
+        "STANDARDS_ALIGNED_disclaimer": "尚未连接学校的教学进度。",
+        "TEACHER_REQUESTED": "已向 {teacher} 请求课程",
+        "TEACHER_WORKING": "{teacher} 正在准备课程计划",
+        "NEEDS_REVIEW": "需要审核后才能用于教学",
+        "SCHEDULED": "将于 {date} 开始",
+        "STALE_OR_EXPIRED": "来自上一学年——需要更新",
+        "NO_MATCH": "我们无法确认学区",
+        "FALLBACK": "在完成学校连接期间，先按年级水平学习"
+      },
+      "nowLearning": "正在学习",
+      "sourceLabel": "来源",
+      "verifiedLabel": "已于 {date} 核实",
+      "notVerified": "尚未核实",
+      "requestCta": "向老师索取班级计划",
+      "requestAgain": "再次请求",
+      "cancelRequest": "取消请求",
+      "resendRequest": "重新发送",
+      "changeSchool": "更改学校或位置",
+      "history": "课程历史",
+      "affiliationHistory": "学校变更记录",
+      "upcoming": "{date} 开始",
+      "requestTimeline": {
+        "sent": "请求已发送",
+        "accepted": "老师已接受",
+        "working": "计划准备中",
+        "published": "已发布"
+      },
+      "requestExpires": "{date} 到期",
+      "requestSentToast": "请求已发送给 {teacher}——{date} 到期",
+      "requestCancelledToast": "请求已取消",
+      "requestResentToast": "请求已重新发送——{date} 到期",
+      "composer": {
+        "title": "向老师索取班级计划",
+        "subtitle": "老师会分享班级正在学习的内容。对方只能看到 {name} 的姓名、年级和这门科目。",
+        "existingTeacher": "团队中已有的老师",
+        "byEmail": "通过电子邮件邀请老师",
+        "emailLabel": "老师的学校邮箱",
+        "subjectLabel": "科目",
+        "gradeLabel": "年级",
+        "courseLabel": "课程（可选）",
+        "yearLabel": "学年",
+        "termLabel": "学期",
+        "messageLabel": "给老师的留言（可选）",
+        "messagePlaceholder": "任何有助于老师分享正确计划的信息。",
+        "send": "发送请求",
+        "seatLimit": "您的订阅套餐已没有空位，无法为这位孩子的团队再添加一位老师。",
+        "manageTeam": "管理团队",
+        "duplicate": "已邀请过——我们已改为重新发送请求。",
+        "deliveryFailed": "请求已保存，但邮件未能送达。您可以重新发送。"
+      },
+      "empty": {
+        "title": "尚未连接学校",
+        "body": "连接 {name} 的学校，让课程跟上班级正在学习的内容。",
+        "cta": "连接学校"
+      },
+      "resolverDown": "目前无法连接课程服务——正在显示最近一次的已知状态。",
+      "readOnly": "您只有查看权限。如需更改，请联系 {name} 的家长。",
+      "whyThis": "为什么是这个？",
+      "sources": {
+        "teacher_uploaded_plan": "老师的计划",
+        "school_curriculum": "学校课程",
+        "district_curriculum": "学区课程",
+        "jurisdictional_curriculum": "州标准",
+        "homeschool_framework": "您选择的课程框架",
+        "grade_level_fallback": "年级水平基础内容"
+      }
     }
   },
   "teacher": {
@@ -2932,6 +3066,141 @@
       "title": "教学大纲与课程",
       "uploadedTitle": "已上传的教学大纲",
       "uploadedToast": "教学大纲已上传——AIVO 正在对齐课程"
+    },
+    "curriculum": {
+      "title": "课程",
+      "subtitle": "将班级计划转化为已发布的课程，供您的学生学习。",
+      "tabs": {
+        "requests": "请求",
+        "mine": "我的课程",
+        "needsReview": "待审核",
+        "published": "已发布"
+      },
+      "inbox": {
+        "empty": "目前没有课程请求。",
+        "from": "由 {parent} 为 {learner} 发起的请求",
+        "accept": "接受",
+        "decline": "婉拒",
+        "declineReason": "告诉这个家庭原因（可选）",
+        "start": "开始制定计划",
+        "acceptedToast": "已接受请求",
+        "declinedToast": "已婉拒请求",
+        "status": {
+          "new": "新请求",
+          "accepted": "已接受",
+          "inProgress": "进行中",
+          "needsReview": "待审核",
+          "published": "已发布",
+          "declined": "已婉拒",
+          "expired": "已过期"
+        },
+        "grade": "{grade} 年级",
+        "expires": "{date} 到期"
+      },
+      "intake": {
+        "title": "添加课程",
+        "upload": "上传文件",
+        "paste": "粘贴文本",
+        "author": "从头编写",
+        "formats": "PDF、DOCX、TXT、CSV 或照片——最大 20 MB。",
+        "subjectLabel": "科目",
+        "titleLabel": "标题",
+        "gradeLabel": "年级",
+        "yearLabel": "学年",
+        "termsLabel": "学期",
+        "uploading": "上传中……",
+        "stageExtract": "正在读取文件",
+        "stageParse": "正在整理单元结构",
+        "uploadedToast": "已上传——解析已开始",
+        "errors": {
+          "too_large": "该文件超过 20 MB。请尝试导出更小的文件，或直接粘贴文本。",
+          "unsupported_type": "不支持该文件类型。请尝试 PDF、DOCX、TXT、CSV 或图片。",
+          "mime_mismatch": "文件与其类型不符。请重新导出后再试。",
+          "magic_mismatch": "文件似乎已损坏。请重新导出后再试，或直接粘贴文本。",
+          "empty_file": "该文件是空的。",
+          "av_infected": "该文件未通过恶意软件扫描，已被拒绝。",
+          "parse_failed": "我们无法从该文件中读出计划。请尝试改为粘贴文本。"
+        }
+      },
+      "review": {
+        "title": "审核解析出的计划",
+        "banner": "草稿已保存——尚未用于教学。确认无误后即可发布。",
+        "confidence": "解析置信度",
+        "lowConfidence": "请检查这个单元——我们对它不太确定。",
+        "unitTitle": "单元标题",
+        "duration": "周数",
+        "topics": "主题",
+        "objectives": "学习目标",
+        "vocabulary": "词汇",
+        "standards": "标准",
+        "addUnit": "添加单元",
+        "removeUnit": "删除单元",
+        "addObjective": "添加目标",
+        "validate": "验证标准",
+        "validating": "正在对照标准目录检查……",
+        "validName": "已验证",
+        "invalidName": "无法识别——请修正或删除",
+        "pendingName": "尚未验证",
+        "catalogueDown": "无法验证（服务不可用）",
+        "savedToast": "草稿已保存",
+        "validatedToast": "{valid} 项已验证，{invalid} 项需要处理",
+        "term": "第 {n} 学期",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "empty": "没有等待审核的内容。"
+      },
+      "publish": {
+        "cta": "发布",
+        "title": "发布此计划",
+        "scopeLearners": "学生",
+        "scopeClassroom": "全班",
+        "effectiveFrom": "开始日期",
+        "effectiveTo": "结束日期（可选）",
+        "changeSummary": "更改内容（可选）",
+        "invariantImmutable": "已发布的版本无法编辑——如需更正，将创建新版本。",
+        "invariantHistory": "已完成的课程会保留其原始记录，即使之后有更新。",
+        "invariantStandards": "只有经过验证的标准才会被标注为已验证。",
+        "ackUnverified": "在不声明已验证标准的情况下发布",
+        "publishedToast": "已发布——现在有 {count} 名学生按此计划学习",
+        "scheduledToast": "已排期——将于 {date} 开始",
+        "blockedInvalid": "发布前请修正或删除无法识别的标准。",
+        "blockedUnverified": "请先验证标准，或确认在不含已验证声明的情况下发布。"
+      },
+      "versions": {
+        "title": "版本历史",
+        "active": "生效中",
+        "archived": "已归档",
+        "superseded": "已被取代",
+        "archive": "归档",
+        "archiveConfirm": "学生将回退到下一个课程来源。已完成的课程会保留其历史记录。",
+        "archivedToast": "版本已归档",
+        "historicalNote": "已完成的学习会话会保留当时授课所用的版本。",
+        "draft": "草稿",
+        "approved": "已批准",
+        "emptyBody": "已发布的计划会显示在这里。"
+      },
+      "documents": {
+        "title": "源文档",
+        "parseFailed": "无法读取此文件",
+        "retryParse": "重新尝试解析",
+        "queued": "等待解析",
+        "parsing": "解析中……",
+        "parsed": "已解析",
+        "infected": "未通过恶意软件扫描",
+        "download": "下载",
+        "empty": "还没有源文档。"
+      },
+      "subjects": {
+        "math": "数学",
+        "reading": "阅读",
+        "science": "科学",
+        "social_studies": "社会研究",
+        "ela": "英语语言艺术",
+        "other": "其他"
+      },
+      "mine": {
+        "empty": "还没有课程——上传或编写一个即可开始。"
+      }
     }
   },
   "marketing": {
@@ -8178,6 +8447,63 @@
       "platformNote": "平台合规由 AIVO 管理。",
       "platformLink": "访问信任中心",
       "close": "关闭"
+    },
+    "curriculumLibrary": {
+      "title": "课程库",
+      "subtitle": "您学区的权威版本、分配和覆盖情况。",
+      "tabs": {
+        "library": "课程库",
+        "mapping": "位置映射与政策",
+        "coverage": "覆盖情况"
+      },
+      "sources": "来源与文档",
+      "versions": "版本",
+      "reviewQueue": "审核队列",
+      "assignments": "分配",
+      "coverage": {
+        "assigned": "已分配 {pct}%",
+        "overrides": "{count} 项教师覆盖设置",
+        "unmapped": "{count} 名学习者没有课程来源",
+        "stale": "{count} 项将在 30 天内到期"
+      },
+      "approve": "批准",
+      "reject": "驳回",
+      "publish": "发布",
+      "assign": "分配",
+      "assignScope": {
+        "district": "整个学区",
+        "school": "学校",
+        "grade": "年级"
+      },
+      "effectiveFrom": "生效日期",
+      "effectiveTo": "失效日期",
+      "rollback": "回滚",
+      "rollbackConfirm": "之后的课程将使用上一版本。已完成的课程会保留其历史记录。",
+      "publishedToast": "版本已发布",
+      "assignedToast": "已分配到 {count} 个范围",
+      "rollbackToast": "已回滚——上一版本已生效",
+      "emptyLibrary": "还没有课程版本。请上传文档或批准教师提交的内容。",
+      "distinctions": "位置映射决定适用哪些标准。课程库存放课程内容。分配决定谁按哪个版本学习。课程会准确记录实际使用的内容。",
+      "approvedToast": "版本已批准",
+      "rejectedToast": "版本已驳回",
+      "endedToast": "分配已结束",
+      "rejectReason": "驳回的原因是什么？",
+      "endReason": "结束此分配的原因是什么？",
+      "changeSummary": "更改内容",
+      "acceptUnverified": "在不声明已验证标准的情况下发布",
+      "secondApprovalAck": "我既是此版本的批准人也是发布人，并对单人批准的发布承担责任。",
+      "readyToPublish": "可以发布",
+      "publishedTile": "已发布",
+      "allStatuses": "所有状态",
+      "columns": {
+        "subject": "科目",
+        "status": "状态"
+      },
+      "standardsSummary": "{valid} 项已验证 · {invalid} 项无效 · {pending} 项未验证",
+      "objectivesCount": "{count} 个学习目标",
+      "previousVersionHint": "可重新发布上一版本 {title} 以回滚。",
+      "noDistrictIds": "此租户的学习者中尚未找到学区标识。",
+      "unassignedSchool": "无学校"
     }
   },
   "mobile": {
@@ -9824,7 +10150,10 @@
         "careTeam": "{name}的关护团队",
         "careTeamSub": "每个人只能看到您允许的内容。",
         "manageCareTeam": "管理关护团队",
-        "parentEmailPlaceholder": "parent@email.com"
+        "parentEmailPlaceholder": "parent@email.com",
+        "tabCurriculum": "课程",
+        "curriculumConnectHint": "请在网页版 AIVO 中连接学校——设置完成后，此标签页会自动更新。",
+        "curriculumChangeSchoolHint": "如需更改学校或位置，请使用网页版 AIVO。"
       },
       "brainCloneWatch": {
         "confHigh": "高置信度",
@@ -10436,7 +10765,10 @@
         "noSubjectMatch": "无匹配科目",
         "uploadedMatched": "已上传 {fileName} — 已匹配到 {subjects}。",
         "uploadedStored": "已上传 {fileName} — 已保存，暂无匹配的导师科目。",
-        "uploadFailed": "上传失败 - 请重试。"
+        "uploadFailed": "上传失败 - 请重试。",
+        "back": "返回",
+        "linkedRequest": "已关联到为 {learner} 发起的请求。",
+        "editOnWeb": "在手机上只能查看审核内容——单元编辑仍需在网页版进行。您可以在这里验证标准、发布和归档。"
       },
       "tutors": {
         "minLeftThisWeek": "本周还剩 {min} 分钟",
