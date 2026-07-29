@@ -20,7 +20,9 @@ import {
   assertAdminEnterpriseProdGuards,
   assertMfaKeyConfigured,
   registerAdminIpAllowlist,
+  assertBootEnv,
 } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerUserRoutes } from "./routes/users.js";
@@ -165,6 +167,7 @@ function assertProductionEnv(): void {
 
 export async function buildApp() {
   assertProductionEnv();
+  assertBootEnv(bootEnvContract);
   await initKeys();
   // Fail fast at boot — never let an MFA-encryption-key misconfiguration
   // become a latent issue that only surfaces when a user tries to enroll

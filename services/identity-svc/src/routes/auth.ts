@@ -18,6 +18,7 @@ import {
   adminAuditLog,
   tenantMemberships,
   districtSettings,
+  emailOutbox,
 } from "@aivo/db";
 import {
   evaluatePassword,
@@ -25,6 +26,8 @@ import {
   isInternalRoleForPolicy,
   PASSWORD_HISTORY_DEPTH,
   PLATFORM_ADMIN_ROLES,
+  internalServiceToken,
+  internalServiceTokenCandidates,
 } from "@aivo/security";
 import {
   signJWT,
@@ -299,8 +302,47 @@ function requireCommsUrl(): string {
   return "http://localhost:3003";
 }
 const COMMS_URL = requireCommsUrl();
-const INTERNAL_KEY =
-  process.env.INTERNAL_SERVICE_KEY || (IS_PROD_AUTH ? "" : "aivo-internal-dev-key");
+
+/**
+ * Client-supplied emails are matched and stored case-insensitively. Register
+ * stores the lowercased address; lookups compare on lower(email) so accounts
+ * created before normalization (mixed-case rows) keep working. Without this,
+ * a signup as "Jane.Doe@Gmail.com" was unreachable forever: login, resend-
+ * verification, and forgot-password all lowercase their input and matched
+ * verbatim — "Invalid credentials" with every recovery path silently no-oping.
+ */
+const normalizeEmail = (email: string): string => email.trim().toLowerCase();
+const emailMatches = (email: string) => sql`lower(${users.email}) = ${normalizeEmail(email)}`;
+
+/**
+ * Timing-safe receiver check for `x-internal-key`, accepting the shared
+ * secret under EITHER env name (INTERNAL_SERVICE_TOKEN / INTERNAL_SERVICE_KEY
+ * — see @aivo/security internal-service-token). Keeps the constant-time
+ * comparison the previous single-candidate checks used.
+ */
+function timingSafeInternalKeyMatch(provided: string): boolean {
+  const a = Buffer.from(provided);
+  return internalServiceTokenCandidates().some((candidate) => {
+    const b = Buffer.from(candidate);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
+}
+
+/**
+ * Absolute origin for links embedded in emails. The register/resend callers
+ * reach this service via server-side fetch (no Origin header), so without a
+ * configured WEB_APP_URL the verify link used to render RELATIVE — an
+ * unclickable href in the email client. Production falls back to the
+ * canonical site rather than emitting a broken link.
+ */
+function webOriginFor(headerOrigin: string): string {
+  return (
+    process.env.WEB_APP_URL ||
+    process.env.APP_URL ||
+    headerOrigin ||
+    (IS_PROD_AUTH ? "https://aivolearning.com" : "http://localhost:3000")
+  );
+}
 
 /** Verification links are valid for 24h — long enough to survive a delayed
  *  inbox without leaving an indefinitely-redeemable credential around. */
@@ -311,8 +353,12 @@ const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
  *
  * Mirrors the forgot-password mechanics: only the sha256 of the token is
  * stored, any earlier unused token for the user is retired first (so a fresh
- * link always invalidates a stale one), and a comms failure is logged but
- * never thrown — registration/resend must not fail because email is down.
+ * link always invalidates a stale one), and a comms failure never throws —
+ * registration/resend must not fail because email is down. What it must ALSO
+ * never be is a silent drop (the F-20 contract family-svc invites follow):
+ * every attempt is recorded as a durable `email_outbox` row first, so a
+ * failed or unsent dispatch is visible in /platform/emails and drainable by
+ * the comms-svc outbox worker instead of vanishing into one log line.
  */
 async function issueAndSendEmailVerification(
   db: any,
@@ -339,18 +385,66 @@ async function issueAndSendEmailVerification(
       typeof (request.headers as Record<string, unknown>).origin === "string"
         ? ((request.headers as Record<string, unknown>).origin as string)
         : "";
-    const webOrigin = process.env.WEB_APP_URL || headerOrigin || "";
-    const verifyUrl = `${webOrigin}/verify-email?token=${rawToken}`;
+    const verifyUrl = `${webOriginFor(headerOrigin)}/verify-email?token=${rawToken}`;
+
+    // Durable enqueue BEFORE dispatch. Keyed per token so each resend gets its
+    // own row; template fields mirror comms-svc's verify_email render so a
+    // pending/failed row is drainable by the outbox worker unchanged.
+    const dedupeKey = `verify-email|${user.id}|${tokenHash.slice(0, 16)}`;
+    const recordOutbox = async (
+      status: "pending" | "sent" | "failed",
+      lastError?: string,
+    ): Promise<void> => {
+      const now = new Date();
+      await db
+        .insert(emailOutbox)
+        .values({
+          dedupeKey,
+          sendKind: "template",
+          toEmail: user.email,
+          templateAlias: "verify_email",
+          templateModel: { verifyUrl, name: user.name ?? "there" } as any,
+          tag: "verify_email",
+          metadata: { userId: user.id } as any,
+          status,
+          attempt: status === "pending" ? 0 : 1,
+          ...(status === "sent" ? { sentAt: now } : {}),
+          ...(status === "failed" ? { failedAt: now } : {}),
+          ...(lastError ? { lastError } : {}),
+        } as any)
+        .onConflictDoUpdate({
+          target: emailOutbox.dedupeKey,
+          // dedupe_key's unique index is partial (WHERE dedupe_key IS NOT
+          // NULL), so the ON CONFLICT arbiter must carry the same predicate.
+          targetWhere: sql`${emailOutbox.dedupeKey} is not null`,
+          set: {
+            status,
+            updatedAt: now,
+            ...(status === "sent" ? { sentAt: now } : {}),
+            ...(status === "failed" ? { failedAt: now, attempt: 1 } : {}),
+            ...(lastError ? { lastError } : {}),
+          },
+        } as any);
+    };
+    await recordOutbox("pending");
 
     const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/verify-email`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
+      headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken() },
       body: JSON.stringify({ to: user.email, verifyUrl, name: user.name }),
     }).catch(() => null);
 
     if (!commsRes || !commsRes.ok) {
-      request.log.error({ email: user.email }, "Failed to send verification email");
+      const detail = commsRes
+        ? `comms-svc rejected verify-email dispatch: HTTP ${commsRes.status}`
+        : "comms-svc unreachable for verify-email dispatch";
+      request.log.error({ email: user.email, detail }, "Failed to send verification email");
+      // Leave the row pending (not failed): the drain worker retries it, so a
+      // comms outage delays the email instead of dropping it.
+      await recordOutbox("pending", detail);
+      return;
     }
+    await recordOutbox("sent");
   } catch (err) {
     request.log.error({ err, userId: user.id }, "issueAndSendEmailVerification error");
   }
@@ -385,7 +479,7 @@ async function createAndSendMfaCode(
 
   const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/mfa-code`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
+    headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken()},
     body: JSON.stringify({ to: email, code, name }),
   }).catch(() => null);
 
@@ -576,10 +670,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       },
     },
     async (req, reply) => {
-      const { email, password, name, role } = req.body as any;
+      const { email: rawEmail, password, name, role } = req.body as any;
+      const email = normalizeEmail(rawEmail);
       const db = (app as any).db;
 
-      const existing = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      const existing = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (existing.length > 0) {
         return reply.status(409).send({ error: "Email already registered" });
       }
@@ -701,7 +796,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const { email, password } = req.body as any;
       const db = (app as any).db;
 
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user || !user.passwordHash) {
         return reply.status(401).send({ error: "Invalid credentials" });
       }
@@ -829,7 +924,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const genericError = "Invalid credentials";
 
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user || !user.passwordHash) {
         return reply.status(401).send({ error: genericError });
       }
@@ -965,13 +1060,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // Constant-time compare on the internal-key header (defense against
       // timing oracles). Fail closed if the env var is unset in prod.
       const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
-      const expected = INTERNAL_KEY;
-      if (!expected) {
+      if (internalServiceTokenCandidates().length === 0) {
         return reply.status(503).send({ error: "internal key not configured" });
       }
-      const a = Buffer.from(provided);
-      const b = Buffer.from(expected);
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      if (!timingSafeInternalKeyMatch(provided)) {
         return reply.status(401).send({ error: "unauthorized" });
       }
 
@@ -983,7 +1075,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const genericError = "Invalid SSO assertion";
 
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user) {
         // Never auto-provision platform operators — they must be invited
         // through the staff-management flow first. Return a generic error
@@ -1115,7 +1207,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }
       };
 
-      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
       if (!user || !user.passwordHash) {
         await emitDistrictLoginFailure(null, null, "unknown_user");
         return reply.status(401).send({ error: genericError });
@@ -1507,11 +1599,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
     async (req, reply) => {
       const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
-      const expected = INTERNAL_KEY;
-      if (!expected) return reply.status(503).send({ error: "internal key not configured" });
-      const a = Buffer.from(provided);
-      const b = Buffer.from(expected);
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      if (internalServiceTokenCandidates().length === 0) {
+        return reply.status(503).send({ error: "internal key not configured" });
+      }
+      if (!timingSafeInternalKeyMatch(provided)) {
         return reply.status(401).send({ error: "unauthorized" });
       }
 
@@ -1578,11 +1669,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
     async (req, reply) => {
       const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
-      const expected = INTERNAL_KEY;
-      if (!expected) return reply.status(503).send({ error: "internal key not configured" });
-      const a = Buffer.from(provided);
-      const b = Buffer.from(expected);
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      if (internalServiceTokenCandidates().length === 0) {
+        return reply.status(503).send({ error: "internal key not configured" });
+      }
+      if (!timingSafeInternalKeyMatch(provided)) {
         return reply.status(401).send({ error: "unauthorized" });
       }
 
@@ -1824,7 +1914,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         const [user] = await db
           .select()
           .from(users)
-          .where(eq(users.email, normalizedEmail))
+          .where(emailMatches(normalizedEmail))
           .limit(1);
 
         // Always return success to avoid account enumeration
@@ -1851,7 +1941,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
         const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/password-reset`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
+          headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken()},
           body: JSON.stringify({ to: user.email, resetUrl, name: user.name }),
         }).catch(() => null);
 
@@ -2074,7 +2164,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         const [user] = await db
           .select()
           .from(users)
-          .where(eq(users.email, normalizedEmail))
+          .where(emailMatches(normalizedEmail))
           .limit(1);
 
         if (user && !user.emailVerified) {
@@ -2234,7 +2324,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const [existing] = await db
         .select({ id: users.id, passwordHash: users.passwordHash, name: users.name })
         .from(users)
-        .where(and(eq(users.tenantId, invite.tenantId), eq(users.email, email)))
+        .where(and(eq(users.tenantId, invite.tenantId), emailMatches(email)))
         .limit(1);
 
       // §24/§12 — a guardian invite (role PARENT bound to a provisioned learner)
@@ -2926,10 +3016,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const updates: any = {};
       if (name) updates.name = name;
       if (email) {
-        const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+        const [existing] = await db.select().from(users).where(emailMatches(email)).limit(1);
         if (existing && existing.id !== payload.sub)
           return reply.status(409).send({ error: "Email already in use" });
-        updates.email = email;
+        updates.email = normalizeEmail(email);
       }
 
       if (Object.keys(updates).length === 0)
@@ -3212,7 +3302,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         // Best-effort notification email; never block login on comms failure.
         fetch(`${COMMS_URL}/api/comms/internal/mfa-recovery-used`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
+          headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken()},
           body: JSON.stringify({ to: user.email, name: user.name, remaining }),
         }).catch(() => null);
       }
@@ -3330,7 +3420,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/mfa-code`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-internal-key": INTERNAL_KEY },
+        headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken()},
         body: JSON.stringify({ to: user.email, code, name: user.name }),
       }).catch(() => null);
 
