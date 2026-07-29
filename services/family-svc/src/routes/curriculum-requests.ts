@@ -29,6 +29,14 @@ import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { SeatLimitError, withSeatReservation } from "../lib/collaboration-seats.js";
 import { sendTeamInviteEmail, TeamInviteEmailError } from "./learner-team.js";
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
+import {
+  actOnCurriculumRequestSchema,
+  cancelCurriculumRequestSchema,
+  createCurriculumRequestSchema,
+  listLearnerCurriculumRequestsSchema,
+  listTeacherCurriculumRequestsSchema,
+  resendCurriculumRequestSchema,
+} from "./schemas.js";
 
 const OPEN_STATUSES = ["SENT", "DELIVERED", "ACCEPTED", "IN_PROGRESS", "NEEDS_REVIEW"] as const;
 const DEFAULT_EXPIRY_DAYS = 30;
@@ -118,7 +126,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
   /** Parent creates (or idempotently reuses) a curriculum request. */
-  app.post("/api/learners/:learnerId/curriculum-requests", async (request, reply) => {
+  app.post("/api/learners/:learnerId/curriculum-requests", { schema: createCurriculumRequestSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
@@ -324,7 +332,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
   });
 
   /** Parent view: all requests for a learner. */
-  app.get("/api/learners/:learnerId/curriculum-requests", async (request, reply) => {
+  app.get("/api/learners/:learnerId/curriculum-requests", { schema: listLearnerCurriculumRequestsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
@@ -350,7 +358,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
    * ACCEPTED — email-only requests are lazily linked to the teacher's user
    * id here, at which point they become DELIVERED.
    */
-  app.get("/api/teacher/curriculum-requests", async (request, reply) => {
+  app.get("/api/teacher/curriculum-requests", { schema: listTeacherCurriculumRequestsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (claims.role !== "TEACHER") {
@@ -426,7 +434,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
   });
 
   /** Teacher accepts / declines / starts work; parent may not use this. */
-  app.patch("/api/curriculum-requests/:requestId", async (request, reply) => {
+  app.patch("/api/curriculum-requests/:requestId", { schema: actOnCurriculumRequestSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { requestId } = request.params as { requestId: string };
@@ -522,7 +530,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
   });
 
   /** Parent resends (renews) an open or expired request. */
-  app.post("/api/curriculum-requests/:requestId/resend", async (request, reply) => {
+  app.post("/api/curriculum-requests/:requestId/resend", { schema: resendCurriculumRequestSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { requestId } = request.params as { requestId: string };
@@ -615,7 +623,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
   });
 
   /** Parent cancels an open request; unpublished drafts can never activate. */
-  app.post("/api/curriculum-requests/:requestId/cancel", async (request, reply) => {
+  app.post("/api/curriculum-requests/:requestId/cancel", { schema: cancelCurriculumRequestSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { requestId } = request.params as { requestId: string };

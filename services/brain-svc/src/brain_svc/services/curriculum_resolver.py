@@ -895,11 +895,14 @@ async def resolve_curriculum_context(
         if val_reason:
             degradation_reason = degradation_reason or val_reason
 
-    picked_is_active = picked_assignment is not None and curriculum_source in (
-        SRC_TEACHER_PLAN,
-        SRC_SCHOOL,
-        SRC_DISTRICT,
+    # Narrowed alias: non-None exactly when an assignment-backed source won,
+    # so index/get uses below typecheck without repeating the compound guard.
+    active_assignment = (
+        picked_assignment
+        if curriculum_source in (SRC_TEACHER_PLAN, SRC_SCHOOL, SRC_DISTRICT)
+        else None
     )
+    picked_is_active = active_assignment is not None
     provenance = build_provenance(
         schooling_mode=schooling_mode,
         delivery_mode=delivery_mode,
@@ -919,7 +922,9 @@ async def resolve_curriculum_context(
         personalization_snapshot_version=None,
         degradation_reason=degradation_reason,
         curriculum_version_id=version_id if picked_is_active else None,
-        assignment_id=str(picked_assignment["assignment_id"]) if picked_is_active else None,
+        assignment_id=(
+            str(active_assignment["assignment_id"]) if active_assignment is not None else None
+        ),
         unit_id=active_unit_id if picked_is_active else None,
         objective_ids=[o["id"] for o in objective_details] if picked_is_active else [],
     )
@@ -950,8 +955,8 @@ async def resolve_curriculum_context(
         "curriculumVersionId": version_id if picked_is_active else None,
         "sourceStatus": source_status,
         "sourceAuthority": (
-            str(picked_assignment.get("authority_name") or "") or None
-            if picked_is_active
+            str(active_assignment.get("authority_name") or "") or None
+            if active_assignment is not None
             else None
         ),
         "affiliation": {
@@ -963,10 +968,10 @@ async def resolve_curriculum_context(
         "course": (
             {
                 "id": version_id,
-                "code": picked_assignment.get("course_code"),
-                "name": picked_assignment.get("course_name") or picked_assignment.get("version_title"),
+                "code": active_assignment.get("course_code"),
+                "name": active_assignment.get("course_name") or active_assignment.get("version_title"),
             }
-            if picked_is_active
+            if active_assignment is not None
             else None
         ),
         "framework": framework,

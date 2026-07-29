@@ -45,6 +45,20 @@ import {
 } from "../lib/curriculum-storage.js";
 import { enqueueParseJob, kickParseQueue } from "../lib/curriculum-parse.js";
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
+import {
+  archiveCurriculumVersionSchema,
+  downloadCurriculumDocumentSchema,
+  getCurriculumVersionSchema,
+  listAssignableCurriculumLearnersSchema,
+  listCurriculumDocumentsSchema,
+  listCurriculumVersionsSchema,
+  parseCurriculumDocumentSchema,
+  publishCurriculumVersionSchema,
+  saveCurriculumVersionUnitsSchema,
+  updateCurriculumVersionMetaSchema,
+  uploadCurriculumDocumentSchema,
+  validateCurriculumStandardsSchema,
+} from "./schemas.js";
 
 const CURRICULUM_SVC_URL = process.env.CURRICULUM_SVC_URL || "http://localhost:3013";
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
@@ -200,7 +214,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   /** Upload (file or pasted text) → document + queued parse job. */
   app.post(
     "/api/teacher/curriculum/documents",
-    { bodyLimit: 30 * 1024 * 1024 },
+    { bodyLimit: 30 * 1024 * 1024, schema: uploadCurriculumDocumentSchema },
     async (request, reply) => {
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
@@ -332,7 +346,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   );
 
   /** Teacher's own documents with pipeline state. */
-  app.get("/api/teacher/curriculum/documents", async (request, reply) => {
+  app.get("/api/teacher/curriculum/documents", { schema: listCurriculumDocumentsSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const docs = await db
@@ -368,7 +382,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   });
 
   /** Authenticated download (uploader only) — no public URLs, ever. */
-  app.get("/api/teacher/curriculum/documents/:documentId/download", async (request, reply) => {
+  app.get("/api/teacher/curriculum/documents/:documentId/download", { schema: downloadCurriculumDocumentSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { documentId } = request.params as { documentId: string };
@@ -394,7 +408,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   });
 
   /** Retry a failed/dead-letter parse (replay = flip back to pending). */
-  app.post("/api/teacher/curriculum/documents/:documentId/parse", async (request, reply) => {
+  app.post("/api/teacher/curriculum/documents/:documentId/parse", { schema: parseCurriculumDocumentSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { documentId } = request.params as { documentId: string };
@@ -442,7 +456,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   });
 
   /** Teacher's versions (drafts + published), newest first. */
-  app.get("/api/teacher/curriculum/versions", async (request, reply) => {
+  app.get("/api/teacher/curriculum/versions", { schema: listCurriculumVersionsSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { status } = request.query as { status?: string };
@@ -485,7 +499,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   });
 
   /** Full draft/version detail for the review editor. */
-  app.get("/api/teacher/curriculum/versions/:versionId", async (request, reply) => {
+  app.get("/api/teacher/curriculum/versions/:versionId", { schema: getCurriculumVersionSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { versionId } = request.params as { versionId: string };
@@ -501,7 +515,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   });
 
   /** Edit metadata pre-publish (published versions are immutable). */
-  app.patch("/api/teacher/curriculum/versions/:versionId", async (request, reply) => {
+  app.patch("/api/teacher/curriculum/versions/:versionId", { schema: updateCurriculumVersionMetaSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { versionId } = request.params as { versionId: string };
@@ -539,7 +553,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
    * Replace the full unit/objective/standard structure (the review editor
    * saves wholesale — simple, order-correct, and only possible pre-publish).
    */
-  app.put("/api/teacher/curriculum/versions/:versionId/units", async (request, reply) => {
+  app.put("/api/teacher/curriculum/versions/:versionId/units", { schema: saveCurriculumVersionUnitsSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { versionId } = request.params as { versionId: string };
@@ -625,6 +639,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   /** Validate every standard code against the curriculum-svc catalogue. */
   app.post(
     "/api/teacher/curriculum/versions/:versionId/validate-standards",
+    { schema: validateCurriculumStandardsSchema },
     async (request, reply) => {
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
@@ -733,7 +748,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
    * standards, no unacknowledged unvalidated standards, and an ACCEPTED
    * relationship to every target learner (or ownership of the classroom).
    */
-  app.post("/api/teacher/curriculum/versions/:versionId/publish", async (request, reply) => {
+  app.post("/api/teacher/curriculum/versions/:versionId/publish", { schema: publishCurriculumVersionSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { versionId } = request.params as { versionId: string };
@@ -1039,7 +1054,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   });
 
   /** Archive a published version (ends its assignments; history intact). */
-  app.post("/api/teacher/curriculum/versions/:versionId/archive", async (request, reply) => {
+  app.post("/api/teacher/curriculum/versions/:versionId/archive", { schema: archiveCurriculumVersionSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { versionId } = request.params as { versionId: string };
@@ -1083,7 +1098,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   });
 
   /** Learners the teacher may assign to (ACCEPTED relationships only). */
-  app.get("/api/teacher/curriculum/assignable-learners", async (request, reply) => {
+  app.get("/api/teacher/curriculum/assignable-learners", { schema: listAssignableCurriculumLearnersSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const rels = await db

@@ -29,6 +29,7 @@ import {
   learners,
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import { getLearnerCurriculumHubSchema } from "./schemas.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
@@ -95,7 +96,7 @@ function deriveState(args: {
 export async function registerCurriculumHubRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
-  app.get("/api/family/learners/:learnerId/curriculum", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/curriculum", { schema: getLearnerCurriculumHubSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
