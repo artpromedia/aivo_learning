@@ -8,21 +8,21 @@
       "locales": {
         "es": {
           "present": true,
-          "fallbackKeys": 278,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "fr": {
           "present": true,
-          "fallbackKeys": 278,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "de": {
           "present": true,
-          "fallbackKeys": 278,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "pt": {
           "present": true,
