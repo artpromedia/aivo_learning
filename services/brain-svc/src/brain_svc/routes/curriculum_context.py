@@ -61,4 +61,21 @@ async def get_curriculum_context(
         on_date=_require_iso_date_or_none(on),
         requested_activity=activity,
     )
+    # The observability spine for coverage/fallback dashboards: one
+    # structured line per resolution with the outcome dimensions only —
+    # never learner names, objective text, or location.
+    logger.info(
+        "curriculum_context_resolved",
+        extra={
+            "subject": subject,
+            "curriculumSource": ctx.get("curriculumSource"),
+            "sourceStatus": ctx.get("sourceStatus"),
+            "deliveryMode": ctx.get("deliveryMode"),
+            "fallbackUsed": ctx.get("fallbackUsed"),
+            "degradationReason": ctx.get("degradationReason"),
+            "hasVersion": bool(ctx.get("curriculumVersionId")),
+            "objectiveCount": len(ctx.get("objectiveDetails") or []),
+            "affiliationConfirmed": bool((ctx.get("affiliation") or {}).get("confirmed")),
+        },
+    )
     return ctx

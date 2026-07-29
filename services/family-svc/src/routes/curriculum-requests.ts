@@ -28,6 +28,7 @@ import { emitFamilyAudit } from "../lib/audit.js";
 import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { SeatLimitError, withSeatReservation } from "../lib/collaboration-seats.js";
 import { sendTeamInviteEmail, TeamInviteEmailError } from "./learner-team.js";
+import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 
 const OPEN_STATUSES = ["SENT", "DELIVERED", "ACCEPTED", "IN_PROGRESS", "NEEDS_REVIEW"] as const;
 const DEFAULT_EXPIRY_DAYS = 30;
@@ -488,6 +489,31 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
           ? `Curriculum request for ${row.subject} was declined`
           : `Your ${row.subject} curriculum request was ${t.to === "IN_PROGRESS" ? "started" : "accepted"}`,
     });
+    if (t.to === "DECLINED") {
+      // Durable email for the terminal decline (F-20 outbox rail).
+      try {
+        const [parentRow] = await db
+          .select({ email: users.email })
+          .from(users)
+          .where(eq(users.id, row.parentId));
+        const [learnerRow] = await db
+          .select({ name: learners.name })
+          .from(learners)
+          .where(eq(learners.id, row.learnerId));
+        if (parentRow?.email) {
+          await sendCurriculumUpdateEmail(db, app.log, {
+            to: parentRow.email,
+            learnerId: row.learnerId,
+            learnerFirstName: String(learnerRow?.name || "Your learner").split(/\s+/)[0]!,
+            subject: row.subject,
+            kind: "declined",
+            tenantId: row.tenantId,
+          });
+        }
+      } catch (err: any) {
+        app.log.warn({ err: err?.message }, "decline email failed");
+      }
+    }
     const [updated] = await db
       .select()
       .from(curriculumRequests)

@@ -20,6 +20,8 @@ export function renderTemplate(
       return renderWelcome(data);
     case "collaboration_invite":
       return renderCollaborationInvite(data);
+    case "curriculum_update":
+      return renderCurriculumUpdate(data);
     case "password_reset":
       return renderPasswordReset(data);
     case "verify_email":
@@ -205,6 +207,52 @@ function renderCollaborationInvite(data: TemplateData) {
     html,
     text: `${inviterName} invited you to join ${learnerName}'s learning team as a ${role}. Accept the invitation to get started.`,
   };
+}
+
+/**
+ * GEN-ED Curriculum Alignment (ADR 0013) — parent notification when a
+ * curriculum request changes state (published / declined / needs another
+ * look). Minimal PII by design: learner first name, subject, and the change
+ * kind only — never curriculum content, files, or teacher email addresses.
+ */
+function renderCurriculumUpdate(data: TemplateData) {
+  const learnerName = (data.learnerName as string) || "Your learner";
+  const subjectName = (data.subject as string) || "a subject";
+  const kind = String(data.kind || "published");
+  const actionUrl = (data.actionUrl as string) || "#";
+  const lName = esc(learnerName);
+  const sName = esc(subjectName);
+  const copy: Record<string, { subject: string; heading: string; body: string; emoji: string }> = {
+    published: {
+      subject: `${learnerName}'s ${subjectName} plan is ready`,
+      heading: `${sName} now follows the teacher's plan`,
+      body: `The curriculum you requested has been reviewed and published. ${lName}'s ${sName} lessons now follow what their class is working on.`,
+      emoji: "📚",
+    },
+    declined: {
+      subject: `Update on ${learnerName}'s ${subjectName} curriculum request`,
+      heading: `The ${sName} request was declined`,
+      body: `The teacher declined this curriculum request. ${lName} keeps learning with the current source, and you can send a new request any time.`,
+      emoji: "📫",
+    },
+    expired: {
+      subject: `Your ${subjectName} curriculum request expired`,
+      heading: `The ${sName} request expired`,
+      body: `The request wasn't answered in time. You can resend it from ${lName}'s Curriculum tab.`,
+      emoji: "⏳",
+    },
+  };
+  const c = copy[kind] ?? copy.published!;
+  const html = simpleArchetype({
+    subject: c.subject,
+    emoji: c.emoji,
+    heading: c.heading,
+    bodyHtml: `<p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#64748B;line-height:1.6;margin:0;">${c.body}</p>`,
+    cta: { href: actionUrl, label: "See the details" },
+    footerLines: [BRAND_NAME],
+    footerLinks: [{ label: "Help center", href: HELP_URL }],
+  });
+  return { subject: c.subject, html, text: `${c.heading}. ${c.body}` };
 }
 
 // Archetype 04 (Password reset).

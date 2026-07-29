@@ -1270,6 +1270,12 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             subjectId: session.subject,
             before: existing.length > 0 ? (existing[0].masteryScore ?? 0) : 0,
             after: score as number,
+            // Evidence provenance: which published curriculum this movement
+            // was earned against (recorded on the session at create time).
+            curriculumVersionId: (session as any).curriculumVersionId ?? null,
+            curriculumObjectiveIds: Array.isArray((session as any).curriculumObjectiveIds)
+              ? ((session as any).curriculumObjectiveIds as string[])
+              : [],
           });
 
           if (existing.length > 0) {

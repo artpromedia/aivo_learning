@@ -60,6 +60,14 @@ export interface MasteryMovement {
   subjectKey?: string;
   before: number;
   after: number;
+  /**
+   * GEN-ED Curriculum Alignment (ADR 0013): the PUBLISHED curriculum this
+   * evidence was earned against, when the session was curriculum-synced.
+   * Recommendation candidates can then reference real objective ids instead
+   * of free-form topic strings; absent for fallback/supplemental runs.
+   */
+  curriculumVersionId?: string | null;
+  curriculumObjectiveIds?: string[];
 }
 
 export function buildMasterySignals(movements: MasteryMovement[]): Array<{
@@ -82,6 +90,10 @@ export function buildMasterySignals(movements: MasteryMovement[]): Array<{
       after: m.after,
       levelBefore: masteryLevelFromScore(m.before),
       levelAfter: masteryLevelFromScore(m.after),
+      ...(m.curriculumVersionId ? { curriculumVersionId: m.curriculumVersionId } : {}),
+      ...(m.curriculumObjectiveIds?.length
+        ? { curriculumObjectiveIds: m.curriculumObjectiveIds }
+        : {}),
     },
   }));
 }

@@ -44,6 +44,7 @@ import {
   validateCurriculumFile,
 } from "../lib/curriculum-storage.js";
 import { enqueueParseJob, runOneParseJob } from "../lib/curriculum-parse.js";
+import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 
 const CURRICULUM_SVC_URL = process.env.CURRICULUM_SVC_URL || "http://localhost:3013";
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
@@ -976,6 +977,31 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         } as any);
       } catch (err: any) {
         app.log.warn({ err: err?.message }, "publish notification failed");
+      }
+      // Durable email (F-20 outbox rail; minimal PII).
+      try {
+        const { users: usersTable, learners: learnersTable } = await import("@aivo/db");
+        const { eq: eqOp } = await import("drizzle-orm");
+        const [parentRow] = await db
+          .select({ email: usersTable.email })
+          .from(usersTable)
+          .where(eqOp(usersTable.id, reqRow.parentId));
+        const [learnerRow] = await db
+          .select({ name: learnersTable.name })
+          .from(learnersTable)
+          .where(eqOp(learnersTable.id, reqRow.learnerId));
+        if (parentRow?.email) {
+          await sendCurriculumUpdateEmail(db, app.log, {
+            to: parentRow.email,
+            learnerId: reqRow.learnerId,
+            learnerFirstName: String(learnerRow?.name || "Your learner").split(/\s+/)[0]!,
+            subject: version.subject,
+            kind: "published",
+            tenantId: version.tenantId,
+          });
+        }
+      } catch (err: any) {
+        app.log.warn({ err: err?.message }, "publish email failed");
       }
     }
 

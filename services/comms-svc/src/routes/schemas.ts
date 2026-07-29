@@ -278,6 +278,10 @@ export const internalTeamInviteSchema = internalSchema(
   "internalSendTeamInvite",
   "Internal: send a learning-team invite email",
 );
+export const internalCurriculumUpdateSchema = internalSchema(
+  "internalSendCurriculumUpdate",
+  "Internal: send a curriculum request/publication update email to a parent",
+);
 export const internalPasswordResetSchema = internalSchema(
   "internalSendPasswordReset",
   "Internal: send a password-reset email",
