@@ -2186,6 +2186,270 @@
           "title": "Célébrer les petites victoires"
         }
       ],
+      "articleTakeaway": "À retenir",
+      "printGuide": "Imprimer ce guide",
+      "articles": {
+        "building-reading-stamina-at-home": {
+          "intro": "L’endurance de lecture, c’est la capacité de votre enfant à rester dans un livre confortablement — sans frustration, sans gigoter, sans abandonner. Comme l’endurance physique, elle se construit par une pratique courte et régulière, pas par des séances marathon. Ces routines la développent en douceur, quelques minutes calmes à la fois.",
+          "sections": [
+            {
+              "heading": "Commencez plus petit que nécessaire",
+              "body": "Débutez par une durée que votre enfant sait déjà tenir jusqu’au bout — même trois minutes comptent. Finir une séance sur un « c’était facile » construit la confiance qui rend possible la séance de demain. C’est la réussite, pas la lutte, qui étire l’endurance."
+            },
+            {
+              "heading": "Même heure, même endroit",
+              "body": "Accrochez la lecture à un moment qui existe déjà chaque jour : après le goûter, avant le coucher, juste après que le cartable est posé sur son crochet. Un créneau prévisible supprime la négociation quotidienne, et le coin familier devient un signal qui dit « c’est l’heure de lire »."
+            },
+            {
+              "heading": "Laissez votre enfant choisir le livre",
+              "body": "L’endurance grandit plus vite avec des livres que votre enfant a vraiment envie d’ouvrir — même si cela signifie le même livre de dinosaures pendant deux semaines, ou une bande dessinée plutôt qu’un roman. Relire ses préférés développe la fluidité ; choisir donne le sentiment d’être aux commandes."
+            },
+            {
+              "heading": "Ajoutez une minute, pas cinq",
+              "body": "Quand la durée actuelle semble facile pendant une semaine entière, ajoutez une seule minute. Ces minuscules augmentations sont invisibles pour votre enfant mais s’accumulent vite : une minute de plus par semaine, c’est une demi-heure de lecture quotidienne supplémentaire en une année scolaire."
+            },
+            {
+              "heading": "Gardez la chaleur, pas les notes",
+              "body": "Asseyez-vous tout près, riez aux passages drôles et laissez passer les erreurs sans corriger, sauf si votre enfant le demande. Si une séance tourne mal, écourtez-la simplement et réessayez demain — une journée difficile ne défait jamais l’habitude, mais l’appréhension, elle, le peut."
+            }
+          ],
+          "takeaway": "Court, réussi, quotidien. Protégez d’abord la chaleur de la routine, et les minutes se chargeront du reste."
+        },
+        "understanding-your-child-s-iep": {
+          "intro": "L’IEP (programme éducatif individualisé) est le plan écrit qui décrit comment l’école de votre enfant soutiendra ses apprentissages. Il peut sembler dense, mais chaque IEP est construit à partir des mêmes quelques sections — et une fois que vous savez lire chacune d’elles, vous pouvez défendre votre enfant dans toutes.",
+          "sections": [
+            {
+              "heading": "Niveaux actuels : où en est votre enfant",
+              "body": "Souvent appelée PLAAFP, cette section décrit les compétences, forces et besoins actuels de votre enfant. Lisez-la en premier et lisez-la d’un œil critique : tout le reste du plan devrait découler de ce qui y est écrit. Si vous n’y reconnaissez pas votre enfant, dites-le."
+            },
+            {
+              "heading": "Objectifs : où va votre enfant",
+              "body": "Les objectifs annuels indiquent ce que votre enfant est censé accomplir en un an, et chacun devrait être mesurable — vous devriez pouvoir dire s’il a été atteint. Les objectifs vagues comme « améliorera sa lecture » méritent d’être questionnés ; « lira 60 mots par minute avec 95 % de précision » est un objectif que vous pouvez suivre."
+            },
+            {
+              "heading": "Services : l’aide que reçoit votre enfant",
+              "body": "Cette section liste les soutiens précis — enseignement spécialisé, orthophonie, ergothérapie — avec les minutes par semaine, la taille du groupe et le lieu. Les minutes sont des engagements, pas des estimations. Si un service change, l’IEP doit être mis à jour."
+            },
+            {
+              "heading": "Aménagements et modifications",
+              "body": "Les aménagements changent COMMENT votre enfant apprend le même contenu : temps supplémentaire, pauses pour bouger, textes lus à voix haute. Les modifications changent CE QUI est enseigné, par exemple un programme allégé. La distinction compte pour les notes et les diplômes, alors vérifiez que chaque soutien porte la bonne étiquette."
+            },
+            {
+              "heading": "Suivi des progrès et vos droits",
+              "body": "L’IEP précise comment et quand vous serez informé des progrès — au moins aussi souvent que les bulletins. Vous pouvez demander une réunion d’IEP à tout moment, pas seulement une fois par an, et votre consentement est requis avant tout changement majeur. Être en désaccord est une partie protégée du processus, pas une entorse à celui-ci."
+            }
+          ],
+          "takeaway": "Lisez d’abord les niveaux actuels, exigez des objectifs mesurables, et rappelez-vous : vous êtes membre à part entière de l’équipe IEP, tous les jours de l’année."
+        },
+        "sensory-friendly-study-spaces": {
+          "intro": "Pour beaucoup d’enfants, le plus dur dans les devoirs, ce n’est pas le travail — c’est l’environnement. Un espace de travail adapté au confort sensoriel réduit les images, les sons et les inconforts qui épuisent l’attention en silence, pour que davantage d’énergie de votre enfant aille à l’apprentissage.",
+          "sections": [
+            {
+              "heading": "Choisissez l’endroit ensemble",
+              "body": "Faites le tour de la maison avec votre enfant et observez où il s’installe naturellement. Un coin de la cuisine peut valoir mieux qu’un bureau dédié s’il s’y sent en sécurité et proche de vous. Le meilleur espace est celui où votre enfant reviendra vraiment demain."
+            },
+            {
+              "heading": "Adoucissez la lumière et le son",
+              "body": "L’éclairage cru du plafond et le bruit de fond sont les deux fuites d’attention invisibles les plus courantes. Essayez une lampe de bureau chaleureuse plutôt que le plafonnier, et proposez un casque ou une musique instrumentale douce. Observez ce que fait votre enfant dans l’espace — plisser les yeux, sursauter, chercher le silence — et ajustez en conséquence."
+            },
+            {
+              "heading": "Laissez le corps bouger",
+              "body": "L’immobilité n’est pas la concentration. Un coussin d’équilibre, un élastique tendu entre les pieds de la chaise ou la permission de travailler debout peuvent donner au corps ce dont il a besoin pour que l’esprit se pose. Si votre enfant gigote, intégrez le mouvement au lieu de le combattre."
+            },
+            {
+              "heading": "Dégagez le champ visuel",
+              "body": "Un bureau encombré est un mur de petites distractions. Ne gardez sous les yeux que le matériel de la tâche en cours et rangez le reste dans une boîte fermée ou un tiroir. Un mur nu ou un simple paravent devant le bureau offre aux yeux sollicités un endroit où se reposer."
+            },
+            {
+              "heading": "Composez un kit de retour au calme",
+              "body": "Gardez à portée une petite boîte avec deux ou trois objets apaisants choisis par votre enfant — un objet à manipuler, un casque antibruit, une photo préférée, une gourde. Quand la surcharge monte, le kit transforme « calme-toi » : ce n’est plus une consigne, c’est un endroit où aller."
+            }
+          ],
+          "takeaway": "Concevez avec votre enfant, pas à sa place : tamisez la lumière, invitez le mouvement, désencombrez, et gardez le retour au calme à portée de main."
+        },
+        "talking-about-feelings": {
+          "intro": "Les moments consacrés aux émotions n’ont pas besoin d’être de grandes conversations. Des échanges courts et prévisibles — avec des mots simples et sans pression — apprennent à votre enfant que les émotions peuvent être nommées et partagées sans danger. Ces phrases vous donnent un point de départ.",
+          "sections": [
+            {
+              "heading": "Nommer pour apprivoiser",
+              "body": "Une émotion qui a un nom est plus facile à gérer qu’une tempête sans nom. Proposez des mots en douceur, comme des observations, pas des verdicts : « Tes poings sont serrés — je me demande si tu es frustré. » Vous prêtez du vocabulaire à votre enfant en attendant que le sien pousse."
+            },
+            {
+              "heading": "Choisissez les moments calmes",
+              "body": "Le cœur d’une crise est le pire moment pour parler des émotions — le cerveau qui réfléchit est déconnecté. Gardez les conversations pour les moments calmes et complices : en voiture, au coucher, côte à côte plutôt que face à face. Parlez DES tempêtes quand le soleil brille."
+            },
+            {
+              "heading": "Des phrases qui ouvrent des portes",
+              "body": "Essayez « Quel a été le meilleur moment et le plus difficile aujourd’hui ? », « Ça avait l’air compliqué — tu veux m’en parler ? », ou simplement « Je suis là quand tu veux. » Évitez « Pourquoi as-tu fait ça ? » — une question en pourquoi demande à l’enfant d’expliquer ce que souvent il ne comprend pas encore lui-même."
+            },
+            {
+              "heading": "Utilisez des images et des échelles",
+              "body": "Beaucoup d’enfants savent pointer avant de savoir expliquer. Un tableau des émotions, des cartes émojis ou une simple échelle de 1 à 5 — « c’est gros comment ? » — leur donnent un moyen de répondre sans chercher les mots. Pour les enfants qui parlent peu, ces outils SONT la conversation : accueillez un doigt tendu comme une phrase complète."
+            },
+            {
+              "heading": "Montrez l’exemple à voix haute",
+              "body": "Laissez votre enfant vous entendre nommer vos propres émotions et les gérer : « Je me sens bousculée, alors je vais prendre trois grandes respirations. » Vous lui prouvez que tout le monde a des émotions — et que tout le monde a droit à des stratégies aussi."
+            }
+          ],
+          "takeaway": "Court, calme, et le doigt tendu compte comme une parole. Chaque émotion nommée est une réserve de force pour les jours plus durs."
+        },
+        "visual-schedules-that-stick": {
+          "intro": "Un emploi du temps visuel montre à votre enfant la forme de sa journée en images ou en mots qu’il peut voir, plutôt qu’en consignes à retenir de mémoire. Bien conçu, il apaise les batailles autour des transitions, car le messager devient l’emploi du temps — pas vous.",
+          "sections": [
+            {
+              "heading": "Pourquoi voir vaut mieux qu’entendre",
+              "body": "Les consignes orales s’évanouissent dès qu’elles sont prononcées, et la mémoire de travail est souvent le maillon faible des apprenants en plein développement. Un emploi du temps visuel, lui, reste en place. Votre enfant peut le consulter autant de fois que nécessaire sans demander, sans rappel, sans se sentir harcelé."
+            },
+            {
+              "heading": "Adaptez le format à votre enfant",
+              "body": "Utilisez des photos de vos vraies routines pour les petits ou les enfants qui lisent peu, des pictogrammes simples pour les lecteurs débutants, et de courtes listes écrites pour les lecteurs à l’aise. Moins d’étapes, c’est mieux : trois à cinq éléments couvrent la plupart des routines sans fatiguer l’œil."
+            },
+            {
+              "heading": "Construisez-le ensemble",
+              "body": "Laissez votre enfant prendre les photos, placer les cartes ou écrire les mots. Un emploi du temps qu’il a aidé à fabriquer lui appartient — et les enfants suivent leurs propres plans bien plus volontiers que les plans qu’on leur impose."
+            },
+            {
+              "heading": "Placez-le là où la routine se passe",
+              "body": "L’emploi du temps du matin se place à hauteur d’enfant près de la porte de la chambre, pas sur le tableau familial à l’autre bout de la maison. Ajoutez une façon de marquer l’avancée — retourner les cartes, déplacer une pince à linge, cocher une case. Ce petit « fait » physique est profondément satisfaisant et garde l’emploi du temps vivant."
+            },
+            {
+              "heading": "Anticipez l’imprévu avec une carte changement",
+              "body": "La vie dévie, et les plannings rigides volent en éclats. Introduisez une carte spéciale « aujourd’hui, c’est différent » et posez-la sur l’emploi du temps quand les plans changent, idéalement en prévenant. S’exercer à de petites surprises planifiées enseigne la souplesse — la carte changement rend l’imprévu lui-même prévisible."
+            }
+          ],
+          "takeaway": "Peu d’étapes, à hauteur d’enfant, construit ensemble — et une carte changement pour que l’emploi du temps plie au lieu de casser."
+        },
+        "phonics-games-for-ages-6-8": {
+          "intro": "La phonétique est le pont entre les lettres et les sons, et entre six et huit ans, il se traverse mieux au rythme du jeu. Ces jeux prennent quelques minutes, ne demandent presque aucun matériel et transforment l’entraînement aux sons en quelque chose que votre enfant réclame.",
+          "sections": [
+            {
+              "heading": "La chasse aux sons",
+              "body": "Choisissez un son du jour — disons /s/ — et traquez-le partout : sur les boîtes de céréales, les panneaux de rue, dans les mots du dîner. Repérer un son cible dans la nature entraîne l’oreille bien mieux qu’une fiche d’exercices, et le trajet en voiture devient la salle de classe."
+            },
+            {
+              "heading": "Assembler les sons, version rigolote",
+              "body": "Dites un mot étiré en ses sons — « ch…a…t » — et demandez à votre enfant de le recoller d’un coup, puis échangez les rôles. Prenez des voix rigolotes : voix de robot pour étirer, voix de fusée pour assembler vite. Le rire fait durer les répétitions, et les répétitions fabriquent des lecteurs."
+            },
+            {
+              "heading": "La marelle des lettres et des sons",
+              "body": "Tracez quelques lettres à la craie sur le trottoir ou scotchez des cartes au sol. Annoncez un son, et votre enfant saute sur la lettre qui le produit. Le mouvement ancre la mémoire — beaucoup d’enfants fixent le lien lettre-son plus vite par les pieds que par les cartes à mémoriser."
+            },
+            {
+              "heading": "Le jeu des lettres aimantées",
+              "body": "Formez un mot simple comme « rat » avec des lettres aimantées, puis changez une lettre pour créer un nouveau mot : rat, rit, lit, lis. Les échanges d’une seule lettre montrent précisément comment les sons deviennent de l’écrit — tout le jeu de la phonétique en miniature."
+            },
+            {
+              "heading": "Des manches courtes qui finissent sur une victoire",
+              "body": "Cinq minutes concentrées valent mieux que vingt à contrecœur. Arrêtez tant que c’est encore drôle, célébrez les mots réussis et laissez filer les sons manqués sans cérémonie — ils repasseront demain. L’objectif : un enfant pour qui les jeux de sons sont un plaisir."
+            }
+          ],
+          "takeaway": "Des minutes, du mouvement et de la fantaisie : de courtes manches ludiques construisent le pont lettres-sons plus vite que n’importe quel exercice répétitif."
+        },
+        "preparing-for-an-iep-meeting": {
+          "intro": "Une réunion d’IEP se passe d’autant mieux que vous y arrivez comme ce que vous êtes déjà : la personne qui connaît le mieux votre enfant. Un peu de préparation — un dossier, quelques observations et une courte liste de questions — transforme la réunion : elle cesse de vous arriver, vous aidez à la mener.",
+          "sections": [
+            {
+              "heading": "Quoi apporter",
+              "body": "Apportez l’IEP en cours avec vos notes en marge, les bulletins ou travaux récents, les éventuelles évaluations extérieures et un carnet. Si quelque chose à la maison raconte l’histoire — une vidéo d’un devoir laborieux, un journal de lecture — apportez-le aussi. Le papier rend vos arguments durables."
+            },
+            {
+              "heading": "Notez vos observations",
+              "body": "Avant la réunion, notez cinq à dix choses précises que vous voyez à la maison : ce qui déclenche la frustration, ce qui aide, ce que votre enfant dit de l’école. Le précis l’emporte sur le général — « les devoirs prennent deux heures et finissent en larmes les soirs de fiches » fait bouger une équipe bien plus que « les devoirs sont difficiles »."
+            },
+            {
+              "heading": "Des questions qui valent la peine",
+              "body": "Comment le progrès sur chaque objectif est-il mesuré, et puis-je voir les données ? À quoi ressemble ce service en pratique — qui, où, à quelle fréquence ? Que faudrait-il pour ajouter ou renforcer un soutien ? En cas de désaccord, quelles sont les prochaines étapes ? Écrivez-les ; les réunions vont vite."
+            },
+            {
+              "heading": "Sachez qui est dans la salle",
+              "body": "Une équipe type comprend un enseignant ordinaire, un enseignant spécialisé, une personne qualifiée pour interpréter les évaluations et un représentant du district capable d’engager des ressources. Vous pouvez venir accompagné de qui vous voulez — un proche pour prendre des notes, un défenseur des droits, un thérapeute. Vous n’êtes jamais obligé d’y aller seul."
+            },
+            {
+              "heading": "Bouclez la boucle ensuite",
+              "body": "Avant de partir, reformulez ce qui a été convenu et qui fait quoi pour quand. Envoyez ensuite un court e-mail résumant votre compréhension — il devient la trace écrite. Puis comparez le prochain bilan de progrès au nouveau plan, et demandez une réunion de suivi si la réalité s’éloigne du papier."
+            }
+          ],
+          "takeaway": "Un dossier, cinq observations et un suivi écrit : la préparation fait de vous non plus un simple participant, mais un coauteur du plan."
+        },
+        "movement-breaks-that-refocus": {
+          "intro": "L’attention est un muscle qui fatigue, et pour beaucoup d’enfants, le plus court chemin pour la restaurer passe par le corps. Une pause bouger de deux minutes entre deux tâches n’est pas du temps d’apprentissage perdu — c’est ce qui rend possible la prochaine phase d’apprentissage.",
+          "sections": [
+            {
+              "heading": "Pourquoi le mouvement relance l’attention",
+              "body": "Rester assis sans bouger demande en soi un effort, et cet effort concurrence la réflexion. De brèves bouffées de mouvement augmentent la vigilance et libèrent l’agitation physique qui, sinon, s’échappe en gigotements, en avachissement ou en regards dans le vide. Deux minutes de mouvement achètent souvent vingt minutes de concentration."
+            },
+            {
+              "heading": "Un menu de deux minutes",
+              "body": "Gardez un petit menu dans lequel votre enfant pioche : dix sauts avec écart, des démarches d’animaux dans le couloir, des pompes contre le mur, une montée d’escalier, une danse statue sur une chanson, ou cinq sauts étoiles lents. Choisir dans un menu garde la pause cadrée — la décision porte sur QUEL mouvement, pas sur le fait de revenir OU NON."
+            },
+            {
+              "heading": "Entre les tâches, pas au milieu",
+              "body": "Placez les pauses aux coutures naturelles : après une fiche terminée, entre deux matières, juste avant une tâche difficile. Les pauses en plein milieu compliquent le retour. Si vous voyez la concentration s’effilocher, terminez un petit morceau — « encore deux exercices » — puis bougez."
+            },
+            {
+              "heading": "Rendez-les prévisibles",
+              "body": "Les pauses fonctionnent mieux comme un élément programmé de la routine, pas comme une récompense pour avoir lutté ni une réaction à un écart de conduite. « Dix minutes de travail, puis une carte mouvement » supprime la négociation. Un minuteur visuel pendant la pause rend la fin équitable au lieu de brutale."
+            },
+            {
+              "heading": "Repérez ce qui reconcentre vraiment",
+              "body": "Chaque enfant est différent : certains s’apaisent après avoir sauté de toutes leurs forces, d’autres ont besoin de pousser ou de s’étirer lentement, et certains s’excitent au lieu de se calmer après un mouvement débridé. Observez les cinq minutes qui SUIVENT chaque type de pause et gardez ce qui apaise. Le meilleur menu est celui qu’écrit l’observation."
+            }
+          ],
+          "takeaway": "Programmez de courtes pauses bouger aux coutures du travail, proposez un menu, et gardez les mouvements qui, preuve à l’appui, ramènent la concentration."
+        },
+        "reading-together-10-minutes-a-day": {
+          "intro": "Dix minutes de lecture partagée par jour, c’est l’une des habitudes les plus rentables qu’une famille puisse tenir — assez petite pour survivre aux soirées chargées, assez grande pour se transformer en milliers de mots par an. Voici la routine complète, prête à imprimer et à coller sur le frigo.",
+          "sections": [
+            {
+              "heading": "Posez l’ancre",
+              "body": "Choisissez un créneau fixe — après le dîner, avant d’éteindre — et défendez-le comme un rendez-vous. C’est la même heure chaque jour qui transforme dix minutes en habitude ; et c’est l’habitude, pas une séance en particulier, qui construit le lecteur."
+            },
+            {
+              "heading": "La routine, étape par étape",
+              "body": "Minute 1 : installez-vous dans le même coin douillet, l’enfant choisit le livre. Minutes 2 à 8 : lisez ensemble — vous lisez, il lit, ou vous alternez les pages. Minute 9 : parlez d’une seule chose — un moment préféré, une hypothèse sur la suite. Minute 10 : cochez la journée sur le tableau de suivi et dites ce qui s’est bien passé."
+            },
+            {
+              "heading": "Des tours de rôle adaptés à votre lecteur",
+              "body": "Pour les lecteurs débutants, essayez la lecture en écho (vous lisez une ligne, il la répète) ou la lecture en chœur (tous les deux ensemble). Pour les lecteurs qui progressent, alternez les pages. Et pour n’importe quel lecteur un soir de fatigue, lisez-LUI simplement l’histoire — écouter une lecture construit aussi le vocabulaire, la compréhension et ces associations chaleureuses qui font que les lecteurs continuent de lire."
+            },
+            {
+              "heading": "Suivez les séries en douceur",
+              "body": "Une guirlande en papier, une rangée d’autocollants ou une liste à cocher rend la série visible et gratifiante. Sans pression : un jour manqué n’a simplement pas de marque, et demain repart à neuf. Le tableau de suivi existe pour célébrer la présence, jamais pour faire honte d’un trou."
+            },
+            {
+              "heading": "Votre liste quotidienne à imprimer",
+              "body": "Affichez-la là où vous lisez : ☐ Même heure, même endroit ☐ L’enfant a choisi le livre ☐ Nous avons lu 8 minutes ☐ Nous avons parlé d’un moment ☐ Nous avons coché le tableau. Cinq cases, dix minutes, c’est fait — imprimez ce guide et la routine est au mur dès ce soir."
+            }
+          ],
+          "takeaway": "Même heure, son livre, huit minutes de lecture, une minute d’échange, une croix sur le tableau — chaque jour où c’est possible."
+        },
+        "celebrating-small-wins": {
+          "intro": "Pour un enfant qui travaille deux fois plus dur pour deux fois moins de progrès visibles, la motivation tient à une chose : que quelqu’un remarque les petites avancées. Célébrer les petites victoires, ce n’est pas abaisser la barre — c’est éclairer l’escalier pour que votre enfant continue de monter.",
+          "sections": [
+            {
+              "heading": "Pourquoi les petites victoires comptent plus",
+              "body": "Les grandes étapes sont rares par définition ; si les félicitations les attendent, des semaines passent sans un seul signal de réussite. Les petites victoires — une minute de concentration en plus, une tâche reprise après la frustration — arrivent chaque jour. Les remarquer apprend à votre enfant que l’effort se voit et que le progrès est réel."
+            },
+            {
+              "heading": "Félicitez le précis, pas le général",
+              "body": "Un « bravo » glisse sur l’enfant ; un « tu as continué même quand cette page était difficile » le touche. Nommez exactement ce que vous avez vu et ce que cela a demandé. Les félicitations précises font aussi office de mode d’emploi — elles disent à votre enfant exactement quel comportement mérite d’être répété."
+            },
+            {
+              "heading": "Célébrez l’effort et la stratégie plutôt que le résultat",
+              "body": "Félicitez la démarche : essayer une deuxième stratégie, demander de l’aide, prendre une respiration apaisante avant de répondre. Les résultats vacillent pour des raisons que les enfants ne contrôlent pas ; l’effort et la stratégie, eux, leur appartiennent toujours. C’est ce moteur-là qu’il faut alimenter."
+            },
+            {
+              "heading": "Créez de petits rituels",
+              "body": "Une poignée de main secrète, un bocal à victoires qui reçoit un pompon, un « meilleur moment » partagé au dîner, un retour le vendredi sur les victoires de la semaine. Les rituels ne coûtent rien et donnent aux victoires un endroit où vivre — le bocal qui se remplit, c’est le progrès rendu visible."
+            },
+            {
+              "heading": "Gardez les récompenses légères",
+              "body": "Les gros systèmes de récompenses peuvent enseigner en douce que l’apprentissage ne vaut la peine que s’il est payé. Faites de la connexion la monnaie : votre joie sincère, la victoire racontée à mamie, le choix des crêpes du week-end. Si vous utilisez des récompenses matérielles, gardez-les petites, occasionnelles et liées à l’effort."
+            }
+          ],
+          "takeaway": "Remarquez chaque jour, félicitez avec précision, ritualisez avec légèreté — un enfant qui se sent vu pour ses petits pas continue d’en faire."
+        }
+      },
       "messageTeam": "Envoyer un message à l’équipe",
       "readGuide": "Lire le guide",
       "recommended": [
