@@ -26,21 +26,21 @@
         },
         "pt": {
           "present": true,
-          "fallbackKeys": 278,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "zh": {
           "present": true,
-          "fallbackKeys": 278,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "ja": {
           "present": true,
-          "fallbackKeys": 278,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "ko": {
           "present": true,
