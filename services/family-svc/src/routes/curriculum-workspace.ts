@@ -43,7 +43,7 @@ import {
   readCurriculumDocument,
   validateCurriculumFile,
 } from "../lib/curriculum-storage.js";
-import { enqueueParseJob, runOneParseJob } from "../lib/curriculum-parse.js";
+import { enqueueParseJob, kickParseQueue } from "../lib/curriculum-parse.js";
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 
 const CURRICULUM_SVC_URL = process.env.CURRICULUM_SVC_URL || "http://localhost:3013";
@@ -314,12 +314,8 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       });
 
       // Kick the queue promptly; the durable job row is the real contract
-      // (a scheduler/retry sweep drains anything this kick misses).
-      setImmediate(() => {
-        runOneParseJob(db).catch((err) =>
-          app.log.warn({ err: err?.message }, "inline parse kick failed"),
-        );
-      });
+      // (the boot-time sweep drains anything this kick misses).
+      kickParseQueue(db, app.log);
 
       return reply.code(201).send({
         document: {
@@ -441,9 +437,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       details: { jobId: job.id, previousStatus: job.status },
       actor: { userId: claims.sub, role: claims.role },
     });
-    setImmediate(() => {
-      runOneParseJob(db).catch((err) => app.log.warn({ err: err?.message }, "parse retry kick failed"));
-    });
+    kickParseQueue(db, app.log);
     return { queued: true, jobId: job.id };
   });
 

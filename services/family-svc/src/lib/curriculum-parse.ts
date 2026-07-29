@@ -313,3 +313,14 @@ export async function runOneParseJob(
     return fail((err as Error).message || "parse_error");
   }
 }
+
+/**
+ * Prompt drain kick after an enqueue: reduces latency to first parse while
+ * the durable job row + the boot-time sweep remain the real delivery
+ * contract (a missed kick is always recovered by the sweep).
+ */
+export function kickParseQueue(db: any, log: { warn: (o: unknown, m?: string) => void }): void {
+  setImmediate(() => {
+    runOneParseJob(db).catch((err) => log.warn({ err: (err as Error).message }, "parse kick failed"));
+  });
+}
