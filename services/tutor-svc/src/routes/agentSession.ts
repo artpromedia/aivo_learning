@@ -58,6 +58,11 @@ import {
 import { isTutorKey } from "@aivo/billing-entitlements";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
+import {
+  fetchCurriculumContext,
+  isAuthoritativeCurriculumContext,
+  toCurriculumFocus,
+} from "../lib/curriculum-context.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
 import {
   agentSessionOpenSchema,
@@ -356,7 +361,14 @@ export function registerAgentSessionRoutes(
     getCurriculumFocus:
       depOverrides.getCurriculumFocus ??
       (async (learnerId: string, subject: string) => {
+        // Shared-resolver first (assignment-backed precedence), legacy
+        // weekly-focus upload only when the resolver has nothing
+        // authoritative — same adoption as chat/homework sessions.
         try {
+          const context = await fetchCurriculumContext(learnerId, subject);
+          if (context && isAuthoritativeCurriculumContext(context)) {
+            return toCurriculumFocus(context);
+          }
           return await getActiveCurriculumFocus(db, learnerId, subject);
         } catch {
           return null;
