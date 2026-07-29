@@ -10,13 +10,15 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card, EmojiTile, GradientButton } from "@mobile/components/ui";
+import { CurriculumTab } from "@mobile/components/CurriculumTab";
 import { Icon } from "@mobile/icons";
 
-type TabId = "overview" | "goals" | "progress" | "brain" | "team";
+type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team";
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "tabOverview" },
   { id: "goals", label: "tabGoals" },
   { id: "progress", label: "tabProgress" },
+  { id: "curriculum", label: "tabCurriculum" },
   { id: "brain", label: "tabBrain" },
   { id: "team", label: "tabTeam" },
 ];
@@ -116,6 +118,9 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       <RecentLessons runs={runs.data} />
                     </>
                   ) :
+                  // GEN-ED Curriculum hub (web /parent/learners/[id]/curriculum
+                  // parity): same family-svc reads via CurriculumTab.
+                  tab === "curriculum" ? <CurriculumTab learnerId={id} name={learner!.firstName} /> :
                   tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} readiness={brainReadiness.data} clone={brainClone.data} changes={brainChanges.data ?? []} /> :
                   role === "teacher" ? (
                     <View style={{ gap: 14 }}>

@@ -10837,7 +10837,10 @@
         "careTeam": "{name}'s care team",
         "careTeamSub": "Everyone sees only what you allow.",
         "manageCareTeam": "Manage care team",
-        "parentEmailPlaceholder": "parent@email.com"
+        "parentEmailPlaceholder": "parent@email.com",
+        "tabCurriculum": "Curriculum",
+        "curriculumConnectHint": "Connect the school from AIVO on the web — this tab updates automatically once it's set up.",
+        "curriculumChangeSchoolHint": "To change the school or location, use AIVO on the web."
       },
       "brainInsights": {
         "title": "Learning insights",
@@ -11490,7 +11493,10 @@
         "noSubjectMatch": "No subject match",
         "uploadedMatched": "Uploaded {fileName} — matched to {subjects}.",
         "uploadedStored": "Uploaded {fileName} — stored, no tutor subjects matched yet.",
-        "uploadFailed": "Upload failed - try again."
+        "uploadFailed": "Upload failed - try again.",
+        "back": "Back",
+        "linkedRequest": "Linked to the request for {learner}.",
+        "editOnWeb": "Reviewing is read-only on your phone — unit editing stays on the web. Verify standards, publish, and archive from here."
       },
       "tutors": {
         "minLeftThisWeek": "{min} min left this week",

@@ -131,12 +131,12 @@
       "app": "apps/web",
       "catalog": "apps/web/messages",
       "sourceLocale": "en",
-      "totalKeys": 9883,
+      "totalKeys": 9889,
       "locales": {
         "es": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -145,8 +145,8 @@
         },
         "fr": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -155,8 +155,8 @@
         },
         "de": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -165,8 +165,8 @@
         },
         "pt": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -175,8 +175,8 @@
         },
         "zh": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -185,8 +185,8 @@
         },
         "ja": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -195,8 +195,8 @@
         },
         "ko": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -205,8 +205,8 @@
         },
         "ar": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -215,8 +215,8 @@
         },
         "hi": {
           "present": true,
-          "totalKeys": 9883,
-          "missingKeys": 272,
+          "totalKeys": 9889,
+          "missingKeys": 278,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
@@ -377,7 +377,7 @@
     }
   ],
   "backlog": {
-    "missingKeys": 2448,
+    "missingKeys": 2502,
     "emptyValues": 0,
     "englishIdentical": 0,
     "englishSeededServerMaps": 0

@@ -53,6 +53,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/[learnerId]/brain": { mobileScreen: "brain", component: "ParentBrain" },
     "learners/[learnerId]/brain-clone-watch": { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
     "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    // GEN-ED Curriculum hub (ADR 0013): web renders it as a dedicated page;
+    // mobile hosts the same reads (getCurriculumHub + listCurriculumRequests)
+    // as the Curriculum tab of the learner profile — same pattern as the
+    // gradebook/homework sibling routes above.
+    "learners/[learnerId]/curriculum": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/edit": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     // Web renders gradebook/homework as tabs of the learner profile; the
     // learner-only Gradebook/Homework screens are never routed for adult
