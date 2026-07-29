@@ -37,6 +37,7 @@ from brain_svc.routes.brain import (
     update_engagement_profile,
 )
 from brain_svc.routes.snapshots import get_snapshot, list_snapshots
+from brain_svc.services.access_control import verify_learner_access as _vla
 
 LEARNER_ID = "lr_1"
 OTHER_LEARNER_ID = "lr_2"
@@ -354,8 +355,6 @@ class TestSnapshotDetailScope:
 # A relationship row must never bridge tenants: when the caller's JWT
 # carries a tenant, the learner must belong to it.
 # ---------------------------------------------------------------------
-from brain_svc.services.access_control import verify_learner_access as _vla
-
 
 def _tenant_db(learner_tenant: str | None):
     db = MagicMock()

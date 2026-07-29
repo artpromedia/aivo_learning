@@ -746,7 +746,7 @@ async def resolve_curriculum_context(
         framework = plan.get("framework") or framework
         grade_level = plan.get("grade_level") or grade_level
 
-    # ----- source precedence (assignment-backed tiers 1–3) -------------------
+    # ----- source precedence (assignment-backed tiers 1-3) -------------------
     # A school/district/teacher tier is available ONLY through an active
     # published `curriculum_assignments` row covering (scope, subject, date) —
     # never through mere school_id/district_id presence (invariant 1). The

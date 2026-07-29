@@ -182,8 +182,7 @@ function LibraryTab() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label={t("versions")} value={fmt(v.total)} />
         <Tile label={t("reviewQueue")} value={fmt(lib.summary.reviewQueue)} tone="text-amber-600" />
-        {/* pending key: admin.curriculumLibrary.publishedTile — reusing the Publish action label */}
-        <Tile label={t("publish")} value={fmt(published)} tone="text-emerald-600" />
+        <Tile label={t("publishedTile")} value={fmt(published)} tone="text-emerald-600" />
         <Tile
           label={t("coverage.stale", { count: lib.summary.expiringSoon })}
           value={fmt(lib.summary.expiringSoon)}
@@ -235,8 +234,7 @@ function LibraryTab() {
       {/* Approved, awaiting publish */}
       {approvedItems.length > 0 && (
         <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-          {/* pending key: admin.curriculumLibrary.readyToPublish */}
-          <div className="mb-3 font-heading text-base font-bold text-ink">{t("publish")}</div>
+          <div className="mb-3 font-heading text-base font-bold text-ink">{t("readyToPublish")}</div>
           <ul className="divide-y divide-subtle">
             {approvedItems.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center gap-2.5 py-2.5">
@@ -305,8 +303,7 @@ function LibraryTab() {
             }}
             className="rounded-[11px] border border-default bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            {/* pending key: admin.curriculumLibrary.allStatuses */}
-            <option value="">All statuses</option>
+            <option value="">{t("allStatuses")}</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s.replace(/_/g, " ").toLowerCase()}
@@ -320,9 +317,8 @@ function LibraryTab() {
           <>
             <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
               <span>{t("versions")}</span>
-              {/* pending keys: admin.curriculumLibrary.columns.subject/status/effective */}
-              <span>Subject</span>
-              <span>Status</span>
+              <span>{t("columns.subject")}</span>
+              <span>{t("columns.status")}</span>
               <span>{t("effectiveFrom")}</span>
             </div>
             {lib.versions.items.map((row) => (
@@ -398,8 +394,7 @@ function LibraryTab() {
           onClose={() => setRejectVersion(null)}
           onRejected={() => {
             setRejectVersion(null);
-            // pending key: admin.curriculumLibrary.rejectedToast
-            toast(`Version rejected — ${rejectVersion.title}`, { tone: "success" });
+            toast(t("rejectedToast"), { tone: "success" });
             reloadAll();
           }}
         />
@@ -478,9 +473,12 @@ function VersionDetailDrawer({
 
           {/* Standards validation summary — never claims more than validated */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* pending key: admin.curriculumLibrary.standardsSummary */}
             <span className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">
-              Standards
+              {t("standardsSummary", {
+                valid: detail.standardsSummary.valid,
+                invalid: detail.standardsSummary.invalid,
+                pending: detail.standardsSummary.pending + detail.standardsSummary.unrecognized,
+              })}
             </span>
             {(["valid", "pending", "invalid", "unrecognized"] as const).map((k) =>
               detail.standardsSummary[k] > 0 ? (
@@ -500,8 +498,7 @@ function VersionDetailDrawer({
                   {u.termNumber > 1 ? `T${u.termNumber} · ` : ""}
                   {u.title}
                   <span className="ml-2 text-[11.5px] font-bold text-muted-faint">
-                    {/* pending key: admin.curriculumLibrary.objectivesCount */}
-                    {u.objectives.length} objectives
+                    {t("objectivesCount", { count: u.objectives.length })}
                     {typeof u.confidence === "number" ? ` · ${Math.round(u.confidence * 100)}%` : ""}
                   </span>
                 </summary>
@@ -564,13 +561,7 @@ function VersionDetailDrawer({
           </div>
 
           {rollbackHint && (
-            <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[13px] text-muted-strong">
-              {/* pending key: admin.curriculumLibrary.previousVersionHint */}
-              <span>Previous version available — publish it explicitly to roll back.</span>
-              <Button size="sm" variant="ghost" onClick={() => onOpenVersion(rollbackHint)}>
-                {tc("actions.view")}
-              </Button>
-            </div>
+            <PreviousVersionHint versionId={rollbackHint} onOpen={() => onOpenVersion(rollbackHint)} />
           )}
 
           <div className="flex flex-wrap justify-end gap-2 border-t border-subtle pt-3">
@@ -612,10 +603,7 @@ function VersionDetailDrawer({
             if (result.previousVersionId && result.previousVersionHasLiveAssignment) {
               toast(t("rollbackToast"), { tone: "success" });
             } else {
-              // pending key: admin.curriculumLibrary.endedToast
-              toast("Assignment ended — future lessons stop using this version", {
-                tone: "success",
-              });
+              toast(t("endedToast"), { tone: "success" });
             }
             if (result.previousVersionId) setRollbackHint(result.previousVersionId);
             setRefresh((n) => n + 1);
@@ -624,6 +612,27 @@ function VersionDetailDrawer({
         />
       )}
     </Modal>
+  );
+}
+
+/**
+ * Rollback offer after ending an assignment: names the supersedes-chain
+ * previous version and lets the admin open it — re-publishing stays an
+ * explicit act, nothing is auto-resurrected.
+ */
+function PreviousVersionHint({ versionId, onOpen }: { versionId: string; onOpen: () => void }) {
+  const t = useTranslations("admin.curriculumLibrary");
+  const tc = useTranslations("common");
+  const res = useResult(() => curriculumAdminApi.getCurriculumVersionDetail(versionId), [versionId]);
+  const title =
+    res.status === "success" && res.data ? res.data.version.title : versionId.slice(0, 8);
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[13px] text-muted-strong">
+      <span>{t("previousVersionHint", { title })}</span>
+      <Button size="sm" variant="ghost" onClick={onOpen}>
+        {tc("actions.view")}
+      </Button>
+    </div>
   );
 }
 
@@ -665,8 +674,7 @@ function RejectDialog({
         className="space-y-4"
       >
         <label className="block text-[13px] font-bold text-ink">
-          {/* pending key: admin.curriculumLibrary.rejectReason */}
-          Reason (required — shown to the submitter)
+          {t("rejectReason")}
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -818,8 +826,7 @@ function PublishDialog({
                 >
                   {coverage.districtIds.length === 0 && (
                     <option value="" disabled>
-                      {/* pending key: admin.curriculumLibrary.noDistrictIds */}
-                      No learner district ids in this tenant
+                      {t("noDistrictIds")}
                     </option>
                   )}
                   {coverage.districtIds.map((d) => (
@@ -863,8 +870,7 @@ function PublishDialog({
           </div>
 
           <label className="block text-[13px] font-bold text-ink">
-            {/* pending key: admin.curriculumLibrary.changeSummary */}
-            Change summary (optional)
+            {t("changeSummary")}
             <textarea
               value={changeSummary}
               onChange={(e) => setChangeSummary(e.target.value)}
@@ -881,11 +887,7 @@ function PublishDialog({
                 onChange={(e) => setAcceptUnverified(e.target.checked)}
                 className="mt-0.5"
               />
-              {/* pending key: admin.curriculumLibrary.acceptUnverified */}
-              <span>
-                Some standard codes are not yet verified against the catalogue. Publish without
-                verified-standards claims.
-              </span>
+              <span>{t("acceptUnverified")}</span>
             </label>
           )}
 
@@ -897,11 +899,7 @@ function PublishDialog({
                 onChange={(e) => setSecondApproval(e.target.checked)}
                 className="mt-0.5"
               />
-              {/* pending key: admin.curriculumLibrary.secondApprovalAck */}
-              <span>
-                I approved this version and confirm publishing it myself. This acknowledgement is
-                recorded in the audit trail.
-              </span>
+              <span>{t("secondApprovalAck")}</span>
             </label>
           )}
 
@@ -976,8 +974,7 @@ function EndAssignmentDialog({
         className="space-y-4"
       >
         <label className="block text-[13px] font-bold text-ink">
-          {/* pending key: admin.curriculumLibrary.endReason */}
-          Reason (required — recorded on the assignment)
+          {t("endReason")}
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -1050,8 +1047,7 @@ function CoverageTab() {
               <div key={s.schoolId ?? "unassigned"}>
                 <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[13px]">
                   <span className="font-extrabold text-ink">
-                    {/* pending key: admin.curriculumLibrary.unassignedSchool */}
-                    {s.schoolName ?? "Unassigned"}
+                    {s.schoolName ?? t("unassignedSchool")}
                     <span className="ml-2 font-bold text-muted-faint">{fmt(s.learners)}</span>
                   </span>
                   <span className="flex flex-wrap items-center gap-2 text-[12px] text-muted-strong">
