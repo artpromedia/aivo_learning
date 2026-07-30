@@ -615,7 +615,22 @@
       "selectAll": "Wähle alles Zutreffende aus.",
       "startDiscovery": "Entdeckung starten",
       "stepLabel": "Schritt {current} von {total}",
-      "submitAssessment": "Einschätzung absenden"
+      "submitAssessment": "Einschätzung absenden",
+      "submitting": "Ihre Einschätzung wird übermittelt…",
+      "submittedGateTitle": "Einschätzung übermittelt",
+      "submittedGateBody": "Ihre Antworten sind jetzt Teil von {name}s Profil. Als Nächstes: {name}s Entdeckungs-Baseline.",
+      "submittedSyncing": "Übermittelt — wird mit dem Betreuungsteam synchronisiert",
+      "submittedConfirmed": "Übermittelt und synchronisiert",
+      "continueCta": "Weiter",
+      "submitSyncFailedTitle": "Gespeichert, aber noch nicht synchronisiert",
+      "submitSyncFailedBody": "Ihre Antworten sind sicher gespeichert, aber wir konnten die Synchronisierung mit dem Betreuungsteam-Eintrag noch nicht bestätigen. Versuchen Sie es jetzt erneut oder kommen Sie später wieder — nichts geht verloren.",
+      "submitSyncFailedRetry": "Synchronisierung wiederholen",
+      "submitIncompleteTitle": "Ein paar Antworten fehlen noch",
+      "submitIncompleteBody": "{count, plural, one {# Pflichtfrage ist} other {# Pflichtfragen sind}} noch unbeantwortet. „Nicht beobachtet“, „trifft nicht zu“ und „Ich bin mir nicht sicher“ zählen ebenfalls als Antworten.",
+      "submitIncompleteCta": "Zum ersten fehlenden Abschnitt",
+      "submitFailedTitle": "Die Übermittlung hat nicht geklappt",
+      "submitFailedBody": "Ihre Antworten sind als Entwurf gespeichert — nichts geht verloren. Bitte versuchen Sie die Übermittlung erneut.",
+      "submitFailedRetry": "Erneut versuchen"
     },
     "baseline": {
       "coachTag": "Ich finde heraus, was am besten zu dir passt",
@@ -1372,7 +1387,8 @@
           "yourTurn": "Du bist dran — spiel es nach!"
         }
       },
-      "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen."
+      "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",
+      "madeForHowYouLearn": "Gemacht für die Art, wie du lernst."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -1462,6 +1478,12 @@
       "classPlan": "Deine Klasse arbeitet an {unit} — diese Lektion hilft dir dabei! 🎯",
       "standards": "Das passt zu dem, was Kinder in Klassenstufe {grade} lernen — du schaffst das! 🌟",
       "fallback": "Das ist genau richtig für den Punkt, an dem du gerade stehst — weiter so! 🚀"
+    },
+    "waiting": {
+      "title": "Ein Erwachsener macht gerade dein Lernabenteuer bereit!",
+      "body": "Du hast nichts falsch gemacht.",
+      "refresh": "Nochmal nachsehen",
+      "checking": "Wird nachgesehen…"
     }
   },
   "parent": {
@@ -1843,7 +1865,8 @@
         "overview": "Übersicht",
         "progress": "Fortschritt",
         "team": "Team",
-        "work": "Arbeiten"
+        "work": "Arbeiten",
+        "readiness": "Bereitschaft"
       },
       "team": {
         "empty": "Noch keine Teammitglieder",
@@ -3028,6 +3051,183 @@
         "jurisdictional_curriculum": "Standards des Bundesstaats",
         "homeschool_framework": "Ihr gewählter Rahmen",
         "grade_level_fallback": "Basis der Klassenstufe"
+      }
+    },
+    "readiness": {
+      "title": "Baseline-Bereitschaft",
+      "subtitle": "Worauf AIVO wartet, bevor {learner}s Baseline starten kann.",
+      "asOf": "Stand: {time}",
+      "banner": {
+        "ready": "Bereit",
+        "readyBody": "Alles Erforderliche ist da. {learner} kann mit der Baseline beginnen, sobald Sie beide bereit sind.",
+        "readyCta": "Baseline starten",
+        "readyOptionalPending": "Bereit — optionale Beiträge ausstehend",
+        "readyOptionalPendingBody": "{learner} kann jetzt starten. Optionale Beiträge, die später eintreffen, werden zu einer Profilaktualisierung — sie blockieren nie etwas.",
+        "waiting": "Warten auf {n, plural, one {1 erforderlichen Beitrag} other {# erforderliche Beiträge}}",
+        "waitingBody": "Die Baseline startet, sobald jeder erforderliche Beitrag unten bestätigt ist.",
+        "waitingCta": "Liste unten prüfen",
+        "needsDecision": "Ihre Entscheidung ist gefragt",
+        "needsDecisionBody": "Ein erforderlicher Beitrag kann nicht von allein abgeschlossen werden — wählen Sie unten: erinnern, ersetzen oder darauf verzichten.",
+        "blockedByPolicy": "Durch Richtlinie {org} blockiert — wenden Sie sich an {owner}",
+        "blockedByPolicyNoOwner": "Durch Richtlinie {org} blockiert",
+        "blockedByPolicyBody": "Eine von Ihrem {org} festgelegte Anforderung ist noch offen. Sie können hier nicht darauf verzichten — die verantwortliche Stelle kann bei Ausnahmen helfen.",
+        "orgDistrict": "Schulbezirk",
+        "orgSchool": "Schule",
+        "orgProgramme": "Programm"
+      },
+      "gates": {
+        "requiredTitle": "Erforderlich vor der Baseline",
+        "optionalTitle": "Optionale Beiträge",
+        "optionalNeverBlocks": "Optional — blockiert {learner} nie",
+        "emptyRequired": "Nichts Weiteres ist erforderlich — Sie allein genügen.",
+        "dueBy": "Fällig am {date}",
+        "documentRow": "Dokument",
+        "unnamedMember": "Noch nicht zugewiesen"
+      },
+      "chip": {
+        "requiredParent": "Erforderlich · von Ihnen gewählt",
+        "requiredOrg": "Erforderlich · Richtlinie {org}",
+        "requiredSystem": "Erforderlich · Systemminimum",
+        "optional": "Optional",
+        "waived": "Verzichtet"
+      },
+      "evidence": {
+        "notStarted": "Nicht begonnen",
+        "draftSaved": "Entwurf gespeichert",
+        "submittedSyncing": "Übermittelt — synchronisiert",
+        "submittedSyncingNote": "Zählt erst nach Bestätigung",
+        "confirmedCounted": "Bestätigt — gezählt ✓",
+        "syncFailed": "Übermittelt — Bestätigung fehlgeschlagen, neuer Versuch"
+      },
+      "memberStatus": {
+        "not_invited": "Noch nicht eingeladen",
+        "invited": "Eingeladen · noch nicht angenommen",
+        "accepted": "Angenommen · nicht begonnen",
+        "in_progress": "In Bearbeitung",
+        "submitted_sync_pending": "Übermittelt — synchronisiert",
+        "submitted_sync_failed": "Übermittelt — Bestätigung fehlgeschlagen",
+        "completed": "Abgeschlossen",
+        "declined": "Abgelehnt",
+        "expired": "Einladung abgelaufen",
+        "suspended": "Zugang pausiert",
+        "revoked": "Zugang entzogen",
+        "invalid": "Zählt nicht mehr",
+        "waived": "Verzichtet"
+      },
+      "actions": {
+        "remind": "Erinnern",
+        "reminded": "Erinnert",
+        "replace": "Ersetzen",
+        "waive": "Verzichten",
+        "reinstate": "Wieder anfordern",
+        "working": "Wird bearbeitet…"
+      },
+      "replaceDialog": {
+        "title": "Diese Person ersetzen",
+        "body": "Ihre Einladung wird zurückgezogen und die Anforderung geht auf die neue Person über. Bereits Bestätigtes wird nicht gelöscht.",
+        "emailLabel": "E-Mail-Adresse der neuen Person",
+        "confirm": "Ersetzen",
+        "cancel": "Abbrechen"
+      },
+      "waiveSheet": {
+        "title": "Auf diese Anforderung verzichten?",
+        "reasonLabel": "Warum verzichten Sie darauf?",
+        "reasonUnavailable": "Diese Person ist gerade nicht verfügbar",
+        "reasonEnough": "Wir haben auch ohne genug Beiträge",
+        "reasonOther": "Ein anderer Grund",
+        "noteLabel": "Notiz hinzufügen (optional)",
+        "consequence": "AIVO wartet vor {learner}s Baseline nicht mehr auf diesen Beitrag.",
+        "reversible": "Das ist umkehrbar — Sie können die Anforderung jederzeit wieder aktivieren, und nichts wird gelöscht.",
+        "confirm": "Auf Anforderung verzichten",
+        "cancel": "Abbrechen"
+      },
+      "history": {
+        "title": "Verlauf der Anforderungen & Nachweise",
+        "show": "Verlauf anzeigen",
+        "hide": "Verlauf ausblenden",
+        "empty": "Noch keine Bereitschaftsprüfungen erfasst.",
+        "canStartYes": "Start möglich",
+        "canStartNo": "Start noch nicht möglich",
+        "canFinalizeYes": "Abschluss möglich",
+        "canFinalizeNo": "Abschluss noch nicht möglich",
+        "policyVersion": "Richtlinie v{version}",
+        "error": "Der Verlauf konnte nicht geladen werden."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Eltern-Einschätzung",
+        "caregiver_assessment": "Betreuungsperson-Einschätzung",
+        "teacher_assessment": "Lehrkraft-Einschätzung",
+        "therapist_assessment": "Therapeuten-Einschätzung",
+        "iep_document": "IEP-Dokument",
+        "support_plan": "Förderplan",
+        "other_authorized_evidence": "Anderer autorisierter Nachweis"
+      },
+      "blockers": {
+        "notInvited": "Ein erforderliches Teammitglied wurde noch nicht eingeladen",
+        "invitePending": "Eine Einladung wartet noch auf Annahme",
+        "assessmentIncomplete": "Eine erforderliche Einschätzung ist noch nicht abgeschlossen",
+        "declined": "Ein erforderliches Teammitglied hat abgelehnt",
+        "inviteExpired": "Eine Einladung ist abgelaufen",
+        "suspended": "Der Zugang eines erforderlichen Teammitglieds ist pausiert",
+        "revoked": "Der Zugang eines erforderlichen Teammitglieds wurde entzogen",
+        "documentMissing": "Ein erforderliches Dokument fehlt",
+        "generic": "Ein erforderlicher Beitrag fehlt"
+      },
+      "error": "Die Baseline-Bereitschaft konnte nicht geladen werden.",
+      "actionFailed": "Das hat nicht geklappt — es wurde nichts geändert. Bitte versuchen Sie es erneut."
+    },
+    "careTeam": {
+      "requirementColumn": "Baseline-Anforderung",
+      "noRequirement": "Keine Baseline-Anforderung",
+      "contributedBadgeNote": "Beigetragen — kein Anforderungsnachweis",
+      "readinessLink": "Baseline-Bereitschaft öffnen",
+      "twoSwitches": {
+        "title": "Zugang & Anforderung",
+        "accessLabel": "Zugang",
+        "accessDesc": "Was diese Person für {learner} sehen und tun kann. Wird am Mitglied verwaltet.",
+        "requirementLabel": "Erforderlich für die Baseline",
+        "requirementDesc": "Ob AIVO vor {learner}s Baseline auf den Beitrag dieser Person wartet.",
+        "previewChange": "AIVO würde auf {next} statt {current} erforderliche Beiträge warten.",
+        "previewNoChange": "Keine Änderung daran, worauf AIVO wartet.",
+        "save": "Anforderung speichern",
+        "saving": "Wird gespeichert…",
+        "saved": "Gespeichert — Bereitschaft aktualisiert.",
+        "failed": "Die Änderung wurde nicht gespeichert. Es wurde nichts geändert — bitte versuchen Sie es erneut.",
+        "orgManaged": "Durch Richtlinie {org} festgelegt — wird von Ihrem {org} verwaltet."
+      },
+      "contributors": {
+        "title": "Einschätzungs-Beitragende",
+        "subtitle": "Dasselbe Team, nach Instrument sortiert: wer welche Einschätzung für {learner} beisteuert."
+      },
+      "step": {
+        "title": "Wer soll beitragen?",
+        "subtitle": "AIVO kann auch von Lehrkräften, Betreuungspersonen und Therapeut:innen lernen. Laden Sie ein, wen Sie möchten — oder niemanden.",
+        "justYouTitle": "Sie allein genügen",
+        "justYouBody": "Nichts Weiteres ist erforderlich. {name} kann direkt nach diesem Schritt starten, und Sie können jederzeit später Personen einladen.",
+        "suggestionsTitle": "Bereits in {name}s Team",
+        "suggestionAdd": "Um Beitrag bitten",
+        "suggestionAdded": "Wird gebeten",
+        "inviteTitle": "Jemand Neues einladen",
+        "roleLabel": "Rolle",
+        "disciplineLabel": "Fachrichtung",
+        "disciplineSpeech": "Logopädie",
+        "disciplineOccupational": "Ergotherapie",
+        "disciplinePhysical": "Physiotherapie",
+        "disciplineBehavioral": "Verhaltenstherapie",
+        "emailLabel": "E-Mail",
+        "emailInvalid": "Das sieht nicht wie eine E-Mail-Adresse aus.",
+        "requiredToggle": "Vor dem Start der Baseline auf diesen Beitrag warten",
+        "requiredNote": "Aus bedeutet optional — der Beitrag verbessert das Profil, blockiert {name} aber nie.",
+        "dueLabel": "Fälligkeitsdatum (optional)",
+        "sendInvite": "Einladung senden",
+        "sending": "Wird gesendet…",
+        "invited": "Eingeladen — {email}",
+        "invitedRequired": "Eingeladen und erforderlich — {email}",
+        "inviteFailed": "Die Einladung hat nicht geklappt. Es wurde nichts gespeichert — bitte versuchen Sie es erneut.",
+        "invitePartial": "Die Einladung wurde erstellt, aber ein Schritt wurde nicht abgeschlossen. Wiederholen Sie den Vorgang — nichts wird doppelt angelegt.",
+        "skip": "Vorerst überspringen",
+        "continue": "Weiter",
+        "continueBlocked": "Bitte zuerst das Einladungsformular absenden oder leeren"
       }
     }
   },
@@ -7977,7 +8177,8 @@
       "spedInterventions": "Interventionen",
       "exports": "Berichte & Exporte",
       "sso": "Single Sign-On",
-      "scim": "SCIM-Bereitstellung"
+      "scim": "SCIM-Bereitstellung",
+      "baselinePolicies": "Baseline-Richtlinien"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -8771,6 +8972,136 @@
       "previousVersionHint": "Die vorherige Version {title} kann erneut veröffentlicht werden, um zurückzusetzen.",
       "noDistrictIds": "Für die Lernenden dieses Mandanten wurde noch keine Bezirks-Identität gefunden.",
       "unassignedSchool": "Keine Schule"
+    },
+    "baselinePolicies": {
+      "title": "Baseline-Richtlinien",
+      "subtitle": "Versionierte Vorlagen für Baseline-Anforderungen für Lernende in Ihrer Organisation.",
+      "new": "Neue Richtlinie",
+      "empty": "Noch keine Baseline-Richtlinien. Lernende folgen dem Systemminimum (nur Eltern-Einschätzung), bis Sie eine veröffentlichen.",
+      "loadError": "Die Baseline-Richtlinien konnten nicht geladen werden.",
+      "notAvailable": "Die Verwaltung von Baseline-Richtlinien ist in dieser Bereitstellung nicht verfügbar.",
+      "table": {
+        "name": "Richtlinie",
+        "scope": "Geltungsbereich",
+        "version": "Version",
+        "status": "Status",
+        "rules": "Regeln",
+        "updated": "Aktualisiert"
+      },
+      "scope": {
+        "district": "Schulbezirk",
+        "school": "Schule",
+        "programme": "Programm"
+      },
+      "scopeRefLabel": "Schul-/Programm-ID",
+      "status": {
+        "draft": "Entwurf",
+        "active": "Aktiv",
+        "superseded": "Abgelöst",
+        "archived": "Archiviert"
+      },
+      "editor": {
+        "nameLabel": "Name der Richtlinie",
+        "scopeLabel": "Gilt für",
+        "rulesTitle": "Anforderungsregeln",
+        "rulesSubtitle": "Jede Regel prägt eine Anforderung in das Baseline-Anforderungsset jedes Lernenden im Geltungsbereich ein.",
+        "evidenceType": "Nachweis",
+        "role": "Rolle",
+        "discipline": "Fachrichtung",
+        "disciplineAny": "Beliebig",
+        "required": "Erforderlich",
+        "optional": "Optional",
+        "dueDays": "Fällig (Tage)",
+        "dueDaysNone": "Keine Frist",
+        "waiverAllowed": "Verzicht möglich",
+        "waiverNotAllowed": "Kein Verzicht möglich",
+        "addRule": "Regel hinzufügen",
+        "removeRule": "Regel entfernen",
+        "noRules": "Noch keine Regeln — fügen Sie vor der Veröffentlichung mindestens eine hinzu.",
+        "saveDraft": "Entwurf speichern",
+        "saving": "Wird gespeichert…",
+        "saved": "Entwurf gespeichert.",
+        "saveFailed": "Der Entwurf wurde nicht gespeichert. Bitte versuchen Sie es erneut.",
+        "escalationLabel": "Ausnahmekontakt für Eltern",
+        "escalationHint": "Name und Kontakt, den Familien bei „Durch Richtlinie blockiert“-Zeilen sehen."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Eltern-Einschätzung",
+        "caregiver_assessment": "Betreuungsperson-Einschätzung",
+        "teacher_assessment": "Lehrkraft-Einschätzung",
+        "therapist_assessment": "Therapeuten-Einschätzung",
+        "iep_document": "IEP-Dokument",
+        "support_plan": "Förderplan",
+        "other_authorized_evidence": "Anderer autorisierter Nachweis"
+      },
+      "publish": {
+        "cta": "Veröffentlichen",
+        "title": "Diese Richtlinienversion veröffentlichen?",
+        "previewTitle": "Vor der Veröffentlichung",
+        "previewAffected": "{count, plural, one {1 Lernender} other {# Lernende}} im Geltungsbereich würden diese Anforderungen erhalten.",
+        "previewBlocked": "{count, plural, one {1 Lernender} other {# Lernende}} würden derzeit auf die neuen Anforderungen warten.",
+        "previewUnavailable": "Die Abdeckungsvorschau konnte nicht geladen werden — Sie können trotzdem veröffentlichen, sehen aber die betroffene Anzahl nicht vorab.",
+        "confirm": "Richtlinie veröffentlichen",
+        "publishing": "Wird veröffentlicht…",
+        "failed": "Die Veröffentlichung ist fehlgeschlagen. Die Richtlinie ist unverändert.",
+        "note": "Die Veröffentlichung wirkt sofort: Sie erstellt eine neue, unveränderliche aktive Version und prägt die Anforderungssets der Lernenden im Geltungsbereich. Bereits gestartete Sitzungen behalten ihre festgelegte Richtlinie.",
+        "applied": "Auf {applied} von {total} Lernenden im Geltungsbereich angewendet.",
+        "partial": "Auf {applied} von {total} Lernenden angewendet; {failed} fehlgeschlagen. Erneutes Veröffentlichen wiederholt nur die fehlgeschlagenen Lernenden.",
+        "stepUpAction": "Baseline-Richtlinie veröffentlichen"
+      },
+      "archive": {
+        "cta": "Archivieren",
+        "title": "Diese Richtlinie archivieren?",
+        "body": "Neue Lernende erhalten ihre Anforderungen nicht mehr. Bestehende Anforderungssets behalten ihren Verlauf.",
+        "confirm": "Richtlinie archivieren",
+        "failed": "Die Archivierung ist fehlgeschlagen. Die Richtlinie ist unverändert."
+      },
+      "history": {
+        "title": "Versionsverlauf",
+        "activated": "Aktiviert am {date}",
+        "created": "Erstellt am {date}",
+        "empty": "Keine früheren Versionen."
+      },
+      "coverage": {
+        "title": "Abdeckung",
+        "subtitle": "Wie Lernende im Geltungsbereich zu dieser Richtlinie stehen. Nur Zählungen und PII-sichere Blocker-Codes — keine Familiendetails.",
+        "cta": "Abdeckung ansehen",
+        "total": "Lernende im Geltungsbereich",
+        "ready": "Bereit",
+        "blocked": "Warten auf erforderliche Beiträge",
+        "byCode": "Offene Blocker nach Code",
+        "table": {
+          "learner": "Lernender",
+          "blockers": "Offene Blocker"
+        },
+        "blockedTitle": "Lernende, die auf diese Richtlinie warten",
+        "blockedEmpty": "Derzeit ist kein Lernender im Geltungsbereich durch diese Richtlinie blockiert.",
+        "exceptions": "Ausnahmen (Verzichtszeilen)",
+        "exceptionsUnavailable": "Verzichts-Details pro Richtlinie werden vom Dienst noch nicht bereitgestellt — Verzichte erscheinen in der Bereitschaftsansicht jedes Lernenden und im Audit-Verlauf unter der Richtlinie.",
+        "empty": "Noch keine Lernenden im Geltungsbereich dieser Richtlinie.",
+        "error": "Die Abdeckung konnte nicht geladen werden."
+      },
+      "audit": {
+        "title": "Audit-Verlauf",
+        "empty": "Noch keine Audit-Einträge.",
+        "error": "Der Audit-Verlauf konnte nicht geladen werden."
+      },
+      "create": {
+        "title": "Neue Baseline-Richtlinie",
+        "nameLabel": "Name der Richtlinie",
+        "nameRequired": "Geben Sie der Richtlinie einen Namen.",
+        "defaultRuleNote": "Der Entwurf beginnt mit einer Regel für die Lehrkraft-Einschätzung — bearbeiten oder ersetzen Sie sie vor der Veröffentlichung.",
+        "confirm": "Entwurf erstellen",
+        "creating": "Wird erstellt…",
+        "cancel": "Abbrechen",
+        "stepUpAction": "Baseline-Richtlinie erstellen"
+      },
+      "scopeReadOnly": "Der Geltungsbereich wird bei der Erstellung der Richtlinie festgelegt.",
+      "immutableNote": "Diese Version ist {status} und unveränderlich — veröffentlichen Sie Änderungen als neue Entwurfsversion (erstellen Sie eine Richtlinie mit demselben Namen).",
+      "stepUp": {
+        "updateAction": "Baseline-Richtlinie bearbeiten",
+        "archiveAction": "Baseline-Richtlinie archivieren"
+      }
     }
   },
   "mobile": {
@@ -10329,7 +10660,10 @@
         "finalizeErrorSub": "Die Antworten von {name} sind gespeichert — nur der letzte Schritt hat nicht geklappt.",
         "tryAgain": "Erneut versuchen",
         "continueForNow": "Vorerst fortfahren",
-        "answeredDone": "{answered} erledigt"
+        "answeredDone": "{answered} erledigt",
+        "waitingTitle": "Ein Erwachsener macht gerade dein Lernabenteuer bereit!",
+        "waitingBody": "Du hast nichts falsch gemacht. Dein Abenteuer ist bald bereit — du kannst in einer kleinen Weile nochmal nachsehen.",
+        "waitingRefresh": "Nochmal nachsehen"
       },
       "accessScope": {
         "title": "Ihr Zugriff",
@@ -10874,7 +11208,12 @@
         "iepTag": "IEP",
         "learnerMeta": "Alter {age} · {grade} · {streak} Tage Serie",
         "active": "Aktiv",
-        "setup": "Einrichten"
+        "setup": "Einrichten",
+        "baselineWaitingEyebrow": "In Vorbereitung",
+        "baselineWaitingTitle": "AIVO wartet vor {name}s Baseline noch auf Beiträge",
+        "baselineWaitingBody": "Die Baseline startet, sobald jeder erforderliche Beitrag des Betreuungsteams bestätigt ist. Während Sie warten, geht nichts verloren.",
+        "baselineWaitingCta": "Ansehen, was noch fehlt",
+        "baselineWaitingReassurance": "Optionale Beiträge blockieren {name} nie — nur die erforderlichen."
       },
       "badges": {
         "title": "Meine Abzeichen",
@@ -11313,7 +11652,12 @@
         "statusExpired": "Einladung abgelaufen · erneut senden",
         "statusRevoked": "Zugriff entfernt",
         "statusDeclined": "Einladung abgelehnt",
-        "emailPlaceholder": "kollege@email.com"
+        "emailPlaceholder": "kollege@email.com",
+        "duePlaceholder": "JJJJ-MM-TT",
+        "dueInvalid": "Verwenden Sie für das Fälligkeitsdatum das Format JJJJ-MM-TT oder lassen Sie das Feld leer.",
+        "invitePartialRetry": "Die Einladung wurde erstellt, aber ein Schritt wurde nicht abgeschlossen. Senden Sie erneut, um sie abzuschließen — nichts wird doppelt angelegt.",
+        "requirementSaved": "Gespeichert — Bereitschaft aktualisiert.",
+        "requirementFailed": "Die Anforderungsänderung wurde nicht gespeichert. Es wurde nichts geändert — bitte versuchen Sie es erneut."
       },
       "scopeGate": {
         "noAccessTitle": "Bisher wurde nichts mit Ihnen geteilt",
@@ -11367,6 +11711,15 @@
         "title": "Therapieziele",
         "titleWithClient": "Therapieziele · {name}",
         "sub": "Verfolgen Sie Artikulations- und Sprachziele; wirken Sie am IEP mit."
+      },
+      "readiness": {
+        "pickLearnerTitle": "Wählen Sie zuerst einen Lernenden",
+        "pickLearnerBody": "Öffnen Sie einen Lernenden auf Ihrem Startbildschirm, um dessen Baseline-Bereitschaft zu sehen.",
+        "backHome": "Zurück zur Startseite",
+        "backTo": "Zurück zu {name}",
+        "openCareTeam": "Betreuungsteam verwalten",
+        "historyBlockersIntro": "Was noch offen war:",
+        "waiveReasonA11y": "Grund für den Verzicht"
       }
     },
     "roleName": {
@@ -11436,7 +11789,35 @@
         "back": "Zurück",
         "stepOf": "Schritt {step} von {total}",
         "saving": "Wird gespeichert…",
-        "continue": "Weiter"
+        "continue": "Weiter",
+        "yourLearner": "Ihr Kind",
+        "review": "Überprüfen",
+        "reviewEyebrow": "Überprüfen",
+        "reviewTitle": "Überprüfen & absenden",
+        "reviewSub": "Sehen Sie alles noch einmal durch — Sie können vor dem Absenden jederzeit zurückspringen und jeden Abschnitt bearbeiten.",
+        "reviewAnswered": "{answered} von {total} beantwortet",
+        "edit": "Bearbeiten",
+        "editSectionA11y": "Abschnitt {section} bearbeiten",
+        "attestationParent": "Diese Antworten spiegeln meine eigene Erfahrung mit {name} wider. Wo ich mir nicht sicher war, habe ich das angegeben, statt zu raten.",
+        "attestationCaregiver": "Diese Antworten spiegeln meine eigenen Beobachtungen aus der Betreuung von {name} wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "attestationTeacher": "Diese Antworten spiegeln meine eigenen Beobachtungen von {name} im Unterricht wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "attestationTherapist": "Diese Antworten spiegeln meine eigenen Beobachtungen aus der Arbeit mit {name} wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "attestationGeneric": "Diese Antworten spiegeln meine eigenen Beobachtungen von {name} wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "submit": "Einschätzung absenden",
+        "submitting": "Wird abgesendet…",
+        "submitFailed": "Die Übermittlung ist fehlgeschlagen — Ihre Antworten sind gespeichert. Versuchen Sie es erneut.",
+        "incomplete": "Ein paar Pflichtfragen brauchen noch eine Antwort — wir haben Sie zur ersten gebracht.",
+        "submittedTitle": "Danke — übermittelt!",
+        "submittedSyncedBody": "Ihre Einschätzung für {name} wurde mit dem AIVO-Team geteilt. Sie hilft dabei, das Lernen individuell anzupassen.",
+        "syncPendingTitle": "Übermittelt — wird synchronisiert",
+        "syncPendingBadge": "Noch nicht bestätigt",
+        "syncPendingBody": "Wir haben Ihre Übermittlung gespeichert und senden sie an das AIVO-Team. Sie zählt erst nach der Bestätigung für {name}s Einrichtung — schauen Sie gleich noch einmal vorbei.",
+        "checkAgain": "Erneut prüfen",
+        "checking": "Wird geprüft…",
+        "queuedTitle": "Auf diesem Gerät gespeichert",
+        "queuedBadge": "Wartet auf eine Verbindung",
+        "queuedBody": "Sie sind offline. Ihre Übermittlung für {name} ist auf diesem Gerät gespeichert und wird automatisch gesendet, sobald Sie wieder online sind. Sie zählt erst nach der Bestätigung.",
+        "sendNow": "Jetzt senden"
       },
       "errorBoundary": {
         "title": "Etwas ist schiefgelaufen",
@@ -13195,7 +13576,24 @@
       "modeTouch": "Antworten antippen",
       "modeKeyboard": "Maus & Tastatur",
       "modeSpeech": "Antworten laut sagen",
-      "modePartner": "Mit einer Helferin oder einem Helfer"
+      "modePartner": "Mit einer Helferin oder einem Helfer",
+      "introKicker": "Elternteil abgeschlossen",
+      "introTitle": "Jetzt ist {name} mit einer sanften Entdeckungsreise dran",
+      "introBody": "Strecken Sie sich kurz oder geben Sie das Gerät weiter. AIVO stellt eine freundliche Aktivität nach der anderen und passt jede nächste Frage über den Brain-Dienst an — kein festes Arbeitsblatt und keine Bestanden/Durchgefallen-Bewertung.",
+      "introCta": "{name}s Entdeckungsreise starten",
+      "saveLater": "Speichern und später weitermachen",
+      "settingUp": "Die Aktivitäten werden vorbereitet…",
+      "buildingProfile": "Das Lernprofil wird erstellt…",
+      "finalizeErrorTitle": "Wir konnten das Lernprofil nicht erstellen",
+      "finalizeErrorBody": "Die Aktivitäten sind abgeschlossen und {name}s Antworten sind gespeichert — nur der letzte Schritt hat nicht geklappt. Bitte versuchen Sie es erneut.",
+      "finalizeErrorRetry": "Erneut versuchen",
+      "finalizeErrorHome": "Zurück zur Startseite — Sie können es später erneut versuchen",
+      "startErrorTitle": "Wir konnten die Baseline nicht starten",
+      "startErrorBody": "Bitte versuchen Sie es gleich noch einmal.",
+      "startErrorHome": "Zurück zur Startseite",
+      "doneTitle": "Alles geschafft!",
+      "doneBody": "Wir haben {count} Aktivitäten angepasst, um den richtigen Startpunkt für {name} zu finden.",
+      "doneCta": "Plan ansehen"
     },
     "roleRunner": {
       "loading": "Deine Einschätzung wird geladen…",
@@ -13236,7 +13634,10 @@
       "syncFailed": "Synchronisierung verzögert — lokal gespeichert, wir versuchen es weiter",
       "syncSubmitted": "Übermittelt",
       "coachReview": "Sehen Sie alles noch einmal durch — jeder Abschnitt lässt sich bearbeiten. Mit dem Absenden fügen Sie dem Gesamtbild Ihre Perspektive hinzu.",
-      "coachDefault": "Beantworten Sie nur, was Sie selbst gesehen haben."
+      "coachDefault": "Beantworten Sie nur, was Sie selbst gesehen haben.",
+      "continueCta": "Weiter",
+      "syncFailedBlockedBody": "Wir konnten die Synchronisierung mit dem Betreuungsteam-Eintrag noch nicht bestätigen. Versuchen Sie es jetzt erneut oder kommen Sie später wieder — Ihre Antworten sind sicher gespeichert.",
+      "retrySync": "Synchronisierung wiederholen"
     },
     "review": {
       "headerTitle": "{name}s Lernprofil",
@@ -13935,6 +14336,28 @@
       "delayed": "Verzögert",
       "offline": "Offline — Daten von {day}",
       "unavailable": "Vorübergehend nicht verfügbar"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "Lektionsquelle",
+      "aiGenerated": "KI-generiert & sicherheitsgeprüft",
+      "aiGeneratedReviewed": "KI-generiert mit geprüften Ersetzungen",
+      "reviewedBank": "Geprüftes Item aus der Aufgabenbank",
+      "authored": "Redaktionelle Lektion",
+      "authoredFallback": "Notfall-Ersatz",
+      "observational": "Beobachtungsbasierte Einschätzung",
+      "paused": "Sicher pausiert",
+      "detail": {
+        "aiGenerated": "Vom Tutoring-Modell von AIVO eigens für diesen Plan geschrieben und vor der Anzeige auf Sicherheit, Richtigkeit und Barrierefreiheit geprüft.",
+        "aiGeneratedReviewed": "Teile, die eine Qualitätsprüfung nicht bestanden haben, wurden neu generiert und vor der Auslieferung geprüft.",
+        "reviewedBank": "Ausgeliefert aus der geprüften, von Menschen kalibrierten Aufgabenbank.",
+        "authored": "Eine von Menschen verfasste Lektion aus der Curriculum-Bibliothek.",
+        "authoredFallback": "Die Generierung wurde nicht abgeschlossen, daher wurde stattdessen eine von Menschen verfasste Lektion ausgeliefert — nichts wurde übersprungen.",
+        "observational": "Ein Beobachtungspfad — eine erwachsene Person hält fest, was sie sieht; nichts wird bewertet.",
+        "paused": "Inhaltsgenerierung war erforderlich, aber nicht verfügbar, daher wurde diese Sitzung sicher pausiert statt ersetzt."
+      },
+      "fallbackReason": "Ursachencode: {reason}"
     }
   }
 }

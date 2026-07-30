@@ -615,7 +615,22 @@
       "selectAll": "当てはまるものすべてを選択してください。",
       "startDiscovery": "ディスカバリーを開始",
       "stepLabel": "ステップ {current}／{total}",
-      "submitAssessment": "評価を送信"
+      "submitAssessment": "評価を送信",
+      "submitting": "アセスメントを送信しています…",
+      "submittedGateTitle": "アセスメントを送信しました",
+      "submittedGateBody": "回答は{name}さんのプロフィールに反映されました。次は{name}さんのディスカバリー・ベースラインです。",
+      "submittedSyncing": "送信済み — ケアチームと同期中",
+      "submittedConfirmed": "送信・同期完了",
+      "continueCta": "次へ",
+      "submitSyncFailedTitle": "保存済みですが、まだ同期されていません",
+      "submitSyncFailedBody": "回答は安全に保存されていますが、ケアチームの記録との同期を確認できませんでした。今すぐ再試行するか、後ほどお戻りください — データは失われません。",
+      "submitSyncFailedRetry": "同期を再試行",
+      "submitIncompleteTitle": "あと少しだけご回答が必要です",
+      "submitIncompleteBody": "{count, plural, one {必須の質問が#問} other {必須の質問が#問}}未回答です。「観察していない」「該当しない」「わからない」も回答としてカウントされます。",
+      "submitIncompleteCta": "最初の未回答セクションへ",
+      "submitFailedTitle": "送信が完了しませんでした",
+      "submitFailedBody": "回答は下書きとして保存されています — データは失われていません。もう一度送信をお試しください。",
+      "submitFailedRetry": "もう一度試す"
     },
     "baseline": {
       "coachTag": "あなたに最適なものを学びます",
@@ -1372,7 +1387,8 @@
           "yourTurn": "きみの番 — まねして鳴らそう!"
         }
       },
-      "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。"
+      "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。",
+      "madeForHowYouLearn": "きみの学び方に合わせて作ったよ。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -1462,6 +1478,12 @@
       "classPlan": "きみのクラスは今{unit}に取り組んでいるよ——このレッスンがその力になるよ！🎯",
       "standards": "これは{grade}年生が学ぶ内容にぴったり——きみならできる！🌟",
       "fallback": "今のきみにちょうどいい内容だよ——その調子！🚀"
+    },
+    "waiting": {
+      "title": "おとなの人が、きみの学びのぼうけんを準備しているよ！",
+      "body": "きみは何もわるくないよ。",
+      "refresh": "もう一度見てみる",
+      "checking": "確認中…"
     }
   },
   "parent": {
@@ -1843,7 +1865,8 @@
         "overview": "概要",
         "progress": "進捗",
         "team": "チーム",
-        "work": "作品"
+        "work": "作品",
+        "readiness": "準備状況"
       },
       "team": {
         "empty": "チームメンバーはまだいません",
@@ -3028,6 +3051,183 @@
         "jurisdictional_curriculum": "州の学習基準",
         "homeschool_framework": "お選びいただいたフレームワーク",
         "grade_level_fallback": "学年相当のベースライン"
+      }
+    },
+    "readiness": {
+      "title": "ベースライン準備状況",
+      "subtitle": "{learner}さんのベースライン開始前に、AIVOが待っている項目です。",
+      "asOf": "{time}時点",
+      "banner": {
+        "ready": "準備完了",
+        "readyBody": "必須項目はすべて揃いました。おふたりの準備ができ次第、{learner}さんはベースラインを始められます。",
+        "readyCta": "ベースラインを始める",
+        "readyOptionalPending": "準備完了 — 任意の入力待ちあり",
+        "readyOptionalPendingBody": "{learner}さんは今すぐ始められます。後から届いた任意の入力はプロフィールの更新として反映され、開始を妨げることはありません。",
+        "waiting": "{n, plural, one {1件の必須入力} other {#件の必須入力}}を待っています",
+        "waitingBody": "下記の必須項目がすべて確認されると、ベースラインが始まります。",
+        "waitingCta": "下のリストを確認する",
+        "needsDecision": "ご判断が必要です",
+        "needsDecisionBody": "必須項目のひとつがこのままでは完了できません。下記から「リマインド」「交代」「免除」のいずれかをお選びください。",
+        "blockedByPolicy": "{org}のポリシーにより保留中 — {owner}にお問い合わせください",
+        "blockedByPolicyNoOwner": "{org}のポリシーにより保留中",
+        "blockedByPolicyBody": "{org}が定めた要件がまだ未完了です。ここで免除することはできませんが、ポリシー担当者が例外対応をご案内できます。",
+        "orgDistrict": "学区",
+        "orgSchool": "学校",
+        "orgProgramme": "プログラム"
+      },
+      "gates": {
+        "requiredTitle": "ベースライン開始前の必須項目",
+        "optionalTitle": "任意の入力",
+        "optionalNeverBlocks": "任意 — {learner}さんの開始を妨げません",
+        "emptyRequired": "追加で必要なものはありません — あなただけで十分です。",
+        "dueBy": "期限 {date}",
+        "documentRow": "書類",
+        "unnamedMember": "未割り当て"
+      },
+      "chip": {
+        "requiredParent": "必須 · 保護者の設定",
+        "requiredOrg": "必須 · {org}のポリシー",
+        "requiredSystem": "必須 · システム最低要件",
+        "optional": "任意",
+        "waived": "免除済み"
+      },
+      "evidence": {
+        "notStarted": "未着手",
+        "draftSaved": "下書き保存済み",
+        "submittedSyncing": "送信済み — 同期中",
+        "submittedSyncingNote": "確認されるまでカウントされません",
+        "confirmedCounted": "確認済み — カウント済み ✓",
+        "syncFailed": "送信済み — 確認に失敗、再試行中"
+      },
+      "memberStatus": {
+        "not_invited": "未招待",
+        "invited": "招待済み · 未承諾",
+        "accepted": "承諾済み · 未着手",
+        "in_progress": "進行中",
+        "submitted_sync_pending": "送信済み — 同期中",
+        "submitted_sync_failed": "送信済み — 確認失敗",
+        "completed": "完了",
+        "declined": "辞退",
+        "expired": "招待期限切れ",
+        "suspended": "アクセス一時停止",
+        "revoked": "アクセス削除済み",
+        "invalid": "カウント対象外",
+        "waived": "免除済み"
+      },
+      "actions": {
+        "remind": "リマインド",
+        "reminded": "リマインド済み",
+        "replace": "交代",
+        "waive": "免除",
+        "reinstate": "再び必須にする",
+        "working": "処理中…"
+      },
+      "replaceDialog": {
+        "title": "この協力者を交代する",
+        "body": "現在の招待は取り下げられ、要件は新しい方に移ります。すでに確認済みの内容が削除されることはありません。",
+        "emailLabel": "新しい協力者のメールアドレス",
+        "confirm": "交代する",
+        "cancel": "キャンセル"
+      },
+      "waiveSheet": {
+        "title": "この要件を免除しますか？",
+        "reasonLabel": "免除する理由",
+        "reasonUnavailable": "この方は現在対応できないため",
+        "reasonEnough": "この入力がなくても十分な情報があるため",
+        "reasonOther": "その他の理由",
+        "noteLabel": "メモを追加（任意）",
+        "consequence": "AIVOは{learner}さんのベースライン開始前にこの入力を待たなくなります。",
+        "reversible": "この操作はいつでも取り消せます。再び必須に戻すことができ、データが削除されることはありません。",
+        "confirm": "要件を免除する",
+        "cancel": "キャンセル"
+      },
+      "history": {
+        "title": "要件と入力の履歴",
+        "show": "履歴を表示",
+        "hide": "履歴を隠す",
+        "empty": "まだ準備状況のチェック記録はありません。",
+        "canStartYes": "開始可能でした",
+        "canStartNo": "まだ開始できませんでした",
+        "canFinalizeYes": "確定可能でした",
+        "canFinalizeNo": "まだ確定できませんでした",
+        "policyVersion": "ポリシー v{version}",
+        "error": "履歴を読み込めませんでした。"
+      },
+      "evidenceTypes": {
+        "parent_assessment": "保護者アセスメント",
+        "caregiver_assessment": "養育者アセスメント",
+        "teacher_assessment": "教師アセスメント",
+        "therapist_assessment": "セラピストアセスメント",
+        "iep_document": "IEP書類",
+        "support_plan": "支援計画",
+        "other_authorized_evidence": "その他の承認済み資料"
+      },
+      "blockers": {
+        "notInvited": "必須のチームメンバーがまだ招待されていません",
+        "invitePending": "招待がまだ承諾されていません",
+        "assessmentIncomplete": "必須のアセスメントがまだ完了していません",
+        "declined": "必須のチームメンバーが辞退しました",
+        "inviteExpired": "招待の期限が切れました",
+        "suspended": "必須のチームメンバーのアクセスが一時停止中です",
+        "revoked": "必須のチームメンバーのアクセスが削除されました",
+        "documentMissing": "必須の書類が不足しています",
+        "generic": "必須の入力が不足しています"
+      },
+      "error": "ベースライン準備状況を読み込めませんでした。",
+      "actionFailed": "操作が完了しませんでした — 変更は行われていません。もう一度お試しください。"
+    },
+    "careTeam": {
+      "requirementColumn": "ベースライン要件",
+      "noRequirement": "ベースライン要件なし",
+      "contributedBadgeNote": "提供済み — 要件の証跡ではありません",
+      "readinessLink": "ベースライン準備状況を開く",
+      "twoSwitches": {
+        "title": "アクセスと要件",
+        "accessLabel": "アクセス",
+        "accessDesc": "{learner}さんについて閲覧・操作できる範囲です。メンバー側で管理します。",
+        "requirementLabel": "ベースラインに必須",
+        "requirementDesc": "{learner}さんのベースライン開始前に、AIVOがこの方の入力を待つかどうかの設定です。",
+        "previewChange": "AIVOが待つ必須入力は{current}件から{next}件になります。",
+        "previewNoChange": "AIVOが待つ項目に変更はありません。",
+        "save": "要件を保存",
+        "saving": "保存中…",
+        "saved": "保存しました — 準備状況を更新しました。",
+        "failed": "変更を保存できませんでした。変更は行われていません — もう一度お試しください。",
+        "orgManaged": "{org}のポリシーによる設定です — {org}が管理しています。"
+      },
+      "contributors": {
+        "title": "アセスメント協力者",
+        "subtitle": "同じチームをアセスメント別に表示：{learner}さんについて、誰がどのアセスメントを担当しているかです。"
+      },
+      "step": {
+        "title": "誰に協力してもらいますか？",
+        "subtitle": "AIVOは教師・養育者・セラピストからも学べます。どなたでも招待できますし、招待しなくても大丈夫です。",
+        "justYouTitle": "あなただけで十分です",
+        "justYouBody": "追加で必要なものはありません。このステップの後すぐに{name}さんは始められ、後からいつでも他の方を招待できます。",
+        "suggestionsTitle": "すでに{name}さんのチームにいる方",
+        "suggestionAdd": "協力を依頼",
+        "suggestionAdded": "依頼予定",
+        "inviteTitle": "新しく招待する",
+        "roleLabel": "役割",
+        "disciplineLabel": "専門分野",
+        "disciplineSpeech": "言語",
+        "disciplineOccupational": "作業",
+        "disciplinePhysical": "理学",
+        "disciplineBehavioral": "行動",
+        "emailLabel": "メールアドレス",
+        "emailInvalid": "メールアドレスの形式が正しくないようです。",
+        "requiredToggle": "この方の入力を待ってからベースラインを始める",
+        "requiredNote": "オフの場合は任意になります — 入力はプロフィールの充実に役立ちますが、{name}さんの開始を妨げることはありません。",
+        "dueLabel": "期限（任意）",
+        "sendInvite": "招待を送る",
+        "sending": "送信中…",
+        "invited": "招待しました — {email}",
+        "invitedRequired": "必須として招待しました — {email}",
+        "inviteFailed": "招待を送信できませんでした。保存されていません — もう一度お試しください。",
+        "invitePartial": "招待は作成されましたが、一部の処理が完了しませんでした。再試行して完了してください — 重複することはありません。",
+        "skip": "今はスキップ",
+        "continue": "次へ",
+        "continueBlocked": "先に招待フォームを送信するかクリアしてください"
       }
     }
   },
@@ -7977,7 +8177,8 @@
       "spedInterventions": "介入",
       "exports": "レポートとエクスポート",
       "sso": "シングルサインオン",
-      "scim": "SCIM プロビジョニング"
+      "scim": "SCIM プロビジョニング",
+      "baselinePolicies": "ベースラインポリシー"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -8771,6 +8972,136 @@
       "previousVersionHint": "前のバージョン {title} を再公開してロールバックできます。",
       "noDistrictIds": "このテナントの学習者には、まだ学区の識別情報が見つかりません。",
       "unassignedSchool": "学校なし"
+    },
+    "baselinePolicies": {
+      "title": "ベースラインポリシー",
+      "subtitle": "組織内の学習者に適用する、バージョン管理されたベースライン要件テンプレートです。",
+      "new": "新規ポリシー",
+      "empty": "ベースラインポリシーはまだありません。公開されるまで、学習者にはシステム最低要件（保護者アセスメントのみ）が適用されます。",
+      "loadError": "ベースラインポリシーを読み込めませんでした。",
+      "notAvailable": "このデプロイメントではベースラインポリシー管理は利用できません。",
+      "table": {
+        "name": "ポリシー",
+        "scope": "適用範囲",
+        "version": "バージョン",
+        "status": "ステータス",
+        "rules": "ルール",
+        "updated": "更新日"
+      },
+      "scope": {
+        "district": "学区",
+        "school": "学校",
+        "programme": "プログラム"
+      },
+      "scopeRefLabel": "学校 / プログラムID",
+      "status": {
+        "draft": "下書き",
+        "active": "有効",
+        "superseded": "旧版",
+        "archived": "アーカイブ済み"
+      },
+      "editor": {
+        "nameLabel": "ポリシー名",
+        "scopeLabel": "適用対象",
+        "rulesTitle": "要件ルール",
+        "rulesSubtitle": "各ルールは、適用範囲内のすべての学習者のベースライン要件セットに要件を1件ずつ追加します。",
+        "evidenceType": "エビデンス",
+        "role": "役割",
+        "discipline": "専門分野",
+        "disciplineAny": "指定なし",
+        "required": "必須",
+        "optional": "任意",
+        "dueDays": "期限（日数）",
+        "dueDaysNone": "期限なし",
+        "waiverAllowed": "免除可",
+        "waiverNotAllowed": "免除不可",
+        "addRule": "ルールを追加",
+        "removeRule": "ルールを削除",
+        "noRules": "ルールがまだありません — 公開前に少なくとも1件追加してください。",
+        "saveDraft": "下書きを保存",
+        "saving": "保存中…",
+        "saved": "下書きを保存しました。",
+        "saveFailed": "下書きを保存できませんでした。もう一度お試しください。",
+        "escalationLabel": "保護者に表示する例外対応の連絡先",
+        "escalationHint": "「ポリシーにより保留中」の行でご家族に表示される名前と連絡先です。"
+      },
+      "evidenceTypes": {
+        "parent_assessment": "保護者アセスメント",
+        "caregiver_assessment": "養育者アセスメント",
+        "teacher_assessment": "教師アセスメント",
+        "therapist_assessment": "セラピストアセスメント",
+        "iep_document": "IEP書類",
+        "support_plan": "支援計画",
+        "other_authorized_evidence": "その他の承認済み資料"
+      },
+      "publish": {
+        "cta": "公開",
+        "title": "このポリシーバージョンを公開しますか？",
+        "previewTitle": "公開前の確認",
+        "previewAffected": "適用範囲内の{count, plural, one {1名の学習者} other {#名の学習者}}にこれらの要件が適用されます。",
+        "previewBlocked": "{count, plural, one {1名の学習者} other {#名の学習者}}が現時点で新しい要件の充足待ちになります。",
+        "previewUnavailable": "適用状況のプレビューを読み込めませんでした — 公開は可能ですが、事前に対象数を確認できません。",
+        "confirm": "ポリシーを公開",
+        "publishing": "公開中…",
+        "failed": "公開に失敗しました。ポリシーは変更されていません。",
+        "note": "公開は即時に反映されます。変更不可の新しい有効バージョンが作成され、適用範囲内の学習者の要件セットに適用されます。すでに開始済みのセッションは、固定されたポリシーを維持します。",
+        "applied": "適用範囲内の{total}名中{applied}名の学習者に適用しました。",
+        "partial": "{total}名中{applied}名の学習者に適用しました（{failed}名は失敗）。再度公開すると、失敗した学習者のみ再試行されます。",
+        "stepUpAction": "ベースラインポリシーを公開"
+      },
+      "archive": {
+        "cta": "アーカイブ",
+        "title": "このポリシーをアーカイブしますか？",
+        "body": "新規の学習者にはこの要件が適用されなくなります。既存の学習者の要件セットは履歴を保持します。",
+        "confirm": "ポリシーをアーカイブ",
+        "failed": "アーカイブに失敗しました。ポリシーは変更されていません。"
+      },
+      "history": {
+        "title": "バージョン履歴",
+        "activated": "有効化 {date}",
+        "created": "作成 {date}",
+        "empty": "以前のバージョンはありません。"
+      },
+      "coverage": {
+        "title": "適用状況",
+        "subtitle": "適用範囲内の学習者のこのポリシーに対する状況です。件数と個人情報を含まないブロッカーコードのみ表示され、ご家族の詳細は含まれません。",
+        "cta": "適用状況を見る",
+        "total": "適用範囲内の学習者",
+        "ready": "準備完了",
+        "blocked": "必須入力待ち",
+        "byCode": "コード別の未解決ブロッカー",
+        "table": {
+          "learner": "学習者",
+          "blockers": "未解決のブロッカー"
+        },
+        "blockedTitle": "このポリシーで待機中の学習者",
+        "blockedEmpty": "現在、このポリシーによってブロックされている学習者は適用範囲内にいません。",
+        "exceptions": "例外（免除された行）",
+        "exceptionsUnavailable": "ポリシー単位の免除詳細はまだサービス側で提供されていません — 免除は各学習者の準備状況ビューと、ポリシー下部の監査履歴に表示されます。",
+        "empty": "このポリシーの適用範囲内の学習者はまだいません。",
+        "error": "適用状況を読み込めませんでした。"
+      },
+      "audit": {
+        "title": "監査履歴",
+        "empty": "監査エントリはまだありません。",
+        "error": "監査履歴を読み込めませんでした。"
+      },
+      "create": {
+        "title": "新規ベースラインポリシー",
+        "nameLabel": "ポリシー名",
+        "nameRequired": "ポリシーに名前を付けてください。",
+        "defaultRuleNote": "下書きには教師アセスメントのルールが1件含まれています — 公開前に編集または差し替えてください。",
+        "confirm": "下書きを作成",
+        "creating": "作成中…",
+        "cancel": "キャンセル",
+        "stepUpAction": "ベースラインポリシーを作成"
+      },
+      "scopeReadOnly": "適用範囲はポリシー作成時に固定されます。",
+      "immutableNote": "このバージョンは{status}で変更できません — 変更は新しい下書きバージョンとして公開してください（同じ名前でポリシーを作成します）。",
+      "stepUp": {
+        "updateAction": "ベースラインポリシーを編集",
+        "archiveAction": "ベースラインポリシーをアーカイブ"
+      }
     }
   },
   "mobile": {
@@ -10329,7 +10660,10 @@
         "finalizeErrorSub": "{name} さんの回答は保存されています。最後のステップだけが完了しませんでした。",
         "tryAgain": "もう一度試す",
         "continueForNow": "今は続ける",
-        "answeredDone": "{answered} 完了"
+        "answeredDone": "{answered} 完了",
+        "waitingTitle": "おとなの人が、きみの学びのぼうけんを準備しているよ！",
+        "waitingBody": "きみは何もわるくないよ。ぼうけんはもうすぐ準備できるから、少ししたらまた見てみてね。",
+        "waitingRefresh": "もう一度見てみる"
       },
       "accessScope": {
         "title": "あなたのアクセス",
@@ -10874,7 +11208,12 @@
         "iepTag": "IEP",
         "learnerMeta": "年齢 {age} · {grade} · {streak} 日連続",
         "active": "アクティブ",
-        "setup": "設定が必要"
+        "setup": "設定が必要",
+        "baselineWaitingEyebrow": "準備中",
+        "baselineWaitingTitle": "AIVOは{name}さんのベースライン開始前の入力を待っています",
+        "baselineWaitingBody": "必須のケアチーム入力がすべて確認されると、ベースラインが始まります。お待ちいただく間もデータは失われません。",
+        "baselineWaitingCta": "必要な項目を見る",
+        "baselineWaitingReassurance": "任意の入力が{name}さんの開始を妨げることはありません — 待つのは必須項目だけです。"
       },
       "badges": {
         "title": "マイバッジ",
@@ -11313,7 +11652,12 @@
         "statusExpired": "招待の期限切れ · 再送してください",
         "statusRevoked": "アクセスを解除",
         "statusDeclined": "招待を辞退",
-        "emailPlaceholder": "teammate@email.com"
+        "emailPlaceholder": "teammate@email.com",
+        "duePlaceholder": "YYYY-MM-DD",
+        "dueInvalid": "期限はYYYY-MM-DD形式で入力するか、空欄のままにしてください。",
+        "invitePartialRetry": "招待は作成されましたが、一部の処理が完了しませんでした。もう一度送信して完了してください — 重複することはありません。",
+        "requirementSaved": "保存しました — 準備状況を更新しました。",
+        "requirementFailed": "要件の変更を保存できませんでした。変更は行われていません — もう一度お試しください。"
       },
       "scopeGate": {
         "noAccessTitle": "まだ共有されているものはありません",
@@ -11367,6 +11711,15 @@
         "title": "セラピー目標",
         "titleWithClient": "セラピー目標 · {name}",
         "sub": "構音・言語の目標を追跡し、IEP に反映します。"
+      },
+      "readiness": {
+        "pickLearnerTitle": "まず学習者を選んでください",
+        "pickLearnerBody": "ホーム画面から学習者を開くと、ベースライン準備状況を確認できます。",
+        "backHome": "ホームに戻る",
+        "backTo": "{name}さんに戻る",
+        "openCareTeam": "ケアチームを管理",
+        "historyBlockersIntro": "未解決だった項目:",
+        "waiveReasonA11y": "免除の理由"
       }
     },
     "roleName": {
@@ -11436,7 +11789,35 @@
         "back": "戻る",
         "stepOf": "ステップ {step} / {total}",
         "saving": "保存中…",
-        "continue": "続ける"
+        "continue": "続ける",
+        "yourLearner": "お子さま",
+        "review": "確認",
+        "reviewEyebrow": "確認",
+        "reviewTitle": "確認して送信",
+        "reviewSub": "全体を見直しましょう — 送信前ならどのセクションにも戻って編集できます。",
+        "reviewAnswered": "{total}問中{answered}問回答済み",
+        "edit": "編集",
+        "editSectionA11y": "{section}セクションを編集",
+        "attestationParent": "これらの回答は、{name}さんと過ごした私自身の経験に基づくものです。確信が持てない場合は、推測せずその旨を回答しました。",
+        "attestationCaregiver": "これらの回答は、{name}さんのお世話を通じた私自身の観察に基づくものです。確信が持てない場合や観察していない場合は、推測せずその旨を回答しました。",
+        "attestationTeacher": "これらの回答は、教室での{name}さんに対する私自身の観察に基づくものです。確信が持てない場合や観察していない場合は、推測せずその旨を回答しました。",
+        "attestationTherapist": "これらの回答は、{name}さんとの関わりを通じた私自身の観察に基づくものです。確信が持てない場合や観察していない場合は、推測せずその旨を回答しました。",
+        "attestationGeneric": "これらの回答は、{name}さんに対する私自身の観察に基づくものです。確信が持てない場合や観察していない場合は、推測せずその旨を回答しました。",
+        "submit": "アセスメントを送信",
+        "submitting": "送信中…",
+        "submitFailed": "送信に失敗しました — 回答は保存されています。もう一度お試しください。",
+        "incomplete": "必須の質問がまだいくつか未回答です — 最初の未回答の質問に移動しました。",
+        "submittedTitle": "ありがとうございます — 送信完了！",
+        "submittedSyncedBody": "{name}さんのアセスメントはAIVOチームに共有されました。学びを一人ひとりに合わせるために役立てられます。",
+        "syncPendingTitle": "送信済み — 同期中",
+        "syncPendingBadge": "未確認",
+        "syncPendingBody": "送信内容を保存し、AIVOチームへ送っています。確認されるまでは{name}さんのセットアップにカウントされません — 少ししてからまたご確認ください。",
+        "checkAgain": "もう一度確認",
+        "checking": "確認中…",
+        "queuedTitle": "この端末に保存済み",
+        "queuedBadge": "接続待ち",
+        "queuedBody": "現在オフラインです。{name}さんの送信内容はこの端末に保存されており、オンラインに戻ると自動的に送信されます。確認されるまではカウントされません。",
+        "sendNow": "今すぐ送信を試す"
       },
       "errorBoundary": {
         "title": "問題が発生しました",
@@ -13195,7 +13576,24 @@
       "modeTouch": "タップで選ぶ",
       "modeKeyboard": "マウスとキーボード",
       "modeSpeech": "声に出して答える",
-      "modePartner": "手伝ってもらいながら"
+      "modePartner": "手伝ってもらいながら",
+      "introKicker": "保護者パート完了",
+      "introTitle": "次は{name}さんの番 — やさしいディスカバリーの時間です",
+      "introBody": "少し休憩するか、端末をお子さまに渡してあげてください。AIVOが親しみやすいアクティビティをひとつずつ出し、Brainサービスが次の質問を調整します。決まったワークシートも合否の点数もありません。",
+      "introCta": "{name}さんのディスカバリーを始める",
+      "saveLater": "保存して後で続ける",
+      "settingUp": "アクティビティを準備しています…",
+      "buildingProfile": "学習プロフィールを作成しています…",
+      "finalizeErrorTitle": "学習プロフィールを作成できませんでした",
+      "finalizeErrorBody": "アクティビティは完了し、{name}さんの回答は保存されています — 最後のステップだけが完了しませんでした。もう一度お試しください。",
+      "finalizeErrorRetry": "もう一度試す",
+      "finalizeErrorHome": "ホームへ戻る — 後で再試行できます",
+      "startErrorTitle": "ベースラインを開始できませんでした",
+      "startErrorBody": "少し時間をおいて、もう一度お試しください。",
+      "startErrorHome": "ホームへ戻る",
+      "doneTitle": "おつかれさまでした！",
+      "doneBody": "{count}個のアクティビティを調整して、{name}さんにぴったりのスタート地点を見つけました。",
+      "doneCta": "プランを見る"
     },
     "roleRunner": {
       "loading": "アセスメントを読み込んでいます…",
@@ -13236,7 +13634,10 @@
       "syncFailed": "同期が遅れています — ローカルに保存済み。再試行を続けます",
       "syncSubmitted": "送信済み",
       "coachReview": "全体を見直してください。どのセクションも編集できます。送信すると、あなたの視点が全体像に加わります。",
-      "coachDefault": "ご自身で見たことだけを回答してください。"
+      "coachDefault": "ご自身で見たことだけを回答してください。",
+      "continueCta": "次へ",
+      "syncFailedBlockedBody": "ケアチームの記録との同期をまだ確認できていません。今すぐ再試行するか、後ほどお戻りください — 回答は安全に保存されています。",
+      "retrySync": "同期を再試行"
     },
     "review": {
       "headerTitle": "{name}さんの学習プロフィール",
@@ -13935,6 +14336,28 @@
       "delayed": "遅れています",
       "offline": "オフライン — {day}のデータを表示中",
       "unavailable": "一時的に利用できません"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "レッスンの出どころ",
+      "aiGenerated": "AI生成・安全確認済み",
+      "aiGeneratedReviewed": "AI生成・一部レビュー済み差し替え",
+      "reviewedBank": "レビュー済みアセスメントバンク項目",
+      "authored": "人が作成したレッスン",
+      "authoredFallback": "緊急フォールバック",
+      "observational": "観察アセスメント",
+      "paused": "安全に一時停止",
+      "detail": {
+        "aiGenerated": "AIVOのチュータリングモデルがこのプランのために作成し、表示前に安全性・正確性・アクセシビリティを確認しています。",
+        "aiGeneratedReviewed": "品質チェックを通らなかった部分は、再生成とレビューを経てから提供されています。",
+        "reviewedBank": "人の手で調整・レビュー済みのアセスメントバンクから提供されています。",
+        "authored": "カリキュラムライブラリにある、人が作成したレッスンです。",
+        "authoredFallback": "生成が完了しなかったため、代わりに人が作成したレッスンを提供しました — 内容が飛ばされたわけではありません。",
+        "observational": "観察による方法です — おとなが見たことを記録し、採点は行いません。",
+        "paused": "必要なコンテンツ生成が利用できなかったため、代替せずにセッションを安全に一時停止しました。"
+      },
+      "fallbackReason": "理由コード: {reason}"
     }
   }
 }

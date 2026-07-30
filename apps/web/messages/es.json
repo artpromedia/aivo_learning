@@ -615,7 +615,22 @@
       "selectAll": "Selecciona todas las que correspondan.",
       "startDiscovery": "Comenzar el descubrimiento",
       "stepLabel": "Paso {current} de {total}",
-      "submitAssessment": "Enviar evaluación"
+      "submitAssessment": "Enviar evaluación",
+      "submitting": "Enviando su evaluación…",
+      "submittedGateTitle": "Evaluación enviada",
+      "submittedGateBody": "Sus respuestas ya forman parte del perfil de {name}. Lo siguiente: la línea base de descubrimiento de {name}.",
+      "submittedSyncing": "Enviada — sincronizando con el equipo de apoyo",
+      "submittedConfirmed": "Enviada y sincronizada",
+      "continueCta": "Continuar",
+      "submitSyncFailedTitle": "Guardada, pero aún sin sincronizar",
+      "submitSyncFailedBody": "Sus respuestas están guardadas de forma segura, pero no pudimos confirmar la sincronización con el registro del equipo de apoyo. Reintente ahora o vuelva más tarde — no se pierde nada.",
+      "submitSyncFailedRetry": "Reintentar sincronización",
+      "submitIncompleteTitle": "Aún faltan algunas respuestas",
+      "submitIncompleteBody": "{count, plural, one {# pregunta obligatoria está} other {# preguntas obligatorias están}} sin responder. \"No lo he observado\", \"no aplica\" y \"no estoy seguro\" también cuentan como respuestas.",
+      "submitIncompleteCta": "Ir a la primera sección pendiente",
+      "submitFailedTitle": "El envío no se completó",
+      "submitFailedBody": "Sus respuestas quedaron guardadas como borrador — no se pierde nada. Intente enviar de nuevo.",
+      "submitFailedRetry": "Intentar de nuevo"
     },
     "baseline": {
       "coachTag": "Aprenderé qué es lo mejor para ti",
@@ -1372,7 +1387,8 @@
           "yourTurn": "Tu turno — ¡tócalo de vuelta!"
         }
       },
-      "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte."
+      "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte.",
+      "madeForHowYouLearn": "Hecho para tu forma de aprender."
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -1462,6 +1478,12 @@
       "classPlan": "Tu clase está trabajando en {unit} — ¡esta lección te ayuda con eso! 🎯",
       "standards": "Esto es lo que aprenden los estudiantes de grado {grade} — ¡tú puedes! 🌟",
       "fallback": "Esto es justo lo que necesitas en el punto donde estás — ¡sigue así! 🚀"
+    },
+    "waiting": {
+      "title": "¡Una persona mayor está preparando tu aventura de aprendizaje!",
+      "body": "No has hecho nada malo.",
+      "refresh": "Revisar otra vez",
+      "checking": "Revisando…"
     }
   },
   "parent": {
@@ -1843,7 +1865,8 @@
         "overview": "Resumen",
         "progress": "Progreso",
         "team": "Equipo",
-        "work": "Trabajos"
+        "work": "Trabajos",
+        "readiness": "Preparación"
       },
       "team": {
         "empty": "Aún no hay miembros del equipo",
@@ -3028,6 +3051,183 @@
         "jurisdictional_curriculum": "Estándares estatales",
         "homeschool_framework": "El marco que elegiste",
         "grade_level_fallback": "Base del nivel de grado"
+      }
+    },
+    "readiness": {
+      "title": "Preparación de la línea base",
+      "subtitle": "Lo que AIVO está esperando antes de que pueda comenzar la línea base de {learner}.",
+      "asOf": "Actualizado: {time}",
+      "banner": {
+        "ready": "Lista",
+        "readyBody": "Todo lo requerido está completo. {learner} puede comenzar la línea base cuando ambos estén listos.",
+        "readyCta": "Comenzar la línea base",
+        "readyOptionalPending": "Lista — aportes opcionales pendientes",
+        "readyOptionalPendingBody": "{learner} puede comenzar ahora. Los aportes opcionales que lleguen después se convierten en una actualización del perfil — nunca bloquean nada.",
+        "waiting": "Esperando {n, plural, one {1 aporte requerido} other {# aportes requeridos}}",
+        "waitingBody": "La línea base comienza en cuanto se confirme cada aporte requerido de la lista.",
+        "waitingCta": "Revise la lista a continuación",
+        "needsDecision": "Requiere su decisión",
+        "needsDecisionBody": "Un aporte requerido no puede completarse por sí solo — elija abajo entre enviar un recordatorio, reemplazarlo o eximirlo.",
+        "blockedByPolicy": "Bloqueado por la política de su {org} — contacte a {owner}",
+        "blockedByPolicyNoOwner": "Bloqueado por la política de su {org}",
+        "blockedByPolicyBody": "Un requisito establecido por su {org} sigue abierto. No puede eximirlo aquí — el responsable de la política puede ayudar con excepciones.",
+        "orgDistrict": "distrito",
+        "orgSchool": "escuela",
+        "orgProgramme": "programa"
+      },
+      "gates": {
+        "requiredTitle": "Requerido antes de la línea base",
+        "optionalTitle": "Aportes opcionales",
+        "optionalNeverBlocks": "Opcional — nunca bloquea a {learner}",
+        "emptyRequired": "No se requiere nada más — con usted es suficiente.",
+        "dueBy": "Fecha límite: {date}",
+        "documentRow": "Documento",
+        "unnamedMember": "Aún sin asignar"
+      },
+      "chip": {
+        "requiredParent": "Requerido · usted lo eligió",
+        "requiredOrg": "Requerido · política de {org}",
+        "requiredSystem": "Requerido · mínimo del sistema",
+        "optional": "Opcional",
+        "waived": "Eximido"
+      },
+      "evidence": {
+        "notStarted": "Sin comenzar",
+        "draftSaved": "Borrador guardado",
+        "submittedSyncing": "Enviado — sincronizando",
+        "submittedSyncingNote": "No cuenta hasta confirmarse",
+        "confirmedCounted": "Confirmado — contado ✓",
+        "syncFailed": "Enviado — la confirmación falló, reintentando"
+      },
+      "memberStatus": {
+        "not_invited": "Aún sin invitar",
+        "invited": "Invitado · sin aceptar",
+        "accepted": "Aceptó · sin comenzar",
+        "in_progress": "En curso",
+        "submitted_sync_pending": "Enviado — sincronizando",
+        "submitted_sync_failed": "Enviado — falló la confirmación",
+        "completed": "Completado",
+        "declined": "Rechazó",
+        "expired": "Invitación vencida",
+        "suspended": "Acceso en pausa",
+        "revoked": "Acceso retirado",
+        "invalid": "Ya no cuenta",
+        "waived": "Eximido"
+      },
+      "actions": {
+        "remind": "Recordar",
+        "reminded": "Recordatorio enviado",
+        "replace": "Reemplazar",
+        "waive": "Eximir",
+        "reinstate": "Requerir de nuevo",
+        "working": "Procesando…"
+      },
+      "replaceDialog": {
+        "title": "Reemplazar a este colaborador",
+        "body": "Su invitación se retira y el requisito pasa a la nueva persona. Nada que ya esté confirmado se elimina.",
+        "emailLabel": "Correo del nuevo colaborador",
+        "confirm": "Reemplazar",
+        "cancel": "Cancelar"
+      },
+      "waiveSheet": {
+        "title": "¿Eximir este requisito?",
+        "reasonLabel": "¿Por qué lo exime?",
+        "reasonUnavailable": "Esta persona no está disponible por ahora",
+        "reasonEnough": "Tenemos suficientes aportes sin él",
+        "reasonOther": "Otro motivo",
+        "noteLabel": "Agregar una nota (opcional)",
+        "consequence": "AIVO dejará de esperar este aporte antes de la línea base de {learner}.",
+        "reversible": "Esto es reversible — puede requerirlo de nuevo en cualquier momento, y nada se elimina.",
+        "confirm": "Eximir requisito",
+        "cancel": "Cancelar"
+      },
+      "history": {
+        "title": "Historial de requisitos y evidencias",
+        "show": "Mostrar historial",
+        "hide": "Ocultar historial",
+        "empty": "Aún no hay verificaciones de preparación registradas.",
+        "canStartYes": "Podía comenzar",
+        "canStartNo": "Aún no podía comenzar",
+        "canFinalizeYes": "Podía finalizar",
+        "canFinalizeNo": "Aún no podía finalizar",
+        "policyVersion": "Política v{version}",
+        "error": "No se pudo cargar el historial."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Evaluación del padre o madre",
+        "caregiver_assessment": "Evaluación del cuidador",
+        "teacher_assessment": "Evaluación del docente",
+        "therapist_assessment": "Evaluación del terapeuta",
+        "iep_document": "Documento IEP",
+        "support_plan": "Plan de apoyo",
+        "other_authorized_evidence": "Otra evidencia autorizada"
+      },
+      "blockers": {
+        "notInvited": "Aún no se ha invitado a un miembro requerido del equipo",
+        "invitePending": "Una invitación sigue pendiente de aceptación",
+        "assessmentIncomplete": "Una evaluación requerida aún no está terminada",
+        "declined": "Un miembro requerido del equipo rechazó la invitación",
+        "inviteExpired": "Una invitación venció",
+        "suspended": "El acceso de un miembro requerido del equipo está en pausa",
+        "revoked": "El acceso de un miembro requerido del equipo fue retirado",
+        "documentMissing": "Falta un documento requerido",
+        "generic": "Falta un aporte requerido"
+      },
+      "error": "No se pudo cargar la preparación de la línea base.",
+      "actionFailed": "Eso no se completó — no se cambió nada. Intente de nuevo."
+    },
+    "careTeam": {
+      "requirementColumn": "Requisito de línea base",
+      "noRequirement": "Sin requisito de línea base",
+      "contributedBadgeNote": "Aportó — no es prueba del requisito",
+      "readinessLink": "Abrir preparación de la línea base",
+      "twoSwitches": {
+        "title": "Acceso y requisito",
+        "accessLabel": "Acceso",
+        "accessDesc": "Lo que puede ver y hacer para {learner}. Se administra en el miembro.",
+        "requirementLabel": "Requerido para la línea base",
+        "requirementDesc": "Si AIVO espera su aporte antes de la línea base de {learner}.",
+        "previewChange": "AIVO esperaría {next} aportes requeridos en lugar de {current}.",
+        "previewNoChange": "Sin cambios en lo que AIVO espera.",
+        "save": "Guardar requisito",
+        "saving": "Guardando…",
+        "saved": "Guardado — preparación actualizada.",
+        "failed": "El cambio no se guardó. No se cambió nada — intente de nuevo.",
+        "orgManaged": "Definido por la política de su {org} — administrado por su {org}."
+      },
+      "contributors": {
+        "title": "Colaboradores de la evaluación",
+        "subtitle": "El mismo equipo, visto por instrumento: quién debe cada evaluación para {learner}."
+      },
+      "step": {
+        "title": "¿Quién debería contribuir?",
+        "subtitle": "AIVO también puede aprender de docentes, cuidadores y terapeutas. Invite a quien quiera — o a nadie.",
+        "justYouTitle": "Con usted es suficiente",
+        "justYouBody": "No se requiere nada más. {name} puede comenzar justo después de este paso, y usted puede invitar a otras personas más adelante en cualquier momento.",
+        "suggestionsTitle": "Ya en el equipo de {name}",
+        "suggestionAdd": "Pedir que contribuya",
+        "suggestionAdded": "Se le pedirá",
+        "inviteTitle": "Invitar a alguien nuevo",
+        "roleLabel": "Su rol",
+        "disciplineLabel": "Disciplina",
+        "disciplineSpeech": "Lenguaje",
+        "disciplineOccupational": "Ocupacional",
+        "disciplinePhysical": "Física",
+        "disciplineBehavioral": "Conductual",
+        "emailLabel": "Correo electrónico",
+        "emailInvalid": "Eso no parece una dirección de correo electrónico.",
+        "requiredToggle": "Esperar su aporte antes de que comience la línea base",
+        "requiredNote": "Desactivado significa opcional — su aporte mejora el perfil pero nunca bloquea a {name}.",
+        "dueLabel": "Fecha límite (opcional)",
+        "sendInvite": "Enviar invitación",
+        "sending": "Enviando…",
+        "invited": "Invitación enviada — {email}",
+        "invitedRequired": "Invitado y requerido — {email}",
+        "inviteFailed": "La invitación no se envió. No se guardó nada — intente de nuevo.",
+        "invitePartial": "La invitación se creó, pero un paso no terminó. Reintente para completarlo — nada se duplica.",
+        "skip": "Omitir por ahora",
+        "continue": "Continuar",
+        "continueBlocked": "Primero envíe o borre el formulario de invitación"
       }
     }
   },
@@ -7977,7 +8177,8 @@
       "spedInterventions": "Intervenciones",
       "exports": "Informes y exportaciones",
       "sso": "Inicio de sesión único",
-      "scim": "Aprovisionamiento SCIM"
+      "scim": "Aprovisionamiento SCIM",
+      "baselinePolicies": "Políticas de línea base"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -8771,6 +8972,136 @@
       "previousVersionHint": "La versión anterior {title} puede publicarse de nuevo para revertir.",
       "noDistrictIds": "Aún no se encontró una identidad de distrito en los estudiantes de este inquilino.",
       "unassignedSchool": "Sin escuela"
+    },
+    "baselinePolicies": {
+      "title": "Políticas de línea base",
+      "subtitle": "Plantillas versionadas de requisitos de línea base para los estudiantes de su organización.",
+      "new": "Nueva política",
+      "empty": "Aún no hay políticas de línea base. Los estudiantes siguen el mínimo del sistema (solo evaluación del padre o madre) hasta que usted publique una.",
+      "loadError": "No se pudieron cargar las políticas de línea base.",
+      "notAvailable": "La gestión de políticas de línea base no está disponible en esta implementación.",
+      "table": {
+        "name": "Política",
+        "scope": "Alcance",
+        "version": "Versión",
+        "status": "Estado",
+        "rules": "Reglas",
+        "updated": "Actualizada"
+      },
+      "scope": {
+        "district": "Distrito",
+        "school": "Escuela",
+        "programme": "Programa"
+      },
+      "scopeRefLabel": "ID de escuela / programa",
+      "status": {
+        "draft": "Borrador",
+        "active": "Activa",
+        "superseded": "Reemplazada",
+        "archived": "Archivada"
+      },
+      "editor": {
+        "nameLabel": "Nombre de la política",
+        "scopeLabel": "Se aplica a",
+        "rulesTitle": "Reglas de requisitos",
+        "rulesSubtitle": "Cada regla añade un requisito al conjunto de requisitos de línea base de cada estudiante dentro del alcance.",
+        "evidenceType": "Evidencia",
+        "role": "Rol",
+        "discipline": "Disciplina",
+        "disciplineAny": "Cualquiera",
+        "required": "Requerido",
+        "optional": "Opcional",
+        "dueDays": "Plazo (días)",
+        "dueDaysNone": "Sin plazo",
+        "waiverAllowed": "Eximible",
+        "waiverNotAllowed": "No eximible",
+        "addRule": "Agregar regla",
+        "removeRule": "Quitar regla",
+        "noRules": "Aún no hay reglas — agregue al menos una antes de publicar.",
+        "saveDraft": "Guardar borrador",
+        "saving": "Guardando…",
+        "saved": "Borrador guardado.",
+        "saveFailed": "El borrador no se guardó. Intente de nuevo.",
+        "escalationLabel": "Contacto para excepciones mostrado a las familias",
+        "escalationHint": "Nombre y contacto que las familias ven en las filas \"Bloqueado por política\"."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Evaluación del padre o madre",
+        "caregiver_assessment": "Evaluación del cuidador",
+        "teacher_assessment": "Evaluación del docente",
+        "therapist_assessment": "Evaluación del terapeuta",
+        "iep_document": "Documento IEP",
+        "support_plan": "Plan de apoyo",
+        "other_authorized_evidence": "Otra evidencia autorizada"
+      },
+      "publish": {
+        "cta": "Publicar",
+        "title": "¿Publicar esta versión de la política?",
+        "previewTitle": "Antes de publicar",
+        "previewAffected": "{count, plural, one {1 estudiante} other {# estudiantes}} dentro del alcance recibirían estos requisitos.",
+        "previewBlocked": "{count, plural, one {1 estudiante} other {# estudiantes}} quedarían actualmente a la espera de los nuevos requisitos.",
+        "previewUnavailable": "No se pudo cargar la vista previa de cobertura — puede publicar de todos modos, pero no verá antes el número de afectados.",
+        "confirm": "Publicar política",
+        "publishing": "Publicando…",
+        "failed": "La publicación falló. La política no cambió.",
+        "note": "La publicación surte efecto de inmediato: crea una nueva versión activa e inmutable y aplica los conjuntos de requisitos a los estudiantes dentro del alcance. Las sesiones ya iniciadas conservan la política que tenían fijada.",
+        "applied": "Aplicada a {applied} de {total} estudiantes dentro del alcance.",
+        "partial": "Aplicada a {applied} de {total} estudiantes; {failed} fallaron. Publicar de nuevo reintenta solo los estudiantes fallidos.",
+        "stepUpAction": "Publicar política de línea base"
+      },
+      "archive": {
+        "cta": "Archivar",
+        "title": "¿Archivar esta política?",
+        "body": "Los nuevos estudiantes dejan de recibir sus requisitos. Los conjuntos existentes de los estudiantes conservan su historial.",
+        "confirm": "Archivar política",
+        "failed": "El archivado falló. La política no cambió."
+      },
+      "history": {
+        "title": "Historial de versiones",
+        "activated": "Activada el {date}",
+        "created": "Creada el {date}",
+        "empty": "No hay versiones anteriores."
+      },
+      "coverage": {
+        "title": "Cobertura",
+        "subtitle": "Cómo están los estudiantes dentro del alcance respecto a esta política. Solo conteos y códigos de bloqueo sin datos personales — sin detalles familiares.",
+        "cta": "Ver cobertura",
+        "total": "Estudiantes en el alcance",
+        "ready": "Listos",
+        "blocked": "Esperando aportes requeridos",
+        "byCode": "Bloqueos abiertos por código",
+        "table": {
+          "learner": "Estudiante",
+          "blockers": "Bloqueos abiertos"
+        },
+        "blockedTitle": "Estudiantes a la espera por esta política",
+        "blockedEmpty": "Ningún estudiante dentro del alcance está bloqueado por esta política en este momento.",
+        "exceptions": "Excepciones (filas eximidas)",
+        "exceptionsUnavailable": "El servicio aún no expone el detalle de exenciones por política — las exenciones aparecen en la vista de preparación de cada estudiante y en el historial de auditoría debajo de la política.",
+        "empty": "Aún no hay estudiantes dentro del alcance de esta política.",
+        "error": "No se pudo cargar la cobertura."
+      },
+      "audit": {
+        "title": "Historial de auditoría",
+        "empty": "Aún no hay entradas de auditoría.",
+        "error": "No se pudo cargar el historial de auditoría."
+      },
+      "create": {
+        "title": "Nueva política de línea base",
+        "nameLabel": "Nombre de la política",
+        "nameRequired": "Asigne un nombre a la política.",
+        "defaultRuleNote": "El borrador comienza con una regla de evaluación del docente — edítela o reemplácela antes de publicar.",
+        "confirm": "Crear borrador",
+        "creating": "Creando…",
+        "cancel": "Cancelar",
+        "stepUpAction": "Crear política de línea base"
+      },
+      "scopeReadOnly": "El alcance queda fijo al crear la política.",
+      "immutableNote": "Esta versión está en estado {status} y es inmutable — publique los cambios como una nueva versión en borrador (cree una política con el mismo nombre).",
+      "stepUp": {
+        "updateAction": "Editar política de línea base",
+        "archiveAction": "Archivar política de línea base"
+      }
     }
   },
   "mobile": {
@@ -10329,7 +10660,10 @@
         "finalizeErrorSub": "Las respuestas de {name} están guardadas: solo falló el último paso.",
         "tryAgain": "Intentar de nuevo",
         "continueForNow": "Continuar por ahora",
-        "answeredDone": "{answered} completadas"
+        "answeredDone": "{answered} completadas",
+        "waitingTitle": "¡Una persona mayor está preparando tu aventura de aprendizaje!",
+        "waitingBody": "No has hecho nada malo. Tu aventura estará lista pronto — puedes revisar otra vez dentro de un ratito.",
+        "waitingRefresh": "Revisar otra vez"
       },
       "accessScope": {
         "title": "Tu acceso",
@@ -10874,7 +11208,12 @@
         "iepTag": "IEP",
         "learnerMeta": "Edad {age} · {grade} · racha de {streak} días",
         "active": "Activo",
-        "setup": "Configurar"
+        "setup": "Configurar",
+        "baselineWaitingEyebrow": "En preparación",
+        "baselineWaitingTitle": "AIVO está esperando aportes antes de la línea base de {name}",
+        "baselineWaitingBody": "La línea base comienza en cuanto se confirme cada aporte requerido del equipo de apoyo. Nada se pierde mientras espera.",
+        "baselineWaitingCta": "Ver qué falta",
+        "baselineWaitingReassurance": "Los aportes opcionales nunca bloquean a {name} — solo los requeridos."
       },
       "badges": {
         "title": "Mis insignias",
@@ -11313,7 +11652,12 @@
         "statusExpired": "Invitación caducada · vuelve a enviarla",
         "statusRevoked": "Acceso retirado",
         "statusDeclined": "Invitación rechazada",
-        "emailPlaceholder": "companero@email.com"
+        "emailPlaceholder": "companero@email.com",
+        "duePlaceholder": "AAAA-MM-DD",
+        "dueInvalid": "Use el formato AAAA-MM-DD para la fecha límite, o déjela vacía.",
+        "invitePartialRetry": "La invitación se creó, pero un paso no terminó. Envíe de nuevo para completarlo — nada se duplica.",
+        "requirementSaved": "Guardado — preparación actualizada.",
+        "requirementFailed": "El cambio del requisito no se guardó. No se cambió nada — intente de nuevo."
       },
       "scopeGate": {
         "noAccessTitle": "Todavía no se ha compartido nada contigo",
@@ -11367,6 +11711,15 @@
         "title": "Objetivos de terapia",
         "titleWithClient": "Objetivos de terapia · {name}",
         "sub": "Haz seguimiento de los objetivos de articulación y lenguaje; contribuye al IEP."
+      },
+      "readiness": {
+        "pickLearnerTitle": "Primero elija un estudiante",
+        "pickLearnerBody": "Abra un estudiante desde su pantalla de inicio para ver su preparación de línea base.",
+        "backHome": "Volver al inicio",
+        "backTo": "Volver a {name}",
+        "openCareTeam": "Gestionar el equipo de apoyo",
+        "historyBlockersIntro": "Lo que seguía abierto:",
+        "waiveReasonA11y": "Motivo de la exención"
       }
     },
     "roleName": {
@@ -11436,7 +11789,35 @@
         "back": "Atrás",
         "stepOf": "Paso {step} de {total}",
         "saving": "Guardando…",
-        "continue": "Continuar"
+        "continue": "Continuar",
+        "yourLearner": "su estudiante",
+        "review": "Revisar",
+        "reviewEyebrow": "Revisión",
+        "reviewTitle": "Revisar y enviar",
+        "reviewSub": "Revise todo — puede volver atrás y editar cualquier sección antes de enviar.",
+        "reviewAnswered": "{answered} de {total} respondidas",
+        "edit": "Editar",
+        "editSectionA11y": "Editar la sección {section}",
+        "attestationParent": "Estas respuestas reflejan mi propia experiencia con {name}. Cuando no estaba seguro, lo indiqué en lugar de adivinar.",
+        "attestationCaregiver": "Estas respuestas reflejan mis propias observaciones al cuidar de {name}. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "attestationTeacher": "Estas respuestas reflejan mis propias observaciones de {name} en el aula. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "attestationTherapist": "Estas respuestas reflejan mis propias observaciones al trabajar con {name}. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "attestationGeneric": "Estas respuestas reflejan mis propias observaciones de {name}. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "submit": "Enviar evaluación",
+        "submitting": "Enviando…",
+        "submitFailed": "El envío falló — sus respuestas están guardadas. Intente de nuevo.",
+        "incomplete": "Algunas preguntas obligatorias aún necesitan respuesta — le llevamos a la primera.",
+        "submittedTitle": "¡Gracias — enviada!",
+        "submittedSyncedBody": "Su evaluación de {name} se compartió con el equipo de AIVO. Ayuda a adaptar su aprendizaje.",
+        "syncPendingTitle": "Enviada — sincronizando",
+        "syncPendingBadge": "Aún sin confirmar",
+        "syncPendingBody": "Guardamos su envío y lo estamos mandando al equipo de AIVO. No cuenta para la configuración de {name} hasta que se confirme — vuelva a revisar en un momento.",
+        "checkAgain": "Revisar de nuevo",
+        "checking": "Verificando…",
+        "queuedTitle": "Guardado en este dispositivo",
+        "queuedBadge": "Esperando conexión",
+        "queuedBody": "Está sin conexión. Su envío para {name} está guardado en este dispositivo y se enviará automáticamente cuando vuelva a estar en línea. No cuenta hasta que se confirme.",
+        "sendNow": "Intentar enviar ahora"
       },
       "errorBoundary": {
         "title": "Algo salió mal",
@@ -13195,7 +13576,24 @@
       "modeTouch": "Tocar opciones",
       "modeKeyboard": "Ratón y teclado",
       "modeSpeech": "Decir las respuestas en voz alta",
-      "modePartner": "Con un ayudante"
+      "modePartner": "Con un ayudante",
+      "introKicker": "Parte del padre o madre completa",
+      "introTitle": "Ahora es el turno de {name} para un descubrimiento tranquilo",
+      "introBody": "Estírese un momento o pase el dispositivo. AIVO propondrá una actividad amigable a la vez y adaptará cada pregunta siguiente desde el servicio Brain — sin hojas de trabajo fijas y sin calificación de aprobado o reprobado.",
+      "introCta": "Comenzar el descubrimiento de {name}",
+      "saveLater": "Guardar y volver más tarde",
+      "settingUp": "Preparando las actividades…",
+      "buildingProfile": "Construyendo el perfil de aprendizaje…",
+      "finalizeErrorTitle": "No pudimos construir el perfil de aprendizaje",
+      "finalizeErrorBody": "Las actividades terminaron y las respuestas de {name} están guardadas — solo el último paso no se completó. Intente de nuevo.",
+      "finalizeErrorRetry": "Intentar de nuevo",
+      "finalizeErrorHome": "Volver al inicio — puede reintentar más tarde",
+      "startErrorTitle": "No pudimos iniciar la línea base",
+      "startErrorBody": "Intente de nuevo en un momento.",
+      "startErrorHome": "Volver al inicio",
+      "doneTitle": "¡Todo listo!",
+      "doneBody": "Adaptamos {count} actividades para encontrar el punto de partida adecuado para {name}.",
+      "doneCta": "Ver el plan"
     },
     "roleRunner": {
       "loading": "Cargando tu evaluación…",
@@ -13236,7 +13634,10 @@
       "syncFailed": "Sincronización pendiente — guardado localmente, seguiremos reintentando",
       "syncSubmitted": "Enviado",
       "coachReview": "Revísalo todo — puedes editar cualquier sección. Al enviar, sumas tu perspectiva al conjunto.",
-      "coachDefault": "Responde solo a lo que hayas visto tú."
+      "coachDefault": "Responde solo a lo que hayas visto tú.",
+      "continueCta": "Continuar",
+      "syncFailedBlockedBody": "Aún no pudimos confirmar la sincronización con el registro del equipo de apoyo. Reintente ahora o vuelva más tarde — sus respuestas están guardadas de forma segura.",
+      "retrySync": "Reintentar sincronización"
     },
     "review": {
       "headerTitle": "Perfil de aprendizaje de {name}",
@@ -13935,6 +14336,28 @@
       "delayed": "Con retraso",
       "offline": "Sin conexión — mostrando los datos del {day}",
       "unavailable": "No disponible temporalmente"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "Origen de la lección",
+      "aiGenerated": "Generada con IA y verificada",
+      "aiGeneratedReviewed": "Generada con IA, con reemplazos revisados",
+      "reviewedBank": "Ítem del banco de evaluación revisado",
+      "authored": "Lección de autor",
+      "authoredFallback": "Alternativa de emergencia",
+      "observational": "Evaluación observacional",
+      "paused": "Pausada con seguridad",
+      "detail": {
+        "aiGenerated": "Escrita para este plan por el modelo de tutoría de AIVO y luego verificada en seguridad, precisión y accesibilidad antes de mostrarse.",
+        "aiGeneratedReviewed": "Las partes que no pasaron una verificación de calidad se regeneraron y se revisaron antes de mostrarse.",
+        "reviewedBank": "Servida desde el banco de evaluación revisado y calibrado por personas.",
+        "authored": "Una lección creada por personas, de la biblioteca curricular.",
+        "authoredFallback": "La generación no se completó, así que se sirvió una lección creada por personas — no se omitió nada.",
+        "observational": "Una vía observacional — una persona adulta registra lo que observa; no se califica nada.",
+        "paused": "La generación de contenido era necesaria pero no estaba disponible, así que la sesión se pausó con seguridad en lugar de sustituir el contenido."
+      },
+      "fallbackReason": "Código de motivo: {reason}"
     }
   }
 }

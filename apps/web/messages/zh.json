@@ -615,7 +615,22 @@
       "selectAll": "选择所有适用项。",
       "startDiscovery": "开始探索",
       "stepLabel": "第 {current} 步，共 {total} 步",
-      "submitAssessment": "提交评估"
+      "submitAssessment": "提交评估",
+      "submitting": "正在提交您的评估…",
+      "submittedGateTitle": "评估已提交",
+      "submittedGateBody": "您的回答现已成为 {name} 个人档案的一部分。接下来是 {name} 的探索基线。",
+      "submittedSyncing": "已提交——正在同步到关爱团队",
+      "submittedConfirmed": "已提交并同步",
+      "continueCta": "继续",
+      "submitSyncFailedTitle": "已保存，但尚未同步",
+      "submitSyncFailedBody": "您的回答已安全保存，但我们暂时无法确认与关爱团队记录的同步。您可以立即重试，也可以稍后再来——不会丢失任何内容。",
+      "submitSyncFailedRetry": "重试同步",
+      "submitIncompleteTitle": "还有几个问题需要回答",
+      "submitIncompleteBody": "{count, plural, one {还有 # 个必答问题} other {还有 # 个必答问题}}未回答。“未观察到”“不适用”和“我不确定”都算作有效回答。",
+      "submitIncompleteCta": "前往第一个未完成的部分",
+      "submitFailedTitle": "提交未成功",
+      "submitFailedBody": "您的回答已保存为草稿——不会丢失任何内容。请再试一次。",
+      "submitFailedRetry": "再试一次"
     },
     "baseline": {
       "coachTag": "我会了解最适合你的方式",
@@ -1372,7 +1387,8 @@
           "yourTurn": "轮到你了 — 拍出来!"
         }
       },
-      "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。"
+      "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",
+      "madeForHowYouLearn": "为你的学习方式量身打造。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -1462,6 +1478,12 @@
       "classPlan": "你们班正在学习{unit}——这节课能帮你跟上！🎯",
       "standards": "这正是{grade}年级同学学的内容——你可以的！🌟",
       "fallback": "这正适合你现在的水平——继续加油！🚀"
+    },
+    "waiting": {
+      "title": "大人们正在为你准备学习探险哦！",
+      "body": "你没有做错任何事。",
+      "refresh": "再看看",
+      "checking": "正在查看…"
     }
   },
   "parent": {
@@ -1843,7 +1865,8 @@
         "overview": "概览",
         "progress": "进度",
         "team": "团队",
-        "work": "作品"
+        "work": "作品",
+        "readiness": "就绪情况"
       },
       "team": {
         "empty": "暂无团队成员",
@@ -3028,6 +3051,183 @@
         "jurisdictional_curriculum": "州标准",
         "homeschool_framework": "您选择的课程框架",
         "grade_level_fallback": "年级水平基础内容"
+      }
+    },
+    "readiness": {
+      "title": "基线就绪情况",
+      "subtitle": "在 {learner} 的基线开始前，AIVO 还在等待以下内容。",
+      "asOf": "截至 {time}",
+      "banner": {
+        "ready": "已就绪",
+        "readyBody": "所有必需内容都已到位。你们俩准备好后，{learner} 随时可以开始基线。",
+        "readyCta": "开始基线",
+        "readyOptionalPending": "已就绪——可选内容待完成",
+        "readyOptionalPendingBody": "{learner} 现在就可以开始。之后到达的可选内容会成为档案更新——绝不会造成任何阻碍。",
+        "waiting": "正在等待 {n, plural, one {1 项必需内容} other {# 项必需内容}}",
+        "waitingBody": "下方每项必需内容确认后，基线即会开始。",
+        "waitingCta": "查看下方列表",
+        "needsDecision": "需要您做决定",
+        "needsDecisionBody": "有一项必需内容无法自行完成——请在下方选择提醒、更换或豁免。",
+        "blockedByPolicy": "受 {org} 政策限制——请联系 {owner}",
+        "blockedByPolicyNoOwner": "受 {org} 政策限制",
+        "blockedByPolicyBody": "您的 {org} 设定的一项要求尚未完成。您无法在此豁免——政策负责人可以协助处理例外情况。",
+        "orgDistrict": "学区",
+        "orgSchool": "学校",
+        "orgProgramme": "项目"
+      },
+      "gates": {
+        "requiredTitle": "基线开始前的必需内容",
+        "optionalTitle": "可选内容",
+        "optionalNeverBlocks": "可选——绝不会阻碍 {learner}",
+        "emptyRequired": "无需额外内容——有您就足够了。",
+        "dueBy": "截止 {date}",
+        "documentRow": "文件",
+        "unnamedMember": "尚未指定"
+      },
+      "chip": {
+        "requiredParent": "必需 · 您的选择",
+        "requiredOrg": "必需 · {org}政策",
+        "requiredSystem": "必需 · 系统最低要求",
+        "optional": "可选",
+        "waived": "已豁免"
+      },
+      "evidence": {
+        "notStarted": "未开始",
+        "draftSaved": "草稿已保存",
+        "submittedSyncing": "已提交——同步中",
+        "submittedSyncingNote": "确认后才会计入",
+        "confirmedCounted": "已确认——已计入 ✓",
+        "syncFailed": "已提交——确认失败，正在重试"
+      },
+      "memberStatus": {
+        "not_invited": "尚未邀请",
+        "invited": "已邀请 · 尚未接受",
+        "accepted": "已接受 · 未开始",
+        "in_progress": "进行中",
+        "submitted_sync_pending": "已提交——同步中",
+        "submitted_sync_failed": "已提交——确认失败",
+        "completed": "已完成",
+        "declined": "已婉拒",
+        "expired": "邀请已过期",
+        "suspended": "访问已暂停",
+        "revoked": "访问已移除",
+        "invalid": "不再计入",
+        "waived": "已豁免"
+      },
+      "actions": {
+        "remind": "提醒",
+        "reminded": "已提醒",
+        "replace": "更换",
+        "waive": "豁免",
+        "reinstate": "重新要求",
+        "working": "处理中…"
+      },
+      "replaceDialog": {
+        "title": "更换此贡献者",
+        "body": "其邀请将被撤回，此项要求会转给新的人选。已确认的内容不会被删除。",
+        "emailLabel": "新贡献者的邮箱",
+        "confirm": "更换",
+        "cancel": "取消"
+      },
+      "waiveSheet": {
+        "title": "豁免此项要求？",
+        "reasonLabel": "您豁免它的原因是什么？",
+        "reasonUnavailable": "这位成员目前无法参与",
+        "reasonEnough": "没有它我们的信息也已足够",
+        "reasonOther": "其他原因",
+        "noteLabel": "添加备注（可选）",
+        "consequence": "AIVO 将不再在 {learner} 的基线前等待这项内容。",
+        "reversible": "此操作可以撤销——您可以随时重新要求，且不会删除任何内容。",
+        "confirm": "豁免要求",
+        "cancel": "取消"
+      },
+      "history": {
+        "title": "要求与证据历史",
+        "show": "显示历史",
+        "hide": "隐藏历史",
+        "empty": "尚无就绪检查记录。",
+        "canStartYes": "可以开始",
+        "canStartNo": "当时还不能开始",
+        "canFinalizeYes": "可以完成",
+        "canFinalizeNo": "当时还不能完成",
+        "policyVersion": "政策 v{version}",
+        "error": "历史记录加载失败。"
+      },
+      "evidenceTypes": {
+        "parent_assessment": "家长评估",
+        "caregiver_assessment": "照护者评估",
+        "teacher_assessment": "教师评估",
+        "therapist_assessment": "治疗师评估",
+        "iep_document": "IEP 文件",
+        "support_plan": "支持计划",
+        "other_authorized_evidence": "其他授权证据"
+      },
+      "blockers": {
+        "notInvited": "有一位必需的团队成员尚未被邀请",
+        "invitePending": "有一份邀请尚待接受",
+        "assessmentIncomplete": "有一项必需评估尚未完成",
+        "declined": "有一位必需的团队成员婉拒了",
+        "inviteExpired": "有一份邀请已过期",
+        "suspended": "有一位必需团队成员的访问已暂停",
+        "revoked": "有一位必需团队成员的访问已被移除",
+        "documentMissing": "缺少一份必需文件",
+        "generic": "缺少一项必需内容"
+      },
+      "error": "基线就绪情况加载失败。",
+      "actionFailed": "操作未成功——没有任何更改。请再试一次。"
+    },
+    "careTeam": {
+      "requirementColumn": "基线要求",
+      "noRequirement": "无基线要求",
+      "contributedBadgeNote": "已贡献——非要求证明",
+      "readinessLink": "打开基线就绪情况",
+      "twoSwitches": {
+        "title": "访问权限与要求",
+        "accessLabel": "访问权限",
+        "accessDesc": "他们可以为 {learner} 查看和执行的内容。在成员页面管理。",
+        "requirementLabel": "基线必需",
+        "requirementDesc": "AIVO 是否在 {learner} 的基线前等待其输入。",
+        "previewChange": "AIVO 将等待 {next} 项必需内容，而不是当前的 {current} 项。",
+        "previewNoChange": "AIVO 等待的内容没有变化。",
+        "save": "保存要求",
+        "saving": "保存中…",
+        "saved": "已保存——就绪情况已更新。",
+        "failed": "更改未能保存。没有任何更改——请再试一次。",
+        "orgManaged": "由{org}政策设定——由您的{org}管理。"
+      },
+      "contributors": {
+        "title": "评估贡献者",
+        "subtitle": "同一个团队，以评估工具为主线：谁需要为 {learner} 完成哪项评估。"
+      },
+      "step": {
+        "title": "谁来参与贡献？",
+        "subtitle": "AIVO 也可以从教师、照护者和治疗师那里学习。您可以邀请任何人——也可以不邀请。",
+        "justYouTitle": "有您就足够了",
+        "justYouBody": "无需额外内容。完成这一步后 {name} 就可以开始，您随时可以之后再邀请他人。",
+        "suggestionsTitle": "已在 {name} 的团队中",
+        "suggestionAdd": "邀请参与",
+        "suggestionAdded": "将会邀请",
+        "inviteTitle": "邀请新成员",
+        "roleLabel": "他们的角色",
+        "disciplineLabel": "专业领域",
+        "disciplineSpeech": "言语",
+        "disciplineOccupational": "作业",
+        "disciplinePhysical": "物理",
+        "disciplineBehavioral": "行为",
+        "emailLabel": "邮箱",
+        "emailInvalid": "这看起来不像一个邮箱地址。",
+        "requiredToggle": "在基线开始前等待其输入",
+        "requiredNote": "关闭即为可选——其输入会完善档案，但绝不会阻碍 {name}。",
+        "dueLabel": "截止日期（可选）",
+        "sendInvite": "发送邀请",
+        "sending": "发送中…",
+        "invited": "已邀请——{email}",
+        "invitedRequired": "已邀请并设为必需——{email}",
+        "inviteFailed": "邀请未成功。没有保存任何内容——请再试一次。",
+        "invitePartial": "邀请已创建，但有一个步骤未完成。请重试以完成——不会产生重复。",
+        "skip": "暂时跳过",
+        "continue": "继续",
+        "continueBlocked": "请先发送或清空邀请表单"
       }
     }
   },
@@ -7977,7 +8177,8 @@
       "spedInterventions": "干预措施",
       "exports": "报告与导出",
       "sso": "单点登录",
-      "scim": "SCIM 开通配置"
+      "scim": "SCIM 开通配置",
+      "baselinePolicies": "基线政策"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -8771,6 +8972,136 @@
       "previousVersionHint": "可重新发布上一版本 {title} 以回滚。",
       "noDistrictIds": "此租户的学习者中尚未找到学区标识。",
       "unassignedSchool": "无学校"
+    },
+    "baselinePolicies": {
+      "title": "基线政策",
+      "subtitle": "适用于您组织内学习者的版本化基线要求模板。",
+      "new": "新建政策",
+      "empty": "尚无基线政策。在您发布政策之前，学习者将遵循系统最低要求（仅家长评估）。",
+      "loadError": "基线政策加载失败。",
+      "notAvailable": "此部署环境不支持基线政策管理。",
+      "table": {
+        "name": "政策",
+        "scope": "适用范围",
+        "version": "版本",
+        "status": "状态",
+        "rules": "规则",
+        "updated": "更新时间"
+      },
+      "scope": {
+        "district": "学区",
+        "school": "学校",
+        "programme": "项目"
+      },
+      "scopeRefLabel": "学校 / 项目 ID",
+      "status": {
+        "draft": "草稿",
+        "active": "生效中",
+        "superseded": "已被取代",
+        "archived": "已归档"
+      },
+      "editor": {
+        "nameLabel": "政策名称",
+        "scopeLabel": "适用于",
+        "rulesTitle": "要求规则",
+        "rulesSubtitle": "每条规则会将一项要求写入范围内每位学习者的基线要求集。",
+        "evidenceType": "证据",
+        "role": "角色",
+        "discipline": "专业领域",
+        "disciplineAny": "不限",
+        "required": "必需",
+        "optional": "可选",
+        "dueDays": "期限（天）",
+        "dueDaysNone": "无期限",
+        "waiverAllowed": "可豁免",
+        "waiverNotAllowed": "不可豁免",
+        "addRule": "添加规则",
+        "removeRule": "删除规则",
+        "noRules": "尚无规则——发布前请至少添加一条。",
+        "saveDraft": "保存草稿",
+        "saving": "保存中…",
+        "saved": "草稿已保存。",
+        "saveFailed": "草稿未能保存。请再试一次。",
+        "escalationLabel": "向家长显示的例外情况联系人",
+        "escalationHint": "家庭在“受政策限制”条目上看到的姓名和联系方式。"
+      },
+      "evidenceTypes": {
+        "parent_assessment": "家长评估",
+        "caregiver_assessment": "照护者评估",
+        "teacher_assessment": "教师评估",
+        "therapist_assessment": "治疗师评估",
+        "iep_document": "IEP 文件",
+        "support_plan": "支持计划",
+        "other_authorized_evidence": "其他授权证据"
+      },
+      "publish": {
+        "cta": "发布",
+        "title": "发布此政策版本？",
+        "previewTitle": "发布前须知",
+        "previewAffected": "范围内的{count, plural, one {1 位学习者} other {# 位学习者}}将获得这些要求。",
+        "previewBlocked": "{count, plural, one {1 位学习者} other {# 位学习者}}目前将处于等待新要求的状态。",
+        "previewUnavailable": "覆盖情况预览加载失败——您仍可发布，但将无法预先看到受影响人数。",
+        "confirm": "发布政策",
+        "publishing": "发布中…",
+        "failed": "发布失败。政策未发生更改。",
+        "note": "发布立即生效：将创建一个新的不可变的生效版本，并写入范围内学习者的要求集。已开始的会话将保留其固定的政策版本。",
+        "applied": "已应用到范围内 {total} 位学习者中的 {applied} 位。",
+        "partial": "已应用到 {total} 位学习者中的 {applied} 位；{failed} 位失败。再次发布仅会重试失败的学习者。",
+        "stepUpAction": "发布基线政策"
+      },
+      "archive": {
+        "cta": "归档",
+        "title": "归档此政策？",
+        "body": "新的学习者将不再收到其要求。现有学习者的要求集会保留其历史。",
+        "confirm": "归档政策",
+        "failed": "归档失败。政策未发生更改。"
+      },
+      "history": {
+        "title": "版本历史",
+        "activated": "生效于 {date}",
+        "created": "创建于 {date}",
+        "empty": "没有更早的版本。"
+      },
+      "coverage": {
+        "title": "覆盖情况",
+        "subtitle": "范围内学习者相对此政策的状态。仅包含数量统计和不含个人信息的阻碍代码——无家庭详情。",
+        "cta": "查看覆盖情况",
+        "total": "范围内学习者",
+        "ready": "已就绪",
+        "blocked": "等待必需内容",
+        "byCode": "按代码统计的未解决阻碍",
+        "table": {
+          "learner": "学习者",
+          "blockers": "未解决的阻碍"
+        },
+        "blockedTitle": "因此政策而等待的学习者",
+        "blockedEmpty": "目前范围内没有学习者被此政策阻碍。",
+        "exceptions": "例外情况（已豁免条目）",
+        "exceptionsUnavailable": "服务暂不提供按政策的豁免详情——豁免会显示在每位学习者的就绪视图以及政策下方的审计历史中。",
+        "empty": "此政策的范围内尚无学习者。",
+        "error": "覆盖情况加载失败。"
+      },
+      "audit": {
+        "title": "审计历史",
+        "empty": "尚无审计条目。",
+        "error": "审计历史加载失败。"
+      },
+      "create": {
+        "title": "新建基线政策",
+        "nameLabel": "政策名称",
+        "nameRequired": "请为政策命名。",
+        "defaultRuleNote": "草稿默认包含一条教师评估规则——发布前请编辑或替换它。",
+        "confirm": "创建草稿",
+        "creating": "创建中…",
+        "cancel": "取消",
+        "stepUpAction": "创建基线政策"
+      },
+      "scopeReadOnly": "适用范围在政策创建时即固定。",
+      "immutableNote": "此版本为{status}且不可更改——如需修改，请以新的草稿版本发布（创建同名政策）。",
+      "stepUp": {
+        "updateAction": "编辑基线政策",
+        "archiveAction": "归档基线政策"
+      }
     }
   },
   "mobile": {
@@ -10329,7 +10660,10 @@
         "finalizeErrorSub": "{name} 的答案已保存，只是最后一步没有完成。",
         "tryAgain": "重试",
         "continueForNow": "暂时继续",
-        "answeredDone": "已完成 {answered}"
+        "answeredDone": "已完成 {answered}",
+        "waitingTitle": "大人们正在为你准备学习探险哦！",
+        "waitingBody": "你没有做错任何事。你的探险很快就会准备好——过一会儿可以再来看看。",
+        "waitingRefresh": "再看看"
       },
       "accessScope": {
         "title": "您的访问权限",
@@ -10874,7 +11208,12 @@
         "iepTag": "IEP",
         "learnerMeta": "年龄 {age} · {grade} · 连续 {streak} 天",
         "active": "活跃",
-        "setup": "待设置"
+        "setup": "待设置",
+        "baselineWaitingEyebrow": "准备中",
+        "baselineWaitingTitle": "AIVO 正在等待 {name} 基线前所需的内容",
+        "baselineWaitingBody": "每项必需的关爱团队输入确认后，基线即会开始。在等待期间不会丢失任何内容。",
+        "baselineWaitingCta": "查看所需内容",
+        "baselineWaitingReassurance": "可选内容绝不会阻碍 {name}——只有必需项才会。"
       },
       "badges": {
         "title": "我的徽章",
@@ -11313,7 +11652,12 @@
         "statusExpired": "邀请已过期 · 请重新发送",
         "statusRevoked": "访问权限已移除",
         "statusDeclined": "邀请已拒绝",
-        "emailPlaceholder": "teammate@email.com"
+        "emailPlaceholder": "teammate@email.com",
+        "duePlaceholder": "YYYY-MM-DD",
+        "dueInvalid": "截止日期请使用 YYYY-MM-DD 格式，或留空。",
+        "invitePartialRetry": "邀请已创建，但有一个步骤未完成。请重新发送以完成——不会产生重复。",
+        "requirementSaved": "已保存——就绪情况已更新。",
+        "requirementFailed": "要求更改未能保存。没有任何更改——请再试一次。"
       },
       "scopeGate": {
         "noAccessTitle": "目前还没有内容与你共享",
@@ -11367,6 +11711,15 @@
         "title": "治疗目标",
         "titleWithClient": "治疗目标 · {name}",
         "sub": "跟踪构音与语言目标，并为 IEP 提供意见。"
+      },
+      "readiness": {
+        "pickLearnerTitle": "请先选择一位学习者",
+        "pickLearnerBody": "从主屏幕打开一位学习者，即可查看其基线就绪情况。",
+        "backHome": "返回主页",
+        "backTo": "返回 {name}",
+        "openCareTeam": "管理关爱团队",
+        "historyBlockersIntro": "当时尚未完成的内容：",
+        "waiveReasonA11y": "豁免原因"
       }
     },
     "roleName": {
@@ -11436,7 +11789,35 @@
         "back": "返回",
         "stepOf": "第 {step} 步，共 {total} 步",
         "saving": "保存中…",
-        "continue": "继续"
+        "continue": "继续",
+        "yourLearner": "您的学习者",
+        "review": "检查",
+        "reviewEyebrow": "检查",
+        "reviewTitle": "检查并提交",
+        "reviewSub": "请通读检查——提交前您可以随时返回并编辑任何部分。",
+        "reviewAnswered": "已回答 {answered} / {total}",
+        "edit": "编辑",
+        "editSectionA11y": "编辑“{section}”部分",
+        "attestationParent": "这些回答反映了我与 {name} 相处的亲身经历。在不确定的地方，我如实说明而非猜测。",
+        "attestationCaregiver": "这些回答反映了我在照护 {name} 过程中的亲身观察。在不确定或未观察到的地方，我如实说明而非猜测。",
+        "attestationTeacher": "这些回答反映了我在课堂上对 {name} 的亲身观察。在不确定或未观察到的地方，我如实说明而非猜测。",
+        "attestationTherapist": "这些回答反映了我在与 {name} 共同工作中的亲身观察。在不确定或未观察到的地方，我如实说明而非猜测。",
+        "attestationGeneric": "这些回答反映了我对 {name} 的亲身观察。在不确定或未观察到的地方，我如实说明而非猜测。",
+        "submit": "提交评估",
+        "submitting": "提交中…",
+        "submitFailed": "提交失败——您的回答已保存。请再试一次。",
+        "incomplete": "还有几个必答问题需要回答——我们已带您来到第一个问题。",
+        "submittedTitle": "谢谢您——已提交！",
+        "submittedSyncedBody": "您为 {name} 完成的评估已分享给 AIVO 团队，将帮助为其量身定制学习内容。",
+        "syncPendingTitle": "已提交——同步中",
+        "syncPendingBadge": "尚未确认",
+        "syncPendingBody": "我们已保存您的提交，正在发送给 AIVO 团队。在确认之前，它暂不计入 {name} 的设置——请稍后再来查看。",
+        "checkAgain": "再查看一次",
+        "checking": "查看中…",
+        "queuedTitle": "已保存在此设备上",
+        "queuedBadge": "等待网络连接",
+        "queuedBody": "您目前处于离线状态。您为 {name} 提交的内容已保存在此设备上，恢复联网后将自动发送。在确认之前暂不计入。",
+        "sendNow": "尝试立即发送"
       },
       "errorBoundary": {
         "title": "出错了",
@@ -13195,7 +13576,24 @@
       "modeTouch": "点选答案",
       "modeKeyboard": "鼠标和键盘",
       "modeSpeech": "说出答案",
-      "modePartner": "有人帮忙"
+      "modePartner": "有人帮忙",
+      "introKicker": "家长部分已完成",
+      "introTitle": "现在轮到 {name} 开始一段轻松的探索",
+      "introBody": "伸个懒腰，或把设备交给孩子吧。AIVO 会一次呈现一个友好的小活动，并由 Brain 服务根据情况调整下一个问题——没有固定的练习卷，也没有及格或不及格的分数。",
+      "introCta": "开始 {name} 的探索",
+      "saveLater": "保存并稍后继续",
+      "settingUp": "正在准备活动…",
+      "buildingProfile": "正在构建学习档案…",
+      "finalizeErrorTitle": "我们未能构建学习档案",
+      "finalizeErrorBody": "活动已完成，{name} 的回答也已保存——只是最后一步没有成功。请再试一次。",
+      "finalizeErrorRetry": "再试一次",
+      "finalizeErrorHome": "返回主页——您可以稍后重试",
+      "startErrorTitle": "我们未能开始基线",
+      "startErrorBody": "请稍后再试。",
+      "startErrorHome": "返回主页",
+      "doneTitle": "全部完成！",
+      "doneBody": "我们通过 {count} 个自适应活动为 {name} 找到了合适的起点。",
+      "doneCta": "查看计划"
     },
     "roleRunner": {
       "loading": "正在加载你的评估…",
@@ -13236,7 +13634,10 @@
       "syncFailed": "同步延迟——已本地保存，我们会继续重试",
       "syncSubmitted": "已提交",
       "coachReview": "请通读所有内容——每个部分都可以编辑。提交后，你的视角将加入整体画面。",
-      "coachDefault": "只回答你亲眼看到的。"
+      "coachDefault": "只回答你亲眼看到的。",
+      "continueCta": "继续",
+      "syncFailedBlockedBody": "我们暂时无法确认与关爱团队记录的同步。您可以立即重试，也可以稍后再来——您的回答已安全保存。",
+      "retrySync": "重试同步"
     },
     "review": {
       "headerTitle": "{name}的学习档案",
@@ -13935,6 +14336,28 @@
       "delayed": "有延迟",
       "offline": "离线——显示 {day} 的数据",
       "unavailable": "暂时无法获取"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "课程来源",
+      "aiGenerated": "AI 生成并通过安全检查",
+      "aiGeneratedReviewed": "AI 生成，含已审核的替换内容",
+      "reviewedBank": "已审核的题库项目",
+      "authored": "人工编写课程",
+      "authoredFallback": "应急备用",
+      "observational": "观察式评估",
+      "paused": "已安全暂停",
+      "detail": {
+        "aiGenerated": "由 AIVO 的辅导模型为此计划专门编写，并在展示前经过安全性、准确性和无障碍性检查。",
+        "aiGeneratedReviewed": "未通过质量检查的部分已重新生成并经审核后才提供。",
+        "reviewedBank": "来自经人工校准和审核的评估题库。",
+        "authored": "来自课程库的人工编写课程。",
+        "authoredFallback": "生成未完成，因此改为提供人工编写的课程——没有跳过任何内容。",
+        "observational": "观察式路径——由大人记录所观察到的情况；不进行评分。",
+        "paused": "所需的内容生成不可用，因此本次会话安全暂停，而没有进行替代。"
+      },
+      "fallbackReason": "原因代码：{reason}"
     }
   }
 }

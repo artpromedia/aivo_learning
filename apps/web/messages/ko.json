@@ -615,7 +615,22 @@
       "selectAll": "해당하는 항목을 모두 선택하세요.",
       "startDiscovery": "탐색 시작",
       "stepLabel": "{total}단계 중 {current}단계",
-      "submitAssessment": "평가 제출"
+      "submitAssessment": "평가 제출",
+      "submitting": "평가를 제출하는 중이에요…",
+      "submittedGateTitle": "평가가 제출되었어요",
+      "submittedGateBody": "답변이 {name}의 프로필에 반영되었어요. 다음 단계는 {name}의 발견 기초 평가예요.",
+      "submittedSyncing": "제출됨 — 케어팀에 동기화 중",
+      "submittedConfirmed": "제출 및 동기화 완료",
+      "continueCta": "계속하기",
+      "submitSyncFailedTitle": "저장은 되었지만 아직 동기화되지 않았어요",
+      "submitSyncFailedBody": "답변은 안전하게 저장되었지만 케어팀 기록으로의 동기화를 확인하지 못했어요. 지금 다시 시도하시거나 나중에 다시 오셔도 돼요 — 잃어버린 내용은 없어요.",
+      "submitSyncFailedRetry": "동기화 다시 시도",
+      "submitIncompleteTitle": "아직 답변이 필요한 문항이 있어요",
+      "submitIncompleteBody": "{count, plural, one {필수 문항 #개가} other {필수 문항 #개가}} 아직 답변되지 않았어요. \"관찰하지 못함\", \"해당 없음\", \"잘 모르겠음\"도 모두 답변으로 인정돼요.",
+      "submitIncompleteCta": "첫 번째 미완료 섹션으로 이동",
+      "submitFailedTitle": "제출이 완료되지 않았어요",
+      "submitFailedBody": "답변은 임시 저장되어 있어요 — 잃어버린 내용은 없어요. 다시 제출해 주세요.",
+      "submitFailedRetry": "다시 시도"
     },
     "baseline": {
       "coachTag": "너에게 가장 잘 맞는 것을 배울게",
@@ -1372,7 +1387,8 @@
           "yourTurn": "네 차례 — 따라 쳐 보세요!"
         }
       },
-      "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요."
+      "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요.",
+      "madeForHowYouLearn": "네가 배우는 방식에 딱 맞게 만들었어요."
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",
@@ -1462,6 +1478,12 @@
       "classPlan": "너희 반은 지금 {unit}을(를) 공부하고 있어 — 이 수업이 바로 그걸 도와줘! 🎯",
       "standards": "{grade}학년 친구들이 배우는 내용이랑 딱 맞아 — 넌 할 수 있어! 🌟",
       "fallback": "지금 너에게 딱 맞는 수업이야 — 계속 나아가자! 🚀"
+    },
+    "waiting": {
+      "title": "어른이 너의 배움 모험을 준비하고 있어요!",
+      "body": "네가 잘못한 건 하나도 없어요.",
+      "refresh": "다시 확인하기",
+      "checking": "확인하는 중…"
     }
   },
   "parent": {
@@ -1843,7 +1865,8 @@
         "overview": "개요",
         "progress": "진행 상황",
         "team": "팀",
-        "work": "작업"
+        "work": "작업",
+        "readiness": "준비 상태"
       },
       "team": {
         "empty": "아직 팀원이 없습니다",
@@ -3028,6 +3051,183 @@
         "jurisdictional_curriculum": "주 성취기준",
         "homeschool_framework": "직접 선택한 프레임워크",
         "grade_level_fallback": "학년 수준 기본 과정"
+      }
+    },
+    "readiness": {
+      "title": "기초 평가 준비 상태",
+      "subtitle": "{learner}의 기초 평가를 시작하기 전에 AIVO가 기다리고 있는 항목이에요.",
+      "asOf": "{time} 기준",
+      "banner": {
+        "ready": "준비 완료",
+        "readyBody": "필수 항목이 모두 준비되었어요. 두 분이 준비되시면 언제든 {learner}의 기초 평가를 시작할 수 있어요.",
+        "readyCta": "기초 평가 시작하기",
+        "readyOptionalPending": "준비 완료 — 선택 항목 대기 중",
+        "readyOptionalPendingBody": "{learner}는 지금 바로 시작할 수 있어요. 나중에 도착하는 선택 항목은 프로필 업데이트로 반영될 뿐, 무엇도 막지 않아요.",
+        "waiting": "{n, plural, one {1개의 필수 항목} other {필수 항목 #개}}을(를) 기다리는 중",
+        "waitingBody": "아래의 필수 항목이 모두 확인되는 즉시 기초 평가가 시작돼요.",
+        "waitingCta": "아래 목록 확인하기",
+        "needsDecision": "결정이 필요해요",
+        "needsDecisionBody": "필수 항목 하나가 스스로 완료될 수 없는 상태예요 — 아래에서 알림 보내기, 담당자 교체, 또는 면제 중에서 선택해 주세요.",
+        "blockedByPolicy": "{org} 정책으로 보류 중 — {owner}에게 문의하세요",
+        "blockedByPolicyNoOwner": "{org} 정책으로 보류 중",
+        "blockedByPolicyBody": "{org}에서 정한 요건이 아직 충족되지 않았어요. 여기서 면제할 수는 없고, 예외 처리는 정책 담당자가 도와드릴 수 있어요.",
+        "orgDistrict": "교육청",
+        "orgSchool": "학교",
+        "orgProgramme": "프로그램"
+      },
+      "gates": {
+        "requiredTitle": "기초 평가 전 필수 항목",
+        "optionalTitle": "선택 항목",
+        "optionalNeverBlocks": "선택 사항 — {learner}를 절대 막지 않아요",
+        "emptyRequired": "추가로 필요한 것은 없어요 — 보호자님만으로 충분해요.",
+        "dueBy": "기한: {date}",
+        "documentRow": "문서",
+        "unnamedMember": "아직 지정되지 않음"
+      },
+      "chip": {
+        "requiredParent": "필수 · 직접 선택",
+        "requiredOrg": "필수 · {org} 정책",
+        "requiredSystem": "필수 · 시스템 최소 요건",
+        "optional": "선택",
+        "waived": "면제됨"
+      },
+      "evidence": {
+        "notStarted": "시작 전",
+        "draftSaved": "임시 저장됨",
+        "submittedSyncing": "제출됨 — 동기화 중",
+        "submittedSyncingNote": "확인 전에는 반영되지 않아요",
+        "confirmedCounted": "확인됨 — 반영 완료 ✓",
+        "syncFailed": "제출됨 — 확인 실패, 재시도 중"
+      },
+      "memberStatus": {
+        "not_invited": "아직 초대 전",
+        "invited": "초대됨 · 수락 대기",
+        "accepted": "수락함 · 시작 전",
+        "in_progress": "진행 중",
+        "submitted_sync_pending": "제출됨 — 동기화 중",
+        "submitted_sync_failed": "제출됨 — 확인 실패",
+        "completed": "완료",
+        "declined": "거절함",
+        "expired": "초대 만료",
+        "suspended": "접근 일시중지",
+        "revoked": "접근 해제됨",
+        "invalid": "더 이상 반영되지 않음",
+        "waived": "면제됨"
+      },
+      "actions": {
+        "remind": "알림 보내기",
+        "reminded": "알림 보냄",
+        "replace": "교체",
+        "waive": "면제",
+        "reinstate": "다시 필수로",
+        "working": "처리 중…"
+      },
+      "replaceDialog": {
+        "title": "이 기여자를 교체할까요?",
+        "body": "기존 초대는 철회되고 요건이 새 담당자에게 이동해요. 이미 확인된 내용은 삭제되지 않아요.",
+        "emailLabel": "새 기여자의 이메일",
+        "confirm": "교체",
+        "cancel": "취소"
+      },
+      "waiveSheet": {
+        "title": "이 요건을 면제할까요?",
+        "reasonLabel": "면제하시는 이유가 무엇인가요?",
+        "reasonUnavailable": "이분이 지금 참여하기 어려워요",
+        "reasonEnough": "이 입력 없이도 충분한 정보가 있어요",
+        "reasonOther": "다른 이유",
+        "noteLabel": "메모 추가 (선택)",
+        "consequence": "AIVO는 {learner}의 기초 평가 전에 이 입력을 더 이상 기다리지 않아요.",
+        "reversible": "언제든 되돌릴 수 있어요 — 다시 필수로 지정할 수 있고, 삭제되는 내용도 없어요.",
+        "confirm": "요건 면제하기",
+        "cancel": "취소"
+      },
+      "history": {
+        "title": "요건 및 근거 자료 이력",
+        "show": "이력 보기",
+        "hide": "이력 숨기기",
+        "empty": "아직 기록된 준비 상태 확인이 없어요.",
+        "canStartYes": "시작 가능했음",
+        "canStartNo": "아직 시작 불가였음",
+        "canFinalizeYes": "확정 가능했음",
+        "canFinalizeNo": "아직 확정 불가였음",
+        "policyVersion": "정책 v{version}",
+        "error": "이력을 불러오지 못했어요."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "부모 평가",
+        "caregiver_assessment": "돌봄 제공자 평가",
+        "teacher_assessment": "교사 평가",
+        "therapist_assessment": "치료사 평가",
+        "iep_document": "IEP 문서",
+        "support_plan": "지원 계획",
+        "other_authorized_evidence": "기타 승인된 자료"
+      },
+      "blockers": {
+        "notInvited": "필수 팀 구성원이 아직 초대되지 않았어요",
+        "invitePending": "초대가 아직 수락되지 않았어요",
+        "assessmentIncomplete": "필수 평가가 아직 완료되지 않았어요",
+        "declined": "필수 팀 구성원이 거절했어요",
+        "inviteExpired": "초대가 만료되었어요",
+        "suspended": "필수 팀 구성원의 접근이 일시중지되었어요",
+        "revoked": "필수 팀 구성원의 접근이 해제되었어요",
+        "documentMissing": "필수 문서가 없어요",
+        "generic": "필수 입력이 아직 없어요"
+      },
+      "error": "기초 평가 준비 상태를 불러오지 못했어요.",
+      "actionFailed": "요청이 처리되지 않았어요 — 변경된 내용은 없어요. 다시 시도해 주세요."
+    },
+    "careTeam": {
+      "requirementColumn": "기초 평가 요건",
+      "noRequirement": "기초 평가 요건 없음",
+      "contributedBadgeNote": "기여함 — 요건 증빙은 아님",
+      "readinessLink": "기초 평가 준비 상태 열기",
+      "twoSwitches": {
+        "title": "접근 권한 및 요건",
+        "accessLabel": "접근 권한",
+        "accessDesc": "{learner}에 대해 볼 수 있고 할 수 있는 범위예요. 구성원 설정에서 관리돼요.",
+        "requirementLabel": "기초 평가 필수 여부",
+        "requirementDesc": "{learner}의 기초 평가 전에 AIVO가 이분의 입력을 기다릴지 여부예요.",
+        "previewChange": "AIVO가 기다리는 필수 입력이 {current}개에서 {next}개로 바뀌어요.",
+        "previewNoChange": "AIVO가 기다리는 항목에는 변화가 없어요.",
+        "save": "요건 저장",
+        "saving": "저장 중…",
+        "saved": "저장 완료 — 준비 상태가 업데이트되었어요.",
+        "failed": "변경 사항이 저장되지 않았어요. 바뀐 내용은 없으니 다시 시도해 주세요.",
+        "orgManaged": "{org} 정책으로 설정됨 — {org}에서 관리해요."
+      },
+      "contributors": {
+        "title": "평가 기여자",
+        "subtitle": "같은 팀을 평가 도구 중심으로 본 화면이에요: {learner}에 대해 누가 어떤 평가를 맡고 있는지 확인하세요."
+      },
+      "step": {
+        "title": "누가 함께 참여하면 좋을까요?",
+        "subtitle": "AIVO는 교사, 돌봄 제공자, 치료사에게서도 배울 수 있어요. 원하시는 분을 초대하세요 — 아무도 초대하지 않으셔도 괜찮아요.",
+        "justYouTitle": "보호자님만으로 충분해요",
+        "justYouBody": "추가로 필요한 것은 없어요. 이 단계가 끝나면 {name}이(가) 바로 시작할 수 있고, 나중에 언제든 다른 분을 초대할 수 있어요.",
+        "suggestionsTitle": "이미 {name}의 팀에 있는 분들",
+        "suggestionAdd": "기여 요청하기",
+        "suggestionAdded": "요청 예정",
+        "inviteTitle": "새로운 분 초대하기",
+        "roleLabel": "역할",
+        "disciplineLabel": "전문 분야",
+        "disciplineSpeech": "언어",
+        "disciplineOccupational": "작업",
+        "disciplinePhysical": "물리",
+        "disciplineBehavioral": "행동",
+        "emailLabel": "이메일",
+        "emailInvalid": "이메일 주소 형식이 아닌 것 같아요.",
+        "requiredToggle": "기초 평가 시작 전에 이분의 입력을 기다리기",
+        "requiredNote": "끄면 선택 사항이 돼요 — 이분의 입력은 프로필을 더 좋게 만들지만 {name}을(를) 절대 막지 않아요.",
+        "dueLabel": "기한 (선택)",
+        "sendInvite": "초대 보내기",
+        "sending": "보내는 중…",
+        "invited": "초대 완료 — {email}",
+        "invitedRequired": "초대 및 필수 지정 완료 — {email}",
+        "inviteFailed": "초대가 전송되지 않았어요. 저장된 내용은 없으니 다시 시도해 주세요.",
+        "invitePartial": "초대는 만들어졌지만 한 단계가 끝나지 않았어요. 다시 시도하면 완료돼요 — 중복 생성되지 않아요.",
+        "skip": "지금은 건너뛰기",
+        "continue": "계속하기",
+        "continueBlocked": "먼저 초대 양식을 보내거나 비워 주세요"
       }
     }
   },
@@ -7977,7 +8177,8 @@
       "spedInterventions": "중재",
       "exports": "보고서 및 내보내기",
       "sso": "싱글 사인온",
-      "scim": "SCIM 프로비저닝"
+      "scim": "SCIM 프로비저닝",
+      "baselinePolicies": "기초 평가 정책"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -8771,6 +8972,136 @@
       "previousVersionHint": "이전 버전 {title}을(를) 다시 게시하여 롤백할 수 있습니다.",
       "noDistrictIds": "이 테넌트의 학습자에게서 아직 교육구 정보를 찾을 수 없습니다.",
       "unassignedSchool": "학교 없음"
+    },
+    "baselinePolicies": {
+      "title": "기초 평가 정책",
+      "subtitle": "조직 내 학습자에게 적용되는 버전 관리형 기초 평가 요건 템플릿입니다.",
+      "new": "새 정책",
+      "empty": "아직 기초 평가 정책이 없습니다. 정책을 게시하기 전까지 학습자는 시스템 최소 요건(부모 평가만)을 따릅니다.",
+      "loadError": "기초 평가 정책을 불러오지 못했습니다.",
+      "notAvailable": "이 배포 환경에서는 기초 평가 정책 관리를 사용할 수 없습니다.",
+      "table": {
+        "name": "정책",
+        "scope": "적용 범위",
+        "version": "버전",
+        "status": "상태",
+        "rules": "규칙",
+        "updated": "업데이트"
+      },
+      "scope": {
+        "district": "교육청",
+        "school": "학교",
+        "programme": "프로그램"
+      },
+      "scopeRefLabel": "학교/프로그램 ID",
+      "status": {
+        "draft": "초안",
+        "active": "활성",
+        "superseded": "대체됨",
+        "archived": "보관됨"
+      },
+      "editor": {
+        "nameLabel": "정책 이름",
+        "scopeLabel": "적용 대상",
+        "rulesTitle": "요건 규칙",
+        "rulesSubtitle": "각 규칙은 적용 범위 내 모든 학습자의 기초 평가 요건 세트에 요건 하나를 지정합니다.",
+        "evidenceType": "근거 자료",
+        "role": "역할",
+        "discipline": "전문 분야",
+        "disciplineAny": "제한 없음",
+        "required": "필수",
+        "optional": "선택",
+        "dueDays": "기한 (일)",
+        "dueDaysNone": "기한 없음",
+        "waiverAllowed": "면제 가능",
+        "waiverNotAllowed": "면제 불가",
+        "addRule": "규칙 추가",
+        "removeRule": "규칙 삭제",
+        "noRules": "아직 규칙이 없습니다 — 게시 전에 최소 한 개를 추가하세요.",
+        "saveDraft": "초안 저장",
+        "saving": "저장 중…",
+        "saved": "초안이 저장되었습니다.",
+        "saveFailed": "초안이 저장되지 않았습니다. 다시 시도해 주세요.",
+        "escalationLabel": "부모에게 표시되는 예외 처리 담당자",
+        "escalationHint": "\"정책으로 보류 중\" 항목에서 가족에게 표시되는 이름과 연락처입니다."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "부모 평가",
+        "caregiver_assessment": "돌봄 제공자 평가",
+        "teacher_assessment": "교사 평가",
+        "therapist_assessment": "치료사 평가",
+        "iep_document": "IEP 문서",
+        "support_plan": "지원 계획",
+        "other_authorized_evidence": "기타 승인된 자료"
+      },
+      "publish": {
+        "cta": "게시",
+        "title": "이 정책 버전을 게시할까요?",
+        "previewTitle": "게시하기 전에 확인하세요",
+        "previewAffected": "적용 범위 내 {count, plural, one {1명의 학습자} other {학습자 #명}}에게 이 요건이 적용됩니다.",
+        "previewBlocked": "{count, plural, one {1명의 학습자} other {학습자 #명}}이 현재 새 요건을 기다리게 됩니다.",
+        "previewUnavailable": "적용 대상 미리보기를 불러오지 못했습니다 — 게시는 가능하지만 대상 수를 먼저 확인할 수 없습니다.",
+        "confirm": "정책 게시",
+        "publishing": "게시 중…",
+        "failed": "게시에 실패했습니다. 정책은 변경되지 않았습니다.",
+        "note": "게시는 즉시 적용됩니다: 변경 불가한 새 활성 버전이 생성되고 적용 범위 내 학습자의 요건 세트에 반영됩니다. 이미 시작된 세션은 고정된 기존 정책을 유지합니다.",
+        "applied": "적용 범위 내 학습자 {total}명 중 {applied}명에게 적용되었습니다.",
+        "partial": "학습자 {total}명 중 {applied}명에게 적용되었고 {failed}명은 실패했습니다. 다시 게시하면 실패한 학습자에게만 재시도합니다.",
+        "stepUpAction": "기초 평가 정책 게시"
+      },
+      "archive": {
+        "cta": "보관",
+        "title": "이 정책을 보관할까요?",
+        "body": "신규 학습자는 이 정책의 요건을 더 이상 받지 않습니다. 기존 학습자의 요건 세트는 이력을 유지합니다.",
+        "confirm": "정책 보관",
+        "failed": "보관에 실패했습니다. 정책은 변경되지 않았습니다."
+      },
+      "history": {
+        "title": "버전 이력",
+        "activated": "활성화: {date}",
+        "created": "생성: {date}",
+        "empty": "이전 버전이 없습니다."
+      },
+      "coverage": {
+        "title": "적용 현황",
+        "subtitle": "적용 범위 내 학습자들의 이 정책 대비 현황입니다. 수치와 개인정보가 없는 보류 코드만 표시되며, 가족 상세 정보는 포함되지 않습니다.",
+        "cta": "적용 현황 보기",
+        "total": "적용 범위 내 학습자",
+        "ready": "준비 완료",
+        "blocked": "필수 입력 대기 중",
+        "byCode": "코드별 미해결 보류 항목",
+        "table": {
+          "learner": "학습자",
+          "blockers": "미해결 보류 항목"
+        },
+        "blockedTitle": "이 정책으로 대기 중인 학습자",
+        "blockedEmpty": "현재 이 정책으로 보류된 학습자는 없습니다.",
+        "exceptions": "예외 (면제된 항목)",
+        "exceptionsUnavailable": "정책별 면제 상세는 아직 서비스에서 제공되지 않습니다 — 면제 내역은 각 학습자의 준비 상태 화면과 정책 아래 감사 이력에서 확인할 수 있습니다.",
+        "empty": "아직 이 정책의 적용 범위에 해당하는 학습자가 없습니다.",
+        "error": "적용 현황을 불러오지 못했습니다."
+      },
+      "audit": {
+        "title": "감사 이력",
+        "empty": "아직 감사 기록이 없습니다.",
+        "error": "감사 이력을 불러오지 못했습니다."
+      },
+      "create": {
+        "title": "새 기초 평가 정책",
+        "nameLabel": "정책 이름",
+        "nameRequired": "정책 이름을 입력하세요.",
+        "defaultRuleNote": "초안에는 교사 평가 규칙 한 개가 기본으로 포함됩니다 — 게시 전에 수정하거나 교체하세요.",
+        "confirm": "초안 생성",
+        "creating": "생성 중…",
+        "cancel": "취소",
+        "stepUpAction": "기초 평가 정책 생성"
+      },
+      "scopeReadOnly": "적용 범위는 정책 생성 시 고정됩니다.",
+      "immutableNote": "이 버전은 {status} 상태이며 변경할 수 없습니다 — 변경 사항은 새 초안 버전으로 게시하세요(같은 이름으로 정책을 생성).",
+      "stepUp": {
+        "updateAction": "기초 평가 정책 편집",
+        "archiveAction": "기초 평가 정책 보관"
+      }
     }
   },
   "mobile": {
@@ -10329,7 +10660,10 @@
         "finalizeErrorSub": "{name}님의 답변은 저장되었습니다. 마지막 단계만 완료되지 않았어요.",
         "tryAgain": "다시 시도",
         "continueForNow": "일단 계속하기",
-        "answeredDone": "{answered}개 완료"
+        "answeredDone": "{answered}개 완료",
+        "waitingTitle": "어른이 너의 배움 모험을 준비하고 있어요!",
+        "waitingBody": "네가 잘못한 건 하나도 없어요. 모험이 곧 준비될 거예요 — 조금 있다가 다시 확인해 보세요.",
+        "waitingRefresh": "다시 확인하기"
       },
       "accessScope": {
         "title": "내 접근 권한",
@@ -10874,7 +11208,12 @@
         "iepTag": "IEP",
         "learnerMeta": "나이 {age} · {grade} · {streak}일 연속",
         "active": "활성",
-        "setup": "설정 필요"
+        "setup": "설정 필요",
+        "baselineWaitingEyebrow": "준비 중",
+        "baselineWaitingTitle": "AIVO가 {name}의 기초 평가 전 입력을 기다리고 있어요",
+        "baselineWaitingBody": "필수 케어팀 입력이 모두 확인되는 즉시 기초 평가가 시작돼요. 기다리는 동안 잃어버리는 것은 없어요.",
+        "baselineWaitingCta": "필요한 항목 보기",
+        "baselineWaitingReassurance": "선택 항목은 {name}을(를) 절대 막지 않아요 — 필수 항목만 해당돼요."
       },
       "badges": {
         "title": "내 배지",
@@ -11313,7 +11652,12 @@
         "statusExpired": "초대 만료 · 다시 보내세요",
         "statusRevoked": "접근 권한 해제",
         "statusDeclined": "초대 거절",
-        "emailPlaceholder": "teammate@email.com"
+        "emailPlaceholder": "teammate@email.com",
+        "duePlaceholder": "YYYY-MM-DD",
+        "dueInvalid": "기한은 YYYY-MM-DD 형식으로 입력하시거나 비워 두세요.",
+        "invitePartialRetry": "초대는 만들어졌지만 한 단계가 끝나지 않았어요. 다시 보내면 완료돼요 — 중복 생성되지 않아요.",
+        "requirementSaved": "저장 완료 — 준비 상태가 업데이트되었어요.",
+        "requirementFailed": "요건 변경이 저장되지 않았어요. 바뀐 내용은 없으니 다시 시도해 주세요."
       },
       "scopeGate": {
         "noAccessTitle": "아직 공유된 항목이 없습니다",
@@ -11367,6 +11711,15 @@
         "title": "치료 목표",
         "titleWithClient": "치료 목표 · {name}",
         "sub": "조음 및 언어 목표를 추적하고 IEP에 기여하세요."
+      },
+      "readiness": {
+        "pickLearnerTitle": "먼저 학습자를 선택해 주세요",
+        "pickLearnerBody": "홈 화면에서 학습자를 열면 기초 평가 준비 상태를 볼 수 있어요.",
+        "backHome": "홈으로 돌아가기",
+        "backTo": "{name}에게 돌아가기",
+        "openCareTeam": "케어팀 관리",
+        "historyBlockersIntro": "당시 미해결 항목:",
+        "waiveReasonA11y": "면제 사유"
       }
     },
     "roleName": {
@@ -11436,7 +11789,35 @@
         "back": "뒤로",
         "stepOf": "{total}단계 중 {step}단계",
         "saving": "저장 중…",
-        "continue": "계속"
+        "continue": "계속",
+        "yourLearner": "자녀분",
+        "review": "검토",
+        "reviewEyebrow": "검토",
+        "reviewTitle": "검토 후 제출",
+        "reviewSub": "전체를 한번 살펴보세요 — 제출 전에 언제든 이전 섹션으로 돌아가 수정할 수 있어요.",
+        "reviewAnswered": "{total}개 중 {answered}개 답변 완료",
+        "edit": "수정",
+        "editSectionA11y": "{section} 섹션 수정",
+        "attestationParent": "이 답변은 {name}와(과) 함께한 저의 경험을 그대로 담은 것입니다. 확실하지 않은 부분은 추측하지 않고 그렇게 표시했습니다.",
+        "attestationCaregiver": "이 답변은 {name}을(를) 돌보며 직접 관찰한 내용을 그대로 담은 것입니다. 확실하지 않거나 관찰하지 못한 부분은 추측하지 않고 그렇게 표시했습니다.",
+        "attestationTeacher": "이 답변은 교실에서 {name}을(를) 직접 관찰한 내용을 그대로 담은 것입니다. 확실하지 않거나 관찰하지 못한 부분은 추측하지 않고 그렇게 표시했습니다.",
+        "attestationTherapist": "이 답변은 {name}와(과) 함께 일하며 직접 관찰한 내용을 그대로 담은 것입니다. 확실하지 않거나 관찰하지 못한 부분은 추측하지 않고 그렇게 표시했습니다.",
+        "attestationGeneric": "이 답변은 {name}을(를) 직접 관찰한 내용을 그대로 담은 것입니다. 확실하지 않거나 관찰하지 못한 부분은 추측하지 않고 그렇게 표시했습니다.",
+        "submit": "평가 제출",
+        "submitting": "제출 중…",
+        "submitFailed": "제출에 실패했어요 — 답변은 저장되어 있어요. 다시 시도해 주세요.",
+        "incomplete": "아직 답변이 필요한 필수 문항이 몇 개 있어요 — 첫 번째 문항으로 이동했어요.",
+        "submittedTitle": "감사합니다 — 제출 완료!",
+        "submittedSyncedBody": "{name}에 대한 평가가 AIVO 팀에 공유되었어요. 학습을 맞춤화하는 데 도움이 돼요.",
+        "syncPendingTitle": "제출됨 — 동기화 중",
+        "syncPendingBadge": "아직 확인 전",
+        "syncPendingBody": "제출 내용을 저장했고 AIVO 팀으로 보내는 중이에요. 확인이 완료되기 전에는 {name}의 설정에 반영되지 않아요 — 잠시 후 다시 확인해 주세요.",
+        "checkAgain": "다시 확인하기",
+        "checking": "확인하는 중…",
+        "queuedTitle": "이 기기에 저장됨",
+        "queuedBadge": "연결 대기 중",
+        "queuedBody": "지금 오프라인 상태예요. {name}에 대한 제출 내용은 이 기기에 저장되어 있으며, 다시 온라인이 되면 자동으로 전송돼요. 확인 전에는 반영되지 않아요.",
+        "sendNow": "지금 보내기"
       },
       "errorBoundary": {
         "title": "문제가 발생했습니다",
@@ -13195,7 +13576,24 @@
       "modeTouch": "선택지 탭하기",
       "modeKeyboard": "마우스와 키보드",
       "modeSpeech": "소리 내서 답하기",
-      "modePartner": "도와주는 사람과 함께"
+      "modePartner": "도와주는 사람과 함께",
+      "introKicker": "부모 파트 완료",
+      "introTitle": "이제 {name}의 차례예요 — 부담 없는 발견의 시간",
+      "introBody": "잠깐 스트레칭을 하시거나 기기를 아이에게 건네주세요. AIVO가 한 번에 하나씩 친근한 활동을 제시하고 Brain 서비스를 통해 다음 질문을 조정해요 — 정해진 문제지도, 합격/불합격 점수도 없어요.",
+      "introCta": "{name}의 발견 시작하기",
+      "saveLater": "저장하고 나중에 이어하기",
+      "settingUp": "활동을 준비하는 중이에요…",
+      "buildingProfile": "학습 프로필을 만드는 중이에요…",
+      "finalizeErrorTitle": "학습 프로필을 만들지 못했어요",
+      "finalizeErrorBody": "활동은 끝났고 {name}의 답변도 저장되어 있어요 — 마지막 단계만 완료되지 않았어요. 다시 시도해 주세요.",
+      "finalizeErrorRetry": "다시 시도",
+      "finalizeErrorHome": "홈으로 — 나중에 다시 시도할 수 있어요",
+      "startErrorTitle": "기초 평가를 시작하지 못했어요",
+      "startErrorBody": "잠시 후 다시 시도해 주세요.",
+      "startErrorHome": "홈으로",
+      "doneTitle": "모두 끝났어요!",
+      "doneBody": "{name}에게 딱 맞는 출발점을 찾기 위해 {count}개의 활동을 조정했어요.",
+      "doneCta": "계획 보기"
     },
     "roleRunner": {
       "loading": "평가를 불러오는 중…",
@@ -13236,7 +13634,10 @@
       "syncFailed": "동기화 지연 — 로컬에 저장되었으며 계속 재시도합니다",
       "syncSubmitted": "제출됨",
       "coachReview": "전체를 살펴보세요. 어느 섹션이든 수정할 수 있습니다. 제출하면 당신의 관점이 전체 그림에 더해집니다.",
-      "coachDefault": "직접 본 것만 답해 주세요."
+      "coachDefault": "직접 본 것만 답해 주세요.",
+      "continueCta": "계속하기",
+      "syncFailedBlockedBody": "케어팀 기록으로의 동기화를 아직 확인하지 못했어요. 지금 다시 시도하시거나 나중에 다시 오세요 — 답변은 안전하게 저장되어 있어요.",
+      "retrySync": "동기화 다시 시도"
     },
     "review": {
       "headerTitle": "{name}의 학습 프로필",
@@ -13935,6 +14336,28 @@
       "delayed": "지연됨",
       "offline": "오프라인 — {day} 데이터를 표시 중",
       "unavailable": "일시적으로 사용할 수 없어요"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "레슨 출처",
+      "aiGenerated": "AI 생성 · 안전성 검사 완료",
+      "aiGeneratedReviewed": "AI 생성 · 검토된 대체 포함",
+      "reviewedBank": "검토된 평가 문항 은행 항목",
+      "authored": "저작 레슨",
+      "authoredFallback": "비상 대체 레슨",
+      "observational": "관찰형 평가",
+      "paused": "안전하게 일시중지됨",
+      "detail": {
+        "aiGenerated": "AIVO의 튜터링 모델이 이 계획에 맞게 작성한 뒤, 안전성·정확성·접근성 검사를 거쳐 제공되었어요.",
+        "aiGeneratedReviewed": "품질 검사를 통과하지 못한 부분은 재생성 후 검토를 거쳐 제공되었어요.",
+        "reviewedBank": "사람이 검토·보정한 평가 문항 은행에서 제공되었어요.",
+        "authored": "커리큘럼 라이브러리의 사람이 만든 레슨이에요.",
+        "authoredFallback": "생성이 완료되지 않아 사람이 만든 레슨이 대신 제공되었어요 — 건너뛴 내용은 없어요.",
+        "observational": "관찰형 경로예요 — 어른이 관찰한 내용을 기록하며, 점수는 매기지 않아요.",
+        "paused": "콘텐츠 생성이 필요했지만 이용할 수 없어, 대체하지 않고 이 세션을 안전하게 일시중지했어요."
+      },
+      "fallbackReason": "사유 코드: {reason}"
     }
   }
 }

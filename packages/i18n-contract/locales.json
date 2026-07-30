@@ -446,7 +446,14 @@
     "{learner} · {status}",
     "XXXX-XXXX-XXXX",
     "{used} / {limit} min",
-    "Menu"
+    "Menu",
+    "YYYY-MM-DD",
+    "Optional",
+    "Version",
+    "Document",
+    "Discipline",
+    "Programme",
+    "Active"
   ],
   "tutorNames": [
     "Nova",
