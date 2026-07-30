@@ -36,7 +36,7 @@ on:
         default: ""
     secrets:
       KUBE_CONFIG:
-        description: "base64-encoded kubeconfig for in-cluster smoke (optional)"
+        description: "kubeconfig for in-cluster smoke (raw YAML or base64-encoded, optional)"
         required: false
 
 permissions:
@@ -68,9 +68,7 @@ jobs:
           set -euo pipefail
           # Optional: in-cluster smoke only runs when a kubeconfig is supplied.
           if [ -n "${KUBE_CONFIG:-}" ]; then
-            mkdir -p "$HOME/.kube"
-            echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
-            chmod 600 "$HOME/.kube/config"
+            bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
             echo "kubeconfig written for in-cluster smoke."
           else
             echo "No KUBE_CONFIG provided — running external smoke only."
