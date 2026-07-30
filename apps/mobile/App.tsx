@@ -283,10 +283,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "parent" && screen === "iep-review" ? <ParentIepReview /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
-    role === "teacher" && screen === "assignments" ? <TeacherAssignments /> :
+    role === "teacher" && screen === "assignments" ? <TeacherAssignments tablet={tablet} /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
-    role === "teacher" && screen === "quizzes" ? <TeacherQuizzes /> :
+    role === "teacher" && screen === "quizzes" ? <TeacherQuizzes tablet={tablet} /> :
     role === "teacher" && screen === "iep" ? <TeacherIep /> :
     // Native Living-IEP vertical (teacher + therapist hold iep:read/iep:write;
     // per-learner access is re-verified server-side on every /api/iep/* call).
