@@ -1,0 +1,394 @@
+name: Mobile E2E
+
+# EXECUTED device E2E for the Expo super-app — this workflow actually runs the
+# Maestro flows against an installed binary, which `mobile.yml`'s static gates
+# (audit:e2e copy-drift, coverage floor) deliberately do not claim to do.
+#
+#   android-e2e — BLOCKING on pull requests. Builds a debug-signed release APK
+#                 (expo prebuild + gradle :app:assembleRelease, JS bundled at
+#                 build time against the staging API), boots an x86_64 API-34
+#                 emulator under KVM, installs the APK and runs
+#                 `maestro test .maestro`. PRs run the deeplink-tagged critical
+#                 subset; the nightly schedule and workflow_dispatch (suite:
+#                 full) run EVERY flow, including the android-only resilience
+#                 flows (setAirplaneMode, hardware back).
+#   ios-e2e     — scheduled/dispatch only (never PR-blocking). Simulator build
+#                 via `expo prebuild --platform ios` + xcodebuild against the
+#                 iphonesimulator SDK with code signing disabled — NO Apple
+#                 credentials are needed for a simulator binary. Honest
+#                 remaining constraints are documented on the job itself.
+#
+# ── Required repository SECRETS (Settings → Secrets and variables → Actions) ──
+#   MAESTRO_PARENT_EMAIL / MAESTRO_PARENT_PASSWORD       seeded parent (two learners, see vars below)
+#   MAESTRO_CAREGIVER_EMAIL / MAESTRO_CAREGIVER_PASSWORD seeded caregiver (full suite)
+#   MAESTRO_TEACHER_EMAIL / MAESTRO_TEACHER_PASSWORD     seeded teacher (full suite)
+#   MAESTRO_THERAPIST_EMAIL / MAESTRO_THERAPIST_PASSWORD seeded therapist (full suite)
+#   MAESTRO_LEARNER_PIN_D1..D4                           the seeded learner's 4 PIN digits, one secret each
+#   MAESTRO_INVITE_TOKEN                                 a seeded invitation token (push-deeplink-open)
+#
+# ── Required repository VARIABLES (non-credential seed identifiers) ──────────
+#   MAESTRO_LEARNER_NAME              first name on the learner sign-in profile tile
+#   MAESTRO_LEARNER_A_NAME            first name of the parent's learner ONE  (pairs with MAESTRO_LEARNER_ID)
+#   MAESTRO_LEARNER_B_NAME            first name of the parent's learner TWO  (pairs with MAESTRO_LEARNER2_ID)
+#   MAESTRO_LEARNER_ID                learner ONE's id on the seeded parent's roster
+#   MAESTRO_LEARNER2_ID               learner TWO's id (needs ≥1 not-started lesson run for the PIN-handoff flow)
+#   MAESTRO_QUIZ_ID                   a PUBLISHED, not-yet-submitted quiz assigned to MAESTRO_LEARNER_NAME
+#   MAESTRO_ASSIGNMENT_ID             a READY (ingested) homework assignment for MAESTRO_LEARNER_NAME
+#   MAESTRO_RESOURCE_SLUG             a resource guide slug WITH a written article (e.g. building-reading-stamina-at-home)
+#   MAESTRO_PRO_SUBJECT               eligible, currently unselected Pro subject (e.g. Science; full suite)
+#   MAESTRO_CAREGIVER_UNGRANTED_SECTION  a section the caregiver grant withholds (e.g. Reports; full suite)
+#   MAESTRO_FOREIGN_LEARNER_ID / MAESTRO_FOREIGN_LEARNER_NAME  a learner under a DIFFERENT tenant (full suite)
+#   EXPO_PUBLIC_STAGING_API_URL       staging backend the E2E binary is built against
+#                                     (defaults to https://staging.aivolearning.com, the eas.json preview URL)
+#
+# NOTE: secrets are not exposed to pull_request runs from FORKS; the seed
+# preflight below fails those runs with a clear message rather than hanging on
+# a device. Same-repo PRs (including claude/** branches) get the secrets.
+
+on:
+  pull_request:
+    branches: [main]
+    # Same mobile surface as mobile.yml: the app itself plus the web app's
+    # shared data layer / message catalog / assets the bundle reuses.
+    paths:
+      - "apps/mobile/**"
+      - "apps/web/src/**"
+      - "apps/web/messages/**"
+      - "apps/web/public/assets/**"
+      - ".github/workflows/mobile-e2e.yml"
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Which flow set to run on Android"
+        type: choice
+        options: [full, deeplink]
+        default: full
+  # Nightly full suite: PR runs stay cheap (deeplink subset), but every flow —
+  # journeys, RBAC negatives, offline resilience — must execute at least daily.
+  schedule:
+    - cron: "37 3 * * *"
+
+concurrency:
+  group: mobile-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+# Least privilege: read-only checkout; nothing here writes to the repo.
+permissions:
+  contents: read
+
+jobs:
+  android-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # BLOCKING on PRs — a red device run must not merge. (false is the default;
+    # stated explicitly because this job exists to gate, not to advise.)
+    continue-on-error: false
+    env:
+      # Baked into the JS bundle at build time (gradle runs the Metro export),
+      # so the flows drive the app against the STAGING seed the MAESTRO_* vars
+      # describe.
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      # Fail fast (with a fix) before spending ~20 minutes on a native build.
+      - name: Preflight — seed identities present
+        env:
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
+        run: |
+          fail=0
+          for v in MAESTRO_PARENT_EMAIL MAESTRO_PARENT_PASSWORD MAESTRO_LEARNER_PIN_D1 MAESTRO_LEARNER_NAME MAESTRO_LEARNER_ID MAESTRO_QUIZ_ID; do
+            if [ -z "$(eval "echo \$$v")" ]; then
+              echo "::error title=$v missing::Provision it in repo Settings -> Secrets and variables -> Actions (see the header of .github/workflows/mobile-e2e.yml for the full list). Fork PRs do not receive secrets."
+              fail=1
+            fi
+          done
+          [ "$fail" -eq 0 ] || exit 1
+
+      # KVM for a usable emulator on the ubuntu runner (the documented
+      # android-emulator-runner setup — without this the AVD is unusably slow).
+      - name: Enable KVM group perms
+        working-directory: ${{ github.workspace }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      # The mobile app is outside the pnpm workspace but imports the web app's
+      # shared data layer via the `@/*` alias — the root workspace must be
+      # installed first or the Metro bundle inside gradle fails (same reasons
+      # as mobile.yml's validate job).
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      # Static gates FIRST: copy drift / credential / appId audit and the
+      # coverage floor cost seconds — a drifted assertion must fail here, not
+      # 25 minutes later as an emulator timeout.
+      - name: E2E flow audit (copy drift, credentials, app id)
+        run: npm run audit:e2e
+      - name: E2E coverage floor (appId + name + journey depth)
+        run: node --experimental-strip-types --test src/__tests__/e2e-coverage.test.ts
+
+      # tar 7 breaks @expo/cli's CJS interop (`require("tar").default` is
+      # undefined), which kills `expo prebuild` — see
+      # docs/mobile-app/18-build-and-e2e-runbook.md ("tar override broke expo
+      # prebuild"). The repo still pins tar ^7 via overrides; until the ^6.2.1
+      # pin lands in apps/mobile/package.json this step restores the CJS shape
+      # for THIS build only (nothing is committed). It self-disables once the
+      # installed tar is compatible.
+      - name: Guard — tar/@expo/cli interop for prebuild
+        run: |
+          if node -e "const t=require('tar'); process.exit(t && t.__esModule && t.default === undefined ? 1 : 0)"; then
+            echo "tar interop OK"
+          else
+            echo "::warning title=tar override incompatible with @expo/cli::Pinning tar ^6.2.1 for this build only. Land the pin in apps/mobile/package.json (runbook section: 'tar override broke expo prebuild') to retire this step."
+            npm pkg set overrides.tar='^6.2.1'
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Generate the native Android project (expo prebuild)
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Set up Gradle (with caching)
+        uses: gradle/actions/setup-gradle@v4
+
+      # Release variant = production-shaped Hermes bundle, debug-signed by the
+      # Expo template so it installs on an emulator with no keystore secrets.
+      # JAVA_TOOL_OPTIONS is cleared: AGP misreads its "Picked up …" stderr
+      # line as a prefab failure (runbook section: CXX1210).
+      - name: Build release APK
+        working-directory: apps/mobile/android
+        run: env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Install Maestro CLI
+        working-directory: ${{ github.workspace }}
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Decide flow scope
+        id: scope
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ inputs.suite }}" = "deeplink" ]; then
+            # PR gate: the deep-link critical subset (all deeplink-tagged flows).
+            echo "tag_args=--include-tags deeplink" >> "$GITHUB_OUTPUT"
+          else
+            # Nightly / dispatch(full): every flow in .maestro/flows.
+            echo "tag_args=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Android emulator — install APK and run Maestro flows
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: "1"
+          # Seed identities — mirrored into the flows' ${MAESTRO_*} placeholders
+          # (Maestro injects MAESTRO_-prefixed environment variables).
+          # Credentials/PINs/tokens are secrets; ids and display names are vars.
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
+          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_LEARNER_A_NAME }}
+          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_LEARNER_B_NAME }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
+          script: |
+            adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+            maestro test apps/mobile/.maestro ${{ steps.scope.outputs.tag_args }}
+
+      # Maestro writes screenshots + view hierarchies for failed flows — the
+      # only way to debug a device failure after the runner is gone.
+      - name: Upload Maestro debug output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-android-debug-${{ github.sha }}
+          path: ~/.maestro/tests
+          retention-days: 7
+          if-no-files-found: ignore
+
+  ios-e2e:
+    # Scheduled/dispatch only — never PR-blocking. A SIMULATOR build needs no
+    # Apple credentials: xcodebuild against the iphonesimulator SDK with code
+    # signing disabled produces an installable .app.
+    #
+    # Honest remaining constraints on the simulator:
+    #   • https universal links cannot verify: an UNSIGNED simulator build has
+    #     no team identifier, so apple-app-site-association validation for
+    #     app.aivolearning.com can never attach — https links open Safari, not
+    #     the app. The deeplink-tagged flows (built on https openLink) are
+    #     therefore EXCLUDED here; they execute for real on the Android job.
+    #     Running them on iOS would need a signed build (Apple credentials) on
+    #     a device farm.
+    #   • `back` (hardware key) and setAirplaneMode are Android-only Maestro
+    #     commands → android / android-only tags are excluded, same as the
+    #     documented local iOS run.
+    #   • Push-notification taps and StoreKit purchases are not exercisable on
+    #     a simulator; the flows already avoid depending on them.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      # Same tar/@expo/cli interop guard as the Android job (see runbook).
+      - name: Guard — tar/@expo/cli interop for prebuild
+        run: |
+          if node -e "const t=require('tar'); process.exit(t && t.__esModule && t.default === undefined ? 1 : 0)"; then
+            echo "tar interop OK"
+          else
+            echo "::warning title=tar override incompatible with @expo/cli::Pinning tar ^6.2.1 for this build only (see docs/mobile-app/18-build-and-e2e-runbook.md)."
+            npm pkg set overrides.tar='^6.2.1'
+            npm install --no-audit --no-fund
+          fi
+
+      # Generates ios/ AND runs `pod install` (CocoaPods ships on the macOS
+      # runner image).
+      - name: Generate the native iOS project (expo prebuild)
+        run: npx expo prebuild --platform ios
+
+      - name: Build for the iOS simulator (no code signing)
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
+            -configuration Release -sdk iphonesimulator \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Install Maestro CLI
+        working-directory: ${{ github.workspace }}
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Boot simulator and install the app
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          for runtime, devs in devices.items():
+              if 'iOS' not in runtime: continue
+              for d in devs:
+                  if d.get('isAvailable') and d['name'].startswith('iPhone'):
+                      print(d['udid']); raise SystemExit
+          raise SystemExit('no available iPhone simulator')")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          xcrun simctl install "$UDID" "$APP"
+
+      - name: Run Maestro flows (iOS-safe subset)
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: "1"
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
+          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_LEARNER_A_NAME }}
+          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_LEARNER_B_NAME }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+        run: maestro test .maestro --exclude-tags android,android-only,deeplink
+
+      - name: Upload Maestro debug output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-ios-debug-${{ github.sha }}
+          path: ~/.maestro/tests
+          retention-days: 7
+          if-no-files-found: ignore

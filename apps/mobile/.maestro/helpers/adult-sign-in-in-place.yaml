@@ -1,0 +1,29 @@
+# Adult sign-in WITHOUT relaunching the app.
+#
+# The standard adult-sign-in helper starts with `launchApp: clearState`, which
+# is right for every flow that begins a session — but wrong for the
+# held-deep-link flow: a link that arrives while signed OUT is held in memory
+# (AppContext pendingDeepLink) and applied after authentication, so restarting
+# the app between the link and the sign-in would silently drop the very state
+# under test. This helper performs the same sign-in from the ALREADY VISIBLE
+# "Welcome back" card, leaving the process (and the held link) alive.
+#
+# Invoked via runFlow with:
+#   ROLE_LABEL — the role chip + CTA label ("Parent" | "Caregiver" | "Teacher" | "Therapist")
+#   EMAIL      — account email (pass a ${MAESTRO_*} placeholder, never a literal credential)
+#   PASSWORD   — account password (same rule)
+appId: com.aivo.mobile
+---
+- tapOn: ${ROLE_LABEL}
+- tapOn: "Enter your email address"
+- inputText: ${EMAIL}
+- tapOn: "Your password"
+- inputText: ${PASSWORD}
+# Dismiss the soft keyboard so the CTA is tappable on small screens.
+- hideKeyboard
+- tapOn: "Sign in as ${ROLE_LABEL}"
+# Adult shell header — present for every signed-in adult role, whatever screen
+# the held link lands on.
+- extendedWaitUntil:
+    visible: "AIVO Learning"
+    timeout: 30000

@@ -1,0 +1,40 @@
+# Deep link → assignment-specific homework session (ADR 0021).
+#
+# https://app.aivolearning.com/learner/homework/<assignmentId> maps to the
+# HomeworkSession screen consuming the assignmentId — never the generic intake
+# with the id dropped. The surface is honest about the assignment's state, so
+# the wait accepts EITHER homework-session-only rendering: the ready session
+# ("Your problems") or the named not-found state — the same two-acceptable-
+# surfaces pattern push-deeplink-open uses. Both alternates are copy that ONLY
+# the homework-session surface renders, so a silently dropped link (learner
+# home) still fails loudly.
+#
+# Prerequisites (staging seed): MAESTRO_ASSIGNMENT_ID should be a READY
+# (ingested) homework assignment belonging to the MAESTRO_LEARNER_NAME learner;
+# if the seed lacks it, the honest not-found copy is asserted instead of a
+# hang.
+appId: com.aivo.mobile
+name: deeplink-homework-assignment
+tags:
+  - learner
+  - deeplink
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- openLink:
+    link: "https://app.aivolearning.com/learner/homework/${MAESTRO_ASSIGNMENT_ID}"
+    autoVerify: true
+# Session problem list, or the honest not-found state — both are homework-
+# session copy (mobile.pages.homeworkSession.problemsHead / notFoundTitle).
+- extendedWaitUntil:
+    visible: "(Your problems|We couldn't find that homework)"
+    timeout: 30000
+# The matching affordance for whichever state rendered: the session header's
+# save-and-exit, or the not-found recovery CTA.
+- assertVisible: "(Save & exit|Back to homework)"

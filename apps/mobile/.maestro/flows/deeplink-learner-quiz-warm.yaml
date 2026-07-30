@@ -1,0 +1,36 @@
+# Deep link → quiz take surface, WARM delivery (E2E of ADR 0021 / P-03).
+#
+# Identical destination to deeplink-learner-quiz-cold, but the link arrives
+# while the app is FOREGROUNDED with a live learner session — the
+# Linking "url" event path, the same one a tapped push notification takes when
+# the app is already open. No stopApp, no state clearing between sign-in and
+# the link.
+#
+# Prerequisites (staging seed): MAESTRO_QUIZ_ID is a PUBLISHED quiz assigned to
+# the MAESTRO_LEARNER_NAME learner and NOT yet submitted (the flow never taps
+# submit, so it stays re-runnable).
+appId: com.aivo.mobile
+name: deeplink-learner-quiz-warm
+tags:
+  - learner
+  - deeplink
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+# The app is foregrounded on the learner home — deliver the link warm.
+- openLink:
+    link: "https://app.aivolearning.com/quiz/${MAESTRO_QUIZ_ID}"
+    autoVerify: true
+- scrollUntilVisible:
+    element:
+      text: "Submit quiz  →"
+    direction: DOWN
+    timeout: 40000
+- assertVisible: "Submit quiz  →"
+- assertNotVisible: "My quizzes"

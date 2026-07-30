@@ -1,0 +1,32 @@
+# Deep link → the REAL native edit form (ADR 0021 / P-05).
+#
+# https://app.aivolearning.com/parent/learners/<id>/edit maps to the
+# EditLearner screen (mode "edit") — the writable name/grade form with
+# validation and an unsaved-changes guard, never the read-only profile.
+#
+# Prerequisites (staging seed): MAESTRO_LEARNER_ID is a learner on
+# MAESTRO_PARENT_EMAIL's roster. The flow only asserts the form; it never taps
+# save, so nothing is mutated.
+appId: com.aivo.mobile
+name: deeplink-parent-edit-form
+tags:
+  - parent
+  - deeplink
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink:
+    link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}/edit"
+    autoVerify: true
+# The edit form header (parent.learnerProfile.edit.title)…
+- extendedWaitUntil:
+    visible: "Edit profile"
+    timeout: 30000
+# …with its writable field label and the save CTA — form chrome the read-only
+# profile never renders.
+- assertVisible: "First name"
+- assertVisible: "Save changes"

@@ -1,0 +1,44 @@
+# Deep link held THROUGH sign-in (ADR 0021 post-auth recovery).
+#
+# A link that arrives while signed OUT must not be dropped: the shell holds the
+# ENTIRE link context (segments, query, fragment, source) in pendingDeepLink
+# and applies it once authentication lands. This flow delivers a parent
+# learner-profile link to the sign-in screen, signs in IN PLACE (the in-place
+# helper — relaunching would discard the held in-memory link, which is exactly
+# the regression this flow exists to catch), and asserts the session lands on
+# the linked learner's profile, not the parent home.
+#
+# Prerequisites (staging seed): MAESTRO_LEARNER_ID is the learner named by
+# MAESTRO_LEARNER_A_NAME on MAESTRO_PARENT_EMAIL's roster.
+appId: com.aivo.mobile
+name: deeplink-held-through-signin
+tags:
+  - parent
+  - deeplink
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000
+# The link arrives while signed out…
+- openLink:
+    link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}"
+    autoVerify: true
+# …and is HELD, not navigated: the app stays on the sign-in card.
+- assertVisible: "Welcome back"
+# Sign in without relaunching (a relaunch would clear the held link).
+- runFlow:
+    file: ../helpers/adult-sign-in-in-place.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# Post-auth recovery: the held link applies and lands on the learner profile —
+# the linked learner's name, the profile tabs, and the parent-only edit
+# affordance (mobile.pages.learnerDetail / parent.learnerProfile.edit copy).
+- extendedWaitUntil:
+    visible: "${MAESTRO_LEARNER_A_NAME}.*"
+    timeout: 30000
+- assertVisible: "Overview"
+- assertVisible: "Edit profile"
