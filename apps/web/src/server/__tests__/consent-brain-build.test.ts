@@ -147,4 +147,51 @@ describe("baseline → consent → brain build ordering", () => {
     expect(await buildCloneForConsentedLearner(db, { tenantId: T, learnerId: LEARNER })).toBeNull();
     expect(await clones()).toHaveLength(0);
   });
+
+  describe("adaptive topology (no web-local baseline row)", () => {
+    // The production seam: the adaptive baseline finalize writes ONLY the
+    // canonical assessment-svc stores. Consent at brain-review must still
+    // build the clone — this used to return null unconditionally, so
+    // approveBrainClone refused with brain_clone_not_built for EVERY
+    // adaptive-baseline learner ("We couldn't create the Virtual Brain").
+    const realFetch = global.fetch;
+    beforeEach(() => {
+      process.env.ASSESSMENT_SVC_URL = "http://assessment-stub.local";
+      process.env.INTERNAL_SERVICE_TOKEN = "test-internal-token";
+    });
+    afterEach(() => {
+      global.fetch = realFetch;
+      delete process.env.ASSESSMENT_SVC_URL;
+      delete process.env.INTERNAL_SERVICE_TOKEN;
+    });
+
+    const stubRevision = (status: string | null) => {
+      global.fetch = (async (url: RequestInfo | URL) => {
+        if (String(url).includes("/profile/revisions/latest")) {
+          return status
+            ? new Response(JSON.stringify({ revision: { id: "rev-1", reviewStatus: status } }), { status: 200 })
+            : new Response(JSON.stringify({ error: "no_revision" }), { status: 404 });
+        }
+        return new Response("{}", { status: 404 });
+      }) as typeof fetch;
+    };
+
+    it("consent grant builds from the canonical adaptive revision (pending_review counts as completed)", async () => {
+      stubRevision("pending_review");
+      await recordConsent(db, parent, { learnerId: LEARNER, guardianId: parent.id, method: "signed_form" });
+
+      const built = await clones();
+      expect(built).toHaveLength(1);
+      expect(built[0].approvalStatus).toBe("pending_parent_review"); // teach gate still closed
+      // The canonical session lives in assessment-svc — no local baseline id
+      // is fabricated; provenance is the revision pin.
+      expect(built[0].sourceBaselineId).toBeNull();
+    });
+
+    it("no canonical revision either → no clone (approve still refuses honestly)", async () => {
+      stubRevision(null);
+      await recordConsent(db, parent, { learnerId: LEARNER, guardianId: parent.id, method: "signed_form" });
+      expect(await clones()).toHaveLength(0);
+    });
+  });
 });

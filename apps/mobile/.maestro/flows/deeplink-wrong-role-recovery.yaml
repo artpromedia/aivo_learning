@@ -1,0 +1,43 @@
+# Wrong-role deep link → named recovery, never another role's surface
+# (ADR 0021, fail-closed resolution).
+#
+# A signed-in LEARNER opens a parent-addressed link. resolveDeepRoute ends
+# wrong_role and the shell renders the LinkRecovery surface. WHICH recovery
+# variant depends on the seeded account: if the learner's sign-in also holds
+# the parent role the wrong-role state renders
+# (mobile.pages.linkRecovery.wrongRoleTitle); a learner-only PIN session gets
+# the honest wrong-account state (wrongAccountTitle). Both are the fail-closed
+# recovery surface — the assertion accepts exactly those two and nothing else,
+# so a silent drop (still on learner home) or a leak (parent profile renders)
+# both fail.
+#
+# Prerequisites (staging seed): MAESTRO_LEARNER_ID is any learner id under the
+# same tenant (the link must be REAL — cross-tenant denial is its own flow).
+appId: com.aivo.mobile
+name: deeplink-wrong-role-recovery
+tags:
+  - learner
+  - rbac
+  - deeplink
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- openLink:
+    link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}"
+    autoVerify: true
+# The recovery surface, by its title copy (mobile.pages.linkRecovery
+# .wrongRoleTitle | .wrongAccountTitle).
+- extendedWaitUntil:
+    visible: "(This link is for a different role|This link belongs to another account)"
+    timeout: 30000
+# Its safe exit is offered…
+- assertVisible: "Go to home"
+# …and NOTHING of the parent surface leaked into the learner session.
+- assertNotVisible: "Edit profile"
+- assertNotVisible: "Overview"

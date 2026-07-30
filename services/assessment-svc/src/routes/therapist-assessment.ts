@@ -3,13 +3,25 @@ import { and, desc, eq } from "drizzle-orm";
 import { therapistAssessments, learners, learnerTherapists } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import {
+  announceCanonicalCompletion,
+  therapistAssessmentIsRequirementGrade,
+} from "../services/baseline-readiness.js";
+import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
 
 /**
  * Therapist-led intake feeding the adaptive baseline generator
- * (adaptive-learning E2E Sprint 6). Mirrors the teacher pathway: therapist
- * input is OPTIONAL — the baseline still generates without it — so every
- * field except `learnerId` accepts partial submission and the LLM prompt
- * builder degrades gracefully when no row exists.
+ * (adaptive-learning E2E Sprint 6). Mirrors the teacher pathway.
+ *
+ * Required-ness is POLICY-DRIVEN (ADR 0014): whether a therapist's input is
+ * required for a given learner — and for which discipline — is decided by
+ * that learner's baseline requirement set and resolved by the canonical
+ * readiness resolver, never hardcoded here. Partial submissions stay
+ * accepted (every field except `learnerId` is optional, and the LLM prompt
+ * builder degrades gracefully when no row exists), but a partial row never
+ * satisfies a requirement: only requirement-grade completeness with an
+ * ACCEPTED relationship — and a matching discipline for discipline_any
+ * requirements — counts.
  *
  * Authorisation: only THERAPIST (with an ACCEPTED learner_therapists link),
  * SPED_LEAD within the learner's tenant, or PLATFORM_ADMIN may submit.
@@ -138,8 +150,9 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
         .limit(1);
 
       return reply.send({
-        // Therapist input is OPTIONAL — `completed` is for UI affordances
-        // only, never a baseline gate.
+        // `completed` is a UI affordance only. Whether therapist input GATES
+        // this learner's baseline is policy-driven — the canonical answer is
+        // GET /api/assessments/baseline/:learnerId/readiness.
         completed: !!row?.completedAt,
         assessmentId: row?.id || null,
         completedAt: row?.completedAt || null,
@@ -178,6 +191,9 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
             instrumentVersion: { type: "string", maxLength: 60 },
             sourcePlatform: { type: "string", maxLength: 30 },
             locale: { type: "string", maxLength: 20 },
+            // Optional client-declared local submission instant — feeds the
+            // canonical_submission_lag_seconds histogram (observability only).
+            clientSubmittedAt: { type: "string", maxLength: 40 },
           },
         },
       },
@@ -187,6 +203,7 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
       if (!claims) return;
       const db = (app as any).db;
       const body = req.body as any;
+      const receivedAtMs = Date.now();
 
       if (!isUuid(body.learnerId)) {
         return reply.status(400).send({ error: "Invalid learnerId" });
@@ -214,7 +231,13 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           .from(therapistAssessments)
           .where(eq(therapistAssessments.clientAssessmentId, body.clientAssessmentId))
           .limit(1);
-        if (existing) return reply.send({ assessment: existing, idempotent: true });
+        if (existing) {
+          assessmentSubmissionSyncTotal.increment(1, {
+            role: "therapist",
+            status: "idempotent_replay",
+          });
+          return reply.send({ assessment: existing, idempotent: true });
+        }
       }
 
       const [assessment] = await db
@@ -246,6 +269,19 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
         })
         .returning();
 
+      // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
+      assessmentSubmissionSyncTotal.increment(1, {
+        role: "therapist",
+        status: "canonical_committed",
+      });
+      {
+        const clientTs = Date.parse(String(body.clientSubmittedAt ?? ""));
+        recordCanonicalSubmissionLag(
+          "therapist",
+          Number.isFinite(clientTs) ? clientTs : receivedAtMs,
+        );
+      }
+
       await emitAssessmentAudit({
         db,
         request: req as any,
@@ -259,6 +295,28 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           therapyDiscipline: body.therapyDiscipline || null,
         },
       });
+
+      // ADR 0014 Decision 2: durable assessment.canonical_completed event +
+      // readiness recompute (snapshot + baseline.readiness_changed iff the
+      // gates flipped). Partial rows announce requirementGrade=false — they
+      // stay stored but never satisfy a requirement. Failures log and never
+      // un-succeed the canonical write.
+      try {
+        await announceCanonicalCompletion(db, {
+          learner: { id: body.learnerId, tenantId },
+          canonicalSourceType: "therapist_assessments",
+          canonicalSourceId: assessment.id,
+          respondentUserId: isUuid(claims.sub) ? claims.sub : null,
+          respondentRole: "therapist",
+          instrumentVersion: assessment.instrumentVersion ?? null,
+          requirementGrade: therapistAssessmentIsRequirementGrade(assessment),
+        });
+      } catch (err: any) {
+        (req as any).log?.warn?.(
+          { err_message: err?.message, assessment_id: assessment.id },
+          "therapist_assessment_readiness_announce_failed",
+        );
+      }
 
       return reply.send({ assessment });
     },

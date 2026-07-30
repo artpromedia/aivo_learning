@@ -2,12 +2,16 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ChevronLeft } from "lucide-react";
+import {
+  LIBRARY_GUIDE_KEYS,
+  RECOMMENDED_GUIDE_KEYS,
+  resolveGuide,
+  withStableKeys,
+  type GuideArticle,
+} from "@/lib/parent-resource-guides";
+import { PrintGuideButton } from "@/components/parent/views/PrintGuideButton";
 
 type Item = { title: string; desc: string; cat: string };
-
-function slugify(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
 
 export default async function ParentResourceDetailPage({
   params,
@@ -16,23 +20,58 @@ export default async function ParentResourceDetailPage({
 }) {
   const { slug } = await params;
   const t = await getTranslations("parent.resources");
-  const recommended = (t.raw("recommended") as Item[]) ?? [];
-  const list = (t.raw("list") as Item[]) ?? [];
-  const all = [...recommended, ...list];
-  const item = all.find((r) => slugify(r.title) === slug);
+  const recommended = withStableKeys((t.raw("recommended") as Item[]) ?? [], RECOMMENDED_GUIDE_KEYS);
+  const list = withStableKeys((t.raw("list") as Item[]) ?? [], LIBRARY_GUIDE_KEYS);
+  const item = resolveGuide(slug, [...recommended, ...list]);
   if (!item) notFound();
 
   const category = t(`categories.${item.cat as "all"}` as "categories.all");
+  // The written guide body. Missing article (a locale gap or an item added to
+  // the catalog before its article) degrades to the one-line description
+  // rather than a 500 — the page must never be worse than the old stub.
+  let article: GuideArticle | null = null;
+  try {
+    const raw = t.raw(`articles.${item.key}` as "articles") as unknown as GuideArticle;
+    if (raw && typeof raw === "object" && Array.isArray(raw.sections)) article = raw;
+  } catch {
+    article = null;
+  }
 
   return (
     <div>
-      <Link href="/parent/resources" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline">
+      <Link
+        href="/parent/resources"
+        className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline print:hidden"
+      >
         <ChevronLeft className="size-4" aria-hidden /> {t("title")}
       </Link>
       <h1 className="mt-3 font-heading text-[28px] font-bold text-ink">{item.title}</h1>
-      <span className="mt-2 inline-block rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">{category}</span>
-      <article className="mt-5 max-w-[700px] rounded-[18px] border border-default bg-card p-6 shadow-card">
-        <p className="text-[15px] leading-relaxed text-ink-2">{item.desc}</p>
+      <div className="mt-2 flex items-center gap-3">
+        <span className="inline-block rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">
+          {category}
+        </span>
+        {item.cat === "downloads" ? <PrintGuideButton label={t("printGuide")} /> : null}
+      </div>
+      <article className="mt-5 max-w-[700px] rounded-[18px] border border-default bg-card p-6 shadow-card print:border-0 print:p-0 print:shadow-none">
+        {article ? (
+          <>
+            <p className="text-[15px] leading-relaxed text-ink-2">{article.intro}</p>
+            {article.sections.map((s) => (
+              <section key={s.heading} className="mt-5">
+                <h2 className="font-heading text-[17px] font-bold text-ink">{s.heading}</h2>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{s.body}</p>
+              </section>
+            ))}
+            <aside className="mt-6 rounded-[13px] border-2 border-primary/25 bg-primary/5 p-4">
+              <div className="text-[12px] font-extrabold uppercase tracking-wide text-primary-dark">
+                {t("articleTakeaway")}
+              </div>
+              <p className="mt-1 text-[14.5px] font-bold leading-relaxed text-ink">{article.takeaway}</p>
+            </aside>
+          </>
+        ) : (
+          <p className="text-[15px] leading-relaxed text-ink-2">{item.desc}</p>
+        )}
       </article>
     </div>
   );

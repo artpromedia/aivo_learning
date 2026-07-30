@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, Header, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -33,6 +33,12 @@ from brain_svc.models.schemas import (
 )
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
 from brain_svc.services.amendments import apply_parent_modifications
+from brain_svc.services.clone_job_worker import (
+    _has_active_consent,
+    fetch_baseline_readiness,
+    readiness_blocker_codes,
+    recheck_learner_jobs,
+)
 from brain_svc.services.clone_pipeline import SEED_TEMPLATES, clone_brain
 from brain_svc.services.master_brain import (
     apply_master_upgrade,
@@ -257,6 +263,36 @@ def _emit_brain_change(
 async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, request.learner_id)
 
+    # COPPA gate (ADR 0014 Decision 7) — the SAME fail-closed predicate the
+    # durable clone-job worker enforces (granted, unrevoked row in the shared
+    # consents store). Without this, the direct clone route was an alternate
+    # path around the worker's consent parking.
+    if not _has_active_consent(db, request.learner_id):
+        raise HTTPException(status_code=403, detail="consent_required")
+
+    # Canonical readiness gate — same fail-closed recheck as the worker: an
+    # unreachable readiness endpoint or canFinalize=false refuses the build
+    # with structured, PII-safe blocker codes. No route may build blind.
+    readiness = await fetch_baseline_readiness(request.learner_id)
+    if readiness is None:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "readiness_incomplete",
+                "code": "readiness_unavailable",
+                "blockers": ["readiness:readiness_unavailable"],
+            },
+        )
+    if not readiness.get("canFinalize"):
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "readiness_incomplete",
+                "code": "readiness_incomplete",
+                "blockers": readiness_blocker_codes(readiness),
+            },
+        )
+
     completed_pa = db.execute(
         text("""SELECT id FROM parent_assessments WHERE learner_id = :lid
                 AND completed_at IS NOT NULL ORDER BY created_at DESC LIMIT 1"""),
@@ -265,14 +301,56 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
     if not completed_pa:
         raise HTTPException(status_code=403, detail="Parent assessment must be completed before building a Brain")
 
+    # Baseline prerequisite — CURRENT tables first (P1 fix: this used to check
+    # only assessment_attempts.type='discovery_adventure', a retired flow, so a
+    # learner who completed the production server-authoritative adaptive
+    # baseline could never build a Brain here). Order of proof:
+    #   1. a learner_adaptive_profiles revision (written by adaptive finalize —
+    #      the canonical "baseline produced a profile" record);
+    #   2. a finalized adaptive_baseline_sessions row (finalized_at is set only
+    #      after every downstream write committed);
+    #   3. the legacy discovery_adventure attempt, kept ONLY as a fallback for
+    #      pre-migration learners.
     completed_baseline = db.execute(
-        text("""SELECT id FROM assessment_attempts
-                WHERE learner_id = :lid AND type = 'discovery_adventure' AND status = 'COMPLETED'
-                ORDER BY created_at DESC LIMIT 1"""),
+        text("""SELECT id FROM learner_adaptive_profiles WHERE learner_id = :lid
+                ORDER BY profile_version DESC LIMIT 1"""),
         {"lid": request.learner_id}
     ).first()
     if not completed_baseline:
+        completed_baseline = db.execute(
+            text("""SELECT id FROM adaptive_baseline_sessions
+                    WHERE learner_id = :lid AND finalized_at IS NOT NULL
+                    ORDER BY finalized_at DESC LIMIT 1"""),
+            {"lid": request.learner_id}
+        ).first()
+    if not completed_baseline:
+        completed_baseline = db.execute(
+            text("""SELECT id FROM assessment_attempts
+                    WHERE learner_id = :lid AND type = 'discovery_adventure' AND status = 'COMPLETED'
+                    ORDER BY created_at DESC LIMIT 1"""),
+            {"lid": request.learner_id}
+        ).first()
+    if not completed_baseline:
         raise HTTPException(status_code=403, detail="Baseline assessment must be completed before building a Brain")
+
+    # ADR 0009 §6 — resolve the PRIMARY clone input server-side. The request
+    # model has carried the revision pin all along, but nothing resolved it
+    # when the caller did not supply one, so clones built without a pinned
+    # revision even when an approved one existed. Only an APPROVED revision
+    # may drive the clone; an unapproved one must not leak into instruction.
+    if not request.learning_profile_revision_id:
+        approved_revision = db.execute(
+            text("""SELECT id, profile_version, bundle_snapshot_id
+                    FROM learner_adaptive_profiles
+                    WHERE learner_id = :lid AND review_status = 'approved'
+                    ORDER BY profile_version DESC LIMIT 1"""),
+            {"lid": request.learner_id}
+        ).mappings().first()
+        if approved_revision:
+            request.learning_profile_revision_id = str(approved_revision["id"])
+            request.learning_profile_version = approved_revision["profile_version"]
+            if approved_revision["bundle_snapshot_id"]:
+                request.bundle_snapshot_id = str(approved_revision["bundle_snapshot_id"])
 
     if not request.tenant_id:
         learner = db.execute(
@@ -339,14 +417,126 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
 
     return result
 
-@router.get("/{learner_id}")
-async def get_brain_state(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+
+@router.post("/internal/readiness-recheck")
+async def readiness_recheck(
+    body: dict = Body(default_factory=dict),
+    db: Session = Depends(get_db),
+    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+):
+    """Event-driven clone-job readiness recheck (ADR 0014 Decision 7).
+
+    assessment-svc's transactional outbox delivers readiness-relevant events
+    (baseline.readiness_changed / requirements_changed, assessment.*,
+    relationship.*) here so PARKED clone jobs re-evaluate immediately instead
+    of waiting on the 15s polling cadence. Internal-only: authenticated by
+    x-service-token — fail closed (503) when INTERNAL_SERVICE_TOKEN is not
+    configured, never open.
+
+    Accepts either the direct body {learnerId, tenantId?, reason?} or the
+    outbox delivery envelope {eventType, learnerId, payload: {learnerId, …}}.
+    """
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if not token:
+        raise HTTPException(
+            status_code=503,
+            detail="INTERNAL_SERVICE_TOKEN is not configured; internal recheck disabled",
+        )
+    if x_service_token != token:
+        raise HTTPException(status_code=401, detail="service token required")
+
+    raw_payload = body.get("payload")
+    payload: dict[str, Any] = raw_payload if isinstance(raw_payload, dict) else {}
+    learner_id = body.get("learnerId") or payload.get("learnerId")
+    if not learner_id or not isinstance(learner_id, str):
+        raise HTTPException(status_code=400, detail="learnerId required")
+
+    rechecked = await recheck_learner_jobs(db, learner_id)
+    return {"rechecked": rechecked}
+
+
+@router.get("/{learner_id}/clone-jobs")
+async def get_clone_jobs(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """Durable clone-job status: the latest job plus its append-only event
+    ledger. This is the REAL state a watch UI renders — no invented
+    percentages, no fake timers; each event is a stage the worker actually
+    reached, with its explanation (and failure reason when honest)."""
+    verify_learner_access(db, auth, learner_id)
+
+    job = db.execute(
+        text("""SELECT * FROM brain_clone_jobs WHERE learner_id = :lid
+                ORDER BY created_at DESC LIMIT 1"""),
+        {"lid": learner_id}
+    ).mappings().first()
+    if not job:
+        raise HTTPException(status_code=404, detail="No clone job for learner")
+
+    events = db.execute(
+        text("""SELECT * FROM brain_clone_job_events WHERE job_id = :jid
+                ORDER BY created_at ASC"""),
+        {"jid": job["id"]}
+    ).mappings().all()
+
+    return {
+        "job": _to_camel_case(dict(job)),
+        "events": [_to_camel_case(dict(e)) for e in events],
+    }
+
+@router.get("/{learner_id}/approved")
+async def get_approved_brain_state(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """The ACTIVE TEACHING revision — the highest-version brain state whose
+    approval_status passes the teach gate ('approved' | 'amended', mirroring
+    canTeach in packages/db approval-contract). 404 when no approved revision
+    exists, even if unapproved revisions do: a consumer asking for the teaching
+    revision must never be handed one a human has not approved.
+
+    This endpoint exists because GET /{learner_id} serves LATEST-not-approved
+    (by design, for review surfaces) — before it was added, no consumer could
+    request the approved revision at all, so tutors/learning pinned whatever
+    was newest, approved or not."""
     verify_learner_access(db, auth, learner_id)
 
     result = db.execute(
-        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+        text("""SELECT * FROM brain_states WHERE learner_id = :lid
+                AND approval_status IN ('approved', 'amended')
+                ORDER BY version DESC LIMIT 1"""),
         {"lid": learner_id}
     ).mappings().first()
+
+    if not result:
+        raise HTTPException(status_code=404, detail="No approved brain revision")
+
+    await _maybe_record_disclosure(
+        auth, learner_id, surface="brain-svc:GET /api/brain/{learner_id}/approved", data_class="brain_state"
+    )
+
+    return _to_camel_case(dict(result))
+
+@router.get("/{learner_id}")
+async def get_brain_state(
+    learner_id: str,
+    approved: bool = False,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    verify_learner_access(db, auth, learner_id)
+
+    # `?approved=true` narrows to the teach-gate-passing revision — identical
+    # semantics to GET /{learner_id}/approved (kept as a query form so existing
+    # clients can opt in without a new path). The default remains latest-wins
+    # for review surfaces, which legitimately show the pending revision.
+    if approved:
+        result = db.execute(
+            text("""SELECT * FROM brain_states WHERE learner_id = :lid
+                    AND approval_status IN ('approved', 'amended')
+                    ORDER BY version DESC LIMIT 1"""),
+            {"lid": learner_id}
+        ).mappings().first()
+    else:
+        result = db.execute(
+            text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+            {"lid": learner_id}
+        ).mappings().first()
 
     if not result:
         raise HTTPException(status_code=404, detail="Brain state not found")

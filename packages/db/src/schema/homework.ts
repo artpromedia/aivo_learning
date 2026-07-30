@@ -1,5 +1,6 @@
 import {
   pgTable,
+  text,
   uuid,
   varchar,
   integer,
@@ -54,6 +55,18 @@ export const homeworkSessions = pgTable(
     problemsCompleted: integer("problems_completed").default(0),
     hintsUsed: integer("hints_used").default(0),
     durationSeconds: integer("duration_seconds").default(0),
+    // ── AIVO-P1-11: revision provenance (migration 0178). See lesson_sessions.
+    brainStateId: text("brain_state_id"),
+    brainVersion: integer("brain_version"),
+    brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+    profileRevisionId: uuid("profile_revision_id"),
+    // ── GEN-ED Curriculum Alignment (migration 0182): the resolved source +
+    // exact published curriculum this homework session was supported against.
+    curriculumSource: varchar("curriculum_source", { length: 40 }),
+    curriculumProvenance: jsonb("curriculum_provenance").default({}),
+    curriculumVersionId: uuid("curriculum_version_id"),
+    curriculumUnitId: uuid("curriculum_unit_id"),
+    curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     endedAt: timestamp("ended_at", { withTimezone: true }),
   },

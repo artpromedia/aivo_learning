@@ -9,6 +9,7 @@ import { getSession } from "@/lib/auth/session";
 import { mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
+import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -92,14 +93,21 @@ async function fetchLearnersFromFamilySvc(actor: {
  */
 async function provisionLearnerInIdentitySvc(
   actor: { id: string; tenantId: string; role: string },
-  input: { firstName: string; grade: string },
-): Promise<Learner | "limit" | null> {
+  input: {
+    firstName: string;
+    grade: string;
+    zipCode?: string;
+    country?: string;
+    region?: string;
+    schoolingMode?: string;
+  },
+): Promise<Learner | "limit" | "unconfigured" | "failed"> {
   const base = serviceBaseUrl("identity");
-  if (!base) return null;
+  if (!base) return "unconfigured";
   const session = await getSession();
-  if (!session) return null;
+  if (!session) return "failed";
   const token = session.accessToken ?? (await mintServiceToken(session));
-  if (!token) return null;
+  if (!token) return "failed";
   const url = buildUpstreamUrl(base, ["api", "users", "learners"], "");
   let res: Response;
   try {
@@ -112,22 +120,31 @@ async function provisionLearnerInIdentitySvc(
         "x-aivo-user": actor.id,
         "x-aivo-active-role": actor.role,
       },
-      body: JSON.stringify({ name: input.firstName, gradeLevel: input.grade }),
+      // Location travels to the canonical create so curriculum resolution
+      // uses the SAME normalized inputs the affiliation preview used
+      // (region included) — never a second, divergent contract.
+      body: JSON.stringify({
+        name: input.firstName,
+        gradeLevel: input.grade,
+        zipCode: input.zipCode || undefined,
+        country: input.country || undefined,
+        region: input.region || undefined,
+      }),
     });
   } catch {
-    return null;
+    return "failed";
   }
   // Seat/plan limit reached — surface it, don't silently create an orphan local record.
   if (res.status === 409) return "limit";
-  if (!res.ok) return null;
+  if (!res.ok) return "failed";
   let wire: { learner?: { id: string; name?: string; gradeLevel?: string } };
   try {
     wire = (await res.json()) as { learner?: { id: string; name?: string; gradeLevel?: string } };
   } catch {
-    return null;
+    return "failed";
   }
   const l = wire.learner;
-  if (!l?.id) return null;
+  if (!l?.id) return "failed";
   const parts = (l.name ?? input.firstName).trim().split(/\s+/).filter(Boolean);
   return {
     id: l.id,
@@ -185,8 +202,14 @@ export async function GET() {
         ))
       : [];
     const learnersWithIep = new Set(ieps.map((row) => row.learnerId));
+    const setup = await resolveSetupState(db, auth.actor.tenantId, learnerIds);
 
-    const data: Learner[] = rows.map((row) => toLearnerDto(row, learnersWithIep.has(row.id)));
+    const data: Learner[] = rows.map((row) =>
+      toLearnerDto(row, {
+        hasIep: learnersWithIep.has(row.id),
+        setupComplete: setupComplete(setup, row.id),
+      }),
+    );
 
     // When the legacy local roster is empty, fall through to family-svc — that's where a real
     // parent's learners actually live in production. Bug repro: a learner created via the
@@ -215,7 +238,16 @@ export async function POST(req: Request) {
     if (auth instanceof NextResponse) return auth;
 
     const body = (await req.json().catch(() => null)) as
-      | { firstName?: string; lastName?: string; grade?: string; iep?: string }
+      | {
+          firstName?: string;
+          lastName?: string;
+          grade?: string;
+          iep?: string;
+          zipCode?: string;
+          country?: string;
+          region?: string;
+          schoolingMode?: string;
+        }
       | null;
     const firstName = String(body?.firstName ?? "").trim();
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
@@ -223,18 +255,61 @@ export async function POST(req: Request) {
     const grade = GRADE_FROM_BAND[String(body?.grade ?? "")] ?? "Grade 3";
     const db = await getDb();
 
+    // Idempotency: a client retry (or double-submit) must not mint a second
+    // child. The Idempotency-Key header (fallback: the natural key of
+    // guardian+name+grade within 24h) dedupes against the local mirror.
+    const idemKey = (req.headers.get("idempotency-key") || "").slice(0, 128);
+    const recent = await db
+      .select()
+      .from(learners)
+      .where(and(
+        eq(learners.tenantId, auth.actor.tenantId),
+        arrayContains(learners.guardianIds, [auth.actor.id]),
+      ));
+    const dupe = recent.find((r) => {
+      const created = r.createdAt ? new Date(r.createdAt as unknown as string).getTime() : 0;
+      const fresh = Date.now() - created < 24 * 3600 * 1000;
+      return fresh && r.firstName === firstName && r.grade === grade;
+    });
+    if (dupe && idemKey) {
+      return ok(toLearnerDto(dupe, { hasIep: false, setupComplete: false }));
+    }
+
     // Full provisioning: when identity-svc is configured, the canonical learner lives in
     // `aivo.learners` (what assessment-svc + family-svc read). Create it there so the baseline,
     // dashboard, and IEP reads all resolve by the SAME id. We ALSO mirror it into the local
     // aivo_web roster (same id + guardian) so the web BFF surfaces — assessment, brain review,
     // local fallbacks — pass their tenant+guardian scope checks instead of 403'ing.
-    const provisioned = await provisionLearnerInIdentitySvc(auth.actor, { firstName, grade });
+    const provisioned = await provisionLearnerInIdentitySvc(auth.actor, {
+      firstName,
+      grade,
+      zipCode: body?.zipCode,
+      country: body?.country,
+      region: body?.region,
+      schoolingMode: body?.schoolingMode,
+    });
     // Only seat-licensed (school/district) tenants can hit this: identity-svc
     // enforces the contract's seat limit. Family accounts are never capped —
     // subscriptions are per learner, so parents add as many learners as they
     // like and buy a plan per learner.
     if (provisioned === "limit") return fail("LEARNER_LIMIT", "This account’s contract seat limit has been reached. Contact your school or district administrator to add seats.", 409);
-    if (provisioned) {
+
+    // CM-15 fix: a canonical-create FAILURE is a visible, retryable error —
+    // never a silent local-only learner that the rest of the platform can't
+    // see (baseline 404s, family reads 403). The local insert remains ONLY
+    // for the identity-svc-unconfigured topology (dev/family-local stacks).
+    if (
+      provisioned === "failed" ||
+      (provisioned === "unconfigured" && process.env.NODE_ENV === "production")
+    ) {
+      return fail(
+        "IDENTITY_UNAVAILABLE",
+        "We couldn't save your learner just now. Nothing was created — please try again.",
+        503,
+      );
+    }
+
+    if (provisioned !== "unconfigured") {
       await db
         .insert(learners)
         .values({
@@ -246,13 +321,22 @@ export async function POST(req: Request) {
           guardianIds: [auth.actor.id],
         })
         .onConflictDoNothing();
+      await appendAudit(db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "learner_created",
+        resource: `learner/${provisioned.id}`,
+        subjectId: provisioned.id,
+        details: { gradeBand: String(body?.grade ?? ""), store: "identity" },
+      });
       return ok(provisioned);
     }
 
     // No local learner cap: subscriptions are per learner (see the note
     // above), so the local insert path admits any number of learners for a
     // family guardian. Seat-licensed tenants are capped upstream in
-    // identity-svc, which this path only reaches when identity-svc is not
+    // identity-svc; this path exists ONLY when identity-svc is not
     // configured — a topology that only exists for family/dev contexts.
     const [row] = await db
       .insert(learners)
@@ -272,9 +356,10 @@ export async function POST(req: Request) {
       action: "learner_created",
       resource: `learner/${row.id}`,
       subjectId: row.id,
-      details: { gradeBand: String(body?.grade ?? "") },
+      details: { gradeBand: String(body?.grade ?? ""), store: "local" },
     });
 
-    return ok(toLearnerDto(row, false));
+    // A just-created learner has no assessment or baseline yet: setup pending.
+    return ok(toLearnerDto(row, { hasIep: false, setupComplete: false }));
   });
 }

@@ -32,7 +32,7 @@ import {
   type LessonObservation,
   type OrchestratorDeps,
 } from "../agent/orchestrator.js";
-import { fetchBrainContext as fetchBrainContextShared } from "../lib/brain.js";
+import { fetchBrainContext as fetchBrainContextShared, brainIdentityFrom } from "../lib/brain.js";
 import { executeDomainTool } from "../agent/tools.js";
 import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
@@ -58,6 +58,11 @@ import {
 import { isTutorKey } from "@aivo/billing-entitlements";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
+import {
+  fetchCurriculumContext,
+  isAuthoritativeCurriculumContext,
+  toCurriculumFocus,
+} from "../lib/curriculum-context.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
 import {
   agentSessionOpenSchema,
@@ -356,7 +361,14 @@ export function registerAgentSessionRoutes(
     getCurriculumFocus:
       depOverrides.getCurriculumFocus ??
       (async (learnerId: string, subject: string) => {
+        // Shared-resolver first (assignment-backed precedence), legacy
+        // weekly-focus upload only when the resolver has nothing
+        // authoritative — same adoption as chat/homework sessions.
         try {
+          const context = await fetchCurriculumContext(learnerId, subject);
+          if (context && isAuthoritativeCurriculumContext(context)) {
+            return toCurriculumFocus(context);
+          }
           return await getActiveCurriculumFocus(db, learnerId, subject);
         } catch {
           return null;
@@ -508,6 +520,8 @@ export function registerAgentSessionRoutes(
         sessionType: "agent_lesson",
         functioningLevel: negotiated,
         brainContext,
+        // AIVO-P1-11: typed revision provenance (see chat.ts).
+        ...brainIdentityFrom(brainContext),
         messages: [],
         agentState,
       })

@@ -16,6 +16,9 @@ import { registerIepRoutes } from "./routes/iep.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
 import { registerRewardsRoutes } from "./routes/rewards.js";
 import { registerTeacherRoutes } from "./routes/teacher.js";
+import { registerCurriculumRequestRoutes } from "./routes/curriculum-requests.js";
+import { registerCurriculumWorkspaceRoutes } from "./routes/curriculum-workspace.js";
+import { registerCurriculumHubRoutes } from "./routes/curriculum-hub.js";
 import { registerTeacherGradebookRoutes } from "./routes/teacher-gradebook.js";
 import { registerTeacherQuizRoutes } from "./routes/teacher-quizzes.js";
 import { registerTherapistRoutes } from "./routes/therapist.js";
@@ -92,6 +95,9 @@ export async function buildApp() {
   await registerEngagementRoutes(app);
   await registerRewardsRoutes(app);
   await registerTeacherRoutes(app);
+  await registerCurriculumRequestRoutes(app);
+  await registerCurriculumWorkspaceRoutes(app);
+  await registerCurriculumHubRoutes(app);
   await registerTeacherGradebookRoutes(app);
   await registerTeacherQuizRoutes(app);
   await registerTherapistRoutes(app);
@@ -133,6 +139,66 @@ async function start() {
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Family service listening on port ${PORT}`);
+
+  // Care-team relationship outbox drain (ADR 0014 Decision 4): deliver
+  // relationship.* lifecycle events to assessment-svc's internal
+  // relationship-event route with service auth, bounded retry, and
+  // dead-letter — fleet-safe via the shared advisory-lock scheduler (same
+  // pattern as assessment-svc/learning-svc). Only started when
+  // ASSESSMENT_SVC_URL is configured; rows stay durably queued otherwise.
+  if (process.env.NODE_ENV !== "test" && process.env.ASSESSMENT_SVC_URL) {
+    const { drainAdaptiveOutboxOnce } = await import("@aivo/db");
+    const { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron } = await import(
+      "@aivo/scheduling"
+    );
+    const { deliverFamilyOutboxRow } = await import("./lib/relationship-outbox.js");
+    const db = (app as any).db;
+    const outboxHandle = startSafeCron({
+      jobName: "family-relationship-outbox-drain",
+      periodMs: 60 * 1000,
+      tickIntervalMs: 30 * 1000,
+      lock: createDrizzleAdvisoryLock(db),
+      ledger: createDrizzleLedger(db),
+      log: app.log as never,
+      run: async () => {
+        const stats = await drainAdaptiveOutboxOnce(db, {
+          sourceService: "family-svc",
+          log: app.log,
+          deliver: deliverFamilyOutboxRow,
+        });
+        return {
+          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.delivered,
+          failed: stats.retried + stats.deadLettered,
+        };
+      },
+    });
+    app.addHook("onClose", async () => outboxHandle.stop());
+  }
+
+  // Curriculum parse-job sweep (ADR 0013): the durable queue's safety net.
+  // Uploads kick a parse inline, but a crashed pod / transient ai-svc outage
+  // leaves pending/retry rows behind — this drain guarantees they finish (or
+  // dead-letter visibly) without any external scheduler. Runs are cheap
+  // no-ops when the queue is empty; jitter keeps replicas from thundering.
+  const { runOneParseJob } = await import("./lib/curriculum-parse.js");
+  const PARSE_SWEEP_MS = Number.parseInt(process.env.CURRICULUM_PARSE_SWEEP_MS || "30000", 10);
+  const sweep = async () => {
+    try {
+      // Drain everything currently due, one job at a time.
+      for (let i = 0; i < 20; i++) {
+        const r = await runOneParseJob((app as any).db);
+        if (!r.ran) break;
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "curriculum parse sweep failed");
+    } finally {
+      timer = setTimeout(sweep, PARSE_SWEEP_MS + Math.floor(Math.random() * 5000));
+      timer.unref();
+    }
+  };
+  let timer = setTimeout(sweep, PARSE_SWEEP_MS + Math.floor(Math.random() * 5000));
+  timer.unref();
 }
 
 const isMain = (() => {

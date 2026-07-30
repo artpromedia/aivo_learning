@@ -18,7 +18,7 @@ export function ParentEncouragement() {
       <p className="mt-1 text-xs leading-snug text-slate-500">
         {t("encourageBody", { learner: activeLearner?.firstName ?? t("yourLearner") })}
       </p>
-      <img src="/assets/mascot-sit.png" alt="" className="mx-auto -mb-1 mt-1 h-auto w-[110px]" aria-hidden />
+      <img src="/assets/cloud-coach.png" alt="" className="mx-auto mt-2 h-auto w-[110px] pb-3" aria-hidden />
     </div>
   );
 }

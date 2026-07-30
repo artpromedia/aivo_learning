@@ -22,6 +22,7 @@ import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { subscribeDurable } from "../../events/durable";
 import { buildCloneIfReady } from "../brain/cloneEvents";
+import { fetchLatestRevisionReviewStatus } from "../brain/profileRevision";
 import { EVENTS, type AssessmentBaselineCompletedPayload, type AivoEvent } from "../../events/types";
 
 /** Source tag for traces/audits produced by this chain (used for the idempotency guard). */
@@ -235,7 +236,33 @@ export async function buildCloneForConsentedLearner(
         eq(s.learnerBaselines.learnerId, input.learnerId),
       ),
     );
-  if (!baseline) return null; // baseline not complete yet — the completion consumer builds later
+
+  // Baseline completeness has TWO legitimate sources, one per topology (the
+  // same seam readiness.ts already closes): the web-local learner_baselines
+  // row (self-contained topology), and the canonical adaptive-profile
+  // revision in assessment-svc (microservices topology — the adaptive
+  // finalize writes ONLY the canonical stores). Without the canonical check,
+  // every adaptive-baseline learner reached brain-review with no clone
+  // buildable: consent recorded, then approveBrainClone refused with
+  // brain_clone_not_built — the parent-facing "We couldn't create the
+  // Virtual Brain" dead end. Any revision status counts as completion
+  // evidence: the revision only exists because a finalize ran; its REVIEW
+  // status governs which contents the clone may consume (buildCloneIfReady
+  // consumes approved revisions only), not whether the baseline happened.
+  if (!baseline) {
+    const canonicalStatus = await fetchLatestRevisionReviewStatus(input.learnerId);
+    if (!canonicalStatus) return null; // no baseline anywhere — the completion consumer builds later
+    return buildCloneIfReady(db, {
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      functioningLevel: await accessCompatLevelForLearner(db, input.tenantId, input.learnerId),
+      source: input.source ?? "consent-granted",
+      // The canonical session id lives in assessment-svc; the clone's
+      // provenance to it is the profile-revision pin buildCloneIfReady
+      // records — never a fabricated local baseline id.
+      sourceBaselineId: null,
+    });
+  }
 
   return buildCloneIfReady(db, {
     tenantId: input.tenantId,

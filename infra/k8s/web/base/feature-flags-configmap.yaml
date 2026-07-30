@@ -1,0 +1,53 @@
+# Feature flags for the CI-built web frontends. web-learner envFroms this map,
+# so these are the values resolveEnterpriseFlags() sees at request time — the
+# Helm values files and the enterprise configmap never reach these pods (they
+# deploy from infra/k8s/web via reusable-deploy.yml, not the aivo-service
+# chart).
+#
+# ENTERPRISE FLAGS READ BY THE WEB SERVER (P0 — deployment reachability).
+# apps/web resolves enterprise flags through @aivo/feature-flags
+# (resolveEnterpriseFlags / districtEnterpriseModeEnabled), which reads
+# process.env INSIDE THE WEB POD. Any enterprise flag a web server component
+# reads must therefore be present in THIS map — the map web-learner envFroms.
+# It is not enough for it to be in infra/k8s/base/enterprise (aivo-enterprise-flags):
+# that ConfigMap is mounted only by the Helm-deployed backend services and is
+# never visible to a web pod, so a flag that lives only there resolves to its
+# code default (false) in production.
+#
+# This bit us twice at once, both silently:
+#   • AIVO_FEATURE_ADAPTIVE_BASELINE_V2 — /api/onboarding/baseline-config
+#     reported adaptive:false in production, so onboarding never advertised the
+#     server-authoritative adaptive baseline.
+#   • AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE — /admin/district rendered its
+#     "not enabled for this deployment" wall in production even though the
+#     district workflows are shipped and enabled platform-wide.
+#
+# scripts/ci/check-web-feature-flags.mjs fails CI when apps/web reads an
+# enterprise flag that is absent here, so this class of drift cannot return.
+# Keep the values in lockstep with infra/k8s/base/enterprise/feature-flags-configmap.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-web-flags
+  labels:
+    app.kubernetes.io/part-of: aivo-web
+data:
+  # Server-authoritative IRT baseline (assessment-svc /api/baseline/*) is THE
+  # production onboarding baseline. Mirrors aivo-enterprise-flags.
+  AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"
+  # District/school lifecycle console + APIs (/admin/district).
+  # Mirrors aivo-enterprise-flags.
+  AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "true"
+  # Real microphone capture on lesson-shell speak steps. DELIBERATELY OFF and
+  # declared explicitly so the "off" is an auditable platform decision rather
+  # than an accidental absence (which is what it was before).
+  #
+  # The gate is now structural, not just this flag (AIVO-P1-14): capture also
+  # requires a per-learner speech_capture consent scope
+  # (hasSpeechCaptureConsent), which no UI grants yet — so even flipping this
+  # to "true" cannot record a child without a guardian's explicit,
+  # speech-specific consent. With capture off, SpeakPanel renders the HONEST
+  # practice mode (say it out loud + tap attestation); the former simulated
+  # recording — a mic that "recorded" on a setTimeout while capturing
+  # nothing — is removed.
+  AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"

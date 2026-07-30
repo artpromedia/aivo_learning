@@ -93,6 +93,9 @@ export const adaptiveLessonPlans = pgTable(
     subjectId: text("subject_id").notNull(),
     tutorKey: text("tutor_key").notNull(),
     profileVersion: integer("profile_version").notNull().default(1),
+    /** AIVO-P1-11 (migration 0178): the UUID revision id alongside the integer
+     * version — versions restart per learner; ids do not. Nullable = legacy. */
+    profileRevisionId: uuid("profile_revision_id"),
     plannerVersion: text("planner_version").notNull(),
     /** CurriculumTarget (@aivo/pedagogy) — the never-lowered anchor. */
     targetStandard: jsonb("target_standard").notNull(),
@@ -151,6 +154,8 @@ export const adaptiveMasteryEvidence = pgTable(
      * evidence (Phase 4: every lesson persists the exact versions used).
      */
     profileVersion: integer("profile_version"),
+    /** AIVO-P1-11 (migration 0178): UUID revision id (see adaptive_lesson_plans). */
+    profileRevisionId: uuid("profile_revision_id"),
     /** Observed-state checkpoint version in force at lesson time. */
     observedStateVersion: integer("observed_state_version"),
     /** Producing surface: web_lesson_shell | mobile_lesson_shell | tutor | homework | problem_session | baseline. */

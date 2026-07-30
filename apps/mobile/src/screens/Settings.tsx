@@ -4,7 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
 import type { AccountLinkProvider } from "@/lib/api";
-import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -25,8 +25,20 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const fmtDate = (iso?: string) => (iso ? new Date(iso).toDateString() : "Unknown");
 
 export function Settings({ tablet }: { tablet?: boolean }) {
-  const { role, currentUser, setScreen } = useApp();
+  const { role, currentUser, setScreen, navigate } = useApp();
+  const intent = useRouteIntent("settings");
   const t = useTranslations("mobile.pages.settings");
+  // /parent/settings?tab=billing (ADR 0021): mobile hosts billing management
+  // on its dedicated Billing screen (documented IA difference), so the tab
+  // request opens it directly — replacing this entry so Back returns to the
+  // link's origin rather than an intermediate settings hop. Every other tab
+  // value names a section of this single-scroll surface, all visible below.
+  const requestedTab = intent?.query.tab ?? null;
+  React.useEffect(() => {
+    if (requestedTab === "billing" && role === "parent") {
+      navigate("billing", { mode: "replace" });
+    }
+  }, [requestedTab, role, navigate]);
   // Identity is the authenticated user's real id (fail-closed) — never the role
   // string as a synthetic user id (RS-P1-04).
   const userId = useSessionUserId();

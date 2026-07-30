@@ -20,6 +20,13 @@ PROMPT_VERSIONS: dict[str, str] = {
     "agent_turn": "agent-turn/2026-07-04.1",
     # services/baseline_generator.py — baseline assessment generation
     "baseline": "baseline/2026-07-04.1",
+    # services/prompt_builder.py — blueprint-constrained baseline item
+    # PRESENTATION rewrite (ADR 0014 Decision 5). Uses the semver format
+    # "baseline-present/<major.minor.patch>" because assessment-svc pins it
+    # into baseline_generated_items provenance. Keep in lockstep with
+    # BASELINE_PRESENTATION_PROMPT_VERSION in services/prompt_builder.py
+    # (pinned by tests/test_baseline_presentation.py).
+    "baseline_presentation": "baseline-present/1.0.0",
     # services/iep_drafter.py — decision-support IEP draft
     "iep_draft": "iep-draft/2026-07-04.1",
 }

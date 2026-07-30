@@ -13,6 +13,11 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { TeamSeatUsage } from "@/components/parent/TeamSeatUsage";
+import type { BaselineReadiness } from "@/lib/api";
+import { contributorRows, entryForMember } from "@/lib/readiness/model";
+import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
+import { EvidenceStateBadge } from "@/components/parent/readiness/EvidenceStateBadge";
+import { TwoSwitchesPanel } from "@/components/parent/readiness/TwoSwitchesPanel";
 
 type TeamRole = "teacher" | "caregiver" | "therapist";
 
@@ -32,6 +37,17 @@ const STAGE_META: Record<TeamMember["status"], { icon: LucideIcon; tint: string 
 const ACTIVE_STATUS: TeamMember["status"][] = ["invited", "accepted", "contributed"];
 const isActiveStatus = (s: TeamMember["status"]) => ACTIVE_STATUS.includes(s);
 
+/** Evidence types with a parent.readiness.evidenceTypes.* label — anything newer renders raw (next-intl throws on unknown keys). */
+const KNOWN_EVIDENCE_TYPES = new Set([
+  "parent_assessment",
+  "caregiver_assessment",
+  "teacher_assessment",
+  "therapist_assessment",
+  "iep_document",
+  "support_plan",
+  "other_authorized_evidence",
+]);
+
 export default function TeamHubPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("team.hub");
@@ -41,10 +57,19 @@ export default function TeamHubPage() {
   const tst = useTranslations("team.status");
   const tc = useTranslations("common");
 
+  const tct = useTranslations("parent.careTeam");
+  const trd2 = useTranslations("parent.readiness");
+
   const router = useRouter();
   const team = useResult(() => api.listTeamMembers(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const ent = useResult(() => api.getTeamEntitlements(learnerId), [learnerId]);
+  // Canonical baseline readiness (ADR 0014): the requirement column and the
+  // evidence state on requirement rows come from HERE, never from the loose
+  // "contributed" badge. Absence (error/unconfigured) hides the column
+  // honestly rather than inventing a state.
+  const readinessResult = useResult(() => api.getBaselineReadiness(learnerId), [learnerId]);
+  const readiness: BaselineReadiness | null = readinessResult.data ?? null;
   const name = learner.data?.firstName ?? tc("aLearner");
 
   const goUpgrade = (recommendedPlanId: string | null, _role: CollaborationSeatRole) => {
@@ -248,6 +273,12 @@ export default function TeamHubPage() {
             const RoleIcon = roleMeta.icon;
             const stage = STAGE_META[m.status];
             const StageIcon = stage.icon;
+            // Canonical requirement join (G-01): a member with a baseline
+            // requirement entry shows the CANONICAL evidence state; the loose
+            // "contributed" badge stays only on non-requirement members (its
+            // explicit "not requirement proof" semantics).
+            const reqInfo = entryForMember(readiness, m.id);
+            const hideLooseContributed = reqInfo !== null && m.status === "contributed";
             const stageLine =
               m.status === "contributed"
                 ? t("stageContributed", { date: m.contributedAt ? formatDate(m.contributedAt) : "" })
@@ -266,15 +297,36 @@ export default function TeamHubPage() {
                   <span className={cn("inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11.5px] font-extrabold", roleMeta.badge)}>
                     <RoleIcon className="size-3.5" aria-hidden /> {tr(m.teamRole)}
                   </span>
-                  <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", stage.tint)}>
-                    <StageIcon className="size-3.5" aria-hidden /> {tst(m.status)}
-                  </span>
+                  {!hideLooseContributed && (
+                    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", stage.tint)}>
+                      <StageIcon className="size-3.5" aria-hidden /> {tst(m.status)}
+                    </span>
+                  )}
+                  {reqInfo && <RequirementChip entry={reqInfo.entry} required={reqInfo.required} />}
                 </div>
                 <div className="min-w-0">
                   <div className="text-[14.5px] font-extrabold text-ink">{m.name}</div>
                   <div className="text-[12.5px] text-muted-faint">{m.email}</div>
                   <div className="mt-1.5 text-xs text-muted">{stageLine}</div>
+                  {reqInfo && (
+                    <div className="mt-1.5">
+                      <EvidenceStateBadge entry={reqInfo.entry} />
+                    </div>
+                  )}
                 </div>
+                {reqInfo && readiness && (
+                  <TwoSwitchesPanel
+                    learnerId={learnerId}
+                    learnerName={name}
+                    entry={reqInfo.entry}
+                    required={reqInfo.required}
+                    readiness={readiness}
+                    accessSummary={tst(m.status)}
+                    onReadinessChanged={() => {
+                      readinessResult.reload();
+                    }}
+                  />
+                )}
                 <div className="mt-auto flex gap-2 pt-0.5">
                   {(m.status === "invited" || m.status === "expired") && (
                     <button
@@ -300,6 +352,41 @@ export default function TeamHubPage() {
             );
           })}
         </div>
+      )}
+
+      {/* Assessment contributors (board 1b §2): the SAME requirement rows,
+          instrument-first. Canonical readiness only — hidden entirely when the
+          projection is unavailable (never an invented table). */}
+      {readiness && contributorRows(readiness).length > 0 && (
+        <section className="mt-8" aria-label={tct("contributors.title")}>
+          <h2 className="font-heading text-[18px] font-bold text-ink">{tct("contributors.title")}</h2>
+          <p className="mt-0.5 text-[13px] text-muted">{tct("contributors.subtitle", { learner: name })}</p>
+          <ol className="mt-3 space-y-2.5">
+            {contributorRows(readiness).map(({ entry, required }, i) => (
+              <li
+                key={entry.requirementId ?? `row-${i}`}
+                className="flex flex-wrap items-center gap-3.5 rounded-[16px] border border-default bg-card p-4"
+              >
+                <div className="min-w-[160px] flex-1">
+                  <div className="text-[13.5px] font-extrabold text-ink">
+                    {KNOWN_EVIDENCE_TYPES.has(entry.evidenceType)
+                      ? trd2(`evidenceTypes.${entry.evidenceType}`)
+                      : entry.evidenceType}
+                  </div>
+                  <div className="text-[12px] text-muted-faint">
+                    {entry.member
+                      ? `${entry.member.displayName}${entry.member.discipline ? ` · ${entry.member.discipline}` : ""}`
+                      : trd2("gates.unnamedMember")}
+                  </div>
+                  <div className="mt-1">
+                    <EvidenceStateBadge entry={entry} />
+                  </div>
+                </div>
+                <RequirementChip entry={entry} required={required} />
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
       <ConfirmDialog

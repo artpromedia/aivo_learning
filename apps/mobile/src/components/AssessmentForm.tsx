@@ -1,18 +1,28 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, ActivityIndicator, AppState, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { api, useResult } from "@mobile/shared";
+import type { Role } from "@mobile/shared";
 import { useTranslations } from "@mobile/i18n";
 import {
   ASSESSMENT_SECTIONS as SECTIONS,
   ASSESSMENT_TOTAL as TOTAL,
+  answerKey,
+  readAnswer,
   isQuestionAnswered,
   type AssessmentAnswers,
   type AssessmentQuestion as Q,
+  type AssessmentSection,
 } from "@/lib/assessment/instrument";
 import { SECTION_COPY, HELPER_LABELS, OPTION_LABELS, OPTION_EMOJI } from "@mobile/assessmentCopy";
+import {
+  classifySubmitResult,
+  missingIdsForSection,
+  submittedDisplay,
+} from "@mobile/lib/assessmentSubmission";
+import { assessmentSubmitOutbox, flushAssessmentSubmits } from "@mobile/lib/offline";
 
 /**
  * Mobile runner for the SHARED learner assessment instrument. The parent (in
@@ -20,15 +30,54 @@ import { SECTION_COPY, HELPER_LABELS, OPTION_LABELS, OPTION_EMOJI } from "@mobil
  * same instrument the web app serves; answers persist through the same role-aware
  * API (getOrCreateParentAssessment / patchAssessmentSection), so AIVO gets
  * consistent multi-rater input. Requires an authenticated session (token).
+ *
+ * Flow (ADR 0009 §3, web RoleAssessmentRunner parity): sections autosave one by
+ * one → REVIEW (per-section answered counts + jump links) → ATTESTATION →
+ * explicit SUBMIT (api.submitAssessment with the respondent relationship).
+ * The green "shared with the AIVO team" panel renders ONLY when the server
+ * reports syncStatus === "synced"; a durably-accepted-but-still-syncing
+ * submission shows the honest amber "Submitted — syncing" state with a manual
+ * "Check again" re-fetch. A submit whose fetch failed offline is queued in the
+ * durable assessmentSubmitOutbox, marked pending, and flushed when the app
+ * foregrounds — it never renders as success until the server confirms it.
  */
+
+/** Answers are kept under the namespaced `${section}.${question}` key — the
+ *  scheme the server persists drafts in — so a saved draft rehydrates straight
+ *  from GET /api/assessments/:learnerId, and duplicate bare ids across
+ *  sections (e.g. `mode` in both communicationMode and deviceInteraction)
+ *  can never collide. */
+const REVIEW_STEP = TOTAL;
+const SECTION_KEYS = SECTIONS.map((s) => s.key);
+
+const ATTESTATION_KEY: Partial<Record<Role, string>> = {
+  parent: "attestationParent",
+  caregiver: "attestationCaregiver",
+  teacher: "attestationTeacher",
+  therapist: "attestationTherapist",
+};
+
 export function AssessmentForm({
   learnerId,
-  finalLabel = "Finish",
+  learnerName,
+  respondentRole,
+  continueLabel,
   onComplete,
+  onSubmitted,
 }: {
   learnerId: string;
-  finalLabel?: string;
+  /** Display name for the submitted-panel copy; falls back to a localized stand-in. */
+  learnerName?: string;
+  /** The respondent's relationship to the learner — sent as the submit body's
+   *  `relationship` and used for the role-appropriate attestation wording. */
+  respondentRole: Role;
+  /** Label of the CTA on the submitted panel (e.g. "Go to my dashboard"). */
+  continueLabel: string;
+  /** Fired ONLY from the submitted panel's CTA — never by a section save. */
   onComplete: () => void;
+  /** Canonical acknowledgement hook: fired with the server-visible syncStatus
+   *  each time a durable submission acceptance is (re)confirmed. */
+  onSubmitted?: (syncStatus: string) => void;
 }) {
   const t = useTranslations("mobile.components.assessmentForm");
   const loaded = useResult(() => api.getOrCreateParentAssessment(learnerId), [learnerId]);
@@ -37,10 +86,139 @@ export function AssessmentForm({
   const [errors, setErrors] = React.useState<Set<string>>(new Set());
   const [saving, setSaving] = React.useState(false);
   const [saveErr, setSaveErr] = React.useState(false);
+  const [attested, setAttested] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [submitFailed, setSubmitFailed] = React.useState(false);
+  const [incompleteNotice, setIncompleteNotice] = React.useState(false);
+  /** Durable server acceptance of the submission (the ONLY source of the
+   *  submitted panels) — null until api.submitAssessment (or a re-fetch of the
+   *  assessment) confirms `submitted`. */
+  const [ack, setAck] = React.useState<{ syncStatus: string } | null>(null);
+  /** True while the submit is queued in the offline outbox (device-durable,
+   *  NOT yet accepted by the server — shown as pending, never success). */
+  const [queued, setQueued] = React.useState(false);
+  const [checking, setChecking] = React.useState(false);
+
+  const name = learnerName?.trim() ? learnerName : t("yourLearner");
+
+  const onSubmittedRef = React.useRef(onSubmitted);
+  onSubmittedRef.current = onSubmitted;
+  const acceptAck = React.useCallback((syncStatus: string) => {
+    setQueued(false);
+    setSubmitFailed(false);
+    setAck({ syncStatus });
+    onSubmittedRef.current?.(syncStatus);
+  }, []);
 
   React.useEffect(() => {
-    if (loaded.status === "success" && loaded.data) setAnswers(loaded.data.answers as AssessmentAnswers);
-  }, [loaded.status, loaded.data]);
+    if (loaded.status !== "success" || !loaded.data) return;
+    const dto = loaded.data as typeof loaded.data & { syncStatus?: string };
+    setAnswers(dto.answers as AssessmentAnswers);
+    if (dto.submitted) {
+      // Already submitted (resume / reopen): render the canonical ack state,
+      // not the questionnaire.
+      acceptAck(dto.syncStatus ?? "submitted");
+      return;
+    }
+    // A submit queued offline in a previous run stays honest-pending.
+    let alive = true;
+    void assessmentSubmitOutbox.pending(learnerId).then((p) => {
+      if (alive && p) setQueued(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [loaded.status, loaded.data, learnerId, acceptAck]);
+
+  /** Re-fetch the assessment and adopt the server's visible syncStatus.
+   *  Manual "Check again" affordance — there is no infinite spinner. */
+  const checkAgain = React.useCallback(async () => {
+    setChecking(true);
+    const res = await api.getOrCreateParentAssessment(learnerId);
+    setChecking(false);
+    if (res.status === "success" && res.data) {
+      const dto = res.data as typeof res.data & { syncStatus?: string };
+      if (dto.submitted) acceptAck(dto.syncStatus ?? "submitted");
+    }
+  }, [learnerId, acceptAck]);
+
+  // One automatic follow-up re-fetch shortly after landing in the pending
+  // state (the server drains its sync outbox inline on the happy path, so one
+  // re-check usually flips to synced); after that, "Check again" is manual.
+  React.useEffect(() => {
+    if (!ack || submittedDisplay(ack.syncStatus) !== "sync_pending") return;
+    const timer = setTimeout(() => {
+      void checkAgain();
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [ack, checkAgain]);
+
+  /** Try to deliver a queued offline submit NOW, then confirm against the
+   *  server. Only a server-confirmed submission leaves the pending state. */
+  const attemptQueuedDelivery = React.useCallback(async () => {
+    await flushAssessmentSubmits();
+    const pending = await assessmentSubmitOutbox.pending(learnerId);
+    if (pending) return; // still offline/unsent — stay honestly pending
+    const res = await api.getOrCreateParentAssessment(learnerId);
+    if (res.status === "success" && res.data) {
+      const dto = res.data as typeof res.data & { syncStatus?: string };
+      if (dto.submitted) {
+        acceptAck(dto.syncStatus ?? "submitted");
+        return;
+      }
+    }
+    if (res.status === "success") {
+      // Queue empty but the server holds no submission (e.g. the replay was
+      // rejected permanently): drop back to review with the honest error.
+      setQueued(false);
+      setSubmitFailed(true);
+    }
+  }, [learnerId, acceptAck]);
+
+  // While queued: retry on every return to the foreground (the same AppState
+  // "connectivity is likely back" signal the lesson outbox uses).
+  React.useEffect(() => {
+    if (!queued) return;
+    void attemptQueuedDelivery();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void attemptQueuedDelivery();
+    });
+    return () => sub.remove();
+  }, [queued, attemptQueuedDelivery]);
+
+  const doSubmit = React.useCallback(async () => {
+    if (!attested || submitting) return;
+    setSubmitting(true);
+    setSubmitFailed(false);
+    setIncompleteNotice(false);
+    // Retrying re-invokes this same call — the server treats a repeat submit
+    // as a re-submission of the SAME assessment (idempotent), never a duplicate.
+    const res = await api.submitAssessment(learnerId, { relationship: respondentRole });
+    setSubmitting(false);
+    const outcome = classifySubmitResult(res, SECTION_KEYS);
+    if (outcome.kind === "submitted") {
+      acceptAck(outcome.syncStatus);
+      return;
+    }
+    if (outcome.kind === "incomplete") {
+      // 422 INCOMPLETE: jump to the first section with a missing answer and
+      // flag its unanswered questions.
+      setIncompleteNotice(true);
+      if (outcome.firstMissingStep >= 0) {
+        setStep(outcome.firstMissingStep);
+        setErrors(new Set(missingIdsForSection(outcome.missing, SECTION_KEYS[outcome.firstMissingStep])));
+      }
+      return;
+    }
+    if (outcome.kind === "offline") {
+      // The fetch never reached the server: queue durably, show pending —
+      // never success — and flush on reconnect.
+      await assessmentSubmitOutbox.enqueue({ learnerId, relationship: respondentRole });
+      setQueued(true);
+      return;
+    }
+    setSubmitFailed(true);
+  }, [attested, submitting, learnerId, respondentRole, acceptAck]);
 
   if (loaded.status === "loading") {
     return <View style={s.center}><ActivityIndicator color={C.primary} /></View>;
@@ -54,38 +232,207 @@ export function AssessmentForm({
     );
   }
 
-  const section = SECTIONS[step];
-  const copy = SECTION_COPY[section.key];
+  // ── Submitted (canonical server acknowledgement) ──────────────────────────
+  if (ack) {
+    const display = submittedDisplay(ack.syncStatus);
+    if (display === "completed") {
+      // syncStatus === "synced": the canonical write is confirmed.
+      return (
+        <View style={s.center}>
+          <View style={s.tickGreen}><Icon name="check" size={34} color={C.green} strokeWidth={2.4} /></View>
+          <Text style={s.panelTitle}>{t("submittedTitle")}</Text>
+          <Text style={s.panelBody}>{t("submittedSyncedBody", { name })}</Text>
+          <Pressable onPress={onComplete} accessibilityRole="button" style={[s.panelCta, shadowPurple(10)]}>
+            <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.panelCtaGrad}>
+              <Text style={s.panelCtaText}>{continueLabel}</Text>
+            </LinearGradient>
+          </Pressable>
+        </View>
+      );
+    }
+    // Durably accepted but still syncing (sync_pending / sync_failed /
+    // "submitted"): honest amber — it doesn't count until confirmed.
+    return (
+      <View style={s.center}>
+        <View style={s.tickAmber}><Icon name="refresh" size={30} color={C.warnInk} strokeWidth={2.2} /></View>
+        <Text style={s.panelTitle}>{t("syncPendingTitle")}</Text>
+        <View style={s.amberBadge}><Text style={s.amberBadgeText}>{t("syncPendingBadge")}</Text></View>
+        <Text style={s.panelBody}>{t("syncPendingBody", { name })}</Text>
+        <Pressable
+          onPress={() => { void checkAgain(); }}
+          disabled={checking}
+          accessibilityRole="button"
+          accessibilityState={{ busy: checking }}
+          style={[s.retry, checking && { opacity: 0.6 }]}
+        >
+          <Text style={s.retryText}>{checking ? t("checking") : t("checkAgain")}</Text>
+        </Pressable>
+        <Pressable onPress={onComplete} accessibilityRole="button" style={[s.panelCta, shadowPurple(10)]}>
+          <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.panelCtaGrad}>
+            <Text style={s.panelCtaText}>{continueLabel}</Text>
+          </LinearGradient>
+        </Pressable>
+      </View>
+    );
+  }
+
+  // ── Queued offline (device-durable, NOT yet accepted by the server) ───────
+  if (queued) {
+    return (
+      <View style={s.center}>
+        <View style={s.tickAmber}><Icon name="refresh" size={30} color={C.warnInk} strokeWidth={2.2} /></View>
+        <Text style={s.panelTitle}>{t("queuedTitle")}</Text>
+        <View style={s.amberBadge}><Text style={s.amberBadgeText}>{t("queuedBadge")}</Text></View>
+        <Text style={s.panelBody}>{t("queuedBody", { name })}</Text>
+        <Pressable
+          onPress={() => { void attemptQueuedDelivery(); }}
+          accessibilityRole="button"
+          style={s.retry}
+        >
+          <Text style={s.retryText}>{t("sendNow")}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const isReview = step === REVIEW_STEP;
+  const section = isReview ? null : SECTIONS[step];
+
+  /** This section's answers keyed by BARE question id — the PATCH body
+   *  contract (the server re-namespaces them as `${section}.${field}`). */
+  const bareBag = (sec: AssessmentSection): AssessmentAnswers => {
+    const bag: AssessmentAnswers = {};
+    sec.questions.forEach((q) => {
+      const v = readAnswer(answers, sec.key, q.id);
+      if (v !== undefined) bag[q.id] = v;
+    });
+    return bag;
+  };
+  const answeredCount = (sec: AssessmentSection): number => {
+    const bag = bareBag(sec);
+    return sec.questions.filter((q) => isQuestionAnswered(q, bag)).length;
+  };
+
+  const valueOf = (q: Q) => (section ? readAnswer(answers, section.key, q.id) : undefined);
 
   const toggle = (q: Q, opt: string) => {
+    if (!section) return;
     setErrors((e) => { const n = new Set(e); n.delete(q.id); return n; });
     setAnswers((prev) => {
+      const k = answerKey(section.key, q.id);
       if (q.multi) {
-        const cur = (prev[q.id] as string[]) ?? [];
-        return { ...prev, [q.id]: cur.includes(opt) ? cur.filter((x) => x !== opt) : [...cur, opt] };
+        const cur = (readAnswer(prev, section.key, q.id) as string[]) ?? [];
+        return { ...prev, [k]: cur.includes(opt) ? cur.filter((x) => x !== opt) : [...cur, opt] };
       }
-      return { ...prev, [q.id]: opt };
+      return { ...prev, [k]: opt };
     });
   };
 
+  // Save the current section, then move ONE step forward — into the next
+  // section, or (after the LAST section) into REVIEW. Submission is a separate,
+  // explicit act on the review step; this never submits and never completes.
   const advance = async () => {
-    const unanswered = section.questions.filter((q) => !isQuestionAnswered(q, answers)).map((q) => q.id);
+    if (!section) return;
+    const sectionData = bareBag(section);
+    const unanswered = section.questions.filter((q) => !isQuestionAnswered(q, sectionData)).map((q) => q.id);
     if (unanswered.length) { setErrors(new Set(unanswered)); return; }
     setSaving(true);
     setSaveErr(false);
-    const sectionData: AssessmentAnswers = {};
-    section.questions.forEach((q) => (sectionData[q.id] = answers[q.id]));
     const res = await api.patchAssessmentSection(learnerId, section.key, sectionData);
     setSaving(false);
     if (res.status !== "success") { setSaveErr(true); return; }
-    if (step < TOTAL - 1) setStep(step + 1);
-    else onComplete();
+    setStep(step + 1);
   };
+
+  // ── Review + attestation + explicit submit ────────────────────────────────
+  if (isReview) {
+    const attestationKey = ATTESTATION_KEY[respondentRole] ?? "attestationGeneric";
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={s.progress}>
+          {Array.from({ length: TOTAL + 1 }).map((_, i) => (
+            <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
+          ))}
+        </View>
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+          <Text style={s.eyebrow}>{t("reviewEyebrow").toUpperCase()}</Text>
+          <Text style={s.title}>{t("reviewTitle")}</Text>
+          <Text style={s.sub}>{t("reviewSub")}</Text>
+
+          <View style={{ marginTop: 16, gap: 10 }}>
+            {SECTIONS.map((sec, i) => {
+              const done = answeredCount(sec);
+              const total = sec.questions.length;
+              const complete = done === total;
+              return (
+                <Pressable
+                  key={sec.key}
+                  onPress={() => setStep(i)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("editSectionA11y", { section: SECTION_COPY[sec.key]?.eyebrow ?? sec.key })}
+                  style={s.reviewRow}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.reviewRowTitle}>{SECTION_COPY[sec.key]?.eyebrow ?? sec.key}</Text>
+                    <Text style={[s.reviewRowCount, !complete && { color: C.warnInk }]}>
+                      {t("reviewAnswered", { answered: done, total })}
+                    </Text>
+                  </View>
+                  <Text style={s.reviewRowEdit}>{t("edit")}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Pressable
+            onPress={() => setAttested((a) => !a)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: attested }}
+            style={s.attestRow}
+          >
+            <View style={[s.attestBox, attested && { backgroundColor: C.primary, borderColor: C.primary }]}>
+              {attested ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}
+            </View>
+            <Text style={s.attestText}>{t(attestationKey, { name })}</Text>
+          </Pressable>
+
+          {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
+          {submitFailed ? <Text style={s.fieldErr}>{t("submitFailed")}</Text> : null}
+        </ScrollView>
+        <View style={s.footer}>
+          <Pressable onPress={() => setStep(TOTAL - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
+          <Text style={s.stepLabel}>{t("stepOf", { step: TOTAL + 1, total: TOTAL + 1 })}</Text>
+          <Pressable
+            onPress={() => { void doSubmit(); }}
+            disabled={!attested || submitting}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !attested || submitting, busy: submitting }}
+            style={[s.cta, attested && !submitting ? shadowPurple(8) : { opacity: 0.5 }]}
+          >
+            <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+              {submitting ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <ActivityIndicator color="#fff" size="small" />
+                  <Text style={s.ctaText}>{t("submitting")}</Text>
+                </View>
+              ) : (
+                <Text style={s.ctaText}>{t("submit")}</Text>
+              )}
+            </LinearGradient>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  // ── Section questionnaire ─────────────────────────────────────────────────
+  if (!section) return null;
+  const copy = SECTION_COPY[section.key];
 
   return (
     <View style={{ flex: 1 }}>
       <View style={s.progress}>
-        {Array.from({ length: TOTAL }).map((_, i) => (
+        {Array.from({ length: TOTAL + 1 }).map((_, i) => (
           <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
         ))}
       </View>
@@ -102,8 +449,8 @@ export function AssessmentForm({
             <View style={{ gap: 10 }}>
               {q.opts.map((opt) => {
                 const selected = q.multi
-                  ? ((answers[q.id] as string[]) ?? []).includes(opt)
-                  : answers[q.id] === opt;
+                  ? ((valueOf(q) as string[]) ?? []).includes(opt)
+                  : valueOf(q) === opt;
                 return (
                   <Pressable
                     key={opt}
@@ -127,16 +474,17 @@ export function AssessmentForm({
           </View>
         ))}
         {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
+        {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
       </ScrollView>
 
       <View style={s.footer}>
         {step > 0 ? (
           <Pressable onPress={() => setStep(step - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
         ) : <View style={{ width: 60 }} />}
-        <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: TOTAL })}</Text>
+        <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: TOTAL + 1 })}</Text>
         <Pressable onPress={advance} disabled={saving} accessibilityRole="button" style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-            <Text style={s.ctaText}>{saving ? t("saving") : step < TOTAL - 1 ? t("continue") : finalLabel}</Text>
+            <Text style={s.ctaText}>{saving ? t("saving") : step < TOTAL - 1 ? t("continue") : t("review")}</Text>
           </LinearGradient>
         </Pressable>
       </View>
@@ -170,4 +518,22 @@ const s = StyleSheet.create({
   cta: { borderRadius: RADIUS.pill, overflow: "hidden" },
   ctaGrad: { height: 46, paddingHorizontal: 22, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15 },
+  // review
+  reviewRow: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.slateBorder, borderRadius: RADIUS.lg, padding: 14, ...shadow(3) },
+  reviewRowTitle: { fontWeight: "800", fontSize: 14.5, color: C.slateInk },
+  reviewRowCount: { fontSize: 12.5, color: C.slateMuted, marginTop: 2, fontWeight: "700" },
+  reviewRowEdit: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
+  attestRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 20 },
+  attestBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
+  attestText: { flex: 1, fontSize: 13, color: C.slateInk2, fontWeight: "600", lineHeight: 19 },
+  // submitted / queued panels
+  tickGreen: { width: 74, height: 74, borderRadius: 37, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  tickAmber: { width: 74, height: 74, borderRadius: 37, backgroundColor: C.warnWash, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  panelTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk, textAlign: "center" },
+  panelBody: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultRegular, maxWidth: 360 },
+  amberBadge: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderSand, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 5 },
+  amberBadgeText: { color: C.warnInk, fontWeight: "800", fontSize: 12.5 },
+  panelCta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 10, alignSelf: "stretch", maxWidth: 360 },
+  panelCtaGrad: { height: 52, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  panelCtaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
 });

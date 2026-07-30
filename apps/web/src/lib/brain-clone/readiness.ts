@@ -18,7 +18,11 @@ import {
   type SourceType,
 } from "./types";
 
-export const POLICY_VERSION = "brain-clone-readiness-1.0";
+// 1.1: required care-team contributions now come from the canonical
+// assessment-svc readiness projection, and an unreachable projection FAILS
+// CLOSED (`requiredContributionsUnavailable` blocks the build) instead of
+// silently dropping requirements.
+export const POLICY_VERSION = "brain-clone-readiness-1.1";
 
 /** A contributor or document the parent may invite/authorize. */
 export interface ContributorInput {
@@ -41,6 +45,12 @@ export interface ReadinessInput {
    * baseline when the learner cannot complete a conventional direct assessment.
    */
   learnerBaselineComplete: boolean;
+  /**
+   * The baseline is FINALIZED but its synthesized profile revision still
+   * awaits human review (assessment-svc `pending_review`). The build stays
+   * blocked, but the parent must never be told to re-take a taken baseline.
+   */
+  learnerBaselineAwaitingReview?: boolean;
   /** How the baseline was completed — surfaced for transparency, does not change eligibility. */
   baselineMode?: "direct" | "observational" | "assisted";
   /** Required: parental consent is on file. */
@@ -52,6 +62,13 @@ export interface ReadinessInput {
    * required contribution is missing the build is blocked with a clear reason.
    */
   requiredContributions?: ContributorInput["type"][];
+  /**
+   * FAIL CLOSED: the canonical care-team readiness projection (assessment-svc)
+   * is configured for this deployment but could not be read, so required
+   * contributions cannot be verified. The build is blocked — requirements are
+   * never silently dropped because their source was unreachable.
+   */
+  requiredContributionsUnavailable?: boolean;
   /** The current durable job status, if a job already exists. */
   jobStatus?: CloneStatus;
 }
@@ -92,11 +109,23 @@ function deriveStatus(requiredComplete: boolean, jobStatus?: CloneStatus): Clone
 export function evaluateReadiness(input: ReadinessInput): ReadinessReport {
   const blockers: string[] = [];
   if (!input.parentAssessmentSubmitted) blockers.push("Parent assessment has not been submitted yet.");
-  if (!input.learnerBaselineComplete) blockers.push("Learner baseline has not been completed yet.");
+  if (!input.learnerBaselineComplete) {
+    blockers.push(
+      input.learnerBaselineAwaitingReview
+        ? "The baseline is done — the learning profile is waiting for review before the build can start."
+        : "Learner baseline has not been completed yet.",
+    );
+  }
   if (!input.consentPresent) blockers.push("Parental consent is required before AIVO can build the profile.");
 
   const required = new Set(input.requiredContributions ?? []);
   const contributors = input.contributors ?? [];
+
+  // FAIL CLOSED: the canonical requirement source could not be read. Treat the
+  // learner as not ready rather than assuming "no requirements".
+  if (input.requiredContributionsUnavailable) {
+    blockers.push("Care-team readiness is temporarily unavailable — required contributions can’t be verified yet. Please try again shortly.");
+  }
 
   // Enforce any district/learner-required contributions.
   for (const reqType of required) {
@@ -123,7 +152,11 @@ export function evaluateReadiness(input: ReadinessInput): ReadinessReport {
             ? "Learner baseline (assisted)"
             : "Learner baseline",
       required: true,
-      status: input.learnerBaselineComplete ? "complete" : "pending",
+      status: input.learnerBaselineComplete
+        ? "complete"
+        : input.learnerBaselineAwaitingReview
+          ? "awaiting_review"
+          : "pending",
     },
   ];
 

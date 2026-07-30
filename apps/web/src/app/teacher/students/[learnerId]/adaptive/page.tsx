@@ -34,8 +34,16 @@ export default function TeacherAdaptivePage() {
           <p className="text-[12px] text-muted">{t("subtitle")}</p>
         </div>
       </header>
-      {/* R1 — role-scoped Learning Brain classroom summary (design doc 04 §1; wire BC-08) */}
-      <TeamBrainSection learnerId={learnerId} role="teacher" />
+      {/* R1 — role-scoped Learning Brain classroom summary (design doc 04 §1; wire BC-08).
+          "Add your input" routes to the existing teacher assessment instrument
+          (no teacher-authored recommendation composer exists yet — the label
+          matches the real destination rather than promising one). */}
+      <TeamBrainSection
+        learnerId={learnerId}
+        role="teacher"
+        suggestHref={`/assessment/${encodeURIComponent(learnerId)}`}
+        suggestLabel="Add your input →"
+      />
       <TaskCenterCard />
       <FindingsFeed learnerId={learnerId} includeResolved />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />

@@ -56,7 +56,19 @@ def _fake_db_with_brain(version=1, approval_status="pending_parent_review"):
     select_result = MagicMock()
     select_result.mappings.return_value.first.return_value = brain_row
     select_result.first.return_value = ("parent_123",)
-    db.execute.return_value = select_result
+
+    # CM-22: verify_learner_access now probes the learner's tenant when the
+    # caller's JWT carries one — answer that query with the caller's tenant
+    # so the relationship checks below stay the behavior under test.
+    tenant_result = MagicMock()
+    tenant_result.first.return_value = ("t_1",)
+
+    def _dispatch(stmt, params=None):
+        if "SELECT tenant_id FROM learners" in " ".join(str(stmt).split()):
+            return tenant_result
+        return select_result
+
+    db.execute.side_effect = _dispatch
     return db
 
 

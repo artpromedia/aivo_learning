@@ -29,14 +29,24 @@ export function gradeBand(grade: string): string {
   return "9-12";
 }
 
-export function toLearnerDto(row: {
-  id: string;
-  firstName: string;
-  lastName: string;
-  grade: string;
-  functioningLevel: string;
-  guardianIds: string[];
-}, hasIep: boolean): Learner {
+export function toLearnerDto(
+  row: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    grade: string;
+    functioningLevel: string;
+    guardianIds: string[];
+  },
+  input: {
+    hasIep: boolean;
+    /**
+     * Both required first-run inputs (submitted parent assessment + completed
+     * baseline) are in per the LOCAL stores — the doc-12 row-17 semantic.
+     */
+    setupComplete: boolean;
+  },
+): Learner {
   return {
     id: row.id,
     firstName: row.firstName,
@@ -44,9 +54,17 @@ export function toLearnerDto(row: {
     age: gradeAge(row.grade),
     gradeBand: gradeBand(row.grade),
     functioningLevel: LEVEL[row.functioningLevel] ?? 1,
-    status: hasIep ? "active" : "setup_needed",
+    // Active = the local evidence stores say setup is done, OR an active IEP
+    // exists. The IEP floor matters in the microservices topology: the
+    // adaptive baseline finalizes ONLY into assessment-svc's canonical
+    // stores, so a fully-onboarded learner can have empty local rows — an
+    // active IEP is downstream proof onboarding happened, and dropping it
+    // would strand exactly those learners back in "setup needed". Surfaces
+    // needing the authoritative per-learner answer read the brain readiness
+    // report (which does the canonical fallback).
+    status: input.setupComplete || input.hasIep ? "active" : "setup_needed",
     streakDays: 0,
-    hasIep,
+    hasIep: input.hasIep,
     guardianIds: row.guardianIds,
   };
 }

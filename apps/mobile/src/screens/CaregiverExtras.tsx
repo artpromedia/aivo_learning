@@ -9,6 +9,7 @@ import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners, type ScopedLearners } from "@mobile/components/LearnerPicker";
+import { CaregiverIepAdvisory } from "@mobile/screens/CaregiverIepAdvisory";
 
 /**
  * Shared caregiver-scope reads. The web caregiver surface (CaregiverViews.tsx)
@@ -143,6 +144,11 @@ export function CaregiverGoals() {
             </View>
           )}
         </DataState>
+        {/* ADR-0010 advisory participation (observation composer +
+            acknowledgement). Lived on the legacy caregiver home; the goals
+            surface is its home now — web parity: caregiver/goals mounts the
+            same composer. */}
+        {id ? <CaregiverIepAdvisory learnerId={id} /> : null}
       </ScopeGate>
     </View>
   );

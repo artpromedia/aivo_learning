@@ -102,3 +102,30 @@ export function cloneFieldsFromRevision(rev: ApprovedProfileRevision): CloneFiel
     bundleSnapshotId: rev.bundleSnapshotId,
   };
 }
+
+/**
+ * Review status of the LATEST canonical revision regardless of approval —
+ * distinguishes "baseline finalized, review pending" from "never taken".
+ * Returns null when unconfigured / no revision. Never throws.
+ */
+export async function fetchLatestRevisionReviewStatus(
+  learnerId: string,
+): Promise<"approved" | "pending_review" | "rejected" | null> {
+  const base = serviceBaseUrl("assessment");
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  if (!base || !token) return null;
+  try {
+    const res = await fetch(
+      `${base}/api/assessments/learner/${encodeURIComponent(learnerId)}/profile/revisions/latest?status=any`,
+      { headers: { "x-service-token": token, "x-internal-service": "web-bff" } },
+    );
+    if (!res.ok) return null;
+    const body = (await res.json()) as { revision?: { reviewStatus?: string } };
+    const status = body.revision?.reviewStatus;
+    return status === "approved" || status === "pending_review" || status === "rejected"
+      ? status
+      : null;
+  } catch {
+    return null;
+  }
+}

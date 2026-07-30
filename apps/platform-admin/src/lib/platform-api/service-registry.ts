@@ -13,6 +13,12 @@ const SERVICE_ENV: Record<string, string> = {
   // data-governance-svc owns generation, policy enforcement and signed
   // downloads so no PII ever streams through the control plane itself.
   governance: "DATA_GOVERNANCE_SVC_URL",
+  // Baseline & Generation health (ADR 0014, board 1i): read-only operational
+  // reads — /metrics (Prometheus text) and the internal outbox-backlog
+  // endpoints. No learner/family detail crosses this boundary; the console
+  // renders counts and enum states only.
+  assessment: "ASSESSMENT_SVC_URL",
+  learning: "LEARNING_SVC_URL",
 };
 
 export function isAllowedService(svc: string): boolean {

@@ -3,7 +3,7 @@ import { View, Text, Pressable, Image, ScrollView, ActivityIndicator, StyleSheet
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { PendingInvite, Role } from "@mobile/shared";
+import type { PendingInvite } from "@mobile/shared";
 import { useData } from "@mobile/useData";
 import { useLearnerNames } from "@mobile/useLearnerNames";
 import { useTranslations } from "@mobile/i18n";
@@ -34,7 +34,7 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
  * one invitation: the deep link's single-use `token` when present, otherwise the
  * (role, learner) of the invitation shown on screen — never "all pending".
  */
-export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; onAccept: (role: Role, learner: { id: string; name: string }) => void; onCancel: () => void }) {
+export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; onAccept: (role: PendingInvite["role"], learner: { id: string; name: string }) => void; onCancel: () => void }) {
   const t = useTranslations("mobile.pages.acceptInvite");
   const r = useData<PendingInvite[]>(() => api.listPendingInvites(), [], []);
   const invites = r.data ?? [];

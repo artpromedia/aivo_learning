@@ -15,8 +15,9 @@ machine this one isn't.
 | Component | `npm run test:components` | ✅ 24 pass |
 | Localization | `npm run audit:copy` | ✅ clean |
 | Design system | `npm run audit:design` | ✅ clean (typeface + colour tokens) |
-| E2E flow consistency | `npm run audit:e2e` | ✅ 120 asserted strings matched |
-| Maestro syntax | `maestro check-syntax .maestro/**` | ✅ all 20 files |
+| E2E flow consistency | `npm run audit:e2e` | ✅ 153 asserted strings matched, 42 pattern assertions flagged unverifiable, no hardcoded credentials |
+| E2E coverage floor | `node --experimental-strip-types --test src/__tests__/e2e-coverage.test.ts` | ✅ 9/9 (appId + name on all 30 flows, journey depth per role) |
+| Maestro syntax | `maestro check-syntax .maestro/**` | ✅ all 20 files at the time of the original run; the 13 deep-link files added since were YAML-validated (all parse as front-matter + commands) — `maestro test` in CI re-parses every file before driving the device |
 | Badge counters | `tsx --test test/badge-counters.test.ts` (family-svc) | ✅ 2 pass against live Postgres |
 
 ## Two build blockers found by actually building
@@ -113,18 +114,72 @@ in another form:
 4. Read `build/intermediates/cxx/.../logs/<abi>/prefab_stderr.txt` → it contains
    only the `Picked up JAVA_TOOL_OPTIONS` line.
 
-## Not completed here: running Maestro against a device
+## Device execution: `.github/workflows/mobile-e2e.yml`
 
-Maestro 2.7.0 is installed and every flow passes `maestro check-syntax`, but
-`/dev/kvm` does not exist in this container and no CPU virtualization
-extensions are exposed, so an Android emulator cannot start:
+This container still cannot run the flows — `/dev/kvm` does not exist and no
+CPU virtualization extensions are exposed, so an Android emulator cannot
+start:
 
 ```
 You have 0 devices connected, which is not enough to run 1 shards.
 ```
 
-The flows are therefore **authored, syntax-checked and copy-verified, but not
-executed**.
+What changed is that execution no longer depends on someone following this
+runbook by hand: **`.github/workflows/mobile-e2e.yml` runs the flows on real
+emulators in CI.**
+
+- **`android-e2e` — blocking on pull requests.** ubuntu-latest with KVM
+  enabled (the documented udev-rule step), `expo prebuild --platform android`
+  + `gradlew :app:assembleRelease` (debug-signed by the Expo template, so no
+  keystore secrets; `EXPO_PUBLIC_API_URL` is baked at build time from the
+  `EXPO_PUBLIC_STAGING_API_URL` repo variable), then
+  `reactivecircus/android-emulator-runner@v2` (API 34, x86_64) installs the
+  APK and runs `maestro test .maestro`. PRs run the **deeplink-tagged critical
+  subset**; the nightly schedule and `workflow_dispatch` (suite: full) run
+  **every flow**, including the android-only resilience flows. The two build
+  landmines documented below are handled in the workflow: the tar/@expo/cli
+  interop guard self-disables once the repo pins tar 6, and
+  `JAVA_TOOL_OPTIONS` is cleared for the Gradle invocation (CXX1210).
+- **`ios-e2e` — schedule/dispatch only, never PR-blocking.** macos-latest,
+  `expo prebuild --platform ios` + `xcodebuild -sdk iphonesimulator` with
+  code signing disabled — a simulator build needs **no Apple credentials**.
+  Honest constraint, documented in the workflow too: an unsigned simulator
+  build has no team identifier, so `app.aivolearning.com` universal links can
+  never verify against the AASA file and https links open Safari instead of
+  the app. The deeplink-tagged flows are therefore excluded on iOS (they
+  execute for real on Android); running them on iOS needs a signed build on a
+  device farm. `android` / `android-only` tags are excluded as before.
+
+The static gates still run first in that workflow (audit:e2e + the coverage
+floor cost seconds; a drifted assertion should fail there, not 25 minutes
+later as an emulator timeout), and Maestro's failure screenshots/hierarchies
+are uploaded as artifacts when a device run goes red.
+
+The flows in this repo state are therefore **authored, copy-verified, and
+wired to execute in CI — but no flow has been executed in THIS container**,
+and nothing below claims otherwise.
+
+### The deep-link suite (deeplink tag)
+
+Twelve flows added for executed device E2E of the ADR 0021 routing contract,
+all using `openLink` with real `https://app.aivolearning.com/...` app links
+(`autoVerify: true` so Android accepts the association on an emulator that
+cannot reach the assetlinks endpoint):
+
+| Flow | Proves |
+| --- | --- |
+| `deeplink-learner-quiz-cold` | cold-start link (app stopped → launch intent) opens the exact quiz take surface, session restored from secure store |
+| `deeplink-learner-quiz-warm` | same link delivered to the foregrounded app (Linking url event) |
+| `deeplink-homework-assignment` | assignment-specific homework session (or its honest not-found state) — never the generic intake |
+| `deeplink-resource-slug` | exact article by slug: takeaway callout + share affordance |
+| `deeplink-parent-curriculum-tab` | deterministic subview entry: the Curriculum tab is the visible pane |
+| `deeplink-parent-edit-form` | the writable edit form (title, field label, save CTA), never the read-only profile |
+| `deeplink-billing-upgrade-context` | `?learnerId=…&plan=premium` context survives into the billing screen (CTA names Premium) |
+| `deeplink-stage-homework-mode` | `/learner/stage/nova?mode=homework` opens the stage (chrome asserted regardless of session state) |
+| `deeplink-held-through-signin` | a link arriving signed-out is held through in-place sign-in and applied post-auth (uses the new `adult-sign-in-in-place` helper — relaunching would drop the held in-memory link) |
+| `deeplink-wrong-role-recovery` | fail-closed wrong-role/wrong-account recovery surface for a learner opening a parent link (which variant renders depends on whether the seeded account holds the parent role) |
+| `deeplink-multichild-pin-handoff` | learner TWO's homework link → learner TWO's pane copy → PIN gate greets learner TWO, never the first child |
+| `deeplink-back-restores-context` | (Android) back after stacked links restores the PRIOR learner's profile context |
 
 ### What replaces a device, and what doesn't
 
@@ -150,7 +205,10 @@ vacuous** and were fixed:
 Both mutations now fail the check. A test that cannot fail is worse than no
 test, so this property is worth re-verifying whenever the matcher changes.
 
-## To finish on a machine with an emulator
+## To run locally on a machine with an emulator
+
+CI (`.github/workflows/mobile-e2e.yml`) is the canonical executor; these steps
+reproduce it by hand.
 
 ```bash
 # 1. Toolchain
@@ -171,15 +229,24 @@ emulator -avd aivo -no-window -no-audio &
 adb wait-for-device
 adb install android/app/build/outputs/apk/debug/app-debug.apk
 
-# 4. Flows — seed credentials come from the environment, never the repo
+# 4. Flows — seed credentials come from the environment, never the repo.
+#    In CI these map from repo secrets (credentials/PINs/tokens) and repo
+#    variables (ids/names) — the full list lives at the top of
+#    .github/workflows/mobile-e2e.yml.
 export MAESTRO_PARENT_EMAIL=... MAESTRO_PARENT_PASSWORD=...
 export MAESTRO_TEACHER_EMAIL=... MAESTRO_TEACHER_PASSWORD=...
 export MAESTRO_THERAPIST_EMAIL=... MAESTRO_THERAPIST_PASSWORD=...
 export MAESTRO_CAREGIVER_EMAIL=... MAESTRO_CAREGIVER_PASSWORD=...
+export MAESTRO_LEARNER_NAME=... MAESTRO_LEARNER_PIN_D1=1  # …D2..D4
 export MAESTRO_LEARNER_A_NAME=... MAESTRO_LEARNER_B_NAME=...
+export MAESTRO_LEARNER_ID=... MAESTRO_LEARNER2_ID=...
+export MAESTRO_QUIZ_ID=... MAESTRO_ASSIGNMENT_ID=... MAESTRO_RESOURCE_SLUG=...
+export MAESTRO_INVITE_TOKEN=...
+export MAESTRO_FOREIGN_LEARNER_ID=... MAESTRO_FOREIGN_LEARNER_NAME=...
 export MAESTRO_CAREGIVER_UNGRANTED_SECTION=Reports
 export MAESTRO_PRO_SUBJECT=Science
-maestro test .maestro
+maestro test .maestro                          # full suite
+maestro test .maestro --include-tags deeplink  # the PR-blocking subset
 ```
 
 ### Seed requirements the flows depend on
@@ -191,3 +258,11 @@ maestro test .maestro
 | `caregiver-restricted-section` | a caregiver grant that **withholds** `MAESTRO_CAREGIVER_UNGRANTED_SECTION` — if the seed grants everything, fix the seed rather than skipping the flow, or the permission test passes vacuously |
 | `therapist-journey` | a caseload with at least one assigned learner (the note composer is learner-scoped) |
 | `android-back-navigation` | Android only — `back` is the hardware key |
+| `deeplink-learner-quiz-*` | `MAESTRO_QUIZ_ID` is a **published, not-yet-submitted** quiz assigned to the `MAESTRO_LEARNER_NAME` learner (the flows never tap submit, so they stay re-runnable) |
+| `deeplink-homework-assignment` | `MAESTRO_ASSIGNMENT_ID` is a **ready** (ingested) homework assignment for that learner; a missing seed is caught by the honest not-found copy instead of a hang |
+| `deeplink-resource-slug` | `MAESTRO_RESOURCE_SLUG` names a guide **with a written article** (`parent.resources.articles.*`), e.g. `building-reading-stamina-at-home` |
+| `deeplink-parent-*` / `deeplink-held-through-signin` | `MAESTRO_LEARNER_ID` is the learner named `MAESTRO_LEARNER_A_NAME` on the parent's roster |
+| `deeplink-billing-upgrade-context` | the server plan catalog names its premium tier "Premium" |
+| `deeplink-multichild-pin-handoff` | `MAESTRO_LEARNER2_ID` / `MAESTRO_LEARNER_B_NAME` is the parent's second learner, with **≥1 not-started lesson run** so a "Start" CTA renders (the flow stops at the PIN gate — no PIN entered) |
+| `deeplink-back-restores-context` | Android only — `back` is the hardware key; needs both learner id/name pairs, distinct first names |
+| `deeplink-wrong-role-recovery` | which recovery variant renders (wrong-role vs wrong-account) depends on whether the learner profile's account also holds the parent role; the flow accepts exactly those two LinkRecovery titles and nothing else |

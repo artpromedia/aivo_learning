@@ -253,8 +253,8 @@ export function ProvisionLearnerWizard({
                 </p>
               ) : (
                 <p className="mt-1 text-[13px] text-muted-faint">
-                  Enter a ZIP / country to preview the matched curriculum. Without a location we fall back to the
-                  country default.
+                  Enter a ZIP / country to preview the matched curriculum. Without a location, curriculum
+                  alignment needs manual review.
                 </p>
               )}
             </div>
@@ -268,7 +268,7 @@ export function ProvisionLearnerWizard({
               <Row k="Guardian" v={`${form.guardianEmail}${form.guardianName ? ` (${form.guardianName})` : ""}`} />
               <Row k="Teacher" v={form.teacherEmail || "—"} />
               <Row k="School" v={showSchoolPicker ? schoolNameFor(schools.data, form.schoolId) || "—" : "Your school"} />
-              <Row k="Curriculum" v={preview?.curriculumFramework ? preview.curriculumFramework + (preview.districtName ? ` · ${preview.districtName}` : "") : "Resolved from location"} />
+              <Row k="Curriculum" v={preview?.curriculumFramework ? preview.curriculumFramework + (preview.districtName ? ` · ${preview.districtName}` : "") : "Pending review"} />
               <Row k="Location" v={[form.zipCode, form.region, form.country].filter(Boolean).join(", ") || "—"} />
             </dl>
             {error && <p className="mt-3 rounded-[12px] bg-red-50 px-3.5 py-2.5 text-[13px] font-semibold text-error">{error}</p>}
@@ -339,7 +339,7 @@ function ProvisionResult({
         </p>
 
         <dl className="mt-5 divide-y divide-default rounded-[12px] border border-default">
-          <Row k="Curriculum" v={result.learner.curriculumFramework || result.learner.districtName || "Resolved from location"} />
+          <Row k="Curriculum" v={result.learner.curriculumFramework || result.learner.districtName || "Pending review"} />
           {g && (
             <Row
               k="Guardian"

@@ -19,6 +19,7 @@ import {
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { normalizePin, verifyPin } from "@/server/core/learner-pin";
+import { safeLearnerReturnTo } from "./learner-return-to";
 import {
   LEARNER_PIN_LOCK_THRESHOLD,
   LEARNER_PIN_LOCK_WINDOW_MS,
@@ -502,6 +503,12 @@ const pinLockKey = (learnerId: string) => `learner-pin:${learnerId}`;
 export async function signInLearner(formData: FormData): Promise<{ ok: false; error: string } | void> {
   const learnerId = String(formData.get("learnerId") ?? formData.get("profileId") ?? "").trim();
   const pin = normalizePin(formData.get("pin"));
+  // Post-login destination from the parent → PIN-gate handoff. Form fields are
+  // attacker-controllable, so the raw value is never redirected to: the
+  // validator only accepts learner-scoped same-site paths and falls back to
+  // "/learner" for anything else (open-redirect / scope-escape safe).
+  const returnToField = formData.get("returnTo");
+  const returnTo = safeLearnerReturnTo(typeof returnToField === "string" ? returnToField : null);
   if (!learnerId || !pin) {
     logEvent({
       level: "warn",
@@ -536,7 +543,9 @@ export async function signInLearner(formData: FormData): Promise<{ ok: false; er
       ...(tenantId ? { tenantId } : {}),
       ...(name ? { name } : {}),
     });
-    redirect("/learner");
+    // `returnTo` is already validated (learner-scoped path or "/learner"), so
+    // the handoff destination survives the PIN gate without opening a redirect.
+    redirect(returnTo);
   };
   const fail = async (reason: string) => {
     await checkRateLimit(lockKey, PIN_MAX_FAILS, PIN_FAIL_WINDOW_MS); // consume one failure

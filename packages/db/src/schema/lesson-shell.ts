@@ -14,7 +14,17 @@
  *    rendered by parent / teacher / caregiver / therapist / district
  *    dashboards, exactly one per completed session.
  */
-import { pgTable, text, uuid, boolean, jsonb, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  uuid,
+  boolean,
+  jsonb,
+  timestamp,
+  varchar,
+  index,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 export const lessonShellEvents = pgTable(
   "lesson_shell_events",
@@ -63,6 +73,23 @@ export const generatedLessonScripts = pgTable(
     model: text("model"),
     qualityLog: jsonb("quality_log"),
     status: text("status").notNull().default("active"),
+    // ---- Safe cache key extensions (ADR 0014, migration 0188). The cache
+    // key is (tutor, skill, gradeTarget, deliveryLevel, accessPlanClass,
+    // locale, promptVersion, modelPolicyVersion) — cross-learner by design,
+    // so it may NEVER contain learner PII. Bumping promptVersion or
+    // modelPolicyVersion naturally invalidates stale cells.
+    locale: text("locale").notNull().default("en"),
+    /** Access-plan CLASS (e.g. standard | reduced_choices | aac_first) — never a learner id. */
+    accessPlanClass: text("access_plan_class").notNull().default("standard"),
+    promptVersion: text("prompt_version"),
+    modelPolicyVersion: text("model_policy_version"),
+    /** Published curriculum version the objectives were grounded in, when any. */
+    curriculumVersionRef: text("curriculum_version_ref"),
+    /** sha256:<hex> over the stored template. */
+    contentHash: varchar("content_hash", { length: 80 }),
+    safetyGateResult: jsonb("safety_gate_result"),
+    retiredAt: timestamp("retired_at"),
+    retirementReason: text("retirement_reason"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
@@ -71,6 +98,17 @@ export const generatedLessonScripts = pgTable(
       t.skillCode,
       t.gradeTarget,
       t.deliveryLevel,
+      t.status,
+    ),
+    cacheKeyIdx: index("generated_lesson_scripts_cache_key_idx").on(
+      t.tutorSlug,
+      t.skillCode,
+      t.gradeTarget,
+      t.deliveryLevel,
+      t.accessPlanClass,
+      t.locale,
+      t.promptVersion,
+      t.modelPolicyVersion,
       t.status,
     ),
   }),

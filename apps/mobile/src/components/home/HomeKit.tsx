@@ -133,11 +133,19 @@ export function PriorityInbox({
   visibleCount = 2,
   onOpenTask,
   onOpenAll,
+  degraded,
 }: {
   tasks: HomeTask[];
   visibleCount?: number;
   onOpenTask: (task: HomeTask) => void;
   onOpenAll?: () => void;
+  /**
+   * Set when one or more task-source reads FAILED: the inbox must never
+   * claim "nothing needs your attention" over unknown state (doc 13, web
+   * PriorityInbox parity). Renders in place of the all-clear row, or
+   * appended beneath a partial list.
+   */
+  degraded?: { message: string; onRetry?: () => void };
 }) {
   const t = useTranslations("home.common");
   const { visible, totalCount } = aboveFoldTasks(tasks, visibleCount);
@@ -155,9 +163,16 @@ export function PriorityInbox({
         ) : null}
       </View>
       {visible.length === 0 ? (
-        <CompactEmptyState icon="🌤" message={t("nothingNeedsAttention")} />
+        degraded ? (
+          <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
+        ) : (
+          <CompactEmptyState icon="🌤" message={t("nothingNeedsAttention")} />
+        )
       ) : (
-        visible.map((task) => <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} />)
+        <>
+          {visible.map((task) => <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} />)}
+          {degraded ? <PartialDataState message={degraded.message} onRetry={degraded.onRetry} /> : null}
+        </>
       )}
     </View>
   );

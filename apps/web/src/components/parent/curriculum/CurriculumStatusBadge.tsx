@@ -1,0 +1,90 @@
+"use client";
+
+/**
+ * GEN-ED Curriculum Alignment (ADR 0013) — the 10-state per-subject status
+ * badge for the parent Curriculum hub. The state itself is computed
+ * server-side (family-svc curriculum-hub); this component only maps a
+ * persisted state string to a tone + label. Status is NEVER color-only:
+ * every badge renders the leading dot AND the text label.
+ *
+ * Design invariant (CI-checked): STANDARDS_ALIGNED must always be
+ * accompanied by the "School pacing is not connected." disclaimer — a
+ * standards match must never read as a school connection.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Badge, type BadgeTone } from "@/components/primitives";
+import { cn } from "@/lib/cn";
+
+export const CURRICULUM_STATES = [
+  "DISTRICT_CONNECTED",
+  "CLASSROOM_CONNECTED",
+  "STANDARDS_ALIGNED",
+  "TEACHER_REQUESTED",
+  "TEACHER_WORKING",
+  "NEEDS_REVIEW",
+  "SCHEDULED",
+  "STALE_OR_EXPIRED",
+  "NO_MATCH",
+  "FALLBACK",
+] as const;
+export type CurriculumState = (typeof CURRICULUM_STATES)[number];
+
+const TONES: Record<CurriculumState, BadgeTone> = {
+  DISTRICT_CONNECTED: "success",
+  CLASSROOM_CONNECTED: "teal",
+  STANDARDS_ALIGNED: "info",
+  TEACHER_REQUESTED: "warning",
+  TEACHER_WORKING: "warning",
+  NEEDS_REVIEW: "warning",
+  SCHEDULED: "primary",
+  STALE_OR_EXPIRED: "error",
+  NO_MATCH: "neutral",
+  FALLBACK: "neutral",
+};
+
+export interface CurriculumStatusValues {
+  district?: string | null;
+  teacherOrClass?: string | null;
+  framework?: string | null;
+  teacher?: string | null;
+  /** Pre-formatted display date (SCHEDULED). */
+  date?: string | null;
+}
+
+export function CurriculumStatusBadge({
+  state,
+  values,
+  className,
+}: {
+  state: string;
+  values?: CurriculumStatusValues;
+  className?: string;
+}) {
+  const t = useTranslations("parent.curriculum.states");
+  const known = (CURRICULUM_STATES as readonly string[]).includes(state);
+  const tone: BadgeTone = known ? TONES[state as CurriculumState] : "neutral";
+  // Unknown server states render verbatim (visible, never mistranslated).
+  const label = known
+    ? t(state, {
+        district: values?.district ?? "—",
+        teacherOrClass: values?.teacherOrClass ?? "—",
+        framework: values?.framework ?? "—",
+        teacher: values?.teacher ?? "—",
+        date: values?.date ?? "—",
+      })
+    : state;
+
+  return (
+    <span className={cn("inline-flex flex-col items-start gap-1", className)} data-curriculum-state={state}>
+      <Badge tone={tone} dot>
+        {label}
+      </Badge>
+      {state === "STANDARDS_ALIGNED" && (
+        <span className="text-[12px] font-semibold text-muted" data-standards-disclaimer>
+          {t("STANDARDS_ALIGNED_disclaimer")}
+        </span>
+      )}
+    </span>
+  );
+}

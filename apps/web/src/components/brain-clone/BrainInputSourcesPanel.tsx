@@ -31,6 +31,8 @@ function tileTone(s: ReadinessSource): string {
   switch (s.status) {
     case "complete":
       return "border-subtle bg-card";
+    case "awaiting_review":
+      return "border-subtle bg-card";
     case "pending":
       return "border-dashed border-slate-300 bg-surface";
     case "excluded":
@@ -51,6 +53,13 @@ function StatusLine({ s }: { s: SourceWithContributor }) {
         <Check className="size-3.5" aria-hidden /> Complete
         {who ? ` · ${who}` : ""}
         {when ? ` · ${when}` : ""}
+      </span>
+    );
+  }
+  if (s.status === "awaiting_review") {
+    return (
+      <span className="flex items-center gap-1 text-[11.5px] font-bold text-sky-700">
+        <Check className="size-3.5" aria-hidden /> Done — review pending
       </span>
     );
   }

@@ -7,7 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "pnpm --filter @aivo/db run build && tsx --test test/*.test.ts",
+    "test": "pnpm --filter @aivo/db run build && pnpm --filter @aivo/db run db:migrate && tsx --test test/*.test.ts",
     "check:openapi-coverage": "pnpm --filter @aivo/db run build && tsx scripts/check-openapi-coverage.ts"
   },
   "dependencies": {
@@ -19,6 +19,7 @@
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/rate-limit": "workspace:*",
+    "@aivo/scheduling": "workspace:*",
     "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
     "@aivo/special-interest-engine": "workspace:*",

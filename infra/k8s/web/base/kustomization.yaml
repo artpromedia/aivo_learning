@@ -11,5 +11,6 @@ kind: Kustomization
 
 resources:
   - svc-urls-configmap.yaml
+  - feature-flags-configmap.yaml
   - web-learner.yaml
   - web-help-center.yaml

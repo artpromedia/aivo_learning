@@ -1,14 +1,12 @@
 "use client";
 
 /**
- * Invite-a-parent modal for the recomposed teacher home (Wave 4, board 1d).
+ * Invite-a-parent modal for the recomposed teacher home (board 1d).
  *
- * Faithful extraction of the module-private `InviteParentModal` inside
- * `TeacherHome.tsx` — that legacy file stays byte-identical for flag-off
- * rollback, so the modal is duplicated here instead of exported from it.
- * Same `teacher.invite` catalog keys, same learner-scoped
- * `api.inviteParent` write, same honest email-delivery toasts. The W6
- * cleanup wave retires the legacy copy along with the legacy home.
+ * Originally extracted from the module-private `InviteParentModal` inside
+ * the legacy `TeacherHome.tsx`; the W6 cleanup retired that file, so this
+ * is the only copy. Same `teacher.invite` catalog keys, same learner-scoped
+ * `api.inviteParent` write, same honest email-delivery toasts.
  */
 
 import * as React from "react";

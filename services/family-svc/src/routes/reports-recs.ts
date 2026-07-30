@@ -1,11 +1,12 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
-import { eq, and, desc } from "drizzle-orm";
-import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, users, webCalendarEvents } from "@aivo/db";
+import { eq, and, desc, gte } from "drizzle-orm";
+import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getLearnersByLearnerIdReportsSchema,
+  postLearnersByLearnerIdReportsRequestSchema,
   getLearnersByLearnerIdRecommendationsSchema,
   getLearnersByLearnerIdSessionsSchema,
   getLearnersByLearnerIdDetailSchema,
@@ -78,6 +79,75 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return reports;
   });
 
+  // "Request custom report" — a human-team ask ("our team can tailor a report
+  // to your needs"), not an automated report run. It must NOT go to
+  // reports-svc: that catalog is admin analytics only (school/district/
+  // platform scopes), so a parent posting there gets 403 "No reporting
+  // scope". It opens a support ticket in the platform-admin case console —
+  // the queue the team actually works — and repeat clicks within a day reuse
+  // the still-open ticket instead of stacking duplicates.
+  app.post("/api/family/learners/:learnerId/reports/request", { schema: postLearnersByLearnerIdReportsRequestSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!owns && claims.role !== "PLATFORM_ADMIN") {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+
+    const body = (request.body ?? {}) as { type?: string; note?: string };
+    const type = (body.type || "custom").slice(0, 64);
+    const note = (body.note || "").slice(0, 2000);
+
+    const [learner] = await db
+      .select({ id: learners.id, name: learners.name, tenantId: learners.tenantId })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    if (!learner) return reply.code(404).send({ error: "Learner not found" });
+
+    const subject = `Custom report request — ${learner.name}`;
+    const dayAgo = new Date(Date.now() - 86_400_000);
+    const [existing] = await db
+      .select({ id: supportTickets.id })
+      .from(supportTickets)
+      .where(
+        and(
+          eq(supportTickets.userId, claims.sub),
+          eq(supportTickets.subject, subject),
+          eq(supportTickets.status, "open"),
+          gte(supportTickets.createdAt, dayAgo),
+        ),
+      )
+      .limit(1);
+    if (existing) {
+      return reply.code(201).send({ requested: true, ticketId: existing.id, deduped: true });
+    }
+
+    const [ticket] = await db
+      .insert(supportTickets)
+      .values({
+        tenantId: claims.tenantId ?? learner.tenantId ?? null,
+        userId: claims.sub,
+        subject,
+        body: [`learner:${learnerId}`, `type:${type}`, note ? `note:${note}` : ""].filter(Boolean).join("\n"),
+      } as any)
+      .returning({ id: supportTickets.id });
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "CUSTOM_REPORT_REQUESTED",
+      tenantId: claims.tenantId ?? learner.tenantId ?? null,
+      learnerId,
+      resourceId: ticket.id,
+      details: { type },
+      actor: { userId: claims.sub, role: claims.role ?? null },
+    });
+
+    return reply.code(201).send({ requested: true, ticketId: ticket.id });
+  });
+
   // Recommendations — derived from the weakest real mastery signals.
   app.get("/api/family/learners/:learnerId/recommendations", { schema: getLearnersByLearnerIdRecommendationsSchema }, async (request, reply) => {
     const learnerId = await authLearnerRead(request, reply);
@@ -137,7 +207,20 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   app.get("/api/family/learners/:learnerId/detail", { schema: getLearnersByLearnerIdDetailSchema }, async (request, reply) => {
     const learnerId = await authLearnerRead(request, reply);
     if (!learnerId) return;
-    const [lr] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+    // Explicit projection (not select()): the detail read must not break when
+    // the deployed schema is ahead of the DB's applied migrations.
+    const [lr] = await db
+      .select({
+        id: learners.id,
+        name: learners.name,
+        dateOfBirth: learners.dateOfBirth,
+        gradeLevel: learners.gradeLevel,
+        functioningLevel: learners.functioningLevel,
+        parentId: learners.parentId,
+      })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
     if (!lr) return reply.code(404).send({ error: "Not found" });
     const goals = await db.select({ id: iepGoals.id }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
     const [streak] = await db.select().from(learnerStreaks).where(eq(learnerStreaks.learnerId, learnerId)).limit(1);

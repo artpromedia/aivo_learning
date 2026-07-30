@@ -11,14 +11,20 @@ const TABS = [
   { key: "iep", seg: "iep" },
   { key: "progress", seg: "progress" },
   { key: "gradebook", seg: "gradebook" },
+  { key: "curriculum", seg: "curriculum" },
   { key: "homework", seg: "homework" },
   { key: "work", seg: "work" },
   { key: "brain", seg: "brain-profile" },
   { key: "team", seg: "team" },
+  { key: "readiness", seg: "readiness" },
 ];
 
 export function LearnerTabs({ learnerId }: { learnerId: string }) {
   const t = useTranslations("parent.learnerProfile.tabs");
+  // The Curriculum tab's label lives in the parent.curriculum namespace
+  // (parent.learnerProfile.tabs has no curriculum key) — next-intl throws on
+  // missing keys, so it is special-cased instead of guessed.
+  const tCurriculum = useTranslations("parent.curriculum");
   const pathname = usePathname();
   const base = `/parent/learners/${learnerId}`;
 
@@ -38,7 +44,7 @@ export function LearnerTabs({ learnerId }: { learnerId: string }) {
               active ? "bg-primary text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
             )}
           >
-            {t(key)}
+            {key === "curriculum" ? tCurriculum("title") : t(key)}
           </Link>
         );
       })}

@@ -144,7 +144,9 @@ function parseParity() {
       }
       if (i > headerIdx && depth === 0) break;
       // Parse `    "key": { mobileScreen: "x", component: "Y" },` (or unquoted key)
-      const m = lines[i].match(/^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"\s*\}/);
+      // Rows may carry context metadata beyond the screen/component pair
+      // (subview / mode / queryKeys / fragments — ADR 0021).
+      const m = lines[i].match(/^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"/);
       if (m) {
         const key = m[1] !== undefined ? m[1] : m[2];
         map.set(key, { mobileScreen: m[3], component: m[4], blockLine: i + 1 });

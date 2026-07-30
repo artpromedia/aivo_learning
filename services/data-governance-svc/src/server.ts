@@ -14,6 +14,7 @@ import { initDsarStoreFromDb } from "./services/dsar-store.js";
 import { initExportArtifactStoreFromDb } from "./services/export-artifact-store.js";
 import { initExportJobStoreFromDb } from "./services/export-job-store.js";
 import { initCatalogStoreFromDb } from "./services/catalog-store.js";
+import { initConsentStoreFromDb } from "./services/consent-store.js";
 import { registerRetentionRoutes } from "./routes/retention.js";
 import { registerDsarRoutes } from "./routes/dsar/index.js";
 import { registerConsentRoutes } from "./routes/consent/index.js";
@@ -53,6 +54,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       skipPaths: [
         ...DEFAULT_PUBLIC_PATHS,
         "/api/internal/reports/dsar",
+        // Service-to-service consent upsert — enforces INTERNAL_SERVICE_TOKEN
+        // itself (fail-closed 503 when unset), never enterprise-header auth.
+        "/api/data-governance/internal/consents",
         "/exports/download",
         "/api/governance/exports/download",
       ],
@@ -77,6 +81,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   initExportArtifactStoreFromDb(db);
   initExportJobStoreFromDb(db);
   initCatalogStoreFromDb(db);
+  initConsentStoreFromDb(db);
   initDeletionStoreFromDb(db);
 
   registerExportRoutes(app, db);

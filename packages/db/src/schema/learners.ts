@@ -55,6 +55,24 @@ export const learners = pgTable("learners", {
   subjectSourcePolicies: jsonb("subject_source_policies").default({}),
   // optional | enabled | disabled — controls summer-bridge participation.
   summerBridgePreference: varchar("summer_bridge_preference", { length: 20 }).default("optional"),
+  // ---- GEN-ED Curriculum Alignment (migration 0180): parent-confirmed ----
+  // school affiliation. Location RESOLUTION only suggests candidates; the
+  // affiliation becomes authoritative when a parent (or provisioning admin)
+  // explicitly confirms it. NULL affiliation_status = legacy/never captured.
+  // unconfirmed | confirmed | disputed | none
+  affiliationStatus: varchar("affiliation_status", { length: 24 }),
+  parentConfirmedAt: timestamp("parent_confirmed_at", { withTimezone: true }),
+  affiliationConfirmedBy: uuid("affiliation_confirmed_by"),
+  // parent_selection | admin_provisioning | roster_import
+  confirmationSource: varchar("confirmation_source", { length: 32 }),
+  // Candidate-resolution evidence at confirmation time: { candidates,
+  // pickedRank, queryKind: zip|city, dataSource: nces_database, confidence }.
+  affiliationEvidence: jsonb("affiliation_evidence").default({}),
+  // Charter/private/out-of-directory school named by the parent:
+  // { name, type, city, state } — never a street address.
+  externalSchool: jsonb("external_school"),
+  // Optional teacher/classroom hint from onboarding ("Ms. Rivera, Rm 12").
+  classroomHint: varchar("classroom_hint", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

@@ -11,6 +11,12 @@ node_modules/
 .next/
 out/
 build/
+# ...but an App Router ROUTE SEGMENT named build/ is source code, not build
+# output. Without this negation, `git add` silently skipped
+# apps/web/src/app/api/brain/[learnerId]/build/route.ts — the file existed
+# locally (so every local run passed) while CI had no such route.
+!apps/web/src/app/**/build/
+!apps/web/src/app/**/build/**
 dist/
 dist-test/
 next-env.d.ts
@@ -30,6 +36,7 @@ __pycache__/
 *.egg-info/
 *.egg
 .venv/
+.venv-test/
 .coverage
 .pytest_cache/
 htmlcov/
@@ -74,3 +81,6 @@ release/
 **/.terraform/
 *.tfstate
 *.tfstate.*
+
+# Local object-storage fallback for syllabus/curriculum uploads (dev/test)
+/data/

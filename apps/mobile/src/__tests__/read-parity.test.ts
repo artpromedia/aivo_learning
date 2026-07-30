@@ -24,23 +24,29 @@ const screen = (name: string) => read(`apps/mobile/src/screens/${name}`);
 
 // Each mobile screen must call the api.* reads its web counterpart calls.
 const REQUIRED_READS: Record<string, string[]> = {
+  // Web ParentHomeV2 parity (the ladder home): dashboard + IEP + homework +
+  // recommendations drive the modules; brain tasks, sessions, conversations
+  // and the IEP approval state feed the primary-action ladder and the inbox;
+  // the readiness report decides first-run (real assessment/baseline state)
+  // and open findings are the assessment-task inbox source.
   "ParentHome.tsx": [
     "api.getLearnerDashboard",
     "api.getIEPForLearner",
-    "api.getActivityFeed",
     "api.listHomework",
     "api.listRecommendations",
-    "api.getMasteryMap",
-    "api.listTeamMembers",
-    // Free-plan weekly tutor-time meter (web ParentHomeView TutorTimeCard).
-    "api.getLearnerUsage",
-    "api.getLearnerEntitlements",
+    "api.listBrainTasks",
+    "api.listSessions",
+    "api.listConversations",
+    "api.getIepTeam",
+    "api.getBrainCloneReadiness",
+    "api.listFindings",
   ],
   "ParentCalendar.tsx": ["api.listCalendarEvents", "api.listSessions"],
   "ParentReports.tsx": ["api.listReports", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns"],
   "ParentNotifications.tsx": [
     "api.listRecommendations",
     "api.listNotifications",
+    "api.listParentTasks",
     "api.getMasteryMap",
     "api.listHomework",
     "api.getIEPForLearner",
@@ -78,10 +84,16 @@ const REQUIRED_READS: Record<string, string[]> = {
     "api.getNotificationPreferences",
   ],
   "Settings.tsx": ["api.getNotificationPreferences", "api.getBilling", "api.listInvoices", "api.listPlans", "api.listTeamMembers"],
-  "TeacherHome.tsx": ["api.getTeacherKpis", "api.listStudentsForTeacher", "api.listTeacherRoster"],
-  // Web TherapistHome dashboard reads today's schedule (listTodaySessions);
-  // the mobile home mirrors it with a today card linking to Sessions.
-  "TherapistHome.tsx": ["api.getTherapistKpis", "api.listCaseload", "api.listTodaySessions"],
+  // The KPI strips retired with the legacy homes (doc 06/07, W6 cleanup):
+  // the roster/caseload + today reads drive the recomposed homes, and the
+  // conversations read feeds each primary-action ladder.
+  "TeacherHome.tsx": ["api.listStudentsForTeacher", "api.listTeacherRoster", "api.listConversations"],
+  "TherapistHome.tsx": [
+    "api.listCaseload",
+    "api.listTodaySessions",
+    "api.getTherapistNotesDueCount",
+    "api.listConversations",
+  ],
   // Web SpecialNeedsExperience SlpPanel reads the richer ASHA articulation
   // detail (getSlpDetail) alongside the core special-needs read.
   "SpecialNeeds.tsx": ["api.getSpecialNeeds", "api.getSlpDetail"],
@@ -110,7 +122,10 @@ for (const [file, reads] of Object.entries(REQUIRED_READS)) {
 
 test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
   // Spot-check that new context reads are surfaced, not fetched-and-dropped.
-  assert.match(screen("ParentHome.tsx"), /summaryBits/);
+  // ParentHome: the dashboard read renders the Today chip row, and the IEP
+  // approval-state read renders the signature task (ladder/inbox).
+  assert.match(screen("ParentHome.tsx"), /MetricChipRow/);
+  assert.match(screen("ParentHome.tsx"), /signaturesWaiting/);
   assert.match(screen("TeacherHome.tsx"), /rosterSummary/);
   assert.match(screen("Tutors.tsx"), /remainingLabel/);
   // Settings' billing/team card (fed by getBilling/listPlans/listTeamMembers) is

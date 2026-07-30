@@ -240,7 +240,14 @@ export function registerRecommendationRoutes(
     async (request, reply) => {
       const scope = await requireLearnerScope(request, reply, request.params.learnerId);
       if (!scope) return;
-      if (!db) return { findings: [] };
+      // Monitoring discriminator (ATM-08): the UI must be able to tell
+      // "monitoring is not running" from "monitoring ran and found nothing".
+      // Derived from what actually executes: no DB → the reconciliation
+      // sweep never registered → off; DB → the deterministic monitor runs;
+      // the agent flag upgrades the label to model-assisted.
+      if (!db) return { findings: [], monitoring: "off" };
+      const { monitorAgentMode } = await import("../services/monitor-agent.js");
+      const monitoring = monitorAgentMode() !== "off" ? "model" : "deterministic";
       const { mainBrainFindings } = await import("@aivo/db");
       const { and, desc, eq } = await import("drizzle-orm");
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -294,6 +301,7 @@ export function registerRecommendationRoutes(
             resolvedReason: f.resolvedReason,
           };
         }),
+        monitoring,
       };
     },
   );

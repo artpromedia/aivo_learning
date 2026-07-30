@@ -1,0 +1,106 @@
+# Import the curriculum-reviewed v1 assessment bank into an environment's
+# platform database, through the same in-cluster relay tunnel the migration
+# workflows use (the DB has no public endpoint in either environment).
+#
+# Why this exists: assessment-svc serves baselines ONLY from a frozen,
+# review-approved bank in staging/production — with no bank imported, every
+# POST /api/baseline/:id/start fails closed ("no frozen assessment bank
+# found"). Staging gets its bank from the Provision workflow's import job;
+# production had no import path at all — this workflow is it.
+#
+# Safe to re-run: frozen versions are immutable and an identical re-import is
+# a no-op; a content mismatch on a frozen version fails the run instead of
+# mutating history. environment=production binds the production GitHub
+# Environment (reviewer approval).
+name: Import — Assessment bank
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [staging, production]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    name: Import frozen v1 bank (idempotent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Binds GitHub Environment approval; production requires a reviewer.
+    environment: ${{ inputs.environment }}
+    env:
+      NAMESPACE: ${{ inputs.environment == 'production' && 'aivo-prod' || 'aivo-staging' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - name: Preflight — fail closed on missing secrets
+        env:
+          KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.PRODUCTION_KUBE_CONFIG || secrets.STAGING_KUBE_CONFIG }}
+          DATABASE_URL: ${{ inputs.environment == 'production' && secrets.PRODUCTION_DATABASE_URL || secrets.STAGING_DATABASE_URL }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          fail=0
+          if [ -z "${KUBE_CONFIG}" ]; then
+            echo "::error title=No kubeconfig::the ${ENVIRONMENT} kubeconfig secret is empty — the database is reachable only through the in-cluster relay."
+            fail=1
+          fi
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::error title=No DATABASE_URL::the ${ENVIRONMENT} DB-URL secret is empty."
+            fail=1
+          fi
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install @aivo/db workspace (lockfile-pinned)
+        run: pnpm install --frozen-lockfile --filter @aivo/db...
+
+      - name: Write kubeconfig
+        env:
+          KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.PRODUCTION_KUBE_CONFIG || secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.kube"
+          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Tunnel to the database through the cluster (relay pod)
+        env:
+          DATABASE_URL: ${{ inputs.environment == 'production' && secrets.PRODUCTION_DATABASE_URL || secrets.STAGING_DATABASE_URL }}
+        run: bash scripts/ops/db-cluster-tunnel.sh up
+
+      - name: Import assessment-bank-v1 (frozen versions are immutable — identical re-import is a no-op)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          pnpm assessment:bank:import
+          {
+            echo "## Assessment bank import"
+            echo ""
+            echo "v1 bank imported (or already present) in the ${ENVIRONMENT} platform DB."
+            echo "Baselines in ${ENVIRONMENT} serve from this frozen, review-approved bank."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
+        if: failure()
+        run: bash scripts/ops/db-cluster-tunnel.sh diagnose
+
+      - name: Tear down the relay pod
+        if: always()
+        run: bash scripts/ops/db-cluster-tunnel.sh down

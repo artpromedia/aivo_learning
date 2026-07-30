@@ -40,7 +40,12 @@ async function driveToFinalizeReady(): Promise<string> {
     payload: { gradeBand: "3" },
   });
   assert.equal(start.statusCode, 200, start.body);
-  type Item = { servedActivityId: string; choices?: Array<{ id: string }>; support?: unknown };
+  type Item = {
+    servedActivityId: string;
+    servedItemId?: string;
+    choices?: Array<{ id: string }>;
+    support?: unknown;
+  };
   const body = start.json() as { sessionId: string; item?: Item; done: boolean };
   const sessionId = body.sessionId;
   let item = body.item;
@@ -54,6 +59,9 @@ async function driveToFinalizeReady(): Promise<string> {
       payload: {
         sessionId,
         servedActivityId: item.servedActivityId,
+        // Frozen-instance echo (ADR 0014 Decision 5): every serving carries
+        // its instance id and /respond must return it.
+        ...(item.servedItemId ? { servedItemId: item.servedItemId } : {}),
         response: item.choices?.[0]?.id ?? "0",
         responseTimeMs: 1200,
         // Supported-retest servings carry a `support` block and require the
@@ -97,6 +105,18 @@ before(async () => {
     VALUES (${learnerId}, ${tenantId}, ${userId}, ${parentId}, 'Test Learner', '3')
     ON CONFLICT (id) DO NOTHING
   `);
+  // Requirement-grade parent assessment (ADR 0014): completed + access trio
+  // + primary-parent respondent — satisfies the system-default readiness
+  // policy so the start/finalize gates admit these runs.
+  await db.execute(sql`
+    INSERT INTO parent_assessments
+      (tenant_id, learner_id, submitted_by, submitter_relationship,
+       verified_education_decision_authority, communication_mode,
+       device_interaction, response_method, responses, completed_at)
+    VALUES
+      (${tenantId}, ${learnerId}, ${parentId}, 'parent',
+       true, 'verbal', 'independent', 'touch_select', '{}'::jsonb, now())
+  `);
   adminToken = await signJWT({ sub: randomUUID(), role: "PLATFORM_ADMIN", tenantId } as any);
   foreignStaffToken = await signJWT({ sub: randomUUID(), role: "TEACHER", tenantId: otherTenantId } as any);
 });
@@ -108,7 +128,14 @@ after(async () => {
   await db.execute(sql`DELETE FROM learner_skill_mastery WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learner_profiles WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM baseline_readiness_snapshots WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM baseline_generated_items WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM adaptive_baseline_sessions WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM baseline_requirement_sets WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM adaptive_event_outbox WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM brain_clone_job_events WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM brain_clone_jobs WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM parent_assessments WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM brain_profile_changes WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learners WHERE id = ${learnerId}`);
   await db.execute(sql`DELETE FROM users WHERE id IN (${userId}, ${parentId})`);

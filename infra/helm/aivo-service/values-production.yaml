@@ -84,7 +84,6 @@ env:
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring:4317"
   RATE_LIMIT_ENABLED: "true"
   CACHE_TTL: "3600"
-
   # ---------------------------------------------------------------------------
   # Non-secret runtime configuration (decisions recorded in the credential
   # matrix; secrets NEVER go here — they live in the externalSecrets block).

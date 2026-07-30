@@ -70,6 +70,11 @@ def create_json_logger(service: str) -> logging.Logger:
 _counters: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
 _histograms: dict[str, list[float]] = defaultdict(list)
 
+# Prometheus-conventional latency buckets (seconds); mirrors the default
+# bucket list in packages/observability/src/index.ts so cross-service latency
+# panels line up.
+HISTOGRAM_BUCKETS: tuple[float, ...] = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10)
+
 
 def inc_counter(name: str, labels: dict[str, str] | None = None, value: float = 1.0) -> None:
     key = json.dumps(labels or {}, sort_keys=True)
@@ -81,6 +86,28 @@ def record_histogram(name: str, value: float, labels: dict[str, str] | None = No
     _histograms[f"{name}|{key}"].append(value)
 
 
+def _histogram_lines(name: str, labels_json: str, values: list[float]) -> list[str]:
+    """Prometheus exposition lines for one labeled histogram series.
+
+    Buckets are computed from the recorded raw observations at export time —
+    cumulative le buckets, +Inf, _sum and _count, matching the shape the TS
+    fastify plugin exports.
+    """
+    lv = json.loads(labels_json)
+    base = ",".join(f'{k}="{v}"' for k, v in lv.items())
+    lines: list[str] = []
+    for bucket in HISTOGRAM_BUCKETS:
+        count = sum(1 for v in values if v <= bucket)
+        label = f'{base},le="{bucket}"' if base else f'le="{bucket}"'
+        lines.append(f"{name}_bucket{{{label}}} {count}")
+    inf_label = f'{base},le="+Inf"' if base else 'le="+Inf"'
+    lines.append(f"{name}_bucket{{{inf_label}}} {len(values)}")
+    suffix = f"{{{base}}}" if base else ""
+    lines.append(f"{name}_sum{suffix} {sum(values)}")
+    lines.append(f"{name}_count{suffix} {len(values)}")
+    return lines
+
+
 def export_metrics() -> str:
     lines: list[str] = []
     for name, label_map in _counters.items():
@@ -89,7 +116,20 @@ def export_metrics() -> str:
             lv = json.loads(lj)
             ls = ",".join(f'{k}="{v}"' for k, v in lv.items())
             lines.append(f"{name}{{{ls}}} {val}" if ls else f"{name} {val}")
+    typed: set[str] = set()
+    for key, values in _histograms.items():
+        name, _, labels_json = key.partition("|")
+        if name not in typed:
+            lines.append(f"# TYPE {name} histogram")
+            typed.add(name)
+        lines.extend(_histogram_lines(name, labels_json or "{}", values))
     return "\n".join(lines)
+
+
+def reset_metrics_for_test() -> None:
+    """Clear all metric state (tests only — mirrors TS _resetMetrics)."""
+    _counters.clear()
+    _histograms.clear()
 
 
 # ── Middleware ───────────────────────────────────────────────────────────────

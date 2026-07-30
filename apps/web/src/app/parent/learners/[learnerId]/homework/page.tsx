@@ -4,6 +4,7 @@ import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Shield, BookOpen } from "lucide-react";
+import type { LessonRun } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -27,6 +28,17 @@ export default function HomeworkTab() {
   const name = learner.data?.firstName ?? tc("aLearner");
   const rows = runs.data ?? [];
   const cta = (s: string) => (s === "completed" ? t("view") : s === "in_progress" ? t("continue") : t("start"));
+  // Deep-link the PIN gate with THIS learner + the run's destination so the
+  // handoff survives the gate: a completed run reviews on /learner, everything
+  // else opens the tutor's stage. signInLearner re-validates returnTo
+  // server-side, so the query string is convenience, not authority.
+  const pinGateHref = (r: LessonRun) => {
+    const qs = new URLSearchParams({ learnerId });
+    if (learner.data?.firstName) qs.set("name", learner.data.firstName);
+    qs.set("run", r.id);
+    qs.set("returnTo", r.status === "completed" ? "/learner" : `/learner/stage/${r.tutorId}`);
+    return `/onboarding/pin-gate?${qs.toString()}`;
+  };
 
   return (
     <div>
@@ -55,7 +67,7 @@ export default function HomeworkTab() {
               >
                 {r.status.replace("_", " ")}
               </span>
-              <Button variant="secondary" size="sm" href="/onboarding/pin-gate">
+              <Button variant="secondary" size="sm" href={pinGateHref(r)}>
                 {cta(r.status)}
               </Button>
             </div>

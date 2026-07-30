@@ -30,12 +30,15 @@ import { Badges } from "@mobile/screens/Badges";
 import { Gradebook } from "@mobile/screens/Gradebook";
 import { Calm } from "@mobile/screens/Calm";
 import { Homework } from "@mobile/screens/Homework";
+import { HomeworkSession } from "@mobile/screens/HomeworkSession";
 import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { Complete } from "@mobile/screens/Complete";
 import { LearnerDetail } from "@mobile/screens/LearnerDetail";
+import { EditLearner } from "@mobile/screens/EditLearner";
 import { CareTeam } from "@mobile/screens/CareTeam";
+import { BaselineReadiness } from "@mobile/screens/BaselineReadiness";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { ParentHome } from "@mobile/screens/ParentHome";
 import { ParentIepReview } from "@mobile/screens/ParentIepReview";
@@ -66,6 +69,7 @@ import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
 import { ParentSessions } from "@mobile/screens/ParentSessions";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
+import { ResourceDetail } from "@mobile/screens/ResourceDetail";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
 import { IepLiving } from "@mobile/screens/IepLiving";
@@ -75,7 +79,9 @@ import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { parseDeepLink } from "@mobile/linking";
-import { resolveDeepRoute } from "@mobile/routeParity";
+import { resolveDeepRoute, type RouteIntentSource } from "@mobile/routeParity";
+import { topLevelScreens } from "@mobile/navigation/destinations";
+import { LinkRecovery } from "@mobile/screens/LinkRecovery";
 import { NavBadgeProvider } from "@mobile/navigation/navBadges";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
@@ -107,12 +113,14 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "badges": body = <Badges tablet={tablet} />; break;
     case "gradebook": body = <Gradebook tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
+    case "homework-session": body = <HomeworkSession tablet={tablet} />; break;
     case "quizzes": body = <Quizzes tablet={tablet} />; break;
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
     case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
+    case "link-recovery": body = <LinkRecovery />; break;
     default: body = <LearnerHome tablet={tablet} />;
   }
   if (tablet) {
@@ -197,7 +205,7 @@ function RoleSwitcher() {
 
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, screen, logout, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken } = useApp();
+  const { role, screen, logout, setScreen, navigate, detail, pendingInviteToken, setPendingInviteToken } = useApp();
   const [menu, setMenu] = React.useState(false);
 
   // A deep-linked invitation (already signed in) → the acceptance surface. The
@@ -207,10 +215,14 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     return (
       <AcceptInvite
         token={pendingInviteToken}
-        onAccept={(_r, learner) => {
+        onAccept={(inviteRole, learner) => {
           setPendingInviteToken(null);
-          setDetail({ kind: "learner", id: learner.id, title: learner.name });
-          setScreen("assessment");
+          // The accepted role travels WITH the assessment screen's context
+          // (detail.assessRole) — it is the relationship the submission is
+          // attributed to, so it must not be discarded here.
+          navigate("assessment", {
+            detail: { kind: "learner", id: learner.id, title: learner.name, assessRole: inviteRole },
+          });
         }}
         onCancel={() => setPendingInviteToken(null)}
       />
@@ -230,18 +242,25 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     );
   }
   const body =
+    screen === "link-recovery" ? <LinkRecovery /> :
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
+    role === "parent" && screen === "learner-edit" ? <EditLearner tablet={tablet} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :
     // Main Brain role surfaces (design handoff MB-11): parent gets the task
     // center + insights; teacher/therapist get the professional insights view.
     (role === "parent" || role === "caregiver") && screen === "brain" ? <ParentBrain tablet={tablet} /> :
     (role === "teacher" || role === "therapist") && screen === "adaptive" ? <BrainInsights tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
+    // Baseline Readiness Center (ADR 0014, board 1d): PARENT-ONLY — the
+    // canonical readiness projection names care-team members, which no other
+    // role (and never a learner) is entitled to browse from this surface.
+    role === "parent" && screen === "readiness" ? <BaselineReadiness tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :
     screen === "resources" ? <Resources tablet={tablet} /> :
+    (role === "parent" || role === "caregiver") && screen === "resource-detail" ? <ResourceDetail tablet={tablet} /> :
     // ParentSessions is guardian-generic (it resolves learners from the signed-in
     // user's id), and routeParity declares caregiver/sessions → ParentSessions,
     // so both guardian roles share the gate.
@@ -264,10 +283,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "parent" && screen === "iep-review" ? <ParentIepReview /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
-    role === "teacher" && screen === "assignments" ? <TeacherAssignments /> :
+    role === "teacher" && screen === "assignments" ? <TeacherAssignments tablet={tablet} /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
-    role === "teacher" && screen === "quizzes" ? <TeacherQuizzes /> :
+    role === "teacher" && screen === "quizzes" ? <TeacherQuizzes tablet={tablet} /> :
     role === "teacher" && screen === "iep" ? <TeacherIep /> :
     // Native Living-IEP vertical (teacher + therapist hold iep:read/iep:write;
     // per-learner access is re-verified server-side on every /api/iep/* call).
@@ -333,34 +352,54 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
 
-  // A general (non-invite, non-reset) link that arrives while signed out is
-  // held here and applied right after sign-in, so tapping a push from the
-  // lock screen still lands on the right surface once the user authenticates.
-  const heldPathRef = React.useRef<string[] | null>(null);
-
   // One typed router for EVERY link source — cold-start URL, foregrounded URL
   // events, and push-notification taps. Invite/reset links carry their tokens
   // to the dedicated surfaces; every other path resolves against the same
-  // route-parity table the audits check (resolveDeepRoute), which navigates
-  // real screens (learner detail, stage, calendar, …) and drops links that
-  // address a different role than the signed-in one. Malformed links no-op.
+  // route tables the audits check (resolveDeepRoute), producing a RouteIntent
+  // that travels WITH the history entry (ADR 0021). Fail-closed: a wrong-role
+  // or unsupported first-party link lands on the named recovery surface —
+  // never another role's screen, never a silent drop. Malformed links no-op.
   const routePath = React.useCallback(
-    (segments: string[], role: string | null): boolean => {
+    (link: { segments: string[]; query: Record<string, string>; fragment: string | null }, role: string | null, source: RouteIntentSource, receivedAt?: string): boolean => {
       if (!role) return false;
-      const target = resolveDeepRoute(role, segments);
-      if (!target) return false;
-      // One navigation carrying its own context, rather than three separate
-      // setters: the pushed history entry owns the learner/tutor it was opened
-      // for, so backing out of a deep link restores the previous screen's
-      // learner instead of leaving this one's id set globally.
-      navigate(target.screen, {
-        detail: target.learnerId ? { kind: "learner", id: target.learnerId, title: "" } : undefined,
-        stageTutor: target.stageTutor ?? undefined,
+      const resolved = resolveDeepRoute(role, link.segments, {
+        query: link.query,
+        fragment: link.fragment,
+        source,
+        ...(receivedAt ? { receivedAt } : {}),
+      });
+      if (!resolved) return false;
+      const { intent } = resolved;
+      if (resolved.status !== "match") {
+        navigate("link-recovery", { intent });
+        return true;
+      }
+      // Seed the parent destination first when a deep link opens a contextual
+      // screen on a cold stack, so hardware Back lands on the natural parent
+      // (roster, library, …) instead of closing the app.
+      const topLevel = topLevelScreens(role as Parameters<typeof topLevelScreens>[0]);
+      if (
+        intent.parentDestination !== intent.screen &&
+        topLevel.has(intent.parentDestination) &&
+        !topLevel.has(intent.screen)
+      ) {
+        navigate(intent.parentDestination);
+      }
+      // One navigation carrying its own context: the pushed history entry owns
+      // the intent (and the learner/tutor derived from it), so backing out of a
+      // deep link restores the previous entry's full context. A ?name carried
+      // by assessment/profile-review invitation links seeds the display title.
+      navigate(intent.screen, {
+        intent,
+        detail: intent.learnerContext
+          ? { kind: "learner", id: intent.learnerContext, title: intent.query.name ?? "" }
+          : undefined,
+        stageTutor: intent.params.tutorId ?? undefined,
       });
       return true;
     },
@@ -369,9 +408,14 @@ function Shell() {
   const authRoleRef = React.useRef(authRole);
   authRoleRef.current = authRole;
   const handleLink = React.useCallback(
-    (url: string | null) => {
+    (url: string | null, sourceHint?: RouteIntentSource) => {
       const link = parseDeepLink(url);
       if (!link) return;
+      if (link.kind === "foreign") {
+        // Not our host: never enters the in-app router. Hand to the OS browser.
+        void Linking.openURL(link.url).catch(() => {});
+        return;
+      }
       if (link.kind === "accept-invite") {
         setPendingInviteToken(link.token);
         return;
@@ -380,31 +424,47 @@ function Shell() {
         setPendingResetToken(link.query.token);
         return;
       }
-      if (!routePath(link.segments, authRoleRef.current)) {
-        // Signed out (or not yet booted): hold the destination for after sign-in.
-        if (!authRoleRef.current) heldPathRef.current = link.segments;
+      const source: RouteIntentSource =
+        sourceHint ?? (url && /^aivo:/i.test(url) ? "custom_scheme" : /^https?:/i.test(url ?? "") ? "universal_link" : "internal_link");
+      if (!routePath(link, authRoleRef.current, source)) {
+        // Signed out (or not yet booted): hold the ENTIRE link context — not
+        // segments only — for after sign-in, so query/fragment/source survive
+        // the authentication round-trip (ADR 0021).
+        if (!authRoleRef.current) {
+          setPendingDeepLink({
+            segments: link.segments,
+            query: link.query,
+            fragment: link.fragment,
+            source,
+            receivedAt: new Date().toISOString(),
+            heldWhileRole: null,
+          });
+        }
       }
     },
-    [routePath, setPendingInviteToken, setPendingResetToken],
+    [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink],
   );
 
   React.useEffect(() => {
-    Linking.getInitialURL().then(handleLink).catch(() => {});
+    Linking.getInitialURL().then((u) => handleLink(u)).catch(() => {});
     const sub = Linking.addEventListener("url", (e) => handleLink(e.url));
     // Notification taps (foreground, background, cold start) flow through the
     // exact same handler — the payload's `link` is a web-app path.
-    const detach = attachNotificationTapHandler(handleLink);
+    const detach = attachNotificationTapHandler((url) => handleLink(url, "push"));
     return () => { sub.remove(); detach(); };
   }, [handleLink]);
 
-  // Apply a link that arrived pre-auth once the user is signed in.
+  // Apply a link that arrived pre-auth (or is being retried across a role
+  // switch) once the session role DIFFERS from the one it was held under —
+  // that guard is what keeps a wrong-role retry from re-resolving under the
+  // old role before the switch lands.
   React.useEffect(() => {
-    if (authRole && heldPathRef.current) {
-      const held = heldPathRef.current;
-      heldPathRef.current = null;
-      routePath(held, authRole);
+    if (authRole && pendingDeepLink && pendingDeepLink.heldWhileRole !== authRole) {
+      const held = pendingDeepLink;
+      setPendingDeepLink(null);
+      routePath(held, authRole, held.source, held.receivedAt);
     }
-  }, [authRole, routePath]);
+  }, [authRole, pendingDeepLink, setPendingDeepLink, routePath]);
 
   // Register for push once signed in (best-effort, degrades if the native module
   // or permission is unavailable). Notification taps deep-link via the handler above.

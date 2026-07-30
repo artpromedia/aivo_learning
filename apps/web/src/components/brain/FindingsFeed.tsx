@@ -18,7 +18,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Activity } from "lucide-react";
 import { useResult } from "@/lib/api/useResult";
-import { listFindings } from "@/lib/api";
+import { getFindingsReport } from "@/lib/api";
 import type { MainBrainFinding } from "@/lib/api/main-brain";
 import { Card } from "@/components/primitives/Card";
 import {
@@ -81,7 +81,7 @@ export function FindingsFeed({
 }) {
   const t = useTranslations("brain.findings");
   const findings = useResult(
-    () => listFindings(learnerId, includeResolved ? "all" : "open"),
+    () => getFindingsReport(learnerId, includeResolved ? "all" : "open"),
     [learnerId, includeResolved],
   );
 
@@ -91,7 +91,11 @@ export function FindingsFeed({
   if (findings.status === "error") {
     return <HonestState kind="unavailable" name={learnerName} onRetry={findings.reload} />;
   }
-  const rows = findings.data ?? [];
+  const rows = findings.data?.findings ?? [];
+  // ATM-08: an empty feed with monitoring OFF is "not enabled", never
+  // "insufficient evidence" — the server says which (absent field = older
+  // server = unknown, which keeps the evidence framing).
+  const monitoringOff = findings.data?.monitoring === "off";
   return (
     <Card padding="md">
       <div className="mb-2.5 flex items-center gap-2">
@@ -101,7 +105,7 @@ export function FindingsFeed({
         </h2>
       </div>
       {rows.length === 0 ? (
-        <HonestState kind="insufficientEvidence" name={learnerName} />
+        <HonestState kind={monitoringOff ? "monitoringOff" : "insufficientEvidence"} name={learnerName} />
       ) : (
         <ul className="space-y-2.5">
           {rows.map((f) => (

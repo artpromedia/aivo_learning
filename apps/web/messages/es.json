@@ -302,7 +302,8 @@
       "addLearner": "Agregar estudiante",
       "assessment": "Evaluación",
       "ready": "Listo",
-      "plan": "Elegir plan"
+      "plan": "Elegir plan",
+      "school": "Escuela y plan de estudios"
     },
     "maybeLater": "Quizás más tarde",
     "back": "Atrás",
@@ -614,7 +615,22 @@
       "selectAll": "Selecciona todas las que correspondan.",
       "startDiscovery": "Comenzar el descubrimiento",
       "stepLabel": "Paso {current} de {total}",
-      "submitAssessment": "Enviar evaluación"
+      "submitAssessment": "Enviar evaluación",
+      "submitting": "Enviando su evaluación…",
+      "submittedGateTitle": "Evaluación enviada",
+      "submittedGateBody": "Sus respuestas ya forman parte del perfil de {name}. Lo siguiente: la línea base de descubrimiento de {name}.",
+      "submittedSyncing": "Enviada — sincronizando con el equipo de apoyo",
+      "submittedConfirmed": "Enviada y sincronizada",
+      "continueCta": "Continuar",
+      "submitSyncFailedTitle": "Guardada, pero aún sin sincronizar",
+      "submitSyncFailedBody": "Sus respuestas están guardadas de forma segura, pero no pudimos confirmar la sincronización con el registro del equipo de apoyo. Reintente ahora o vuelva más tarde — no se pierde nada.",
+      "submitSyncFailedRetry": "Reintentar sincronización",
+      "submitIncompleteTitle": "Aún faltan algunas respuestas",
+      "submitIncompleteBody": "{count, plural, one {# pregunta obligatoria está} other {# preguntas obligatorias están}} sin responder. \"No lo he observado\", \"no aplica\" y \"no estoy seguro\" también cuentan como respuestas.",
+      "submitIncompleteCta": "Ir a la primera sección pendiente",
+      "submitFailedTitle": "El envío no se completó",
+      "submitFailedBody": "Sus respuestas quedaron guardadas como borrador — no se pierde nada. Intente enviar de nuevo.",
+      "submitFailedRetry": "Intentar de nuevo"
     },
     "baseline": {
       "coachTag": "Aprenderé qué es lo mejor para ti",
@@ -719,6 +735,9 @@
       "supportAreas": "Áreas de apoyo",
       "title": "Conoce el Cerebro Virtual de {name}"
     },
+    "brainBuild": {
+      "continue": "Continuar a la configuración del PIN"
+    },
     "createPin": {
       "backToDashboard": "Volver al panel de padres",
       "confirmSubtitle": "Introduce los mismos 4 dígitos de nuevo para confirmar.",
@@ -741,6 +760,7 @@
       "forgot": "¿Olvidaste tu PIN?",
       "hi": "¡Hola, {name}!",
       "kidSafe": "Seguro para niños",
+      "pickLearner": "¿Quién va a aprender hoy?",
       "subtitle": "Escribe tus 4 números para abrir tu espacio de aprendizaje.",
       "title": "Introduce tu PIN"
     },
@@ -787,6 +807,59 @@
       "continueFreeInstead": "Continuar con Free por ahora",
       "retry": "Intentar de nuevo",
       "canceledNotice": "El pago se canceló — no se cobró tu tarjeta. Elige un plan cuando quieras."
+    },
+    "school": {
+      "title": "¿A qué escuela va {name}?",
+      "titleGeneric": "¿A qué escuela va tu estudiante?",
+      "subtitle": "Esto ayuda a AIVO a enseñar lo que su clase realmente está trabajando. Puedes omitirlo y conectarla más adelante.",
+      "modeLabel": "¿Qué tipo de escolarización tiene tu estudiante?",
+      "modes": {
+        "in_school": "Asiste a una escuela",
+        "homeschool": "Educación en casa",
+        "hybrid": "Una combinación de ambas",
+        "not_in_school": "Sin escuela por ahora",
+        "unknown": "Aún no lo sé"
+      },
+      "locationLabel": "Ubicación de la escuela",
+      "zipLabel": "Código postal",
+      "cityLabel": "Ciudad",
+      "regionLabel": "Estado / región",
+      "countryLabel": "País",
+      "privacy": "Con el código postal basta — nunca te pediremos la dirección de tu casa.",
+      "findDistricts": "Buscar distritos escolares",
+      "searching": "Buscando distritos…",
+      "candidatesTitle": "Distritos cerca de {location}",
+      "candidateSource": "Directorio de distritos del NCES",
+      "confidenceMost": "La mayor parte de {zip}",
+      "confidenceBorders": "Limita con {zip}",
+      "noneOfThese": "Ninguno de estos — buscar por nombre",
+      "searchDistrictPlaceholder": "Nombre del distrito",
+      "schoolLabel": "Escuela (opcional)",
+      "schoolPlaceholder": "Nombre de la escuela",
+      "externalSchoolHint": "¿No encuentras la escuela? Escribe su nombre — con eso nos basta.",
+      "schoolTypes": {
+        "public": "Pública",
+        "charter": "Chárter",
+        "private": "Privada",
+        "virtual": "En línea",
+        "homeschool_program": "Programa de educación en casa"
+      },
+      "gradeLabel": "Grado",
+      "yearLabel": "Año escolar",
+      "classroomLabel": "Docente o clase (opcional)",
+      "confirmCheck": "Sí, este es el distrito y la escuela de mi hijo o hija",
+      "confirmCta": "Confirmar escuela",
+      "skipCta": "Omitir por ahora",
+      "noMatchTitle": "No pudimos confirmar un distrito",
+      "noMatchBody": "No pasa nada — {name} comenzará con aprendizaje de su grado alineado a los estándares {framework}, y puedes conectar la escuela cuando quieras.",
+      "noMatchBodyNoFramework": "No pasa nada — tu estudiante comenzará con aprendizaje de su grado, y puedes conectar la escuela cuando quieras.",
+      "previewAligned": "Alineado a los estándares {framework}.",
+      "previewDisclaimer": "El ritmo de la escuela no está conectado.",
+      "homeschoolNote": "AIVO seguirá los objetivos del grado y el marco que elijas — nunca el ritmo de otra escuela.",
+      "confirmedToast": "Escuela confirmada para {name}",
+      "skippedToast": "Puedes conectar una escuela cuando quieras desde la pestaña Plan de estudios",
+      "resolveError": "No pudimos buscar distritos en este momento. Puedes reintentar, buscar por nombre u omitir este paso.",
+      "confirmError": "No pudimos guardar la conexión con la escuela. No se cambió nada — inténtalo de nuevo."
     }
   },
   "learner": {
@@ -1236,6 +1309,7 @@
       "hearIt": "Escúchalo",
       "ccLine": "Subtítulos: “{text}”",
       "speakFallback": "Lo dije — tocar también cuenta",
+      "sayItPractice": "Dilo en voz alta y, cuando lo hayas dicho, ¡toca el botón de abajo!",
       "stage": {
         "a11yDelete": "Borrar",
         "a11yEraser": "Borrador",
@@ -1314,7 +1388,8 @@
           "yourTurn": "Tu turno — ¡tócalo de vuelta!"
         }
       },
-      "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte."
+      "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte.",
+      "madeForHowYouLearn": "Hecho para tu forma de aprender."
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -1398,6 +1473,18 @@
       "surfaces": "Superficies",
       "supports": "Mis apoyos",
       "settings": "Ajustes"
+    },
+    "whyLesson": {
+      "chip": "¿Por qué esta lección?",
+      "classPlan": "Tu clase está trabajando en {unit} — ¡esta lección te ayuda con eso! 🎯",
+      "standards": "Esto es lo que aprenden los estudiantes de grado {grade} — ¡tú puedes! 🌟",
+      "fallback": "Esto es justo lo que necesitas en el punto donde estás — ¡sigue así! 🚀"
+    },
+    "waiting": {
+      "title": "¡Una persona mayor está preparando tu aventura de aprendizaje!",
+      "body": "No has hecho nada malo.",
+      "refresh": "Revisar otra vez",
+      "checking": "Revisando…"
     }
   },
   "parent": {
@@ -1470,6 +1557,9 @@
       "errorTitle": "No pudimos cargar el panel de {learner}",
       "glance": "Hoy de un vistazo",
       "greeting": "Hola, {name}.",
+      "greetingMorning": "Buenos días, {name}",
+      "greetingAfternoon": "Buenas tardes, {name}",
+      "greetingEvening": "Buenas noches, {name}",
       "homework": "Tarea",
       "homeworkEmpty": "Aún no hay tareas.",
       "homeworkMeta": "{count, plural, one {# problema} other {# problemas}}",
@@ -1508,6 +1598,7 @@
       "openLearning": "Abrir el aprendizaje de {learner}",
       "qa": {
         "careTeam": "Equipo de atención",
+        "resources": "Recursos",
         "messageTeam": "Enviar mensaje al equipo",
         "schedule": "Programar",
         "viewReports": "Ver informes"
@@ -1526,6 +1617,11 @@
       "viewFullIep": "Ver el informe completo del IEP",
       "iepUnavailableBody": "Los detalles del IEP no están disponibles en este momento. El resto del panel está actualizado; inténtalo de nuevo en un momento.",
       "primary": {
+        "baseline": {
+          "title": "Haz la evaluación inicial de 15 minutos con {name}",
+          "why": "Actividades lúdicas que encuentran el punto de partida adecuado — las lecciones de {name} se adaptan a partir de ella",
+          "cta": "Empezar la evaluación inicial"
+        },
         "brainReview": {
           "title": "Se actualizó el perfil de aprendizaje de {name} — tu revisión activa los cambios",
           "why": "Hace falta tu revisión antes de que los cambios se apliquen",
@@ -1538,6 +1634,11 @@
         "recommendation": {
           "title": "Nueva recomendación: {title}",
           "cta": "Revisar"
+        },
+        "iepSignature": {
+          "title": "La actualización del IEP de {name} está lista para tu firma",
+          "why": "Leerla y firmarla pone en efecto los cambios acordados",
+          "cta": "Leer y firmar"
         },
         "meetingSoon": {
           "title": "Comienza pronto: {title}",
@@ -1558,6 +1659,9 @@
       "inbox": {
         "open": "Abrir",
         "review": "Revisar",
+        "seeWhy": "Ver por qué",
+        "rebaseline": "Es hora de una nueva revisión de habilidades",
+        "start": "Empezar",
         "reply": "Responder",
         "see": "Ver",
         "due": "Vence {date}",
@@ -1570,6 +1674,8 @@
         "title": "La historia de progreso de {name}",
         "seeAll": "Progreso completo",
         "narrative": "{name} aprendió {days, plural, one {# día} other {# días}} esta semana.",
+        "onOwn": "Por su cuenta",
+        "withSupport": "Con apoyo",
         "noticed": "AIVO notó: {text}",
         "seeEvidence": "Ver la evidencia",
         "noActivity": "La historia de {name} empieza con la primera lección — todavía no hay nada que mostrar.",
@@ -1577,6 +1683,7 @@
       },
       "today": {
         "inLessonNow": "En una lección ahora — {title}",
+        "inLessonNowWith": "En una lección ahora — {subject} con {tutor}",
         "homeworkRow": "Tarea: {count, plural, one {# actividad} other {# actividades}} para acompañar",
         "streakValue": "{count} días",
         "streakLabel": "racha",
@@ -1595,6 +1702,12 @@
         "nextReview": "revisión {date}",
         "noGoals": "Aún no hay metas configuradas"
       },
+      "iepSignature": {
+        "title": "Una actualización del IEP está lista para firmar",
+        "waiting": "{count, plural, one {# firma pendiente} other {# firmas pendientes}}",
+        "chip": "Firma",
+        "cta": "Leer y firmar"
+      },
       "plan": {
         "title": "Tiempo de tutoría esta semana",
         "details": "Detalles del plan",
@@ -1612,7 +1725,12 @@
         "stepBaseline": "Hagan juntos la evaluación inicial de 15 minutos",
         "stepBaselineWhy": "Actividades divertidas que encuentran un punto de partida — pueden pausar cuando quieran",
         "startBaseline": "Comenzar la evaluación inicial",
+        "stepAssessment": "Termina tu cuestionario para padres",
+        "stepAssessmentWhy": "Unas preguntas para ti — las lecciones de {name} se adaptan con tus respuestas",
+        "finishAssessment": "Terminar el cuestionario",
         "stepFirstLesson": "Primera lección — se desbloquea después de la evaluación inicial",
+        "stepFirstLessonReady": "Primera lección — lista cuando quieras",
+        "startFirstLesson": "Abrir el aprendizaje",
         "stepInvite": "Invita a tu equipo de apoyo — opcional, cuando quieras",
         "invite": "Invitar",
         "whatNext": "Qué sigue",
@@ -1689,7 +1807,17 @@
         "status": "Estado",
         "subject": "Materia",
         "subtitle": "Las puntuaciones reflejan el dominio, no una clasificación: puntos de partida que AIVO usa para planificar.",
-        "title": "Libro de calificaciones"
+        "title": "Libro de calificaciones",
+        "category": "Categoría",
+        "points": "Puntos",
+        "due": "Entrega",
+        "feedback": "Comentarios del docente",
+        "overall": "Nota global",
+        "missing": "Faltante",
+        "assigned": "Asignado",
+        "notGraded": "Aún sin calificar",
+        "gradedOf": "{graded} de {total} calificados",
+        "noTeacherGrades": "Aún no hay trabajos calificados por el docente; la actividad de lecciones está en la pestaña Tareas."
       },
       "homework": {
         "continue": "Continuar",
@@ -1748,7 +1876,8 @@
         "overview": "Resumen",
         "progress": "Progreso",
         "team": "Equipo",
-        "work": "Trabajos"
+        "work": "Trabajos",
+        "readiness": "Preparación"
       },
       "team": {
         "empty": "Aún no hay miembros del equipo",
@@ -2058,6 +2187,7 @@
         "learningTips": "Consejos de aprendizaje"
       },
       "empty": "Aún no hay recursos",
+      "noMatches": "Ningún recurso coincide con tu búsqueda o filtro.",
       "emptyBody": "Estamos seleccionando guías para {learner}. Vuelve pronto.",
       "helpBody": "Nuestro equipo de apoyo está aquí con recursos, estrategias y próximos pasos.",
       "helpTitle": "¿Necesitas ayuda personalizada?",
@@ -2093,6 +2223,270 @@
           "title": "Celebrar los pequeños logros"
         }
       ],
+      "articleTakeaway": "Idea clave",
+      "printGuide": "Imprimir esta guía",
+      "articles": {
+        "building-reading-stamina-at-home": {
+          "intro": "La resistencia lectora es la capacidad de tu hijo de quedarse con un libro a gusto, sin frustración, sin inquietud y sin rendirse. Como la resistencia física, crece con práctica breve y constante, no con sesiones maratónicas. Estas rutinas la desarrollan poco a poco, unos minutos tranquilos cada vez.",
+          "sections": [
+            {
+              "heading": "Empieza con menos de lo que parece necesario",
+              "body": "Comienza con un tramo que tu hijo ya pueda terminar con éxito: incluso tres minutos cuentan. Cerrar la sesión con un «qué fácil estuvo» construye la confianza que hace posible la sesión de mañana. Es el éxito, no la lucha, lo que estira la resistencia."
+            },
+            {
+              "heading": "A la misma hora, en el mismo lugar",
+              "body": "Ancla la lectura a un momento que ya ocurre todos los días: después de la merienda, antes de dormir, justo cuando la mochila queda colgada en su gancho. Un horario predecible elimina la negociación diaria, y el rincón familiar se convierte en una señal que dice «ahora leemos»."
+            },
+            {
+              "heading": "Deja que elija el libro",
+              "body": "La resistencia crece más rápido con libros que tu hijo de verdad quiere abrir, aunque eso signifique el mismo libro de dinosaurios durante dos semanas o un cómic en lugar de una novela. Releer favoritos desarrolla fluidez; elegir crea sentido de pertenencia."
+            },
+            {
+              "heading": "Suma un minuto, no cinco",
+              "body": "Cuando el tramo actual resulte fácil durante una semana entera, añade un solo minuto. Los aumentos diminutos son invisibles para tu hijo, pero se acumulan rápido: un minuto más por semana equivale a media hora extra de lectura diaria antes de que termine el curso escolar."
+            },
+            {
+              "heading": "Que sea cálido, no calificado",
+              "body": "Siéntate cerca, ríete en las partes graciosas y deja pasar los errores sin corregir, a menos que tu hijo lo pida. Si una sesión sale mal, simplemente termínala antes y vuelve a intentarlo mañana: un día difícil nunca deshace el hábito, pero el temor sí puede."
+            }
+          ],
+          "takeaway": "Corto, exitoso y diario. Protege primero la calidez de la rutina, y los minutos se cuidarán solos."
+        },
+        "understanding-your-child-s-iep": {
+          "intro": "El IEP (Programa Educativo Individualizado) es el plan escrito que describe cómo la escuela apoyará el aprendizaje de tu hijo. Puede parecer denso, pero todos los IEP se componen de las mismas pocas secciones, y cuando sabes leer cada una, puedes abogar en todas.",
+          "sections": [
+            {
+              "heading": "Niveles actuales: dónde está tu hijo hoy",
+              "body": "A menudo llamada PLAAFP, esta sección describe las habilidades, fortalezas y necesidades actuales de tu hijo. Léela primero y léela con ojo crítico: todo lo demás del plan debería desprenderse de lo que está escrito aquí. Si no suena a tu hijo, dilo."
+            },
+            {
+              "heading": "Metas: hacia dónde va tu hijo",
+              "body": "Las metas anuales indican lo que se espera que tu hijo logre en un año, y cada una debería ser medible: tendrías que poder saber si se cumplió. Metas vagas como «mejorará la lectura» merecen cuestionarse; «leerá 60 palabras por minuto con un 95 % de precisión» es una meta que puedes seguir."
+            },
+            {
+              "heading": "Servicios: la ayuda que recibe tu hijo",
+              "body": "Esta sección enumera los apoyos concretos —instrucción especializada, terapia del habla, terapia ocupacional— con los minutos por semana, el tamaño del grupo y el lugar donde se imparten. Los minutos son compromisos, no estimaciones. Si un servicio cambia, el IEP debe actualizarse."
+            },
+            {
+              "heading": "Adaptaciones y modificaciones",
+              "body": "Las adaptaciones cambian CÓMO aprende tu hijo el mismo material: tiempo extra, pausas de movimiento, textos leídos en voz alta. Las modificaciones cambian QUÉ se enseña, como un currículo reducido. La diferencia importa para las calificaciones y los diplomas, así que asegúrate de que cada apoyo esté etiquetado correctamente."
+            },
+            {
+              "heading": "Informes de progreso y tus derechos",
+              "body": "El IEP indica cómo y cuándo recibirás noticias del progreso: al menos con la misma frecuencia que las boletas de calificaciones. Puedes solicitar una reunión del IEP en cualquier momento, no solo una vez al año, y deben contar con tu consentimiento antes de cambios importantes. Estar en desacuerdo es una parte protegida del proceso, no una falta contra él."
+            }
+          ],
+          "takeaway": "Lee primero los niveles actuales, insiste en metas medibles y recuerda: eres miembro de pleno derecho del equipo del IEP, todos los días del año."
+        },
+        "sensory-friendly-study-spaces": {
+          "intro": "Para muchos niños, lo más difícil de la tarea no es el trabajo en sí, sino el entorno. Un espacio de estudio amigable con los sentidos reduce las imágenes, los sonidos y las incomodidades que agotan la atención en silencio, para que más energía de tu hijo se dedique a aprender.",
+          "sections": [
+            {
+              "heading": "Elijan el lugar juntos",
+              "body": "Recorre la casa con tu hijo y observa dónde se instala de forma natural. Un rincón de la cocina puede superar a un escritorio dedicado si se siente seguro y cerca de ti. El mejor espacio es aquel al que tu hijo de verdad volverá mañana."
+            },
+            {
+              "heading": "Suaviza la luz y el sonido",
+              "body": "La luz intensa del techo y el ruido de fondo son los dos desgastes invisibles más comunes. Prueba una lámpara de escritorio cálida en lugar de la luz cenital, y ofrece audífonos o música instrumental suave. Observa qué hace tu hijo en el espacio —entrecerrar los ojos, sobresaltarse, buscar el silencio— y ajústalo en consecuencia."
+            },
+            {
+              "heading": "Deja que el cuerpo se mueva",
+              "body": "La quietud no es lo mismo que la concentración. Un cojín de equilibrio, una banda elástica entre las patas de la silla o el permiso para trabajar de pie pueden darle al cuerpo el estímulo que necesita para que la mente se asiente. Si tu hijo se inquieta, incorpora ese movimiento en lugar de combatirlo."
+            },
+            {
+              "heading": "Despeja el campo visual",
+              "body": "Un escritorio desordenado es un muro de pequeñas distracciones. Mantén a la vista solo los materiales de la tarea en curso y guarda el resto en una caja cerrada o un cajón. Una pared lisa o un separador sencillo frente al escritorio da a los ojos inquietos un lugar donde descansar."
+            },
+            {
+              "heading": "Arma un kit para calmarse",
+              "body": "Ten cerca una cajita con dos o tres objetos tranquilizadores que tu hijo elija: un juguete antiestrés, audífonos que reducen el ruido, una foto favorita, una botella de agua. Cuando empieza el agobio, el kit convierte «cálmate» de una orden en un lugar adonde ir."
+            }
+          ],
+          "takeaway": "Diseña con tu hijo, no para él: baja la luz, invita al movimiento, despeja el desorden y ten la calma al alcance de la mano."
+        },
+        "talking-about-feelings": {
+          "intro": "Los momentos para hablar de emociones no necesitan ser grandes conversaciones. Intercambios breves y predecibles —con palabras sencillas y sin presión— le enseñan a tu hijo que los sentimientos se pueden nombrar y compartir con seguridad. Estas frases te dan un punto de partida.",
+          "sections": [
+            {
+              "heading": "Nombrarlo para domarlo",
+              "body": "Un sentimiento con nombre es más fácil de manejar que una tormenta sin nombre. Ofrece etiquetas suaves como observaciones, no como veredictos: «Tienes los puños apretados… me pregunto si estás frustrado». Le estás prestando vocabulario a tu hijo mientras el suyo crece."
+            },
+            {
+              "heading": "Elige los momentos de calma",
+              "body": "En plena crisis es el peor momento para hablar de sentimientos: el cerebro pensante está desconectado. Reserva las conversaciones para momentos tranquilos y de conexión: en el coche, a la hora de dormir, lado a lado en vez de cara a cara. Habla DE las tormentas cuando brilla el sol."
+            },
+            {
+              "heading": "Frases que abren puertas",
+              "body": "Prueba con «¿Qué fue lo mejor y lo más difícil de hoy?», «Eso parecía complicado… ¿quieres contarme?», o simplemente «Aquí estoy para cuando quieras». Evita «¿Por qué hiciste eso?»: una pregunta con porqué le pide al niño explicar algo que muchas veces él mismo todavía no entiende."
+            },
+            {
+              "heading": "Usa imágenes y escalas",
+              "body": "Muchos niños pueden señalar antes de poder explicar. Una tabla de emociones, tarjetas con emojis o una escala sencilla del 1 al 5 de «¿qué tan grande es?» les da una forma de responder sin buscar palabras. Para los niños que hablan poco, estas herramientas SON la conversación: honra un dedo que señala como una frase completa."
+            },
+            {
+              "heading": "Da el ejemplo en voz alta",
+              "body": "Deja que tu hijo te escuche nombrar tus propios sentimientos y gestionarlos: «Me siento con prisa, así que voy a respirar hondo tres veces». Le estás demostrando que todos tenemos sentimientos, y que todos podemos tener estrategias también."
+            }
+          ],
+          "takeaway": "Que sea breve, que sea en calma, y que señalar cuente como hablar. Cada sentimiento nombrado es un ahorro de habilidades para los días difíciles."
+        },
+        "visual-schedules-that-stick": {
+          "intro": "Un horario visual le muestra a tu hijo la forma de su día en imágenes o palabras que puede ver, en lugar de instrucciones que debe retener en la memoria. Bien hecho, reduce las batallas en las transiciones, porque el mensajero pasa a ser el horario, no tú.",
+          "sections": [
+            {
+              "heading": "Por qué ver funciona mejor que oír",
+              "body": "Las instrucciones habladas se desvanecen en cuanto se dicen, y la memoria de trabajo suele ser el eslabón más débil en los aprendices en desarrollo. Un horario visual permanece en su sitio. Tu hijo puede consultarlo tantas veces como necesite sin preguntar, sin que se lo recuerden y sin sentirse regañado."
+            },
+            {
+              "heading": "Ajusta el formato a tu hijo",
+              "body": "Usa fotos de sus rutinas reales para niños pequeños o que apenas leen, íconos sencillos para lectores principiantes y listas escritas cortas para lectores seguros. Menos pasos es mejor: de tres a cinco elementos cubren la mayoría de las rutinas sin abrumar la vista."
+            },
+            {
+              "heading": "Constrúyanlo juntos",
+              "body": "Deja que tu hijo tome las fotos, coloque las tarjetas o escriba las palabras. Un horario que ayudó a crear es suyo, y los niños siguen sus propios planes con mucha más disposición que los planes que les imponen."
+            },
+            {
+              "heading": "Ponlo donde ocurre la rutina",
+              "body": "El horario de la mañana va a la altura del niño junto a la puerta de su habitación, no en el panel familiar al otro lado de la casa. Añade una forma de marcar el avance: voltear tarjetas, mover una pinza de ropa, marcar una casilla. Ese pequeño «listo» físico es profundamente satisfactorio y mantiene vivo el horario."
+            },
+            {
+              "heading": "Prepara los cambios con una tarjeta de cambio",
+              "body": "La vida se desvía, y los horarios rígidos se rompen. Introduce una tarjeta especial de «hoy hay algo diferente» y colócala en el horario cuando los planes cambien, idealmente con aviso. Practicar pequeñas sorpresas planeadas enseña flexibilidad: la tarjeta de cambio hace predecible incluso lo inesperado."
+            }
+          ],
+          "takeaway": "Pocos pasos, a la altura del niño, construido juntos… y una tarjeta de cambio para que el horario se doble en lugar de romperse."
+        },
+        "phonics-games-for-ages-6-8": {
+          "intro": "La fonética es el puente entre las letras y los sonidos, y entre los seis y los ocho años se cruza mejor a ritmo de juego. Estos juegos toman minutos, casi no necesitan materiales y convierten la práctica de sonidos en algo que tu hijo pide repetir.",
+          "sections": [
+            {
+              "heading": "Cacerías de sonidos",
+              "body": "Elige un sonido del día —por ejemplo, la /s/— y búsquenlo por todas partes: en las cajas de cereal, en los letreros de la calle, en las palabras de la cena. Encontrar un sonido en su ambiente natural entrena el oído mucho mejor que una hoja de ejercicios, y el trayecto en coche se convierte en el aula."
+            },
+            {
+              "heading": "Unir sonidos, pero en versión divertida",
+              "body": "Di una palabra estirada en sus sonidos —«g…a…to»— y pide a tu hijo que la junte de golpe; luego intercambien papeles. Usen voces graciosas: voz de robot para estirar, voz de cohete para unir rápido. La risa mantiene las repeticiones, y las repeticiones forman lectores."
+            },
+            {
+              "heading": "Rayuela de letras y sonidos",
+              "body": "Dibuja con tiza unas letras en el suelo o pega tarjetas en el piso. Di un sonido, y tu hijo salta a la letra que lo produce. El movimiento ancla la memoria: muchos niños fijan la relación letra-sonido más rápido con los pies que con tarjetas de memoria."
+            },
+            {
+              "heading": "Cambiapalabras con letras imantadas",
+              "body": "Forma una palabra sencilla como «sol» con letras imantadas y luego cambia una letra para crear otra palabra: sol, sal, mal, mar. Los cambios de una sola letra muestran con precisión cómo los sonidos se convierten en escritura, que es todo el juego de la fonética en miniatura."
+            },
+            {
+              "heading": "Rondas cortas que terminan con un logro",
+              "body": "Cinco minutos concentrados valen más que veinte a regañadientes. Detente mientras siga siendo divertido, celebra las palabras que salieron bien y deja pasar los sonidos fallados sin darles importancia: volverán a aparecer mañana. La meta es un niño que ve los juegos de sonidos como un premio."
+            }
+          ],
+          "takeaway": "Minutos, movimiento y humor: rondas breves y juguetonas construyen el puente entre letras y sonidos más rápido que cualquier ejercicio repetitivo."
+        },
+        "preparing-for-an-iep-meeting": {
+          "intro": "Una reunión del IEP sale mejor cuando llegas siendo lo que ya eres: la persona que mejor conoce a tu hijo. Un poco de preparación —una carpeta, algunas observaciones y una lista corta de preguntas— convierte la reunión de algo que te sucede en algo que ayudas a dirigir.",
+          "sections": [
+            {
+              "heading": "Qué llevar",
+              "body": "Lleva el IEP vigente con tus notas al margen, boletas de calificaciones o trabajos recientes, cualquier evaluación externa y un cuaderno. Si algo en casa cuenta la historia —un video de una tarea cuesta arriba, un registro de lectura—, llévalo también. El papel hace que tus argumentos perduren."
+            },
+            {
+              "heading": "Anota tus observaciones",
+              "body": "Antes de la reunión, apunta de cinco a diez cosas concretas que ves en casa: qué desata la frustración, qué ayuda, qué dice tu hijo de la escuela. Lo específico vence a lo general: «la tarea toma dos horas y termina en lágrimas las noches de hojas de ejercicios» mueve a un equipo más que «la tarea es difícil»."
+            },
+            {
+              "heading": "Preguntas que vale la pena hacer",
+              "body": "¿Cómo se mide el progreso en cada meta y puedo ver los datos? ¿Cómo es este servicio en la práctica: quién, dónde, con qué frecuencia? ¿Qué tendría que pasar para añadir o aumentar un apoyo? Si no estamos de acuerdo, ¿cuáles son los siguientes pasos? Anótalas; las reuniones avanzan rápido."
+            },
+            {
+              "heading": "Conoce quién está en la sala",
+              "body": "Un equipo típico incluye a un docente de educación general, un docente de educación especial, alguien capacitado para interpretar evaluaciones y un representante del distrito que puede comprometer recursos. Puedes llevar a quien quieras: alguien de confianza que tome notas, una persona defensora, un terapeuta. Nunca tienes que asistir a solas."
+            },
+            {
+              "heading": "Cierra el círculo después",
+              "body": "Antes de irte, repite en voz alta lo acordado y quién hará qué para cuándo. Da seguimiento con un correo breve que resuma lo que entendiste: se convierte en el registro escrito. Luego compara el siguiente informe de progreso con el nuevo plan, y solicita una reunión de seguimiento si la realidad se aleja del papel."
+            }
+          ],
+          "takeaway": "Una carpeta, cinco observaciones y un seguimiento por escrito: con preparación dejas de ser público y pasas a coescribir el plan."
+        },
+        "movement-breaks-that-refocus": {
+          "intro": "La atención es un músculo que se cansa, y para muchos niños la forma más rápida de recuperarla es a través del cuerpo. Una pausa activa de dos minutos entre tareas no es tiempo de aprendizaje perdido: es lo que hace posible el siguiente tramo de aprendizaje.",
+          "sections": [
+            {
+              "heading": "Por qué el movimiento reinicia la atención",
+              "body": "Quedarse quieto exige esfuerzo por sí mismo, y ese esfuerzo compite con el pensar. Ráfagas breves de movimiento aumentan el estado de alerta y liberan la inquietud física que, de otro modo, se escapa en forma de movimientos nerviosos, posturas desplomadas o miradas perdidas. Dos minutos de movimiento suelen comprar veinte de concentración."
+            },
+            {
+              "heading": "Un menú de dos minutos",
+              "body": "Ten un menú corto del que tu hijo elija: diez saltos de tijera, caminatas de animales por el pasillo, flexiones contra la pared, subir las escaleras, baile de estatuas con una canción o cinco saltos de estrella lentos. Elegir de un menú mantiene la pausa contenida: la decisión es QUÉ movimiento, no SI se vuelve al trabajo."
+            },
+            {
+              "heading": "Prográmalas entre tareas, no en medio",
+              "body": "Coloca las pausas en las costuras naturales: al terminar una hoja de ejercicios, entre materias, cuando está por empezar una tarea difícil. Las pausas a mitad de tarea dificultan el regreso. Si ves que la concentración se deshilacha, termina una pieza pequeña —«dos problemas más»— y luego a moverse."
+            },
+            {
+              "heading": "Hazlas predecibles",
+              "body": "Las pausas funcionan mejor como parte programada de la rutina, no como premio por esforzarse ni como respuesta al mal comportamiento. «Trabajamos diez minutos y luego una tarjeta de movimiento» elimina la negociación. Un temporizador visual durante la pausa hace que el final sea justo en vez de repentino."
+            },
+            {
+              "heading": "Observa qué reenfoca de verdad",
+              "body": "Cada niño es distinto: algunos se calman después de saltar con toda su energía, otros necesitan empujar o estirarse despacio, y algunos se aceleran en vez de calmarse tras el movimiento desenfrenado. Observa los cinco minutos POSTERIORES a cada tipo de pausa y quédate con lo que calma. El mejor menú es el que escribe la observación."
+            }
+          ],
+          "takeaway": "Programa movimiento breve en las costuras del trabajo, ofrece un menú y conserva los movimientos que demuestran traer de vuelta la concentración."
+        },
+        "reading-together-10-minutes-a-day": {
+          "intro": "Diez minutos de lectura compartida al día es uno de los hábitos más rentables que una familia puede mantener: lo bastante pequeño para sobrevivir a las noches ocupadas, lo bastante grande para acumular miles de palabras al año. Esta es la rutina completa, lista para imprimir y pegar en el refrigerador.",
+          "sections": [
+            {
+              "heading": "Fija el ancla",
+              "body": "Elige un único horario fijo —después de cenar, antes de apagar la luz— y protégelo como una cita. La misma hora cada día es lo que convierte diez minutos en un hábito; y es el hábito, no ninguna sesión suelta, lo que forma al lector."
+            },
+            {
+              "heading": "La rutina, paso a paso",
+              "body": "Minuto 1: acomódense en el mismo rincón acogedor y que el niño elija el libro. Minutos 2 a 8: lean juntos —lees tú, lee él, o se alternan las páginas—. Minuto 9: comenten una sola cosa: un momento favorito, una apuesta sobre lo que viene. Minuto 10: marquen el día como cumplido en el registro y digan qué salió bien."
+            },
+            {
+              "heading": "Turnos a la medida de tu lector",
+              "body": "Con lectores nuevos, prueba la lectura en eco (tú lees una línea y él la repite) o la lectura a coro (los dos juntos). Con lectores en crecimiento, altérnense las páginas. Con cualquier lector en una noche de cansancio, simplemente léele TÚ: escuchar leer también construye vocabulario, comprensión y esas asociaciones cálidas que mantienen a los lectores leyendo."
+            },
+            {
+              "heading": "Registra las rachas sin presión",
+              "body": "Una cadena de papel, una fila de calcomanías o una lista de casillas hace visible y satisfactoria la racha. Mantenla libre de presión: un día perdido sencillamente se queda sin marca, y mañana se empieza de nuevo. El registro existe para celebrar la constancia, nunca para avergonzar por un hueco."
+            },
+            {
+              "heading": "Tu lista diaria para imprimir",
+              "body": "Pégala donde leen: ☐ Misma hora, mismo lugar ☐ El niño eligió el libro ☐ Leímos 8 minutos ☐ Comentamos un momento ☐ Marcamos el registro. Cinco casillas, diez minutos, listo: imprime esta guía y la rutina queda en la pared esta misma noche."
+            }
+          ],
+          "takeaway": "La misma hora, su libro, ocho minutos de lectura, un minuto de charla y una marca en el registro… cada día que se pueda."
+        },
+        "celebrating-small-wins": {
+          "intro": "Para un niño que se esfuerza el doble por la mitad del progreso visible, la motivación vive o muere según alguien note las cosas pequeñas. Celebrar los pequeños logros no es bajar el listón: es iluminar la escalera para que tu hijo siga subiendo.",
+          "sections": [
+            {
+              "heading": "Por qué los pequeños logros importan más",
+              "body": "Los grandes hitos son raros por definición; si el elogio los espera, pasan semanas sin una sola señal de éxito. Los pequeños logros —un minuto más de concentración, una tarea retomada tras la frustración— llegan a diario. Notarlos le enseña a tu hijo que el esfuerzo se ve y que el progreso es real."
+            },
+            {
+              "heading": "Elogia lo específico, no lo general",
+              "body": "Un «buen trabajo» resbala; un «seguiste adelante aunque esa página era difícil» llega. Nombra exactamente lo que viste y lo que costó. El elogio específico también instruye: le dice a tu hijo con precisión qué conducta vale la pena repetir."
+            },
+            {
+              "heading": "Celebra el esfuerzo y la estrategia por encima del resultado",
+              "body": "Elogia el método: probar una segunda estrategia, pedir ayuda, respirar para calmarse antes de responder. Los resultados tambalean por razones que los niños no controlan; el esfuerzo y la estrategia siempre son suyos. Ese es el motor que quieres alimentar."
+            },
+            {
+              "heading": "Crea pequeños rituales",
+              "body": "Un saludo secreto de manos, un frasco de logros que recibe un pompón, un «mejor momento» compartido en la cena, un repaso de los logros de la semana cada viernes. Los rituales no cuestan nada y les dan a los logros un lugar donde vivir: el frasco llenándose ES el progreso hecho visible."
+            },
+            {
+              "heading": "Mantén los premios ligeros",
+              "body": "Los sistemas de premios pesados pueden enseñar, sin querer, que aprender solo vale la pena si se paga. Deja que la conexión sea la moneda: tu alegría genuina, contarle el logro a la abuela, elegir los panqueques del fin de semana. Si usas premios tangibles, que sean pequeños, ocasionales y ligados al esfuerzo."
+            }
+          ],
+          "takeaway": "Nota a diario, elogia con precisión y ritualiza con ligereza: un niño que se siente visto en los pasos pequeños sigue dándolos."
+        }
+      },
       "messageTeam": "Enviar mensaje al equipo",
       "readGuide": "Leer guía",
       "recommended": [
@@ -2595,6 +2989,257 @@
       "emptyTitle": "Aún no hay estudiantes",
       "emptyBody": "Añade un estudiante para empezar a seguir su progreso.",
       "addLearner": "Añadir un estudiante"
+    },
+    "curriculum": {
+      "title": "Plan de estudios",
+      "subtitle": "Qué está aprendiendo {name}, de dónde viene y cómo se mantiene al día.",
+      "states": {
+        "DISTRICT_CONNECTED": "Conectado al plan de estudios de {district}",
+        "CLASSROOM_CONNECTED": "Siguiendo el plan de {teacherOrClass}",
+        "STANDARDS_ALIGNED": "Alineado a los estándares {framework}",
+        "STANDARDS_ALIGNED_disclaimer": "El ritmo de la escuela no está conectado.",
+        "TEACHER_REQUESTED": "Plan de estudios solicitado a {teacher}",
+        "TEACHER_WORKING": "{teacher} está preparando el plan",
+        "NEEDS_REVIEW": "Necesita revisión antes de poder usarse para enseñar",
+        "SCHEDULED": "Comienza el {date}",
+        "STALE_OR_EXPIRED": "Es del año escolar pasado — necesita actualizarse",
+        "NO_MATCH": "No pudimos confirmar un distrito",
+        "FALLBACK": "Aprendizaje del nivel de grado mientras se completa la conexión con la escuela"
+      },
+      "nowLearning": "Aprendiendo ahora",
+      "sourceLabel": "Fuente",
+      "verifiedLabel": "Verificado el {date}",
+      "notVerified": "Aún sin verificar",
+      "requestCta": "Pídele al docente el plan de la clase",
+      "requestAgain": "Solicitar de nuevo",
+      "cancelRequest": "Cancelar solicitud",
+      "resendRequest": "Reenviar",
+      "changeSchool": "Cambiar de escuela o ubicación",
+      "history": "Historial del plan de estudios",
+      "affiliationHistory": "Cambios de escuela",
+      "upcoming": "A partir del {date}",
+      "requestTimeline": {
+        "sent": "Solicitud enviada",
+        "accepted": "El docente aceptó",
+        "working": "Plan en curso",
+        "published": "Publicado"
+      },
+      "requestExpires": "Vence el {date}",
+      "requestSentToast": "Solicitud enviada a {teacher} — vence el {date}",
+      "requestCancelledToast": "Solicitud cancelada",
+      "requestResentToast": "Solicitud reenviada — vence el {date}",
+      "composer": {
+        "title": "Pídele a un docente el plan de la clase",
+        "subtitle": "El docente comparte lo que la clase está trabajando. Solo ve el nombre de {name}, su grado y esta materia.",
+        "existingTeacher": "Un docente que ya está en el equipo",
+        "byEmail": "Invitar a un docente por correo electrónico",
+        "emailLabel": "Correo electrónico escolar del docente",
+        "subjectLabel": "Materia",
+        "gradeLabel": "Grado",
+        "courseLabel": "Curso (opcional)",
+        "yearLabel": "Año escolar",
+        "termLabel": "Periodo",
+        "messageLabel": "Mensaje para el docente (opcional)",
+        "messagePlaceholder": "Cualquier cosa que ayude al docente a compartir el plan correcto.",
+        "send": "Enviar solicitud",
+        "seatLimit": "Tu plan no tiene espacio para otro docente en el equipo de este estudiante.",
+        "manageTeam": "Gestionar el equipo",
+        "duplicate": "Ya se había invitado — en su lugar, reenviamos la solicitud.",
+        "deliveryFailed": "La solicitud se guardó, pero el correo no se pudo entregar. Puedes reenviarla."
+      },
+      "empty": {
+        "title": "Aún no hay una escuela conectada",
+        "body": "Conecta la escuela de {name} para que las lecciones sigan lo que su clase está trabajando.",
+        "cta": "Conectar una escuela"
+      },
+      "resolverDown": "No podemos conectar con el servicio de plan de estudios en este momento — mostramos el último estado conocido.",
+      "readOnly": "Tienes acceso de solo lectura. Pide al padre o madre de {name} que haga los cambios.",
+      "whyThis": "¿Por qué esto?",
+      "sources": {
+        "teacher_uploaded_plan": "Plan del docente",
+        "school_curriculum": "Plan de estudios de la escuela",
+        "district_curriculum": "Plan de estudios del distrito",
+        "jurisdictional_curriculum": "Estándares estatales",
+        "homeschool_framework": "El marco que elegiste",
+        "grade_level_fallback": "Base del nivel de grado"
+      }
+    },
+    "readiness": {
+      "title": "Preparación de la línea base",
+      "subtitle": "Lo que AIVO está esperando antes de que pueda comenzar la línea base de {learner}.",
+      "asOf": "Actualizado: {time}",
+      "banner": {
+        "ready": "Lista",
+        "readyBody": "Todo lo requerido está completo. {learner} puede comenzar la línea base cuando ambos estén listos.",
+        "readyCta": "Comenzar la línea base",
+        "readyOptionalPending": "Lista — aportes opcionales pendientes",
+        "readyOptionalPendingBody": "{learner} puede comenzar ahora. Los aportes opcionales que lleguen después se convierten en una actualización del perfil — nunca bloquean nada.",
+        "waiting": "Esperando {n, plural, one {1 aporte requerido} other {# aportes requeridos}}",
+        "waitingBody": "La línea base comienza en cuanto se confirme cada aporte requerido de la lista.",
+        "waitingCta": "Revise la lista a continuación",
+        "needsDecision": "Requiere su decisión",
+        "needsDecisionBody": "Un aporte requerido no puede completarse por sí solo — elija abajo entre enviar un recordatorio, reemplazarlo o eximirlo.",
+        "blockedByPolicy": "Bloqueado por la política de su {org} — contacte a {owner}",
+        "blockedByPolicyNoOwner": "Bloqueado por la política de su {org}",
+        "blockedByPolicyBody": "Un requisito establecido por su {org} sigue abierto. No puede eximirlo aquí — el responsable de la política puede ayudar con excepciones.",
+        "orgDistrict": "distrito",
+        "orgSchool": "escuela",
+        "orgProgramme": "programa"
+      },
+      "gates": {
+        "requiredTitle": "Requerido antes de la línea base",
+        "optionalTitle": "Aportes opcionales",
+        "optionalNeverBlocks": "Opcional — nunca bloquea a {learner}",
+        "emptyRequired": "No se requiere nada más — con usted es suficiente.",
+        "dueBy": "Fecha límite: {date}",
+        "documentRow": "Documento",
+        "unnamedMember": "Aún sin asignar"
+      },
+      "chip": {
+        "requiredParent": "Requerido · usted lo eligió",
+        "requiredOrg": "Requerido · política de {org}",
+        "requiredSystem": "Requerido · mínimo del sistema",
+        "optional": "Opcional",
+        "waived": "Eximido"
+      },
+      "evidence": {
+        "notStarted": "Sin comenzar",
+        "draftSaved": "Borrador guardado",
+        "submittedSyncing": "Enviado — sincronizando",
+        "submittedSyncingNote": "No cuenta hasta confirmarse",
+        "confirmedCounted": "Confirmado — contado ✓",
+        "syncFailed": "Enviado — la confirmación falló, reintentando"
+      },
+      "memberStatus": {
+        "not_invited": "Aún sin invitar",
+        "invited": "Invitado · sin aceptar",
+        "accepted": "Aceptó · sin comenzar",
+        "in_progress": "En curso",
+        "submitted_sync_pending": "Enviado — sincronizando",
+        "submitted_sync_failed": "Enviado — falló la confirmación",
+        "completed": "Completado",
+        "declined": "Rechazó",
+        "expired": "Invitación vencida",
+        "suspended": "Acceso en pausa",
+        "revoked": "Acceso retirado",
+        "invalid": "Ya no cuenta",
+        "waived": "Eximido"
+      },
+      "actions": {
+        "remind": "Recordar",
+        "reminded": "Recordatorio enviado",
+        "replace": "Reemplazar",
+        "waive": "Eximir",
+        "reinstate": "Requerir de nuevo",
+        "working": "Procesando…"
+      },
+      "replaceDialog": {
+        "title": "Reemplazar a este colaborador",
+        "body": "Su invitación se retira y el requisito pasa a la nueva persona. Nada que ya esté confirmado se elimina.",
+        "emailLabel": "Correo del nuevo colaborador",
+        "confirm": "Reemplazar",
+        "cancel": "Cancelar"
+      },
+      "waiveSheet": {
+        "title": "¿Eximir este requisito?",
+        "reasonLabel": "¿Por qué lo exime?",
+        "reasonUnavailable": "Esta persona no está disponible por ahora",
+        "reasonEnough": "Tenemos suficientes aportes sin él",
+        "reasonOther": "Otro motivo",
+        "noteLabel": "Agregar una nota (opcional)",
+        "consequence": "AIVO dejará de esperar este aporte antes de la línea base de {learner}.",
+        "reversible": "Esto es reversible — puede requerirlo de nuevo en cualquier momento, y nada se elimina.",
+        "confirm": "Eximir requisito",
+        "cancel": "Cancelar"
+      },
+      "history": {
+        "title": "Historial de requisitos y evidencias",
+        "show": "Mostrar historial",
+        "hide": "Ocultar historial",
+        "empty": "Aún no hay verificaciones de preparación registradas.",
+        "canStartYes": "Podía comenzar",
+        "canStartNo": "Aún no podía comenzar",
+        "canFinalizeYes": "Podía finalizar",
+        "canFinalizeNo": "Aún no podía finalizar",
+        "policyVersion": "Política v{version}",
+        "error": "No se pudo cargar el historial."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Evaluación del padre o madre",
+        "caregiver_assessment": "Evaluación del cuidador",
+        "teacher_assessment": "Evaluación del docente",
+        "therapist_assessment": "Evaluación del terapeuta",
+        "iep_document": "Documento IEP",
+        "support_plan": "Plan de apoyo",
+        "other_authorized_evidence": "Otra evidencia autorizada"
+      },
+      "blockers": {
+        "notInvited": "Aún no se ha invitado a un miembro requerido del equipo",
+        "invitePending": "Una invitación sigue pendiente de aceptación",
+        "assessmentIncomplete": "Una evaluación requerida aún no está terminada",
+        "declined": "Un miembro requerido del equipo rechazó la invitación",
+        "inviteExpired": "Una invitación venció",
+        "suspended": "El acceso de un miembro requerido del equipo está en pausa",
+        "revoked": "El acceso de un miembro requerido del equipo fue retirado",
+        "documentMissing": "Falta un documento requerido",
+        "generic": "Falta un aporte requerido"
+      },
+      "error": "No se pudo cargar la preparación de la línea base.",
+      "actionFailed": "Eso no se completó — no se cambió nada. Intente de nuevo."
+    },
+    "careTeam": {
+      "requirementColumn": "Requisito de línea base",
+      "noRequirement": "Sin requisito de línea base",
+      "contributedBadgeNote": "Aportó — no es prueba del requisito",
+      "readinessLink": "Abrir preparación de la línea base",
+      "twoSwitches": {
+        "title": "Acceso y requisito",
+        "accessLabel": "Acceso",
+        "accessDesc": "Lo que puede ver y hacer para {learner}. Se administra en el miembro.",
+        "requirementLabel": "Requerido para la línea base",
+        "requirementDesc": "Si AIVO espera su aporte antes de la línea base de {learner}.",
+        "previewChange": "AIVO esperaría {next} aportes requeridos en lugar de {current}.",
+        "previewNoChange": "Sin cambios en lo que AIVO espera.",
+        "save": "Guardar requisito",
+        "saving": "Guardando…",
+        "saved": "Guardado — preparación actualizada.",
+        "failed": "El cambio no se guardó. No se cambió nada — intente de nuevo.",
+        "orgManaged": "Definido por la política de su {org} — administrado por su {org}."
+      },
+      "contributors": {
+        "title": "Colaboradores de la evaluación",
+        "subtitle": "El mismo equipo, visto por instrumento: quién debe cada evaluación para {learner}."
+      },
+      "step": {
+        "title": "¿Quién debería contribuir?",
+        "subtitle": "AIVO también puede aprender de docentes, cuidadores y terapeutas. Invite a quien quiera — o a nadie.",
+        "justYouTitle": "Con usted es suficiente",
+        "justYouBody": "No se requiere nada más. {name} puede comenzar justo después de este paso, y usted puede invitar a otras personas más adelante en cualquier momento.",
+        "suggestionsTitle": "Ya en el equipo de {name}",
+        "suggestionAdd": "Pedir que contribuya",
+        "suggestionAdded": "Se le pedirá",
+        "inviteTitle": "Invitar a alguien nuevo",
+        "roleLabel": "Su rol",
+        "disciplineLabel": "Disciplina",
+        "disciplineSpeech": "Lenguaje",
+        "disciplineOccupational": "Ocupacional",
+        "disciplinePhysical": "Física",
+        "disciplineBehavioral": "Conductual",
+        "emailLabel": "Correo electrónico",
+        "emailInvalid": "Eso no parece una dirección de correo electrónico.",
+        "requiredToggle": "Esperar su aporte antes de que comience la línea base",
+        "requiredNote": "Desactivado significa opcional — su aporte mejora el perfil pero nunca bloquea a {name}.",
+        "dueLabel": "Fecha límite (opcional)",
+        "sendInvite": "Enviar invitación",
+        "sending": "Enviando…",
+        "invited": "Invitación enviada — {email}",
+        "invitedRequired": "Invitado y requerido — {email}",
+        "inviteFailed": "La invitación no se envió. No se guardó nada — intente de nuevo.",
+        "invitePartial": "La invitación se creó, pero un paso no terminó. Reintente para completarlo — nada se duplica.",
+        "skip": "Omitir por ahora",
+        "continue": "Continuar",
+        "continueBlocked": "Primero envíe o borre el formulario de invitación"
+      }
     }
   },
   "teacher": {
@@ -2899,6 +3544,141 @@
       "title": "Plan de estudios y currículo",
       "uploadedTitle": "Planes de estudio subidos",
       "uploadedToast": "Plan de estudios subido: AIVO está alineando las lecciones"
+    },
+    "curriculum": {
+      "title": "Plan de estudios",
+      "subtitle": "Convierte los planes de clase en planes de estudios publicados con los que aprenden tus estudiantes.",
+      "tabs": {
+        "requests": "Solicitudes",
+        "mine": "Mis planes de estudios",
+        "needsReview": "Necesita revisión",
+        "published": "Publicados"
+      },
+      "inbox": {
+        "empty": "No hay solicitudes de plan de estudios por ahora.",
+        "from": "Solicitado por {parent} para {learner}",
+        "accept": "Aceptar",
+        "decline": "Rechazar",
+        "declineReason": "Cuéntale a la familia el motivo (opcional)",
+        "start": "Comenzar el plan",
+        "acceptedToast": "Solicitud aceptada",
+        "declinedToast": "Solicitud rechazada",
+        "status": {
+          "new": "Nueva",
+          "accepted": "Aceptada",
+          "inProgress": "En curso",
+          "needsReview": "Necesita revisión",
+          "published": "Publicada",
+          "declined": "Rechazada",
+          "expired": "Vencida"
+        },
+        "grade": "Grado {grade}",
+        "expires": "Vence el {date}"
+      },
+      "intake": {
+        "title": "Agregar plan de estudios",
+        "upload": "Cargar un archivo",
+        "paste": "Pegar texto",
+        "author": "Escribir desde cero",
+        "formats": "PDF, DOCX, TXT, CSV o una foto — hasta 20 MB.",
+        "subjectLabel": "Materia",
+        "titleLabel": "Título",
+        "gradeLabel": "Grado",
+        "yearLabel": "Año escolar",
+        "termsLabel": "Periodos",
+        "uploading": "Cargando…",
+        "stageExtract": "Leyendo el archivo",
+        "stageParse": "Estructurando las unidades",
+        "uploadedToast": "Cargado — el análisis ha comenzado",
+        "errors": {
+          "too_large": "Ese archivo supera los 20 MB. Prueba con una exportación más pequeña o pega el texto.",
+          "unsupported_type": "Ese tipo de archivo no es compatible. Prueba con PDF, DOCX, TXT, CSV o una imagen.",
+          "mime_mismatch": "El archivo no coincide con su tipo. Vuelve a exportarlo e inténtalo de nuevo.",
+          "magic_mismatch": "El archivo parece dañado. Vuelve a exportarlo e inténtalo de nuevo, o pega el texto.",
+          "empty_file": "Ese archivo está vacío.",
+          "av_infected": "Ese archivo no pasó el análisis de malware y fue rechazado.",
+          "parse_failed": "No pudimos extraer un plan de ese archivo. Mejor intenta pegar el texto."
+        }
+      },
+      "review": {
+        "title": "Revisa el plan analizado",
+        "banner": "Borrador guardado — todavía no se usa para enseñar. Publícalo cuando lo veas bien.",
+        "confidence": "Confianza del análisis",
+        "lowConfidence": "Revisa esta unidad — no estábamos seguros de ella.",
+        "unitTitle": "Título de la unidad",
+        "duration": "Semanas",
+        "topics": "Temas",
+        "objectives": "Objetivos",
+        "vocabulary": "Vocabulario",
+        "standards": "Estándares",
+        "addUnit": "Agregar unidad",
+        "removeUnit": "Eliminar unidad",
+        "addObjective": "Agregar objetivo",
+        "validate": "Verificar estándares",
+        "validating": "Comprobando contra el catálogo de estándares…",
+        "validName": "Verificado",
+        "invalidName": "No reconocido — corrígelo o elimínalo",
+        "pendingName": "Aún sin verificar",
+        "catalogueDown": "No se pudo verificar (servicio no disponible)",
+        "savedToast": "Borrador guardado",
+        "validatedToast": "{valid} verificados, {invalid} necesitan atención",
+        "term": "Periodo {n}",
+        "moveUp": "Subir",
+        "moveDown": "Bajar",
+        "empty": "No hay nada pendiente de revisión."
+      },
+      "publish": {
+        "cta": "Publicar",
+        "title": "Publicar este plan",
+        "scopeLearners": "Estudiantes",
+        "scopeClassroom": "Toda la clase",
+        "effectiveFrom": "Comienza",
+        "effectiveTo": "Termina (opcional)",
+        "changeSummary": "Qué cambió (opcional)",
+        "invariantImmutable": "Las versiones publicadas no se pueden editar — las correcciones crean una versión nueva.",
+        "invariantHistory": "Las lecciones completadas conservan su registro original, incluso después de actualizaciones.",
+        "invariantStandards": "Solo los estándares verificados se declaran como verificados.",
+        "ackUnverified": "Publicar sin declarar estándares verificados",
+        "publishedToast": "Publicado — {count} estudiante(s) ahora siguen este plan",
+        "scheduledToast": "Programado — comienza el {date}",
+        "blockedInvalid": "Corrige o elimina los estándares no reconocidos antes de publicar.",
+        "blockedUnverified": "Verifica los estándares o confirma que publicas sin declaraciones verificadas."
+      },
+      "versions": {
+        "title": "Historial de versiones",
+        "active": "Activa",
+        "archived": "Archivada",
+        "superseded": "Reemplazada",
+        "archive": "Archivar",
+        "archiveConfirm": "Los estudiantes pasarán a la siguiente fuente de plan de estudios. Las lecciones completadas conservan su historial.",
+        "archivedToast": "Versión archivada",
+        "historicalNote": "Las sesiones completadas conservan la versión con la que se enseñaron.",
+        "draft": "Borrador",
+        "approved": "Aprobada",
+        "emptyBody": "Los planes publicados aparecerán aquí."
+      },
+      "documents": {
+        "title": "Documentos de origen",
+        "parseFailed": "No se pudo leer este archivo",
+        "retryParse": "Reintentar el análisis",
+        "queued": "En espera de análisis",
+        "parsing": "Analizando…",
+        "parsed": "Analizado",
+        "infected": "No pasó el análisis de malware",
+        "download": "Descargar",
+        "empty": "Aún no hay documentos de origen."
+      },
+      "subjects": {
+        "math": "Matemáticas",
+        "reading": "Lectura",
+        "science": "Ciencias",
+        "social_studies": "Estudios sociales",
+        "ela": "Inglés y artes del lenguaje",
+        "other": "Otra"
+      },
+      "mine": {
+        "empty": "Aún no hay planes de estudios — carga o escribe uno para comenzar."
+      }
     }
   },
   "marketing": {
@@ -7408,7 +8188,8 @@
       "spedInterventions": "Intervenciones",
       "exports": "Informes y exportaciones",
       "sso": "Inicio de sesión único",
-      "scim": "Aprovisionamiento SCIM"
+      "scim": "Aprovisionamiento SCIM",
+      "baselinePolicies": "Políticas de línea base"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -8145,6 +8926,193 @@
       "platformNote": "El cumplimiento de la plataforma lo gestiona AIVO.",
       "platformLink": "Visitar el centro de confianza",
       "close": "Cerrar"
+    },
+    "curriculumLibrary": {
+      "title": "Biblioteca de planes de estudios",
+      "subtitle": "Versiones oficiales, asignaciones y cobertura de tu distrito.",
+      "tabs": {
+        "library": "Biblioteca",
+        "mapping": "Mapeo de ubicaciones y políticas",
+        "coverage": "Cobertura"
+      },
+      "sources": "Fuentes y documentos",
+      "versions": "Versiones",
+      "reviewQueue": "Cola de revisión",
+      "assignments": "Asignaciones",
+      "coverage": {
+        "assigned": "{pct}% asignado",
+        "overrides": "{count} anulaciones de docentes",
+        "unmapped": "{count} estudiantes sin fuente",
+        "stale": "{count} vencen en menos de 30 días"
+      },
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "publish": "Publicar",
+      "assign": "Asignar",
+      "assignScope": {
+        "district": "Todo el distrito",
+        "school": "Escuela",
+        "grade": "Grado"
+      },
+      "effectiveFrom": "Vigente desde",
+      "effectiveTo": "Vigente hasta",
+      "rollback": "Revertir",
+      "rollbackConfirm": "Las lecciones futuras usarán la versión anterior. Las lecciones completadas conservan su historial.",
+      "publishedToast": "Versión publicada",
+      "assignedToast": "Asignado a {count} ámbito(s)",
+      "rollbackToast": "Revertido — la versión anterior está activa",
+      "emptyLibrary": "Aún no hay versiones de plan de estudios. Carga documentos o aprueba los envíos de docentes.",
+      "distinctions": "El mapeo de ubicaciones decide qué estándares aplican. La biblioteca guarda el contenido del plan de estudios. Las asignaciones deciden quién aprende con qué versión. Las lecciones registran exactamente lo que se usó.",
+      "approvedToast": "Versión aprobada",
+      "rejectedToast": "Versión rechazada",
+      "endedToast": "Asignación finalizada",
+      "rejectReason": "¿Por qué se rechaza?",
+      "endReason": "¿Por qué finaliza esta asignación?",
+      "changeSummary": "Qué cambió",
+      "acceptUnverified": "Publicar sin declarar estándares verificados",
+      "secondApprovalAck": "Soy a la vez quien aprueba y quien publica esta versión, y asumo la responsabilidad de publicarla con una sola aprobación.",
+      "readyToPublish": "Lista para publicar",
+      "publishedTile": "Publicadas",
+      "allStatuses": "Todos los estados",
+      "columns": {
+        "subject": "Materia",
+        "status": "Estado"
+      },
+      "standardsSummary": "{valid} verificados · {invalid} no válidos · {pending} sin verificar",
+      "objectivesCount": "{count} objetivos",
+      "previousVersionHint": "La versión anterior {title} puede publicarse de nuevo para revertir.",
+      "noDistrictIds": "Aún no se encontró una identidad de distrito en los estudiantes de este inquilino.",
+      "unassignedSchool": "Sin escuela"
+    },
+    "baselinePolicies": {
+      "title": "Políticas de línea base",
+      "subtitle": "Plantillas versionadas de requisitos de línea base para los estudiantes de su organización.",
+      "new": "Nueva política",
+      "empty": "Aún no hay políticas de línea base. Los estudiantes siguen el mínimo del sistema (solo evaluación del padre o madre) hasta que usted publique una.",
+      "loadError": "No se pudieron cargar las políticas de línea base.",
+      "notAvailable": "La gestión de políticas de línea base no está disponible en esta implementación.",
+      "table": {
+        "name": "Política",
+        "scope": "Alcance",
+        "version": "Versión",
+        "status": "Estado",
+        "rules": "Reglas",
+        "updated": "Actualizada"
+      },
+      "scope": {
+        "district": "Distrito",
+        "school": "Escuela",
+        "programme": "Programa"
+      },
+      "scopeRefLabel": "ID de escuela / programa",
+      "status": {
+        "draft": "Borrador",
+        "active": "Activa",
+        "superseded": "Reemplazada",
+        "archived": "Archivada"
+      },
+      "editor": {
+        "nameLabel": "Nombre de la política",
+        "scopeLabel": "Se aplica a",
+        "rulesTitle": "Reglas de requisitos",
+        "rulesSubtitle": "Cada regla añade un requisito al conjunto de requisitos de línea base de cada estudiante dentro del alcance.",
+        "evidenceType": "Evidencia",
+        "role": "Rol",
+        "discipline": "Disciplina",
+        "disciplineAny": "Cualquiera",
+        "required": "Requerido",
+        "optional": "Opcional",
+        "dueDays": "Plazo (días)",
+        "dueDaysNone": "Sin plazo",
+        "waiverAllowed": "Eximible",
+        "waiverNotAllowed": "No eximible",
+        "addRule": "Agregar regla",
+        "removeRule": "Quitar regla",
+        "noRules": "Aún no hay reglas — agregue al menos una antes de publicar.",
+        "saveDraft": "Guardar borrador",
+        "saving": "Guardando…",
+        "saved": "Borrador guardado.",
+        "saveFailed": "El borrador no se guardó. Intente de nuevo.",
+        "escalationLabel": "Contacto para excepciones mostrado a las familias",
+        "escalationHint": "Nombre y contacto que las familias ven en las filas \"Bloqueado por política\"."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Evaluación del padre o madre",
+        "caregiver_assessment": "Evaluación del cuidador",
+        "teacher_assessment": "Evaluación del docente",
+        "therapist_assessment": "Evaluación del terapeuta",
+        "iep_document": "Documento IEP",
+        "support_plan": "Plan de apoyo",
+        "other_authorized_evidence": "Otra evidencia autorizada"
+      },
+      "publish": {
+        "cta": "Publicar",
+        "title": "¿Publicar esta versión de la política?",
+        "previewTitle": "Antes de publicar",
+        "previewAffected": "{count, plural, one {1 estudiante} other {# estudiantes}} dentro del alcance recibirían estos requisitos.",
+        "previewBlocked": "{count, plural, one {1 estudiante} other {# estudiantes}} quedarían actualmente a la espera de los nuevos requisitos.",
+        "previewUnavailable": "No se pudo cargar la vista previa de cobertura — puede publicar de todos modos, pero no verá antes el número de afectados.",
+        "confirm": "Publicar política",
+        "publishing": "Publicando…",
+        "failed": "La publicación falló. La política no cambió.",
+        "note": "La publicación surte efecto de inmediato: crea una nueva versión activa e inmutable y aplica los conjuntos de requisitos a los estudiantes dentro del alcance. Las sesiones ya iniciadas conservan la política que tenían fijada.",
+        "applied": "Aplicada a {applied} de {total} estudiantes dentro del alcance.",
+        "partial": "Aplicada a {applied} de {total} estudiantes; {failed} fallaron. Publicar de nuevo reintenta solo los estudiantes fallidos.",
+        "stepUpAction": "Publicar política de línea base"
+      },
+      "archive": {
+        "cta": "Archivar",
+        "title": "¿Archivar esta política?",
+        "body": "Los nuevos estudiantes dejan de recibir sus requisitos. Los conjuntos existentes de los estudiantes conservan su historial.",
+        "confirm": "Archivar política",
+        "failed": "El archivado falló. La política no cambió."
+      },
+      "history": {
+        "title": "Historial de versiones",
+        "activated": "Activada el {date}",
+        "created": "Creada el {date}",
+        "empty": "No hay versiones anteriores."
+      },
+      "coverage": {
+        "title": "Cobertura",
+        "subtitle": "Cómo están los estudiantes dentro del alcance respecto a esta política. Solo conteos y códigos de bloqueo sin datos personales — sin detalles familiares.",
+        "cta": "Ver cobertura",
+        "total": "Estudiantes en el alcance",
+        "ready": "Listos",
+        "blocked": "Esperando aportes requeridos",
+        "byCode": "Bloqueos abiertos por código",
+        "table": {
+          "learner": "Estudiante",
+          "blockers": "Bloqueos abiertos"
+        },
+        "blockedTitle": "Estudiantes a la espera por esta política",
+        "blockedEmpty": "Ningún estudiante dentro del alcance está bloqueado por esta política en este momento.",
+        "exceptions": "Excepciones (filas eximidas)",
+        "exceptionsUnavailable": "El servicio aún no expone el detalle de exenciones por política — las exenciones aparecen en la vista de preparación de cada estudiante y en el historial de auditoría debajo de la política.",
+        "empty": "Aún no hay estudiantes dentro del alcance de esta política.",
+        "error": "No se pudo cargar la cobertura."
+      },
+      "audit": {
+        "title": "Historial de auditoría",
+        "empty": "Aún no hay entradas de auditoría.",
+        "error": "No se pudo cargar el historial de auditoría."
+      },
+      "create": {
+        "title": "Nueva política de línea base",
+        "nameLabel": "Nombre de la política",
+        "nameRequired": "Asigne un nombre a la política.",
+        "defaultRuleNote": "El borrador comienza con una regla de evaluación del docente — edítela o reemplácela antes de publicar.",
+        "confirm": "Crear borrador",
+        "creating": "Creando…",
+        "cancel": "Cancelar",
+        "stepUpAction": "Crear política de línea base"
+      },
+      "scopeReadOnly": "El alcance queda fijo al crear la política.",
+      "immutableNote": "Esta versión está en estado {status} y es inmutable — publique los cambios como una nueva versión en borrador (cree una política con el mismo nombre).",
+      "stepUp": {
+        "updateAction": "Editar política de línea base",
+        "archiveAction": "Archivar política de línea base"
+      }
     }
   },
   "mobile": {
@@ -9657,7 +10625,14 @@
         "masterySummary": "{pct}% de dominio",
         "iepGoalsSummary": "{count} objetivos IEP",
         "recentLessonsSummary": "{count} lecciones recientes",
-        "generated": "Generado el {date}"
+        "generated": "Generado el {date}",
+        "share": "Compartir",
+        "sharing": "Compartiendo…",
+        "sharedPdf": "PDF creado y enviado a tu panel para compartir.",
+        "sharedText": "Compartido como texto: la exportación a PDF necesita la última versión de la app.",
+        "shareFailed": "No se pudo compartir este informe. Inténtalo de nuevo.",
+        "requestingCustom": "Enviando solicitud…",
+        "requestFailed": "No pudimos enviar tu solicitud. Inténtalo de nuevo."
       },
       "parentSessions": {
         "title": "Sesiones",
@@ -9699,9 +10674,14 @@
         "gettingReady": "Preparando todo…",
         "errorTitle": "No pudimos comenzar el descubrimiento",
         "errorSub": "Puedes intentarlo de nuevo, o continuar y {name} puede hacerlo más tarde.",
+        "finalizeErrorTitle": "No pudimos crear el perfil de aprendizaje",
+        "finalizeErrorSub": "Las respuestas de {name} están guardadas: solo falló el último paso.",
         "tryAgain": "Intentar de nuevo",
         "continueForNow": "Continuar por ahora",
-        "answeredDone": "{answered} completadas"
+        "answeredDone": "{answered} completadas",
+        "waitingTitle": "¡Una persona mayor está preparando tu aventura de aprendizaje!",
+        "waitingBody": "No has hecho nada malo. Tu aventura estará lista pronto — puedes revisar otra vez dentro de un ratito.",
+        "waitingRefresh": "Revisar otra vez"
       },
       "accessScope": {
         "title": "Tu acceso",
@@ -9789,7 +10769,14 @@
         "careTeam": "El equipo de apoyo de {name}",
         "careTeamSub": "Cada persona solo ve lo que tú permitas.",
         "manageCareTeam": "Gestionar el equipo de apoyo",
-        "parentEmailPlaceholder": "madre@email.com"
+        "parentEmailPlaceholder": "madre@email.com",
+        "tabCurriculum": "Plan de estudios",
+        "curriculumConnectHint": "Conecta la escuela desde AIVO en la web — esta pestaña se actualizará automáticamente cuando esté configurada.",
+        "curriculumChangeSchoolHint": "Para cambiar la escuela o la ubicación, usa AIVO en la web.",
+        "tabHomework": "Tareas",
+        "tabGradebook": "Calificaciones",
+        "editProfile": "Editar perfil",
+        "pinWrong": "Mmm, eso no es correcto. Inténtalo de nuevo o pide ayuda a un adulto."
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",
@@ -10197,7 +11184,13 @@
         "pinSub": "Un PIN de 4 dígitos mantiene seguro el espacio de aprendizaje de {who}. Lo usará para empezar cada sesión.",
         "pinError": "No se pudo guardar el PIN: inténtalo de nuevo.",
         "saveExit": "Guardar y salir",
-        "back": "Atrás"
+        "back": "Atrás",
+        "stepContributors": "Colaboradores",
+        "stepPin": "PIN del escenario",
+        "stepProgress": "Paso {current} de {total}: {label}",
+        "continueToSchool": "Continuar a escuela y currículo",
+        "continueToContributors": "Continuar",
+        "resuming": "Retomando donde lo dejaste…"
       },
       "homework": {
         "genericError": "Mmm, eso no funcionó. ¡Intentémoslo de nuevo!",
@@ -10243,7 +11236,12 @@
         "iepTag": "IEP",
         "learnerMeta": "Edad {age} · {grade} · racha de {streak} días",
         "active": "Activo",
-        "setup": "Configurar"
+        "setup": "Configurar",
+        "baselineWaitingEyebrow": "En preparación",
+        "baselineWaitingTitle": "AIVO está esperando aportes antes de la línea base de {name}",
+        "baselineWaitingBody": "La línea base comienza en cuanto se confirme cada aporte requerido del equipo de apoyo. Nada se pierde mientras espera.",
+        "baselineWaitingCta": "Ver qué falta",
+        "baselineWaitingReassurance": "Los aportes opcionales nunca bloquean a {name} — solo los requeridos."
       },
       "badges": {
         "title": "Mis insignias",
@@ -10260,7 +11258,35 @@
         "sub": "Tareas calificadas de tu clase, por categoría.",
         "assignmentFallback": "Tarea",
         "points": "{count} pts",
-        "due": "entrega {date}"
+        "due": "entrega {date}",
+        "categoriesEmpty": "Añade categorías (p. ej. Tareas, Exámenes) con sus pesos.",
+        "categoryNameLabel": "Nombre de la categoría",
+        "categoryNameRequired": "Escribe un nombre de categoría.",
+        "weightInvalid": "El peso debe ser un número mayor que 0.",
+        "weightTimes": "×{weight}",
+        "confirmDelete": "Confirmar eliminación",
+        "editCategoryA11y": "Editar {name}",
+        "deleteCategoryA11y": "Eliminar {name}",
+        "editAssignmentA11y": "Editar {title}",
+        "deleteAssignmentA11y": "Eliminar {title}",
+        "editAssignmentTitle": "Editar tarea",
+        "assignmentTitleLabel": "Título",
+        "titleRequired": "Escribe un título.",
+        "maxPointsInvalid": "Los puntos máximos deben ser un número mayor que 0.",
+        "dueInvalid": "Escribe una fecha real con el formato YYYY-MM-DD, o déjalo en blanco.",
+        "dueDatePlaceholder": "YYYY-MM-DD",
+        "graded": "{count} calificados",
+        "noRoster": "Aún no hay estudiantes en tu lista.",
+        "notesLabel": "Comentarios (visibles para la familia)",
+        "pointsFor": "Puntos para {name}",
+        "notesFor": "Comentarios para {name}",
+        "outOf": "/ {max}",
+        "scoreRange": "Los puntos deben estar entre 0 y {max}.",
+        "savedCount": "{count, plural, one {Se guardó # calificación.} other {Se guardaron # calificaciones.}}",
+        "saving": "Guardando…",
+        "unsavedScores": "Tus cambios de calificación aún no se han guardado.",
+        "student": "Estudiante",
+        "grade": "Calificación"
       },
       "acceptInvite": {
         "roleTeacher": "Profesor",
@@ -10321,7 +11347,14 @@
         "bitSessions": "{count} sesiones",
         "bitEmailDigest": "resumen por correo activado",
         "caregiverSub": "Informes generados para {name}.",
-        "yourLearner": "tu estudiante"
+        "yourLearner": "tu estudiante",
+        "share": "Compartir",
+        "sharing": "Compartiendo…",
+        "sharedPdf": "PDF creado y enviado a tu panel para compartir.",
+        "sharedText": "Compartido como texto: la exportación a PDF necesita la última versión de la app.",
+        "shareFailed": "No se pudo compartir este informe. Inténtalo de nuevo.",
+        "reportDataError": "Los datos del informe de este estudiante no están disponibles temporalmente.",
+        "downloadDenied": "La descarga de informes ya no está compartida contigo."
       },
       "accessHub": {
         "title": "Tu acceso",
@@ -10401,7 +11434,16 @@
         "noSubjectMatch": "Sin coincidencia de materia",
         "uploadedMatched": "Se subió {fileName} — coincide con {subjects}.",
         "uploadedStored": "Se subió {fileName} — guardado, aún sin materias de tutor coincidentes.",
-        "uploadFailed": "Error al subir: inténtalo de nuevo."
+        "uploadFailed": "Error al subir: inténtalo de nuevo.",
+        "back": "Atrás",
+        "linkedRequest": "Vinculado a la solicitud de {learner}.",
+        "editOnWeb": "La revisión es de solo lectura en tu teléfono — las unidades se editan en la web. Desde aquí puedes verificar estándares, publicar y archivar.",
+        "unsavedDraft": "Tus cambios del borrador del plan de estudios no se han guardado.",
+        "removeUnitConfirm": "¿Quitar esta unidad del borrador?",
+        "objectiveRequired": "Obligatorio",
+        "objectiveOptional": "Opcional",
+        "standardCode": "Código del estándar",
+        "standardFramework": "Marco (opcional)"
       },
       "tutors": {
         "minLeftThisWeek": "{min} min restantes esta semana",
@@ -10537,7 +11579,89 @@
         "sub": "Cuestionarios con calificación automática: toca uno para ver los resultados.",
         "questionsSubmissions": "{questions} preguntas · {submissions} entregas",
         "close": "Cerrar",
-        "questionCount": "{count, plural, one {# pregunta} other {# preguntas}}"
+        "questionCount": "{count, plural, one {# pregunta} other {# preguntas}}",
+        "intro": "Crea cuestionarios con preguntas de calificación automática y revisa los resultados.",
+        "newQuiz": "Nuevo cuestionario",
+        "titleLabel": "Título",
+        "titlePlaceholder": "Repaso de la unidad 3",
+        "subjectLabel": "Materia (opcional)",
+        "subjectPlaceholder": "Matemáticas",
+        "create": "Crear",
+        "creating": "Creando…",
+        "cancel": "Cancelar",
+        "titleRequired": "Se requiere un título",
+        "createError": "No se pudo crear el cuestionario",
+        "emptyTitle": "Aún no hay cuestionarios",
+        "emptyBody": "Crea tu primer cuestionario para empezar.",
+        "statusPublished": "Publicado",
+        "statusDraft": "Borrador",
+        "statusArchived": "Archivado",
+        "backToList": "Todos los cuestionarios",
+        "selectHint": "Selecciona un cuestionario para editarlo y revisar los resultados.",
+        "notFoundTitle": "Cuestionario no encontrado",
+        "notFoundBody": "Puede que este cuestionario se haya eliminado, o el enlace apunta a un cuestionario que no es tuyo.",
+        "editDetails": "Editar detalles",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "saved": "Guardado",
+        "updateError": "No se pudo actualizar el cuestionario",
+        "publish": "Publicar",
+        "unpublish": "Anular publicación",
+        "working": "Procesando…",
+        "publishSuccess": "Publicado: los estudiantes vinculados ya pueden hacer este cuestionario",
+        "draftSuccess": "Devuelto a borrador",
+        "publishNeedsQuestion": "Añade al menos una pregunta antes de publicar",
+        "archive": "Archivar",
+        "unarchive": "Restaurar a borrador",
+        "archiveSuccess": "Archivado: los estudiantes ya no pueden ver este cuestionario",
+        "delete": "Eliminar cuestionario",
+        "deleteConfirm": "Toca de nuevo para confirmar",
+        "deleting": "Eliminando…",
+        "deleted": "Cuestionario eliminado",
+        "deleteError": "No se pudo eliminar el cuestionario",
+        "shareTitle": "Publicado: los estudiantes pueden hacer este cuestionario",
+        "shareBody": "Aparece en la página de Cuestionarios de tus estudiantes vinculados. También puedes compartir el enlace para hacer el cuestionario:",
+        "shareLink": "Compartir enlace",
+        "shareError": "No se pudo abrir el panel para compartir",
+        "questionsTitle": "Preguntas",
+        "noQuestions": "Aún no hay preguntas: añade la primera abajo.",
+        "typeMultipleChoice": "Opción múltiple",
+        "typeTrueFalse": "Verdadero / Falso",
+        "typeShortAnswer": "Respuesta corta",
+        "pointsCount": "{count, plural, one {# pt} other {# pts}}",
+        "answerLine": "Respuesta: {answer}",
+        "deleteQuestion": "Eliminar pregunta",
+        "questionDeleted": "Pregunta eliminada",
+        "questionDeleteError": "No se pudo eliminar la pregunta",
+        "addQuestionTitle": "Añadir una pregunta",
+        "typeLabel": "Tipo",
+        "promptLabel": "Pregunta",
+        "promptPlaceholder": "¿Qué es…?",
+        "promptRequired": "Escribe el enunciado de la pregunta",
+        "optionsLabel": "Opciones (toca el círculo para marcar la correcta)",
+        "optionPlaceholder": "Opción {number}",
+        "addOption": "Añadir opción",
+        "removeOption": "Quitar opción",
+        "markCorrect": "Marcar como la respuesta correcta",
+        "optionsMin": "Añade al menos dos opciones",
+        "correctRequired": "Elige la opción correcta",
+        "tfLabel": "Respuesta correcta",
+        "tfTrue": "Verdadero",
+        "tfFalse": "Falso",
+        "saLabel": "Respuesta esperada",
+        "saPlaceholder": "agua | h2o",
+        "saHint": "Separa las respuestas aceptables con «|». La coincidencia no distingue entre mayúsculas y minúsculas.",
+        "saRequired": "Escribe la respuesta esperada",
+        "pointsLabel": "Puntos",
+        "addQuestion": "Añadir pregunta",
+        "adding": "Añadiendo…",
+        "questionAdded": "Pregunta añadida",
+        "addQuestionError": "No se pudo añadir la pregunta",
+        "resultsTitle": "Resultados",
+        "noResults": "Aún no hay entregas.",
+        "unsavedCreate": "Tu nuevo cuestionario aún no se ha creado.",
+        "unsavedDetails": "Los detalles de tu cuestionario aún no se han guardado.",
+        "unsavedQuestion": "Tu pregunta aún no se ha añadido."
       },
       "therapistCalendar": {
         "title": "Calendario",
@@ -10679,7 +11803,12 @@
         "statusExpired": "Invitación caducada · vuelve a enviarla",
         "statusRevoked": "Acceso retirado",
         "statusDeclined": "Invitación rechazada",
-        "emailPlaceholder": "companero@email.com"
+        "emailPlaceholder": "companero@email.com",
+        "duePlaceholder": "AAAA-MM-DD",
+        "dueInvalid": "Use el formato AAAA-MM-DD para la fecha límite, o déjela vacía.",
+        "invitePartialRetry": "La invitación se creó, pero un paso no terminó. Envíe de nuevo para completarlo — nada se duplica.",
+        "requirementSaved": "Guardado — preparación actualizada.",
+        "requirementFailed": "El cambio del requisito no se guardó. No se cambió nada — intente de nuevo."
       },
       "scopeGate": {
         "noAccessTitle": "Todavía no se ha compartido nada contigo",
@@ -10733,6 +11862,68 @@
         "title": "Objetivos de terapia",
         "titleWithClient": "Objetivos de terapia · {name}",
         "sub": "Haz seguimiento de los objetivos de articulación y lenguaje; contribuye al IEP."
+      },
+      "readiness": {
+        "pickLearnerTitle": "Primero elija un estudiante",
+        "pickLearnerBody": "Abra un estudiante desde su pantalla de inicio para ver su preparación de línea base.",
+        "backHome": "Volver al inicio",
+        "backTo": "Volver a {name}",
+        "openCareTeam": "Gestionar el equipo de apoyo",
+        "historyBlockersIntro": "Lo que seguía abierto:",
+        "waiveReasonA11y": "Motivo de la exención"
+      },
+      "linkRecovery": {
+        "staleTitle": "No hay nada que abrir aquí",
+        "staleBody": "Esta pantalla se restauró sin su enlace. Vuelve al inicio para continuar.",
+        "goHome": "Ir al inicio",
+        "wrongRoleTitle": "Este enlace es para otro rol",
+        "wrongRoleBody": "Se abre en la vista de {role} de AIVO.",
+        "switchRole": "Cambiar a {role}",
+        "wrongAccountTitle": "Este enlace pertenece a otra cuenta",
+        "wrongAccountBody": "Está dirigido a una cuenta de {role} que este inicio de sesión no incluye.",
+        "unsupportedTitle": "Esta página aún no está en la app",
+        "unsupportedBody": "Puedes abrirla de forma segura en la web.",
+        "openOnWeb": "Abrir en la web"
+      },
+      "resourceDetail": {
+        "share": "Compartir guía",
+        "related": "Guías relacionadas",
+        "notFoundTitle": "No encontramos esa guía",
+        "notFoundBody": "Puede que se haya movido o que el enlace esté desactualizado.",
+        "backToLibrary": "Volver a recursos"
+      },
+      "homeworkSession": {
+        "title": "Tarea de {subject}",
+        "meta": "{count} ejercicios · {date}",
+        "saveExit": "Guardar y salir",
+        "notFoundTitle": "No encontramos esa tarea",
+        "notFoundBody": "Puede pertenecer a otro perfil o el enlace está desactualizado.",
+        "backToHomework": "Volver a tareas",
+        "processingTitle": "Aún lo estamos preparando",
+        "processingBody": "Estamos leyendo tu tarea; vuelve en un momento.",
+        "refresh": "Revisar de nuevo",
+        "retry": "Intentar de nuevo",
+        "failedTitle": "No pudimos leer esa carga",
+        "failedBody": "Prueba con otra foto o escribe los ejercicios.",
+        "starting": "Abriendo tu tarea…",
+        "startErrorTitle": "No pudimos abrir esta tarea",
+        "startError": "La ayuda con tareas no está disponible ahora; inténtalo en un momento.",
+        "problemsHead": "Tus ejercicios",
+        "problemLabel": "Ejercicio {number}",
+        "markDone": "Marcar el ejercicio {number} como hecho",
+        "chatHead": "Resuélvelo acompañado",
+        "chatEmpty": "¿Atascado en alguno? Pregunta aquí y tu tutor te ayudará, pista a pista.",
+        "inputPlaceholder": "Pregunta sobre un ejercicio…",
+        "send": "Enviar",
+        "chatError": "No se envió; inténtalo de nuevo.",
+        "tutorHandoff": "Abrir el escenario del tutor",
+        "finish": "Entregar ({done} de {total} hechos)",
+        "finishing": "Entregando…",
+        "finishError": "No pudimos entregarlo; tu trabajo sigue aquí, inténtalo de nuevo.",
+        "finishedTitle": "¡Tarea entregada!",
+        "finishedBody": "Terminaste {done} de {total} ejercicios.",
+        "leaveGuard": "Tu chat de tareas sigue abierto; si sales ahora se cerrará.",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {
@@ -10802,7 +11993,35 @@
         "back": "Atrás",
         "stepOf": "Paso {step} de {total}",
         "saving": "Guardando…",
-        "continue": "Continuar"
+        "continue": "Continuar",
+        "yourLearner": "su estudiante",
+        "review": "Revisar",
+        "reviewEyebrow": "Revisión",
+        "reviewTitle": "Revisar y enviar",
+        "reviewSub": "Revise todo — puede volver atrás y editar cualquier sección antes de enviar.",
+        "reviewAnswered": "{answered} de {total} respondidas",
+        "edit": "Editar",
+        "editSectionA11y": "Editar la sección {section}",
+        "attestationParent": "Estas respuestas reflejan mi propia experiencia con {name}. Cuando no estaba seguro, lo indiqué en lugar de adivinar.",
+        "attestationCaregiver": "Estas respuestas reflejan mis propias observaciones al cuidar de {name}. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "attestationTeacher": "Estas respuestas reflejan mis propias observaciones de {name} en el aula. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "attestationTherapist": "Estas respuestas reflejan mis propias observaciones al trabajar con {name}. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "attestationGeneric": "Estas respuestas reflejan mis propias observaciones de {name}. Cuando no estaba seguro o no observé algo, lo indiqué en lugar de adivinar.",
+        "submit": "Enviar evaluación",
+        "submitting": "Enviando…",
+        "submitFailed": "El envío falló — sus respuestas están guardadas. Intente de nuevo.",
+        "incomplete": "Algunas preguntas obligatorias aún necesitan respuesta — le llevamos a la primera.",
+        "submittedTitle": "¡Gracias — enviada!",
+        "submittedSyncedBody": "Su evaluación de {name} se compartió con el equipo de AIVO. Ayuda a adaptar su aprendizaje.",
+        "syncPendingTitle": "Enviada — sincronizando",
+        "syncPendingBadge": "Aún sin confirmar",
+        "syncPendingBody": "Guardamos su envío y lo estamos mandando al equipo de AIVO. No cuenta para la configuración de {name} hasta que se confirme — vuelva a revisar en un momento.",
+        "checkAgain": "Revisar de nuevo",
+        "checking": "Verificando…",
+        "queuedTitle": "Guardado en este dispositivo",
+        "queuedBadge": "Esperando conexión",
+        "queuedBody": "Está sin conexión. Su envío para {name} está guardado en este dispositivo y se enviará automáticamente cuando vuelva a estar en línea. No cuenta hasta que se confirme.",
+        "sendNow": "Intentar enviar ahora"
       },
       "errorBoundary": {
         "title": "Algo salió mal",
@@ -12561,7 +13780,24 @@
       "modeTouch": "Tocar opciones",
       "modeKeyboard": "Ratón y teclado",
       "modeSpeech": "Decir las respuestas en voz alta",
-      "modePartner": "Con un ayudante"
+      "modePartner": "Con un ayudante",
+      "introKicker": "Parte del padre o madre completa",
+      "introTitle": "Ahora es el turno de {name} para un descubrimiento tranquilo",
+      "introBody": "Estírese un momento o pase el dispositivo. AIVO propondrá una actividad amigable a la vez y adaptará cada pregunta siguiente desde el servicio Brain — sin hojas de trabajo fijas y sin calificación de aprobado o reprobado.",
+      "introCta": "Comenzar el descubrimiento de {name}",
+      "saveLater": "Guardar y volver más tarde",
+      "settingUp": "Preparando las actividades…",
+      "buildingProfile": "Construyendo el perfil de aprendizaje…",
+      "finalizeErrorTitle": "No pudimos construir el perfil de aprendizaje",
+      "finalizeErrorBody": "Las actividades terminaron y las respuestas de {name} están guardadas — solo el último paso no se completó. Intente de nuevo.",
+      "finalizeErrorRetry": "Intentar de nuevo",
+      "finalizeErrorHome": "Volver al inicio — puede reintentar más tarde",
+      "startErrorTitle": "No pudimos iniciar la línea base",
+      "startErrorBody": "Intente de nuevo en un momento.",
+      "startErrorHome": "Volver al inicio",
+      "doneTitle": "¡Todo listo!",
+      "doneBody": "Adaptamos {count} actividades para encontrar el punto de partida adecuado para {name}.",
+      "doneCta": "Ver el plan"
     },
     "roleRunner": {
       "loading": "Cargando tu evaluación…",
@@ -12602,7 +13838,10 @@
       "syncFailed": "Sincronización pendiente — guardado localmente, seguiremos reintentando",
       "syncSubmitted": "Enviado",
       "coachReview": "Revísalo todo — puedes editar cualquier sección. Al enviar, sumas tu perspectiva al conjunto.",
-      "coachDefault": "Responde solo a lo que hayas visto tú."
+      "coachDefault": "Responde solo a lo que hayas visto tú.",
+      "continueCta": "Continuar",
+      "syncFailedBlockedBody": "Aún no pudimos confirmar la sincronización con el registro del equipo de apoyo. Reintente ahora o vuelva más tarde — sus respuestas están guardadas de forma segura.",
+      "retrySync": "Reintentar sincronización"
     },
     "review": {
       "headerTitle": "Perfil de aprendizaje de {name}",
@@ -13301,6 +14540,28 @@
       "delayed": "Con retraso",
       "offline": "Sin conexión — mostrando los datos del {day}",
       "unavailable": "No disponible temporalmente"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "Origen de la lección",
+      "aiGenerated": "Generada con IA y verificada",
+      "aiGeneratedReviewed": "Generada con IA, con reemplazos revisados",
+      "reviewedBank": "Ítem del banco de evaluación revisado",
+      "authored": "Lección de autor",
+      "authoredFallback": "Alternativa de emergencia",
+      "observational": "Evaluación observacional",
+      "paused": "Pausada con seguridad",
+      "detail": {
+        "aiGenerated": "Escrita para este plan por el modelo de tutoría de AIVO y luego verificada en seguridad, precisión y accesibilidad antes de mostrarse.",
+        "aiGeneratedReviewed": "Las partes que no pasaron una verificación de calidad se regeneraron y se revisaron antes de mostrarse.",
+        "reviewedBank": "Servida desde el banco de evaluación revisado y calibrado por personas.",
+        "authored": "Una lección creada por personas, de la biblioteca curricular.",
+        "authoredFallback": "La generación no se completó, así que se sirvió una lección creada por personas — no se omitió nada.",
+        "observational": "Una vía observacional — una persona adulta registra lo que observa; no se califica nada.",
+        "paused": "La generación de contenido era necesaria pero no estaba disponible, así que la sesión se pausó con seguridad en lugar de sustituir el contenido."
+      },
+      "fallbackReason": "Código de motivo: {reason}"
     }
   }
 }

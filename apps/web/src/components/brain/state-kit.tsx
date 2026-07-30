@@ -18,6 +18,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { EVIDENCE_AGING_DAYS, EVIDENCE_FRESH_HOURS } from "@aivo/state-contract";
 import {
   AlertTriangle,
   CircleSlash,
@@ -110,9 +111,10 @@ export function FindingTypeChip({ type }: { type: string }) {
   );
 }
 
-/** Doc-15 thresholds (shared constants). */
-export const FRESH_HOURS = 24;
-export const AGING_DAYS = 7;
+/** Doc-15 thresholds — canonical values live in @aivo/state-contract so web
+ *  and mobile can never drift; re-exported here for existing consumers. */
+export const FRESH_HOURS = EVIDENCE_FRESH_HOURS;
+export const AGING_DAYS = EVIDENCE_AGING_DAYS;
 
 export function EvidenceFreshnessBadge({ lastAt }: { lastAt: string | null | undefined }) {
   const t = useTranslations("brain.freshness");

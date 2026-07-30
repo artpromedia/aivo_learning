@@ -1,0 +1,259 @@
+#
+# ADR 0014 / Phase 12 — baseline readiness & AI content delivery alerts.
+#
+# Companion to infra/grafana/baseline-readiness-ops.json and the operating
+# runbook docs/runbooks/baseline-readiness-operations.md. Metric names are
+# the exact series registered by:
+#   assessment-svc  services/assessment-svc/src/lib/metrics.ts
+#   learning-svc    services/learning-svc/src/lib/metrics.ts
+#   brain-svc       services/brain-svc/src/brain_svc/services/clone_job_worker.py
+#   family-svc      services/family-svc/src/lib/metrics.ts
+#
+# Severity routing follows infra/prometheus/aivo-slo-alerts.yaml:
+#   page   → PagerDuty primary on-call
+#   ops    → Slack #aivo-ops
+#   triage → Slack #aivo-ai-safety
+#
+# Apply with:
+#   kubectl apply -f infra/prometheus/baseline-readiness-alerts.yaml
+#
+# NOTE (documented gap): there is deliberately NO alert for "mobile shows a
+# completion screen without a canonical submit". No client-side signal
+# (e.g. client_completion_without_canonical_total) exists today — the mobile
+# submit gate makes success screens render only on the canonical
+# acknowledgement, and inventing a fake server-side proxy for a client state
+# would alert on noise. ParentAssessmentCanonicalCompletionStalled below is
+# the closest real server-side signal. See the runbook's "Known observability
+# gaps" section before adding one.
+#
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aivo-baseline-readiness-alerts
+  namespace: aivo-monitoring
+  labels:
+    app.kubernetes.io/part-of: aivo
+    aivo.runbook: baseline-readiness
+spec:
+  groups:
+    - name: baseline-readiness.sync
+      interval: 30s
+      rules:
+        - alert: AdultSubmissionSyncFailuresRising
+          expr: |
+            sum(increase(assessment_submission_sync_total{status="rejected"}[15m])) > 5
+          for: 5m
+          labels:
+            severity: ops
+            team: assessment-svc
+          annotations:
+            summary: "Adult assessment submissions are being rejected at the canonical boundary"
+            description: |
+              More than 5 canonical adult-submission attempts were rejected in 15 minutes
+              (assessment_submission_sync_total{status="rejected"}). Clients queue and retry,
+              but a rising rejected rate means submissions are NOT becoming canonical rows —
+              readiness stays blocked and parents see sync-pending states. Break down by
+              role on the readiness ops dashboard; check assessment-svc request_error logs.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: RelationshipOutboxDeliveryFailing
+          expr: |
+            sum(increase(relationship_event_outbox_total{status="failed"}[15m])) > 10
+              and
+            sum(increase(relationship_event_outbox_total{status="delivered"}[15m])) == 0
+          for: 15m
+          labels:
+            severity: ops
+            team: family-svc
+          annotations:
+            summary: "family-svc relationship mirror cannot deliver to assessment-svc"
+            description: |
+              The durable relationship→assessment-svc outbox is failing every delivery
+              attempt. Readiness will not re-derive on relationship changes until the drain
+              recovers (rows retry with backoff; poison rows dead-letter). Check
+              ASSESSMENT_SVC_URL / INTERNAL_SERVICE_TOKEN wiring and assessment-svc's
+              /api/assessments/baseline/internal/relationship-event route.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: ParentAssessmentCanonicalCompletionStalled
+          expr: |
+            (
+              sum(increase(assessment_submission_sync_total{role="parent"}[1h]))
+              -
+              sum(increase(assessment_submission_sync_total{role="parent",status="canonical_committed"}[1h]))
+            ) > 10
+          for: 30m
+          labels:
+            severity: page
+            team: assessment-svc
+          annotations:
+            summary: "Parent assessment submissions are arriving but not becoming canonical"
+            description: |
+              Parent submission events materially exceed canonical commits over the last
+              hour. Either submissions are being rejected/replayed in bulk, or a path is
+              accepting parent submissions without committing the canonical row — i.e. the
+              parent-assessment gate is being bypassed at the evidence layer. Compare
+              rejected vs idempotent_replay vs canonical_committed on the dashboard, then
+              audit recent parent_assessments rows against submission logs.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: InvalidAnswerVerificationAttempts
+          expr: |
+            sum(increase(assessment_generation_failure_total{gate="answer_verification"}[15m])) > 5
+          for: 5m
+          labels:
+            severity: triage
+            team: assessment-svc
+          annotations:
+            summary: "Answer verification is rejecting served baseline items (stale_served_item 409s)"
+            description: |
+              /respond is rejecting answers whose served-item binding fails deterministic
+              answer verification against the server-held blueprint (stale, unserved or
+              modified item ids → HTTP 409 stale_served_item). Occasional hits are stale
+              clients; a burst is a broken client build or someone probing the scoring
+              boundary. Correlate with request logs (learner id, item id) before assuming
+              abuse.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+    - name: baseline-readiness.generation
+      interval: 30s
+      rules:
+        - alert: LessonGenerationOutageUnderLlmRequired
+          expr: |
+            sum(rate(lesson_generation_failure_total{gate=~"ai_unreachable|invalid_json|schema_invalid|quality_gate_failed"}[10m])) > 0.05
+              and
+            sum(rate(lesson_generation_total{source_mode="generated"}[10m])) == 0
+          for: 10m
+          labels:
+            severity: page
+            team: learning-svc
+          annotations:
+            summary: "Lesson generation failing with zero generated serves — llm_required learners are parked"
+            description: |
+              Generation attempts are failing and NO generated lesson has served for 10
+              minutes. Under AIVO_LESSON_SCRIPT_MODE=llm_required learners receive the
+              explicit 503 "preparing" state (never a silent authored substitution) — an
+              outage here is learner-visible downtime. Check ai-svc health, then decide:
+              ride it out, flip to llm_preferred (labeled authored_fallback serves), or
+              roll back to authored_only per the runbook's mode-rollback procedure.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: ItemGenerationOutageUnderLlmRequired
+          expr: |
+            sum(rate(assessment_generation_failure_total[10m])) > 0.05
+              and
+            sum(rate(assessment_generation_total{source_mode="llm_generated"}[10m])) == 0
+          for: 10m
+          labels:
+            severity: page
+            team: assessment-svc
+          annotations:
+            summary: "Baseline item generation failing with zero llm_generated serves"
+            description: |
+              The item-presentation pipeline is failing and no llm_generated item has
+              served for 10 minutes. Under AIVO_BASELINE_ITEM_MODE=llm_required baseline
+              runs return the typed resumable unavailable state (no silent bank
+              substitution). Check ai-svc, then consider the reviewed_bank rollback per
+              the runbook.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: UnknownLessonSourceModeServed
+          expr: |
+            sum(increase(lesson_generation_total{source_mode!~"generated|authored|authored_fallback"}[15m])) > 0
+          for: 0m
+          labels:
+            severity: triage
+            team: learning-svc
+          annotations:
+            summary: "A lesson served with an unknown/absent source mode"
+            description: |
+              lesson_generation_total recorded a serve whose source_mode is outside the
+              closed union (generated | authored | authored_fallback) — the instrumentation
+              buckets such serves as "unknown". This is a producer bug in the provenance
+              path (ADR 0014 makes silent/unlabeled sourcing a schema-level violation).
+              Find the offending serve via lesson_sessions.content_source and fix the
+              producer; never widen the label set to silence this.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: LessonAuthoredFallbackRateHigh
+          expr: |
+            (
+              sum(rate(lesson_generation_total{source_mode="authored_fallback"}[30m]))
+              /
+              sum(rate(lesson_generation_total[30m]))
+            ) > 0.2
+          for: 15m
+          labels:
+            severity: ops
+            team: learning-svc
+          annotations:
+            summary: "More than 20 % of lesson serves are authored fallbacks"
+            description: |
+              Under llm_preferred a persistent fallback share this high means generation
+              is quietly degraded (every fallback is labeled + evented, but learners are
+              no longer getting leveled scripts). Break the share down by reason
+              (lesson_authored_fallback_total) — ai_unreachable points at ai-svc,
+              schema_invalid/invalid_json at a prompt or schema drift.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: ItemReviewedBankFallbackRateHigh
+          expr: |
+            (
+              sum(rate(assessment_generation_total{source_mode="reviewed_bank_fallback"}[30m]))
+              /
+              sum(rate(assessment_generation_total[30m]))
+            ) > 0.1
+          for: 15m
+          labels:
+            severity: ops
+            team: assessment-svc
+          annotations:
+            summary: "More than 10 % of baseline item serves fell back to the reviewed bank"
+            description: |
+              Under AIVO_BASELINE_ITEM_MODE=llm_preferred a high reviewed_bank_fallback
+              share means the presentation pipeline is failing its gates or ai-svc is
+              degraded. Measurement integrity is unaffected (the bank is the measurement
+              authority) but individualization is silently narrowing — investigate
+              assessment_generation_failure_total by gate.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+    - name: baseline-readiness.clone
+      interval: 1m
+      rules:
+        - alert: CloneReadinessUnavailable
+          expr: |
+            sum(increase(clone_waiting_required_inputs_total{reason="readiness_unavailable"}[30m])) > 3
+          for: 10m
+          labels:
+            severity: ops
+            team: brain-svc
+          annotations:
+            summary: "Brain Clone worker cannot reach canonical readiness (fail-closed parks)"
+            description: |
+              The clone worker parked jobs because assessment-svc's readiness endpoint was
+              unreachable or non-200. Jobs are safe (they re-check on cadence and on
+              events) but no clone builds until readiness answers. Check assessment-svc
+              health and the ASSESSMENT_SVC_URL / INTERNAL_SERVICE_TOKEN wiring in
+              brain-svc.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: ReadinessWorkerDisagreement
+          expr: |
+            sum(increase(clone_waiting_required_inputs_total{reason!~"consent_missing|readiness_unavailable"}[30m])) > 0
+              and
+            sum(increase(baseline_readiness_blocked_total[30m])) == 0
+          for: 30m
+          labels:
+            severity: triage
+            team: brain-svc
+          annotations:
+            summary: "Clone worker sees readiness blockers that the finalize gates never reported"
+            description: |
+              Finalize queued clone jobs (its readiness gate passed) yet the worker's
+              recheck of the SAME canonical resolver parks them on blocker codes, while no
+              server gate reported a block in the window. That combination means readiness
+              moved between finalize and build (evidence invalidated, relationship
+              revoked, policy edit) — or the two callers are resolving different answers,
+              which is a correctness bug. Compare the job's pinned policy_version/
+              source_snapshot_hash with the live readiness projection for the learner.
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"

@@ -6,6 +6,7 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
@@ -44,7 +45,7 @@ function tutorForSubject(subject?: string): string {
  * to the TutorStage screen). Recent assignments come from api.listHomework.
  */
 export function Homework({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor } = useApp();
+  const { setScreen, setStageTutor, navigate } = useApp();
   const t = useTranslations("mobile.pages.homework");
   const { theme, a11y } = useLearnerProfile();
   const learnerId = useSessionUserId();
@@ -179,14 +180,32 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             <Text style={[s.recentHead, { color: theme.text }]}>{t("recentHomework")}</Text>
             <View style={{ gap: 10 }}>
               {list.slice(0, 5).map((a) => (
-                <View key={a.id} style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+                <Pressable
+                  key={a.id}
+                  onPress={() =>
+                    // Open the assignment-SPECIFIC session screen with the same
+                    // intent a /learner/homework/<id> deep link produces.
+                    navigate("homework-session", {
+                      intent: navIntent({
+                        canonicalPath: `/learner/homework/${a.id}`,
+                        role: "learner",
+                        screen: "homework-session",
+                        params: { assignmentId: a.id },
+                        parentDestination: "homework",
+                      }),
+                    })
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`${a.detectedSubject || a.subject} · ${t("problems", { count: a.problemCount })} · ${a.status}`}
+                  style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: a11y.hitTarget }]}
+                >
                   <Text style={{ fontSize: 20 }}>📄</Text>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{a.detectedSubject || a.subject} · {t("problems", { count: a.problemCount })}</Text>
                     <Text style={[s.recentMeta, { color: theme.textMuted }]}>{new Date(a.createdAt).toDateString()}</Text>
                   </View>
                   <Text style={[s.recentStatus, { color: a.status === "READY" ? C.teal : theme.textMuted }]}>{a.status}</Text>
-                </View>
+                </Pressable>
               ))}
             </View>
           </>

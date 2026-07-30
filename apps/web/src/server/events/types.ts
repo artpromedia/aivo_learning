@@ -77,6 +77,11 @@ export const EVENTS = {
   IEP_ACCESS_PLAN_REBUILT: "iep.access_plan.rebuilt",
   // Task + notification fan-out (consumed by the outbox delivery worker).
   IEP_TASK_CREATED: "iep.task.created",
+  // COPPA consent lifecycle (compliance/consent.ts). Durable consumer forwards
+  // the change to data-governance-svc's canonical consent ledger — the table
+  // brain-svc's clone-job worker enforces its COPPA gate against (ADR 0014 D7).
+  CONSENT_RECORDED: "compliance.consent.recorded",
+  CONSENT_REVOKED: "compliance.consent.revoked",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -111,6 +116,19 @@ export interface AssessmentSubmittedPayload {
   respondentRelationship: string | null;
   submissionVersion: number;
   instrumentVersion: string | null;
+  [key: string]: unknown;
+}
+
+/** compliance.consent.{recorded,revoked} — a guardian consent changed locally
+ * and must be mirrored to data-governance-svc's canonical ledger. */
+export interface ConsentChangedPayload {
+  learnerId: string;
+  guardianId: string;
+  granted: boolean;
+  method: string;
+  scope: string;
+  actorId: string;
+  actorRole: string;
   [key: string]: unknown;
 }
 

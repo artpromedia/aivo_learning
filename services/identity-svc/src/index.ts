@@ -20,7 +20,9 @@ import {
   assertAdminEnterpriseProdGuards,
   assertMfaKeyConfigured,
   registerAdminIpAllowlist,
+  assertBootEnv,
 } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerUserRoutes } from "./routes/users.js";
@@ -29,6 +31,7 @@ import { registerAdminGrantRoutes } from "./routes/admin-grants.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerConsentRoutes } from "./routes/consent.js";
 import { registerCurriculumRoutes } from "./routes/curriculum.js";
+import { registerAffiliationRoutes } from "./routes/affiliation.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { registerPilotRoutes } from "./routes/pilots.js";
 import { registerParentRoutes } from "./routes/parents.js";
@@ -41,6 +44,8 @@ import { registerPublicBrandingRoutes } from "./routes/branding-public.js";
 import { registerDistrictAdminRoutes } from "./routes/district-admins.js";
 import { registerDistrictInvitationRoutes } from "./routes/district-invitations.js";
 import { registerDistrictCurriculumRoutes } from "./routes/district-curriculum.js";
+import { registerDistrictCurriculumLibraryRoutes } from "./routes/district-curriculum-library.js";
+import { registerPlatformCurriculumSourceRoutes } from "./routes/platform-curriculum-sources.js";
 import { registerDistrictProvisioningRoutes } from "./routes/district-provisioning.js";
 import { registerDistrictSchoolAssignmentRoutes } from "./routes/district-school-assignments.js";
 import { registerSchoolRoutes } from "./routes/school.js";
@@ -162,6 +167,7 @@ function assertProductionEnv(): void {
 
 export async function buildApp() {
   assertProductionEnv();
+  assertBootEnv(bootEnvContract);
   await initKeys();
   // Fail fast at boot — never let an MFA-encryption-key misconfiguration
   // become a latent issue that only surfaces when a user tries to enroll
@@ -372,6 +378,7 @@ export async function buildApp() {
   await registerAdminGrantRoutes(app);
   await registerConsentRoutes(app);
   await registerCurriculumRoutes(app);
+  await registerAffiliationRoutes(app);
   await registerStepUpRoutes(app);
   await registerAdminRoutes(app);
   // Sprint 1 (district pilot): platform-admin "Provision pilot" orchestration.
@@ -394,6 +401,8 @@ export async function buildApp() {
   await registerDistrictAdminRoutes(app);
   await registerDistrictInvitationRoutes(app);
   await registerDistrictCurriculumRoutes(app);
+  await registerDistrictCurriculumLibraryRoutes(app);
+  await registerPlatformCurriculumSourceRoutes(app);
   await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
   await registerSchoolRoutes(app);

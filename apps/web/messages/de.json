@@ -302,7 +302,8 @@
       "addLearner": "Lernende:n hinzufügen",
       "assessment": "Einschätzung",
       "ready": "Fertig",
-      "plan": "Tarif wählen"
+      "plan": "Tarif wählen",
+      "school": "Schule & Lehrplan"
     },
     "maybeLater": "Vielleicht später",
     "back": "Zurück",
@@ -614,7 +615,22 @@
       "selectAll": "Wähle alles Zutreffende aus.",
       "startDiscovery": "Entdeckung starten",
       "stepLabel": "Schritt {current} von {total}",
-      "submitAssessment": "Einschätzung absenden"
+      "submitAssessment": "Einschätzung absenden",
+      "submitting": "Ihre Einschätzung wird übermittelt…",
+      "submittedGateTitle": "Einschätzung übermittelt",
+      "submittedGateBody": "Ihre Antworten sind jetzt Teil von {name}s Profil. Als Nächstes: {name}s Entdeckungs-Baseline.",
+      "submittedSyncing": "Übermittelt — wird mit dem Betreuungsteam synchronisiert",
+      "submittedConfirmed": "Übermittelt und synchronisiert",
+      "continueCta": "Weiter",
+      "submitSyncFailedTitle": "Gespeichert, aber noch nicht synchronisiert",
+      "submitSyncFailedBody": "Ihre Antworten sind sicher gespeichert, aber wir konnten die Synchronisierung mit dem Betreuungsteam-Eintrag noch nicht bestätigen. Versuchen Sie es jetzt erneut oder kommen Sie später wieder — nichts geht verloren.",
+      "submitSyncFailedRetry": "Synchronisierung wiederholen",
+      "submitIncompleteTitle": "Ein paar Antworten fehlen noch",
+      "submitIncompleteBody": "{count, plural, one {# Pflichtfrage ist} other {# Pflichtfragen sind}} noch unbeantwortet. „Nicht beobachtet“, „trifft nicht zu“ und „Ich bin mir nicht sicher“ zählen ebenfalls als Antworten.",
+      "submitIncompleteCta": "Zum ersten fehlenden Abschnitt",
+      "submitFailedTitle": "Die Übermittlung hat nicht geklappt",
+      "submitFailedBody": "Ihre Antworten sind als Entwurf gespeichert — nichts geht verloren. Bitte versuchen Sie die Übermittlung erneut.",
+      "submitFailedRetry": "Erneut versuchen"
     },
     "baseline": {
       "coachTag": "Ich finde heraus, was am besten zu dir passt",
@@ -719,6 +735,9 @@
       "supportAreas": "Förderbereiche",
       "title": "Lernen Sie {name}s virtuelles Gehirn kennen"
     },
+    "brainBuild": {
+      "continue": "Weiter zur PIN-Einrichtung"
+    },
     "createPin": {
       "backToDashboard": "Zurück zum Eltern-Dashboard",
       "confirmSubtitle": "Gib dieselben 4 Ziffern erneut ein, um zu bestätigen.",
@@ -741,6 +760,7 @@
       "forgot": "PIN vergessen?",
       "hi": "Hallo {name}!",
       "kidSafe": "Kindersicher",
+      "pickLearner": "Wer lernt heute?",
       "subtitle": "Gib deine 4 Zahlen ein, um deinen Lernbereich zu öffnen.",
       "title": "Gib deine PIN ein"
     },
@@ -787,6 +807,59 @@
       "continueFreeInstead": "Vorerst mit Free fortfahren",
       "retry": "Erneut versuchen",
       "canceledNotice": "Der Bezahlvorgang wurde abgebrochen — Ihre Karte wurde nicht belastet. Wählen Sie einen Tarif, wann immer Sie bereit sind."
+    },
+    "school": {
+      "title": "Wo geht {name} zur Schule?",
+      "titleGeneric": "Wo geht Ihr Kind zur Schule?",
+      "subtitle": "So kann AIVO genau das unterrichten, woran die Klasse gerade wirklich arbeitet. Sie können diesen Schritt überspringen und die Schule später verbinden.",
+      "modeLabel": "Wie wird Ihr Kind unterrichtet?",
+      "modes": {
+        "in_school": "Besucht eine Schule",
+        "homeschool": "Wird zu Hause unterrichtet",
+        "hybrid": "Eine Mischung aus beidem",
+        "not_in_school": "Zurzeit nicht in der Schule",
+        "unknown": "Noch unsicher"
+      },
+      "locationLabel": "Standort der Schule",
+      "zipLabel": "Postleitzahl",
+      "cityLabel": "Stadt",
+      "regionLabel": "Bundesstaat / Region",
+      "countryLabel": "Land",
+      "privacy": "Eine Postleitzahl genügt — nach Ihrer Straßenadresse fragen wir nie.",
+      "findDistricts": "Schulbezirke finden",
+      "searching": "Bezirke werden gesucht…",
+      "candidatesTitle": "Bezirke in der Nähe von {location}",
+      "candidateSource": "NCES-Bezirksverzeichnis",
+      "confidenceMost": "Deckt {zip} größtenteils ab",
+      "confidenceBorders": "Grenzt an {zip}",
+      "noneOfThese": "Keiner davon — nach Namen suchen",
+      "searchDistrictPlaceholder": "Name des Bezirks",
+      "schoolLabel": "Schule (optional)",
+      "schoolPlaceholder": "Name der Schule",
+      "externalSchoolHint": "Sie finden die Schule nicht? Geben Sie einfach ihren Namen ein — mehr brauchen wir nicht.",
+      "schoolTypes": {
+        "public": "Öffentlich",
+        "charter": "Charterschule",
+        "private": "Privat",
+        "virtual": "Virtuell",
+        "homeschool_program": "Homeschool-Programm"
+      },
+      "gradeLabel": "Klassenstufe",
+      "yearLabel": "Schuljahr",
+      "classroomLabel": "Lehrkraft oder Klasse (optional)",
+      "confirmCheck": "Ja, das sind der Bezirk und die Schule meines Kindes",
+      "confirmCta": "Schule bestätigen",
+      "skipCta": "Vorerst überspringen",
+      "noMatchTitle": "Wir konnten keinen Bezirk bestätigen",
+      "noMatchBody": "Kein Problem — {name} startet mit Lerninhalten der Klassenstufe, ausgerichtet an den {framework}-Standards, und Sie können die Schule jederzeit verbinden.",
+      "noMatchBodyNoFramework": "Kein Problem — Ihr Kind startet mit Lerninhalten der Klassenstufe, und Sie können die Schule jederzeit verbinden.",
+      "previewAligned": "Ausgerichtet an den {framework}-Standards.",
+      "previewDisclaimer": "Das Lerntempo der Schule ist nicht verbunden.",
+      "homeschoolNote": "AIVO folgt den Lernzielen der Klassenstufe und dem von Ihnen gewählten Rahmen — nie dem Tempo einer anderen Schule.",
+      "confirmedToast": "Schule für {name} bestätigt",
+      "skippedToast": "Sie können eine Schule jederzeit über den Lehrplan-Tab verbinden",
+      "resolveError": "Wir konnten gerade keine Bezirke abrufen. Sie können es erneut versuchen, nach dem Namen suchen oder den Schritt überspringen.",
+      "confirmError": "Wir konnten die Schulverbindung nicht speichern. Es wurde nichts geändert — bitte versuchen Sie es erneut."
     }
   },
   "learner": {
@@ -1236,6 +1309,7 @@
       "hearIt": "Anhören",
       "ccLine": "CC: „{text}“",
       "speakFallback": "Ich hab’s gesagt — Tippen zählt auch",
+      "sayItPractice": "Sag es laut — und wenn du fertig bist, tippe auf den Knopf unten!",
       "stage": {
         "a11yDelete": "Löschen",
         "a11yEraser": "Radierer",
@@ -1314,7 +1388,8 @@
           "yourTurn": "Du bist dran — spiel es nach!"
         }
       },
-      "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen."
+      "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",
+      "madeForHowYouLearn": "Gemacht für die Art, wie du lernst."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -1398,6 +1473,18 @@
       "surfaces": "Oberflächen",
       "supports": "Meine Hilfen",
       "settings": "Einstellungen"
+    },
+    "whyLesson": {
+      "chip": "Warum diese Lektion?",
+      "classPlan": "Deine Klasse arbeitet an {unit} — diese Lektion hilft dir dabei! 🎯",
+      "standards": "Das passt zu dem, was Kinder in Klassenstufe {grade} lernen — du schaffst das! 🌟",
+      "fallback": "Das ist genau richtig für den Punkt, an dem du gerade stehst — weiter so! 🚀"
+    },
+    "waiting": {
+      "title": "Ein Erwachsener macht gerade dein Lernabenteuer bereit!",
+      "body": "Du hast nichts falsch gemacht.",
+      "refresh": "Nochmal nachsehen",
+      "checking": "Wird nachgesehen…"
     }
   },
   "parent": {
@@ -1418,6 +1505,9 @@
     },
     "home": {
       "greeting": "Hallo, {name}.",
+      "greetingMorning": "Guten Morgen, {name}",
+      "greetingAfternoon": "Guten Tag, {name}",
+      "greetingEvening": "Guten Abend, {name}",
       "subgreeting": "{learner} ist bereit für die heutige Mission.",
       "subtitle": "Ein freundlicher Überblick darüber, wie es deinem Kind geht — und der nächste hilfreiche Schritt.",
       "openLearning": "Lernen für {learner} öffnen",
@@ -1465,7 +1555,8 @@
         "viewReports": "Berichte ansehen",
         "schedule": "Termin planen",
         "messageTeam": "Team benachrichtigen",
-        "careTeam": "Betreuungsteam"
+        "careTeam": "Betreuungsteam",
+        "resources": "Ressourcen"
       },
       "viewFullIep": "Vollständigen IEP-Bericht ansehen",
       "iepUnavailableBody": "IEP-Details sind derzeit nicht verfügbar. Der Rest des Dashboards ist aktuell – versuchen Sie es gleich noch einmal.",
@@ -1483,6 +1574,11 @@
       "recommendationsEmpty": "Derzeit keine neuen Empfehlungen.",
       "recommendationsProposed": "Vorgeschlagen: {from} → {to}",
       "primary": {
+        "baseline": {
+          "title": "Machen Sie die 15-minütige Ersteinschätzung mit {name}",
+          "why": "Spielerische Aktivitäten, die den richtigen Startpunkt finden — {name}s Lektionen passen sich daran an",
+          "cta": "Ersteinschätzung starten"
+        },
         "brainReview": {
           "title": "Das Lernprofil von {name} wurde aktualisiert — Ihre Prüfung gibt die Änderungen frei",
           "why": "Die Änderungen werden erst nach Ihrer Prüfung wirksam",
@@ -1495,6 +1591,11 @@
         "recommendation": {
           "title": "Neue Empfehlung: {title}",
           "cta": "Prüfen"
+        },
+        "iepSignature": {
+          "title": "{name}s IEP-Aktualisierung wartet auf Ihre Unterschrift",
+          "why": "Lesen und Unterschreiben setzt die vereinbarten Änderungen in Kraft",
+          "cta": "Lesen & unterschreiben"
         },
         "meetingSoon": {
           "title": "Beginnt bald: {title}",
@@ -1515,6 +1616,9 @@
       "inbox": {
         "open": "Öffnen",
         "review": "Prüfen",
+        "seeWhy": "Warum ansehen",
+        "rebaseline": "Zeit für einen frischen Kompetenz-Check",
+        "start": "Starten",
         "reply": "Antworten",
         "see": "Ansehen",
         "due": "Fällig am {date}",
@@ -1527,6 +1631,8 @@
         "title": "Fortschrittsverlauf von {name}",
         "seeAll": "Gesamter Fortschritt",
         "narrative": "{name} hat diese Woche an {days, plural, one {# Tag} other {# Tagen}} gelernt.",
+        "onOwn": "Selbstständig",
+        "withSupport": "Mit Unterstützung",
         "noticed": "AIVO hat bemerkt: {text}",
         "seeEvidence": "Belege ansehen",
         "noActivity": "Der Verlauf von {name} beginnt mit der ersten Lektion — bisher gibt es noch nichts zu zeigen.",
@@ -1534,6 +1640,7 @@
       },
       "today": {
         "inLessonNow": "Gerade in einer Lektion — {title}",
+        "inLessonNowWith": "Gerade in einer Lektion — {subject} mit {tutor}",
         "homeworkRow": "Hausaufgaben: {count, plural, one {# Aufgabe} other {# Aufgaben}} zum Begleiten",
         "streakValue": "{count} Tage",
         "streakLabel": "Lernserie",
@@ -1552,6 +1659,12 @@
         "nextReview": "Prüfung am {date}",
         "noGoals": "Noch keine Ziele festgelegt"
       },
+      "iepSignature": {
+        "title": "Eine IEP-Aktualisierung ist bereit zur Unterschrift",
+        "waiting": "{count, plural, one {# Unterschrift ausstehend} other {# Unterschriften ausstehend}}",
+        "chip": "Unterschrift",
+        "cta": "Lesen & unterschreiben"
+      },
       "plan": {
         "title": "Tutor-Zeit diese Woche",
         "details": "Tarifdetails",
@@ -1569,7 +1682,12 @@
         "stepBaseline": "Die 15-minütige Standortbestimmung gemeinsam machen",
         "stepBaselineWhy": "Spielerische Aufgaben, die den Startpunkt finden — jederzeit pausierbar",
         "startBaseline": "Standortbestimmung starten",
+        "stepAssessment": "Schließen Sie Ihren Elternfragebogen ab",
+        "stepAssessmentWhy": "Ein paar Fragen an Sie — {name}s Lektionen passen sich Ihren Antworten an",
+        "finishAssessment": "Fragebogen abschließen",
         "stepFirstLesson": "Erste Lektion — wird nach der Standortbestimmung freigeschaltet",
+        "stepFirstLessonReady": "Erste Lektion — bereit, wenn Sie es sind",
+        "startFirstLesson": "Lernen öffnen",
         "stepInvite": "Betreuungsteam einladen — optional, jederzeit",
         "invite": "Einladen",
         "whatNext": "Wie es weitergeht",
@@ -1689,7 +1807,17 @@
         "status": "Status",
         "subject": "Fach",
         "subtitle": "Die Bewertungen spiegeln den Lernfortschritt wider, keine Rangordnung – Ausgangspunkte, die AIVO zur Planung nutzt.",
-        "title": "Notenbuch"
+        "title": "Notenbuch",
+        "category": "Kategorie",
+        "points": "Punkte",
+        "due": "Fällig",
+        "feedback": "Feedback der Lehrkraft",
+        "overall": "Gesamtnote",
+        "missing": "Fehlend",
+        "assigned": "Zugewiesen",
+        "notGraded": "Noch nicht benotet",
+        "gradedOf": "{graded} von {total} benotet",
+        "noTeacherGrades": "Noch keine von der Lehrkraft benoteten Aufgaben — die Lektionsaktivität findest du im Hausaufgaben-Tab."
       },
       "homework": {
         "continue": "Fortfahren",
@@ -1748,7 +1876,8 @@
         "overview": "Übersicht",
         "progress": "Fortschritt",
         "team": "Team",
-        "work": "Arbeiten"
+        "work": "Arbeiten",
+        "readiness": "Bereitschaft"
       },
       "team": {
         "empty": "Noch keine Teammitglieder",
@@ -2058,6 +2187,7 @@
         "learningTips": "Lerntipps"
       },
       "empty": "Noch keine Ressourcen",
+      "noMatches": "Keine Ressourcen entsprechen deiner Suche oder deinem Filter.",
       "emptyBody": "Wir stellen Leitfäden für {learner} zusammen. Schauen Sie bald wieder vorbei.",
       "helpBody": "Unser Betreuungsteam steht Ihnen mit Ressourcen, Strategien und nächsten Schritten zur Seite.",
       "helpTitle": "Brauchen Sie persönliche Unterstützung?",
@@ -2093,6 +2223,270 @@
           "title": "Kleine Erfolge feiern"
         }
       ],
+      "articleTakeaway": "Das Wichtigste in Kürze",
+      "printGuide": "Diesen Leitfaden drucken",
+      "articles": {
+        "building-reading-stamina-at-home": {
+          "intro": "Lese-Ausdauer ist die Fähigkeit Ihres Kindes, entspannt bei einem Buch zu bleiben — ohne Frust, Zappeln oder Aufgeben. Wie körperliche Ausdauer wächst sie durch kurzes, regelmäßiges Üben, nicht durch Marathonsitzungen. Diese Routinen bauen sie sanft auf, ein paar ruhige Minuten nach der anderen.",
+          "sections": [
+            {
+              "heading": "Kleiner anfangen, als nötig erscheint",
+              "body": "Beginnen Sie mit einer Strecke, die Ihr Kind schon jetzt erfolgreich schafft — selbst drei Minuten zählen. Eine Einheit mit „das war leicht“ zu beenden, baut das Selbstvertrauen auf, das die Einheit von morgen möglich macht. Erfolg, nicht Kampf, dehnt die Ausdauer."
+            },
+            {
+              "heading": "Gleiche Zeit, gleicher Ort",
+              "body": "Knüpfen Sie das Lesen an einen Moment, der ohnehin jeden Tag stattfindet: nach dem Snack, vor dem Schlafengehen, direkt nachdem der Ranzen am Haken hängt. Ein fester Zeitpunkt erspart das tägliche Verhandeln, und der vertraute Platz wird zum Signal: „Jetzt wird gelesen.“"
+            },
+            {
+              "heading": "Lassen Sie Ihr Kind das Buch wählen",
+              "body": "Ausdauer wächst am schnellsten mit Büchern, die Ihr Kind wirklich aufschlagen will — auch wenn das zwei Wochen lang dasselbe Dinosaurierbuch bedeutet oder einen Comic statt eines Kapitelbuchs. Lieblingsbücher erneut zu lesen stärkt den Lesefluss; selbst zu wählen macht das Lesen zur eigenen Sache."
+            },
+            {
+              "heading": "Um eine Minute steigern, nicht um fünf",
+              "body": "Wenn sich die aktuelle Strecke eine ganze Woche lang leicht anfühlt, fügen Sie eine einzige Minute hinzu. Winzige Steigerungen bemerkt Ihr Kind gar nicht, doch sie summieren sich schnell: Eine Minute mehr pro Woche ergibt innerhalb eines Schuljahres eine zusätzliche halbe Stunde tägliches Lesen."
+            },
+            {
+              "heading": "Warm halten, nicht benoten",
+              "body": "Setzen Sie sich nah dazu, lachen Sie an den lustigen Stellen und lassen Sie Fehler unkommentiert, außer Ihr Kind bittet darum. Läuft eine Einheit schlecht, beenden Sie sie einfach früher und versuchen es morgen wieder — ein schwerer Tag macht die Gewohnheit nie zunichte, ständiges Bangen davor dagegen schon."
+            }
+          ],
+          "takeaway": "Kurz, erfolgreich, täglich. Schützen Sie zuerst die Wärme der Routine — die Minuten kümmern sich dann um sich selbst."
+        },
+        "understanding-your-child-s-iep": {
+          "intro": "Ein IEP (individualisiertes Bildungsprogramm) ist der schriftliche Plan, der beschreibt, wie die Schule das Lernen Ihres Kindes unterstützt. Er kann dicht wirken, doch jedes IEP besteht aus denselben wenigen Abschnitten — und wer jeden einzelnen lesen kann, kann sich in allen für sein Kind einsetzen.",
+          "sections": [
+            {
+              "heading": "Aktueller Stand: wo Ihr Kind heute steht",
+              "body": "Dieser oft PLAAFP genannte Abschnitt beschreibt die aktuellen Fähigkeiten, Stärken und Bedürfnisse Ihres Kindes. Lesen Sie ihn zuerst und lesen Sie ihn kritisch: Alles Weitere im Plan sollte aus dem folgen, was hier steht. Wenn es nicht nach Ihrem Kind klingt, sagen Sie es."
+            },
+            {
+              "heading": "Ziele: wohin Ihr Kind unterwegs ist",
+              "body": "Jahresziele legen fest, was Ihr Kind in einem Jahr erreichen soll, und jedes sollte messbar sein — Sie müssten erkennen können, ob es erreicht wurde. Vage Ziele wie „wird besser lesen“ dürfen Sie hinterfragen; „liest 60 Wörter pro Minute mit 95 % Genauigkeit“ ist ein Ziel, das Sie verfolgen können."
+            },
+            {
+              "heading": "Leistungen: die Hilfe, die Ihr Kind erhält",
+              "body": "Dieser Abschnitt listet die konkreten Unterstützungen auf — Förderunterricht, Logopädie, Ergotherapie — mit Minuten pro Woche, Gruppengröße und Ort. Minuten sind Zusagen, keine Schätzungen. Ändert sich eine Leistung, muss das IEP aktualisiert werden."
+            },
+            {
+              "heading": "Nachteilsausgleiche und Modifikationen",
+              "body": "Nachteilsausgleiche ändern, WIE Ihr Kind denselben Stoff lernt: mehr Zeit, Bewegungspausen, vorgelesene Texte. Modifikationen ändern, WAS unterrichtet wird, etwa ein reduzierter Lehrplan. Der Unterschied zählt bei Noten und Abschlüssen — achten Sie also darauf, dass jede Unterstützung richtig eingeordnet ist."
+            },
+            {
+              "heading": "Fortschrittsberichte und Ihre Rechte",
+              "body": "Das IEP legt fest, wie und wann Sie über Fortschritte informiert werden — mindestens so oft, wie es Zeugnisse gibt. Sie können jederzeit ein IEP-Treffen anfragen, nicht nur einmal im Jahr, und größere Änderungen brauchen Ihre Zustimmung. Widerspruch ist ein geschützter Teil des Verfahrens, kein Verstoß dagegen."
+            }
+          ],
+          "takeaway": "Lesen Sie zuerst den aktuellen Stand, bestehen Sie auf messbaren Zielen — und denken Sie daran: Sie sind vollwertiges Mitglied des IEP-Teams, an jedem Tag des Jahres."
+        },
+        "sensory-friendly-study-spaces": {
+          "intro": "Für viele Kinder ist das Schwerste an den Hausaufgaben nicht die Aufgabe selbst — sondern die Umgebung. Eine reizarme Lernumgebung reduziert die Eindrücke, Geräusche und Störgefühle, die unbemerkt Aufmerksamkeit kosten, damit mehr Energie Ihres Kindes ins Lernen fließt.",
+          "sections": [
+            {
+              "heading": "Suchen Sie den Platz gemeinsam aus",
+              "body": "Gehen Sie mit Ihrem Kind durch die Wohnung und beobachten Sie, wo es sich von selbst niederlässt. Eine Ecke in der Küche kann den eigenen Schreibtisch schlagen, wenn sie sich sicher anfühlt und nah bei Ihnen ist. Der beste Platz ist der, an den Ihr Kind morgen tatsächlich zurückkehrt."
+            },
+            {
+              "heading": "Licht und Geräusche dämpfen",
+              "body": "Grelles Deckenlicht und Hintergrundlärm sind die zwei häufigsten unsichtbaren Energiefresser. Probieren Sie eine warme Schreibtischlampe statt der Deckenleuchte und bieten Sie Kopfhörer oder leise Instrumentalmusik an. Achten Sie darauf, was Ihr Kind an dem Platz tut — blinzeln, zusammenzucken, die Stille suchen — und passen Sie den Raum daran an."
+            },
+            {
+              "heading": "Lassen Sie den Körper in Bewegung",
+              "body": "Stillsitzen ist nicht dasselbe wie Konzentration. Ein Wackelkissen, ein Gymnastikband zwischen den Stuhlbeinen oder die Erlaubnis, im Stehen zu arbeiten, geben dem Körper den Input, den er braucht, damit der Kopf zur Ruhe kommt. Wenn Ihr Kind zappelt, bauen Sie das Zappeln ein, statt dagegen anzukämpfen."
+            },
+            {
+              "heading": "Das Blickfeld freiräumen",
+              "body": "Ein überfüllter Schreibtisch ist eine Wand aus kleinen Ablenkungen. Lassen Sie nur das Material der aktuellen Aufgabe im Blick und verstauen Sie den Rest in einer geschlossenen Box oder Schublade. Eine schlichte Wand oder ein einfacher Aufsteller vor dem Schreibtisch gibt unruhigen Augen einen Platz zum Ausruhen."
+            },
+            {
+              "heading": "Stellen Sie ein Beruhigungsset zusammen",
+              "body": "Halten Sie eine kleine Box mit zwei, drei beruhigenden Dingen bereit, die Ihr Kind selbst aussucht — ein Fidget, geräuschdämpfende Kopfhörer, ein Lieblingsfoto, eine Wasserflasche. Wenn die Überforderung beginnt, macht das Set aus „beruhig dich“ keine Anweisung mehr, sondern einen Ort, an den man gehen kann."
+            }
+          ],
+          "takeaway": "Gestalten Sie mit Ihrem Kind, nicht für Ihr Kind: Licht dämpfen, Bewegung einladen, Unordnung wegräumen — und die Ruheinsel in Reichweite halten."
+        },
+        "talking-about-feelings": {
+          "intro": "Gespräche über Gefühle müssen keine großen Aussprachen sein. Kurze, vorhersehbare Momente — mit einfachen Worten und ohne Druck — zeigen Ihrem Kind, dass Gefühle sicher benannt und geteilt werden können. Diese Formulierungen geben Ihnen einen Anfang.",
+          "sections": [
+            {
+              "heading": "Benennen, um zu bändigen",
+              "body": "Ein Gefühl mit Namen lässt sich leichter bewältigen als ein namenloser Sturm. Bieten Sie behutsame Bezeichnungen als Beobachtung an, nicht als Urteil: „Deine Fäuste sind ganz fest — ich frage mich, ob du frustriert bist.“ Sie leihen Ihrem Kind Vokabular, bis das eigene nachwächst."
+            },
+            {
+              "heading": "Die ruhigen Momente wählen",
+              "body": "Mitten im Gefühlssturm ist der schlechteste Zeitpunkt, um über Gefühle zu sprechen — das denkende Gehirn ist offline. Heben Sie Gespräche für ruhige, verbundene Momente auf: im Auto, beim Zubettgehen, Seite an Seite statt Auge in Auge. Sprechen Sie ÜBER Stürme, wenn die Sonne scheint."
+            },
+            {
+              "heading": "Sätze, die Türen öffnen",
+              "body": "Versuchen Sie es mit „Was war heute das Schönste und was das Schwerste?“, „Das sah knifflig aus — magst du mir davon erzählen?“ oder einfach „Ich bin da, wenn du so weit bist.“ Vermeiden Sie „Warum hast du das gemacht?“ — eine Warum-Frage verlangt vom Kind zu erklären, was es oft selbst noch nicht versteht."
+            },
+            {
+              "heading": "Bilder und Skalen nutzen",
+              "body": "Viele Kinder können zeigen, bevor sie erklären können. Eine Gefühlstafel, Emoji-Karten oder eine einfache Skala von 1 bis 5 — „wie groß ist es?“ — geben ihnen eine Möglichkeit zu antworten, ohne Worte suchen zu müssen. Für Kinder, die wenig sprechen, SIND diese Hilfsmittel das Gespräch — würdigen Sie einen zeigenden Finger wie einen ganzen Satz."
+            },
+            {
+              "heading": "Laut vormachen",
+              "body": "Lassen Sie Ihr Kind hören, wie Sie Ihre eigenen Gefühle benennen und damit umgehen: „Ich fühle mich gehetzt, also atme ich jetzt dreimal tief durch.“ So beweisen Sie: Alle haben Gefühle — und alle dürfen Strategien haben."
+            }
+          ],
+          "takeaway": "Kurz halten, ruhig bleiben und Zeigen als Sprechen gelten lassen. Jedes benannte Gefühl ist eine Einzahlung für die schwereren Tage."
+        },
+        "visual-schedules-that-stick": {
+          "intro": "Ein visueller Plan zeigt Ihrem Kind den Verlauf seines Tages in Bildern oder Wörtern, die es sehen kann — statt in Anweisungen, die es im Kopf behalten muss. Gut gemacht, entschärft er die Kämpfe rund um Übergänge, denn der Überbringer ist dann der Plan — nicht Sie.",
+          "sections": [
+            {
+              "heading": "Warum Sehen das Hören schlägt",
+              "body": "Gesprochene Anweisungen verfliegen in dem Moment, in dem sie gesagt werden, und das Arbeitsgedächtnis ist bei Kindern in der Entwicklung oft das schwächste Glied. Ein visueller Plan bleibt an Ort und Stelle. Ihr Kind kann so oft nachsehen, wie es will — ohne zu fragen, ohne Erinnerung, ohne sich gegängelt zu fühlen."
+            },
+            {
+              "heading": "Das Format ans Kind anpassen",
+              "body": "Verwenden Sie Fotos Ihrer echten Abläufe für kleine oder kaum lesende Kinder, einfache Symbole für Leseanfänger und kurze schriftliche Checklisten für sichere Leser. Weniger Schritte sind besser: Drei bis fünf Punkte decken die meisten Routinen ab, ohne das Auge zu überfordern."
+            },
+            {
+              "heading": "Gemeinsam bauen",
+              "body": "Lassen Sie Ihr Kind die Fotos machen, die Karten anordnen oder die Wörter schreiben. Ein Plan, an dem es mitgebaut hat, gehört ihm — und Kinder folgen ihren eigenen Plänen weit bereitwilliger als Plänen, die man ihnen verordnet."
+            },
+            {
+              "heading": "Dorthin hängen, wo die Routine passiert",
+              "body": "Der Morgenplan gehört auf Kinderhöhe neben die Zimmertür, nicht an die Familienpinnwand am anderen Ende der Wohnung. Ergänzen Sie eine Möglichkeit, Fortschritt zu markieren — Karten umdrehen, eine Wäscheklammer versetzen, ein Kästchen abhaken. Das kleine körperliche „Geschafft“ ist zutiefst befriedigend und hält den Plan lebendig."
+            },
+            {
+              "heading": "Mit einer Änderungskarte auf Neues vorbereiten",
+              "body": "Das Leben weicht ab, und starre Pläne zerbrechen daran. Führen Sie eine besondere Karte „Heute ist etwas anders“ ein und legen Sie sie auf den Plan, wenn sich etwas ändert — am besten mit Vorwarnung. Kleine geplante Überraschungen zu üben lehrt Flexibilität: Die Änderungskarte macht das Unerwartete selbst vorhersehbar."
+            }
+          ],
+          "takeaway": "Wenige Schritte, auf Kinderhöhe, gemeinsam gebaut — und eine Änderungskarte, damit der Plan sich biegt, statt zu brechen."
+        },
+        "phonics-games-for-ages-6-8": {
+          "intro": "Phonik ist die Brücke zwischen Buchstaben und Lauten — und mit sechs bis acht Jahren überquert man sie am besten im Spieltempo. Diese Spiele dauern Minuten, brauchen fast kein Material und machen aus Lautübungen etwas, das Ihr Kind von sich aus wieder spielen will.",
+          "sections": [
+            {
+              "heading": "Auf Lautejagd gehen",
+              "body": "Wählen Sie einen Laut des Tages — etwa /s/ — und jagen Sie ihn überall: auf Müslipackungen, Straßenschildern, in den Wörtern beim Abendessen. Einen Ziellaut in freier Wildbahn zu finden trainiert das Ohr weit besser als ein Arbeitsblatt, und die Autofahrt wird zum Klassenzimmer."
+            },
+            {
+              "heading": "Laute verbinden — aber albern",
+              "body": "Sagen Sie ein Wort in seine Laute gedehnt — „K…a…tze“ — und lassen Sie Ihr Kind es zusammenschnappen, dann tauschen Sie die Rollen. Nutzen Sie alberne Stimmen: Roboterstimme zum Dehnen, Raketenstimme zum schnellen Verbinden. Lachen hält die Wiederholungen am Laufen, und Wiederholungen machen Leser."
+            },
+            {
+              "heading": "Buchstaben-Laut-Hüpfspiel",
+              "body": "Malen Sie ein paar Buchstaben mit Kreide auf den Gehweg oder kleben Sie Karten auf den Boden. Rufen Sie einen Laut, und Ihr Kind springt auf den Buchstaben, der ihn macht. Bewegung verankert Erinnerung — viele Kinder festigen die Verbindung von Buchstabe und Laut schneller über die Füße als über Lernkarten."
+            },
+            {
+              "heading": "Wörtertausch mit Magnetbuchstaben",
+              "body": "Legen Sie ein einfaches Wort wie „Hund“ mit Magnetbuchstaben und tauschen Sie dann einen Buchstaben aus, um ein neues Wort zu bilden: Hund, Mund, Mond. Der Tausch einzelner Buchstaben zeigt ganz genau, wie Laute zu Schrift werden — das ganze Phonik-Spiel im Kleinformat."
+            },
+            {
+              "heading": "Runden kurz halten und mit einem Erfolg beenden",
+              "body": "Fünf konzentrierte Minuten schlagen zwanzig widerwillige. Hören Sie auf, solange es noch Spaß macht, feiern Sie die gelungenen Wörter und lassen Sie verpasste Laute ohne großes Aufheben durchgehen — sie kommen morgen wieder vorbei. Das Ziel ist ein Kind, für das Lautspiele ein Vergnügen sind."
+            }
+          ],
+          "takeaway": "Minuten, Bewegung und Albernheit: Kurze, verspielte Runden bauen die Brücke von Buchstabe zu Laut schneller als jede Drillübung."
+        },
+        "preparing-for-an-iep-meeting": {
+          "intro": "Ein IEP-Treffen läuft am besten, wenn Sie als das ankommen, was Sie längst sind: die Person, die Ihr Kind am besten kennt. Ein wenig Vorbereitung — eine Mappe, ein paar Beobachtungen und eine kurze Liste von Fragen — macht aus dem Treffen etwas, das Sie mitgestalten, statt etwas, das Ihnen widerfährt.",
+          "sections": [
+            {
+              "heading": "Was Sie mitbringen sollten",
+              "body": "Bringen Sie das aktuelle IEP mit Ihren Randnotizen mit, dazu aktuelle Zeugnisse oder Arbeitsproben, externe Gutachten und ein Notizbuch. Wenn etwas von zu Hause die Geschichte erzählt — ein Video vom Hausaufgabenkampf, ein Leseprotokoll — bringen Sie auch das mit. Papier macht Ihre Argumente haltbar."
+            },
+            {
+              "heading": "Schreiben Sie Ihre Beobachtungen auf",
+              "body": "Notieren Sie vor dem Treffen fünf bis zehn konkrete Dinge, die Sie zu Hause sehen: was Frust auslöst, was hilft, was Ihr Kind über die Schule sagt. Konkret schlägt allgemein — „Hausaufgaben dauern zwei Stunden und enden an Arbeitsblatt-Abenden in Tränen“ bewegt ein Team mehr als „Hausaufgaben sind schwer“."
+            },
+            {
+              "heading": "Fragen, die sich lohnen",
+              "body": "Wie wird der Fortschritt bei jedem Ziel gemessen, und darf ich die Daten sehen? Wie sieht diese Leistung in der Praxis aus — wer, wo, wie oft? Was müsste passieren, damit eine Unterstützung ergänzt oder ausgeweitet wird? Und wenn wir uneins sind: Was sind die nächsten Schritte? Schreiben Sie die Fragen auf; solche Treffen gehen schnell voran."
+            },
+            {
+              "heading": "Wissen, wer im Raum sitzt",
+              "body": "Ein typisches Team umfasst eine Regelschullehrkraft, eine Förderlehrkraft, jemanden, der Gutachten auswerten kann, und eine Vertretung des Schulbezirks, die Ressourcen zusagen darf. Sie dürfen mitbringen, wen Sie möchten — eine Vertrauensperson fürs Mitschreiben, eine Beistandsperson, eine Therapeutin. Sie müssen nie allein hingehen."
+            },
+            {
+              "heading": "Danach den Kreis schließen",
+              "body": "Fassen Sie vor dem Gehen zusammen, was vereinbart wurde und wer was bis wann erledigt. Schicken Sie danach eine kurze E-Mail mit Ihrem Verständnis der Absprachen — sie wird zum schriftlichen Protokoll. Prüfen Sie dann den nächsten Fortschrittsbericht gegen den neuen Plan und bitten Sie um ein Folgetreffen, wenn die Realität vom Papier abdriftet."
+            }
+          ],
+          "takeaway": "Eine Mappe, fünf Beobachtungen und eine schriftliche Nachfassmail: Vorbereitung macht Sie vom Gast zur Person, die den Plan mitschreibt."
+        },
+        "movement-breaks-that-refocus": {
+          "intro": "Aufmerksamkeit ist ein Muskel, der ermüdet — und für viele Kinder führt der schnellste Weg zurück über den Körper. Eine zweiminütige Bewegungspause zwischen Aufgaben ist keine verlorene Lernzeit: Sie macht die nächste Lernstrecke überhaupt erst möglich.",
+          "sections": [
+            {
+              "heading": "Warum Bewegung die Aufmerksamkeit zurücksetzt",
+              "body": "Stillsitzen kostet selbst Kraft, und diese Kraft konkurriert mit dem Denken. Kurze Bewegungsschübe steigern die Wachheit und lassen die körperliche Unruhe heraus, die sonst als Zappeln, Zusammensacken oder Ins-Leere-Starren entweicht. Zwei Minuten Bewegung erkaufen oft zwanzig Minuten Konzentration."
+            },
+            {
+              "heading": "Ein Zwei-Minuten-Menü",
+              "body": "Halten Sie ein kurzes Menü bereit, aus dem Ihr Kind wählt: zehn Hampelmänner, Tiergänge durch den Flur, Liegestütze an der Wand, einmal die Treppe hoch, Stopptanz zu einem Lied oder fünf langsame Sternsprünge. Die Auswahl aus einem Menü hält die Pause im Rahmen — entschieden wird, WELCHE Bewegung, nicht OB es zurück an die Arbeit geht."
+            },
+            {
+              "heading": "Dazwischen, nicht mittendrin",
+              "body": "Legen Sie Pausen an die natürlichen Nahtstellen: nach einem fertigen Arbeitsblatt, zwischen zwei Fächern, kurz bevor eine schwere Aufgabe beginnt. Pausen mitten in der Aufgabe erschweren den Wiedereinstieg. Wenn Sie die Konzentration ausfransen sehen, lassen Sie noch ein kleines Stück beenden — „noch zwei Aufgaben“ — und dann ab in die Bewegung."
+            },
+            {
+              "heading": "Machen Sie sie vorhersehbar",
+              "body": "Pausen wirken am besten als fester Teil der Routine — nicht als Belohnung fürs Durchhalten und nicht als Reaktion auf schwieriges Verhalten. „Zehn Minuten Arbeit, dann eine Bewegungskarte“ beendet das Verhandeln. Ein visueller Timer während der Pause macht das Ende fair statt abrupt."
+            },
+            {
+              "heading": "Beobachten, was wirklich zurück zur Konzentration führt",
+              "body": "Kinder sind verschieden: Manche kommen nach wildem Hüpfen zur Ruhe, andere brauchen langsames Drücken oder Dehnen, und manche drehen nach wildem Toben eher auf als runter. Beobachten Sie die fünf Minuten NACH jeder Pausenart und behalten Sie, was beruhigt. Das beste Menü ist das, das die Beobachtung schreibt."
+            }
+          ],
+          "takeaway": "Planen Sie kurze Bewegung an die Nahtstellen der Arbeit, bieten Sie ein Menü an — und behalten Sie die Bewegungen, die nachweislich die Konzentration zurückbringen."
+        },
+        "reading-together-10-minutes-a-day": {
+          "intro": "Zehn Minuten gemeinsames Lesen am Tag gehören zu den lohnendsten Gewohnheiten, die eine Familie pflegen kann — klein genug, um volle Abende zu überstehen, groß genug, um sich zu Tausenden von Wörtern im Jahr zu summieren. Hier ist die komplette Routine, bereit zum Ausdrucken für die Kühlschranktür.",
+          "sections": [
+            {
+              "heading": "Den Anker setzen",
+              "body": "Wählen Sie einen festen Zeitpunkt — nach dem Abendessen, vor dem Lichtausmachen — und schützen Sie ihn wie einen Termin. Dieselbe Zeit jeden Tag macht aus zehn Minuten eine Gewohnheit; und es ist die Gewohnheit, nicht die einzelne Einheit, die aus Kindern Leser macht."
+            },
+            {
+              "heading": "Die Routine, Schritt für Schritt",
+              "body": "Minute 1: gemütlich einrichten, derselbe kuschelige Platz, das Kind wählt das Buch. Minuten 2–8: gemeinsam lesen — Sie lesen, das Kind liest, oder Sie wechseln sich seitenweise ab. Minute 9: über eine Sache sprechen — eine Lieblingsstelle, eine Vermutung, wie es weitergeht. Minute 10: den Tag auf dem Lesetracker abhaken und sagen, was gut lief."
+            },
+            {
+              "heading": "Abwechseln, wie es zu Ihrem Kind passt",
+              "body": "Bei Leseanfängern probieren Sie Echolesen (Sie lesen eine Zeile, das Kind wiederholt sie) oder Chorlesen (beide zusammen). Bei fortgeschrittenen Lesern wechseln Sie sich seitenweise ab. Und an einem müden Abend lesen Sie jedem Kind einfach VOR — auch Zuhören baut Wortschatz, Verständnis und die warmen Erinnerungen auf, die Kinder beim Lesen halten."
+            },
+            {
+              "heading": "Serien sanft festhalten",
+              "body": "Eine Papierkette, eine Stickerreihe oder eine Checkliste macht die Serie sichtbar und befriedigend. Halten Sie sie frei von Druck: Ein verpasster Tag bekommt schlicht kein Häkchen, und morgen beginnt neu. Der Tracker ist da, um das Dranbleiben zu feiern — nie, um eine Lücke zu beschämen."
+            },
+            {
+              "heading": "Ihre Checkliste zum Ausdrucken",
+              "body": "Hängen Sie sie dorthin, wo Sie lesen: ☐ Gleiche Zeit, gleicher Platz ☐ Das Kind hat das Buch gewählt ☐ Wir haben 8 Minuten gelesen ☐ Wir haben über eine Stelle gesprochen ☐ Wir haben den Tracker abgehakt. Fünf Häkchen, zehn Minuten, fertig — drucken Sie diesen Leitfaden, und die Routine hängt noch heute Abend an der Wand."
+            }
+          ],
+          "takeaway": "Gleiche Zeit, das selbst gewählte Buch, acht Minuten Lesen, eine Minute Gespräch, ein Häkchen auf dem Tracker — an jedem Tag, an dem es passt."
+        },
+        "celebrating-small-wins": {
+          "intro": "Für ein Kind, das doppelt so hart für halb so sichtbaren Fortschritt arbeitet, steht und fällt die Motivation damit, ob jemand die kleinen Dinge bemerkt. Kleine Erfolge zu feiern heißt nicht, die Messlatte zu senken — es heißt, das Treppenhaus zu beleuchten, damit Ihr Kind weiter hinaufsteigt.",
+          "sections": [
+            {
+              "heading": "Warum kleine Erfolge mehr zählen",
+              "body": "Große Meilensteine sind per Definition selten; wartet das Lob auf sie, vergehen Wochen ohne ein einziges Erfolgssignal. Kleine Erfolge — eine Minute mehr Konzentration, eine nach Frust wieder aufgenommene Aufgabe — kommen täglich. Sie zu bemerken zeigt Ihrem Kind: Anstrengung wird gesehen, und Fortschritt ist echt."
+            },
+            {
+              "heading": "Loben Sie das Konkrete, nicht das Allgemeine",
+              "body": "Ein „Gut gemacht“ rauscht am Kind vorbei; ein „Du hast weitergemacht, obwohl die Seite schwer war“ kommt an. Benennen Sie genau, was Sie gesehen haben und was es gekostet hat. Konkretes Lob ist zugleich Anleitung — es sagt Ihrem Kind präzise, welches Verhalten sich zu wiederholen lohnt."
+            },
+            {
+              "heading": "Anstrengung und Strategie feiern, nicht das Ergebnis",
+              "body": "Loben Sie die Herangehensweise: eine zweite Strategie probieren, um Hilfe bitten, vor der Antwort einmal ruhig durchatmen. Ergebnisse schwanken aus Gründen, die Kinder nicht steuern können; Anstrengung und Strategie gehören immer ihnen. Genau diesen Motor wollen Sie antreiben."
+            },
+            {
+              "heading": "Kleine Rituale schaffen",
+              "body": "Ein besonderer Handschlag, ein Erfolgsglas, in das ein Pompon wandert, ein „bester Moment“ beim Abendessen, ein Freitagsrückblick auf die Erfolge der Woche. Rituale kosten nichts und geben Erfolgen ein Zuhause — das Glas, das sich füllt, IST der sichtbar gemachte Fortschritt."
+            },
+            {
+              "heading": "Belohnungen leicht halten",
+              "body": "Schwere Belohnungssysteme können unbemerkt beibringen, dass Lernen sich nur bezahlt lohnt. Lassen Sie Verbundenheit die Währung sein: Ihre echte Freude, das Erzählen des Erfolgs bei Oma, die Wahl der Wochenend-Pfannkuchen. Wenn Sie greifbare Belohnungen nutzen, halten Sie sie klein, gelegentlich und an die Anstrengung geknüpft."
+            }
+          ],
+          "takeaway": "Täglich bemerken, konkret loben, leicht ritualisieren — ein Kind, das sich für kleine Schritte gesehen fühlt, geht sie weiter."
+        }
+      },
       "messageTeam": "Team benachrichtigen",
       "readGuide": "Leitfaden lesen",
       "recommended": [
@@ -2595,6 +2989,257 @@
       "emptyTitle": "Noch keine Kinder",
       "emptyBody": "Fügen Sie ein Kind hinzu, um den Fortschritt zu verfolgen.",
       "addLearner": "Kind hinzufügen"
+    },
+    "curriculum": {
+      "title": "Lehrplan",
+      "subtitle": "Was {name} lernt, woher es kommt und wie es aktuell bleibt.",
+      "states": {
+        "DISTRICT_CONNECTED": "Mit dem Lehrplan von {district} verbunden",
+        "CLASSROOM_CONNECTED": "Folgt dem Plan von {teacherOrClass}",
+        "STANDARDS_ALIGNED": "Ausgerichtet an den {framework}-Standards",
+        "STANDARDS_ALIGNED_disclaimer": "Das Lerntempo der Schule ist nicht verbunden.",
+        "TEACHER_REQUESTED": "Lehrplan bei {teacher} angefragt",
+        "TEACHER_WORKING": "{teacher} bereitet den Plan vor",
+        "NEEDS_REVIEW": "Muss geprüft werden, bevor damit unterrichtet werden kann",
+        "SCHEDULED": "Beginnt am {date}",
+        "STALE_OR_EXPIRED": "Aus dem letzten Schuljahr — braucht eine Aktualisierung",
+        "NO_MATCH": "Wir konnten keinen Bezirk bestätigen",
+        "FALLBACK": "Lernen auf Klassenstufen-Basis, während die Schulverbindung abgeschlossen wird"
+      },
+      "nowLearning": "Lernt gerade",
+      "sourceLabel": "Quelle",
+      "verifiedLabel": "Verifiziert am {date}",
+      "notVerified": "Noch nicht verifiziert",
+      "requestCta": "Die Lehrkraft nach dem Klassenplan fragen",
+      "requestAgain": "Erneut anfragen",
+      "cancelRequest": "Anfrage zurückziehen",
+      "resendRequest": "Erneut senden",
+      "changeSchool": "Schule oder Standort ändern",
+      "history": "Lehrplan-Verlauf",
+      "affiliationHistory": "Schulwechsel",
+      "upcoming": "Ab dem {date}",
+      "requestTimeline": {
+        "sent": "Anfrage gesendet",
+        "accepted": "Lehrkraft hat angenommen",
+        "working": "Plan in Arbeit",
+        "published": "Veröffentlicht"
+      },
+      "requestExpires": "Läuft am {date} ab",
+      "requestSentToast": "Anfrage an {teacher} gesendet — läuft am {date} ab",
+      "requestCancelledToast": "Anfrage zurückgezogen",
+      "requestResentToast": "Anfrage erneut gesendet — läuft am {date} ab",
+      "composer": {
+        "title": "Eine Lehrkraft nach dem Klassenplan fragen",
+        "subtitle": "Die Lehrkraft teilt, woran die Klasse arbeitet, und sieht nur den Namen von {name}, die Klassenstufe und dieses Fach.",
+        "existingTeacher": "Eine Lehrkraft, die schon im Team ist",
+        "byEmail": "Eine Lehrkraft per E-Mail einladen",
+        "emailLabel": "Schul-E-Mail-Adresse der Lehrkraft",
+        "subjectLabel": "Fach",
+        "gradeLabel": "Klassenstufe",
+        "courseLabel": "Kurs (optional)",
+        "yearLabel": "Schuljahr",
+        "termLabel": "Abschnitt",
+        "messageLabel": "Nachricht an die Lehrkraft (optional)",
+        "messagePlaceholder": "Alles, was der Lehrkraft hilft, den passenden Plan zu teilen.",
+        "send": "Anfrage senden",
+        "seatLimit": "Ihr Tarif hat keinen Platz für eine weitere Lehrkraft im Team dieses Kindes.",
+        "manageTeam": "Team verwalten",
+        "duplicate": "Bereits eingeladen — wir haben stattdessen die Anfrage erneut gesendet.",
+        "deliveryFailed": "Die Anfrage wurde gespeichert, aber die E-Mail konnte nicht zugestellt werden. Sie können sie erneut senden."
+      },
+      "empty": {
+        "title": "Noch keine Schule verbunden",
+        "body": "Verbinden Sie die Schule von {name}, damit die Lektionen dem folgen, woran die Klasse arbeitet.",
+        "cta": "Schule verbinden"
+      },
+      "resolverDown": "Wir erreichen den Lehrplan-Dienst gerade nicht — wir zeigen den letzten bekannten Stand.",
+      "readOnly": "Sie haben nur Lesezugriff. Bitten Sie den Elternteil von {name}, Änderungen vorzunehmen.",
+      "whyThis": "Warum das?",
+      "sources": {
+        "teacher_uploaded_plan": "Plan der Lehrkraft",
+        "school_curriculum": "Lehrplan der Schule",
+        "district_curriculum": "Lehrplan des Bezirks",
+        "jurisdictional_curriculum": "Standards des Bundesstaats",
+        "homeschool_framework": "Ihr gewählter Rahmen",
+        "grade_level_fallback": "Basis der Klassenstufe"
+      }
+    },
+    "readiness": {
+      "title": "Baseline-Bereitschaft",
+      "subtitle": "Worauf AIVO wartet, bevor {learner}s Baseline starten kann.",
+      "asOf": "Stand: {time}",
+      "banner": {
+        "ready": "Bereit",
+        "readyBody": "Alles Erforderliche ist da. {learner} kann mit der Baseline beginnen, sobald Sie beide bereit sind.",
+        "readyCta": "Baseline starten",
+        "readyOptionalPending": "Bereit — optionale Beiträge ausstehend",
+        "readyOptionalPendingBody": "{learner} kann jetzt starten. Optionale Beiträge, die später eintreffen, werden zu einer Profilaktualisierung — sie blockieren nie etwas.",
+        "waiting": "Warten auf {n, plural, one {1 erforderlichen Beitrag} other {# erforderliche Beiträge}}",
+        "waitingBody": "Die Baseline startet, sobald jeder erforderliche Beitrag unten bestätigt ist.",
+        "waitingCta": "Liste unten prüfen",
+        "needsDecision": "Ihre Entscheidung ist gefragt",
+        "needsDecisionBody": "Ein erforderlicher Beitrag kann nicht von allein abgeschlossen werden — wählen Sie unten: erinnern, ersetzen oder darauf verzichten.",
+        "blockedByPolicy": "Durch Richtlinie {org} blockiert — wenden Sie sich an {owner}",
+        "blockedByPolicyNoOwner": "Durch Richtlinie {org} blockiert",
+        "blockedByPolicyBody": "Eine von Ihrem {org} festgelegte Anforderung ist noch offen. Sie können hier nicht darauf verzichten — die verantwortliche Stelle kann bei Ausnahmen helfen.",
+        "orgDistrict": "Schulbezirk",
+        "orgSchool": "Schule",
+        "orgProgramme": "Programm"
+      },
+      "gates": {
+        "requiredTitle": "Erforderlich vor der Baseline",
+        "optionalTitle": "Optionale Beiträge",
+        "optionalNeverBlocks": "Optional — blockiert {learner} nie",
+        "emptyRequired": "Nichts Weiteres ist erforderlich — Sie allein genügen.",
+        "dueBy": "Fällig am {date}",
+        "documentRow": "Dokument",
+        "unnamedMember": "Noch nicht zugewiesen"
+      },
+      "chip": {
+        "requiredParent": "Erforderlich · von Ihnen gewählt",
+        "requiredOrg": "Erforderlich · Richtlinie {org}",
+        "requiredSystem": "Erforderlich · Systemminimum",
+        "optional": "Optional",
+        "waived": "Verzichtet"
+      },
+      "evidence": {
+        "notStarted": "Nicht begonnen",
+        "draftSaved": "Entwurf gespeichert",
+        "submittedSyncing": "Übermittelt — synchronisiert",
+        "submittedSyncingNote": "Zählt erst nach Bestätigung",
+        "confirmedCounted": "Bestätigt — gezählt ✓",
+        "syncFailed": "Übermittelt — Bestätigung fehlgeschlagen, neuer Versuch"
+      },
+      "memberStatus": {
+        "not_invited": "Noch nicht eingeladen",
+        "invited": "Eingeladen · noch nicht angenommen",
+        "accepted": "Angenommen · nicht begonnen",
+        "in_progress": "In Bearbeitung",
+        "submitted_sync_pending": "Übermittelt — synchronisiert",
+        "submitted_sync_failed": "Übermittelt — Bestätigung fehlgeschlagen",
+        "completed": "Abgeschlossen",
+        "declined": "Abgelehnt",
+        "expired": "Einladung abgelaufen",
+        "suspended": "Zugang pausiert",
+        "revoked": "Zugang entzogen",
+        "invalid": "Zählt nicht mehr",
+        "waived": "Verzichtet"
+      },
+      "actions": {
+        "remind": "Erinnern",
+        "reminded": "Erinnert",
+        "replace": "Ersetzen",
+        "waive": "Verzichten",
+        "reinstate": "Wieder anfordern",
+        "working": "Wird bearbeitet…"
+      },
+      "replaceDialog": {
+        "title": "Diese Person ersetzen",
+        "body": "Ihre Einladung wird zurückgezogen und die Anforderung geht auf die neue Person über. Bereits Bestätigtes wird nicht gelöscht.",
+        "emailLabel": "E-Mail-Adresse der neuen Person",
+        "confirm": "Ersetzen",
+        "cancel": "Abbrechen"
+      },
+      "waiveSheet": {
+        "title": "Auf diese Anforderung verzichten?",
+        "reasonLabel": "Warum verzichten Sie darauf?",
+        "reasonUnavailable": "Diese Person ist gerade nicht verfügbar",
+        "reasonEnough": "Wir haben auch ohne genug Beiträge",
+        "reasonOther": "Ein anderer Grund",
+        "noteLabel": "Notiz hinzufügen (optional)",
+        "consequence": "AIVO wartet vor {learner}s Baseline nicht mehr auf diesen Beitrag.",
+        "reversible": "Das ist umkehrbar — Sie können die Anforderung jederzeit wieder aktivieren, und nichts wird gelöscht.",
+        "confirm": "Auf Anforderung verzichten",
+        "cancel": "Abbrechen"
+      },
+      "history": {
+        "title": "Verlauf der Anforderungen & Nachweise",
+        "show": "Verlauf anzeigen",
+        "hide": "Verlauf ausblenden",
+        "empty": "Noch keine Bereitschaftsprüfungen erfasst.",
+        "canStartYes": "Start möglich",
+        "canStartNo": "Start noch nicht möglich",
+        "canFinalizeYes": "Abschluss möglich",
+        "canFinalizeNo": "Abschluss noch nicht möglich",
+        "policyVersion": "Richtlinie v{version}",
+        "error": "Der Verlauf konnte nicht geladen werden."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Eltern-Einschätzung",
+        "caregiver_assessment": "Betreuungsperson-Einschätzung",
+        "teacher_assessment": "Lehrkraft-Einschätzung",
+        "therapist_assessment": "Therapeuten-Einschätzung",
+        "iep_document": "IEP-Dokument",
+        "support_plan": "Förderplan",
+        "other_authorized_evidence": "Anderer autorisierter Nachweis"
+      },
+      "blockers": {
+        "notInvited": "Ein erforderliches Teammitglied wurde noch nicht eingeladen",
+        "invitePending": "Eine Einladung wartet noch auf Annahme",
+        "assessmentIncomplete": "Eine erforderliche Einschätzung ist noch nicht abgeschlossen",
+        "declined": "Ein erforderliches Teammitglied hat abgelehnt",
+        "inviteExpired": "Eine Einladung ist abgelaufen",
+        "suspended": "Der Zugang eines erforderlichen Teammitglieds ist pausiert",
+        "revoked": "Der Zugang eines erforderlichen Teammitglieds wurde entzogen",
+        "documentMissing": "Ein erforderliches Dokument fehlt",
+        "generic": "Ein erforderlicher Beitrag fehlt"
+      },
+      "error": "Die Baseline-Bereitschaft konnte nicht geladen werden.",
+      "actionFailed": "Das hat nicht geklappt — es wurde nichts geändert. Bitte versuchen Sie es erneut."
+    },
+    "careTeam": {
+      "requirementColumn": "Baseline-Anforderung",
+      "noRequirement": "Keine Baseline-Anforderung",
+      "contributedBadgeNote": "Beigetragen — kein Anforderungsnachweis",
+      "readinessLink": "Baseline-Bereitschaft öffnen",
+      "twoSwitches": {
+        "title": "Zugang & Anforderung",
+        "accessLabel": "Zugang",
+        "accessDesc": "Was diese Person für {learner} sehen und tun kann. Wird am Mitglied verwaltet.",
+        "requirementLabel": "Erforderlich für die Baseline",
+        "requirementDesc": "Ob AIVO vor {learner}s Baseline auf den Beitrag dieser Person wartet.",
+        "previewChange": "AIVO würde auf {next} statt {current} erforderliche Beiträge warten.",
+        "previewNoChange": "Keine Änderung daran, worauf AIVO wartet.",
+        "save": "Anforderung speichern",
+        "saving": "Wird gespeichert…",
+        "saved": "Gespeichert — Bereitschaft aktualisiert.",
+        "failed": "Die Änderung wurde nicht gespeichert. Es wurde nichts geändert — bitte versuchen Sie es erneut.",
+        "orgManaged": "Durch Richtlinie {org} festgelegt — wird von Ihrem {org} verwaltet."
+      },
+      "contributors": {
+        "title": "Einschätzungs-Beitragende",
+        "subtitle": "Dasselbe Team, nach Instrument sortiert: wer welche Einschätzung für {learner} beisteuert."
+      },
+      "step": {
+        "title": "Wer soll beitragen?",
+        "subtitle": "AIVO kann auch von Lehrkräften, Betreuungspersonen und Therapeut:innen lernen. Laden Sie ein, wen Sie möchten — oder niemanden.",
+        "justYouTitle": "Sie allein genügen",
+        "justYouBody": "Nichts Weiteres ist erforderlich. {name} kann direkt nach diesem Schritt starten, und Sie können jederzeit später Personen einladen.",
+        "suggestionsTitle": "Bereits in {name}s Team",
+        "suggestionAdd": "Um Beitrag bitten",
+        "suggestionAdded": "Wird gebeten",
+        "inviteTitle": "Jemand Neues einladen",
+        "roleLabel": "Rolle",
+        "disciplineLabel": "Fachrichtung",
+        "disciplineSpeech": "Logopädie",
+        "disciplineOccupational": "Ergotherapie",
+        "disciplinePhysical": "Physiotherapie",
+        "disciplineBehavioral": "Verhaltenstherapie",
+        "emailLabel": "E-Mail",
+        "emailInvalid": "Das sieht nicht wie eine E-Mail-Adresse aus.",
+        "requiredToggle": "Vor dem Start der Baseline auf diesen Beitrag warten",
+        "requiredNote": "Aus bedeutet optional — der Beitrag verbessert das Profil, blockiert {name} aber nie.",
+        "dueLabel": "Fälligkeitsdatum (optional)",
+        "sendInvite": "Einladung senden",
+        "sending": "Wird gesendet…",
+        "invited": "Eingeladen — {email}",
+        "invitedRequired": "Eingeladen und erforderlich — {email}",
+        "inviteFailed": "Die Einladung hat nicht geklappt. Es wurde nichts gespeichert — bitte versuchen Sie es erneut.",
+        "invitePartial": "Die Einladung wurde erstellt, aber ein Schritt wurde nicht abgeschlossen. Wiederholen Sie den Vorgang — nichts wird doppelt angelegt.",
+        "skip": "Vorerst überspringen",
+        "continue": "Weiter",
+        "continueBlocked": "Bitte zuerst das Einladungsformular absenden oder leeren"
+      }
     }
   },
   "teacher": {
@@ -2899,6 +3544,141 @@
       "title": "Lehrplan & Curriculum",
       "uploadedTitle": "Hochgeladene Lehrpläne",
       "uploadedToast": "Lehrplan hochgeladen – AIVO richtet die Lektionen aus"
+    },
+    "curriculum": {
+      "title": "Lehrplan",
+      "subtitle": "Verwandeln Sie Klassenpläne in veröffentlichte Lehrpläne, mit denen Ihre Lernenden lernen.",
+      "tabs": {
+        "requests": "Anfragen",
+        "mine": "Meine Lehrpläne",
+        "needsReview": "Prüfung nötig",
+        "published": "Veröffentlicht"
+      },
+      "inbox": {
+        "empty": "Zurzeit keine Lehrplan-Anfragen.",
+        "from": "Angefragt von {parent} für {learner}",
+        "accept": "Annehmen",
+        "decline": "Ablehnen",
+        "declineReason": "Lassen Sie die Familie wissen, warum (optional)",
+        "start": "Plan starten",
+        "acceptedToast": "Anfrage angenommen",
+        "declinedToast": "Anfrage abgelehnt",
+        "status": {
+          "new": "Neu",
+          "accepted": "Angenommen",
+          "inProgress": "In Arbeit",
+          "needsReview": "Prüfung nötig",
+          "published": "Veröffentlicht",
+          "declined": "Abgelehnt",
+          "expired": "Abgelaufen"
+        },
+        "grade": "Klassenstufe {grade}",
+        "expires": "Läuft am {date} ab"
+      },
+      "intake": {
+        "title": "Lehrplan hinzufügen",
+        "upload": "Datei hochladen",
+        "paste": "Text einfügen",
+        "author": "Von Grund auf schreiben",
+        "formats": "PDF, DOCX, TXT, CSV oder ein Foto — bis zu 20 MB.",
+        "subjectLabel": "Fach",
+        "titleLabel": "Titel",
+        "gradeLabel": "Klassenstufe",
+        "yearLabel": "Schuljahr",
+        "termsLabel": "Abschnitte",
+        "uploading": "Wird hochgeladen…",
+        "stageExtract": "Datei wird gelesen",
+        "stageParse": "Einheiten werden strukturiert",
+        "uploadedToast": "Hochgeladen — die Auswertung hat begonnen",
+        "errors": {
+          "too_large": "Diese Datei ist größer als 20 MB. Versuchen Sie einen kleineren Export, oder fügen Sie den Text ein.",
+          "unsupported_type": "Dieser Dateityp wird nicht unterstützt. Versuchen Sie PDF, DOCX, TXT, CSV oder ein Bild.",
+          "mime_mismatch": "Die Datei passt nicht zu ihrem Typ. Exportieren Sie sie neu und versuchen Sie es noch einmal.",
+          "magic_mismatch": "Die Datei scheint beschädigt zu sein. Exportieren Sie sie neu und versuchen Sie es noch einmal, oder fügen Sie den Text ein.",
+          "empty_file": "Diese Datei ist leer.",
+          "av_infected": "Diese Datei hat den Malware-Scan nicht bestanden und wurde abgelehnt.",
+          "parse_failed": "Wir konnten aus dieser Datei keinen Plan auslesen. Fügen Sie stattdessen den Text ein."
+        }
+      },
+      "review": {
+        "title": "Ausgewerteten Plan prüfen",
+        "banner": "Entwurf gespeichert — damit wird noch nicht unterrichtet. Veröffentlichen Sie ihn, wenn alles passt.",
+        "confidence": "Zuverlässigkeit der Auswertung",
+        "lowConfidence": "Prüfen Sie diese Einheit — wir waren uns hier nicht sicher.",
+        "unitTitle": "Titel der Einheit",
+        "duration": "Wochen",
+        "topics": "Themen",
+        "objectives": "Lernziele",
+        "vocabulary": "Wortschatz",
+        "standards": "Bildungsstandards",
+        "addUnit": "Einheit hinzufügen",
+        "removeUnit": "Einheit entfernen",
+        "addObjective": "Lernziel hinzufügen",
+        "validate": "Standards verifizieren",
+        "validating": "Abgleich mit dem Standards-Katalog…",
+        "validName": "Verifiziert",
+        "invalidName": "Nicht erkannt — korrigieren oder entfernen",
+        "pendingName": "Noch nicht verifiziert",
+        "catalogueDown": "Verifizierung nicht möglich (Dienst nicht verfügbar)",
+        "savedToast": "Entwurf gespeichert",
+        "validatedToast": "{valid} verifiziert, {invalid} brauchen Aufmerksamkeit",
+        "term": "Abschnitt {n}",
+        "moveUp": "Nach oben",
+        "moveDown": "Nach unten",
+        "empty": "Nichts wartet auf Prüfung."
+      },
+      "publish": {
+        "cta": "Veröffentlichen",
+        "title": "Diesen Plan veröffentlichen",
+        "scopeLearners": "Lernende",
+        "scopeClassroom": "Ganze Klasse",
+        "effectiveFrom": "Beginnt",
+        "effectiveTo": "Endet (optional)",
+        "changeSummary": "Was sich geändert hat (optional)",
+        "invariantImmutable": "Veröffentlichte Versionen können nicht bearbeitet werden — Korrekturen erzeugen eine neue Version.",
+        "invariantHistory": "Abgeschlossene Lektionen behalten ihren ursprünglichen Eintrag, auch nach Aktualisierungen.",
+        "invariantStandards": "Nur verifizierte Standards werden als verifiziert ausgewiesen.",
+        "ackUnverified": "Ohne Angabe verifizierter Standards veröffentlichen",
+        "publishedToast": "Veröffentlicht — {count} Lernende folgen jetzt diesem Plan",
+        "scheduledToast": "Geplant — beginnt am {date}",
+        "blockedInvalid": "Korrigieren oder entfernen Sie die nicht erkannten Standards vor dem Veröffentlichen.",
+        "blockedUnverified": "Verifizieren Sie die Standards, oder bestätigen Sie die Veröffentlichung ohne verifizierte Angaben."
+      },
+      "versions": {
+        "title": "Versionsverlauf",
+        "active": "Aktiv",
+        "archived": "Archiviert",
+        "superseded": "Ersetzt",
+        "archive": "Archivieren",
+        "archiveConfirm": "Die Lernenden wechseln zur nächsten Lehrplan-Quelle. Abgeschlossene Lektionen behalten ihren Verlauf.",
+        "archivedToast": "Version archiviert",
+        "historicalNote": "Abgeschlossene Sitzungen behalten die Version, mit der sie unterrichtet wurden.",
+        "draft": "Entwurf",
+        "approved": "Genehmigt",
+        "emptyBody": "Veröffentlichte Pläne erscheinen hier."
+      },
+      "documents": {
+        "title": "Quelldokumente",
+        "parseFailed": "Diese Datei konnte nicht gelesen werden",
+        "retryParse": "Auswertung erneut versuchen",
+        "queued": "Wartet auf Auswertung",
+        "parsing": "Wird ausgewertet…",
+        "parsed": "Ausgewertet",
+        "infected": "Malware-Scan nicht bestanden",
+        "download": "Herunterladen",
+        "empty": "Noch keine Quelldokumente."
+      },
+      "subjects": {
+        "math": "Mathematik",
+        "reading": "Lesen",
+        "science": "Naturwissenschaften",
+        "social_studies": "Sozialkunde",
+        "ela": "Englisch & Sprachunterricht",
+        "other": "Sonstiges"
+      },
+      "mine": {
+        "empty": "Noch keine Lehrpläne — laden Sie einen hoch oder schreiben Sie einen, um loszulegen."
+      }
     }
   },
   "marketing": {
@@ -7408,7 +8188,8 @@
       "spedInterventions": "Interventionen",
       "exports": "Berichte & Exporte",
       "sso": "Single Sign-On",
-      "scim": "SCIM-Bereitstellung"
+      "scim": "SCIM-Bereitstellung",
+      "baselinePolicies": "Baseline-Richtlinien"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -8145,6 +8926,193 @@
       "platformNote": "Die Plattform-Compliance wird von AIVO verwaltet.",
       "platformLink": "Trust Center besuchen",
       "close": "Schließen"
+    },
+    "curriculumLibrary": {
+      "title": "Lehrplan-Bibliothek",
+      "subtitle": "Verbindliche Versionen, Zuweisungen und Abdeckung für Ihren Bezirk.",
+      "tabs": {
+        "library": "Bibliothek",
+        "mapping": "Standort-Zuordnung & Richtlinien",
+        "coverage": "Abdeckung"
+      },
+      "sources": "Quellen & Dokumente",
+      "versions": "Versionen",
+      "reviewQueue": "Prüfwarteschlange",
+      "assignments": "Zuweisungen",
+      "coverage": {
+        "assigned": "{pct} % zugewiesen",
+        "overrides": "{count} Abweichungen durch Lehrkräfte",
+        "unmapped": "{count} Lernende ohne Quelle",
+        "stale": "{count} laufen innerhalb von 30 Tagen ab"
+      },
+      "approve": "Genehmigen",
+      "reject": "Ablehnen",
+      "publish": "Veröffentlichen",
+      "assign": "Zuweisen",
+      "assignScope": {
+        "district": "Gesamter Bezirk",
+        "school": "Schule",
+        "grade": "Klassenstufe"
+      },
+      "effectiveFrom": "Gültig ab",
+      "effectiveTo": "Gültig bis",
+      "rollback": "Zurücksetzen",
+      "rollbackConfirm": "Künftige Lektionen verwenden die vorherige Version. Abgeschlossene Lektionen behalten ihren Verlauf.",
+      "publishedToast": "Version veröffentlicht",
+      "assignedToast": "Zugewiesen an {count} Bereich(e)",
+      "rollbackToast": "Zurückgesetzt — vorherige Version aktiv",
+      "emptyLibrary": "Noch keine Lehrplan-Versionen. Laden Sie Dokumente hoch oder genehmigen Sie Einreichungen von Lehrkräften.",
+      "distinctions": "Die Standort-Zuordnung entscheidet, welche Standards gelten. Die Bibliothek enthält die Lehrplan-Inhalte. Zuweisungen entscheiden, wer nach welcher Version lernt. Lektionen halten genau fest, was verwendet wurde.",
+      "approvedToast": "Version genehmigt",
+      "rejectedToast": "Version abgelehnt",
+      "endedToast": "Zuweisung beendet",
+      "rejectReason": "Warum wird diese Version abgelehnt?",
+      "endReason": "Warum endet diese Zuweisung?",
+      "changeSummary": "Was sich geändert hat",
+      "acceptUnverified": "Ohne Angabe verifizierter Standards veröffentlichen",
+      "secondApprovalAck": "Ich genehmige und veröffentliche diese Version selbst und übernehme die Verantwortung für die Veröffentlichung mit nur einer genehmigenden Person.",
+      "readyToPublish": "Bereit zur Veröffentlichung",
+      "publishedTile": "Veröffentlicht",
+      "allStatuses": "Alle Status",
+      "columns": {
+        "subject": "Fach",
+        "status": "Status"
+      },
+      "standardsSummary": "{valid} verifiziert · {invalid} ungültig · {pending} nicht verifiziert",
+      "objectivesCount": "{count} Lernziele",
+      "previousVersionHint": "Die vorherige Version {title} kann erneut veröffentlicht werden, um zurückzusetzen.",
+      "noDistrictIds": "Für die Lernenden dieses Mandanten wurde noch keine Bezirks-Identität gefunden.",
+      "unassignedSchool": "Keine Schule"
+    },
+    "baselinePolicies": {
+      "title": "Baseline-Richtlinien",
+      "subtitle": "Versionierte Vorlagen für Baseline-Anforderungen für Lernende in Ihrer Organisation.",
+      "new": "Neue Richtlinie",
+      "empty": "Noch keine Baseline-Richtlinien. Lernende folgen dem Systemminimum (nur Eltern-Einschätzung), bis Sie eine veröffentlichen.",
+      "loadError": "Die Baseline-Richtlinien konnten nicht geladen werden.",
+      "notAvailable": "Die Verwaltung von Baseline-Richtlinien ist in dieser Bereitstellung nicht verfügbar.",
+      "table": {
+        "name": "Richtlinie",
+        "scope": "Geltungsbereich",
+        "version": "Version",
+        "status": "Status",
+        "rules": "Regeln",
+        "updated": "Aktualisiert"
+      },
+      "scope": {
+        "district": "Schulbezirk",
+        "school": "Schule",
+        "programme": "Programm"
+      },
+      "scopeRefLabel": "Schul-/Programm-ID",
+      "status": {
+        "draft": "Entwurf",
+        "active": "Aktiv",
+        "superseded": "Abgelöst",
+        "archived": "Archiviert"
+      },
+      "editor": {
+        "nameLabel": "Name der Richtlinie",
+        "scopeLabel": "Gilt für",
+        "rulesTitle": "Anforderungsregeln",
+        "rulesSubtitle": "Jede Regel prägt eine Anforderung in das Baseline-Anforderungsset jedes Lernenden im Geltungsbereich ein.",
+        "evidenceType": "Nachweis",
+        "role": "Rolle",
+        "discipline": "Fachrichtung",
+        "disciplineAny": "Beliebig",
+        "required": "Erforderlich",
+        "optional": "Optional",
+        "dueDays": "Fällig (Tage)",
+        "dueDaysNone": "Keine Frist",
+        "waiverAllowed": "Verzicht möglich",
+        "waiverNotAllowed": "Kein Verzicht möglich",
+        "addRule": "Regel hinzufügen",
+        "removeRule": "Regel entfernen",
+        "noRules": "Noch keine Regeln — fügen Sie vor der Veröffentlichung mindestens eine hinzu.",
+        "saveDraft": "Entwurf speichern",
+        "saving": "Wird gespeichert…",
+        "saved": "Entwurf gespeichert.",
+        "saveFailed": "Der Entwurf wurde nicht gespeichert. Bitte versuchen Sie es erneut.",
+        "escalationLabel": "Ausnahmekontakt für Eltern",
+        "escalationHint": "Name und Kontakt, den Familien bei „Durch Richtlinie blockiert“-Zeilen sehen."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Eltern-Einschätzung",
+        "caregiver_assessment": "Betreuungsperson-Einschätzung",
+        "teacher_assessment": "Lehrkraft-Einschätzung",
+        "therapist_assessment": "Therapeuten-Einschätzung",
+        "iep_document": "IEP-Dokument",
+        "support_plan": "Förderplan",
+        "other_authorized_evidence": "Anderer autorisierter Nachweis"
+      },
+      "publish": {
+        "cta": "Veröffentlichen",
+        "title": "Diese Richtlinienversion veröffentlichen?",
+        "previewTitle": "Vor der Veröffentlichung",
+        "previewAffected": "{count, plural, one {1 Lernender} other {# Lernende}} im Geltungsbereich würden diese Anforderungen erhalten.",
+        "previewBlocked": "{count, plural, one {1 Lernender} other {# Lernende}} würden derzeit auf die neuen Anforderungen warten.",
+        "previewUnavailable": "Die Abdeckungsvorschau konnte nicht geladen werden — Sie können trotzdem veröffentlichen, sehen aber die betroffene Anzahl nicht vorab.",
+        "confirm": "Richtlinie veröffentlichen",
+        "publishing": "Wird veröffentlicht…",
+        "failed": "Die Veröffentlichung ist fehlgeschlagen. Die Richtlinie ist unverändert.",
+        "note": "Die Veröffentlichung wirkt sofort: Sie erstellt eine neue, unveränderliche aktive Version und prägt die Anforderungssets der Lernenden im Geltungsbereich. Bereits gestartete Sitzungen behalten ihre festgelegte Richtlinie.",
+        "applied": "Auf {applied} von {total} Lernenden im Geltungsbereich angewendet.",
+        "partial": "Auf {applied} von {total} Lernenden angewendet; {failed} fehlgeschlagen. Erneutes Veröffentlichen wiederholt nur die fehlgeschlagenen Lernenden.",
+        "stepUpAction": "Baseline-Richtlinie veröffentlichen"
+      },
+      "archive": {
+        "cta": "Archivieren",
+        "title": "Diese Richtlinie archivieren?",
+        "body": "Neue Lernende erhalten ihre Anforderungen nicht mehr. Bestehende Anforderungssets behalten ihren Verlauf.",
+        "confirm": "Richtlinie archivieren",
+        "failed": "Die Archivierung ist fehlgeschlagen. Die Richtlinie ist unverändert."
+      },
+      "history": {
+        "title": "Versionsverlauf",
+        "activated": "Aktiviert am {date}",
+        "created": "Erstellt am {date}",
+        "empty": "Keine früheren Versionen."
+      },
+      "coverage": {
+        "title": "Abdeckung",
+        "subtitle": "Wie Lernende im Geltungsbereich zu dieser Richtlinie stehen. Nur Zählungen und PII-sichere Blocker-Codes — keine Familiendetails.",
+        "cta": "Abdeckung ansehen",
+        "total": "Lernende im Geltungsbereich",
+        "ready": "Bereit",
+        "blocked": "Warten auf erforderliche Beiträge",
+        "byCode": "Offene Blocker nach Code",
+        "table": {
+          "learner": "Lernender",
+          "blockers": "Offene Blocker"
+        },
+        "blockedTitle": "Lernende, die auf diese Richtlinie warten",
+        "blockedEmpty": "Derzeit ist kein Lernender im Geltungsbereich durch diese Richtlinie blockiert.",
+        "exceptions": "Ausnahmen (Verzichtszeilen)",
+        "exceptionsUnavailable": "Verzichts-Details pro Richtlinie werden vom Dienst noch nicht bereitgestellt — Verzichte erscheinen in der Bereitschaftsansicht jedes Lernenden und im Audit-Verlauf unter der Richtlinie.",
+        "empty": "Noch keine Lernenden im Geltungsbereich dieser Richtlinie.",
+        "error": "Die Abdeckung konnte nicht geladen werden."
+      },
+      "audit": {
+        "title": "Audit-Verlauf",
+        "empty": "Noch keine Audit-Einträge.",
+        "error": "Der Audit-Verlauf konnte nicht geladen werden."
+      },
+      "create": {
+        "title": "Neue Baseline-Richtlinie",
+        "nameLabel": "Name der Richtlinie",
+        "nameRequired": "Geben Sie der Richtlinie einen Namen.",
+        "defaultRuleNote": "Der Entwurf beginnt mit einer Regel für die Lehrkraft-Einschätzung — bearbeiten oder ersetzen Sie sie vor der Veröffentlichung.",
+        "confirm": "Entwurf erstellen",
+        "creating": "Wird erstellt…",
+        "cancel": "Abbrechen",
+        "stepUpAction": "Baseline-Richtlinie erstellen"
+      },
+      "scopeReadOnly": "Der Geltungsbereich wird bei der Erstellung der Richtlinie festgelegt.",
+      "immutableNote": "Diese Version ist {status} und unveränderlich — veröffentlichen Sie Änderungen als neue Entwurfsversion (erstellen Sie eine Richtlinie mit demselben Namen).",
+      "stepUp": {
+        "updateAction": "Baseline-Richtlinie bearbeiten",
+        "archiveAction": "Baseline-Richtlinie archivieren"
+      }
     }
   },
   "mobile": {
@@ -9657,7 +10625,14 @@
         "masterySummary": "{pct}% Beherrschung",
         "iepGoalsSummary": "{count} IEP-Ziele",
         "recentLessonsSummary": "{count} kürzliche Lektionen",
-        "generated": "Erstellt am {date}"
+        "generated": "Erstellt am {date}",
+        "share": "Teilen",
+        "sharing": "Wird geteilt…",
+        "sharedPdf": "PDF erstellt und an dein Teilen-Menü gesendet.",
+        "sharedText": "Als Text geteilt — der PDF-Export benötigt die neueste App-Version.",
+        "shareFailed": "Dieser Bericht konnte nicht geteilt werden. Bitte versuche es erneut.",
+        "requestingCustom": "Anfrage wird gesendet…",
+        "requestFailed": "Deine Anfrage konnte nicht gesendet werden. Bitte versuche es erneut."
       },
       "parentSessions": {
         "title": "Sitzungen",
@@ -9699,9 +10674,14 @@
         "gettingReady": "Wird vorbereitet…",
         "errorTitle": "Wir konnten die Entdeckung nicht starten",
         "errorSub": "Sie können es erneut versuchen oder fortfahren, und {name} kann dies später erledigen.",
+        "finalizeErrorTitle": "Wir konnten das Lernprofil nicht erstellen",
+        "finalizeErrorSub": "Die Antworten von {name} sind gespeichert — nur der letzte Schritt hat nicht geklappt.",
         "tryAgain": "Erneut versuchen",
         "continueForNow": "Vorerst fortfahren",
-        "answeredDone": "{answered} erledigt"
+        "answeredDone": "{answered} erledigt",
+        "waitingTitle": "Ein Erwachsener macht gerade dein Lernabenteuer bereit!",
+        "waitingBody": "Du hast nichts falsch gemacht. Dein Abenteuer ist bald bereit — du kannst in einer kleinen Weile nochmal nachsehen.",
+        "waitingRefresh": "Nochmal nachsehen"
       },
       "accessScope": {
         "title": "Ihr Zugriff",
@@ -9789,7 +10769,14 @@
         "careTeam": "{name}s Betreuungsteam",
         "careTeamSub": "Jeder sieht nur, was Sie erlauben.",
         "manageCareTeam": "Betreuungsteam verwalten",
-        "parentEmailPlaceholder": "eltern@email.com"
+        "parentEmailPlaceholder": "eltern@email.com",
+        "tabCurriculum": "Lehrplan",
+        "curriculumConnectHint": "Verbinden Sie die Schule über AIVO im Web — dieser Tab aktualisiert sich automatisch, sobald alles eingerichtet ist.",
+        "curriculumChangeSchoolHint": "Um Schule oder Standort zu ändern, nutzen Sie AIVO im Web.",
+        "tabHomework": "Hausaufgaben",
+        "tabGradebook": "Notenbuch",
+        "editProfile": "Profil bearbeiten",
+        "pinWrong": "Hmm, das stimmt nicht. Versuch es noch mal oder frag einen Erwachsenen."
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",
@@ -10197,7 +11184,13 @@
         "pinSub": "Eine 4-stellige PIN schützt den Lernbereich von {who}. Damit startet er jede Sitzung.",
         "pinError": "PIN konnte nicht gespeichert werden – bitte versuchen Sie es erneut.",
         "saveExit": "Speichern und beenden",
-        "back": "Zurück"
+        "back": "Zurück",
+        "stepContributors": "Mitwirkende",
+        "stepPin": "Bühnen-PIN",
+        "stepProgress": "Schritt {current} von {total}: {label}",
+        "continueToSchool": "Weiter zu Schule & Lehrplan",
+        "continueToContributors": "Weiter",
+        "resuming": "Wir machen dort weiter, wo du aufgehört hast …"
       },
       "homework": {
         "genericError": "Hmm, das hat nicht geklappt – versuchen wir es noch mal.",
@@ -10243,7 +11236,12 @@
         "iepTag": "IEP",
         "learnerMeta": "Alter {age} · {grade} · {streak} Tage Serie",
         "active": "Aktiv",
-        "setup": "Einrichten"
+        "setup": "Einrichten",
+        "baselineWaitingEyebrow": "In Vorbereitung",
+        "baselineWaitingTitle": "AIVO wartet vor {name}s Baseline noch auf Beiträge",
+        "baselineWaitingBody": "Die Baseline startet, sobald jeder erforderliche Beitrag des Betreuungsteams bestätigt ist. Während Sie warten, geht nichts verloren.",
+        "baselineWaitingCta": "Ansehen, was noch fehlt",
+        "baselineWaitingReassurance": "Optionale Beiträge blockieren {name} nie — nur die erforderlichen."
       },
       "badges": {
         "title": "Meine Abzeichen",
@@ -10260,7 +11258,35 @@
         "sub": "Benotete Aufgaben Ihrer Klasse, nach Kategorie.",
         "assignmentFallback": "Aufgabe",
         "points": "{count} Pkt.",
-        "due": "fällig am {date}"
+        "due": "fällig am {date}",
+        "categoriesEmpty": "Fügen Sie Kategorien (z. B. Hausaufgaben, Prüfungen) mit Gewichtungen hinzu.",
+        "categoryNameLabel": "Kategoriename",
+        "categoryNameRequired": "Geben Sie einen Kategorienamen ein.",
+        "weightInvalid": "Die Gewichtung muss eine Zahl größer als 0 sein.",
+        "weightTimes": "×{weight}",
+        "confirmDelete": "Löschen bestätigen",
+        "editCategoryA11y": "{name} bearbeiten",
+        "deleteCategoryA11y": "{name} löschen",
+        "editAssignmentA11y": "{title} bearbeiten",
+        "deleteAssignmentA11y": "{title} löschen",
+        "editAssignmentTitle": "Aufgabe bearbeiten",
+        "assignmentTitleLabel": "Titel",
+        "titleRequired": "Geben Sie einen Titel ein.",
+        "maxPointsInvalid": "Die maximale Punktzahl muss eine Zahl größer als 0 sein.",
+        "dueInvalid": "Geben Sie ein echtes Datum im Format YYYY-MM-DD ein, oder lassen Sie das Feld leer.",
+        "dueDatePlaceholder": "YYYY-MM-DD",
+        "graded": "{count} benotet",
+        "noRoster": "Noch keine Lernenden auf Ihrer Liste.",
+        "notesLabel": "Feedback (für die Familie sichtbar)",
+        "pointsFor": "Punkte für {name}",
+        "notesFor": "Feedback für {name}",
+        "outOf": "/ {max}",
+        "scoreRange": "Die Punkte müssen zwischen 0 und {max} liegen.",
+        "savedCount": "{count, plural, one {# Bewertung gespeichert.} other {# Bewertungen gespeichert.}}",
+        "saving": "Wird gespeichert…",
+        "unsavedScores": "Ihre Bewertungsänderungen wurden noch nicht gespeichert.",
+        "student": "Lernende/r",
+        "grade": "Note"
       },
       "acceptInvite": {
         "roleTeacher": "Lehrkraft",
@@ -10321,7 +11347,14 @@
         "bitSessions": "{count} Sitzungen",
         "bitEmailDigest": "E-Mail-Zusammenfassung aktiviert",
         "caregiverSub": "Erstellte Berichte für {name}.",
-        "yourLearner": "deinen Lernenden"
+        "yourLearner": "deinen Lernenden",
+        "share": "Teilen",
+        "sharing": "Wird geteilt…",
+        "sharedPdf": "PDF erstellt und an dein Teilen-Menü gesendet.",
+        "sharedText": "Als Text geteilt — der PDF-Export benötigt die neueste App-Version.",
+        "shareFailed": "Dieser Bericht konnte nicht geteilt werden. Bitte versuche es erneut.",
+        "reportDataError": "Die Berichtsdaten dieses Lernenden sind vorübergehend nicht verfügbar.",
+        "downloadDenied": "Das Herunterladen von Berichten ist nicht mehr für dich freigegeben."
       },
       "accessHub": {
         "title": "Dein Zugriff",
@@ -10401,7 +11434,16 @@
         "noSubjectMatch": "Kein passendes Fach",
         "uploadedMatched": "{fileName} hochgeladen — zugeordnet zu {subjects}.",
         "uploadedStored": "{fileName} hochgeladen — gespeichert, noch keine Tutor-Fächer zugeordnet.",
-        "uploadFailed": "Upload fehlgeschlagen – bitte erneut versuchen."
+        "uploadFailed": "Upload fehlgeschlagen – bitte erneut versuchen.",
+        "back": "Zurück",
+        "linkedRequest": "Mit der Anfrage für {learner} verknüpft.",
+        "editOnWeb": "Die Prüfung ist auf dem Handy schreibgeschützt — Einheiten bearbeitest du im Web. Standards verifizieren, veröffentlichen und archivieren kannst du von hier aus.",
+        "unsavedDraft": "Deine Änderungen am Lehrplan-Entwurf wurden noch nicht gespeichert.",
+        "removeUnitConfirm": "Diese Einheit aus dem Entwurf entfernen?",
+        "objectiveRequired": "Erforderlich",
+        "objectiveOptional": "Optional",
+        "standardCode": "Standard-Code",
+        "standardFramework": "Rahmenwerk (optional)"
       },
       "tutors": {
         "minLeftThisWeek": "{min} Min. übrig diese Woche",
@@ -10537,7 +11579,89 @@
         "sub": "Automatisch bewertete Quizze – tippen Sie auf eines, um die Ergebnisse zu sehen.",
         "questionsSubmissions": "{questions} Fragen · {submissions} Abgaben",
         "close": "Schließen",
-        "questionCount": "{count, plural, one {# Frage} other {# Fragen}}"
+        "questionCount": "{count, plural, one {# Frage} other {# Fragen}}",
+        "intro": "Erstellen Sie Quizze mit automatisch bewerteten Fragen und sehen Sie sich die Ergebnisse an.",
+        "newQuiz": "Neues Quiz",
+        "titleLabel": "Titel",
+        "titlePlaceholder": "Wiederholung Einheit 3",
+        "subjectLabel": "Fach (optional)",
+        "subjectPlaceholder": "Mathe",
+        "create": "Erstellen",
+        "creating": "Wird erstellt…",
+        "cancel": "Abbrechen",
+        "titleRequired": "Ein Titel ist erforderlich",
+        "createError": "Das Quiz konnte nicht erstellt werden",
+        "emptyTitle": "Noch keine Quizze",
+        "emptyBody": "Erstellen Sie Ihr erstes Quiz, um loszulegen.",
+        "statusPublished": "Veröffentlicht",
+        "statusDraft": "Entwurf",
+        "statusArchived": "Archiviert",
+        "backToList": "Alle Quizze",
+        "selectHint": "Wählen Sie ein Quiz aus, um es zu bearbeiten und die Ergebnisse anzusehen.",
+        "notFoundTitle": "Quiz nicht gefunden",
+        "notFoundBody": "Dieses Quiz wurde möglicherweise gelöscht, oder der Link führt zu einem Quiz, das nicht Ihres ist.",
+        "editDetails": "Details bearbeiten",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "saved": "Gespeichert",
+        "updateError": "Das Quiz konnte nicht aktualisiert werden",
+        "publish": "Veröffentlichen",
+        "unpublish": "Veröffentlichung aufheben",
+        "working": "Wird ausgeführt…",
+        "publishSuccess": "Veröffentlicht — verknüpfte Lernende können dieses Quiz jetzt absolvieren",
+        "draftSuccess": "Zurück in den Entwurf verschoben",
+        "publishNeedsQuestion": "Fügen Sie vor dem Veröffentlichen mindestens eine Frage hinzu",
+        "archive": "Archivieren",
+        "unarchive": "Als Entwurf wiederherstellen",
+        "archiveSuccess": "Archiviert — Lernende können dieses Quiz nicht mehr sehen",
+        "delete": "Quiz löschen",
+        "deleteConfirm": "Zum Bestätigen erneut tippen",
+        "deleting": "Wird gelöscht…",
+        "deleted": "Quiz gelöscht",
+        "deleteError": "Das Quiz konnte nicht gelöscht werden",
+        "shareTitle": "Veröffentlicht — Lernende können dieses Quiz absolvieren",
+        "shareBody": "Es erscheint auf der Quiz-Seite Ihrer verknüpften Lernenden. Sie können auch den Teilnahme-Link teilen:",
+        "shareLink": "Link teilen",
+        "shareError": "Das Teilen-Menü konnte nicht geöffnet werden",
+        "questionsTitle": "Fragen",
+        "noQuestions": "Noch keine Fragen — fügen Sie unten die erste hinzu.",
+        "typeMultipleChoice": "Multiple Choice",
+        "typeTrueFalse": "Wahr / Falsch",
+        "typeShortAnswer": "Kurzantwort",
+        "pointsCount": "{count, plural, one {# Pkt.} other {# Pkt.}}",
+        "answerLine": "Antwort: {answer}",
+        "deleteQuestion": "Frage löschen",
+        "questionDeleted": "Frage gelöscht",
+        "questionDeleteError": "Die Frage konnte nicht gelöscht werden",
+        "addQuestionTitle": "Eine Frage hinzufügen",
+        "typeLabel": "Typ",
+        "promptLabel": "Frage",
+        "promptPlaceholder": "Was ist…?",
+        "promptRequired": "Geben Sie den Fragetext ein",
+        "optionsLabel": "Optionen (tippen Sie auf den Kreis, um die richtige zu markieren)",
+        "optionPlaceholder": "Option {number}",
+        "addOption": "Option hinzufügen",
+        "removeOption": "Option entfernen",
+        "markCorrect": "Als richtige Antwort markieren",
+        "optionsMin": "Fügen Sie mindestens zwei Optionen hinzu",
+        "correctRequired": "Wählen Sie die richtige Option",
+        "tfLabel": "Richtige Antwort",
+        "tfTrue": "Wahr",
+        "tfFalse": "Falsch",
+        "saLabel": "Erwartete Antwort",
+        "saPlaceholder": "Wasser | h2o",
+        "saHint": "Trennen Sie zulässige Antworten mit „|“. Groß- und Kleinschreibung wird nicht unterschieden.",
+        "saRequired": "Geben Sie die erwartete Antwort ein",
+        "pointsLabel": "Punkte",
+        "addQuestion": "Frage hinzufügen",
+        "adding": "Wird hinzugefügt…",
+        "questionAdded": "Frage hinzugefügt",
+        "addQuestionError": "Die Frage konnte nicht hinzugefügt werden",
+        "resultsTitle": "Ergebnisse",
+        "noResults": "Noch keine Abgaben.",
+        "unsavedCreate": "Ihr neues Quiz wurde noch nicht erstellt.",
+        "unsavedDetails": "Ihre Quiz-Details wurden noch nicht gespeichert.",
+        "unsavedQuestion": "Ihre Frage wurde noch nicht hinzugefügt."
       },
       "therapistCalendar": {
         "title": "Kalender",
@@ -10679,7 +11803,12 @@
         "statusExpired": "Einladung abgelaufen · erneut senden",
         "statusRevoked": "Zugriff entfernt",
         "statusDeclined": "Einladung abgelehnt",
-        "emailPlaceholder": "kollege@email.com"
+        "emailPlaceholder": "kollege@email.com",
+        "duePlaceholder": "JJJJ-MM-TT",
+        "dueInvalid": "Verwenden Sie für das Fälligkeitsdatum das Format JJJJ-MM-TT oder lassen Sie das Feld leer.",
+        "invitePartialRetry": "Die Einladung wurde erstellt, aber ein Schritt wurde nicht abgeschlossen. Senden Sie erneut, um sie abzuschließen — nichts wird doppelt angelegt.",
+        "requirementSaved": "Gespeichert — Bereitschaft aktualisiert.",
+        "requirementFailed": "Die Anforderungsänderung wurde nicht gespeichert. Es wurde nichts geändert — bitte versuchen Sie es erneut."
       },
       "scopeGate": {
         "noAccessTitle": "Bisher wurde nichts mit Ihnen geteilt",
@@ -10733,6 +11862,68 @@
         "title": "Therapieziele",
         "titleWithClient": "Therapieziele · {name}",
         "sub": "Verfolgen Sie Artikulations- und Sprachziele; wirken Sie am IEP mit."
+      },
+      "readiness": {
+        "pickLearnerTitle": "Wählen Sie zuerst einen Lernenden",
+        "pickLearnerBody": "Öffnen Sie einen Lernenden auf Ihrem Startbildschirm, um dessen Baseline-Bereitschaft zu sehen.",
+        "backHome": "Zurück zur Startseite",
+        "backTo": "Zurück zu {name}",
+        "openCareTeam": "Betreuungsteam verwalten",
+        "historyBlockersIntro": "Was noch offen war:",
+        "waiveReasonA11y": "Grund für den Verzicht"
+      },
+      "linkRecovery": {
+        "staleTitle": "Hier gibt es nichts zu öffnen",
+        "staleBody": "Dieser Bildschirm wurde ohne seinen Link wiederhergestellt. Geh zur Startseite, um weiterzumachen.",
+        "goHome": "Zur Startseite",
+        "wrongRoleTitle": "Dieser Link gehört zu einer anderen Rolle",
+        "wrongRoleBody": "Er öffnet sich in der {role}-Ansicht von AIVO.",
+        "switchRole": "Zu {role} wechseln",
+        "wrongAccountTitle": "Dieser Link gehört zu einem anderen Konto",
+        "wrongAccountBody": "Er ist an ein {role}-Konto gerichtet, das diese Anmeldung nicht umfasst.",
+        "unsupportedTitle": "Diese Seite gibt es noch nicht in der App",
+        "unsupportedBody": "Du kannst sie stattdessen sicher im Web öffnen.",
+        "openOnWeb": "Im Web öffnen"
+      },
+      "resourceDetail": {
+        "share": "Leitfaden teilen",
+        "related": "Ähnliche Leitfäden",
+        "notFoundTitle": "Wir konnten diesen Leitfaden nicht finden",
+        "notFoundBody": "Er wurde vielleicht verschoben, oder der Link ist veraltet.",
+        "backToLibrary": "Zurück zu den Ressourcen"
+      },
+      "homeworkSession": {
+        "title": "{subject}-Hausaufgabe",
+        "meta": "{count} Aufgaben · {date}",
+        "saveExit": "Speichern & beenden",
+        "notFoundTitle": "Wir konnten diese Hausaufgabe nicht finden",
+        "notFoundBody": "Sie gehört vielleicht zu einem anderen Profil, oder der Link ist veraltet.",
+        "backToHomework": "Zurück zu den Hausaufgaben",
+        "processingTitle": "Wird noch vorbereitet",
+        "processingBody": "Wir lesen deine Hausaufgabe — schau gleich wieder vorbei.",
+        "refresh": "Erneut prüfen",
+        "retry": "Erneut versuchen",
+        "failedTitle": "Wir konnten den Upload nicht lesen",
+        "failedBody": "Versuch ein neues Foto oder tippe die Aufgaben ein.",
+        "starting": "Deine Hausaufgabe wird geöffnet…",
+        "startErrorTitle": "Wir konnten diese Hausaufgabe nicht öffnen",
+        "startError": "Die Hausaufgabenhilfe ist gerade nicht verfügbar — versuch es gleich noch mal.",
+        "problemsHead": "Deine Aufgaben",
+        "problemLabel": "Aufgabe {number}",
+        "markDone": "Aufgabe {number} als erledigt markieren",
+        "chatHead": "Gemeinsam durchgehen",
+        "chatEmpty": "Kommst du nicht weiter? Frag hier — dein Tutor hilft dir, Hinweis für Hinweis.",
+        "inputPlaceholder": "Frag etwas zu einer Aufgabe…",
+        "send": "Senden",
+        "chatError": "Das wurde nicht gesendet — versuch es noch mal.",
+        "tutorHandoff": "Die Tutor-Bühne öffnen",
+        "finish": "Abgeben ({done} von {total} erledigt)",
+        "finishing": "Wird abgegeben…",
+        "finishError": "Abgeben hat nicht geklappt — deine Arbeit ist noch da, versuch es noch mal.",
+        "finishedTitle": "Hausaufgabe abgegeben!",
+        "finishedBody": "Du hast {done} von {total} Aufgaben geschafft.",
+        "leaveGuard": "Dein Hausaufgaben-Chat ist noch offen — wenn du jetzt gehst, wird er geschlossen.",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {
@@ -10802,7 +11993,35 @@
         "back": "Zurück",
         "stepOf": "Schritt {step} von {total}",
         "saving": "Wird gespeichert…",
-        "continue": "Weiter"
+        "continue": "Weiter",
+        "yourLearner": "Ihr Kind",
+        "review": "Überprüfen",
+        "reviewEyebrow": "Überprüfen",
+        "reviewTitle": "Überprüfen & absenden",
+        "reviewSub": "Sehen Sie alles noch einmal durch — Sie können vor dem Absenden jederzeit zurückspringen und jeden Abschnitt bearbeiten.",
+        "reviewAnswered": "{answered} von {total} beantwortet",
+        "edit": "Bearbeiten",
+        "editSectionA11y": "Abschnitt {section} bearbeiten",
+        "attestationParent": "Diese Antworten spiegeln meine eigene Erfahrung mit {name} wider. Wo ich mir nicht sicher war, habe ich das angegeben, statt zu raten.",
+        "attestationCaregiver": "Diese Antworten spiegeln meine eigenen Beobachtungen aus der Betreuung von {name} wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "attestationTeacher": "Diese Antworten spiegeln meine eigenen Beobachtungen von {name} im Unterricht wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "attestationTherapist": "Diese Antworten spiegeln meine eigenen Beobachtungen aus der Arbeit mit {name} wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "attestationGeneric": "Diese Antworten spiegeln meine eigenen Beobachtungen von {name} wider. Wo ich mir nicht sicher war oder etwas nicht beobachtet habe, habe ich das angegeben, statt zu raten.",
+        "submit": "Einschätzung absenden",
+        "submitting": "Wird abgesendet…",
+        "submitFailed": "Die Übermittlung ist fehlgeschlagen — Ihre Antworten sind gespeichert. Versuchen Sie es erneut.",
+        "incomplete": "Ein paar Pflichtfragen brauchen noch eine Antwort — wir haben Sie zur ersten gebracht.",
+        "submittedTitle": "Danke — übermittelt!",
+        "submittedSyncedBody": "Ihre Einschätzung für {name} wurde mit dem AIVO-Team geteilt. Sie hilft dabei, das Lernen individuell anzupassen.",
+        "syncPendingTitle": "Übermittelt — wird synchronisiert",
+        "syncPendingBadge": "Noch nicht bestätigt",
+        "syncPendingBody": "Wir haben Ihre Übermittlung gespeichert und senden sie an das AIVO-Team. Sie zählt erst nach der Bestätigung für {name}s Einrichtung — schauen Sie gleich noch einmal vorbei.",
+        "checkAgain": "Erneut prüfen",
+        "checking": "Wird geprüft…",
+        "queuedTitle": "Auf diesem Gerät gespeichert",
+        "queuedBadge": "Wartet auf eine Verbindung",
+        "queuedBody": "Sie sind offline. Ihre Übermittlung für {name} ist auf diesem Gerät gespeichert und wird automatisch gesendet, sobald Sie wieder online sind. Sie zählt erst nach der Bestätigung.",
+        "sendNow": "Jetzt senden"
       },
       "errorBoundary": {
         "title": "Etwas ist schiefgelaufen",
@@ -12561,7 +13780,24 @@
       "modeTouch": "Antworten antippen",
       "modeKeyboard": "Maus & Tastatur",
       "modeSpeech": "Antworten laut sagen",
-      "modePartner": "Mit einer Helferin oder einem Helfer"
+      "modePartner": "Mit einer Helferin oder einem Helfer",
+      "introKicker": "Elternteil abgeschlossen",
+      "introTitle": "Jetzt ist {name} mit einer sanften Entdeckungsreise dran",
+      "introBody": "Strecken Sie sich kurz oder geben Sie das Gerät weiter. AIVO stellt eine freundliche Aktivität nach der anderen und passt jede nächste Frage über den Brain-Dienst an — kein festes Arbeitsblatt und keine Bestanden/Durchgefallen-Bewertung.",
+      "introCta": "{name}s Entdeckungsreise starten",
+      "saveLater": "Speichern und später weitermachen",
+      "settingUp": "Die Aktivitäten werden vorbereitet…",
+      "buildingProfile": "Das Lernprofil wird erstellt…",
+      "finalizeErrorTitle": "Wir konnten das Lernprofil nicht erstellen",
+      "finalizeErrorBody": "Die Aktivitäten sind abgeschlossen und {name}s Antworten sind gespeichert — nur der letzte Schritt hat nicht geklappt. Bitte versuchen Sie es erneut.",
+      "finalizeErrorRetry": "Erneut versuchen",
+      "finalizeErrorHome": "Zurück zur Startseite — Sie können es später erneut versuchen",
+      "startErrorTitle": "Wir konnten die Baseline nicht starten",
+      "startErrorBody": "Bitte versuchen Sie es gleich noch einmal.",
+      "startErrorHome": "Zurück zur Startseite",
+      "doneTitle": "Alles geschafft!",
+      "doneBody": "Wir haben {count} Aktivitäten angepasst, um den richtigen Startpunkt für {name} zu finden.",
+      "doneCta": "Plan ansehen"
     },
     "roleRunner": {
       "loading": "Deine Einschätzung wird geladen…",
@@ -12602,7 +13838,10 @@
       "syncFailed": "Synchronisierung verzögert — lokal gespeichert, wir versuchen es weiter",
       "syncSubmitted": "Übermittelt",
       "coachReview": "Sehen Sie alles noch einmal durch — jeder Abschnitt lässt sich bearbeiten. Mit dem Absenden fügen Sie dem Gesamtbild Ihre Perspektive hinzu.",
-      "coachDefault": "Beantworten Sie nur, was Sie selbst gesehen haben."
+      "coachDefault": "Beantworten Sie nur, was Sie selbst gesehen haben.",
+      "continueCta": "Weiter",
+      "syncFailedBlockedBody": "Wir konnten die Synchronisierung mit dem Betreuungsteam-Eintrag noch nicht bestätigen. Versuchen Sie es jetzt erneut oder kommen Sie später wieder — Ihre Antworten sind sicher gespeichert.",
+      "retrySync": "Synchronisierung wiederholen"
     },
     "review": {
       "headerTitle": "{name}s Lernprofil",
@@ -13301,6 +14540,28 @@
       "delayed": "Verzögert",
       "offline": "Offline — Daten von {day}",
       "unavailable": "Vorübergehend nicht verfügbar"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "Lektionsquelle",
+      "aiGenerated": "KI-generiert & sicherheitsgeprüft",
+      "aiGeneratedReviewed": "KI-generiert mit geprüften Ersetzungen",
+      "reviewedBank": "Geprüftes Item aus der Aufgabenbank",
+      "authored": "Redaktionelle Lektion",
+      "authoredFallback": "Notfall-Ersatz",
+      "observational": "Beobachtungsbasierte Einschätzung",
+      "paused": "Sicher pausiert",
+      "detail": {
+        "aiGenerated": "Vom Tutoring-Modell von AIVO eigens für diesen Plan geschrieben und vor der Anzeige auf Sicherheit, Richtigkeit und Barrierefreiheit geprüft.",
+        "aiGeneratedReviewed": "Teile, die eine Qualitätsprüfung nicht bestanden haben, wurden neu generiert und vor der Auslieferung geprüft.",
+        "reviewedBank": "Ausgeliefert aus der geprüften, von Menschen kalibrierten Aufgabenbank.",
+        "authored": "Eine von Menschen verfasste Lektion aus der Curriculum-Bibliothek.",
+        "authoredFallback": "Die Generierung wurde nicht abgeschlossen, daher wurde stattdessen eine von Menschen verfasste Lektion ausgeliefert — nichts wurde übersprungen.",
+        "observational": "Ein Beobachtungspfad — eine erwachsene Person hält fest, was sie sieht; nichts wird bewertet.",
+        "paused": "Inhaltsgenerierung war erforderlich, aber nicht verfügbar, daher wurde diese Sitzung sicher pausiert statt ersetzt."
+      },
+      "fallbackReason": "Ursachencode: {reason}"
     }
   }
 }

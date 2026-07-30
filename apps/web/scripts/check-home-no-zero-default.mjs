@@ -8,8 +8,8 @@
  * exist to remove (audit items P1/C2). Doc 13 keeps eight distinct
  * conditions; a zero is legal only when the server really said zero.
  *
- * Scope is the RECOMPOSED surfaces only — legacy homes keep their behavior
- * until the W6 cleanup and are not scanned:
+ * Scope is every home surface (the W6 cleanup retired the legacy homes, so
+ * the recomposed compositions below are the only ones):
  *   - apps/web/src/components/home/**
  *   - the *V2 role homes (parent/learner/teacher/therapist/caregiver)
  *   - apps/mobile/src/components/home/**

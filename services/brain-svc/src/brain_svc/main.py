@@ -45,6 +45,7 @@ async def lifespan(app: FastAPI):
     # ADR 0011 Phase 8: fleet-safe adaptive-outbox drain (regression-signal
     # delivery to recommendation-svc with service auth + bounded retry).
     drain_task = None
+    clone_worker_task = None
     if engine is not None and os.environ.get("NODE_ENV") != "test":
         import asyncio
 
@@ -52,11 +53,22 @@ async def lifespan(app: FastAPI):
         from brain_svc.services.outbox import run_outbox_drain_loop
 
         drain_task = asyncio.create_task(run_outbox_drain_loop(SessionLocal))
+
+        # AIVO-P1-09: the durable consumer of the brain_clone_jobs outbox rows
+        # that assessment-svc's baseline finalize commits transactionally.
+        # Fleet-safe (advisory-lock election) like the outbox drain above.
+        # BRAIN_CLONE_WORKER_ENABLED=false is the operational kill switch.
+        if os.environ.get("BRAIN_CLONE_WORKER_ENABLED", "true").lower() != "false":
+            from brain_svc.services.clone_job_worker import run_clone_job_worker_loop
+
+            clone_worker_task = asyncio.create_task(run_clone_job_worker_loop(SessionLocal))
     try:
         yield
     finally:
         if drain_task is not None:
             drain_task.cancel()
+        if clone_worker_task is not None:
+            clone_worker_task.cancel()
 
 app = FastAPI(
     title="AIVO Brain Service",

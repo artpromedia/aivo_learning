@@ -9,8 +9,9 @@ import {
   finalizeAdaptiveBaseline,
   type RenderItem,
 } from "@/lib/api/baseline-new";
+import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 
-type Phase = "intro" | "loading" | "item" | "finalizing" | "done" | "error";
+type Phase = "intro" | "loading" | "item" | "finalizing" | "done" | "error" | "finalizeError" | "waiting";
 
 /**
  * Server-authoritative adaptive baseline ("discovery") — mobile parity with web's
@@ -41,10 +42,28 @@ export function Baseline({
   // that phase must carry supported:true or the server 409s them.
   const inRetest = React.useRef(false);
 
+  /**
+   * Finalize the run and advance ONLY on a confirmed durable write.
+   *
+   * This used to discard the Result: it awaited finalizeAdaptiveBaseline, then
+   * unconditionally setPhase("done") and called onComplete(). A finalize that
+   * 4xx'd, 5xx'd or never reached assessment-svc still moved the parent on to
+   * brain review, so onboarding proceeded — and a Brain Clone was reviewed and
+   * approved — on top of a baseline that was never finalized and no learning
+   * profile. Mirrors the web runner's `finalizeError` phase.
+   *
+   * The answers themselves are already persisted server-side item-by-item, so
+   * the recovery is a plain retry of finalize (which is idempotent), not a
+   * re-run of the whole discovery.
+   */
   const finish = React.useCallback(
     async (sid: string) => {
       setPhase("finalizing");
-      await finalizeAdaptiveBaseline(learnerId, sid);
+      const r = await finalizeAdaptiveBaseline(learnerId, sid);
+      if (r.status !== "success") {
+        setPhase("finalizeError");
+        return;
+      }
       setPhase("done");
       onComplete();
     },
@@ -67,6 +86,12 @@ export function Baseline({
         shownAt.current = Date.now();
         setPhase("item");
       }
+    } else if (r.status === "error" && isBaselinePrereqIncomplete(r.error)) {
+      // 409 baseline_prerequisites_incomplete (ADR 0014): the required adult
+      // inputs aren't confirmed yet, and the server created NO session. This
+      // is a normal waiting state for the child — a neutral, child-safe
+      // screen with a refresh, never an error and never anyone's fault.
+      setPhase("waiting");
     } else {
       setPhase("error");
     }
@@ -82,6 +107,7 @@ export function Baseline({
       choiceId,
       Math.max(0, Date.now() - shownAt.current),
       inRetest.current,
+      item.servedItemId,
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
@@ -122,6 +148,48 @@ export function Baseline({
       <View style={s.center}>
         <ActivityIndicator color={C.primary} />
         <Text style={s.loadingText}>{phase === "finalizing" ? t("building") : t("gettingReady")}</Text>
+      </View>
+    );
+  }
+
+  // Finalization failed AFTER the learner finished. Deliberately offers only
+  // "try again": there is no "continue for now" here, because continuing would
+  // advance onboarding into brain review on a baseline that was never
+  // finalized. The onboarding Header's Cancel remains the way out, and it
+  // leaves the flow un-advanced.
+  if (phase === "finalizeError") {
+    return (
+      <View style={s.center}>
+        <Card style={s.card}>
+          <Text style={s.title}>{t("finalizeErrorTitle")}</Text>
+          <Text style={s.sub}>{t("finalizeErrorSub", { name })}</Text>
+          <View style={{ marginTop: 16 }}>
+            <GradientButton
+              label={t("tryAgain")}
+              onPress={() => {
+                if (sessionId) void finish(sessionId);
+              }}
+            />
+          </View>
+        </Card>
+      </View>
+    );
+  }
+
+  // Neutral child-safe waiting screen (design board 1e): the grown-ups'
+  // required inputs aren't confirmed yet. No blame, no adult names, no scored
+  // items — just a gentle explanation and a refresh that re-checks the gate.
+  if (phase === "waiting") {
+    return (
+      <View style={s.center}>
+        <Card style={s.card}>
+          <Text style={s.waitingEmoji} accessibilityElementsHidden importantForAccessibility="no">🌱</Text>
+          <Text style={[s.title, { textAlign: "center" }]}>{t("waitingTitle")}</Text>
+          <Text style={[s.sub, { textAlign: "center" }]}>{t("waitingBody")}</Text>
+          <View style={{ marginTop: 18 }}>
+            <GradientButton label={t("waitingRefresh")} onPress={start} />
+          </View>
+        </Card>
       </View>
     );
   }
@@ -180,6 +248,7 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 16 },
   choiceText: { fontSize: 16, fontWeight: "700", color: C.ink },
   progress: { textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10 },
+  waitingEmoji: { fontSize: 44, textAlign: "center", marginBottom: 4 },
   skip: { alignItems: "center", paddingVertical: 14 },
   skipText: { fontWeight: "800", fontSize: 13.5, color: C.muted },
 });

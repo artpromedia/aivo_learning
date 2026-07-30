@@ -459,6 +459,35 @@ function windowIrreversibleTables(windowTags) {
   return { tables, notes };
 }
 
+/**
+ * Copy-style backfill migrations in the window: an up file that INSERTs into
+ * a table whose paired down file DELETEs from that same table is a
+ * copy/delete backfill (e.g. 0181 legacy-store convergence). After
+ * rollback → upgrade-again such a migration legitimately RE-copies source
+ * rows that appeared between the two forward passes — in this harness, the
+ * generically seeded source-table rows — so GROWTH in exactly those tables
+ * is expected. Shrinkage there, and any change elsewhere, still fails: an
+ * unguarded duplicate-insert without a deleting down file keeps failing.
+ */
+function windowBackfillTables(windowTags) {
+  const tables = new Set();
+  for (const tag of windowTags) {
+    const upPath = path.join(DRIZZLE_DIR, `${tag}.sql`);
+    const downPath = path.join(DOWN_DIR, `${tag}.down.sql`);
+    if (!fs.existsSync(upPath) || !fs.existsSync(downPath)) continue;
+    const up = fs.readFileSync(upPath, "utf8");
+    const down = fs.readFileSync(downPath, "utf8");
+    const inserted = new Set(
+      [...up.matchAll(/INSERT INTO\s+"([a-z0-9_]+)"/gi)].map((m) => m[1].toLowerCase()),
+    );
+    for (const m of down.matchAll(/DELETE FROM\s+"([a-z0-9_]+)"/gi)) {
+      const t = m[1].toLowerCase();
+      if (inserted.has(t)) tables.add(t);
+    }
+  }
+  return tables;
+}
+
 // --------------------------------------------------------------------- main
 async function main() {
   const primaryName = dbNameOf(url);
@@ -587,7 +616,9 @@ async function main() {
     const windowTags = entries.slice(headMinusK).map((e) => e.tag);
     const tablesAtHeadMinusK = new Set(stateRolledBack.tables);
     const { tables: irreversibleTables, notes } = windowIrreversibleTables(windowTags);
+    const backfillTables = windowBackfillTables(windowTags);
     const expectedLost = [];
+    const expectedRegrown = [];
     const unexpectedLost = [];
     let preservedOk = 0;
     for (const [tbl, countA] of Object.entries(stateA.rowCounts)) {
@@ -600,12 +631,15 @@ async function main() {
         expectedLost.push(`${tbl}: ${countA} -> ${countB ?? "n/a"} (table dropped+recreated by the rollback window)`);
       } else if (irreversibleTables.has(tbl)) {
         expectedLost.push(`${tbl}: ${countA} -> ${countB ?? "n/a"} (covered by IRREVERSIBLE note in window down files)`);
+      } else if (backfillTables.has(tbl) && countB != null && countB > countA) {
+        expectedRegrown.push(`${tbl}: ${countA} -> ${countB} (copy backfill in window re-copied seeded source rows)`);
       } else {
         unexpectedLost.push(`${tbl}: ${countA} -> ${countB ?? "n/a"}`);
       }
     }
-    log(`stage g: row counts — ${preservedOk} tables preserved exactly; ${expectedLost.length} expected-lost; ${unexpectedLost.length} UNEXPECTED`);
+    log(`stage g: row counts — ${preservedOk} tables preserved exactly; ${expectedLost.length} expected-lost; ${expectedRegrown.length} expected-regrown; ${unexpectedLost.length} UNEXPECTED`);
     for (const e of expectedLost) log(`    expected-lost: ${e}`);
+    for (const e of expectedRegrown) log(`    expected-regrown: ${e}`);
     for (const e of unexpectedLost) fail(`row count changed for preserved table — ${e}`);
     if (notes.length) {
       log(`  IRREVERSIBLE notes in window (${notes.length}):`);

@@ -5,6 +5,7 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { LearnerQuizListItem, QuizForTaking, QuizSubmissionResult } from "@mobile/shared";
 import { masteryColor } from "@/lib/grade";
+import { useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -27,7 +28,22 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 export function Quizzes({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("learner.quizzes");
   const { theme, a11y } = useLearnerProfile();
-  const [takingId, setTakingId] = React.useState<string | null>(null);
+  // Global /quiz/[id] route (ADR 0021 / P-03): the intent's quiz id opens the
+  // take view DIRECTLY — the exact quiz the link named, validated server-side
+  // by getQuizForTaking (not-assigned/unpublished resolve to honest states,
+  // never the first quiz on the list). A NEW intent for a different quiz
+  // re-enters the take view for that quiz (distinct history entries).
+  const intent = useRouteIntent("quizzes");
+  const intentQuizId = intent?.params.id ?? null;
+  const [takingId, setTakingId] = React.useState<string | null>(intentQuizId);
+  const intentKey = intent ? `${intent.canonicalPath}|${intent.receivedAt}` : "";
+  const lastIntent = React.useRef(intentKey);
+  React.useEffect(() => {
+    if (intentKey && intentKey !== lastIntent.current) {
+      lastIntent.current = intentKey;
+      if (intentQuizId) setTakingId(intentQuizId);
+    }
+  }, [intentKey, intentQuizId]);
   // Bumped after a submission so the returning list re-reads the learner's
   // submission state from the service (New flips to Done + score) — the chip
   // always reflects what family-svc graded, never a locally-invented result.

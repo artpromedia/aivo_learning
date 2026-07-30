@@ -31,8 +31,32 @@ const EXPECT_SHA = process.env.E2E_EXPECT_SHA;
 const PARENT_EMAIL = process.env.E2E_STAGING_PARENT_EMAIL;
 const PARENT_PASSWORD = process.env.E2E_STAGING_PARENT_PASSWORD;
 
+/**
+ * Certification mode (set by deploy-staging.yml). A missing prerequisite is a
+ * RED gate, not a green one: when this is on, every env-gated journey must
+ * actually run, and a `test.skip()` that would otherwise pass silently becomes
+ * a hard failure instead.
+ *
+ * Without it, "credentials were never provisioned" and "the login journey
+ * passed" were indistinguishable to the pipeline — a skipped test exits 0, the
+ * job goes green, `certify` stamps the staging-certified-<sha> marker, and
+ * deploy-production promotes on nothing more than that marker existing.
+ */
+const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
+
+/** Fail closed in certification mode; skip only in ad-hoc local runs. */
+function requireOrSkip(missing: boolean, what: string, how: string) {
+  if (missing && REQUIRE_FULL_MATRIX) {
+    throw new Error(
+      `E2E_REQUIRE_STAGING_CREDS=1 but ${what} is not configured — refusing to certify ` +
+        `a release whose ${what} journey never ran. Set ${how}.`,
+    );
+  }
+  test.skip(missing, `set ${how} to enable this journey`);
+}
+
 test.describe("exact-SHA staging journeys", () => {
-  test.skip(!BASE, "set E2E_BASE_URL to a deployed environment");
+  requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
 
   test("health reports ok AND the exact deployed commit", async ({ request }) => {
     const res = await request.get("/api/health");
@@ -44,10 +68,21 @@ test.describe("exact-SHA staging journeys", () => {
     expect(body.status).toBe("success");
     expect(body.data?.db).toBe("ok");
 
+    // The certification linchpin: the running build must BE the commit this
+    // pipeline resolved and deployed. A null sha means the image was built
+    // without GIT_COMMIT — that is a broken release process, not a pass.
+    //
+    // In certification mode the binding itself is mandatory. Leaving it behind
+    // `if (EXPECT_SHA)` meant an unset variable silently downgraded the run
+    // from "these journeys passed on THIS commit" to "these journeys passed on
+    // whatever happens to be deployed" — the exact claim the lane exists to make.
+    if (REQUIRE_FULL_MATRIX) {
+      expect(
+        EXPECT_SHA,
+        "E2E_EXPECT_SHA must be set in certification mode — without it nothing binds the run to a commit",
+      ).toBeTruthy();
+    }
     if (EXPECT_SHA) {
-      // The certification linchpin: the running build must BE the commit this
-      // pipeline resolved and deployed. A null sha means the image was built
-      // without GIT_COMMIT — that is a broken release process, not a pass.
       expect(
         body.data?.sha,
         "/api/health sha must equal the deployed commit (image built with GIT_COMMIT)",
@@ -89,7 +124,13 @@ test.describe("exact-SHA staging journeys", () => {
         "E2E_STAGING_PARENT_EMAIL and E2E_STAGING_PARENT_PASSWORD must be set together",
       );
     }
-    test.skip(!PARENT_EMAIL, "set E2E_STAGING_PARENT_EMAIL/_PASSWORD to enable the login journey");
+    // In certification mode an unset pair is a RED gate: skipping here is what
+    // let the evidence lane certify a release having proved no login at all.
+    requireOrSkip(
+      !PARENT_EMAIL,
+      "staging parent credentials",
+      "E2E_STAGING_PARENT_EMAIL/_PASSWORD",
+    );
 
     await page.goto("/signin");
     await page.locator('input[name="email"]').fill(PARENT_EMAIL!);

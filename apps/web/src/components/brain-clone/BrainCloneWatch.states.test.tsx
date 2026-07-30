@@ -3,7 +3,7 @@
  * BC-P1/P3/P5 — state-fixture matrix for the watch experience (doc 13 §state-fixture matrix).
  *
  *   • awaiting_required_inputs → S1 (blockers checklist, faint learner brain, nothing lit)
- *   • ready_to_build → S1b (all green, "starting shortly")
+ *   • ready_to_build → S1b (all green, REAL build initiation — never a "starting shortly" promise)
  *   • in-flight status → H1 live (correct active stage, indeterminate text, live note, NO %)
  *   • review_required → H2 + S2 (review banner, "Lessons…approve" gate, governance, approve CTA)
  *   • failed → S6 (nothing lost / no profile created / lessons unchanged; never success visuals)
@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => ({
   getBrainCloneState: vi.fn(),
   approveBrainClone: vi.fn(),
   regenerateBrainClone: vi.fn(),
+  buildBrainClone: vi.fn(),
 }));
 vi.mock("@/lib/api", () => mocks);
 
@@ -129,11 +130,39 @@ describe("state-fixture matrix", () => {
     expect(Array.from(container.querySelectorAll("circle")).filter((c) => c.getAttribute("r") === "6")).toHaveLength(0);
   });
 
-  it("ready_to_build → S1b all-green variant", async () => {
+  it("ready_to_build → S1b offers a REAL build initiation, not a 'starting shortly' promise", async () => {
     arm("ready_to_build");
     await render();
     expect(container.textContent).toContain("Everything needed is ready");
-    expect(container.textContent).toContain("starting shortly");
+    // AIVO-P1-12 regression: this state used to claim the build was "starting
+    // shortly" while nothing anywhere initiated it. It must offer initiation.
+    expect(container.textContent).not.toContain("starting shortly");
+    const buildBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      /Build Amara's Learning Brain/.test(b.textContent ?? ""),
+    );
+    expect(buildBtn).toBeTruthy();
+
+    mocks.buildBrainClone.mockResolvedValue({ status: "success", data: { outcome: "built" } });
+    await act(async () => {
+      buildBtn!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(mocks.buildBrainClone).toHaveBeenCalledWith("learner-1");
+  });
+
+  it("ready_to_build → a BLOCKED build renders its blockers instead of a fake promise", async () => {
+    arm("ready_to_build");
+    await render();
+    mocks.buildBrainClone.mockResolvedValue({
+      status: "success",
+      data: { outcome: "blocked", blockers: ["A guardian consent is required before a Learning Brain can be created."] },
+    });
+    const buildBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      /Build Amara's Learning Brain/.test(b.textContent ?? ""),
+    );
+    await act(async () => {
+      buildBtn!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(container.textContent).toContain("A guardian consent is required");
   });
 
   it("selecting_supports → H1 live at step 4, indeterminate, live note, no percentage", async () => {

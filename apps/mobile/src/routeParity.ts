@@ -2,9 +2,29 @@ import type { Role } from "@mobile/shared";
 
 type AppRole = Extract<Role, "learner" | "parent" | "caregiver" | "teacher" | "therapist">;
 
+/**
+ * One declared web-route ↔ mobile-destination pairing (ADR 0021).
+ *
+ * Beyond the screen/component pair the audits have always checked, a row now
+ * declares the CONTEXT the destination consumes, so the deep-link contract is
+ * machine-checkable end-to-end:
+ *
+ *   • subview   — the tab/pane inside the destination this route MUST open
+ *                 (deterministic entry; a hidden tab default never stands in).
+ *   • mode      — the interaction mode the route requests ("edit", …).
+ *   • queryKeys — query parameters the destination consumes. Undeclared keys
+ *                 still travel in the intent; declared ones are audited against
+ *                 the destination contract (navigation/destinationContracts.ts).
+ *   • fragments — fragment ids the destination honors (scroll/highlight/tab
+ *                 aliases). Any other fragment is preserved but unhandled.
+ */
 export interface MobileRouteParity {
   mobileScreen: string;
   component: string;
+  subview?: string;
+  mode?: string;
+  queryKeys?: readonly string[];
+  fragments?: readonly string[];
 }
 
 /**
@@ -18,17 +38,20 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "": { mobileScreen: "home", component: "LearnerHome" },
     calm: { mobileScreen: "calm", component: "Calm" },
     homework: { mobileScreen: "homework", component: "Homework" },
-    // Guided homework-session surface (web /learner/homework/[assignmentId]).
-    // Mobile works assignments inside the same Homework screen (assignment is
-    // selected in-screen), so the deep link maps to it.
-    "homework/[assignmentId]": { mobileScreen: "homework", component: "Homework" },
-    // Learner quiz list (web /learner/quizzes; the web take surface /quiz/[id]
-    // is hosted in-screen by the mobile Quizzes screen).
+    // Guided homework-session surface (web /learner/homework/[assignmentId],
+    // HomeworkSessionClient). The assignment-SPECIFIC session screen consumes
+    // the assignmentId — never the generic intake with the id dropped.
+    "homework/[assignmentId]": { mobileScreen: "homework-session", component: "HomeworkSession" },
+    // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
+    // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
+    // by consuming intent.params.id.
     quizzes: { mobileScreen: "quizzes", component: "Quizzes" },
     rewards: { mobileScreen: "rewards", component: "Rewards" },
     settings: { mobileScreen: "settings", component: "Settings" },
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage" },
+    // ?mode=homework re-enters the tutor stage in homework mode; the query is
+    // preserved in the intent and consumed by TutorStage.
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode"] },
     stages: { mobileScreen: "tutors", component: "Tutors" },
     surfaces: { mobileScreen: "surfaces", component: "LearnerSurfaces" },
   },
@@ -38,31 +61,43 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // weekly-usage meter, and the Pro additional-subject picker (server-
     // authoritative getLearnerSubjects/setLearnerSubjects). The mobile Billing
     // screen hosts the SAME per-learner "Manage learning plan" surface (plus the
-    // family plan switch), so this deep link lands on genuine feature parity.
-    "billing/upgrade": { mobileScreen: "billing", component: "Billing" },
+    // family plan switch). ?learnerId preselects the learner whose plan is
+    // managed and ?plan preselects the target plan — both consumed by Billing.
+    "billing/upgrade": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId", "plan"] },
     // Post-checkout Stripe redirect landing — mobile returns to the same billing
     // screen, which reflects the updated plan once the webhook activates it.
-    "billing/success": { mobileScreen: "billing", component: "Billing" },
+    "billing/success": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId", "plan"] },
     calendar: { mobileScreen: "calendar", component: "ParentCalendar" },
     home: { mobileScreen: "home", component: "ParentHome" },
     learners: { mobileScreen: "learners", component: "ParentHome" },
-    "learners/[learnerId]": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    // #recommendations (carried by old push payloads) aliases to the Learning
+    // Brain tab, whose findings feed IS the recommendations surface.
+    "learners/[learnerId]": { mobileScreen: "learner-detail", component: "LearnerDetail", fragments: ["recommendations", "overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"] },
     // Main Brain parent surface (design handoff MB-11): the durable task
     // center + server-projected findings/evidence — same reads as the web
     // /parent/learners/[id]/brain page via the shared api layer.
     "learners/[learnerId]/brain": { mobileScreen: "brain", component: "ParentBrain" },
     "learners/[learnerId]/brain-clone-watch": { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
-    "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail" },
-    "learners/[learnerId]/edit": { mobileScreen: "learner-detail", component: "LearnerDetail" },
-    // Web renders gradebook/homework as tabs of the learner profile; the
-    // learner-only Gradebook/Homework screens are never routed for adult
-    // roles in App.tsx, so mapping to them was a dead link. Adults land on
-    // the same LearnerDetail surface (its Progress tab carries the lesson-run
-    // rows both web tabs read via listLessonRuns).
-    "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail" },
-    "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail" },
+    // ?change highlights the named brain-profile change record (web parity).
+    "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "brain", queryKeys: ["change"] },
+    // GEN-ED Curriculum hub (ADR 0013): deterministic entry into the
+    // Curriculum tab of the learner profile — the same getCurriculumHub +
+    // listCurriculumRequests reads as the web page (P-04).
+    "learners/[learnerId]/curriculum": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "curriculum" },
+    // Real native edit form (P-05) — name/grade via api.updateLearner, with
+    // validation + unsaved-changes guard. Never the read-only profile.
+    "learners/[learnerId]/edit": { mobileScreen: "learner-edit", component: "EditLearner", mode: "edit" },
+    // Real parent gradebook tab (P-16): teacher-graded assignment rows via the
+    // shared gradebook read model — not the lesson-run history.
+    "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "gradebook" },
+    // Homework history tab; ?run opens the exact lesson-run when supplied.
+    "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "homework", queryKeys: ["run"] },
     "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
+    // Baseline Readiness Center (ADR 0014, board 1d) — parent-only surface;
+    // contextual (reached from CareTeam / ParentHome), so it has no nav-registry
+    // destination and destinations.ts derives it from this row.
+    "learners/[learnerId]/readiness": { mobileScreen: "readiness", component: "BaselineReadiness" },
     "learners/[learnerId]/team": { mobileScreen: "care-team", component: "CareTeam" },
     "learners/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     messages: { mobileScreen: "messages", component: "Messages" },
@@ -76,9 +111,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "privacy/export": { mobileScreen: "privacy", component: "Privacy" },
     reports: { mobileScreen: "reports", component: "ParentReports" },
     resources: { mobileScreen: "resources", component: "Resources" },
-    "resources/[slug]": { mobileScreen: "resources", component: "Resources" },
+    // Exact article by slug (P-07) — never the library root with the slug lost.
+    "resources/[slug]": { mobileScreen: "resource-detail", component: "ResourceDetail" },
     sessions: { mobileScreen: "sessions", component: "ParentSessions" },
-    settings: { mobileScreen: "settings", component: "Settings" },
+    // ?tab opens the named settings pane (web /parent/settings?tab=billing).
+    settings: { mobileScreen: "settings", component: "Settings", queryKeys: ["tab"] },
     team: { mobileScreen: "care-team", component: "CareTeam" },
   },
   caregiver: {
@@ -98,7 +135,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     progress: { mobileScreen: "progress", component: "GuardianProgress" },
     reports: { mobileScreen: "reports", component: "RoleReports" },
     resources: { mobileScreen: "resources", component: "Resources" },
-    "resources/[slug]": { mobileScreen: "resources", component: "Resources" },
+    "resources/[slug]": { mobileScreen: "resource-detail", component: "ResourceDetail" },
     sessions: { mobileScreen: "sessions", component: "ParentSessions" },
     settings: { mobileScreen: "settings", component: "Settings" },
   },
@@ -111,6 +148,8 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/provision": { mobileScreen: "provision", component: "ProvisionLearner" },
     messages: { mobileScreen: "messages", component: "Messages" },
     quizzes: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
+    // Exact quiz workspace by id (P-09): TeacherQuizzes consumes intent.params
+    // .id to open THAT quiz's editor/results — never just the list.
     "quizzes/[id]": { mobileScreen: "quizzes", component: "TeacherQuizzes" },
     reports: { mobileScreen: "reports", component: "RoleReports" },
     settings: { mobileScreen: "settings", component: "Settings" },
@@ -141,29 +180,133 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
 export const MOBILE_PARITY_ROLE_ORDER: AppRole[] = ["learner", "parent", "caregiver", "teacher", "therapist"];
 
 // ---------------------------------------------------------------------------
-// Typed deep-link routing (general paths → real screens)
+// Global (non-role-prefixed) app routes
 // ---------------------------------------------------------------------------
 
-/** What a resolved general deep link asks the shell to do. */
-export interface ResolvedDeepRoute {
-  screen: string;
-  /** learnerId captured from a [learnerId] segment, if any. */
-  learnerId: string | null;
-  /** tutor slug captured from stage/[tutorId], if any. */
-  stageTutor: string | null;
-}
+/**
+ * Canonical global web routes (no role prefix) that open natively. One table —
+ * NOT duplicated into every role map — with a per-role destination where the
+ * same URL legitimately lands different roles on different surfaces
+ * (/quiz/[id] is the learner take surface AND the teacher's quiz workspace).
+ *
+ * A role absent from a pattern's map gets the wrong-role recovery intent,
+ * never a silent drop and never another role's surface (fail-closed).
+ *
+ * "accept-invite", "welcome/[token]" and "reset-password" are ALSO intercepted
+ * ahead of the router (their tokens go to dedicated pre-auth surfaces); the
+ * rows here declare them for the parity audit and for signed-in arrivals.
+ */
+export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileRouteParity>>> = {
+  "quiz/[id]": {
+    learner: { mobileScreen: "quizzes", component: "Quizzes" },
+    teacher: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
+  },
+  "accept-invite": {
+    parent: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+  },
+  "welcome/[token]": {
+    parent: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+  },
+  "reset-password": {
+    learner: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
+    parent: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
+    caregiver: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
+    teacher: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
+    therapist: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
+  },
+  // Care-team assessment invitation surface (web /assessment/[learnerId]?name=…).
+  "assessment/[learnerId]": {
+    parent: { mobileScreen: "assessment", component: "Assessment" },
+    caregiver: { mobileScreen: "assessment", component: "Assessment" },
+    teacher: { mobileScreen: "assessment", component: "Assessment" },
+    therapist: { mobileScreen: "assessment", component: "Assessment" },
+  },
+  // Brain profile review (web /profile-review/[learnerId]?name=…) — the parent
+  // watches/reviews the build on the BrainCloneWatch surface.
+  "profile-review/[learnerId]": {
+    parent: { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
+  },
+};
+
+// ---------------------------------------------------------------------------
+// RouteIntent — the canonical route-intent contract (ADR 0021)
+// ---------------------------------------------------------------------------
+
+/** How the link entered the app. */
+export type RouteIntentSource =
+  | "nav"
+  | "internal_link"
+  | "email"
+  | "push"
+  | "universal_link"
+  | "custom_scheme";
+
+export const ROUTE_INTENT_SOURCES: readonly RouteIntentSource[] = [
+  "nav", "internal_link", "email", "push", "universal_link", "custom_scheme",
+];
 
 /**
- * Resolve a web-shaped path against the declared route-parity table for the
- * signed-in role — the SAME table the parity audit checks, so every declared
- * route is a real runtime navigation, not just a static mapping.
- *
- * The first segment may name the app role (web URLs are role-prefixed, e.g.
- * /parent/learners/123). A link addressed to a DIFFERENT role than the one
- * signed in resolves to null: navigating a learner session onto an adult
- * surface (or vice versa) from an external link is never allowed — the link
- * is dropped rather than mis-scoped (wrong-account handling).
+ * Everything a resolved deep link asks the shell to do. Carried on the
+ * navigation entry (navState v2), persisted, restored by Back, and consumed by
+ * the destination. ALL named parameters are preserved generically in `params`
+ * — never as one-off fields.
  */
+export interface RouteIntent {
+  v: 1;
+  /** Web-shaped canonical path, always kept (e.g. "/parent/learners/l-1/edit"). */
+  canonicalPath: string;
+  /** The role the link is addressed to (null for global routes). */
+  role: AppRole | null;
+  /** The parity-table mobileScreen this intent opens. */
+  screen: string;
+  /** EVERY [param] capture from the pattern, by name. */
+  params: Record<string, string>;
+  /** Query parameters, preserved verbatim (decoded). */
+  query: Record<string, string>;
+  /** URL fragment without "#", or null. */
+  fragment: string | null;
+  /** Requested tab/pane inside the destination (deterministic entry). */
+  subview: string | null;
+  /** Requested interaction mode ("edit", "homework", …). */
+  mode: string | null;
+  /** The learner this intent is scoped to — the context-safety anchor. */
+  learnerContext: string | null;
+  /** Back target when the stack is cold (a top-level or prefix destination). */
+  parentDestination: string;
+  source: RouteIntentSource;
+  /** ISO-8601 receipt timestamp. */
+  receivedAt: string;
+}
+
+/** Why a resolution ended in a recovery surface instead of the destination. */
+export type RouteRecoveryReason = "wrong_role" | "unsupported";
+
+export type DeepRouteResolution =
+  /** The signed-in role may open this route: navigate to intent.screen. */
+  | { status: "match"; intent: RouteIntent }
+  /** First-party route addressed to a DIFFERENT role (or one this role has no
+   *  mapping for). Fail-closed: the shell shows the wrong-role recovery state
+   *  — never the other role's surface, never a silent drop. */
+  | { status: "wrong_role"; intent: RouteIntent; reason: RouteRecoveryReason }
+  /** First-party path with no declared native destination (admin workspaces,
+   *  marketing pages…). The shell offers the web handoff recovery state. */
+  | { status: "unsupported"; intent: RouteIntent; reason: RouteRecoveryReason };
+
+/** Extra link context threaded into resolution (query/fragment/source). */
+export interface ResolveDeepRouteInput {
+  query?: Record<string, string>;
+  fragment?: string | null;
+  source?: RouteIntentSource;
+  /** Injectable clock for tests; defaults to the current time. */
+  receivedAt?: string;
+}
+
 /**
  * Normalize legacy link dialects still present in OLD notification rows /
  * emails so they land on today's canonical routes instead of dropping:
@@ -187,44 +330,291 @@ function normalizeSegments(segments: string[]): string[] {
   });
 }
 
-export function resolveDeepRoute(role: string, rawSegments: string[]): ResolvedDeepRoute | null {
-  const table = WEB_TO_MOBILE_ROUTE_PARITY[role as AppRole];
-  if (!table) return null;
-  const segments = normalizeSegments(rawSegments);
-  let rest = segments;
-  const maybeRole = segments[0]?.toLowerCase();
-  if (maybeRole && maybeRole in WEB_TO_MOBILE_ROUTE_PARITY) {
-    if (maybeRole !== role) return null; // link addressed to a different role
-    rest = segments.slice(1);
-  }
-
-  // Most-specific first: more literal segments win over parameter captures.
-  const patterns = Object.keys(table).sort((a, b) => literalCount(b) - literalCount(a) || b.length - a.length);
-  for (const pattern of patterns) {
-    const parts = pattern === "" ? [] : pattern.split("/");
-    if (parts.length !== rest.length) continue;
-    const params: Record<string, string> = {};
-    let matched = true;
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i];
-      if (part.startsWith("[") && part.endsWith("]")) {
-        params[part.slice(1, -1)] = decodeURIComponent(rest[i]);
-      } else if (part !== rest[i]) {
-        matched = false;
-        break;
-      }
-    }
-    if (!matched) continue;
-    return {
-      screen: table[pattern].mobileScreen,
-      learnerId: params.learnerId ?? null,
-      stageTutor: params.tutorId ?? null,
-    };
-  }
-  return null;
-}
-
 function literalCount(pattern: string): number {
   if (pattern === "") return 0;
   return pattern.split("/").filter((p) => !p.startsWith("[")).length;
+}
+
+/** Match `segments` against `pattern`, returning the named captures or null. */
+function matchPattern(pattern: string, segments: string[]): Record<string, string> | null {
+  const parts = pattern === "" ? [] : pattern.split("/");
+  if (parts.length !== segments.length) return null;
+  const params: Record<string, string> = {};
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (part.startsWith("[") && part.endsWith("]")) {
+      params[part.slice(1, -1)] = safeDecode(segments[i]);
+    } else if (part !== segments[i]) {
+      return null;
+    }
+  }
+  return params;
+}
+
+function safeDecode(s: string): string {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
+
+/** Longest-first pattern order: more literal segments win over captures. */
+function orderedPatterns(table: Record<string, MobileRouteParity>): string[] {
+  return Object.keys(table).sort((a, b) => literalCount(b) - literalCount(a) || b.length - a.length);
+}
+
+/**
+ * The Back target when the stack is cold: the nearest PREFIX pattern's screen
+ * (e.g. ".../learners/[id]/curriculum" → ".../learners/[id]" → "learners"),
+ * falling back to the role home. The shell seeds the stack with it when a deep
+ * link lands on a fresh session, so hardware Back has somewhere honest to go.
+ */
+function deriveParentDestination(table: Record<string, MobileRouteParity>, pattern: string): string {
+  const parts = pattern === "" ? [] : pattern.split("/");
+  for (let n = parts.length - 1; n > 0; n--) {
+    const prefix = parts.slice(0, n).join("/");
+    const row = table[prefix];
+    if (row) return row.mobileScreen;
+  }
+  return table[""]?.mobileScreen ?? "home";
+}
+
+function buildIntent(args: {
+  canonicalPath: string;
+  role: AppRole | null;
+  row: MobileRouteParity;
+  params: Record<string, string>;
+  input: ResolveDeepRouteInput;
+  parentDestination: string;
+}): RouteIntent {
+  const { canonicalPath, role, row, params, input, parentDestination } = args;
+  const query = input.query ?? {};
+  const fragment = input.fragment ?? null;
+  // A fragment naming a declared subview alias is a deterministic-entry
+  // request too (e.g. "#recommendations" → the brain tab).
+  const fragmentSubview =
+    fragment && row.fragments?.includes(fragment) ? aliasFragmentToSubview(fragment) : null;
+  return {
+    v: 1,
+    canonicalPath,
+    role,
+    screen: row.mobileScreen,
+    params,
+    query,
+    fragment,
+    subview: row.subview ?? fragmentSubview,
+    mode: row.mode ?? (typeof query.mode === "string" && query.mode ? query.mode : null),
+    learnerContext: params.learnerId ?? (typeof query.learnerId === "string" && query.learnerId ? query.learnerId : null),
+    parentDestination,
+    source: input.source ?? "internal_link",
+    receivedAt: input.receivedAt ?? new Date().toISOString(),
+  };
+}
+
+/** Fragment aliases that map onto LearnerDetail subviews. */
+function aliasFragmentToSubview(fragment: string): string {
+  return fragment === "recommendations" ? "brain" : fragment;
+}
+
+/** A minimal intent for recovery states (wrong-role / unsupported paths). */
+function recoveryIntent(
+  canonicalPath: string,
+  role: AppRole | null,
+  input: ResolveDeepRouteInput,
+): RouteIntent {
+  return {
+    v: 1,
+    canonicalPath,
+    role,
+    screen: "link-recovery",
+    params: {},
+    query: input.query ?? {},
+    fragment: input.fragment ?? null,
+    subview: null,
+    mode: null,
+    learnerContext: null,
+    parentDestination: "home",
+    source: input.source ?? "internal_link",
+    receivedAt: input.receivedAt ?? new Date().toISOString(),
+  };
+}
+
+/**
+ * Resolve a web-shaped path against the declared route tables for the
+ * signed-in role — the SAME tables the parity audits check, so every declared
+ * route is a real runtime navigation, not just a static mapping.
+ *
+ * The first segment may name the app role (web URLs are role-prefixed, e.g.
+ * /parent/learners/123). Resolution is fail-closed:
+ *   • a link addressed to a DIFFERENT role → wrong_role recovery intent —
+ *     the app NEVER navigates a session onto another role's surface;
+ *   • a global route the signed-in role has no mapping for → wrong_role;
+ *   • a first-party path with no native destination at all → unsupported
+ *     (web-handoff recovery).
+ * Returns null only for unusable input (unknown role, empty path) — those are
+ * malformed, not droppable user intent.
+ */
+export function resolveDeepRoute(
+  role: string,
+  rawSegments: string[],
+  input: ResolveDeepRouteInput = {},
+): DeepRouteResolution | null {
+  const table = WEB_TO_MOBILE_ROUTE_PARITY[role as AppRole];
+  if (!table) return null;
+  const segments = normalizeSegments(rawSegments);
+
+  let rest = segments;
+  let addressedRole: AppRole | null = null;
+  const maybeRole = segments[0]?.toLowerCase();
+  if (maybeRole && maybeRole in WEB_TO_MOBILE_ROUTE_PARITY) {
+    addressedRole = maybeRole as AppRole;
+    rest = segments.slice(1);
+  }
+
+  // A link explicitly addressed to a different role: fail-closed recovery.
+  if (addressedRole && addressedRole !== role) {
+    const canonicalPath = `/${segments.join("/")}`;
+    return { status: "wrong_role", intent: recoveryIntent(canonicalPath, addressedRole, input), reason: "wrong_role" };
+  }
+
+  // Role-scoped table (bare or same-role-prefixed paths).
+  for (const pattern of orderedPatterns(table)) {
+    const params = matchPattern(pattern, rest);
+    if (!params) continue;
+    const canonicalPath = `/${[role, ...rest].join("/")}`;
+    return {
+      status: "match",
+      intent: buildIntent({
+        canonicalPath,
+        role: role as AppRole,
+        row: table[pattern],
+        params,
+        input,
+        parentDestination: deriveParentDestination(table, pattern),
+      }),
+    };
+  }
+
+  // Global routes (no role prefix on the URL). Only for un-prefixed paths: a
+  // same-role-prefixed path that missed the role table is role-scoped-unknown.
+  if (!addressedRole) {
+    for (const pattern of Object.keys(GLOBAL_ROUTE_PARITY)) {
+      const params = matchPattern(pattern, rest);
+      if (!params) continue;
+      const canonicalPath = `/${rest.join("/")}`;
+      const row = GLOBAL_ROUTE_PARITY[pattern][role as AppRole];
+      if (!row) {
+        // Real route, but not for this role (e.g. a parent opening /quiz/…).
+        return { status: "wrong_role", intent: recoveryIntent(canonicalPath, null, input), reason: "wrong_role" };
+      }
+      return {
+        status: "match",
+        intent: buildIntent({
+          canonicalPath,
+          role: null,
+          row,
+          params,
+          input,
+          parentDestination: table[""]?.mobileScreen ?? "home",
+        }),
+      };
+    }
+  }
+
+  // First-party path with no native destination (admin workspaces, web-only
+  // surfaces): named recovery with a web handoff, never a silent drop.
+  const canonicalPath = `/${segments.join("/")}`;
+  return {
+    status: "unsupported",
+    intent: recoveryIntent(canonicalPath, addressedRole, input),
+    reason: "unsupported",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Intent validation + equality (used by navState persistence and tests)
+// ---------------------------------------------------------------------------
+
+function isStringRecord(v: unknown): v is Record<string, string> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  return Object.entries(v as Record<string, unknown>).every(
+    ([k, val]) => typeof k === "string" && typeof val === "string",
+  );
+}
+
+/**
+ * Strict structural validation for a persisted/deserialized intent. Anything
+ * that fails is TAMPERED-OR-STALE and the caller must collapse to the role's
+ * home rather than render unvalidated context.
+ */
+export function isValidRouteIntent(v: unknown): v is RouteIntent {
+  if (!v || typeof v !== "object") return false;
+  const i = v as Record<string, unknown>;
+  return (
+    i.v === 1 &&
+    typeof i.canonicalPath === "string" && i.canonicalPath.startsWith("/") &&
+    (i.role === null || (typeof i.role === "string" && i.role in WEB_TO_MOBILE_ROUTE_PARITY)) &&
+    typeof i.screen === "string" && i.screen.length > 0 &&
+    isStringRecord(i.params) &&
+    isStringRecord(i.query) &&
+    (i.fragment === null || typeof i.fragment === "string") &&
+    (i.subview === null || typeof i.subview === "string") &&
+    (i.mode === null || typeof i.mode === "string") &&
+    (i.learnerContext === null || typeof i.learnerContext === "string") &&
+    typeof i.parentDestination === "string" &&
+    typeof i.source === "string" && (ROUTE_INTENT_SOURCES as readonly string[]).includes(i.source) &&
+    typeof i.receivedAt === "string"
+  );
+}
+
+/**
+ * Build an intent for an IN-APP navigation to an intent-consuming screen (the
+ * same shape a deep link to `canonicalPath` would produce, with source "nav").
+ * Keeps CTA targets and deep links on one code path — the screen can't tell
+ * (and must not care) whether it was reached by tap or by URL.
+ */
+export function navIntent(args: {
+  canonicalPath: string;
+  role: AppRole | null;
+  screen: string;
+  params?: Record<string, string>;
+  query?: Record<string, string>;
+  fragment?: string | null;
+  subview?: string | null;
+  mode?: string | null;
+  learnerContext?: string | null;
+  parentDestination?: string;
+}): RouteIntent {
+  return {
+    v: 1,
+    canonicalPath: args.canonicalPath,
+    role: args.role,
+    screen: args.screen,
+    params: args.params ?? {},
+    query: args.query ?? {},
+    fragment: args.fragment ?? null,
+    subview: args.subview ?? null,
+    mode: args.mode ?? null,
+    learnerContext: args.learnerContext ?? args.params?.learnerId ?? null,
+    parentDestination: args.parentDestination ?? "home",
+    source: "nav",
+    receivedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Identity of the CONTEXT an intent addresses — two intents with the same key
+ * open the same record/subview, so re-navigation dedupes; different keys (quiz
+ * A vs quiz B) create distinct history entries. Source/receivedAt are delivery
+ * metadata, not identity.
+ */
+export function routeIntentKey(intent: RouteIntent | null): string {
+  if (!intent) return "";
+  const sortEntries = (r: Record<string, string>) =>
+    Object.keys(r).sort().map((k) => `${k}=${r[k]}`).join("&");
+  return [
+    intent.canonicalPath,
+    sortEntries(intent.params),
+    sortEntries(intent.query),
+    intent.fragment ?? "",
+    intent.subview ?? "",
+    intent.mode ?? "",
+  ].join("|");
 }

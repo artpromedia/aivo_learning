@@ -230,7 +230,16 @@ export async function registerIepRoutes(app: FastifyInstance) {
       }
 
       const learnerRows = await runScoped(db, claims, (tx) =>
-        tx.select().from(learners).where(eq(learners.id, learnerId)),
+        tx
+          .select({
+            id: learners.id,
+            name: learners.name,
+            gradeLevel: learners.gradeLevel,
+            functioningLevel: learners.functioningLevel,
+            dateOfBirth: learners.dateOfBirth,
+          })
+          .from(learners)
+          .where(eq(learners.id, learnerId)),
       );
       if (learnerRows.length === 0) return reply.code(404).send({ error: "Learner not found" });
       const learner = learnerRows[0];
@@ -461,7 +470,10 @@ export async function registerIepRoutes(app: FastifyInstance) {
 
       const q = request.query as { category?: string };
       const learnerRows = await runScoped(db, claims, (tx) =>
-        tx.select().from(learners).where(eq(learners.id, learnerId)),
+        tx
+          .select({ id: learners.id, functioningLevel: learners.functioningLevel })
+          .from(learners)
+          .where(eq(learners.id, learnerId)),
       );
       if (learnerRows.length === 0) return reply.code(404).send({ error: "Learner not found" });
       const level = (learnerRows[0].functioningLevel || "STANDARD") as DapeFunctioningTier;

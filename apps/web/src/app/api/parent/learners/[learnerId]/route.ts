@@ -4,6 +4,7 @@ import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { learners, iepProfiles } from "@/server/db/schema";
 import { toLearnerDto } from "@/server/services/family/learner-dto";
+import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +44,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
         eq(iepProfiles.learnerId, learnerId),
       ))
       .limit(1);
+    const setup = await resolveSetupState(db, auth.actor.tenantId, [learnerId]);
 
-    return ok(toLearnerDto(row, Boolean(iep)));
+    return ok(
+      toLearnerDto(row, { hasIep: Boolean(iep), setupComplete: setupComplete(setup, learnerId) }),
+    );
   });
 }

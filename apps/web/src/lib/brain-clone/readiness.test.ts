@@ -24,6 +24,24 @@ describe("brain-clone readiness policy (prompt §3)", () => {
     expect(r.blockers.join(" ")).toMatch(/baseline/i);
   });
 
+  it("a finalized baseline awaiting review blocks the build but is NOT 'not taken'", () => {
+    const r = evaluateReadiness({
+      ...base,
+      learnerBaselineComplete: false,
+      learnerBaselineAwaitingReview: true,
+    });
+    // The build stays blocked — only an APPROVED revision may feed it…
+    expect(r.eligible).toBe(false);
+    expect(r.requiredComplete).toBe(false);
+    // …but the source row says done-awaiting-review, and the blocker copy
+    // says "waiting for review", never "has not been completed": the parent
+    // must not be sent back into the runner for a duplicate session.
+    const baseline = r.sources.find((s) => s.type === "learner_baseline");
+    expect(baseline?.status).toBe("awaiting_review");
+    expect(r.blockers.join(" ")).toMatch(/waiting for review/i);
+    expect(r.blockers.join(" ")).not.toMatch(/not been completed/i);
+  });
+
   it("missing consent blocks the build", () => {
     const r = evaluateReadiness({ ...base, consentPresent: false });
     expect(r.eligible).toBe(false);

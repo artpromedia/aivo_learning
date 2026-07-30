@@ -43,11 +43,11 @@ import type {
 } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 export type {
-  MainBrainFinding, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
+  MainBrainFinding, FindingsReport, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
   DistrictAdaptiveDaily, DistrictAdaptiveRow,
 } from "./main-brain";
 import type {
-  MainBrainFinding, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
+  MainBrainFinding, FindingsReport, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
 } from "./main-brain";
 import { apiUrl, authHeaders } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
@@ -254,10 +254,13 @@ export interface CurriculumPreview {
   country: string | null;
   region: string | null;
 }
-export const previewCurriculum = (opts: { zipCode?: string; country?: string }) => {
+export const previewCurriculum = (opts: { zipCode?: string; country?: string; region?: string }) => {
   const qs = new URLSearchParams();
   if (opts.zipCode) qs.set("zipCode", opts.zipCode);
   if (opts.country) qs.set("country", opts.country);
+  // Preview/create parity: creation resolves with region included, so the
+  // preview must send the SAME normalized inputs (GEN-ED alignment).
+  if (opts.region) qs.set("region", opts.region);
   return viaService<
     { curriculumFramework?: string; districtName?: string; country?: string; region?: string | null },
     CurriculumPreview
@@ -423,6 +426,12 @@ export const regenerateBrainClone = (id: ID, note?: string) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: JSON.stringify(note ? { note } : {}) });
 export const approveBrainClone = (id: ID) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+// Parent-initiated build (AIVO-P1-12): re-runs the SAME gated build the event
+// triggers use — it can only re-run the trigger, never bypass a gate. Blocked
+// outcomes carry plain-language blockers the UI renders truthfully.
+export interface InitiateBuildResult { outcome: "built" | "already_built" | "blocked"; blockers?: string[]; }
+export const buildBrainClone = (id: ID) =>
+  call<InitiateBuildResult>(`/api/brain/${encodeURIComponent(id)}/build`, { method: "POST", body: "{}" });
 // Authoritative Brain Clone readiness (status on the durable state machine + evidence sources) →
 // drives the parent watch experience (truthful live vs. explanatory replay). See lib/brain-clone.
 export const getBrainCloneReadiness = (id: ID) =>
@@ -857,6 +866,153 @@ export const submitAssessment = (id: ID, body?: { relationship?: string; locale?
     { method: "POST", body: JSON.stringify(body ?? {}) },
   );
 
+// ---------- baseline readiness + contributor composition (ADR 0014) ----------
+
+/** One requirement entry of the canonical baseline-readiness projection. */
+export interface BaselineReadinessEntry {
+  requirementId: string;
+  evidenceType: string;
+  scope: string;
+  relationshipId: string | null;
+  member: { id: string; displayName: string; role: string; discipline?: string | null } | null;
+  relationshipStatus: string | null;
+  assessmentStatus: string;
+  syncStatus: "canonical_complete" | "canonical_pending" | "none";
+  completionStatus: "completed" | "pending" | "waived" | "invalid";
+  dueAt: string | null;
+  waiverAllowed: boolean;
+  source: string;
+  blockingReason: string | null;
+}
+/** Canonical baseline readiness (assessment-svc owns; served via the BFF proxy). */
+export interface BaselineReadiness {
+  learnerId: string;
+  requirementSetId: string;
+  requirementSetVersion: number;
+  policyHash: string;
+  canStart: boolean;
+  canFinalize: boolean;
+  status: "ready" | "ready_optional_pending" | "waiting_for_required_inputs" | "needs_parent_decision";
+  required: BaselineReadinessEntry[];
+  optional: BaselineReadinessEntry[];
+  blockers: Array<{ code: string; requirementId?: string; evidenceType?: string; role?: string }>;
+  nextActions: Array<{ action: string; requirementId?: string }>;
+  evaluatedAt: string;
+  readinessVersion: string;
+}
+export const getBaselineReadiness = (learnerId: ID) =>
+  viaService<BaselineReadiness, BaselineReadiness>(
+    "assessment",
+    `/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness`,
+    (w) => w,
+    () => unavailable<BaselineReadiness>("BASELINE_READINESS_UNAVAILABLE", "Baseline readiness is unavailable right now.", "AIVO-BR-503"),
+  );
+
+/** One leg of the invite+require composition — honest per-service outcome. */
+export interface BaselineContributorLeg {
+  ok: boolean;
+  status?: number;
+  error?: string;
+  retryable?: boolean;
+  invitationId?: string | null;
+  requirementId?: string | null;
+  requirementSetVersion?: number | null;
+  emailDelivery?: { status: string; reason?: string } | null;
+  [key: string]: unknown;
+}
+/** Composite saga result: partial=true means one leg failed (failedLeg names it)
+ * and a retry — idempotent on both legs — completes it without duplicating. */
+export interface BaselineContributorComposite {
+  invitation: BaselineContributorLeg | null;
+  requirement: BaselineContributorLeg | null;
+  partial: boolean;
+  failedLeg?: "invitation" | "requirement";
+  retryable?: boolean;
+}
+/** Invite (or reuse) a care-team contributor AND anchor the baseline requirement. */
+export const inviteBaselineContributor = (
+  learnerId: ID,
+  input: {
+    role: "teacher" | "caregiver" | "therapist";
+    email: string;
+    required?: boolean;
+    dueAt?: string | null;
+    discipline?: string | null;
+    relationship?: string;
+    specialty?: string;
+  },
+) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+/** Toggle a parent-managed requirement required/optional and/or move its due date. */
+export const updateBaselineContributorRequirement = (
+  learnerId: ID,
+  requirementId: ID,
+  patch: { required?: boolean; dueAt?: string | null },
+) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
+  );
+/** Resend the pending invitation behind a baseline requirement. */
+export const remindBaselineContributor = (learnerId: ID, requirementId: ID) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}/remind`,
+    { method: "POST", body: "{}" },
+  );
+/** Replace the contributor behind a requirement (revoke → re-invite → re-anchor). */
+export const replaceBaselineContributor = (learnerId: ID, requirementId: ID, email: string) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}/replace`,
+    { method: "POST", body: JSON.stringify({ email }) },
+  );
+
+/** One persisted readiness snapshot (gate decisions + event recomputes). */
+export interface BaselineReadinessSnapshot {
+  id: string;
+  trigger: string;
+  baselineSessionId: string | null;
+  requirementSetId: string;
+  requirementSetVersion: number;
+  policyHash: string;
+  snapshotHash: string;
+  canStart: boolean;
+  canFinalize: boolean;
+  blockers: Array<{ code: string; requirementId?: string; evidenceType?: string; role?: string }> | null;
+  evidence: unknown;
+  createdAt: string;
+}
+/**
+ * Requirement/evidence history for the readiness center (parent-scoped thin
+ * BFF proxy over assessment-svc GET .../readiness/history).
+ */
+export const getBaselineReadinessHistory = (learnerId: ID, limit = 20) =>
+  call<{ learnerId: string; snapshots: BaselineReadinessSnapshot[] }>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-readiness/history?limit=${encodeURIComponent(String(limit))}`,
+  );
+
+/** Waive a family-controlled baseline requirement (reversible; server enforces source rules). */
+export const waiveBaselineRequirement = (learnerId: ID, requirementId: ID, reason?: string) =>
+  viaServiceWrite<{ requirement: unknown; readiness: BaselineReadiness }, { readiness: BaselineReadiness }>(
+    "assessment",
+    `/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements/${encodeURIComponent(requirementId)}/waive`,
+    { method: "POST", body: reason ? { reason } : {} },
+    (w) => ({ readiness: w.readiness }),
+    () => unavailable<{ readiness: BaselineReadiness }>("BASELINE_READINESS_UNAVAILABLE", "Baseline requirements are unavailable right now.", "AIVO-BR-503"),
+  );
+
+/** Reinstate a previously waived baseline requirement. */
+export const reinstateBaselineRequirement = (learnerId: ID, requirementId: ID, reason?: string) =>
+  viaServiceWrite<{ requirement: unknown; readiness: BaselineReadiness }, { readiness: BaselineReadiness }>(
+    "assessment",
+    `/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements/${encodeURIComponent(requirementId)}/reinstate`,
+    { method: "POST", body: reason ? { reason } : {} },
+    (w) => ({ readiness: w.readiness }),
+    () => unavailable<{ readiness: BaselineReadiness }>("BASELINE_READINESS_UNAVAILABLE", "Baseline requirements are unavailable right now.", "AIVO-BR-503"),
+  );
+
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>
   viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>([], []));
@@ -875,9 +1031,13 @@ export const sendMessage = (cid: ID, body: string) =>
 export const listReports = (id: ID) =>
   degradeSetupToEmpty(viaService<Report[], Report[]>("family", `/api/family/learners/${encodeURIComponent(id)}/reports`, (w) => w, () => resolve<Report[]>([], [])), () => []);
 export const requestReport = (id: ID, type: string) =>
-  viaServiceWrite<{ requested: boolean; runId?: string }, { requested: true }>(
-    "reports", "/api/reports/request", { method: "POST", body: { learnerId: id, type } },
-    // "Requested" must mean a report run actually exists — never fabricate it.
+  viaServiceWrite<{ requested: boolean; ticketId?: string }, { requested: true }>(
+    // family-svc owns the parent reports surface. reports-svc is the ADMIN
+    // analytics catalog (school/district/platform scopes) — a parent posting
+    // there gets 403 "No reporting scope". The family route opens a real
+    // support ticket for the team that tailors the report.
+    "family", `/api/family/learners/${encodeURIComponent(id)}/reports/request`, { method: "POST", body: { type } },
+    // "Requested" must mean a durable request actually exists — never fabricate it.
     () => ({ requested: true }), () => reportsBackendUnavailable<{ requested: true }>());
 
 // ---------- guardian resource library (server-provided content + real saved state) ----------
@@ -1631,6 +1791,9 @@ export const listGradeCategories = () =>
 export const createGradeCategory = (input: { name: string; weight: number }) =>
   viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", "/api/family/teacher/grade-categories", { method: "POST", body: input }, (w) => w.category,
     () => unavailable<GradeCategory>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
+export const updateGradeCategory = (id: ID, patch: { name?: string; weight?: number; sortOrder?: number }) =>
+  viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.category,
+    () => unavailable<GradeCategory>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeCategory = (id: ID) =>
   viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
     () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
@@ -1638,6 +1801,9 @@ export const listGradeAssignments = () =>
   viaService<{ assignments: GradeAssignment[] }, GradeAssignment[]>("family", "/api/family/teacher/grade-assignments", (w) => w?.assignments ?? [], () => ok<GradeAssignment[]>([]));
 export const createGradeAssignment = (input: { title: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
   viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", "/api/family/teacher/grade-assignments", { method: "POST", body: input }, (w) => w.assignment,
+    () => unavailable<GradeAssignment>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
+export const updateGradeAssignment = (id: ID, patch: { title?: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
+  viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.assignment,
     () => unavailable<GradeAssignment>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeAssignment = (id: ID) =>
   viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
@@ -1651,6 +1817,44 @@ export const saveAssignmentScores = (id: ID, scores: { learnerId: ID; pointsEarn
     () => unavailable<{ saved: number }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const getPointsGradebook = () =>
   viaService<PointsGradebook, PointsGradebook>("family", "/api/family/teacher/grades", (w) => w, () => ok<PointsGradebook>({ categories: [], learners: [] }));
+
+// ---------- learner-scoped gradebook (guardian view — ADR 0021 / P-16) ----------
+// ONE read model shared by web and mobile: the learner's REAL teacher-graded
+// assignment rows (grade_categories/grade_assignments/grade_scores), never the
+// lesson-run history that used to stand in for grades.
+export interface ParentGradebookRow {
+  assignmentId: ID;
+  title: string;
+  categoryId: ID | null;
+  categoryName: string;
+  maxPoints: number;
+  dueDate: string | null;
+  pointsEarned: number | null;
+  pct: number | null;
+  letterGrade: string | null;
+  gradedAt: string | null;
+  teacherNotes: string | null;
+  /** Server-derived from persisted truth only — no excused/late claims exist in the schema. */
+  status: "graded" | "not_graded" | "missing" | "assigned";
+}
+export interface ParentGradebookCategorySummary {
+  categoryId: ID | null;
+  name: string;
+  weight: number;
+  avgPct: number;
+  gradedCount: number;
+  assignmentCount: number;
+}
+export interface ParentGradebook {
+  learnerId: ID;
+  categories: { id: ID; name: string; weight: number }[];
+  rows: ParentGradebookRow[];
+  summary: { weightedPct: number | null; letterGrade: string | null; byCategory: ParentGradebookCategorySummary[] };
+}
+export const getParentGradebook = (learnerId: ID) =>
+  viaService<ParentGradebook, ParentGradebook>(
+    "family", `/api/family/learners/${encodeURIComponent(learnerId)}/gradebook`, (w) => w,
+    () => ok<ParentGradebook>({ learnerId, categories: [], rows: [], summary: { weightedPct: null, letterGrade: null, byCategory: [] } }));
 
 // Mastery gradebook across the roster (per-learner skill mastery pivoted by subject).
 export const getTeacherGradebook = () =>
@@ -3777,6 +3981,31 @@ export interface IepApprovalState {
   consentComplete: boolean; signaturesComplete: boolean;
   openBlockingDiscussions: number; declines: number; approvalsSatisfied: boolean;
 }
+/**
+ * G1 parent task aggregate (doc 12 row 58): every inbox source composed
+ * server-side into typed rows + per-source ok flags. Rows are TYPED — the
+ * consumer localizes titles; strings that ARE data (task/rec titles, message
+ * previews, projected finding explanations) travel verbatim. A consumer must
+ * never claim all-clear while any source is not ok.
+ */
+export interface ParentAggregateTask {
+  id: ID;
+  category: string;
+  type: "brain" | "iep_signature" | "assessment" | "recommendation" | "session" | "message";
+  learnerId: ID;
+  title?: string;
+  context?: string;
+  dueAt?: string;
+  params?: Record<string, string | number>;
+  href?: string;
+}
+export interface ParentTaskAggregate {
+  tasks: ParentAggregateTask[];
+  sources: Array<{ name: string; ok: boolean }>;
+}
+export const listParentTasks = (learnerId: ID) =>
+  call<ParentTaskAggregate>(`/api/parent/tasks?learnerId=${encodeURIComponent(learnerId)}`);
+
 /** Team roster + SERVER-computed approval state for the current version. */
 export const getIepTeam = (learnerId: ID) =>
   call<{ profileId: ID; lifecycleState: string; currentVersionId: string; approval: IepApprovalState | null }>(`/api/iep/${encodeURIComponent(learnerId)}/team`);
@@ -4307,6 +4536,19 @@ export const listFindings = (learnerId: ID, status: "open" | "all" = "open") =>
     () => unavailable<MainBrainFinding[]>(
       "RECOMMENDATION_SERVICE_UNAVAILABLE", "Findings are unavailable right now.", "AIVO-REC-503"));
 
+/** The findings envelope WITH the monitoring discriminator (ATM-08): lets the
+ *  feed distinguish "monitoring is off" from "monitoring found nothing". */
+export const getFindingsReport = (learnerId: ID, status: "open" | "all" = "open") =>
+  viaService<FindingsReport, FindingsReport>(
+    "recommendations",
+    `/api/findings/learner/${encodeURIComponent(learnerId)}?status=${status}`,
+    (w) => ({
+      findings: Array.isArray(w?.findings) ? w.findings : [],
+      monitoring: w?.monitoring,
+    }),
+    () => unavailable<FindingsReport>(
+      "RECOMMENDATION_SERVICE_UNAVAILABLE", "Findings are unavailable right now.", "AIVO-REC-503"));
+
 export const listMasteryEvidence = (
   learnerId: ID,
   opts: { subject?: string; skill?: string; limit?: number } = {},
@@ -4355,3 +4597,388 @@ export const getDistrictAdaptiveDaily = (tenantId: string, days = 30) =>
     (w) => (w && Array.isArray(w.rows) ? w : null),
     () => unavailable<DistrictAdaptiveDaily | null>(
       "ADMIN_SERVICE_UNAVAILABLE", "District figures are unavailable right now.", "AIVO-ADMIN-503"));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GEN-ED Curriculum Alignment (ADR 0013) — affiliation resolution/confirmation
+// (identity-svc), parent curriculum hub + requests (family-svc), and the
+// teacher curriculum workspace (family-svc). All reads/writes are real service
+// calls; fallbacks are honest-unavailable, never fabricated data.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface AffiliationCandidate {
+  districtId: string;
+  districtName: string;
+  schoolId: string | null;
+  schoolName: string | null;
+  region: string | null;
+  confidence: number;
+  evidence: string[];
+  source: string;
+}
+
+export interface AffiliationResolveResult {
+  requiresConfirmation: boolean;
+  queryKind: "zip" | "city" | "name";
+  candidates: AffiliationCandidate[];
+  frameworkFallback: { framework: string | null; status: string; jurisdiction: string | null };
+}
+
+export const resolveAffiliation = (input: {
+  country: string;
+  postalCode?: string;
+  city?: string;
+  region?: string;
+  schoolName?: string;
+  gradeLevel?: string;
+}) =>
+  viaServiceWrite<AffiliationResolveResult, AffiliationResolveResult | null>(
+    "identity",
+    "/api/curriculum/affiliations/resolve",
+    { method: "POST", body: input },
+    (w) => (w && Array.isArray(w.candidates) ? w : null),
+    () => unavailable<AffiliationResolveResult | null>(
+      "IDENTITY_SERVICE_UNAVAILABLE", "District lookup is unavailable right now.", "AIVO-CURR-503"));
+
+export interface LearnerAffiliation {
+  schoolingMode: string | null;
+  districtId: string | null;
+  districtName: string | null;
+  schoolId: string | null;
+  externalSchool: { name?: string; type?: string; city?: string; state?: string } | null;
+  academicYear: string | null;
+  gradeLevel?: string | null;
+  affiliationStatus: string | null;
+  classroomHint: string | null;
+  subjectSourcePolicies: Record<string, string> | null;
+  parentConfirmedAt?: string | null;
+}
+
+export const confirmAffiliation = (
+  learnerId: ID,
+  input: {
+    schoolingMode: string;
+    districtId?: string | null;
+    districtName?: string | null;
+    schoolId?: string | null;
+    externalSchool?: { name: string; type?: string; city?: string; state?: string } | null;
+    academicYear?: string;
+    gradeLevel?: string;
+    classroomHint?: string;
+    confirmed: boolean;
+    subjectSourcePolicies?: Record<string, string>;
+    evidence?: Record<string, unknown>;
+    dispute?: boolean;
+  },
+) =>
+  viaServiceWrite<{ learnerId: string; affiliation: LearnerAffiliation; confirmed: boolean }, { learnerId: string; affiliation: LearnerAffiliation; confirmed: boolean } | null>(
+    "identity",
+    `/api/users/learners/${encodeURIComponent(learnerId)}/affiliation`,
+    { method: "PATCH", body: input },
+    (w) => (w && w.learnerId ? w : null),
+    () => unavailable<{ learnerId: string; affiliation: LearnerAffiliation; confirmed: boolean } | null>(
+      "IDENTITY_SERVICE_UNAVAILABLE", "We couldn't save the school connection. Nothing was changed.", "AIVO-CURR-503"));
+
+export const getAffiliation = (learnerId: ID) =>
+  viaService<{ learnerId: string; affiliation: LearnerAffiliation; history: Array<{ id: string; changeType: string; at: string; previous: Record<string, unknown>; next: Record<string, unknown> }> }, { learnerId: string; affiliation: LearnerAffiliation; history: Array<{ id: string; changeType: string; at: string; previous: Record<string, unknown>; next: Record<string, unknown> }> } | null>(
+    "identity",
+    `/api/users/learners/${encodeURIComponent(learnerId)}/affiliation`,
+    (w) => (w && w.learnerId ? w : null),
+    () => unavailable<null>(
+      "IDENTITY_SERVICE_UNAVAILABLE", "School information is unavailable right now.", "AIVO-CURR-503"));
+
+export interface CurriculumHubSubject {
+  subject: string;
+  state: string;
+  source: { type: string; id: string | null; versionId: string | null; status: string | null; authority: string | null } | null;
+  nowLearning: {
+    unit: string | null;
+    unitId: string | null;
+    objectives: Array<{ id: string; text: string; standardCodes: string[] }>;
+    standards: string[];
+    course: { id: string; code: string | null; name: string | null } | null;
+  } | null;
+  framework: string | null;
+  deliveryMode: string | null;
+  degradationReason: string | null;
+  fallbackUsed: boolean | null;
+  request: { id: string; status: string; teacherEmail: string | null; expiresAt: string | null } | null;
+  upcoming: Array<{ id: string; versionId: string; effectiveFrom: string }>;
+  resolverUnavailable: boolean;
+}
+
+export interface CurriculumHub {
+  learnerId: string;
+  affiliation: {
+    schoolingMode: string | null;
+    districtId: string | null;
+    districtName: string | null;
+    schoolId: string | null;
+    externalSchool: Record<string, unknown> | null;
+    academicYear: string | null;
+    status: string | null;
+    confirmed: boolean;
+    parentConfirmedAt: string | null;
+  };
+  subjects: CurriculumHubSubject[];
+  versions: Array<{ id: string; title: string; subject: string; status: string; versionNumber: number; publishedAt: string | null; supersedesVersionId: string | null; changeSummary: string | null }>;
+  affiliationHistory: Array<{ id: string; changeType: string; at: string; previous: Record<string, unknown>; next: Record<string, unknown> }>;
+  readOnly: boolean;
+}
+
+export const getCurriculumHub = (learnerId: ID) =>
+  viaService<CurriculumHub, CurriculumHub | null>(
+    "family",
+    `/api/family/learners/${encodeURIComponent(learnerId)}/curriculum`,
+    (w) => (w && Array.isArray(w.subjects) ? w : null),
+    () => unavailable<CurriculumHub | null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Curriculum status is unavailable right now.", "AIVO-CURR-503"));
+
+export interface CurriculumRequest {
+  id: string;
+  learnerId: string;
+  subject: string;
+  gradeLevel: string | null;
+  courseName: string | null;
+  academicYear: string | null;
+  term: string | null;
+  message: string | null;
+  status: string;
+  declineReason: string | null;
+  teacherUserId: string | null;
+  teacherEmail: string | null;
+  expiresAt: string | null;
+  linkedVersionId: string | null;
+  statusEvents: Array<{ at: string; from: string | null; to: string; actorId: string }>;
+  createdAt: string;
+  learnerName?: string | null;
+  learnerGrade?: string | null;
+}
+
+export interface CurriculumEmailDelivery { status: "sent" | "pending" | "failed"; reason?: string }
+
+export const createCurriculumRequest = (
+  learnerId: ID,
+  input: {
+    subject: string;
+    teacherUserId?: string;
+    teacherEmail?: string;
+    gradeLevel?: string;
+    courseName?: string;
+    academicYear?: string;
+    term?: string;
+    message?: string;
+  },
+) =>
+  viaServiceWrite<{ request?: CurriculumRequest; emailDelivery?: CurriculumEmailDelivery; idempotent?: boolean; error?: string; entitlement?: unknown }, { request: CurriculumRequest; emailDelivery?: CurriculumEmailDelivery; idempotent?: boolean } | null>(
+    "family",
+    `/api/learners/${encodeURIComponent(learnerId)}/curriculum-requests`,
+    { method: "POST", body: input },
+    (w) => (w?.request ? { request: w.request, emailDelivery: w.emailDelivery, idempotent: w.idempotent } : null),
+    () => unavailable<null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The request couldn't be sent. Nothing was saved.", "AIVO-CURR-503"));
+
+export const listCurriculumRequests = (learnerId: ID) =>
+  viaService<{ requests?: CurriculumRequest[] }, CurriculumRequest[]>(
+    "family",
+    `/api/learners/${encodeURIComponent(learnerId)}/curriculum-requests`,
+    (w) => (Array.isArray(w?.requests) ? w.requests : []),
+    () => unavailable<CurriculumRequest[]>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Requests are unavailable right now.", "AIVO-CURR-503"));
+
+export const resendCurriculumRequest = (requestId: ID) =>
+  viaServiceWrite<{ request?: CurriculumRequest; emailDelivery?: CurriculumEmailDelivery }, { request: CurriculumRequest; emailDelivery?: CurriculumEmailDelivery } | null>(
+    "family",
+    `/api/curriculum-requests/${encodeURIComponent(requestId)}/resend`,
+    { method: "POST", body: {} },
+    (w) => (w?.request ? { request: w.request, emailDelivery: w.emailDelivery } : null),
+    () => unavailable<null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The request couldn't be resent.", "AIVO-CURR-503"));
+
+export const cancelCurriculumRequest = (requestId: ID) =>
+  viaServiceWrite<{ request?: CurriculumRequest }, CurriculumRequest | null>(
+    "family",
+    `/api/curriculum-requests/${encodeURIComponent(requestId)}/cancel`,
+    { method: "POST", body: {} },
+    (w) => w?.request ?? null,
+    () => unavailable<CurriculumRequest | null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The request couldn't be cancelled.", "AIVO-CURR-503"));
+
+export const listTeacherCurriculumRequests = () =>
+  viaService<{ requests?: CurriculumRequest[] }, CurriculumRequest[]>(
+    "family",
+    "/api/teacher/curriculum-requests",
+    (w) => (Array.isArray(w?.requests) ? w.requests : []),
+    () => unavailable<CurriculumRequest[]>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Your request inbox is unavailable right now.", "AIVO-CURR-503"));
+
+export const actOnCurriculumRequest = (requestId: ID, action: "accept" | "decline" | "start", reason?: string) =>
+  viaServiceWrite<{ request?: CurriculumRequest }, CurriculumRequest | null>(
+    "family",
+    `/api/curriculum-requests/${encodeURIComponent(requestId)}`,
+    { method: "PATCH", body: { action, reason } },
+    (w) => w?.request ?? null,
+    () => unavailable<CurriculumRequest | null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The request couldn't be updated.", "AIVO-CURR-503"));
+
+export interface CurriculumTeacherDocument {
+  id: string;
+  fileName: string;
+  mimeType?: string;
+  byteSize: number;
+  malwareScanStatus: string;
+  extractionStatus?: string;
+  parseStatus: string;
+  errorMeta?: Record<string, unknown>;
+  uploadedAt?: string;
+  parseJob?: { id: string; status: string; attempts: number; lastError: string | null; resultVersionId: string | null } | null;
+}
+
+export const uploadCurriculumDocument = (input: {
+  filename: string;
+  contentBase64: string;
+  contentType: string;
+  subject?: string;
+  title?: string;
+  gradeLevel?: string;
+  academicYear?: string;
+  term?: string;
+  termCount?: number;
+  curriculumRequestId?: string;
+}) =>
+  viaServiceWrite<{ document?: CurriculumTeacherDocument; parseJobId?: string; error?: string; code?: string }, { document: CurriculumTeacherDocument; parseJobId?: string } | null>(
+    "family",
+    "/api/teacher/curriculum/documents",
+    { method: "POST", body: input },
+    (w) => (w?.document ? { document: w.document, parseJobId: w.parseJobId } : null),
+    () => unavailable<null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The upload couldn't be saved.", "AIVO-CURR-503"));
+
+export const listCurriculumDocuments = () =>
+  viaService<{ documents?: CurriculumTeacherDocument[] }, CurriculumTeacherDocument[]>(
+    "family",
+    "/api/teacher/curriculum/documents",
+    (w) => (Array.isArray(w?.documents) ? w.documents : []),
+    () => unavailable<CurriculumTeacherDocument[]>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Documents are unavailable right now.", "AIVO-CURR-503"));
+
+export const retryCurriculumParse = (documentId: ID) =>
+  viaServiceWrite<{ queued?: boolean; jobId?: string }, { queued: boolean; jobId?: string } | null>(
+    "family",
+    `/api/teacher/curriculum/documents/${encodeURIComponent(documentId)}/parse`,
+    { method: "POST", body: {} },
+    (w) => (w?.queued ? { queued: true, jobId: w.jobId } : null),
+    () => unavailable<null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Parsing couldn't be restarted.", "AIVO-CURR-503"));
+
+export interface CurriculumVersionSummary {
+  id: string;
+  title: string;
+  subject: string;
+  gradeLevel: string | null;
+  academicYear: string | null;
+  term: string | null;
+  status: string;
+  versionNumber: number;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  supersedesVersionId: string | null;
+  changeSummary: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+}
+
+export interface CurriculumVersionUnit {
+  id: string;
+  termNumber: number;
+  orderIndex: number;
+  title: string;
+  durationWeeks: number;
+  topics: string[];
+  vocabulary: string[];
+  pacingStart: string | null;
+  pacingEnd: string | null;
+  confidence: number | null;
+  objectives: Array<{
+    id: string;
+    orderIndex: number;
+    text: string;
+    requirement: string;
+    cognitiveLevel: string | null;
+    confidence: number | null;
+    standards: Array<{ id: string; code: string; framework: string | null; validationStatus: string; validationEvidence: Record<string, unknown> }>;
+  }>;
+}
+
+export const listCurriculumVersions = (status?: string) => {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  return viaService<{ versions?: CurriculumVersionSummary[] }, CurriculumVersionSummary[]>(
+    "family",
+    `/api/teacher/curriculum/versions${qs}`,
+    (w) => (Array.isArray(w?.versions) ? w.versions : []),
+    () => unavailable<CurriculumVersionSummary[]>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Curriculum versions are unavailable right now.", "AIVO-CURR-503"));
+};
+
+export const getCurriculumVersion = (versionId: ID) =>
+  viaService<{ version?: CurriculumVersionSummary & Record<string, unknown>; units?: CurriculumVersionUnit[]; assignments?: Array<Record<string, unknown>> }, { version: CurriculumVersionSummary & Record<string, unknown>; units: CurriculumVersionUnit[]; assignments: Array<Record<string, unknown>> } | null>(
+    "family",
+    `/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}`,
+    (w) => (w?.version ? { version: w.version, units: w.units ?? [], assignments: w.assignments ?? [] } : null),
+    () => unavailable<null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "This version is unavailable right now.", "AIVO-CURR-503"));
+
+export const updateCurriculumVersionMeta = (versionId: ID, patch: Record<string, unknown>) =>
+  viaServiceWrite<{ ok?: boolean }, boolean>(
+    "family",
+    `/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}`,
+    { method: "PATCH", body: patch },
+    (w) => Boolean(w?.ok),
+    () => unavailable<boolean>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The draft couldn't be saved.", "AIVO-CURR-503"));
+
+export const saveCurriculumVersionUnits = (versionId: ID, units: Array<Record<string, unknown>>) =>
+  viaServiceWrite<{ ok?: boolean; units?: CurriculumVersionUnit[] }, CurriculumVersionUnit[] | null>(
+    "family",
+    `/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/units`,
+    { method: "PUT", body: { units } },
+    (w) => (w?.ok ? (w.units ?? []) : null),
+    () => unavailable<CurriculumVersionUnit[] | null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The draft couldn't be saved.", "AIVO-CURR-503"));
+
+export const validateCurriculumStandards = (versionId: ID) =>
+  viaServiceWrite<{ validated?: number; valid?: number; invalid?: number; catalogueAvailable?: boolean }, { validated: number; valid: number; invalid: number; catalogueAvailable: boolean } | null>(
+    "family",
+    `/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/validate-standards`,
+    { method: "POST", body: {} },
+    (w) => (typeof w?.validated === "number" ? { validated: w.validated, valid: w.valid ?? 0, invalid: w.invalid ?? 0, catalogueAvailable: w.catalogueAvailable !== false } : null),
+    () => unavailable<null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Standards couldn't be verified right now.", "AIVO-CURR-503"));
+
+export const publishCurriculumVersion = (
+  versionId: ID,
+  input: { learnerIds?: string[]; classroomId?: string; effectiveFrom?: string; effectiveTo?: string; changeSummary?: string; acceptUnverifiedStandards?: boolean },
+) =>
+  viaServiceWrite<{ published?: boolean; versionId?: string; status?: string; assignmentIds?: string[]; effectiveFrom?: string; error?: string; code?: string }, { published: boolean; status: string; assignmentIds: string[]; effectiveFrom: string } | null>(
+    "family",
+    `/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/publish`,
+    { method: "POST", body: input },
+    (w) => (w?.published ? { published: true, status: w.status ?? "ACTIVE", assignmentIds: w.assignmentIds ?? [], effectiveFrom: w.effectiveFrom ?? "" } : null),
+    () => unavailable<null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Publishing failed — nothing was changed.", "AIVO-CURR-503"));
+
+export const archiveCurriculumVersion = (versionId: ID) =>
+  viaServiceWrite<{ archived?: boolean }, boolean>(
+    "family",
+    `/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/archive`,
+    { method: "POST", body: {} },
+    (w) => Boolean(w?.archived),
+    () => unavailable<boolean>(
+      "FAMILY_SERVICE_UNAVAILABLE", "The version couldn't be archived.", "AIVO-CURR-503"));
+
+export const listAssignableCurriculumTargets = () =>
+  viaService<{ learners?: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms?: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }, { learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>(
+    "family",
+    "/api/teacher/curriculum/assignable-learners",
+    (w) => ({ learners: w?.learners ?? [], classrooms: w?.classrooms ?? [] }),
+    () => unavailable<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Your students are unavailable right now.", "AIVO-CURR-503"));

@@ -35,6 +35,7 @@ import {
   type InviteStatus,
 } from "../lib/contribution-status.js";
 import { type AuthUser, authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
 import { acceptAccessInvitation } from "./access-grants.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
@@ -1435,20 +1436,42 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       for (const row of pendingTeacher) {
         if (!inScope("teacher", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
-          await db
-            .update(learnerTeachers)
-            .set({ status: "EXPIRED", updatedAt: now })
-            .where(eq(learnerTeachers.id, row.id));
+          // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
+          await db.transaction(async (tx) => {
+            await tx
+              .update(learnerTeachers)
+              .set({ status: "EXPIRED", updatedAt: now })
+              .where(eq(learnerTeachers.id, row.id));
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: row.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: row.id,
+              role: "teacher",
+              userId: row.teacherUserId,
+              kind: "expired",
+              reason: "invite_expired",
+            });
+          });
           continue;
         }
-        await db
-          .update(learnerTeachers)
-          .set({
-            teacherUserId: claims.sub,
-            status: "ACCEPTED",
-            acceptedAt: now,
-          })
-          .where(eq(learnerTeachers.id, row.id));
+        await db.transaction(async (tx) => {
+          await tx
+            .update(learnerTeachers)
+            .set({
+              teacherUserId: claims.sub,
+              status: "ACCEPTED",
+              acceptedAt: now,
+            })
+            .where(eq(learnerTeachers.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: "teacher",
+            userId: claims.sub,
+            kind: "accepted",
+          });
+        });
         accepted.push({ role: "teacher", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1471,20 +1494,41 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       for (const row of pendingCaregiver) {
         if (!inScope("caregiver", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
-          await db
-            .update(learnerCaregivers)
-            .set({ status: "EXPIRED", updatedAt: now })
-            .where(eq(learnerCaregivers.id, row.id));
+          await db.transaction(async (tx) => {
+            await tx
+              .update(learnerCaregivers)
+              .set({ status: "EXPIRED", updatedAt: now })
+              .where(eq(learnerCaregivers.id, row.id));
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: row.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: row.id,
+              role: "caregiver",
+              userId: row.caregiverUserId,
+              kind: "expired",
+              reason: "invite_expired",
+            });
+          });
           continue;
         }
-        await db
-          .update(learnerCaregivers)
-          .set({
-            caregiverUserId: claims.sub,
-            status: "ACCEPTED",
-            acceptedAt: now,
-          })
-          .where(eq(learnerCaregivers.id, row.id));
+        await db.transaction(async (tx) => {
+          await tx
+            .update(learnerCaregivers)
+            .set({
+              caregiverUserId: claims.sub,
+              status: "ACCEPTED",
+              acceptedAt: now,
+            })
+            .where(eq(learnerCaregivers.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: "caregiver",
+            userId: claims.sub,
+            kind: "accepted",
+          });
+        });
         accepted.push({ role: "caregiver", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1507,20 +1551,41 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       for (const row of pendingTherapist) {
         if (!inScope("therapist", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
-          await db
-            .update(learnerTherapists)
-            .set({ status: "EXPIRED", updatedAt: now })
-            .where(eq(learnerTherapists.id, row.id));
+          await db.transaction(async (tx) => {
+            await tx
+              .update(learnerTherapists)
+              .set({ status: "EXPIRED", updatedAt: now })
+              .where(eq(learnerTherapists.id, row.id));
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: row.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: row.id,
+              role: "therapist",
+              userId: row.therapistUserId,
+              kind: "expired",
+              reason: "invite_expired",
+            });
+          });
           continue;
         }
-        await db
-          .update(learnerTherapists)
-          .set({
-            therapistUserId: claims.sub,
-            status: "ACCEPTED",
-            acceptedAt: now,
-          })
-          .where(eq(learnerTherapists.id, row.id));
+        await db.transaction(async (tx) => {
+          await tx
+            .update(learnerTherapists)
+            .set({
+              therapistUserId: claims.sub,
+              status: "ACCEPTED",
+              acceptedAt: now,
+            })
+            .where(eq(learnerTherapists.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: "therapist",
+            userId: claims.sub,
+            kind: "accepted",
+          });
+        });
         accepted.push({ role: "therapist", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1625,30 +1690,53 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           )
           .limit(1);
         if (existingLink) {
-          await db
-            .update(learnerTeachers)
-            .set({
-              status: "ACCEPTED",
-              acceptedAt: now,
-              classroomId,
-              // A backfilled classroom means the teacher legitimately has
-              // district scope to this learner too; reflect it on the link.
-              ...(classroomId ? { source: "district" } : {}),
-              updatedAt: now,
-            })
-            .where(eq(learnerTeachers.id, existingLink.id));
+          await db.transaction(async (tx) => {
+            await tx
+              .update(learnerTeachers)
+              .set({
+                status: "ACCEPTED",
+                acceptedAt: now,
+                classroomId,
+                // A backfilled classroom means the teacher legitimately has
+                // district scope to this learner too; reflect it on the link.
+                ...(classroomId ? { source: "district" } : {}),
+                updatedAt: now,
+              })
+              .where(eq(learnerTeachers.id, existingLink.id));
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: learnerRow.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: existingLink.id,
+              role: "teacher",
+              userId: row.teacherUserId,
+              kind: "accepted",
+            });
+          });
         } else {
-          await db.insert(learnerTeachers).values({
-            tenantId: learnerRow.tenantId,
-            learnerId: row.learnerId,
-            teacherEmail: (teacherUser?.email || "").toLowerCase() || "unknown@aivo.local",
-            teacherUserId: row.teacherUserId,
-            invitedBy: row.teacherUserId,
-            status: "ACCEPTED",
-            classroomId,
-            source: classroomId ? "district" : "parent_invited",
-            acceptedAt: now,
-          } as any);
+          await db.transaction(async (tx) => {
+            const [link] = await tx
+              .insert(learnerTeachers)
+              .values({
+                tenantId: learnerRow.tenantId,
+                learnerId: row.learnerId,
+                teacherEmail: (teacherUser?.email || "").toLowerCase() || "unknown@aivo.local",
+                teacherUserId: row.teacherUserId,
+                invitedBy: row.teacherUserId,
+                status: "ACCEPTED",
+                classroomId,
+                source: classroomId ? "district" : "parent_invited",
+                acceptedAt: now,
+              } as any)
+              .returning({ id: learnerTeachers.id });
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: learnerRow.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: link.id,
+              role: "teacher",
+              userId: row.teacherUserId,
+              kind: "accepted",
+            });
+          });
         }
 
         await db
@@ -1678,12 +1766,25 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         // Pre-bound to a different account → not this caller's invitation.
         if (row.recipientUserId && row.recipientUserId !== claims.sub) continue;
         if (!notExpired(row.expiresAt)) {
-          await db
-            .update(accessInvitations)
-            .set({ status: "EXPIRED", updatedAt: now })
-            .where(eq(accessInvitations.id, row.id));
+          await db.transaction(async (tx) => {
+            await tx
+              .update(accessInvitations)
+              .set({ status: "EXPIRED", updatedAt: now })
+              .where(eq(accessInvitations.id, row.id));
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: row.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: row.id,
+              role: toLifecycleRole(row.relationship),
+              userId: row.recipientUserId,
+              kind: "expired",
+              reason: "invite_expired",
+            });
+          });
           continue;
         }
+        // acceptAccessInvitation mirrors the "accepted" transition inside its
+        // own transaction (shared with the /api/access accept endpoint).
         const grant = await acceptAccessInvitation(db, row, claims.sub);
         accepted.push({ role: row.relationship, learnerId: row.learnerId });
         await emitFamilyAudit({
@@ -1761,10 +1862,22 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         );
       for (const row of pendingTeacher) {
         if (!inScope("teacher", row.learnerId)) continue;
-        await db
-          .update(learnerTeachers)
-          .set({ status: "DECLINED", updatedAt: now })
-          .where(eq(learnerTeachers.id, row.id));
+        // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
+        await db.transaction(async (tx) => {
+          await tx
+            .update(learnerTeachers)
+            .set({ status: "DECLINED", updatedAt: now })
+            .where(eq(learnerTeachers.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: "teacher",
+            userId: claims.sub,
+            kind: "declined",
+            reason: "invite_declined",
+          });
+        });
         declined.push({ role: "teacher", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1786,10 +1899,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         );
       for (const row of pendingCaregiver) {
         if (!inScope("caregiver", row.learnerId)) continue;
-        await db
-          .update(learnerCaregivers)
-          .set({ status: "DECLINED", updatedAt: now })
-          .where(eq(learnerCaregivers.id, row.id));
+        await db.transaction(async (tx) => {
+          await tx
+            .update(learnerCaregivers)
+            .set({ status: "DECLINED", updatedAt: now })
+            .where(eq(learnerCaregivers.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: "caregiver",
+            userId: claims.sub,
+            kind: "declined",
+            reason: "invite_declined",
+          });
+        });
         declined.push({ role: "caregiver", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1811,10 +1935,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         );
       for (const row of pendingTherapist) {
         if (!inScope("therapist", row.learnerId)) continue;
-        await db
-          .update(learnerTherapists)
-          .set({ status: "DECLINED", updatedAt: now })
-          .where(eq(learnerTherapists.id, row.id));
+        await db.transaction(async (tx) => {
+          await tx
+            .update(learnerTherapists)
+            .set({ status: "DECLINED", updatedAt: now })
+            .where(eq(learnerTherapists.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: "therapist",
+            userId: claims.sub,
+            kind: "declined",
+            reason: "invite_declined",
+          });
+        });
         declined.push({ role: "therapist", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1862,10 +1997,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (!inScope(row.relationship, row.learnerId)) continue;
         // Pre-bound to a different account → not this caller's invitation.
         if (row.recipientUserId && row.recipientUserId !== claims.sub) continue;
-        await db
-          .update(accessInvitations)
-          .set({ status: "DECLINED", updatedAt: now })
-          .where(eq(accessInvitations.id, row.id));
+        await db.transaction(async (tx) => {
+          await tx
+            .update(accessInvitations)
+            .set({ status: "DECLINED", updatedAt: now })
+            .where(eq(accessInvitations.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: toLifecycleRole(row.relationship),
+            userId: claims.sub,
+            kind: "declined",
+            reason: "invite_declined",
+          });
+        });
         declined.push({ role: row.relationship, learnerId: row.learnerId });
         await emitFamilyAudit({
           db,
@@ -2130,10 +2276,28 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         }
         if (row.status === "ACCEPTED")
           return reply.code(400).send({ error: "Cannot revoke an accepted invite" });
-        await db
-          .update(table)
-          .set({ status: "REVOKED", updatedAt: new Date() } as any)
-          .where(eq(table.id, id));
+        // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
+        await db.transaction(async (tx) => {
+          await tx
+            .update(table)
+            .set({ status: "REVOKED", updatedAt: new Date() } as any)
+            .where(eq(table.id, id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: (row as any).tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: toLifecycleRole(kind),
+            userId: (row as any)[
+              kind === "teacher"
+                ? "teacherUserId"
+                : kind === "caregiver"
+                  ? "caregiverUserId"
+                  : "therapistUserId"
+            ],
+            kind: "revoked",
+            reason: "invite_revoked",
+          });
+        });
         return { success: true };
       }
 

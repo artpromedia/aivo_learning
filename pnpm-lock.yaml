@@ -1136,6 +1136,9 @@ importers:
       '@aivo/ops-alerts':
         specifier: workspace:*
         version: link:../../packages/ops-alerts
+      '@aivo/scheduling':
+        specifier: workspace:*
+        version: link:../../packages/scheduling
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
@@ -1163,6 +1166,9 @@ importers:
       fastify:
         specifier: ^5.3.3
         version: 5.8.5
+      nats:
+        specifier: ^2.29.3
+        version: 2.29.3
       pdf-parse:
         specifier: 1.1.1
         version: 1.1.1
@@ -1469,6 +1475,9 @@ importers:
       '@aivo/rate-limit':
         specifier: workspace:*
         version: link:../../packages/rate-limit
+      '@aivo/scheduling':
+        specifier: workspace:*
+        version: link:../../packages/scheduling
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring

@@ -48,8 +48,13 @@ export const GATES = [
   // every surface, and stay in sync with the route tree (drift fails P1).
   { key: "journeys:inventory",     findings: ".sweep/findings-journey-inventory.json" },
   { key: "persistence:stubs",      findings: ".sweep/findings-persistence-stubs.json" },
+  { key: "curriculum:state-claims", findings: ".sweep/findings-check-curriculum-state-claims.json" },
   { key: "route:audit",            findings: ".sweep/findings-check-route-audit.json" },
   { key: "admin:separation",       findings: ".sweep/findings-admin-separation.json" },
+  // ADR 0015 / PE-01: every admin web route must carry a declared platform
+  // scope (rationale + owners + review date) — parity is never claimed by
+  // silently omitting the admin roles.
+  { key: "admin:platform-scope",   findings: ".sweep/findings-check-admin-platform-scope.json" },
   { key: "rbac:audit",             findings: ".sweep/findings-rbac-audit.json" },
   { key: "audit-trail:audit",      findings: ".sweep/findings-audit-trail.json" },
   { key: "forms:audit",            findings: ".sweep/findings-check-forms-audit.json" },
@@ -65,6 +70,11 @@ export const GATES = [
   { key: "mobile:audit",           findings: ".sweep/findings-check-mobile-audit.json" },
   { key: "mobile:role-audit",      findings: ".sweep/findings-check-mobile-role-audit.json" },
   { key: "mobile:parity:strict",   findings: ".sweep/findings-check-mobile-parity-strict.json" },
+  // Phase 18 — route-intent CONTRACT audit (ADR 0015/0021): params preserved
+  // generically, destination consumption contracts + evidence, query-key
+  // declaration ⇄ consumption, global routes, aliases, CTA targets, mutating
+  // write parity + success guards, nav intent persistence.
+  { key: "route-intent:contract",  findings: ".sweep/findings-check-route-intent-contract.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
   { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
   { key: "platform-admin:no-fixtures", findings: ".sweep/findings-check-platform-admin-no-fixtures.json" },

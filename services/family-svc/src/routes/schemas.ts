@@ -1067,6 +1067,45 @@ export const getLearnersByLearnerIdReportsSchema = {
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
+// Learner-scoped guardian gradebook (ADR 0015 / P-16): the teacher-graded
+// assignment rows + weighted summary shared by the web and mobile gradebooks.
+export const getLearnersByLearnerIdGradebookSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdGradebook",
+  summary: "GET /api/family/learners/:learnerId/gradebook",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
+export const postLearnersByLearnerIdReportsRequestSchema = {
+  tags: ["Family"],
+  operationId: "postLearnersByLearnerIdReportsRequest",
+  summary: "POST /api/family/learners/:learnerId/reports/request",
+  params: learnerIdParam,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      type: { type: "string", maxLength: 64 },
+      note: { type: "string", maxLength: 2000 },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["requested", "ticketId"],
+      additionalProperties: false,
+      properties: {
+        requested: { type: "boolean" },
+        ticketId: { type: "string" },
+        deduped: { type: "boolean" },
+      },
+    },
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
 export const getLearnersByLearnerIdRecommendationsSchema = {
   tags: ["Family"],
   operationId: "getLearnersByLearnerIdRecommendations",
@@ -1382,4 +1421,296 @@ export const getTeacherSyllabusSchema = {
     },
     401: errorResponse,
   },
+} as const;
+
+// ---------------------------------------------------------------------------
+// GEN-ED Curriculum Alignment (ADR 0013): parent requests, teacher workspace,
+// and the parent hub. Passthrough envelopes (same rationale as above — the
+// handlers return composed row shapes); params are typed so the api-client
+// drift gate sees the full path contract.
+// ---------------------------------------------------------------------------
+
+const learnerIdParams = {
+  type: "object",
+  required: ["learnerId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" } },
+} as const;
+
+const requestIdParams = {
+  type: "object",
+  required: ["requestId"],
+  additionalProperties: true,
+  properties: { requestId: { type: "string" } },
+} as const;
+
+const documentIdParams = {
+  type: "object",
+  required: ["documentId"],
+  additionalProperties: true,
+  properties: { documentId: { type: "string" } },
+} as const;
+
+const versionIdParams = {
+  type: "object",
+  required: ["versionId"],
+  additionalProperties: true,
+  properties: { versionId: { type: "string" } },
+} as const;
+
+export const createCurriculumRequestSchema = {
+  tags: ["Curriculum"],
+  operationId: "createCurriculumRequest",
+  summary: "POST /api/learners/:learnerId/curriculum-requests",
+  params: learnerIdParams,
+  response: {
+    200: passthroughObject, // idempotent duplicate merge
+    201: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    429: errorResponse,
+  },
+} as const;
+
+export const listLearnerCurriculumRequestsSchema = {
+  tags: ["Curriculum"],
+  operationId: "listLearnerCurriculumRequests",
+  summary: "GET /api/learners/:learnerId/curriculum-requests",
+  params: learnerIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+export const listTeacherCurriculumRequestsSchema = {
+  tags: ["Curriculum"],
+  operationId: "listTeacherCurriculumRequests",
+  summary: "GET /api/teacher/curriculum-requests",
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+} as const;
+
+export const actOnCurriculumRequestSchema = {
+  tags: ["Curriculum"],
+  operationId: "actOnCurriculumRequest",
+  summary: "PATCH /api/curriculum-requests/:requestId",
+  params: requestIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const resendCurriculumRequestSchema = {
+  tags: ["Curriculum"],
+  operationId: "resendCurriculumRequest",
+  summary: "POST /api/curriculum-requests/:requestId/resend",
+  params: requestIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    429: errorResponse,
+  },
+} as const;
+
+export const cancelCurriculumRequestSchema = {
+  tags: ["Curriculum"],
+  operationId: "cancelCurriculumRequest",
+  summary: "POST /api/curriculum-requests/:requestId/cancel",
+  params: requestIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const getLearnerCurriculumHubSchema = {
+  tags: ["Curriculum"],
+  operationId: "getLearnerCurriculumHub",
+  summary: "GET /api/family/learners/:learnerId/curriculum",
+  params: learnerIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+export const uploadCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "uploadCurriculumDocument",
+  summary: "POST /api/teacher/curriculum/documents",
+  response: {
+    201: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    413: errorResponse,
+    422: errorResponse,
+  },
+} as const;
+
+export const listCurriculumDocumentsSchema = {
+  tags: ["Curriculum"],
+  operationId: "listCurriculumDocuments",
+  summary: "GET /api/teacher/curriculum/documents",
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+} as const;
+
+export const downloadCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "downloadCurriculumDocument",
+  summary: "GET /api/teacher/curriculum/documents/:documentId/download",
+  params: documentIdParams,
+  // 200 streams the stored bytes (serialization is bypassed for streams);
+  // declared as an object so the spec carries a content entry.
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    410: errorResponse,
+  },
+} as const;
+
+export const parseCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "parseCurriculumDocument",
+  summary: "POST /api/teacher/curriculum/documents/:documentId/parse",
+  params: documentIdParams,
+  response: {
+    200: passthroughObject,
+    202: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+  },
+} as const;
+
+export const listCurriculumVersionsSchema = {
+  tags: ["Curriculum"],
+  operationId: "listCurriculumVersions",
+  summary: "GET /api/teacher/curriculum/versions",
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+} as const;
+
+export const getCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "getCurriculumVersion",
+  summary: "GET /api/teacher/curriculum/versions/:versionId",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+export const updateCurriculumVersionMetaSchema = {
+  tags: ["Curriculum"],
+  operationId: "updateCurriculumVersionMeta",
+  summary: "PATCH /api/teacher/curriculum/versions/:versionId",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const saveCurriculumVersionUnitsSchema = {
+  tags: ["Curriculum"],
+  operationId: "saveCurriculumVersionUnits",
+  summary: "PUT /api/teacher/curriculum/versions/:versionId/units",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const validateCurriculumStandardsSchema = {
+  tags: ["Curriculum"],
+  operationId: "validateCurriculumStandards",
+  summary: "POST /api/teacher/curriculum/versions/:versionId/validate-standards",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+export const publishCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "publishCurriculumVersion",
+  summary: "POST /api/teacher/curriculum/versions/:versionId/publish",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+  },
+} as const;
+
+export const archiveCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "archiveCurriculumVersion",
+  summary: "POST /api/teacher/curriculum/versions/:versionId/archive",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
+export const listAssignableCurriculumLearnersSchema = {
+  tags: ["Curriculum"],
+  operationId: "listAssignableCurriculumLearners",
+  summary: "GET /api/teacher/curriculum/assignable-learners",
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;

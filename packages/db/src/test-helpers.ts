@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import postgres from "postgres";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { createDb, type Database } from "./index.js";
 
@@ -49,23 +50,42 @@ export async function provisionTestDatabase(
   // `packages/db/dist/` (built) or `packages/db/src/` (tsx).
   const here = path.dirname(fileURLToPath(import.meta.url));
   const migrationsFolder = path.resolve(here, "..", "drizzle");
-  // node:test runs test FILES in parallel, so multiple suites can call
-  // migrate() against the same database concurrently and race on the
-  // bookkeeping (e.g. creating `drizzle.__drizzle_migrations`). Migrations are
-  // idempotent (IF NOT EXISTS), so a short bounded retry lets the loser of the
-  // race re-run after the winner finishes instead of failing the whole suite.
-  let lastErr: unknown = null;
-  for (let attempt = 0; attempt < 6; attempt++) {
-    try {
-      await migrate(db, { migrationsFolder });
-      lastErr = null;
-      break;
-    } catch (err) {
-      lastErr = err;
-      await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));
+  // node:test runs test FILES in parallel PROCESSES, so multiple suites can
+  // call migrate() against the same (possibly virgin) database concurrently.
+  // With ~190 migrations the old "6 × 120ms retry" budget was far too small:
+  // on a brand-new DB the losers of the race started inserting fixture rows
+  // while the winner was still mid-chain and failed the whole first run.
+  // Serialize the migration itself with a session-level Postgres advisory
+  // lock held on a DEDICATED single connection (advisory locks are
+  // per-connection, and cross-process safe): exactly one suite migrates,
+  // every other suite blocks on pg_advisory_lock until the schema is fully
+  // in place, then re-runs migrate() as a cheap no-op under the lock.
+  const MIGRATE_LOCK_KEY = 761203817; // arbitrary constant shared by all suites
+  const lockConn = postgres(url, { max: 1, onnotice: () => {} });
+  try {
+    await lockConn`SELECT pg_advisory_lock(${MIGRATE_LOCK_KEY})`;
+    // Bounded retry retained as belt-and-braces for transient faults that
+    // are unrelated to the (now impossible) migration race.
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        await migrate(db, { migrationsFolder });
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+      }
     }
+    if (lastErr) throw lastErr;
+  } finally {
+    try {
+      await lockConn`SELECT pg_advisory_unlock(${MIGRATE_LOCK_KEY})`;
+    } catch {
+      /* connection teardown below releases the lock regardless */
+    }
+    await lockConn.end({ timeout: 2 });
   }
-  if (lastErr) throw lastErr;
   return {
     db,
     teardown: () => closeDb(db),

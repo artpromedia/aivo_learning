@@ -2,14 +2,13 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Conversation, Kpi, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
+import type { Conversation, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
-import { useData, present } from "@mobile/useData";
+import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
-import { KpiStrip, RosterList } from "@mobile/components/RoleBits";
+import { RosterList } from "@mobile/components/RoleBits";
 import { GradientButton, Card } from "@mobile/components/ui";
-import { homeWaveEnabled } from "@mobile/homeFlags";
 import {
   HomeContextHeader,
   HomeMobileSection,
@@ -19,34 +18,28 @@ import {
 } from "@mobile/components/home/HomeKit";
 import { resolveTeacherPrimary, type HomeTask } from "@/components/home/contract";
 
-/** Role Home Framework wave 4 (board 1i). Build-time constant: Expo inlines the
- *  env read, so gating fetchers on it can never change hook order at runtime. */
-const HOME_W4 = homeWaveEnabled("w4");
-
-/** Teacher home / class roster — REAL: getTeacherKpis + listStudentsForTeacher → LearnerDetail.
+/** Teacher home / class roster — REAL: listStudentsForTeacher → LearnerDetail.
  *  On the roster (students) view, "Add learner" opens the provisioning screen
  *  (api.provisionLearner) — single entry point, mirroring the web Students page.
  *
- *  Behind HOME_W4 the home view recomposes per board 1i (context header → L1
- *  primary action → L2 priority inbox → class snapshot); the roster view and
- *  the legacy composition stay byte-identical for rollback. */
+ *  The home view is the board-1i recomposition (context header → L1 primary
+ *  action → L2 priority inbox → class snapshot); the KPI strip retired with
+ *  the legacy home in the W6 cleanup (doc 06) — decision chips, not vanity
+ *  numbers. The roster stays in the Students tab below. */
 export function TeacherHome() {
   const { screen, setScreen, setDetail, navigate } = useApp();
   const t = useTranslations("mobile.pages.teacherHome");
   const th = useTranslations("teacher.home");
   const hc = useTranslations("home.common");
   // The signed-in teacher is resolved from the Bearer token server-side; no id is passed.
-  // W4 retires the KPI strip from the recomposed home (doc 06): the read is
-  // not performed at all behind the flag — decision chips, not vanity numbers.
-  const kpis = useData<Kpi[]>(() => (HOME_W4 ? present<Kpi[]>([]) : api.getTeacherKpis()), [], []);
   const students = useData<RosterStudent[]>(() => api.listStudentsForTeacher(), [], []);
   // Web parity (teacher/students): alongside the roster we read the enrollment
   // entries so the roster shows how each learner reached this class (district vs
   // parent invite). Surface a one-line source breakdown on the roster view.
   const roster = useData<TeacherRosterEntry[]>(() => api.listTeacherRoster(), [], []);
-  // W4-only read: unread family messages feed the primary-action ladder and the
-  // priority inbox (web TeacherHomeV2 performs the same read).
-  const convos = useData<Conversation[]>(() => (HOME_W4 ? api.listConversations() : present<Conversation[]>([])), [], []);
+  // Unread family messages feed the primary-action ladder and the priority
+  // inbox (web TeacherHomeV2 performs the same read).
+  const convos = useData<Conversation[]>(() => api.listConversations(), [], []);
   const rosterView = screen === "students";
   const sourceCounts = (roster.data ?? []).reduce<Record<string, number>>((acc, e) => {
     acc[e.source] = (acc[e.source] ?? 0) + 1;
@@ -55,8 +48,18 @@ export function TeacherHome() {
   const sourceLabel: Record<string, string> = { classroom: t("sourceDistrict"), parent_invite: t("sourceParentInvite"), both: t("sourceDistrictParent") };
   const rosterSummary = Object.entries(sourceCounts).map(([src, n]) => `${n} ${sourceLabel[src] ?? src}`).join(" · ");
   const open = (st: RosterStudent) => { setDetail({ kind: "learner", id: st.id, title: st.name }); setScreen("learner-detail"); };
+  // Stamp of the last successful roster read — ages honestly instead of
+  // claiming "just now" forever (web parity).
+  const rosterUpdatedAtLabel = React.useMemo(
+    () =>
+      students.status === "success"
+        ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [students.status, students.data],
+  );
 
-  if (HOME_W4 && !rosterView) {
+  if (!rosterView) {
     // Known flag kinds render the catalog translation; unknown kinds fall back
     // to the server-provided tag/note (same rule as web TeacherHomeV2).
     const flagCopy = (flag: NonNullable<RosterStudent["flag"]>) => {
@@ -74,7 +77,7 @@ export function TeacherHome() {
         // No class switcher: no multi-class read exists (one context only).
         freshness={
           students.status === "success"
-            ? { justNow: true }
+            ? { updatedAtLabel: rosterUpdatedAtLabel }
             : students.status === "error"
               ? { unavailable: true }
               : undefined
@@ -232,17 +235,15 @@ export function TeacherHome() {
     );
   }
 
+  // Roster (Students tab) — the home view above always returns.
   return (
     <View>
-      <Text style={s.title}>{rosterView ? t("myClass") : t("welcomeBack")}</Text>
+      <Text style={s.title}>{t("myClass")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
-      {rosterView && rosterSummary ? <Text style={s.strip}>{rosterSummary}</Text> : null}
-      {rosterView ? (
-        <View style={{ marginBottom: 14 }}>
-          <GradientButton label={t("addLearner")} icon="students" onPress={() => setScreen("provision")} />
-        </View>
-      ) : null}
-      {!rosterView ? <DataState<Kpi[]> r={kpis} isEmpty={(d) => !d || d.length === 0}>{(k) => <KpiStrip kpis={k} />}</DataState> : null}
+      {rosterSummary ? <Text style={s.strip}>{rosterSummary}</Text> : null}
+      <View style={{ marginBottom: 14 }}>
+        <GradientButton label={t("addLearner")} icon="students" onPress={() => setScreen("provision")} />
+      </View>
       <DataState<RosterStudent[]> r={students} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <RosterList students={list} onOpen={open} />}
       </DataState>
@@ -254,7 +255,7 @@ const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
   strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
-  // W4 recomposition (board 1i)
+  // Home recomposition (board 1i)
   guideTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
   guideBody: { fontSize: 13, color: C.muted, marginTop: 4, lineHeight: 19, fontFamily: FONT.adultRegular },
   snapRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },

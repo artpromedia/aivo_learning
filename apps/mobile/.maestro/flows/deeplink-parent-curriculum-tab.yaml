@@ -1,0 +1,37 @@
+# Deep link → learner profile with the Curriculum tab OPEN (ADR 0021 / P-04).
+#
+# https://app.aivolearning.com/parent/learners/<id>/curriculum declares
+# subview "curriculum" in the parity table, so the link must land on the
+# learner detail with THAT tab as the visible pane — a deterministic entry,
+# never the hidden Overview default standing in.
+#
+# Prerequisites (staging seed): MAESTRO_LEARNER_ID is the learner named by
+# MAESTRO_LEARNER_A_NAME on MAESTRO_PARENT_EMAIL's roster.
+appId: com.aivo.mobile
+name: deeplink-parent-curriculum-tab
+tags:
+  - parent
+  - deeplink
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink:
+    link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}/curriculum"
+    autoVerify: true
+# The RIGHT learner's profile…
+- extendedWaitUntil:
+    visible: "${MAESTRO_LEARNER_A_NAME}.*"
+    timeout: 30000
+# …with the Curriculum tab label present…
+- assertVisible: "Curriculum"
+# …and the curriculum PANE rendered: either the connected hub's subtitle
+# (parent.curriculum.subtitle) or the honest not-connected empty state
+# (parent.curriculum.empty.title). Both are curriculum-pane-only copy, so a
+# link that opened the default Overview tab fails here.
+- extendedWaitUntil:
+    visible: "(No school connected yet|What .* is learning, where it comes from, and how it stays current.)"
+    timeout: 30000

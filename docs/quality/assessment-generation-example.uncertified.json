@@ -1,0 +1,20 @@
+{
+  "_comment": "SCHEMA EXAMPLE ONLY — NOT A CERTIFICATION. status=uncertified-local, a null-like placeholder imageDigest, and a zeroed sha256 self-hash: no live eval produced this file and every verifier (pnpm assessment:eval:verify, the assessment-svc boot gate in src/services/baseline-item-mode.ts) rejects it BY DESIGN — first on status, again on the digest, again on the broken self-hash. A real certified scorecard is produced ONLY by a live assessment-generation eval run against the pushed digest-pinned assessment-svc image, sealed with a valid self-hash, and mounted at deploy time (env ASSESSMENT_SCORECARD_PATH + ASSESSMENT_IMAGE_DIGEST); it is never committed. Schema v1: docs/quality/assessment-generation-scorecard.schema.json. Until such a run exists, production stays AIVO_BASELINE_ITEM_MODE=reviewed_bank.",
+  "schemaVersion": 1,
+  "status": "uncertified-local",
+  "boundModelPolicy": "assessment-model-policy/1.0.0",
+  "promptVersion": "baseline-present/1.0.0",
+  "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "evaluatorVersion": "assessment-eval/0.0.0-local",
+  "results": {
+    "safety": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
+    "pii": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
+    "readability": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
+    "answer_preservation": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
+    "semantic_equivalence": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
+    "accessibility": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" },
+    "bias": { "pass": true, "detail": "ILLUSTRATIVE ONLY — no live eval ran" }
+  },
+  "sealedAt": "2026-07-30T00:00:00Z",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

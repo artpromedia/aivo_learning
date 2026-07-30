@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "generatedFor": "AIVO production-readiness deep sweep",
+  "auditedSha": "57a8e6a7703c8bc7573d17314d8bef5d402339ea",
+  "branch": "claude/prompt-implementation-0yh86y",
+  "scopeNote": "Findings were reproduced by reading and executing the code at the audited SHA. Sweep 2 (same branch) fixed the previously-open items and added LOCAL PRODUCTION-LIKE verification: real PostgreSQL 16, the same app objects the containers boot, NODE_ENV=staging gates live — see local-prodlike-verification.md. No cluster, staging credentials, or deployed build were available: nothing here has run against a DEPLOYED environment, and the release decision reflects that.",
+  "severityKey": {
+    "P0": "Unsafe or untruthful in production: opens a gate without proof, fabricates state, mis-measures a child, or lets a release certify on no evidence.",
+    "P1": "Materially incomplete production behaviour; recoverable but not honest or durable end to end.",
+    "P2": "Correctness or maintainability defect with a contained blast radius.",
+    "P3": "Hygiene."
+  },
+  "statusKey": {
+    "fixed": "Implemented in this branch and covered by a test that fails against the pre-fix code.",
+    "mitigated": "Behaviour is now truthful/fail-closed, but the underlying capability is still missing.",
+    "open": "Reproduced and documented; not fixed in this branch."
+  },
+  "findings": [
+    {
+      "id": "AIVO-P0-01",
+      "severity": "P0",
+      "status": "fixed",
+      "title": "Enterprise feature flags never reached the web pods",
+      "persona": "all web personas",
+      "route": "infra/k8s/web/base/web-learner.yaml, /api/onboarding/baseline-config, /admin/district",
+      "reproduction": "web-learner.yaml:54 envFroms aivo-web-flags. That ConfigMap (infra/k8s/web/base/feature-flags-configmap.yaml) carried only the four AIVO_FEATURE_HOME_FRAMEWORK_W2..W5 flags. AIVO_FEATURE_ADAPTIVE_BASELINE_V2 and AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE live only in aivo-enterprise-flags (infra/k8s/base/enterprise/feature-flags-configmap.yaml), mounted by the Helm-deployed backend services and never by a web pod.",
+      "expected": "Every enterprise flag the web server reads resolves to its intended production value inside the web pod.",
+      "rootCause": "apps/web resolves flags from process.env INSIDE the web pod, but the web frontends deploy from infra/k8s/web via reusable-deploy.yml, not the aivo-service chart. A flag present only in the enterprise ConfigMap resolves to its code default (false). The enterprise ConfigMap's own comment shows the authors knew this for the HOME_FRAMEWORK flags; the two web-read enterprise flags were left behind anyway.",
+      "impact": "Adaptive baseline never advertised in production; /admin/district served its 'not enabled for this deployment' wall despite the workflows shipping and being enabled platform-wide.",
+      "invisibleTo": "Source scanners and unit tests — code, tests and the enterprise ConfigMap were each correct in isolation. Only the pod's rendered environment was wrong.",
+      "fix": "Mounted both flags into aivo-web-flags. Declared AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE explicitly as false so that safety gate is auditable rather than accidental.",
+      "tests": [
+        "scripts/ci/check-web-feature-flags.mjs (CI gate; fails on the pre-fix ConfigMap, reporting all three)"
+      ],
+      "commit": "be1b733"
+    },
+    {
+      "id": "AIVO-P0-02",
+      "severity": "P0",
+      "status": "fixed",
+      "title": "The legacy four-question client-scored baseline stayed routable in production",
+      "persona": "learner, parent",
+      "route": "/onboarding/baseline",
+      "reproduction": "apps/web/src/app/onboarding/baseline/page.tsx was a bare \"use client\" page with a hardcoded four-item QUESTIONS array carrying `correct: true|false`. Only client-side routing in /onboarding/assessment and /onboarding/baseline-adaptive steered users elsewhere.",
+      "expected": "A deployed environment cannot execute a client-scored baseline by any route.",
+      "rootCause": "Client-side routing was treated as a gate. The route itself had no server-side guard, so the URL remained directly reachable.",
+      "impact": "Any learner, parent or crawler could open the URL, run a quiz whose answer key ships in the JS bundle, and POST a fabricated baseline result for a learner.",
+      "fix": "Split into a server component that notFound()s in production and staging; the rule is centralised in server/onboarding/baselinePolicy.ts and shared with the baseline-config probe so the hard 404 and the advisory answer cannot drift.",
+      "tests": [
+        "apps/web/src/server/__tests__/legacy-baseline-route-guard.test.ts (9 tests)"
+      ],
+      "commit": "be1b733"
+    },
+    {
+      "id": "AIVO-P0-03",
+      "severity": "P0",
+      "status": "fixed",
+      "title": "The client could seed its own ability estimate",
+      "persona": "learner, parent, any JWT holder",
+      "route": "POST /api/baseline/:learnerId/start",
+      "reproduction": "services/assessment-svc/src/routes/baseline-run.ts accepted `priorTheta` in the request body and passed it to startServerSession → startRun, which sets `theta: opts.priorTheta ?? 0` and then walks it with a plain per-response update and no shrinkage.",
+      "expected": "No client-supplied value influences the ability estimate. The route header already promised exactly this.",
+      "rootCause": "The re-baseline seeding affordance from a sibling route was exposed on the public body schema instead of being derived server-side.",
+      "impact": "Any holder of a learner or parent JWT could set the starting ability estimate and materially bias the committed placement — the measurement the whole onboarding chain rests on.",
+      "fix": "Removed priorTheta from the body schema. The seed now comes only from the learner's own prior server-measured placement (learnerProfiles.thetaPlacement). No caller sent the field.",
+      "tests": [
+        "services/assessment-svc/test/adaptive-profile-writer.test.ts (placement invariance across all 12 access-preference combinations)"
+      ],
+      "commit": "b4da81c"
+    },
+    {
+      "id": "AIVO-P0-04",
+      "severity": "P0",
+      "status": "fixed",
+      "title": "approveBrainClone invented an approved clone; readiness inferred all evidence from row existence",
+      "persona": "parent, learner",
+      "route": "POST /api/brain/:learnerId/approve, GET brain readiness",
+      "reproduction": "clone.ts#approveBrainClone inserted a brain_states row with approvalStatus 'approved' and an empty profile when none existed. readiness.ts mapped `no row → all prerequisites false` and `any row → all prerequisites true`.",
+      "expected": "Approval requires a built clone. Readiness reports what the evidence stores actually contain.",
+      "rootCause": "The brain_states row was treated as proof of everything upstream of it.",
+      "impact": "The teach gate could open with no valid clone revision ever generated — no functioning level, mastery, accommodations, source baseline or profile revision. That invented clone then also told the parent their assessment, their child's baseline and a consent record all existed when none did. Conversely a learner who had completed all three was told none were done until a build happened to run.",
+      "fix": "Approval refuses with brain_clone_not_built and audits the refusal. Readiness queries learner_assessments (submitted), learner_baselines and consents (active), all tenant-scoped; the clone row now supplies only the job status.",
+      "tests": [
+        "apps/web/src/server/__tests__/brain-teach-gate-integrity.test.ts (6 DB-backed tests; 5 fail against the pre-fix files)"
+      ],
+      "commit": "d0dd6e0"
+    },
+    {
+      "id": "AIVO-P0-05",
+      "severity": "P0",
+      "status": "fixed",
+      "title": "Mobile advanced onboarding past a failed baseline finalization",
+      "persona": "parent, learner (mobile)",
+      "route": "apps/mobile/src/screens/Baseline.tsx",
+      "reproduction": "finish() awaited finalizeAdaptiveBaseline and discarded the Result, then unconditionally setPhase('done') and called onComplete().",
+      "expected": "Onboarding advances only on a confirmed durable write.",
+      "rootCause": "Unchecked Result at the one seam that decides whether the flow advances.",
+      "impact": "A finalize that 4xx'd, 5xx'd or never reached assessment-svc still advanced to brain review, where a parent could review and APPROVE a Brain Clone built on a baseline that was never finalized and a learning profile that was never written. Nothing looked broken: answers persist item-by-item, so the run simply had no result.",
+      "fix": "Added a finalizeError phase mirroring the web runner, with a retry that re-finalizes the same session id and deliberately no 'continue for now'.",
+      "tests": [
+        "apps/mobile/src/__tests__/components/baseline-finalize-gate.test.tsx (4 tests; 3 fail against the pre-fix body)"
+      ],
+      "commit": "89740f1"
+    },
+    {
+      "id": "AIVO-P0-06",
+      "severity": "P0",
+      "status": "mitigated",
+      "title": "The item bank cannot support a K-12 multidomain placement, and served anyway",
+      "persona": "learner",
+      "route": "POST /api/baseline/:learnerId/start",
+      "reproduction": "packages/item-bank/data/assessment-bank-v1.json holds 12 items covering 12 of 78 K-12 subject x grade cells; grades 7-12 hold zero. assessment-bank-db.ts bucketed by SUBJECT only and never filtered by grade, passing gradeBand solely to the difficulty mapper. The sole production guard tested bank existence, not adequacy.",
+      "expected": "A grade/domain cell the bank cannot measure is refused, not filled with whatever items exist.",
+      "rootCause": "A 12-item demonstration fixture was promoted to the production source of truth with no coverage contract, and the selection layer made bank narrowness invisible at request time.",
+      "impact": "A 9th grader's adaptive placement was the same kindergarten counting item and 5th-grade fraction item every other learner saw, scored as though it measured them. Downstream floors (SUBJECT_THETA_MIN_ITEMS=4, SE_STOP=0.5, MAX_ITEMS=20) exceed what 12 items supply, so every safety valve degraded silently — including a runner path that returns no next item with stop=false, leaving the session in_progress forever.",
+      "fix": "Added services/baseline-bank-readiness.ts with an explicit coverage contract (>=8 items within +/-3 grades, spanning >=2 subjects) and a typed BankInsufficientError. Fails closed in production/staging; the start route returns 503 bank_insufficient with the blockers.",
+      "residualRisk": "NARROWED, not closed. assessment-bank-v2.json now covers every K-12 grade (321 items, math+reading at every grade), with grade-window serving, a grade-derived theta prior, and a review gate that freezes-but-refuses unreviewed banks in production. The remaining step is HUMAN curriculum review of the 309 AI-authored items (each carries review.rationale for the reviewer); until sign-off, production serves v1 and grades 7-12 still refuse honestly. The gap is now a review queue, not an authoring project.",
+      "tests": [
+        "services/assessment-svc/test/baseline-bank-readiness.test.ts (9 tests, including a measured assertion that the shipped bank refuses grades 7-12)"
+      ],
+      "commit": "afefbfa"
+    },
+    {
+      "id": "AIVO-P0-07",
+      "severity": "P0",
+      "status": "fixed",
+      "title": "A skipped staging journey certified the release",
+      "persona": "release engineering",
+      "route": ".github/workflows/deploy-staging.yml, e2e/tests/staging/exact-sha-journeys.spec.ts",
+      "reproduction": "The only authenticated journey was gated by an in-body test.skip(!PARENT_EMAIL). Both credentials unset → skipped → job exits 0. test.skip(!BASE) skips all six the same way. The exact-SHA assertion sat behind `if (EXPECT_SHA)`. No reporter emitted machine-readable results and nothing counted executed tests.",
+      "expected": "A missing prerequisite is a red gate.",
+      "rootCause": "Playwright treats a skipped test as a non-failure, and the pipeline's only signal was the process exit code. `certify` needs [resolve, deploy, journey-evidence] with no `if:`, and deploy-production's promotion check verifies only that the staging-certified-<sha> marker exists and the digests match.",
+      "impact": "A release could be promoted to production having proved nothing beyond HTTP 200, db:'ok' and four unauthenticated page renders.",
+      "fix": "Added certification mode (E2E_REQUIRE_STAGING_CREDS=1) turning every env-gated precondition into a hard error and making the SHA binding mandatory; added a JSON reporter and scripts/ci/assert-journeys-ran.mjs, wired as a workflow step that fails on any skip, any failure, a missing report, or fewer than MIN_JOURNEYS executed.",
+      "tests": [
+        "Verified against fixtures for all five outcomes (all-skipped, all-passed, one-failed, missing-report, too-few); only all-passed exits 0."
+      ],
+      "commit": "79a9b0b"
+    },
+    {
+      "id": "AIVO-P1-08",
+      "severity": "P1",
+      "status": "fixed",
+      "title": "Baseline start loads no care-team, IEP or evidence-ledger context",
+      "persona": "learner, parent, teacher, therapist",
+      "route": "POST /api/baseline/:learnerId/start",
+      "reproduction": "The start handler touches exactly three sources: the learners row, an in-progress session row, and the item-bank snapshot. A grep across the whole start chain for parentAssessments|teacherAssessments|therapistAssessments|iepProfiles|assessmentEvidence|learnerAdaptiveProfiles|accommodation returns zero hits.",
+      "expected": "Authorized adult and historical evidence shapes access supports, presentation mode, starting hypotheses and domain coverage before the first item is served.",
+      "rootCause": "The evidence ledger (services/evidence-ledger.ts#selectBundleSources) reads exactly these sources but is only reachable from a separate, separately-flagged synthesis endpoint that runs AFTER a baseline exists. No seam exists in start where access context could apply.",
+      "impact": "A learner with an IEP read-aloud accommodation is served the same run as anyone else. No immutable evidence-bundle snapshot is taken at start, so runs are not reproducible against the evidence that existed at the time.",
+      "commit": "aa2aa6d",
+      "fix": "baseline-access-context.ts loads the approved profile revision's accessProfile + finalised IEP accommodations at start, derives read-aloud/AAC/response-mode additively, persists the context with row-level provenance on the session, feeds item selection at start and the composed profile at finalize (requiresAAC adult-sourced only; responseMode precedence self-report > adult record > default; provenance cites exact rows). Placement invariance re-proven (Rule A).",
+      "residualRisk": "A full immutable evidence-bundle SNAPSHOT at start (beyond the access context + source ids) still only happens at synthesis time."
+    },
+    {
+      "id": "AIVO-P1-09",
+      "severity": "P1",
+      "status": "fixed",
+      "title": "Finalization does not transactionally initiate the Brain Clone pipeline",
+      "persona": "learner, parent",
+      "route": "POST /api/baseline/:learnerId/finalize",
+      "reproduction": "The finalize transaction commits the baseline result and the adaptive-profile revision, but enqueues no outbox row and publishes no event that a durable consumer turns into a clone job.",
+      "expected": "Finalization commits the result and an outbox event in the same transaction; a durable consumer synthesizes the profile and starts an idempotent clone job.",
+      "impact": "The chain from a finalized baseline to a built clone depends on separate manual/HTTP triggers rather than a durable, restart-safe event flow.",
+      "commit": "aa2aa6d",
+      "fix": "Finalize inserts a brain_clone_jobs row + queued event IN THE SAME TRANSACTION as the baseline result (transactional outbox; idempotent, re-baseline repoints the open job). brain-svc gains a fleet-safe worker (advisory-lock election, optimistic claims, exponential backoff, dead-letter as failed, append-only event ledger, GET /clone-jobs status endpoint) that parks without canonical consent (COPPA fail-closed) and builds clones born pending_parent_review with the approved revision pinned. Proven end-to-end on real Postgres including the consent park-then-build sequence.",
+      "residualRisk": "Web-local consent grants are not yet mirrored into the canonical consent store; in a topology that never writes shared consents, jobs park VISIBLY as awaiting_required_inputs (by design) until consent sync lands."
+    },
+    {
+      "id": "AIVO-P1-10",
+      "severity": "P1",
+      "status": "fixed",
+      "title": "brain-svc gates cloning on a retired prerequisite and serves latest-not-approved",
+      "persona": "learner",
+      "route": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "reproduction": "The clone endpoint checks assessment_attempts.type = 'discovery_adventure' rather than the adaptive-baseline/profile tables. GET /api/brain/{learner_id} selects `ORDER BY version DESC LIMIT 1` with no approval_status predicate.",
+      "expected": "The prerequisite is the current baseline/profile state, and consumers can request the ACTIVE APPROVED revision.",
+      "impact": "Consumers cannot pin the approved revision even if they wanted to — the read endpoint has no way to express it.",
+      "commit": "85c3e48"
+    },
+    {
+      "id": "AIVO-P1-11",
+      "severity": "P1",
+      "status": "fixed",
+      "title": "Tutor and lesson records do not persist the profile/brain revision they used",
+      "persona": "learner",
+      "route": "services/tutor-svc, services/learning-svc",
+      "reproduction": "tutor_sessions, lesson_sessions, homework_* and learning_paths carry no profileRevisionId/brainRevisionId column. tutor-svc's fetchBrainContext returns an untyped bag and collapses every failure to {}. learning-svc's lesson-shell planner fabricates `profileVersion ?? 1`.",
+      "expected": "Every tutor turn, lesson, homework session and path records the exact approved revision it adapted from.",
+      "commit": "d283abd",
+      "fix": "Migration 0178 adds typed nullable provenance columns to tutor/lesson/homework/path/plan/evidence tables; both instruction services now consume ?approved=true only; every insert site stamps the exact revision identity (all-null when degraded, never fabricated); the learning-path teach gate returns the revision that opened it; the profileVersion ?? 1 fabrication is superseded by the authoritative UUID id.",
+      "residualRisk": "tutor-svc still lacks a hard teach GATE at chat-session start (learning-svc's lesson/path gate is the enforcement point); unapproved brains now shape nothing, but a chat session can open without one."
+    },
+    {
+      "id": "AIVO-P1-12",
+      "severity": "P1",
+      "status": "fixed",
+      "title": "The Brain Clone review UI cannot initiate a missing build",
+      "persona": "parent",
+      "route": "/onboarding/brain-review, components/brain-clone/BrainCloneWatch.tsx",
+      "reproduction": "Retry/regenerate require an existing clone; there is no affordance that starts a build when none exists.",
+      "expected": "A missing/failed/stalled clone is shown truthfully AND is recoverable from the UI.",
+      "impact": "Since AIVO-P0-04 made approval refuse when no clone exists, a learner whose build never ran now sees an honest refusal with no in-product recovery path. This is strictly better than the previous silent fabrication, but it is not yet recoverable.",
+      "commit": "db0a55c"
+    },
+    {
+      "id": "AIVO-P1-13",
+      "severity": "P1",
+      "status": "mitigated",
+      "title": "Staging certification proves no write path",
+      "persona": "release engineering",
+      "route": "e2e/tests/staging/",
+      "reproduction": "The staging project matches one file with six read-only tests. Of the 501 controls in docs/journey-inventory.json, the staging gate exercises zero. Specs that do cover adaptation/brain/lesson run only against a hermetic local harness in a non-gating workflow.",
+      "expected": "Critical exact-SHA staging journeys cover baseline adaptation, clone build/review/approval, first lesson, persistence after reload, an IEP mutation, an invite, a billing/entitlement assertion, and negative cross-tenant cases.",
+      "impact": "Certification proves the deployment serves pages, not that it works.",
+      "partialProgress": "Sweep 2 added parent-write-journeys.spec.ts (authenticated baseline write, fresh-request resume persistence proof, negative cross-tenant) — required in certification mode with MIN_JOURNEYS raised 6 to 9, so unprovisioned fixtures now fail the gate red.",
+      "commit": "79a9b0b",
+      "residualRisk": "The write-path spec has never EXECUTED against a live deployment (none reachable from this workspace); it runs, or fails the gate red, on the next staging deploy. Clone approval, first lesson, IEP mutation, invite and billing journeys remain unauthored."
+    },
+    {
+      "id": "AIVO-P1-14",
+      "severity": "P1",
+      "status": "fixed",
+      "title": "Lesson-shell speak steps simulate recording",
+      "persona": "learner",
+      "route": "components/learner/lesson-shell/SpeakPanel.tsx",
+      "reproduction": "With AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE off (its state in every environment), startSimulated() lights the mic, waits SIM_RECORD_MS on a setTimeout, then submits { saidAloud: true } as the answer. Nothing is captured.",
+      "expected": "Either real capture under a recorded consent basis, or a step that does not present itself as recording.",
+      "rootCause": "Real capture is gated behind a guardian-consent flow that does not exist (ADR-003 §1, 'consent flow TBD').",
+      "impact": "A setTimeout-driven completion is presented to a child as their spoken answer being heard.",
+      "commit": "bf64ca0",
+      "fix": "The simulated recording is deleted: practice mode renders no mic and accepts an immediate, honest tap attestation (sayItPractice in all 10 locales). Real capture now requires the org flag AND a per-learner speech_capture consent scope (hasSpeechCaptureConsent) — enforced in code, so even flipping the flag cannot record a child without speech-specific consent.",
+      "residualRisk": "The guardian consent-granting UI for the speech_capture scope remains unbuilt; until it ships, capture is off for everyone and the practice mode is the (honest) experience."
+    },
+    {
+      "id": "AIVO-P2-15",
+      "severity": "P2",
+      "status": "fixed",
+      "title": "A dead AI-generated item pipeline pointed at children",
+      "persona": "learner",
+      "route": "infra/k8s/baseline-bank-cron.yaml, web_baseline_bank",
+      "reproduction": "The CronJob mounted its script from a ConfigMap built out of scripts/generate-baseline-bank-db.mjs — a file that has never existed on main — and pinned the mutable tag assessment-svc:latest. A repo-wide search finds no reader of the web_baseline_bank table it filled.",
+      "expected": "AI-generated items enter an authoring/review queue only, never a serving table.",
+      "impact": "Had it ever run, it would have UPSERTed raw ai-svc output into a serving table with no human content review, answer-key validation, safety/accessibility check or version freeze.",
+      "fix": "Deleted the CronJob and marked the table RETIRED in the schema with the full rationale. The table is kept (empty, unread) rather than dropped so the migration journal stays linear.",
+      "commit": "be1b733"
+    },
+    {
+      "id": "AIVO-P2-16",
+      "severity": "P2",
+      "status": "fixed",
+      "title": "The journey inventory mis-classifies service-wired controls as unwired",
+      "persona": "engineering",
+      "route": "scripts/generate-journey-inventory.mjs, docs/journey-inventory.json",
+      "reproduction": "The classifier's generic matcher `(?:<[^>]*>)?` is not nesting-aware, so `viaService<Partial<DistrictSettings>, DistrictSettings>(\"identity\", ...)` halts at the inner `>`, matches neither branch, and falls through to the `wire: \"none\"` default. 22 controls are affected. The summary block publishes serviceWired and nextLocal but never a `none` count, so they are invisible to anyone reading it.",
+      "expected": "Classification is accurate, the unwired bucket is disclosed, and a residual `none` fails the gate.",
+      "impact": "The inventory under-reports wiring and hides a bucket. Separately (and genuinely), 105 of 147 next-local handlers report auditWired:false.",
+      "commit": "c07cd0d"
+    },
+    {
+      "id": "AIVO-P3-17",
+      "severity": "P3",
+      "status": "fixed",
+      "title": "Server/lib/i18n tests written as .tsx were collected by nothing",
+      "persona": "engineering",
+      "route": "apps/web/vitest.config.ts",
+      "reproduction": "The include globs accepted .tsx only under src/components. A server test added as .tsx ran in no suite and reported no failures.",
+      "expected": "A test file that looks collected is collected.",
+      "fix": "Widened the globs to {ts,tsx} and set the automatic JSX runtime to match the Next build. No pre-existing test was affected — only the new one had hit it.",
+      "commit": "be1b733"
+    }
+  ]
+}

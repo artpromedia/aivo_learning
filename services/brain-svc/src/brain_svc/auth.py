@@ -25,10 +25,13 @@ _key_cache: dict = {"key": None, "at": 0.0}
 CACHE_TTL = 300
 
 class AuthClaims:
-    def __init__(self, sub: str, email: str, role: str):
+    def __init__(self, sub: str, email: str, role: str, tenant_id: str | None = None):
         self.sub = sub
         self.email = email
         self.role = role
+        # Tenant the token was minted for; consulted by access_control's
+        # cross-tenant guard (CM-22). None on service tokens/legacy JWTs.
+        self.tenant_id = tenant_id
 
 def _fetch_public_key():
     now = time.time()
@@ -88,4 +91,5 @@ def require_auth(
         sub=sub,
         email=payload.get("email", ""),
         role=payload.get("role", ""),
+        tenant_id=payload.get("tenantId") or None,
     )

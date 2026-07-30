@@ -152,6 +152,72 @@ describe("learning-svc lesson-run curriculum provenance", () => {
     assert.deepEqual(row.curriculumProvenance, RESOLVED_CONTEXT.provenance);
   });
 
+  it("persists the APPROVED brain/profile revision identity on the lesson run (AIVO-P1-11)", async () => {
+    let brainUrl = "";
+    installFetchStub((url) => {
+      if (url.includes("/curriculum-context")) return jsonResponse(RESOLVED_CONTEXT);
+      if (url.includes("/api/brain/")) {
+        brainUrl = url;
+        // brain-svc camelCases top-level keys; the route snake_cases them back.
+        return jsonResponse({
+          id: "bs_77",
+          version: 3,
+          approvalStatus: "approved",
+          learningProfileRevisionId: "rev_42",
+          curriculumAlignment: { grade_band: "4" },
+        });
+      }
+      return jsonResponse({});
+    });
+    const captured: { rows: any[] } = { rows: [] };
+    const app = await buildApp(captured);
+    try {
+      await app.inject({
+        method: "POST",
+        url: "/api/learning/sessions",
+        headers: INTERNAL_HEADERS,
+        payload: { learnerId: LEARNER_ID, tutorSku: TUTOR_SKU, topic: "fractions" },
+      });
+    } finally {
+      await app.close();
+    }
+    // Consumption is approved-only: latest-wins would let an unapproved
+    // revision shape instruction before any human approved it.
+    assert.ok(brainUrl.includes("approved=true"), `expected approved=true in ${brainUrl}`);
+    const row = sessionRow(captured);
+    assert.ok(row, "a lesson_sessions row should have been inserted");
+    assert.equal(row.brainStateId, "bs_77");
+    assert.equal(row.brainVersion, 3);
+    assert.equal(row.brainApprovalStatus, "approved");
+    assert.equal(row.profileRevisionId, "rev_42");
+  });
+
+  it("records NULL provenance — never fabricated — when the brain is degraded", async () => {
+    installFetchStub((url) => {
+      if (url.includes("/curriculum-context")) return jsonResponse(RESOLVED_CONTEXT);
+      if (url.includes("/api/brain/")) return jsonResponse({ detail: "No approved brain revision" }, { status: 404 });
+      return jsonResponse({});
+    });
+    const captured: { rows: any[] } = { rows: [] };
+    const app = await buildApp(captured);
+    try {
+      await app.inject({
+        method: "POST",
+        url: "/api/learning/sessions",
+        headers: INTERNAL_HEADERS,
+        payload: { learnerId: LEARNER_ID, tutorSku: TUTOR_SKU, topic: "fractions" },
+      });
+    } finally {
+      await app.close();
+    }
+    const row = sessionRow(captured);
+    assert.ok(row, "a lesson_sessions row should have been inserted");
+    assert.equal(row.brainStateId, null);
+    assert.equal(row.brainVersion, null);
+    assert.equal(row.brainApprovalStatus, null);
+    assert.equal(row.profileRevisionId, null);
+  });
+
   it("calls the resolver with a service token and the subject", async () => {
     let seenUrl = "";
     let seenToken: string | null = null;

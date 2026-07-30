@@ -191,16 +191,34 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // is imported but not name-matched by the single-hop follow.
   "Messages:api.listConversations",
   "Messages:api.listMessages",
-  // (B) ParentHome ↔ /parent/home: the Role Home Framework W2 recomposition
-  // (mobile board 1g) mirrors the web ParentHomeV2 component, which performs
-  // these exact reads (task center, sessions for the meeting-soon rung,
-  // unread conversations for the priority inbox). ParentHomeV2 carries none
-  // of the followed page-backing suffixes ("V2"), so the single-hop follow
-  // only sees the legacy ParentHomeView's read set — the capability exists on
-  // both platforms; the divergence is extraction-only.
-  "ParentHome:api.listBrainTasks",
-  "ParentHome:api.listSessions",
-  "ParentHome:api.listConversations",
+  // (A) ParentHome backs /parent/{,home,learners}. The web home's plan-usage
+  // quiet meter (PlanUsagePanel in ParentHomeV2) reads usage + entitlements;
+  // the mobile board-1g home deliberately carries no plan meter. Mobile plan
+  // state lives on the Billing screen: it reads getLearnerUsage directly and
+  // resolves the plan through getLearnerPlan — the plan-id answer the
+  // entitlements snapshot provides on web (no mobile surface reads
+  // getLearnerEntitlements itself; web's remaining uses of it are the
+  // usage-meter fallback copy and the included-tutors list, both web-rail
+  // concerns). The roster overview reads (mastery, care team) belong to
+  // /parent/learners (web LearnersView); the mobile roster defers them to
+  // LearnerDetail.
+  "ParentHome:api.getLearnerUsage",
+  "ParentHome:api.getLearnerEntitlements",
+  "ParentHome:api.getMasteryMap",
+  "ParentHome:api.listTeamMembers",
+  // (A) Mobile ParentHome additionally consults the CANONICAL baseline
+  // readiness (ADR 0014, phase 10 mobile): when the learner still needs the
+  // baseline and assessment-svc says waiting_for_required_inputs, the
+  // first-run card renders the honest waiting copy and routes the parent to
+  // the Readiness Center instead of a start CTA that would 409. Web's
+  // equivalent of that routing lives on the readiness page itself (the web
+  // home decides first-run from getBrainCloneReadiness only).
+  "ParentHome:api.getBaselineReadiness",
+  // (B) The web readiness center page reads the snapshot history through
+  // components/parent/readiness/ReadinessHistory (imported component, one hop
+  // deeper than the single-hop follow reaches); mobile calls the SAME shared
+  // api.getBaselineReadinessHistory wrapper in-screen.
+  "BaselineReadiness:api.getBaselineReadinessHistory",
   // (A) ParentCalendar backs parent+caregiver calendar. The caregiver calendar
   // web route reads calendar events via the shared caregiver surface; mobile
   // reads listCalendarEvents for the active learner (parent parity) which is
@@ -223,6 +241,10 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // notifications. Each set is parity for one route, mobile-only for the other.
   "ParentNotifications:api.listRecommendations",
   "ParentNotifications:api.listNotifications",
+  // (A) The G1 parent-task aggregate is parent parity (web /parent/notifications
+  // AllTasksSection). The mobile screen gates it behind scope !== "caregiver",
+  // so the caregiver route never issues this read at runtime.
+  "ParentNotifications:api.listParentTasks",
   "ParentNotifications:api.getMasteryMap",
   "ParentNotifications:api.listHomework",
   "ParentNotifications:api.getIEPForLearner",
@@ -238,13 +260,28 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "ParentSessions:api.getIEPForLearner",
   "ParentSessions:api.listReports",
   "ParentSessions:api.getNotificationPreferences",
-  // (B) CaregiverHome ↔ /caregiver: the web caregiver home reads engagement,
-  // activity and conversations through the caregiver dashboard component (a
-  // bare feature name outside FOLLOWED_IMPORT_SUFFIX), so the follow misses
-  // them; mobile calls the same methods.
-  "CaregiverHome:api.getLearnerEngagement",
-  "CaregiverHome:api.getActivityFeed",
-  "CaregiverHome:api.listConversations",
+  // (A) CaregiverHome backs /caregiver/{,learners}. The board-1k mobile home
+  // is a deliberately short permission-aware stack (week summary, primary
+  // action, cheers); goals, reports, mastery and notification preferences
+  // moved to their tabs — mobile CaregiverExtras/RoleReports perform these
+  // exact reads for the routes that show them.
+  "CaregiverHome:api.getMasteryMap",
+  "CaregiverHome:api.getIEPForLearner",
+  "CaregiverHome:api.listReports",
+  "CaregiverHome:api.getNotificationPreferences",
+  // (A) LearnerHome ↔ /learner: the web learner home folds in a homework
+  // banner and a rewards stars tile; the mobile board-1h home links to the
+  // Homework and Rewards screens instead, which perform the same reads.
+  "LearnerHome:api.listHomework",
+  "LearnerHome:api.getLearnerRewards",
+  // (A) TeacherHome ↔ /teacher: the desktop home carries the syllabus-matched
+  // quick-actions caption and the attention count; the mobile board-1i home
+  // derives its attention list from the roster flags it already reads. The
+  // legacy syllabus-uploads read is now web-home-only: mobile TeacherSyllabus
+  // became the GEN-ED curriculum workspace (2026-07) and no longer reads the
+  // legacy syllabus pipeline.
+  "TeacherHome:api.listSyllabusUploads",
+  "TeacherHome:api.getTeacherAttentionCount",
   // (B) These web pages read the same method via an untracked component name:
   //   learner/special-needs  → SpecialNeedsExperience
   //   learner/surfaces       → SpecialNeedsSurfaces/WorkSurfaces client
@@ -318,6 +355,45 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "TeacherGradebook:api.getPointsGradebook",
   "TherapistNotes:api.listCaseload",
   "TherapistNotes:api.listObservations",
+  // (B) GEN-ED Curriculum workspace (ADR 0013): the web /teacher/syllabus page
+  // is a thin tab shell — ALL of its reads happen inside RequestsInbox,
+  // VersionLists (MineTab/NeedsReviewTab), PublishedTab, IntakeModal,
+  // ReviewEditor and DocumentsPanel, none of whose names carry a followed
+  // page-backing suffix, so the single-hop follow sees an EMPTY web read set.
+  // The mobile TeacherSyllabus screen performs the SAME shared api.* reads
+  // directly in-file (requests inbox, parse-progress polling, version lists,
+  // read-only review, publish targets) — capability exists on both platforms;
+  // the divergence is extraction-only.
+  "TeacherSyllabus:api.listTeacherCurriculumRequests",
+  "TeacherSyllabus:api.listCurriculumDocuments",
+  "TeacherSyllabus:api.listCurriculumVersions",
+  "TeacherSyllabus:api.getCurriculumVersion",
+  "TeacherSyllabus:api.listAssignableCurriculumTargets",
+  // (B, mirrored direction) Parent Curriculum hub: the web
+  // /parent/learners/[learnerId]/curriculum page performs these reads in the
+  // page file itself; MOBILE performs the exact same reads inside
+  // components/CurriculumTab.tsx — the Curriculum-tab body rendered by the
+  // LearnerDetail screen. The mobile side of the drift extraction reads ONLY
+  // the screen's own file (no import follow), so the reads look web-only.
+  // Same capability on both platforms; checker blind spot, not missing
+  // capability.
+  "LearnerDetail:api.getCurriculumHub",
+  "LearnerDetail:api.listCurriculumRequests",
+  // (A) ResourceDetail ↔ parent/caregiver resources/[slug]: the web detail
+  // pages are static article renders — the library context (categories, the
+  // guardian's durable saved list) arrives from the LIST page they sit under.
+  // The mobile detail screen is cold-startable from a deep link, so it reads
+  // the same server library the mobile Resources list reads to resolve the
+  // slug, saved-state and related items. Structural (cold-start vs. nested
+  // page), not missing web capability.
+  "ResourceDetail:api.getResourceLibrary",
+  // (A) HomeworkSession ↔ learner/homework/[assignmentId]: the web session
+  // page receives the assignment via the route and renders the session-start
+  // response only; mobile additionally reads the learner's assignment list
+  // (the same listHomework read the homework surfaces share) to render the
+  // assignment's real status/details and the honest not-found/processing/
+  // failed states before starting a session. Structural, not drift.
+  "HomeworkSession:api.listHomework",
   // (A) TutorStage ↔ /learner/stage/[tutorId]: web resolves the active tutor
   // from the URL param and defers name/entitlement resolution to the
   // lesson-shell runtime (LessonShellClient receives tutorSlug directly).
@@ -436,7 +512,10 @@ function parseParity(text) {
     const closing = text.indexOf("};", start);
     const end = otherRoleStarts.length ? Math.min(...otherRoleStarts) : (closing === -1 ? text.length : closing);
     const block = text.slice(start, end);
-    const entryRe = /^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/[\]-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"\s*\}/gm;
+    // Rows may carry context metadata beyond the screen/component pair
+    // (subview / mode / queryKeys / fragments — ADR 0021), so the match stops
+    // at the component and tolerates trailing fields before the close.
+    const entryRe = /^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/[\]-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"/gm;
     const entries = [];
     let em;
     while ((em = entryRe.exec(block)) !== null) {
@@ -611,7 +690,11 @@ function apiCalls(text) {
 // read through such components are documented per entry in
 // ALLOW_API_DIVERGENCE_BY_COMPONENT as case (B).
 // ---------------------------------------------------------------------------
-const FOLLOWED_IMPORT_SUFFIX = /(?:View|Client|Page|Manager|Picker|Panel|Widget)$/;
+// V2: the Role Home Framework compositions (ParentHomeV2, ResourcesViewV2, …)
+// became the ONLY page-backing components when the W6 cleanup retired the
+// legacy homes — following them keeps the web read sets real instead of
+// re-documenting every home read as a case-(B) blind spot.
+const FOLLOWED_IMPORT_SUFFIX = /(?:View|Client|Page|Manager|Picker|Panel|Widget|V2)$/;
 
 /** Page text + the source of every followed page-level component import. */
 function withFollowedImports(pageFile, pageText) {
@@ -682,8 +765,9 @@ function exportLooksLikeComponent(file, name) {
     // Walk to the function body `{`.
     while (i < text.length && text[i] !== "{") i++;
     if (text[i] === "{") {
-      // Walk matching braces to find the body end (brace-only — strings
-      // skipped to avoid `{` in template literals breaking the count).
+      // Walk matching braces to find the body end (brace-only — strings AND
+      // comments skipped: an apostrophe inside a // comment must not open a
+      // phantom string and skew the depth count).
       const bodyStart = i;
       let depth = 1; i++;
       let inStr = null;
@@ -693,6 +777,16 @@ function exportLooksLikeComponent(file, name) {
           if (ch === "\\") { i += 2; continue; }
           if (ch === inStr) inStr = null;
           i++;
+          continue;
+        }
+        if (ch === "/" && text[i + 1] === "/") {
+          while (i < text.length && text[i] !== "\n") i++;
+          continue;
+        }
+        if (ch === "/" && text[i + 1] === "*") {
+          i += 2;
+          while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) i++;
+          i += 2;
           continue;
         }
         if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; i++; continue; }

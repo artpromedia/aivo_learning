@@ -259,6 +259,12 @@ def select_curriculum_source(
     return SRC_GRADE_FALLBACK, None
 
 
+# Assignment/version statuses that may drive lessons (GEN-ED alignment).
+# Everything else — drafts, review states, superseded, archived, revoked —
+# never reaches a learner (invariant: parsed ≠ published).
+_RESOLVABLE_ASSIGNMENT_STATUSES = ("active", "scheduled")
+_RESOLVABLE_VERSION_STATUSES = ("PUBLISHED", "SCHEDULED")
+
 # Pacing/web subject naming ("math", "reading") vs. lesson-service display
 # naming ("Mathematics"). The school-sync path must match the subject the
 # pacing plan was stored under, so map common display names to the short forms
@@ -293,6 +299,80 @@ def pacing_subject_candidates(subject: Any) -> list[str]:
     return out
 
 
+def canonical_subject(subject: Any) -> str:
+    """Canonical short subject key ("Mathematics"/"math" → "math") so
+    assignments, pacing plans, and lesson requests match across the
+    display-name seam. Unknown subjects normalise to lowercase verbatim."""
+    low = str(subject or "").strip().lower()
+    return _PACING_SUBJECT_ALIASES.get(low, low)
+
+
+def _date_str(value: Any) -> str | None:
+    """ISO-8601 date string for a DB date/datetime/str value (lexicographic
+    compare then works for date math without importing tz policy here)."""
+    if value is None:
+        return None
+    s = str(value).strip()
+    return s[:10] if s else None
+
+
+def select_active_assignment(
+    rows: list[dict] | None,
+    subject: Any,
+    on_date: str,
+    *,
+    scope_types: set[str] | None = None,
+    allowed_teacher_ids: set[str] | None = None,
+) -> dict | None:
+    """Pick the assignment row that may drive lessons for (subject, date).
+
+    THE truth condition behind every "connected" claim: a row must be an
+    ``active``/``scheduled`` assignment of a PUBLISHED/SCHEDULED version,
+    match the canonical subject, and cover ``on_date`` in its effective
+    window (``effective_to`` NULL = open-ended; a SCHEDULED row activates
+    exactly at ``effective_from`` — academic-year rollover needs no writes).
+
+    ``allowed_teacher_ids`` guards the teacher tier: a classroom-teacher
+    authored row resolves ONLY while that teacher's relationship is ACCEPTED
+    — revocation stops resolution immediately, without touching history.
+
+    Ties break on precedence (desc), then latest effective_from. Pure and
+    exhaustively unit-tested; the orchestration only supplies rows.
+    """
+    want = canonical_subject(subject)
+    on = _date_str(on_date) or ""
+    best: dict | None = None
+    for r in rows or []:
+        if scope_types and str(r.get("scope_type") or "") not in scope_types:
+            continue
+        if canonical_subject(r.get("subject")) != want:
+            continue
+        if str(r.get("assignment_status") or "") not in _RESOLVABLE_ASSIGNMENT_STATUSES:
+            continue
+        if str(r.get("version_status") or "") not in _RESOLVABLE_VERSION_STATUSES:
+            continue
+        eff_from = _date_str(r.get("effective_from"))
+        eff_to = _date_str(r.get("effective_to"))
+        if eff_from and on < eff_from:
+            continue
+        if eff_to and on > eff_to:
+            continue
+        if allowed_teacher_ids is not None and str(r.get("authority_type") or "") == "classroom_teacher":
+            teacher = str(r.get("authority_ref") or r.get("assigned_by") or "")
+            if teacher not in allowed_teacher_ids:
+                continue
+        if best is None:
+            best = r
+            continue
+        if int(r.get("precedence") or 0) != int(best.get("precedence") or 0):
+            if int(r.get("precedence") or 0) > int(best.get("precedence") or 0):
+                best = r
+            continue
+        if (_date_str(r.get("effective_from")) or "") > (_date_str(best.get("effective_from")) or ""):
+            best = r
+    return best
+
+
 def is_authoritative_source(source: str) -> bool:
     """True when ``source`` is stronger than the bare grade-level fallback."""
     return source in (
@@ -323,15 +403,25 @@ def build_provenance(
     effective_date: str | None,
     personalization_snapshot_version: str | None,
     degradation_reason: str | None,
+    curriculum_version_id: str | None = None,
+    assignment_id: str | None = None,
+    unit_id: str | None = None,
+    objective_ids: list[str] | None = None,
 ) -> dict:
     """Assemble the provenance record persisted on each generated lesson run so
     "why was this lesson selected / which curriculum / grade+term / mode /
-    profile inputs" is answerable from stored data alone."""
+    profile inputs" is answerable from stored data alone. Version/unit/
+    objective ids pin the exact PUBLISHED curriculum consumed — they stay on
+    the historical run even after the version is superseded."""
     return {
         "schoolingMode": schooling_mode,
         "deliveryMode": delivery_mode,
         "curriculumSource": curriculum_source,
         "curriculumSourceId": curriculum_source_id,
+        "curriculumVersionId": curriculum_version_id,
+        "assignmentId": assignment_id,
+        "unitId": unit_id,
+        "objectiveIds": list(objective_ids or []),
         "framework": framework,
         "jurisdiction": jurisdiction,
         "gradeLevel": grade_level,
@@ -614,7 +704,8 @@ async def resolve_curriculum_context(
                           curriculum_framework, curriculum_alignment, schooling_mode,
                           subject_source_policies, summer_bridge_preference,
                           jurisdiction, district_id, district_name, school_id,
-                          zip_code, country, region
+                          zip_code, country, region,
+                          affiliation_status, parent_confirmed_at
                    FROM learners WHERE id = :lid"""
             ),
             {"lid": learner_id},
@@ -655,14 +746,41 @@ async def resolve_curriculum_context(
         framework = plan.get("framework") or framework
         grade_level = plan.get("grade_level") or grade_level
 
-    # ----- source precedence -------------------------------------------------
-    teacher_plan_id = _active_teacher_upload_id(db, learner_id, subject) if school_bound else None
+    # ----- source precedence (assignment-backed tiers 1-3) -------------------
+    # A school/district/teacher tier is available ONLY through an active
+    # published `curriculum_assignments` row covering (scope, subject, date) —
+    # never through mere school_id/district_id presence (invariant 1). The
+    # legacy weekly-focus upload remains a subject+date-filtered compatibility
+    # fallback for the teacher tier while assignments roll out.
+    teacher_pick: dict | None = None
+    school_pick: dict | None = None
+    district_pick: dict | None = None
+    legacy_teacher_upload_id: str | None = None
+    if school_bound:
+        assignment_rows = _assignment_rows(db, learner_id, learner)
+        accepted_teachers = _accepted_teacher_ids(db, learner_id)
+        teacher_pick = select_active_assignment(
+            assignment_rows,
+            subject,
+            on,
+            scope_types={"LEARNER", "CLASSROOM"},
+            allowed_teacher_ids=accepted_teachers,
+        )
+        school_pick = select_active_assignment(
+            assignment_rows, subject, on, scope_types={"SCHOOL"}
+        )
+        district_pick = select_active_assignment(
+            assignment_rows, subject, on, scope_types={"DISTRICT"}
+        )
+        if not teacher_pick:
+            legacy_teacher_upload_id = _active_teacher_upload_id(db, learner_id, subject, on)
+
     candidates: dict[str, str | None] = {
-        SRC_TEACHER_PLAN: teacher_plan_id,
-        SRC_SCHOOL: _school_curriculum_id(learner) if school_bound else None,
-        SRC_DISTRICT: (str(learner.get("district_id")) if learner.get("district_id") else None)
-        if school_bound
-        else None,
+        SRC_TEACHER_PLAN: (
+            str(teacher_pick["assignment_id"]) if teacher_pick else legacy_teacher_upload_id
+        ),
+        SRC_SCHOOL: str(school_pick["assignment_id"]) if school_pick else None,
+        SRC_DISTRICT: str(district_pick["assignment_id"]) if district_pick else None,
         SRC_HOMESCHOOL_FRAMEWORK: (alignment.get("framework_id") or framework)
         if not school_bound
         else None,
@@ -672,6 +790,13 @@ async def resolve_curriculum_context(
         candidates, schooling_mode, subject_source
     )
     source_resolved = is_authoritative_source(curriculum_source)
+    picked_assignment: dict | None = None
+    if curriculum_source == SRC_TEACHER_PLAN and teacher_pick:
+        picked_assignment = teacher_pick
+    elif curriculum_source == SRC_SCHOOL:
+        picked_assignment = school_pick
+    elif curriculum_source == SRC_DISTRICT:
+        picked_assignment = district_pick
 
     # ----- delivery mode -----------------------------------------------------
     delivery_mode = resolve_delivery_mode(
@@ -713,6 +838,39 @@ async def resolve_curriculum_context(
             fetch_units=fetch_units,
         )
 
+    # ----- published-version grounding (assignment-backed sources) -----------
+    # When the winning source is a published assignment, the version's own
+    # units/objectives/validated standards are the target — with stable IDs so
+    # assessment/lesson/tutor runs can persist exactly which objective they
+    # served. Pacing weeks still decide WHERE in the sequence the class is.
+    active_unit_id: str | None = None
+    objective_details: list[dict] = []
+    version_id: str | None = str(picked_assignment["version_id"]) if picked_assignment else None
+    if picked_assignment and version_id:
+        v_units = _version_units(db, version_id)
+        active_unit = _pick_active_unit(v_units, on, content.get("active_unit"))
+        if active_unit:
+            active_unit_id = str(active_unit.get("id")) if active_unit.get("id") else None
+            content["active_unit"] = active_unit.get("title") or content.get("active_unit")
+            if active_unit.get("term_number") is not None:
+                content["term_number"] = content["term_number"] or active_unit.get("term_number")
+            if active_unit_id:
+                objective_details = [
+                    {
+                        "id": str(o.get("id")),
+                        "text": o.get("objective_text"),
+                        "requirement": o.get("requirement") or "required",
+                        "cognitiveLevel": o.get("cognitive_level"),
+                        "standardCodes": list(o.get("standard_codes") or []),
+                    }
+                    for o in _unit_objectives(db, active_unit_id)
+                ]
+            if objective_details:
+                content["objectives"] = [o["text"] for o in objective_details if o.get("text")]
+                obj_standards = [c for o in objective_details for c in o["standardCodes"]]
+                if obj_standards:
+                    content["standards"] = obj_standards
+
     delivery_mode = content["delivery_mode"]
     degradation_reason = content["degradation_reason"]
     curriculum_source = content["curriculum_source"]
@@ -737,6 +895,14 @@ async def resolve_curriculum_context(
         if val_reason:
             degradation_reason = degradation_reason or val_reason
 
+    # Narrowed alias: non-None exactly when an assignment-backed source won,
+    # so index/get uses below typecheck without repeating the compound guard.
+    active_assignment = (
+        picked_assignment
+        if curriculum_source in (SRC_TEACHER_PLAN, SRC_SCHOOL, SRC_DISTRICT)
+        else None
+    )
+    picked_is_active = active_assignment is not None
     provenance = build_provenance(
         schooling_mode=schooling_mode,
         delivery_mode=delivery_mode,
@@ -755,7 +921,26 @@ async def resolve_curriculum_context(
         effective_date=on,
         personalization_snapshot_version=None,
         degradation_reason=degradation_reason,
+        curriculum_version_id=version_id if picked_is_active else None,
+        assignment_id=(
+            str(active_assignment["assignment_id"]) if active_assignment is not None else None
+        ),
+        unit_id=active_unit_id if picked_is_active else None,
+        objective_ids=[o["id"] for o in objective_details] if picked_is_active else [],
     )
+
+    # How the winning source is backed — the parent hub's honesty states hang
+    # off this: only "published" may render a connected claim.
+    if picked_is_active:
+        source_status = "published"
+    elif curriculum_source == SRC_TEACHER_PLAN:
+        source_status = "legacy_active_upload"
+    elif curriculum_source == SRC_JURISDICTION:
+        source_status = "standards_catalogue"
+    elif curriculum_source == SRC_HOMESCHOOL_FRAMEWORK:
+        source_status = "parent_selected"
+    else:
+        source_status = "fallback"
 
     return {
         "learnerId": learner_id,
@@ -767,6 +952,28 @@ async def resolve_curriculum_context(
         "deliveryMode": delivery_mode,
         "curriculumSource": curriculum_source,
         "curriculumSourceId": curriculum_source_id,
+        "curriculumVersionId": version_id if picked_is_active else None,
+        "sourceStatus": source_status,
+        "sourceAuthority": (
+            str(active_assignment.get("authority_name") or "") or None
+            if active_assignment is not None
+            else None
+        ),
+        "affiliation": {
+            "districtId": str(learner.get("district_id")) if learner.get("district_id") else None,
+            "districtName": learner.get("district_name"),
+            "schoolId": str(learner.get("school_id")) if learner.get("school_id") else None,
+            "confirmed": str(learner.get("affiliation_status") or "") == "confirmed",
+        },
+        "course": (
+            {
+                "id": version_id,
+                "code": active_assignment.get("course_code"),
+                "name": active_assignment.get("course_name") or active_assignment.get("version_title"),
+            }
+            if active_assignment is not None
+            else None
+        ),
         "framework": framework,
         "jurisdiction": jurisdiction,
         "gradeLevel": normalize_grade(grade_level) or grade_level,
@@ -776,14 +983,17 @@ async def resolve_curriculum_context(
         "termNumber": content["term_number"],
         "calendarState": cal_state if school_bound else "not_applicable",
         "activeUnit": content["active_unit"],
+        "activeUnitId": active_unit_id,
         "priorUnits": content["prior_units"],
         "nextUnits": content["next_units"],
         "standards": standards,
         "objectives": content["objectives"],
+        "objectiveDetails": objective_details,
         "prerequisites": [],
         "holidayPrep": content["holiday_prep"],
         "summerBridge": content["summer_bridge"],
         "personalizationInputs": {},
+        "fallbackUsed": curriculum_source == SRC_GRADE_FALLBACK,
         "provenance": provenance,
         "degradationReason": degradation_reason,
     }
@@ -901,35 +1111,218 @@ def _break_kind_on(db: Any, calendar_id: Any, on_date: str) -> str | None:
     return kinds[0] if kinds else None
 
 
-def _active_teacher_upload_id(db: Any, learner_id: str, subject: str) -> str | None:
-    """Id of the current teacher/parent-approved uploaded plan for the subject,
-    if one is active for the date window. Mirrors getActiveCurriculumFocus's
-    selection but only needs the id for provenance/precedence."""
+def _active_teacher_upload_id(db: Any, learner_id: str, subject: str, on: str) -> str | None:
+    """Legacy weekly-focus compatibility fallback for the teacher tier: the
+    ACTIVE ``curriculum_uploads`` row matching THIS subject whose week window
+    covers ``on`` (undated rows count as current). Mirrors tutor-svc's
+    getActiveCurriculumFocus selection — filtering happens here because the
+    row set is tiny and the subject seam ("Mathematics" vs "math") needs the
+    canonical-subject compare, not SQL equality. Assignment-backed teacher
+    plans always win over this fallback."""
     try:
-        row = (
+        rows = (
             db.execute(
                 text(
-                    """SELECT id FROM curriculum_uploads
+                    """SELECT id, subject, week_start, week_end FROM curriculum_uploads
                        WHERE learner_id = :lid AND status = 'ACTIVE'
-                       ORDER BY created_at DESC LIMIT 1"""
+                       ORDER BY created_at DESC LIMIT 20"""
                 ),
                 {"lid": learner_id},
             )
             .mappings()
-            .first()
+            .all()
         )
-        return str(row["id"]) if row else None
     except Exception:
         return None
+    want = canonical_subject(subject)
+    on_day = _date_str(on) or ""
+    dated_pick: str | None = None
+    undated_pick: str | None = None
+    for r in rows:
+        if canonical_subject(r.get("subject")) != want:
+            continue
+        start = _date_str(r.get("week_start"))
+        end = _date_str(r.get("week_end"))
+        if start or end:
+            if (not start or start <= on_day) and (not end or on_day <= end):
+                dated_pick = dated_pick or (str(r["id"]) if r.get("id") else None)
+        else:
+            undated_pick = undated_pick or (str(r["id"]) if r.get("id") else None)
+    return dated_pick or undated_pick
 
 
-def _school_curriculum_id(learner: dict) -> str | None:
-    """School-assigned curriculum id, when a school assignment exists. The
-    school↔curriculum assignment table is a later phase; until then a populated
-    ``school_id`` lets the precedence prefer the (future) school assignment over
-    district/jurisdiction without inventing data."""
-    sid = learner.get("school_id")
-    return str(sid) if sid else None
+def _accepted_teacher_ids(db: Any, learner_id: str) -> set[str]:
+    """User ids of teachers whose relationship with the learner is currently
+    ACCEPTED. Python-side status filter is deliberate: revocation must take
+    effect on the very next resolution, and the set is tiny."""
+    try:
+        rows = (
+            db.execute(
+                text(
+                    """SELECT teacher_user_id, status FROM learner_teachers
+                       WHERE learner_id = :lid"""
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .all()
+        )
+    except Exception:
+        return set()
+    return {
+        str(r["teacher_user_id"])
+        for r in rows
+        if r.get("teacher_user_id") and str(r.get("status") or "") == "ACCEPTED"
+    }
+
+
+def _learner_classroom_ids(db: Any, learner_id: str) -> list[str]:
+    try:
+        rows = (
+            db.execute(
+                text(
+                    """SELECT classroom_id FROM classroom_enrollments
+                       WHERE learner_id = :lid"""
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .all()
+        )
+    except Exception:
+        return []
+    return [str(r["classroom_id"]) for r in rows if r.get("classroom_id")]
+
+
+def _assignment_rows(db: Any, learner_id: str, learner: dict) -> list[dict]:
+    """Candidate assignment rows across every scope the learner belongs to,
+    joined to their version + source so the pure selector can apply the
+    subject/date/status truth conditions. Broad fetch + pure filter keeps the
+    policy in exhaustively-tested Python rather than in SQL branches."""
+    scope_ids = [learner_id]
+    scope_ids += _learner_classroom_ids(db, learner_id)
+    if learner.get("school_id"):
+        scope_ids.append(str(learner["school_id"]))
+    if learner.get("district_id"):
+        scope_ids.append(str(learner["district_id"]))
+    try:
+        rows = (
+            db.execute(
+                text(
+                    """SELECT a.id AS assignment_id, a.scope_type, a.scope_id, a.subject,
+                              a.grade_level, a.effective_from, a.effective_to, a.precedence,
+                              a.status AS assignment_status, a.assigned_by, a.tenant_id,
+                              v.id AS version_id, v.status AS version_status,
+                              v.title AS version_title, v.subject AS version_subject,
+                              v.academic_year, v.course_code, v.course_name,
+                              v.effective_from AS version_effective_from,
+                              v.effective_to AS version_effective_to,
+                              s.authority_type, s.authority_ref, s.authority_name,
+                              s.verification_status
+                       FROM curriculum_assignments a
+                       JOIN curriculum_versions v ON v.id = a.curriculum_version_id
+                       LEFT JOIN curriculum_sources s ON s.id = v.source_id
+                       WHERE a.scope_id = ANY(:scope_ids)
+                         AND a.status IN ('active', 'scheduled')"""
+                ),
+                {"scope_ids": scope_ids},
+            )
+            .mappings()
+            .all()
+        )
+    except Exception:
+        return []
+    out: list[dict] = []
+    for r in rows:
+        d = dict(r)
+        # Scope ids can collide across types only if uuids collide with NCES
+        # ids (they cannot); still, keep rows whose (scope_type, scope_id)
+        # actually matches one of the learner's scopes.
+        st = str(d.get("scope_type") or "")
+        sid = str(d.get("scope_id") or "")
+        if st == "LEARNER" and sid != str(learner_id):
+            continue
+        if st == "SCHOOL" and sid != str(learner.get("school_id") or ""):
+            continue
+        if st == "DISTRICT" and sid != str(learner.get("district_id") or ""):
+            continue
+        out.append(d)
+    return out
+
+
+def _version_units(db: Any, version_id: str) -> list[dict]:
+    try:
+        rows = (
+            db.execute(
+                text(
+                    """SELECT id, term_number, order_index, title, duration_weeks,
+                              topics, vocabulary, pacing_start, pacing_end
+                       FROM curriculum_version_units
+                       WHERE version_id = :vid
+                       ORDER BY term_number ASC, order_index ASC"""
+                ),
+                {"vid": version_id},
+            )
+            .mappings()
+            .all()
+        )
+    except Exception:
+        return []
+    return [dict(r) for r in rows]
+
+
+def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
+    """Objectives for a unit with their VALIDATED standard codes aggregated
+    (invalid/pending codes are excluded — unvalidated codes never reach a
+    lesson as claimed standards)."""
+    try:
+        rows = (
+            db.execute(
+                text(
+                    """SELECT o.id, o.unit_id, o.order_index, o.objective_text,
+                              o.requirement, o.cognitive_level, o.skill_refs,
+                              COALESCE(
+                                (SELECT json_agg(s.standard_code)
+                                   FROM curriculum_objective_standards s
+                                  WHERE s.objective_id = o.id
+                                    AND s.validation_status = 'valid'),
+                                '[]'::json
+                              ) AS standard_codes
+                       FROM curriculum_unit_objectives o
+                       WHERE o.unit_id = :uid
+                       ORDER BY o.order_index ASC"""
+                ),
+                {"uid": unit_id},
+            )
+            .mappings()
+            .all()
+        )
+    except Exception:
+        return []
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["standard_codes"] = _safe_json(d.get("standard_codes"), [])
+        out.append(d)
+    return out
+
+
+def _pick_active_unit(units: list[dict], on: str, pacing_unit_title: str | None) -> dict | None:
+    """The unit the class is on right now: pacing-dated unit containing the
+    date wins, then the unit matching the live pacing week's title, then the
+    first unit in sequence — never None while units exist."""
+    on_day = _date_str(on) or ""
+    for u in units:
+        start = _date_str(u.get("pacing_start"))
+        end = _date_str(u.get("pacing_end"))
+        if start and end and start <= on_day <= end:
+            return u
+    if pacing_unit_title:
+        want = str(pacing_unit_title).strip().lower()
+        for u in units:
+            if str(u.get("title") or "").strip().lower() == want:
+                return u
+    return units[0] if units else None
 
 
 async def _validate_standards(

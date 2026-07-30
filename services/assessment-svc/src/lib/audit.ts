@@ -21,6 +21,11 @@ export type AssessmentAuditEventType =
   | "BASELINE_ASSESSMENT_STARTED"
   | "BASELINE_ASSESSMENT_PROGRESS"
   | "BASELINE_ASSESSMENT_COMPLETED"
+  // Care-team baseline readiness (ADR 0014): requirement-set replacement +
+  // parent/admin waiver lifecycle — child-record mutations, always audited.
+  | "BASELINE_REQUIREMENTS_REPLACED"
+  | "BASELINE_REQUIREMENT_WAIVED"
+  | "BASELINE_REQUIREMENT_REINSTATED"
   | "IEP_UPLOADED"
   | "IEP_EXTRACTED"
   | "IEP_SHARED_WITH_PARENT"
@@ -77,7 +82,24 @@ export type AssessmentAuditEventType =
   | "PROFILE_REVISION_SYNTHESIZED"
   | "PROFILE_REVISION_APPROVED"
   | "PROFILE_REVISION_REJECTED"
-  | "IEP_EVALUATION_EVIDENCE_SUMMARIZED";
+  | "IEP_EVALUATION_EVIDENCE_SUMMARIZED"
+  // Care-team baseline readiness (ADR 0014): requirement policy lifecycle +
+  // gate decisions. Every policy edit, waiver, and blocked gate is traceable.
+  | "BASELINE_REQUIREMENTS_REPLACED"
+  | "BASELINE_REQUIREMENT_WAIVED"
+  | "BASELINE_REQUIREMENT_REINSTATED"
+  | "BASELINE_READINESS_EVALUATED"
+  | "BASELINE_START_BLOCKED"
+  | "BASELINE_FINALIZE_BLOCKED"
+  // District/school policy templates (ADR 0014, migration 0189): every
+  // template lifecycle action is traceable, and PLATFORM_ADMIN reads of
+  // tenant-scoped aggregates are audited too.
+  | "BASELINE_POLICY_TEMPLATE_CREATED"
+  | "BASELINE_POLICY_TEMPLATE_UPDATED"
+  | "BASELINE_POLICY_TEMPLATE_ACTIVATED"
+  | "BASELINE_POLICY_TEMPLATE_ARCHIVED"
+  | "BASELINE_POLICY_TEMPLATE_COVERAGE_VIEWED"
+  | "BASELINE_POLICY_TEMPLATE_AUDIT_VIEWED";
 
 export interface EmitAssessmentAuditInput {
   db: any;

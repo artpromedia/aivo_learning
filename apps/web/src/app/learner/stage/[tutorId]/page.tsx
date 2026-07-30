@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getDb } from "@/server/db/client";
+import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShellClient";
 
 /**
@@ -21,16 +23,23 @@ export default async function TutorStagePage({
   if (!user) redirect("/signin");
   const { tutorId } = await params;
   const { mode } = await searchParams;
-  // ADR-003 §1: real microphone capture on speak steps is gated behind the
-  // enterprise flag until the guardian-consent flow exists. Default off →
-  // the simulated recording + tap-counts-too experience.
+  // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
+  // BOTH the org flag AND a recorded per-learner speech-capture consent — the
+  // general onboarding consent does not cover recording a child's voice.
+  // Either missing → the honest practice mode (say it out loud + tap
+  // attestation; nothing on screen pretends to record).
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  let speechCaptureConsented = false;
+  if (flags.stageRealSpeechCapture && user.tenantId) {
+    const db = await getDb();
+    speechCaptureConsented = await hasSpeechCaptureConsent(db, user.tenantId, user.id);
+  }
   return (
     <LessonShellClient
       learnerId={user.id}
       tutorSlug={tutorId}
       mode={mode === "homework" ? "homework" : "lesson"}
-      realSpeechCapture={flags.stageRealSpeechCapture}
+      realSpeechCapture={flags.stageRealSpeechCapture && speechCaptureConsented}
     />
   );
 }

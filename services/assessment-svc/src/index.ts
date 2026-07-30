@@ -4,9 +4,15 @@ import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
-import { createDb } from "@aivo/db";
+import { adaptiveOutboxBacklog, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
+import {
+  createDrizzleAdvisoryLock,
+  createDrizzleLedger,
+  startSafeCron,
+} from "@aivo/scheduling";
 import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { deliverAssessmentOutboxRow } from "./services/outbox-delivery.js";
 import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerParentAssessmentRoutes } from "./routes/parent-assessment.js";
@@ -24,6 +30,9 @@ import { registerLearnerBaselineRoutes } from "./routes/learner-baseline.js";
 import { registerLearnerProfileRoutes } from "./routes/learner-profile.js";
 import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-profile.js";
 import { registerBaselineRunRoutes } from "./routes/baseline-run.js";
+import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
+import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
+import { verifyAssessmentScorecardBoot } from "./services/baseline-item-mode.js";
 import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
 
@@ -113,8 +122,20 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerLearnerProfileRoutes(app);
   await registerLearnerAdaptiveProfileRoutes(app);
   await registerBaselineRunRoutes(app);
+  await registerBaselineRequirementRoutes(app);
+  await registerBaselinePolicyTemplateRoutes(app);
   await registerSensoryProfileRoutes(app);
   await registerAccessibilityPreferencesRoutes(app);
+
+  // Outbox observability: backlog depth + oldest undelivered age. Internal
+  // surface — requires the service token when one is configured.
+  app.get("/internal/outbox-backlog", async (req: any, reply: any) => {
+    const token = process.env.INTERNAL_SERVICE_TOKEN;
+    if (token && req.headers["x-service-token"] !== token) {
+      return reply.status(401).send({ error: "service token required" });
+    }
+    return adaptiveOutboxBacklog(db, "assessment-svc");
+  });
 
   return app;
 }
@@ -123,10 +144,47 @@ async function start() {
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
   assertBootEnv(bootEnvContract);
 
+  // AIVO_BASELINE_ITEM_MODE + certification gate (ADR 0014 Decision 5):
+  // unknown mode or an uncertified llm mode refuses to boot in
+  // production/staging; dev logs and forces reviewed_bank in-process.
+  verifyAssessmentScorecardBoot(process.env, undefined, (msg) => logger.warn(msg));
+
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
 
   await bootstrapOpsAlerts({ service: "assessment-svc", app, beforeExit: () => app.close() });
+
+  // Care-team readiness outbox drain (ADR 0014): deliver baseline.* /
+  // assessment.* events to brain-svc's internal readiness-recheck route and
+  // comms-svc's parent-notification route with service auth, bounded retry,
+  // and dead-letter — fleet-safe via the shared advisory-lock scheduler
+  // (same pattern as learning-svc). Started when EITHER downstream is
+  // configured; rows for an unconfigured audience stay durably queued.
+  if (process.env.NODE_ENV !== "test" && (process.env.BRAIN_SVC_URL || process.env.COMMS_SVC_URL)) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const dbAny = db as any;
+    const outboxHandle = startSafeCron({
+      jobName: "assessment-outbox-drain",
+      periodMs: 60 * 1000,
+      tickIntervalMs: 30 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await drainAdaptiveOutboxOnce(db, {
+          sourceService: "assessment-svc",
+          log: app.log,
+          deliver: deliverAssessmentOutboxRow,
+        });
+        return {
+          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.delivered,
+          failed: stats.retried + stats.deadLettered,
+        };
+      },
+    });
+    app.addHook("onClose", async () => outboxHandle.stop());
+  }
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Assessment service listening on port ${PORT}`);

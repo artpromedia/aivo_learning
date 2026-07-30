@@ -158,11 +158,39 @@ export interface ParentPrimaryInput {
   brainReviewPending?: boolean;
   profileAckPending?: boolean;
   recommendationPending?: boolean;
-  /** G2a — stays false until the signature/consent task ships. */
+  /** A signature is still owed on the current IEP version (server-computed approval state). */
   iepSignatureRequired?: boolean;
   meetingWithinHour?: boolean;
   /** A lesson run is mid-flight or ready. */
   lessonActiveOrReady?: boolean;
+}
+
+/** The readiness-report source rows the baseline resolver reads. */
+export interface ReadinessSourceLike {
+  type: string;
+  status: string;
+}
+
+/**
+ * Doc-04 rung-1 truth, shared web/native: whether the required first-run
+ * inputs (submitted parent assessment + completed baseline) are still
+ * outstanding, resolved from the brain-readiness report's required source
+ * rows. `sources: null` means the readiness read FAILED — the caller's
+ * legacy heuristic is the honest fallback. A report missing either required
+ * row is malformed, and the resolver refuses to guess from it.
+ */
+export function resolveNeedsBaseline(
+  sources: ReadinessSourceLike[] | null,
+  fallback: boolean,
+): boolean {
+  if (!sources) return fallback;
+  const parent = sources.find((s) => s.type === "parent_report");
+  const baseline = sources.find((s) => s.type === "learner_baseline");
+  if (!parent || !baseline) return fallback;
+  // A finalized baseline whose profile revision awaits human review is DONE
+  // for rung-1 purposes — the parent must never be told to re-take it.
+  const baselineDone = baseline.status === "complete" || baseline.status === "awaiting_review";
+  return parent.status !== "complete" || !baselineDone;
 }
 
 /**

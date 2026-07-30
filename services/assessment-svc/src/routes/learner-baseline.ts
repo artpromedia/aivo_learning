@@ -4,6 +4,7 @@ import {
   teacherAssessments,
   learners,
   assessmentAttempts,
+  assessmentResponses,
   iepProfiles,
   iepGoals,
   learnerProfiles,
@@ -17,7 +18,7 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import {
   scoreInterests,
   type LearnerInterestProfile,
@@ -33,6 +34,21 @@ import {
 } from "../services/baseline-fallback.js";
 import { applySafetyGate, persistAudits } from "../services/baseline-safety-gate.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import {
+  loadBaselineReadiness,
+  persistReadinessSnapshot,
+  BASELINE_PREREQ_ERROR,
+} from "../services/baseline-readiness.js";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { baselineReadinessBlockedTotal } from "../lib/metrics.js";
+import {
+  fetchCurriculumContext,
+  resolveCurriculumContextsBySubject,
+  chapterCurriculumEnrichment,
+  baselineCurriculumEnrichment,
+  attemptCurriculumColumns,
+  BASELINE_SUBJECT_KEYS,
+} from "../lib/curriculum-context.js";
 
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
 // Flag-gated, fire-and-forget. Records a baseline-source problem session per
@@ -508,6 +524,169 @@ export async function enrichBaselineForwardBody(
   return forwardBody;
 }
 
+// ---- GEN-ED Phase 7 (ASSESSMENT): per-item response extraction ------------
+
+const ITEM_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export interface DiscoveryItemResult {
+  questionId: string;
+  domain: string | null;
+  /** The learner's answer as submitted; null when the client sent none. */
+  response: unknown;
+  correct: number | null;
+  responseTimeMs: number | null;
+  curriculumObjectiveId: string | null;
+  standardRef: string | null;
+  skillId: string | null;
+}
+
+function firstString(...vals: unknown[]): string | null {
+  for (const v of vals) if (typeof v === "string" && v.length > 0) return v;
+  return null;
+}
+
+function finiteMs(...vals: unknown[]): number | null {
+  for (const v of vals) if (typeof v === "number" && Number.isFinite(v)) return Math.round(v);
+  return null;
+}
+
+/**
+ * Extract per-item results from the `chapterResults` the client posts to
+ * `discovery/:learnerId/complete`, for persistence as `assessment_responses`
+ * rows. Chapter entries carry their per-item results under `items`
+ * (`itemResults`/`results` tolerated so a client-side rename can't silently
+ * zero the provenance trail). Everything is read from the submitted payload —
+ * curriculum anchors (`curriculumObjectiveId`/`standardRef`/`skillId`, as
+ * stamped by ai-svc grounding) are persisted when present and NEVER
+ * fabricated. Items without a question id are skipped: they cannot be keyed.
+ *
+ * Exported for tests.
+ */
+export function extractDiscoveryItemResults(chapterResults: unknown): DiscoveryItemResult[] {
+  const rows: DiscoveryItemResult[] = [];
+  if (!Array.isArray(chapterResults)) return rows;
+  for (const ch of chapterResults) {
+    if (!ch || typeof ch !== "object") continue;
+    const chapter = ch as Record<string, unknown>;
+    const chapterDomain = firstString(chapter.domain);
+    const rawItems = [chapter.items, chapter.itemResults, chapter.results].find(Array.isArray);
+    if (!rawItems) continue;
+    for (const raw of rawItems) {
+      if (!raw || typeof raw !== "object") continue;
+      const item = raw as Record<string, unknown>;
+      const questionId = firstString(item.questionId, item.activityId, item.id);
+      if (!questionId) continue;
+      const response =
+        item.response !== undefined
+          ? item.response
+          : item.answer !== undefined
+            ? item.answer
+            : item.selectedChoiceId !== undefined
+              ? item.selectedChoiceId
+              : null;
+      const correct =
+        typeof item.correct === "boolean" || typeof item.correct === "number"
+          ? item.correct
+            ? 1
+            : 0
+          : null;
+      // The objective column is a uuid — a malformed client value degrades to
+      // null rather than poisoning the whole batch insert.
+      const rawObjectiveId = firstString(item.curriculumObjectiveId);
+      rows.push({
+        questionId: questionId.slice(0, 100),
+        domain: firstString(item.domain) ?? chapterDomain,
+        response,
+        correct,
+        responseTimeMs: finiteMs(item.responseTimeMs, item.latencyMs),
+        curriculumObjectiveId:
+          rawObjectiveId && ITEM_UUID_RE.test(rawObjectiveId) ? rawObjectiveId : null,
+        standardRef: firstString(item.standardRef, item.standardCode)?.slice(0, 64) ?? null,
+        skillId: firstString(item.skillId)?.slice(0, 128) ?? null,
+      });
+    }
+  }
+  return rows;
+}
+
+/**
+ * Care-team readiness gate for the LEGACY/DISCOVERY baseline entries (ADR
+ * 0014 Decision 3: "no less-governed path" — discovery must not start what
+ * the adaptive baseline blocks). Consults the SAME canonical resolver as
+ * baseline-run.ts and answers the SAME typed 409. Returns true when the
+ * request was blocked (reply already sent).
+ */
+async function enforceLegacyReadinessGate(
+  db: any,
+  req: any,
+  reply: any,
+  learner: any,
+  phase: "start" | "finalize",
+): Promise<boolean> {
+  const ctx = await loadBaselineReadiness(db, { learnerId: learner.id });
+  const blocked =
+    phase === "start"
+      ? ctx.set.startGate === "strict" && !ctx.readiness.canStart
+      : !ctx.readiness.canFinalize; // finalize is ALWAYS strict
+  if (!blocked) return false;
+
+  for (const b of ctx.readiness.blockers) {
+    baselineReadinessBlockedTotal.increment(1, { reason: b.code });
+  }
+  const snap = await persistReadinessSnapshot(db, {
+    learner,
+    readiness: ctx.readiness,
+    trigger: phase === "start" ? "baseline_start" : "baseline_finalize",
+  });
+  await emitAssessmentAudit({
+    db,
+    request: req,
+    eventType: phase === "start" ? "BASELINE_START_BLOCKED" : "BASELINE_FINALIZE_BLOCKED",
+    tenantId: learner.tenantId ?? null,
+    learnerId: learner.id,
+    resourceId: snap.id,
+    resourceType: "baseline_readiness_snapshot",
+    details: {
+      entry: "legacy_discovery",
+      requirementSetId: ctx.set.id,
+      requirementSetVersion: ctx.set.version,
+      policyHash: ctx.set.policyHash,
+      blockerCodes: ctx.readiness.blockers.map((b) => b.code),
+    },
+  });
+  reply.status(409).send({
+    error: BASELINE_PREREQ_ERROR,
+    code: BASELINE_PREREQ_ERROR,
+    ...(phase === "finalize" ? { state: "pending_resolution" } : {}),
+    readiness: ctx.readiness,
+  });
+  return true;
+}
+
+/**
+ * BATCH-LLM BASELINE RETIREMENT (ADR 0014 Decision 5). The legacy batch
+ * generation entry points — GET /api/assessments/learner/baseline/:learnerId
+ * and the POST /api/ai/generate-baseline proxy — are retired from production
+ * routing: the server-authoritative /api/baseline/* run with per-item
+ * presentation (AIVO_BASELINE_ITEM_MODE) is the one production baseline.
+ * They answer 410 Gone (same pattern as the retired client-authoritative
+ * routes in learner-profile.ts) unless the migration-window escape hatch
+ * AIVO_FEATURE_LEGACY_CLIENT_BASELINE=1 is set; the flag-ON path keeps the
+ * Wave-1 readiness gate. The discovery status/chapter/complete routes REMAIN
+ * — they are the active fallback experience, not a batch-LLM entry point.
+ * Returns true when the request was answered (reply already sent).
+ */
+function legacyBatchBaselineRetired(reply: any): boolean {
+  if (resolveEnterpriseFlags(process.env).legacyClientBaseline) return false;
+  reply.status(410).send({
+    error: "gone",
+    message:
+      "The batch LLM baseline generation API is retired. Use the server-authoritative /api/baseline/:learnerId/{start,respond,finalize} routes (per-item presentation is governed by AIVO_BASELINE_ITEM_MODE).",
+    replacement: "/api/baseline/:learnerId",
+  });
+  return true;
+}
+
 export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
   app.get(
     "/api/assessments/learner/discovery/:learnerId/status",
@@ -709,6 +888,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         });
       }
 
+      // ADR 0014: the discovery entry consults the SAME readiness resolver
+      // as the adaptive baseline — a strict unmet policy answers the same
+      // typed 409 here, so no chapter is generated for a blocked learner.
+      if (await enforceLegacyReadinessGate(db, req, reply, learner, "start")) return;
+
       const parentPayload = buildParentAssessmentPayload(parentAssessment, learner);
       const iepContext = await loadIepContext(db, learner.id);
       const districtContext = buildDistrictContext(learner);
@@ -718,6 +902,15 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       const therapistContext = await loadTherapistContext(db, learner.id);
       const therapyGoalRows = await loadTherapyGoals(db, learner.id);
       const observationNotes = await loadCaregiverObservations(db, learner.id);
+
+      // GEN-ED Phase 7 — ground chapter generation in the SAME shared
+      // brain-svc curriculum resolver the lesson/tutor paths consume.
+      // Best-effort and additive: authoritative objectives ride along on the
+      // ai-svc payload; resolver failure changes nothing else.
+      const chapterSubject = firstString(chapter?.domain);
+      const chapterContext = chapterSubject
+        ? await fetchCurriculumContext(learner.id, chapterSubject)
+        : null;
 
       try {
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-discovery-chapter`, {
@@ -738,6 +931,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
             caregiver_observations: observationNotes,
             // Sprint 1 — curriculum grounding via ai-svc → curriculum-svc.
             zip_code: buildZipCode(learner),
+            // GEN-ED Phase 7 — resolver-grounded objectives for this
+            // chapter's subject (curriculum_objectives / curriculum_version_id
+            // / curriculum_source). Empty unless authoritative; ai-svc ignores
+            // the extra fields until its model is extended.
+            ...chapterCurriculumEnrichment(chapterContext),
           }),
         });
 
@@ -902,6 +1100,29 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           });
         }
 
+        // ADR 0014: completion is the discovery path's finalize — re-check
+        // the canonical readiness resolver (always strict at finalize) so a
+        // mid-run revocation parks this run instead of committing placement.
+        if (await enforceLegacyReadinessGate(db, req, reply, learner, "finalize")) return;
+
+        // GEN-ED Phase 7 — re-resolve the curriculum context per assessed
+        // subject at completion time, server-side (client-passed curriculum
+        // ids are never trusted), and pin what grounded this attempt onto the
+        // migration-0182 provenance columns. Resolver failure is non-fatal:
+        // the attempt still persists, honestly labeled "unresolved".
+        const assessedSubjects: string[] = [
+          ...new Set(
+            (body.chapterResults || [])
+              .map((ch: any) => (typeof ch?.domain === "string" && ch.domain ? ch.domain : null))
+              .filter((s: string | null): s is string => s !== null),
+          ),
+        ] as string[];
+        const curriculumBySubject = await resolveCurriculumContextsBySubject(
+          learner.id,
+          assessedSubjects,
+        );
+        const curriculum = attemptCurriculumColumns(curriculumBySubject);
+
         const [attempt] = await db
           .insert(assessmentAttempts)
           .values({
@@ -932,7 +1153,15 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
               // (geometry, scratchpad, math expression, etc.). Stored as
               // metadata so we don't require a destructive schema change.
               surfaceSignals: Array.isArray(body.surfaceSignals) ? body.surfaceSignals : [],
+              // GEN-ED Phase 7 honesty label: what actually grounded this
+              // attempt. "unresolved"/"fallback" must never be read as
+              // district alignment.
+              curriculumGrounding: curriculum.curriculumGrounding,
             },
+            curriculumSource: curriculum.curriculumSource,
+            curriculumVersionId: curriculum.curriculumVersionId,
+            curriculumObjectiveIds: curriculum.curriculumObjectiveIds,
+            curriculumProvenance: curriculum.curriculumProvenance,
           })
           .returning();
 
@@ -953,6 +1182,41 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
             chapterCount: (body.chapterResults || []).length,
           },
         });
+
+        // GEN-ED Phase 7 — durable per-item rows for the discovery path
+        // (previously the per-item results lived only inside the attempt's
+        // metadata blob). Curriculum anchors come from the submitted item
+        // payload as stamped by ai-svc grounding — never fabricated here.
+        // Best-effort: a failed write logs and never breaks completion.
+        const itemResults = extractDiscoveryItemResults(body.chapterResults);
+        if (itemResults.length > 0) {
+          try {
+            await db.insert(assessmentResponses).values(
+              itemResults.map((item) => ({
+                attemptId: attempt.id,
+                questionId: item.questionId,
+                domain: item.domain,
+                // `response` is NOT NULL jsonb — encode a client-omitted
+                // answer as JSON null rather than SQL NULL.
+                response: item.response === null ? sql`'null'::jsonb` : item.response,
+                correct: item.correct,
+                responseTimeMs: item.responseTimeMs,
+                curriculumObjectiveId: item.curriculumObjectiveId,
+                standardRef: item.standardRef,
+                skillId: item.skillId,
+              })),
+            );
+            app.log.info(
+              { learnerId, attemptId: attempt.id, itemCount: itemResults.length },
+              "[discovery/complete] per-item responses persisted",
+            );
+          } catch (respErr: any) {
+            app.log.error(
+              { learnerId, attemptId: attempt.id, err: respErr?.message },
+              "[discovery/complete] per-item response persistence failed (non-fatal)",
+            );
+          }
+        }
 
         // Sprint 02: fire-and-forget problem-session ledger record (flag-gated).
         void recordBaselineProblemSession({
@@ -1139,6 +1403,9 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       preHandler: authenticate,
     },
     async (req, reply) => {
+      // Retired from production routing (ADR 0014 Decision 5) — 410 unless
+      // the legacyClientBaseline escape hatch is on.
+      if (legacyBatchBaselineRetired(reply)) return;
       const db = (app as any).db;
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
@@ -1155,6 +1422,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       if (user.role === "PARENT" && learner.parentId !== user.sub) {
         return reply.status(403).send({ error: "Access denied" });
       }
+
+      // ADR 0014: the legacy generation route consults the SAME readiness
+      // resolver as the adaptive baseline. A strict unmet policy answers the
+      // typed 409 (never the ungoverned "default questions" path).
+      if (await enforceLegacyReadinessGate(db, req, reply, learner, "start")) return;
 
       const [parentAssessment] = await db
         .select()
@@ -1180,6 +1452,15 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       const therapistContext = await loadTherapistContext(db, learner.id);
       const therapyGoalRows = await loadTherapyGoals(db, learner.id);
       const observationNotes = await loadCaregiverObservations(db, learner.id);
+
+      // GEN-ED Phase 7 — resolve the shared curriculum context per assessed
+      // subject (the flat baseline spans every SUBJECTS key) so generation
+      // can ground in the same published curriculum as the discovery path.
+      // Parallel, best-effort, additive.
+      const curriculumBySubject = await resolveCurriculumContextsBySubject(
+        learner.id,
+        BASELINE_SUBJECT_KEYS,
+      );
 
       // Sprint 3 — graceful AI-failure fallback. When ai-svc is
       // unreachable, returns a non-2xx, or returns invalid JSON, we
@@ -1232,6 +1513,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
             caregiver_observations: observationNotes,
             // Sprint 1 — curriculum grounding via ai-svc → curriculum-svc.
             zip_code: buildZipCode(learner),
+            // GEN-ED Phase 7 — resolver-grounded objectives per assessed
+            // subject (curriculum_objectives / curriculum_version_id /
+            // curriculum_source). Empty unless authoritative; ai-svc ignores
+            // the extra fields until its model is extended.
+            ...baselineCurriculumEnrichment(curriculumBySubject),
           }),
         });
 
@@ -1347,6 +1633,9 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       preHandler: authenticate,
     },
     async (req, reply) => {
+      // Retired from production routing (ADR 0014 Decision 5) — 410 unless
+      // the legacyClientBaseline escape hatch is on.
+      if (legacyBatchBaselineRetired(reply)) return;
       try {
         const db = (app as any).db;
         // Forwarded payload starts from the caller's body; `learner_id`

@@ -23,6 +23,9 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/time";
 import { useToast } from "@/components/primitives/Toast";
+import Link from "next/link";
+import { useLocale } from "next-intl";
+import { CompactEmptyState, PartialDataState, dateLabel, timeLabel } from "@/components/home";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -59,6 +62,13 @@ export function NotificationsView() {
     [id],
   );
   const notifs = useResult(() => api.listNotifications(), []);
+  // G1 aggregate — the same task list the home inbox composes, served in one
+  // read; this page is the home's "All tasks" destination, so the two must
+  // show the same tasks.
+  const aggregate = useResult(
+    () => (id ? api.listParentTasks(id) : new Promise<never>(() => {})),
+    [id],
+  );
 
   // Locally-cleared unread ids: mark-read persists server-side (POST mark-read),
   // and this keeps the dot cleared immediately without a full refetch. On reload
@@ -96,6 +106,12 @@ export function NotificationsView() {
       <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
 
       <div className="mt-5 max-w-[760px]">
+        <AllTasksSection
+          aggregate={aggregate.status === "success" ? aggregate.data ?? null : null}
+          failed={aggregate.status === "error"}
+          onRetry={aggregate.reload}
+          learnerId={id}
+        />
         <div className="mb-3.5 flex items-center gap-2.5">
           <span className="grid size-[30px] place-items-center rounded-[9px] bg-primary/10">
             <Sparkles className="size-[17px] text-primary" aria-hidden />
@@ -396,5 +412,149 @@ function RecCard({
         </div>
       )}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* All tasks — the G1 aggregate (the home inbox's "All tasks" target)  */
+/* ------------------------------------------------------------------ */
+
+/** Localize one typed aggregate row with the SAME parent.home vocabulary the
+ *  home inbox uses — one composition, two surfaces. */
+function aggregateRowCopy(
+  row: api.ParentAggregateTask,
+  tp: ReturnType<typeof useTranslations>,
+  locale: string,
+): { title: string; context?: string; chip?: string; action: string } {
+  switch (row.type) {
+    case "iep_signature":
+      return {
+        title: tp("iepSignature.title"),
+        context: tp("iepSignature.waiting", { count: Number(row.params?.count ?? 1) }),
+        chip: tp("iepSignature.chip"),
+        action: tp("iepSignature.cta"),
+      };
+    case "assessment":
+      return { title: tp("inbox.rebaseline"), context: row.context, action: tp("inbox.start") };
+    case "recommendation":
+      return {
+        title: tp("inbox.recommendation", { title: row.title ?? "" }),
+        context: row.context,
+        action: tp("inbox.seeWhy"),
+      };
+    case "session":
+      return {
+        title: tp("inbox.sessionToday", { title: row.title ?? "" }),
+        context: row.dueAt ? timeLabel(row.dueAt, locale) : undefined,
+        action: tp("inbox.see"),
+      };
+    case "message":
+      return {
+        title: tp("inbox.message", { name: String(row.params?.name ?? "") }),
+        context: row.context,
+        action: tp("inbox.reply"),
+      };
+    default:
+      // "brain" rows: the title IS server data (task-center record).
+      return {
+        title: row.title ?? "",
+        context: [row.context, row.dueAt ? tp("inbox.due", { date: dateLabel(row.dueAt, locale) }) : null]
+          .filter(Boolean)
+          .join(" · "),
+        action: tp("inbox.open"),
+      };
+  }
+}
+
+function AllTasksSection({
+  aggregate,
+  failed,
+  onRetry,
+  learnerId,
+}: {
+  aggregate: api.ParentTaskAggregate | null;
+  failed: boolean;
+  onRetry: () => void;
+  learnerId: string;
+}) {
+  const tp = useTranslations("parent.home");
+  const th = useTranslations("home.common");
+  const locale = useLocale();
+  if (!learnerId) return null;
+
+  const rows = aggregate?.tasks ?? [];
+  // No false all-clear (doc 13): a failed aggregate read or ANY not-ok
+  // source means the task state is unknown, never "nothing needs you".
+  const degraded = failed || (aggregate?.sources ?? []).some((s) => !s.ok);
+
+  return (
+    <section aria-label={th("needsAttention")} className="mb-7">
+      <div className="mb-3.5 flex items-center gap-2.5">
+        <span className="grid size-[30px] place-items-center rounded-[9px] bg-primary/10">
+          <Bell className="size-[17px] text-primary" aria-hidden />
+        </span>
+        <span className="font-heading text-[17px] font-bold text-ink">{th("needsAttention")}</span>
+        {rows.length > 0 && (
+          <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">
+            {th("allTasks", { count: rows.length })}
+          </span>
+        )}
+      </div>
+      {rows.length === 0 ? (
+        degraded ? (
+          <PartialDataState message={tp("inbox.sourcesUnavailable")} onRetry={onRetry} />
+        ) : aggregate ? (
+          <CompactEmptyState icon="🌤" message={th("nothingNeedsAttention")} />
+        ) : (
+          <Loading />
+        )
+      ) : (
+        <>
+          <ul className="flex flex-col gap-2.5">
+            {rows.map((row) => {
+              const copy = aggregateRowCopy(row, tp, locale);
+              return (
+                <li
+                  key={row.id}
+                  className="flex items-center gap-3 rounded-[16px] border border-default bg-card px-4 py-3 shadow-card"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate text-[13.5px] font-extrabold text-ink" title={copy.title}>
+                        {copy.title}
+                      </span>
+                      {copy.chip && (
+                        <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
+                          {copy.chip}
+                        </span>
+                      )}
+                    </div>
+                    {copy.context && (
+                      <p className="mt-0.5 truncate text-[12.5px] text-muted">{copy.context}</p>
+                    )}
+                  </div>
+                  {row.href && (
+                    <Link
+                      href={row.href}
+                      className="shrink-0 rounded-[10px] border-[1.5px] border-primary-light/60 bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5"
+                      aria-label={`${copy.action}: ${copy.title}`}
+                    >
+                      {copy.action}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {degraded && (
+            <PartialDataState
+              className="mt-2.5"
+              message={tp("inbox.sourcesUnavailable")}
+              onRetry={onRetry}
+            />
+          )}
+        </>
+      )}
+    </section>
   );
 }

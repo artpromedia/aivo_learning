@@ -14,6 +14,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
+import { matchesInternalServiceToken } from "@aivo/security";
 import { users, parentInAppNotifications } from "@aivo/db";
 import { sendEmail, isConfigured } from "../lib/postmark.js";
 import { emitCommsAudit } from "../lib/audit.js";
@@ -41,19 +42,18 @@ export function assertInternalKeyConfiguredInProd(): void {
 }
 
 export function authorized(request: Pick<FastifyRequest, "headers">): boolean {
-  const key = request.headers["x-internal-key"];
-  const expected =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
-  if (!expected) {
+  // Shared internal-service credential: the platform matcher accepts both
+  // the INTERNAL_SERVICE_TOKEN and INTERNAL_SERVICE_KEY env names (the
+  // name drift that used to 401 senders configured with only one of them).
+  const ok = matchesInternalServiceToken(request.headers["x-internal-key"]);
+  if (!ok && process.env.NODE_ENV === "production" && !process.env.INTERNAL_SERVICE_KEY && !process.env.INTERNAL_SERVICE_TOKEN) {
     // Reached only if the boot assertion was bypassed. Log loudly so a 401
     // storm is never mistaken for "wrong caller" during incident triage.
     logger.error(
-      "INTERNAL_SERVICE_KEY is not configured — rejecting internal billing-notification; parent upgrade emails/notifications will not be delivered until it is set",
+      "No internal service credential is configured — rejecting internal billing-notification; parent upgrade emails/notifications will not be delivered until INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY is set",
     );
-    return false;
   }
-  return typeof key === "string" && key === expected;
+  return ok;
 }
 
 function learnerIdFromDeepLink(deepLink: unknown): string | null {

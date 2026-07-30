@@ -105,17 +105,28 @@ export async function verifyParentOwnership(
   if (!isUuid(userSub) || !isUuid(learnerId)) {
     return false;
   }
+  // Project the id only — authorization keys on (id, parent_id) alone. A
+  // bare select() maps EVERY column the Drizzle schema knows about, which
+  // couples this check (and therefore every learner-scoped endpoint) to the
+  // newest migration: code deployed ahead of the migration throws 42703 here
+  // before authorization even runs. Fail-closed: a lookup error denies
+  // rather than escaping as a 500.
   const checkOwnership = async (tx: TenantTransaction) => {
     const result = await tx
-      .select()
+      .select({ id: learners.id })
       .from(learners)
-      .where(and(eq(learners.id, learnerId), eq(learners.parentId, userSub)));
+      .where(and(eq(learners.id, learnerId), eq(learners.parentId, userSub)))
+      .limit(1);
     return result.length > 0;
   };
-  if (isUuid(tenantId)) {
-    return withTenantContext(db, tenantId, checkOwnership);
+  try {
+    if (isUuid(tenantId)) {
+      return await withTenantContext(db, tenantId, checkOwnership);
+    }
+    return await withoutTenantContext(db, "non-uuid tenant claim: parent-ownership check", checkOwnership);
+  } catch {
+    return false;
   }
-  return withoutTenantContext(db, "non-uuid tenant claim: parent-ownership check", checkOwnership);
 }
 
 /**
@@ -136,7 +147,7 @@ export async function verifyTeacherAccess(
   try {
     return await withTenantContext(db, tenantId, async (tx) => {
       const [row] = await tx
-        .select()
+        .select({ id: learnerTeachers.id })
         .from(learnerTeachers)
         .where(
           and(

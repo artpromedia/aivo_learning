@@ -95,7 +95,11 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
         >
           <Send className="size-4" aria-hidden /> {error ? "Retry sharing" : "Share with team"}
         </button>
-        <span className="text-[12px] text-muted">Logs as 🏠 caregiver-reported evidence.</span>
+        {/* The 15-minute window is enforced server-side (family-svc
+            observations route) — surface it so the limit is never a surprise. */}
+        <span className="text-[12px] text-muted">
+          Logs as 🏠 caregiver-reported evidence · you can edit for 15 minutes after sharing.
+        </span>
       </div>
       {error && (
         <p role="alert" className="mt-2.5 flex items-start gap-2 rounded-[12px] bg-rose-50 px-3.5 py-2.5 text-[13px] font-bold text-rose-700">

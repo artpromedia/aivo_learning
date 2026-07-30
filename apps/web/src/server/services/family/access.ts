@@ -23,6 +23,7 @@ import { mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import type { Learner } from "@/lib/contracts/types";
 import { toLearnerDto } from "./learner-dto";
+import { resolveSetupState, setupComplete } from "./setup-state";
 
 export interface ParentLearnerAccess {
   allowed: boolean;
@@ -58,7 +59,14 @@ export async function resolveParentLearnerAccess(
         eq(iepProfiles.learnerId, learnerId),
       ))
       .limit(1);
-    return { allowed: true, learner: toLearnerDto(row, Boolean(iep)) };
+    const setup = await resolveSetupState(db, row.tenantId, [learnerId]);
+    return {
+      allowed: true,
+      learner: toLearnerDto(row, {
+        hasIep: Boolean(iep),
+        setupComplete: setupComplete(setup, learnerId),
+      }),
+    };
   }
 
   // 2) Canonical: family-svc effective grants + learner detail, direct fetch.

@@ -14,6 +14,7 @@ import { registerBrainClonedConsumer } from "./services/brain/cloneEvents";
 import { registerHomeworkMasteryConsumer } from "./services/homework/homeworkEvents";
 import { registerTutorAddonConsumer } from "./services/billing/tutorAddons";
 import { registerLearnerPlanConsumer } from "./services/billing/learnerPlans";
+import { registerConsentGovernanceForwarder } from "./services/compliance/consentForwarding";
 import { setTransport, bridgeFromTransport } from "./events/bus";
 import { createTransportFromEnv } from "./events/transport";
 
@@ -33,6 +34,7 @@ export function bootstrapSubscribers(): void {
   registerHomeworkMasteryConsumer();
   registerTutorAddonConsumer();
   registerLearnerPlanConsumer();
+  registerConsentGovernanceForwarder();
   registered = true;
 }
 

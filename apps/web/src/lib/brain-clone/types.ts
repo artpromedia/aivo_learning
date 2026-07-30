@@ -183,7 +183,7 @@ export interface ReadinessSource {
   type: SourceType;
   label: string;
   required: boolean;
-  status: "complete" | "pending" | "excluded" | "not_submitted";
+  status: "complete" | "awaiting_review" | "pending" | "excluded" | "not_submitted";
   /** Why evidence was excluded (unauthorized / expired / invalid). */
   excludedReason?: "unauthorized" | "expired" | "invalid";
 }

@@ -152,6 +152,9 @@ async function createTasksAndDeliver(
   kind: string,
   title: string,
   body: (recipient: CareTeamRecipient) => string,
+  /** Per-recipient kind/deep-link override (e.g. the parent's applied-change
+   *  task becomes `profile_change` → the brain-profile change summary). */
+  overrideFor?: (recipient: CareTeamRecipient) => { kind?: string; path?: string } | undefined,
 ): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
@@ -167,6 +170,10 @@ async function createTasksAndDeliver(
   const audience = recipients.filter((r) => roles.has(r.role));
 
   for (const recipient of audience) {
+    const override = overrideFor?.(recipient);
+    const recipientKind = override?.kind ?? kind;
+    const recipientPath =
+      override?.path ?? `/parent/learners/${rec.learnerId}?recommendation=${rec.id}`;
     // 1. Durable task of record (deduped per recipient × recommendation × kind).
     const [task] = await db
       .insert(notificationTasks)
@@ -176,18 +183,18 @@ async function createTasksAndDeliver(
         learnerId: rec.learnerId,
         audienceUserId: recipient.userId,
         audienceRole: recipient.role,
-        kind,
+        kind: recipientKind,
         title,
         body: body(recipient),
         deepLink: {
           learnerId: rec.learnerId,
           recommendationId: rec.id,
-          path: `/parent/learners/${rec.learnerId}?recommendation=${rec.id}`,
+          path: recipientPath,
         },
         recommendationId: rec.id,
         findingId: rec.findingId ?? null,
         priority: rec.severity === "critical" ? "high" : "normal",
-        dedupeKey: `${kind}:${rec.id}:${recipient.userId}`,
+        dedupeKey: `${recipientKind}:${rec.id}:${recipient.userId}`,
       })
       .onConflictDoNothing()
       .returning({ id: notificationTasks.id });
@@ -202,7 +209,7 @@ async function createTasksAndDeliver(
         audience: "comms-svc",
         url: `${COMMS_SVC_URL}/api/comms/internal/recommendation-pending`,
         tenantId: rec.tenantId,
-        idempotencyKey: `${kind}:${rec.id}:${recipient.userId}`,
+        idempotencyKey: `${recipientKind}:${rec.id}:${recipient.userId}`,
         body: {
           parentId: recipient.userId,
           parentEmail: recipient.email ?? null,
@@ -308,10 +315,38 @@ export async function notifyDecisionOutcome(
         : rec.status === "FAILED"
           ? `Change could not be applied: ${rec.title}`
           : `Decision recorded: ${rec.title}`;
-    await createTasksAndDeliver(dbLike, log, rec, kind, title, () =>
-      rec.status === "FAILED"
-        ? `The approved change could not be applied (${rec.declineReason ?? "unknown reason"}). The team has been notified and no partial change was made.`
-        : rec.parentSummary,
+    // Doc-04 rung 3: an APPLIED governed-profile change the PARENT did not
+    // decide is a "profile change awaiting acknowledgment" — the parent's
+    // task carries the `profile_change` kind and deep-links to the
+    // brain-profile change summary (the BC-04 surface). Reading/completing
+    // the task in the task center IS the acknowledgment; other recipients
+    // keep the plain applied notice. Mastery/rebaseline/teacher-review types
+    // never revise the governed profile, so they never fire this rung.
+    const revisesGovernedProfile = ![
+      "mastery_adjustment",
+      "rebaseline_request",
+      "teacher_review_request",
+    ].includes(rec.type);
+    const parentDecided = String(rec.decidedRole ?? "").toLowerCase() === "parent";
+    const parentProfileChange =
+      rec.status === "APPLIED" && revisesGovernedProfile && !parentDecided;
+    await createTasksAndDeliver(
+      dbLike,
+      log,
+      rec,
+      kind,
+      title,
+      () =>
+        rec.status === "FAILED"
+          ? `The approved change could not be applied (${rec.declineReason ?? "unknown reason"}). The team has been notified and no partial change was made.`
+          : rec.parentSummary,
+      (recipient) =>
+        parentProfileChange && recipient.role === "parent"
+          ? {
+              kind: "profile_change",
+              path: `/parent/learners/${rec.learnerId}/brain-profile`,
+            }
+          : undefined,
     );
   } catch (err) {
     log.warn(

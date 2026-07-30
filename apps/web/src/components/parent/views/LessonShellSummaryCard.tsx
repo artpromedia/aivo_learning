@@ -15,12 +15,19 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, Star, Timer, Lightbulb, CloudSun, HeartHandshake } from "lucide-react";
 import type { SessionSummary } from "@aivo/lesson-shell";
 import { listLessonShellSummaries } from "@/lib/api/lesson-shell";
+import { readContentProvenance } from "@/lib/lesson/source-label";
+import { SourceLabel } from "@/components/lesson/SourceLabel";
 import { cn } from "@/lib/cn";
 
 export function LessonShellSummaryCard({ summary }: { summary: SessionSummary }) {
   const t = useTranslations("parent.lessonSummary");
   const masteryFrom = Math.round(summary.masteryFrom);
   const masteryTo = Math.round(summary.masteryTo);
+  // Honest lesson source (ADR 0014, phase 9): the persisted serve provenance
+  // when the summary payload carries it. Older summaries (or deployments that
+  // haven't propagated provenance into summaries yet) have none — the label
+  // simply doesn't render; nothing is guessed.
+  const provenance = readContentProvenance(summary as unknown as Record<string, unknown>);
 
   return (
     <article className="rounded-[16px] border border-slate-200 bg-white p-5 shadow-sm">
@@ -97,6 +104,12 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
             end: summary.confidence.end ?? "—",
           })}
         </p>
+      )}
+
+      {provenance && (
+        <div className="mt-4">
+          <SourceLabel provenance={provenance} expanded />
+        </div>
       )}
 
       <div className="mt-4 rounded-[12px] border border-violet-100 bg-violet-50 px-4 py-3">

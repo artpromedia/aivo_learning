@@ -107,6 +107,52 @@ export async function resolveZipToDistricts(rawZip: string): Promise<ZipDistrict
 }
 
 /**
+ * City + state district search (GEN-ED affiliation resolution). Real
+ * families often know "Minneapolis, MN" rather than a ZIP; NCES rows carry
+ * the LEA's registered city, so an exact-city (case-insensitive) match
+ * within the state is a strong candidate signal, weaker than a ZIP overlap.
+ * Returns [] on empty/short input, unset DATABASE_URL, or query error —
+ * callers fall through to the honest NO_MATCH path, never a guess.
+ */
+export async function searchDistrictsByCity(
+  city: string,
+  state?: string,
+): Promise<ResolvedDistrict[]> {
+  const c = (city ?? "").trim();
+  if (c.length < 2) return [];
+
+  const db = getDb();
+  if (!db) return [];
+
+  try {
+    const filters = state
+      ? and(ilike(ncesDistricts.city, c), eq(ncesDistricts.state, state.toUpperCase()))
+      : ilike(ncesDistricts.city, c);
+    const rows = await db
+      .select({
+        ncesId: ncesDistricts.ncesId,
+        name: ncesDistricts.name,
+        state: ncesDistricts.state,
+        city: ncesDistricts.city,
+      })
+      .from(ncesDistricts)
+      .where(filters)
+      .limit(25);
+
+    return rows.map((r) => ({
+      ncesId: r.ncesId,
+      name: r.name,
+      state: r.state,
+      city: r.city,
+      weight: 0,
+      dominant: false,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Free-text district search across the canonical district table.
  * Used by the "Not your district? Search…" override UI.
  *

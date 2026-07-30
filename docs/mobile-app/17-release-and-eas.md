@@ -14,14 +14,24 @@ variables — no secrets in the repo.
 
 ## OTA safety
 
-`runtimeVersion` uses the `appVersion` policy, so an OTA only reaches binaries
-built from the same app version. **Bump `version` in `app.json` whenever native
-code, native deps, the Expo SDK or app config changes**, so an incompatible
-JavaScript update cannot land on an old runtime.
+`runtimeVersion` uses the **`fingerprint`** policy (`app.json`): EAS hashes the
+native layer (native deps + native app config) of every build and every update,
+and only serves an update to binaries whose fingerprint matches. A
+native-affecting change therefore cannot land on an incompatible binary, and
+there is **no manual "bump `version`" rule** — `version` is purely the
+human/store label (that rule belonged to the older `appVersion` policy).
 
-The Mobile workflow warns on a push that touched `package.json`,
-`package-lock.json`, `app.json`, `app.config.*` or `eas.json`: that OTA carried
-JS and assets only, and a native build plus store submission is required.
+The Mobile workflow additionally runs a **blocking pre-publish gate**
+(`scripts/ci/check-ota-native-safety.mjs`) before `eas update`. It diffs the
+push range for native-affecting paths (`package.json` dependency sections,
+`package-lock.json`, `app.json`, `app.config.*`, `eas.json`, `plugins/`,
+`android/`, `ios/`). Under the fingerprint policy it passes with an
+informational note (fingerprint isolation withholds the OTA from stale
+binaries; ship a native build to deliver the change). If `app.json` ever
+regresses to a non-fingerprint policy, the same gate starts **failing** any
+publish whose range contains native-affecting changes without the matching
+version bump — and an unparsable `app.json` always fails. Its unit suite runs
+in `validate` (`node --test scripts/ci/__tests__/check-ota-native-safety.test.mjs`).
 
 ## CI (`.github/workflows/mobile.yml`)
 

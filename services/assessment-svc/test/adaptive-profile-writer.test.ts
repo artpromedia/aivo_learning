@@ -137,6 +137,115 @@ test("reading difficulty ⇒ read-aloud + audio; but AAC/sensory are NEVER infer
   assert.equal(access.responseMode, "touch");
 });
 
+/**
+ * REGRESSION (P0 — AIVO-P0-03): the learner's OWN access-check answers must
+ * reach the finalized profile.
+ *
+ * The web and mobile runners asked the learner how they wanted to respond
+ * (touch / keyboard / speech / partner) and whether they wanted read-aloud,
+ * then called start with no arguments at all — so the answers never left the
+ * browser. The server could not honour them while choosing items, and this
+ * composer stamped a hardcoded `responseMode: "touch"` over whatever the
+ * learner had actually said. A learner who told us they answer with a partner
+ * was recorded as a touch responder.
+ *
+ * Learner self-report is first-party evidence about HOW a learner responds. It
+ * is not a placement signal, so it may set these access dimensions directly —
+ * while still never touching θ (asserted below).
+ */
+test("the learner's chosen response mode is recorded, not overwritten with the default", () => {
+  const row = composeAdaptiveProfileRow(
+    inputWith({ accessPreferences: { responseMode: "partner", readAloud: "onRequest" } }),
+  )!;
+  const access = row.accessProfile as Record<string, unknown>;
+  assert.equal(access.responseMode, "partner");
+  // Partner-assisted response is NOT an AAC assertion — that stays adult-sourced.
+  assert.equal(access.requiresAAC, false);
+});
+
+test("read-aloud 'always' ⇒ read-aloud + audio support, even with no reading difficulty", () => {
+  const row = composeAdaptiveProfileRow(
+    inputWith({ readingDifficulty: false, accessPreferences: { readAloud: "always" } }),
+  )!;
+  const access = row.accessProfile as Record<string, unknown>;
+  assert.equal(access.requiresReadAloud, true);
+  assert.equal(access.audioSupportRequired, true);
+});
+
+test("read-aloud 'off'/'onRequest' does not assert a read-aloud requirement", () => {
+  for (const readAloud of ["off", "onRequest"] as const) {
+    const row = composeAdaptiveProfileRow(
+      inputWith({ readingDifficulty: false, accessPreferences: { readAloud } }),
+    )!;
+    const access = row.accessProfile as Record<string, unknown>;
+    assert.equal(access.requiresReadAloud, false, readAloud);
+    assert.equal(access.audioSupportRequired, false, readAloud);
+  }
+});
+
+test("no access check answers ⇒ the neutral defaults still stand", () => {
+  const row = composeAdaptiveProfileRow(inputWith({ accessPreferences: undefined }))!;
+  const access = row.accessProfile as Record<string, unknown>;
+  assert.equal(access.responseMode, "touch");
+  assert.equal(access.requiresReadAloud, false);
+});
+
+test("adult/official access context sets AAC + read-aloud, cites its sources, and yields to self-report", () => {
+  const ctx = {
+    requiresReadAloud: true,
+    requiresAAC: true,
+    responseMode: "keyboard",
+    sources: { profileRevisionId: "rev-1", profileVersion: 2, iepProfileIds: ["iep-1", "iep-2"] },
+  };
+  const row = composeAdaptiveProfileRow(inputWith({ accessContext: ctx }))!;
+  const access = row.accessProfile as Record<string, unknown>;
+  // requiresAAC is legitimately adult-sourced — the one place it may be set.
+  assert.equal(access.requiresAAC, true);
+  assert.equal(access.requiresReadAloud, true);
+  assert.equal(access.responseMode, "keyboard"); // no self-report → adult record
+  // Every adult-sourced fact cites its rows.
+  const provenance = row.evidenceProvenance.map((p) => p.detail).join(" | ");
+  assert.match(provenance, /rev-1/);
+  assert.match(provenance, /iep-1/);
+  assert.match(provenance, /iep-2/);
+
+  // Self-advocacy wins over the file: the learner's own choice beats ctx.
+  const withPrefs = composeAdaptiveProfileRow(
+    inputWith({ accessContext: ctx, accessPreferences: { responseMode: "speech" } }),
+  )!;
+  assert.equal((withPrefs.accessProfile as Record<string, unknown>).responseMode, "speech");
+});
+
+test("access context NEVER moves placement (ADR 0009 Rule A holds for adult evidence too)", () => {
+  const base = composeAdaptiveProfileRow(inputWith({}))!;
+  const withCtx = composeAdaptiveProfileRow(
+    inputWith({
+      accessContext: {
+        requiresReadAloud: true,
+        requiresAAC: true,
+        responseMode: "partner",
+        sources: { profileRevisionId: "rev-9", profileVersion: 1, iepProfileIds: ["iep-9"] },
+      },
+    }),
+  )!;
+  assert.deepEqual(withCtx.academicPlacements, base.academicPlacements);
+  assert.equal(withCtx.targetCurriculumGrade, base.targetCurriculumGrade);
+});
+
+test("access preferences NEVER move placement (ADR 0009 Rule A)", () => {
+  const base = composeAdaptiveProfileRow(inputWith({ accessPreferences: undefined }))!;
+  for (const responseMode of ["touch", "keyboard", "speech", "partner"] as const) {
+    for (const readAloud of ["always", "onRequest", "off"] as const) {
+      const row = composeAdaptiveProfileRow(
+        inputWith({ accessPreferences: { responseMode, readAloud } }),
+      )!;
+      // Presentation changed; measurement did not.
+      assert.deepEqual(row.academicPlacements, base.academicPlacements, `${responseMode}/${readAloud}`);
+      assert.equal(row.targetCurriculumGrade, base.targetCurriculumGrade);
+    }
+  }
+});
+
 test("frustration/attention proxies NEVER shape access defaults (ADR 0009 §4)", () => {
   // The old writer narrowed choiceCountMax from frustrationTolerance and
   // shortened chunks / minted an endurance figure from attentionRunLength —

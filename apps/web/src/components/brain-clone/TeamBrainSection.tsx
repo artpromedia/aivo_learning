@@ -26,10 +26,18 @@ export interface TeamBrainSectionProps {
   role: TeamRole;
   /** Existing recommendation/input flow for this role (never a direct profile edit). */
   onSuggestUpdate?: () => void;
+  /** Route to the role's existing input flow (e.g. /assessment/{learnerId}). */
+  suggestHref?: string;
   suggestLabel?: string;
 }
 
-export function TeamBrainSection({ learnerId, role, onSuggestUpdate, suggestLabel }: TeamBrainSectionProps) {
+export function TeamBrainSection({
+  learnerId,
+  role,
+  onSuggestUpdate,
+  suggestHref,
+  suggestLabel,
+}: TeamBrainSectionProps) {
   const summary = useResult(() => api.getTeamBrainSummary(learnerId, role), [learnerId, role]);
 
   if (summary.status === "loading") return null;
@@ -156,11 +164,15 @@ export function TeamBrainSection({ learnerId, role, onSuggestUpdate, suggestLabe
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {onSuggestUpdate && (
+        {onSuggestUpdate ? (
           <Button size="sm" shape="rounded" variant="ghost" onClick={onSuggestUpdate}>
             {suggestLabel ?? (isTeacher ? "Suggest an update →" : "Add your input →")}
           </Button>
-        )}
+        ) : suggestHref ? (
+          <Button size="sm" shape="rounded" variant="ghost" href={suggestHref}>
+            {suggestLabel ?? (isTeacher ? "Suggest an update →" : "Add your input →")}
+          </Button>
+        ) : null}
         <p className="text-[11.5px] text-muted-faint">
           Suggestions become reviewed recommendations — nothing here edits the profile directly.
         </p>

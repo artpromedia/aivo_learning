@@ -1,0 +1,41 @@
+# Deep link → exact resource article by slug (ADR 0021 / P-07).
+#
+# https://app.aivolearning.com/parent/resources/<slug> maps to ResourceDetail
+# resolving THAT guide — never the library root with the slug lost. The
+# assertions are article-surface-only copy: the "Key takeaway" callout renders
+# only inside a written article body, and "Share guide" is the detail screen's
+# share affordance.
+#
+# Prerequisites (staging seed): MAESTRO_RESOURCE_SLUG names a guide that HAS a
+# written article in the catalog (parent.resources.articles.*), e.g.
+# building-reading-stamina-at-home — a slug without an article degrades to the
+# description card and has no takeaway to assert.
+appId: com.aivo.mobile
+name: deeplink-resource-slug
+tags:
+  - parent
+  - deeplink
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink:
+    link: "https://app.aivolearning.com/parent/resources/${MAESTRO_RESOURCE_SLUG}"
+    autoVerify: true
+# The written article body ends in the takeaway callout (parent.resources
+# .articleTakeaway); scrolling to it walks the whole rendered article.
+- scrollUntilVisible:
+    element:
+      text: "Key takeaway"
+    direction: DOWN
+    timeout: 40000
+# The detail surface's own share affordance (mobile.pages.resourceDetail.share).
+- scrollUntilVisible:
+    element:
+      text: "Share guide"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Share guide"

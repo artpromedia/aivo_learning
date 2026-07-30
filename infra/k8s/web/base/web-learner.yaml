@@ -46,6 +46,12 @@ spec:
                 name: aivo-common-env
             - configMapRef:
                 name: aivo-svc-urls
+            # Web feature flags (Role Home Framework waves). Part of this same
+            # kustomization, so it exists before the pod starts; deliberately
+            # NOT optional — a flag-less pod silently reverts every role home
+            # to the legacy composition.
+            - configMapRef:
+                name: aivo-web-flags
           env:
             # The web BFF owns its own schema + migration journal
             # (apps/web/src/server/db) and must NOT share the platform

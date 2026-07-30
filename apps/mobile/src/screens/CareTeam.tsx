@@ -3,12 +3,16 @@ import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";
+import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
-import { useData } from "@mobile/useData";
+import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { RequirementChip, EvidenceStateBadge } from "@mobile/components/ReadinessKit";
+import { consequencePreviewFor, entryForMember, isOrgSource } from "@/lib/readiness/model";
+import { orgLabelKeyFor, parseDueDateInput } from "@mobile/lib/readinessDisplay";
 
 /** Invitable roles. Labels are message KEYS: the card is the parent's first
  *  read of what each role can see, and it was shipping English to every
@@ -23,11 +27,21 @@ const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accep
 const statusKey: Record<string, string> = { contributed: "statusContributed", accepted: "statusAccepted", invited: "statusInvited", expired: "statusExpired", revoked: "statusRevoked", declined: "statusDeclined" };
 const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
 
-/** Care-team hub: invite teammates + manage the team. Wired to @/lib/api (TeamHub.dc.html). */
+/**
+ * Care-team hub: invite teammates + manage the team (boards 1b/1j). Wired to
+ * the shared @/lib/api layer. The requirement column (chip + canonical
+ * evidence state) and the requirement toggle render from the CANONICAL
+ * baseline-readiness projection (ADR 0014) — absence (error/unconfigured)
+ * hides the column honestly rather than inventing a state. Invites go through
+ * the invite-and-require saga so required/optional and the due date are
+ * anchored in the same composition the web uses.
+ */
 export function CareTeam({ tablet }: { tablet?: boolean }) {
-  const { detail, activeLearnerId, setScreen } = useApp();
+  const { detail, activeLearnerId, setScreen, navigate } = useApp();
   const tc = useTranslations("common");
   const t = useTranslations("mobile.pages.careTeam");
+  const tstep = useTranslations("parent.careTeam.step");
+  const tct = useTranslations("parent.careTeam");
   // Learner in context, else the guardian's ACTIVE learner.
   //
   // The nav registry lists Care team as a learner-scoped parent destination, so
@@ -44,9 +58,23 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   const name = learner.data?.firstName ?? detail?.title?.split(" ")[0] ?? tc("aLearner");
   const [role, setRole] = React.useState<TeamMember["teamRole"]>("teacher");
   const [email, setEmail] = React.useState("");
+  // Invite-and-require saga fields (board 1b): whether AIVO waits for this
+  // person's input, and by when. Default ON — matching the saga's default.
+  const [inviteRequired, setInviteRequired] = React.useState(true);
+  const [dueInput, setDueInput] = React.useState("");
+  const [dueError, setDueError] = React.useState(false);
   const r = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
   // Canonical, server-authoritative per-role seat snapshot (parity with web).
   const ent = useData<TeamEntitlements | null>(() => api.getTeamEntitlements(id), [id], null);
+  // Canonical baseline readiness (ADR 0014): the requirement column and the
+  // evidence state on requirement rows come from HERE, never from the loose
+  // "contributed" badge.
+  const readinessRes = useData<BaselineReadiness | null>(
+    () => (id ? api.getBaselineReadiness(id) : present<BaselineReadiness | null>(null)),
+    [id],
+    null,
+  );
+  const readiness = readinessRes.status === "success" ? readinessRes.data ?? null : null;
   const seat = ent.data?.roles?.[role as CollaborationSeatRole] ?? null;
   const seatBlocked = ent.status === "success" && seat ? !seat.allowed : false;
   const roleLabel = t(ROLES.find((rr) => rr.id === role)?.labelKey ?? "roleTeacher");
@@ -58,6 +86,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   const [reminded, setReminded] = React.useState<Set<string>>(new Set());
   const [removed, setRemoved] = React.useState<Set<string>>(new Set());
   const [banner, setBanner] = React.useState<string | null>(null);
+  const [sending, setSending] = React.useState(false);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const flash = (text: string) => {
@@ -69,13 +98,39 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
 
   const send = async () => {
     const to = email.trim();
-    if (!to) return;
-    const res = await api.sendInvite({ learnerId: id, role, inviteeEmail: to });
-    if (res.status === "error") { flash(t("inviteFailed")); return; }
-    flash(t("inviteSent", { role: t(`role${role.charAt(0).toUpperCase()}${role.slice(1)}`), email: to }));
+    if (!to || sending) return;
+    const due = parseDueDateInput(dueInput);
+    if (!due.ok) {
+      setDueError(true);
+      return;
+    }
+    setDueError(false);
+    setSending(true);
+    // Invite-and-require composition (ADR 0014): one saga creates/reuses the
+    // invitation AND anchors the baseline requirement, idempotent per leg.
+    const res = await api.inviteBaselineContributor(id, {
+      role: role as "teacher" | "caregiver" | "therapist",
+      email: to,
+      required: inviteRequired,
+      dueAt: due.iso,
+    });
+    setSending(false);
+    if (res.status !== "success" || !res.data) { flash(t("inviteFailed")); return; }
+    if (res.data.partial) {
+      // Honest partial-failure surfacing: one leg failed; the form keeps its
+      // values because re-sending completes the saga without duplicating.
+      flash(t("invitePartialRetry"));
+      r.reload();
+      ent.reload();
+      readinessRes.reload();
+      return;
+    }
+    flash(inviteRequired ? tstep("invitedRequired", { email: to }) : tstep("invited", { email: to }));
     setEmail("");
+    setDueInput("");
     r.reload(); // show the new "invited" member
     ent.reload(); // refresh server-authoritative seat usage
+    readinessRes.reload(); // the requirement column changed too
   };
   const remind = async (m: TeamMember) => {
     setReminded((s) => new Set(s).add(m.id)); // optimistic
@@ -90,6 +145,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     if (res.status === "error") { flash(t("removeFailed", { name: m.name })); return; }
     setRemoved((s) => new Set(s).add(m.id));
     flash(t("removed", { name: m.name }));
+    readinessRes.reload(); // member-anchored requirement state may have changed
   };
 
   // Honest guard: reached without a learner in context (e.g. a bare "team"
@@ -120,6 +176,17 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
           <Text style={s.sub}>{t("sub", { name })}</Text>
         </View>
       </View>
+
+      {/* One tap from the team to the canonical "what is AIVO waiting for" (board 1d). */}
+      <Pressable
+        onPress={() => navigate("readiness", { detail: { kind: "learner", id, title: detail?.title ?? name } })}
+        accessibilityRole="button"
+        style={s.readinessLink}
+      >
+        <Icon name="reports" size={15} color={C.primary} />
+        <Text style={s.readinessLinkText}>{tct("readinessLink")}</Text>
+        <Icon name="chevron" size={14} color={C.primary} />
+      </Pressable>
 
       {banner ? (
         <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>✓ {banner}</Text></View>
@@ -167,6 +234,36 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
             <Text style={s.label}>{t("emailAddress")}</Text>
             <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
               autoCapitalize="none" keyboardType="email-address" style={s.input} />
+
+            {/* Requirement fields (board 1b): required/optional + due date,
+                anchored by the invite-and-require saga. */}
+            <Pressable
+              onPress={() => setInviteRequired((v) => !v)}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: inviteRequired }}
+              style={s.requiredRow}
+            >
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.requiredLabel}>{tstep("requiredToggle")}</Text>
+                <Text style={s.requiredNote}>{tstep("requiredNote", { name })}</Text>
+              </View>
+              <View style={[s.switchTrack, inviteRequired && s.switchTrackOn]}>
+                <View style={[s.switchThumb, inviteRequired && s.switchThumbOn]} />
+              </View>
+            </Pressable>
+            <Text style={s.label}>{tstep("dueLabel")}</Text>
+            <TextInput
+              value={dueInput}
+              onChangeText={(v) => { setDueInput(v); setDueError(false); }}
+              placeholder={t("duePlaceholder")}
+              placeholderTextColor={C.slateMutedLight}
+              autoCapitalize="none"
+              style={[s.input, dueError && { borderColor: C.dangerBorder }]}
+            />
+            {dueError ? (
+              <Text style={s.fieldError} accessibilityLiveRegion="polite">{t("dueInvalid")}</Text>
+            ) : null}
+
             {seatBlocked ? (
               <View style={s.seatBlocked} accessibilityLiveRegion="polite">
                 <Text style={s.seatBlockedText}>
@@ -178,7 +275,9 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                 </Text>
               </View>
             ) : (
-              <View style={{ marginTop: 12 }}><GradientButton label={t("sendInvite")} icon="messages" onPress={send} /></View>
+              <View style={{ marginTop: 12 }}>
+                <GradientButton label={sending ? tstep("sending") : t("sendInvite")} icon="messages" onPress={send} />
+              </View>
             )}
           </Card>
         );
@@ -191,43 +290,67 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
             <DataState<TeamMember[]> r={r} isEmpty={(d) => d.filter((m) => !removed.has(m.id)).length === 0}>
               {(team) => (
                 <View style={{ gap: 12 }}>
-                  {team.filter((m) => !removed.has(m.id)).map((m) => (
-                    <Card key={m.id}>
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
-                        <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={42} />
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <View style={{ flexDirection: "row", gap: 6, marginBottom: 2 }}>
-                            <Tag label={m.teamRole} tone="info" />
-                            <Tag label={m.status} tone={tones[m.status] ?? "info"} />
-                          </View>
-                          <Text style={s.memberName} numberOfLines={1}>{m.name}</Text>
-                          <Text style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
-                        </View>
-                      </View>
-                      {/* Unknown server status falls back to the raw value
-                          rather than a guessed translation — an unrecognised
-                          state should look unrecognised, not invented. */}
-                      <Text style={s.statusLine}>{statusKey[m.status] ? t(statusKey[m.status]) : m.status}</Text>
-                      <View style={s.actions}>
-                        {m.status === "invited" || m.status === "expired" ? (
-                          reminded.has(m.id) ? (
-                            <View style={[s.remind, s.remindDone]} accessibilityRole="text">
-                              <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={[s.remindText, { color: C.teal }]}>{t("reminded")}</Text>
+                  {team.filter((m) => !removed.has(m.id)).map((m) => {
+                    // Canonical requirement join (G-01): a member with a
+                    // baseline requirement entry shows the CANONICAL evidence
+                    // state; the loose "contributed" status line stays only on
+                    // non-requirement members (explicitly not requirement proof).
+                    const reqInfo = entryForMember(readiness, m.id);
+                    return (
+                      <Card key={m.id}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
+                          <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={42} />
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 2 }}>
+                              <Tag label={m.teamRole} tone="info" />
+                              <Tag label={m.status} tone={tones[m.status] ?? "info"} />
                             </View>
-                          ) : (
-                            <Pressable onPress={() => remind(m)} accessibilityRole="button" accessibilityLabel={t("remindA11y", { name: m.name })} style={s.remind}>
-                              <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>{t("remind")}</Text>
+                            <Text style={s.memberName} numberOfLines={1}>{m.name}</Text>
+                            <Text style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
+                          </View>
+                          {reqInfo ? <RequirementChip entry={reqInfo.entry} required={reqInfo.required} /> : null}
+                        </View>
+                        {/* Requirement rows show the canonical evidence claim;
+                            unknown server status falls back to the raw value
+                            rather than a guessed translation. */}
+                        {reqInfo ? (
+                          <View style={{ marginTop: 10 }}>
+                            <EvidenceStateBadge entry={reqInfo.entry} />
+                          </View>
+                        ) : (
+                          <Text style={s.statusLine}>{statusKey[m.status] ? t(statusKey[m.status]) : m.status}</Text>
+                        )}
+                        {reqInfo && readiness ? (
+                          <RequirementTogglePanel
+                            learnerId={id}
+                            learnerName={name}
+                            entry={reqInfo.entry}
+                            required={reqInfo.required}
+                            readiness={readiness}
+                            onSaved={() => readinessRes.reload()}
+                          />
+                        ) : null}
+                        <View style={s.actions}>
+                          {m.status === "invited" || m.status === "expired" ? (
+                            reminded.has(m.id) ? (
+                              <View style={[s.remind, s.remindDone]} accessibilityRole="text">
+                                <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={[s.remindText, { color: C.teal }]}>{t("reminded")}</Text>
+                              </View>
+                            ) : (
+                              <Pressable onPress={() => remind(m)} accessibilityRole="button" accessibilityLabel={t("remindA11y", { name: m.name })} style={s.remind}>
+                                <Icon name="mail" size={13} color={C.ink2} /><Text style={s.remindText}>{t("remind")}</Text>
+                              </Pressable>
+                            )
+                          ) : null}
+                          {ACTIVE_STATUS.includes(m.status) ? (
+                            <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
+                              <Text style={s.remove}>{t("remove")}</Text>
                             </Pressable>
-                          )
-                        ) : null}
-                        {ACTIVE_STATUS.includes(m.status) ? (
-                          <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
-                            <Text style={s.remove}>{t("remove")}</Text>
-                          </Pressable>
-                        ) : null}
-                      </View>
-                    </Card>
-                  ))}
+                          ) : null}
+                        </View>
+                      </Card>
+                    );
+                  })}
                 </View>
               )}
             </DataState>
@@ -247,6 +370,127 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   );
 }
 
+/**
+ * Requirement toggle (boards G-01/G-07 "two switches" — mobile half): whether
+ * AIVO waits for this member's input before the baseline. A policy write
+ * (PATCH baseline-contributors/:requirementId) with a LIVE consequence
+ * preview from the CURRENT canonical readiness; only the server's refreshed
+ * readiness updates the row (no optimistic success). Org-sourced rows render
+ * the policy note instead of a toggle — parents cannot flip district policy.
+ */
+function RequirementTogglePanel({
+  learnerId,
+  learnerName,
+  entry,
+  required,
+  readiness,
+  onSaved,
+}: {
+  learnerId: string;
+  learnerName: string;
+  entry: BaselineReadinessEntry;
+  required: boolean;
+  readiness: BaselineReadiness;
+  onSaved: () => void;
+}) {
+  const t = useTranslations("mobile.pages.careTeam");
+  const tsw = useTranslations("parent.careTeam.twoSwitches");
+  const tr = useTranslations("parent.readiness");
+  const [nextRequired, setNextRequired] = React.useState(required);
+  const [saving, setSaving] = React.useState(false);
+  const [notice, setNotice] = React.useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  React.useEffect(() => setNextRequired(required), [required]);
+
+  const requirementId = entry.requirementId;
+  const orgManaged = isOrgSource(entry.source);
+  const dirty = nextRequired !== required;
+  const preview = requirementId ? consequencePreviewFor(readiness, requirementId, nextRequired) : null;
+
+  if (orgManaged || !requirementId) {
+    return (
+      <View style={p.wrap}>
+        <Text style={p.orgNote}>{tsw("orgManaged", { org: tr(orgLabelKeyFor(entry.source)) })}</Text>
+      </View>
+    );
+  }
+
+  const save = async () => {
+    if (!dirty || saving) return;
+    setSaving(true);
+    setNotice(null);
+    const res = await api.updateBaselineContributorRequirement(learnerId, requirementId, {
+      required: nextRequired,
+    });
+    setSaving(false);
+    if (res.status !== "success" || !res.data || res.data.partial) {
+      setNotice({ kind: "err", text: t("requirementFailed") });
+      return;
+    }
+    setNotice({ kind: "ok", text: t("requirementSaved") });
+    onSaved();
+  };
+
+  return (
+    <View style={p.wrap}>
+      <Pressable
+        onPress={() => { setNotice(null); setNextRequired((v) => !v); }}
+        disabled={saving}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: nextRequired }}
+        style={p.row}
+      >
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={p.label}>{tsw("requirementLabel")}</Text>
+          <Text style={p.desc}>{tsw("requirementDesc", { learner: learnerName })}</Text>
+        </View>
+        <View style={[p.track, nextRequired && p.trackOn]}>
+          <View style={[p.thumb, nextRequired && p.thumbOn]} />
+        </View>
+      </Pressable>
+      <Text style={[p.preview, dirty && { color: C.warnInkDeep }]} accessibilityLiveRegion="polite">
+        {preview && dirty && !preview.noop
+          ? tsw("previewChange", { next: preview.nextWaiting, current: preview.currentWaiting })
+          : tsw("previewNoChange")}
+      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 }}>
+        <Pressable
+          onPress={() => void save()}
+          disabled={!dirty || saving}
+          accessibilityRole="button"
+          style={[p.saveBtn, (!dirty || saving) && { opacity: 0.55 }]}
+        >
+          <Text style={p.saveText}>{saving ? tsw("saving") : tsw("save")}</Text>
+        </Pressable>
+        {notice ? (
+          <Text
+            style={[p.notice, { color: notice.kind === "err" ? C.dangerInk : C.successInkGreen }]}
+            accessibilityLiveRegion="polite"
+          >
+            {notice.text}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const p = StyleSheet.create({
+  wrap: { marginTop: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 12 },
+  orgNote: { fontSize: 12.5, fontWeight: "700", color: C.dangerInk, lineHeight: 18 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  label: { fontWeight: "800", fontSize: 13, color: C.ink },
+  desc: { fontSize: 11.5, color: C.muted, marginTop: 1 },
+  track: { width: 44, height: 24, borderRadius: 12, backgroundColor: C.slateBorder, padding: 2, justifyContent: "center" },
+  trackOn: { backgroundColor: C.primary },
+  thumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: "flex-start" },
+  thumbOn: { alignSelf: "flex-end" },
+  preview: { marginTop: 8, fontSize: 12, fontWeight: "700", color: C.muted },
+  saveBtn: { borderRadius: 10, backgroundColor: C.primary, paddingHorizontal: 13, paddingVertical: 8 },
+  saveText: { color: "#fff", fontWeight: "800", fontSize: 12.5 },
+  notice: { fontSize: 12, fontWeight: "700", flexShrink: 1 },
+});
+
 const s = StyleSheet.create({
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
@@ -254,6 +498,8 @@ const s = StyleSheet.create({
   headIcon: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 3, lineHeight: 19, fontFamily: FONT.adultRegular },
+  readinessLink: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderWidth: 1, borderColor: C.primaryBorderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10, marginBottom: 14 },
+  readinessLinkText: { fontWeight: "800", fontSize: 13, color: C.primary },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.ink },
@@ -272,6 +518,14 @@ const s = StyleSheet.create({
   roleLabel: { fontWeight: "800", fontSize: 14.5, color: C.ink },
   roleSub: { fontSize: 12, color: C.muted },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  requiredRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 15, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
+  requiredLabel: { fontWeight: "800", fontSize: 13.5, color: C.ink },
+  requiredNote: { fontSize: 11.5, color: C.muted, marginTop: 2, lineHeight: 16 },
+  switchTrack: { width: 44, height: 24, borderRadius: 12, backgroundColor: C.slateBorder, padding: 2, justifyContent: "center" },
+  switchTrackOn: { backgroundColor: C.primary },
+  switchThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: "flex-start" },
+  switchThumbOn: { alignSelf: "flex-end" },
+  fieldError: { marginTop: 6, fontSize: 12, fontWeight: "700", color: C.dangerInk },
   onTeamHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 20, marginBottom: 12 },
   count: { fontSize: 13, color: C.muted, fontWeight: "700" },
   memberName: { fontWeight: "800", fontSize: 15, color: C.ink },

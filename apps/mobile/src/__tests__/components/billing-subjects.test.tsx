@@ -86,6 +86,7 @@ jest.mock("@mobile/AppContext", () => {
   return {
     AppProvider: ({ children }: { children: unknown }) =>
       React2.createElement(React2.Fragment, null, children),
+    useRouteIntent: () => null,
     useApp: () => ({
       setScreen: jest.fn(),
       role: "parent",

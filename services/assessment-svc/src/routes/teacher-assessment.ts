@@ -3,16 +3,24 @@ import { and, desc, eq } from "drizzle-orm";
 import { teacherAssessments, learners, learnerTeachers } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import {
+  announceCanonicalCompletion,
+  teacherAssessmentIsRequirementGrade,
+} from "../services/baseline-readiness.js";
+import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
 
 /**
  * Teacher-led intake feeding the adaptive baseline generator.
  *
- * The product requirement is that teacher input is OPTIONAL: the
- * baseline must still generate from parent assessment + (optional) IEP
- * + (optional) co-parent + (optional) teacher. So this route accepts
- * partial submissions — every field except `learnerId` is optional —
- * and the LLM prompt builder degrades gracefully when no row exists
- * for a learner.
+ * Required-ness is POLICY-DRIVEN (ADR 0014): whether a teacher's input is
+ * required or optional for a given learner is decided by that learner's
+ * baseline requirement set and resolved by the canonical readiness resolver
+ * (services/baseline-readiness.ts) — never hardcoded here. This route still
+ * accepts partial submissions — every field except `learnerId` is optional,
+ * and the LLM prompt builder degrades gracefully when no row exists — but a
+ * partial row never satisfies a requirement: only requirement-grade
+ * completeness (instrument version + at least one substantive section, with
+ * an ACCEPTED relationship) counts.
  *
  * Authorisation: only TEACHER (with an ACCEPTED learner_teachers link),
  * SPED_LEAD, DISTRICT_ADMIN within the learner's tenant, or
@@ -148,8 +156,9 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
         .limit(1);
 
       return reply.send({
-        // Teacher input is OPTIONAL. The baseline generator does not
-        // gate on this — we expose `completed` for UI affordances only.
+        // `completed` is a UI affordance only. Whether teacher input GATES
+        // this learner's baseline is policy-driven — the canonical answer is
+        // GET /api/assessments/baseline/:learnerId/readiness.
         completed: !!row?.completedAt,
         assessmentId: row?.id || null,
         completedAt: row?.completedAt || null,
@@ -187,6 +196,9 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
             instrumentVersion: { type: "string", maxLength: 60 },
             sourcePlatform: { type: "string", maxLength: 30 },
             locale: { type: "string", maxLength: 20 },
+            // Optional client-declared local submission instant — feeds the
+            // canonical_submission_lag_seconds histogram (observability only).
+            clientSubmittedAt: { type: "string", maxLength: 40 },
           },
         },
       },
@@ -196,6 +208,7 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
       if (!claims) return;
       const db = (app as any).db;
       const body = req.body as any;
+      const receivedAtMs = Date.now();
 
       if (!isUuid(body.learnerId)) {
         return reply.status(400).send({ error: "Invalid learnerId" });
@@ -217,7 +230,13 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
           .from(teacherAssessments)
           .where(eq(teacherAssessments.clientAssessmentId, body.clientAssessmentId))
           .limit(1);
-        if (existing) return reply.send({ assessment: existing, idempotent: true });
+        if (existing) {
+          assessmentSubmissionSyncTotal.increment(1, {
+            role: "teacher",
+            status: "idempotent_replay",
+          });
+          return reply.send({ assessment: existing, idempotent: true });
+        }
       }
 
       const [assessment] = await db
@@ -246,6 +265,16 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
         })
         .returning();
 
+      // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
+      assessmentSubmissionSyncTotal.increment(1, {
+        role: "teacher",
+        status: "canonical_committed",
+      });
+      {
+        const clientTs = Date.parse(String(body.clientSubmittedAt ?? ""));
+        recordCanonicalSubmissionLag("teacher", Number.isFinite(clientTs) ? clientTs : receivedAtMs);
+      }
+
       await emitAssessmentAudit({
         db,
         request: req as any,
@@ -256,6 +285,28 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
         resourceType: "teacher_assessment",
         details: { submittedBy: claims.sub, teacherRole: body.teacherRole || null },
       });
+
+      // ADR 0014 Decision 2: durable assessment.canonical_completed event +
+      // readiness recompute (snapshot + baseline.readiness_changed iff the
+      // gates flipped). Partial rows announce requirementGrade=false — they
+      // remain stored and readable but never satisfy a requirement. Failures
+      // log and never un-succeed the canonical write.
+      try {
+        await announceCanonicalCompletion(db, {
+          learner: { id: body.learnerId, tenantId },
+          canonicalSourceType: "teacher_assessments",
+          canonicalSourceId: assessment.id,
+          respondentUserId: isUuid(claims.sub) ? claims.sub : null,
+          respondentRole: "teacher",
+          instrumentVersion: assessment.instrumentVersion ?? null,
+          requirementGrade: teacherAssessmentIsRequirementGrade(assessment),
+        });
+      } catch (err: any) {
+        (req as any).log?.warn?.(
+          { err_message: err?.message, assessment_id: assessment.id },
+          "teacher_assessment_readiness_announce_failed",
+        );
+      }
 
       return reply.send({ assessment });
     },

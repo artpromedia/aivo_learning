@@ -56,7 +56,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
         ? { ...shellDef, name: getTutorShell(row.tutorSlug)!.name, slug: row.tutorSlug as TutorShellDefinition["slug"] }
         : shellDef;
 
-    const summary = buildSessionSummary({
+    const built = buildSessionSummary({
       learnerId: row.learnerId,
       learnerName: await learnerName(db, row.tenantId, row.learnerId),
       shell: identityShell,
@@ -66,6 +66,20 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
       now,
       completed: true,
     });
+    // Honest lesson-source provenance for adult surfaces (ADR 0014 Decision
+    // 6): the web-local engine composes ONLY human-authored templates from
+    // the tutor shell registry — no generation path exists in-process — so
+    // the summary truthfully carries contentSource="authored". The SourceLabel
+    // renders from this enum; learning-svc-served summaries carry their own
+    // persisted provenance instead.
+    const summary = {
+      ...built,
+      contentSource: "authored" as const,
+      // The web-local engine has no generation pipeline at all — its mode is
+      // structurally authored_only, stamped so the adult SourceLabel renders
+      // the complete, truthful provenance triple even on this degraded path.
+      generationMode: "authored_only" as const,
+    };
 
     if (!alreadyCompleted) {
       // 1. Session row: completed + final state (active_seconds = the usage ledger's final word).

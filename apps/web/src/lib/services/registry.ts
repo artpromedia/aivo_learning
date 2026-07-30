@@ -18,6 +18,14 @@ export const SERVICE_ENV: Record<string, string> = {
   tutor: "TUTOR_SVC_URL",
   learning: "LEARNING_SVC_URL",
   assessment: "ASSESSMENT_SVC_URL",
+  // Canonical Brain Clone owner (durable jobs, generated revisions, validation,
+  // review state, active approved revision). BRAIN_SVC_URL has been in
+  // aivo-svc-urls all along, but this registry never exposed the key — so the
+  // BFF could not reach brain-svc at all and web onboarding grew its own
+  // web-local brain_states path plus a best-effort family-svc approval upsert
+  // to compensate. Registering it here is the prerequisite for retiring that
+  // duplicate write path (see docs/adr/0012-brain-clone-canonical-ownership.md).
+  brain: "BRAIN_SVC_URL",
   engagement: "ENGAGEMENT_SVC_URL",
   integrations: "INTEGRATION_SVC_URL",
   i18n: "I18N_SVC_URL",

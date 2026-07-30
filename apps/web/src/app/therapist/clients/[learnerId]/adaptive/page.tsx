@@ -32,8 +32,13 @@ export default function TherapistAdaptivePage() {
           <p className="text-[12px] text-muted">{t("subtitle")}</p>
         </div>
       </header>
-      {/* R2 — discipline-relevant Learning Brain summary (design doc 04 §2; wire BC-08) */}
-      <TeamBrainSection learnerId={learnerId} role="therapist" />
+      {/* R2 — discipline-relevant Learning Brain summary (design doc 04 §2; wire BC-08).
+          "Add your input" routes to the existing therapist assessment instrument. */}
+      <TeamBrainSection
+        learnerId={learnerId}
+        role="therapist"
+        suggestHref={`/assessment/${encodeURIComponent(learnerId)}`}
+      />
       <TaskCenterCard />
       <FindingsFeed learnerId={learnerId} />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />

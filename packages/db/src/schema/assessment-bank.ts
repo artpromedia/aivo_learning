@@ -33,6 +33,15 @@ export const assessmentBankVersions = pgTable(
     /** Curriculum reviewer sign-off. */
     reviewedBy: text("reviewed_by").notNull(),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull(),
+    /**
+     * Review gate (migration 0179): "approved" | "pending_review". FROZEN
+     * means immutable; APPROVED means human-reviewed content. They are
+     * deliberately distinct — an AI-authored bank freezes (so its contents
+     * are pinned for the review queue) but serves in production only once a
+     * human review flips this to approved. Default approved grandfathers the
+     * pre-existing v1 row, which carries its own review attribution.
+     */
+    reviewState: varchar("review_state", { length: 20 }).notNull().default("approved"),
     /** Once frozen the version is immutable (import tooling refuses edits). */
     frozen: boolean("frozen").notNull().default(false),
     frozenAt: timestamp("frozen_at", { withTimezone: true }),

@@ -1,11 +1,12 @@
-# AIVO Grafana dashboards (Sprint 12)
+# AIVO Grafana dashboards
 
-Two dashboards land in this directory:
+Three dashboards land in this directory:
 
-| File                   | What it covers                                                                                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `baseline-ops.json`    | Baseline / AI pipeline — latency p50/p95/p99, fallback share, RA block rate, prompt-cache hit rate, LLM spend per tenant, top violation codes, IEP draft validation failures, PRE_SYMBOLIC count. |
-| `role-dashboards.json` | BFF request rate by surface, therapist write rate, caregiver observation submissions, IEP draft lifecycle transitions, school-dashboard p95, active sessions by role.                             |
+| File                           | What it covers                                                                                                                                                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseline-ops.json`            | Baseline / AI pipeline — latency p50/p95/p99, fallback share, RA block rate, prompt-cache hit rate, LLM spend per tenant, top violation codes, IEP draft validation failures, PRE_SYMBOLIC count.                                        |
+| `role-dashboards.json`         | BFF request rate by surface, therapist write rate, caregiver observation submissions, IEP draft lifecycle transitions, school-dashboard p95, active sessions by role.                                                                    |
+| `baseline-readiness-ops.json`  | ADR 0014 readiness + content-delivery domain — readiness evaluations/blocks by reason, requirement status heatmap, adult submission sync + canonical lag, item/lesson source-mode mix, fallback rates, clone park reasons, waivers, relationship outbox health. Alerts: `infra/prometheus/baseline-readiness-alerts.yaml`; runbook: `docs/runbooks/baseline-readiness-operations.md`. |
 
 ## Import
 
@@ -45,6 +46,28 @@ each service emits them with the labels listed.
 | `aivo_bff_request_total`                    | web-v2 BFF              | `surface`, `method`, `status`                              |
 | `aivo_bff_latency_seconds` (histogram)      | web-v2 BFF              | `surface`                                                  |
 | `aivo_auth_session_active_total`            | identity-svc            | `role`                                                     |
+
+### baseline-readiness-ops.json (ADR 0014 Phase 12)
+
+| Metric                                            | Source         | Labels                          |
+| ------------------------------------------------- | -------------- | ------------------------------- |
+| `baseline_readiness_evaluations_total`            | assessment-svc | —                               |
+| `baseline_readiness_blocked_total`                | assessment-svc | `reason`                        |
+| `baseline_requirement_status_total`               | assessment-svc | `role`, `status`                |
+| `requirement_expired_total`                       | assessment-svc | `role`                          |
+| `assessment_submission_sync_total`                | assessment-svc | `role`, `status`                |
+| `canonical_submission_lag_seconds` (histogram)    | assessment-svc | `role`                          |
+| `policy_waiver_total`                             | assessment-svc | `source`, `role`                |
+| `assessment_generation_total`                     | assessment-svc | `source_mode`, `model`          |
+| `assessment_generation_failure_total`             | assessment-svc | `gate`                          |
+| `assessment_generation_latency_seconds` (histogram) | assessment-svc | —                             |
+| `lesson_generation_total`                         | learning-svc   | `source_mode`, `model`, `tutor` |
+| `lesson_generation_failure_total`                 | learning-svc   | `gate`                          |
+| `lesson_authored_fallback_total`                  | learning-svc   | `reason`                        |
+| `lesson_generation_latency_seconds` (histogram)   | learning-svc   | —                               |
+| `clone_waiting_required_inputs_total`             | brain-svc      | `reason`                        |
+| `clone_readiness_recheck_duration_seconds` (histogram) | brain-svc | —                               |
+| `relationship_event_outbox_total`                 | family-svc     | `kind`, `status`                |
 
 When the metric isn't emitted yet, the panel renders empty rather than
 breaking the dashboard — register the missing recorder in the relevant

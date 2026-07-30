@@ -9,6 +9,11 @@ import {
   canonicalToSections,
   validateCanonicalAssessment,
 } from "../services/canonical-assessment.js";
+import {
+  announceCanonicalCompletion,
+  parentAssessmentIsRequirementGrade,
+} from "../services/baseline-readiness.js";
+import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
 
 // True when `userId` is either the learner's primary parent or an
 // ACCEPTED caregiver/co-parent on that learner. Co-parents need to take
@@ -156,6 +161,10 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
             clientAssessmentId: { type: "string", maxLength: 160 },
             instrumentVersion: { type: "string", maxLength: 60 },
             locale: { type: "string", maxLength: 20 },
+            // Optional client-declared local submission instant — feeds the
+            // canonical_submission_lag_seconds histogram (observability only,
+            // never trusted for ordering or completion).
+            clientSubmittedAt: { type: "string", maxLength: 40 },
           },
         },
       },
@@ -165,6 +174,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const user = (req as any).user;
       const body = req.body as any;
+      const receivedAtMs = Date.now();
 
       const submitterId = user?.sub || user?.userId || user?.id;
       const allowed = await isParentOrAcceptedCaregiver(db, submitterId, body.learnerId);
@@ -205,6 +215,10 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           .where(eq(parentAssessments.clientAssessmentId, body.clientAssessmentId))
           .limit(1);
         if (existing) {
+          assessmentSubmissionSyncTotal.increment(1, {
+            role: isPrimaryParent ? "parent" : "caregiver",
+            status: "idempotent_replay",
+          });
           return { assessment: existing, idempotent: true };
         }
       }
@@ -225,6 +239,10 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
       });
       const validation = validateCanonicalAssessment(canonical);
       if (!validation.valid) {
+        assessmentSubmissionSyncTotal.increment(1, {
+          role: isPrimaryParent ? "parent" : "caregiver",
+          status: "rejected",
+        });
         return reply.status(400).send({ error: "invalid_assessment", details: validation.errors });
       }
       const envelope = canonicalToSections(canonical, body.sourcePlatform ?? "service");
@@ -256,6 +274,14 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           completedAt: new Date(),
         })
         .returning();
+
+      // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
+      {
+        const role = isPrimaryParent ? "parent" : "caregiver";
+        assessmentSubmissionSyncTotal.increment(1, { role, status: "canonical_committed" });
+        const clientTs = Date.parse(String(body.clientSubmittedAt ?? ""));
+        recordCanonicalSubmissionLag(role, Number.isFinite(clientTs) ? clientTs : receivedAtMs);
+      }
 
       // DEPRECATED access-compat adapter (ADR 0009 §4): keeps the legacy
       // learners.functioningLevel populated for consumers that still read it
@@ -301,6 +327,29 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           diagnosisCount: (body.diagnoses ?? []).length,
         },
       });
+
+      // ADR 0014 Decision 2: announce the canonical completion (durable
+      // outbox) and re-derive readiness — snapshotting + announcing
+      // baseline.readiness_changed iff canStart/canFinalize flipped. The
+      // canonical row above IS the state change; announcement failures log
+      // and never un-succeed the submission (the outbox/relationship
+      // triggers recover the projection).
+      try {
+        await announceCanonicalCompletion(db, {
+          learner: { id: body.learnerId, tenantId: learnerTenantId },
+          canonicalSourceType: "parent_assessments",
+          canonicalSourceId: assessment.id,
+          respondentUserId: submitterId ?? null,
+          respondentRole: submitterRelationship === "parent" ? "parent" : "caregiver",
+          instrumentVersion: assessment.instrumentVersion ?? null,
+          requirementGrade: parentAssessmentIsRequirementGrade(assessment),
+        });
+      } catch (err: any) {
+        req.log?.warn?.(
+          { err_message: err?.message, assessment_id: assessment.id },
+          "parent_assessment_readiness_announce_failed",
+        );
+      }
 
       return {
         assessment,

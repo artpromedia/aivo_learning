@@ -30,6 +30,11 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   "collaboration-limits": { super: "M", finance: "M", sales: "R" },
   security: { super: "M", security: "M" },
   "ai-governance": { super: "M", devops: "R", marketing: "R", security: "M", engineering: "R" },
+  // ADR 0014 (board 1i): read-only operational health over generation/
+  // readiness/sync. Manage exists only for super (there is nothing to manage
+  // yet beyond seeing it early); operators who debug (devops/engineering) and
+  // audit (security) read it.
+  "generation-health": { super: "M", devops: "R", security: "R", engineering: "R" },
   compliance: { super: "M", finance: "R", security: "M" },
   audit: { super: "M", devops: "R", security: "M", engineering: "R" },
   "feature-flags": { super: "M", devops: "M", engineering: "R" },
@@ -38,6 +43,7 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   support: { super: "M", support: "M", care: "M" },
   content: { super: "M", marketing: "M" },
   "curriculum-mappings": { super: "M", marketing: "M" },
+  "curriculum-ops": { super: "M" },
   emails: { super: "M", marketing: "R" },
   access: { super: "M" },
   exports: { super: "M", finance: "R", security: "M", support: "R" },

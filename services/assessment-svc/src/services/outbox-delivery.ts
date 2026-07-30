@@ -1,0 +1,146 @@
+/**
+ * assessment-svc transactional-outbox delivery (ADR 0014 Decision 4).
+ *
+ * Producers enqueue readiness-relevant events (baseline.readiness_changed /
+ * requirements_changed / started / finalized, assessment.canonical_completed)
+ * INSIDE the same transaction as the state change, with audience "brain-svc"
+ * and targetPath = brain-svc's internal readiness-recheck route — so parked
+ * clone jobs re-evaluate the moment contribution/relationship/policy state
+ * moves, instead of waiting on the polling cadence.
+ *
+ * This deliverer is invoked by the fleet-safe drain loop in index.ts
+ * (drainAdaptiveOutboxOnce + @aivo/scheduling advisory-lock cron). Delivery
+ * is an HTTP POST authenticated with x-service-token; ANY non-2xx response
+ * is a RETRYABLE failure — the outbox backoff (bounded exponential, then
+ * dead-letter) owns the retry policy. There is no silent-success path.
+ */
+import type { OutboxDeliveryRow, OutboxDeliveryResult } from "@aivo/db";
+
+export async function deliverAssessmentOutboxRow(
+  row: OutboxDeliveryRow,
+): Promise<OutboxDeliveryResult> {
+  // Bus-only rows (audience "jetstream:<subject>" — the mandatory
+  // assessment.item.source_served provenance events, ADR 0014 Decision 5):
+  // publish the payload to the realtime bus instead of an HTTP service call.
+  // In production getRealtimeBus() throws when NATS is unreachable →
+  // retryable, so the transactional-outbox row is retried, never dropped.
+  if (row.audience.startsWith("jetstream:")) {
+    const subject = row.audience.slice("jetstream:".length);
+    if (!subject) {
+      return { ok: false, error: "jetstream audience without a subject", retryable: false };
+    }
+    try {
+      const { getRealtimeBus } = await import("../realtime/bus.js");
+      const bus = await getRealtimeBus();
+      await bus.publish(subject, {
+        type: row.eventType,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        payload: row.payload,
+        idempotencyKey: row.idempotencyKey,
+        correlationId: row.correlationId,
+        at: new Date().toISOString(),
+      });
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        retryable: true,
+      };
+    }
+  }
+  // comms-svc audience (ADR 0014, design doc 11): parent notifications for
+  // readiness transitions. comms authenticates internal calls with
+  // x-internal-key (INTERNAL_SERVICE_KEY), unlike brain's x-service-token.
+  if (row.audience === "comms-svc") {
+    const commsUrl = process.env.COMMS_SVC_URL;
+    if (!commsUrl) {
+      // Deployment without comms wiring: keep the row pending — it delivers
+      // once the URL is configured.
+      return { ok: false, error: "comms_svc_url_unset", retryable: true };
+    }
+    if (!row.targetPath) {
+      return { ok: false, error: "missing_target_path", retryable: false };
+    }
+    const key = process.env.INTERNAL_SERVICE_KEY;
+    if (!key) {
+      return { ok: false, error: "internal_service_key_unset", retryable: true };
+    }
+    try {
+      const res = await fetch(`${commsUrl}${row.targetPath}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-internal-key": key },
+        body: JSON.stringify({
+          eventType: row.eventType,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          idempotencyKey: row.idempotencyKey,
+          payload: row.payload,
+        }),
+      });
+      if (!res.ok) {
+        return { ok: false, error: `comms_http_${res.status}`, retryable: true };
+      }
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        retryable: true,
+      };
+    }
+  }
+  if (row.audience !== "brain-svc") {
+    // No other audience is produced by this service; an unknown one is a
+    // producer bug, not a transient fault — dead-letter it for inspection.
+    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
+  }
+  const baseUrl = process.env.BRAIN_SVC_URL;
+  if (!baseUrl) {
+    // Deployment without brain-svc wiring: keep the row pending — it will
+    // deliver once the URL is configured (the drain loop itself only starts
+    // when BRAIN_SVC_URL is set, so this guards direct/test invocations).
+    return { ok: false, error: "brain_svc_url_unset", retryable: true };
+  }
+  if (!row.targetPath) {
+    return { ok: false, error: "missing_target_path", retryable: false };
+  }
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  if (!token) {
+    return { ok: false, error: "internal_service_token_unset", retryable: true };
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${baseUrl}${row.targetPath}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-service-token": token,
+        "x-internal-service": "assessment-svc",
+        "x-idempotency-key": row.idempotencyKey,
+        ...(row.correlationId ? { "x-correlation-id": row.correlationId } : {}),
+      },
+      body: JSON.stringify({
+        eventType: row.eventType,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        idempotencyKey: row.idempotencyKey,
+        payload: row.payload,
+      }),
+    });
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+      retryable: true,
+    };
+  }
+  if (!res.ok) {
+    // Non-2xx — INCLUDING 404 while brain-svc's route lands — is a retryable
+    // failure: the outbox backoff handles it, nothing is dropped or faked.
+    return { ok: false, error: `http_${res.status}`, retryable: true };
+  }
+  return { ok: true };
+}

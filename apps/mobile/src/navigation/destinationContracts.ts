@@ -1,0 +1,197 @@
+/**
+ * Destination consumption contracts (ADR 0021, phase 3).
+ *
+ * A route declaration alone proves nothing: mapping "resources/[slug]" to a
+ * component that ignores the slug is a dead link wearing a parity badge. Each
+ * contract states, PER COMPONENT, which route context the destination actually
+ * consumes — and `evidence` lists literal source substrings the strict parity
+ * audit greps for in the component (or its named helpers), so "consumes"
+ * stays a checked claim, not an annotation.
+ *
+ *   • consumes      — dynamic params the component renders the record for.
+ *                     Every [param] in every route mapped to the component
+ *                     must be listed here or the audit fails.
+ *   • optionalQuery — query keys the component honors when present.
+ *   • fragments     — fragment ids honored (scroll/highlight/tab aliases).
+ *   • subviews      — subview ids the component can enter deterministically.
+ *   • evidence      — substrings that must appear in the component source
+ *                     (consumption proof; kept close to real code, updated
+ *                     together with the screen).
+ */
+export interface DestinationContract {
+  component: string;
+  consumes: readonly string[];
+  optionalQuery: readonly string[];
+  fragments: readonly string[];
+  subviews: readonly string[];
+  evidence: readonly string[];
+}
+
+export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
+  {
+    component: "LearnerDetail",
+    consumes: ["learnerId"],
+    optionalQuery: ["change", "run"],
+    fragments: ["recommendations", "overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"],
+    subviews: ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"],
+    evidence: ["useRouteIntent(", "intent?.subview", "detail?.id"],
+  },
+  {
+    component: "EditLearner",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "detail?.id", "api.updateLearner("],
+  },
+  {
+    component: "ResourceDetail",
+    consumes: ["slug"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.slug"],
+  },
+  {
+    component: "HomeworkSession",
+    consumes: ["assignmentId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.assignmentId"],
+  },
+  {
+    component: "TutorStage",
+    consumes: ["tutorId"],
+    optionalQuery: ["mode"],
+    fragments: [],
+    subviews: [],
+    evidence: ["stageTutor", "intent?.mode"],
+  },
+  {
+    component: "Quizzes",
+    consumes: ["id"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.id"],
+  },
+  {
+    component: "TeacherQuizzes",
+    consumes: ["id"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.id"],
+  },
+  {
+    component: "Billing",
+    consumes: [],
+    optionalQuery: ["learnerId", "plan"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "query.learnerId", "query.plan"],
+  },
+  {
+    component: "Settings",
+    consumes: [],
+    optionalQuery: ["tab"],
+    fragments: [],
+    subviews: ["billing", "notifications", "team", "account"],
+    evidence: ["useRouteIntent(", "query.tab"],
+  },
+  {
+    component: "ParentBrain",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "BrainCloneWatch",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "BaselineReadiness",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "CareTeam",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "LearnerWork",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "GuardianProgress",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "ParentIepReview",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "BrainInsights",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "Assessment",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useApp("],
+  },
+  {
+    component: "AcceptInvite",
+    consumes: ["token"],
+    optionalQuery: ["token"],
+    fragments: [],
+    subviews: [],
+    evidence: ["token"],
+  },
+  {
+    component: "ResetPassword",
+    consumes: [],
+    optionalQuery: ["token"],
+    fragments: [],
+    subviews: [],
+    evidence: ["token"],
+  },
+];
+
+const byComponent = new Map(DESTINATION_CONTRACTS.map((c) => [c.component, c]));
+
+export function destinationContract(component: string): DestinationContract | null {
+  return byComponent.get(component) ?? null;
+}

@@ -134,20 +134,34 @@ async function propagateApprovalToServices(learnerId: string, row: s.BrainState)
   }
 }
 
-/** Approve the clone → teach-ready (the parental-consent gate). */
+/**
+ * Approve the clone → teach-ready (the parental-consent gate).
+ *
+ * REFUSES when no clone has been built (P0 — AIVO-P0-04). This used to insert a
+ * brand-new row with `approvalStatus: "approved"` and an empty profile, on the
+ * reasoning that a new learner has no row yet and the profile is "filled in
+ * later". That opened the teach gate with no proof any valid clone revision was
+ * ever generated: no functioning level, no mastery, no accommodations, no
+ * source baseline, no profile revision — an approved empty shell. Worse, it was
+ * indistinguishable downstream from a real approved clone, and readiness then
+ * reported every prerequisite satisfied purely because the row existed.
+ *
+ * A clone is built by cloneEvents.buildCloneIfReady (born pending_parent_review,
+ * with provenance), triggered by baseline completion and by the consent grant —
+ * and the brain-review flow grants consent immediately BEFORE calling approve,
+ * so the row exists by then in the normal path. When it genuinely does not, the
+ * honest answer is an explicit error the UI can act on, not a fabricated clone.
+ */
 export async function approveBrainClone(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  let row = await loadClone(db, actor, learnerId);
-  // Onboarding “Approve & create Virtual Brain”: a brand-new learner has no brain_states row
-  // yet — create it as the approved clone rather than 500'ing. Profile is filled in later.
+  const row = await loadClone(db, actor, learnerId);
   if (!row) {
-    [row] = await db
-      .insert(s.brainStates)
-      .values({ tenantId: actor.tenantId, learnerId, approvalStatus: "approved" })
-      .returning();
-    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
-    await propagateApprovalToServices(learnerId, row);
-    return { learnerId, approvalStatus: "approved", version: row.version, inReview: false };
+    await appendAudit(db, {
+      tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
+      action: "approve_brain_clone_refused", resource: `brain/${learnerId}`, subjectId: learnerId,
+      details: { reason: "no_clone_built" },
+    });
+    throw new Error("brain_clone_not_built");
   }
 
   await db

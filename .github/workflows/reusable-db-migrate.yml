@@ -3,7 +3,9 @@ name: reusable-db-migrate
 # Reusable database migration gate. Delegates to the migration preflight script
 # (authored by another stream, referenced by path):
 #   - scripts/migrations/migration-preflight.sh
-# which supports status | validate | dry-run | migrate.
+# which supports status | validate | dry-run | migrate, plus the repo's
+# evidence-based journal backfill (backfill-journal / backfill-journal-heal,
+# packages/db/scripts/backfill-drizzle-journal.mjs).
 #
 # Contract:
 #   - Binds the GitHub Environment so approval applies; for environment=production
@@ -22,7 +24,7 @@ on:
         type: string
         required: true
       action:
-        description: "Migration action: status | validate | dry-run | migrate"
+        description: "Migration action: status | validate | dry-run | migrate | backfill-journal | backfill-journal-heal"
         type: string
         required: true
       namespace:
@@ -58,8 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           case "${ACTION}" in
-            status|validate|dry-run|migrate) : ;; # OK
-            *) echo "::error title=Invalid action::'${ACTION}' must be status | validate | dry-run | migrate"; exit 1 ;;
+            status|validate|dry-run|migrate|backfill-journal|backfill-journal-heal) : ;; # OK
+            *) echo "::error title=Invalid action::'${ACTION}' must be status | validate | dry-run | migrate | backfill-journal | backfill-journal-heal"; exit 1 ;;
           esac
           # Defense in depth: the preflight script refuses forceful schema push in
           # production too, but reject obviously dangerous inputs early.
@@ -100,6 +102,20 @@ jobs:
           kubectl version --client
           jq --version
 
+      # The migration runner (@aivo/db drizzle migrator) and the journal
+      # backfill/verification tooling are Node programs in this repo.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install @aivo/db workspace (lockfile-pinned)
+        run: pnpm install --frozen-lockfile --filter @aivo/db...
+
       - name: Write kubeconfig (fail closed if empty)
         env:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
@@ -113,16 +129,113 @@ jobs:
           echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
           chmod 600 "$HOME/.kube/config"
 
+      # The platform database has no public endpoint, and WHERE it lives
+      # differs per environment: staging's Postgres is a VM on the Hetzner
+      # private VLAN (not a Kubernetes Service at all — Database Migrations
+      # #14 proved the namespace has no '-rw' Service to forward to), while
+      # production's is in-cluster CNPG. scripts/ops/db-cluster-tunnel.sh
+      # covers both: it runs a throwaway socat relay pod inside the cluster
+      # pointed at exactly the host:port the DATABASE_URL secret names (pods
+      # reach the private VLAN via node egress AND in-cluster Service DNS),
+      # port-forwards to the relay, proves the postgres handshake end-to-end,
+      # and rewrites DATABASE_URL through the tunnel via GITHUB_ENV. The
+      # stored secret stays the canonical URL — exactly what `kubectl get
+      # secret aivo-common-env` yields — with no runner-specific rewriting
+      # asked of the operator.
+      - name: Tunnel to the database through the cluster (relay pod)
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: bash scripts/ops/db-cluster-tunnel.sh up
+
+      # One-time journal remediation for long-lived databases whose
+      # drizzle bookkeeping fell behind the schema (staging: 5 rows vs 180
+      # journal entries). backfill-journal proves per statement which
+      # migrations are already reflected in the live schema, inserts only the
+      # missing bookkeeping rows, and leaves genuinely-pending migrations for
+      # action=migrate. backfill-journal-heal additionally EXECUTES exactly
+      # the missing statements of partially-applied or migrator-unreachable
+      # entries (verified before commit). Both write a full classification
+      # report into migrations-audit/ (picked up by the artifact upload).
+      - name: Backfill drizzle journal (evidence-based, fail closed)
+        if: ${{ inputs.action == 'backfill-journal' || inputs.action == 'backfill-journal-heal' }}
+        env:
+          ACTION: ${{ inputs.action }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          # Same production backup contract as the preflight script: healing
+          # executes schema statements, so production demands a PROVEN recent
+          # backup first. Configure the repo variable MIGRATIONS_BACKUP_VERIFY_CMD
+          # with a command that exits 0 iff a recent backup exists (e.g. a
+          # kubectl/pgbackrest info check against infra/backup's pgBackRest
+          # stanza — the runner already holds the kubeconfig at this point).
+          BACKUP_VERIFY_CMD: ${{ vars.MIGRATIONS_BACKUP_VERIFY_CMD }}
+        run: |
+          set -euo pipefail
+          # Mirror of migration-preflight.sh verify_backup(), which this
+          # action path does not run through: fail closed on production
+          # without backup proof. Staging needs none.
+          if [ "${ENVIRONMENT}" = "production" ]; then
+            if [ -z "${BACKUP_VERIFY_CMD}" ]; then
+              echo "::error title=No backup proof::production journal backfill/heal requires a verified recent backup. Set the repo variable MIGRATIONS_BACKUP_VERIFY_CMD to a command that exits 0 iff a recent backup exists (see infra/backup/)."
+              exit 1
+            fi
+            echo ">>> verifying recent backup (production, required)"
+            # shellcheck disable=SC2086 # operator-supplied command line
+            if ! ( eval ${BACKUP_VERIFY_CMD} ); then
+              echo "::error title=Backup verification failed::refusing to touch the production schema without a verified backup."
+              exit 1
+            fi
+          fi
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          heal=""
+          [ "${ACTION}" = "backfill-journal-heal" ] && heal="--heal-gaps"
+          # shellcheck disable=SC2086 # $heal is deliberately empty or one flag
+          node packages/db/scripts/backfill-drizzle-journal.mjs \
+            --apply ${heal} \
+            --report "migrations-audit/${stamp}-${ENVIRONMENT}-${ACTION}.json"
+
       - name: Run migration preflight (fail closed)
+        if: ${{ inputs.action != 'backfill-journal' && inputs.action != 'backfill-journal-heal' }}
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           ACTION: ${{ inputs.action }}
           NAMESPACE: ${{ inputs.namespace }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # The real runners, wired per the journal-backfill remediation:
+          #  - migrate: forward-only drizzle migrator (packages/db journal).
+          #    Run action=backfill-journal FIRST on a long-lived database
+          #    whose bookkeeping is behind, or the migrator would re-apply
+          #    months of already-applied files — the preflight's drift check
+          #    below fails closed on exactly that state.
+          #  - drift: evidence-based classification (read-only plan) — fails
+          #    when the journal/schema state is ambiguous.
+          #  - dry-run: same read-only plan, rendered without applying.
+          #  - post-migrate verify: every journal entry must be at or below
+          #    the DB head afterwards.
+          MIGRATION_CMD: "pnpm --filter @aivo/db run db:migrate"
+          DRIFT_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs --gate"
+          DRYRUN_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs"
+          POSTMIGRATE_VERIFY_CMD: "node packages/db/scripts/backfill-drizzle-journal.mjs --expect-clean"
+          # Production backup proof for the preflight's verify_backup() —
+          # action=migrate refuses on production until this repo variable is
+          # set to a command that exits 0 iff a recent backup exists.
+          BACKUP_VERIFY_CMD: ${{ vars.MIGRATIONS_BACKUP_VERIFY_CMD }}
         run: |
           set -euo pipefail
           # scripts/migrations/migration-preflight.sh is authored by another stream.
+          # DATABASE_URL arrives via GITHUB_ENV from the tunnel step above.
           bash scripts/migrations/migration-preflight.sh --env "${ENVIRONMENT}" --action "${ACTION}"
+
+      - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
+        if: failure()
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+        run: bash scripts/ops/db-cluster-tunnel.sh diagnose
+
+      - name: Tear down the relay pod
+        if: always()
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+        run: bash scripts/ops/db-cluster-tunnel.sh down
 
       # Migration-cycle evidence MUST exist. This runs even on preflight failure
       # (if: always) so we capture the audit record, and it is a HARD ERROR when

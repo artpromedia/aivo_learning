@@ -48,6 +48,7 @@ import {
   type StoryboardStage,
   PROFILE_CATEGORIES,
 } from "@/lib/brain-clone";
+import { getParentInsightSummary } from "@/lib/api/parent-insights";
 import { CATEGORY_COLOR, signatureForLearner } from "./brain-visual";
 import { BrainCloneHero } from "./BrainCloneHero";
 import { BrainInsightCard } from "./BrainInsightCard";
@@ -190,6 +191,9 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const readiness = useResult(() => api.getBrainCloneReadiness(learnerId), [learnerId]);
   const cloneState = useResult(() => api.getBrainCloneState(learnerId), [learnerId]);
+  // Referral-safe parent-assessment insights (doc 07 row 13 — the audited
+  // insights route, reused). Quiet surface: loading/error/none renders nothing.
+  const parentInsights = useResult(() => getParentInsightSummary(learnerId), [learnerId]);
 
   const [visibleCount, setVisibleCount] = React.useState(1);
   const [playing, setPlaying] = React.useState(true);
@@ -197,6 +201,9 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const [approving, setApproving] = React.useState(false);
   const [retrying, setRetrying] = React.useState(false);
   const [retryCount, setRetryCount] = React.useState(0);
+  // AIVO-P1-12 — parent-initiated build state (the pre-build recovery path).
+  const [building, setBuilding] = React.useState(false);
+  const [buildBlockers, setBuildBlockers] = React.useState<string[]>([]);
   const [adjustOpen, setAdjustOpen] = React.useState(false);
   const [adjustNote, setAdjustNote] = React.useState("");
   const [adjustSaving, setAdjustSaving] = React.useState(false);
@@ -289,11 +296,47 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
               <span className="text-[13px] font-extrabold text-ink">Everything needed is ready</span>
             </div>
             <p className="mt-1 text-[13px] text-muted">
-              AIVO will create {label} from the evidence you authorized — starting shortly. You&apos;ll
-              review and approve it before it changes any lessons.
+              AIVO will create {label} from the evidence you authorized. You&apos;ll review and
+              approve it before it changes any lessons.
             </p>
-            <div className="mt-3">
-              <Button onClick={() => router.push(`/parent/learners/${learnerId}/brain-profile`)}>
+            {buildBlockers.length > 0 && (
+              <ul className="mt-2 ml-4 list-disc text-[13px] text-red-700" role="alert">
+                {buildBlockers.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-3 flex gap-2">
+              {/* AIVO-P1-12: the REAL initiation — this state used to say the
+                  build was "starting shortly" while nothing anywhere started
+                  it. Same gated build the event triggers run; a blocked
+                  outcome renders its blockers instead of a fake promise. */}
+              <Button
+                disabled={building}
+                onClick={async () => {
+                  setBuilding(true);
+                  setBuildBlockers([]);
+                  const r = await api.buildBrainClone(learnerId);
+                  setBuilding(false);
+                  if (r.status === "success" && r.data) {
+                    if (r.data.outcome === "blocked") {
+                      setBuildBlockers(r.data.blockers ?? ["The build cannot start yet."]);
+                    } else {
+                      toast(
+                        r.data.outcome === "built" ? "Build started" : "Already built — refreshing",
+                        { tone: "success" },
+                      );
+                      readiness.reload();
+                      brain.reload();
+                    }
+                  } else {
+                    toast("Could not start the build", { tone: "error" });
+                  }
+                }}
+              >
+                {building ? "Starting…" : `Build ${firstName}'s Learning Brain`}
+              </Button>
+              <Button variant="secondary" onClick={() => router.push(`/parent/learners/${learnerId}/brain-profile`)}>
                 Go to {firstName}&apos;s profile
               </Button>
             </div>
@@ -306,6 +349,57 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                 <li key={i}>{b}</li>
               ))}
             </ul>
+            {/* Per-item CTAs (design §8.1): each missing required input links
+                straight to its real flow — assessment first (it chains into
+                the baseline runner), the adaptive baseline directly otherwise. */}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ready.sources.some((s) => s.type === "parent_report" && s.status !== "complete") && (
+                <Button
+                  size="sm"
+                  shape="rounded"
+                  variant="secondary"
+                  // Name travels (the chained baseline copy interpolates it);
+                  // when the baseline is already in, come back here after
+                  // submitting instead of chaining into a duplicate session.
+                  href={`/onboarding/assessment?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(firstName)}${
+                    ready.sources.some((s) => s.type === "learner_baseline" && s.status === "complete")
+                      ? `&returnTo=${encodeURIComponent(`/parent/learners/${learnerId}/brain-clone-watch`)}`
+                      : ""
+                  }`}
+                >
+                  Finish the parent assessment
+                </Button>
+              )}
+              {ready.sources.some(
+                (s) =>
+                  s.type === "learner_baseline" &&
+                  s.status !== "complete" &&
+                  s.status !== "awaiting_review",
+              ) && (
+                <Button
+                  size="sm"
+                  shape="rounded"
+                  variant="secondary"
+                  href={`/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(firstName)}`}
+                >
+                  Take the baseline with {firstName}
+                </Button>
+              )}
+              {/* Finalized baseline, profile review pending: the next step is
+                  the REVIEW, never a re-run of the baseline. */}
+              {ready.sources.some(
+                (s) => s.type === "learner_baseline" && s.status === "awaiting_review",
+              ) && (
+                <Button
+                  size="sm"
+                  shape="rounded"
+                  variant="secondary"
+                  href={`/profile-review/${encodeURIComponent(learnerId)}`}
+                >
+                  Review the profile changes
+                </Button>
+              )}
+            </div>
           </Card>
         )}
         <BrainInputSourcesPanel readiness={ready} />
@@ -503,6 +597,44 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                   </ul>
                 </article>
               )}
+              {/* Referral-safe parent-assessment insights (doc 07 row 13): the
+                  audited assessment-svc insights read. Strengths + interests
+                  only — reported evidence with calibrated confidence and the
+                  verbatim non-diagnostic boundary. Quiet when absent. */}
+              {parentInsights.status === "success" &&
+                parentInsights.data &&
+                (parentInsights.data.strengths.length > 0 ||
+                  parentInsights.data.interests.length > 0) && (
+                  <article className="rounded-[14px] border border-default bg-card px-4 py-3.5 lg:col-span-2">
+                    <h3 className="text-[13px] font-bold text-ink">From your assessment</h3>
+                    <p className="mt-0.5 text-[12.5px] text-muted">
+                      What you (and any invited team members) shared — treated as starting
+                      hypotheses the baseline verifies, never as measurements.
+                    </p>
+                    <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+                      {[...parentInsights.data.strengths, ...parentInsights.data.interests]
+                        .slice(0, 5)
+                        .map((insight, i) => (
+                          <li key={i} className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden>✦</span>
+                            <span className="font-semibold">{insight.claim}</span>
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                              {insight.confidence >= 0.7
+                                ? "High confidence"
+                                : insight.confidence >= 0.5
+                                  ? "Medium confidence"
+                                  : "Early signal"}
+                            </span>
+                          </li>
+                        ))}
+                    </ul>
+                    {parentInsights.data.disclaimer && (
+                      <p className="mt-2 text-[11.5px] text-muted-faint">
+                        {parentInsights.data.disclaimer}
+                      </p>
+                    )}
+                  </article>
+                )}
             </div>
           </section>
 

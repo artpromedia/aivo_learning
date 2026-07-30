@@ -51,6 +51,9 @@ select = [
 ignore = [
     "E501",    # line length is enforced by formatter, not the linter
     "PLR0913", # too many arguments – common with FastAPI route deps
+    "PLR0917", # too many positional arguments – same pragmatics as PLR0913
+               # (promoted out of preview in newer ruff; ignored so deliberate
+               # linter bumps past the CI-pinned 0.15.8 land clean)
     "PLR2004", # magic-value – noisy in test fixtures
     "S101",    # asserts are fine in tests
     "S104",    # binding to 0.0.0.0 is intentional inside containers

@@ -14,26 +14,40 @@ export default function PinGatePage() {
   const params = useSearchParams();
   const urlLearnerId = params.get("learnerId") ?? "";
   const urlName = params.get("name") ?? "";
+  // Destination after a correct PIN (e.g. /learner/stage/nova from a homework
+  // row). Forwarded verbatim into the signInLearner FormData — the server
+  // action validates it (safeLearnerReturnTo) and falls back to /learner.
+  const returnTo = params.get("returnTo") ?? "";
 
-  // The pin-gate is reached from the (signed-in) parent flow. If the deep link
-  // lost its ?learnerId/?name (bookmark, back-nav), fall back to the parent's
-  // own roster so the kid can still sign in and the greeting shows their name —
-  // otherwise an empty learnerId makes every PIN fail with "your child".
-  const [resolved, setResolved] = React.useState<{ id: string; name: string }>({ id: "", name: "" });
+  // When ?learnerId is supplied the gate is scoped to EXACTLY that learner —
+  // no roster lookup, no substitution. If a stale/foreign learnerId somehow
+  // arrives (not in this parent's roster), signInLearner verifies the PIN
+  // against THAT learner's stored hash (or finds no learner at all) and fails
+  // with the generic bad-PIN error — the fail-closed backstop: the gate can
+  // never silently open a DIFFERENT child's session.
+  //
+  // Only a legacy link with NO ?learnerId (bookmark, back-nav) consults the
+  // parent's roster: a single-child roster resolves unambiguously, while a
+  // multi-child roster renders a picker below — NEVER auto-picking the first
+  // learner (which used to send every sibling to the firstborn's PIN gate).
+  const [roster, setRoster] = React.useState<Array<{ id: string; name: string }> | null>(null);
+  const [picked, setPicked] = React.useState<{ id: string; name: string } | null>(null);
   React.useEffect(() => {
     if (urlLearnerId) return;
     let active = true;
     (async () => {
       const res = await api.listLearnersForParent("");
-      if (!active || res.status !== "success" || !res.data?.length) return;
-      const first = res.data[0];
-      setResolved({ id: first.id, name: first.firstName ?? "" });
+      if (!active || res.status !== "success" || !res.data) return;
+      const list = res.data.map((l) => ({ id: l.id, name: l.firstName ?? "" }));
+      setRoster(list);
+      if (list.length === 1) setPicked(list[0]); // sole learner → unambiguous
     })();
     return () => { active = false; };
   }, [urlLearnerId]);
 
-  const learnerId = urlLearnerId || resolved.id;
-  const name = urlName || resolved.name || "your child";
+  const learnerId = urlLearnerId || picked?.id || "";
+  const name = urlName || picked?.name || "your child";
+  const needsPicker = !urlLearnerId && !picked && (roster?.length ?? 0) > 1;
 
   const [pin, setPin] = React.useState("");
   const [err, setErr] = React.useState(false);
@@ -65,6 +79,7 @@ export default function PinGatePage() {
     const fd = new FormData();
     fd.set("learnerId", learnerId);
     fd.set("pin", v);
+    if (returnTo) fd.set("returnTo", returnTo);
     startTransition(async () => {
       const res = await signInLearner(fd);
       if (res && res.ok === false) {
@@ -95,25 +110,47 @@ export default function PinGatePage() {
       <main className="grid flex-1 place-items-center px-6 pb-16 pt-2">
         <div className="w-[420px] max-w-full text-center">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
-          <div className="mt-1.5 flex items-center justify-center gap-2.5">
-            <span className="font-heading text-lg font-semibold text-muted">{t("hi", { name })}</span>
-          </div>
-          <h1 className="mb-1.5 mt-2 font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-          <p className="mx-auto mb-6 max-w-xs text-[15px] leading-snug text-muted">{t("subtitle")}</p>
-          <PinDots filled={pin.length} shake={err} />
-          {err && <div className="mb-4 text-[13.5px] font-bold text-red-600">{t("error")}</div>}
-          <PinKeypad onPress={press} onDelete={del} disabled={pending} />
-          <p className="mt-[22px] text-[13px] text-muted-faint">
-            {t("forgot")}{" "}
-            <button
-              type="button"
-              onClick={askGrownup}
-              disabled={askingHelp}
-              className="font-bold text-primary underline-offset-2 hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {t("askGrownup")}
-            </button>
-          </p>
+          {needsPicker ? (
+            <>
+              {/* Legacy link without ?learnerId + several kids on the roster:
+                  the child picks who they are before any PIN is typed. */}
+              <h1 className="mb-1.5 mt-4 font-heading text-[30px] font-bold text-ink">{t("pickLearner")}</h1>
+              <div className="mt-5 flex flex-col gap-3">
+                {roster!.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => setPicked(l)}
+                    className="w-full rounded-2xl border border-subtle bg-white px-6 py-4 font-heading text-lg font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {l.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mt-1.5 flex items-center justify-center gap-2.5">
+                <span className="font-heading text-lg font-semibold text-muted">{t("hi", { name })}</span>
+              </div>
+              <h1 className="mb-1.5 mt-2 font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
+              <p className="mx-auto mb-6 max-w-xs text-[15px] leading-snug text-muted">{t("subtitle")}</p>
+              <PinDots filled={pin.length} shake={err} />
+              {err && <div className="mb-4 text-[13.5px] font-bold text-red-600">{t("error")}</div>}
+              <PinKeypad onPress={press} onDelete={del} disabled={pending} />
+              <p className="mt-[22px] text-[13px] text-muted-faint">
+                {t("forgot")}{" "}
+                <button
+                  type="button"
+                  onClick={askGrownup}
+                  disabled={askingHelp}
+                  className="font-bold text-primary underline-offset-2 hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  {t("askGrownup")}
+                </button>
+              </p>
+            </>
+          )}
         </div>
       </main>
     </div>

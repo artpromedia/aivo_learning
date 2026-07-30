@@ -47,7 +47,18 @@ export function assertStripeKeyMode(
   }
 }
 
+// Test-only client injection (route suites can't reach live Stripe). Refused
+// outright in production — the guard makes an accidental prod override loud.
+let clientOverrideForTests: Stripe | null = null;
+export function setStripeClientForTests(client: unknown): void {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("setStripeClientForTests is test-only — refusing in production");
+  }
+  clientOverrideForTests = (client as Stripe) ?? null;
+}
+
 export function getStripe(): Stripe {
+  if (clientOverrideForTests) return clientOverrideForTests;
   if (cached) return cached;
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new StripeNotConfiguredError("STRIPE_SECRET_KEY");
@@ -59,6 +70,24 @@ export function getStripe(): Stripe {
     maxNetworkRetries: 2,
   });
   return cached;
+}
+
+/** Whether a Stripe client is reachable (configured key or a test override). */
+export function stripeConfigured(): boolean {
+  return Boolean(clientOverrideForTests || process.env.STRIPE_SECRET_KEY);
+}
+
+/** Stripe unix seconds → Date (null-safe). Same convention as webhooks.ts. */
+export function stripeUnixToDate(secs: number | null | undefined): Date | null {
+  if (!secs) return null;
+  return new Date(secs * 1000);
+}
+
+/** Fetch the current authoritative subscription state from Stripe. */
+export async function retrieveStripeSubscription(
+  stripeSubscriptionId: string,
+): Promise<Stripe.Subscription> {
+  return getStripe().subscriptions.retrieve(stripeSubscriptionId);
 }
 
 export function getWebhookSecret(): string {

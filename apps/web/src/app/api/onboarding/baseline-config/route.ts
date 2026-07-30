@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { serviceBaseUrl } from "@/lib/services/registry";
+import { legacyBaselineAllowed } from "@/server/onboarding/baselinePolicy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,8 +31,10 @@ export async function GET() {
   // placement) — it is a demo/dev topology tool, never a production or
   // staging fallback. The former AIVO_ALLOW_PGLITE opt-in is removed; in
   // production/staging the adaptive baseline is the only baseline flow.
-  // Widened: NODE_ENV=staging is a real deployment value here.
-  const env: string | undefined = process.env.NODE_ENV;
-  const allowLegacy = env !== "production" && env !== "staging";
+  //
+  // The rule itself lives in server/onboarding/baselinePolicy.ts and is shared
+  // with the legacy route's own server guard, so this advisory answer and the
+  // hard 404 on /onboarding/baseline can never disagree.
+  const allowLegacy = legacyBaselineAllowed();
   return NextResponse.json({ status: "success", data: { adaptive, allowLegacy } });
 }

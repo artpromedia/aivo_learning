@@ -336,7 +336,8 @@
       "addLearner": "Add learner",
       "assessment": "Assessment",
       "ready": "Ready",
-      "plan": "Choose plan"
+      "plan": "Choose plan",
+      "school": "School & curriculum"
     },
     "maybeLater": "Maybe later",
     "back": "Back",
@@ -392,6 +393,21 @@
       "saveExit": "Save & Exit",
       "selectAll": "Select all that apply.",
       "pickClosest": "Pick the closest one.",
+      "submitting": "Submitting your assessment…",
+      "submittedGateTitle": "Assessment submitted",
+      "submittedGateBody": "Your answers are part of {name}'s profile now. Next up: {name}'s discovery baseline.",
+      "submittedSyncing": "Submitted — syncing to the care team",
+      "submittedConfirmed": "Submitted and synced",
+      "continueCta": "Continue",
+      "submitSyncFailedTitle": "Saved, but not synced yet",
+      "submitSyncFailedBody": "Your answers are safely saved, but we couldn't confirm the sync to the care-team record. Retry now, or come back — nothing is lost.",
+      "submitSyncFailedRetry": "Retry sync",
+      "submitIncompleteTitle": "A few answers are still needed",
+      "submitIncompleteBody": "{count, plural, one {# required question is} other {# required questions are}} unanswered. \"Not observed\", \"doesn't apply\", and \"I'm not sure\" all count as answers.",
+      "submitIncompleteCta": "Go to the first missing section",
+      "submitFailedTitle": "Submission didn't go through",
+      "submitFailedBody": "Your answers are saved as a draft — nothing is lost. Please try submitting again.",
+      "submitFailedRetry": "Try again",
       "sections": {
         "focus": {
           "eyebrow": "Section 1: Focus areas",
@@ -753,6 +769,9 @@
       "approving": "Creating Virtual Brain…",
       "approveError": "We couldn’t create the Virtual Brain right now. Please try again."
     },
+    "brainBuild": {
+      "continue": "Continue to PIN setup"
+    },
     "createPin": {
       "setup": "Setup",
       "securePrivate": "Secure & Private",
@@ -776,7 +795,8 @@
       "subtitle": "Type your 4 numbers to open your learning space.",
       "error": "Hmm, that’s not right. Try again or ask a grown-up.",
       "forgot": "Forgot your PIN?",
-      "askGrownup": "Ask a grown-up"
+      "askGrownup": "Ask a grown-up",
+      "pickLearner": "Who’s learning today?"
     },
     "plan": {
       "eyebrow": "Choose your plan",
@@ -821,6 +841,59 @@
       "continueFreeInstead": "Continue on Free for now",
       "retry": "Try again",
       "canceledNotice": "Checkout was cancelled — your card was not charged. Pick a plan whenever you’re ready."
+    },
+    "school": {
+      "title": "Where does {name} go to school?",
+      "titleGeneric": "Where does your learner go to school?",
+      "subtitle": "This helps AIVO teach what their class is actually working on. You can skip it and connect later.",
+      "modeLabel": "How is your learner schooled?",
+      "modes": {
+        "in_school": "Attends a school",
+        "homeschool": "Homeschooled",
+        "hybrid": "A mix of both",
+        "not_in_school": "Not in school right now",
+        "unknown": "Not sure yet"
+      },
+      "locationLabel": "School location",
+      "zipLabel": "ZIP / postal code",
+      "cityLabel": "City",
+      "regionLabel": "State / region",
+      "countryLabel": "Country",
+      "privacy": "A ZIP code is enough — we never ask for your street address.",
+      "findDistricts": "Find school districts",
+      "searching": "Looking up districts…",
+      "candidatesTitle": "Districts near {location}",
+      "candidateSource": "NCES district directory",
+      "confidenceMost": "Most of {zip}",
+      "confidenceBorders": "Borders {zip}",
+      "noneOfThese": "None of these — search by name",
+      "searchDistrictPlaceholder": "District name",
+      "schoolLabel": "School (optional)",
+      "schoolPlaceholder": "School name",
+      "externalSchoolHint": "Can't find the school? Type its name — that's all we need.",
+      "schoolTypes": {
+        "public": "Public",
+        "charter": "Charter",
+        "private": "Private",
+        "virtual": "Virtual",
+        "homeschool_program": "Homeschool program"
+      },
+      "gradeLabel": "Grade",
+      "yearLabel": "School year",
+      "classroomLabel": "Teacher or classroom (optional)",
+      "confirmCheck": "Yes, this is my child's district and school",
+      "confirmCta": "Confirm school",
+      "skipCta": "Skip for now",
+      "noMatchTitle": "We couldn't confirm a district",
+      "noMatchBody": "That's okay — {name} will start with grade-level learning aligned to {framework} standards, and you can connect the school any time.",
+      "noMatchBodyNoFramework": "That's okay — your learner will start with grade-level learning, and you can connect the school any time.",
+      "previewAligned": "Aligned to {framework} standards.",
+      "previewDisclaimer": "School pacing is not connected.",
+      "homeschoolNote": "AIVO will follow grade-level objectives and your chosen framework — never another school's pacing.",
+      "confirmedToast": "School confirmed for {name}",
+      "skippedToast": "You can connect a school any time from the Curriculum tab",
+      "resolveError": "We couldn't look up districts right now. You can retry, search by name, or skip.",
+      "confirmError": "We couldn't save the school connection. Nothing was changed — please try again."
     }
   },
   "parent": {
@@ -891,6 +964,9 @@
     },
     "home": {
       "greeting": "Hi, {name}.",
+      "greetingMorning": "Good morning, {name}",
+      "greetingAfternoon": "Good afternoon, {name}",
+      "greetingEvening": "Good evening, {name}",
       "subgreeting": "{learner} is ready for today’s mission.",
       "subtitle": "A warm snapshot of how your learner is doing — and the next helpful step.",
       "openLearning": "Open learning for {learner}",
@@ -945,7 +1021,8 @@
         "viewReports": "View reports",
         "schedule": "Schedule",
         "messageTeam": "Message team",
-        "careTeam": "Care team"
+        "careTeam": "Care team",
+        "resources": "Resources"
       },
       "viewFullIep": "View full IEP report",
       "iepUnavailableBody": "IEP details aren’t available right now. The rest of the dashboard is up to date — try again in a moment.",
@@ -956,6 +1033,11 @@
       "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
       "addFirstLearner": "Add a learner",
       "primary": {
+        "baseline": {
+          "title": "Take the 15-minute baseline with {name}",
+          "why": "Playful activities that find the right starting point — {name}'s lessons adapt from it",
+          "cta": "Start the baseline"
+        },
         "brainReview": {
           "title": "{name}'s learning profile was updated — your review unlocks the changes",
           "why": "A review from you is needed before the changes take effect",
@@ -968,6 +1050,11 @@
         "recommendation": {
           "title": "New recommendation: {title}",
           "cta": "Review"
+        },
+        "iepSignature": {
+          "title": "{name}'s IEP update is ready for your signature",
+          "why": "Reading and signing puts the agreed changes into effect",
+          "cta": "Read & sign"
         },
         "meetingSoon": {
           "title": "Starting soon: {title}",
@@ -988,6 +1075,9 @@
       "inbox": {
         "open": "Open",
         "review": "Review",
+        "seeWhy": "See why",
+        "rebaseline": "Time for a fresh skills check",
+        "start": "Start",
         "reply": "Reply",
         "see": "See",
         "due": "Due {date}",
@@ -1000,6 +1090,8 @@
         "title": "{name}'s progress story",
         "seeAll": "Full progress",
         "narrative": "{name} learned on {days, plural, one {# day} other {# days}} this week.",
+        "onOwn": "On their own",
+        "withSupport": "With support",
         "noticed": "AIVO noticed: {text}",
         "seeEvidence": "See the evidence",
         "noActivity": "{name}'s story starts with the first lesson — nothing to show yet.",
@@ -1007,6 +1099,7 @@
       },
       "today": {
         "inLessonNow": "In a lesson now — {title}",
+        "inLessonNowWith": "In a lesson now — {subject} with {tutor}",
         "homeworkRow": "Homework: {count, plural, one {# task} other {# tasks}} to support",
         "streakValue": "{count}-day",
         "streakLabel": "streak",
@@ -1025,6 +1118,12 @@
         "nextReview": "review {date}",
         "noGoals": "No goals are set up yet"
       },
+      "iepSignature": {
+        "title": "An IEP update is ready to sign",
+        "waiting": "{count, plural, one {# signature waiting} other {# signatures waiting}}",
+        "chip": "Signature",
+        "cta": "Read & sign"
+      },
       "plan": {
         "title": "Tutor time this week",
         "details": "Plan details",
@@ -1042,7 +1141,12 @@
         "stepBaseline": "Take the 15-minute baseline together",
         "stepBaselineWhy": "Playful activities that find a starting point — pause anytime",
         "startBaseline": "Start the baseline",
+        "stepAssessment": "Finish your parent assessment",
+        "stepAssessmentWhy": "A few questions from you — {name}'s lessons adapt from your answers",
+        "finishAssessment": "Finish the assessment",
         "stepFirstLesson": "First lesson — unlocks after the baseline",
+        "stepFirstLessonReady": "First lesson — ready when you are",
+        "startFirstLesson": "Open learning",
         "stepInvite": "Invite your care team — optional, anytime",
         "invite": "Invite",
         "whatNext": "What happens next",
@@ -1081,6 +1185,183 @@
       "yourLearner": "your learner",
       "accessEnded": "Your access to that learner has ended. Showing {learner} instead."
     },
+    "readiness": {
+      "title": "Baseline readiness",
+      "subtitle": "What AIVO is waiting for before {learner}'s baseline can start.",
+      "asOf": "As of {time}",
+      "banner": {
+        "ready": "Ready",
+        "readyBody": "Everything required is in. {learner} can start the baseline whenever you're both ready.",
+        "readyCta": "Start the baseline",
+        "readyOptionalPending": "Ready — optional input pending",
+        "readyOptionalPendingBody": "{learner} can start now. Optional input that arrives later becomes a profile update — it never blocks anything.",
+        "waiting": "Waiting for {n, plural, one {1 required input} other {# required inputs}}",
+        "waitingBody": "The baseline starts as soon as every required input below is confirmed.",
+        "waitingCta": "Review the list below",
+        "needsDecision": "Needs your decision",
+        "needsDecisionBody": "A required input can't complete on its own — choose to remind, replace, or waive it below.",
+        "blockedByPolicy": "Blocked by {org} policy — contact {owner}",
+        "blockedByPolicyNoOwner": "Blocked by {org} policy",
+        "blockedByPolicyBody": "A requirement set by your {org} is still open. You can't waive it here — the policy owner can help with exceptions.",
+        "orgDistrict": "district",
+        "orgSchool": "school",
+        "orgProgramme": "programme"
+      },
+      "gates": {
+        "requiredTitle": "Required before the baseline",
+        "optionalTitle": "Optional input",
+        "optionalNeverBlocks": "Optional — never blocks {learner}",
+        "emptyRequired": "Nothing extra is required — just you is enough.",
+        "dueBy": "Due {date}",
+        "documentRow": "Document",
+        "unnamedMember": "Not yet assigned"
+      },
+      "chip": {
+        "requiredParent": "Required · you chose this",
+        "requiredOrg": "Required · {org} policy",
+        "requiredSystem": "Required · system minimum",
+        "optional": "Optional",
+        "waived": "Waived"
+      },
+      "evidence": {
+        "notStarted": "Not started",
+        "draftSaved": "Draft saved",
+        "submittedSyncing": "Submitted — syncing",
+        "submittedSyncingNote": "Doesn't count until confirmed",
+        "confirmedCounted": "Confirmed — counted ✓",
+        "syncFailed": "Submitted — confirmation failed, retrying"
+      },
+      "memberStatus": {
+        "not_invited": "Not invited yet",
+        "invited": "Invited · not yet accepted",
+        "accepted": "Accepted · not started",
+        "in_progress": "In progress",
+        "submitted_sync_pending": "Submitted — syncing",
+        "submitted_sync_failed": "Submitted — confirmation failed",
+        "completed": "Completed",
+        "declined": "Declined",
+        "expired": "Invitation expired",
+        "suspended": "Access paused",
+        "revoked": "Access removed",
+        "invalid": "No longer counts",
+        "waived": "Waived"
+      },
+      "actions": {
+        "remind": "Remind",
+        "reminded": "Reminded",
+        "replace": "Replace",
+        "waive": "Waive",
+        "reinstate": "Require again",
+        "working": "Working…"
+      },
+      "replaceDialog": {
+        "title": "Replace this contributor",
+        "body": "Their invitation is withdrawn and the requirement moves to the new person. Nothing already confirmed is deleted.",
+        "emailLabel": "New contributor's email",
+        "confirm": "Replace",
+        "cancel": "Cancel"
+      },
+      "waiveSheet": {
+        "title": "Waive this requirement?",
+        "reasonLabel": "Why are you waiving it?",
+        "reasonUnavailable": "This person isn't available right now",
+        "reasonEnough": "We have enough input without it",
+        "reasonOther": "Another reason",
+        "noteLabel": "Add a note (optional)",
+        "consequence": "AIVO will stop waiting for this input before {learner}'s baseline.",
+        "reversible": "This is reversible — you can require it again at any time, and nothing is deleted.",
+        "confirm": "Waive requirement",
+        "cancel": "Cancel"
+      },
+      "history": {
+        "title": "Requirement & evidence history",
+        "show": "Show history",
+        "hide": "Hide history",
+        "empty": "No readiness checks recorded yet.",
+        "canStartYes": "Could start",
+        "canStartNo": "Couldn't start yet",
+        "canFinalizeYes": "Could finalize",
+        "canFinalizeNo": "Couldn't finalize yet",
+        "policyVersion": "Policy v{version}",
+        "error": "The history couldn't be loaded."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Parent assessment",
+        "caregiver_assessment": "Caregiver assessment",
+        "teacher_assessment": "Teacher assessment",
+        "therapist_assessment": "Therapist assessment",
+        "iep_document": "IEP document",
+        "support_plan": "Support plan",
+        "other_authorized_evidence": "Other authorized evidence"
+      },
+      "blockers": {
+        "notInvited": "A required team member hasn't been invited yet",
+        "invitePending": "An invitation is still waiting to be accepted",
+        "assessmentIncomplete": "A required assessment isn't finished yet",
+        "declined": "A required team member declined",
+        "inviteExpired": "An invitation expired",
+        "suspended": "A required team member's access is paused",
+        "revoked": "A required team member's access was removed",
+        "documentMissing": "A required document is missing",
+        "generic": "A required input is missing"
+      },
+      "error": "Baseline readiness couldn't be loaded.",
+      "actionFailed": "That didn't go through — nothing was changed. Please try again."
+    },
+    "careTeam": {
+      "requirementColumn": "Baseline requirement",
+      "noRequirement": "No baseline requirement",
+      "contributedBadgeNote": "Contributed — not requirement proof",
+      "readinessLink": "Open baseline readiness",
+      "twoSwitches": {
+        "title": "Access & requirement",
+        "accessLabel": "Access",
+        "accessDesc": "What they can see and do for {learner}. Managed on the member.",
+        "requirementLabel": "Required for baseline",
+        "requirementDesc": "Whether AIVO waits for their input before {learner}'s baseline.",
+        "previewChange": "AIVO would wait for {next} instead of {current} required inputs.",
+        "previewNoChange": "No change to what AIVO waits for.",
+        "save": "Save requirement",
+        "saving": "Saving…",
+        "saved": "Saved — readiness updated.",
+        "failed": "The change didn't save. Nothing was changed — please try again.",
+        "orgManaged": "Set by {org} policy — managed by your {org}."
+      },
+      "contributors": {
+        "title": "Assessment contributors",
+        "subtitle": "The same team, instrument-first: who owes which assessment for {learner}."
+      },
+      "step": {
+        "title": "Who should contribute?",
+        "subtitle": "AIVO can also learn from teachers, caregivers, and therapists. Invite anyone you like — or no one.",
+        "justYouTitle": "Just you is enough",
+        "justYouBody": "Nothing extra is required. {name} can start right after this step, and you can invite people later at any time.",
+        "suggestionsTitle": "Already on {name}'s team",
+        "suggestionAdd": "Ask to contribute",
+        "suggestionAdded": "Will be asked",
+        "inviteTitle": "Invite someone new",
+        "roleLabel": "Their role",
+        "disciplineLabel": "Discipline",
+        "disciplineSpeech": "Speech",
+        "disciplineOccupational": "Occupational",
+        "disciplinePhysical": "Physical",
+        "disciplineBehavioral": "Behavioral",
+        "emailLabel": "Email",
+        "emailInvalid": "That doesn't look like an email address.",
+        "requiredToggle": "Wait for their input before the baseline starts",
+        "requiredNote": "Off means optional — their input improves the profile but never blocks {name}.",
+        "dueLabel": "Due date (optional)",
+        "sendInvite": "Send invite",
+        "sending": "Sending…",
+        "invited": "Invited — {email}",
+        "invitedRequired": "Invited and required — {email}",
+        "inviteFailed": "The invite didn't go through. Nothing was saved — please try again.",
+        "invitePartial": "The invite was created but one step didn't finish. Retry to complete it — nothing is duplicated.",
+        "skip": "Skip for now",
+        "continue": "Continue",
+        "continueBlocked": "Send or clear the invite form first"
+      }
+    },
     "learnerProfile": {
       "back": "Back to dashboard",
       "activeLearning": "Active learning",
@@ -1106,6 +1387,7 @@
         "homework": "Homework",
         "brain": "Brain Clone",
         "team": "Team",
+        "readiness": "Readiness",
         "work": "Work"
       },
       "overview": {
@@ -1156,7 +1438,17 @@
         "graded": "Graded",
         "inProgress": "In progress",
         "ready": "Ready",
-        "empty": "No graded work yet"
+        "empty": "No graded work yet",
+        "category": "Category",
+        "points": "Points",
+        "due": "Due",
+        "feedback": "Teacher feedback",
+        "overall": "Overall grade",
+        "missing": "Missing",
+        "assigned": "Assigned",
+        "notGraded": "Not graded yet",
+        "gradedOf": "{graded} of {total} graded",
+        "noTeacherGrades": "No teacher-graded assignments yet — lesson activity lives on the Homework tab."
       },
       "homework": {
         "note": "Homework is light and optional — short, calm practice that builds on what {name} did in class. No pressure.",
@@ -1843,7 +2135,272 @@
           "cat": "communication"
         }
       ],
+      "articleTakeaway": "Key takeaway",
+      "printGuide": "Print this guide",
+      "articles": {
+        "building-reading-stamina-at-home": {
+          "intro": "Reading stamina is your child's ability to stay with a book comfortably — without frustration, fidgeting, or giving up. Like physical stamina, it grows with short, consistent practice, not marathon sessions. These routines build it gently, a few calm minutes at a time.",
+          "sections": [
+            {
+              "heading": "Start smaller than feels necessary",
+              "body": "Begin with a stretch your child can already finish successfully — even three minutes counts. Ending a session with “that was easy” builds the confidence that makes tomorrow's session possible. Success, not struggle, is what stretches stamina."
+            },
+            {
+              "heading": "Same time, same place",
+              "body": "Attach reading to a moment that already happens every day: after snack, before bed, right after the backpack goes on its hook. A predictable slot removes the daily negotiation, and the familiar spot becomes a cue that says “we read now.”"
+            },
+            {
+              "heading": "Let them choose the book",
+              "body": "Stamina grows fastest on books your child actually wants to open — even if that means the same dinosaur book for two weeks or a comic instead of a chapter book. Rereading favorites builds fluency; choice builds ownership."
+            },
+            {
+              "heading": "Grow by one minute, not five",
+              "body": "When the current stretch feels easy for a full week, add a single minute. Tiny increases are invisible to your child but compound quickly: one added minute a week is an extra half hour of daily reading within a school year."
+            },
+            {
+              "heading": "Keep it warm, not graded",
+              "body": "Sit close, laugh at the funny parts, and let mistakes pass without correction unless your child asks. If a session goes badly, simply end it early and try again tomorrow — one hard day never undoes the habit, but dread can."
+            }
+          ],
+          "takeaway": "Short, successful, daily. Protect the warmth of the routine first, and the minutes will take care of themselves."
+        },
+        "understanding-your-child-s-iep": {
+          "intro": "An IEP (Individualized Education Program) is the written plan that describes how your child's school will support their learning. It can feel dense, but every IEP is built from the same few sections — and once you can read each one, you can advocate in all of them.",
+          "sections": [
+            {
+              "heading": "Present levels: where your child is now",
+              "body": "Often labeled PLAAFP, this section describes your child's current skills, strengths, and needs. Read it first and read it critically: everything else in the plan should flow from what is written here. If it doesn't sound like your child, say so."
+            },
+            {
+              "heading": "Goals: where your child is headed",
+              "body": "Annual goals state what your child is expected to achieve in a year, and each should be measurable — you should be able to tell whether it was met. Vague goals like “will improve reading” are worth questioning; “will read 60 words per minute with 95% accuracy” is a goal you can track."
+            },
+            {
+              "heading": "Services: the help your child receives",
+              "body": "This section lists the specific supports — specialized instruction, speech, occupational therapy — with minutes per week, group size, and where they happen. Minutes are commitments, not estimates. If a service changes, the IEP must be updated."
+            },
+            {
+              "heading": "Accommodations and modifications",
+              "body": "Accommodations change HOW your child learns the same material: extra time, movement breaks, text read aloud. Modifications change WHAT is taught, such as a reduced curriculum. The distinction matters for grading and diplomas, so make sure each support is labeled correctly."
+            },
+            {
+              "heading": "Progress reporting and your rights",
+              "body": "The IEP states how and when you'll hear about progress — at least as often as report cards. You can request an IEP meeting at any time, not just annually, and you must consent before major changes. Disagreeing is a protected part of the process, not a breach of it."
+            }
+          ],
+          "takeaway": "Read present levels first, insist on measurable goals, and remember: you are a full member of the IEP team, every day of the year."
+        },
+        "sensory-friendly-study-spaces": {
+          "intro": "For many learners, the hardest part of homework isn't the work — it's the environment. A sensory-friendly study space reduces the sights, sounds, and discomforts that quietly drain attention, so more of your child's energy goes to learning.",
+          "sections": [
+            {
+              "heading": "Pick the spot together",
+              "body": "Walk the home with your child and notice where they naturally settle. A corner of the kitchen can beat a dedicated desk if it feels safe and close to you. The best space is the one your child will actually return to tomorrow."
+            },
+            {
+              "heading": "Soften the light and sound",
+              "body": "Harsh overhead light and background noise are the two most common invisible drains. Try a warm desk lamp instead of ceiling light, and offer headphones or quiet instrumental music. Notice what your child does in the space — squinting, flinching, drifting toward silence — and adjust to it."
+            },
+            {
+              "heading": "Let the body move",
+              "body": "Stillness is not the same as focus. A wobble cushion, a resistance band across the chair legs, or permission to stand and work can give the body the input it needs so the mind can settle. If your child fidgets, build the fidget in rather than fighting it."
+            },
+            {
+              "heading": "Clear the visual field",
+              "body": "A cluttered desk is a wall of tiny distractions. Keep only the current task's materials in view and store the rest in a closed bin or drawer. A plain wall or a simple divider in front of the desk gives busy eyes a place to rest."
+            },
+            {
+              "heading": "Build a reset kit",
+              "body": "Keep a small box nearby with two or three calming items your child chooses — a fidget, noise-reducing headphones, a favorite photo, a water bottle. When overwhelm starts, the kit turns “calm down” from an instruction into a place to go."
+            }
+          ],
+          "takeaway": "Design with your child, not for them: lower the light, invite movement, clear the clutter, and keep a reset within reach."
+        },
+        "talking-about-feelings": {
+          "intro": "Emotional check-ins don't need to be big conversations. Short, predictable exchanges — with simple words and no pressure — teach your child that feelings are safe to name and share. These scripts give you somewhere to start.",
+          "sections": [
+            {
+              "heading": "Name it to tame it",
+              "body": "A feeling that has a name is easier to manage than a nameless storm. Offer gentle labels as observations, not verdicts: “Your fists are tight — I wonder if you're frustrated.” You're lending your child vocabulary until their own grows in."
+            },
+            {
+              "heading": "Pick the calm moments",
+              "body": "The middle of a meltdown is the worst time to discuss feelings — the thinking brain is offline. Save conversations for calm, connected moments: in the car, at bedtime, side by side rather than face to face. Talk ABOUT storms in the sunshine."
+            },
+            {
+              "heading": "Scripts that open doors",
+              "body": "Try “What was the best and hardest part of today?”, “That seemed tricky — want to tell me about it?”, or simply “I'm here when you're ready.” Avoid “Why did you do that?” — a why question asks a child to explain what they often don't understand yet themselves."
+            },
+            {
+              "heading": "Use pictures and scales",
+              "body": "Many children can point before they can explain. A feelings chart, emoji cards, or a simple 1-to-5 “how big is it?” scale gives them a way to answer without finding words. For minimally speaking children, these tools ARE the conversation — honor a pointed finger like a full sentence."
+            },
+            {
+              "heading": "Model it out loud",
+              "body": "Let your child hear you name your own feelings and handle them: “I'm feeling rushed, so I'm going to take three breaths.” You're proving that everyone has feelings, and everyone gets to have strategies too."
+            }
+          ],
+          "takeaway": "Keep it short, keep it calm, and let pointing count as talking. Every named feeling is a skill deposit for the harder days."
+        },
+        "visual-schedules-that-stick": {
+          "intro": "A visual schedule shows your child the shape of their day in pictures or words they can see, instead of instructions they have to hold in memory. Done well, it reduces battles over transitions because the schedule — not you — becomes the messenger.",
+          "sections": [
+            {
+              "heading": "Why seeing beats hearing",
+              "body": "Spoken instructions vanish the moment they're said, and working memory is often the weakest link for developing learners. A visual schedule stays put. Your child can check it as many times as they need without asking, being reminded, or feeling nagged."
+            },
+            {
+              "heading": "Match the format to your child",
+              "body": "Use photos of your actual routines for young or minimally reading children, simple icons for early readers, and short written checklists for confident readers. Fewer steps is better: three to five items covers most routines without overwhelming the eye."
+            },
+            {
+              "heading": "Build it together",
+              "body": "Let your child take the photos, place the cards, or write the words. A schedule they helped make is theirs — and children follow their own plans far more willingly than plans issued to them."
+            },
+            {
+              "heading": "Put it where the routine happens",
+              "body": "The morning schedule belongs at child height by the bedroom door, not on the family command center across the house. Add a way to mark progress — flipping cards over, moving a clothespin, checking a box. The small physical “done” is deeply satisfying and keeps the schedule alive."
+            },
+            {
+              "heading": "Plan for change with a change card",
+              "body": "Life deviates, and rigid schedules shatter. Introduce a special “something different today” card and place it on the schedule when plans change, ideally with warning. Practicing small planned surprises teaches flexibility — the change card makes the unexpected itself predictable."
+            }
+          ],
+          "takeaway": "Few steps, child height, built together — and a change card so the schedule bends instead of breaking."
+        },
+        "phonics-games-for-ages-6-8": {
+          "intro": "Phonics is the bridge between letters and sounds, and at ages six to eight it's best crossed at play speed. These games take minutes, need almost no materials, and turn sound practice into something your child asks to do again.",
+          "sections": [
+            {
+              "heading": "Sound hunts",
+              "body": "Pick a sound of the day — say /s/ — and hunt for it everywhere: on cereal boxes, street signs, in spoken words at dinner. Finding a target sound in the wild trains the ear far better than a worksheet, and the car ride becomes the classroom."
+            },
+            {
+              "heading": "Blending, but make it silly",
+              "body": "Say a word stretched into its sounds — “c…a…t” — and have your child snap it together, then swap roles. Use silly voices: robot voice for stretching, rocket voice for blending fast. Laughter keeps the repetitions coming, and repetitions build readers."
+            },
+            {
+              "heading": "Letter-sound hopscotch",
+              "body": "Chalk a few letters on the pavement or tape cards to the floor. Call a sound, and your child jumps to the letter that makes it. Movement anchors memory — many children hold letter-sound links faster through their feet than through flashcards."
+            },
+            {
+              "heading": "Magnet-word switcheroo",
+              "body": "Build a simple word like “cat” with magnet letters, then change one letter to make a new word: cat, bat, bag, big. One-letter swaps spotlight exactly how sounds map to print, which is the whole phonics game in miniature."
+            },
+            {
+              "heading": "Keep rounds short and end on a win",
+              "body": "Five focused minutes beat twenty reluctant ones. Stop while it's still fun, celebrate the words that worked, and let missed sounds pass without ceremony — they'll come around again tomorrow. The goal is a child who thinks sound games are a treat."
+            }
+          ],
+          "takeaway": "Minutes, movement, and silliness: short playful rounds build the letter-sound bridge faster than any drill."
+        },
+        "preparing-for-an-iep-meeting": {
+          "intro": "An IEP meeting goes best when you arrive as what you already are: the expert on your child. A little preparation — a folder, a few observations, and a short list of questions — changes the meeting from something that happens to you into something you help lead.",
+          "sections": [
+            {
+              "heading": "What to bring",
+              "body": "Bring the current IEP with your margin notes, recent report cards or work samples, any outside evaluations, and a notebook. If something at home shows the story — a video of a homework struggle, a reading log — bring that too. Paper makes your points durable."
+            },
+            {
+              "heading": "Write down your observations",
+              "body": "Before the meeting, jot five to ten specific things you see at home: what triggers frustration, what helps, what your child says about school. Specific beats general — “homework takes two hours and ends in tears on worksheet nights” moves a team more than “homework is hard.”"
+            },
+            {
+              "heading": "Questions worth asking",
+              "body": "How is progress on each goal measured, and can I see the data? What does this service look like in practice — who, where, how often? What would need to be true to add or increase support? If we disagree, what are the next steps? Write them down; meetings move fast."
+            },
+            {
+              "heading": "Know who's in the room",
+              "body": "A typical team includes a general educator, a special educator, someone qualified to interpret evaluations, and a district representative who can commit resources. You can bring anyone you like — a friend for notes, an advocate, a therapist. You never have to attend alone."
+            },
+            {
+              "heading": "Close the loop afterward",
+              "body": "Before leaving, restate what was agreed and who does what by when. Follow up with a short email summarizing your understanding — it becomes the written record. Then watch the next progress report against the new plan, and request a follow-up meeting if reality drifts from paper."
+            }
+          ],
+          "takeaway": "A folder, five observations, and written follow-up: preparation turns you from attendee into co-author of the plan."
+        },
+        "movement-breaks-that-refocus": {
+          "intro": "Attention is a muscle that tires, and for many learners the fastest way to restore it is through the body. A two-minute movement break between tasks isn't lost learning time — it's what makes the next stretch of learning possible.",
+          "sections": [
+            {
+              "heading": "Why movement resets attention",
+              "body": "Sitting still is itself effortful, and that effort competes with thinking. Brief bursts of movement increase alertness and release the physical restlessness that otherwise leaks out as fidgeting, slumping, or staring. Two minutes of motion often buys twenty minutes of focus."
+            },
+            {
+              "heading": "A two-minute menu",
+              "body": "Keep a short menu your child picks from: ten jumping jacks, animal walks down the hall, wall push-ups, a stair climb, freeze dance to one song, or five slow star jumps. Choosing from a menu keeps the break contained — the decision is WHICH movement, not WHETHER to return."
+            },
+            {
+              "heading": "Time it between, not during",
+              "body": "Place breaks at natural seams: after a finished worksheet, between subjects, when a hard task is about to begin. Mid-task breaks make re-entry harder. If you can see focus fraying, finish one small piece — “two more problems” — then move."
+            },
+            {
+              "heading": "Make it predictable",
+              "body": "Breaks work best as a scheduled part of the routine, not a reward for struggling or a response to misbehavior. “We do ten minutes of work, then a movement card” removes the negotiation. A visual timer during the break makes the ending fair instead of sudden."
+            },
+            {
+              "heading": "Notice what actually refocuses",
+              "body": "Children differ: some settle after big jumping energy, others need slow pushing or stretching, and some spin up rather than down after wild movement. Watch the five minutes AFTER each break type and keep what calms. The best menu is the one written by observation."
+            }
+          ],
+          "takeaway": "Schedule short movement at the seams of work, offer a menu, and keep whichever movements provably bring focus back."
+        },
+        "reading-together-10-minutes-a-day": {
+          "intro": "Ten minutes of shared reading a day is one of the highest-return habits a family can keep — small enough to survive busy nights, big enough to compound into thousands of words a year. This is the whole routine, ready to print and put on the fridge.",
+          "sections": [
+            {
+              "heading": "Set the anchor",
+              "body": "Choose one fixed slot — after dinner, before lights-out — and guard it like an appointment. The same time each day is what turns ten minutes into a habit; the habit, not any single session, is what builds the reader."
+            },
+            {
+              "heading": "The routine, step by step",
+              "body": "Minute 1: settle in, same cozy spot, child picks the book. Minutes 2–8: read together — you read, they read, or you alternate pages. Minute 9: talk about one thing — a favorite moment, a guess about what's next. Minute 10: mark the day done on the tracker and say what went well."
+            },
+            {
+              "heading": "Take turns that fit your reader",
+              "body": "For new readers, try echo reading (you read a line, they repeat it) or choral reading (both together). For growing readers, alternate pages. For any reader on a tired night, just read TO them — being read to still builds vocabulary, comprehension, and the warm associations that keep readers reading."
+            },
+            {
+              "heading": "Track streaks gently",
+              "body": "A paper chain, sticker row, or checklist makes the streak visible and satisfying. Keep it pressure-free: a missed day simply doesn't get a mark, and tomorrow starts fresh. The tracker exists to celebrate showing up, never to shame a gap."
+            },
+            {
+              "heading": "Your printable daily checklist",
+              "body": "Post this where you read: ☐ Same time, same spot ☐ Child picked the book ☐ We read for 8 minutes ☐ We talked about one moment ☐ We marked the tracker. Five checks, ten minutes, done — print this guide and the routine is on the wall tonight."
+            }
+          ],
+          "takeaway": "Same time, their book, eight minutes of reading, one minute of talk, one mark on the tracker — every day it fits."
+        },
+        "celebrating-small-wins": {
+          "intro": "For a child who works twice as hard for half the visible progress, motivation lives or dies on whether anyone notices the small stuff. Celebrating small wins isn't lowering the bar — it's lighting the staircase so your child keeps climbing.",
+          "sections": [
+            {
+              "heading": "Why small wins matter more",
+              "body": "Big milestones are rare by definition; if praise waits for them, weeks pass without a single success signal. Small wins — one more minute of focus, a restarted task after frustration — arrive daily. Noticing them teaches your child that effort is visible and progress is real."
+            },
+            {
+              "heading": "Praise the specific, not the general",
+              "body": "“Good job” washes over a child; “you kept going even when that page was hard” lands. Name exactly what you saw and what it took. Specific praise doubles as instruction — it tells your child precisely which behavior is worth repeating."
+            },
+            {
+              "heading": "Celebrate effort and strategy over outcome",
+              "body": "Praise the approach: trying a second strategy, asking for help, taking a calming breath before answering. Outcomes wobble for reasons children can't control; effort and strategy are always theirs. That's the engine you want to fuel."
+            },
+            {
+              "heading": "Make tiny rituals",
+              "body": "A special handshake, a win jar that gets a pom-pom, a “best moment” shared at dinner, a Friday look-back at the week's wins. Rituals cost nothing and give wins a place to live — the jar filling up IS the progress made visible."
+            },
+            {
+              "heading": "Keep rewards light",
+              "body": "Heavy prize systems can quietly teach that learning is only worth doing when paid. Let connection be the currency: your genuine delight, retelling the win to grandma, choosing the weekend pancakes. If you use tangible rewards, keep them small, occasional, and tied to effort."
+            }
+          ],
+          "takeaway": "Notice daily, praise specifically, ritualize lightly — a child who feels seen for small steps keeps taking them."
+        }
+      },
       "empty": "No resources yet",
+      "noMatches": "No resources match your search or filter.",
       "emptyBody": "We’re curating guides for {learner}. Check back soon."
     },
     "privacy": {
@@ -2018,6 +2575,80 @@
       "emptyTitle": "No learners yet",
       "emptyBody": "Add a learner to start tracking progress.",
       "addLearner": "Add a learner"
+    },
+    "curriculum": {
+      "title": "Curriculum",
+      "subtitle": "What {name} is learning, where it comes from, and how it stays current.",
+      "states": {
+        "DISTRICT_CONNECTED": "Connected to {district} curriculum",
+        "CLASSROOM_CONNECTED": "Following {teacherOrClass}'s plan",
+        "STANDARDS_ALIGNED": "Aligned to {framework} standards",
+        "STANDARDS_ALIGNED_disclaimer": "School pacing is not connected.",
+        "TEACHER_REQUESTED": "Curriculum requested from {teacher}",
+        "TEACHER_WORKING": "{teacher} is preparing the plan",
+        "NEEDS_REVIEW": "Needs review before it can teach",
+        "SCHEDULED": "Starts {date}",
+        "STALE_OR_EXPIRED": "From last school year — needs an update",
+        "NO_MATCH": "We couldn't confirm a district",
+        "FALLBACK": "Grade-level learning while the school connection is completed"
+      },
+      "nowLearning": "Now learning",
+      "sourceLabel": "Source",
+      "verifiedLabel": "Verified {date}",
+      "notVerified": "Not verified yet",
+      "requestCta": "Ask the teacher for the class plan",
+      "requestAgain": "Request again",
+      "cancelRequest": "Cancel request",
+      "resendRequest": "Resend",
+      "changeSchool": "Change school or location",
+      "history": "Curriculum history",
+      "affiliationHistory": "School changes",
+      "upcoming": "Starting {date}",
+      "requestTimeline": {
+        "sent": "Request sent",
+        "accepted": "Teacher accepted",
+        "working": "Plan in progress",
+        "published": "Published"
+      },
+      "requestExpires": "Expires {date}",
+      "requestSentToast": "Request sent to {teacher} — expires {date}",
+      "requestCancelledToast": "Request cancelled",
+      "requestResentToast": "Request resent — expires {date}",
+      "composer": {
+        "title": "Ask a teacher for the class plan",
+        "subtitle": "The teacher shares what the class is working on. They only see {name}'s name, grade, and this subject.",
+        "existingTeacher": "A teacher already on the team",
+        "byEmail": "Invite a teacher by email",
+        "emailLabel": "Teacher's school email",
+        "subjectLabel": "Subject",
+        "gradeLabel": "Grade",
+        "courseLabel": "Course (optional)",
+        "yearLabel": "School year",
+        "termLabel": "Term",
+        "messageLabel": "Message to the teacher (optional)",
+        "messagePlaceholder": "Anything that helps the teacher share the right plan.",
+        "send": "Send request",
+        "seatLimit": "Your plan doesn't have room for another teacher on this learner's team.",
+        "manageTeam": "Manage the team",
+        "duplicate": "Already invited — we resent the request instead.",
+        "deliveryFailed": "The request was saved, but the email couldn't be delivered. You can resend it."
+      },
+      "empty": {
+        "title": "No school connected yet",
+        "body": "Connect {name}'s school so lessons follow what their class is working on.",
+        "cta": "Connect a school"
+      },
+      "resolverDown": "We can't reach the curriculum service right now — showing the last known status.",
+      "readOnly": "You have view-only access. Ask {name}'s parent to make changes.",
+      "whyThis": "Why this?",
+      "sources": {
+        "teacher_uploaded_plan": "Teacher's plan",
+        "school_curriculum": "School curriculum",
+        "district_curriculum": "District curriculum",
+        "jurisdictional_curriculum": "State standards",
+        "homeschool_framework": "Your chosen framework",
+        "grade_level_fallback": "Grade-level baseline"
+      }
     }
   },
   "learner": {
@@ -2311,6 +2942,7 @@
       "masteryConfidence": "Your goal today is confidence, not speed.",
       "madeForYou": "Made for {name}",
       "madeForYouTitle": "Made for you",
+      "madeForHowYouLearn": "Made for how you learn.",
       "whyThis": "Why this?",
       "minutesLeftWeek": "{minutes, plural, one {# minute} other {# minutes}} left this week",
       "todayWeLearn": "Today we're learning: {title}",
@@ -2467,6 +3099,7 @@
       "hearIt": "Hear it",
       "ccLine": "CC: “{text}”",
       "speakFallback": "I said it — tap counts too",
+      "sayItPractice": "Say it out loud — and when you have, tap the button below!",
       "stage": {
         "a11yDelete": "Delete",
         "a11yEraser": "Eraser",
@@ -2629,6 +3262,40 @@
       "surfaces": "Surfaces",
       "supports": "My supports",
       "settings": "Settings"
+    },
+    "waiting": {
+      "title": "A grown-up is getting your learning adventure ready!",
+      "body": "You haven't done anything wrong.",
+      "refresh": "Check again",
+      "checking": "Checking…"
+    },
+    "whyLesson": {
+      "chip": "Why this lesson?",
+      "classPlan": "Your class is working on {unit} — this lesson helps you with it! 🎯",
+      "standards": "This matches what {grade} graders learn — you've got this! 🌟",
+      "fallback": "This is just right for where you are — keep going! 🚀"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "Lesson source",
+      "aiGenerated": "AI generated & safety checked",
+      "aiGeneratedReviewed": "AI generated with reviewed replacements",
+      "reviewedBank": "Reviewed assessment-bank item",
+      "authored": "Authored lesson",
+      "authoredFallback": "Emergency fallback",
+      "observational": "Observational assessment",
+      "paused": "Safely paused",
+      "detail": {
+        "aiGenerated": "Written for this plan by AIVO's tutoring model, then checked for safety, accuracy, and accessibility before it was shown.",
+        "aiGeneratedReviewed": "Parts that failed a quality check were regenerated and reviewed before serving.",
+        "reviewedBank": "Served from the reviewed, human-calibrated assessment bank.",
+        "authored": "A human-authored lesson from the curriculum library.",
+        "authoredFallback": "Generation didn't complete, so a human-authored lesson was served instead — nothing was skipped.",
+        "observational": "An observational pathway — a grown-up records what they see; nothing is scored.",
+        "paused": "Content generation was required but unavailable, so this session paused safely instead of substituting."
+      },
+      "fallbackReason": "Reason code: {reason}"
     }
   },
   "homeworkHelper": {
@@ -3082,7 +3749,142 @@
       "noStudents": "No students on your roster yet — add or enroll a learner first.",
       "sentNoEmail": "Invite for {email} was recorded, but the email couldn’t be delivered — resend it from your invitations."
     },
-    "footer": "© Aivo Learning · Lincoln Elementary School"
+    "footer": "© Aivo Learning · Lincoln Elementary School",
+    "curriculum": {
+      "title": "Curriculum",
+      "subtitle": "Turn class plans into published curriculum your students learn from.",
+      "tabs": {
+        "requests": "Requests",
+        "mine": "My curricula",
+        "needsReview": "Needs review",
+        "published": "Published"
+      },
+      "inbox": {
+        "empty": "No curriculum requests right now.",
+        "from": "Requested by {parent} for {learner}",
+        "accept": "Accept",
+        "decline": "Decline",
+        "declineReason": "Let the family know why (optional)",
+        "start": "Start the plan",
+        "acceptedToast": "Request accepted",
+        "declinedToast": "Request declined",
+        "status": {
+          "new": "New",
+          "accepted": "Accepted",
+          "inProgress": "In progress",
+          "needsReview": "Needs review",
+          "published": "Published",
+          "declined": "Declined",
+          "expired": "Expired"
+        },
+        "grade": "Grade {grade}",
+        "expires": "Expires {date}"
+      },
+      "intake": {
+        "title": "Add curriculum",
+        "upload": "Upload a file",
+        "paste": "Paste text",
+        "author": "Write from scratch",
+        "formats": "PDF, DOCX, TXT, CSV, or a photo — up to 20 MB.",
+        "subjectLabel": "Subject",
+        "titleLabel": "Title",
+        "gradeLabel": "Grade",
+        "yearLabel": "School year",
+        "termsLabel": "Terms",
+        "uploading": "Uploading…",
+        "stageExtract": "Reading the file",
+        "stageParse": "Structuring units",
+        "uploadedToast": "Uploaded — parsing has started",
+        "errors": {
+          "too_large": "That file is over 20 MB. Try a smaller export, or paste the text.",
+          "unsupported_type": "That file type isn't supported. Try PDF, DOCX, TXT, CSV, or an image.",
+          "mime_mismatch": "The file doesn't match its type. Re-export it and try again.",
+          "magic_mismatch": "The file looks corrupted. Re-export it and try again, or paste the text.",
+          "empty_file": "That file is empty.",
+          "av_infected": "That file failed the malware scan and was rejected.",
+          "parse_failed": "We couldn't read a plan out of that file. Try pasting the text instead."
+        }
+      },
+      "review": {
+        "title": "Review the parsed plan",
+        "banner": "Draft saved — not teaching yet. Publish when it looks right.",
+        "confidence": "Parse confidence",
+        "lowConfidence": "Check this unit — we weren't sure about it.",
+        "unitTitle": "Unit title",
+        "duration": "Weeks",
+        "topics": "Topics",
+        "objectives": "Objectives",
+        "vocabulary": "Vocabulary",
+        "standards": "Standards",
+        "addUnit": "Add unit",
+        "removeUnit": "Remove unit",
+        "addObjective": "Add objective",
+        "validate": "Verify standards",
+        "validating": "Checking against the standards catalogue…",
+        "validName": "Verified",
+        "invalidName": "Not recognized — fix or remove",
+        "pendingName": "Not verified yet",
+        "catalogueDown": "Couldn't verify (service unavailable)",
+        "savedToast": "Draft saved",
+        "validatedToast": "{valid} verified, {invalid} need attention",
+        "term": "Term {n}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "empty": "Nothing waiting for review."
+      },
+      "publish": {
+        "cta": "Publish",
+        "title": "Publish this plan",
+        "scopeLearners": "Students",
+        "scopeClassroom": "Whole class",
+        "effectiveFrom": "Starts",
+        "effectiveTo": "Ends (optional)",
+        "changeSummary": "What changed (optional)",
+        "invariantImmutable": "Published versions can't be edited — corrections create a new version.",
+        "invariantHistory": "Completed lessons keep their original record, even after updates.",
+        "invariantStandards": "Only verified standards are claimed as verified.",
+        "ackUnverified": "Publish without verified-standards claims",
+        "publishedToast": "Published — {count} student(s) now follow this plan",
+        "scheduledToast": "Scheduled — starts {date}",
+        "blockedInvalid": "Fix or remove the unrecognized standards before publishing.",
+        "blockedUnverified": "Verify the standards, or acknowledge publishing without verified claims."
+      },
+      "versions": {
+        "title": "Version history",
+        "active": "Active",
+        "archived": "Archived",
+        "superseded": "Replaced",
+        "archive": "Archive",
+        "archiveConfirm": "Students will fall back to the next curriculum source. Completed lessons keep their history.",
+        "archivedToast": "Version archived",
+        "historicalNote": "Completed sessions keep the version they were taught from.",
+        "draft": "Draft",
+        "approved": "Approved",
+        "emptyBody": "Published plans will appear here."
+      },
+      "documents": {
+        "title": "Source documents",
+        "parseFailed": "Couldn't read this file",
+        "retryParse": "Try parsing again",
+        "queued": "Waiting to parse",
+        "parsing": "Parsing…",
+        "parsed": "Parsed",
+        "infected": "Failed malware scan",
+        "download": "Download",
+        "empty": "No source documents yet."
+      },
+      "subjects": {
+        "math": "Math",
+        "reading": "Reading",
+        "science": "Science",
+        "social_studies": "Social studies",
+        "ela": "English & language arts",
+        "other": "Other"
+      },
+      "mine": {
+        "empty": "No curricula yet — upload or write one to get started."
+      }
+    }
   },
   "therapist": {
     "nav": {
@@ -3714,6 +4516,136 @@
     }
   },
   "admin": {
+    "baselinePolicies": {
+      "title": "Baseline policies",
+      "subtitle": "Versioned baseline requirement templates for learners in your organization.",
+      "new": "New policy",
+      "empty": "No baseline policies yet. Learners follow the system minimum (parent assessment only) until you publish one.",
+      "loadError": "Baseline policies couldn't be loaded.",
+      "notAvailable": "Baseline policy management isn't available in this deployment.",
+      "table": {
+        "name": "Policy",
+        "scope": "Scope",
+        "version": "Version",
+        "status": "Status",
+        "rules": "Rules",
+        "updated": "Updated"
+      },
+      "scope": {
+        "district": "District",
+        "school": "School",
+        "programme": "Programme"
+      },
+      "scopeRefLabel": "School / programme id",
+      "status": {
+        "draft": "Draft",
+        "active": "Active",
+        "superseded": "Superseded",
+        "archived": "Archived"
+      },
+      "editor": {
+        "nameLabel": "Policy name",
+        "scopeLabel": "Applies to",
+        "rulesTitle": "Requirement rules",
+        "rulesSubtitle": "Each rule stamps one requirement into every in-scope learner's baseline requirement set.",
+        "evidenceType": "Evidence",
+        "role": "Role",
+        "discipline": "Discipline",
+        "disciplineAny": "Any",
+        "required": "Required",
+        "optional": "Optional",
+        "dueDays": "Due (days)",
+        "dueDaysNone": "No deadline",
+        "waiverAllowed": "Waivable",
+        "waiverNotAllowed": "Not waivable",
+        "addRule": "Add rule",
+        "removeRule": "Remove rule",
+        "noRules": "No rules yet — add at least one before publishing.",
+        "saveDraft": "Save draft",
+        "saving": "Saving…",
+        "saved": "Draft saved.",
+        "saveFailed": "The draft didn't save. Please try again.",
+        "escalationLabel": "Exception contact shown to parents",
+        "escalationHint": "Name and contact families see on \"Blocked by policy\" rows."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Parent assessment",
+        "caregiver_assessment": "Caregiver assessment",
+        "teacher_assessment": "Teacher assessment",
+        "therapist_assessment": "Therapist assessment",
+        "iep_document": "IEP document",
+        "support_plan": "Support plan",
+        "other_authorized_evidence": "Other authorized evidence"
+      },
+      "publish": {
+        "cta": "Publish",
+        "title": "Publish this policy version?",
+        "previewTitle": "Before you publish",
+        "previewAffected": "{count, plural, one {1 learner} other {# learners}} in scope would get these requirements.",
+        "previewBlocked": "{count, plural, one {1 learner} other {# learners}} would currently be waiting on the new requirements.",
+        "previewUnavailable": "The coverage preview couldn't be loaded — you can still publish, but you won't see the affected count first.",
+        "confirm": "Publish policy",
+        "publishing": "Publishing…",
+        "failed": "Publishing failed. The policy is unchanged.",
+        "note": "Publishing takes effect immediately: it creates a new immutable active version and stamps in-scope learners' requirement sets. Sessions already started keep the policy they pinned.",
+        "applied": "Applied to {applied} of {total} learners in scope.",
+        "partial": "Applied to {applied} of {total} learners; {failed} failed. Publishing again retries only the failed learners.",
+        "stepUpAction": "Publish baseline policy"
+      },
+      "archive": {
+        "cta": "Archive",
+        "title": "Archive this policy?",
+        "body": "New learners stop receiving its requirements. Existing learner sets keep their history.",
+        "confirm": "Archive policy",
+        "failed": "Archiving failed. The policy is unchanged."
+      },
+      "history": {
+        "title": "Version history",
+        "activated": "Activated {date}",
+        "created": "Created {date}",
+        "empty": "No earlier versions."
+      },
+      "coverage": {
+        "title": "Coverage",
+        "subtitle": "How learners in scope stand against this policy. Counts and PII-safe blocker codes only — no family detail.",
+        "cta": "View coverage",
+        "total": "Learners in scope",
+        "ready": "Ready",
+        "blocked": "Waiting on required input",
+        "byCode": "Open blockers by code",
+        "table": {
+          "learner": "Learner",
+          "blockers": "Open blockers"
+        },
+        "blockedTitle": "Learners waiting on this policy",
+        "blockedEmpty": "No learner in scope is blocked by this policy right now.",
+        "exceptions": "Exceptions (waived rows)",
+        "exceptionsUnavailable": "Per-policy waiver detail isn't exposed by the service yet — waivers appear in each learner's readiness view and in the audit history below the policy.",
+        "empty": "No learners are in scope for this policy yet.",
+        "error": "Coverage couldn't be loaded."
+      },
+      "audit": {
+        "title": "Audit history",
+        "empty": "No audit entries yet.",
+        "error": "The audit history couldn't be loaded."
+      },
+      "create": {
+        "title": "New baseline policy",
+        "nameLabel": "Policy name",
+        "nameRequired": "Give the policy a name.",
+        "defaultRuleNote": "The draft starts with one teacher-assessment rule — edit or replace it before publishing.",
+        "confirm": "Create draft",
+        "creating": "Creating…",
+        "cancel": "Cancel",
+        "stepUpAction": "Create baseline policy"
+      },
+      "scopeReadOnly": "Scope is fixed when the policy is created.",
+      "immutableNote": "This version is {status} and immutable — publish changes as a new draft version (create a policy with the same name).",
+      "stepUp": {
+        "updateAction": "Edit baseline policy",
+        "archiveAction": "Archive baseline policy"
+      }
+    },
     "accountMenu": {
       "aria": "Account and workspace menu",
       "profile": "Your profile",
@@ -3756,6 +4688,7 @@
       "learnerImport": "Learner import",
       "settings": "Settings",
       "curriculum": "Curriculum",
+      "baselinePolicies": "Baseline policies",
       "invitations": "Invitations",
       "provisioning": "Provisioning",
       "transitionCompliance": "Transition compliance",
@@ -5304,6 +6237,63 @@
       "platformNote": "Platform compliance is managed by AIVO.",
       "platformLink": "Visit the trust center",
       "close": "Close"
+    },
+    "curriculumLibrary": {
+      "title": "Curriculum library",
+      "subtitle": "Authoritative versions, assignments, and coverage for your district.",
+      "tabs": {
+        "library": "Library",
+        "mapping": "Location mapping & policy",
+        "coverage": "Coverage"
+      },
+      "sources": "Sources & documents",
+      "versions": "Versions",
+      "reviewQueue": "Review queue",
+      "assignments": "Assignments",
+      "coverage": {
+        "assigned": "{pct}% assigned",
+        "overrides": "{count} teacher overrides",
+        "unmapped": "{count} learners without a source",
+        "stale": "{count} expiring within 30 days"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "publish": "Publish",
+      "assign": "Assign",
+      "assignScope": {
+        "district": "Whole district",
+        "school": "School",
+        "grade": "Grade"
+      },
+      "effectiveFrom": "Effective from",
+      "effectiveTo": "Effective to",
+      "rollback": "Roll back",
+      "rollbackConfirm": "Future lessons use the previous version. Completed lessons keep their history.",
+      "publishedToast": "Version published",
+      "assignedToast": "Assigned to {count} scope(s)",
+      "rollbackToast": "Rolled back — previous version active",
+      "emptyLibrary": "No curriculum versions yet. Upload documents or approve teacher submissions.",
+      "distinctions": "Location mapping decides which standards apply. The library holds curriculum content. Assignments decide who learns from which version. Lessons record exactly what was used.",
+      "approvedToast": "Version approved",
+      "rejectedToast": "Version rejected",
+      "endedToast": "Assignment ended",
+      "rejectReason": "Why is this being rejected?",
+      "endReason": "Why is this assignment ending?",
+      "changeSummary": "What changed",
+      "acceptUnverified": "Publish without verified-standards claims",
+      "secondApprovalAck": "I am both approver and publisher for this version and take responsibility for the single-approver publication.",
+      "readyToPublish": "Ready to publish",
+      "publishedTile": "Published",
+      "allStatuses": "All statuses",
+      "columns": {
+        "subject": "Subject",
+        "status": "Status"
+      },
+      "standardsSummary": "{valid} verified · {invalid} invalid · {pending} unverified",
+      "objectivesCount": "{count} objectives",
+      "previousVersionHint": "Previous version {title} can be re-published to roll back.",
+      "noDistrictIds": "No district identity found on this tenant's learners yet.",
+      "unassignedSchool": "No school"
     }
   },
   "marketing": {
@@ -10344,7 +11334,14 @@
         "masterySummary": "{pct}% mastery",
         "iepGoalsSummary": "{count} IEP goals",
         "recentLessonsSummary": "{count} recent lessons",
-        "generated": "Generated {date}"
+        "generated": "Generated {date}",
+        "share": "Share",
+        "sharing": "Sharing…",
+        "sharedPdf": "PDF created and sent to your share sheet.",
+        "sharedText": "Shared as text — PDF export needs the latest app version.",
+        "shareFailed": "Couldn't share this report. Please try again.",
+        "requestingCustom": "Sending request…",
+        "requestFailed": "We couldn't send your request. Please try again."
       },
       "parentSessions": {
         "title": "Sessions",
@@ -10386,9 +11383,14 @@
         "gettingReady": "Getting ready…",
         "errorTitle": "We couldn't start the discovery",
         "errorSub": "You can try again, or continue and {name} can do this later.",
+        "finalizeErrorTitle": "We couldn’t build the learning profile",
+        "finalizeErrorSub": "{name}’s answers are saved — the last step just didn’t go through.",
         "tryAgain": "Try again",
         "continueForNow": "Continue for now",
-        "answeredDone": "{answered} done"
+        "answeredDone": "{answered} done",
+        "waitingTitle": "A grown-up is getting your learning adventure ready!",
+        "waitingBody": "You haven't done anything wrong. Your adventure will be ready soon — you can check again in a little while.",
+        "waitingRefresh": "Check again"
       },
       "accessScope": {
         "title": "Your access",
@@ -10476,7 +11478,14 @@
         "careTeam": "{name}'s care team",
         "careTeamSub": "Everyone sees only what you allow.",
         "manageCareTeam": "Manage care team",
-        "parentEmailPlaceholder": "parent@email.com"
+        "parentEmailPlaceholder": "parent@email.com",
+        "tabCurriculum": "Curriculum",
+        "curriculumConnectHint": "Connect the school from AIVO on the web — this tab updates automatically once it's set up.",
+        "curriculumChangeSchoolHint": "To change the school or location, use AIVO on the web.",
+        "tabHomework": "Homework",
+        "tabGradebook": "Gradebook",
+        "editProfile": "Edit profile",
+        "pinWrong": "Hmm, that's not right. Try again or ask a grown-up."
       },
       "brainInsights": {
         "title": "Learning insights",
@@ -10925,7 +11934,13 @@
         "pinSub": "A 4-digit PIN keeps {who}’s learning space safe. They’ll use it to start each session.",
         "pinError": "Couldn’t save the PIN — please try again.",
         "saveExit": "Save & exit",
-        "back": "Back"
+        "back": "Back",
+        "stepContributors": "Contributors",
+        "stepPin": "Stage PIN",
+        "stepProgress": "Step {current} of {total}: {label}",
+        "continueToSchool": "Continue to school & curriculum",
+        "continueToContributors": "Continue",
+        "resuming": "Picking up where you left off…"
       },
       "homework": {
         "genericError": "Hmm, that didn't work — let's try again.",
@@ -10971,7 +11986,12 @@
         "iepTag": "IEP",
         "learnerMeta": "Age {age} · {grade} · {streak}-day streak",
         "active": "Active",
-        "setup": "Setup"
+        "setup": "Setup",
+        "baselineWaitingEyebrow": "Getting ready",
+        "baselineWaitingTitle": "AIVO is waiting for input before {name}'s baseline",
+        "baselineWaitingBody": "The baseline starts as soon as every required care-team input is confirmed. Nothing is lost while you wait.",
+        "baselineWaitingCta": "See what's needed",
+        "baselineWaitingReassurance": "Optional input never blocks {name} — only the required pieces do."
       },
       "badges": {
         "title": "My badges",
@@ -10988,7 +12008,35 @@
         "sub": "Graded assignments for your class, by category.",
         "assignmentFallback": "Assignment",
         "points": "{count} pts",
-        "due": "due {date}"
+        "due": "due {date}",
+        "categoriesEmpty": "Add categories (e.g. Homework, Exams) with weights.",
+        "categoryNameLabel": "Category name",
+        "categoryNameRequired": "Enter a category name.",
+        "weightInvalid": "Weight must be a number greater than 0.",
+        "weightTimes": "×{weight}",
+        "confirmDelete": "Confirm delete",
+        "editCategoryA11y": "Edit {name}",
+        "deleteCategoryA11y": "Delete {name}",
+        "editAssignmentA11y": "Edit {title}",
+        "deleteAssignmentA11y": "Delete {title}",
+        "editAssignmentTitle": "Edit assignment",
+        "assignmentTitleLabel": "Title",
+        "titleRequired": "Enter a title.",
+        "maxPointsInvalid": "Max points must be a number greater than 0.",
+        "dueInvalid": "Enter a real date as YYYY-MM-DD, or leave it blank.",
+        "dueDatePlaceholder": "YYYY-MM-DD",
+        "graded": "{count} graded",
+        "noRoster": "No students on your roster yet.",
+        "notesLabel": "Feedback (shown to the family)",
+        "pointsFor": "Points for {name}",
+        "notesFor": "Feedback for {name}",
+        "outOf": "/ {max}",
+        "scoreRange": "Points must be between 0 and {max}.",
+        "savedCount": "{count, plural, one {Saved # score.} other {Saved # scores.}}",
+        "saving": "Saving…",
+        "unsavedScores": "Your score edits haven’t been saved yet.",
+        "student": "Student",
+        "grade": "Grade"
       },
       "acceptInvite": {
         "roleTeacher": "Teacher",
@@ -11049,7 +12097,14 @@
         "bitSessions": "{count} sessions",
         "bitEmailDigest": "email digest on",
         "caregiverSub": "Generated reports for {name}.",
-        "yourLearner": "your learner"
+        "yourLearner": "your learner",
+        "share": "Share",
+        "sharing": "Sharing…",
+        "sharedPdf": "PDF created and sent to your share sheet.",
+        "sharedText": "Shared as text — PDF export needs the latest app version.",
+        "shareFailed": "Couldn't share this report. Please try again.",
+        "reportDataError": "This learner's report data is temporarily unavailable.",
+        "downloadDenied": "Downloading reports is no longer shared with you."
       },
       "accessHub": {
         "title": "Your access",
@@ -11129,7 +12184,16 @@
         "noSubjectMatch": "No subject match",
         "uploadedMatched": "Uploaded {fileName} — matched to {subjects}.",
         "uploadedStored": "Uploaded {fileName} — stored, no tutor subjects matched yet.",
-        "uploadFailed": "Upload failed - try again."
+        "uploadFailed": "Upload failed - try again.",
+        "back": "Back",
+        "linkedRequest": "Linked to the request for {learner}.",
+        "editOnWeb": "Reviewing is read-only on your phone — unit editing stays on the web. Verify standards, publish, and archive from here.",
+        "unsavedDraft": "Your curriculum draft edits haven't been saved.",
+        "removeUnitConfirm": "Remove this unit from the draft?",
+        "objectiveRequired": "Required",
+        "objectiveOptional": "Optional",
+        "standardCode": "Standard code",
+        "standardFramework": "Framework (optional)"
       },
       "tutors": {
         "minLeftThisWeek": "{min} min left this week",
@@ -11265,7 +12329,89 @@
         "sub": "Auto-graded quizzes — tap one to see results.",
         "questionsSubmissions": "{questions} questions · {submissions} submissions",
         "close": "Close",
-        "questionCount": "{count, plural, one {# question} other {# questions}}"
+        "questionCount": "{count, plural, one {# question} other {# questions}}",
+        "intro": "Build quizzes with auto-graded questions and review results.",
+        "newQuiz": "New quiz",
+        "titleLabel": "Title",
+        "titlePlaceholder": "Unit 3 review",
+        "subjectLabel": "Subject (optional)",
+        "subjectPlaceholder": "Math",
+        "create": "Create",
+        "creating": "Creating…",
+        "cancel": "Cancel",
+        "titleRequired": "A title is required",
+        "createError": "Couldn’t create the quiz",
+        "emptyTitle": "No quizzes yet",
+        "emptyBody": "Create your first quiz to get started.",
+        "statusPublished": "Published",
+        "statusDraft": "Draft",
+        "statusArchived": "Archived",
+        "backToList": "All quizzes",
+        "selectHint": "Select a quiz to edit it and review results.",
+        "notFoundTitle": "Quiz not found",
+        "notFoundBody": "This quiz may have been deleted, or the link points to a quiz that isn’t yours.",
+        "editDetails": "Edit details",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Saved",
+        "updateError": "Couldn’t update the quiz",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "working": "Working…",
+        "publishSuccess": "Published — linked students can now take this quiz",
+        "draftSuccess": "Moved back to draft",
+        "publishNeedsQuestion": "Add at least one question before publishing",
+        "archive": "Archive",
+        "unarchive": "Restore to draft",
+        "archiveSuccess": "Archived — students can no longer see this quiz",
+        "delete": "Delete quiz",
+        "deleteConfirm": "Tap again to confirm",
+        "deleting": "Deleting…",
+        "deleted": "Quiz deleted",
+        "deleteError": "Couldn’t delete the quiz",
+        "shareTitle": "Published — students can take this quiz",
+        "shareBody": "It appears on your linked students’ Quizzes page. You can also share the take-quiz link:",
+        "shareLink": "Share link",
+        "shareError": "Couldn’t open the share sheet",
+        "questionsTitle": "Questions",
+        "noQuestions": "No questions yet — add your first one below.",
+        "typeMultipleChoice": "Multiple choice",
+        "typeTrueFalse": "True / False",
+        "typeShortAnswer": "Short answer",
+        "pointsCount": "{count, plural, one {# pt} other {# pts}}",
+        "answerLine": "Answer: {answer}",
+        "deleteQuestion": "Delete question",
+        "questionDeleted": "Question deleted",
+        "questionDeleteError": "Couldn’t delete the question",
+        "addQuestionTitle": "Add a question",
+        "typeLabel": "Type",
+        "promptLabel": "Question",
+        "promptPlaceholder": "What is…?",
+        "promptRequired": "Enter a question prompt",
+        "optionsLabel": "Options (tap the circle to mark the correct one)",
+        "optionPlaceholder": "Option {number}",
+        "addOption": "Add option",
+        "removeOption": "Remove option",
+        "markCorrect": "Mark as the correct answer",
+        "optionsMin": "Add at least two options",
+        "correctRequired": "Pick the correct option",
+        "tfLabel": "Correct answer",
+        "tfTrue": "True",
+        "tfFalse": "False",
+        "saLabel": "Expected answer",
+        "saPlaceholder": "water | h2o",
+        "saHint": "Separate acceptable answers with “|”. Matching is case-insensitive.",
+        "saRequired": "Enter the expected answer",
+        "pointsLabel": "Points",
+        "addQuestion": "Add question",
+        "adding": "Adding…",
+        "questionAdded": "Question added",
+        "addQuestionError": "Couldn’t add the question",
+        "resultsTitle": "Results",
+        "noResults": "No submissions yet.",
+        "unsavedCreate": "Your new quiz hasn’t been created yet.",
+        "unsavedDetails": "Your quiz details haven’t been saved yet.",
+        "unsavedQuestion": "Your question hasn’t been added yet."
       },
       "therapistCalendar": {
         "title": "Calendar",
@@ -11366,7 +12512,21 @@
         "statusExpired": "Invitation expired · resend to try again",
         "statusRevoked": "Access removed",
         "statusDeclined": "Invitation declined",
-        "emailPlaceholder": "teammate@email.com"
+        "emailPlaceholder": "teammate@email.com",
+        "duePlaceholder": "YYYY-MM-DD",
+        "dueInvalid": "Use the YYYY-MM-DD format for the due date, or leave it empty.",
+        "invitePartialRetry": "The invite was created but one step didn't finish. Send again to complete it — nothing is duplicated.",
+        "requirementSaved": "Saved — readiness updated.",
+        "requirementFailed": "The requirement change didn't save. Nothing was changed — please try again."
+      },
+      "readiness": {
+        "pickLearnerTitle": "Pick a learner first",
+        "pickLearnerBody": "Open a learner from your home screen to see their baseline readiness.",
+        "backHome": "Back to home",
+        "backTo": "Back to {name}",
+        "openCareTeam": "Manage the care team",
+        "historyBlockersIntro": "What was still open:",
+        "waiveReasonA11y": "Reason for waiving"
       },
       "scopeGate": {
         "noAccessTitle": "Nothing shared with you yet",
@@ -11420,6 +12580,59 @@
         "title": "Therapy goals",
         "titleWithClient": "Therapy goals · {name}",
         "sub": "Track articulation and language goals; contribute to the IEP."
+      },
+      "linkRecovery": {
+        "staleTitle": "Nothing to open here",
+        "staleBody": "This screen was restored without its link. Head home to keep going.",
+        "goHome": "Go to home",
+        "wrongRoleTitle": "This link is for a different role",
+        "wrongRoleBody": "It opens in the {role} view of AIVO.",
+        "switchRole": "Switch to {role}",
+        "wrongAccountTitle": "This link belongs to another account",
+        "wrongAccountBody": "It's addressed to a {role} account this sign-in doesn't include.",
+        "unsupportedTitle": "This page isn't in the app yet",
+        "unsupportedBody": "You can open it securely on the web instead.",
+        "openOnWeb": "Open on web"
+      },
+      "resourceDetail": {
+        "share": "Share guide",
+        "related": "Related guides",
+        "notFoundTitle": "We couldn't find that guide",
+        "notFoundBody": "It may have moved, or the link is out of date.",
+        "backToLibrary": "Back to resources"
+      },
+      "homeworkSession": {
+        "title": "{subject} homework",
+        "meta": "{count} problems · {date}",
+        "saveExit": "Save & exit",
+        "notFoundTitle": "We couldn't find that homework",
+        "notFoundBody": "It may belong to another profile, or the link is out of date.",
+        "backToHomework": "Back to homework",
+        "processingTitle": "Still getting it ready",
+        "processingBody": "We're reading your homework — check back in a moment.",
+        "refresh": "Check again",
+        "retry": "Try again",
+        "failedTitle": "We couldn't read that upload",
+        "failedBody": "Try a new photo, or type the problems instead.",
+        "starting": "Opening your homework…",
+        "startErrorTitle": "We couldn't open this homework",
+        "startError": "Homework help is unavailable right now — try again in a moment.",
+        "problemsHead": "Your problems",
+        "problemLabel": "Problem {number}",
+        "markDone": "Mark problem {number} done",
+        "chatHead": "Work through it together",
+        "chatEmpty": "Stuck on one? Ask here and your tutor will help — one hint at a time.",
+        "inputPlaceholder": "Ask about a problem…",
+        "send": "Send",
+        "chatError": "That didn't send — try again.",
+        "tutorHandoff": "Open the tutor stage",
+        "finish": "Turn in ({done} of {total} done)",
+        "finishing": "Turning in…",
+        "finishError": "We couldn't turn this in — your work is still here, try again.",
+        "finishedTitle": "Homework turned in!",
+        "finishedBody": "You finished {done} of {total} problems.",
+        "leaveGuard": "Your homework chat is still open — leaving now closes it.",
+        "xp": "+{xp} XP"
       }
     },
     "caregiverExtras": {
@@ -11447,7 +12660,35 @@
         "back": "Back",
         "stepOf": "Step {step} of {total}",
         "saving": "Saving…",
-        "continue": "Continue"
+        "continue": "Continue",
+        "yourLearner": "your learner",
+        "review": "Review",
+        "reviewEyebrow": "Review",
+        "reviewTitle": "Review & submit",
+        "reviewSub": "Look everything over — you can jump back and edit any section before you submit.",
+        "reviewAnswered": "{answered} of {total} answered",
+        "edit": "Edit",
+        "editSectionA11y": "Edit the {section} section",
+        "attestationParent": "These answers reflect my own experience with {name}. Where I wasn’t sure, I said so rather than guessing.",
+        "attestationCaregiver": "These answers reflect my own observations from caring for {name}. Where I wasn’t sure or didn’t observe something, I said so rather than guessing.",
+        "attestationTeacher": "These answers reflect my own classroom observations of {name}. Where I wasn’t sure or didn’t observe something, I said so rather than guessing.",
+        "attestationTherapist": "These answers reflect my own observations from working with {name}. Where I wasn’t sure or didn’t observe something, I said so rather than guessing.",
+        "attestationGeneric": "These answers reflect my own observations of {name}. Where I wasn’t sure or didn’t observe something, I said so rather than guessing.",
+        "submit": "Submit assessment",
+        "submitting": "Submitting…",
+        "submitFailed": "Submission failed — your answers are saved. Try again.",
+        "incomplete": "A few required questions still need an answer — we’ve brought you to the first one.",
+        "submittedTitle": "Thank you — submitted!",
+        "submittedSyncedBody": "Your assessment for {name} has been shared with the AIVO team. It helps tailor their learning.",
+        "syncPendingTitle": "Submitted — syncing",
+        "syncPendingBadge": "Not confirmed yet",
+        "syncPendingBody": "We’ve saved your submission and are sending it to the AIVO team. It doesn’t count toward {name}’s setup until it’s confirmed — check back in a moment.",
+        "checkAgain": "Check again",
+        "checking": "Checking…",
+        "queuedTitle": "Saved on this device",
+        "queuedBadge": "Waiting for a connection",
+        "queuedBody": "You’re offline. Your submission for {name} is saved on this device and will be sent automatically when you’re back online. It doesn’t count until it’s confirmed.",
+        "sendNow": "Try sending now"
       },
       "errorBoundary": {
         "title": "Something went wrong",
@@ -12539,6 +13780,23 @@
       "toastAnswer": "Got it — thank you ✨",
       "toastSkip": "No problem — we'll move on ✨",
       "welcomeBack": "Welcome back, {name} — picking up right where you left off 💜",
+      "introKicker": "Parent part complete",
+      "introTitle": "Now it's {name}'s turn for a gentle discovery",
+      "introBody": "Take a quick stretch or hand off the device. AIVO will ask one friendly activity at a time and adapt each next question from the Brain service—no fixed worksheet and no pass/fail score.",
+      "introCta": "Start {name}'s discovery",
+      "saveLater": "Save and come back later",
+      "settingUp": "Setting up the activities…",
+      "buildingProfile": "Building the learning profile…",
+      "finalizeErrorTitle": "We couldn't build the learning profile",
+      "finalizeErrorBody": "The activities are finished and {name}'s answers are saved — the last step just didn't go through. Please try again.",
+      "finalizeErrorRetry": "Try again",
+      "finalizeErrorHome": "Back home — you can retry later",
+      "startErrorTitle": "We couldn't start the baseline",
+      "startErrorBody": "Please try again in a moment.",
+      "startErrorHome": "Back home",
+      "doneTitle": "All done!",
+      "doneBody": "We adapted {count} activities to find the right starting point for {name}.",
+      "doneCta": "See the plan",
       "breakTitle": "Want a little break?",
       "breakBody": "Breathe, stretch, look out a window — everything is saved and waits for you.",
       "breakBreather": "🫁 Take a breather",
@@ -12599,6 +13857,9 @@
       "syncPending": "Syncing — retries automatically",
       "syncFailed": "Sync delayed — saved locally, we'll keep retrying",
       "syncSubmitted": "Submitted",
+      "continueCta": "Continue",
+      "syncFailedBlockedBody": "We couldn't confirm the sync to the care-team record yet. Retry now, or come back later — your answers are safely saved.",
+      "retrySync": "Retry sync",
       "coachReview": "Look everything over — you can edit any section. Submitting adds your perspective to the whole picture.",
       "coachDefault": "Only answer what you've seen yourself."
     },

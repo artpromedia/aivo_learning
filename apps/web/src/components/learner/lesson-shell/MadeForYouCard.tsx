@@ -3,12 +3,24 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { RenderProfile } from "@aivo/lesson-shell";
+import { showLearnerGeneratedLine, type ContentProvenance } from "@/lib/lesson/source-label";
 
 /**
  * Learner-friendly transparency card: the brain line + active support chips.
  * Callers hide it entirely when no render profile is present.
+ *
+ * When the serve provenance says the script was GENERATED for this learner,
+ * the card adds the single neutral line "Made for how you learn." — the ONLY
+ * learner-visible content-source disclosure (ADR 0014: no model names, no
+ * "AI" branding in learner UI; adult surfaces get the full SourceLabel).
  */
-export function MadeForYouCard({ renderProfile }: { renderProfile: RenderProfile }) {
+export function MadeForYouCard({
+  renderProfile,
+  contentProvenance,
+}: {
+  renderProfile: RenderProfile;
+  contentProvenance?: ContentProvenance | null;
+}) {
   const t = useTranslations("learner.lesson");
   return (
     <section className="rounded-[18px] border border-dashed border-violet-200 bg-violet-50/70 p-4">
@@ -16,6 +28,9 @@ export function MadeForYouCard({ renderProfile }: { renderProfile: RenderProfile
         <span aria-hidden>✨ </span>
         {t("madeForYouTitle")}
       </div>
+      {showLearnerGeneratedLine(contentProvenance) && (
+        <p className="mt-1 text-[12.5px] font-semibold leading-relaxed text-violet-900">{t("madeForHowYouLearn")}</p>
+      )}
       {renderProfile.brainLine && (
         <p className="mt-1 text-[12.5px] font-semibold leading-relaxed text-violet-900">{renderProfile.brainLine}</p>
       )}

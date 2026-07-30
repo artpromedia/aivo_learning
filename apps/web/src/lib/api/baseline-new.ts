@@ -38,6 +38,14 @@ export interface RenderItem {
   surface: string;
   modalities: string[];
   lightReading: boolean;
+  /**
+   * Frozen generated-item instance id (ADR 0014). Present on every item the
+   * server serves through the presentation pipeline; /respond REQUIRES it to
+   * be echoed back for those sessions (stale/modified items are rejected).
+   */
+  servedItemId?: string;
+  /** Honest serving label: llm_generated | reviewed_bank | reviewed_bank_fallback | observational. */
+  sourceMode?: string;
 }
 export interface StartBaselineResult {
   sessionId: string;
@@ -75,14 +83,56 @@ export interface BaselineExitTicket {
   breaksTaken?: number;
 }
 
-export const startAdaptiveBaseline = (learnerId: ID, input?: { gradeBand?: string; readingDifficulty?: boolean }) =>
-  viaServiceWrite<StartBaselineResult, StartBaselineResult>(
+/**
+ * The learner's access-check answers. Presentation only — the server records
+ * them as run provenance and lets them steer read-aloud / response surface,
+ * never the ability estimate (ADR 0009 Rule A).
+ */
+export interface AccessPreferences {
+  responseMode?: "touch" | "keyboard" | "speech" | "partner";
+  readAloud?: "always" | "onRequest" | "off";
+}
+
+/** The 409 gate code assessment-svc returns when required baseline evidence is missing (ADR 0014). */
+export const BASELINE_PREREQUISITES_INCOMPLETE = "baseline_prerequisites_incomplete";
+
+/**
+ * Extract the readiness projection carried by a `baseline_prerequisites_incomplete`
+ * start/finalize error, if present. Mobile + web both branch on this envelope.
+ */
+export function readinessFromBaselineError(
+  error: { code: string; details?: Record<string, unknown> } | undefined,
+): Record<string, unknown> | null {
+  if (!error || error.code !== BASELINE_PREREQUISITES_INCOMPLETE) return null;
+  const readiness = error.details?.readiness;
+  return readiness && typeof readiness === "object" ? (readiness as Record<string, unknown>) : null;
+}
+
+export const startAdaptiveBaseline = async (
+  learnerId: ID,
+  input?: { gradeBand?: string; readingDifficulty?: boolean; accessPreferences?: AccessPreferences },
+): Promise<Result<StartBaselineResult>> => {
+  const res = await viaServiceWrite<StartBaselineResult, StartBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/start`,
     { method: "POST", body: input ?? {} },
     (w) => w,
     () => unavailable<StartBaselineResult>(),
   );
+  // Surface the readiness gate as a FIRST-CLASS code (ADR 0014): the 409 body
+  // is { error, code: "baseline_prerequisites_incomplete", readiness } and the
+  // transport preserves it in error.details but labels it generically as
+  // SVC_409. Re-label so callers (mobile included) can branch on the real code
+  // and read error.details.readiness. Everything else — message, ref, the full
+  // details body — is passed through unchanged for backward compatibility.
+  if (res.status === "error" && res.error && res.error.details?.code === BASELINE_PREREQUISITES_INCOMPLETE) {
+    return {
+      status: "error",
+      error: { ...res.error, code: BASELINE_PREREQUISITES_INCOMPLETE },
+    };
+  }
+  return res;
+};
 
 export const respondAdaptiveBaseline = (
   learnerId: ID,
@@ -92,13 +142,22 @@ export const respondAdaptiveBaseline = (
   responseTimeMs?: number,
   /** MUST be true when answering an item served in the supported_retest phase. */
   supported?: boolean,
+  /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
+  servedItemId?: string,
 ) =>
   viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
     {
       method: "POST",
-      body: { sessionId, servedActivityId, response, responseTimeMs, ...(supported ? { supported: true } : {}) },
+      body: {
+        sessionId,
+        servedActivityId,
+        response,
+        responseTimeMs,
+        ...(supported ? { supported: true } : {}),
+        ...(servedItemId ? { servedItemId } : {}),
+      },
     },
     (w) => w,
     () => unavailable<RespondBaselineResult>(),
@@ -112,13 +171,22 @@ export const skipAdaptiveBaselineItem = (
   responseTimeMs?: number,
   /** MUST be true when skipping an item served in the supported_retest phase. */
   supported?: boolean,
+  /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
+  servedItemId?: string,
 ) =>
   viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
     {
       method: "POST",
-      body: { sessionId, servedActivityId, skipped: true, responseTimeMs, ...(supported ? { supported: true } : {}) },
+      body: {
+        sessionId,
+        servedActivityId,
+        skipped: true,
+        responseTimeMs,
+        ...(supported ? { supported: true } : {}),
+        ...(servedItemId ? { servedItemId } : {}),
+      },
     },
     (w) => w,
     () => unavailable<RespondBaselineResult>(),

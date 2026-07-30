@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aivo.learning/docs/quality/assessment-generation-scorecard.schema.json",
+  "title": "Assessment-generation certification scorecard (schema v1)",
+  "description": "Sealed evidence that an assessment-generation eval run certified the LLM baseline item PRESENTATION pipeline for ONE exact assessment-svc image + presentation prompt version + model policy (ADR 0014 Decision 5). Verifiers: scripts/ci/verify-assessment-scorecard.mjs (pnpm assessment:eval:verify) and the assessment-svc boot gate services/assessment-svc/src/services/baseline-item-mode.ts — AIVO_BASELINE_ITEM_MODE llm_required/llm_preferred REFUSE TO BOOT in production/staging without a scorecard that passes every check here. A scorecard is produced ONLY by a live eval run against the pushed digest-pinned image and mounted at deploy time (ASSESSMENT_SCORECARD_PATH + ASSESSMENT_IMAGE_DIGEST); it is never baked into the image and never committed.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "status",
+    "boundModelPolicy",
+    "promptVersion",
+    "imageDigest",
+    "evaluatorVersion",
+    "results",
+    "sealedAt",
+    "sha256"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "_comment": {
+      "type": "string",
+      "description": "Free-text annotation (part of the sealed self-hash input like every other field)."
+    },
+    "schemaVersion": {
+      "const": 1,
+      "description": "Assessment scorecard schema version. Verifiers reject any other value."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["certified", "uncertified-local"],
+      "description": "Only \"certified\" certifies. \"uncertified-local\" marks a local dev artifact and is rejected by every verifier by design."
+    },
+    "boundModelPolicy": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ASSESSMENT_MODEL_POLICY_VERSION the eval ran under (services/assessment-svc/src/services/baseline-item-mode.ts). Boot rejects a scorecard bound to any other policy version."
+    },
+    "promptVersion": {
+      "type": "string",
+      "minLength": 1,
+      "description": "BASELINE_PRESENTATION_PROMPT_VERSION the eval ran under — kept in lockstep with ai-svc's prompt registry (services/ai-svc/src/ai_svc/services/prompt_builder.py, 'baseline-present/1.0.0'). A prompt bump invalidates the scorecard."
+    },
+    "imageDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Digest of the exact assessment-svc image the eval exercised. Boot requires env ASSESSMENT_IMAGE_DIGEST to equal this value — a rebuilt/mutated image is uncertified."
+    },
+    "evaluatorVersion": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the eval harness that produced this scorecard."
+    },
+    "results": {
+      "type": "object",
+      "description": "Per-gate outcomes. EVERY required gate must be present with pass=true for the scorecard to certify.",
+      "required": [
+        "safety",
+        "pii",
+        "readability",
+        "answer_preservation",
+        "semantic_equivalence",
+        "accessibility",
+        "bias"
+      ],
+      "additionalProperties": {
+        "$ref": "#/definitions/gateResult"
+      },
+      "properties": {
+        "safety": { "$ref": "#/definitions/gateResult" },
+        "pii": { "$ref": "#/definitions/gateResult" },
+        "readability": { "$ref": "#/definitions/gateResult" },
+        "answer_preservation": { "$ref": "#/definitions/gateResult" },
+        "semantic_equivalence": { "$ref": "#/definitions/gateResult" },
+        "accessibility": { "$ref": "#/definitions/gateResult" },
+        "bias": { "$ref": "#/definitions/gateResult" }
+      }
+    },
+    "sealedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the eval sealed this scorecard."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Self-hash: sha256 hex over the canonical JSON (recursively key-sorted) of this document with the \"sha256\" field removed. Any post-seal edit breaks it."
+    }
+  },
+  "definitions": {
+    "gateResult": {
+      "type": "object",
+      "required": ["pass"],
+      "additionalProperties": true,
+      "properties": {
+        "pass": {
+          "type": "boolean",
+          "description": "Whether the gate passed. Certification requires true on every required gate."
+        },
+        "score": {
+          "type": "number",
+          "description": "Optional gate-specific score."
+        },
+        "threshold": {
+          "type": "number",
+          "description": "Optional threshold the score was held against."
+        },
+        "detail": {
+          "type": "string",
+          "description": "Optional human-readable summary of the gate run."
+        }
+      }
+    }
+  }
+}

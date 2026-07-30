@@ -6,7 +6,7 @@ import type {
   BillingState, BillingPlan, PlanId, Learner,
   LearnerPlanInfo, LearnerUsageInfo, LearnerSubjectsInfo,
 } from "@mobile/shared";
-import { useApp, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
+import { useApp, useRouteIntent, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
@@ -69,7 +69,15 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   // uses. Never a hardcoded id.
   const learnersR = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
 
-  const [selected, setSelected] = React.useState<PlanId | null>(null);
+  // Deep-link context (web /parent/billing/upgrade?learnerId=…&plan=… parity,
+  // ADR 0021): the intent's query preselects the learner whose plan is being
+  // managed AND the target plan — the exact context the email/CTA carried.
+  const intent = useRouteIntent("billing");
+  const intentLearnerId = intent?.query.learnerId ?? intent?.learnerContext ?? null;
+  const intentPlan: PlanId | null =
+    intent?.query.plan === "pro" || intent?.query.plan === "premium" ? (intent.query.plan as PlanId) : null;
+
+  const [selected, setSelected] = React.useState<PlanId | null>(intentPlan);
   const [switching, setSwitching] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -107,7 +115,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   // button tap and never hardcoded: billing-svc rejects checkout outright
   // without termsAccepted (mirrors the web's per-plan consent checkbox).
   const [termsAgreed, setTermsAgreed] = React.useState(false);
-  const [checkoutLearnerId, setCheckoutLearnerId] = React.useState<string | null>(null);
+  const [checkoutLearnerId, setCheckoutLearnerId] = React.useState<string | null>(intentLearnerId);
   const [startingCheckout, setStartingCheckout] = React.useState(false);
   // True from the moment the browser hand-off happens until the re-read
   // subscription is no longer free. Entitlements are webhook-confirmed
@@ -381,7 +389,9 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   // learnersR is the same read the plan cards use — no second fetch, no
   // persona-literal fallback.
   const learnerList = learnersR.data ?? [];
-  const [learnerSel, setLearnerSel] = React.useState<string | null>(null);
+  // Seeded from the deep link's ?learnerId so the upgrade CTA lands on the
+  // EXACT learner it named; the in-screen picker still lets the parent switch.
+  const [learnerSel, setLearnerSel] = React.useState<string | null>(intentLearnerId);
   const learner = learnerList.find((l) => l.id === learnerSel) ?? learnerList[0];
 
   const learnerPlanR = useData<LearnerPlanInfo | undefined>(

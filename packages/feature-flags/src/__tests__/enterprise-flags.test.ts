@@ -49,7 +49,11 @@ describe("resolveEnterpriseFlags", () => {
       // Agentic Main Brain monitor: scorecard-gated, OFF until a passing
       // production scorecard exists for monitor-agent@<version>.
       monitorAgenticMode: false,
-      adaptiveBaselineV2: false,
+      adaptiveBaselineV2: true,
+      // LLM-personalized baseline pool: kill-switch semantics like
+      // adaptiveBaselineV2 — every failure mode already falls back to the
+      // reviewed bank, so unset must not silently disable the shipped path.
+      baselineLlmPersonalization: true,
       generatedLessons: false,
       stageRealSpeechCapture: false,
       // ADR 0009: the retired client-authoritative baseline stays OFF (410)
@@ -58,12 +62,6 @@ describe("resolveEnterpriseFlags", () => {
       // Evidence-ledger synthesis ships ON — submissions still persist when
       // an operator turns it off, so the safe default is enabled.
       evidenceProfileSynthesis: true,
-      // Role Home Framework waves: staged rollout, legacy homes render until
-      // a deployment opts in (rollback = unset the var).
-      homeFrameworkW2: false,
-      homeFrameworkW3: false,
-      homeFrameworkW4: false,
-      homeFrameworkW5: false,
     });
   });
 

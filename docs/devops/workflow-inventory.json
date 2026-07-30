@@ -81,7 +81,7 @@
       "variables": ["EXPO_PUBLIC_API_URL"],
       "status": "PASS — shell note fixed in this audit",
       "disposition": "Canonical — retained",
-      "notes": "Preflight fails fast when EXPO_TOKEN / projectId unconfigured (no silent skip). appVersion runtimeVersion policy prevents incompatible OTA."
+      "notes": "Preflight fails fast when EXPO_TOKEN / projectId unconfigured (no silent skip). fingerprint runtimeVersion policy plus the blocking pre-publish gate (scripts/ci/check-ota-native-safety.mjs) prevents incompatible OTA."
     },
     {
       "file": ".github/workflows/sbom-sign.yml",

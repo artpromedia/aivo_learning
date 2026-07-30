@@ -80,8 +80,12 @@ function walk(dir, ext = /\.(ts|tsx)$/) {
     let entries;
     try { entries = readdirSync(cur, { withFileTypes: true }); } catch { continue; }
     for (const entry of entries) {
-      if (EXCLUDED_PATH_PARTS.has(entry.name)) continue;
       const full = path.join(cur, entry.name);
+      // `build` is excluded as build OUTPUT, but an App Router ROUTE SEGMENT
+      // named build/ (e.g. api/brain/[learnerId]/build/route.ts) is source —
+      // skipping it made this gate report the handler as backend_missing.
+      const isAppRouteSegment = entry.name === "build" && /[\\/]src[\\/]app[\\/]/.test(full);
+      if (EXCLUDED_PATH_PARTS.has(entry.name) && !isAppRouteSegment) continue;
       if (entry.isDirectory()) stack.push(full);
       else if (ext.test(entry.name) && !EXCLUDED_FILE_RE.test(entry.name)) out.push(full);
     }

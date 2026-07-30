@@ -537,6 +537,13 @@ export interface LessonStageSession {
   startedAt?: string | null;
   completedAt?: string | null;
   xpEarned?: number | null;
+  /** GEN-ED Curriculum Alignment: persisted run provenance (lesson_sessions
+   * columns, migration 0132/0182) exposed by learning-svc session GET so the
+   * learner-facing "Why this lesson?" chip reads REAL provenance — when the
+   * row has none, these are null and the chip falls back honestly. */
+  schoolingMode?: string | null;
+  curriculumSource?: string | null;
+  curriculumProvenance?: Record<string, unknown> | null;
   stagePlan: { beats: TutorStageBeat[] };
   /** Durable beat cursor — lets a resumed session continue where the learner left off. */
   beatProgress?: BeatProgress | null;

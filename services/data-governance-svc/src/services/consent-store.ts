@@ -1,11 +1,33 @@
 /**
- * Consent ledger (Sprint 5). Append-style: each grant/revoke is a new
- * record; the current state for a (subject, consentType) is the latest
- * row. Models COPPA verifiable parental consent — the `actorId`/`method`
- * capture who verified and how. In-memory like the other Sprint-5 stores;
- * the Postgres `consents` table backs it in production.
+ * Consent ledger (Sprint 5 → durable, ADR 0014 Decision 7).
+ *
+ * Append-style: each grant/revoke is reflected in the canonical Postgres
+ * `consents` table (@aivo/db data-governance schema) — the SAME table
+ * brain-svc's clone-job worker reads its COPPA gate from:
+ *
+ *   SELECT 1 FROM consents
+ *    WHERE subject_id = $1 AND granted = true AND revoked_at IS NULL
+ *      AND consent_type IN ('child_data_collection','ai_personalization')
+ *
+ * The previous implementation kept the ledger in process memory, so in the
+ * microservice topology NOTHING ever wrote the durable table and the COPPA
+ * gate could never open. This store makes the semantics durable and
+ * gate-correct:
+ *
+ *   • grant   — refreshes the latest (subject, consentType) row to
+ *               granted=true / revoked_at=NULL (idempotent re-grant never
+ *               duplicates rows), inserting when none exists;
+ *   • revoke  — stamps EVERY active grant for (subject, consentType) with
+ *               granted=false + revoked_at (so no historical row keeps the
+ *               worker predicate satisfied) and appends a revocation record.
+ *
+ * `selectConsentStore` mirrors deletion-store/dpa-store: Postgres when a
+ * drizzle client exists, in-memory only outside production (fail closed in
+ * production — a restart must never forget a parent's consent decision).
  */
 import { randomUUID } from "node:crypto";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { consents } from "@aivo/db";
 
 export interface ConsentRecord {
   id: string;
@@ -34,48 +56,11 @@ export interface RecordConsentInput {
   policyVersion?: string | null;
 }
 
-const ledger: ConsentRecord[] = [];
-
-export function clearConsentStoreForTest(): void {
-  ledger.length = 0;
-}
-
-export function recordConsent(input: RecordConsentInput): ConsentRecord {
-  const rec: ConsentRecord = {
-    id: randomUUID(),
-    tenantId: input.tenantId ?? null,
-    subjectId: input.subjectId,
-    subjectType: input.subjectType ?? "learner",
-    consentType: input.consentType,
-    granted: input.granted,
-    actorId: input.actorId ?? null,
-    actorRole: input.actorRole ?? null,
-    method: input.method ?? null,
-    policyVersion: input.policyVersion ?? null,
-    revokedAt: null,
-    createdAt: new Date().toISOString(),
-  };
-  ledger.push(rec);
-  return rec;
-}
-
-/** Revoke the latest active grant for (subject, consentType). */
-export function revokeConsent(args: {
+export interface RevokeConsentInput {
   subjectId: string;
   consentType: string;
   actorId?: string | null;
   actorRole?: string | null;
-}): ConsentRecord | null {
-  const revocation = recordConsent({
-    subjectId: args.subjectId,
-    consentType: args.consentType,
-    granted: false,
-    actorId: args.actorId,
-    actorRole: args.actorRole,
-    method: "revocation",
-  });
-  revocation.revokedAt = revocation.createdAt;
-  return revocation;
 }
 
 export interface ConsentSearch {
@@ -84,24 +69,337 @@ export interface ConsentSearch {
   tenantScope?: string[];
 }
 
-export function searchConsents(search: ConsentSearch = {}): ConsentRecord[] {
-  return ledger
-    .filter((c) => (search.subjectId ? c.subjectId === search.subjectId : true))
-    .filter((c) => (search.consentType ? c.consentType === search.consentType : true))
-    .filter((c) =>
-      search.tenantScope ? c.tenantId !== null && search.tenantScope.includes(c.tenantId) : true,
-    )
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+export interface ConsentStore {
+  record(input: RecordConsentInput): Promise<ConsentRecord>;
+  revoke(input: RevokeConsentInput): Promise<ConsentRecord | null>;
+  search(search?: ConsentSearch): Promise<ConsentRecord[]>;
+  current(subjectId: string): Promise<Record<string, boolean>>;
 }
 
-/** Current effective grant state per consentType for a subject. */
-export function currentConsents(subjectId: string): Record<string, boolean> {
-  const latest = new Map<string, ConsentRecord>();
-  for (const c of ledger.filter((c) => c.subjectId === subjectId)) {
-    const prev = latest.get(c.consentType);
-    if (!prev || c.createdAt > prev.createdAt) latest.set(c.consentType, c);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
+
+/** uuid columns reject non-uuid input; treat anything else as absent. */
+const uuidOrNull = (v: string | null | undefined): string | null => (isUuid(v) ? v : null);
+
+// ── in-memory implementation (tests / dbless local dev only) ────────────────
+
+export class InMemoryConsentStore implements ConsentStore {
+  private ledger: ConsentRecord[] = [];
+
+  clear(): void {
+    this.ledger.length = 0;
   }
-  const out: Record<string, boolean> = {};
-  for (const [type, rec] of latest) out[type] = rec.granted;
-  return out;
+
+  async record(input: RecordConsentInput): Promise<ConsentRecord> {
+    if (!input.granted) {
+      const revoked = await this.revoke({
+        subjectId: input.subjectId,
+        consentType: input.consentType,
+        actorId: input.actorId,
+        actorRole: input.actorRole,
+      });
+      if (revoked) return revoked;
+    }
+    const now = new Date().toISOString();
+    const existing = this.latestFor(input.subjectId, input.consentType);
+    if (existing && input.granted) {
+      // Idempotent re-grant: refresh in place, never duplicate.
+      existing.granted = true;
+      existing.revokedAt = null;
+      existing.actorId = input.actorId ?? existing.actorId;
+      existing.actorRole = input.actorRole ?? existing.actorRole;
+      existing.method = input.method ?? existing.method;
+      existing.policyVersion = input.policyVersion ?? existing.policyVersion;
+      return { ...existing };
+    }
+    const rec: ConsentRecord = {
+      id: randomUUID(),
+      tenantId: input.tenantId ?? null,
+      subjectId: input.subjectId,
+      subjectType: input.subjectType ?? "learner",
+      consentType: input.consentType,
+      granted: input.granted,
+      actorId: input.actorId ?? null,
+      actorRole: input.actorRole ?? null,
+      method: input.method ?? null,
+      policyVersion: input.policyVersion ?? null,
+      revokedAt: input.granted ? null : now,
+      createdAt: now,
+    };
+    this.ledger.push(rec);
+    return { ...rec };
+  }
+
+  async revoke(input: RevokeConsentInput): Promise<ConsentRecord | null> {
+    const now = new Date().toISOString();
+    for (const rec of this.ledger) {
+      if (
+        rec.subjectId === input.subjectId &&
+        rec.consentType === input.consentType &&
+        rec.revokedAt === null
+      ) {
+        rec.granted = false;
+        rec.revokedAt = now;
+      }
+    }
+    const revocation: ConsentRecord = {
+      id: randomUUID(),
+      tenantId: null,
+      subjectId: input.subjectId,
+      subjectType: "learner",
+      consentType: input.consentType,
+      granted: false,
+      actorId: input.actorId ?? null,
+      actorRole: input.actorRole ?? null,
+      method: "revocation",
+      policyVersion: null,
+      revokedAt: now,
+      createdAt: now,
+    };
+    this.ledger.push(revocation);
+    return { ...revocation };
+  }
+
+  async search(search: ConsentSearch = {}): Promise<ConsentRecord[]> {
+    return this.ledger
+      .filter((c) => (search.subjectId ? c.subjectId === search.subjectId : true))
+      .filter((c) => (search.consentType ? c.consentType === search.consentType : true))
+      .filter((c) =>
+        search.tenantScope
+          ? c.tenantId !== null && search.tenantScope.includes(c.tenantId)
+          : true,
+      )
+      .map((c) => ({ ...c }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  async current(subjectId: string): Promise<Record<string, boolean>> {
+    const latest = new Map<string, ConsentRecord>();
+    for (const c of this.ledger.filter((c) => c.subjectId === subjectId)) {
+      const prev = latest.get(c.consentType);
+      if (!prev || c.createdAt >= prev.createdAt) latest.set(c.consentType, c);
+    }
+    const out: Record<string, boolean> = {};
+    for (const [type, rec] of latest) out[type] = rec.granted;
+    return out;
+  }
+
+  private latestFor(subjectId: string, consentType: string): ConsentRecord | undefined {
+    let best: ConsentRecord | undefined;
+    for (const c of this.ledger) {
+      if (c.subjectId !== subjectId || c.consentType !== consentType) continue;
+      if (!best || c.createdAt >= best.createdAt) best = c;
+    }
+    return best;
+  }
+}
+
+// ── Postgres implementation (the canonical, gate-visible store) ─────────────
+
+type ConsentRow = typeof consents.$inferSelect;
+
+function rowToRecord(row: ConsentRow): ConsentRecord {
+  return {
+    id: row.id,
+    tenantId: row.tenantId ?? null,
+    subjectId: row.subjectId,
+    subjectType: row.subjectType,
+    consentType: row.consentType,
+    granted: row.granted,
+    actorId: row.actorId ?? null,
+    actorRole: row.actorRole ?? null,
+    method: row.method ?? null,
+    policyVersion: row.policyVersion ?? null,
+    revokedAt: row.revokedAt ? row.revokedAt.toISOString() : null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export class PostgresConsentStore implements ConsentStore {
+  // Typed as `any` to keep dependencies light (dpa/deletion store precedent);
+  // the real drizzle client is exercised by the DB-gated integration tests.
+  constructor(private readonly db: any) {}
+
+  async record(input: RecordConsentInput): Promise<ConsentRecord> {
+    if (!isUuid(input.subjectId)) {
+      throw new Error("consent subjectId must be a UUID");
+    }
+    if (!input.granted) {
+      const revoked = await this.revoke({
+        subjectId: input.subjectId,
+        consentType: input.consentType,
+        actorId: input.actorId,
+        actorRole: input.actorRole,
+      });
+      // revoke always appends a revocation record, so this never falls through.
+      return revoked as ConsentRecord;
+    }
+    // Grant = refresh-or-insert on the latest (subject, type) row: an
+    // idempotent re-grant must not multiply rows, and refreshing clears any
+    // revoked_at so the worker predicate (granted AND revoked_at IS NULL)
+    // opens again.
+    const [latest] = await this.db
+      .select()
+      .from(consents)
+      .where(
+        and(eq(consents.subjectId, input.subjectId), eq(consents.consentType, input.consentType)),
+      )
+      .orderBy(desc(consents.createdAt))
+      .limit(1);
+    if (latest) {
+      const [row] = await this.db
+        .update(consents)
+        .set({
+          granted: true,
+          revokedAt: null,
+          tenantId: uuidOrNull(input.tenantId) ?? latest.tenantId,
+          subjectType: input.subjectType ?? latest.subjectType,
+          actorId: uuidOrNull(input.actorId) ?? latest.actorId,
+          actorRole: input.actorRole ?? latest.actorRole,
+          method: input.method ?? latest.method,
+          policyVersion: input.policyVersion ?? latest.policyVersion,
+        })
+        .where(eq(consents.id, latest.id))
+        .returning();
+      return rowToRecord(row);
+    }
+    const [row] = await this.db
+      .insert(consents)
+      .values({
+        tenantId: uuidOrNull(input.tenantId),
+        subjectId: input.subjectId,
+        subjectType: input.subjectType ?? "learner",
+        consentType: input.consentType,
+        granted: true,
+        actorId: uuidOrNull(input.actorId),
+        actorRole: input.actorRole ?? null,
+        method: input.method ?? null,
+        policyVersion: input.policyVersion ?? null,
+        revokedAt: null,
+      })
+      .returning();
+    return rowToRecord(row);
+  }
+
+  async revoke(input: RevokeConsentInput): Promise<ConsentRecord | null> {
+    if (!isUuid(input.subjectId)) {
+      throw new Error("consent subjectId must be a UUID");
+    }
+    const now = new Date();
+    // Stamp EVERY still-active row for (subject, type): the worker's gate
+    // predicate matches ANY granted+unrevoked row, so all of them must close.
+    await this.db
+      .update(consents)
+      .set({ granted: false, revokedAt: now })
+      .where(
+        and(
+          eq(consents.subjectId, input.subjectId),
+          eq(consents.consentType, input.consentType),
+          isNull(consents.revokedAt),
+        ),
+      );
+    // Append the revocation record (who revoked, when) — ledger semantics.
+    const [row] = await this.db
+      .insert(consents)
+      .values({
+        tenantId: null,
+        subjectId: input.subjectId,
+        subjectType: "learner",
+        consentType: input.consentType,
+        granted: false,
+        actorId: uuidOrNull(input.actorId),
+        actorRole: input.actorRole ?? null,
+        method: "revocation",
+        policyVersion: null,
+        revokedAt: now,
+      })
+      .returning();
+    return rowToRecord(row);
+  }
+
+  async search(search: ConsentSearch = {}): Promise<ConsentRecord[]> {
+    const conditions = [];
+    if (search.subjectId) {
+      if (!isUuid(search.subjectId)) return [];
+      conditions.push(eq(consents.subjectId, search.subjectId));
+    }
+    if (search.consentType) conditions.push(eq(consents.consentType, search.consentType));
+    if (search.tenantScope) {
+      const scope = search.tenantScope.filter((t) => isUuid(t));
+      if (scope.length === 0) return [];
+      conditions.push(inArray(consents.tenantId, scope));
+    }
+    const rows = await this.db
+      .select()
+      .from(consents)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(consents.createdAt));
+    return rows.map(rowToRecord);
+  }
+
+  async current(subjectId: string): Promise<Record<string, boolean>> {
+    if (!isUuid(subjectId)) return {};
+    const rows: ConsentRow[] = await this.db
+      .select()
+      .from(consents)
+      .where(eq(consents.subjectId, subjectId))
+      .orderBy(desc(consents.createdAt));
+    const out: Record<string, boolean> = {};
+    for (const row of rows) {
+      if (!(row.consentType in out)) out[row.consentType] = row.granted;
+    }
+    return out;
+  }
+}
+
+/**
+ * Pick the store at boot (deletion-store precedent). Production REQUIRES the
+ * Postgres store: an in-memory consent ledger silently kept brain-svc's
+ * COPPA gate closed forever (nothing wrote the table it reads) and forgot
+ * every recorded decision on restart.
+ */
+export function selectConsentStore(db: any | null | undefined): ConsentStore {
+  if (db) return new PostgresConsentStore(db);
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "data-governance-svc: DATABASE_URL / drizzle client required in production. " +
+        "InMemoryConsentStore must NOT be used in production — consent decisions " +
+        "would be lost on restart and the durable consents table (brain-svc's " +
+        "COPPA gate) would never be written.",
+    );
+  }
+  return new InMemoryConsentStore();
+}
+
+let STORE: ConsentStore = new InMemoryConsentStore();
+
+export function initConsentStoreFromDb(db: any | null | undefined): void {
+  STORE = selectConsentStore(db);
+}
+
+export function getConsentStore(): ConsentStore {
+  return STORE;
+}
+
+export function clearConsentStoreForTest(): void {
+  if (STORE instanceof InMemoryConsentStore) STORE.clear();
+}
+
+// ── thin module-level API (kept for the existing route/import contract) ─────
+
+export function recordConsent(input: RecordConsentInput): Promise<ConsentRecord> {
+  return STORE.record(input);
+}
+
+export function revokeConsent(input: RevokeConsentInput): Promise<ConsentRecord | null> {
+  return STORE.revoke(input);
+}
+
+export function searchConsents(search: ConsentSearch = {}): Promise<ConsentRecord[]> {
+  return STORE.search(search);
+}
+
+export function currentConsents(subjectId: string): Promise<Record<string, boolean>> {
+  return STORE.current(subjectId);
 }

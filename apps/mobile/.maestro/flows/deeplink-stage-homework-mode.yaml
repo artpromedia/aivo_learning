@@ -1,0 +1,35 @@
+# Deep link → tutor stage in HOMEWORK mode (ADR 0021).
+#
+# https://app.aivolearning.com/learner/stage/nova?mode=homework maps to
+# TutorStage with the ?mode query preserved in the RouteIntent and consumed as
+# the useLessonSession mode switch — the same switch the web stage page drives
+# from its query string. "nova" is an app-level tutor id (the tutor grid is
+# static), not seed data.
+#
+# The assertion is the stage's OWN chrome: the header exit control
+# (learner.lesson.breakEndSave) renders for every authenticated stage state —
+# loading, gates, and the live lesson alike — so the flow proves the stage
+# opened without depending on which honest state the seed's session lands in.
+appId: com.aivo.mobile
+name: deeplink-stage-homework-mode
+tags:
+  - learner
+  - deeplink
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- openLink:
+    link: "https://app.aivolearning.com/learner/stage/nova?mode=homework"
+    autoVerify: true
+# Stage chrome: the always-present header exit control.
+- extendedWaitUntil:
+    visible: "End lesson & save"
+    timeout: 30000
+# And we LEFT the learner home — its static quick card is gone.
+- assertNotVisible: "Calm Space"

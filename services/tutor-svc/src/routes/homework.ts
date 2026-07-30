@@ -5,7 +5,13 @@ import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
-import { fetchBrainContext, getFunctioningLevel } from "../lib/brain.js";
+import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
+import {
+  fetchCurriculumContext,
+  isAuthoritativeCurriculumContext,
+  toCurriculumFocus,
+  curriculumProvenanceColumns,
+} from "../lib/curriculum-context.js";
 import {
   checkLearnerSessionAccess,
   meterTutorSessionStart,
@@ -568,12 +574,25 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // AIVO-P1-11: record which approved brain/profile revision this homework
+      // session adapts from (all-null when degraded, never fabricated).
+      const brainIdentity = brainIdentityFrom(await fetchBrainContext(learnerId));
+      // GEN-ED Phase 7 (migration 0182): resolve the active curriculum once at
+      // session creation and persist its provenance. The assignment's own
+      // content still drives homework_context; curriculum_focus reports the
+      // active curriculum alongside it (the relationship reporting).
+      const startFocusSubject =
+        HOMEWORK_SUBJECT_TO_FOCUS[(assignment.detectedSubject || "OTHER").toUpperCase()] ||
+        (assignment.subject || "other").toLowerCase();
+      const curriculumContext = await fetchCurriculumContext(learnerId, startFocusSubject);
       const [session] = await db
         .insert(homeworkSessions)
         .values({
           homeworkAssignmentId: assignmentId,
           learnerId,
           tutorSku,
+          ...brainIdentity,
+          ...curriculumProvenanceColumns(curriculumContext),
           messages: [],
         })
         .returning();
@@ -752,13 +771,20 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const focusSubject =
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment?.detectedSubject || "OTHER").toUpperCase()] ||
         (assignment?.subject || "other").toLowerCase();
-      try {
-        const focus = await getActiveCurriculumFocus(db, session.learnerId, focusSubject);
-        if (focus) (brainContext as any).curriculum_focus = focus;
-      } catch (err) {
-        logger.error("Failed to load curriculum focus for homework (non-blocking)", {
-          err: String(err),
-        });
+      // GEN-ED Phase 7: resolver-first; the legacy curriculum_uploads read is
+      // only the fallback when the resolver is unreachable or degraded.
+      const curriculumContext = await fetchCurriculumContext(session.learnerId, focusSubject);
+      if (isAuthoritativeCurriculumContext(curriculumContext)) {
+        (brainContext as any).curriculum_focus = toCurriculumFocus(curriculumContext);
+      } else {
+        try {
+          const focus = await getActiveCurriculumFocus(db, session.learnerId, focusSubject);
+          if (focus) (brainContext as any).curriculum_focus = focus;
+        } catch (err) {
+          logger.error("Failed to load curriculum focus for homework (non-blocking)", {
+            err: String(err),
+          });
+        }
       }
 
       try {

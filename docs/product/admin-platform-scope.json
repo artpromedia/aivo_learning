@@ -1,0 +1,93 @@
+{
+  "description": "Machine-readable platform-scope decision for the admin roles (ADR 0015 / design handoff board 1l, PE-01/PE-05). Every admin web capability is declared here with its platform availability; the check-admin-platform-scope audit fails when an apps/web/src/app/admin route has no covering row or a row is missing its accountability fields. 'All web–mobile parity' is never claimed over these roles: their exclusions are documented, owned, and expiring below.",
+  "decision": "Option B — secure web handoff (PRODUCT-SPEC invariant 10): admin workspaces stay web-only; the native app resolves their links to the unsupported-link recovery surface with an 'Open on web' action on the same canonical path. The SPED approvals inbox is the single approved phase-2 native admin surface.",
+  "roles": ["district_admin", "school_admin", "sped_lead", "platform_admin"],
+  "mobileDeepLinkBehavior": "resolveDeepRoute returns {status:'unsupported'} for /admin/** paths; the shell renders the link-recovery card (RecoveryCard kind='unsupported') naming the canonical path with an 'Open on web' action — never a silent drop, never a partial native rendering of admin data.",
+  "secureWebHandoffBehavior": "The OS browser opens the canonical https URL on app.aivolearning.com; the web session authenticates through the standard sign-in (password/SSO/MFA) enforced by the web middleware. A short-lived signed handoff token (POST /auth/handoff, design doc 12) is NOT implemented today and no session-transfer claim is made; it is a review-date item on every row below.",
+  "capabilities": [
+    {
+      "id": "platform-console",
+      "title": "Platform console (safety, settings, root dashboard)",
+      "routes": ["admin", "admin/safety", "admin/settings"],
+      "roles": ["platform_admin"],
+      "platform": "webOnly",
+      "exception": "PE-01",
+      "rationale": "Platform-operator tooling carries tenant-wide blast radius (impersonation, feature flags, safety switches) and is used at a desk during incident response; a phone surface would add attack surface for the highest-privilege role without an operational need.",
+      "productOwner": "AIVO Product — Platform Operations lead",
+      "securityOwner": "AIVO Security Engineering",
+      "reviewDate": "2026-10-30"
+    },
+    {
+      "id": "compliance-console",
+      "title": "Compliance (residency, transition)",
+      "routes": ["admin/compliance"],
+      "roles": ["platform_admin"],
+      "platform": "webOnly",
+      "exception": "PE-01",
+      "rationale": "Data-residency and transition workflows are audited, multi-step legal operations reviewed on desktop with counsel; there is no interrupt-driven mobile moment, and partial mobile execution would fragment the audit trail.",
+      "productOwner": "AIVO Product — Trust & Compliance lead",
+      "securityOwner": "AIVO Security Engineering",
+      "reviewDate": "2026-10-30"
+    },
+    {
+      "id": "district-workspace",
+      "title": "District workspace (schools, staff, learners, classrooms, analytics, policies, SSO/SCIM, provisioning, exports, IEP oversight, invitations, curriculum library, devices, usage)",
+      "routes": ["admin/district"],
+      "roles": ["district_admin"],
+      "platform": "webOnly",
+      "exception": "PE-01",
+      "rationale": "District administration is dense multi-pane desk work (rosters, batch provisioning, SSO/SCIM configuration, exports) whose flows assume large screens and IT-managed browsers; the native app deliberately keeps district data off devices it does not manage. Interrupt-driven district needs (approvals) are tracked for the phase-2 native inbox review.",
+      "productOwner": "AIVO Product — District & Enterprise lead",
+      "securityOwner": "AIVO Security Engineering",
+      "reviewDate": "2026-10-30"
+    },
+    {
+      "id": "district-bulk-import",
+      "title": "District bulk imports (school CSV import, teacher CSV import)",
+      "routes": ["admin/district/schools/import", "admin/district/teachers/import"],
+      "roles": ["district_admin"],
+      "platform": "webOnly",
+      "exception": "PE-05",
+      "rationale": "Bulk CSV import needs desktop file tooling, dry-run diff review and large-table validation output; single-record creation has native-capable equivalents where the persona needs them (teacher provisioning is native for teachers). Mobile links out to the web importer.",
+      "productOwner": "AIVO Product — District & Enterprise lead",
+      "securityOwner": "AIVO Security Engineering",
+      "reviewDate": "2026-10-30"
+    },
+    {
+      "id": "school-workspace",
+      "title": "School workspace (classes, staff, learner provisioning, notifications, reports)",
+      "routes": ["admin/school"],
+      "roles": ["school_admin"],
+      "platform": "webOnly",
+      "exception": "PE-01",
+      "rationale": "School administration shares the district workspace's desk-bound shape (class management, staff roles, report review); the persona works from the front office on managed hardware. Approval-style interruptions route through the phase-2 native inbox review below.",
+      "productOwner": "AIVO Product — Schools lead",
+      "securityOwner": "AIVO Security Engineering",
+      "reviewDate": "2026-10-30"
+    },
+    {
+      "id": "school-bulk-import",
+      "title": "School bulk import (roster CSV)",
+      "routes": ["admin/school/import"],
+      "roles": ["school_admin"],
+      "platform": "webOnly",
+      "exception": "PE-05",
+      "rationale": "Same bulk-CSV constraints as the district importer: file tooling, dry-run diffs, and wide validation tables have no honest phone equivalent; mobile links out to the web importer.",
+      "productOwner": "AIVO Product — Schools lead",
+      "securityOwner": "AIVO Security Engineering",
+      "reviewDate": "2026-10-30"
+    },
+    {
+      "id": "sped-workspace",
+      "title": "SPED lead workspace (caseload, interventions, reviews)",
+      "routes": ["admin/school/sped"],
+      "roles": ["sped_lead"],
+      "platform": "webOnly",
+      "exception": "PE-01",
+      "rationale": "The SPED lead is the one interrupt-driven admin persona (review approvals arrive during the school day), so this exception is explicitly temporary: the SPED approvals inbox is the approved phase-2 native surface (design board 1l). Until it ships, reviews stay on the web where the full IEP evidence trail renders; the review date below is the checkpoint for the native inbox.",
+      "productOwner": "AIVO Product — Special Education lead",
+      "securityOwner": "AIVO Security Engineering",
+      "reviewDate": "2026-09-30"
+    }
+  ]
+}

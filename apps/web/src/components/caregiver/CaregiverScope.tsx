@@ -86,19 +86,7 @@ export function useCaregiverGrantedKeys(keys: readonly string[]): string[] {
   return keys.filter((k) => catalogueHasPermission(effective, k));
 }
 
-export function CaregiverScopeProvider({
-  children,
-  requireExplicitPick = false,
-}: {
-  children: React.ReactNode;
-  /**
-   * Doc-08 grant policy (Role Home Framework W5): with more than one
-   * accepted caregiver grant, select NOTHING until the caregiver makes a
-   * deliberate pick — no implicit cross-learner reads. Off by default so the
-   * legacy home keeps its first-grant behavior until the wave flag turns on.
-   */
-  requireExplicitPick?: boolean;
-}) {
+export function CaregiverScopeProvider({ children }: { children: React.ReactNode }) {
   const [learners, setLearners] = React.useState<AccessibleLearner[]>([]);
   const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
   const [effective, setEffective] = React.useState<EffectivePermissionResult | null>(null);
@@ -124,11 +112,12 @@ export function CaregiverScopeProvider({
             : null;
         if (current) {
           setActiveLearnerId(current);
-        } else if (onlyCaregiver.length === 1 || !requireExplicitPick) {
+        } else if (onlyCaregiver.length === 1) {
           setActiveLearnerId(onlyCaregiver[0].learnerId);
         } else {
-          // Multiple grants, no explicit choice yet: nothing is selected and
-          // nothing learner-scoped may load until the caregiver picks.
+          // Doc-08 grant policy: with multiple accepted grants and no explicit
+          // choice yet, nothing is selected and nothing learner-scoped may
+          // load until the caregiver makes a deliberate pick.
           setActiveLearnerId(null);
           setStatus("ready");
         }

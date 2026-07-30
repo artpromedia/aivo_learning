@@ -102,15 +102,21 @@ export default function BrainReviewPage() {
       setApproveErr(true);
       return;
     }
-    router.push(`/onboarding/create-pin?${qs}`);
+    // The explainable build step: the clone now exists (consent + approval
+    // just happened — the earliest COPPA allows it), so the watch experience
+    // renders the real build truthfully instead of being skipped.
+    router.push(`/onboarding/brain-build?${qs}`);
   };
 
+  // Truthful order: the Brain cannot be BUILT before review+consent (COPPA
+  // gate) — the old stepper showed "Build" as already done before the parent
+  // had reviewed or consented to anything.
   const steps: Step[] = [
     { label: t("stepper.assessment"), state: "done" },
     { label: t("stepper.baseline"), state: "done" },
-    { label: t("stepper.build"), state: "done" },
     { label: t("stepper.review"), state: "active" },
     { label: t("stepper.consent"), state: "todo" },
+    { label: t("stepper.build"), state: "todo" },
     { label: t("stepper.ready"), state: "todo" },
   ];
 

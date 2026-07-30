@@ -50,13 +50,30 @@ import type {
   RelationshipKind,
 } from "@/lib/contracts/learner-permissions";
 import { displayName } from "@aivo/identity-display";
+import Link from "next/link";
 import * as api from "@/lib/api";
+import type { BaselineReadiness } from "@/lib/api";
+import { entryForMember } from "@/lib/readiness/model";
+import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
+import { EvidenceStateBadge } from "@/components/parent/readiness/EvidenceStateBadge";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
 import { useParentLearners } from "../ParentLearnerContext";
 
 type Tab = "caregivers" | "therapists" | "invitations" | "activity";
+
+/**
+ * Canonical baseline readiness for the active learner (ADR 0014). Hub B
+ * renders the SAME RequirementChip / canonical evidence state as the per-
+ * learner Care-Team hub — read-only here, with a link to the Readiness
+ * Center — so the two hubs can never disagree. Null while unavailable
+ * (nothing rendered; never an invented state).
+ */
+const ReadinessContext = React.createContext<{ readiness: BaselineReadiness | null; learnerId: string | null }>({
+  readiness: null,
+  learnerId: null,
+});
 
 /**
  * Grant rows carry a `userId`; the care-team read carries names and emails for
@@ -112,6 +129,19 @@ export function TeamView() {
   const [loadFailed, setLoadFailed] = React.useState(false);
   const learnerId = activeLearner?.id;
   const memberFor = useMemberNames(learnerId);
+  const [readiness, setReadiness] = React.useState<BaselineReadiness | null>(null);
+
+  React.useEffect(() => {
+    if (!learnerId) return;
+    let cancelled = false;
+    setReadiness(null);
+    void api.getBaselineReadiness(learnerId).then((res) => {
+      if (!cancelled && res.status === "success" && res.data) setReadiness(res.data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [learnerId]);
   const reload = React.useCallback(async () => {
     if (!learnerId) return;
     setLoading(true);
@@ -155,6 +185,7 @@ export function TeamView() {
 
   return (
     <MemberNamesContext.Provider value={memberFor}>
+      <ReadinessContext.Provider value={{ readiness, learnerId: learnerId ?? null }}>
       <div>
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[14px] text-muted">{t("subtitle", { learner: learnerName })}</p>
@@ -252,6 +283,7 @@ export function TeamView() {
         />
       )}
       </div>
+      </ReadinessContext.Provider>
     </MemberNamesContext.Provider>
   );
 }
@@ -314,7 +346,12 @@ function GrantRow({
   reload: () => Promise<void>;
 }) {
   const t = useTranslations("parent.team");
+  const tct = useTranslations("parent.careTeam");
   const member = React.useContext(MemberNamesContext)(grant.userId);
+  // The SAME canonical requirement entry Hub A renders — read-only here, with
+  // a link to the Readiness Center (the two hubs must never disagree).
+  const { readiness, learnerId } = React.useContext(ReadinessContext);
+  const reqInfo = entryForMember(readiness, grant.userId);
   const [editing, setEditing] = React.useState(false);
   const [selected, setSelected] = React.useState<string[]>(grant.permissions);
   const [saving, setSaving] = React.useState(false);
@@ -345,6 +382,21 @@ function GrantRow({
           {t(`states.${grant.status}` as any) || grant.status}
         </span>
       </div>
+
+      {reqInfo && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-2.5 rounded-[12px] border border-default bg-surface/60 px-3 py-2.5">
+          <RequirementChip entry={reqInfo.entry} required={reqInfo.required} />
+          <EvidenceStateBadge entry={reqInfo.entry} />
+          {learnerId && (
+            <Link
+              href={`/parent/learners/${encodeURIComponent(learnerId)}/readiness`}
+              className="text-[12px] font-extrabold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {tct("readinessLink")}
+            </Link>
+          )}
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {grant.status === "ACCEPTED" && (
