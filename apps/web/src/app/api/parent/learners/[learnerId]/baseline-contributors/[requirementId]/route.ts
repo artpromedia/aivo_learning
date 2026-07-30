@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { fail, guard } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
+import { getDb } from "@/server/db/client";
 import { patchRequirement } from "@/server/services/assessment/baselineContributors";
 import { requireParentSagaContext, compositeResponse, clientIdempotencyKey } from "../shared";
 
@@ -43,6 +45,27 @@ export async function PATCH(
       dueAt: body.dueAt,
       idempotencyKey: clientIdempotencyKey(req),
     });
+
+    // Parent-PII child-record mutation — audited like its sibling routes.
+    try {
+      await appendAudit(await getDb(), {
+        tenantId: setup.actor.tenantId,
+        actorId: setup.actor.id,
+        actorRole: setup.actor.role,
+        action: "baseline_requirement_updated",
+        resource: `baseline-contributors/${learnerId}/${requirementId}`,
+        subjectId: learnerId,
+        details: {
+          required: body.required ?? null,
+          dueAtChanged: body.dueAt !== undefined,
+          partial: result.partial,
+          failedLeg: result.failedLeg ?? null,
+        },
+      });
+    } catch {
+      /* audit is best-effort; the composite result is returned regardless */
+    }
+
     return compositeResponse(result);
   });
 }

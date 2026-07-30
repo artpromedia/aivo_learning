@@ -19,16 +19,33 @@ import { serviceBaseUrl } from "@/lib/services/registry";
 
 const UPSTREAM_ROOT = "/api/assessments/baseline-policy-templates";
 
-export async function proxyBaselinePolicyRequest(
-  req: Request,
-  subPath: string,
-  init?: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" },
-): Promise<NextResponse> {
+/** The authorized admin actor, for route-level audit emission. */
+export interface BaselinePolicyAdmin {
+  actor: { id: string; role: string; tenantId: string };
+}
+
+/**
+ * Route-level gate: authenticated session with brain:write scope AND an
+ * admin role. Every route in this directory calls this FIRST — the auth
+ * check lives in the route file (auditable at the route boundary), and the
+ * proxy takes the authorized actor as a required argument so no caller can
+ * reach upstream without it.
+ */
+export async function requireBaselinePolicyAdmin(): Promise<BaselinePolicyAdmin | NextResponse> {
   const auth = await authorize("brain:write");
   if (auth instanceof NextResponse) return auth;
   if (!isAdmin(auth.actor.role)) {
     return fail("FORBIDDEN", "District/school administrators only", 403);
   }
+  return auth as BaselinePolicyAdmin;
+}
+
+export async function proxyBaselinePolicyRequest(
+  req: Request,
+  subPath: string,
+  auth: BaselinePolicyAdmin,
+  init?: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" },
+): Promise<NextResponse> {
   const base = serviceBaseUrl("assessment");
   if (!base) {
     return fail(

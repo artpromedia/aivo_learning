@@ -61,7 +61,13 @@ function walk(dir, out = []) {
 function run() {
   const files = SCAN_DIRS.flatMap((d) => walk(d));
   const personaAlt = PERSONA_LITERALS.join("|");
-  const roleRe = /\?\?\s*role\b/;
+  // `<expr> ?? role` where the falling-back expression is an IDENTITY (id,
+  // sub, userId…) — a role string is never a user id. A ROLE-to-role
+  // fallback (`assessRole ?? role`, `activeRole ?? role`) is legitimate
+  // role resolution, not an identity bug, so a left operand that is itself
+  // *Role-named is excluded (checked via the captured prefix — a naive
+  // lookbehind is defeated by the whitespace before `??`).
+  const roleRe = /(?:(\S+)\s*)?\?\?\s*role\b/;
   const personaRe = new RegExp(`\\?\\?\\s*"(?:${personaAlt})"`);
   const idVarAlt = ID_VARS.join("|");
   const emptyIdRe = new RegExp(`\\b(?:${idVarAlt})\\s*=\\s*currentUser\\?\\.[A-Za-z]+\\s*\\?\\?\\s*""`);
@@ -72,7 +78,8 @@ function run() {
     lines.forEach((ln, i) => {
       // Ignore comments.
       const code = ln.replace(/\/\/.*$/, "");
-      if (roleRe.test(code)) {
+      const roleHit = code.match(roleRe);
+      if (roleHit && !(roleHit[1] && /[Rr]ole$/.test(roleHit[1]))) {
         push("P0", file, i + 1, "identity falls back to the role string (`?? role`) — use useSessionUserId(); a role is not a user id", ln.trim());
       }
       const persona = code.match(personaRe);

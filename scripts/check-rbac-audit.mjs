@@ -814,6 +814,19 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   /\bauthorizeLearnerAccess\s*\(/,        // assessment-svc {sensory,accessibility}-profile
   /\bisParentOrAcceptedCaregiver\s*\(/,   // assessment-svc/src/routes/parent-assessment.ts
   /\bisServiceCaller\s*\(/,               // tutor-svc/src/lib/scope.ts service-token bypass
+  // Care-team baseline readiness (ADR 0014) ownership gates:
+  //   readAccessFor(db, user, learner) — assessment-svc baseline-requirements:
+  //     parent-of-record / same-tenant org roles / ACCEPTED care-team link
+  //     only, tenant compared inline, fail closed (null → 403 at every site).
+  //   resolveParentLearnerAccess(actor, learnerId) — apps/web family access:
+  //     learners row filtered by tenantId AND guardianIds arrayContains the
+  //     actor, fail closed (404 at every site).
+  //   requireParentSagaContext(learnerId) — apps/web baseline-contributors
+  //     shared gate: authorize() + role===parent + resolveParentLearnerAccess,
+  //     fail closed before any saga leg runs.
+  /\breadAccessFor\s*\(/,
+  /\bresolveParentLearnerAccess\s*\(/,
+  /\brequireParentSagaContext\s*\(/,
   // family-svc therapist routes resolve `caseloadIds(...)` and then assert
   // `caseloadIds.includes(learnerId)` or `inArray(...table, caseloadIds)`.
   // Recognizing the helper call itself is sufficient — the helper returns

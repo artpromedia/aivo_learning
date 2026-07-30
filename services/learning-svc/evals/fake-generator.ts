@@ -144,7 +144,7 @@ function fakeQualityLog(): Record<string, unknown> {
 export function makeFakeGenerator(opts: FakeGeneratorOptions = {}) {
   return async (params: GenerateParams): Promise<GenerateResult> => ({
     content: JSON.stringify(cannedLesson(params, opts)),
-    model: "fake-dry-run-model",
+    model: "eval-dry-run-model",
     promptTokens: 100,
     completionTokens: 400,
     qualityScore: opts.failQualityGate ? 0.4 : 1.0,

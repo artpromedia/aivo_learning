@@ -305,7 +305,9 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
       {/* Waive sheet — reason picker + optional note; server-confirmed only. */}
       <Modal visible={waiving !== null} transparent animationType="fade" onRequestClose={() => setWaiving(null)}>
         <Pressable style={s.sheetBackdrop} onPress={() => setWaiving(null)}>
-          <Pressable style={s.sheet} onPress={() => {}}>
+          {/* Taps inside the sheet must not fall through to the dismissing
+              backdrop — stopPropagation is the intent, not a click target. */}
+          <Pressable style={s.sheet} onPress={(e) => e.stopPropagation()}>
             <Text style={s.sheetTitle}>{t("waiveSheet.title")}</Text>
             {waiving?.member?.displayName ? <Text style={s.sheetMember}>{waiving.member.displayName}</Text> : null}
             <Text style={s.sheetLabel}>{t("waiveSheet.reasonLabel")}</Text>

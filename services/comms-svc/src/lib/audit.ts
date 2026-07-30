@@ -27,7 +27,11 @@ export type CommsAuditEventType =
   | "SAFETY_ALERT_DISPATCHED"
   | "BILLING_ALERT_DISPATCHED"
   | "BILLING_NOTIFICATION_DELIVERED"
-  | "BASELINE_READINESS_NOTIFICATION_DELIVERED";
+  | "BASELINE_READINESS_NOTIFICATION_DELIVERED"
+  // Non-notifiable readiness event acked (and thereby retired from the
+  // upstream outbox) — the durable trace that it arrived and why it was
+  // skipped, since the ack leaves no other evidence.
+  | "BASELINE_READINESS_NOTIFICATION_SKIPPED";
 
 export interface EmitCommsAuditInput {
   db: any;
