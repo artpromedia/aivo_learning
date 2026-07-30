@@ -114,7 +114,14 @@ export function middleware(req: NextRequest): NextResponse {
   return withAdminNoindex(withSecurityHeaders(NextResponse.next()), pathname);
 }
 
-/** Apply to everything except Next internals + static assets. */
+/**
+ * Apply to everything except Next internals, static assets and /.well-known.
+ * The .well-known exclusion is load-bearing: the app-association files
+ * (apple-app-site-association, assetlinks.json — served by route handlers in
+ * src/app/.well-known/) must reach Apple/Google fetchers as a direct 200 JSON
+ * response; locale redirects/rewrites or any future middleware logic must
+ * never be able to intercept them.
+ */
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|mp4)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|\\.well-known/|.*\\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|mp4)$).*)"],
 };

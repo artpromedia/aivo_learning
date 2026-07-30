@@ -21,7 +21,7 @@ recorded.
 | Android application id | `com.aivo.mobile` |
 | EAS project | `fb7fb48b-4d54-42f5-af77-eeaff23cb2e1`, owner `aivo-ai-learning-tech-inc` |
 | EAS profiles | `development`, `preview`, `production` (+ `submit.production` / `submit.internal`) |
-| Update channel | `production`, runtimeVersion policy `appVersion` |
+| Update channel | `production`, runtimeVersion policy `fingerprint` |
 | Associated domain | `applinks:app.aivolearning.com`; custom scheme `aivo` |
 | New architecture | disabled (`newArchEnabled: false`) |
 | Test commands | `npm run typecheck`, `npm test`, `npm run test:components`, `npm run audit:copy`, `npm run audit:design` |

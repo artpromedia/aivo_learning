@@ -569,3 +569,75 @@ jobs:
           path: e2e/playwright-report
           retention-days: 14
           if-no-files-found: ignore
+
+  # Cross-platform release floor: CI must never report green while the Mobile
+  # workflow for the SAME commit is red or still running. GitHub cannot express
+  # cross-workflow `needs`, so — following the repo's existing API-assertion
+  # pattern (actions/github-script, cf. deploy-production.yml) — this job asks
+  # the Actions API for the mobile.yml run matching this exact head SHA:
+  #   * no run exists        → PASS: the commit touched none of the Mobile
+  #     workflow's path filters, so no mobile revalidation was ever owed;
+  #   * concluded success    → PASS;
+  #   * concluded anything else → FAIL;
+  #   * still queued/in-progress → poll (Mobile's jobs cap at 20 min), then
+  #     FAIL — never skip — if it has not concluded inside the wait budget.
+  cross-platform-status:
+    needs: [verify, release-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read # listWorkflowRuns on mobile.yml
+    steps:
+      - name: Assert the Mobile workflow is green for this SHA
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // For PRs, mobile.yml runs against the PR head SHA, while this job's
+            // context.sha is the synthetic merge commit — compare on the head SHA.
+            const headSha =
+              context.eventName === "pull_request"
+                ? context.payload.pull_request.head.sha
+                : context.sha;
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+            const deadline = Date.now() + 20 * 60 * 1000; // Mobile jobs have a 20-min ceiling
+            for (;;) {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: "mobile.yml",
+                head_sha: headSha,
+                per_page: 100,
+              });
+              const runs = data.workflow_runs ?? [];
+              if (runs.length === 0) {
+                // Path filters mean a run is created at push time or never; by the
+                // time verify+release-gate have finished, "none" is definitive.
+                core.notice(
+                  `No Mobile workflow run exists for ${headSha} — the commit matched none of mobile.yml's path filters, so no mobile check is owed.`,
+                );
+                return;
+              }
+              runs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+              const run = runs[0];
+              if (run.status === "completed") {
+                if (run.conclusion === "success") {
+                  core.info(`Mobile workflow succeeded for ${headSha}: ${run.html_url}`);
+                  return;
+                }
+                core.setFailed(
+                  `Mobile workflow for ${headSha} concluded '${run.conclusion}' (${run.html_url}). ` +
+                    `Cross-platform status is NOT green — web/release results must not be reported green while mobile is red.`,
+                );
+                return;
+              }
+              if (Date.now() > deadline) {
+                core.setFailed(
+                  `Mobile workflow for ${headSha} is still '${run.status}' after the wait budget (${run.html_url}). ` +
+                    `Failing rather than skipping: a pending mobile pipeline must surface as a red check, not silence. Re-run this job once Mobile concludes.`,
+                );
+                return;
+              }
+              core.info(`Mobile run ${run.id} is '${run.status}' — waiting 30s…`);
+              await sleep(30_000);
+            }

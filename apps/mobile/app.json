@@ -6,7 +6,7 @@
     "scheme": "aivo",
     "version": "1.0.0",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/fb7fb48b-4d54-42f5-af77-eeaff23cb2e1",
@@ -48,6 +48,61 @@
               "scheme": "https",
               "host": "app.aivolearning.com",
               "pathPrefix": "/accept-invite"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/welcome"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/invite"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/reset-password"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/quiz"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/assessment"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/profile-review"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/learner"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/parent"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/caregiver"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/teacher"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/therapist"
             }
           ],
           "category": [

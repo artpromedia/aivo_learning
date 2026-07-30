@@ -26,8 +26,11 @@ Store / Play Store review, no reinstall.
 > go out over the air. It needs a new native build (`build` job) and a store
 > release. You don't have to police this by hand: the `fingerprint`
 > `runtimeVersion` policy (below) makes EAS detect it and withhold an incompatible
-> OTA on its own, and the workflow prints a warning when a push touches
-> native-affecting files.
+> OTA on its own, and the workflow runs a **blocking pre-publish gate**
+> (`scripts/ci/check-ota-native-safety.mjs`) before every `eas update` — it notes
+> native-affecting changes under the fingerprint policy, and refuses to publish
+> at all if `app.json` ever regresses to a non-fingerprint policy without the
+> matching version bump (or fails to parse).
 
 ## Versioning & version tags
 
@@ -131,5 +134,20 @@ GitHub → Actions → **Mobile** → Run workflow → set **build** = true and 
   fresh build), or it was built on a different channel. Check expo.dev → Updates
   and the build's channel / runtimeVersion.
 - **A fix won't take over OTA** → it's a native change; the workflow's
-  "Flag native-affecting changes" step will have warned. It needs a `build` +
+  "OTA native-safety gate" step will have said so in its `::notice` (fingerprint
+  isolation withheld the update from stale binaries). It needs a `build` +
   store release, not an update.
+
+## Universal links (deliberately NOT a catch-all)
+
+The Android intent filters in `app.json` and the AASA/assetlinks responses the
+web app serves (`apps/web/src/app/.well-known/`) claim **exactly** the
+first-party paths the app renders natively — `/accept-invite`, `/welcome`,
+`/invite`, `/reset-password`, `/quiz`, `/assessment`, `/profile-review` and the
+five role shells (`/learner`, `/parent`, `/caregiver`, `/teacher`,
+`/therapist`) — and **deliberately not `/`**. A catch-all would hijack every
+emailed or shared `app.aivolearning.com` link into the app, including admin
+consoles, marketing pages, legal/help content and web-only auth flows that
+have no native surface; those must keep opening in the browser. Full path
+list, env vars (Apple Team ID, Android signing fingerprints), rotation and
+verification runbook: `docs/mobile-app/19-app-links-and-aasa.md`.
