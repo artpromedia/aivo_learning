@@ -324,7 +324,11 @@ jobs:
 
       - name: Build for the iOS simulator (no code signing)
         run: |
-          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          WORKSPACE=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
+          if [ -z "$WORKSPACE" ]; then
+            echo "::error::expo prebuild produced no .xcworkspace under ios/"
+            exit 1
+          fi
           SCHEME=$(basename "$WORKSPACE" .xcworkspace)
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
             -configuration Release -sdk iphonesimulator \
