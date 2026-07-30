@@ -4,6 +4,7 @@
   "private": true,
   "main": "index.js",
   "scripts": {
+    "postinstall": "patch-package",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -51,6 +52,7 @@
     "babel-plugin-module-resolver": "^5.0.2",
     "jest": "29.7.0",
     "jest-expo": "52.0.6",
+    "patch-package": "^8.0.1",
     "playwright-core": "^1.61.1",
     "react-test-renderer": "18.3.1",
     "sharp": "^0.34.5",
