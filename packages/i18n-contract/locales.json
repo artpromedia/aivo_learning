@@ -455,7 +455,13 @@
     "Programme",
     "Active",
     "Points",
-    "+{xp} XP"
+    "+{xp} XP",
+    "×{weight}",
+    "/ {max}",
+    "{count, plural, one {# pt} other {# pts}}",
+    "Option {number}",
+    "Question",
+    "Questions"
   ],
   "tutorNames": [
     "Nova",

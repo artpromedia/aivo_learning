@@ -869,6 +869,17 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "XXXX-XXXX-XXXX",
   "{used} / {limit} min",
   "Menu",
+  // Verified identical after translation (mobile teacher quizzes/assignments
+  // merge): two ICU-only templates ("×{weight}", "/ {max}") that are
+  // locale-invariant by design, the compact points chip whose "pt/pts"
+  // abbreviation es/fr/pt use as-is (de "Pkt.", zh/ja/ko/ar/hi translate it),
+  // and three fr homographs ("Option {number}" is also the natural de string).
+  "×{weight}",
+  "/ {max}",
+  "{count, plural, one {# pt} other {# pts}}",
+  "Option {number}",
+  "Question",
+  "Questions",
 ];
 
 /* ============================================================================
