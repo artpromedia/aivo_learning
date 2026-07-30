@@ -49,6 +49,32 @@ export const EVENTS = {
   TUTOR_ADDON_DEACTIVATED: "tutor.addon.deactivated",
   SAFETY_CRISIS_DETECTED: "safety.crisis.detected",
   ANALYTICS_EGRESS_EMITTED: "analytics.egress.emitted",
+  // Care-Team Baseline Readiness (ADR 0014): relationship lifecycle,
+  // canonical assessment evidence, requirement policy and readiness gates.
+  // family-svc publishes relationship.*; assessment-svc publishes
+  // assessment.* / baseline.*; brain-svc + BFFs consume.
+  RELATIONSHIP_INVITED: "relationship.invited",
+  RELATIONSHIP_ACCEPTED: "relationship.accepted",
+  RELATIONSHIP_DECLINED: "relationship.declined",
+  RELATIONSHIP_EXPIRED: "relationship.expired",
+  RELATIONSHIP_SUSPENDED: "relationship.suspended",
+  RELATIONSHIP_REACTIVATED: "relationship.reactivated",
+  RELATIONSHIP_REVOKED: "relationship.revoked",
+  ASSESSMENT_DRAFT_SAVED: "assessment.draft_saved",
+  ASSESSMENT_SUBMITTED: "assessment.submitted",
+  ASSESSMENT_SYNC_PENDING: "assessment.sync_pending",
+  ASSESSMENT_SYNC_FAILED: "assessment.sync_failed",
+  ASSESSMENT_CANONICAL_COMPLETED: "assessment.canonical_completed",
+  ASSESSMENT_INVALIDATED: "assessment.invalidated",
+  BASELINE_REQUIREMENTS_CHANGED: "baseline.requirements_changed",
+  BASELINE_READINESS_CHANGED: "baseline.readiness_changed",
+  BASELINE_STARTED: "baseline.started",
+  BASELINE_FINALIZED: "baseline.finalized",
+  // Honest content-source labels (ADR 0014): EVERY assessment-item and
+  // lesson-script serve emits its source mode — fallbacks are evented with
+  // reasons, never silent.
+  ASSESSMENT_ITEM_SOURCE_SERVED: "assessment.item.source_served",
+  LESSON_SOURCE_SERVED: "lesson.source_served",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -440,4 +466,73 @@ export interface SpeechBuddyQuestAssignedPayload {
   /** Short imperative quest string, already localised. */
   quest: string;
   skill: SkillTag;
+}
+
+// ── Care-Team Baseline Readiness payloads (ADR 0014) ───────────────────────
+
+/** relationship.* lifecycle payload — PII-safe (ids only, no emails/names). */
+export interface RelationshipLifecyclePayload {
+  learnerId: string;
+  /** Relationship row id in learner_parents/teachers/caregivers/therapists. */
+  relationshipId: string;
+  role: "parent" | "caregiver" | "teacher" | "therapist";
+  /** Adult user id when bound to an account. */
+  userId?: string | null;
+  /** parent_suspended | parent_removed | plan_downgrade | invite_expired | … */
+  reason?: string;
+}
+
+/** assessment.* canonical-evidence payload. */
+export interface AssessmentEvidencePayload {
+  learnerId: string;
+  /** parent_assessments | teacher_assessments | therapist_assessments */
+  canonicalSourceType: string;
+  canonicalSourceId: string;
+  respondentUserId?: string | null;
+  respondentRole: "parent" | "caregiver" | "teacher" | "therapist";
+  relationshipId?: string | null;
+  instrumentVersion?: string | null;
+  /** Whether the submission met the requirement-grade completeness contract. */
+  requirementGrade: boolean;
+}
+
+/** baseline.requirements_changed / baseline.readiness_changed payload. */
+export interface BaselineReadinessChangedPayload {
+  learnerId: string;
+  requirementSetId: string;
+  requirementSetVersion: number;
+  policyHash: string;
+  canStart: boolean;
+  canFinalize: boolean;
+  /** Structured blocker codes only — never narratives or member names. */
+  blockerCodes: string[];
+  readinessSnapshotId?: string | null;
+}
+
+/** baseline.started / baseline.finalized payload. */
+export interface BaselineLifecyclePayload {
+  learnerId: string;
+  sessionId: string;
+  requirementSetId?: string | null;
+  requirementSetVersion?: number | null;
+  policyHash?: string | null;
+  readinessSnapshotId?: string | null;
+}
+
+/**
+ * assessment.item.source_served / lesson.source_served payload — the honest
+ * content-source event every serve MUST emit (no silent fallback).
+ */
+export interface ContentSourceServedPayload {
+  learnerId: string;
+  sessionId: string;
+  /** llm_generated | reviewed_bank | reviewed_bank_fallback | observational
+   *  (items) · generated | generated_reviewed | authored | authored_fallback
+   *  (lessons). */
+  sourceMode: string;
+  /** Set iff a fallback served — the reason is mandatory, never silent. */
+  fallbackReason?: string | null;
+  model?: string | null;
+  promptVersion?: string | null;
+  contentHash?: string | null;
 }

@@ -1303,6 +1303,27 @@
    "when": 1786155428000,
    "tag": "0185_evidence_bundle_storage_columns",
    "breakpoints": true
+  },
+  {
+   "idx": 184,
+   "version": "7",
+   "when": 1786155488000,
+   "tag": "0186_baseline_readiness_domain",
+   "breakpoints": true
+  },
+  {
+   "idx": 185,
+   "version": "7",
+   "when": 1786155548000,
+   "tag": "0187_baseline_generated_items",
+   "breakpoints": true
+  },
+  {
+   "idx": 186,
+   "version": "7",
+   "when": 1786155608000,
+   "tag": "0188_lesson_source_provenance",
+   "breakpoints": true
   }
  ]
 }

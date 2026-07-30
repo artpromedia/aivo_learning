@@ -1,0 +1,242 @@
+{
+  "version": "1.0.0",
+  "adr": "docs/adr/0014-baseline-readiness-and-ai-content-delivery.md",
+  "designHandoff": "design_handoff_baseline_readiness/",
+  "readinessVersion": "baseline-readiness-2.0",
+  "migrations": [
+    "packages/db/drizzle/0186_baseline_readiness_domain.sql",
+    "packages/db/drizzle/0187_baseline_generated_items.sql",
+    "packages/db/drizzle/0188_lesson_source_provenance.sql"
+  ],
+  "serviceOwnership": {
+    "family-svc": [
+      "care-team relationships",
+      "invitations lifecycle",
+      "seat/plan entitlements",
+      "relationship permissions",
+      "relationship events"
+    ],
+    "assessment-svc": [
+      "adult instruments + canonical submissions",
+      "baseline requirement sets",
+      "requirement evidence resolution",
+      "baseline readiness",
+      "baseline sessions + pinning",
+      "LLM assessment-item orchestration + provenance",
+      "baseline finalization",
+      "readiness snapshots"
+    ],
+    "brain-svc": [
+      "clone job consumption",
+      "canonical readiness recheck",
+      "approved profile consumption",
+      "teach gate"
+    ],
+    "learning-svc": [
+      "adaptive lesson plan",
+      "LLM lesson-script orchestration",
+      "lesson source provenance",
+      "lesson quality gates",
+      "lesson session evidence"
+    ],
+    "ai-svc": [
+      "model gateway",
+      "prompt execution",
+      "structured generation",
+      "safety and quality evaluation",
+      "NO authority over assessment truth, requirement completion, curriculum authority, or scoring"
+    ],
+    "web-mobile-bff": [
+      "user-session enforcement",
+      "composed invite+requirement workflows",
+      "honest presentation of persisted outcomes",
+      "NO independent readiness source of truth"
+    ]
+  },
+  "defects": [
+    {
+      "id": "DEF-01",
+      "summary": "Adaptive Baseline V2 serves a frozen approved item bank, not runtime LLM-generated learner items",
+      "evidence": "services/assessment-svc/src/services/assessment-bank-db.ts:66-104",
+      "resolution": "Blueprint-constrained LLM presentation pipeline (AIVO_BASELINE_ITEM_MODE) over the frozen bank; bank stays measurement authority",
+      "regressionTest": "services/assessment-svc/test/baseline-item-presentation.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-02",
+      "summary": "Legacy LLM baseline generation silently falls back to a curated bank",
+      "evidence": "services/assessment-svc/src/routes/learner-baseline.ts:1368-1487; services/assessment-svc/src/services/baseline-fallback.ts:115-133",
+      "resolution": "Legacy path already labels fallback (generated:false, fallbackReason); retired from production routing; V2 pipeline events every serve with source mode",
+      "regressionTest": "services/assessment-svc/test/baseline-item-presentation.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-03",
+      "summary": "Active web/mobile Lesson Shell serves authored templates when generated lessons are disabled",
+      "evidence": "services/learning-svc/src/routes/lesson-shell.ts:569-618",
+      "resolution": "AIVO_LESSON_SCRIPT_MODE with honest source provenance on every serve; authored_only is an explicit labeled mode",
+      "regressionTest": "services/learning-svc/tests/lesson-source-provenance.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-04",
+      "summary": "Even when generated lessons are enabled, only selected cells invoke the LLM",
+      "evidence": "services/learning-svc/src/routes/lesson-shell.ts:576-581 (levelsDiffer || authoredExhausted)",
+      "resolution": "Generation attempted for every normal lesson plan when mode is llm_preferred/llm_required",
+      "regressionTest": "services/learning-svc/tests/lesson-source-provenance.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-05",
+      "summary": "LLM lesson failure silently falls back to an authored template",
+      "evidence": "services/learning-svc/src/services/lesson-script-generator.ts:111-192 (all failure paths return null)",
+      "resolution": "Typed generation outcomes; llm_required => honest preparing/unavailable state; llm_preferred => authored_fallback persisted + evented with reason",
+      "regressionTest": "services/learning-svc/tests/lesson-source-provenance.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-06",
+      "summary": "Web and mobile care-team hubs can invite teacher, caregiver and therapist roles (baseline capability to preserve)",
+      "evidence": "apps/web/src/app/parent/learners/[learnerId]/team/page.tsx; apps/mobile/src/screens/CareTeam.tsx:16-20",
+      "resolution": "Preserved; requirement controls added on top (required/optional, due dates, source chips)",
+      "regressionTest": "services/family-svc/test/learner-team-seats.test.ts (existing) + web/mobile suites",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-07",
+      "summary": "No persisted parent-selected baseline-contribution policy exists",
+      "evidence": "grep baseline_requirement_sets @ HEAD~ = 0 hits; apps/web/src/server/services/brain/readiness.ts:141-150 never populates requiredContributions",
+      "resolution": "baseline_requirement_sets/baseline_requirements domain (0186) + requirement management APIs",
+      "regressionTest": "services/assessment-svc/test/baseline-requirements-api.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-08",
+      "summary": "Teacher and therapist assessment routes explicitly declare their input optional",
+      "evidence": "services/assessment-svc/src/routes/teacher-assessment.ts:7-21,151-153; services/assessment-svc/src/routes/therapist-assessment.ts:8-12,141-143",
+      "resolution": "Requirement-grade completeness contract + readiness resolver decide required-ness per learner policy; route docs corrected",
+      "regressionTest": "services/assessment-svc/test/baseline-readiness-resolver.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-09",
+      "summary": "Adaptive baseline start does not evaluate adult assessment requirements",
+      "evidence": "services/assessment-svc/src/routes/baseline-run.ts:235-477 (no gate)",
+      "resolution": "409 baseline_prerequisites_incomplete with readiness projection; no session row created when blocked; policy pinned on start",
+      "regressionTest": "services/assessment-svc/test/baseline-readiness-gates.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-10",
+      "summary": "Adaptive baseline finalize does not re-evaluate adult assessment requirements",
+      "evidence": "services/assessment-svc/src/routes/baseline-run.ts:660-1005 (no adult re-check)",
+      "resolution": "Finalize re-evaluates the PINNED requirement set inside the transaction; blocked => typed resumable 409, responses preserved, no placement/no clone job",
+      "regressionTest": "services/assessment-svc/test/baseline-readiness-gates.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-11",
+      "summary": "Web onboarding continues to baseline after parent assessment submission fails",
+      "evidence": "apps/web/src/app/onboarding/assessment/page.tsx:68-84 (try/catch swallow, Result never inspected)",
+      "resolution": "Explicit blocking submit: route advances only on success envelope; failure surfaces retry with honest state",
+      "regressionTest": "apps/web/src/app/onboarding/__tests__/assessment-submit-gate.test.tsx",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-12",
+      "summary": "Mobile AssessmentForm saves the final section and calls onComplete without explicit submit",
+      "evidence": "apps/mobile/src/components/AssessmentForm.tsx:78-82",
+      "resolution": "Review + attestation + explicit api.submitAssessment with submitting/sync-pending/completed states and retry-safe idempotency",
+      "regressionTest": "apps/mobile/src/__tests__/assessment-submit-gate.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-13",
+      "summary": "Mobile invited-assessor UI displays a success state after section save alone",
+      "evidence": "apps/mobile/src/screens/Assessment.tsx:32-45,53",
+      "resolution": "Success renders only on canonical acknowledgement; sync-pending shown truthfully",
+      "regressionTest": "apps/mobile/src/__tests__/assessment-submit-gate.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-14",
+      "summary": "Brain readiness has a pure requiredContributions policy but the server never provides contributors or requirements",
+      "evidence": "apps/web/src/server/services/brain/readiness.ts:141-150",
+      "resolution": "Server projection populates contributors + requiredContributions from the canonical assessment-svc readiness resolver",
+      "regressionTest": "apps/web/src/server/__tests__/brain-readiness-projection.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-15",
+      "summary": "The readiness server's parent-assessment query does not filter by respondent role",
+      "evidence": "apps/web/src/server/services/brain/readiness.ts:86-96",
+      "resolution": "respondentRole='parent' (or verified caregiver rules) filter added; teacher submission can no longer satisfy the parent gate",
+      "regressionTest": "apps/web/src/server/__tests__/brain-readiness-projection.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-16",
+      "summary": "Family contribution status counts caregiver observations rather than the structured caregiver assessment",
+      "evidence": "services/family-svc/src/lib/contribution-status.ts:11-13; services/family-svc/src/routes/collaboration.ts:515-518",
+      "resolution": "Requirement satisfaction never derives from observations; caregiver_assessment requirements resolve from canonical parent_assessments rows with submitterRelationship='caregiver'; the loose 'contributed' badge remains explicitly non-requirement-proof",
+      "regressionTest": "services/assessment-svc/test/baseline-readiness-resolver.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-17",
+      "summary": "Baseline finalization queues Brain Clone without a care-team requirement snapshot",
+      "evidence": "services/assessment-svc/src/routes/baseline-run.ts:911-921 (policyVersion/sourceSnapshotHash always null)",
+      "resolution": "Job stamped with policy hash + readiness snapshot hash from the pinned set",
+      "regressionTest": "services/assessment-svc/test/baseline-readiness-gates.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-18",
+      "summary": "Brain Clone worker checks consent and approved profile but not required care-team evidence",
+      "evidence": "services/brain-svc/src/brain_svc/services/clone_job_worker.py:190-204",
+      "resolution": "Worker rechecks canonical readiness via assessment-svc; parks awaiting_required_inputs with structured blocker codes; event-driven recheck route added",
+      "regressionTest": "services/brain-svc/tests/test_clone_worker_readiness.py",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-19",
+      "summary": "Direct API calls can bypass any future frontend-only waiting state",
+      "evidence": "services/assessment-svc/src/routes/baseline-run.ts start/finalize (server never blocks)",
+      "resolution": "Server-side 409 gates at start/finalize/legacy/discovery; BFF is projection-only",
+      "regressionTest": "services/assessment-svc/test/baseline-readiness-gates.test.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "DEF-20",
+      "summary": "Overlapping web team and assessment experiences with inconsistent capabilities",
+      "evidence": "apps/web/src/app/parent/learners/[learnerId]/team/page.tsx (Hub A) vs apps/web/src/components/parent/views/TeamView.tsx (Hub B); AssessmentRunner vs RoleAssessmentRunner",
+      "resolution": "Shared MemberRow contract + requirement column on both hubs; RoleAssessmentRunner is the single submission engine (review→attest→submit); legacy runner path repointed",
+      "regressionTest": "apps/web/src/components/parent/__tests__/care-team-requirements.test.tsx",
+      "status": "implemented"
+    }
+  ],
+  "modes": {
+    "AIVO_BASELINE_ITEM_MODE": {
+      "values": ["llm_required", "llm_preferred", "reviewed_bank"],
+      "default": "reviewed_bank",
+      "productionGate": "llm_required requires a sealed assessment-generation certification artifact",
+      "exemptions": ["PRE_SYMBOLIC observational mode", "adult structured instruments"]
+    },
+    "AIVO_LESSON_SCRIPT_MODE": {
+      "values": ["llm_required", "llm_preferred", "authored_only"],
+      "default": "authored_only",
+      "productionGate": "llm modes require a sealed generated-lesson certification scorecard bound to model policy + prompt version + schema version + image digest",
+      "rollback": "authored_only"
+    }
+  },
+  "events": [
+    "relationship.invited", "relationship.accepted", "relationship.declined",
+    "relationship.expired", "relationship.suspended", "relationship.reactivated",
+    "relationship.revoked",
+    "assessment.draft_saved", "assessment.submitted", "assessment.sync_pending",
+    "assessment.sync_failed", "assessment.canonical_completed", "assessment.invalidated",
+    "baseline.requirements_changed", "baseline.readiness_changed",
+    "baseline.started", "baseline.finalized",
+    "assessment.item.source_served", "lesson.source_served"
+  ]
+}

@@ -71,6 +71,27 @@ export const lessonSessions = pgTable("lesson_sessions", {
   brainVersion: integer("brain_version"),
   brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
   profileRevisionId: uuid("profile_revision_id"),
+  // ---- Lesson source provenance (ADR 0014, migration 0188). Every lesson
+  // serve records WHERE its script came from and WHICH gates it passed —
+  // "generated" is a persisted claim, never a template-id prefix heuristic,
+  // and a fallback always carries its reason (no silent authored fallback).
+  /** generated | generated_reviewed | authored | authored_fallback | observational */
+  contentSource: varchar("content_source", { length: 30 }),
+  /** AIVO_LESSON_SCRIPT_MODE in force at serve: llm_required | llm_preferred | authored_only */
+  generationMode: varchar("generation_mode", { length: 20 }),
+  generatedScriptId: uuid("generated_script_id"),
+  contentModel: varchar("content_model", { length: 100 }),
+  promptVersion: varchar("prompt_version", { length: 60 }),
+  modelPolicyVersion: varchar("model_policy_version", { length: 60 }),
+  skillId: varchar("skill_id", { length: 128 }),
+  accessPlanVersion: varchar("access_plan_version", { length: 60 }),
+  qualityGateResult: jsonb("quality_gate_result"),
+  safetyGateResult: jsonb("safety_gate_result"),
+  /** Set iff contentSource = authored_fallback (llm_preferred) — never silent. */
+  fallbackReason: varchar("fallback_reason", { length: 120 }),
+  contentGeneratedAt: timestamp("content_generated_at"),
+  /** sha256:<hex> over the served script payload. */
+  contentHash: varchar("content_hash", { length: 80 }),
   sessionData: jsonb("session_data").default({}),
   masteryBefore: jsonb("mastery_before").default({}),
   masteryAfter: jsonb("mastery_after").default({}),

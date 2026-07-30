@@ -279,6 +279,13 @@ export const adaptiveBaselineSessions = pgTable("adaptive_baseline_sessions", {
    *  provenance, audit). A null value means the baseline is NOT finalized even
    *  if status="completed", so a crashed/never-called finalize is retryable. */
   finalizedAt: timestamp("finalized_at"),
+  // ---- Care-team readiness policy pin (ADR 0014, migration 0186). Start
+  // stamps the ACTIVE requirement set; finalize re-evaluates the PINNED set
+  // (never whatever is active by then). Null on legacy pre-0186 sessions.
+  requirementSetId: uuid("requirement_set_id"),
+  requirementSetVersion: integer("requirement_set_version"),
+  policyHash: varchar("policy_hash", { length: 80 }),
+  readinessSnapshotId: uuid("readiness_snapshot_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
