@@ -21,7 +21,7 @@ import {
 } from "@mobile/components/onboarding/onboardingProgress";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useTranslations } from "@mobile/i18n";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 
@@ -55,8 +55,11 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const t = useTranslations("mobile.pages.onboarding");
   // The signed-in guardian is the respondent — their session role is what the
   // assessment submission's `relationship` is attributed to.
-  const { role, currentUser } = useApp();
-  const userId = currentUser?.userId ?? "";
+  const { role } = useApp();
+  // Fail-closed identity (RS-P1-04): onboarding only renders inside an
+  // authenticated parent session, so a missing user is a fabricated session
+  // and must throw to the ErrorBoundary — never issue backend calls with "".
+  const userId = useSessionUserId();
   // When a guardian arrives from an accepted invite, the learner is already
   // provisioned — skip straight to the shared assessment (the school and plan
   // stations belong to the inviting parent's flow).

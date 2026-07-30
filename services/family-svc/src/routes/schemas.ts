@@ -1067,6 +1067,16 @@ export const getLearnersByLearnerIdReportsSchema = {
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
 
+// Learner-scoped guardian gradebook (ADR 0015 / P-16): the teacher-graded
+// assignment rows + weighted summary shared by the web and mobile gradebooks.
+export const getLearnersByLearnerIdGradebookSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdGradebook",
+  summary: "GET /api/family/learners/:learnerId/gradebook",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
 export const postLearnersByLearnerIdReportsRequestSchema = {
   tags: ["Family"],
   operationId: "postLearnersByLearnerIdReportsRequest",

@@ -11,6 +11,7 @@ import {
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { getLearnersByLearnerIdGradebookSchema } from "./schemas.js";
 
 /** Standard +/- letter scale from a 0–100 percentage. */
 function letterGrade(pct: number): string {
@@ -290,7 +291,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
   // points), "not_graded" (score row awaiting points), "missing" (due date
   // passed, no score), "assigned" (not yet due). The schema carries no
   // excused/late flags, so no such claim is ever rendered.
-  app.get("/api/family/learners/:learnerId/gradebook", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/gradebook", { schema: getLearnersByLearnerIdGradebookSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };

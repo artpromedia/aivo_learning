@@ -3420,10 +3420,10 @@
       "persona": "parent",
       "controls": [
         {
-          "name": "listLessonRuns",
+          "name": "getParentGradebook",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/lesson-runs",
+          "path": "/api/family/learners/${encodeURIComponent(learnerId)}/gradebook",
           "auditWired": null
         }
       ]
