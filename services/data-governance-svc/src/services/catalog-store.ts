@@ -90,6 +90,33 @@ export const DATA_CATALOG: DataClass[] = [
     erasable: true,
   },
   {
+    dataClass: "baseline_readiness_policies",
+    owningService: "assessment-svc",
+    sensitivity: "high",
+    description:
+      "Care-team baseline requirement sets, waivers, evidence links and readiness snapshots (ADR 0014) — FERPA education-process records tied to the learner lifecycle.",
+    defaultRetentionDays: 1825,
+    erasable: true,
+  },
+  {
+    dataClass: "generated_assessment_presentations",
+    owningService: "assessment-svc",
+    sensitivity: "high",
+    description:
+      "Frozen LLM-personalized baseline item payloads (baseline_generated_items) — learner-individualized presentation with gate verdicts; provenance hashes retained after payload purge.",
+    defaultRetentionDays: 730,
+    erasable: true,
+  },
+  {
+    dataClass: "generated_lesson_scripts",
+    owningService: "learning-svc",
+    sensitivity: "moderate",
+    description:
+      "Cross-learner generated lesson-script cache — the cache key and payload carry NO learner PII by design (ADR 0014); a content asset, not a subject record.",
+    defaultRetentionDays: null,
+    erasable: false,
+  },
+  {
     dataClass: "integration_rostering",
     owningService: "integration-svc",
     sensitivity: "moderate",
