@@ -43,6 +43,7 @@ jest.mock("@mobile/AppContext", () => {
   const React2 = jest.requireActual("react");
   return {
     AppProvider: ({ children }: { children: unknown }) => React2.createElement(React2.Fragment, null, children),
+    useRouteIntent: () => null,
     useApp: () => ({ setScreen: jest.fn(), role: "parent", scenario: "populated", currentUser: { userId: "parent-1", tenantId: "tenant-1", role: "parent" } }),
     useSessionTenantId: () => "tenant-1",
     useSessionUserId: () => "parent-1",

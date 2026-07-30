@@ -70,7 +70,13 @@ export default async function LearnerProfileLayout({
         >
           {t("editProfile")}
         </Link>
-        <Button shape="rounded" size="sm" href="/onboarding/pin-gate">
+        {/* Carry the profile's learner into the PIN gate so the greeting and
+            PIN verification target THIS child, not the roster's first entry. */}
+        <Button
+          shape="rounded"
+          size="sm"
+          href={`/onboarding/pin-gate?${new URLSearchParams({ learnerId, name: learner.firstName }).toString()}`}
+        >
           {t("openLearning")}
         </Button>
       </div>

@@ -309,7 +309,9 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       .from(classroomEnrollments)
       .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
       .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)));
-    const teacherIds = Array.from(new Set([...links.map((l) => l.teacherUserId), ...enrolled.map((e) => e.teacherId)]));
+    const teacherIds = Array.from(
+      new Set([...links.map((l) => l.teacherUserId), ...enrolled.map((e) => e.teacherId)].filter((id): id is string => typeof id === "string" && id.length > 0)),
+    );
     if (!teacherIds.length) {
       return { learnerId, categories: [], rows: [], summary: { weightedPct: null, letterGrade: null, byCategory: [] } };
     }

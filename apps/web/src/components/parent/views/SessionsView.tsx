@@ -39,6 +39,22 @@ export function SessionsView() {
   const ready = runs.data?.find((r) => r.status === "ready");
   const tutorName = ready ? ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1) : "";
 
+  // Parameterized PIN-gate handoff: carry the ACTIVE learner (id + name) and
+  // the ready run's stage destination, so the gate greets the right child and
+  // the post-PIN redirect lands on the right lesson (signInLearner validates
+  // returnTo server-side). The hero only renders when `ready` exists, which
+  // requires a resolved active learner — the bare fallback is just for safety.
+  const pinGateHref = (() => {
+    if (!activeLearner) return "/onboarding/pin-gate";
+    const qs = new URLSearchParams({ learnerId: activeLearner.id });
+    if (activeLearner.firstName) qs.set("name", activeLearner.firstName);
+    if (ready) {
+      qs.set("run", ready.id);
+      qs.set("returnTo", `/learner/stage/${ready.tutorId}`);
+    }
+    return `/onboarding/pin-gate?${qs.toString()}`;
+  })();
+
   return (
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
@@ -55,7 +71,7 @@ export function SessionsView() {
             <p className="mt-0.5 text-[13.5px] text-muted">{t("readyBody", { tutor: tutorName, learner: name })}</p>
           </div>
           <a
-            href="/onboarding/pin-gate"
+            href={pinGateHref}
             className="inline-flex items-center gap-2 rounded-[13px] bg-gradient-primary px-[22px] py-3 font-heading text-[15px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("openSession")} →
