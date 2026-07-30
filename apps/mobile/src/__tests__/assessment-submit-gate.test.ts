@@ -346,12 +346,16 @@ test("App.tsx no longer discards the accepted invite role", () => {
   assert.match(appSrc, /assessRole: inviteRole/);
 });
 
-test("Onboarding blocks 'baseline' behind the form's explicit submit tail", () => {
+test("Onboarding gates the post-assessment phase behind the form's explicit submit tail", () => {
   assert.match(onboardingSrc, /respondentRole=\{role\}/);
-  assert.match(onboardingSrc, /onComplete=\{\(\) => setPhase\("baseline"\)\}/);
-  // No other call site flips the phase to baseline.
-  const flips = onboardingSrc.match(/setPhase\("baseline"\)/g) ?? [];
+  // Web-sequence parity: the submit tail now advances to the CONTRIBUTORS
+  // station (web routes submit → /onboarding/contributors), still exclusively
+  // from AssessmentForm's onComplete — a section save can never advance.
+  assert.match(onboardingSrc, /onComplete=\{\(\) => advance\("contributors", learnerId\)\}/);
+  // No other call site flips the phase past the assessment.
+  const flips = onboardingSrc.match(/advance\("contributors"/g) ?? [];
   assert.equal(flips.length, 1);
+  assert.ok(!/setPhase\("contributors"\)/.test(onboardingSrc), "contributors must only be reached via the durable advance()");
 });
 
 test("attestation is a checkbox with role-appropriate wording, required before submit", () => {

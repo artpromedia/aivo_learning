@@ -1,0 +1,527 @@
+import * as React from "react";
+import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform, Linking, AppState } from "react-native";
+import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
+import { useTranslations, useLocale } from "@mobile/i18n";
+import { api } from "@mobile/shared";
+import type { BillingPlan, LearnerPlanInfo } from "@mobile/shared";
+import { useSessionTenantId } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { DataState } from "@mobile/components/StateKit";
+import { GradientButton, OutlineButton } from "@mobile/components/ui";
+import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapSupported, type IapProduct } from "@mobile/lib/iap";
+
+/**
+ * Onboarding "Choose your plan" station (web PlanStep parity). Product rules
+ * enforced here, identical to the web step:
+ *   - NO silent default: the parent must explicitly pick a plan.
+ *   - Free path: api.activateFreePlan → server-confirmed → "what Free
+ *     includes" panel → continue. The freeChosen choice is reported to the
+ *     caller so resume can distinguish "chose Free" from "never chose".
+ *   - Paid path, iOS: the SAME StoreKit rail Billing.tsx uses — requestPurchase
+ *     → api.verifyApplePurchase (server-authoritative) → finishTransaction
+ *     ONLY on server success. A rejected verification never finishes the
+ *     native transaction, so StoreKit re-surfaces it for retry.
+ *   - Paid path, non-iOS: api.startLearnerCheckout → Linking.openURL →
+ *     "Activating your plan…" pending card. Returning to the foreground
+ *     re-reads api.getLearnerPlan; ONLY a server-visible non-free plan
+ *     completes the step (webhook-confirmed — never a client claim).
+ *   - The whole step completes ONLY when the server shows the plan, or Free
+ *     was explicitly activated.
+ */
+
+/**
+ * StoreKit product ids — must match billing-svc APPLE_PRODUCT_TO_PLAN
+ * (lib/apple.ts) and screens/Billing.tsx APPLE_SKU.
+ */
+const APPLE_SKU: Record<"pro" | "premium", string> = {
+  pro: "aivo.pro.monthly",
+  premium: "aivo.premium.monthly",
+};
+
+/**
+ * Store-policy gate for external purchase links (same policy const as
+ * Billing.tsx): without the StoreKit external-purchase-link entitlement an
+ * iOS build must never deep-link Stripe (App Review guideline 3.1.1) — it
+ * renders the honest "start on the web" card instead. Android/web have no
+ * such restriction.
+ */
+const EXTERNAL_CHECKOUT_ENABLED = Platform.OS !== "ios";
+
+type SelfServeId = "free" | "pro" | "premium";
+
+export function PlanStep({
+  learnerId,
+  onDone,
+}: {
+  learnerId: string;
+  /** Fired ONLY on server-confirmed plan state (or explicit Free activation). */
+  onDone: (result: { freeChosen: boolean }) => void;
+}) {
+  const tp = useTranslations("onboarding.plan");
+  const tb = useTranslations("mobile.pages.billing");
+  const { locale } = useLocale();
+  // Billing is tenant-scoped: a real tenant is REQUIRED (fail-closed, RS-P1-04).
+  const tid = useSessionTenantId();
+
+  const plansR = useData<BillingPlan[]>(() => api.listPlans(), [], []);
+  // Server truth for THIS learner's plan — drives resume and paid completion.
+  const learnerPlanR = useData<LearnerPlanInfo | undefined>(
+    () => api.getLearnerPlan(learnerId),
+    [learnerId],
+    undefined as never,
+  );
+
+  const [selected, setSelected] = React.useState<SelfServeId | null>(null);
+  const [consented, setConsented] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [freeDone, setFreeDone] = React.useState(false);
+  // Set ONLY after api.verifyApplePurchase returned the server's success
+  // envelope — a StoreKit receipt alone never flips this.
+  const [verifiedPlan, setVerifiedPlan] = React.useState<"pro" | "premium" | null>(null);
+  const [awaitingPayment, setAwaitingPayment] = React.useState(false);
+  const [actionError, setActionError] = React.useState<string | null>(null);
+  const [iapBusy, setIapBusy] = React.useState(false);
+  const [restoring, setRestoring] = React.useState(false);
+  const [iapProducts, setIapProducts] = React.useState<IapProduct[]>([]);
+
+  const plans = plansR.data ?? [];
+  const selectable = plans.filter((p) => p.id === "free" || p.id === "pro" || p.id === "premium");
+  const enterprise = plans.find((p) => p.id === "enterprise") ?? null;
+  const freePlan = selectable.find((p) => p.id === "free") ?? null;
+  const chosenDef = selectable.find((p) => p.id === selected) ?? null;
+  const isPaid = selected === "pro" || selected === "premium";
+
+  const lp = learnerPlanR.status === "success" ? learnerPlanR.data : undefined;
+  // Server-confirmed paid plan (webhook-landed checkout, verified StoreKit
+  // purchase, or a plan that already existed when the flow resumed).
+  const serverPaidActive = !!lp && lp.planId !== "free";
+
+  const isIos = Platform.OS === "ios";
+  const iapOk = isIos && iapSupported();
+
+  // Foregrounding the app re-reads the learner plan: after a browser checkout
+  // (or a purchase started on another device) the ONLY thing that completes
+  // the paid path is webhook-confirmed server state.
+  React.useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active") learnerPlanR.reload();
+    });
+    return () => sub.remove();
+  }, [learnerPlanR.reload]);
+
+  // Load localized StoreKit prices when the iOS purchase rail is available.
+  React.useEffect(() => {
+    if (!iapOk) return;
+    let alive = true;
+    (async () => {
+      const res = await getProducts([APPLE_SKU.pro, APPLE_SKU.premium]);
+      if (alive && res.ok) setIapProducts(res.value);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [iapOk]);
+
+  const applePriceFor = (plan: "pro" | "premium"): string | null =>
+    iapProducts.find((p) => p.sku === APPLE_SKU[plan])?.localizedPrice ?? null;
+
+  const trialDays = chosenDef?.trialDays ?? 30;
+  const billingStartLabel = React.useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + trialDays);
+    try {
+      return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(d);
+    } catch {
+      return d.toDateString();
+    }
+  }, [locale, trialDays]);
+  const monthlyPrice = (p: BillingPlan | null): string =>
+    p?.amountCents != null ? `$${(p.amountCents / 100).toFixed(2)}` : p?.priceLabel ?? "";
+
+  const pick = (id: SelfServeId) => {
+    setSelected(id);
+    setConsented(false);
+    setActionError(null);
+  };
+
+  // ---- Free: explicit, server-confirmed activation ----
+  const continueFree = async () => {
+    if (busy) return;
+    setBusy(true);
+    setActionError(null);
+    const res = await api.activateFreePlan(tid);
+    setBusy(false);
+    if (res.status === "success") {
+      setSelected("free");
+      setFreeDone(true);
+    } else {
+      setActionError(res.status === "error" && res.error?.message ? res.error.message : tp("freeErr"));
+    }
+  };
+
+  // ---- Paid, non-iOS: real Stripe Checkout in the device browser ----
+  const startCheckout = async (plan: "pro" | "premium") => {
+    if (busy) return;
+    if (!EXTERNAL_CHECKOUT_ENABLED) return; // defense in depth (store policy)
+    if (!consented) {
+      setActionError(tb("agreeTermsFirst"));
+      return;
+    }
+    setBusy(true);
+    setActionError(null);
+    const res = await api.startLearnerCheckout(tid, {
+      planId: plan,
+      learnerId,
+      termsAccepted: consented,
+    });
+    setBusy(false);
+    if (res.status !== "success" || !res.data?.checkoutUrl) {
+      setActionError((res.status === "error" && res.error?.message) || tp("checkoutErr"));
+      return;
+    }
+    try {
+      await Linking.openURL(res.data.checkoutUrl);
+      setAwaitingPayment(true);
+    } catch {
+      setActionError(tb("checkoutOpenFailed"));
+    }
+  };
+
+  // ---- Paid, iOS: StoreKit purchase, server-verified before any entitlement ----
+  const purchaseWithStoreKit = async (plan: "pro" | "premium") => {
+    if (iapBusy) return;
+    if (!consented) {
+      setActionError(tb("agreeTermsFirst"));
+      return;
+    }
+    setActionError(null);
+    setIapBusy(true);
+    const purchase = await requestPurchase(APPLE_SKU[plan]);
+    if (!purchase.ok) {
+      setIapBusy(false);
+      if (purchase.code !== "IAP_CANCELLED") setActionError(purchase.error);
+      return;
+    }
+    // Server verification is authoritative — the entitlement exists only after
+    // billing-svc verified the JWS. The onboarding learner is the association.
+    const verify = await api.verifyApplePurchase(tid, plan, purchase.value.signedTransaction, learnerId);
+    setIapBusy(false);
+    if (verify.status !== "success") {
+      // Do NOT finish the transaction on rejection — StoreKit re-surfaces it.
+      setActionError((verify.status === "error" && verify.error?.message) || tb("verifyFailed"));
+      return;
+    }
+    const acknowledgement = await finishTransaction(purchase.value);
+    if (!acknowledgement.ok) {
+      // Entitlement is already durable server-side; surface the ack failure.
+      setActionError(acknowledgement.error);
+    }
+    setVerifiedPlan(plan);
+    learnerPlanR.reload();
+  };
+
+  // Restore previously purchased subscriptions (App Store requirement wherever
+  // a purchase UI is shown). Completion still flows through server truth.
+  const restoreWithStoreKit = async () => {
+    if (restoring) return;
+    setActionError(null);
+    setRestoring(true);
+    const restored = await restorePurchases();
+    if (!restored.ok) {
+      setRestoring(false);
+      setActionError(restored.error);
+      return;
+    }
+    if (restored.value.length === 0) {
+      setRestoring(false);
+      setActionError(tb("noPreviousPurchases"));
+      return;
+    }
+    const res = await api.restoreApplePurchases(tid, restored.value.map((p) => p.signedTransaction));
+    setRestoring(false);
+    if (res.status !== "success") {
+      setActionError((res.status === "error" && res.error?.message) || tb("restoreFailed"));
+      return;
+    }
+    const verifiedIds = new Set(res.data?.verifiedTransactionIds ?? []);
+    await Promise.all(
+      restored.value.filter((p) => verifiedIds.has(p.transactionId)).map((p) => finishTransaction(p)),
+    );
+    learnerPlanR.reload();
+  };
+
+  // ---------------------------------------------------------------- render
+
+  // Server shows a real (non-free) plan, or StoreKit verify confirmed one:
+  // the paid path is complete — say so and continue.
+  if (serverPaidActive || verifiedPlan) {
+    const activeName =
+      (lp && lp.planId !== "free" ? lp.displayName : null) ??
+      selectable.find((p) => p.id === verifiedPlan)?.name ??
+      verifiedPlan ??
+      "";
+    return (
+      <View>
+        <View style={s.doneBadge}>
+          <Icon name="check" size={16} color={C.teal} strokeWidth={2.8} />
+        </View>
+        <Text style={s.title}>{tb("planActive", { plan: activeName })}</Text>
+        {lp?.priceLabel ? <Text style={s.sub}>{lp.priceLabel}</Text> : null}
+        <View style={{ marginTop: 18 }}>
+          <GradientButton label={tp("freeDoneCta")} onPress={() => onDone({ freeChosen: false })} />
+        </View>
+      </View>
+    );
+  }
+
+  // Free confirmed by the server — show exactly what Free includes, then continue.
+  if (freeDone) {
+    return (
+      <View>
+        <View style={s.doneBadge}>
+          <Icon name="shield" size={16} color={C.teal} />
+        </View>
+        <Text style={s.title}>{tp("freeDoneTitle")}</Text>
+        <Text style={s.sub}>{tp("freeDoneBody")}</Text>
+        <View style={{ marginTop: 12, gap: 8 }}>
+          {[
+            tp("learnerLimitOne"),
+            tp("freeTutors"),
+            tp("weeklyMinutes", { minutes: freePlan?.weeklyInstructionMinutes ?? 60 }),
+            tp("noCardNote"),
+          ].map((f) => (
+            <View key={f} style={s.featRow}>
+              <Icon name="check" size={14} color={C.teal} strokeWidth={2.6} />
+              <Text style={s.featText}>{f}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={{ marginTop: 18 }}>
+          <GradientButton label={tp("freeDoneCta")} onPress={() => onDone({ freeChosen: true })} />
+        </View>
+      </View>
+    );
+  }
+
+  // Browser checkout in flight — honest pending state; only the re-read
+  // server plan (effect above + serverPaidActive branch) ends the wait.
+  if (awaitingPayment) {
+    return (
+      <View>
+        <View style={s.waitCard} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={C.warnInk} />
+          <Text style={s.waitTitle}>{tb("waitingPayment")}</Text>
+          <Text style={s.waitBody}>{tb("waitingBody")}</Text>
+        </View>
+        <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+          <OutlineButton label={tb("checkAgain")} onPress={() => learnerPlanR.reload()} />
+          <OutlineButton label={tb("backToPlans")} tint={C.muted} onPress={() => setAwaitingPayment(false)} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View>
+      <Text style={s.eyebrow}>{tp("eyebrow")}</Text>
+      <Text style={s.title}>{tp("title")}</Text>
+      <Text style={s.sub}>{tp("subtitle")}</Text>
+
+      <DataState<BillingPlan[]> r={plansR} isEmpty={(d) => !d || d.length === 0}>
+        {() => (
+          <View>
+            <View style={{ gap: 10, marginTop: 8 }} accessibilityRole="radiogroup">
+              {selectable.map((p) => {
+                const on = selected === p.id;
+                return (
+                  <Pressable
+                    key={p.id}
+                    onPress={() => pick(p.id as SelfServeId)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on, checked: on }}
+                    style={[s.plan, on && s.planOn]}
+                  >
+                    <View style={s.planHead}>
+                      <Text style={s.planName}>{p.name}</Text>
+                      <View style={[s.radio, on && s.radioOn]}>
+                        {on ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}
+                      </View>
+                    </View>
+                    <Text style={s.planPrice}>{p.priceLabel}</Text>
+                    <View style={{ marginTop: 8, gap: 5 }}>
+                      {p.features.slice(0, 4).map((f) => (
+                        <View key={f} style={s.featRow}>
+                          <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} />
+                          <Text style={s.featText}>{f}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {enterprise ? (
+              <View style={s.enterprise}>
+                <Icon name="students" size={15} color={C.slateMuted} />
+                <Text style={s.enterpriseText}>
+                  <Text style={s.enterpriseName}>{enterprise.name}</Text> — {tp("enterpriseBody")}
+                </Text>
+              </View>
+            ) : null}
+
+            {!selected ? <Text style={s.choosePrompt}>{tp("choosePrompt")}</Text> : null}
+
+            {/* ---- Free ---- */}
+            {selected === "free" ? (
+              <View style={{ marginTop: 16 }}>
+                <GradientButton
+                  label={busy ? tp("freeActivating") : tp("freeCta")}
+                  onPress={busy ? undefined : continueFree}
+                />
+              </View>
+            ) : null}
+
+            {/* ---- Paid: trial terms + explicit consent ---- */}
+            {isPaid && chosenDef ? (
+              <View style={s.trialBox}>
+                <Text style={s.trialTitle}>{tp("trialTitle", { plan: chosenDef.name })}</Text>
+                <View style={{ marginTop: 8, gap: 6 }}>
+                  <Text style={s.trialLine}>{tp("trialLength", { days: chosenDef.trialDays })}</Text>
+                  <Text style={s.trialLine}>{tp("trialIncludes", { plan: chosenDef.name })}</Text>
+                  <Text style={[s.trialLine, s.trialStrong]}>{tp("trialCard")}</Text>
+                  <Text style={s.trialLine}>{tp("trialBilling", { date: billingStartLabel })}</Text>
+                  <Text style={s.trialLine}>{tp("trialCancel")}</Text>
+                </View>
+
+                <Pressable
+                  onPress={() => setConsented((v) => !v)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: consented }}
+                  style={s.consentRow}
+                >
+                  <View style={[s.checkbox, consented && s.checkboxOn]}>
+                    {consented ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}
+                  </View>
+                  <Text style={s.consentText}>
+                    {tp("consentLabel", { price: monthlyPrice(chosenDef), date: billingStartLabel })}
+                  </Text>
+                </Pressable>
+
+                {/* iOS StoreKit hint: the App Store handles payment; the server verifies. */}
+                {isIos && iapOk ? (
+                  <View style={s.storeHint}>
+                    <Icon name="lock" size={14} color={C.slateMuted} />
+                    <Text style={s.storeHintText}>
+                      {applePriceFor(selected)
+                        ? tb("appStorePurchaseWithPrice", { price: applePriceFor(selected)! })
+                        : tb("appStorePurchase")}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {/* iOS with neither StoreKit nor the external-link entitlement:
+                    the honest web-fallback — Free remains available to continue. */}
+                {isIos && !iapOk ? (
+                  <View style={s.storeHint}>
+                    <Icon name="lock" size={14} color={C.slateMuted} />
+                    <Text style={s.storeHintText}>{tb("startPlanWeb")}</Text>
+                  </View>
+                ) : null}
+
+                {(EXTERNAL_CHECKOUT_ENABLED || iapOk) && (selected === "pro" || selected === "premium") ? (
+                  <View style={{ marginTop: 14 }}>
+                    <GradientButton
+                      label={
+                        iapBusy
+                          ? tb("confirmingAppStore")
+                          : busy
+                            ? tp("paidRedirecting")
+                            : isIos && iapOk
+                              ? tb("startPlan", { plan: chosenDef.name })
+                              : tp("paidCta")
+                      }
+                      onPress={
+                        iapBusy || busy
+                          ? undefined
+                          : isIos && iapOk
+                            ? () => void purchaseWithStoreKit(selected)
+                            : () => void startCheckout(selected)
+                      }
+                      style={!consented || iapBusy || busy ? { opacity: 0.55 } : undefined}
+                    />
+                  </View>
+                ) : null}
+
+                {iapOk ? (
+                  <Pressable
+                    onPress={restoreWithStoreKit}
+                    disabled={restoring}
+                    accessibilityRole="button"
+                    accessibilityLabel={tb("restorePreviousA11y")}
+                    style={s.restoreRow}
+                  >
+                    <Text style={s.restoreText}>{restoring ? tb("restoring") : tb("restorePurchases")}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+
+            {actionError ? (
+              <View style={s.errBox} accessibilityLiveRegion="polite">
+                <Text style={s.errText}>{actionError}</Text>
+                {/* Checkout trouble is never a dead end: Free stays one tap away
+                    (explicit choice — activation is still server-confirmed). */}
+                {isPaid ? (
+                  <Pressable onPress={busy ? undefined : continueFree} accessibilityRole="button" style={s.freeInstead}>
+                    <Text style={s.freeInsteadText}>{tp("continueFreeInstead")}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        )}
+      </DataState>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  eyebrow: { fontWeight: "800", fontSize: 11, color: C.slateMutedLight, letterSpacing: 1, marginBottom: 5 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
+  sub: { fontSize: 14, color: C.slateMuted, marginTop: 4, marginBottom: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
+  plan: { backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.slateBorder, borderRadius: RADIUS.card, padding: 15, ...shadow(2) },
+  planOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
+  planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  planName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5, color: C.slateInk },
+  planPrice: { fontSize: 13, color: C.slateMuted, fontWeight: "700", marginTop: 3 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
+  radioOn: { backgroundColor: C.primary, borderColor: C.primary },
+  featRow: { flexDirection: "row", alignItems: "flex-start", gap: 7 },
+  featText: { flex: 1, fontSize: 12.5, color: C.slateInk2, fontWeight: "600", lineHeight: 17 },
+  enterprise: { flexDirection: "row", alignItems: "flex-start", gap: 9, borderWidth: 1, borderColor: C.slateBorder, borderStyle: "dashed", borderRadius: RADIUS.md, padding: 12, marginTop: 10 },
+  enterpriseText: { flex: 1, fontSize: 12.5, color: C.slateMuted, lineHeight: 18 },
+  enterpriseName: { fontWeight: "800", color: C.slateInk2 },
+  choosePrompt: { textAlign: "center", fontSize: 13, fontWeight: "700", color: C.slateMuted, marginTop: 14 },
+  trialBox: { borderWidth: 1, borderColor: C.primaryBorderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.card, padding: 15, marginTop: 16 },
+  trialTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.slateInk },
+  trialLine: { fontSize: 13, color: C.slateInk2, fontWeight: "600", lineHeight: 18 },
+  trialStrong: { fontWeight: "800", color: C.slateInk },
+  consentRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 12, backgroundColor: "#fff", borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.md, padding: 12, minHeight: TARGET.min },
+  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center", marginTop: 1, backgroundColor: "#fff" },
+  checkboxOn: { backgroundColor: C.primary, borderColor: C.primary },
+  consentText: { flex: 1, fontSize: 12.5, color: C.slateInk2, fontWeight: "600", lineHeight: 18 },
+  storeHint: { flexDirection: "row", alignItems: "flex-start", gap: 9, marginTop: 12 },
+  storeHintText: { flex: 1, fontSize: 12, color: C.slateMuted, fontWeight: "600", lineHeight: 17 },
+  restoreRow: { alignItems: "center", paddingVertical: 12, marginTop: 4, minHeight: TARGET.min, justifyContent: "center" },
+  restoreText: { fontSize: 13.5, fontWeight: "800", color: C.primary },
+  waitCard: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderSand, borderRadius: RADIUS.card, padding: 16, alignItems: "flex-start", gap: 8 },
+  waitTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.warnInk },
+  waitBody: { fontSize: 13, color: C.warnInk, fontWeight: "600", lineHeight: 18 },
+  errBox: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, padding: 13, marginTop: 14 },
+  errText: { color: C.dangerInk, fontWeight: "700", fontSize: 13, lineHeight: 18 },
+  freeInstead: { marginTop: 10, minHeight: 40, justifyContent: "center" },
+  freeInsteadText: { fontWeight: "800", fontSize: 13, color: C.primary },
+  doneBadge: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, alignItems: "center", justifyContent: "center", marginBottom: 12 },
+});

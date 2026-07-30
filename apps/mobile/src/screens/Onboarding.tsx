@@ -6,6 +6,20 @@ import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 import { Baseline } from "@mobile/screens/Baseline";
+import { SchoolStep } from "@mobile/components/onboarding/SchoolStep";
+import { PlanStep } from "@mobile/components/onboarding/PlanStep";
+import { ContributorsStep } from "@mobile/components/onboarding/ContributorsStep";
+import {
+  ONBOARDING_STEPS,
+  clearStoredProgress,
+  loadResumableProgress,
+  loadStoredProgress,
+  revalidateStoredStep,
+  saveStoredProgress,
+  stepIndex,
+  type OnboardingStep,
+} from "@mobile/components/onboarding/onboardingProgress";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useTranslations } from "@mobile/i18n";
 import { useApp } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
@@ -20,22 +34,33 @@ const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
 
-type Phase = "addLearner" | "assessment" | "baseline" | "review" | "pin";
+/** Web-sequence parity: addLearner → school → plan → assessment → contributors → baseline → review → pin. */
+type Phase = "addLearner" | "school" | "plan" | "assessment" | "contributors" | "baseline" | "review" | "pin";
 
 /**
- * First-run onboarding — now a REAL, persisted flow (web parity): creates a
- * guardian-scoped learner, threads its id through the SHARED assessment, shows the
- * derived Brain profile for consent (records approveBrainClone), and persists the
- * stage PIN. Requires an authenticated parent session (token); there is no mock
- * fallback — a 401/echo surfaces as an error rather than fake success.
+ * First-run onboarding — REAL, persisted flow with full web-sequence parity:
+ * creates a guardian-scoped learner, connects the school/curriculum
+ * affiliation (identity-svc, skippable → standards fallback), records an
+ * EXPLICIT plan choice (Free server-confirmed, or paid via StoreKit/Stripe —
+ * the step completes only on server-visible plan state), threads the learner
+ * through the SHARED assessment, invites baseline contributors (invite+require
+ * saga, skippable), runs the adaptive baseline, shows the derived Brain
+ * profile for consent (records approveBrainClone), and persists the stage PIN.
+ *
+ * Progress is device-durable (expo-secure-store, keyed by guardian+learner)
+ * and REVALIDATED against server truth on mount — see onboardingProgress.ts.
+ * Requires an authenticated parent session; no mock fallback.
  */
 export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: { onDone: () => void; onCancel: () => void; initialLearnerId?: string; initialName?: string }) {
   const t = useTranslations("mobile.pages.onboarding");
   // The signed-in guardian is the respondent — their session role is what the
   // assessment submission's `relationship` is attributed to.
-  const { role } = useApp();
+  const { role, currentUser } = useApp();
+  const userId = currentUser?.userId ?? "";
   // When a guardian arrives from an accepted invite, the learner is already
-  // provisioned — skip "add learner" and start at the shared assessment.
+  // provisioned — skip straight to the shared assessment (the school and plan
+  // stations belong to the inviting parent's flow).
+  const entry: "full" | "invite" = initialLearnerId ? "invite" : "full";
   const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
   const [name, setName] = React.useState(initialName ?? "");
   const [grade, setGrade] = React.useState<string | null>(null);
@@ -43,7 +68,66 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
+  // True while the stored cursor is being read + revalidated against server
+  // truth. Nothing user-visible is claimed during this window.
+  const [restoring, setRestoring] = React.useState(true);
   const who = name.trim() || t("yourLearner");
+
+  // ---- resumable progress: load the device cursor, then honor it only as
+  // far as the server confirms each completed station (onboardingProgress).
+  const freeChosenRef = React.useRef(false);
+  React.useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        if (!userId) return;
+        const found = initialLearnerId
+          ? await loadStoredProgress(secureKeyValueStore, userId, initialLearnerId).then((state) =>
+              state ? { learnerId: initialLearnerId, state } : null,
+            )
+          : await loadResumableProgress(secureKeyValueStore, userId);
+        if (!found || !alive) return;
+        const step = await revalidateStoredStep(found.learnerId, found.state, api);
+        if (!alive) return;
+        if (step === "addLearner") {
+          if (!initialLearnerId) {
+            // The learner behind the cursor no longer resolves — stale record.
+            await clearStoredProgress(secureKeyValueStore, userId, found.learnerId);
+            return;
+          }
+          // Invite entry always jumps past addLearner — the learner is
+          // provisioned by the inviting parent; a failed learner read here is
+          // treated as transient and the assessment re-checks server-side.
+          setPhase("assessment");
+          return;
+        }
+        setLearnerId(found.learnerId);
+        freeChosenRef.current = found.state.freeChosen === true;
+        setPhase(step);
+      } finally {
+        if (alive) setRestoring(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // Mount-only: the cursor is read once per flow entry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Advance to `next`, durably recording the cursor (best-effort, non-blocking). */
+  const advance = React.useCallback(
+    (next: Phase, lid: string, opts?: { freeChosen?: boolean }) => {
+      if (opts?.freeChosen !== undefined) freeChosenRef.current = opts.freeChosen;
+      setPhase(next);
+      void saveStoredProgress(secureKeyValueStore, userId, lid, {
+        step: next,
+        freeChosen: opts?.freeChosen ?? freeChosenRef.current,
+        entry,
+      });
+    },
+    [userId, entry],
+  );
 
   const createLearner = async () => {
     if (!name.trim() || busy) return;
@@ -51,10 +135,66 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     setErr(false);
     const res = await api.createLearner({ firstName: name.trim(), grade: grade ?? undefined, iep: iep ?? undefined });
     setBusy(false);
-    if (res.status === "success" && res.data) { setLearnerId(res.data.id); setPhase("assessment"); }
+    if (res.status === "success" && res.data) { setLearnerId(res.data.id); advance("school", res.data.id); }
     else setErr(true);
   };
 
+  if (restoring) {
+    return (
+      <View style={s.restoreWrap} accessibilityLiveRegion="polite">
+        <ActivityIndicator color={C.primary} />
+        <Text style={s.restoreText}>{t("resuming")}</Text>
+      </View>
+    );
+  }
+
+  if (phase === "school") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+        <Header onCancel={onCancel} />
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <StationBar phase={phase} />
+          <View style={s.card}>
+            <SchoolStep
+              learnerId={learnerId}
+              who={who}
+              onConfirmed={() => advance("plan", learnerId)}
+              onSkip={() => advance("plan", learnerId)}
+            />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+  if (phase === "plan") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+        <Header onCancel={onCancel} />
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <StationBar phase={phase} />
+          <View style={s.card}>
+            <PlanStep
+              learnerId={learnerId}
+              onDone={({ freeChosen: chosenFree }) => advance("assessment", learnerId, { freeChosen: chosenFree })}
+            />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+  if (phase === "contributors") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+        <Header onCancel={onCancel} />
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <StationBar phase={phase} />
+          <View style={s.card}>
+            <ContributorsStep learnerId={learnerId} who={who} onContinue={() => advance("baseline", learnerId)} />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
   if (phase === "assessment") {
     // The baseline phase is gated behind AssessmentForm's explicit submit
     // tail: onComplete fires only from the submitted panel — i.e. after
@@ -64,12 +204,13 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
+        <StationBar phase={phase} pad />
         <AssessmentForm
           learnerId={learnerId}
           learnerName={who}
           respondentRole={role}
-          continueLabel={t("startDiscovery")}
-          onComplete={() => setPhase("baseline")}
+          continueLabel={t("continueToContributors")}
+          onComplete={() => advance("contributors", learnerId)}
         />
       </View>
     );
@@ -78,15 +219,34 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <Baseline learnerId={learnerId} name={who} onComplete={() => setPhase("review")} />
+        <StationBar phase={phase} pad />
+        <Baseline learnerId={learnerId} name={who} onComplete={() => advance("review", learnerId)} />
       </View>
     );
   }
   if (phase === "review") {
-    return <ReviewStep learnerId={learnerId} who={who} onBack={() => setPhase("assessment")} onApproved={() => setPhase("pin")} />;
+    return (
+      <ReviewStep
+        learnerId={learnerId}
+        who={who}
+        onBack={() => setPhase("assessment")}
+        onApproved={() => advance("pin", learnerId)}
+      />
+    );
   }
   if (phase === "pin") {
-    return <PinStep learnerId={learnerId} who={who} onDone={onDone} onBack={() => setPhase("review")} />;
+    return (
+      <PinStep
+        learnerId={learnerId}
+        who={who}
+        onDone={() => {
+          // Onboarding is complete — the durable cursor has served its purpose.
+          void clearStoredProgress(secureKeyValueStore, userId, learnerId);
+          onDone();
+        }}
+        onBack={() => setPhase("review")}
+      />
+    );
   }
 
   // Phase: add learner
@@ -96,6 +256,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Text style={s.brand}>AIVO Learning</Text>
         <Pressable onPress={onCancel}><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
+      <StationBar phase={phase} />
       <View style={s.card}>
         <View style={s.iconChip}><Icon name="learners" size={18} color={C.primary} /></View>
         <Text style={s.eyebrow}>{t("addLearnerEyebrow")}</Text>
@@ -116,7 +277,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
           <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
-        <Cta label={busy ? t("adding") : `${t("continueToAssessment")}  →`} disabled={!name.trim() || busy} onPress={createLearner} />
+        <Cta label={busy ? t("adding") : `${t("continueToSchool")}  →`} disabled={!name.trim() || busy} onPress={createLearner} />
       </View>
     </ScrollView>
   );
@@ -156,6 +317,7 @@ function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string;
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+      <StationBar phase="review" />
       <View style={s.card}>
         <Image source={CLOUD} style={s.brain} />
         <Text style={[s.title, { textAlign: "center" }]}>{t("meetBrain", { who })}</Text>
@@ -208,6 +370,7 @@ function PinStep({ learnerId, who, onDone, onBack }: { learnerId: string; who: s
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+      <StationBar phase="pin" />
       <View style={s.card}>
         <Image source={CLOUD} style={[s.brain, { width: 86, height: 86 }]} />
         <Text style={[s.title, { textAlign: "center" }]}>{t("createPin", { who })}</Text>
@@ -227,6 +390,45 @@ function Header({ onCancel }: { onCancel: () => void }) {
     <View style={[s.top, { paddingHorizontal: 18, paddingTop: 14 }]}>
       <Text style={s.brand}>AIVO Learning</Text>
       <Pressable onPress={onCancel}><Text style={s.later}>{t("saveExit")}</Text></Pressable>
+    </View>
+  );
+}
+
+/** Localized label key (full dotted path) for each of the 8 stations. Reuses
+ *  the web stepper's message keys where they exist. */
+const STATION_LABEL_KEYS: Record<OnboardingStep, string> = {
+  addLearner: "onboarding.steps.addLearner",
+  school: "onboarding.steps.school",
+  plan: "onboarding.steps.plan",
+  assessment: "onboarding.steps.assessment",
+  contributors: "mobile.pages.onboarding.stepContributors",
+  baseline: "onboarding.brainReview.stepper.baseline",
+  review: "onboarding.brainReview.stepper.review",
+  pin: "mobile.pages.onboarding.stepPin",
+};
+
+/** Simple 8-station progress: dots plus the current station's localized label. */
+function StationBar({ phase, pad }: { phase: OnboardingStep; pad?: boolean }) {
+  const t = useTranslations("mobile.pages.onboarding");
+  const tAll = useTranslations();
+  const current = stepIndex(phase);
+  const label = tAll(STATION_LABEL_KEYS[phase]);
+  const progressText = t("stepProgress", { current: current + 1, total: ONBOARDING_STEPS.length, label });
+  return (
+    <View
+      style={[s.stations, pad && { paddingHorizontal: 18 }]}
+      accessibilityRole="progressbar"
+      accessibilityLabel={progressText}
+    >
+      <View style={s.stationDots}>
+        {ONBOARDING_STEPS.map((step, i) => (
+          <View
+            key={step}
+            style={[s.stationDot, i < current && s.stationDotDone, i === current && s.stationDotActive]}
+          />
+        ))}
+      </View>
+      <Text style={s.stationLabel}>{progressText}</Text>
     </View>
   );
 }
@@ -280,4 +482,13 @@ const s = StyleSheet.create({
   consent: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18 },
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
   consentText: { flex: 1, fontSize: 13, color: C.slateInk2, fontWeight: "600" },
+  // resume gate + 8-station progress bar
+  restoreWrap: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, backgroundColor: "#fff", padding: 24 },
+  restoreText: { fontSize: 13.5, color: C.slateMuted, fontWeight: "700" },
+  stations: { marginBottom: 14 },
+  stationDots: { flexDirection: "row", alignItems: "center", gap: 6 },
+  stationDot: { flex: 1, height: 5, borderRadius: 3, backgroundColor: C.slateBorder },
+  stationDotDone: { backgroundColor: C.teal },
+  stationDotActive: { backgroundColor: C.primary },
+  stationLabel: { marginTop: 7, fontSize: 11.5, fontWeight: "800", color: C.slateMuted },
 });

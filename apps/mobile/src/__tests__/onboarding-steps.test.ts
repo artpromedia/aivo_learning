@@ -1,0 +1,234 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import {
+  ONBOARDING_STEPS,
+  parseStoredProgress,
+  progressKeyFor,
+  progressPointerKeyFor,
+  revalidateStoredStep,
+  type ProgressReads,
+} from "../components/onboarding/onboardingProgress.ts";
+import { emptyInviteForm } from "../../../web/src/lib/onboarding/contributor-step.ts";
+
+/**
+ * First-run onboarding — web-sequence parity (defect: mobile skipped the
+ * School, Plan and Contributors stations).
+ *
+ * Pins:
+ *  (a) the 8-station order addLearner → school → plan → assessment →
+ *      contributors → baseline → review → pin, in BOTH the screen's Phase
+ *      union and the shared progress lib;
+ *  (b) the plan station's three real activation rails (Free / StoreKit /
+ *      Stripe Checkout);
+ *  (c) the contributors station's saga contract (invite+require, therapist
+ *      discipline, honest 207-partial handling);
+ *  (d) the school station's persisting identity-svc write (confirmAffiliation);
+ *  (e) the durable-progress lib: keyed by user AND learner, and revalidated
+ *      against real server reads before a stored cursor is honored;
+ *  (f) required-toggle default FALSE (web emptyInviteForm parity — NOT the
+ *      CareTeam screen's required-by-default).
+ */
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const read = (rel: string) => readFileSync(path.join(HERE, rel), "utf8");
+
+const onboardingSrc = read("../screens/Onboarding.tsx");
+const schoolSrc = read("../components/onboarding/SchoolStep.tsx");
+const planSrc = read("../components/onboarding/PlanStep.tsx");
+const contributorsSrc = read("../components/onboarding/ContributorsStep.tsx");
+const progressSrc = read("../components/onboarding/onboardingProgress.ts");
+
+// ---------------------------------------------------------------- (a) order
+
+test("(a) the Phase union runs the full web sequence in order", () => {
+  const match = /type Phase =([^;]+);/.exec(onboardingSrc);
+  assert.ok(match, "Onboarding.tsx must declare its Phase union");
+  const phases = [...match![1].matchAll(/"([a-zA-Z]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(phases, [
+    "addLearner",
+    "school",
+    "plan",
+    "assessment",
+    "contributors",
+    "baseline",
+    "review",
+    "pin",
+  ]);
+  // The new stations sit BETWEEN the pre-existing ones.
+  assert.ok(phases.indexOf("school") > phases.indexOf("addLearner"));
+  assert.ok(phases.indexOf("plan") > phases.indexOf("school"));
+  assert.ok(phases.indexOf("plan") < phases.indexOf("assessment"));
+  assert.ok(phases.indexOf("contributors") > phases.indexOf("assessment"));
+  assert.ok(phases.indexOf("contributors") < phases.indexOf("baseline"));
+});
+
+test("(a) the progress lib pins the same 8 stations", () => {
+  assert.deepEqual(
+    [...ONBOARDING_STEPS],
+    ["addLearner", "school", "plan", "assessment", "contributors", "baseline", "review", "pin"],
+  );
+});
+
+test("(a) the screen renders the new stations through the new step components", () => {
+  for (const needle of ["<SchoolStep", "<PlanStep", "<ContributorsStep"]) {
+    assert.ok(onboardingSrc.includes(needle), `Onboarding.tsx must render ${needle}`);
+  }
+});
+
+// ---------------------------------------------------------------- (b) plan
+
+test("(b) the plan step drives all three real activation rails", () => {
+  assert.match(planSrc, /api\.activateFreePlan\(/, "Free must be a server-confirmed activation");
+  assert.match(planSrc, /api\.verifyApplePurchase\(/, "iOS purchases must be server-verified");
+  assert.match(planSrc, /api\.startLearnerCheckout\(/, "non-iOS paid must use real Stripe Checkout");
+  // StoreKit hygiene: the native transaction is finished only after the
+  // server verified it (same rail as Billing.tsx).
+  assert.match(planSrc, /finishTransaction\(/);
+  assert.ok(
+    planSrc.indexOf("api.verifyApplePurchase") < planSrc.indexOf("finishTransaction(purchase.value)"),
+    "finishTransaction must come after server verification",
+  );
+  // Completion is server truth: the step re-reads the learner plan.
+  assert.match(planSrc, /api\.getLearnerPlan\(/);
+  assert.match(planSrc, /AppState\.addEventListener/, "foregrounding must re-read the plan (awaitingPayment mirror)");
+});
+
+// ---------------------------------------------------------- (c) contributors
+
+test("(c) the contributors step reuses the invite+require saga with discipline + partial handling", () => {
+  assert.match(contributorsSrc, /api\.inviteBaselineContributor\(/);
+  assert.match(contributorsSrc, /THERAPIST_DISCIPLINES/, "therapist discipline picker must exist");
+  assert.match(contributorsSrc, /discipline/, "the saga payload must carry the discipline");
+  assert.match(contributorsSrc, /\.partial/, "HTTP 207 partial results must be handled honestly");
+  assert.match(contributorsSrc, /invitePartial/, "partial failures must show the honest retry copy");
+  assert.match(contributorsSrc, /buildSagaPayload/, "payload must come from the shared, unit-tested builder");
+});
+
+// ---------------------------------------------------------------- (d) school
+
+test("(d) the school step persists through the identity-svc affiliation contract", () => {
+  assert.match(schoolSrc, /api\.resolveAffiliation\(/);
+  assert.match(schoolSrc, /api\.confirmAffiliation\(/);
+  assert.match(schoolSrc, /schoolingMode/);
+  assert.match(schoolSrc, /confirmed:\s*true/);
+  assert.match(schoolSrc, /onSkip/, "the step must stay skippable (standards fallback)");
+});
+
+// ------------------------------------------------------------- (e) progress
+
+test("(e) progress is keyed by userId AND learnerId", () => {
+  const key = progressKeyFor("user-1", "learner-9");
+  assert.ok(key.includes("user-1") && key.includes("learner-9"), key);
+  assert.equal(key, "aivo.onboarding.user-1.learner-9");
+  assert.equal(progressPointerKeyFor("user-1"), "aivo.onboarding.user-1.last-learner");
+});
+
+test("(e) invalid stored JSON starts safely from the beginning", () => {
+  assert.equal(parseStoredProgress("not json"), null);
+  assert.equal(parseStoredProgress(JSON.stringify({ step: "warp-drive" })), null);
+  assert.equal(parseStoredProgress(null), null);
+  assert.equal(parseStoredProgress(JSON.stringify({ step: "plan" }))?.step, "plan");
+});
+
+function fakeReads(overrides: Partial<Record<keyof ProgressReads, unknown>> = {}) {
+  const calls: string[] = [];
+  const ok = (data: unknown) => Promise.resolve({ status: "success", data });
+  const reads = {
+    getLearner: (id: string) => {
+      calls.push("getLearner");
+      return ok({ id });
+    },
+    getLearnerPlan: () => {
+      calls.push("getLearnerPlan");
+      return ok({ planId: "free" });
+    },
+    getOrCreateParentAssessment: () => {
+      calls.push("getOrCreateParentAssessment");
+      return ok({ submitted: true });
+    },
+    getBrainCloneReadiness: () => {
+      calls.push("getBrainCloneReadiness");
+      return ok({ sources: [{ type: "learner_baseline", status: "complete" }] });
+    },
+    getBrainCloneState: () => {
+      calls.push("getBrainCloneState");
+      return ok({ inReview: false });
+    },
+    ...overrides,
+  } as unknown as ProgressReads;
+  return { reads, calls };
+}
+
+test("(e) revalidation consults real server reads before honoring the cursor", async () => {
+  const { reads, calls } = fakeReads();
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "pin", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "pin");
+  assert.ok(calls.includes("getLearnerPlan"), "plan truth must come from api.getLearnerPlan");
+  assert.ok(calls.includes("getOrCreateParentAssessment"), "assessment truth must come from api.getOrCreateParentAssessment");
+  assert.ok(calls.includes("getLearner"));
+});
+
+test("(e) a free plan WITHOUT the explicit Free choice re-opens the plan step", async () => {
+  const { reads } = fakeReads();
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "contributors", freeChosen: false, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "plan");
+});
+
+test("(e) missing server truth re-opens the earliest unproven step", async () => {
+  // Assessment not submitted server-side → the cursor may not skip it.
+  const { reads } = fakeReads({
+    getOrCreateParentAssessment: () => Promise.resolve({ status: "success", data: { submitted: false } }),
+  });
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "baseline", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "assessment");
+
+  // Learner gone server-side → start over.
+  const gone = fakeReads({ getLearner: () => Promise.resolve({ status: "error" }) });
+  assert.equal(
+    await revalidateStoredStep("l1", { step: "school", freeChosen: false, entry: "full", updatedAt: "" }, gone.reads),
+    "addLearner",
+  );
+
+  // Clone still in review → pin cursor falls back to review.
+  const inReview = fakeReads({
+    getBrainCloneState: () => Promise.resolve({ status: "success", data: { inReview: true } }),
+  });
+  assert.equal(
+    await revalidateStoredStep("l1", { step: "pin", freeChosen: true, entry: "full", updatedAt: "" }, inReview.reads),
+    "review",
+  );
+});
+
+test("(e) the progress lib source names the revalidation reads", () => {
+  assert.match(progressSrc, /getLearnerPlan/);
+  assert.match(progressSrc, /getOrCreateParentAssessment/);
+  assert.match(progressSrc, /getBrainCloneReadiness/);
+  assert.match(progressSrc, /getBrainCloneState/);
+});
+
+// ------------------------------------------------------------- (f) required
+
+test("(f) the contributors required toggle defaults to FALSE (web parity)", () => {
+  // The step starts from the SHARED web form model…
+  assert.match(contributorsSrc, /emptyInviteForm\(\)/, "initial state must come from emptyInviteForm()");
+  // …whose one legal starting state is required:false.
+  assert.equal(emptyInviteForm().required, false);
+  // And nothing in the step pre-toggles it back on.
+  assert.doesNotMatch(contributorsSrc, /required:\s*true/);
+  assert.doesNotMatch(contributorsSrc, /useState\(true\)/);
+});
