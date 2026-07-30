@@ -11,3 +11,14 @@ store/out/
 # CNG-generated native projects (expo prebuild) — ephemeral, not committed
 /android
 /ios
+
+# Signing credentials — these live on EAS servers, never in git.
+# A distribution .p12 holds the private key that signs releases as the company.
+credentials.json
+*.p8
+*.p12
+*.mobileprovision
+*.certSigningRequest
+*.keystore
+*.jks
+

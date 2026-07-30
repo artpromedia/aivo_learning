@@ -18,3 +18,10 @@ web-build/
 *.apk
 *.aab
 *.keystore
+
+# This is a standalone npm app (see README — `npm install`) and is intentionally
+# excluded from the repo's pnpm workspace. A stray pnpm-lock.yaml is committed here,
+# but uploading it makes EAS Build pick pnpm, whose install fails on the build server
+# (lockfileVersion 9 + a workspace ref, uploaded without the workspace root).
+# Excluding it leaves only package-lock.json so EAS uses npm (verified: `npm ci` is clean).
+/pnpm-lock.yaml

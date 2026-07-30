@@ -25,7 +25,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.aivo.mobile",
+      "bundleIdentifier": "com.aivolearning.aivo",
       "associatedDomains": [
         "applinks:app.aivolearning.com"
       ],
