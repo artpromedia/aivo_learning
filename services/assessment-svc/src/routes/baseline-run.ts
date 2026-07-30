@@ -28,8 +28,18 @@ import {
   brainCloneJobs,
   brainCloneJobEvents,
   learnerSkillMastery,
+  enqueueAdaptiveEvent,
 } from "@aivo/db";
+import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
 import { randomUUID } from "node:crypto";
+import {
+  loadBaselineReadiness,
+  persistReadinessSnapshot,
+  BaselineFinalizeBlockedError,
+  writeEvidenceLinks,
+  BASELINE_PREREQ_ERROR,
+  BRAIN_READINESS_RECHECK_PATH,
+} from "../services/baseline-readiness.js";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -289,6 +299,43 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         }
       }
 
+      // ─────────────────────────────────────────────────────────────────
+      // CARE-TEAM READINESS GATE (ADR 0014 Decision 3). Evaluated AFTER the
+      // resume short-circuit (a run that already started is governed by its
+      // PINNED policy, so resuming stays allowed) and BEFORE any session row
+      // exists. strict startGate + !canStart ⇒ typed 409 with the full
+      // readiness projection, a persisted snapshot of the refusal, and NO
+      // session row. advisory startGate lists blockers but never blocks.
+      // ─────────────────────────────────────────────────────────────────
+      const readinessCtx = await loadBaselineReadiness(db, { learnerId: learner.id });
+      if (readinessCtx.set.startGate === "strict" && !readinessCtx.readiness.canStart) {
+        const blockedSnap = await persistReadinessSnapshot(db, {
+          learner,
+          readiness: readinessCtx.readiness,
+          trigger: "baseline_start",
+        });
+        await emitAssessmentAudit({
+          db,
+          request: req,
+          eventType: "BASELINE_START_BLOCKED",
+          tenantId: learner.tenantId ?? null,
+          learnerId: learner.id,
+          resourceId: blockedSnap.id,
+          resourceType: "baseline_readiness_snapshot",
+          details: {
+            requirementSetId: readinessCtx.set.id,
+            requirementSetVersion: readinessCtx.set.version,
+            policyHash: readinessCtx.set.policyHash,
+            blockerCodes: readinessCtx.readiness.blockers.map((b) => b.code),
+          },
+        });
+        return reply.status(409).send({
+          error: BASELINE_PREREQ_ERROR,
+          code: BASELINE_PREREQ_ERROR,
+          readiness: readinessCtx.readiness,
+        });
+      }
+
       // The ENROLLED grade (server record) wins over a client-supplied band:
       // with grade-window selection and grade-derived priors live, the band is
       // now a measurement-adjacent input, and a caller must not be able to
@@ -434,15 +481,57 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             }
           : {}),
       };
-      const [row] = await db
-        .insert(adaptiveBaselineSessions)
-        .values({
+      // Session creation is ATOMIC with its policy pin, the start snapshot,
+      // and the baseline.started outbox event: the session pins the ACTIVE
+      // requirement set (finalize re-evaluates the PIN, not whatever is
+      // active by then), the snapshot records the gate decision this start
+      // was actually made on, and the durable event exists iff the session
+      // committed.
+      const row = await db.transaction(async (tx: any) => {
+        const [session] = await tx
+          .insert(adaptiveBaselineSessions)
+          .values({
+            tenantId: learner.tenantId,
+            learnerId: learner.id,
+            status: done ? "completed" : "in_progress",
+            state,
+            requirementSetId: readinessCtx.set.id,
+            requirementSetVersion: readinessCtx.set.version,
+            policyHash: readinessCtx.set.policyHash,
+          })
+          .returning();
+        const startSnap = await persistReadinessSnapshot(tx, {
+          learner,
+          readiness: readinessCtx.readiness,
+          trigger: "baseline_start",
+          sessionId: session.id,
+        });
+        await tx
+          .update(adaptiveBaselineSessions)
+          .set({ readinessSnapshotId: startSnap.id })
+          .where(eq(adaptiveBaselineSessions.id, session.id));
+        const startedPayload: BaselineLifecyclePayload = {
+          learnerId: learner.id,
+          sessionId: session.id,
+          requirementSetId: readinessCtx.set.id,
+          requirementSetVersion: readinessCtx.set.version,
+          policyHash: readinessCtx.set.policyHash,
+          readinessSnapshotId: startSnap.id,
+        };
+        await enqueueAdaptiveEvent(tx, {
           tenantId: learner.tenantId,
           learnerId: learner.id,
-          status: done ? "completed" : "in_progress",
-          state,
-        })
-        .returning();
+          eventType: EVENTS.BASELINE_STARTED,
+          aggregateType: "adaptive_baseline_session",
+          aggregateId: session.id,
+          payload: startedPayload as unknown as Record<string, unknown>,
+          sourceService: "assessment-svc",
+          audience: "brain-svc",
+          targetPath: BRAIN_READINESS_RECHECK_PATH,
+          idempotencyKey: `baseline_started:${session.id}`,
+        });
+        return { ...session, readinessSnapshotId: startSnap.id };
+      });
 
       await emitAssessmentAudit({
         db,
@@ -725,6 +814,31 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             return null;
           }
 
+          // 0) CARE-TEAM FINALIZE GATE (ADR 0014 Decision 3). Re-evaluate the
+          // PINNED requirement set (the policy this run started under —
+          // legacy null-pin sessions fall back to the ACTIVE set). Finalize
+          // is ALWAYS strict: a mid-run revocation or policy edit that broke
+          // a required input aborts the WHOLE transaction via a typed error
+          // — no placement, no clone job, no session completion — and the
+          // caller parks the run as a resumable pending_resolution 409 with
+          // every learner response preserved.
+          const finalizeCtx = await loadBaselineReadiness(tx, {
+            learnerId: learner.id,
+            requirementSetId: (row as any).requirementSetId ?? undefined,
+          });
+          if (!finalizeCtx.readiness.canFinalize) {
+            throw new BaselineFinalizeBlockedError(finalizeCtx);
+          }
+          // Snapshot the ALLOW decision + write the attribution ledger rows
+          // for every satisfied requirement, atomically WITH finalization.
+          const finalSnap = await persistReadinessSnapshot(tx, {
+            learner,
+            readiness: finalizeCtx.readiness,
+            trigger: "baseline_finalize",
+            sessionId: row.id,
+          });
+          await writeEvidenceLinks(tx, finalizeCtx.satisfiedEvidence, new Date());
+
           // 1) Multidimensional learner profile (idempotent upsert by learner).
           await tx
             .insert(learnerProfiles)
@@ -899,10 +1013,16 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               .limit(1);
             if (openJob) {
               // A re-baseline while a job is still open: point the open job at
-              // the NEW revision so the build never consumes a stale one.
+              // the NEW revision (and the NEW readiness pin) so the build
+              // never consumes a stale one.
               await tx
                 .update(brainCloneJobs)
-                .set({ profileRevision: version, updatedAt: new Date().toISOString() })
+                .set({
+                  profileRevision: version,
+                  policyVersion: finalizeCtx.set.policyHash,
+                  sourceSnapshotHash: finalSnap.snapshotHash,
+                  updatedAt: new Date().toISOString(),
+                })
                 .where(eq(brainCloneJobs.id, openJob.id));
             }
             if (!openJob) {
@@ -915,6 +1035,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
                 profileRevision: version,
                 status: "queued",
                 assessmentVersions: { adaptiveProfileVersion: version, bankVersion: snapshot.bankVersion },
+                // ADR 0014 Decision 7: the readiness pin rides on the job so
+                // the clone worker can recheck the exact policy + evidence
+                // snapshot this finalization consumed.
+                policyVersion: finalizeCtx.set.policyHash,
+                sourceSnapshotHash: finalSnap.snapshotHash,
                 createdBy: "assessment-svc:baseline-finalize",
                 createdAt: nowIso,
                 updatedAt: nowIso,
@@ -951,7 +1076,29 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             })
             .where(eq(adaptiveBaselineSessions.id, row.id));
 
-          // 7) Audit event (rides in the txn so it's atomic with completion).
+          // 7b) Durable baseline.finalized event — atomic with finalization.
+          const finalizedPayload: BaselineLifecyclePayload = {
+            learnerId: learner.id,
+            sessionId: row.id,
+            requirementSetId: finalizeCtx.set.id,
+            requirementSetVersion: finalizeCtx.set.version,
+            policyHash: finalizeCtx.set.policyHash,
+            readinessSnapshotId: finalSnap.id,
+          };
+          await enqueueAdaptiveEvent(tx, {
+            tenantId: learner.tenantId,
+            learnerId: learner.id,
+            eventType: EVENTS.BASELINE_FINALIZED,
+            aggregateType: "adaptive_baseline_session",
+            aggregateId: row.id,
+            payload: finalizedPayload as unknown as Record<string, unknown>,
+            sourceService: "assessment-svc",
+            audience: "brain-svc",
+            targetPath: BRAIN_READINESS_RECHECK_PATH,
+            idempotencyKey: `baseline_finalized:${row.id}`,
+          });
+
+          // 7c) Audit event (rides in the txn so it's atomic with completion).
           await emitAssessmentAudit({
             db: tx,
             request: req,
@@ -969,6 +1116,41 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           return version;
         });
       } catch (err: any) {
+        if (err instanceof BaselineFinalizeBlockedError) {
+          // The PINNED requirement set is no longer satisfied (mid-run
+          // revocation / invalidated evidence). The transaction rolled back
+          // — responses preserved, no placement, no clone job, session still
+          // resumable. Persist the refusal snapshot OUTSIDE the failed tx so
+          // the gate decision is durable, then park as pending_resolution.
+          const blockedSnap = await persistReadinessSnapshot(db, {
+            learner,
+            readiness: err.loaded.readiness,
+            trigger: "baseline_finalize",
+            sessionId: row.id,
+          });
+          await emitAssessmentAudit({
+            db,
+            request: req,
+            eventType: "BASELINE_FINALIZE_BLOCKED",
+            tenantId: learner.tenantId ?? null,
+            learnerId: learner.id,
+            resourceId: row.id,
+            resourceType: "adaptive_baseline_session",
+            details: {
+              readinessSnapshotId: blockedSnap.id,
+              requirementSetId: err.loaded.set.id,
+              requirementSetVersion: err.loaded.set.version,
+              policyHash: err.loaded.set.policyHash,
+              blockerCodes: err.loaded.readiness.blockers.map((b) => b.code),
+            },
+          });
+          return reply.status(409).send({
+            error: BASELINE_PREREQ_ERROR,
+            code: BASELINE_PREREQ_ERROR,
+            state: "pending_resolution",
+            readiness: err.loaded.readiness,
+          });
+        }
         // The transaction rolled back — the session is NOT completed and no
         // partial downstream state was persisted. This is an OBSERVABLE
         // failure state: the caller (or a reconciliation retry) can safely

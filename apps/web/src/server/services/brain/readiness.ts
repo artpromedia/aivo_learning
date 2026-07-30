@@ -33,6 +33,7 @@ import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { evaluateReadiness, type CloneStatus, type ReadinessReport } from "@/lib/brain-clone";
 import { fetchApprovedProfileRevision, fetchLatestRevisionReviewStatus } from "./profileRevision";
+import { fetchCareTeamReadiness } from "./careTeam";
 
 /** Map the brain_states.approval_status onto the durable Brain Clone state machine. */
 function mapApprovalStatus(approvalStatus: string): CloneStatus {
@@ -83,6 +84,10 @@ export async function getBrainCloneReadiness(
     .from(s.brainStates)
     .where(and(eq(s.brainStates.tenantId, tenantId), eq(s.brainStates.learnerId, learnerId)));
 
+  // The PARENT-assessment prerequisite is satisfied only by a parent-attributed
+  // submission (DEF-15): a caregiver / teacher / therapist row must never flip
+  // it. `respondentRole = 'parent'` is also the verifiedEducationDecisionAuthority
+  // semantics — caregivers do NOT hold education decision authority here.
   const [parentAssessment] = await db
     .select({ id: s.learnerAssessments.id })
     .from(s.learnerAssessments)
@@ -90,6 +95,7 @@ export async function getBrainCloneReadiness(
       and(
         eq(s.learnerAssessments.tenantId, tenantId),
         eq(s.learnerAssessments.learnerId, learnerId),
+        eq(s.learnerAssessments.respondentRole, "parent"),
         eq(s.learnerAssessments.submitted, true),
       ),
     )
@@ -116,6 +122,13 @@ export async function getBrainCloneReadiness(
   // not-taken sends parents back into the runner for a duplicate session.
   const latestReviewStatus =
     baseline || canonicalRevision ? null : await fetchLatestRevisionReviewStatus(learnerId);
+
+  // Care-team contributions come from the CANONICAL assessment-svc readiness
+  // projection (ADR 0014) — contributor rows + which contribution types the
+  // active requirement policy makes REQUIRED. When the service is configured
+  // but unreachable this FAILS CLOSED (requiredContributionsUnavailable blocks
+  // the build) rather than silently dropping requirements (DEF-14).
+  const careTeam = await fetchCareTeamReadiness(learnerId);
 
   const [consent] = await db
     .select({ id: s.consents.id })
@@ -144,6 +157,9 @@ export async function getBrainCloneReadiness(
     learnerBaselineComplete: Boolean(baseline) || canonicalRevision !== null,
     learnerBaselineAwaitingReview: latestReviewStatus === "pending_review",
     consentPresent: Boolean(consent),
+    contributors: careTeam.contributors,
+    requiredContributions: careTeam.requiredContributions,
+    requiredContributionsUnavailable: careTeam.status === "unavailable",
     // Only a real build carries a job status; without a row the report stays in
     // its pre-build state driven by the prerequisites above.
     ...(row ? { jobStatus: mapApprovalStatus(row.approvalStatus) } : {}),

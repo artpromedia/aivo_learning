@@ -1,14 +1,19 @@
 /**
- * Generated leveled lesson scripts (Phase 2, G1) — unit tests over the
- * injectable orchestration: flag gating, same-grade skip, cache hits,
- * quality-gate discard, schema discard, and the static-fallback contract
- * (every failure path returns null, never a patched script).
+ * Generated leveled lesson scripts (Phase 2, G1 → ADR 0014 Decision 6) —
+ * unit tests over the injectable orchestration: mode/kill-switch gating,
+ * cache hits, quality-gate discard, schema discard, and the HONESTY
+ * contract: every failure path returns a TYPED outcome with a machine
+ * reason (never a bare null, never a patched script).
  */
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import {
+  classifyAccessPlan,
+  lessonContentHash,
   resolveLeveledTemplate,
   validateGeneratedTemplate,
+  LESSON_PROMPT_VERSION,
+  MODEL_POLICY_VERSION,
   type LeveledCell,
   type ScriptStore,
 } from "../src/services/lesson-script-generator.js";
@@ -22,6 +27,8 @@ const CELL: LeveledCell = {
   deliveryLevel: "2",
   functioningLevel: "STANDARD",
   difficultyBand: "below_grade",
+  locale: "en",
+  accessPlanClass: "standard",
   brainContext: { learner_id: "L1", tenant_id: "T1" },
 };
 
@@ -55,6 +62,7 @@ function makeStore(overrides: Partial<ScriptStore> = {}) {
     loadActive: async () => null,
     save: async (_cell, row) => {
       saved.push(row);
+      return { id: "00000000-0000-0000-0000-00000000abcd" };
     },
     ...overrides,
   };
@@ -72,92 +80,166 @@ function makeGenerate(content: unknown, opts: { passed?: boolean } = {}) {
       completionTokens: 100,
       qualityScore: 0.9,
       qualityGatePassed: opts.passed ?? true,
-      qualityGateLog: {},
+      qualityGateLog: { safety: { pass: true } },
     };
   }) as never;
   return { generate, calls };
 }
 
 beforeEach(() => {
-  process.env.AIVO_FEATURE_GENERATED_LESSONS = "true";
+  process.env.AIVO_LESSON_SCRIPT_MODE = "llm_preferred";
+  delete process.env.AIVO_FEATURE_GENERATED_LESSONS;
 });
 
-test("generates, validates, caches, and returns a leveled template", async () => {
+test("generates, validates, caches, and returns a typed generated outcome", async () => {
   const { store, saved } = makeStore();
   const { generate, calls } = makeGenerate(VALID_LESSON);
-  const template = await resolveLeveledTemplate(store, CELL, LOG, generate);
-  assert.ok(template, "expected a template");
-  assert.equal(template!.skillCode, "4.NF.2"); // forced to the cell's skill, not the model's
-  assert.equal(template!.difficultyBand, "below_grade");
-  assert.equal(template!.lesson.steps[0]!.kind, "welcome");
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
+  if (result.outcome !== "generated") return;
+  assert.equal(result.template.skillCode, "4.NF.2"); // forced to the cell's skill
+  assert.equal(result.template.difficultyBand, "below_grade");
+  assert.equal(result.template.lesson.steps[0]!.kind, "welcome");
+  assert.equal(result.scriptId, "00000000-0000-0000-0000-00000000abcd");
+  assert.equal(result.model, "fake-model");
+  assert.equal(result.promptVersion, LESSON_PROMPT_VERSION);
+  assert.equal(result.modelPolicyVersion, MODEL_POLICY_VERSION);
+  assert.equal(result.cacheHit, false);
+  assert.match(result.contentHash, /^sha256:[0-9a-f]{64}$/);
+  assert.deepEqual(result.safetyGateResult, { pass: true });
   assert.equal(saved.length, 1, "script must be cached");
   assert.equal(calls.length, 1);
+  const savedRow = saved[0] as { contentHash: string };
+  assert.equal(savedRow.contentHash, result.contentHash, "cache row carries the served hash");
 });
 
-test("flag off → null, no generation", async () => {
-  process.env.AIVO_FEATURE_GENERATED_LESSONS = "false";
+test("authored_only mode → typed flag_off failure, no generation", async () => {
+  process.env.AIVO_LESSON_SCRIPT_MODE = "authored_only";
   const { store } = makeStore();
   const { generate, calls } = makeGenerate(VALID_LESSON);
-  assert.equal(await resolveLeveledTemplate(store, CELL, LOG, generate), null);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.deepEqual({ outcome: result.outcome, reason: (result as any).reason }, { outcome: "failed", reason: "flag_off" });
   assert.equal(calls.length, 0);
 });
 
-test("same-grade cells generate too (cell policy lives in the route — the prerequisite walk needs on-grade cells once the authored skill is mastered)", async () => {
+test("AIVO_FEATURE_GENERATED_LESSONS=false kill switch overrides an llm mode", async () => {
+  process.env.AIVO_LESSON_SCRIPT_MODE = "llm_required";
+  process.env.AIVO_FEATURE_GENERATED_LESSONS = "false";
+  const { store } = makeStore();
+  const { generate, calls } = makeGenerate(VALID_LESSON);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "flag_off");
+  assert.equal(calls.length, 0);
+});
+
+test("same-grade cells generate too (Decision 6: every normal lesson plan)", async () => {
   const { store } = makeStore();
   const { generate, calls } = makeGenerate(VALID_LESSON);
   const cell = { ...CELL, deliveryLevel: "4" };
-  const template = await resolveLeveledTemplate(store, cell, LOG, generate);
-  assert.ok(template);
+  const result = await resolveLeveledTemplate(store, cell, LOG, generate);
+  assert.equal(result.outcome, "generated");
   assert.equal(calls.length, 1);
 });
 
-test("cache hit skips generation entirely", async () => {
+test("cache hit skips generation entirely and reports cacheHit", async () => {
   const { store } = makeStore({
-    loadActive: async () => ({ template: { lesson: VALID_LESSON } }),
+    loadActive: async () => ({
+      id: "cached-row-id",
+      template: { lesson: VALID_LESSON },
+      model: "cached-model",
+      qualityLog: { score: 0.9 },
+      safetyGateResult: { pass: true },
+      contentHash: "sha256:deadbeef",
+      createdAt: new Date("2026-07-01T00:00:00Z"),
+    }),
   });
   const { generate, calls } = makeGenerate(VALID_LESSON);
-  const template = await resolveLeveledTemplate(store, CELL, LOG, generate);
-  assert.ok(template);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
+  if (result.outcome !== "generated") return;
+  assert.equal(result.cacheHit, true);
+  assert.equal(result.scriptId, "cached-row-id");
+  assert.equal(result.model, "cached-model");
+  assert.equal(result.contentHash, "sha256:deadbeef");
   assert.equal(calls.length, 0, "cached cell must not re-generate");
 });
 
-test("quality-gate failure → null, nothing cached", async () => {
+test("quality-gate failure → typed reason, nothing cached", async () => {
   const { store, saved } = makeStore();
   const { generate } = makeGenerate(VALID_LESSON, { passed: false });
-  assert.equal(await resolveLeveledTemplate(store, CELL, LOG, generate), null);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "quality_gate_failed");
   assert.equal(saved.length, 0);
 });
 
-test("non-JSON output → null, nothing cached", async () => {
+test("non-JSON output → invalid_json, nothing cached", async () => {
   const { store, saved } = makeStore();
   const { generate } = makeGenerate("Sure! Here is a lesson about fractions...");
-  assert.equal(await resolveLeveledTemplate(store, CELL, LOG, generate), null);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "invalid_json");
   assert.equal(saved.length, 0);
 });
 
-test("schema-invalid script (no welcome step) → null, nothing cached", async () => {
+test("schema-invalid script (no welcome step) → schema_invalid, nothing cached", async () => {
   const broken = { ...VALID_LESSON, steps: VALID_LESSON.steps.slice(1) };
   const { store, saved } = makeStore();
   const { generate } = makeGenerate(broken);
-  assert.equal(await resolveLeveledTemplate(store, CELL, LOG, generate), null);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "schema_invalid");
   assert.equal(saved.length, 0);
+});
+
+test("cached row that fails schema validation → cached_invalid (no regeneration)", async () => {
+  const { store } = makeStore({
+    loadActive: async () => ({
+      id: "poisoned",
+      template: { lesson: { title: "broken" } },
+      model: null,
+      qualityLog: null,
+      safetyGateResult: null,
+      contentHash: null,
+      createdAt: null,
+    }),
+  });
+  const { generate, calls } = makeGenerate(VALID_LESSON);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "cached_invalid");
+  assert.equal(calls.length, 0);
 });
 
 test("markdown-fenced JSON is unwrapped", async () => {
   const { store } = makeStore();
   const { generate } = makeGenerate("```json\n" + JSON.stringify(VALID_LESSON) + "\n```");
-  const template = await resolveLeveledTemplate(store, CELL, LOG, generate);
-  assert.ok(template);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
 });
 
-test("store errors degrade to null, never throw into the lesson flow", async () => {
+test("generate throwing (ai-svc down) → ai_unreachable with detail", async () => {
+  const { store } = makeStore();
+  const generate = (async () => {
+    throw new Error("connect ECONNREFUSED");
+  }) as never;
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "ai_unreachable");
+  assert.match(String((result as any).detail), /ECONNREFUSED/);
+});
+
+test("store errors degrade to a typed failure, never throw into the lesson flow", async () => {
   const { store } = makeStore({
     loadActive: async () => {
       throw new Error("db down");
     },
   });
   const { generate } = makeGenerate(VALID_LESSON);
-  assert.equal(await resolveLeveledTemplate(store, CELL, LOG, generate), null);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "failed");
+  assert.equal((result as any).reason, "ai_unreachable");
 });
 
 test("validateGeneratedTemplate forces the cell's skillCode", () => {
@@ -165,4 +247,34 @@ test("validateGeneratedTemplate forces the cell's skillCode", () => {
   assert.ok(template);
   assert.equal(template!.skillCode, "4.NF.2");
   assert.equal(template!.lesson.skillCode, "4.NF.2");
+});
+
+test("lessonContentHash is stable across key order", () => {
+  const a = lessonContentHash({ x: 1, y: { b: 2, a: 3 } });
+  const b = lessonContentHash({ y: { a: 3, b: 2 }, x: 1 });
+  assert.equal(a, b);
+  assert.match(a, /^sha256:[0-9a-f]{64}$/);
+});
+
+test("classifyAccessPlan derives a PII-free class from the plan shape", () => {
+  assert.equal(
+    classifyAccessPlan({ responseMode: "touch", choiceCount: 4, stepSize: "standard" }),
+    "standard",
+  );
+  assert.equal(
+    classifyAccessPlan({ responseMode: "touch", choiceCount: 2, stepSize: "standard" }),
+    "reduced_choices",
+  );
+  assert.equal(
+    classifyAccessPlan({ responseMode: "typing", choiceCount: 4, stepSize: "micro" }),
+    "reduced_choices",
+  );
+  assert.equal(
+    classifyAccessPlan({ responseMode: "aac", choiceCount: 4, stepSize: "standard" }),
+    "aac_first",
+  );
+  assert.equal(
+    classifyAccessPlan({ responseMode: "eye_gaze", choiceCount: 2, stepSize: "micro" }),
+    "aac_first",
+  );
 });

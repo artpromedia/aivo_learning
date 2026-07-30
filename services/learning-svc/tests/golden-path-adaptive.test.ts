@@ -94,6 +94,11 @@ function stubFetch() {
 }
 
 async function boot() {
+  // ADR 0014 Decision 6: AIVO_LESSON_SCRIPT_MODE is the enablement switch
+  // (llm_preferred = generate, authored fallback carries a typed reason);
+  // AIVO_FEATURE_GENERATED_LESSONS remains only a kill switch (an explicit
+  // false forces authored_only) — setting it true enables nothing by itself.
+  process.env.AIVO_LESSON_SCRIPT_MODE = "llm_preferred";
   process.env.AIVO_FEATURE_GENERATED_LESSONS = "true";
   const { initKeys } = await import("@aivo/security");
   await initKeys();
@@ -103,8 +108,13 @@ async function boot() {
   // Cell cache hygiene: generated scripts are cached per (tutor, skill,
   // grade, delivery) GLOBALLY — a warm cache from a previous run would
   // legitimately skip generation and break the "generation requested"
-  // assertion. The test owns a clean cache.
-  await db.delete(dbmod.generatedLessonScripts);
+  // assertion. The test owns a clean cache for ITS cells only (gradeTarget
+  // 4): test files run in parallel processes against the same database, and
+  // lesson-source-provenance.test.ts owns the gradeTarget-3 cells.
+  const { eq } = await import("drizzle-orm");
+  await db
+    .delete(dbmod.generatedLessonScripts)
+    .where(eq(dbmod.generatedLessonScripts.gradeTarget, "4"));
   const { buildApp } = await import("../src/index.js");
   app = await buildApp();
   stubFetch();

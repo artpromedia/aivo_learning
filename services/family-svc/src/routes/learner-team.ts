@@ -59,6 +59,7 @@ import {
   type LearnerPlanContext,
 } from "../lib/collaboration-seats.js";
 import { publishRelationshipEvent } from "../lib/relationship-events.js";
+import { mirrorRelationshipLifecycle } from "../lib/relationship-outbox.js";
 
 const INVITE_TTL_HOURS = 72;
 // Resolved at call time (not module load) so the fail-loud email path reflects
@@ -980,6 +981,16 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           .update(table as any)
           .set({ status: "SUSPENDED", suspendedAt: new Date(), updatedAt: new Date() } as any)
           .where(eq((table as any).id, memberId));
+        // Durable readiness mirror (ADR 0014 D4): same tx as the status write.
+        await mirrorRelationshipLifecycle(tx, {
+          tenantId: lctx.tenantId,
+          learnerId,
+          relationshipId: memberId,
+          role: member.role,
+          userId: member.userId,
+          kind: "suspended",
+          reason: "parent_suspended",
+        });
         return { code: 200 as const, member };
       });
       if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
@@ -1043,6 +1054,16 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               .update(table as any)
               .set({ status: restored, suspendedAt: null, updatedAt: new Date() } as any)
               .where(eq((table as any).id, memberId));
+            // Durable readiness mirror — same tx as the status write.
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: lctx.tenantId,
+              learnerId,
+              relationshipId: memberId,
+              role: pre.role,
+              userId: pre.userId,
+              kind: "reactivated",
+              reason: "parent_reactivated",
+            });
           },
           // Exclude the row being reactivated so the capacity check has room.
           { action: "reactivate", excludeId: memberId, userId: claims.sub },
@@ -1106,6 +1127,16 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           .update(table as any)
           .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
           .where(eq((table as any).id, memberId));
+        // Durable readiness mirror — same tx as the status write.
+        await mirrorRelationshipLifecycle(tx, {
+          tenantId: lctx.tenantId,
+          learnerId,
+          relationshipId: memberId,
+          role: member.role,
+          userId: member.userId,
+          kind: "revoked",
+          reason: "parent_removed",
+        });
         return { code: 200 as const, member };
       });
       if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
@@ -1262,6 +1293,16 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               .update(table as any)
               .set({ status: "SUSPENDED", suspendedAt: new Date(), updatedAt: new Date() } as any)
               .where(eq((table as any).id, m.id));
+            // Durable readiness mirror — same tx as the status write.
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: lctx.tenantId,
+              learnerId,
+              relationshipId: m.id,
+              role,
+              userId: m.userId,
+              kind: "suspended",
+              reason: "plan_downgrade",
+            });
             out.push({ id: m.id, userId: m.userId, role });
           }
         }

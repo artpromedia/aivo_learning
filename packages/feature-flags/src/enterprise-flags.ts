@@ -376,9 +376,9 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
   generatedLessons: {
     key: "generatedLessons",
     envVar: ENTERPRISE_FLAG_ENV_VARS.generatedLessons,
-    label: "Generated lesson scripts",
+    label: "Generated lesson scripts (kill switch)",
     description:
-      "learning-svc serves LLM-generated leveled lesson scripts (with quality-gate retry) from the generated_lesson_scripts ledger instead of only authored templates. Off → authored templates only.",
+      "Back-compat KILL SWITCH for the LLM Lesson Shell pipeline: explicitly setting this flag false forces AIVO_LESSON_SCRIPT_MODE to authored_only regardless of the mode value — one env flip stops all generation. It never enables generation by itself: AIVO_LESSON_SCRIPT_MODE (authored_only | llm_preferred | llm_required, default authored_only) is the enablement mechanism, and llm modes are certification-gated — learning-svc refuses to boot in production/staging without a sealed generated-lesson scorecard bound to the exact image digest, prompt version, and model policy (docs/quality/generated-lesson-scorecard.schema.json; pnpm lesson:eval:verify). Quality-gated scripts serve from the generated_lesson_scripts ledger; an authored fallback always persists+events its typed reason (lesson.source_served), never silently.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,

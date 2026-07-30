@@ -57,6 +57,15 @@ export interface RoleAssessmentRunnerProps {
   saveExitHref: string;
   /** Called after a successful submit (the submitted panel shows first). */
   onDone?: () => void;
+  /**
+   * Flow continuation (onboarding): when provided, the submitted panel gates
+   * on the VISIBLE sync status — `sync_failed` blocks with a retry (the
+   * durable outbox is re-armed by re-submitting) while `synced`/`sync_pending`
+   * offer an explicit Continue button invoking this with the honest status.
+   * `sync_pending` may proceed (the durable server-side outbox keeps
+   * retrying) but is labeled as still syncing, never as confirmed.
+   */
+  onContinue?: (syncStatus: string) => void;
 }
 
 const ROLE_BADGE_TINT: Record<AssessorRole, string> = {
@@ -80,6 +89,7 @@ export function RoleAssessmentRunner({
   role,
   saveExitHref,
   onDone,
+  onContinue,
 }: RoleAssessmentRunnerProps) {
   const t = useTranslations("assessmentEcosystem.roleRunner");
   const ti = useTranslations("assessmentEcosystem.instrument");
@@ -95,7 +105,7 @@ export function RoleAssessmentRunner({
   const [submitState, setSubmitState] = React.useState<
     | { phase: "idle" }
     | { phase: "submitting" }
-    | { phase: "submitted"; syncStatus: string }
+    | { phase: "submitted"; syncStatus: string; retrying?: boolean }
     | { phase: "incomplete"; missing: string[] }
     | { phase: "error" }
   >({ phase: "idle" });
@@ -152,9 +162,7 @@ export function RoleAssessmentRunner({
     window.scrollTo({ top: 0 });
   };
 
-  const submit = async () => {
-    if (!attested) return;
-    setSubmitState({ phase: "submitting" });
+  const doSubmit = async () => {
     const res = await api.submitAssessment(learnerId, { relationship: role });
     if (res.status === "success") {
       setSubmitState({ phase: "submitted", syncStatus: (res.data as { syncStatus?: string }).syncStatus ?? "submitted" });
@@ -171,6 +179,19 @@ export function RoleAssessmentRunner({
       return;
     }
     setSubmitState({ phase: "error" });
+  };
+
+  const submit = async () => {
+    if (!attested) return;
+    setSubmitState({ phase: "submitting" });
+    await doSubmit();
+  };
+
+  // Re-submit from the submitted panel (sync_failed): re-arms the durable
+  // outbox (submissionVersion bump) and refreshes the visible status honestly.
+  const retrySync = async () => {
+    setSubmitState({ phase: "submitted", syncStatus: "sync_failed", retrying: true });
+    await doSubmit();
   };
 
   if (loaded.status === "loading") {
@@ -214,12 +235,52 @@ export function RoleAssessmentRunner({
           <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-muted-faint">
             {t("submittedBoundary")}
           </p>
-          <Link
-            href={saveExitHref}
-            className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
-          </Link>
+          {onContinue && submitState.syncStatus === "sync_failed" ? (
+            <>
+              {/* Gate: a failed sync must not silently advance the flow — the
+                  parent retries (re-arming the durable outbox) or exits. */}
+              <p className="mx-auto mt-3 max-w-sm text-[14px] font-semibold leading-relaxed text-error">
+                {t("syncFailedBlockedBody")}
+              </p>
+              <button
+                type="button"
+                onClick={retrySync}
+                disabled={submitState.retrying}
+                className="mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+              >
+                {submitState.retrying ? (
+                  <>
+                    <Loader2 className="size-[18px] animate-spin" aria-hidden /> {t("submitting")}
+                  </>
+                ) : (
+                  t("retrySync")
+                )}
+              </button>
+              <Link href={saveExitHref} className="mt-3 inline-block text-[15px] font-bold text-muted">
+                {t("backToDashboard")}
+              </Link>
+            </>
+          ) : onContinue ? (
+            <>
+              <button
+                type="button"
+                onClick={() => submitState.phase === "submitted" && onContinue(submitState.syncStatus)}
+                className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                {t("continueCta")} <ArrowRight className="size-[18px]" aria-hidden />
+              </button>
+              <Link href={saveExitHref} className="mt-3 inline-block text-[15px] font-bold text-muted">
+                {t("backToDashboard")}
+              </Link>
+            </>
+          ) : (
+            <Link
+              href={saveExitHref}
+              className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
+            </Link>
+          )}
         </div>
       </div>
     );

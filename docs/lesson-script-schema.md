@@ -97,3 +97,18 @@ The six stages and their roadmap labels are described in [adaptive-tutor-lesson-
 - `difficultyBand` is the band the template targets; the selector matches the learner's band by distance ([lesson-selection-composition](./lesson-selection-composition.md)).
 - Deep scripts for nova, sage, echo, harmony, pixel, compass and homework are the **production copy from the design handoff** (`lesson-data.js`) — final design intent, not to be reworded casually (header comments in each template file). The remaining seven tutors carry full six-stage lessons authored to their `specs/02` shell archetypes.
 - The store is backend-controlled seed content compiled into the engine; there is no CMS/database template source in this pass.
+
+## Script contract version (`lesson-script/1`)
+
+The `Lesson`/`Step` Zod contract documented above is versioned as
+**`lesson-script/1`** (`LESSON_SCHEMA_VERSION` in
+`services/learning-svc/src/services/lesson-script-versions.ts`). The
+generated-lesson certification scorecard
+(`docs/quality/generated-lesson-scorecard.schema.json`) binds to this value
+via its `lessonSchemaVersion` field: a change to `lessonSchema` that alters
+what a valid script IS must bump the version, which invalidates every sealed
+scorecard (llm modes then refuse to boot in production/staging until a new
+eval run certifies against the new contract) and — because the version is
+part of the `generated_lesson_scripts` provenance chain via
+`LESSON_PROMPT_VERSION`/`MODEL_POLICY_VERSION` cache keys — keeps historical
+sessions interpretable against the schema they were served under.

@@ -77,7 +77,15 @@ export type AssessmentAuditEventType =
   | "PROFILE_REVISION_SYNTHESIZED"
   | "PROFILE_REVISION_APPROVED"
   | "PROFILE_REVISION_REJECTED"
-  | "IEP_EVALUATION_EVIDENCE_SUMMARIZED";
+  | "IEP_EVALUATION_EVIDENCE_SUMMARIZED"
+  // Care-team baseline readiness (ADR 0014): requirement policy lifecycle +
+  // gate decisions. Every policy edit, waiver, and blocked gate is traceable.
+  | "BASELINE_REQUIREMENTS_REPLACED"
+  | "BASELINE_REQUIREMENT_WAIVED"
+  | "BASELINE_REQUIREMENT_REINSTATED"
+  | "BASELINE_READINESS_EVALUATED"
+  | "BASELINE_START_BLOCKED"
+  | "BASELINE_FINALIZE_BLOCKED";
 
 export interface EmitAssessmentAuditInput {
   db: any;

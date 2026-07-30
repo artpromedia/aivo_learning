@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, Header, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -33,6 +33,12 @@ from brain_svc.models.schemas import (
 )
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
 from brain_svc.services.amendments import apply_parent_modifications
+from brain_svc.services.clone_job_worker import (
+    _has_active_consent,
+    fetch_baseline_readiness,
+    readiness_blocker_codes,
+    recheck_learner_jobs,
+)
 from brain_svc.services.clone_pipeline import SEED_TEMPLATES, clone_brain
 from brain_svc.services.master_brain import (
     apply_master_upgrade,
@@ -257,6 +263,36 @@ def _emit_brain_change(
 async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, request.learner_id)
 
+    # COPPA gate (ADR 0014 Decision 7) — the SAME fail-closed predicate the
+    # durable clone-job worker enforces (granted, unrevoked row in the shared
+    # consents store). Without this, the direct clone route was an alternate
+    # path around the worker's consent parking.
+    if not _has_active_consent(db, request.learner_id):
+        raise HTTPException(status_code=403, detail="consent_required")
+
+    # Canonical readiness gate — same fail-closed recheck as the worker: an
+    # unreachable readiness endpoint or canFinalize=false refuses the build
+    # with structured, PII-safe blocker codes. No route may build blind.
+    readiness = await fetch_baseline_readiness(request.learner_id)
+    if readiness is None:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "readiness_incomplete",
+                "code": "readiness_unavailable",
+                "blockers": ["readiness:readiness_unavailable"],
+            },
+        )
+    if not readiness.get("canFinalize"):
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "readiness_incomplete",
+                "code": "readiness_incomplete",
+                "blockers": readiness_blocker_codes(readiness),
+            },
+        )
+
     completed_pa = db.execute(
         text("""SELECT id FROM parent_assessments WHERE learner_id = :lid
                 AND completed_at IS NOT NULL ORDER BY created_at DESC LIMIT 1"""),
@@ -380,6 +416,44 @@ async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends
     )
 
     return result
+
+
+@router.post("/internal/readiness-recheck")
+async def readiness_recheck(
+    body: dict = Body(default_factory=dict),
+    db: Session = Depends(get_db),
+    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+):
+    """Event-driven clone-job readiness recheck (ADR 0014 Decision 7).
+
+    assessment-svc's transactional outbox delivers readiness-relevant events
+    (baseline.readiness_changed / requirements_changed, assessment.*,
+    relationship.*) here so PARKED clone jobs re-evaluate immediately instead
+    of waiting on the 15s polling cadence. Internal-only: authenticated by
+    x-service-token — fail closed (503) when INTERNAL_SERVICE_TOKEN is not
+    configured, never open.
+
+    Accepts either the direct body {learnerId, tenantId?, reason?} or the
+    outbox delivery envelope {eventType, learnerId, payload: {learnerId, …}}.
+    """
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if not token:
+        raise HTTPException(
+            status_code=503,
+            detail="INTERNAL_SERVICE_TOKEN is not configured; internal recheck disabled",
+        )
+    if x_service_token != token:
+        raise HTTPException(status_code=401, detail="service token required")
+
+    raw_payload = body.get("payload")
+    payload: dict[str, Any] = raw_payload if isinstance(raw_payload, dict) else {}
+    learner_id = body.get("learnerId") or payload.get("learnerId")
+    if not learner_id or not isinstance(learner_id, str):
+        raise HTTPException(status_code=400, detail="learnerId required")
+
+    rechecked = await recheck_learner_jobs(db, learner_id)
+    return {"rechecked": rechecked}
+
 
 @router.get("/{learner_id}/clone-jobs")
 async def get_clone_jobs(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):

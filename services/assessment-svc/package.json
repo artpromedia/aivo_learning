@@ -19,6 +19,7 @@
     "@aivo/item-bank": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
+    "@aivo/scheduling": "workspace:*",
     "@aivo/scoring": "workspace:*",
     "@aivo/security": "workspace:*",
     "@aivo/special-interest-engine": "workspace:*",

@@ -18,7 +18,11 @@ import {
   type SourceType,
 } from "./types";
 
-export const POLICY_VERSION = "brain-clone-readiness-1.0";
+// 1.1: required care-team contributions now come from the canonical
+// assessment-svc readiness projection, and an unreachable projection FAILS
+// CLOSED (`requiredContributionsUnavailable` blocks the build) instead of
+// silently dropping requirements.
+export const POLICY_VERSION = "brain-clone-readiness-1.1";
 
 /** A contributor or document the parent may invite/authorize. */
 export interface ContributorInput {
@@ -58,6 +62,13 @@ export interface ReadinessInput {
    * required contribution is missing the build is blocked with a clear reason.
    */
   requiredContributions?: ContributorInput["type"][];
+  /**
+   * FAIL CLOSED: the canonical care-team readiness projection (assessment-svc)
+   * is configured for this deployment but could not be read, so required
+   * contributions cannot be verified. The build is blocked — requirements are
+   * never silently dropped because their source was unreachable.
+   */
+  requiredContributionsUnavailable?: boolean;
   /** The current durable job status, if a job already exists. */
   jobStatus?: CloneStatus;
 }
@@ -109,6 +120,12 @@ export function evaluateReadiness(input: ReadinessInput): ReadinessReport {
 
   const required = new Set(input.requiredContributions ?? []);
   const contributors = input.contributors ?? [];
+
+  // FAIL CLOSED: the canonical requirement source could not be read. Treat the
+  // learner as not ready rather than assuming "no requirements".
+  if (input.requiredContributionsUnavailable) {
+    blockers.push("Care-team readiness is temporarily unavailable — required contributions can’t be verified yet. Please try again shortly.");
+  }
 
   // Enforce any district/learner-required contributions.
   for (const reqType of required) {

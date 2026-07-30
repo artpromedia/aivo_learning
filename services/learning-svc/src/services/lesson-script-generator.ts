@@ -1,37 +1,77 @@
 /**
- * Generated leveled lesson scripts (Phase 2, G1) — the heart of the promise.
+ * Generated leveled lesson scripts (Phase 2, G1 → ADR 0014 Decision 6) —
+ * the heart of the promise.
  *
- * The authored shell inventory is one on-grade script per tutor, so a
- * 4th-grader reading at grade 2 got the same words as everyone else. This
- * service fills the cells the authored inventory cannot: for a
- * (tutor, skill, gradeTarget, deliveryLevel) cell where the two grades
- * DIFFER, it asks ai-svc for a complete shell script — grade-target
- * objectives, delivery-level language — and the result must survive three
- * independent gates before a learner ever sees it:
+ * The deterministic planner picks curriculum target, skill, grade target,
+ * delivery level and access plan; this service asks ai-svc for a complete
+ * shell script inside that plan. A result must survive three independent
+ * gates before a learner ever sees it:
  *
  *   1. ai-svc's quality gates (safety, PII, real Flesch-Kincaid readability
  *      against the delivery level, with one corrective regeneration);
  *   2. strict schema validation against @aivo/lesson-shell `lessonSchema`
  *      (welcome-first, reflect stage, scored steps — anything malformed is
  *      discarded, never patched);
- *   3. the cache row's `status` — operators/reviewers retire a script with
- *      a DB update, no deploy.
+ *   3. the cache row's `status`/`retired_at` — operators/reviewers retire a
+ *      script with a DB update, no deploy.
  *
- * Every failure path returns null and the caller serves the static authored
- * template exactly as before — generation can only ever ADD leveling, never
- * take a working lesson away. Scripts are cached per cell, so the LLM cost
- * is paid once per (tutor, skill, gradeTarget, deliveryLevel), not per
- * session.
+ * HONESTY CONTRACT (Decision 6): resolveLeveledTemplate never returns a
+ * bare null. Every failure is a TYPED outcome with a machine reason; the
+ * caller decides — per AIVO_LESSON_SCRIPT_MODE — whether that reason becomes
+ * an authored_fallback serve (persisted + evented, never silent) or an
+ * explicit 503 "preparing" state.
+ *
+ * Scripts are cached per CELL, keyed by
+ * (tutorSlug, skillCode, gradeTarget, deliveryLevel, accessPlanClass,
+ *  locale, promptVersion, modelPolicyVersion, status='active') —
+ * cross-learner by design; the key may NEVER contain learner ids/PII.
+ * Bumping LESSON_PROMPT_VERSION or MODEL_POLICY_VERSION naturally
+ * invalidates stale cells.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import type { AccessPlan } from "@aivo/pedagogy";
 import { generateLessonContent } from "./content-generator.js";
+import { lessonScriptMode } from "./lesson-script-mode.js";
+import { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 
+export { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION };
+
+/**
+ * Back-compat view of the kill switch + mode: true iff the effective mode
+ * allows generation at all. Prefer lessonScriptMode() at new call sites.
+ */
 export function generatedLessonsEnabled(): boolean {
-  const v = String(process.env.AIVO_FEATURE_GENERATED_LESSONS ?? "").trim().toLowerCase();
-  return v === "1" || v === "true" || v === "yes" || v === "on" || v === "enabled";
+  return lessonScriptMode() !== "authored_only";
+}
+
+/**
+ * Access-plan CLASS for the cache key — a coarse presentation bucket, never
+ * a learner identity. Derived purely from the resolved AccessPlan shape:
+ *
+ *   aac_first       — the learner responds through AAC or an equivalent
+ *                     assisted mode; scripts must lead with symbol-friendly,
+ *                     choice-first interactions.
+ *   reduced_choices — heavily constrained choice sets / micro-stepped
+ *                     pacing; scripts must keep ≤2 options per step.
+ *   standard        — everything else.
+ */
+export type AccessPlanClass = "standard" | "reduced_choices" | "aac_first";
+
+const AAC_FIRST_RESPONSE_MODES: ReadonlySet<string> = new Set([
+  "aac",
+  "partner_assisted",
+  "eye_gaze",
+  "switch",
+]);
+
+export function classifyAccessPlan(plan: Pick<AccessPlan, "responseMode" | "choiceCount" | "stepSize">): AccessPlanClass {
+  if (AAC_FIRST_RESPONSE_MODES.has(plan.responseMode)) return "aac_first";
+  if (plan.choiceCount <= 2 || plan.stepSize === "micro") return "reduced_choices";
+  return "standard";
 }
 
 export interface LeveledCell {
@@ -44,13 +84,25 @@ export interface LeveledCell {
   deliveryLevel: string;
   functioningLevel: string;
   difficultyBand: LessonTemplate["difficultyBand"];
+  /** BCP-47-ish language tag of the script text (generation is en-only today). */
+  locale: string;
+  /** Access-plan CLASS (classifyAccessPlan) — never a learner id. */
+  accessPlanClass: AccessPlanClass;
+  /** Published curriculum version the objectives are grounded in, when any. */
+  curriculumVersionRef?: string | null;
   brainContext: Record<string, unknown>;
   currentMastery?: number;
   masteryTrend?: string;
 }
 
 export interface GeneratedScriptRow {
+  id: string;
   template: unknown;
+  model: string | null;
+  qualityLog: Record<string, unknown> | null;
+  safetyGateResult: Record<string, unknown> | null;
+  contentHash: string | null;
+  createdAt: Date | null;
 }
 
 /** Injectable persistence + generation, so the orchestration is unit-testable. */
@@ -61,7 +113,9 @@ export interface ScriptStore {
     template: LessonTemplate;
     model: string;
     qualityLog: Record<string, unknown>;
-  }): Promise<void>;
+    safetyGateResult: Record<string, unknown> | null;
+    contentHash: string;
+  }): Promise<{ id: string }>;
 }
 
 type Generate = typeof generateLessonContent;
@@ -70,6 +124,37 @@ interface LogLike {
   warn(obj: unknown, msg: string): void;
   info?(obj: unknown, msg: string): void;
 }
+
+/** Typed failure reasons — persisted as fallbackReason, evented, never silent. */
+export type LessonGenerationFailureReason =
+  | "flag_off"
+  | "quality_gate_failed"
+  | "invalid_json"
+  | "schema_invalid"
+  | "ai_unreachable"
+  | "cached_invalid";
+
+export type ResolveLeveledOutcome =
+  | {
+      outcome: "generated";
+      template: LessonTemplate;
+      /** generated_lesson_scripts row id backing this serve. */
+      scriptId: string;
+      model: string | null;
+      promptVersion: string;
+      modelPolicyVersion: string;
+      /** sha256:<hex> over the served template. */
+      contentHash: string;
+      cacheHit: boolean;
+      qualityGateResult: Record<string, unknown> | null;
+      safetyGateResult: Record<string, unknown> | null;
+      generatedAt: Date;
+    }
+  | {
+      outcome: "failed";
+      reason: LessonGenerationFailureReason;
+      detail?: string;
+    };
 
 /** Strip markdown fences some models wrap around JSON. */
 function extractJson(content: string): string {
@@ -81,6 +166,27 @@ function extractJson(content: string): string {
 function templateId(cell: LeveledCell): string {
   const slug = cell.skillCode.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return `gen-${cell.tutorSlug}-${slug}-g${cell.gradeTarget}-d${cell.deliveryLevel}`;
+}
+
+/** Canonical sha256:<hex> over a template payload (stable key order). */
+export function lessonContentHash(template: unknown): string {
+  return `sha256:${createHash("sha256").update(canonicalJson(template)).digest("hex")}`;
+}
+
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(sortKeysDeep(value));
+}
+
+function sortKeysDeep(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortKeysDeep);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      out[key] = sortKeysDeep((value as Record<string, unknown>)[key]);
+    }
+    return out;
+  }
+  return value;
 }
 
 /** Validate an untrusted template payload into a shell-safe LessonTemplate. */
@@ -103,52 +209,88 @@ export function validateGeneratedTemplate(
   };
 }
 
+function extractSafetyGateResult(qualityLog: Record<string, unknown>): Record<string, unknown> | null {
+  const safety = qualityLog?.safety ?? qualityLog?.safety_gate ?? null;
+  return safety && typeof safety === "object" && !Array.isArray(safety)
+    ? (safety as Record<string, unknown>)
+    : null;
+}
+
 /**
  * Resolve the leveled template for a cell: cache → generate → validate →
- * persist. Null on ANY failure (flag off, same-grade cell, gate failure,
- * invalid JSON) — the caller falls back to the authored static template.
+ * persist. Every failure path is a typed outcome; the CALLER (the prepare
+ * route, per AIVO_LESSON_SCRIPT_MODE) decides whether that becomes an
+ * authored_fallback serve or an explicit 503 — never a silent substitution.
  */
 export async function resolveLeveledTemplate(
   store: ScriptStore,
   cell: LeveledCell,
   log: LogLike,
   generate: Generate = generateLessonContent,
-): Promise<LessonTemplate | null> {
-  if (!generatedLessonsEnabled()) return null;
-  // Cell policy (which cells warrant generation — differing grades, or an
-  // exhausted authored skill on the prerequisite walk) lives in the prepare
-  // route; this module generates whatever cell it is asked for.
+): Promise<ResolveLeveledOutcome> {
+  if (lessonScriptMode() === "authored_only") {
+    return { outcome: "failed", reason: "flag_off", detail: "lesson script mode is authored_only" };
+  }
+  // Cell policy (which cells warrant generation) lives in the prepare route;
+  // this module generates whatever cell it is asked for.
 
   try {
     const cached = await store.loadActive(cell);
     if (cached) {
       const template = validateGeneratedTemplate(cached.template, cell);
-      if (template) return template;
+      if (template) {
+        return {
+          outcome: "generated",
+          template,
+          scriptId: cached.id,
+          model: cached.model ?? null,
+          promptVersion: LESSON_PROMPT_VERSION,
+          modelPolicyVersion: MODEL_POLICY_VERSION,
+          contentHash: cached.contentHash ?? lessonContentHash(template),
+          cacheHit: true,
+          qualityGateResult: cached.qualityLog ?? null,
+          safetyGateResult: cached.safetyGateResult ?? null,
+          generatedAt: cached.createdAt ?? new Date(),
+        };
+      }
       log.warn(
         { event: "lesson_gen.cached_invalid", cell: templateId(cell) },
-        "cached generated script failed schema validation; serving static template",
+        "cached generated script failed schema validation",
       );
-      return null;
+      return { outcome: "failed", reason: "cached_invalid" };
     }
 
-    const result = await generate({
-      subject: cell.subject,
-      topic: `${cell.topic} (skill ${cell.skillCode})`,
-      gradeTarget: cell.gradeTarget,
-      deliveryLevel: cell.deliveryLevel,
-      functioningLevel: cell.functioningLevel,
-      brainContext: cell.brainContext,
-      contentType: "LESSON_SHELL",
-      ...(cell.currentMastery !== undefined ? { currentMastery: cell.currentMastery } : {}),
-      ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),
-    });
+    let result: Awaited<ReturnType<Generate>>;
+    try {
+      result = await generate({
+        subject: cell.subject,
+        topic: `${cell.topic} (skill ${cell.skillCode})`,
+        gradeTarget: cell.gradeTarget,
+        deliveryLevel: cell.deliveryLevel,
+        functioningLevel: cell.functioningLevel,
+        brainContext: cell.brainContext,
+        contentType: "LESSON_SHELL",
+        ...(cell.currentMastery !== undefined ? { currentMastery: cell.currentMastery } : {}),
+        ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),
+      });
+    } catch (err) {
+      log.warn(
+        { event: "lesson_gen.ai_unreachable", cell: templateId(cell), err: String(err) },
+        "ai-svc generation call failed",
+      );
+      return { outcome: "failed", reason: "ai_unreachable", detail: String(err) };
+    }
 
     if (!result.qualityGatePassed) {
       log.warn(
         { event: "lesson_gen.quality_gate_failed", cell: templateId(cell), score: result.qualityScore },
-        "generated script failed the quality gate; serving static template",
+        "generated script failed the quality gate",
       );
-      return null;
+      return {
+        outcome: "failed",
+        reason: "quality_gate_failed",
+        detail: `qualityScore=${result.qualityScore}`,
+      };
     }
 
     let payload: unknown;
@@ -157,37 +299,55 @@ export async function resolveLeveledTemplate(
     } catch {
       log.warn(
         { event: "lesson_gen.invalid_json", cell: templateId(cell) },
-        "generated script was not valid JSON; serving static template",
+        "generated script was not valid JSON",
       );
-      return null;
+      return { outcome: "failed", reason: "invalid_json" };
     }
 
     const template = validateGeneratedTemplate(payload, cell);
     if (!template) {
       log.warn(
         { event: "lesson_gen.schema_invalid", cell: templateId(cell) },
-        "generated script failed lessonSchema validation; serving static template",
+        "generated script failed lessonSchema validation",
       );
-      return null;
+      return { outcome: "failed", reason: "schema_invalid" };
     }
 
-    await store.save(cell, {
+    const contentHash = lessonContentHash(template);
+    const safetyGateResult = extractSafetyGateResult(result.qualityGateLog);
+    const saved = await store.save(cell, {
       subjectKey: canonicalSubjectKey(cell.subject) ?? cell.subject,
       template,
       model: result.model,
       qualityLog: result.qualityGateLog,
+      safetyGateResult,
+      contentHash,
     });
     log.info?.(
-      { event: "lesson_gen.generated", cell: templateId(cell), model: result.model },
+      { event: "lesson_gen.generated", cell: templateId(cell), model: result.model, scriptId: saved.id },
       "generated + cached a leveled lesson script",
     );
-    return template;
+    return {
+      outcome: "generated",
+      template,
+      scriptId: saved.id,
+      model: result.model,
+      promptVersion: LESSON_PROMPT_VERSION,
+      modelPolicyVersion: MODEL_POLICY_VERSION,
+      contentHash,
+      cacheHit: false,
+      qualityGateResult: result.qualityGateLog ?? null,
+      safetyGateResult,
+      generatedAt: new Date(),
+    };
   } catch (err) {
+    // Store/infra errors degrade to a typed failure, never a throw into the
+    // lesson flow.
     log.warn(
       { event: "lesson_gen.failed", cell: templateId(cell), err: String(err) },
-      "leveled-script generation failed; serving static template",
+      "leveled-script generation failed",
     );
-    return null;
+    return { outcome: "failed", reason: "ai_unreachable", detail: String(err) };
   }
 }
 
@@ -196,8 +356,20 @@ export async function resolveLeveledTemplate(
 export function dbScriptStore(db: any): ScriptStore {
   return {
     async loadActive(cell) {
+      // Full cache key (ADR 0014): the cell coordinates PLUS access-plan
+      // class, locale, and the version pins — a prompt or model-policy bump
+      // never serves stale cells. Retired scripts (status flip OR retired_at
+      // stamp) never serve again.
       const [row] = await db
-        .select({ template: generatedLessonScripts.template })
+        .select({
+          id: generatedLessonScripts.id,
+          template: generatedLessonScripts.template,
+          model: generatedLessonScripts.model,
+          qualityLog: generatedLessonScripts.qualityLog,
+          safetyGateResult: generatedLessonScripts.safetyGateResult,
+          contentHash: generatedLessonScripts.contentHash,
+          createdAt: generatedLessonScripts.createdAt,
+        })
         .from(generatedLessonScripts)
         .where(
           and(
@@ -205,7 +377,12 @@ export function dbScriptStore(db: any): ScriptStore {
             eq(generatedLessonScripts.skillCode, cell.skillCode),
             eq(generatedLessonScripts.gradeTarget, cell.gradeTarget),
             eq(generatedLessonScripts.deliveryLevel, cell.deliveryLevel),
+            eq(generatedLessonScripts.accessPlanClass, cell.accessPlanClass),
+            eq(generatedLessonScripts.locale, cell.locale),
+            eq(generatedLessonScripts.promptVersion, LESSON_PROMPT_VERSION),
+            eq(generatedLessonScripts.modelPolicyVersion, MODEL_POLICY_VERSION),
             eq(generatedLessonScripts.status, "active"),
+            isNull(generatedLessonScripts.retiredAt),
           ),
         )
         .orderBy(desc(generatedLessonScripts.createdAt))
@@ -213,17 +390,28 @@ export function dbScriptStore(db: any): ScriptStore {
       return row ?? null;
     },
     async save(cell, row) {
-      await db.insert(generatedLessonScripts).values({
-        tutorSlug: cell.tutorSlug,
-        subjectKey: row.subjectKey,
-        skillCode: cell.skillCode,
-        gradeTarget: cell.gradeTarget,
-        deliveryLevel: cell.deliveryLevel,
-        template: row.template,
-        model: row.model,
-        qualityLog: row.qualityLog,
-        status: "active",
-      });
+      const [inserted] = await db
+        .insert(generatedLessonScripts)
+        .values({
+          tutorSlug: cell.tutorSlug,
+          subjectKey: row.subjectKey,
+          skillCode: cell.skillCode,
+          gradeTarget: cell.gradeTarget,
+          deliveryLevel: cell.deliveryLevel,
+          template: row.template,
+          model: row.model,
+          qualityLog: row.qualityLog,
+          status: "active",
+          locale: cell.locale,
+          accessPlanClass: cell.accessPlanClass,
+          promptVersion: LESSON_PROMPT_VERSION,
+          modelPolicyVersion: MODEL_POLICY_VERSION,
+          curriculumVersionRef: cell.curriculumVersionRef ?? null,
+          contentHash: row.contentHash,
+          safetyGateResult: row.safetyGateResult,
+        })
+        .returning({ id: generatedLessonScripts.id });
+      return { id: inserted.id };
     },
   };
 }

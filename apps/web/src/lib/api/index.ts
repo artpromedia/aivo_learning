@@ -866,6 +866,109 @@ export const submitAssessment = (id: ID, body?: { relationship?: string; locale?
     { method: "POST", body: JSON.stringify(body ?? {}) },
   );
 
+// ---------- baseline readiness + contributor composition (ADR 0014) ----------
+
+/** One requirement entry of the canonical baseline-readiness projection. */
+export interface BaselineReadinessEntry {
+  requirementId: string;
+  evidenceType: string;
+  scope: string;
+  relationshipId: string | null;
+  member: { id: string; displayName: string; role: string; discipline?: string | null } | null;
+  relationshipStatus: string | null;
+  assessmentStatus: string;
+  syncStatus: "canonical_complete" | "canonical_pending" | "none";
+  completionStatus: "completed" | "pending" | "waived" | "invalid";
+  dueAt: string | null;
+  waiverAllowed: boolean;
+  source: string;
+  blockingReason: string | null;
+}
+/** Canonical baseline readiness (assessment-svc owns; served via the BFF proxy). */
+export interface BaselineReadiness {
+  learnerId: string;
+  requirementSetId: string;
+  requirementSetVersion: number;
+  policyHash: string;
+  canStart: boolean;
+  canFinalize: boolean;
+  status: "ready" | "ready_optional_pending" | "waiting_for_required_inputs" | "needs_parent_decision";
+  required: BaselineReadinessEntry[];
+  optional: BaselineReadinessEntry[];
+  blockers: Array<{ code: string; requirementId?: string; evidenceType?: string; role?: string }>;
+  nextActions: Array<{ action: string; requirementId?: string }>;
+  evaluatedAt: string;
+  readinessVersion: string;
+}
+export const getBaselineReadiness = (learnerId: ID) =>
+  viaService<BaselineReadiness, BaselineReadiness>(
+    "assessment",
+    `/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness`,
+    (w) => w,
+    () => unavailable<BaselineReadiness>("BASELINE_READINESS_UNAVAILABLE", "Baseline readiness is unavailable right now.", "AIVO-BR-503"),
+  );
+
+/** One leg of the invite+require composition — honest per-service outcome. */
+export interface BaselineContributorLeg {
+  ok: boolean;
+  status?: number;
+  error?: string;
+  retryable?: boolean;
+  invitationId?: string | null;
+  requirementId?: string | null;
+  requirementSetVersion?: number | null;
+  emailDelivery?: { status: string; reason?: string } | null;
+  [key: string]: unknown;
+}
+/** Composite saga result: partial=true means one leg failed (failedLeg names it)
+ * and a retry — idempotent on both legs — completes it without duplicating. */
+export interface BaselineContributorComposite {
+  invitation: BaselineContributorLeg | null;
+  requirement: BaselineContributorLeg | null;
+  partial: boolean;
+  failedLeg?: "invitation" | "requirement";
+  retryable?: boolean;
+}
+/** Invite (or reuse) a care-team contributor AND anchor the baseline requirement. */
+export const inviteBaselineContributor = (
+  learnerId: ID,
+  input: {
+    role: "teacher" | "caregiver" | "therapist";
+    email: string;
+    required?: boolean;
+    dueAt?: string | null;
+    discipline?: string | null;
+    relationship?: string;
+    specialty?: string;
+  },
+) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+/** Toggle a parent-managed requirement required/optional and/or move its due date. */
+export const updateBaselineContributorRequirement = (
+  learnerId: ID,
+  requirementId: ID,
+  patch: { required?: boolean; dueAt?: string | null },
+) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
+  );
+/** Resend the pending invitation behind a baseline requirement. */
+export const remindBaselineContributor = (learnerId: ID, requirementId: ID) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}/remind`,
+    { method: "POST", body: "{}" },
+  );
+/** Replace the contributor behind a requirement (revoke → re-invite → re-anchor). */
+export const replaceBaselineContributor = (learnerId: ID, requirementId: ID, email: string) =>
+  call<BaselineContributorComposite>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}/replace`,
+    { method: "POST", body: JSON.stringify({ email }) },
+  );
+
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>
   viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>([], []));

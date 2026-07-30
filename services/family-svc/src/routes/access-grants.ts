@@ -50,6 +50,7 @@ import {
   verifyParentOwnership,
 } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
 import {
   resolveEffectivePermissions,
   listAccessibleLearners,
@@ -316,6 +317,18 @@ export async function acceptAccessInvitation(
       })
       .where(eq(accessInvitations.id, invite.id));
 
+    // Durable readiness mirror (ADR 0014 D4): same tx as the grant + status
+    // writes, so assessment-svc re-derives readiness for BOTH acceptance
+    // paths (the /api/access endpoint and the collaboration accept flow).
+    await mirrorRelationshipLifecycle(tx, {
+      tenantId,
+      learnerId: invite.learnerId,
+      relationshipId: g.id,
+      role: toLifecycleRole(relationship),
+      userId: acceptingUserId,
+      kind: "accepted",
+    });
+
     return g;
   });
 }
@@ -581,10 +594,22 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       return reply.code(409).send({ error: `Invitation already ${invite.status.toLowerCase()}` });
     }
     if (invite.expiresAt && invite.expiresAt < new Date()) {
-      await db
-        .update(accessInvitations)
-        .set({ status: "EXPIRED", updatedAt: new Date() })
-        .where(eq(accessInvitations.id, id));
+      // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
+      await db.transaction(async (tx) => {
+        await tx
+          .update(accessInvitations)
+          .set({ status: "EXPIRED", updatedAt: new Date() })
+          .where(eq(accessInvitations.id, id));
+        await mirrorRelationshipLifecycle(tx, {
+          tenantId: invite.tenantId,
+          learnerId: invite.learnerId,
+          relationshipId: invite.id,
+          role: toLifecycleRole(invite.relationship),
+          userId: invite.recipientUserId,
+          kind: "expired",
+          reason: "invite_expired",
+        });
+      });
       return reply.code(410).send({ error: "Invitation expired", code: "policy.denied_status_expired" });
     }
     // If the invite was matched to a specific user id at create time, the
@@ -691,10 +716,22 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     if (!isInvitee) {
       return reply.code(403).send({ error: "Invitation belongs to a different account" });
     }
-    await db
-      .update(accessInvitations)
-      .set({ status: "DECLINED", declinedAt: new Date(), tokenHash: null, updatedAt: new Date() })
-      .where(eq(accessInvitations.id, id));
+    // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
+    await db.transaction(async (tx) => {
+      await tx
+        .update(accessInvitations)
+        .set({ status: "DECLINED", declinedAt: new Date(), tokenHash: null, updatedAt: new Date() })
+        .where(eq(accessInvitations.id, id));
+      await mirrorRelationshipLifecycle(tx, {
+        tenantId: invite.tenantId,
+        learnerId: invite.learnerId,
+        relationshipId: invite.id,
+        role: toLifecycleRole(invite.relationship),
+        userId: claims.sub,
+        kind: "declined",
+        reason: "invite_declined",
+      });
+    });
     await emitFamilyAudit({
       db,
       request,
@@ -943,6 +980,21 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         kind: revocationKind,
         actorUserId: claims.sub,
         reason: body.reason ?? null,
+      });
+      // Durable readiness mirror (ADR 0014 D4) — same tx as the status write.
+      await mirrorRelationshipLifecycle(tx, {
+        tenantId: grant.tenantId,
+        learnerId: grant.learnerId,
+        relationshipId: id,
+        role: toLifecycleRole(grant.relationship),
+        userId: grant.userId,
+        kind:
+          revocationKind === "suspend"
+            ? "suspended"
+            : revocationKind === "restore"
+              ? "reactivated"
+              : "revoked",
+        reason: body.reason ?? `grant_${revocationKind}`,
       });
     });
     await emitFamilyAudit({

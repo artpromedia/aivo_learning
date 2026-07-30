@@ -117,10 +117,18 @@ async function seedLearner(db: any, withParentAssessment: boolean) {
     .values({ tenantId: t.id, userId: learnerUser.id, parentId: parent.id, name: "Kid", gradeLevel: "3" } as any)
     .returning();
   if (withParentAssessment) {
+    // Requirement-grade canonical row (ADR 0014): completed + access trio +
+    // primary-parent respondent, so the care-team readiness start gate
+    // evaluates canStart=true for these runs.
     await db.insert(parentAssessments).values({
       tenantId: t.id,
       learnerId: learner.id,
+      submittedBy: parent.id,
+      submitterRelationship: "parent",
+      verifiedEducationDecisionAuthority: true,
       communicationMode: "verbal",
+      deviceInteraction: "independent",
+      responseMethod: "touch_select",
       attentionSpan: "medium",
       diagnoses: [],
       responses: { interests: ["dinosaurs", "space"] },
@@ -131,15 +139,31 @@ async function seedLearner(db: any, withParentAssessment: boolean) {
 }
 
 async function cleanup(db: any, tenantId: string) {
-  const { tenants, users, learners, parentAssessments, adaptiveBaselineSessions, baselineItemAudits } =
-    await import("@aivo/db");
+  const {
+    tenants,
+    users,
+    learners,
+    parentAssessments,
+    adaptiveBaselineSessions,
+    baselineItemAudits,
+    baselineReadinessSnapshots,
+    baselineRequirementSets,
+    adaptiveEventOutbox,
+  } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   try {
     await db.delete(baselineItemAudits).where(eq(baselineItemAudits.tenantId, tenantId));
   } catch {
     /* audits table optional in some branches */
   }
+  // Readiness snapshots reference sessions + requirement sets (no cascade);
+  // requirement rows + evidence links cascade from their set.
+  await db
+    .delete(baselineReadinessSnapshots)
+    .where(eq(baselineReadinessSnapshots.tenantId, tenantId));
   await db.delete(adaptiveBaselineSessions).where(eq(adaptiveBaselineSessions.tenantId, tenantId));
+  await db.delete(baselineRequirementSets).where(eq(baselineRequirementSets.tenantId, tenantId));
+  await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.tenantId, tenantId));
   await db.delete(parentAssessments).where(eq(parentAssessments.tenantId, tenantId));
   await db.delete(learners).where(eq(learners.tenantId, tenantId));
   await db.delete(users).where(eq(users.tenantId, tenantId));

@@ -1136,6 +1136,9 @@ importers:
       '@aivo/ops-alerts':
         specifier: workspace:*
         version: link:../../packages/ops-alerts
+      '@aivo/scheduling':
+        specifier: workspace:*
+        version: link:../../packages/scheduling
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
@@ -1469,6 +1472,9 @@ importers:
       '@aivo/rate-limit':
         specifier: workspace:*
         version: link:../../packages/rate-limit
+      '@aivo/scheduling':
+        specifier: workspace:*
+        version: link:../../packages/scheduling
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring

@@ -1,0 +1,1644 @@
+/**
+ * Canonical baseline-readiness resolver (ADR 0014 Decisions 2–3).
+ *
+ * ONE deterministic, fail-closed answer to "may this learner's baseline
+ * start / finalize?", owned by assessment-svc and consumed by every server
+ * boundary (baseline start, finalize, legacy/discovery routes, brain-svc
+ * clone recheck, BFF projections — which may overlay local sync states for
+ * display but NEVER override canStart/canFinalize).
+ *
+ * Truth rules (pinned by test/baseline-readiness-resolver.test.ts):
+ *   • Requirement completion is DERIVED on every evaluation from canonical
+ *     evidence rows (parent_assessments / teacher_assessments /
+ *     therapist_assessments / iep_profiles / assessment_evidence) — never
+ *     from a stored completion flag, a client draft, or an outbox row.
+ *   • Required + non-waived + unsatisfied ⇒ blocks (fail closed). Optional
+ *     (`required=false`) rows and derived optional care-team entries NEVER
+ *     block. Waived requirements never block.
+ *   • A caregiver submission never satisfies a parent requirement; a
+ *     caregiver *observation* never satisfies a caregiver_assessment
+ *     requirement; an OT submission never satisfies discipline_any(speech).
+ *   • Suspended/revoked relationships stop satisfying member-anchored
+ *     requirements immediately (history in evidence links is preserved).
+ *   • Blockers carry machine codes + ids only — never names/emails (PII-safe).
+ */
+import { createHash } from "node:crypto";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import {
+  learners,
+  users,
+  learnerParents,
+  learnerTeachers,
+  learnerCaregivers,
+  learnerTherapists,
+  parentAssessments,
+  teacherAssessments,
+  therapistAssessments,
+  iepProfiles,
+  assessmentEvidence,
+  baselineRequirementSets,
+  baselineRequirements,
+  baselineRequirementEvidenceLinks,
+  baselineReadinessSnapshots,
+  enqueueAdaptiveEvent,
+} from "@aivo/db";
+import {
+  EVENTS,
+  type AssessmentEvidencePayload,
+  type BaselineReadinessChangedPayload,
+} from "@aivo/events";
+
+export const READINESS_VERSION = "baseline-readiness-2.0";
+export const BASELINE_PREREQ_ERROR = "baseline_prerequisites_incomplete";
+/**
+ * brain-svc's event-driven recheck route (implemented this wave): every
+ * readiness-relevant outbox event is delivered there so parked clone jobs
+ * re-evaluate immediately instead of waiting on the polling cadence.
+ */
+export const BRAIN_READINESS_RECHECK_PATH = "/api/brain/internal/readiness-recheck";
+const SOURCE_SERVICE = "assessment-svc";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Hashing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Deterministic JSON: objects serialized with sorted keys, recursively. */
+export function canonicalJson(value: unknown): string {
+  if (value === null || value === undefined) return "null";
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value instanceof Date) return JSON.stringify(value.toISOString());
+  if (typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`);
+    return `{${entries.join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+export function sha256Hex(input: string): string {
+  return createHash("sha256").update(input).digest("hex");
+}
+
+interface PolicyHashSetFields {
+  learnerId: string;
+  startGate: string;
+  finalizeGate: string;
+  allowParentWaiver: boolean;
+}
+
+interface PolicyHashRequirementFields {
+  evidenceType: string;
+  relationshipRole?: string | null;
+  relationshipId?: string | null;
+  assessorUserId?: string | null;
+  requirementScope: string;
+  discipline?: string | null;
+  subject?: string | null;
+  required: boolean;
+  dueAt?: Date | string | null;
+  source: string;
+  waiverAllowed: boolean;
+}
+
+/**
+ * `sha256:<hex>` over the canonical JSON of the set's policy fields plus its
+ * SORTED requirement tuples. Version and waiver runtime state are excluded on
+ * purpose: the hash identifies policy CONTENT, so an idempotent PUT (same
+ * content) hashes identically across versions and a waive/reinstate never
+ * changes the pinned policy identity.
+ */
+export function computePolicyHash(
+  set: PolicyHashSetFields,
+  requirements: PolicyHashRequirementFields[],
+): string {
+  const tuples = requirements
+    .map((r) => [
+      r.evidenceType,
+      r.relationshipRole ?? null,
+      r.relationshipId ?? null,
+      r.assessorUserId ?? null,
+      r.requirementScope,
+      r.discipline ?? null,
+      r.subject ?? null,
+      r.required === true,
+      r.dueAt ? new Date(r.dueAt).toISOString() : null,
+      r.source,
+      r.waiverAllowed === true,
+    ])
+    .map((t) => canonicalJson(t))
+    .sort();
+  const body = canonicalJson({
+    learnerId: set.learnerId,
+    startGate: set.startGate,
+    finalizeGate: set.finalizeGate,
+    allowParentWaiver: set.allowParentWaiver === true,
+    requirements: tuples,
+  });
+  return `sha256:${sha256Hex(body)}`;
+}
+
+/** `sha256:<hex>` over {policyHash, canStart, canFinalize, blockers, evidence}. */
+export function computeSnapshotHash(readiness: BaselineReadinessProjection): string {
+  const body = canonicalJson({
+    policyHash: readiness.policyHash,
+    canStart: readiness.canStart,
+    canFinalize: readiness.canFinalize,
+    blockers: readiness.blockers,
+    evidence: { required: readiness.required, optional: readiness.optional },
+  });
+  return `sha256:${sha256Hex(body)}`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Contract types
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type ReadinessMemberStatus =
+  | "not_invited"
+  | "invited"
+  | "accepted"
+  | "in_progress"
+  | "submitted_sync_pending"
+  | "submitted_sync_failed"
+  | "completed"
+  | "declined"
+  | "expired"
+  | "suspended"
+  | "revoked"
+  | "invalid"
+  | "waived";
+
+export interface ReadinessMemberDisplay {
+  id: string;
+  displayName: string;
+  role: string;
+  discipline: string | null;
+}
+
+export interface ReadinessRequirementEntry {
+  /** Null only for DERIVED optional entries (accepted member, no stored row). */
+  requirementId: string | null;
+  evidenceType: string;
+  scope: string;
+  relationshipId: string | null;
+  member: ReadinessMemberDisplay | null;
+  relationshipStatus: ReadinessMemberStatus | null;
+  assessmentStatus: ReadinessMemberStatus;
+  syncStatus: "canonical_complete" | "canonical_pending" | "none";
+  completionStatus: "completed" | "pending" | "waived" | "invalid";
+  dueAt: string | null;
+  waiverAllowed: boolean;
+  source: string;
+  blockingReason: string | null;
+  /** e.g. "legacy_unattributed" — provenance caveat on the satisfying row. */
+  validity?: string;
+}
+
+export interface ReadinessBlocker {
+  code: string;
+  requirementId?: string;
+  evidenceType?: string;
+  role?: string;
+}
+
+export interface ReadinessNextAction {
+  action: string;
+  requirementId?: string;
+}
+
+export interface BaselineReadinessProjection {
+  learnerId: string;
+  requirementSetId: string;
+  requirementSetVersion: number;
+  policyHash: string;
+  canStart: boolean;
+  canFinalize: boolean;
+  status:
+    | "ready"
+    | "ready_optional_pending"
+    | "waiting_for_required_inputs"
+    | "needs_parent_decision";
+  required: ReadinessRequirementEntry[];
+  optional: ReadinessRequirementEntry[];
+  blockers: ReadinessBlocker[];
+  nextActions: ReadinessNextAction[];
+  evaluatedAt: string;
+  readinessVersion: typeof READINESS_VERSION;
+}
+
+/** Draft of a baseline_requirement_evidence_links row for a satisfied requirement. */
+export interface EvidenceLinkDraft {
+  requirementId: string;
+  canonicalSourceType:
+    | "parent_assessments"
+    | "teacher_assessments"
+    | "therapist_assessments"
+    | "iep_profiles"
+    | "assessment_evidence";
+  canonicalSourceId: string;
+  sourceInstrumentVersion: string | null;
+  respondentUserId: string | null;
+  relationshipId: string | null;
+  completedAt: Date | null;
+  contentHash: string;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pure-core input types
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface ReadinessPolicyInput {
+  set: {
+    id: string;
+    learnerId: string;
+    version: number;
+    policyHash: string;
+    startGate: string;
+    finalizeGate: string;
+    allowParentWaiver: boolean;
+    source: string;
+  };
+  requirements: Array<{
+    id: string;
+    evidenceType: string;
+    relationshipRole: string | null;
+    relationshipId: string | null;
+    assessorUserId: string | null;
+    requirementScope: string;
+    discipline: string | null;
+    subject: string | null;
+    required: boolean;
+    dueAt: Date | null;
+    source: string;
+    waiverAllowed: boolean;
+    waivedAt: Date | null;
+    reinstatedAt: Date | null;
+  }>;
+}
+
+export interface RelationshipInput {
+  id: string;
+  role: "parent" | "caregiver" | "teacher" | "therapist";
+  userId: string | null;
+  /** Raw relationship status (PENDING/ACCEPTED/ACTIVE/…); timestamps win. */
+  status: string;
+  isPrimary?: boolean;
+  discipline?: string | null;
+  suspendedAt?: Date | null;
+  revokedAt?: Date | null;
+  expiresAt?: Date | null;
+}
+
+export interface ParentAssessmentInput {
+  id: string;
+  submittedBy: string | null;
+  submitterRelationship: string | null;
+  verifiedEducationDecisionAuthority: boolean;
+  communicationMode: string | null;
+  deviceInteraction: string | null;
+  responseMethod: string | null;
+  instrumentVersion: string | null;
+  responses: unknown;
+  completedAt: Date | null;
+}
+
+export interface TeacherAssessmentInput {
+  id: string;
+  submittedBy: string | null;
+  instrumentVersion: string | null;
+  observations: string | null;
+  strengths: unknown;
+  challenges: unknown;
+  responses: unknown;
+  completedAt: Date | null;
+}
+
+export interface TherapistAssessmentInput extends TeacherAssessmentInput {
+  therapyDiscipline: string | null;
+}
+
+export interface IepProfileInput {
+  id: string;
+  lifecycleState: string | null;
+  reviewDate: Date | null;
+  accommodations: unknown;
+  goals: unknown;
+}
+
+export interface OfficialEvidenceInput {
+  id: string;
+  contributorRole: string;
+  contributorId: string | null;
+  sourceDocumentId: string | null;
+  instrumentVersion: string | null;
+  value: unknown;
+  createdAt: Date;
+  superseded: boolean;
+}
+
+export interface ReadinessEvidenceInputs {
+  learnerId: string;
+  learnerParentId: string | null;
+  relationships: RelationshipInput[];
+  parentAssessments: ParentAssessmentInput[];
+  teacherAssessments: TeacherAssessmentInput[];
+  therapistAssessments: TherapistAssessmentInput[];
+  iepProfiles: IepProfileInput[];
+  officialEvidence: OfficialEvidenceInput[];
+  /** Display info by userId — names shown only to authorized readers. */
+  members: Record<string, { displayName: string; role: string; discipline?: string | null }>;
+  now?: Date;
+}
+
+export interface BaselineReadinessEvaluation {
+  readiness: BaselineReadinessProjection;
+  /** Link drafts for every stored requirement satisfied by canonical evidence. */
+  satisfiedEvidence: EvidenceLinkDraft[];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pure helpers — requirement-grade completeness (shared with the routes)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const nonEmptyString = (v: unknown): boolean => typeof v === "string" && v.trim().length > 0;
+const nonEmptyArray = (v: unknown): boolean => Array.isArray(v) && v.length > 0;
+const nonEmptyObject = (v: unknown): boolean =>
+  !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).length > 0;
+
+/**
+ * Parent instrument requirement-grade completeness: canonical row completed
+ * with the access trio present (communicationMode, deviceInteraction,
+ * responseMethod). Respondent matching is evaluated separately per
+ * requirement anchor.
+ */
+export function parentAssessmentIsRequirementGrade(row: {
+  completedAt: Date | null;
+  communicationMode: string | null;
+  deviceInteraction: string | null;
+  responseMethod: string | null;
+}): boolean {
+  return (
+    row.completedAt != null &&
+    nonEmptyString(row.communicationMode) &&
+    nonEmptyString(row.deviceInteraction) &&
+    nonEmptyString(row.responseMethod)
+  );
+}
+
+/**
+ * Teacher instrument requirement-grade completeness: completed, versioned
+ * instrument, and at least one substantive section. Partial submissions stay
+ * storable and readable — they simply never satisfy a requirement.
+ */
+export function teacherAssessmentIsRequirementGrade(row: {
+  completedAt: Date | null;
+  instrumentVersion: string | null;
+  observations: string | null;
+  strengths: unknown;
+  challenges: unknown;
+  responses: unknown;
+}): boolean {
+  return (
+    row.completedAt != null &&
+    nonEmptyString(row.instrumentVersion) &&
+    (nonEmptyString(row.observations) ||
+      nonEmptyArray(row.strengths) ||
+      nonEmptyArray(row.challenges) ||
+      nonEmptyObject(row.responses))
+  );
+}
+
+/** Therapist requirement-grade completeness — same contract as teacher. */
+export function therapistAssessmentIsRequirementGrade(row: {
+  completedAt: Date | null;
+  instrumentVersion: string | null;
+  observations: string | null;
+  strengths: unknown;
+  challenges: unknown;
+  responses: unknown;
+}): boolean {
+  return teacherAssessmentIsRequirementGrade(row);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pure core
+// ─────────────────────────────────────────────────────────────────────────────
+
+type NormalizedRelStatus =
+  | "accepted"
+  | "invited"
+  | "declined"
+  | "expired"
+  | "suspended"
+  | "revoked";
+
+function normalizeRelationshipStatus(rel: RelationshipInput, now: Date): NormalizedRelStatus {
+  const raw = String(rel.status ?? "").toUpperCase();
+  if (rel.revokedAt || raw === "REVOKED" || raw === "REMOVED" || raw === "CANCELLED") {
+    return "revoked";
+  }
+  if (rel.suspendedAt || raw === "SUSPENDED") return "suspended";
+  if (raw === "ACCEPTED" || raw === "ACTIVE") return "accepted";
+  if (raw === "DECLINED") return "declined";
+  if (raw === "EXPIRED") return "expired";
+  if (raw === "PENDING" && rel.expiresAt && rel.expiresAt.getTime() < now.getTime()) {
+    return "expired";
+  }
+  return "invited";
+}
+
+const ROLE_FOR_EVIDENCE_TYPE: Record<string, RelationshipInput["role"] | null> = {
+  parent_assessment: "parent",
+  caregiver_assessment: "caregiver",
+  teacher_assessment: "teacher",
+  therapist_assessment: "therapist",
+  iep_document: null,
+  support_plan: null,
+  other_authorized_evidence: null,
+};
+
+const EVIDENCE_TYPE_FOR_ROLE: Record<string, string> = {
+  parent: "parent_assessment",
+  caregiver: "caregiver_assessment",
+  teacher: "teacher_assessment",
+  therapist: "therapist_assessment",
+};
+
+/** Machine blocker codes (PII-safe; the full vocabulary the UI localises). */
+export const READINESS_BLOCKER_CODES = {
+  notInvited: "required_member_not_invited",
+  invitePending: "required_invite_pending",
+  assessmentIncomplete: "required_assessment_incomplete",
+  declined: "required_member_declined",
+  inviteExpired: "required_invite_expired",
+  suspended: "required_relationship_suspended",
+  revoked: "required_relationship_revoked",
+  documentMissing: "required_document_missing",
+} as const;
+
+const DECISION_CODES = new Set<string>([
+  READINESS_BLOCKER_CODES.declined,
+  READINESS_BLOCKER_CODES.inviteExpired,
+  READINESS_BLOCKER_CODES.suspended,
+  READINESS_BLOCKER_CODES.revoked,
+]);
+
+const NEXT_ACTION_FOR_CODE: Record<string, string> = {
+  [READINESS_BLOCKER_CODES.notInvited]: "invite_member",
+  [READINESS_BLOCKER_CODES.invitePending]: "resend_invite",
+  [READINESS_BLOCKER_CODES.assessmentIncomplete]: "remind_member",
+  [READINESS_BLOCKER_CODES.declined]: "resolve_declined_member",
+  [READINESS_BLOCKER_CODES.inviteExpired]: "resend_invite",
+  [READINESS_BLOCKER_CODES.suspended]: "resolve_suspended_member",
+  [READINESS_BLOCKER_CODES.revoked]: "replace_or_waive_member",
+  [READINESS_BLOCKER_CODES.documentMissing]: "upload_document",
+};
+
+function isWaived(req: { waivedAt: Date | null; reinstatedAt: Date | null }): boolean {
+  return (
+    req.waivedAt != null &&
+    (req.reinstatedAt == null || req.reinstatedAt.getTime() < req.waivedAt.getTime())
+  );
+}
+
+function contentHashOf(payload: unknown): string {
+  return `sha256:${sha256Hex(canonicalJson(payload ?? {}))}`;
+}
+
+interface Satisfaction {
+  link: Omit<EvidenceLinkDraft, "requirementId">;
+  respondentUserId: string | null;
+  validity?: string;
+}
+
+interface EvalCtx {
+  inputs: ReadinessEvidenceInputs;
+  now: Date;
+  byRelId: Map<string, RelationshipInput>;
+  relStatus: Map<string, NormalizedRelStatus>;
+}
+
+function acceptedRelForUser(
+  ctx: EvalCtx,
+  role: RelationshipInput["role"],
+  userId: string | null | undefined,
+): RelationshipInput | null {
+  if (!userId) return null;
+  for (const rel of ctx.inputs.relationships) {
+    if (rel.role !== role || rel.userId !== userId) continue;
+    if (ctx.relStatus.get(rel.id) === "accepted") return rel;
+  }
+  return null;
+}
+
+function memberDisplay(
+  ctx: EvalCtx,
+  userId: string | null | undefined,
+  role: string | null,
+  discipline?: string | null,
+): ReadinessMemberDisplay | null {
+  if (!userId) return null;
+  const info = ctx.inputs.members[userId];
+  return {
+    id: userId,
+    displayName: info?.displayName ?? "Care-team member",
+    role: role ?? info?.role ?? "member",
+    discipline: discipline ?? info?.discipline ?? null,
+  };
+}
+
+function findSatisfaction(
+  req: ReadinessPolicyInput["requirements"][number],
+  anchorRel: RelationshipInput | null,
+  ctx: EvalCtx,
+): Satisfaction | null {
+  const { inputs } = ctx;
+  const parentId = inputs.learnerParentId;
+
+  if (req.evidenceType === "parent_assessment") {
+    // Caregiver rows NEVER satisfy a parent requirement; trio is mandatory.
+    const candidates = inputs.parentAssessments.filter(
+      (r) => parentAssessmentIsRequirementGrade(r) && r.submitterRelationship !== "caregiver",
+    );
+    const targetUserId = req.assessorUserId ?? anchorRel?.userId ?? parentId;
+    const isPrimaryReq =
+      (targetUserId != null && targetUserId === parentId) ||
+      (req.assessorUserId == null && (anchorRel == null || anchorRel.isPrimary === true));
+    for (const row of candidates) {
+      const legacy = row.submittedBy == null && row.submitterRelationship == null;
+      if (legacy) {
+        // Legacy unattributed rows count ONLY for the primary-parent anchor.
+        if (!isPrimaryReq) continue;
+        return {
+          link: {
+            canonicalSourceType: "parent_assessments",
+            canonicalSourceId: row.id,
+            sourceInstrumentVersion: row.instrumentVersion,
+            respondentUserId: null,
+            relationshipId: anchorRel?.id ?? req.relationshipId ?? null,
+            completedAt: row.completedAt,
+            contentHash: contentHashOf(row.responses),
+          },
+          respondentUserId: null,
+          validity: "legacy_unattributed",
+        };
+      }
+      let matches: boolean;
+      if (req.requirementScope === "member_specific") {
+        if (isPrimaryReq) {
+          matches =
+            row.submittedBy === parentId || row.verifiedEducationDecisionAuthority === true;
+        } else {
+          // Co-parent anchor: that exact member, with a live parent seat.
+          matches =
+            row.submittedBy === targetUserId &&
+            acceptedRelForUser(ctx, "parent", row.submittedBy) != null;
+        }
+      } else {
+        matches =
+          (parentId != null && row.submittedBy === parentId) ||
+          row.verifiedEducationDecisionAuthority === true;
+      }
+      if (!matches) continue;
+      return {
+        link: {
+          canonicalSourceType: "parent_assessments",
+          canonicalSourceId: row.id,
+          sourceInstrumentVersion: row.instrumentVersion,
+          respondentUserId: row.submittedBy,
+          relationshipId:
+            anchorRel?.id ??
+            req.relationshipId ??
+            acceptedRelForUser(ctx, "parent", row.submittedBy)?.id ??
+            null,
+          completedAt: row.completedAt,
+          contentHash: contentHashOf(row.responses),
+        },
+        respondentUserId: row.submittedBy,
+      };
+    }
+    return null;
+  }
+
+  if (req.evidenceType === "caregiver_assessment") {
+    // Only canonical parent_assessments rows attributed to an ACCEPTED
+    // caregiver count — caregiver_observations never do (they are direct
+    // observations, not the structured instrument).
+    const candidates = inputs.parentAssessments.filter(
+      (r) =>
+        parentAssessmentIsRequirementGrade(r) &&
+        r.submittedBy != null &&
+        r.submittedBy !== parentId &&
+        r.submitterRelationship !== "parent",
+    );
+    const targetUserId = req.assessorUserId ?? anchorRel?.userId ?? null;
+    for (const row of candidates) {
+      const rel = acceptedRelForUser(ctx, "caregiver", row.submittedBy);
+      if (!rel) continue;
+      if (req.requirementScope === "member_specific") {
+        if (targetUserId == null || row.submittedBy !== targetUserId) continue;
+      }
+      return {
+        link: {
+          canonicalSourceType: "parent_assessments",
+          canonicalSourceId: row.id,
+          sourceInstrumentVersion: row.instrumentVersion,
+          respondentUserId: row.submittedBy,
+          relationshipId: rel.id,
+          completedAt: row.completedAt,
+          contentHash: contentHashOf(row.responses),
+        },
+        respondentUserId: row.submittedBy,
+      };
+    }
+    return null;
+  }
+
+  if (req.evidenceType === "teacher_assessment" || req.evidenceType === "therapist_assessment") {
+    const isTherapist = req.evidenceType === "therapist_assessment";
+    const rows: TherapistAssessmentInput[] = isTherapist
+      ? inputs.therapistAssessments
+      : inputs.teacherAssessments.map((r) => ({ ...r, therapyDiscipline: null }));
+    const role: RelationshipInput["role"] = isTherapist ? "therapist" : "teacher";
+    const targetUserId = req.assessorUserId ?? anchorRel?.userId ?? null;
+    for (const row of rows) {
+      if (!teacherAssessmentIsRequirementGrade(row)) continue;
+      if (row.submittedBy == null) continue;
+      const rel = acceptedRelForUser(ctx, role, row.submittedBy);
+      if (!rel) continue; // relationship must be ACCEPTED and not suspended/revoked
+      if (req.requirementScope === "member_specific") {
+        if (targetUserId == null || row.submittedBy !== targetUserId) continue;
+      } else if (req.requirementScope === "discipline_any") {
+        if (!isTherapist) continue;
+        if (req.discipline == null || row.therapyDiscipline !== req.discipline) continue;
+      }
+      return {
+        link: {
+          canonicalSourceType: isTherapist ? "therapist_assessments" : "teacher_assessments",
+          canonicalSourceId: row.id,
+          sourceInstrumentVersion: row.instrumentVersion,
+          respondentUserId: row.submittedBy,
+          relationshipId: rel.id,
+          completedAt: row.completedAt,
+          contentHash: contentHashOf(row.responses),
+        },
+        respondentUserId: row.submittedBy,
+      };
+    }
+    return null;
+  }
+
+  if (req.evidenceType === "iep_document") {
+    const row = inputs.iepProfiles.find(
+      (p) =>
+        p.lifecycleState === "finalised" &&
+        (p.reviewDate == null || p.reviewDate.getTime() >= ctx.now.getTime()),
+    );
+    if (!row) return null;
+    return {
+      link: {
+        canonicalSourceType: "iep_profiles",
+        canonicalSourceId: row.id,
+        sourceInstrumentVersion: null,
+        respondentUserId: null,
+        relationshipId: null,
+        completedAt: null,
+        contentHash: contentHashOf({ accommodations: row.accommodations, goals: row.goals }),
+      },
+      respondentUserId: null,
+    };
+  }
+
+  if (req.evidenceType === "support_plan" || req.evidenceType === "other_authorized_evidence") {
+    const row = inputs.officialEvidence.find(
+      (e) => !e.superseded && (e.contributorRole === "official" || e.sourceDocumentId != null),
+    );
+    if (!row) return null;
+    return {
+      link: {
+        canonicalSourceType: "assessment_evidence",
+        canonicalSourceId: row.id,
+        sourceInstrumentVersion: row.instrumentVersion,
+        respondentUserId: null,
+        relationshipId: null,
+        completedAt: row.createdAt,
+        contentHash: contentHashOf(row.value),
+      },
+      respondentUserId: null,
+    };
+  }
+
+  return null;
+}
+
+/** True when a canonical (possibly partial) row from the anchored member —
+ *  or, for role-scoped requirements, any member of the role — exists. */
+function hasCanonicalPartial(
+  req: ReadinessPolicyInput["requirements"][number],
+  anchorRel: RelationshipInput | null,
+  ctx: EvalCtx,
+): boolean {
+  const target = req.assessorUserId ?? anchorRel?.userId ?? null;
+  const matchMember = (submittedBy: string | null): boolean =>
+    req.requirementScope === "member_specific" ? target != null && submittedBy === target : true;
+  if (req.evidenceType === "teacher_assessment") {
+    return ctx.inputs.teacherAssessments.some((r) => matchMember(r.submittedBy));
+  }
+  if (req.evidenceType === "therapist_assessment") {
+    return ctx.inputs.therapistAssessments.some(
+      (r) =>
+        matchMember(r.submittedBy) &&
+        (req.requirementScope !== "discipline_any" ||
+          req.discipline == null ||
+          r.therapyDiscipline === req.discipline),
+    );
+  }
+  if (req.evidenceType === "parent_assessment") {
+    return ctx.inputs.parentAssessments.some(
+      (r) => r.submitterRelationship !== "caregiver" && matchMember(r.submittedBy),
+    );
+  }
+  if (req.evidenceType === "caregiver_assessment") {
+    return ctx.inputs.parentAssessments.some(
+      (r) =>
+        r.submittedBy != null &&
+        r.submittedBy !== ctx.inputs.learnerParentId &&
+        r.submitterRelationship !== "parent" &&
+        matchMember(r.submittedBy),
+    );
+  }
+  return false;
+}
+
+/** Best relationship status across a role for role-scoped requirements. */
+function aggregateRoleStatus(
+  ctx: EvalCtx,
+  role: RelationshipInput["role"] | null,
+): ReadinessMemberStatus {
+  if (!role) return "not_invited";
+  const statuses = ctx.inputs.relationships
+    .filter((r) => r.role === role)
+    .map((r) => ctx.relStatus.get(r.id)!);
+  if (statuses.length === 0) return "not_invited";
+  const order: NormalizedRelStatus[] = [
+    "accepted",
+    "invited",
+    "suspended",
+    "declined",
+    "expired",
+    "revoked",
+  ];
+  for (const s of order) if (statuses.includes(s)) return s;
+  return "not_invited";
+}
+
+function blockerCodeFor(
+  entry: Pick<ReadinessRequirementEntry, "relationshipStatus" | "assessmentStatus" | "evidenceType">,
+): string {
+  if (entry.relationshipStatus == null) return READINESS_BLOCKER_CODES.documentMissing;
+  switch (entry.relationshipStatus) {
+    case "not_invited":
+      return READINESS_BLOCKER_CODES.notInvited;
+    case "invited":
+      return READINESS_BLOCKER_CODES.invitePending;
+    case "declined":
+      return READINESS_BLOCKER_CODES.declined;
+    case "expired":
+      return READINESS_BLOCKER_CODES.inviteExpired;
+    case "suspended":
+      return READINESS_BLOCKER_CODES.suspended;
+    case "revoked":
+      return READINESS_BLOCKER_CODES.revoked;
+    default:
+      return READINESS_BLOCKER_CODES.assessmentIncomplete;
+  }
+}
+
+/**
+ * THE pure readiness policy: fn(policy, evidence) → projection. No I/O, no
+ * clock beyond `inputs.now`, fully deterministic — the DB loader below feeds
+ * it and every gate consumes it.
+ */
+export function evaluateBaselineReadiness(
+  policy: ReadinessPolicyInput,
+  inputs: ReadinessEvidenceInputs,
+): BaselineReadinessEvaluation {
+  const now = inputs.now ?? new Date();
+  const ctx: EvalCtx = {
+    inputs,
+    now,
+    byRelId: new Map(inputs.relationships.map((r) => [r.id, r])),
+    relStatus: new Map(),
+  };
+  for (const rel of inputs.relationships) {
+    ctx.relStatus.set(rel.id, normalizeRelationshipStatus(rel, now));
+  }
+
+  const required: ReadinessRequirementEntry[] = [];
+  const optional: ReadinessRequirementEntry[] = [];
+  const blockers: ReadinessBlocker[] = [];
+  const satisfiedEvidence: EvidenceLinkDraft[] = [];
+
+  for (const req of policy.requirements) {
+    const role = ROLE_FOR_EVIDENCE_TYPE[req.evidenceType] ?? null;
+    const anchorRel =
+      (req.relationshipId ? ctx.byRelId.get(req.relationshipId) : undefined) ??
+      (req.assessorUserId && role
+        ? inputs.relationships.find((r) => r.role === role && r.userId === req.assessorUserId)
+        : undefined) ??
+      null;
+
+    const waived = isWaived(req);
+    const satisfaction = waived ? null : findSatisfaction(req, anchorRel, ctx);
+
+    const isMemberEvidence = role != null;
+    const isPrimaryParentReq =
+      req.evidenceType === "parent_assessment" &&
+      (req.assessorUserId == null || req.assessorUserId === inputs.learnerParentId);
+
+    let relationshipStatus: ReadinessMemberStatus | null;
+    if (!isMemberEvidence) {
+      relationshipStatus = null;
+    } else if (isPrimaryParentReq) {
+      // learners.parentId is the authoritative anchor for the primary parent.
+      relationshipStatus = "accepted";
+    } else if (req.requirementScope === "member_specific") {
+      relationshipStatus = anchorRel ? ctx.relStatus.get(anchorRel.id)! : "not_invited";
+    } else {
+      relationshipStatus = aggregateRoleStatus(ctx, role);
+    }
+
+    const memberUserId =
+      req.assessorUserId ??
+      anchorRel?.userId ??
+      satisfaction?.respondentUserId ??
+      (isPrimaryParentReq ? inputs.learnerParentId : null);
+    const member = isMemberEvidence
+      ? memberDisplay(ctx, memberUserId, role, req.discipline ?? anchorRel?.discipline ?? null)
+      : null;
+
+    const partial = satisfaction == null && !waived && hasCanonicalPartial(req, anchorRel, ctx);
+
+    let assessmentStatus: ReadinessMemberStatus;
+    let completionStatus: ReadinessRequirementEntry["completionStatus"];
+    if (waived) {
+      assessmentStatus = "waived";
+      completionStatus = "waived";
+    } else if (satisfaction) {
+      assessmentStatus = "completed";
+      completionStatus = "completed";
+    } else if (relationshipStatus === "suspended" || relationshipStatus === "revoked") {
+      assessmentStatus = relationshipStatus;
+      completionStatus = partial ? "invalid" : "pending";
+    } else if (relationshipStatus == null) {
+      assessmentStatus = "not_invited";
+      completionStatus = "pending";
+    } else if (relationshipStatus === "accepted") {
+      assessmentStatus = partial ? "in_progress" : "accepted";
+      completionStatus = "pending";
+    } else {
+      assessmentStatus = relationshipStatus;
+      completionStatus = "pending";
+    }
+
+    const entry: ReadinessRequirementEntry = {
+      requirementId: req.id,
+      evidenceType: req.evidenceType,
+      scope: req.requirementScope,
+      relationshipId: req.relationshipId ?? anchorRel?.id ?? satisfaction?.link.relationshipId ?? null,
+      member,
+      relationshipStatus,
+      assessmentStatus,
+      syncStatus: satisfaction ? "canonical_complete" : partial ? "canonical_pending" : "none",
+      completionStatus,
+      dueAt: req.dueAt ? req.dueAt.toISOString() : null,
+      waiverAllowed: req.waiverAllowed,
+      source: req.source,
+      blockingReason: null,
+      ...(satisfaction?.validity ? { validity: satisfaction.validity } : {}),
+    };
+
+    if (satisfaction) {
+      satisfiedEvidence.push({ requirementId: req.id, ...satisfaction.link });
+    }
+
+    if (req.required) {
+      if (!waived && !satisfaction) {
+        const code = blockerCodeFor(entry);
+        entry.blockingReason = code;
+        blockers.push({
+          code,
+          requirementId: req.id,
+          evidenceType: req.evidenceType,
+          ...(role ? { role } : {}),
+        });
+      }
+      required.push(entry);
+    } else {
+      optional.push(entry);
+    }
+  }
+
+  // Derived optional entries: every ACCEPTED care-team relationship not
+  // covered by a stored requirement row still shows up as tracked-optional
+  // (membership visibility) — and NEVER blocks.
+  for (const rel of inputs.relationships) {
+    if (ctx.relStatus.get(rel.id) !== "accepted") continue;
+    if (rel.role === "parent" && (rel.isPrimary || rel.userId === inputs.learnerParentId)) continue;
+    const covered = policy.requirements.some((req) => {
+      if (req.relationshipId === rel.id) return true;
+      if (req.assessorUserId != null && req.assessorUserId === rel.userId) return true;
+      const reqRole = ROLE_FOR_EVIDENCE_TYPE[req.evidenceType] ?? null;
+      if (req.requirementScope !== "member_specific" && reqRole === rel.role) {
+        if (req.requirementScope === "discipline_any" && req.discipline != null) {
+          return rel.discipline === req.discipline;
+        }
+        return true;
+      }
+      return false;
+    });
+    if (covered) continue;
+
+    const evidenceType = EVIDENCE_TYPE_FOR_ROLE[rel.role];
+    const pseudoReq: ReadinessPolicyInput["requirements"][number] = {
+      id: `derived:${rel.id}`,
+      evidenceType,
+      relationshipRole: rel.role,
+      relationshipId: rel.id,
+      assessorUserId: rel.userId,
+      requirementScope: "member_specific",
+      discipline: rel.discipline ?? null,
+      subject: null,
+      required: false,
+      dueAt: null,
+      source: "system",
+      waiverAllowed: false,
+      waivedAt: null,
+      reinstatedAt: null,
+    };
+    const satisfaction = findSatisfaction(pseudoReq, rel, ctx);
+    const partial = satisfaction == null && hasCanonicalPartial(pseudoReq, rel, ctx);
+    optional.push({
+      requirementId: null,
+      evidenceType,
+      scope: "member_specific",
+      relationshipId: rel.id,
+      member: memberDisplay(ctx, rel.userId, rel.role, rel.discipline ?? null),
+      relationshipStatus: "accepted",
+      assessmentStatus: satisfaction ? "completed" : partial ? "in_progress" : "accepted",
+      syncStatus: satisfaction ? "canonical_complete" : partial ? "canonical_pending" : "none",
+      completionStatus: satisfaction ? "completed" : "pending",
+      dueAt: null,
+      waiverAllowed: false,
+      source: "system",
+      blockingReason: null,
+    });
+  }
+
+  const allRequiredSatisfied = required.every(
+    (e) => e.completionStatus === "completed" || e.completionStatus === "waived",
+  );
+  const canFinalize = allRequiredSatisfied;
+  const canStart = allRequiredSatisfied || policy.set.startGate === "advisory";
+
+  const needsDecision = blockers.some((b) => DECISION_CODES.has(b.code));
+  const optionalPending = optional.some((e) => e.completionStatus === "pending");
+  const status: BaselineReadinessProjection["status"] = !allRequiredSatisfied
+    ? needsDecision
+      ? "needs_parent_decision"
+      : "waiting_for_required_inputs"
+    : optionalPending
+      ? "ready_optional_pending"
+      : "ready";
+
+  const nextActions: ReadinessNextAction[] = blockers.map((b) => ({
+    action: NEXT_ACTION_FOR_CODE[b.code] ?? "review_requirement",
+    ...(b.requirementId ? { requirementId: b.requirementId } : {}),
+  }));
+
+  return {
+    readiness: {
+      learnerId: policy.set.learnerId,
+      requirementSetId: policy.set.id,
+      requirementSetVersion: policy.set.version,
+      policyHash: policy.set.policyHash,
+      canStart,
+      canFinalize,
+      status,
+      required,
+      optional,
+      blockers,
+      nextActions,
+      evaluatedAt: now.toISOString(),
+      readinessVersion: READINESS_VERSION,
+    },
+    satisfiedEvidence,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DB loader
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface LoadedBaselineReadiness extends BaselineReadinessEvaluation {
+  learner: any;
+  set: any;
+  requirements: any[];
+}
+
+/**
+ * Create the system-default v1 ACTIVE set for a learner that predates the
+ * 0186 backfill (same shape: primary parent assessment required, never
+ * parent-waivable, deterministic md5 backfill digest). Race-safe via the
+ * partial unique index on (learner_id) WHERE status='active'.
+ */
+export async function ensureActiveRequirementSet(db: any, learner: any): Promise<any> {
+  const [existing] = await db
+    .select()
+    .from(baselineRequirementSets)
+    .where(
+      and(
+        eq(baselineRequirementSets.learnerId, learner.id),
+        eq(baselineRequirementSets.status, "active"),
+      ),
+    )
+    .limit(1);
+  if (existing) return existing;
+
+  const priorVersions = await db
+    .select({ version: baselineRequirementSets.version })
+    .from(baselineRequirementSets)
+    .where(eq(baselineRequirementSets.learnerId, learner.id));
+  const nextVersion =
+    priorVersions.reduce((m: number, r: { version: number }) => Math.max(m, r.version), 0) + 1;
+
+  const policyHash = `md5:${createHash("md5").update(`${learner.id}:system-default-v1`).digest("hex")}`;
+  const inserted = await db
+    .insert(baselineRequirementSets)
+    .values({
+      tenantId: learner.tenantId,
+      learnerId: learner.id,
+      version: nextVersion,
+      status: "active",
+      source: "system",
+      startGate: "strict",
+      finalizeGate: "strict",
+      allowParentWaiver: true,
+      activatedAt: new Date(),
+      effectiveFrom: new Date(),
+      policyHash,
+    })
+    .onConflictDoNothing()
+    .returning();
+
+  if (inserted.length === 0) {
+    // A concurrent creator won the partial-unique race — read their set.
+    const [row] = await db
+      .select()
+      .from(baselineRequirementSets)
+      .where(
+        and(
+          eq(baselineRequirementSets.learnerId, learner.id),
+          eq(baselineRequirementSets.status, "active"),
+        ),
+      )
+      .limit(1);
+    if (!row) throw new Error("baseline_requirement_set_unavailable");
+    return row;
+  }
+
+  const set = inserted[0];
+  const [primaryParentRel] = await db
+    .select()
+    .from(learnerParents)
+    .where(and(eq(learnerParents.learnerId, learner.id), eq(learnerParents.isPrimary, true)))
+    .limit(1);
+  await db.insert(baselineRequirements).values({
+    requirementSetId: set.id,
+    learnerId: learner.id,
+    evidenceType: "parent_assessment",
+    relationshipRole: "parent",
+    relationshipId: primaryParentRel?.id ?? null,
+    assessorUserId: learner.parentId ?? null,
+    requirementScope: "member_specific",
+    required: true,
+    source: "system",
+    waiverAllowed: false,
+  });
+  return set;
+}
+
+const toDate = (v: unknown): Date | null => (v == null ? null : new Date(v as string | Date));
+
+/**
+ * Load policy + canonical evidence and evaluate. `requirementSetId` selects a
+ * PINNED (possibly superseded) set — finalize passes the session's pin;
+ * everything else evaluates the ACTIVE set (created on the fly for learners
+ * that predate the backfill).
+ */
+export async function loadBaselineReadiness(
+  db: any,
+  opts: { learnerId: string; requirementSetId?: string | null },
+): Promise<LoadedBaselineReadiness> {
+  const [learner] = await db
+    .select()
+    .from(learners)
+    .where(eq(learners.id, opts.learnerId))
+    .limit(1);
+  if (!learner) throw new Error("learner_not_found");
+
+  let set: any;
+  if (opts.requirementSetId) {
+    const [pinned] = await db
+      .select()
+      .from(baselineRequirementSets)
+      .where(eq(baselineRequirementSets.id, opts.requirementSetId))
+      .limit(1);
+    if (!pinned || pinned.learnerId !== learner.id) {
+      throw new Error("requirement_set_not_found");
+    }
+    set = pinned;
+  } else {
+    set = await ensureActiveRequirementSet(db, learner);
+  }
+
+  const requirementRows = await db
+    .select()
+    .from(baselineRequirements)
+    .where(eq(baselineRequirements.requirementSetId, set.id))
+    .orderBy(asc(baselineRequirements.createdAt));
+
+  const [parentRels, teacherRels, caregiverRels, therapistRels] = [
+    await db.select().from(learnerParents).where(eq(learnerParents.learnerId, learner.id)),
+    await db.select().from(learnerTeachers).where(eq(learnerTeachers.learnerId, learner.id)),
+    await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.learnerId, learner.id)),
+    await db.select().from(learnerTherapists).where(eq(learnerTherapists.learnerId, learner.id)),
+  ];
+
+  const relationships: RelationshipInput[] = [
+    ...parentRels.map((r: any) => ({
+      id: r.id,
+      role: "parent" as const,
+      userId: r.userId ?? null,
+      status: r.status,
+      isPrimary: r.isPrimary === true,
+      suspendedAt: toDate(r.suspendedAt),
+      revokedAt: toDate(r.revokedAt),
+      expiresAt: toDate(r.expiresAt),
+    })),
+    ...teacherRels.map((r: any) => ({
+      id: r.id,
+      role: "teacher" as const,
+      userId: r.teacherUserId ?? null,
+      status: r.status,
+      suspendedAt: toDate(r.suspendedAt),
+      revokedAt: toDate(r.revokedAt),
+      expiresAt: toDate(r.expiresAt),
+    })),
+    ...caregiverRels.map((r: any) => ({
+      id: r.id,
+      role: "caregiver" as const,
+      userId: r.caregiverUserId ?? null,
+      status: r.status,
+      suspendedAt: toDate(r.suspendedAt),
+      revokedAt: toDate(r.revokedAt),
+      expiresAt: toDate(r.expiresAt),
+    })),
+    ...therapistRels.map((r: any) => ({
+      id: r.id,
+      role: "therapist" as const,
+      userId: r.therapistUserId ?? null,
+      status: r.status,
+      discipline: r.specialty ?? null,
+      suspendedAt: toDate(r.suspendedAt),
+      revokedAt: toDate(r.revokedAt),
+      expiresAt: toDate(r.expiresAt),
+    })),
+  ];
+
+  const parentRows = await db
+    .select()
+    .from(parentAssessments)
+    .where(eq(parentAssessments.learnerId, learner.id));
+  const teacherRows = await db
+    .select()
+    .from(teacherAssessments)
+    .where(eq(teacherAssessments.learnerId, learner.id));
+  const therapistRows = await db
+    .select()
+    .from(therapistAssessments)
+    .where(eq(therapistAssessments.learnerId, learner.id));
+  const iepRows = await db.select().from(iepProfiles).where(eq(iepProfiles.learnerId, learner.id));
+
+  const needsOfficial = requirementRows.some(
+    (r: any) => r.evidenceType === "support_plan" || r.evidenceType === "other_authorized_evidence",
+  );
+  let officialEvidence: OfficialEvidenceInput[] = [];
+  if (needsOfficial) {
+    const evidenceRows = await db
+      .select()
+      .from(assessmentEvidence)
+      .where(eq(assessmentEvidence.learnerId, learner.id));
+    const supersededIds = new Set(
+      evidenceRows
+        .map((r: any) => r.supersedesEvidenceId)
+        .filter((id: string | null): id is string => id != null),
+    );
+    officialEvidence = evidenceRows.map((r: any) => ({
+      id: r.id,
+      contributorRole: r.contributorRole,
+      contributorId: r.contributorId ?? null,
+      sourceDocumentId: r.sourceDocumentId ?? null,
+      instrumentVersion: r.instrumentVersion ?? null,
+      value: r.value,
+      createdAt: new Date(r.createdAt),
+      superseded: supersededIds.has(r.id),
+    }));
+  }
+
+  const memberIds = new Set<string>();
+  for (const r of requirementRows) if (r.assessorUserId) memberIds.add(r.assessorUserId);
+  for (const rel of relationships) if (rel.userId) memberIds.add(rel.userId);
+  for (const row of [...parentRows, ...teacherRows, ...therapistRows]) {
+    if (row.submittedBy) memberIds.add(row.submittedBy);
+  }
+  if (learner.parentId) memberIds.add(learner.parentId);
+
+  const members: ReadinessEvidenceInputs["members"] = {};
+  if (memberIds.size > 0) {
+    const userRows = await db
+      .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+      .from(users)
+      .where(inArray(users.id, [...memberIds]));
+    for (const u of userRows) {
+      const displayName =
+        (typeof u.name === "string" && u.name.trim()) ||
+        (typeof u.email === "string" ? u.email.split("@")[0] : "") ||
+        "Care-team member";
+      members[u.id] = { displayName, role: String(u.role ?? "").toLowerCase() };
+    }
+  }
+
+  const policy: ReadinessPolicyInput = {
+    set: {
+      id: set.id,
+      learnerId: learner.id,
+      version: set.version,
+      policyHash: set.policyHash,
+      startGate: set.startGate,
+      finalizeGate: set.finalizeGate,
+      allowParentWaiver: set.allowParentWaiver === true,
+      source: set.source,
+    },
+    requirements: requirementRows.map((r: any) => ({
+      id: r.id,
+      evidenceType: r.evidenceType,
+      relationshipRole: r.relationshipRole ?? null,
+      relationshipId: r.relationshipId ?? null,
+      assessorUserId: r.assessorUserId ?? null,
+      requirementScope: r.requirementScope,
+      discipline: r.discipline ?? null,
+      subject: r.subject ?? null,
+      required: r.required === true,
+      dueAt: toDate(r.dueAt),
+      source: r.source,
+      waiverAllowed: r.waiverAllowed === true,
+      waivedAt: toDate(r.waivedAt),
+      reinstatedAt: toDate(r.reinstatedAt),
+    })),
+  };
+
+  const evaluation = evaluateBaselineReadiness(policy, {
+    learnerId: learner.id,
+    learnerParentId: learner.parentId ?? null,
+    relationships,
+    parentAssessments: parentRows.map((r: any) => ({
+      id: r.id,
+      submittedBy: r.submittedBy ?? null,
+      submitterRelationship: r.submitterRelationship ?? null,
+      verifiedEducationDecisionAuthority: r.verifiedEducationDecisionAuthority === true,
+      communicationMode: r.communicationMode ?? null,
+      deviceInteraction: r.deviceInteraction ?? null,
+      responseMethod: r.responseMethod ?? null,
+      instrumentVersion: r.instrumentVersion ?? null,
+      responses: r.responses,
+      completedAt: toDate(r.completedAt),
+    })),
+    teacherAssessments: teacherRows.map((r: any) => ({
+      id: r.id,
+      submittedBy: r.submittedBy ?? null,
+      instrumentVersion: r.instrumentVersion ?? null,
+      observations: r.observations ?? null,
+      strengths: r.strengths,
+      challenges: r.challenges,
+      responses: r.responses,
+      completedAt: toDate(r.completedAt),
+    })),
+    therapistAssessments: therapistRows.map((r: any) => ({
+      id: r.id,
+      submittedBy: r.submittedBy ?? null,
+      therapyDiscipline: r.therapyDiscipline ?? null,
+      instrumentVersion: r.instrumentVersion ?? null,
+      observations: r.observations ?? null,
+      strengths: r.strengths,
+      challenges: r.challenges,
+      responses: r.responses,
+      completedAt: toDate(r.completedAt),
+    })),
+    iepProfiles: iepRows.map((r: any) => ({
+      id: r.id,
+      lifecycleState: r.lifecycleState ?? null,
+      reviewDate: toDate(r.reviewDate),
+      accommodations: r.accommodations,
+      goals: r.goals,
+    })),
+    officialEvidence,
+    members,
+  });
+
+  return { ...evaluation, learner, set, requirements: requirementRows };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Snapshots + change events
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface PersistedSnapshot {
+  id: string;
+  snapshotHash: string;
+}
+
+/** Persist an immutable readiness snapshot (call at every gate decision). */
+export async function persistReadinessSnapshot(
+  dbOrTx: any,
+  input: {
+    learner: { id: string; tenantId: string };
+    readiness: BaselineReadinessProjection;
+    trigger:
+      | "baseline_start"
+      | "baseline_finalize"
+      | "clone_recheck"
+      | "requirements_changed"
+      | "event_recompute";
+    sessionId?: string | null;
+  },
+): Promise<PersistedSnapshot> {
+  const snapshotHash = computeSnapshotHash(input.readiness);
+  const [row] = await dbOrTx
+    .insert(baselineReadinessSnapshots)
+    .values({
+      tenantId: input.learner.tenantId,
+      learnerId: input.learner.id,
+      baselineSessionId: input.sessionId ?? null,
+      requirementSetId: input.readiness.requirementSetId,
+      requirementSetVersion: input.readiness.requirementSetVersion,
+      policyHash: input.readiness.policyHash,
+      canStart: input.readiness.canStart,
+      canFinalize: input.readiness.canFinalize,
+      blockers: input.readiness.blockers,
+      evidence: { required: input.readiness.required, optional: input.readiness.optional },
+      snapshotHash,
+      trigger: input.trigger,
+    })
+    .returning({ id: baselineReadinessSnapshots.id });
+  return { id: row.id, snapshotHash };
+}
+
+export async function latestReadinessSnapshot(db: any, learnerId: string): Promise<any | null> {
+  const [row] = await db
+    .select()
+    .from(baselineReadinessSnapshots)
+    .where(eq(baselineReadinessSnapshots.learnerId, learnerId))
+    .orderBy(desc(baselineReadinessSnapshots.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
+export function readinessChangedPayload(
+  readiness: BaselineReadinessProjection,
+  readinessSnapshotId?: string | null,
+): BaselineReadinessChangedPayload {
+  return {
+    learnerId: readiness.learnerId,
+    requirementSetId: readiness.requirementSetId,
+    requirementSetVersion: readiness.requirementSetVersion,
+    policyHash: readiness.policyHash,
+    canStart: readiness.canStart,
+    canFinalize: readiness.canFinalize,
+    blockerCodes: readiness.blockers.map((b) => b.code),
+    readinessSnapshotId: readinessSnapshotId ?? null,
+  };
+}
+
+/** Enqueue baseline.readiness_changed (call INSIDE the tx that persisted the snapshot). */
+export async function enqueueReadinessChanged(
+  tx: any,
+  input: {
+    learner: { id: string; tenantId: string };
+    readiness: BaselineReadinessProjection;
+    snapshot: PersistedSnapshot;
+  },
+): Promise<void> {
+  await enqueueAdaptiveEvent(tx, {
+    tenantId: input.learner.tenantId,
+    learnerId: input.learner.id,
+    eventType: EVENTS.BASELINE_READINESS_CHANGED,
+    aggregateType: "baseline_readiness",
+    aggregateId: input.readiness.requirementSetId,
+    payload: readinessChangedPayload(input.readiness, input.snapshot.id) as unknown as Record<
+      string,
+      unknown
+    >,
+    sourceService: SOURCE_SERVICE,
+    audience: "brain-svc",
+    targetPath: BRAIN_READINESS_RECHECK_PATH,
+    idempotencyKey: `readiness:${input.learner.id}:${input.snapshot.snapshotHash}`,
+  });
+}
+
+export interface RecomputeResult {
+  loaded: LoadedBaselineReadiness;
+  flipped: boolean;
+  snapshot: PersistedSnapshot | null;
+}
+
+/**
+ * Re-derive readiness after an evidence/relationship change. Persists a
+ * snapshot per `persist` policy and — atomically with the snapshot —
+ * announces `baseline.readiness_changed` whenever canStart/canFinalize
+ * flipped relative to the latest persisted snapshot.
+ */
+export async function recomputeReadiness(
+  db: any,
+  input: {
+    learner: { id: string; tenantId: string };
+    trigger: "event_recompute" | "requirements_changed" | "clone_recheck";
+    persist: "always" | "on_flip";
+  },
+): Promise<RecomputeResult> {
+  const loaded = await loadBaselineReadiness(db, { learnerId: input.learner.id });
+  const prev = await latestReadinessSnapshot(db, input.learner.id);
+  const flipped =
+    !prev ||
+    prev.canStart !== loaded.readiness.canStart ||
+    prev.canFinalize !== loaded.readiness.canFinalize;
+
+  let snapshot: PersistedSnapshot | null = null;
+  if (input.persist === "always" || flipped) {
+    snapshot = await db.transaction(async (tx: any) => {
+      const snap = await persistReadinessSnapshot(tx, {
+        learner: input.learner,
+        readiness: loaded.readiness,
+        trigger: input.trigger,
+      });
+      if (flipped) {
+        await enqueueReadinessChanged(tx, {
+          learner: input.learner,
+          readiness: loaded.readiness,
+          snapshot: snap,
+        });
+      }
+      return snap;
+    });
+  }
+  return { loaded, flipped, snapshot };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Canonical-completion announcement (parent/teacher/therapist POST routes)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface CanonicalCompletionInput {
+  learner: { id: string; tenantId: string };
+  canonicalSourceType: "parent_assessments" | "teacher_assessments" | "therapist_assessments";
+  canonicalSourceId: string;
+  respondentUserId: string | null;
+  respondentRole: "parent" | "caregiver" | "teacher" | "therapist";
+  instrumentVersion: string | null;
+  requirementGrade: boolean;
+  relationshipId?: string | null;
+}
+
+/**
+ * After a successful canonical adult-assessment write: publish
+ * `assessment.canonical_completed` (durable outbox) and re-derive readiness —
+ * snapshotting + announcing `baseline.readiness_changed` iff the gates
+ * flipped. Callers wrap this in try/catch: the canonical row is the state
+ * change; announcement failures must not un-succeed the submission (they are
+ * logged and the durable outbox/backing triggers recover).
+ */
+export async function announceCanonicalCompletion(
+  db: any,
+  input: CanonicalCompletionInput,
+): Promise<RecomputeResult> {
+  let relationshipId = input.relationshipId ?? null;
+  if (!relationshipId && input.respondentUserId) {
+    const lookup: Array<{ table: any; userCol: any; role: string }> = [
+      { table: learnerTeachers, userCol: learnerTeachers.teacherUserId, role: "teacher" },
+      { table: learnerTherapists, userCol: learnerTherapists.therapistUserId, role: "therapist" },
+      { table: learnerCaregivers, userCol: learnerCaregivers.caregiverUserId, role: "caregiver" },
+      { table: learnerParents, userCol: learnerParents.userId, role: "parent" },
+    ];
+    const target = lookup.find((l) => l.role === input.respondentRole);
+    if (target) {
+      const [rel] = await db
+        .select({ id: target.table.id })
+        .from(target.table)
+        .where(
+          and(
+            eq((target.table as any).learnerId, input.learner.id),
+            eq(target.userCol, input.respondentUserId),
+          ),
+        )
+        .limit(1);
+      relationshipId = rel?.id ?? null;
+    }
+  }
+
+  const payload: AssessmentEvidencePayload = {
+    learnerId: input.learner.id,
+    canonicalSourceType: input.canonicalSourceType,
+    canonicalSourceId: input.canonicalSourceId,
+    respondentUserId: input.respondentUserId,
+    respondentRole: input.respondentRole,
+    relationshipId,
+    instrumentVersion: input.instrumentVersion,
+    requirementGrade: input.requirementGrade,
+  };
+  await enqueueAdaptiveEvent(db, {
+    tenantId: input.learner.tenantId,
+    learnerId: input.learner.id,
+    eventType: EVENTS.ASSESSMENT_CANONICAL_COMPLETED,
+    aggregateType: "assessment_evidence",
+    aggregateId: input.canonicalSourceId,
+    payload: payload as unknown as Record<string, unknown>,
+    sourceService: SOURCE_SERVICE,
+    audience: "brain-svc",
+    targetPath: BRAIN_READINESS_RECHECK_PATH,
+    idempotencyKey: `canonical:${input.canonicalSourceType}:${input.canonicalSourceId}`,
+  });
+
+  return recomputeReadiness(db, {
+    learner: input.learner,
+    trigger: "event_recompute",
+    persist: "on_flip",
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Finalize gate error + evidence-link writer
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Typed abort thrown inside the finalize transaction when the PINNED set is unmet. */
+export class BaselineFinalizeBlockedError extends Error {
+  readonly loaded: LoadedBaselineReadiness;
+  constructor(loaded: LoadedBaselineReadiness) {
+    super(BASELINE_PREREQ_ERROR);
+    this.name = "BaselineFinalizeBlockedError";
+    this.loaded = loaded;
+  }
+}
+
+/**
+ * Write attribution-ledger rows for every requirement satisfied at finalize
+ * (idempotent per (requirement, source row): an existing live link for the
+ * same canonical evidence is not duplicated). Links are append-only — they
+ * are never deleted, only invalidated with a reason.
+ */
+export async function writeEvidenceLinks(
+  tx: any,
+  drafts: EvidenceLinkDraft[],
+  validatedAt: Date,
+): Promise<number> {
+  let written = 0;
+  for (const draft of drafts) {
+    const existing = await tx
+      .select({ id: baselineRequirementEvidenceLinks.id })
+      .from(baselineRequirementEvidenceLinks)
+      .where(
+        and(
+          eq(baselineRequirementEvidenceLinks.requirementId, draft.requirementId),
+          eq(baselineRequirementEvidenceLinks.canonicalSourceType, draft.canonicalSourceType),
+          eq(baselineRequirementEvidenceLinks.canonicalSourceId, draft.canonicalSourceId),
+          isNull(baselineRequirementEvidenceLinks.invalidatedAt),
+        ),
+      )
+      .limit(1);
+    if (existing.length > 0) continue;
+    await tx.insert(baselineRequirementEvidenceLinks).values({
+      requirementId: draft.requirementId,
+      canonicalSourceType: draft.canonicalSourceType,
+      canonicalSourceId: draft.canonicalSourceId,
+      sourceInstrumentVersion: draft.sourceInstrumentVersion,
+      respondentUserId: draft.respondentUserId,
+      relationshipId: draft.relationshipId,
+      completedAt: draft.completedAt,
+      validatedAt,
+      contentHash: draft.contentHash,
+    });
+    written += 1;
+  }
+  return written;
+}

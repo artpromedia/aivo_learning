@@ -1,0 +1,678 @@
+/**
+ * Honest LLM Lesson Shell delivery (ADR 0014 Decision 6) — mode parsing,
+ * the certification boot gate, and DB-backed serving provenance:
+ *
+ *   1. AIVO_LESSON_SCRIPT_MODE parsing + the AIVO_FEATURE_GENERATED_LESSONS
+ *      kill switch (unit);
+ *   2. boot verifier: llm_required without a sealed scorecard REFUSES to
+ *      boot in staging; a sealed, digest-bound scorecard verifies; dev
+ *      forces authored_only (unit);
+ *   3. llm_preferred generation failure serves the authored template AS
+ *      contentSource=authored_fallback WITH its typed reason — persisted on
+ *      lesson_sessions AND evented via the transactional outbox;
+ *   4. llm_required generation failure returns the explicit typed 503
+ *      "preparing" state and creates NO session row — an authored template
+ *      is never silently substituted;
+ *   5. a generated serve persists the full provenance column set + the
+ *      lesson.source_served outbox event, and the cross-learner cache key
+ *      (incl. locale / accessPlanClass / promptVersion) makes the second
+ *      serve a cache hit;
+ *   6. retired scripts (status/retired_at) never serve again;
+ *   7. the outbox drain routes jetstream: audiences to the realtime bus.
+ *
+ * DB-backed tests are skipped when DATABASE_URL is unset (CI runs them in
+ * the DB-backed job). The fake ai-svc is a local HTTP server so the REAL
+ * generateLessonContent wire path is exercised.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createServer, type Server } from "node:http";
+import { signJWT } from "@aivo/security";
+import {
+  LESSON_SCRIPT_MODE_ENV,
+  GENERATED_LESSONS_FLAG_ENV,
+  LessonScriptModeBootError,
+  assertLessonScriptModeBoot,
+  lessonScriptMode,
+  parseLessonScriptMode,
+} from "../src/services/lesson-script-mode.js";
+import {
+  LessonCertificationBootError,
+  REQUIRED_GATES,
+  computeScorecardSha256,
+  validateLessonScorecard,
+  verifyLessonScorecardBoot,
+} from "../src/certification/verify-lesson-scorecard.js";
+import {
+  LESSON_PROMPT_VERSION,
+  LESSON_SCHEMA_VERSION,
+  MODEL_POLICY_VERSION,
+} from "../src/services/lesson-script-versions.js";
+
+const SKIP = !process.env.DATABASE_URL;
+
+// ---------------------------------------------------------------------------
+// 1. Mode parsing (pure unit — always runs)
+// ---------------------------------------------------------------------------
+
+test("mode parsing: valid values, default, and unknown", () => {
+  assert.deepEqual(parseLessonScriptMode({ [LESSON_SCRIPT_MODE_ENV]: "llm_required" }), {
+    ok: true, mode: "llm_required", source: "env",
+  });
+  assert.deepEqual(parseLessonScriptMode({ [LESSON_SCRIPT_MODE_ENV]: " LLM_Preferred " }), {
+    ok: true, mode: "llm_preferred", source: "env",
+  });
+  assert.deepEqual(parseLessonScriptMode({}), { ok: true, mode: "authored_only", source: "default" });
+  assert.deepEqual(parseLessonScriptMode({ [LESSON_SCRIPT_MODE_ENV]: "llm_sometimes" }), {
+    ok: false, raw: "llm_sometimes",
+  });
+});
+
+test("kill switch: explicit false forces authored_only regardless of mode; unset/truthy defers to the mode", () => {
+  assert.equal(
+    lessonScriptMode({ [LESSON_SCRIPT_MODE_ENV]: "llm_required", [GENERATED_LESSONS_FLAG_ENV]: "false" }),
+    "authored_only",
+  );
+  assert.equal(
+    lessonScriptMode({ [LESSON_SCRIPT_MODE_ENV]: "llm_required", [GENERATED_LESSONS_FLAG_ENV]: "0" }),
+    "authored_only",
+  );
+  assert.equal(lessonScriptMode({ [LESSON_SCRIPT_MODE_ENV]: "llm_required" }), "llm_required");
+  assert.equal(
+    lessonScriptMode({ [LESSON_SCRIPT_MODE_ENV]: "llm_preferred", [GENERATED_LESSONS_FLAG_ENV]: "true" }),
+    "llm_preferred",
+  );
+  // The flag never turns an llm mode ON by itself.
+  assert.equal(lessonScriptMode({ [GENERATED_LESSONS_FLAG_ENV]: "true" }), "authored_only");
+});
+
+test("unknown mode: staging boot FAILS; dev warns and forces authored_only", () => {
+  assert.throws(
+    () => assertLessonScriptModeBoot({ NODE_ENV: "staging", [LESSON_SCRIPT_MODE_ENV]: "typo_mode" }),
+    LessonScriptModeBootError,
+  );
+  assert.throws(
+    () => assertLessonScriptModeBoot({ NODE_ENV: "production", [LESSON_SCRIPT_MODE_ENV]: "typo_mode" }),
+    LessonScriptModeBootError,
+  );
+  const warnings: string[] = [];
+  const env: Record<string, string | undefined> = { [LESSON_SCRIPT_MODE_ENV]: "typo_mode" };
+  const mode = assertLessonScriptModeBoot(env, (m) => warnings.push(m));
+  assert.equal(mode, "authored_only");
+  assert.equal(env[LESSON_SCRIPT_MODE_ENV], "authored_only", "dev forces the env in-process");
+  assert.equal(warnings.length, 1);
+});
+
+// ---------------------------------------------------------------------------
+// 2. Certification boot gate (pure unit — always runs)
+// ---------------------------------------------------------------------------
+
+const DIGEST = `sha256:${"a".repeat(64)}`;
+
+function sealedScorecard(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const card: Record<string, unknown> = {
+    schemaVersion: 1,
+    status: "certified",
+    boundModelPolicy: MODEL_POLICY_VERSION,
+    promptVersion: LESSON_PROMPT_VERSION,
+    lessonSchemaVersion: LESSON_SCHEMA_VERSION,
+    imageDigest: DIGEST,
+    evaluatorVersion: "lesson-eval/1.0.0",
+    results: Object.fromEntries(REQUIRED_GATES.map((g) => [g, { pass: true }])),
+    sealedAt: "2026-07-30T00:00:00Z",
+    ...overrides,
+  };
+  card.sha256 = computeScorecardSha256(card);
+  return card;
+}
+
+test("boot verifier rejects llm_required without a scorecard in staging", () => {
+  assert.throws(
+    () =>
+      verifyLessonScorecardBoot({
+        NODE_ENV: "staging",
+        [LESSON_SCRIPT_MODE_ENV]: "llm_required",
+      }),
+    LessonCertificationBootError,
+  );
+  // llm_preferred is equally certification-bound.
+  assert.throws(
+    () =>
+      verifyLessonScorecardBoot({
+        NODE_ENV: "staging",
+        [LESSON_SCRIPT_MODE_ENV]: "llm_preferred",
+      }),
+    LessonCertificationBootError,
+  );
+});
+
+test("authored_only (incl. kill-switch-forced) never requires a scorecard", () => {
+  assert.deepEqual(verifyLessonScorecardBoot({ NODE_ENV: "staging" }), {
+    mode: "authored_only", certification: "not-required", errors: [],
+  });
+  assert.deepEqual(
+    verifyLessonScorecardBoot({
+      NODE_ENV: "production",
+      [LESSON_SCRIPT_MODE_ENV]: "llm_required",
+      [GENERATED_LESSONS_FLAG_ENV]: "false",
+    }),
+    { mode: "authored_only", certification: "not-required", errors: [] },
+  );
+});
+
+test("a sealed, digest-bound scorecard verifies in staging", () => {
+  const card = sealedScorecard();
+  const result = verifyLessonScorecardBoot(
+    {
+      NODE_ENV: "staging",
+      [LESSON_SCRIPT_MODE_ENV]: "llm_required",
+      LESSON_SCORECARD_PATH: "/mounted/lesson-scorecard.json",
+      LESSON_IMAGE_DIGEST: DIGEST,
+    },
+    () => JSON.stringify(card),
+    () => {},
+  );
+  assert.equal(result.certification, "verified");
+  assert.equal(result.mode, "llm_required");
+});
+
+test("scorecard violations are fatal in staging: tamper, gate failure, digest mismatch, uncertified-local", () => {
+  const env = {
+    NODE_ENV: "staging",
+    [LESSON_SCRIPT_MODE_ENV]: "llm_preferred",
+    LESSON_SCORECARD_PATH: "/mounted/lesson-scorecard.json",
+    LESSON_IMAGE_DIGEST: DIGEST,
+  };
+  // Post-seal edit breaks the self-hash.
+  const tampered = sealedScorecard();
+  (tampered.results as Record<string, unknown>).safety = { pass: true, detail: "edited later" };
+  assert.throws(
+    () => verifyLessonScorecardBoot({ ...env }, () => JSON.stringify(tampered), () => {}),
+    LessonCertificationBootError,
+  );
+  // A failing gate can never certify (sealed honestly, still rejected).
+  const gateFailed = sealedScorecard({
+    results: Object.fromEntries(
+      REQUIRED_GATES.map((g) => [g, { pass: g !== "readability" }]),
+    ),
+  });
+  assert.throws(
+    () => verifyLessonScorecardBoot({ ...env }, () => JSON.stringify(gateFailed), () => {}),
+    LessonCertificationBootError,
+  );
+  // A rebuilt image (different digest) invalidates certification.
+  assert.throws(
+    () =>
+      verifyLessonScorecardBoot(
+        { ...env, LESSON_IMAGE_DIGEST: `sha256:${"b".repeat(64)}` },
+        () => JSON.stringify(sealedScorecard()),
+        () => {},
+      ),
+    LessonCertificationBootError,
+  );
+  // uncertified-local certifies nothing, ever.
+  const local = sealedScorecard({ status: "uncertified-local" });
+  assert.throws(
+    () => verifyLessonScorecardBoot({ ...env }, () => JSON.stringify(local), () => {}),
+    LessonCertificationBootError,
+  );
+});
+
+test("dev: certification failure logs and forces authored_only in-process", () => {
+  const warnings: string[] = [];
+  const env: Record<string, string | undefined> = {
+    [LESSON_SCRIPT_MODE_ENV]: "llm_required",
+  };
+  const result = verifyLessonScorecardBoot(env, undefined, (m) => warnings.push(m));
+  assert.equal(result.certification, "forced-authored-only");
+  assert.equal(result.mode, "authored_only");
+  assert.equal(env[LESSON_SCRIPT_MODE_ENV], "authored_only");
+  assert.ok(result.errors.length > 0);
+  assert.ok(warnings.length > 0);
+});
+
+test("version drift: a scorecard bound to another prompt/policy/schema version is rejected", () => {
+  for (const overrides of [
+    { promptVersion: "lesson-shell/0.9.0" },
+    { boundModelPolicy: "lesson-model-policy/0.1.0" },
+    { lessonSchemaVersion: "lesson-script/0" },
+  ]) {
+    const errors = validateLessonScorecard(sealedScorecard(overrides));
+    assert.ok(errors.length > 0, `expected rejection for ${JSON.stringify(overrides)}`);
+  }
+  assert.deepEqual(validateLessonScorecard(sealedScorecard()), []);
+});
+
+// ---------------------------------------------------------------------------
+// DB-backed serving provenance
+// ---------------------------------------------------------------------------
+
+const GENERATED_LESSON = {
+  title: "Fair Shares",
+  objective: "Compare fractions with unlike denominators.",
+  why: "Sharing fairly uses fractions.",
+  already: ["You can split things in half.", "You know bigger and smaller."],
+  byEnd: "By the end you'll compare two fractions.",
+  skillCode: "overwritten-by-cell",
+  steps: [
+    { id: "g1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+    {
+      id: "g2", stage: "practice", kind: "mcq",
+      prompt: "Which is more: 1/2 or 1/4?",
+      choices: [{ t: "1/2", correct: true }, { t: "1/4" }],
+      hints: ["Think of a pizza."],
+      masteryDelta: 10,
+    },
+    { id: "g3", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
+  ],
+  nextUp: "Next we add fractions.",
+  homeworkTie: null,
+};
+
+let app: any;
+let db: any;
+let closeDb: any;
+let dbmod: any;
+let aiServer: Server | null = null;
+let aiMode: "ok" | "fail" = "ok";
+let aiCalls = 0;
+
+async function boot() {
+  process.env.NODE_ENV = "test"; // no background drain cron; deterministic assertions
+  // Fake ai-svc BEFORE any src import: AI_SVC_URL is read at module load.
+  aiServer = createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      aiCalls += 1;
+      if (aiMode === "fail") {
+        res.statusCode = 503;
+        res.end("ai-svc unavailable (test)");
+        return;
+      }
+      res.setHeader("content-type", "application/json");
+      res.end(
+        JSON.stringify({
+          content: JSON.stringify(GENERATED_LESSON),
+          model: "eval-fake-model",
+          prompt_tokens: 12,
+          completion_tokens: 240,
+          quality_score: 0.92,
+          quality_gate_passed: true,
+          quality_gate_log: { safety: { pass: true }, readability: { fk_grade: 2.4 } },
+        }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => aiServer!.listen(0, "127.0.0.1", () => resolve()));
+  const address = aiServer.address() as { port: number };
+  process.env.AI_SVC_URL = `http://127.0.0.1:${address.port}`;
+
+  const { initKeys } = await import("@aivo/security");
+  await initKeys();
+  dbmod = await import("@aivo/db");
+  closeDb = dbmod.closeDb;
+  // provisionTestDatabase applies pending migrations so a fresh database
+  // carries the 0186-0188 provenance columns this suite asserts on.
+  const provisioned = await dbmod.provisionTestDatabase(process.env.DATABASE_URL!);
+  db = provisioned.db;
+  // Cell cache hygiene: the cross-learner cache is global, so a warm cache
+  // from a previous run would legitimately serve generated scripts while
+  // ai-svc is "down" and break the failure-path assertions. This suite owns
+  // the nova × gradeTarget-3 cells (golden-path-adaptive.test.ts owns
+  // gradeTarget 4; test files run in parallel processes on one database).
+  const { eq } = await import("drizzle-orm");
+  await db
+    .delete(dbmod.generatedLessonScripts)
+    .where(eq(dbmod.generatedLessonScripts.gradeTarget, "3"));
+  const { buildApp } = await import("../src/index.js");
+  app = await buildApp();
+}
+
+interface Family {
+  tenantId: string;
+  learnerId: string;
+  parentToken: string;
+}
+
+async function seedFamily(): Promise<Family> {
+  const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = dbmod;
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [t] = await db.insert(tenants).values({ name: `prov-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Prov Parent", email: `prov-p-${stamp}@test.local`, role: "PARENT" } as any)
+    .returning();
+  const [child] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Kai Prov", email: `prov-l-${stamp}@test.local`, role: "LEARNER" } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Kai Prov", gradeLevel: "3" } as any)
+    .returning();
+  await db.insert(brainStates).values({
+    tenantId: t.id,
+    learnerId: learner.id,
+    masteryLevels: { math: 0.62 },
+    functioningLevelProfile: { level: "STANDARD" },
+    activeAccommodations: [],
+    curriculumAlignment: { grade_band: "3" },
+    approvalStatus: "approved",
+    version: 1,
+  } as any);
+  await db.insert(learnerProfiles).values({
+    learnerId: learner.id,
+    tenantId: t.id,
+    thetaPlacement: 0.1,
+    subjectThetas: { math: 0.1 },
+  } as any);
+  await db.insert(subscriptions).values({
+    tenantId: t.id,
+    userId: parent.id,
+    plan: "premium",
+    stripeStatus: "active",
+    currentPeriodEnd: new Date(Date.now() + 30 * 24 * 3600 * 1000),
+  } as any);
+  const parentToken = await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" });
+  return { tenantId: t.id, learnerId: learner.id, parentToken };
+}
+
+async function prepare(fam: Family, body: Record<string, unknown> = {}) {
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/learning/lesson-shell/prepare",
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+    payload: { learnerId: fam.learnerId, tutorSlug: "nova", ...body },
+  });
+  return { status: res.statusCode, body: res.json() };
+}
+
+async function sessionRowsFor(learnerId: string) {
+  const { lessonSessions } = dbmod;
+  const { eq } = await import("drizzle-orm");
+  return db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId));
+}
+
+async function sourceEventsFor(learnerId: string) {
+  const { adaptiveEventOutbox } = dbmod;
+  const { and, eq } = await import("drizzle-orm");
+  return db
+    .select()
+    .from(adaptiveEventOutbox)
+    .where(and(
+      eq(adaptiveEventOutbox.learnerId, learnerId),
+      eq(adaptiveEventOutbox.eventType, "lesson.source_served"),
+    ));
+}
+
+/**
+ * Cache rows THIS suite's route serves: nova × graph skills × gradeTarget 3.
+ * Scoped because test files run in parallel processes against the same
+ * database (golden-path-adaptive.test.ts owns the gradeTarget-4 cells).
+ */
+async function generatedScriptRows() {
+  const { generatedLessonScripts } = dbmod;
+  const { and, eq } = await import("drizzle-orm");
+  const rows = await db
+    .select()
+    .from(generatedLessonScripts)
+    .where(and(
+      eq(generatedLessonScripts.tutorSlug, "nova"),
+      eq(generatedLessonScripts.gradeTarget, "3"),
+    ));
+  return rows.filter((r: any) => String(r.skillCode).startsWith("ccss-"));
+}
+
+before(async () => {
+  if (SKIP) return;
+  await boot();
+});
+after(async () => {
+  if (SKIP) return;
+  await app?.close?.();
+  if (db && closeDb) await closeDb(db);
+  await new Promise<void>((resolve) => (aiServer ? aiServer.close(() => resolve()) : resolve()));
+});
+
+test("authored_only (default) serves authored with honest provenance + source event", { skip: SKIP }, async () => {
+  process.env[LESSON_SCRIPT_MODE_ENV] = "authored_only";
+  const fam = await seedFamily();
+  const { status, body } = await prepare(fam);
+  assert.equal(status, 200);
+  assert.equal(body.status, "ready", JSON.stringify(body));
+
+  const [row] = await sessionRowsFor(fam.learnerId);
+  assert.equal(row.contentSource, "authored");
+  assert.equal(row.generationMode, "authored_only");
+  assert.equal(row.fallbackReason, null);
+  assert.equal(row.generatedScriptId, null);
+  assert.equal(row.contentModel, null);
+  assert.ok(row.skillId, "skillId persisted");
+  assert.match(row.contentHash, /^sha256:[0-9a-f]{64}$/);
+  assert.match(row.accessPlanVersion, /^access-plan\/[0-9a-f]{16}$/);
+
+  const events = await sourceEventsFor(fam.learnerId);
+  assert.equal(events.length, 1, "every serve emits lesson.source_served");
+  assert.equal(events[0].audience, "jetstream:lesson.source_served");
+  assert.equal(events[0].payload.sourceMode, "authored");
+  assert.equal(events[0].payload.sessionId, row.id);
+  assert.equal(events[0].idempotencyKey, `lesson-source-served:${row.id}`);
+});
+
+test("llm_preferred + generation failure → authored_fallback WITH typed reason, persisted + evented (never silent)", { skip: SKIP }, async () => {
+  process.env[LESSON_SCRIPT_MODE_ENV] = "llm_preferred";
+  aiMode = "fail";
+  const fam = await seedFamily();
+  const { status, body } = await prepare(fam);
+  assert.equal(status, 200);
+  assert.equal(body.status, "ready", JSON.stringify(body));
+
+  const [row] = await sessionRowsFor(fam.learnerId);
+  assert.equal(row.contentSource, "authored_fallback");
+  assert.equal(row.generationMode, "llm_preferred");
+  assert.equal(row.fallbackReason, "ai_unreachable");
+  assert.equal(row.generatedScriptId, null);
+  assert.match(row.contentHash, /^sha256:[0-9a-f]{64}$/);
+
+  const events = await sourceEventsFor(fam.learnerId);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].payload.sourceMode, "authored_fallback");
+  assert.equal(events[0].payload.fallbackReason, "ai_unreachable");
+});
+
+test("llm_required + generation failure → typed 503 preparing state, NO session row, NO authored serve", { skip: SKIP }, async () => {
+  process.env[LESSON_SCRIPT_MODE_ENV] = "llm_required";
+  aiMode = "fail";
+  const fam = await seedFamily();
+  const { status, body } = await prepare(fam);
+  assert.equal(status, 503);
+  assert.equal(body.error, "lesson_generation_unavailable");
+  assert.equal(body.code, "lesson_generation_unavailable");
+  assert.equal(body.retryable, true);
+  assert.equal(body.state, "preparing");
+  assert.equal(body.reason, "ai_unreachable");
+  assert.ok(!body.lesson, "no authored lesson may leak through a required-mode failure");
+
+  assert.equal((await sessionRowsFor(fam.learnerId)).length, 0, "blocked prepare creates no session");
+  assert.equal((await sourceEventsFor(fam.learnerId)).length, 0);
+});
+
+test("generated serve persists full provenance + source event; second learner hits the cross-learner cache", { skip: SKIP }, async () => {
+  process.env[LESSON_SCRIPT_MODE_ENV] = "llm_required";
+  aiMode = "ok";
+  const before = (await generatedScriptRows()).length;
+  const callsBefore = aiCalls;
+
+  const famA = await seedFamily();
+  const resA = await prepare(famA);
+  assert.equal(resA.status, 200);
+  assert.equal(resA.body.status, "ready", JSON.stringify(resA.body));
+
+  const [rowA] = await sessionRowsFor(famA.learnerId);
+  assert.equal(rowA.contentSource, "generated");
+  assert.equal(rowA.generationMode, "llm_required");
+  assert.equal(rowA.contentModel, "eval-fake-model");
+  assert.equal(rowA.promptVersion, LESSON_PROMPT_VERSION);
+  assert.equal(rowA.modelPolicyVersion, MODEL_POLICY_VERSION);
+  assert.equal(rowA.fallbackReason, null);
+  assert.ok(rowA.generatedScriptId, "generated_script_id persisted");
+  assert.ok(rowA.contentGeneratedAt, "content_generated_at persisted");
+  assert.ok(rowA.qualityGateResult, "quality gate log persisted");
+  assert.deepEqual(rowA.safetyGateResult, { pass: true });
+  assert.match(rowA.contentHash, /^sha256:[0-9a-f]{64}$/);
+
+  const scripts = await generatedScriptRows();
+  assert.equal(scripts.length, before + 1, "one cache row per cell");
+  const cacheRow = scripts.find((s: any) => s.id === rowA.generatedScriptId);
+  assert.ok(cacheRow, "session points at the cache row that served it");
+  assert.equal(cacheRow.locale, "en");
+  assert.equal(cacheRow.accessPlanClass, "standard");
+  assert.equal(cacheRow.promptVersion, LESSON_PROMPT_VERSION);
+  assert.equal(cacheRow.modelPolicyVersion, MODEL_POLICY_VERSION);
+  assert.equal(cacheRow.contentHash, rowA.contentHash);
+  // D1/D2: the generated serve's skill is the CELL's skill, consistently.
+  assert.equal(rowA.skillId, cacheRow.skillCode);
+  assert.deepEqual(Object.keys(rowA.masteryBefore), [cacheRow.skillCode]);
+
+  const eventsA = await sourceEventsFor(famA.learnerId);
+  assert.equal(eventsA.length, 1);
+  assert.equal(eventsA[0].payload.sourceMode, "generated");
+  assert.equal(eventsA[0].payload.model, "eval-fake-model");
+  assert.equal(eventsA[0].payload.promptVersion, LESSON_PROMPT_VERSION);
+  assert.equal(eventsA[0].payload.contentHash, rowA.contentHash);
+
+  // Second learner, same cell → cache hit: no new row, no new ai-svc call.
+  const callsAfterA = aiCalls;
+  assert.ok(callsAfterA > callsBefore, "first serve called ai-svc");
+  const famB = await seedFamily();
+  const resB = await prepare(famB);
+  assert.equal(resB.status, 200);
+  assert.equal(resB.body.status, "ready");
+  const [rowB] = await sessionRowsFor(famB.learnerId);
+  assert.equal(rowB.contentSource, "generated");
+  assert.equal(rowB.generatedScriptId, rowA.generatedScriptId, "same cache row serves learner B");
+  assert.equal((await generatedScriptRows()).length, before + 1, "cache hit adds no row");
+  assert.equal(aiCalls, callsAfterA, "cache hit makes no ai-svc call");
+});
+
+test("cache key discriminates on promptVersion (a stale pin never serves)", { skip: SKIP }, async () => {
+  const { dbScriptStore } = await import("../src/services/lesson-script-generator.js");
+  const { generatedLessonScripts } = dbmod;
+  const store = dbScriptStore(db);
+  const cell = {
+    tutorSlug: "nova",
+    subject: "Mathematics",
+    skillCode: "test.cachekey.1",
+    topic: "Cache keys",
+    gradeTarget: "3",
+    deliveryLevel: "3",
+    functioningLevel: "STANDARD",
+    difficultyBand: "on_grade" as const,
+    locale: "en",
+    accessPlanClass: "standard" as const,
+    brainContext: {},
+  };
+  // A row under an OLD prompt version must not match.
+  await db.insert(generatedLessonScripts).values({
+    tutorSlug: cell.tutorSlug,
+    subjectKey: "math",
+    skillCode: cell.skillCode,
+    gradeTarget: cell.gradeTarget,
+    deliveryLevel: cell.deliveryLevel,
+    template: { lesson: GENERATED_LESSON },
+    model: "old-model",
+    status: "active",
+    locale: "en",
+    accessPlanClass: "standard",
+    promptVersion: "lesson-shell/0.0.1",
+    modelPolicyVersion: MODEL_POLICY_VERSION,
+  });
+  assert.equal(await store.loadActive(cell), null, "stale promptVersion row must not serve");
+  // Different locale / accessPlanClass rows must not match either.
+  const saved = await store.save(cell, {
+    subjectKey: "math",
+    template: { id: "t", tutorSlug: "nova", version: 1, skillCode: cell.skillCode, difficultyBand: "on_grade", lesson: GENERATED_LESSON } as any,
+    model: "new-model",
+    qualityLog: {},
+    safetyGateResult: null,
+    contentHash: "sha256:" + "c".repeat(64),
+  });
+  assert.equal(await store.loadActive({ ...cell, locale: "es" }), null);
+  assert.equal(await store.loadActive({ ...cell, accessPlanClass: "aac_first" }), null);
+  const hit = await store.loadActive(cell);
+  assert.ok(hit);
+  assert.equal(hit!.id, saved.id);
+});
+
+test("retired scripts never serve again (status flip or retired_at stamp)", { skip: SKIP }, async () => {
+  const { dbScriptStore } = await import("../src/services/lesson-script-generator.js");
+  const { generatedLessonScripts } = dbmod;
+  const { eq } = await import("drizzle-orm");
+  const store = dbScriptStore(db);
+  const cell = {
+    tutorSlug: "nova",
+    subject: "Mathematics",
+    skillCode: "test.retire.1",
+    topic: "Retiring",
+    gradeTarget: "3",
+    deliveryLevel: "3",
+    functioningLevel: "STANDARD",
+    difficultyBand: "on_grade" as const,
+    locale: "en",
+    accessPlanClass: "standard" as const,
+    brainContext: {},
+  };
+  const saved = await store.save(cell, {
+    subjectKey: "math",
+    template: { id: "t", tutorSlug: "nova", version: 1, skillCode: cell.skillCode, difficultyBand: "on_grade", lesson: GENERATED_LESSON } as any,
+    model: "m",
+    qualityLog: {},
+    safetyGateResult: null,
+    contentHash: "sha256:" + "d".repeat(64),
+  });
+  assert.ok(await store.loadActive(cell), "active row serves");
+  // Incident path A: retired_at stamped (status may lag).
+  await db
+    .update(generatedLessonScripts)
+    .set({ retiredAt: new Date(), retirementReason: "reviewer retirement (test)" })
+    .where(eq(generatedLessonScripts.id, saved.id));
+  assert.equal(await store.loadActive(cell), null, "retired_at row must not serve");
+  // Incident path B: status flip alone.
+  await db
+    .update(generatedLessonScripts)
+    .set({ retiredAt: null, status: "retired" })
+    .where(eq(generatedLessonScripts.id, saved.id));
+  assert.equal(await store.loadActive(cell), null, "status=retired row must not serve");
+});
+
+test("outbox drain routes jetstream: audiences to the realtime bus", { skip: SKIP }, async () => {
+  const { deliverLearningOutboxRow } = await import("../src/services/mastery-signal-emitter.js");
+  const { getRealtimeBus } = await import("../src/realtime/bus.js");
+  const bus = await getRealtimeBus();
+  const received: unknown[] = [];
+  const off = await bus.subscribe("lesson.source_served", (p) => received.push(p));
+  try {
+    const result = await deliverLearningOutboxRow({
+      id: "row-1",
+      tenantId: "00000000-0000-0000-0000-000000000001",
+      learnerId: "00000000-0000-0000-0000-000000000002",
+      eventType: "lesson.source_served",
+      payload: { sourceMode: "generated", sessionId: "s-1" },
+      audience: "jetstream:lesson.source_served",
+      targetPath: null,
+      correlationId: null,
+      causationId: null,
+      idempotencyKey: "lesson-source-served:s-1",
+      attempts: 0,
+    });
+    assert.deepEqual(result, { ok: true });
+    assert.equal(received.length, 1);
+    const msg = received[0] as any;
+    assert.equal(msg.type, "lesson.source_served");
+    assert.equal(msg.payload.sourceMode, "generated");
+    assert.equal(msg.idempotencyKey, "lesson-source-served:s-1");
+  } finally {
+    off();
+  }
+});

@@ -9,8 +9,9 @@ import {
   finalizeAdaptiveBaseline,
   type RenderItem,
 } from "@/lib/api/baseline-new";
+import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 
-type Phase = "intro" | "loading" | "item" | "finalizing" | "done" | "error" | "finalizeError";
+type Phase = "intro" | "loading" | "item" | "finalizing" | "done" | "error" | "finalizeError" | "waiting";
 
 /**
  * Server-authoritative adaptive baseline ("discovery") — mobile parity with web's
@@ -85,6 +86,12 @@ export function Baseline({
         shownAt.current = Date.now();
         setPhase("item");
       }
+    } else if (r.status === "error" && isBaselinePrereqIncomplete(r.error)) {
+      // 409 baseline_prerequisites_incomplete (ADR 0014): the required adult
+      // inputs aren't confirmed yet, and the server created NO session. This
+      // is a normal waiting state for the child — a neutral, child-safe
+      // screen with a refresh, never an error and never anyone's fault.
+      setPhase("waiting");
     } else {
       setPhase("error");
     }
@@ -168,6 +175,24 @@ export function Baseline({
     );
   }
 
+  // Neutral child-safe waiting screen (design board 1e): the grown-ups'
+  // required inputs aren't confirmed yet. No blame, no adult names, no scored
+  // items — just a gentle explanation and a refresh that re-checks the gate.
+  if (phase === "waiting") {
+    return (
+      <View style={s.center}>
+        <Card style={s.card}>
+          <Text style={s.waitingEmoji} accessibilityElementsHidden importantForAccessibility="no">🌱</Text>
+          <Text style={[s.title, { textAlign: "center" }]}>{t("waitingTitle")}</Text>
+          <Text style={[s.sub, { textAlign: "center" }]}>{t("waitingBody")}</Text>
+          <View style={{ marginTop: 18 }}>
+            <GradientButton label={t("waitingRefresh")} onPress={start} />
+          </View>
+        </Card>
+      </View>
+    );
+  }
+
   if (phase === "error") {
     return (
       <View style={s.center}>
@@ -222,6 +247,7 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 16 },
   choiceText: { fontSize: 16, fontWeight: "700", color: C.ink },
   progress: { textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10 },
+  waitingEmoji: { fontSize: 44, textAlign: "center", marginBottom: 4 },
   skip: { alignItems: "center", paddingVertical: 14 },
   skipText: { fontWeight: "800", fontSize: 13.5, color: C.muted },
 });

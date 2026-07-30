@@ -140,6 +140,42 @@ async function start() {
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`Family service listening on port ${PORT}`);
 
+  // Care-team relationship outbox drain (ADR 0014 Decision 4): deliver
+  // relationship.* lifecycle events to assessment-svc's internal
+  // relationship-event route with service auth, bounded retry, and
+  // dead-letter — fleet-safe via the shared advisory-lock scheduler (same
+  // pattern as assessment-svc/learning-svc). Only started when
+  // ASSESSMENT_SVC_URL is configured; rows stay durably queued otherwise.
+  if (process.env.NODE_ENV !== "test" && process.env.ASSESSMENT_SVC_URL) {
+    const { drainAdaptiveOutboxOnce } = await import("@aivo/db");
+    const { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron } = await import(
+      "@aivo/scheduling"
+    );
+    const { deliverFamilyOutboxRow } = await import("./lib/relationship-outbox.js");
+    const db = (app as any).db;
+    const outboxHandle = startSafeCron({
+      jobName: "family-relationship-outbox-drain",
+      periodMs: 60 * 1000,
+      tickIntervalMs: 30 * 1000,
+      lock: createDrizzleAdvisoryLock(db),
+      ledger: createDrizzleLedger(db),
+      log: app.log as never,
+      run: async () => {
+        const stats = await drainAdaptiveOutboxOnce(db, {
+          sourceService: "family-svc",
+          log: app.log,
+          deliver: deliverFamilyOutboxRow,
+        });
+        return {
+          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.delivered,
+          failed: stats.retried + stats.deadLettered,
+        };
+      },
+    });
+    app.addHook("onClose", async () => outboxHandle.stop());
+  }
+
   // Curriculum parse-job sweep (ADR 0013): the durable queue's safety net.
   // Uploads kick a parse inline, but a crashed pod / transient ai-svc outage
   // leaves pending/retry rows behind — this drain guarantees they finish (or

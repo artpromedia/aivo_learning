@@ -197,7 +197,7 @@ function RoleSwitcher() {
 
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, screen, logout, setScreen, detail, setDetail, pendingInviteToken, setPendingInviteToken } = useApp();
+  const { role, screen, logout, setScreen, navigate, detail, pendingInviteToken, setPendingInviteToken } = useApp();
   const [menu, setMenu] = React.useState(false);
 
   // A deep-linked invitation (already signed in) → the acceptance surface. The
@@ -207,10 +207,14 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     return (
       <AcceptInvite
         token={pendingInviteToken}
-        onAccept={(_r, learner) => {
+        onAccept={(inviteRole, learner) => {
           setPendingInviteToken(null);
-          setDetail({ kind: "learner", id: learner.id, title: learner.name });
-          setScreen("assessment");
+          // The accepted role travels WITH the assessment screen's context
+          // (detail.assessRole) — it is the relationship the submission is
+          // attributed to, so it must not be discarded here.
+          navigate("assessment", {
+            detail: { kind: "learner", id: learner.id, title: learner.name, assessRole: inviteRole },
+          });
         }}
         onCancel={() => setPendingInviteToken(null)}
       />

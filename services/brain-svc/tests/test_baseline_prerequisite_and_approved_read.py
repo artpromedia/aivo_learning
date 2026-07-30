@@ -88,7 +88,11 @@ def quiet(monkeypatch):
         calls["request"] = request
         return {"id": "bs_new", "version": 1}
 
+    async def _ready(learner_id):
+        return {"canFinalize": True, "policyHash": "sha256:live", "blockers": []}
+
     monkeypatch.setattr(brain_module, "_verify_parent_access", lambda *a, **k: None)
+    monkeypatch.setattr(brain_module, "fetch_baseline_readiness", _ready)
     monkeypatch.setattr(brain_module, "verify_learner_access", lambda *a, **k: None)
     monkeypatch.setattr(brain_module, "emit_brain_audit", _noop_async, raising=False)
     monkeypatch.setattr(brain_module, "_maybe_record_disclosure", _noop_async, raising=False)
@@ -97,6 +101,8 @@ def quiet(monkeypatch):
 
 
 PA_GATE = ("FROM parent_assessments WHERE learner_id = :lid AND completed_at", _R(first=("pa_1",)))
+# The clone route now enforces the worker's COPPA gate too (ADR 0014 D7).
+CONSENT_OK = ("FROM consents", _R(first=(1,)))
 PA_BACKFILL = ("SELECT * FROM parent_assessments", _R(mapping=None))
 ATTEMPT_NONE = ("FROM assessment_attempts", _R(first=None, mapping=None))
 
@@ -107,6 +113,7 @@ async def test_adaptive_profile_learner_clones_without_discovery_adventure(quiet
     attempt. The old gate 403'd them; the fixed gate accepts the current
     tables and resolves the approved revision pin."""
     db = _dispatching_db([
+        CONSENT_OK,
         PA_GATE,
         PA_BACKFILL,
         (
@@ -133,6 +140,7 @@ async def test_adaptive_profile_learner_clones_without_discovery_adventure(quiet
 @pytest.mark.asyncio
 async def test_finalized_session_also_satisfies_the_gate(quiet):
     db = _dispatching_db([
+        CONSENT_OK,
         PA_GATE,
         PA_BACKFILL,
         ("review_status = 'approved'", _R(mapping=None)),
@@ -150,6 +158,7 @@ async def test_finalized_session_also_satisfies_the_gate(quiet):
 async def test_legacy_discovery_learner_still_clones(quiet):
     """Pre-migration learners keep working: discovery_adventure remains a fallback."""
     db = _dispatching_db([
+        CONSENT_OK,
         PA_GATE,
         PA_BACKFILL,
         ("review_status = 'approved'", _R(mapping=None)),
@@ -166,6 +175,7 @@ async def test_legacy_discovery_learner_still_clones(quiet):
 @pytest.mark.asyncio
 async def test_no_baseline_evidence_is_still_refused(quiet):
     db = _dispatching_db([
+        CONSENT_OK,
         PA_GATE,
         PA_BACKFILL,
         ("review_status = 'approved'", _R(mapping=None)),

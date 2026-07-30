@@ -10,6 +10,8 @@ import { consents, consentEvents, type ConsentEventRow } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { buildCloneForConsentedLearner } from "../assessment/baselineEvents";
+import { publish } from "../../events/bus";
+import { EVENTS, type ConsentChangedPayload } from "../../events/types";
 
 export type ConsentMethod = "signed_form" | "credit_card" | "gov_id" | "district_authority";
 
@@ -57,6 +59,31 @@ export async function recordConsent(db: Db, actor: Actor, input: { learnerId: st
   await db.insert(consentEvents).values({ tenantId: actor.tenantId, learnerId: input.learnerId, guardianId: input.guardianId, event: "granted", method: input.method, scope: row.scope, actorId: actor.id });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "consent_granted", resource: `consent/${row.id}`, subjectId: input.learnerId, details: { method: input.method } });
 
+  // Mirror to data-governance-svc's canonical consent ledger (ADR 0014 D7).
+  // publish() persists the event to event_log; the DURABLE forwarder consumer
+  // (compliance/consentForwarding.ts) delivers with retries and dead-letters
+  // an exhausted delivery — never silently dropped, never faked as delivered.
+  // A forwarding failure never voids the consent that was just recorded.
+  try {
+    await publish<ConsentChangedPayload>(db, {
+      type: EVENTS.CONSENT_RECORDED,
+      tenantId: actor.tenantId,
+      subjectId: input.learnerId,
+      source: "compliance-consent",
+      payload: {
+        learnerId: input.learnerId,
+        guardianId: input.guardianId,
+        granted: true,
+        method: input.method,
+        scope: row.scope ?? "",
+        actorId: actor.id,
+        actorRole: actor.role,
+      },
+    });
+  } catch (err) {
+    console.error("[consent] consent-recorded event publish failed (governance mirror degraded):", err);
+  }
+
   // Ordering seam (baseline → consent → clone): the discovery baseline completes BEFORE consent in
   // the real onboarding flow, so the baseline-time buildCloneIfReady always hit the COPPA gate and
   // returned null. Re-run the gate now that consent exists — if a completed baseline is on file, the
@@ -81,5 +108,28 @@ export async function revokeConsent(db: Db, actor: Actor, learnerId: string): Pr
   await db.update(consents).set({ status: "revoked", revokedAt: new Date() }).where(eq(consents.id, active.id));
   await db.insert(consentEvents).values({ tenantId: actor.tenantId, learnerId, guardianId: active.guardianId, event: "revoked", method: active.method, scope: active.scope, actorId: actor.id });
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "consent_revoked", resource: `consent/${active.id}`, subjectId: learnerId, outcome: "Blocked" });
+
+  // Mirror the revocation to the canonical ledger — same durable path as the
+  // grant. A revocation MUST reach brain-svc's COPPA gate, so a failed
+  // delivery dead-letters loudly rather than disappearing.
+  try {
+    await publish<ConsentChangedPayload>(db, {
+      type: EVENTS.CONSENT_REVOKED,
+      tenantId: actor.tenantId,
+      subjectId: learnerId,
+      source: "compliance-consent",
+      payload: {
+        learnerId,
+        guardianId: active.guardianId,
+        granted: false,
+        method: active.method,
+        scope: active.scope ?? "",
+        actorId: actor.id,
+        actorRole: actor.role,
+      },
+    });
+  } catch (err) {
+    console.error("[consent] consent-revoked event publish failed (governance mirror degraded):", err);
+  }
   return { revoked: true };
 }

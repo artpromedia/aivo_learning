@@ -35,6 +35,11 @@ import {
 import { applySafetyGate, persistAudits } from "../services/baseline-safety-gate.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
+  loadBaselineReadiness,
+  persistReadinessSnapshot,
+  BASELINE_PREREQ_ERROR,
+} from "../services/baseline-readiness.js";
+import {
   fetchCurriculumContext,
   resolveCurriculumContextsBySubject,
   chapterCurriculumEnrichment,
@@ -602,6 +607,57 @@ export function extractDiscoveryItemResults(chapterResults: unknown): DiscoveryI
   return rows;
 }
 
+/**
+ * Care-team readiness gate for the LEGACY/DISCOVERY baseline entries (ADR
+ * 0014 Decision 3: "no less-governed path" — discovery must not start what
+ * the adaptive baseline blocks). Consults the SAME canonical resolver as
+ * baseline-run.ts and answers the SAME typed 409. Returns true when the
+ * request was blocked (reply already sent).
+ */
+async function enforceLegacyReadinessGate(
+  db: any,
+  req: any,
+  reply: any,
+  learner: any,
+  phase: "start" | "finalize",
+): Promise<boolean> {
+  const ctx = await loadBaselineReadiness(db, { learnerId: learner.id });
+  const blocked =
+    phase === "start"
+      ? ctx.set.startGate === "strict" && !ctx.readiness.canStart
+      : !ctx.readiness.canFinalize; // finalize is ALWAYS strict
+  if (!blocked) return false;
+
+  const snap = await persistReadinessSnapshot(db, {
+    learner,
+    readiness: ctx.readiness,
+    trigger: phase === "start" ? "baseline_start" : "baseline_finalize",
+  });
+  await emitAssessmentAudit({
+    db,
+    request: req,
+    eventType: phase === "start" ? "BASELINE_START_BLOCKED" : "BASELINE_FINALIZE_BLOCKED",
+    tenantId: learner.tenantId ?? null,
+    learnerId: learner.id,
+    resourceId: snap.id,
+    resourceType: "baseline_readiness_snapshot",
+    details: {
+      entry: "legacy_discovery",
+      requirementSetId: ctx.set.id,
+      requirementSetVersion: ctx.set.version,
+      policyHash: ctx.set.policyHash,
+      blockerCodes: ctx.readiness.blockers.map((b) => b.code),
+    },
+  });
+  reply.status(409).send({
+    error: BASELINE_PREREQ_ERROR,
+    code: BASELINE_PREREQ_ERROR,
+    ...(phase === "finalize" ? { state: "pending_resolution" } : {}),
+    readiness: ctx.readiness,
+  });
+  return true;
+}
+
 export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
   app.get(
     "/api/assessments/learner/discovery/:learnerId/status",
@@ -802,6 +858,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           message: "Parent assessment must be completed before baseline assessment can begin",
         });
       }
+
+      // ADR 0014: the discovery entry consults the SAME readiness resolver
+      // as the adaptive baseline — a strict unmet policy answers the same
+      // typed 409 here, so no chapter is generated for a blocked learner.
+      if (await enforceLegacyReadinessGate(db, req, reply, learner, "start")) return;
 
       const parentPayload = buildParentAssessmentPayload(parentAssessment, learner);
       const iepContext = await loadIepContext(db, learner.id);
@@ -1009,6 +1070,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
               "Parent assessment must be completed before baseline assessment can be completed",
           });
         }
+
+        // ADR 0014: completion is the discovery path's finalize — re-check
+        // the canonical readiness resolver (always strict at finalize) so a
+        // mid-run revocation parks this run instead of committing placement.
+        if (await enforceLegacyReadinessGate(db, req, reply, learner, "finalize")) return;
 
         // GEN-ED Phase 7 — re-resolve the curriculum context per assessed
         // subject at completion time, server-side (client-passed curriculum
@@ -1324,6 +1390,11 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       if (user.role === "PARENT" && learner.parentId !== user.sub) {
         return reply.status(403).send({ error: "Access denied" });
       }
+
+      // ADR 0014: the legacy generation route consults the SAME readiness
+      // resolver as the adaptive baseline. A strict unmet policy answers the
+      // typed 409 (never the ungoverned "default questions" path).
+      if (await enforceLegacyReadinessGate(db, req, reply, learner, "start")) return;
 
       const [parentAssessment] = await db
         .select()

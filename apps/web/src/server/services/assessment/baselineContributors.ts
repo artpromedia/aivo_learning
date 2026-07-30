@@ -1,0 +1,569 @@
+/**
+ * Baseline-contributor composition saga (BFF) — ADR 0014.
+ *
+ * One parent action ("require a teacher assessment from ms.alvarez@school.org")
+ * is TWO service writes:
+ *   1. family-svc: create/reuse the care-team invitation (the relationship row)
+ *      — POST /api/learners/:learnerId/team/{role}s/invite, idempotent upstream
+ *      by (learner, role, email) for any still-active row;
+ *   2. assessment-svc: anchor the baseline requirement to that relationship —
+ *      PUT /api/assessments/baseline/:learnerId/requirements (replace-the-
+ *      parent-slice semantics; identical content is an upstream no-op).
+ *
+ * Both legs run under the PARENT'S identity token so the upstream parent-owner
+ * authorization stays authoritative — the BFF never widens authority with a
+ * service token here. Each leg carries an `x-idempotency-key` derived from the
+ * logical operation, and both legs are naturally idempotent, so a client retry
+ * after a partial failure can never duplicate an invitation or a requirement.
+ *
+ * The composite result is HONEST: when one leg fails, the response names the
+ * failed leg, carries `partial: true` and a `retryable` classification — it
+ * never reports the saga as complete.
+ */
+
+export type ContributorRole = "teacher" | "caregiver" | "therapist";
+
+export const EVIDENCE_TYPE_FOR_ROLE: Record<ContributorRole, string> = {
+  teacher: "teacher_assessment",
+  caregiver: "caregiver_assessment",
+  therapist: "therapist_assessment",
+};
+
+const CONTRIBUTOR_EVIDENCE_TYPES = new Set(Object.values(EVIDENCE_TYPE_FOR_ROLE));
+
+/** Upstream calling context (parent identity token + service bases). */
+export interface SagaContext {
+  familyBase: string;
+  assessmentBase: string;
+  /** The parent's Bearer token (session access token or BFF-minted stand-in). */
+  token: string;
+}
+
+export interface LegOutcome {
+  ok: boolean;
+  /** HTTP status when the upstream answered. */
+  status?: number;
+  /** Machine reason on failure (never a fabricated success). */
+  error?: string;
+  /** Whether a retry of the SAME request can plausibly succeed. */
+  retryable?: boolean;
+  /** Leg-specific detail (invitation row / requirement row), PII-minimal. */
+  [key: string]: unknown;
+}
+
+export interface CompositeResult {
+  invitation: LegOutcome | null;
+  requirement: LegOutcome | null;
+  partial: boolean;
+  failedLeg?: "invitation" | "requirement";
+  retryable?: boolean;
+}
+
+/** Deterministic idempotency key for a logical operation (stable across retries). */
+export async function idempotencyKeyFor(parts: string[]): Promise<string> {
+  const data = new TextEncoder().encode(parts.join("|"));
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return `web-bff-${Buffer.from(digest).toString("hex").slice(0, 32)}`;
+}
+
+async function upstream(
+  ctx: SagaContext,
+  base: string,
+  path: string,
+  init: { method: string; body?: unknown; idempotencyKey?: string },
+): Promise<{ res: Response | null; body: Record<string, unknown> | null; error?: string }> {
+  try {
+    const res = await fetch(`${base}${path}`, {
+      method: init.method,
+      headers: {
+        authorization: `Bearer ${ctx.token}`,
+        accept: "application/json",
+        ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
+        ...(init.idempotencyKey ? { "x-idempotency-key": init.idempotencyKey } : {}),
+      },
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    return { res, body };
+  } catch (err) {
+    return { res: null, body: null, error: err instanceof Error ? err.message : "unreachable" };
+  }
+}
+
+function failedLeg(
+  result: { res: Response | null; body: Record<string, unknown> | null; error?: string },
+  reason: string,
+): LegOutcome {
+  if (!result.res) {
+    return { ok: false, error: result.error ?? reason, retryable: true };
+  }
+  const status = result.res.status;
+  const upstreamError =
+    typeof result.body?.error === "string" ? (result.body.error as string) : reason;
+  return {
+    ok: false,
+    status,
+    error: upstreamError,
+    retryable: status >= 500 || status === 429,
+  };
+}
+
+// ─────────────────────────────────────────────── requirement-set primitives ──
+
+interface RequirementRow {
+  id?: string;
+  evidenceType?: string;
+  relationshipRole?: string | null;
+  relationshipId?: string | null;
+  assessorUserId?: string | null;
+  requirementScope?: string;
+  discipline?: string | null;
+  subject?: string | null;
+  required?: boolean;
+  dueAt?: string | null;
+  source?: string;
+  waiverAllowed?: boolean;
+  waived?: boolean;
+}
+
+interface RequirementSpec {
+  evidenceType: string;
+  relationshipRole?: string | null;
+  relationshipId?: string | null;
+  assessorUserId?: string | null;
+  requirementScope?: string;
+  discipline?: string | null;
+  subject?: string | null;
+  required?: boolean;
+  dueAt?: string | null;
+  waiverAllowed?: boolean;
+}
+
+/** A stored requirement row → the PUT spec shape (parent-managed slice only). */
+function toSpec(row: RequirementRow): RequirementSpec {
+  return {
+    evidenceType: row.evidenceType ?? "",
+    relationshipRole: row.relationshipRole ?? null,
+    relationshipId: row.relationshipId ?? null,
+    assessorUserId: row.assessorUserId ?? null,
+    requirementScope: row.requirementScope ?? "member_specific",
+    discipline: row.discipline ?? null,
+    subject: row.subject ?? null,
+    required: row.required !== false,
+    dueAt: row.dueAt ? new Date(row.dueAt).toISOString() : null,
+    waiverAllowed: row.waiverAllowed !== false,
+  };
+}
+
+async function readRequirements(
+  ctx: SagaContext,
+  learnerId: string,
+): Promise<
+  | { ok: true; rows: RequirementRow[] }
+  | { ok: false; leg: LegOutcome }
+> {
+  const result = await upstream(ctx, ctx.assessmentBase, `/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements`, { method: "GET" });
+  if (!result.res || !result.res.ok) {
+    return { ok: false, leg: failedLeg(result, "requirements_read_failed") };
+  }
+  const rows = Array.isArray(result.body?.requirements)
+    ? (result.body!.requirements as RequirementRow[])
+    : [];
+  return { ok: true, rows };
+}
+
+async function putParentRequirements(
+  ctx: SagaContext,
+  learnerId: string,
+  specs: RequirementSpec[],
+  idempotencyKey: string,
+  match: (row: RequirementRow) => boolean,
+): Promise<LegOutcome> {
+  const result = await upstream(
+    ctx,
+    ctx.assessmentBase,
+    `/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements`,
+    { method: "PUT", body: { requirements: specs }, idempotencyKey },
+  );
+  if (!result.res || !result.res.ok) {
+    return failedLeg(result, "requirements_write_failed");
+  }
+  const rows = Array.isArray(result.body?.requirements)
+    ? (result.body!.requirements as RequirementRow[])
+    : [];
+  const written = rows.find(match) ?? null;
+  const set = (result.body?.requirementSet ?? null) as Record<string, unknown> | null;
+  return {
+    ok: true,
+    status: result.res.status,
+    requirementId: written?.id ?? null,
+    required: written?.required ?? null,
+    dueAt: written?.dueAt ?? null,
+    requirementSetId: set?.id ?? null,
+    requirementSetVersion: set?.version ?? null,
+    changed: result.body?.changed ?? null,
+  };
+}
+
+/** Only the parent-managed slice may be sent back — org/system rows are
+ * carried forward verbatim by assessment-svc and must NOT be re-submitted
+ * (they would be duplicated as parent rows). */
+const parentSlice = (rows: RequirementRow[]): RequirementRow[] =>
+  rows.filter((r) => r.source === "parent");
+
+// ─────────────────────────────────────────────────────────── invitation leg ──
+
+async function inviteContributor(
+  ctx: SagaContext,
+  input: {
+    learnerId: string;
+    role: ContributorRole;
+    email: string;
+    relationship?: string;
+    specialty?: string;
+    idempotencyKey: string;
+  },
+): Promise<LegOutcome> {
+  const body: Record<string, unknown> = { email: input.email };
+  if (input.role === "caregiver" && input.relationship) body.relationship = input.relationship;
+  if (input.role === "therapist" && input.specialty) body.specialty = input.specialty;
+  const result = await upstream(
+    ctx,
+    ctx.familyBase,
+    `/api/learners/${encodeURIComponent(input.learnerId)}/team/${input.role}s/invite`,
+    { method: "POST", body, idempotencyKey: input.idempotencyKey },
+  );
+  if (!result.res || !(result.res.status === 200 || result.res.status === 201)) {
+    return failedLeg(result, "invitation_failed");
+  }
+  const row = result.body ?? {};
+  return {
+    ok: true,
+    status: result.res.status,
+    invitationId: typeof row.id === "string" ? row.id : null,
+    memberUserId: typeof row.userId === "string" ? row.userId : null,
+    memberStatus: typeof row.status === "string" ? row.status : null,
+    idempotent: row.idempotent === true,
+    emailDelivery: row.emailDelivery ?? null,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────── sagas ──
+
+export interface InviteAndRequireInput {
+  learnerId: string;
+  role: ContributorRole;
+  email: string;
+  /** Requirement is REQUIRED unless explicitly false (then it is optional). */
+  required?: boolean;
+  dueAt?: string | null;
+  discipline?: string | null;
+  relationship?: string;
+  specialty?: string;
+  /** Client-supplied idempotency key (else derived deterministically). */
+  idempotencyKey?: string;
+}
+
+/** POST — invite (or reuse) the contributor AND anchor the baseline requirement. */
+export async function inviteAndRequire(
+  ctx: SagaContext,
+  input: InviteAndRequireInput,
+): Promise<CompositeResult> {
+  const evidenceType = EVIDENCE_TYPE_FOR_ROLE[input.role];
+  const email = input.email.trim().toLowerCase();
+  const key =
+    input.idempotencyKey ??
+    (await idempotencyKeyFor(["invite-require", input.learnerId, input.role, email, evidenceType]));
+
+  const invitation = await inviteContributor(ctx, {
+    learnerId: input.learnerId,
+    role: input.role,
+    email,
+    relationship: input.relationship,
+    specialty: input.specialty,
+    idempotencyKey: key,
+  });
+  if (!invitation.ok) {
+    return {
+      invitation,
+      // The requirement leg cannot anchor without the relationship — it is
+      // reported as not-run, never as succeeded.
+      requirement: { ok: false, error: "skipped_invitation_failed", retryable: true },
+      partial: true,
+      failedLeg: "invitation",
+      retryable: invitation.retryable !== false,
+    };
+  }
+
+  const relationshipId = invitation.invitationId as string | null;
+  const read = await readRequirements(ctx, input.learnerId);
+  if (!read.ok) {
+    return { invitation, requirement: read.leg, partial: true, failedLeg: "requirement", retryable: read.leg.retryable !== false };
+  }
+
+  const specs = parentSlice(read.rows).map(toSpec);
+  // Retry-idempotent merge: an existing parent requirement already anchored to
+  // this relationship (or this evidence type with no anchor yet) is UPDATED,
+  // never duplicated.
+  const existing = specs.find(
+    (s) => s.evidenceType === evidenceType && (s.relationshipId === relationshipId || (!s.relationshipId && !s.assessorUserId)),
+  );
+  const desired: RequirementSpec = {
+    evidenceType,
+    relationshipRole: input.role,
+    relationshipId,
+    assessorUserId: (invitation.memberUserId as string | null) ?? null,
+    requirementScope: "member_specific",
+    discipline: input.discipline ?? null,
+    subject: null,
+    required: input.required !== false,
+    dueAt: input.dueAt ?? null,
+    waiverAllowed: true,
+  };
+  if (existing) {
+    Object.assign(existing, desired);
+  } else {
+    specs.push(desired);
+  }
+
+  const requirement = await putParentRequirements(
+    ctx,
+    input.learnerId,
+    specs,
+    key,
+    (row) => row.evidenceType === evidenceType && row.relationshipId === relationshipId,
+  );
+  return {
+    invitation,
+    requirement,
+    partial: !requirement.ok,
+    ...(requirement.ok ? {} : { failedLeg: "requirement" as const, retryable: requirement.retryable !== false }),
+  };
+}
+
+/** PATCH — toggle required/optional and/or move the due date of one parent-managed requirement. */
+export async function patchRequirement(
+  ctx: SagaContext,
+  input: {
+    learnerId: string;
+    requirementId: string;
+    required?: boolean;
+    dueAt?: string | null;
+    idempotencyKey?: string;
+  },
+): Promise<CompositeResult> {
+  const read = await readRequirements(ctx, input.learnerId);
+  if (!read.ok) {
+    return { invitation: null, requirement: read.leg, partial: true, failedLeg: "requirement", retryable: read.leg.retryable !== false };
+  }
+  const target = read.rows.find((r) => r.id === input.requirementId);
+  if (!target) {
+    return {
+      invitation: null,
+      requirement: { ok: false, status: 404, error: "requirement_not_found", retryable: false },
+      partial: true,
+      failedLeg: "requirement",
+      retryable: false,
+    };
+  }
+  if (target.source !== "parent") {
+    // Parents manage only their own slice; org/system mandates are read-only here.
+    return {
+      invitation: null,
+      requirement: { ok: false, status: 403, error: "requirement_not_parent_managed", retryable: false },
+      partial: true,
+      failedLeg: "requirement",
+      retryable: false,
+    };
+  }
+
+  const key =
+    input.idempotencyKey ??
+    (await idempotencyKeyFor([
+      "patch-requirement",
+      input.learnerId,
+      input.requirementId,
+      String(input.required ?? ""),
+      String(input.dueAt ?? ""),
+    ]));
+
+  const specs = parentSlice(read.rows).map((row) => {
+    const spec = toSpec(row);
+    if (row.id === input.requirementId) {
+      if (input.required !== undefined) spec.required = input.required;
+      if (input.dueAt !== undefined) spec.dueAt = input.dueAt;
+    }
+    return spec;
+  });
+
+  const requirement = await putParentRequirements(
+    ctx,
+    input.learnerId,
+    specs,
+    key,
+    (row) =>
+      row.evidenceType === target.evidenceType &&
+      row.relationshipId === (target.relationshipId ?? null) &&
+      (row.assessorUserId ?? null) === (target.assessorUserId ?? null),
+  );
+  return {
+    invitation: null,
+    requirement,
+    partial: !requirement.ok,
+    ...(requirement.ok ? {} : { failedLeg: "requirement" as const, retryable: requirement.retryable !== false }),
+  };
+}
+
+/** POST …/remind — resend the pending family-svc invitation behind a requirement. */
+export async function remindContributor(
+  ctx: SagaContext,
+  input: { learnerId: string; requirementId: string; idempotencyKey?: string },
+): Promise<CompositeResult> {
+  const read = await readRequirements(ctx, input.learnerId);
+  if (!read.ok) {
+    return { invitation: read.leg, requirement: null, partial: true, failedLeg: "invitation", retryable: read.leg.retryable !== false };
+  }
+  const target = read.rows.find((r) => r.id === input.requirementId);
+  if (!target || !target.relationshipId) {
+    return {
+      invitation: { ok: false, status: 404, error: target ? "requirement_has_no_invitation" : "requirement_not_found", retryable: false },
+      requirement: null,
+      partial: true,
+      failedLeg: "invitation",
+      retryable: false,
+    };
+  }
+  const key =
+    input.idempotencyKey ??
+    (await idempotencyKeyFor(["remind", input.learnerId, input.requirementId]));
+  const result = await upstream(
+    ctx,
+    ctx.familyBase,
+    `/api/learners/${encodeURIComponent(input.learnerId)}/team/invitations/${encodeURIComponent(target.relationshipId)}/resend`,
+    { method: "POST", body: {}, idempotencyKey: key },
+  );
+  if (!result.res || !result.res.ok) {
+    const leg = failedLeg(result, "reminder_failed");
+    return { invitation: leg, requirement: null, partial: true, failedLeg: "invitation", retryable: leg.retryable !== false };
+  }
+  return {
+    invitation: {
+      ok: true,
+      status: result.res.status,
+      invitationId: target.relationshipId,
+      emailDelivery: result.body?.emailDelivery ?? null,
+    },
+    requirement: null,
+    partial: false,
+  };
+}
+
+/** POST …/replace — revoke the old invitation, invite the new contributor, re-anchor the requirement. */
+export async function replaceContributor(
+  ctx: SagaContext,
+  input: { learnerId: string; requirementId: string; email: string; idempotencyKey?: string },
+): Promise<CompositeResult> {
+  const read = await readRequirements(ctx, input.learnerId);
+  if (!read.ok) {
+    return { invitation: read.leg, requirement: null, partial: true, failedLeg: "invitation", retryable: read.leg.retryable !== false };
+  }
+  const target = read.rows.find((r) => r.id === input.requirementId);
+  if (!target) {
+    return {
+      invitation: { ok: false, status: 404, error: "requirement_not_found", retryable: false },
+      requirement: null,
+      partial: true,
+      failedLeg: "invitation",
+      retryable: false,
+    };
+  }
+  if (target.source !== "parent") {
+    return {
+      invitation: null,
+      requirement: { ok: false, status: 403, error: "requirement_not_parent_managed", retryable: false },
+      partial: true,
+      failedLeg: "requirement",
+      retryable: false,
+    };
+  }
+  const role = (target.relationshipRole ?? "") as ContributorRole;
+  if (!CONTRIBUTOR_EVIDENCE_TYPES.has(target.evidenceType ?? "") || !EVIDENCE_TYPE_FOR_ROLE[role]) {
+    return {
+      invitation: { ok: false, status: 400, error: "requirement_not_replaceable", retryable: false },
+      requirement: null,
+      partial: true,
+      failedLeg: "invitation",
+      retryable: false,
+    };
+  }
+
+  const email = input.email.trim().toLowerCase();
+  const key =
+    input.idempotencyKey ??
+    (await idempotencyKeyFor(["replace", input.learnerId, input.requirementId, email]));
+
+  // 1) Best-effort revoke of the OLD pending invitation. 404/409 (already
+  // gone / no longer pending) are tolerated — the replace still proceeds; the
+  // outcome is recorded honestly on the leg either way.
+  let cancelOutcome: Record<string, unknown> = { attempted: false };
+  if (target.relationshipId) {
+    const cancel = await upstream(
+      ctx,
+      ctx.familyBase,
+      `/api/learners/${encodeURIComponent(input.learnerId)}/team/invitations/${encodeURIComponent(target.relationshipId)}/cancel`,
+      { method: "POST", body: {}, idempotencyKey: key },
+    );
+    if (!cancel.res) {
+      const leg = failedLeg(cancel, "revoke_failed");
+      return { invitation: leg, requirement: null, partial: true, failedLeg: "invitation", retryable: true };
+    }
+    const tolerated = cancel.res.ok || cancel.res.status === 404 || cancel.res.status === 409;
+    if (!tolerated) {
+      const leg = failedLeg(cancel, "revoke_failed");
+      return { invitation: leg, requirement: null, partial: true, failedLeg: "invitation", retryable: leg.retryable !== false };
+    }
+    cancelOutcome = { attempted: true, status: cancel.res.status, cancelled: cancel.res.ok };
+  }
+
+  // 2) New invitation (idempotent upstream by learner+role+email).
+  const invitation = await inviteContributor(ctx, {
+    learnerId: input.learnerId,
+    role,
+    email,
+    idempotencyKey: key,
+  });
+  const invitationWithRevoke = { ...invitation, revokedPrevious: cancelOutcome };
+  if (!invitation.ok) {
+    return {
+      invitation: invitationWithRevoke,
+      requirement: { ok: false, error: "skipped_invitation_failed", retryable: true },
+      partial: true,
+      failedLeg: "invitation",
+      retryable: invitation.retryable !== false,
+    };
+  }
+
+  // 3) Re-anchor the requirement to the new relationship.
+  const newRelationshipId = invitation.invitationId as string | null;
+  const specs = parentSlice(read.rows).map((row) => {
+    const spec = toSpec(row);
+    if (row.id === input.requirementId) {
+      spec.relationshipId = newRelationshipId;
+      spec.assessorUserId = (invitation.memberUserId as string | null) ?? null;
+    }
+    return spec;
+  });
+  const requirement = await putParentRequirements(
+    ctx,
+    input.learnerId,
+    specs,
+    key,
+    (row) => row.evidenceType === target.evidenceType && row.relationshipId === newRelationshipId,
+  );
+  return {
+    invitation: invitationWithRevoke,
+    requirement,
+    partial: !requirement.ok,
+    ...(requirement.ok ? {} : { failedLeg: "requirement" as const, retryable: requirement.retryable !== false }),
+  };
+}

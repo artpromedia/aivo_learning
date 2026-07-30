@@ -7,6 +7,7 @@ import { PinPad } from "@mobile/components/PinPad";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 import { Baseline } from "@mobile/screens/Baseline";
 import { useTranslations } from "@mobile/i18n";
+import { useApp } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 
@@ -30,6 +31,9 @@ type Phase = "addLearner" | "assessment" | "baseline" | "review" | "pin";
  */
 export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: { onDone: () => void; onCancel: () => void; initialLearnerId?: string; initialName?: string }) {
   const t = useTranslations("mobile.pages.onboarding");
+  // The signed-in guardian is the respondent — their session role is what the
+  // assessment submission's `relationship` is attributed to.
+  const { role } = useApp();
   // When a guardian arrives from an accepted invite, the learner is already
   // provisioned — skip "add learner" and start at the shared assessment.
   const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
@@ -52,10 +56,21 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   };
 
   if (phase === "assessment") {
+    // The baseline phase is gated behind AssessmentForm's explicit submit
+    // tail: onComplete fires only from the submitted panel — i.e. after
+    // api.submitAssessment was durably accepted (or the form is showing its
+    // honest retry/queued state instead). A section save alone can never
+    // advance the flow to "baseline".
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <AssessmentForm learnerId={learnerId} finalLabel={t("startDiscovery")} onComplete={() => setPhase("baseline")} />
+        <AssessmentForm
+          learnerId={learnerId}
+          learnerName={who}
+          respondentRole={role}
+          continueLabel={t("startDiscovery")}
+          onComplete={() => setPhase("baseline")}
+        />
       </View>
     );
   }

@@ -18,16 +18,19 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
+import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   brainStates,
+  enqueueAdaptiveEvent,
   learners,
   learnerProfiles,
   lessonSessions,
   lessonShellEvents,
   lessonSessionSummaries,
 } from "@aivo/db";
+import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
 import {
   answerRequestSchema,
   applyAnswer,
@@ -83,10 +86,13 @@ import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { resolveGradeTargets } from "../services/grade-target.js";
 import {
+  classifyAccessPlan,
   dbScriptStore,
-  generatedLessonsEnabled,
+  lessonContentHash,
   resolveLeveledTemplate,
+  type LessonGenerationFailureReason,
 } from "../services/lesson-script-generator.js";
+import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
   completeAdaptiveLessonPlan,
@@ -124,6 +130,48 @@ interface ShellSessionData {
 
 function isTutorKey(value: string): value is TutorKey {
   return (ALL_TUTOR_KEYS as readonly string[]).includes(value);
+}
+
+/**
+ * Serve provenance (ADR 0014 Decision 6) — filled by the mode-driven
+ * content-source resolution and persisted verbatim on the lesson_sessions
+ * row + the lesson.source_served outbox event. A fallback ALWAYS carries
+ * its typed reason; silent substitution is structurally impossible.
+ */
+interface ServeProvenance {
+  contentSource: "generated" | "authored" | "authored_fallback";
+  generationMode: LessonScriptMode;
+  generatedScriptId: string | null;
+  contentModel: string | null;
+  promptVersion: string | null;
+  modelPolicyVersion: string | null;
+  qualityGateResult: Record<string, unknown> | null;
+  safetyGateResult: Record<string, unknown> | null;
+  fallbackReason: LessonGenerationFailureReason | null;
+  contentGeneratedAt: Date | null;
+  contentHash: string | null;
+}
+
+/**
+ * Stable, PII-free version string for the access plan that shaped this
+ * serve: a short hash over the resolved plan shape (varchar(60) column).
+ * Two learners with identical presentation needs share a value; no learner
+ * id ever enters it.
+ */
+function accessPlanVersionOf(plan: unknown): string {
+  const sortKeysDeep = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(sortKeysDeep);
+    if (value && typeof value === "object") {
+      const out: Record<string, unknown> = {};
+      for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+        out[key] = sortKeysDeep((value as Record<string, unknown>)[key]);
+      }
+      return out;
+    }
+    return value;
+  };
+  const hash = createHash("sha256").update(JSON.stringify(sortKeysDeep(plan))).digest("hex");
+  return `access-plan/${hash.slice(0, 16)}`;
 }
 
 /**
@@ -300,7 +348,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           startFresh: { type: "boolean" },
         },
       },
-      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE },
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const body = request.body as {
@@ -496,6 +544,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let composed;
     let selection;
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
+    const scriptMode = lessonScriptMode();
+    let effectiveSkillCode = "";
+    /** sha256:<hex> over the SERVED template (generated or authored). */
+    let servedContentHash: string | null = null;
+    let provenance: ServeProvenance = {
+      contentSource: "authored",
+      generationMode: scriptMode,
+      generatedScriptId: null,
+      contentModel: null,
+      promptVersion: null,
+      modelPolicyVersion: null,
+      qualityGateResult: null,
+      safetyGateResult: null,
+      fallbackReason: null,
+      contentGeneratedAt: null,
+      contentHash: null,
+    };
     try {
       const recent = await db
         .select({ sessionData: lessonSessions.sessionData, masteryAfter: lessonSessions.masteryAfter })
@@ -566,54 +631,111 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
 
-      // Generation serves the cells the single authored on-grade script
-      // cannot: a learner whose delivery level differs from their enrolled
-      // grade, or one who mastered the authored skill and needs the NEXT
-      // skill on the prerequisite walk. Flag-gated, cached per cell; any
-      // failure serves the authored template under the SAME plan.
+      // Content source (ADR 0014 Decision 6): the deterministic planner has
+      // resolved the plan; AIVO_LESSON_SCRIPT_MODE decides who writes the
+      // words inside it for EVERY normal lesson plan — not only the
+      // grade/delivery mismatch cells:
+      //   llm_required  — generated or an explicit typed 503 ("preparing");
+      //                   an authored template is NEVER silently substituted.
+      //   llm_preferred — generated when possible; on failure the authored
+      //                   template serves as contentSource=authored_fallback
+      //                   WITH its typed reason (persisted + evented).
+      //   authored_only — authored, honestly labelled as such.
+      // D1/D2 fix: when the walk produced a nextSkill the generated cell
+      // targets nextSkill.skillId consistently (topic, cell key, mastery
+      // lookup, provenance); when it did not, the authored selection's
+      // skill is the cell.
       let template = selection.template;
-      let effectiveSkillCode = selection.context.skillCode;
-      if (adaptivePlan && generatedLessonsEnabled()) {
+      effectiveSkillCode = selection.context.skillCode;
+      if (adaptivePlan && mode === "lesson" && scriptMode !== "authored_only") {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
-        const authoredExhausted = masteredSkillIds.has(selection.context.skillCode);
-        const levelsDiffer = targets.deliveryLevel !== targets.gradeTarget;
-        if (levelsDiffer || (authoredExhausted && nextSkill !== null)) {
-          const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
-          const generated = await resolveLeveledTemplate(
-            dbScriptStore(db),
-            {
-              tutorSlug,
-              subject: identity.subject,
-              skillCode,
-              topic: nextSkill?.title ?? selection.template.lesson.title,
-              gradeTarget: targets.gradeTarget,
-              deliveryLevel: targets.deliveryLevel,
-              functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
-              difficultyBand: adaptation.difficultyBand,
-              brainContext: {
-                learner_id: learnerId,
-                tenant_id: tenantId,
-                access_plan: adaptivePlan.accessPlan,
-              },
-              currentMastery: adaptation.masteryBySkill[skillCode] != null
-                ? adaptation.masteryBySkill[skillCode]! / 100
-                : undefined,
+        const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
+        const generated = await resolveLeveledTemplate(
+          dbScriptStore(db),
+          {
+            tutorSlug,
+            subject: identity.subject,
+            skillCode,
+            topic: nextSkill?.title ?? selection.template.lesson.title,
+            gradeTarget: targets.gradeTarget,
+            deliveryLevel: targets.deliveryLevel,
+            functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+            difficultyBand: adaptation.difficultyBand,
+            // Generation is English-only today; the locale is part of the
+            // cross-learner cache key so localized scripts can join later.
+            locale: "en",
+            accessPlanClass: classifyAccessPlan(adaptivePlan.accessPlan),
+            curriculumVersionRef: adaptivePlan.curriculumTarget?.standardCode ?? null,
+            brainContext: {
+              learner_id: learnerId,
+              tenant_id: tenantId,
+              access_plan: adaptivePlan.accessPlan,
             },
-            request.log,
+            currentMastery: adaptation.masteryBySkill[skillCode] != null
+              ? adaptation.masteryBySkill[skillCode]! / 100
+              : undefined,
+          },
+          request.log,
+        );
+        if (generated.outcome === "generated") {
+          template = generated.template;
+          effectiveSkillCode = generated.template.skillCode;
+          provenance = {
+            contentSource: "generated",
+            generationMode: scriptMode,
+            generatedScriptId: generated.scriptId,
+            contentModel: generated.model,
+            promptVersion: generated.promptVersion,
+            modelPolicyVersion: generated.modelPolicyVersion,
+            qualityGateResult: generated.qualityGateResult,
+            safetyGateResult: generated.safetyGateResult,
+            fallbackReason: null,
+            contentGeneratedAt: generated.generatedAt,
+            contentHash: generated.contentHash,
+          };
+        } else if (scriptMode === "llm_required") {
+          // llm_required is a promise: no generated script, no lesson —
+          // an honest, retryable "preparing" state instead of a silent
+          // authored substitution. No session row is created.
+          request.log.warn(
+            {
+              event: "lesson_generation_unavailable",
+              learnerId,
+              tutorSlug,
+              skillCode,
+              reason: generated.reason,
+              detail: generated.detail ?? null,
+            },
+            "llm_required lesson generation failed; returning explicit 503 preparing state",
           );
-          if (generated) {
-            template = generated;
-            effectiveSkillCode = generated.skillCode;
-          } else {
-            // AI generation was warranted but failed one of its gates — the
-            // authored curriculum-aligned template serves instead (never a
-            // degraded chat). Canonical fallback event for dashboards/alerts.
-            request.log.info(
-              { event: "fallback_lesson_used", learnerId, tutorSlug, skillCode, templateId: template.id },
-              "AI leveled-script unavailable; serving authored template",
-            );
-          }
+          return reply.code(503).send({
+            error: "lesson_generation_unavailable",
+            code: "lesson_generation_unavailable",
+            retryable: true,
+            state: "preparing",
+            reason: generated.reason,
+          });
+        } else {
+          // llm_preferred: the authored curriculum-aligned template serves
+          // instead (never a degraded chat) — labelled authored_fallback
+          // with the typed reason, persisted and evented, never silent.
+          provenance = {
+            ...provenance,
+            contentSource: "authored_fallback",
+            fallbackReason: generated.reason,
+          };
+          request.log.info(
+            {
+              event: "fallback_lesson_used",
+              learnerId,
+              tutorSlug,
+              skillCode,
+              templateId: template.id,
+              fallbackReason: generated.reason,
+            },
+            "AI leveled-script unavailable; serving authored template as authored_fallback",
+          );
         }
       }
 
@@ -634,6 +756,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         learnerRationale: selection.context.learnerRationale,
         scaffold: { level: scaffoldLevel },
       });
+      // Generated serves reuse the cache row's hash; authored serves hash
+      // the authored template — provenance is never blank.
+      servedContentHash = provenance.contentHash ?? lessonContentHash(template);
     } catch (err) {
       request.log.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err: String(err) }, "lesson composition failed");
       return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
@@ -657,35 +782,80 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       },
     };
 
-    const [session] = await db
-      .insert(lessonSessions)
-      .values({
+    // Session insert + the mandatory lesson.source_served outbox event share
+    // ONE transaction (ADR 0011 §6): the source event exists iff the session
+    // row committed — an unevented serve is structurally impossible.
+    const contentHash = servedContentHash;
+    const session = await db.transaction(async (tx: any) => {
+      const [row] = await tx
+        .insert(lessonSessions)
+        .values({
+          tenantId,
+          learnerId,
+          tutorSku,
+          subject: identity.subject,
+          status: "IN_PROGRESS",
+          contentType: mode === "homework" ? "HOMEWORK" : "LESSON",
+          functioningLevel: (normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null,
+          // AIVO-P1-11: typed revision provenance — brainRow already passed the
+          // approved/amended gate above, so this records the exact revision
+          // that shaped the lesson.
+          brainStateId: (brainRow as any).id ?? null,
+          brainVersion: (brainRow as any).version ?? null,
+          brainApprovalStatus: (brainRow as any).approvalStatus ?? null,
+          profileRevisionId: (brainRow as any).learningProfileRevisionId ?? null,
+          brainContextSnapshot: { adaptationProvenance: adaptation.provenance, difficultyBand: adaptation.difficultyBand },
+          sessionData,
+          masteryBefore: { [effectiveSkillCode]: shellState.masteryStart },
+          // ---- Lesson source provenance (ADR 0014, migration 0188) ----
+          contentSource: provenance.contentSource,
+          generationMode: provenance.generationMode,
+          generatedScriptId: provenance.generatedScriptId,
+          contentModel: provenance.contentModel,
+          promptVersion: provenance.promptVersion,
+          modelPolicyVersion: provenance.modelPolicyVersion,
+          skillId: effectiveSkillCode,
+          accessPlanVersion: adaptivePlan ? accessPlanVersionOf(adaptivePlan.accessPlan) : null,
+          qualityGateResult: provenance.qualityGateResult,
+          safetyGateResult: provenance.safetyGateResult,
+          fallbackReason: provenance.fallbackReason,
+          contentGeneratedAt: provenance.contentGeneratedAt,
+          contentHash,
+        })
+        .returning();
+      const sourcePayload: ContentSourceServedPayload = {
+        learnerId,
+        sessionId: row.id,
+        sourceMode: provenance.contentSource,
+        fallbackReason: provenance.fallbackReason,
+        model: provenance.contentModel,
+        promptVersion: provenance.promptVersion,
+        contentHash,
+      };
+      await enqueueAdaptiveEvent(tx, {
         tenantId,
         learnerId,
-        tutorSku,
-        subject: identity.subject,
-        status: "IN_PROGRESS",
-        contentType: mode === "homework" ? "HOMEWORK" : "LESSON",
-        functioningLevel: (normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null,
-        // AIVO-P1-11: typed revision provenance — brainRow already passed the
-        // approved/amended gate above, so this records the exact revision
-        // that shaped the lesson.
-        brainStateId: (brainRow as any).id ?? null,
-        brainVersion: (brainRow as any).version ?? null,
-        brainApprovalStatus: (brainRow as any).approvalStatus ?? null,
-        profileRevisionId: (brainRow as any).learningProfileRevisionId ?? null,
-        brainContextSnapshot: { adaptationProvenance: adaptation.provenance, difficultyBand: adaptation.difficultyBand },
-        sessionData,
-        masteryBefore: { [selection.context.skillCode]: shellState.masteryStart },
-      })
-      .returning();
+        eventType: EVENTS.LESSON_SOURCE_SERVED,
+        aggregateType: "lesson_session",
+        aggregateId: row.id,
+        payload: sourcePayload as unknown as Record<string, unknown>,
+        sourceService: "learning-svc",
+        // Bus-only observability event: no HTTP audience/targetPath — the
+        // drain worker publishes jetstream:<subject> rows to the realtime bus.
+        audience: "jetstream:lesson.source_served",
+        idempotencyKey: `lesson-source-served:${row.id}`,
+      });
+      return row;
+    });
 
     await logShellEvent(db, {
       sessionId: session.id, tenantId, learnerId, tutorSlug,
       eventType: "lesson_started",
       payload: {
-        mode, templateId: composed.templateId, skillCode: selection.context.skillCode,
+        mode, templateId: composed.templateId, skillCode: effectiveSkillCode,
         difficultyBand: adaptation.difficultyBand, composer: composed.composer,
+        contentSource: provenance.contentSource,
+        ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
       },
     });
 

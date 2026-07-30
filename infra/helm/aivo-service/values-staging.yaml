@@ -70,12 +70,15 @@ env:
   # canary shows stable placements. Only learning-svc reads this flag —
   # harmless for every other chart consumer.
   AIVO_MASTERY_MODEL_ENABLED: "true"
-  # Phase 2 canary: generated leveled lesson scripts — when a learner's
-  # delivery level differs from their enrolled grade, learning-svc serves an
-  # ai-svc-generated script (grade-target objectives, delivery-level
-  # language; quality-gated, schema-validated, cached per cell). Any failure
-  # falls back to the authored static template. Only learning-svc reads this.
+  # Generated lesson scripts (ADR 0014): this flag is now ONLY a kill switch —
+  # explicitly false forces authored_only; true enables nothing by itself.
+  # Serving mode comes from AIVO_LESSON_SCRIPT_MODE (authored_only |
+  # llm_preferred | llm_required); llm modes REFUSE TO BOOT in staging/prod
+  # without a sealed generated-lesson certification scorecard
+  # (LESSON_SCORECARD_PATH, see learning-svc src/certification/). Until an
+  # eval run seals one, staging serves authored_only with honest provenance.
   AIVO_FEATURE_GENERATED_LESSONS: "true"
+  AIVO_LESSON_SCRIPT_MODE: "authored_only"
   # ---------------------------------------------------------------------------
   # Non-secret runtime configuration (decisions recorded in the credential
   # matrix; secrets NEVER go here — they live in the externalSecrets block).

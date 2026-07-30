@@ -16,6 +16,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+import brain_svc.services.clone_job_worker as worker_module
 from brain_svc.services.clone_job_worker import (
     MAX_RETRIES,
     backoff_seconds,
@@ -23,6 +24,21 @@ from brain_svc.services.clone_job_worker import (
     process_one_job,
     run_worker_pass,
 )
+
+
+@pytest.fixture(autouse=True)
+def readiness_ok(monkeypatch):
+    """Default: canonical readiness answers canFinalize=true (ADR 0014 D7).
+
+    The readiness-specific behaviours (park on false, fail closed on None)
+    are pinned in tests/test_clone_worker_readiness.py; here we hold the gate
+    open so the pre-existing worker contract stays independently pinned.
+    """
+
+    async def _ready(learner_id):
+        return {"canFinalize": True, "policyHash": "sha256:live", "blockers": []}
+
+    monkeypatch.setattr(worker_module, "fetch_baseline_readiness", _ready)
 
 
 def _iso_ago(seconds: int) -> str:
@@ -112,11 +128,12 @@ def clone_spy(monkeypatch):
     return calls
 
 
-def test_no_consent_parks_the_job_fail_closed(clone_spy):
+@pytest.mark.asyncio
+async def test_no_consent_parks_the_job_fail_closed(clone_spy):
     db = _db([
         ("FROM consents", _R(first=None)),
     ])
-    outcome = process_one_job(db, dict(JOB))
+    outcome = await process_one_job(db, dict(JOB))
     assert outcome == "awaiting_required_inputs"
     # It parked; it did NOT build.
     assert "request" not in clone_spy
@@ -124,17 +141,19 @@ def test_no_consent_parks_the_job_fail_closed(clone_spy):
     assert any("consent" in (p["explanation"] or "") for p in events)
 
 
-def test_existing_brain_supersedes_instead_of_failing(clone_spy):
+@pytest.mark.asyncio
+async def test_existing_brain_supersedes_instead_of_failing(clone_spy):
     clone_spy["result"] = {"error": "Brain state already exists", "brain_state_id": "bs_old"}
     db = _db([
         ("FROM consents", _R(first=(1,))),
         ("review_status = 'approved'", _R(mapping=None)),
     ])
-    outcome = process_one_job(db, dict(JOB))
+    outcome = await process_one_job(db, dict(JOB))
     assert outcome == "superseded"
 
 
-def test_successful_build_pins_the_approved_revision_and_parks_at_review(clone_spy):
+@pytest.mark.asyncio
+async def test_successful_build_pins_the_approved_revision_and_parks_at_review(clone_spy):
     db = _db([
         ("FROM consents", _R(first=(1,))),
         (
@@ -142,7 +161,7 @@ def test_successful_build_pins_the_approved_revision_and_parks_at_review(clone_s
             _R(mapping={"id": "rev_7", "profile_version": 4, "bundle_snapshot_id": None}),
         ),
     ])
-    outcome = process_one_job(db, dict(JOB))
+    outcome = await process_one_job(db, dict(JOB))
     assert outcome == "review_required"
     assert clone_spy["request"].learning_profile_revision_id == "rev_7"
     assert clone_spy["request"].learning_profile_version == 4
@@ -158,7 +177,8 @@ def _claimable_rows(job):
     return _R(mappings_all=[dict(job)])
 
 
-def test_infrastructure_failure_requeues_then_dead_letters(monkeypatch):
+@pytest.mark.asyncio
+async def test_infrastructure_failure_requeues_then_dead_letters(monkeypatch):
     import brain_svc.services.clone_pipeline as pipeline
 
     def _boom(db, request):
@@ -173,7 +193,7 @@ def test_infrastructure_failure_requeues_then_dead_letters(monkeypatch):
         ("FROM consents", _R(first=(1,))),
         ("review_status = 'approved'", _R(mapping=None)),
     ])
-    stats = run_worker_pass(db)
+    stats = await run_worker_pass(db)
     assert stats["claimed"] == 1
     assert stats["requeued"] == 1
     assert stats["failed"] == 0
@@ -185,18 +205,19 @@ def test_infrastructure_failure_requeues_then_dead_letters(monkeypatch):
         ("FROM consents", _R(first=(1,))),
         ("review_status = 'approved'", _R(mapping=None)),
     ])
-    stats2 = run_worker_pass(db2)
+    stats2 = await run_worker_pass(db2)
     assert stats2["failed"] == 1
     events = [p for s, p in db2.executed if "brain_clone_job_events" in s]
     assert any(p.get("failure") == "max_retries_exceeded" for p in events)
 
 
-def test_lost_claim_race_is_skipped(monkeypatch):
+@pytest.mark.asyncio
+async def test_lost_claim_race_is_skipped(monkeypatch):
     """A peer worker claiming the row first must be a silent skip, not an error."""
     job = {**JOB, "status": "queued", "retry_count": 0, "updated_at": None}
     db = _db([
         ("FROM brain_clone_jobs WHERE status IN", _claimable_rows(job)),
         ("UPDATE brain_clone_jobs", _R(rowcount=0)),  # claim lost
     ])
-    stats = run_worker_pass(db)
+    stats = await run_worker_pass(db)
     assert stats["claimed"] == 0

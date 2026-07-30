@@ -14,6 +14,7 @@ import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { deliverLearningOutboxRow } from "./services/mastery-signal-emitter.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
+import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
 import { registerSessionCoviewStreamRoutes } from "./routes/session-coview-stream.js";
@@ -144,6 +145,15 @@ export async function buildApp() {
 async function start() {
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
   assertBootEnv(bootEnvContract);
+
+  // Generated-lesson certification gate (ADR 0014 Decision 6): an llm
+  // lesson-script mode requires a sealed scorecard bound to this exact
+  // image + prompt/model-policy versions. Violation: production/staging
+  // refuses to start; dev logs and forces authored_only in-process.
+  const lessonBoot = verifyLessonScorecardBoot(process.env, undefined, (msg) => logger.warn(msg));
+  logger.info(
+    `lesson script mode: ${lessonBoot.mode} (certification: ${lessonBoot.certification})`,
+  );
 
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "learning-svc", app, beforeExit: () => app.close() });

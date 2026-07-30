@@ -198,6 +198,37 @@ export async function emitMasterySignals(input: {
 export async function deliverLearningOutboxRow(
   row: OutboxDeliveryRow,
 ): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
+  // Bus-only rows (audience "jetstream:<subject>", e.g. the mandatory
+  // lesson.source_served provenance events — ADR 0014 Decision 6): publish
+  // the payload to the realtime bus instead of an HTTP service call. In
+  // production getRealtimeBus() throws when NATS is unreachable → retryable,
+  // so the transactional-outbox row is retried, never silently dropped.
+  if (row.audience.startsWith("jetstream:")) {
+    const subject = row.audience.slice("jetstream:".length);
+    if (!subject) {
+      return { ok: false, error: "jetstream audience without a subject", retryable: false };
+    }
+    try {
+      const { getRealtimeBus } = await import("../realtime/bus.js");
+      const bus = await getRealtimeBus();
+      await bus.publish(subject, {
+        type: row.eventType,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        payload: row.payload,
+        idempotencyKey: row.idempotencyKey,
+        correlationId: row.correlationId,
+        at: new Date().toISOString(),
+      });
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        retryable: true,
+      };
+    }
+  }
   const baseUrl =
     row.audience === "recommendation-svc"
       ? RECOMMENDATION_SVC_URL

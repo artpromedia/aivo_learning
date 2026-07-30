@@ -30,7 +30,10 @@
  * without a framework migration that would invalidate the route-parity
  * contract, the deep-link table, or the Maestro flows.
  */
-import type { DetailRef } from "@mobile/AppContext";
+import type { AssessInviteRole, DetailRef } from "@mobile/AppContext";
+
+/** Valid values for a restored `detail.assessRole` — anything else is dropped. */
+const ASSESS_INVITE_ROLES: ReadonlySet<string> = new Set(["teacher", "caregiver", "therapist"]);
 
 /** One screen occurrence, with the context it was opened for. */
 export interface NavEntry {
@@ -234,14 +237,26 @@ export function deserializeNav(raw: string | null | undefined): NavState | null 
     for (const id of parsed.trail) {
       const stack = parsed.stacks[id];
       if (!Array.isArray(stack) || stack.length === 0) return null;
-      stacks[id] = stack.map((e) => ({
-        screen: String(e?.screen ?? ""),
-        detail:
-          e?.detail && typeof e.detail === "object" && typeof (e.detail as DetailRef).id === "string"
-            ? { kind: "learner", id: (e.detail as DetailRef).id, title: String((e.detail as DetailRef).title ?? "") }
-            : null,
-        stageTutor: typeof e?.stageTutor === "string" ? e.stageTutor : null,
-      }));
+      stacks[id] = stack.map((e) => {
+        const rawDetail = e?.detail as DetailRef | null | undefined;
+        const assessRole =
+          rawDetail && typeof rawDetail.assessRole === "string" && ASSESS_INVITE_ROLES.has(rawDetail.assessRole)
+            ? (rawDetail.assessRole as AssessInviteRole)
+            : undefined;
+        return {
+          screen: String(e?.screen ?? ""),
+          detail:
+            rawDetail && typeof rawDetail === "object" && typeof rawDetail.id === "string"
+              ? {
+                  kind: "learner" as const,
+                  id: rawDetail.id,
+                  title: String(rawDetail.title ?? ""),
+                  ...(assessRole ? { assessRole } : {}),
+                }
+              : null,
+          stageTutor: typeof e?.stageTutor === "string" ? e.stageTutor : null,
+        };
+      });
       if (stacks[id].some((e) => !e.screen)) return null;
     }
     return { trail: [...parsed.trail], stacks };

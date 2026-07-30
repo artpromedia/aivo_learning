@@ -9,6 +9,10 @@ import {
   canonicalToSections,
   validateCanonicalAssessment,
 } from "../services/canonical-assessment.js";
+import {
+  announceCanonicalCompletion,
+  parentAssessmentIsRequirementGrade,
+} from "../services/baseline-readiness.js";
 
 // True when `userId` is either the learner's primary parent or an
 // ACCEPTED caregiver/co-parent on that learner. Co-parents need to take
@@ -301,6 +305,29 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           diagnosisCount: (body.diagnoses ?? []).length,
         },
       });
+
+      // ADR 0014 Decision 2: announce the canonical completion (durable
+      // outbox) and re-derive readiness — snapshotting + announcing
+      // baseline.readiness_changed iff canStart/canFinalize flipped. The
+      // canonical row above IS the state change; announcement failures log
+      // and never un-succeed the submission (the outbox/relationship
+      // triggers recover the projection).
+      try {
+        await announceCanonicalCompletion(db, {
+          learner: { id: body.learnerId, tenantId: learnerTenantId },
+          canonicalSourceType: "parent_assessments",
+          canonicalSourceId: assessment.id,
+          respondentUserId: submitterId ?? null,
+          respondentRole: submitterRelationship === "parent" ? "parent" : "caregiver",
+          instrumentVersion: assessment.instrumentVersion ?? null,
+          requirementGrade: parentAssessmentIsRequirementGrade(assessment),
+        });
+      } catch (err: any) {
+        req.log?.warn?.(
+          { err_message: err?.message, assessment_id: assessment.id },
+          "parent_assessment_readiness_announce_failed",
+        );
+      }
 
       return {
         assessment,

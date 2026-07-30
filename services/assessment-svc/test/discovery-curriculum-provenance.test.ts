@@ -20,7 +20,14 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
-import { learners, parentAssessments, assessmentAttempts, assessmentResponses } from "@aivo/db";
+import {
+  learners,
+  parentAssessments,
+  assessmentAttempts,
+  assessmentResponses,
+  baselineRequirementSets,
+  baselineRequirements,
+} from "@aivo/db";
 import {
   registerLearnerBaselineRoutes,
   extractDiscoveryItemResults,
@@ -100,7 +107,63 @@ function fakeDb() {
   const inserted: Inserted[] = [];
   const rowsFor = (table: unknown): Array<Record<string, unknown>> => {
     if (table === learners) return [LEARNER_ROW];
-    if (table === parentAssessments) return [{ completedAt: new Date(), responses: {} }];
+    if (table === parentAssessments) {
+      // Requirement-grade canonical row (ADR 0014): completed + access trio
+      // + primary-parent respondent, so the care-team readiness gate on the
+      // discovery routes evaluates to canStart/canFinalize=true.
+      return [
+        {
+          id: "99999999-9999-4999-8999-999999999999",
+          submittedBy: PARENT,
+          submitterRelationship: "parent",
+          verifiedEducationDecisionAuthority: true,
+          communicationMode: "verbal",
+          deviceInteraction: "independent",
+          responseMethod: "touch_select",
+          completedAt: new Date(),
+          responses: {},
+        },
+      ];
+    }
+    if (table === baselineRequirementSets) {
+      return [
+        {
+          id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          tenantId: TENANT,
+          learnerId: LEARNER,
+          version: 1,
+          status: "active",
+          source: "system",
+          startGate: "strict",
+          finalizeGate: "strict",
+          allowParentWaiver: true,
+          policyHash: "md5:test-policy",
+        },
+      ];
+    }
+    if (table === baselineRequirements) {
+      return [
+        {
+          id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          requirementSetId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          learnerId: LEARNER,
+          evidenceType: "parent_assessment",
+          relationshipRole: "parent",
+          relationshipId: null,
+          assessorUserId: PARENT,
+          requirementScope: "member_specific",
+          discipline: null,
+          subject: null,
+          required: true,
+          dueAt: null,
+          source: "system",
+          waiverAllowed: false,
+          waivedAt: null,
+          reinstatedAt: null,
+          createdAt: new Date(),
+        },
+      ];
+    }
     return [];
   };
   const chain = (rows: Array<Record<string, unknown>>) => {

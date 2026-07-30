@@ -45,8 +45,19 @@ const navStateKey = (userId: string, role: Role) => `aivo.nav.${userId}.${role}`
  */
 const activeLearnerKey = (userId: string) => `aivo.activeLearner.${userId}`;
 
+/** Care-team roles an assessment invite can be accepted under. */
+export type AssessInviteRole = "teacher" | "caregiver" | "therapist";
+
 /** A detail target (e.g. the learner whose profile is open), set when drilling in from a roster. */
-export interface DetailRef { kind: "learner"; id: string; title: string }
+export interface DetailRef {
+  kind: "learner";
+  id: string;
+  title: string;
+  /** The role an assessment invite was accepted under — carried to the
+   *  assessment screen so the submission's `relationship` reflects the invited
+   *  role rather than whatever the session's active role happens to be. */
+  assessRole?: AssessInviteRole;
+}
 
 interface AppState {
   /** The signed-in role, or null when on the login screen. The app is gated to this one role. */
@@ -173,7 +184,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const active = activeDestination(prev);
       const stack = prev.stacks[active];
       const top = stack[stack.length - 1];
-      if (top.detail?.id === d?.id && top.detail?.title === d?.title) return prev;
+      if (top.detail?.id === d?.id && top.detail?.title === d?.title && top.detail?.assessRole === d?.assessRole) return prev;
       return {
         trail: prev.trail,
         stacks: { ...prev.stacks, [active]: [...stack.slice(0, -1), { ...top, detail: d }] },

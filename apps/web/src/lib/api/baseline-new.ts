@@ -85,17 +85,46 @@ export interface AccessPreferences {
   readAloud?: "always" | "onRequest" | "off";
 }
 
-export const startAdaptiveBaseline = (
+/** The 409 gate code assessment-svc returns when required baseline evidence is missing (ADR 0014). */
+export const BASELINE_PREREQUISITES_INCOMPLETE = "baseline_prerequisites_incomplete";
+
+/**
+ * Extract the readiness projection carried by a `baseline_prerequisites_incomplete`
+ * start/finalize error, if present. Mobile + web both branch on this envelope.
+ */
+export function readinessFromBaselineError(
+  error: { code: string; details?: Record<string, unknown> } | undefined,
+): Record<string, unknown> | null {
+  if (!error || error.code !== BASELINE_PREREQUISITES_INCOMPLETE) return null;
+  const readiness = error.details?.readiness;
+  return readiness && typeof readiness === "object" ? (readiness as Record<string, unknown>) : null;
+}
+
+export const startAdaptiveBaseline = async (
   learnerId: ID,
   input?: { gradeBand?: string; readingDifficulty?: boolean; accessPreferences?: AccessPreferences },
-) =>
-  viaServiceWrite<StartBaselineResult, StartBaselineResult>(
+): Promise<Result<StartBaselineResult>> => {
+  const res = await viaServiceWrite<StartBaselineResult, StartBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/start`,
     { method: "POST", body: input ?? {} },
     (w) => w,
     () => unavailable<StartBaselineResult>(),
   );
+  // Surface the readiness gate as a FIRST-CLASS code (ADR 0014): the 409 body
+  // is { error, code: "baseline_prerequisites_incomplete", readiness } and the
+  // transport preserves it in error.details but labels it generically as
+  // SVC_409. Re-label so callers (mobile included) can branch on the real code
+  // and read error.details.readiness. Everything else — message, ref, the full
+  // details body — is passed through unchanged for backward compatibility.
+  if (res.status === "error" && res.error && res.error.details?.code === BASELINE_PREREQUISITES_INCOMPLETE) {
+    return {
+      status: "error",
+      error: { ...res.error, code: BASELINE_PREREQUISITES_INCOMPLETE },
+    };
+  }
+  return res;
+};
 
 export const respondAdaptiveBaseline = (
   learnerId: ID,

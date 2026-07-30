@@ -22,6 +22,15 @@ Design constraints, stated so they cannot rot silently:
     parent-facing surface can show truthfully. This is deliberate: if a
     deployment does not sync consent into the canonical store, jobs park
     visibly instead of silently building an AI model of a child.
+  * READINESS GATE (ADR 0014 Decision 7): after the consent gate the worker
+    rechecks assessment-svc's CANONICAL baseline readiness
+    (GET /api/assessments/baseline/{learner_id}/readiness with the internal
+    service token). canFinalize=false parks the job with structured,
+    PII-safe blocker CODES; an unreachable/non-200 readiness endpoint parks
+    it too (`readiness_unavailable`) — the worker never builds blind. A
+    pinned policy (brain_clone_jobs.policy_version) that differs from the
+    live policyHash still builds when canFinalize=true, but the drift is
+    recorded as an event.
   * CLAIMING is a single-row optimistic UPDATE ... WHERE status = :expected —
     atomic under READ COMMITTED, so N replicas never double-build. The loop
     itself is additionally elected by a pg advisory lock, mirroring
@@ -37,6 +46,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
+import httpx
 from sqlalchemy import text
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
@@ -93,6 +103,58 @@ def is_due(status: str, retry_count: int, updated_at: str | None, now: datetime 
 def consent_types() -> list[str]:
     raw = os.environ.get("BRAIN_CLONE_CONSENT_TYPES", "child_data_collection,ai_personalization")
     return [t.strip() for t in raw.split(",") if t.strip()]
+
+
+def _assessment_svc_url() -> str:
+    """assessment-svc base URL; dev default mirrors its default port (3012).
+    In production the env var must point at the real service — an unreachable
+    URL fails CLOSED (jobs park as awaiting_required_inputs, never build)."""
+    return (os.environ.get("ASSESSMENT_SVC_URL") or "http://localhost:3012").rstrip("/")
+
+
+async def fetch_baseline_readiness(learner_id: str) -> dict[str, Any] | None:
+    """Fetch canonical baseline readiness from assessment-svc (ADR 0014 D7).
+
+    Returns the readiness projection dict on HTTP 200, or None for ANY other
+    outcome (non-200, timeout, connection failure, non-JSON body). Callers
+    must treat None as "readiness unavailable" and fail CLOSED. Module-level
+    and injected by name so tests monkeypatch it without touching httpx.
+    """
+    url = f"{_assessment_svc_url()}/api/assessments/baseline/{learner_id}/readiness"
+    headers = {
+        "x-service-token": os.environ.get("INTERNAL_SERVICE_TOKEN", ""),
+        "x-internal-service": "brain-svc",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(url, headers=headers)
+        if resp.status_code != 200:
+            logger.warning(
+                "baseline readiness fetch for learner returned HTTP %s", resp.status_code
+            )
+            return None
+        body = resp.json()
+        if not isinstance(body, dict):
+            return None
+        return body
+    except Exception as exc:  # unreachable / timeout / bad JSON — fail closed
+        logger.warning("baseline readiness fetch failed: %s", exc)
+        return None
+
+
+def readiness_blocker_codes(readiness: dict[str, Any]) -> list[str]:
+    """PII-safe machine codes from the readiness projection's blockers.
+
+    Only the `code` field is kept (never member names/emails), namespaced
+    `readiness:` so downstream consumers can tell these from consent parking.
+    """
+    codes: list[str] = []
+    for blocker in readiness.get("blockers") or []:
+        if isinstance(blocker, dict) and blocker.get("code"):
+            codes.append(f"readiness:{blocker['code']}")
+    if not codes:
+        codes.append("readiness:not_finalizable")
+    return codes
 
 
 def _has_active_consent(db: Session, learner_id: str) -> bool:
@@ -158,7 +220,7 @@ def _set_status(db: Session, job_id: str, expected: str, **fields: Any) -> bool:
     return cast("CursorResult[Any]", result).rowcount > 0
 
 
-def process_one_job(db: Session, job: dict[str, Any]) -> str:
+async def process_one_job(db: Session, job: dict[str, Any]) -> str:
     """Drive one claimed job to its next state. Returns the resulting status.
 
     The job is already in `generating_profile` (claimed by the caller). This
@@ -184,6 +246,53 @@ def process_one_job(db: Session, job: dict[str, Any]) -> str:
         )
         db.commit()
         return "awaiting_required_inputs"
+
+    # Canonical readiness recheck (ADR 0014 Decision 7) — fail closed.
+    readiness = await fetch_baseline_readiness(learner_id)
+    if readiness is None:
+        _set_status(
+            db, job["id"], "generating_profile",
+            status="awaiting_required_inputs", updated_at=now_iso,
+        )
+        _append_event(
+            db, job, "awaiting_required_inputs",
+            "Could not verify care-team baseline readiness (assessment-svc "
+            "unreachable or returned an error). Building without the canonical "
+            "readiness answer is not allowed; this job will be rechecked.",
+            failure_reason="readiness_unavailable",
+        )
+        db.commit()
+        return "awaiting_required_inputs"
+
+    if not readiness.get("canFinalize"):
+        codes = readiness_blocker_codes(readiness)
+        _set_status(
+            db, job["id"], "generating_profile",
+            status="awaiting_required_inputs", updated_at=now_iso,
+        )
+        # Structured blocker CODES only — never member names or narratives.
+        _append_event(
+            db, job, "awaiting_required_inputs",
+            "Waiting for required care-team inputs before building: "
+            + ", ".join(codes),
+            failure_reason=";".join(codes)[:500],
+        )
+        db.commit()
+        return "awaiting_required_inputs"
+
+    # Policy drift: the job was queued under a pinned policy hash. A differing
+    # live hash does NOT block (canFinalize above is the gate) but must be
+    # visible in the ledger — the build proceeds under a newer policy than the
+    # one the finalize pinned.
+    pinned_policy = job.get("policy_version")
+    live_policy = readiness.get("policyHash")
+    if pinned_policy and live_policy and pinned_policy != live_policy:
+        _append_event(
+            db, job, "generating_profile",
+            "Readiness policy drift: this job was queued under pinned policy "
+            f"{pinned_policy} but the live requirement policy is {live_policy}. "
+            "canFinalize=true under the live policy, so the build proceeds.",
+        )
 
     # Resolve the approved revision pin (same rule as the clone route: only a
     # human-approved revision may drive instruction-facing content).
@@ -264,12 +373,13 @@ def _handle_failure(db: Session, job: dict[str, Any], err: Exception) -> str:
     return "queued"
 
 
-def run_worker_pass(db: Session, batch_limit: int = 10) -> dict[str, int]:
+async def run_worker_pass(db: Session, batch_limit: int = 10) -> dict[str, int]:
     """Claim and process due jobs once. Returns counters for logging/tests."""
     stats = {"claimed": 0, "review_required": 0, "superseded": 0, "awaiting": 0, "requeued": 0, "failed": 0}
     rows = db.execute(
         text(
-            """SELECT id, tenant_id, learner_id, profile_revision, retry_count, status, updated_at
+            """SELECT id, tenant_id, learner_id, profile_revision, retry_count, status,
+                      updated_at, policy_version
                FROM brain_clone_jobs
                WHERE status IN ('queued', 'awaiting_required_inputs')
                ORDER BY created_at LIMIT :n"""
@@ -290,7 +400,7 @@ def run_worker_pass(db: Session, batch_limit: int = 10) -> dict[str, int]:
             continue  # a peer worker won the row
         stats["claimed"] += 1
         try:
-            outcome = process_one_job(db, job)
+            outcome = await process_one_job(db, job)
         except Exception as err:  # infrastructure failure → retry/dead-letter
             logger.exception("clone job %s failed", job["id"])
             outcome = _handle_failure(db, job, err)
@@ -307,6 +417,56 @@ def run_worker_pass(db: Session, batch_limit: int = 10) -> dict[str, int]:
     return stats
 
 
+async def recheck_learner_jobs(db: Session, learner_id: str) -> int:
+    """Event-driven readiness recheck (ADR 0014 Decision 7).
+
+    Called by the internal recheck route when assessment-svc (or any producer
+    of readiness-relevant events) signals that a learner's readiness inputs
+    moved. Resets the recheck clock (updated_at=now, retry_count=0) on the
+    learner's PARKED jobs and immediately runs one worker pass over them —
+    so a consent grant / teacher submission un-parks the clone within the
+    request, not on the next 15s poll. Returns the number of jobs rechecked.
+    """
+    now_iso = _iso(_now())
+    db.execute(
+        text(
+            """UPDATE brain_clone_jobs SET updated_at = :now, retry_count = 0
+               WHERE learner_id = :lid AND status = 'awaiting_required_inputs'"""
+        ),
+        {"now": now_iso, "lid": learner_id},
+    )
+    db.commit()
+
+    rows = db.execute(
+        text(
+            """SELECT id, tenant_id, learner_id, profile_revision, retry_count, status,
+                      updated_at, policy_version
+               FROM brain_clone_jobs
+               WHERE learner_id = :lid AND status = 'awaiting_required_inputs'
+               ORDER BY created_at"""
+        ),
+        {"lid": learner_id},
+    ).mappings().all()
+
+    rechecked = 0
+    for row in rows:
+        job = dict(row)
+        claimed = _set_status(
+            db, job["id"], "awaiting_required_inputs",
+            status="generating_profile", started_at=now_iso, updated_at=now_iso,
+        )
+        db.commit()
+        if not claimed:
+            continue  # a peer worker claimed it first — it IS being rechecked
+        rechecked += 1
+        try:
+            await process_one_job(db, job)
+        except Exception as err:  # infrastructure failure → retry/dead-letter
+            logger.exception("clone job %s recheck failed", job["id"])
+            _handle_failure(db, job, err)
+    return rechecked
+
+
 async def run_clone_job_worker_loop(session_factory, interval_seconds: int = 10) -> None:
     """Fleet-safe worker loop: pg advisory lock elects one worker at a time
     (mirrors services/outbox.py run_outbox_drain_loop)."""
@@ -321,7 +481,7 @@ async def run_clone_job_worker_loop(session_factory, interval_seconds: int = 10)
                 ).scalar()
                 if acquired:
                     try:
-                        stats = run_worker_pass(db)
+                        stats = await run_worker_pass(db)
                         if stats["claimed"]:
                             logger.info("clone-job worker pass: %s", stats)
                     finally:
